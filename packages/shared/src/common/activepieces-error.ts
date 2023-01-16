@@ -1,5 +1,12 @@
-import { ApId, CollectionId, CollectionVersionId, FileId, FlowId, FlowRunId, FlowVersionId, InstanceId } from "shared";
-import { SystemProp } from "./system/system-prop";
+import { AppConnectionId } from "../app-connection/app-connection";
+import { CollectionId } from "../collections/collection";
+import { CollectionVersionId } from "../collections/collection-version";
+import { FileId } from "../file/file";
+import { FlowRunId } from "../flow-run/flow-run";
+import { FlowId } from "../flows/flow";
+import { FlowVersionId } from "../flows/flow-version";
+import { InstanceId } from "../instance";
+import { ApId } from "./id-generator";
 
 export class ActivepiecesError extends Error {
   constructor(public error: ErrorParams) {
@@ -23,6 +30,7 @@ type ErrorParams =
   | PieceNotFoundErrorParams
   | PieceTriggerNotFoundErrorParams
   | StepNotFoundErrorParams
+  | AppConnectionNotFoundErrorParams
   | SystemPropNotDefinedErrorParams;
 
 export interface BaseErrorParams<T, V> {
@@ -30,9 +38,17 @@ export interface BaseErrorParams<T, V> {
   params: V;
 }
 
-export interface InvalidBearerTokenParams extends BaseErrorParams<ErrorCode.INVALID_BEARER_TOKEN, {}> {}
+export interface InvalidBearerTokenParams extends BaseErrorParams<ErrorCode.INVALID_BEARER_TOKEN, {}> { }
 
-export interface FileNotFoundErrorParams extends BaseErrorParams<ErrorCode.FILE_NOT_FOUND, { id: FileId }> {}
+export interface FileNotFoundErrorParams extends BaseErrorParams<ErrorCode.FILE_NOT_FOUND, { id: FileId }> { }
+
+export interface AppConnectionNotFoundErrorParams
+  extends BaseErrorParams<
+    ErrorCode.APP_CONNECTION_NOT_FOUND,
+    {
+      id: AppConnectionId;
+    }
+  > { }
 
 export interface FlowNotFoundErrorParams
   extends BaseErrorParams<
@@ -40,7 +56,7 @@ export interface FlowNotFoundErrorParams
     {
       id: FlowId;
     }
-  > {}
+  > { }
 
 export interface CollectionNotFoundErrorParams
   extends BaseErrorParams<
@@ -48,7 +64,7 @@ export interface CollectionNotFoundErrorParams
     {
       id: CollectionId;
     }
-  > {}
+  > { }
 
 export interface CollectionVersionNotFoundErrorParams
   extends BaseErrorParams<
@@ -56,7 +72,7 @@ export interface CollectionVersionNotFoundErrorParams
     {
       id: CollectionVersionId;
     }
-  > {}
+  > { }
 
 export interface InstanceNotFoundErrorParams
   extends BaseErrorParams<
@@ -65,7 +81,7 @@ export interface InstanceNotFoundErrorParams
       id?: InstanceId;
       collectionId?: CollectionId;
     }
-  > {}
+  > { }
 
 export interface FlowRunNotFoundErrorParams
   extends BaseErrorParams<
@@ -73,7 +89,7 @@ export interface FlowRunNotFoundErrorParams
     {
       id: FlowRunId;
     }
-  > {}
+  > { }
 
 export interface FlowVersionNotFoundErrorParams
   extends BaseErrorParams<
@@ -81,7 +97,7 @@ export interface FlowVersionNotFoundErrorParams
     {
       id: FlowVersionId;
     }
-  > {}
+  > { }
 
 export interface InvalidCredentialsErrorParams
   extends BaseErrorParams<
@@ -89,7 +105,7 @@ export interface InvalidCredentialsErrorParams
     {
       email: string;
     }
-  > {}
+  > { }
 
 export interface ExistingUserErrorParams
   extends BaseErrorParams<
@@ -97,7 +113,7 @@ export interface ExistingUserErrorParams
     {
       email: string;
     }
-  > {}
+  > { }
 
 export interface StepNotFoundErrorParams
   extends BaseErrorParams<
@@ -106,7 +122,7 @@ export interface StepNotFoundErrorParams
       pieceName: string;
       stepName: string;
     }
-  > {}
+  > { }
 
 export interface PieceNotFoundErrorParams
   extends BaseErrorParams<
@@ -114,7 +130,7 @@ export interface PieceNotFoundErrorParams
     {
       pieceName: string;
     }
-  > {}
+  > { }
 
 export interface PieceTriggerNotFoundErrorParams
   extends BaseErrorParams<
@@ -123,7 +139,7 @@ export interface PieceTriggerNotFoundErrorParams
       pieceName: string;
       triggerName: string;
     }
-  > {}
+  > { }
 
 export interface ConfigNotFoundErrorParams
   extends BaseErrorParams<
@@ -133,7 +149,7 @@ export interface ConfigNotFoundErrorParams
       stepName: string;
       configName: string;
     }
-  > {}
+  > { }
 
 export interface JobRemovalFailureErrorParams
   extends BaseErrorParams<
@@ -141,21 +157,22 @@ export interface JobRemovalFailureErrorParams
     {
       jobId: ApId;
     }
-  > {}
+  > { }
 
 export interface SystemPropNotDefinedErrorParams
   extends BaseErrorParams<
     ErrorCode.SYSTEM_PROP_NOT_DEFINED,
     {
-      prop: SystemProp;
+      prop: string;
     }
-  > {}
+  > { }
 
 export enum ErrorCode {
   COLLECTION_NOT_FOUND = "COLLECTION_NOT_FOUND",
   COLLECTION_VERSION_NOT_FOUND = "COLLECTION_VERSION_NOT_FOUND",
   CONFIG_NOT_FOUND = "CONFIG_NOT_FOUND",
   EXISTING_USER = "EXISTING_USER",
+  APP_CONNECTION_NOT_FOUND = "APP_CONNECTION_NOT_FOUND",
   FILE_NOT_FOUND = "FILE_NOT_FOUND",
   FLOW_NOT_FOUND = "FLOW_NOT_FOUND",
   FLOW_RUN_NOT_FOUND = "INSTANCE_NOT_FOUND",
