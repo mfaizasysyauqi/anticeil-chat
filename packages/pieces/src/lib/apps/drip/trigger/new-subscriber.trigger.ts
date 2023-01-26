@@ -5,7 +5,6 @@ import {
 import { httpClient } from '../../../common/http/core/http-client';
 import { HttpRequest } from '../../../common/http/core/http-request';
 import { HttpMethod } from '../../../common/http/core/http-method';
-import { AuthenticationType } from '../../../common/authentication/core/authentication-type';
 import { dripCommon } from '../common';
 
 const triggerNameInStore = 'drip_new_subscriber_trigger';
