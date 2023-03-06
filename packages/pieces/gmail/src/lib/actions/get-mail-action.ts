@@ -1,8 +1,10 @@
 import { createAction, Property } from "@activepieces/framework";
+import { GmailRequests } from "../common/data";
+import { GmailMessageFormat } from "../common/models";
 
 export const gmailGetEmail = createAction({
   name: 'gmail_get_mail',
-  description: 'Get an email from your Gmail account',
+  description: 'Get an email from your Gmail account via Id',
   displayName: 'Get Email',
   props: {
     authentication: Property.OAuth2({
@@ -14,7 +16,7 @@ export const gmailGetEmail = createAction({
       scope: ["https://mail.google.com/"]
     }),
     message_id: Property.ShortText({
-      displayName: 'MessageID',
+      displayName: 'Message ID',
       description: 'The messageId of the mail to read',
       required: true,
     }),
