@@ -1,5 +1,4 @@
 import { AuthenticationType, createAction, getAccessTokenOrThrow, httpClient, HttpError, HttpMethod, HttpResponse, Property } from "@activepieces/framework";
-import { isArray } from "node:util";
 import { intercomCommon } from "../common";
 
 enum ContactRole
@@ -8,7 +7,7 @@ enum ContactRole
   LEAD="lead"
 }
 export const createContact= createAction({
-    description:'Create a new contact (ie. user or lead)',
+    description:'Create a contact (ie. user or lead)',
     displayName:"Create Contact",
     name:"create_contact_intercom",
     sampleData:{
@@ -146,7 +145,6 @@ export const createContact= createAction({
     },
     run:async(context)=>{
         const authentication = getAccessTokenOrThrow(context.propsValue.connection)
-        try{
             const response = await httpClient.sendRequest({
                 method: HttpMethod.POST,
                 url: `https://api.intercom.io/contacts`,
@@ -166,36 +164,6 @@ export const createContact= createAction({
                     signed_up_at:new Date()
                 }
               });
-              return response.body;
-        }
-        catch(ex:any)
-        {   
-            //check if it is failed because the user exists
-            const response:HttpResponse = (JSON.parse(ex.message)).response;
-            if(response && response.body)
-            {
-                const errors = response.body['errors'];
-                if(Array.isArray(errors) && errors[0])
-                {
-                    const idFromErrorMessage= errors[0].message?.split('id=')[1];
-                    if(idFromErrorMessage)
-                    {
-                        return (await httpClient.sendRequest({
-                            method:HttpMethod.GET,
-                            url:`https://api.intercom.io/contacts/${idFromErrorMessage}`,
-                            authentication: {
-                                type: AuthenticationType.BEARER_TOKEN,
-                                token: (authentication as string)
-                            },
-                        })).body;
-                    }
-                   
-                }
-            }
-            throw ex;
-        }
-       
-         
-       
+              return response.body;       
     }
 })
