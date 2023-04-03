@@ -9,7 +9,7 @@
           "error",
           {
             "type": "attribute",
-            "prefix": "ap",
+            "prefix": "activepieces",
             "style": "camelCase"
           }
         ],
@@ -17,7 +17,7 @@
           "error",
           {
             "type": "element",
-            "prefix": "ap",
+            "prefix": "activepieces",
             "style": "kebab-case"
           }
         ]
