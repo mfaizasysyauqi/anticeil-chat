@@ -1,5 +1,6 @@
 import { createAction, Property } from "@activepieces/pieces-framework";
-import axios from "axios";
+import { Product } from "../common/Product";
+import { Replace } from "../common/types";
 
 export const createProduct = createAction({
     name: "create-product",
@@ -25,7 +26,7 @@ export const createProduct = createAction({
             displayName: "Name",
             required: true,
         }),
-        Title: Property.Number({
+        Title: Property.ShortText({
             displayName: "Title",
             required: true,
         }),
@@ -49,11 +50,7 @@ export const createProduct = createAction({
             displayName: "Ref ID",
             required: false,
         }),
-        BrandName: Property.ShortText({
-            displayName: "Brand Name",
-            required: false,
-        }),
-        Id: Property.ShortText({
+        Id: Property.Number({
             displayName: "Product ID",
             description: "Set the product ID",
             required: false,
@@ -98,18 +95,13 @@ export const createProduct = createAction({
     },
     async run(context) {
         const { hostUrl, appKey, appToken } = context.propsValue;
-        const apiRoute = "/api/catalog/pvt/product/";
-        const productData: Partial<typeof context.propsValue> = { ...context.propsValue };
+        const productData: Replace<typeof context.propsValue, { hostUrl?: string; appKey?:string; appToken?: string}> = { ...context.propsValue };
         delete productData.hostUrl;
         delete productData.appKey;
         delete productData.appToken;
+        
+        const product = new Product(hostUrl, appKey, appToken);
 
-        const headers = {
-            "X-VTEX-API-AppKey": appKey,
-            "X-VTEX-API-AppToken": appToken
-        };
-
-        const request = await axios.post("https://" + hostUrl + apiRoute, productData, { headers });
-        return request.data;
+        return await product.createProduct(productData);
     },
 });
