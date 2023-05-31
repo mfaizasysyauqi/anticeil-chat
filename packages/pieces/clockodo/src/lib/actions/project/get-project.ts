@@ -7,7 +7,7 @@ export default createAction({
     description: 'Retrieves a single project from clockodo',
     props: {
         authentication: clockodoCommon.authentication,
-        project_id: clockodoCommon.project_id(true, false, undefined)
+        project_id: clockodoCommon.project_id(true, false, null)
     },
     async run(context) {
         const client = makeClient(context.propsValue);
