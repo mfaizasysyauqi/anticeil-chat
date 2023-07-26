@@ -10,9 +10,7 @@ export const slackSendApprovalDirectMessageAction = createAction({
     displayName: 'Send Approval Message To A User',
     description: 'Send approval message to a user',
     sampleData: {
-        success: true,
-        message: 'sample message',
-        results: [1, 2, 3, 4],
+        approved: true,
     },
     props: {
         userId,
