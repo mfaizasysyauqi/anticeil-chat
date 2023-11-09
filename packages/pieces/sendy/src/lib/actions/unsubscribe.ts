@@ -1,5 +1,6 @@
 import { createAction, Property } from "@activepieces/pieces-framework";
-import { unsubscribe, buildListDropdown } from "../common";
+import { unsubscribe } from "../api";
+import { buildListDropdown } from "../props";
 import { sendyAuth, SendyAuthType } from "../auth";
 
 export const unsubscribeAction = createAction({
@@ -10,7 +11,7 @@ export const unsubscribeAction = createAction({
 	props       : {
 		list: Property.Dropdown({
 			displayName : 'List',
-			description : 'Select the list to subscribe to',
+			description : 'Select the list to unsubscribe from',
 			required    : true,
 			refreshers  : ['auth'],
 			options     : async ({auth}) => await buildListDropdown(auth as SendyAuthType),
