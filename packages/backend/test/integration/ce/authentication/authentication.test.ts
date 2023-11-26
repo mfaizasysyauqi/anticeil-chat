@@ -14,6 +14,10 @@ beforeAll(async () => {
     app = await setupApp()
 })
 
+beforeEach(async () => {
+    await databaseConnection.getRepository('flag').delete({})
+})
+
 afterAll(async () => {
     await databaseConnection.destroy()
     await app?.close()
