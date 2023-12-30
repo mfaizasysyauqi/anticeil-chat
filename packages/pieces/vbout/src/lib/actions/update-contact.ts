@@ -8,16 +8,17 @@ export const vboutUpdateContactAction = createAction({
   displayName: 'Update Contact',
   description: 'Updates a contact in a given email list.',
   props: {
-    listid: vboutCommon.listid(true),
     email: Property.ShortText({
       displayName: 'Contact Email',
       required: true,
+      description: 'Contact email for update.',
     }),
+    listid: vboutCommon.listid(true),
+    status: vboutCommon.contactStatus(false),
     ipaddress: Property.ShortText({
       displayName: 'IP Address',
       required: false,
     }),
-    status: vboutCommon.contactStatus,
     fields: vboutCommon.listFields,
   },
   async run(context) {
@@ -25,6 +26,7 @@ export const vboutUpdateContactAction = createAction({
     const { email } = context.propsValue;
     const res = await client.getContactByEmail(email as string);
     const contact = res.response.data.contact;
+
     if ('errorCode' in contact) {
       return res;
     } else {
