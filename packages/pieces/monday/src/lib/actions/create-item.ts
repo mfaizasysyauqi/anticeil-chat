@@ -7,7 +7,7 @@ import { mondayAuth } from '../..';
 import { makeClient, mondayCommon } from '../common';
 import { MondayColumnMapping, generateColumnIdTypeMap } from '../common/helper';
 
-export const mondayCreateAnItem = createAction({
+export const createItemAction = createAction({
   auth: mondayAuth,
   name: 'monday_create_item',
   displayName: 'Create Item',
