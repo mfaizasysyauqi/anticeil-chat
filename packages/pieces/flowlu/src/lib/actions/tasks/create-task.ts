@@ -1,23 +1,24 @@
-import { flowluAuth } from '@activepieces/piece-flowlu';
 import {
   PiecePropValueSchema,
   Property,
   createAction,
 } from '@activepieces/pieces-framework';
+import dayjs from 'dayjs';
+import { flowluAuth } from '../../../';
 import { flowluCommon, makeClient } from '../../common';
 
 export const createTaskAction = createAction({
   auth: flowluAuth,
   name: 'flowlu_create_task',
   displayName: 'Create Task',
-  description: 'Creates a new Task.',
+  description: 'Creates a new task.',
   props: {
     name: Property.ShortText({
       displayName: 'Name',
       required: true,
     }),
     description: Property.LongText({
-      displayName: 'Discription',
+      displayName: 'Description',
       required: false,
     }),
     priority: Property.StaticDropdown({
@@ -45,7 +46,7 @@ export const createTaskAction = createAction({
       displayName: 'Start Date',
       required: false,
     }),
-    plan_end_date: Property.DateTime({
+    deadline: Property.DateTime({
       displayName: 'End Date',
       required: false,
     }),
@@ -94,6 +95,23 @@ export const createTaskAction = createAction({
     const client = makeClient(
       context.auth as PiecePropValueSchema<typeof flowluAuth>
     );
-    return await client.createTask(context.propsValue);
+    return await client.createTask({
+      name: context.propsValue.name,
+      description: context.propsValue.description,
+      priority: context.propsValue.priority,
+      plan_start_date: context.propsValue.plan_start_date
+        ? dayjs(context.propsValue.plan_start_date).format(
+            'YYYY-MM-DD HH:mm:ss'
+          )
+        : '',
+      deadline: context.propsValue.deadline
+        ? dayjs(context.propsValue.deadline).format('YYYY-MM-DD HH:mm:ss')
+        : '',
+      deadline_allowchange: context.propsValue.deadline_allowchange ? 1 : 0,
+      task_checkbyowner: context.propsValue.task_checkbyowner ? 1 : 0,
+      type: context.propsValue.type,
+      workflow_id: context.propsValue.workflow_id,
+      workflow_stage_id: context.propsValue.workflow_stage_id,
+    });
   },
 });
