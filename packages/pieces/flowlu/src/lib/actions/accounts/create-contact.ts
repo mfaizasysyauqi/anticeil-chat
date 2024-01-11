@@ -36,6 +36,6 @@ export const createContactAction = createAction({
     const client = makeClient(
       context.auth as PiecePropValueSchema<typeof flowluAuth>
     );
-    return await client.createAccount({ id: 2, ...context.propsValue });
+    return await client.createAccount({ type: 2, ...context.propsValue });
   },
 });
