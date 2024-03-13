@@ -17,6 +17,7 @@ import {
 import {
 	ListDealPipelinesResponse,
 	ListOwnersResponse,
+	ListPipelineStagesResponse,
 	ListPropertiesResponse,
 	PropertyResponse,
 } from '../common/models';
@@ -31,7 +32,7 @@ export const createDealAction = createAction({
 			displayName: 'Deal Name',
 			required: true,
 		}),
-		pipeline: Property.Dropdown({
+		pipelineId: Property.Dropdown({
 			displayName: 'Deal Pipeline',
 			refreshers: [],
 			required: true,
@@ -64,33 +65,31 @@ export const createDealAction = createAction({
 				};
 			},
 		}),
-		dealstage: Property.Dropdown({
+		dealstageId: Property.Dropdown({
 			displayName: 'Deal Stage',
-			refreshers: [],
+			refreshers: ['pipelineId'],
 			required: true,
-			options: async ({ auth }) => {
-				if (!auth) {
+			options: async ({ auth, pipelineId }) => {
+				if (!auth || !pipelineId) {
 					return {
 						disabled: true,
-						placeholder: 'Please connect your account first.',
+						placeholder: 'Please connect your account first and select pipeline.',
 						options: [],
 					};
 				}
 				const authValue = auth as PiecePropValueSchema<typeof hubspotAuth>;
 				const request: HttpRequest = {
 					method: HttpMethod.GET,
-					url: 'https://api.hubapi.com/crm/v3/pipelines/deals',
+					url: `https://api.hubapi.com/crm/v3/pipelines/deals/${pipelineId}/stages`,
 					authentication: {
 						type: AuthenticationType.BEARER_TOKEN,
 						token: authValue.access_token,
 					},
 				};
-				const response = await httpClient.sendRequest<ListDealPipelinesResponse>(request);
-				console.log('DEAL STAGES');
-				console.log(response.body.results[0].stages);
+				const response = await httpClient.sendRequest<ListPipelineStagesResponse>(request);
 				return {
 					disabled: false,
-					options: response.body.results[0].stages.map((stage) => {
+					options: response.body.results.map((stage) => {
 						return {
 							label: stage.label,
 							value: stage.id,
@@ -98,18 +97,6 @@ export const createDealAction = createAction({
 					}),
 				};
 			},
-		}),
-		amount: Property.Number({
-			displayName: 'Amount',
-			required: false,
-		}),
-		closedate: Property.DateTime({
-			displayName: 'Close Date',
-			required: false,
-		}),
-		description: Property.LongText({
-			displayName: 'Deal Description',
-			required: false,
 		}),
 		hubspot_owner_id: Property.Dropdown({
 			displayName: 'Deal Owner',
@@ -167,13 +154,73 @@ export const createDealAction = createAction({
 
 				for (const property of response.body.results) {
 					if (isRelevantProperty(property)) {
-						switch (
-							property.fieldType
-							// case 'booleancheckbox':
-							//     fields[property.name]=Property.StaticDropdown({
-
-							//     })
-						) {
+						switch (property.fieldType) {
+							case 'booleancheckbox':
+							case 'radio':
+							case 'select':
+								fields[property.name] = Property.StaticDropdown({
+									displayName: property.label,
+									description: property.description ?? '',
+									required: false,
+									options: {
+										disabled: false,
+										options: property.options.map((option) => {
+											return {
+												label: option.label,
+												value: option.value,
+											};
+										}),
+									},
+								});
+								break;
+							case 'checkbox':
+								fields[property.name] = Property.StaticMultiSelectDropdown({
+									displayName: property.label,
+									description: property.description ?? '',
+									required: false,
+									options: {
+										disabled: false,
+										options: property.options.map((option) => {
+											return {
+												label: option.label,
+												value: option.value,
+											};
+										}),
+									},
+								});
+								break;
+							case 'date':
+								fields[property.name] = Property.DateTime({
+									displayName: property.label,
+									description: property.description ?? '',
+									required: false,
+								});
+								break;
+							case 'file':
+								fields[property.name] = Property.File({
+									displayName: property.label,
+									description: property.description ?? '',
+									required: false,
+								});
+								break;
+							case 'text':
+							case 'phonenumber':
+							case 'html':
+								fields[property.name] = Property.ShortText({
+									displayName: property.label,
+									description: property.description ?? '',
+									required: false,
+								});
+								break;
+							case 'textarea':
+								fields[property.name] = Property.LongText({
+									displayName: property.label,
+									description: property.description ?? '',
+									required: false,
+								});
+								break;
+							default:
+								break;
 						}
 					}
 				}
@@ -182,6 +229,15 @@ export const createDealAction = createAction({
 		}),
 	},
 	async run(context) {
+		const additionalFields = context.propsValue.additionalFields;
+		const properties: DynamicPropsValue = {};
+		Object.entries(additionalFields).forEach(([key, value]) => {
+			if (Array.isArray(value)) {
+				properties[key] = value.join(';');
+			} else {
+				properties[key] = value;
+			}
+		});
 		const request: HttpRequest = {
 			method: HttpMethod.POST,
 			url: 'https://api.hubapi.com/crm/v3/objects/deals',
@@ -191,12 +247,11 @@ export const createDealAction = createAction({
 			},
 			body: {
 				properties: {
-					amount: context.propsValue.amount,
 					dealname: context.propsValue.dealname,
-					pipeline: context.propsValue.pipeline,
-					closedate: context.propsValue.closedate,
-					dealstage: context.propsValue.dealstage,
+					pipeline: context.propsValue.pipelineId,
+					dealstage: context.propsValue.dealstageId,
 					hubspot_owner_id: context.propsValue.hubspot_owner_id,
+					...properties,
 				},
 			},
 		};
@@ -206,11 +261,10 @@ export const createDealAction = createAction({
 });
 
 function isRelevantProperty(property: PropertyResponse) {
-	return !(
-		property.modificationMetadata.readOnlyValue ||
-		property.hidden ||
-		['dealname', 'pipeline', 'amount', 'closedate', 'dealstage', 'hubspot_owner_id'].includes(
-			property.name,
-		)
+	return (
+		!property.modificationMetadata.readOnlyValue &&
+		!property.hidden &&
+		!property.externalOptions &&
+		!['dealname', 'pipeline', 'dealstage', 'hubspot_owner_id'].includes(property.name)
 	);
 }
