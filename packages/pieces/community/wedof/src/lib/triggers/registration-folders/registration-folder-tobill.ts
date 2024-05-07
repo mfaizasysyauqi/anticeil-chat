@@ -3,6 +3,7 @@ import { createTrigger, TriggerStrategy } from '@activepieces/pieces-framework';
 import { httpClient, HttpMethod } from '@activepieces/pieces-common';
 import { wedofCommon } from '../../common/wedof';
 
+
 export const registrationFolderTobill = createTrigger({
   auth: wedofAuth,
   name: 'registrationFolderTobill',
