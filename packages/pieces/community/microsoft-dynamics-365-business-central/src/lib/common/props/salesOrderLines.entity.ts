@@ -90,16 +90,8 @@ export const salesOrderLinesEntityProps = {
 		displayName: 'Discount Applied Befor Tax?',
 		required: false,
 	}),
-	amountExcludingTax: Property.Number({
-		displayName: 'Amount Excluding Tax?',
-		required: false,
-	}),
 	taxCode: Property.ShortText({
 		displayName: 'Tax Code',
-		required: false,
-	}),
-	taxPercent: Property.Number({
-		displayName: 'Tax Percent',
 		required: false,
 	}),
 	shipmentDate: Property.ShortText({
