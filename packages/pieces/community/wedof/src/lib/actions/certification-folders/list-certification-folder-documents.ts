@@ -10,7 +10,7 @@ export const getCertificationFolderDocuments = createAction({
   description: "Récupérer la list de documents d'un dossier de certification à partir de son n° de dossier",
   props: {
     Id: Property.ShortText({
-      displayName: 'N° du dossier de formation',
+      displayName: 'N° du dossier de certification',
       description:
         'Sélectionner la propriété {Id} du dossier de certification',
       required: true,
@@ -24,7 +24,7 @@ export const getCertificationFolderDocuments = createAction({
         url:
           wedofCommon.baseUrl +
           '/certificationFolders/' +
-          context.propsValue.Id +'/documents',
+          context.propsValue.Id +'/files',
         headers: {
           'Content-Type': 'application/json',
           'X-Api-Key': context.auth as string,
