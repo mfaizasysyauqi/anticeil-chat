@@ -10,7 +10,7 @@ import {
 export const deleteSubscriberAction = createAction({
   auth: acumbamailAuth,
   name: 'acumbamail_delete_subscriber',
-  displayName: 'Delete Subscriber',
+  displayName: 'Unsuscribe Subscriber',
   description:
     'Unsubscribes an email address from a subscriber list of your choosing.',
   props: {
