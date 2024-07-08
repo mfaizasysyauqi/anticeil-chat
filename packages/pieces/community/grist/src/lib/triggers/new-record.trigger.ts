@@ -2,6 +2,7 @@ import { gristAuth } from '../..';
 import { createTrigger, TriggerStrategy } from '@activepieces/pieces-framework';
 import { commonProps } from '../common/props';
 import { GristAPIClient } from '../common/helpers';
+import { GristWebhookPayload } from '../common/types';
 
 export const gristNewRecordTrigger = createTrigger({
 	auth: gristAuth,
@@ -12,12 +13,14 @@ export const gristNewRecordTrigger = createTrigger({
 		workspace_id: commonProps.workspace_id,
 		document_id: commonProps.document_id,
 		table_id: commonProps.table_id,
+		readiness_column: commonProps.readiness_column,
 	},
 	type: TriggerStrategy.WEBHOOK,
 	sampleData: {},
 	async onEnable(context) {
 		const documentId = context.propsValue.document_id;
 		const tableId = context.propsValue.table_id;
+		const readinessColumn = context.propsValue.readiness_column;
 
 		const client = new GristAPIClient({
 			domainUrl: context.auth.domain,
@@ -32,6 +35,7 @@ export const gristNewRecordTrigger = createTrigger({
 						enabled: true,
 						eventTypes: ['add'],
 						tableId,
+						isReadyColumn: readinessColumn,
 					},
 				},
 			],
@@ -52,7 +56,8 @@ export const gristNewRecordTrigger = createTrigger({
 		}
 	},
 	async run(context) {
-		return [context.payload.body];
+		const payload = context.payload.body as GristWebhookPayload[];
+		return payload;
 	},
 	async test(context) {
 		const documentId = context.propsValue.document_id;
