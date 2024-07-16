@@ -1,3 +1,13 @@
+import { typeboxResolver } from '@hookform/resolvers/typebox';
+import { Static, Type } from '@sinclair/typebox';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { CopyIcon, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+
+import { PlatformRoleSelect } from '@/features/team/component/platform-role-select';
+import { ProjectRoleSelect } from '@/features/team/component/project-role-select';
+import { userInvitationApi } from '@/lib/user-invitation';
 import {
   InvitationType,
   PlatformRole,
@@ -5,12 +15,6 @@ import {
   SendUserInvitationRequest,
   UserInvitationWithLink,
 } from '@activepieces/shared';
-import { typeboxResolver } from '@hookform/resolvers/typebox';
-import { Static, Type } from '@sinclair/typebox';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CopyIcon, Plus } from 'lucide-react';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 
 import { Button } from '../../components/ui/button';
 import {
@@ -50,11 +54,7 @@ import { projectHooks } from '../../hooks/project-hooks';
 import { userInvitationsHooks } from '../../hooks/user-invitations-hooks';
 import { HttpError } from '../../lib/api';
 import { authenticationSession } from '../../lib/authentication-session';
-import { userInvitationApi } from '../../lib/user-Invitation-api';
 import { formatUtils } from '../../lib/utils';
-
-import { PlatformRoleSelect } from '@/features/team/component/platform-role-select';
-import { ProjectRoleSelect } from '@/features/team/component/project-role-select';
 
 const FormSchema = Type.Object({
   email: Type.String({
