@@ -1,13 +1,13 @@
 import { typeboxResolver } from '@hookform/resolvers/typebox';
-import { TooltipContent } from '@radix-ui/react-tooltip';
 import { Static, Type } from '@sinclair/typebox';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CopyIcon, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { PlatformRoleSelect } from '@/features/team/component/platform-role-select';
 import { ProjectRoleSelect } from '@/features/team/component/project-role-select';
+import { userInvitationApi } from '@/lib/user-invitation';
 import {
   InvitationType,
   PlatformRole,
@@ -43,11 +43,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../components/ui/select';
-import { Tooltip, TooltipTrigger } from '../../components/ui/tooltip';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '../../components/ui/tooltip';
 import { toast } from '../../components/ui/use-toast';
-import { userInvitiationApi } from '../../features/team/lib/user-invitiation-api';
 import { platformHooks } from '../../hooks/platform-hooks';
 import { projectHooks } from '../../hooks/project-hooks';
+import { userInvitationsHooks } from '../../hooks/user-invitations-hooks';
 import { HttpError } from '../../lib/api';
 import { authenticationSession } from '../../lib/authentication-session';
 import { formatUtils } from '../../lib/utils';
@@ -74,12 +78,12 @@ const FormSchema = Type.Object({
 type FormSchema = Static<typeof FormSchema>;
 
 export function InviteUserDialog() {
+  const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(false);
   const [invitationLink, setInvitationLink] = useState('');
   const { data: platform } = platformHooks.useCurrentPlatform();
 
   const { data: project } = projectHooks.useCurrentProject();
-
   const currentUser = authenticationSession.getCurrentUser();
 
   const { mutate, isPending } = useMutation<
@@ -96,7 +100,7 @@ export function InviteUserDialog() {
         projectRole:
           data.type === InvitationType.PLATFORM ? undefined : data.projectRole,
       };
-      return userInvitiationApi.invite(request);
+      return userInvitationApi.invite(request);
     },
     onSuccess: (res) => {
       if (res.link) {
@@ -107,6 +111,7 @@ export function InviteUserDialog() {
           title: 'Invitation sent successfully',
         });
       }
+      userInvitationsHooks.invalidate(queryClient);
       //TODO: navigate to platform admin users
     },
     onError: (error) => {
@@ -146,8 +151,7 @@ export function InviteUserDialog() {
       <DialogTrigger asChild>
         <Button
           variant={'outline'}
-          size="sm"
-          className="flex items-center justify-center gap-2"
+          className="flex items-center justify-center gap-2 w-full"
         >
           <Plus className="size-4" />
           <span>Invite User</span>
@@ -256,17 +260,20 @@ export function InviteUserDialog() {
                 }}
                 className=" rounded-l-md rounded-r-none focus-visible:!ring-0 focus-visible:!ring-offset-0"
               />
+
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
                     type="button"
+                    variant={'outline'}
                     className=" rounded-l-none rounded-r-md"
                     onClick={copyInvitationLink}
                   >
                     <CopyIcon height={15} width={15}></CopyIcon>
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Copy</TooltipContent>
+
+                <TooltipContent side="bottom">Copy</TooltipContent>
               </Tooltip>
             </div>
           </>
