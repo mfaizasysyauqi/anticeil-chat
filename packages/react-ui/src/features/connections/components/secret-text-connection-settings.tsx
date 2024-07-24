@@ -107,7 +107,7 @@ const SecretTextConnectionSettings = React.memo(
                     field.onChange(e);
                     handleChange();
                   }}
-                  type="text"
+                  type="password"
                 />
                 <FormMessage />
               </FormItem>
