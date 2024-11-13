@@ -2,6 +2,7 @@ import { ApplicationEventName } from '@activepieces/ee-shared'
 import {
     ApId,
     AppConnection,
+    AppConnectionScope,
     AppConnectionWithoutSensitiveData,
     ListAppConnectionsRequestQuery,
     Permission,
@@ -25,8 +26,13 @@ export const appConnectionController: FastifyPluginCallbackTypebox = (app, _opts
         const appConnection = await appConnectionService.upsert({
             platformId: request.principal.platform.id,
             projectId: request.principal.projectId,
-            request: request.body,
+            type: request.body.type,
+            externalId: request.body.externalId,
+            value: request.body.value,
+            displayName: request.body.displayName,
+            pieceName: request.body.pieceName,
             ownerId: await securityHelper.getUserIdFromRequest(request),
+            scope: AppConnectionScope.PROJECT,
         })
         eventsHooks.get().sendUserEventFromRequest(request, {
             action: ApplicationEventName.CONNECTION_UPSERTED,
@@ -43,6 +49,7 @@ export const appConnectionController: FastifyPluginCallbackTypebox = (app, _opts
         const appConnection = await appConnectionService.update({
             id: request.params.id,
             projectId: request.principal.projectId,
+            scope: AppConnectionScope.PROJECT,
             request: request.body,
         })
         return removeSensitiveData(appConnection)
@@ -59,6 +66,7 @@ export const appConnectionController: FastifyPluginCallbackTypebox = (app, _opts
                 displayName,
                 status,
                 projectId: request.principal.projectId,
+                scope: AppConnectionScope.PROJECT,
                 cursorRequest: cursor ?? null,
                 limit: limit ?? DEFAULT_PAGE_SIZE,
             })
@@ -86,6 +94,8 @@ export const appConnectionController: FastifyPluginCallbackTypebox = (app, _opts
             })
             await appConnectionService.delete({
                 id: request.params.id,
+                platformId: request.principal.platform.id,
+                scope: AppConnectionScope.PROJECT,
                 projectId: request.principal.projectId,
             })
             await reply.status(StatusCodes.NO_CONTENT).send()
