@@ -2,6 +2,7 @@ import { hubspotAuth } from '../../';
 import {
 	createTrigger,
 	PiecePropValueSchema,
+	Property,
 	TriggerStrategy,
 } from '@activepieces/pieces-framework';
 import { getDefaultPropertiesForObject, standardObjectPropertiesDropdown } from '../common/props';
@@ -11,6 +12,7 @@ import { DedupeStrategy, Polling, pollingHelper } from '@activepieces/pieces-com
 import { Client } from '@hubspot/api-client';
 import dayjs from 'dayjs';
 import { FilterOperatorEnum } from '../common/types';
+import { MarkdownVariant } from '@activepieces/shared';
 
 type Props = {
 	propertyName?: string | string[];
@@ -21,7 +23,7 @@ const polling: Polling<PiecePropValueSchema<typeof hubspotAuth>, Props> = {
 	strategy: DedupeStrategy.TIMEBASED,
 	async items({ auth, propsValue, lastFetchEpochMS }) {
 		const client = new Client({ accessToken: auth.access_token });
-		
+
 		const propertyToCheck = propsValue.propertyName as string;
 
 		// Extract properties once to avoid recomputation
@@ -100,7 +102,7 @@ const polling: Polling<PiecePropValueSchema<typeof hubspotAuth>, Props> = {
 		return items.map((item) => ({
 			epochMilliSeconds: dayjs(item.properties['lastmodifieddate']).valueOf(),
 			data: item,
-		}));;
+		}));
 	},
 };
 
@@ -119,6 +121,14 @@ export const newContactPropertyChangedTrigger = createTrigger({
 			true,
 			true,
 		),
+		markdown: Property.MarkDown({
+			variant: MarkdownVariant.INFO,
+			value: `### Properties to retrieve:
+											
+					firstname, lastname, email, company, website, mobilephone, phone, fax, address, city, state, zip, salutation, country, jobtitle, hs_createdate, hs_email_domain, hs_object_id, lastmodifieddate, hs_persona, hs_language, lifecyclestage, createdate, numemployees, annualrevenue, industry			
+													
+					**Specify here a list of additional properties to retrieve**`,
+		}),
 		additionalPropertiesToRetrieve: standardObjectPropertiesDropdown({
 			objectType: OBJECT_TYPE.CONTACT,
 			displayName: 'Additional properties to retrieve',
