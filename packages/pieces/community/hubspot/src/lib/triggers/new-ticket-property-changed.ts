@@ -2,21 +2,18 @@ import { hubspotAuth } from '../../';
 import {
 	createTrigger,
 	PiecePropValueSchema,
-	Property,
 	TriggerStrategy,
 } from '@activepieces/pieces-framework';
-import { getDefaultPropertiesForObject, standardObjectPropertiesDropdown } from '../common/props';
+import { standardObjectPropertiesDropdown } from '../common/props';
 import { OBJECT_TYPE } from '../common/constants';
 import { DedupeStrategy, Polling, pollingHelper } from '@activepieces/pieces-common';
 
 import { Client } from '@hubspot/api-client';
 import dayjs from 'dayjs';
 import { FilterOperatorEnum } from '../common/types';
-import { MarkdownVariant } from '@activepieces/shared';
 
 type Props = {
 	propertyName?: string | string[];
-	additionalPropertiesToRetrieve?: string | string[];
 };
 
 const polling: Polling<PiecePropValueSchema<typeof hubspotAuth>, Props> = {
@@ -26,10 +23,7 @@ const polling: Polling<PiecePropValueSchema<typeof hubspotAuth>, Props> = {
 
 		const propertyToCheck = propsValue.propertyName as string;
 
-		// Extract properties once to avoid recomputation
-		const additionalProperties = propsValue.additionalPropertiesToRetrieve ?? [];
-		const defaultTicketProperties = getDefaultPropertiesForObject(OBJECT_TYPE.TICKET);
-		const propertiesToRetrieve = [...defaultTicketProperties, ...additionalProperties];
+		const propertiesToRetrieve = [propertyToCheck];
 
 		const items = [];
 		// For test, we only fetch 10 tickets
@@ -121,19 +115,6 @@ export const newTicketPropertyChangedTrigger = createTrigger({
 			true,
 			true,
 		),
-		markdown: Property.MarkDown({
-			variant: MarkdownVariant.INFO,
-			value: `### Properties to retrieve:
-                    
-                    subject, content, source_type, createdate, hs_pipeline, hs_pipeline_stage, hs_resolution, hs_ticket_category, hs_ticket_id, hs_ticket_priority, hs_lastmodifieddate, hubspot_owner_id, hubspot_team_id
-                    
-                    **Specify here a list of additional properties to retrieve**`,
-		}),
-		additionalPropertiesToRetrieve: standardObjectPropertiesDropdown({
-			objectType: OBJECT_TYPE.TICKET,
-			displayName: 'Additional properties to retrieve',
-			required: false,
-		}),
 	},
 	type: TriggerStrategy.POLLING,
 	async onEnable(context) {
