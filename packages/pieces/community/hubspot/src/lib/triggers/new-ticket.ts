@@ -31,6 +31,7 @@ const polling: Polling<PiecePropValueSchema<typeof hubspotAuth>, Props> = {
 			const response = await client.crm.tickets.searchApi.doSearch({
 				limit: isTest ? 10 : 100,
 				properties: propertiesToRetrieve,
+				after,
 				sorts: ['-createdate'],
 				filterGroups: isTest
 					? []
