@@ -1,5 +1,10 @@
 import { pipedriveAuth } from '../../index';
-import { createAction, PiecePropValueSchema, Property } from '@activepieces/pieces-framework';
+import {
+	createAction,
+	DropdownOption,
+	PiecePropValueSchema,
+	Property,
+} from '@activepieces/pieces-framework';
 import {
 	fetchOrganizationOptions,
 	fetchOwnersOptions,
@@ -73,6 +78,43 @@ export const createPersonAction = createAction({
 			displayName: 'Phone',
 			required: false,
 		}),
+		labelIds: Property.MultiSelectDropdown({
+			displayName: 'Label',
+			required: false,
+			refreshers: [],
+			options: async ({ auth }) => {
+				if (!auth) {
+					return {
+						disabled: true,
+						options: [],
+						placeholder: 'Please connect your account.',
+					};
+				}
+				const authValue = auth as PiecePropValueSchema<typeof pipedriveAuth>;
+				const customFieldsResponse = await pipedrivePaginatedApiCall<GetField>({
+					accessToken: authValue.access_token,
+					apiDomain: authValue.data['api_domain'],
+					method: HttpMethod.GET,
+					resourceUri: '/personFields:(key,name,options)',
+				});
+
+				const labelField = customFieldsResponse.find((field) => field.key === 'label_ids');
+				const options: DropdownOption<number>[] = [];
+				if (labelField) {
+					for (const option of labelField.options ?? []) {
+						options.push({
+							label: option.label,
+							value: option.id,
+						});
+					}
+				}
+
+				return {
+					disabled: false,
+					options,
+				};
+			},
+		}),
 		firstName: Property.ShortText({
 			displayName: 'First Name',
 			required: false,
@@ -141,7 +183,30 @@ export const createPersonAction = createAction({
 			context.propsValue;
 		const phone = (context.propsValue.phone as string[]) ?? [];
 		const email = (context.propsValue.email as string[]) ?? [];
+		const labelIds = (context.propsValue.labelIds as number[]) ?? [];
 		const customFields = context.propsValue.customfields ?? {};
+
+		const personDefaultFields: Record<string, any> = {
+			name: name,
+			owner_id: ownerId,
+			org_id: organizationId,
+			marketing_status: marketing_status,
+			visible_to: visibleTo,
+			first_name: firstName,
+			last_name: lastName,
+		};
+
+		if (phone.length > 0) {
+			personDefaultFields.phone = phone;
+		}
+
+		if (email.length > 0) {
+			personDefaultFields.email = email;
+		}
+
+        if(labelIds.length > 0) {
+            personDefaultFields.label_ids = labelIds;
+        }
 
 		const personCustomFiels: Record<string, string> = {};
 
@@ -156,15 +221,7 @@ export const createPersonAction = createAction({
 			method: HttpMethod.POST,
 			resourceUri: '/persons',
 			body: {
-				name: name,
-				owner_id: ownerId,
-				org_id: organizationId,
-				phone: phone,
-				email: email,
-				marketing_status: marketing_status,
-				visible_to: visibleTo,
-				first_name: firstName,
-				last_name: lastName,
+				...personDefaultFields,
 				...personCustomFiels,
 			},
 		});
