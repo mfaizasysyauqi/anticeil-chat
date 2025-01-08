@@ -6,7 +6,7 @@ import {
 	Property,
 } from '@activepieces/pieces-framework';
 import {
-	fetchOrganizationOptions,
+	fetchOrganizationsOptions,
 	fetchOwnersOptions,
 	retriveObjectCustomProperties,
 } from '../common/props';
@@ -62,7 +62,7 @@ export const createPersonAction = createAction({
 					};
 				}
 				const authValue = auth as PiecePropValueSchema<typeof pipedriveAuth>;
-				const options = await fetchOrganizationOptions(authValue);
+				const options = await fetchOrganizationsOptions(authValue);
 
 				return {
 					disabled: false,
