@@ -105,22 +105,21 @@ export const createLeadAction = createAction({
 					};
 				}
 				const authValue = auth as PiecePropValueSchema<typeof pipedriveAuth>;
-				const customFieldsResponse = await pipedrivePaginatedApiCall<GetField>({
+				const customFieldsResponse = await pipedriveApiCall<{
+					data: Array<{ id: string; name: string; color: string }>;
+				}>({
 					accessToken: authValue.access_token,
 					apiDomain: authValue.data['api_domain'],
 					method: HttpMethod.GET,
-					resourceUri: '/dealFields:(key,name,options)',
+					resourceUri: '/leadLabels',
 				});
 
-				const labelField = customFieldsResponse.find((field) => field.key === 'label_ids');
-				const options: DropdownOption<number>[] = [];
-				if (labelField) {
-					for (const option of labelField.options ?? []) {
-						options.push({
-							label: option.label,
-							value: option.id,
-						});
-					}
+				const options: DropdownOption<string>[] = [];
+				for (const option of customFieldsResponse.data) {
+					options.push({
+						label: `${option.name} (${option.color})`,
+						value: option.id,
+					});
 				}
 
 				return {
@@ -151,7 +150,7 @@ export const createLeadAction = createAction({
 				],
 			},
 		}),
-        channel:Property.MultiSelectDropdown({
+		channel: Property.MultiSelectDropdown({
 			displayName: 'Label',
 			required: false,
 			refreshers: [],
@@ -213,7 +212,7 @@ export const createLeadAction = createAction({
 		const {
 			title,
 			ownerId,
-            channel,
+			channel,
 			organizationId,
 			personId,
 			expectedCloseDate,
@@ -222,13 +221,13 @@ export const createLeadAction = createAction({
 			leadValueCurrency,
 		} = context.propsValue;
 
-        if(!personId && !organizationId){
+		if (!personId && !organizationId) {
+			throw new Error(
+				'Neither an Organization nor a Person were provided. One of them must be provided in order to create a lead.',
+			);
+		}
 
-            throw new Error("Neither an Organization nor a Person were provided. One of them must be provided in order to create a lead.");
-
-        }
-
-		const labelIds = (context.propsValue.labelIds as number[]) ?? [];
+		const labelIds = (context.propsValue.labelIds as string[]) ?? [];
 		const customFields = context.propsValue.customfields ?? {};
 
 		const leadDefaultFields: Record<string, any> = {
@@ -236,29 +235,24 @@ export const createLeadAction = createAction({
 			owner_id: ownerId,
 			organization_id: organizationId,
 			person_id: personId,
-            channel:channel,
+			channel: channel,
 			expected_close_date: expectedCloseDate,
 			visible_to: visibleTo,
 		};
-
-
 
 		if (labelIds.length > 0) {
 			leadDefaultFields.label_ids = labelIds;
 		}
 
-        if(leadValue)
-		{
-			if(!leadValueCurrency)
-			{
+		if (leadValue) {
+			if (!leadValueCurrency) {
 				throw new Error('lead Value Currency is required when lead Value is provided');
 			}
 			leadDefaultFields.value = {
 				amount: leadValue,
-				currency: leadValueCurrency
-			}
+				currency: leadValueCurrency,
+			};
 		}
-
 
 		const leadCustomFields: Record<string, any> = {};
 
