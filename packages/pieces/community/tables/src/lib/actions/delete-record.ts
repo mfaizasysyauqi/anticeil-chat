@@ -9,11 +9,7 @@ export const deleteRecord = createAction({
   auth: PieceAuth.None(),
   props: {
     table_name: tablesCommon.table_name,
-    record_id: Property.ShortText({
-      displayName: 'Record ID',
-      description: 'The ID of the record to delete.',
-      required: true,
-    }),
+    record_id: tablesCommon.record_id,
   },
   async run(context) {
     const { record_id } = context.propsValue;
