@@ -1,18 +1,10 @@
 import { createAction, Property } from '@activepieces/pieces-framework';
 import {
-  AuthenticationType,
-  httpClient,
-  HttpMethod,
-  HttpRequest,
-} from '@activepieces/pieces-common';
-import {
   ExecutionType,
   MarkdownVariant,
-  PauseType,
-  SeekPage,
   STATUS_VARIANT,
-  UserWithMetaInformation,
 } from '@activepieces/shared';
+import { listAssignee, sendTodoApproval } from '../utils/utils';
 
 const routerMarkdown = `
 Use the **Router piece** to create different paths based on the todo's status.
@@ -57,6 +49,16 @@ export const createTodo = createAction({
     statusOptions: Property.Array({
       displayName: 'Status Options',
       required: true,
+      defaultValue: [
+        {
+          name: 'Accepted',
+          variant: STATUS_VARIANT.POSITIVE,
+        },
+        {
+          name: 'Rejected',
+          variant: STATUS_VARIANT.NEGATIVE,
+        },
+      ],
       properties: {
         name: Property.ShortText({
           displayName: 'Name',
@@ -89,7 +91,7 @@ export const createTodo = createAction({
       const response = await sendTodoApproval(context, true);
       const links = context.propsValue.statusOptions.map((option: any) => ({
         name: option.name,
-        url: `${context.server.publicUrl}v1/todos/${response.body.id}/approve?status=${option.name}`,
+        url: `${context.server.publicUrl}v1/todos/${response.body.id}/approve?status=${option.name}&isTest=true`,
       }));
       return {
         id: response.body.id,
@@ -112,50 +114,3 @@ export const createTodo = createAction({
   },
 });
 
-async function sendTodoApproval(context: any, isTest: boolean) {
-  const requestBody = {
-    title: context.propsValue.title,
-    description: context.propsValue.description ?? undefined,
-    statusOptions: context.propsValue.statusOptions.map((option: any) => ({
-      name: option.name,
-      description: option.description,
-      variant: option.variant,
-    })),
-    flowId: context.flows.current.id,
-    runId: isTest ? undefined : context.run.id,
-    assigneeId: context.propsValue.assigneeId ?? undefined,
-    approvalUrl: context.generateResumeUrl({
-      queryParams: { action: 'approve' },
-    }),
-  };
-
-  const request: HttpRequest = {
-    method: HttpMethod.POST,
-    url: `${context.server.publicUrl}v1/todos`,
-    body: requestBody,
-    authentication: {
-      type: AuthenticationType.BEARER_TOKEN,
-      token: context.server.token,
-    },
-  };
-
-  return await httpClient.sendRequest(request);
-}
-
-async function listAssignee(
-  publicUrl: string,
-  token: string
-): Promise<SeekPage<UserWithMetaInformation>> {
-  const request: HttpRequest = {
-    method: HttpMethod.GET,
-    url: `${publicUrl}v1/todos/assignees`,
-    authentication: {
-      type: AuthenticationType.BEARER_TOKEN,
-      token: token,
-    },
-  };
-  const res = await httpClient.sendRequest<SeekPage<UserWithMetaInformation>>(
-    request
-  );
-  return res.body;
-}
