@@ -16,6 +16,7 @@ import FeedParser from 'feedparser';
 import axios from 'axios';
 import { isNil } from '@activepieces/shared';
 import dayjs from 'dayjs';
+import { getId } from '../common/getId';
 
 export const rssNewItemTrigger = createTrigger({
   name: 'new-item',
@@ -240,20 +241,6 @@ const polling: Polling<
     }));
   },
 };
-
-// Some RSS feeds use the id field, some use the guid field, and some use neither.
-function getId(item: { id: string; guid: string }) {
-  if (item === undefined) {
-    return undefined;
-  }
-  if (item.guid) {
-    return item.guid;
-  }
-  if (item.id) {
-    return item.id;
-  }
-  return JSON.stringify(item);
-}
 
 function getRssItems(url: string): Promise<any[]> {
   return new Promise((resolve, reject) => {
