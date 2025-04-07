@@ -16,16 +16,9 @@ export class Migration1743780156664 implements MigrationInterface {
             ALTER TABLE "app_connection"
             ADD "metadata" jsonb DEFAULT '{}'
         `);
-        await queryRunner.query(`
-            ALTER TABLE "project"
-            ADD CONSTRAINT "fk_project_platform_id" FOREIGN KEY ("platformId") REFERENCES "platform"("id") ON DELETE RESTRICT ON UPDATE RESTRICT
-        `);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`
-            ALTER TABLE "project" DROP CONSTRAINT "fk_project_platform_id"
-        `);
         await queryRunner.query(`
             ALTER TABLE "app_connection" DROP COLUMN "metadata"
         `);
