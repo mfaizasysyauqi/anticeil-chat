@@ -6,7 +6,7 @@ import { WebClient } from '@slack/web-api';
 
 export const deleteMessageAction = createAction({
 	name: 'delete-message',
-	displayName: 'Delete message',
+	displayName: 'Delete Message',
 	description: 'Deletes an existing message in a specific channel.',
 	auth: slackAuth,
 	props: {
