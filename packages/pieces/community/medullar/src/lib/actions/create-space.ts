@@ -5,8 +5,8 @@ import { httpClient, HttpMethod } from '@activepieces/pieces-common';
 export const createSpace = createAction({
   auth: medullarAuth,
   name: 'createSpace',
-  displayName: 'Create new space',
-  description: 'Create a new workspace for the currently authenticated user.',
+  displayName: 'Create new Space',
+  description: 'Create a new Space.',
   props: {
     space_name: Property.ShortText({
       displayName: 'Space Name',
@@ -14,14 +14,39 @@ export const createSpace = createAction({
     }),
   },
   async run(context) {
-    const res = await httpClient.sendRequest<string[]>({
-      method: HttpMethod.POST,
-      url: 'http://my.medullar.com/api/v1.0/spaces/',
-      body: {name: context.propsValue['space_name']},
+    const userResponse = await httpClient.sendRequest({
+      method: HttpMethod.GET,
+      url: 'https://api.medullar.com/auth/v1/users/me/',
       headers: {
         Authorization: `Bearer ${context.auth}`,
       },
     });
-    return res.body;
+
+    const userData = userResponse.body;
+
+    
+    if (!userData) {
+      throw new Error('User data not found.');
+    }
+
+    if (!userData.company) {
+      throw new Error('User does not belong to any company.');
+    }
+
+    const spaceResponse = await httpClient.sendRequest({
+      method: HttpMethod.POST,
+      url: 'https://api.medullar.com/explorator/v1/spaces/',
+      body: {
+        name: context.propsValue['space_name'],
+        company: {
+          uuid: userData.company.uuid,
+        },
+      },
+      headers: {
+        Authorization: `Bearer ${context.auth}`,
+      },
+    });
+
+    return spaceResponse.body;
   },
 });
