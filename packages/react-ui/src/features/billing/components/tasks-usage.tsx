@@ -9,6 +9,7 @@ import {
   Tooltip,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 import { PlanName } from '@activepieces/ee-shared';
 import { PlatformBillingInformation } from '@activepieces/shared';
 
@@ -74,8 +75,8 @@ export function TasksUsage({
             </div>
 
             <Progress
-              value={isFreePlan ? usagePercentage : 100}
-              className="w-full"
+              value={isFreePlan ? usagePercentage : 0}
+              className={cn('w-full', !isFreePlan && 'bg-primary/40')}
             />
 
             <div className="flex items-center justify-between text-sm">
