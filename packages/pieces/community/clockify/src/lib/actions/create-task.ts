@@ -1,8 +1,7 @@
 import { httpClient, HttpMethod } from '@activepieces/pieces-common';
 import { createAction, Property } from '@activepieces/pieces-framework';
 import { clockifyAuth } from '../../index';
-
-export const BASE_URL = 'https://api.clockify.me/api/v1';
+import { BASE_URL } from '../common';
 
 export const createTaskAction = createAction({
 	auth: clockifyAuth,
@@ -55,7 +54,7 @@ export const createTaskAction = createAction({
 
 				const response = await httpClient.sendRequest<{ id: string; name: string }[]>({
 					method: HttpMethod.GET,
-					url: BASE_URL + `workspaces/${workspaceId}/projects`,
+					url: BASE_URL + `/workspaces/${workspaceId}/projects`,
 					headers: {
 						'X-Api-Key': auth as string,
 					},
@@ -70,10 +69,79 @@ export const createTaskAction = createAction({
 				};
 			},
 		}),
-        name:Property.ShortText({
-            displayName:'Task Name',
-            required:true
-        }),
+		name: Property.ShortText({
+			displayName: 'Task Name',
+			required: true,
+		}),
+		status: Property.StaticDropdown({
+			displayName: 'Status',
+			required: false,
+			options: {
+				disabled: false,
+				options: [
+					{
+						label: 'Active',
+						value: 'ACTIVE',
+					},
+					{
+						label: 'Done',
+						value: 'DONE',
+					},
+					{
+						label: 'All',
+						value: 'ALL',
+					},
+				],
+			},
+		}),
+		assigneeIds: Property.MultiSelectDropdown({
+			displayName: 'Assignee',
+			refreshers: ['workspaceId'],
+			required: false,
+			options: async ({ auth, workspaceId }) => {
+				if (!auth || !workspaceId) {
+					return {
+						disabled: true,
+						options: [],
+						placeholder: 'Please connect your account first.',
+					};
+				}
+
+				const response = await httpClient.sendRequest<{ id: string; email: string }[]>({
+					method: HttpMethod.GET,
+					url: BASE_URL + `/workspaces/${workspaceId}/users`,
+					headers: {
+						'X-Api-Key': auth as string,
+					},
+				});
+
+				return {
+					disabled: false,
+					options: response.body.map((user) => ({
+						label: user.email,
+						value: user.id,
+					})),
+				};
+			},
+		}),
 	},
-	async run(context) {},
+	async run(context) {
+		const { workspaceId, projectId, name, status } = context.propsValue;
+		const assigneeIds = context.propsValue.assigneeIds ?? [];
+
+		const response = await httpClient.sendRequest({
+			method: HttpMethod.POST,
+			url: BASE_URL + `/workspaces/${workspaceId}/projects/${projectId}/tasks`,
+			headers: {
+				'X-Api-Key': context.auth as string,
+			},
+			body: {
+				name,
+				status,
+				assigneeIds,
+			},
+		});
+
+		return response.body;
+	},
 });
