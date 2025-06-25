@@ -15,12 +15,11 @@ import dayjs from 'dayjs';
 
 const polling: Polling<
   PiecePropValueSchema<typeof jiraCloudAuth>,
-  { jql?: string; sanitizeJql?: boolean; watchBy?: string }
+  { jql?: string; sanitizeJql?: boolean }
 > = {
   strategy: DedupeStrategy.TIMEBASED,
   items: async ({ auth, lastFetchEpochMS, propsValue }) => {
-    const { jql, sanitizeJql, watchBy } = propsValue;
-
+    const { jql, sanitizeJql } = propsValue;
     const searchQuery = `${jql ? jql + ' AND ' : ''}updated > '${dayjs(
       lastFetchEpochMS
     ).format('YYYY-MM-DD HH:mm')}'`;
@@ -31,7 +30,7 @@ const polling: Polling<
       sanitizeJql: sanitizeJql ?? false,
     });
     return issues.map((issue) => ({
-      epochMilliSeconds: Date.parse(issue.fields[watchBy || 'updated']),
+      epochMilliSeconds: Date.parse(issue.fields.updated),
       data: issue,
     }));
   },
@@ -53,19 +52,6 @@ export const updatedIssue = createTrigger({
       displayName: 'Sanitize JQL',
       required: false,
       defaultValue: true,
-    }),
-    watchBy: Property.StaticDropdown({
-      displayName: 'Watch By',
-      description: 'Field to watch for trigger',
-      required: false,
-      options: {
-        options: [
-          { label: "Any Update", value: "updated" },
-          { label: "Status Change", value: "statuscategorychangedate" },
-          { label: "Resolution Date", value: "resolutiondate" },
-        ]
-      },
-      defaultValue: 'updated',
     }),
   },
   sampleData: {},
