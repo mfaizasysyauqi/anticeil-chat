@@ -1,4 +1,4 @@
-import { Agent, agentbuiltInToolsNames, AgentStepBlock, AgentTaskStatus, AgentRun, AIErrorResponse, assertNotNullOrUndefined, ContentBlockType, isNil, McpToolMetadata, mcpToolNaming, McpToolType, McpWithTools, ToolCallContentBlock, ToolCallStatus, ToolCallType } from "@activepieces/shared"
+import { Agent, agentbuiltInToolsNames, AgentStepBlock, AgentTaskStatus, AgentRun, AIErrorResponse, assertNotNullOrUndefined, ContentBlockType, isNil, McpToolType, McpWithTools, ToolCallContentBlock, ToolCallStatus, ToolCallType } from "@activepieces/shared"
 import { APICallError, streamText } from "ai"
 import { agentCommon } from "./common"
 import { agentTools } from "./agent-tools"
