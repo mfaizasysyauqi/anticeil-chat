@@ -1,8 +1,9 @@
 import { anthropic } from '@ai-sdk/anthropic'
 import { google } from '@ai-sdk/google'
 import { openai } from '@ai-sdk/openai'
+import { LanguageModelV2 } from '@ai-sdk/provider'
 import { createReplicate } from '@ai-sdk/replicate'
-import { ImageModel, LanguageModel } from 'ai'
+import { ImageModel } from 'ai'
 
 export type SupportedAIProvider = {
     provider: string
@@ -17,9 +18,10 @@ export type SupportedAIProvider = {
     }
     languageModels: {
         displayName: string
-        instance: LanguageModel
+        instance: LanguageModelV2
         functionCalling: boolean
         pricing: LanguageModelPricing
+        webSearchCost?: number
     }[]
     imageModels: {
         displayName: string
@@ -50,7 +52,15 @@ export type DALLE2PricingPerImage = TableData<
 number
 >
 
-type ImageModelPricing = DALLE3PricingPerImage | DALLE2PricingPerImage | number
+export type GPTImage1PricingPerImage = {
+    input: {
+        image: number
+        text: number
+    }
+    output: number
+}
+
+type ImageModelPricing = DALLE3PricingPerImage | DALLE2PricingPerImage | GPTImage1PricingPerImage | number
 
 // $ per million tokens
 export type FlatLanguageModelPricing = {
@@ -106,6 +116,46 @@ It is strongly recommended that you add your credit card information to your Ope
         streaming: true,
         languageModels: [
             {
+                displayName: 'GPT-5',
+                instance: openai('gpt-5'),
+                functionCalling: true,
+                pricing: {
+                    input: 1.25,
+                    output: 10.00,
+                },
+                webSearchCost: 0.01,
+            },
+            {
+                displayName: 'GPT-5 Chat',
+                instance: openai('gpt-5-chat-latest'),
+                functionCalling: false,
+                pricing: {
+                    input: 1.25,
+                    output: 10.00,
+                },
+                webSearchCost: 0.01,
+            },
+            {
+                displayName: 'GPT-5 Mini',
+                instance: openai('gpt-5-mini'),
+                functionCalling: true,
+                pricing: {
+                    input: 0.25,
+                    output: 2.00,
+                },
+                webSearchCost: 0.01,
+            },
+            {
+                displayName: 'GPT-5 Nano',
+                instance: openai('gpt-5-nano'),
+                functionCalling: true,
+                pricing: {
+                    input: 0.05,
+                    output: 0.40,
+                },
+                webSearchCost: 0.01,
+            },
+            {
                 displayName: 'GPT-4o',
                 instance: openai('gpt-4o'),
                 functionCalling: true,
@@ -113,6 +163,7 @@ It is strongly recommended that you add your credit card information to your Ope
                     input: 2.50,
                     output: 10.00,
                 },
+                webSearchCost: 0.025,
             },
             {
                 displayName: 'GPT-4o Mini',
@@ -122,6 +173,66 @@ It is strongly recommended that you add your credit card information to your Ope
                     input: 0.40,
                     output: 1.60,
                 },
+                webSearchCost: 0.025,
+            },
+            {
+                displayName: 'GPT-4.1',
+                instance: openai('gpt-4.1'),
+                functionCalling: true,
+                pricing: {
+                    input: 2.00,
+                    output: 8.00,
+                },
+                webSearchCost: 0.025,
+            },
+            {
+                displayName: 'GPT-4.1 Mini',
+                instance: openai('gpt-4.1-mini'),
+                functionCalling: true,
+                pricing: {
+                    input: 0.40,
+                    output: 1.60,
+                },
+                webSearchCost: 0.025,
+            },
+            {
+                displayName: 'GPT-4.1 Nano',
+                instance: openai('gpt-4.1-nano'),
+                functionCalling: true,
+                pricing: {
+                    input: 0.10,
+                    output: 0.40,
+                },
+            },
+            {
+                displayName: 'O4 Mini',
+                instance: openai('o4-mini'),
+                functionCalling: true,
+                pricing: {
+                    input: 1.10,
+                    output: 4.40,
+                },
+                webSearchCost: 0.01,
+            },
+            {
+                displayName: 'O3',
+                instance: openai('o3'),
+                functionCalling: true,
+                pricing: {
+                    input: 2.00,
+                    output: 8.00,
+                },
+                webSearchCost: 0.01,
+            },
+            {
+                displayName: 'O3 Mini',
+                instance: openai('o3-mini'),
+                functionCalling: true,
+                pricing: {
+                    input: 1.10,
+                    output: 4.40,
+                },
+                webSearchCost: 0.01,
             },
             {
                 displayName: 'GPT-4 Turbo',
@@ -141,62 +252,19 @@ It is strongly recommended that you add your credit card information to your Ope
                     output: 1.50,
                 },
             },
-            {
-                displayName: 'GPT-4.1',
-                instance: openai('gpt-4.1'),
-                functionCalling: true,
-                pricing: {
-                    input: 2.00,
-                    output: 8.00,
-                },
-            },
-            {
-                displayName: 'GPT-4.1 Mini',
-                instance: openai('gpt-4.1-mini'),
-                functionCalling: true,
-                pricing: {
-                    input: 0.40,
-                    output: 1.60,
-                },
-            },
-            {
-                displayName: 'GPT-4.1 Nano',
-                instance: openai('gpt-4.1-nano'),
-                functionCalling: true,
-                pricing: {
-                    input: 0.10,
-                    output: 0.40,
-                },
-            },
-            {
-                displayName: 'O3',
-                instance: openai('o3'),
-                functionCalling: true,
-                pricing: {
-                    input: 2.00,
-                    output: 8.00,
-                },
-            },
-            {
-                displayName: 'O3 Mini',
-                instance: openai('o3-mini'),
-                functionCalling: true,
-                pricing: {
-                    input: 1.10,
-                    output: 4.40,
-                },
-            },
-            {
-                displayName: 'O4 Mini',
-                instance: openai('o4-mini'),
-                functionCalling: true,
-                pricing: {
-                    input: 1.10,
-                    output: 4.40,
-                },
-            },
         ],
         imageModels: [
+            {
+                displayName: 'GPT-Image-1',
+                instance: openai.image('gpt-image-1'),
+                pricing: {
+                    input: {
+                        image: 10.00,
+                        text: 5.00,
+                    },
+                    output: 40.00,
+                },
+            },
             {
                 displayName: 'DALL-E 3',
                 instance: openai.image('dall-e-3'),
@@ -243,9 +311,10 @@ It is strongly recommended that you add your credit card information to your Ope
         streaming: false,
         languageModels: [
             {
-                displayName: 'Claude 3.5 Sonnet',
-                instance: anthropic('claude-3-5-sonnet-latest'),
+                displayName: 'Claude 4 Sonnet',
+                instance: anthropic('claude-sonnet-4-20250514'),
                 functionCalling: true,
+                webSearchCost: 0.01,
                 pricing: {
                     input: 3.00,
                     output: 15.00,
@@ -255,9 +324,49 @@ It is strongly recommended that you add your credit card information to your Ope
                 displayName: 'Claude 3.5 Haiku',
                 instance: anthropic('claude-3-5-haiku-20241022'),
                 functionCalling: true,
+                webSearchCost: 0.01,
                 pricing: {
                     input: 0.80,
                     output: 4.00,
+                },
+            },
+            {
+                displayName: 'Claude 4.1 Opus',
+                instance: anthropic('claude-opus-4-1-20250805'),
+                functionCalling: true,
+                webSearchCost: 0.01,
+                pricing: {
+                    input: 15.00,
+                    output: 75.00,
+                },
+            },
+            {
+                displayName: 'Claude 3.7 Sonnet',
+                instance: anthropic('claude-3-7-sonnet-20250219'),
+                functionCalling: true,
+                webSearchCost: 0.01,
+                pricing: {
+                    input: 3.00,
+                    output: 15.00,
+                },
+            },
+            {
+                displayName: 'Claude 3.5 Sonnet',
+                instance: anthropic('claude-3-5-sonnet-latest'),
+                functionCalling: true,
+                webSearchCost: 0.01,
+                pricing: {
+                    input: 3.00,
+                    output: 15.00,
+                },
+            },
+            {
+                displayName: 'Claude 3.5 Sonnet',
+                instance: anthropic('claude-3-5-sonnet-latest'),
+                functionCalling: true,
+                pricing: {
+                    input: 3.00,
+                    output: 15.00,
                 },
             },
             {
@@ -285,15 +394,6 @@ It is strongly recommended that you add your credit card information to your Ope
                 pricing: {
                     input: 0.25,
                     output: 1.25,
-                },
-            },
-            {
-                displayName: 'Claude 3.7 Sonnet',
-                instance: anthropic('claude-3-7-sonnet-latest'),
-                functionCalling: true,
-                pricing: {
-                    input: 3.00,
-                    output: 15.00,
                 },
             },
         ],
@@ -352,6 +452,7 @@ It is strongly recommended that you add your credit card information to your Ope
                 displayName: 'Gemini 2.5 Pro',
                 instance: google('gemini-2.5-pro'),
                 functionCalling: true,
+                webSearchCost: 0.035,
                 pricing: {
                     promptThreshold: 200_000,
                     input: {
@@ -368,6 +469,7 @@ It is strongly recommended that you add your credit card information to your Ope
                 displayName: 'Gemini 2.5 Flash',
                 instance: google('gemini-2.5-flash'),
                 functionCalling: true,
+                webSearchCost: 0.035,
                 pricing: {
                     input: {
                         default: 0.30,
@@ -380,6 +482,7 @@ It is strongly recommended that you add your credit card information to your Ope
                 displayName: 'Gemini 2.5 Flash-Lite Preview',
                 instance: google('gemini-2.5-flash-lite-preview-06-17'),
                 functionCalling: true,
+                webSearchCost: 0.035,
                 pricing: {
                     input: {
                         default: 0.10,
@@ -392,6 +495,7 @@ It is strongly recommended that you add your credit card information to your Ope
                 displayName: 'Gemini 2.0 Flash-Lite',
                 instance: google('gemini-2.0-flash-lite'),
                 functionCalling: true,
+                webSearchCost: 0.035,
                 pricing: {
                     input: 0.075,
                     output: 0.30,
