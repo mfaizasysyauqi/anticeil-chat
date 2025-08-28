@@ -2,16 +2,15 @@ import {
   PiecePropValueSchema,
   Property,
   createAction,
+  DynamicPropsValue,
 } from '@activepieces/pieces-framework';
 import { HttpMethod } from '@activepieces/pieces-common';
 import { drupalAuth } from '../../';
+import { drupal } from '../common/jsonapi';
 import { 
-  fetchEntityTypes, 
-  makeEntityRequest, 
-  DrupalEntityType, 
-  DrupalEntityTypeFields, 
-  DrupalEntityTypeFieldTypeSelectOptions 
-} from '../common/entity-utils';
+  fetchEntityTypesForEditing,
+  buildFieldProperties
+} from '../common/drupal-entities';
 
 type DrupalAuthType = PiecePropValueSchema<typeof drupalAuth>;
 
@@ -19,96 +18,80 @@ export const drupalCreateEntityAction = createAction({
   auth: drupalAuth,
   name: 'drupal-create-entity',
   displayName: 'Create Entity',
-  description: 'Create a new entity (content, user, taxonomy term, etc.) on the Drupal site',
+  description: 'Create a new entity in Drupal with smart field discovery and validation',
   props: {
     entity_type: Property.Dropdown({
       displayName: 'Entity Type',
-      description: 'The entity type and bundle to create.',
+      description: 'Choose the type of content to create.',
       required: true,
       refreshers: [],
-      options: async ({ auth }) => {
-        return await fetchEntityTypes(auth as DrupalAuthType);
-      },
+      options: async ({ auth }) => fetchEntityTypesForEditing(auth as DrupalAuthType),
     }),
-    fields: Property.DynamicProperties({
-      displayName: 'Fields',
+    entity_fields: Property.DynamicProperties({
+      displayName: 'Entity Fields',
+      description: 'Fill in the content fields. Available fields depend on the entity type selected above.',
+      required: false,
       refreshers: ['entity_type'],
-      required: true,
-      props: async ({ entity_type }) => {
-        console.debug('Entity type field input', entity_type);
-        const fields: Record<string, any> = {};
-        const items = entity_type['fields'] as DrupalEntityTypeFields[];
-        items.forEach((field: any) => {
-          if (field.type === 'boolean') {
-            fields[field.key] = Property.Checkbox({
-              displayName: field.label,
-              description: field.description,
-              required: field.required,
-              defaultValue: field.default_value,
-            });
-          } else if (field.type === 'created') {
-            fields[field.key] = Property.DateTime({
-              displayName: field.label,
-              description: field.description,
-              required: field.required,
-              defaultValue: field.default_value,
-            });
-          } else if (field.type === 'text' || field.type === 'text_long' || field.type === 'text_with_summary') {
-            fields[field.key] = Property.LongText({
-              displayName: field.label,
-              description: field.description,
-              required: field.required,
-              defaultValue: field.default_value,
-            });
-          } else if (field.type === 'select') {
-            fields[field.key] = Property.StaticDropdown({
-              displayName: field.label,
-              description: field.description,
-              required: field.required,
-              defaultValue: field.default_value,
-              options: {
-                options: field.options.map((option: DrupalEntityTypeFieldTypeSelectOptions) => ({
-                  label: option.name,
-                  value: option.key,
-                }))},
-            });
-          } else if (field.type === 'comment') {
-            // Ignore this field.
-          } else {
-            fields[field.key] = Property.ShortText({
-              displayName: field.label,
-              description: field.description,
-              required: field.required,
-              defaultValue: field.default_value,
-            });
-          }
-        });
-        console.debug('Fields for this entity type', fields);
-        return fields;
-      },
+      props: async (propsValue) => {
+        const { auth, entity_type } = propsValue;
+        return buildFieldProperties(auth as DrupalAuthType, entity_type, true);
+      }
     }),
   },
   async run({ auth, propsValue }) {
-    const requestBody = {
-      entity_type: propsValue.entity_type.id,
-      fields: propsValue.fields,
-    };
-
-    console.debug('Entity create request', requestBody);
+    const entityInfo = propsValue['entity_type'] as any;
+    const fieldsData = propsValue['entity_fields'] as any;
     
-    const result = await makeEntityRequest<DrupalEntityType>(
-      auth as DrupalAuthType,
-      `/modeler_api/entity/create`,
-      HttpMethod.POST,
-      requestBody
-    );
+    // Extract field values, handling text fields with format correctly
+    const fieldsToCreate: Record<string, any> = {};
+    const processedFormatFields = new Set<string>();
     
-    console.debug('Entity create call completed', result);
-
-    if (result.status === 200 || result.status === 202) {
-      return result.body;
-    } else {
-      throw new Error(`Failed to create entity: ${result.status} - ${JSON.stringify(result.body)}`);
+    for (const [key, value] of Object.entries(fieldsData)) {
+      // Skip empty values and already processed format fields
+      if (value === undefined || value === null || value === '' || processedFormatFields.has(key)) {
+        continue;
+      }
+      
+      // Handle format fields (they should be combined with their text field)
+      if (key.endsWith('_format')) {
+        const textFieldName = key.replace('_format', '');
+        const textValue = fieldsData[textFieldName];
+        
+        if (textValue) {
+          fieldsToCreate[textFieldName] = {
+            value: textValue,
+            format: value
+          };
+          processedFormatFields.add(textFieldName);
+        }
+        processedFormatFields.add(key);
+      }
+      // Handle text fields (check if they have a format)
+      else {
+        const formatKey = `${key}_format`;
+        const formatValue = fieldsData[formatKey];
+        
+        if (formatValue && formatValue !== 'undefined') {
+          fieldsToCreate[key] = {
+            value: value,
+            format: formatValue
+          };
+          processedFormatFields.add(formatKey);
+        } else {
+          fieldsToCreate[key] = value;
+        }
+      }
     }
+    
+    if (Object.keys(fieldsToCreate).length === 0) {
+      throw new Error('At least one field must be provided to create an entity');
+    }
+    
+    return await drupal.createEntity(
+      auth as DrupalAuthType,
+      entityInfo.entity_type,
+      entityInfo.bundle,
+      fieldsToCreate
+    );
   },
 });
