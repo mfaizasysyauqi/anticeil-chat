@@ -9,7 +9,7 @@ import { BikaAuth } from '../../index';
 export const findRecordAction = createAction({
   auth: BikaAuth,
   name: 'bika_find_record',
-  displayName: 'Find a Record by ID',
+  displayName: 'Find a Record',
   description: 'Finds a record in datasheet by ID.',
   props: {
     space_id: BikaCommon.space_id,
