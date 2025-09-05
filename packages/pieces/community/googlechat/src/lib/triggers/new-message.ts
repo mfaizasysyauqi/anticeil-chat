@@ -1,40 +1,73 @@
-
 import { createTrigger, TriggerStrategy } from '@activepieces/pieces-framework';
-import { googleChatApiAuth, pubSubClient } from '../constants';
-
-const MODULE_NAME = `New Message`
-const SUBSCRIPTION_NAME = `ACP ${MODULE_NAME} ${Date.now()}`;
+import { googleChatApiAuth, pubSubClient } from '../common/constants';
+import { OAuth2Client } from 'google-auth-library';
+import { google } from 'googleapis';
+import { projectsDropdown, spacesDropdown } from '../common/props';
+import { googleChatAPIService } from '../common/requests';
 
 export const newMessage = createTrigger({
-    auth: googleChatApiAuth,
-    name: 'newMessage',
-    displayName: 'New Message',
-    description: 'Fires when a new message is received in Google Chat.',
-    props: {},
-    sampleData: {},
-    type: TriggerStrategy.WEBHOOK,
-    async onEnable(context){
-        const options = {
-          pushConfig: {
-            pushEndpoint: context.webhookUrl
-          },
-        };
+  auth: googleChatApiAuth,
+  name: 'newMessage',
+  displayName: 'New Message',
+  description: 'Triggers when a new message is received in Google Chat.',
+  props: {
+    projectId: projectsDropdown(['auth']),
+    spaceId: spacesDropdown({ refreshers: ['auth'] }),
+  },
+  sampleData: {},
+  type: TriggerStrategy.WEBHOOK,
+  async onEnable({ auth, propsValue, webhookUrl, store }) {
+    const { projectId, spaceId } = propsValue;
+    const accessToken = auth.access_token;
 
-        await pubSubClient
-          .topic('acp')
-          .createSubscription(
-            SUBSCRIPTION_NAME,
-            options
-          );
-        
-        console.log(`Subscription created.`);
-    },
-    async onDisable(context){
-         await pubSubClient
-          .subscription(SUBSCRIPTION_NAME)
-          .delete();
-    },
-    async run(context){
-        return [context.payload.body]
-    }
-})
+    const topicName = `acp-topic-${Date.now()}`;
+    const subscriptionName = `acp-sub-${Date.now()}`;
+
+    await googleChatAPIService
+      .cleanupWebhookResources({
+        accessToken,
+        event_type: 'google.workspace.chat.message.v1.created',
+        projectId: projectId as string,
+      })
+      .catch((err) => {
+        console.log('Error cleaning up webhook resources', err);
+      });
+
+    await googleChatAPIService.createPubSubTopic({
+      accessToken,
+      projectId: projectId as string,
+      topicName,
+    });
+
+    await googleChatAPIService.grantTopicPermissions({
+      accessToken,
+      projectId: projectId as string,
+      topicName,
+    });
+
+    const targetResource = `//chat.googleapis.com/${
+      spaceId ? spaceId : 'spaces/-'
+    }`;
+
+    await googleChatAPIService.createWebhookSubscription({
+      accessToken,
+      projectId: projectId as string,
+      topic: topicName,
+      subscriptionName,
+      webhookUrl,
+      eventTypes: ['google.workspace.chat.message.v1.created'],
+      targetResource,
+    });
+  },
+  async onDisable({ auth, propsValue: { projectId }, store }) {},
+  async run(context) {
+    const messageData = JSON.parse(
+      Buffer.from(
+        (context.payload.body as any).message.data,
+        'base64'
+      ).toString('utf-8')
+    );
+
+    return [messageData];
+  },
+});
