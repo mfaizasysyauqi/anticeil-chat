@@ -1,29 +1,90 @@
 import {
   createTrigger,
+  PiecePropValueSchema,
   TriggerStrategy
 } from '@activepieces/pieces-framework';
-import { simplybookAuth, SimplybookAuth, subscribeWebhook } from '../common';
+import {
+  DedupeStrategy,
+  Polling,
+  pollingHelper
+} from '@activepieces/pieces-common';
+import { simplybookAuth, makeJsonRpcCall } from '../common';
+
+const polling: Polling<
+  PiecePropValueSchema<typeof simplybookAuth>,
+  Record<string, never>
+> = {
+  strategy: DedupeStrategy.TIMEBASED,
+  items: async ({ auth, lastFetchEpochMS }) => {
+    const authData = auth;
+
+    // Calculate date range based on last fetch time
+    const now = new Date();
+    const lastFetch = lastFetchEpochMS ? new Date(lastFetchEpochMS) : new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000); // Default: 7 days ago
+    
+    const dateFrom = lastFetch.toISOString().split('T')[0];
+    const dateTo = now.toISOString().split('T')[0];
+
+    // Get new bookings using created_date to track when booking was created
+    const bookings = await makeJsonRpcCall<any[]>(authData, 'getBookings', [
+      {
+        created_date_from: dateFrom,
+        created_date_to: dateTo,
+        booking_type: 'non_cancelled',
+        order: 'record_date'
+      }
+    ]);
+
+    // Handle object with numeric keys format
+    let bookingArray: any[] = [];
+    if (Array.isArray(bookings)) {
+      bookingArray = bookings;
+    } else if (bookings && typeof bookings === 'object') {
+      const keys = Object.keys(bookings);
+      if (keys.length > 0 && keys.every((k) => !isNaN(Number(k)))) {
+        bookingArray = Object.values(bookings);
+      }
+    }
+
+    // Filter bookings that were created after last fetch
+    const filteredBookings = bookingArray.filter((booking) => {
+      if (!booking.record_date) return false;
+      const recordTime = new Date(booking.record_date).getTime();
+      return recordTime > lastFetchEpochMS;
+    });
+
+    // Sort by record_date (most recent first)
+    return filteredBookings
+      .sort((a, b) => {
+        const dateA = new Date(a.record_date || 0).getTime();
+        const dateB = new Date(b.record_date || 0).getTime();
+        return dateB - dateA;
+      })
+      .map((booking) => ({
+        epochMilliSeconds: new Date(booking.record_date).getTime(),
+        data: booking
+      }));
+  }
+};
 
 export const newBooking = createTrigger({
   auth: simplybookAuth,
   name: 'new_booking',
   displayName: 'New Booking',
   description: 'Triggers when a new booking is created in SimplyBook.me',
-  type: TriggerStrategy.WEBHOOK,
+  type: TriggerStrategy.POLLING,
   props: {},
+  async test(context) {
+    return await pollingHelper.test(polling, context);
+  },
   async onEnable(context) {
-    const auth = context.auth as SimplybookAuth;
-    await subscribeWebhook(auth, context.webhookUrl, 'create');
-    await context.store.put('webhook_registered', true);
+    await pollingHelper.onEnable(polling, context);
   },
   async onDisable(context) {
-    // Note: SimplyBook.me doesn't provide an unsubscribe method
-    // The webhook will need to be manually removed from the dashboard if needed
-    await context.store.delete('webhook_registered');
+    await pollingHelper.onDisable(polling, context);
   },
   async run(context) {
-    const body = context.payload.body as any;
-    return [body];
+    return await pollingHelper.poll(polling, context);
   },
   sampleData: {
     id: 123456,
