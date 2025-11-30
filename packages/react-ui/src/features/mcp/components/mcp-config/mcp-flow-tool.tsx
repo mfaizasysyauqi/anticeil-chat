@@ -12,10 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useAuthorization } from '@/hooks/authorization-hooks';
-import {
-  FlowTool as McpFlowToolType,
-  Permission,
-} from '@activepieces/shared';
+import { FlowTool as McpFlowToolType, Permission } from '@activepieces/shared';
 
 type McpFlowToolProps = {
   disabled?: boolean;

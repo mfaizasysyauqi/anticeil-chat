@@ -19,11 +19,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { flowsApi } from '@/features/flows/lib/flows-api';
 import { authenticationSession } from '@/lib/authentication-session';
 import { ToolType, FlowTriggerType } from '@activepieces/shared';
-import type {
-  Tool,
-  McpToolRequest,
-  PopulatedFlow,
-} from '@activepieces/shared';
+import type { Tool, McpToolRequest, PopulatedFlow } from '@activepieces/shared';
 
 import { McpFlowDialogContent } from './mcp-flow-dialog-content';
 

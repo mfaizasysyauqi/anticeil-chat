@@ -23,11 +23,7 @@ import {
 import { stepsHooks } from '@/features/pieces/lib/steps-hooks';
 import { PieceStepMetadataWithSuggestions } from '@/lib/types';
 import { isNil, ToolType } from '@activepieces/shared';
-import type {
-  PieceTool,
-  McpToolRequest,
-  Tool,
-} from '@activepieces/shared';
+import type { PieceTool, McpToolRequest, Tool } from '@activepieces/shared';
 
 import { McpPieceActionsDialog } from './mcp-piece-actions';
 import { McpPiecesContent } from './mcp-pieces-content';
