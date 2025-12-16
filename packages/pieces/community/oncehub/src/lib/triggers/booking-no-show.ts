@@ -85,7 +85,7 @@ export const bookingNoshow = createTrigger({
 
     const response = await makeRequest(api_key, HttpMethod.POST, '/webhooks', {
       url: webhookUrl,
-      name: `Contact Captured Webhook - ${new Date().getTime()}`,
+      name: `Booking No-Show Webhook - ${new Date().getTime()}`,
       events: ['booking.no_show'],
     });
 
