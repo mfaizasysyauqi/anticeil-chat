@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   Sparkles,
   Send,
@@ -51,7 +51,8 @@ import {
   saveStoredSessions,
   getStoredSessions,
   saveStoredGroqConfig,
-  GROQ_MODELS,
+  getAvailableModelsForConfig,
+  getProviderMeta,
   DEFAULT_GROQ_MODEL,
 } from '../services/ai-storage';
 import { useTranslation } from '@/core/i18n';
@@ -273,7 +274,9 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     }
   }, [activeSessionId, latestArtifact]);
 
-  const groqConfig = getStoredGroqConfig();
+  const [groqConfig, setGroqConfig] = useState(() => getStoredGroqConfig());
+  const availableModels = useMemo(() => getAvailableModelsForConfig(groqConfig), [groqConfig]);
+  const activeProviderMeta = getProviderMeta(groqConfig.provider);
   const [selectedModel, setSelectedModel] = useState<string>(() => groqConfig.model || DEFAULT_GROQ_MODEL);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [creditsStatus, setCreditsStatus] = useState<AiCreditsStatus>(() => getAiCreditsStatus());
@@ -293,8 +296,9 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
 
   const handleSelectModel = (modelId: string) => {
     setSelectedModel(modelId);
-    saveStoredGroqConfig(groqConfig.apiKey, modelId);
-    const found = GROQ_MODELS.find((m) => m.id === modelId);
+    saveStoredGroqConfig(groqConfig.apiKey, modelId, groqConfig.provider, groqConfig.baseUrl);
+    setGroqConfig(getStoredGroqConfig());
+    const found = availableModels.find((m) => m.id === modelId);
     toast.success(`Model aktif diubah ke ${found?.name || modelId}`);
   };
 
@@ -840,37 +844,43 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                       title="Ganti Model AI"
                     >
                       <span className="max-w-[70px] sm:max-w-[150px] truncate text-[11px] sm:text-xs">
-                        {GROQ_MODELS.find((m) => m.id === selectedModel)?.name.replace(' Versatile', '').replace(' Instant', '') || selectedModel}
+                        {availableModels.find((m) => m.id === selectedModel)?.name.replace(' Versatile', '').replace(' Instant', '') || selectedModel || activeProviderMeta.shortName}
                       </span>
                       <ChevronDown className="w-3.5 h-3.5 opacity-70 shrink-0" />
                     </button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" side="top" sideOffset={8} className="w-64 p-1.5">
+                  <DropdownMenuContent align="end" side="top" sideOffset={8} className="w-72 p-1.5 max-h-80 overflow-y-auto">
                     <DropdownMenuLabel className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1">
-                      Pilih Mesin AI (Groq LPU)
+                      {activeProviderMeta.name} ({availableModels.length})
                     </DropdownMenuLabel>
-                    {GROQ_MODELS.map((model) => {
-                      const isSelected = model.id === selectedModel;
-                      return (
-                        <DropdownMenuItem
-                          key={model.id}
-                          onClick={() => handleSelectModel(model.id)}
-                          className="flex items-start gap-2 p-2 rounded-lg cursor-pointer"
-                        >
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <span className={cn('text-xs font-semibold', isSelected ? 'text-primary' : 'text-foreground')}>
-                                {model.name}
-                              </span>
+                    {availableModels.length === 0 ? (
+                      <div className="px-2 py-3 text-xs text-muted-foreground">
+                        Belum ada model terverifikasi. Buka Pengaturan Kunci API untuk cek model.
+                      </div>
+                    ) : (
+                      availableModels.map((model) => {
+                        const isSelected = model.id === selectedModel;
+                        return (
+                          <DropdownMenuItem
+                            key={model.id}
+                            onClick={() => handleSelectModel(model.id)}
+                            className="flex items-start gap-2 p-2 rounded-lg cursor-pointer"
+                          >
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className={cn('text-xs font-semibold truncate', isSelected ? 'text-primary' : 'text-foreground')}>
+                                  {model.name}
+                                </span>
+                              </div>
+                              <p className="text-[10px] text-muted-foreground line-clamp-1 mt-0.5">
+                                {model.desc}
+                              </p>
                             </div>
-                            <p className="text-[10px] text-muted-foreground line-clamp-1 mt-0.5">
-                              {model.desc}
-                            </p>
-                          </div>
-                          {isSelected && <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />}
-                        </DropdownMenuItem>
-                      );
-                    })}
+                            {isSelected && <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />}
+                          </DropdownMenuItem>
+                        );
+                      })
+                    )}
                     <DropdownMenuSeparator className="my-1" />
                     <DropdownMenuItem
                       onClick={() => setIsSettingsOpen(true)}
@@ -946,10 +956,15 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     )}
   </div>
 
-  {/* Groq Settings Dialog */}
+  {/* AI Engine Settings Dialog */}
   <GroqSettingsDialog
     isOpen={isSettingsOpen}
     onClose={() => setIsSettingsOpen(false)}
+    onConfigSaved={() => {
+      const updated = getStoredGroqConfig();
+      setGroqConfig(updated);
+      setSelectedModel(updated.model || '');
+    }}
   />
 
   {/* AI Credits Exhausted / Upgrade Modal */}

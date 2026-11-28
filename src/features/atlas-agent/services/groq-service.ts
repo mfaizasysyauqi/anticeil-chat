@@ -4,7 +4,7 @@ import type {
   GroqConfig,
   AiToolCall,
 } from '../types';
-import { ENDPOINTS } from '@/core/config/endpoints';
+import { getProviderMeta } from './ai-storage';
 
 export const GROQ_TOOLS = [
   {
@@ -732,35 +732,123 @@ export async function executeGroqCommand({
   const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user');
   const userPrompt = lastUserMsg?.content || '';
 
-  // If no Groq API Key is configured, use the fast local heuristic parser
-  if (!config.apiKey || !config.apiKey.startsWith('gsk_')) {
-    // Artificial small delay for realistic smooth feel
+  const provider = config.provider || 'groq';
+  const meta = getProviderMeta(provider);
+  const cleanKey = (config.apiKey || '').trim();
+  const cleanBase = (config.baseUrl || meta.defaultBaseUrl).trim().replace(/\/+$/, '');
+
+  // If Groq without key, use local heuristic parser
+  if (provider === 'groq' && (!cleanKey || !cleanKey.startsWith('gsk_'))) {
     await new Promise((r) => setTimeout(r, 450));
     return parseIntentLocally(userPrompt, context);
   }
 
-  // Call Groq API endpoint
+  if (provider !== 'groq' && provider !== 'openai_compatible' && !cleanKey) {
+    return {
+      replyText: `API Key untuk **${meta.name}** belum dikonfigurasi. Silakan buka Pengaturan Kunci API untuk mengisi kunci dan menguji model.`,
+      toolCalls: [],
+    };
+  }
+
   try {
     const systemPrompt = buildSystemPrompt(context);
+    const recentMessages = messages.slice(-6).map((m) => ({
+      role: m.role === 'system' ? 'user' : m.role,
+      content: m.content,
+    }));
+
+    // ── Anthropic / Anthropic-Compatible Messages API ──
+    if (meta.apiFormat === 'anthropic') {
+      const anthropicTools = GROQ_TOOLS.map((tool) => ({
+        name: tool.function.name,
+        description: tool.function.description,
+        input_schema: tool.function.parameters,
+      }));
+
+      const res = await fetch(`${cleanBase}/messages`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': cleanKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true',
+        },
+        body: JSON.stringify({
+          model: config.model || 'claude-3-5-sonnet-latest',
+          max_tokens: 4096,
+          system: systemPrompt,
+          messages: recentMessages,
+          tools: anthropicTools,
+          temperature: config.temperature ?? 0.2,
+        }),
+      });
+
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        return {
+          replyText: errJson?.error?.message || `Gagal menghubungi ${meta.name} (HTTP ${res.status}).`,
+          toolCalls: [],
+        };
+      }
+
+      const data = await res.json();
+      const blocks: any[] = Array.isArray(data?.content) ? data.content : [];
+      const replyParts: string[] = [];
+      const parsedToolCalls: AiToolCall[] = [];
+
+      for (const block of blocks) {
+        if (block?.type === 'text' && block.text) {
+          replyParts.push(block.text);
+        } else if (block?.type === 'tool_use' && block.name) {
+          const args = block.input || {};
+          parsedToolCalls.push({
+            id: block.id || `call_${Date.now()}`,
+            type: 'function',
+            function: {
+              name: block.name,
+              arguments: JSON.stringify(args),
+            },
+            parsedArgs: args,
+            status: 'pending',
+          });
+        }
+      }
+
+      let replyText = replyParts.join('\n').trim();
+      if (!replyText && parsedToolCalls.length > 0) {
+        replyText = 'Saya telah menyiapkan perintah berikut untuk dijalankan:';
+      }
+      return {
+        replyText: replyText || 'Perintah diproses.',
+        toolCalls: parsedToolCalls,
+      };
+    }
+
+    // ── OpenAI-Compatible Chat Completions API (Groq, Gemini, OpenAI, OpenRouter, OpenAI Compat) ──
     const apiMessages = [
       { role: 'system', content: systemPrompt },
-      ...messages.slice(-6).map((m) => ({
-        role: m.role,
-        content: m.content,
-      })),
+      ...recentMessages,
     ];
 
-    let activeModel = config.model || 'openai/gpt-oss-120b';
-    if (activeModel === 'llama-3.3-70b-versatile') {
+    let activeModel = config.model || (provider === 'groq' ? 'openai/gpt-oss-120b' : '');
+    if (provider === 'groq' && activeModel === 'llama-3.3-70b-versatile') {
       activeModel = 'openai/gpt-oss-120b';
     }
 
-    let response = await fetch(ENDPOINTS.GROQ_CHAT_COMPLETIONS, {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (cleanKey) {
+      headers.Authorization = `Bearer ${cleanKey}`;
+    }
+    if (provider === 'openrouter') {
+      headers['HTTP-Referer'] = typeof window !== 'undefined' ? window.location.origin : 'https://app.anticeil.com';
+      headers['X-Title'] = 'Anticeil Atlas Agent';
+    }
+
+    let response = await fetch(`${cleanBase}/chat/completions`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${config.apiKey.trim()}`,
-      },
+      headers,
       body: JSON.stringify({
         model: activeModel,
         messages: apiMessages,
@@ -770,14 +858,10 @@ export async function executeGroqCommand({
       }),
     });
 
-    // If model returned 404, retry with default reliable model
-    if (response.status === 404 && activeModel !== 'openai/gpt-oss-120b') {
-      response = await fetch(ENDPOINTS.GROQ_CHAT_COMPLETIONS, {
+    if (provider === 'groq' && response.status === 404 && activeModel !== 'openai/gpt-oss-120b') {
+      response = await fetch(`${cleanBase}/chat/completions`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.apiKey.trim()}`,
-        },
+        headers,
         body: JSON.stringify({
           model: 'openai/gpt-oss-120b',
           messages: apiMessages,
@@ -790,12 +874,17 @@ export async function executeGroqCommand({
 
     if (!response.ok) {
       const errJson = await response.json().catch(() => ({}));
-      console.warn('Groq API returned error status:', response.status, errJson);
-      // Fallback to local intent parser gracefully if API key expired or quota error
-      const localFallback = parseIntentLocally(userPrompt, context);
+      console.warn(`${meta.name} API returned error status:`, response.status, errJson);
+      if (provider === 'groq') {
+        const localFallback = parseIntentLocally(userPrompt, context);
+        return {
+          replyText: localFallback.replyText,
+          toolCalls: localFallback.toolCalls,
+        };
+      }
       return {
-        replyText: localFallback.replyText,
-        toolCalls: localFallback.toolCalls,
+        replyText: errJson?.error?.message || `Gagal menghubungi ${meta.name} (HTTP ${response.status}).`,
+        toolCalls: [],
       };
     }
 
@@ -834,7 +923,13 @@ export async function executeGroqCommand({
       toolCalls: parsedToolCalls,
     };
   } catch (error) {
-    console.warn('Groq API call failed with network error, using local parser fallback', error);
-    return parseIntentLocally(userPrompt, context);
+    console.warn(`${meta.name} API call failed with network error`, error);
+    if (provider === 'groq') {
+      return parseIntentLocally(userPrompt, context);
+    }
+    return {
+      replyText: `Koneksi jaringan ke ${meta.name} gagal. Periksa Base URL atau koneksi internet Anda.`,
+      toolCalls: [],
+    };
   }
 }

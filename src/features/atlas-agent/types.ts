@@ -79,9 +79,27 @@ export interface AiSession {
   messages: AiMessage[];
 }
 
+export type AiProviderId =
+  | 'groq'
+  | 'gemini'
+  | 'claude'
+  | 'openai'
+  | 'openrouter'
+  | 'openai_compatible'
+  | 'anthropic_compatible';
+
+export interface AiModelOption {
+  id: string;
+  name: string;
+  desc: string;
+  provider?: AiProviderId;
+}
+
 export interface GroqConfig {
+  provider: AiProviderId;
   apiKey: string;
   model: string;
+  baseUrl?: string;
   temperature: number;
 }
 
