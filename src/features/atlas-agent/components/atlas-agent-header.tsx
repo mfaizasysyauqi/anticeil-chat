@@ -157,41 +157,6 @@ export function AtlasAgentHeader({
           </Tooltip>
         )}
 
-        {/* AI Credit Indicator Pill Button */}
-        {creditsStatus && onOpenCreditsDialog && (
-          <Tooltip delayDuration={150}>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={onOpenCreditsDialog}
-                className={cn(
-                  "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer shadow-2xs select-none shrink-0",
-                  creditsStatus.remainingToday === 0
-                    ? "bg-rose-500/10 border-rose-500/30 text-rose-400 hover:bg-rose-500/20 animate-pulse"
-                    : creditsStatus.remainingToday <= 5
-                    ? "bg-amber-500/10 border-amber-500/30 text-amber-400 hover:bg-amber-500/20"
-                    : "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20"
-                )}
-                title={
-                  creditsStatus.isUnlimited
-                    ? t('Kredit AI Tanpa Batas (Royal Enterprise)')
-                    : `${t('Sisa Kredit AI Hari Ini')}: ${creditsStatus.remainingToday}/${creditsStatus.dailyLimit} (${creditsStatus.planName}) - ${t('Klik untuk upgrade paket')}`
-                }
-              >
-                <Zap className="w-3 h-3 shrink-0" />
-                <span className="font-mono text-[10px] sm:text-[11px]">
-                  {creditsStatus.isUnlimited ? 'Unlimited' : `${creditsStatus.remainingToday}/${creditsStatus.dailyLimit}`}
-                </span>
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
-              {creditsStatus.isUnlimited
-                ? t('Kredit AI Tanpa Batas (Royal Enterprise)')
-                : `${t('Sisa Kredit AI Hari Ini')}: ${creditsStatus.remainingToday}/${creditsStatus.dailyLimit} (${creditsStatus.planName})`}
-            </TooltipContent>
-          </Tooltip>
-        )}
-
         {/* Pin / Unpin Conversation Button */}
         {onTogglePin && (
           <Tooltip delayDuration={150}>
@@ -259,6 +224,41 @@ export function AtlasAgentHeader({
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
               {t('Hapus Percakapan')}
+            </TooltipContent>
+          </Tooltip>
+        )}
+
+        {/* AI Credit Indicator Pill Button (Rightmost) */}
+        {creditsStatus && onOpenCreditsDialog && (
+          <Tooltip delayDuration={150}>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={onOpenCreditsDialog}
+                className={cn(
+                  "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer shadow-2xs select-none shrink-0",
+                  creditsStatus.remainingToday === 0
+                    ? "bg-rose-500/10 border-rose-500/30 text-rose-400 hover:bg-rose-500/20 animate-pulse"
+                    : creditsStatus.remainingToday <= 5
+                    ? "bg-amber-500/10 border-amber-500/30 text-amber-400 hover:bg-amber-500/20"
+                    : "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20"
+                )}
+                title={
+                  creditsStatus.isUnlimited
+                    ? t('Kredit AI Tanpa Batas (Royal Enterprise)')
+                    : `${t('Sisa Kredit AI Hari Ini')}: ${creditsStatus.remainingToday}/${creditsStatus.dailyLimit} (${creditsStatus.planName}) - ${t('Klik untuk upgrade paket')}`
+                }
+              >
+                <Zap className="w-3 h-3 shrink-0" />
+                <span className="font-mono text-[10px] sm:text-[11px]">
+                  {creditsStatus.isUnlimited ? 'Unlimited' : `${creditsStatus.remainingToday}/${creditsStatus.dailyLimit}`}
+                </span>
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
+              {creditsStatus.isUnlimited
+                ? t('Kredit AI Tanpa Batas (Royal Enterprise)')
+                : `${t('Sisa Kredit AI Hari Ini')}: ${creditsStatus.remainingToday}/${creditsStatus.dailyLimit} (${creditsStatus.planName})`}
             </TooltipContent>
           </Tooltip>
         )}

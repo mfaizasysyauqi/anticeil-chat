@@ -360,6 +360,11 @@ export function CallStage({
         onToggleScreenShare={handleToggleScreenShare}
         onOpenInvite={() => setIsInviteVoiceOpen(true)}
         onOpenAppLauncher={() => setIsAppLauncherOpen(true)}
+        isAppLauncherOpen={isAppLauncherOpen}
+        onAppLauncherOpenChange={setIsAppLauncherOpen}
+        onLaunchApp={handleLaunchApp}
+        onStopActivity={handleStopActivity}
+        activeColony={activeColony}
         onCopyCallLink={handleCopyCallLink}
         onEndCall={onEndCall}
         onTogglePiP={onTogglePiP}

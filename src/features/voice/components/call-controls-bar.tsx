@@ -36,6 +36,8 @@ import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { toast } from 'sonner';
 import { DiscordAppDefinition } from '../data/voice-activities';
 import { VOICE_BOTTOM_BAR_STYLES } from '../constants';
+import { AppsActivityPopover } from '@/features/apps/components/apps-activity-popover';
+import type { Colony } from '@/chat/chat-types';
 
 const SOUNDBOARD_EFFECTS = [
   { id: 'airhorn', name: 'Airhorn', emoji: '📢', desc: 'Hype horn' },
@@ -158,6 +160,11 @@ export interface CallControlsBarProps {
   onToggleScreenShare: () => void;
   onOpenInvite: () => void;
   onOpenAppLauncher: () => void;
+  isAppLauncherOpen?: boolean;
+  onAppLauncherOpenChange?: (open: boolean) => void;
+  onLaunchApp?: (appId: string) => void;
+  onStopActivity?: () => void;
+  activeColony?: Colony | null;
   onCopyCallLink?: () => void;
   onEndCall: () => void;
   onTogglePiP: () => void;
@@ -182,6 +189,11 @@ export function CallControlsBar({
   onToggleScreenShare,
   onOpenInvite,
   onOpenAppLauncher,
+  isAppLauncherOpen = false,
+  onAppLauncherOpenChange,
+  onLaunchApp,
+  onStopActivity,
+  activeColony,
   onCopyCallLink,
   onEndCall,
   onTogglePiP,
@@ -461,13 +473,25 @@ export function CallControlsBar({
             </Tooltip>
           </TooltipProvider>
 
-          {/* Activities Button (Desktop only: hidden md:flex) */}
-          <TooltipProvider delayDuration={150}>
-            <Tooltip>
-              <TooltipTrigger asChild>
+          {/* Activities Button (Desktop only: hidden md:flex, reusable Discord-style Popover) */}
+          {onAppLauncherOpenChange && onLaunchApp ? (
+            <AppsActivityPopover
+              open={isAppLauncherOpen}
+              onOpenChange={onAppLauncherOpenChange}
+              onLaunchActivity={onLaunchApp}
+              activeAppId={activeAppId}
+              onStopActivity={onStopActivity}
+              activeColony={activeColony}
+              side="top"
+              align="center"
+              trigger={
                 <button
                   type="button"
-                  onClick={onOpenAppLauncher}
+                  title={
+                    activeAppId !== null
+                      ? `Aktivitas Aktif (${currentActiveApp?.title}) - Menu`
+                      : 'Mulai Aktivitas (Apps & Games)'
+                  }
                   className={cn(
                     'h-9 w-10 items-center justify-center rounded-lg transition-colors cursor-pointer relative hidden md:flex',
                     activeAppId !== null
@@ -480,14 +504,36 @@ export function CallControlsBar({
                     <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary ring-2 ring-card" />
                   )}
                 </button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="text-xs font-semibold">
-                {activeAppId !== null
-                  ? `Aktivitas Aktif (${currentActiveApp?.title}) - Menu`
-                  : 'Mulai Aktivitas (Apps & Games)'}
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+              }
+            />
+          ) : (
+            <TooltipProvider delayDuration={150}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={onOpenAppLauncher}
+                    className={cn(
+                      'h-9 w-10 items-center justify-center rounded-lg transition-colors cursor-pointer relative hidden md:flex',
+                      activeAppId !== null
+                        ? 'bg-primary/20 text-primary hover:bg-primary/30'
+                        : 'text-foreground hover:bg-muted/60',
+                    )}
+                  >
+                    <Shapes className="w-5 h-5" />
+                    {activeAppId !== null && (
+                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary ring-2 ring-card" />
+                    )}
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="text-xs font-semibold">
+                  {activeAppId !== null
+                    ? `Aktivitas Aktif (${currentActiveApp?.title}) - Menu`
+                    : 'Mulai Aktivitas (Apps & Games)'}
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          )}
 
           {/* Soundboard Popover */}
           <Popover open={isSoundboardOpen} onOpenChange={setIsSoundboardOpen}>
