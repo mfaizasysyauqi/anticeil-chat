@@ -7,8 +7,6 @@ import {
   MoreHorizontal,
   Users,
   ShieldCheck,
-  ChevronLeft,
-  ChevronRight,
   Check,
   Gamepad2,
   Globe,
@@ -99,7 +97,6 @@ export function AppDetailView({
 
   const [currentApp, setCurrentApp] = useState<VoiceAppDefinition>(app);
   const canEdit = isAuthorizedAdmin || Boolean(currentApp.isCustom);
-  const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const [isCopied, setIsCopied] = useState(false);
 
   // Edit Metadata Dialog State (Fullstack Database)
@@ -163,13 +160,6 @@ export function AppDetailView({
   const colonyCountLabel = t('{{count}} Colony', { count: displayColonyCount });
 
   const AppIcon = resolveValidAppIcon(currentApp);
-  const screenshots =
-    currentApp.screenshots && currentApp.screenshots.length > 0
-      ? currentApp.screenshots
-      : [
-          currentApp.bannerImage ||
-            'https://images.unsplash.com/photo-1611162616475-46b635cb6868?auto=format&fit=crop&w=1200&q=80',
-        ];
 
   const categoryLabel = getAppCategoryLabel(currentApp.category, t);
 
@@ -219,14 +209,6 @@ export function AppDetailView({
         setTimeout(() => setIsCopied(false), 2000);
       });
     }
-  };
-
-  const nextSlide = () => {
-    setCurrentSlideIndex((prev) => (prev + 1) % screenshots.length);
-  };
-
-  const prevSlide = () => {
-    setCurrentSlideIndex((prev) => (prev - 1 + screenshots.length) % screenshots.length);
   };
 
   const handleSaveEdit = async () => {
@@ -501,67 +483,8 @@ export function AppDetailView({
 
           {/* ── 2-Column Content Layout (Responsive: 1-col on mobile/tablet, 2-col on desktop) ── */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 pt-1">
-            {/* Left Column: Media Carousel + Overview + Permissions + You Might Like */}
+            {/* Left Column: Overview + Permissions + You Might Like */}
             <div className="lg:col-span-2 space-y-6 sm:space-y-8 min-w-0">
-              {/* Media Carousel / Screenshot Preview */}
-              {screenshots.length > 0 && (
-                <div className="space-y-3">
-                  <div className="relative w-full aspect-video rounded-xl overflow-hidden border border-border bg-black/60 shadow-md group">
-                    <img
-                      src={screenshots[currentSlideIndex]}
-                      alt={`${currentApp.title} Preview ${currentSlideIndex + 1}`}
-                      onError={(e) => {
-                        const target = e.currentTarget;
-                        if (currentApp.bannerImage && target.src !== currentApp.bannerImage) {
-                          target.src = currentApp.bannerImage;
-                        }
-                      }}
-                      className="w-full h-full object-cover transition-all duration-300"
-                    />
-
-                    {/* Carousel Nav Buttons */}
-                    {screenshots.length > 1 && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={prevSlide}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 size-9 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-xs cursor-pointer"
-                          aria-label="Previous Slide"
-                        >
-                          <ChevronLeft className="w-5 h-5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={nextSlide}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 size-9 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-xs cursor-pointer"
-                          aria-label="Next Slide"
-                        >
-                          <ChevronRight className="w-5 h-5" />
-                        </button>
-                      </>
-                    )}
-                  </div>
-
-                  {/* Carousel Pagination Dots */}
-                  {screenshots.length > 1 && (
-                    <div className="flex items-center justify-center gap-1.5 pt-1">
-                      {screenshots.map((_, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setCurrentSlideIndex(idx)}
-                          className={cn(
-                            'h-2 rounded-full transition-all cursor-pointer',
-                            idx === currentSlideIndex ? 'w-6 bg-primary' : 'w-2 bg-muted-foreground/30 hover:bg-muted-foreground/60'
-                          )}
-                          aria-label={`Slide ${idx + 1}`}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
               {/* Section: Overview */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
