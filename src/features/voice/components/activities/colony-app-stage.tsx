@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { ColonyChannel, Colony } from '@/chat/chat-types';
 import { toast } from 'sonner';
@@ -129,7 +130,8 @@ export function ColonyAppStage({
   }
 
   return (
-    <div className="w-full h-full flex flex-col bg-background text-foreground select-none overflow-y-auto custom-scrollbar p-4 sm:p-6 rounded-none border-0">
+    <ScrollArea className="w-full h-full bg-background text-foreground select-none rounded-none border-0">
+      <div className="flex flex-col p-4 sm:p-6">
       {/* Top Banner */}
       <div className="flex items-center justify-between pb-4 border-b border-border/60 shrink-0">
         <div className="flex items-center gap-3">
@@ -203,15 +205,18 @@ export function ColonyAppStage({
             </span>
           </div>
 
-          <div className="flex-1 overflow-y-auto custom-scrollbar space-y-1.5 font-mono text-[11px] text-muted-foreground p-1">
-            {logs.map((log, i) => (
-              <div key={i} className="leading-relaxed break-words">
-                {log}
-              </div>
-            ))}
-          </div>
+          <ScrollArea className="flex-1 min-h-0">
+            <div className="space-y-1.5 font-mono text-[11px] text-muted-foreground p-1">
+              {logs.map((log, i) => (
+                <div key={i} className="leading-relaxed break-words">
+                  {log}
+                </div>
+              ))}
+            </div>
+          </ScrollArea>
         </div>
       </div>
-    </div>
+      </div>
+    </ScrollArea>
   );
 }

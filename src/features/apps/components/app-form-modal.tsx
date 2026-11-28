@@ -2,6 +2,7 @@ import React from 'react';
 import { Code2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Dialog,
   DialogContent,
@@ -123,7 +124,9 @@ export function AppFormModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={onSubmit} className="space-y-4 pt-2 max-h-[72vh] overflow-y-auto pr-1">
+        <form onSubmit={onSubmit} className="space-y-4 pt-2">
+          <ScrollArea className="max-h-[65vh] pr-3">
+            <div className="space-y-4 pb-1">
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-foreground">{t('Nama Aplikasi')}</label>
             <Input
@@ -231,6 +234,8 @@ export function AppFormModal({
               className="bg-background text-xs"
             />
           </div>
+            </div>
+          </ScrollArea>
 
           <DialogFooter className="pt-2 gap-2">
             <Button type="button" variant="outline" size="sm" onClick={onClose} className="cursor-pointer">

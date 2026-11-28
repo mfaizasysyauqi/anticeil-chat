@@ -801,7 +801,8 @@ export function AppDetailView({
               </DialogTitle>
             </DialogHeader>
 
-            <div className="space-y-4 py-2 max-h-[70vh] overflow-y-auto pr-1">
+            <ScrollArea className="max-h-[70vh] pr-3">
+              <div className="space-y-4 py-2">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-muted-foreground block">{t('Judul Aplikasi')}</label>
                 <Input
@@ -916,6 +917,7 @@ export function AppDetailView({
                 />
               </div>
             </div>
+            </ScrollArea>
 
             <DialogFooter className="gap-2 sm:gap-0 pt-2 border-t border-border/50">
               <Button
