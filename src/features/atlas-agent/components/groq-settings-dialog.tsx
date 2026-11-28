@@ -9,6 +9,13 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Sparkles, Key, Cpu, ExternalLink, CheckCircle2, AlertCircle, Globe, Server } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
@@ -114,31 +121,24 @@ export function GroqSettingsDialog({
 
         <ScrollArea className="max-h-[65vh] pr-2">
           <div className="space-y-4 py-2">
-            {/* Provider Selector */}
+            {/* Provider Selector (Dropdown) */}
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                 <Server className="w-3.5 h-3.5 text-primary" />
                 {t('Provider AI')}
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-                {AI_PROVIDERS.map((p) => {
-                  const active = provider === p.id;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => handleSelectProvider(p.id)}
-                      className={`px-2.5 py-2 rounded-lg border text-left text-xs font-semibold transition-all cursor-pointer truncate ${
-                        active
-                          ? 'border-primary bg-primary/15 text-primary ring-1 ring-primary/40'
-                          : 'border-border/60 bg-card/60 text-muted-foreground hover:text-foreground hover:bg-card'
-                      }`}
-                    >
+              <Select value={provider} onValueChange={(v) => handleSelectProvider(v as AiProviderId)}>
+                <SelectTrigger className="w-full h-9 text-xs bg-card border-border">
+                  <SelectValue placeholder={t('Pilih Provider AI')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {AI_PROVIDERS.map((p) => (
+                    <SelectItem key={p.id} value={p.id} className="text-xs">
                       {p.name}
-                    </button>
-                  );
-                })}
-              </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {/* Base URL (always shown for Compatible, editable for custom proxies) */}
@@ -216,29 +216,18 @@ export function GroqSettingsDialog({
                   {t('Belum ada model yang terverifikasi untuk provider ini. Masukkan API Key lalu klik "Uji Koneksi & Cek Model" untuk menampilkan model yang berhasil.')}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-2">
-                  {verifiedModels.map((m) => (
-                    <div
-                      key={m.id}
-                      onClick={() => setModel(m.id)}
-                      className={`p-2.5 rounded-lg border text-left cursor-pointer transition-all ${
-                        model === m.id
-                          ? 'border-primary bg-primary/10 ring-1 ring-primary'
-                          : 'border-border/60 hover:bg-card/60'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-foreground truncate">{m.name}</span>
-                        {model === m.id && (
-                          <span className="text-[10px] bg-primary/20 text-primary font-bold px-1.5 py-0.5 rounded shrink-0">
-                            {t('Dipilih')}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[11px] text-muted-foreground mt-0.5 truncate">{m.id}</p>
-                    </div>
-                  ))}
-                </div>
+                <Select value={model} onValueChange={setModel}>
+                  <SelectTrigger className="w-full h-9 text-xs bg-card border-border">
+                    <SelectValue placeholder={t('Pilih Model AI')} />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-64">
+                    {verifiedModels.map((m) => (
+                      <SelectItem key={m.id} value={m.id} className="text-xs">
+                        {m.name} {m.name !== m.id ? `(${m.id})` : ''}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               )}
             </div>
 
