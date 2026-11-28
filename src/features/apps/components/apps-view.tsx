@@ -744,13 +744,17 @@ export function AppsView({
         {/* Category Tabs: 100% DRY TopBarTabButton */}
         <div className="flex-1 min-w-0 flex items-center gap-1 shrink-0 overflow-x-auto scrollbar-none touch-pan-x">
           {CATEGORY_TABS.map((tab) => (
-            <TopBarTabButton
-              key={tab.id}
-              active={activeCategory === tab.id}
-              onClick={() => setActiveCategory(tab.id)}
-            >
-              {t(tab.label)}
-            </TopBarTabButton>
+            <React.Fragment key={tab.id}>
+              {tab.id === 'my-apps' && (
+                <span className="h-4 w-px bg-border mx-1 shrink-0" aria-hidden="true" />
+              )}
+              <TopBarTabButton
+                active={activeCategory === tab.id}
+                onClick={() => setActiveCategory(tab.id)}
+              >
+                {t(tab.label)}
+              </TopBarTabButton>
+            </React.Fragment>
           ))}
         </div>
 
