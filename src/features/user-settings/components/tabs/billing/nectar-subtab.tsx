@@ -170,7 +170,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             <div className="flex items-start justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base sm:text-lg font-black tracking-wide text-yellow-400">POLLEN 🌼</h3>
+                  <h3 className="text-base sm:text-lg font-black tracking-wide text-yellow-400">POLLEN</h3>
                   <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-yellow-500/15 text-yellow-400 border border-yellow-500/30">
                     BASIC
                   </span>
@@ -243,7 +243,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             <div className="flex items-start justify-between pt-1">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base sm:text-lg font-black tracking-wide text-amber-400">NECTAR 🍯</h3>
+                  <h3 className="text-base sm:text-lg font-black tracking-wide text-amber-400">NECTAR</h3>
                 </div>
                 <div className="mt-1">
                   <span className="text-lg sm:text-xl font-black text-foreground">IDR 85,000</span>
@@ -334,7 +334,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             <div className="flex items-start justify-between pt-1">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base sm:text-lg font-black tracking-wide text-amber-400">ROYAL 👑</h3>
+                  <h3 className="text-base sm:text-lg font-black tracking-wide text-amber-400">ROYAL</h3>
                 </div>
                 <div className="mt-1">
                   <span className="text-lg sm:text-xl font-black text-foreground">IDR 499,000</span>
