@@ -109,8 +109,8 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
           <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-purple-500/20 rounded-full blur-2xl" />
         </div>
 
-        {/* Mascot decoration (z-30 & overflow-visible so antennas never clip) */}
-        <div className="hidden md:block absolute right-6 -bottom-1 h-48 sm:h-52 w-auto pointer-events-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.35)] z-30">
+        {/* Mascot decoration sized cleanly inside banner so antennas never clip */}
+        <div className="hidden md:block absolute right-14 bottom-1 h-32 sm:h-36 w-auto pointer-events-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.35)] z-20">
           <img
             src="/atlas-nectar.png"
             alt="Atlas Mascot"
