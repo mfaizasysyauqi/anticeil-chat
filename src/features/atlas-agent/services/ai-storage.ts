@@ -1,16 +1,16 @@
-import type { AiModelOption, AiProviderId, AiSession, GroqConfig } from '../types';
+import type { AiEngineConfig, AiModelOption, AiProviderId, AiSession } from '../types';
 
 const STORAGE_KEY_SESSIONS = 'anticeil_ai_sessions_v1';
 const STORAGE_KEY_ACTIVE_SESSION = 'anticeil_active_ai_session_id';
 const STORAGE_KEY_GROQ_KEY = 'anticeil_groq_api_key';
-const STORAGE_KEY_GROQ_MODEL = 'anticeil_groq_model';
+const STORAGE_KEY_AI_MODEL = 'anticeil_groq_model';
 const STORAGE_KEY_AI_PROVIDER = 'anticeil_ai_provider_v1';
 const STORAGE_KEY_AI_BASE_URL = 'anticeil_ai_base_url_v1';
 const STORAGE_KEY_AI_VERIFIED_MODELS = 'anticeil_ai_verified_models_v1';
 const STORAGE_KEY_AI_PROVIDER_KEYS = 'anticeil_ai_provider_keys_v1';
 
 export const DEFAULT_GROQ_API_KEY = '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';
-export const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-120b';
+export const DEFAULT_AI_MODEL = 'openai/gpt-oss-120b';
 
 export interface AiProviderMeta {
   id: AiProviderId;
@@ -19,6 +19,7 @@ export interface AiProviderMeta {
   apiFormat: 'openai' | 'anthropic';
   defaultBaseUrl: string;
   requiresBaseUrl?: boolean;
+  keyOptional?: boolean;
   keyPlaceholder: string;
   docsUrl: string;
   docsLabel: string;
@@ -76,13 +77,198 @@ export const AI_PROVIDERS: AiProviderMeta[] = [
     docsLabel: 'openrouter.ai',
   },
   {
+    id: 'grok',
+    name: 'xAI Grok',
+    shortName: 'Grok',
+    apiFormat: 'openai',
+    defaultBaseUrl: 'https://api.x.ai/v1',
+    keyPlaceholder: 'xai-...',
+    docsUrl: 'https://console.x.ai/',
+    docsLabel: 'console.x.ai',
+  },
+  {
+    id: 'deepseek',
+    name: 'DeepSeek',
+    shortName: 'DeepSeek',
+    apiFormat: 'openai',
+    defaultBaseUrl: 'https://api.deepseek.com/v1',
+    keyPlaceholder: 'sk-...',
+    docsUrl: 'https://platform.deepseek.com/api_keys',
+    docsLabel: 'platform.deepseek.com',
+  },
+  {
+    id: 'kimi',
+    name: 'Kimi (Moonshot AI)',
+    shortName: 'Kimi',
+    apiFormat: 'openai',
+    defaultBaseUrl: 'https://api.moonshot.ai/v1',
+    keyPlaceholder: 'sk-...',
+    docsUrl: 'https://platform.moonshot.ai/console/api-keys',
+    docsLabel: 'platform.moonshot.ai',
+  },
+  {
+    id: 'zai',
+    name: 'Z.ai (Zhipu GLM)',
+    shortName: 'Z.ai',
+    apiFormat: 'openai',
+    defaultBaseUrl: 'https://api.z.ai/api/paas/v4',
+    keyPlaceholder: '...',
+    docsUrl: 'https://z.ai/manage-apikey/apikey-list',
+    docsLabel: 'z.ai',
+  },
+  {
+    id: 'mistral',
+    name: 'Mistral AI',
+    shortName: 'Mistral',
+    apiFormat: 'openai',
+    defaultBaseUrl: 'https://api.mistral.ai/v1',
+    keyPlaceholder: '...',
+    docsUrl: 'https://console.mistral.ai/api-keys/',
+    docsLabel: 'console.mistral.ai',
+  },
+  {
+    id: 'qwen',
+    name: 'Qwen (Alibaba DashScope)',
+    shortName: 'Qwen',
+    apiFormat: 'openai',
+    defaultBaseUrl: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1',
+    keyPlaceholder: 'sk-...',
+    docsUrl: 'https://bailian.console.alibabacloud.com/',
+    docsLabel: 'dashscope.aliyun',
+  },
+  {
+    id: 'minimax',
+    name: 'MiniMax',
+    shortName: 'MiniMax',
+    apiFormat: 'openai',
+    defaultBaseUrl: 'https://api.minimax.io/v1',
+    keyPlaceholder: '...',
+    docsUrl: 'https://www.minimax.io/platform',
+    docsLabel: 'minimax.io',
+  },
+  {
+    id: 'perplexity',
+    name: 'Perplexity (Sonar)',
+    shortName: 'Perplexity',
+    apiFormat: 'openai',
+    defaultBaseUrl: 'https://api.perplexity.ai',
+    keyPlaceholder: 'pplx-...',
+    docsUrl: 'https://www.perplexity.ai/settings/api',
+    docsLabel: 'perplexity.ai',
+  },
+  {
+    id: 'together',
+    name: 'Together AI',
+    shortName: 'Together',
+    apiFormat: 'openai',
+    defaultBaseUrl: 'https://api.together.xyz/v1',
+    keyPlaceholder: '...',
+    docsUrl: 'https://api.together.xyz/settings/api-keys',
+    docsLabel: 'api.together.xyz',
+  },
+  {
+    id: 'fireworks',
+    name: 'Fireworks AI',
+    shortName: 'Fireworks',
+    apiFormat: 'openai',
+    defaultBaseUrl: 'https://api.fireworks.ai/inference/v1',
+    keyPlaceholder: 'fw_...',
+    docsUrl: 'https://fireworks.ai/account/api-keys',
+    docsLabel: 'fireworks.ai',
+  },
+  {
+    id: 'cerebras',
+    name: 'Cerebras',
+    shortName: 'Cerebras',
+    apiFormat: 'openai',
+    defaultBaseUrl: 'https://api.cerebras.ai/v1',
+    keyPlaceholder: 'csk-...',
+    docsUrl: 'https://cloud.cerebras.ai/',
+    docsLabel: 'cloud.cerebras.ai',
+  },
+  {
+    id: 'sambanova',
+    name: 'SambaNova',
+    shortName: 'SambaNova',
+    apiFormat: 'openai',
+    defaultBaseUrl: 'https://api.sambanova.ai/v1',
+    keyPlaceholder: '...',
+    docsUrl: 'https://cloud.sambanova.ai/apis',
+    docsLabel: 'cloud.sambanova.ai',
+  },
+  {
+    id: 'nvidia',
+    name: 'NVIDIA NIM',
+    shortName: 'NVIDIA',
+    apiFormat: 'openai',
+    defaultBaseUrl: 'https://integrate.api.nvidia.com/v1',
+    keyPlaceholder: 'nvapi-...',
+    docsUrl: 'https://build.nvidia.com/',
+    docsLabel: 'build.nvidia.com',
+  },
+  {
+    id: 'cohere',
+    name: 'Cohere',
+    shortName: 'Cohere',
+    apiFormat: 'openai',
+    defaultBaseUrl: 'https://api.cohere.ai/compatibility/v1',
+    keyPlaceholder: '...',
+    docsUrl: 'https://dashboard.cohere.com/api-keys',
+    docsLabel: 'dashboard.cohere.com',
+  },
+  {
+    id: 'github',
+    name: 'GitHub Models',
+    shortName: 'GitHub',
+    apiFormat: 'openai',
+    defaultBaseUrl: 'https://models.inference.ai.azure.com',
+    keyPlaceholder: 'ghp_... / github_pat_...',
+    docsUrl: 'https://github.com/marketplace/models',
+    docsLabel: 'github.com/models',
+  },
+  {
+    id: 'huggingface',
+    name: 'Hugging Face Router',
+    shortName: 'HuggingFace',
+    apiFormat: 'openai',
+    defaultBaseUrl: 'https://router.huggingface.co/v1',
+    keyPlaceholder: 'hf_...',
+    docsUrl: 'https://huggingface.co/settings/tokens',
+    docsLabel: 'huggingface.co',
+  },
+  {
+    id: 'ollama',
+    name: 'Ollama (Local)',
+    shortName: 'Ollama',
+    apiFormat: 'openai',
+    defaultBaseUrl: 'http://localhost:11434/v1',
+    requiresBaseUrl: true,
+    keyOptional: true,
+    keyPlaceholder: 'ollama (opsional)',
+    docsUrl: 'https://ollama.com/library',
+    docsLabel: 'ollama.com',
+  },
+  {
+    id: 'lmstudio',
+    name: 'LM Studio (Local)',
+    shortName: 'LM Studio',
+    apiFormat: 'openai',
+    defaultBaseUrl: 'http://localhost:1234/v1',
+    requiresBaseUrl: true,
+    keyOptional: true,
+    keyPlaceholder: 'lm-studio (opsional)',
+    docsUrl: 'https://lmstudio.ai/',
+    docsLabel: 'lmstudio.ai',
+  },
+  {
     id: 'openai_compatible',
     name: 'OpenAI Compatible',
     shortName: 'OpenAI Compat',
     apiFormat: 'openai',
-    defaultBaseUrl: 'http://localhost:11434/v1',
+    defaultBaseUrl: 'https://api.openai.com/v1',
     requiresBaseUrl: true,
-    keyPlaceholder: 'sk-... / optional',
+    keyOptional: true,
+    keyPlaceholder: 'sk-... / opsional',
     docsUrl: 'https://platform.openai.com/docs/api-reference',
     docsLabel: 'OpenAI Spec',
   },
@@ -104,9 +290,6 @@ export const GROQ_DEFAULT_VERIFIED_MODELS: AiModelOption[] = [
   { id: 'openai/gpt-oss-20b', name: 'GPT-OSS 20B (Groq)', desc: 'Kecepatan inferensi super cepat (< 200ms)', provider: 'groq' },
   { id: 'qwen/qwen3.8-27b', name: 'Qwen 3.8 27B', desc: 'Model multilingual tangguh untuk instruksi percakapan', provider: 'groq' },
 ];
-
-// Kept for backward compatibility
-export const GROQ_MODELS: AiModelOption[] = GROQ_DEFAULT_VERIFIED_MODELS;
 
 export function getProviderMeta(provider: AiProviderId): AiProviderMeta {
   return AI_PROVIDERS.find((p) => p.id === provider) || AI_PROVIDERS[0];
@@ -168,13 +351,20 @@ export function saveVerifiedModelsForProvider(provider: AiProviderId, models: Ai
   } catch {}
 }
 
-export function getAvailableModelsForConfig(config?: GroqConfig): AiModelOption[] {
-  const active = config || getStoredGroqConfig();
+export function getAvailableModelsForConfig(config?: AiEngineConfig): AiModelOption[] {
+  const active = config || getStoredAiConfig();
   return getVerifiedModelsForProvider(active.provider);
 }
 
 const NON_CHAT_MODEL_PATTERN =
-  /(whisper|tts|dall-e|embedding|moderation|imagen|veo|aqa|babbage|davinci|audio|realtime|transcribe|speech|guard|sora)/i;
+  /(whisper|tts|dall-e|embedding|moderation|imagen|veo|aqa|babbage|davinci|audio|realtime|transcribe|speech|guard|sora|rerank|embed)/i;
+
+const PERPLEXITY_MODELS: AiModelOption[] = [
+  { id: 'sonar-pro', name: 'Sonar Pro', desc: 'Perplexity • Terverifikasi aktif', provider: 'perplexity' },
+  { id: 'sonar', name: 'Sonar', desc: 'Perplexity • Terverifikasi aktif', provider: 'perplexity' },
+  { id: 'sonar-reasoning-pro', name: 'Sonar Reasoning Pro', desc: 'Perplexity • Terverifikasi aktif', provider: 'perplexity' },
+  { id: 'sonar-deep-research', name: 'Sonar Deep Research', desc: 'Perplexity • Terverifikasi aktif', provider: 'perplexity' },
+];
 
 export async function verifyAndFilterProviderModels(
   provider: AiProviderId,
@@ -185,7 +375,7 @@ export async function verifyAndFilterProviderModels(
   const cleanKey = apiKey.trim();
   const cleanBase = (baseUrl || meta.defaultBaseUrl).trim().replace(/\/+$/, '');
 
-  if (!cleanKey && provider !== 'openai_compatible') {
+  if (!cleanKey && !meta.keyOptional) {
     saveVerifiedModelsForProvider(provider, []);
     return { ok: false, models: [], message: 'Masukkan API Key terlebih dahulu.' };
   }
@@ -203,6 +393,34 @@ export async function verifyAndFilterProviderModels(
       headers['anthropic-dangerous-direct-browser-access'] = 'true';
     } else if (cleanKey) {
       headers.Authorization = `Bearer ${cleanKey}`;
+    }
+
+    // Perplexity does not expose GET /models; verify via minimal chat completion probe
+    if (provider === 'perplexity') {
+      const probe = await fetch(`${cleanBase}/chat/completions`, {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'sonar',
+          messages: [{ role: 'user', content: 'ping' }],
+          max_tokens: 1,
+        }),
+      });
+      if (!probe.ok) {
+        const errData = await probe.json().catch(() => ({}));
+        saveVerifiedModelsForProvider(provider, []);
+        return {
+          ok: false,
+          models: [],
+          message: errData?.error?.message || `Gagal memverifikasi ${meta.name} (HTTP ${probe.status}).`,
+        };
+      }
+      saveVerifiedModelsForProvider(provider, PERPLEXITY_MODELS);
+      return {
+        ok: true,
+        models: PERPLEXITY_MODELS,
+        message: `Koneksi berhasil! ${PERPLEXITY_MODELS.length} model ${meta.shortName} aktif dan siap digunakan.`,
+      };
     }
 
     const res = await fetch(`${cleanBase}/models`, { headers });
@@ -223,6 +441,8 @@ export async function verifyAndFilterProviderModels(
       ? data.data
       : Array.isArray(data?.models)
       ? data.models
+      : Array.isArray(data)
+      ? data
       : [];
 
     const filtered: AiModelOption[] = rawList
@@ -238,7 +458,7 @@ export async function verifyAndFilterProviderModels(
         };
       })
       .filter((m) => m.id && !NON_CHAT_MODEL_PATTERN.test(m.id))
-      .slice(0, 60);
+      .slice(0, 80);
 
     if (filtered.length === 0) {
       saveVerifiedModelsForProvider(provider, []);
@@ -274,7 +494,7 @@ export function getStoredSessions(): AiSession[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    const cleaned = parsed
+    return parsed
       .filter((s: any) => s && s.id)
       .map((s: any): AiSession => ({
         id: String(s.id),
@@ -288,7 +508,6 @@ export function getStoredSessions(): AiSession[] {
         (s: AiSession) =>
           !(s.title === 'Pusat Perintah Utama' && (!s.messages || s.messages.length === 0)),
       );
-    return cleaned;
   } catch (err) {
     console.warn('Failed to parse AI sessions from localStorage', err);
     return [];
@@ -332,9 +551,9 @@ export function setActiveSessionId(id: string | null): void {
   }
 }
 
-export function getStoredGroqConfig(): GroqConfig {
+export function getStoredAiConfig(): AiEngineConfig {
   let provider: AiProviderId = 'groq';
-  let storedModel = DEFAULT_GROQ_MODEL;
+  let storedModel = DEFAULT_AI_MODEL;
   let storedBaseUrl = '';
 
   if (typeof window !== 'undefined') {
@@ -342,11 +561,11 @@ export function getStoredGroqConfig(): GroqConfig {
     if (savedProvider && AI_PROVIDERS.some((p) => p.id === savedProvider)) {
       provider = savedProvider;
     }
-    storedModel = localStorage.getItem(STORAGE_KEY_GROQ_MODEL) || '';
+    storedModel = localStorage.getItem(STORAGE_KEY_AI_MODEL) || '';
     storedBaseUrl = localStorage.getItem(STORAGE_KEY_AI_BASE_URL) || '';
 
     if (provider === 'groq' && !storedModel) {
-      storedModel = DEFAULT_GROQ_MODEL;
+      storedModel = DEFAULT_AI_MODEL;
     }
   }
 
@@ -356,23 +575,23 @@ export function getStoredGroqConfig(): GroqConfig {
   return {
     provider,
     apiKey,
-    model: storedModel || (provider === 'groq' ? DEFAULT_GROQ_MODEL : ''),
+    model: storedModel || (provider === 'groq' ? DEFAULT_AI_MODEL : ''),
     baseUrl: storedBaseUrl || meta.defaultBaseUrl,
     temperature: 0.2,
   };
 }
 
-export function saveStoredGroqConfig(
+export function saveStoredAiConfig(
   apiKey: string,
   model: string,
   provider?: AiProviderId,
   baseUrl?: string,
 ): void {
   if (typeof window === 'undefined') return;
-  const activeProvider = provider || getStoredGroqConfig().provider;
+  const activeProvider = provider || getStoredAiConfig().provider;
   localStorage.setItem(STORAGE_KEY_AI_PROVIDER, activeProvider);
   saveStoredProviderKey(activeProvider, apiKey);
-  localStorage.setItem(STORAGE_KEY_GROQ_MODEL, model.trim());
+  localStorage.setItem(STORAGE_KEY_AI_MODEL, model.trim());
   if (baseUrl !== undefined) {
     localStorage.setItem(STORAGE_KEY_AI_BASE_URL, baseUrl.trim());
   }

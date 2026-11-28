@@ -1,7 +1,7 @@
 export * from './types';
 export * from './api/atlas-agent-api';
 export * from './services/ai-storage';
-export * from './services/groq-service';
+export * from './services/atlas-agent-service';
 export * from './hooks/use-atlas-agent';
 export * from './context/atlas-agent-context';
 export * from './components/atlas-agent-sidebar';
@@ -10,7 +10,7 @@ export * from './components/atlas-agent-header';
 export * from './components/artifact-viewer';
 export * from './components/artifact-card';
 export * from './components/ai-prompt-card';
-export * from './components/groq-settings-dialog';
+export * from './components/ai-settings-dialog';
 export * from './components/ai-credits-dialog';
 export * from './services/ai-credits-service';
 export * from './utils/artifact-parser';

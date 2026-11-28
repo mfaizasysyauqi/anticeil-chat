@@ -1,12 +1,12 @@
 import type {
   AiMessage,
   AiSystemContext,
-  GroqConfig,
+  AiEngineConfig,
   AiToolCall,
 } from '../types';
 import { getProviderMeta } from './ai-storage';
 
-export const GROQ_TOOLS = [
+export const ATLAS_AGENT_TOOLS = [
   {
     type: 'function',
     function: {
@@ -720,14 +720,14 @@ Apa yang ingin Anda lakukan sekarang?`,
   };
 }
 
-export async function executeGroqCommand({
+export async function executeAtlasAgentCommand({
   messages,
   context,
   config,
 }: {
   messages: AiMessage[];
   context: AiSystemContext;
-  config: GroqConfig;
+  config: AiEngineConfig;
 }): Promise<{ replyText: string; toolCalls: AiToolCall[] }> {
   const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user');
   const userPrompt = lastUserMsg?.content || '';
@@ -759,7 +759,7 @@ export async function executeGroqCommand({
 
     // ── Anthropic / Anthropic-Compatible Messages API ──
     if (meta.apiFormat === 'anthropic') {
-      const anthropicTools = GROQ_TOOLS.map((tool) => ({
+      const anthropicTools = ATLAS_AGENT_TOOLS.map((tool) => ({
         name: tool.function.name,
         description: tool.function.description,
         input_schema: tool.function.parameters,
@@ -852,7 +852,7 @@ export async function executeGroqCommand({
       body: JSON.stringify({
         model: activeModel,
         messages: apiMessages,
-        tools: GROQ_TOOLS,
+        tools: ATLAS_AGENT_TOOLS,
         tool_choice: 'auto',
         temperature: config.temperature ?? 0.2,
       }),
@@ -865,7 +865,7 @@ export async function executeGroqCommand({
         body: JSON.stringify({
           model: 'openai/gpt-oss-120b',
           messages: apiMessages,
-          tools: GROQ_TOOLS,
+          tools: ATLAS_AGENT_TOOLS,
           tool_choice: 'auto',
           temperature: config.temperature ?? 0.2,
         }),

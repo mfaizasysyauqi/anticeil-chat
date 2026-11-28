@@ -26,8 +26,8 @@ import { DIRECTORY_APPS } from '@/features/colony-settings/components/tabs/direc
 import { notificationsApi } from '@/features/notifications/api/notifications-api';
 import { giftsApi } from '@/features/billing/api/gifts-api';
 import { loadMidtransSnap } from '@/features/billing/api/subscriptions-api';
-import { executeGroqCommand } from '@/features/atlas-agent/services/groq-service';
-import { getStoredGroqConfig } from '@/features/atlas-agent/services/ai-storage';
+import { executeAtlasAgentCommand } from '@/features/atlas-agent/services/atlas-agent-service';
+import { getStoredAiConfig } from '@/features/atlas-agent/services/ai-storage';
 import type { AiSystemContext } from '@/features/atlas-agent/types';
 
 function getBotSlashResponse(commandText: string, botName: string): string {
@@ -428,8 +428,8 @@ export function useMessageActions({
               } : undefined,
             };
 
-            const groqConfig = getStoredGroqConfig();
-            const result = await executeGroqCommand({
+            const aiConfig = getStoredAiConfig();
+            const result = await executeAtlasAgentCommand({
               messages: [
                 {
                   id: `user_prompt_${Date.now()}`,
@@ -439,7 +439,7 @@ export function useMessageActions({
                 },
               ],
               context: aiContext,
-              config: groqConfig,
+              config: aiConfig,
             });
 
             const replyContent = result.replyText || 'Halo! Saya Atlas Agent, asisten pintar Anticeil. Ada yang bisa saya bantu?';

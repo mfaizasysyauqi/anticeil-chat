@@ -85,6 +85,24 @@ export type AiProviderId =
   | 'claude'
   | 'openai'
   | 'openrouter'
+  | 'grok'
+  | 'deepseek'
+  | 'kimi'
+  | 'zai'
+  | 'mistral'
+  | 'qwen'
+  | 'minimax'
+  | 'perplexity'
+  | 'together'
+  | 'fireworks'
+  | 'cerebras'
+  | 'sambanova'
+  | 'nvidia'
+  | 'cohere'
+  | 'github'
+  | 'huggingface'
+  | 'ollama'
+  | 'lmstudio'
   | 'openai_compatible'
   | 'anthropic_compatible';
 
@@ -95,7 +113,7 @@ export interface AiModelOption {
   provider?: AiProviderId;
 }
 
-export interface GroqConfig {
+export interface AiEngineConfig {
   provider: AiProviderId;
   apiKey: string;
   model: string;

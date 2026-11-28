@@ -24,26 +24,26 @@ import {
   AI_PROVIDERS,
   DEFAULT_GROQ_API_KEY,
   getProviderMeta,
-  getStoredGroqConfig,
+  getStoredAiConfig,
   getStoredProviderKey,
   getVerifiedModelsForProvider,
-  saveStoredGroqConfig,
+  saveStoredAiConfig,
   verifyAndFilterProviderModels,
 } from '../services/ai-storage';
 
-export interface GroqSettingsDialogProps {
+export interface AiSettingsDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onConfigSaved?: () => void;
 }
 
-export function GroqSettingsDialog({
+export function AiSettingsDialog({
   isOpen,
   onClose,
   onConfigSaved,
-}: GroqSettingsDialogProps) {
+}: AiSettingsDialogProps) {
   const { t } = useTranslation();
-  const currentConfig = getStoredGroqConfig();
+  const currentConfig = getStoredAiConfig();
 
   const [provider, setProvider] = useState<AiProviderId>(currentConfig.provider || 'groq');
   const [apiKey, setApiKey] = useState(currentConfig.apiKey);
@@ -96,7 +96,7 @@ export function GroqSettingsDialog({
       return;
     }
     const chosenModel = verifiedModels.some((m) => m.id === model) ? model : verifiedModels[0].id;
-    saveStoredGroqConfig(apiKey, chosenModel, provider, baseUrl);
+    saveStoredAiConfig(apiKey, chosenModel, provider, baseUrl);
     toast.success(t('Konfigurasi Mesin AI berhasil disimpan!'));
     onConfigSaved?.();
     onClose();

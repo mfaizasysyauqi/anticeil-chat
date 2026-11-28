@@ -47,17 +47,17 @@ import type {
   SendColonyChannelMessageArgs,
 } from '../types';
 import {
-  getStoredGroqConfig,
+  getStoredAiConfig,
   saveStoredSessions,
   getStoredSessions,
-  saveStoredGroqConfig,
+  saveStoredAiConfig,
   getAvailableModelsForConfig,
   getProviderMeta,
-  DEFAULT_GROQ_MODEL,
+  DEFAULT_AI_MODEL,
 } from '../services/ai-storage';
 import { useTranslation } from '@/core/i18n';
-import { executeGroqCommand } from '../services/groq-service';
-import { GroqSettingsDialog } from './groq-settings-dialog';
+import { executeAtlasAgentCommand } from '../services/atlas-agent-service';
+import { AiSettingsDialog } from './ai-settings-dialog';
 import { AiCreditsDialog } from './ai-credits-dialog';
 import {
   getAiCreditsStatus,
@@ -274,10 +274,10 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     }
   }, [activeSessionId, latestArtifact]);
 
-  const [groqConfig, setGroqConfig] = useState(() => getStoredGroqConfig());
-  const availableModels = useMemo(() => getAvailableModelsForConfig(groqConfig), [groqConfig]);
-  const activeProviderMeta = getProviderMeta(groqConfig.provider);
-  const [selectedModel, setSelectedModel] = useState<string>(() => groqConfig.model || DEFAULT_GROQ_MODEL);
+  const [aiConfig, setAiConfig] = useState(() => getStoredAiConfig());
+  const availableModels = useMemo(() => getAvailableModelsForConfig(aiConfig), [aiConfig]);
+  const activeProviderMeta = getProviderMeta(aiConfig.provider);
+  const [selectedModel, setSelectedModel] = useState<string>(() => aiConfig.model || DEFAULT_AI_MODEL);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [creditsStatus, setCreditsStatus] = useState<AiCreditsStatus>(() => getAiCreditsStatus());
   const [isCreditsDialogOpen, setIsCreditsDialogOpen] = useState(false);
@@ -296,8 +296,8 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
 
   const handleSelectModel = (modelId: string) => {
     setSelectedModel(modelId);
-    saveStoredGroqConfig(groqConfig.apiKey, modelId, groqConfig.provider, groqConfig.baseUrl);
-    setGroqConfig(getStoredGroqConfig());
+    saveStoredAiConfig(aiConfig.apiKey, modelId, aiConfig.provider, aiConfig.baseUrl);
+    setAiConfig(getStoredAiConfig());
     const found = availableModels.find((m) => m.id === modelId);
     toast.success(`Model aktif diubah ke ${found?.name || modelId}`);
   };
@@ -428,11 +428,11 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
 
     try {
       const currentConfig = {
-        ...groqConfig,
+        ...aiConfig,
         model: selectedModel,
       };
 
-      const response = await executeGroqCommand({
+      const response = await executeAtlasAgentCommand({
         messages: updatedMessages,
         context: systemContext,
         config: currentConfig,
@@ -957,12 +957,12 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   </div>
 
   {/* AI Engine Settings Dialog */}
-  <GroqSettingsDialog
+  <AiSettingsDialog
     isOpen={isSettingsOpen}
     onClose={() => setIsSettingsOpen(false)}
     onConfigSaved={() => {
-      const updated = getStoredGroqConfig();
-      setGroqConfig(updated);
+      const updated = getStoredAiConfig();
+      setAiConfig(updated);
       setSelectedModel(updated.model || '');
     }}
   />
