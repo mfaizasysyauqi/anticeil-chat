@@ -62,13 +62,7 @@ import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { InboxPopover } from '@/features/inbox';
 import { useTranslation } from '@/core/i18n';
 import { uploadMediaToR2 } from '@/lib/upload';
-
-function getCategoryLabel(category: string | undefined, t: (key: string) => string) {
-  if (category === 'productivity') return t('Utilitas & Produktivitas');
-  if (category === 'game') return t('Game');
-  if (category === 'entertainment') return t('Hiburan');
-  return category ? t(category) : t('Utilitas & Produktivitas');
-}
+import { ActivityCard } from './activity-card';
 
 export interface AppsViewProps {
   channels: ColonyChannel[];
@@ -132,89 +126,6 @@ const MY_APPS_STORAGE_KEY = 'anticeil_my_custom_apps';
 const RECENT_APPS_STORAGE_KEY = 'anticeil_recent_apps';
 const MAX_RECENT_APPS = 10;
 const DEFAULT_RECENT_IDS = ['watch-together', 'tradingview', 'chess', 'whiteboard', 'screenshare'];
-
-function ActivityCard({
-  app,
-  onOpenDetail,
-}: {
-  app: VoiceAppDefinition;
-  onOpenDetail: (app: VoiceAppDefinition) => void;
-}) {
-  const { t } = useTranslation();
-  const AppIcon = app.icon || Gamepad2;
-
-  const categoryLabel = getCategoryLabel(app.category, t);
-
-  return (
-    <div
-      key={app.id}
-      onClick={() => onOpenDetail(app)}
-      className="rounded-2xl border border-border/70 bg-card hover:border-primary/50 hover:shadow-xl transition-all duration-200 flex flex-col overflow-hidden shadow-xs group cursor-pointer"
-    >
-      {/* Banner / Cover Artwork (Aspect 16:9 TikTok Style) */}
-      <div className="relative aspect-[16/9] w-full overflow-hidden bg-zinc-900 shrink-0">
-        {app.bannerImage ? (
-          <img
-            src={app.bannerImage}
-            alt={app.title}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-            loading="lazy"
-          />
-        ) : (
-          <div
-            className={cn(
-              'w-full h-full flex items-center justify-center bg-gradient-to-br transition-all group-hover:scale-105',
-              app.bannerGradient || 'from-zinc-800 to-zinc-950'
-            )}
-          >
-            <AppIcon className="w-10 h-10 text-white/30" />
-          </div>
-        )}
-
-        {/* Ambient Gradient Overlay for depth & TikTok text readability */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 via-45% to-transparent pointer-events-none z-10" />
-
-        {/* App Title Over Banner (Bottom-Left, TikTok style) */}
-        <div className="absolute inset-x-0 bottom-0 z-20 px-2.5 sm:px-4 pb-2 sm:pb-2.5 flex items-end justify-between gap-2 pointer-events-none">
-          <div className="min-w-0 flex-1 pr-10 sm:pr-14 drop-shadow-md">
-            <h4 className="text-xs sm:text-base font-black text-white group-hover:text-primary transition-colors truncate tracking-tight drop-shadow-sm">
-              {app.title}
-            </h4>
-          </div>
-        </div>
-      </div>
-
-      {/* Overlapping App Icon on the Right (TikTok Style) */}
-      <div className="relative z-20 -mt-5 sm:-mt-7 mr-2.5 sm:mr-4 ml-auto flex items-center justify-end pointer-events-none">
-        <div
-          className={cn(
-            'size-9 sm:size-12 rounded-lg sm:rounded-2xl flex items-center justify-center shadow-xl shrink-0 border-2 sm:border-[3px] border-card group-hover:scale-105 transition-transform overflow-hidden',
-            app.logoUrl ? 'bg-card p-0' : 'p-1.5 sm:p-2',
-            !app.logoUrl && (app.iconBg || 'bg-primary'),
-            !app.logoUrl && (app.iconColor || 'text-white')
-          )}
-        >
-          {app.logoUrl ? (
-            <img src={app.logoUrl} alt={app.title} className="w-full h-full object-cover" />
-          ) : (
-            <AppIcon className="w-full h-full object-contain" />
-          )}
-        </div>
-      </div>
-
-      {/* Body Content below banner (Category & Description) */}
-      <div className="px-2.5 sm:px-4 -mt-3 sm:-mt-4 pt-0 pb-3 sm:pb-4 flex-1 flex flex-col justify-start">
-        <span className="text-[10px] sm:text-xs text-muted-foreground/80 font-medium capitalize">
-          {categoryLabel}
-        </span>
-
-        <p className="text-[10px] sm:text-xs text-muted-foreground line-clamp-2 leading-relaxed mt-0.5 sm:mt-1">
-          {app.description}
-        </p>
-      </div>
-    </div>
-  );
-}
 
 export function AppsView({
   channels,
@@ -1035,102 +946,32 @@ export function AppsView({
                 }
               />
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className={SURFACE_STYLES.CARD_GRID}>
                 {filteredApps.map((app: any) => {
-                  const AppIcon = app.icon || Sparkles;
                   const isPublic = app.visibility === 'public';
-                  const isVerified = Boolean(app.isVerified);
-
                   return (
-                    <div
+                    <ActivityCard
                       key={app.id}
-                      className="rounded-2xl border border-border/80 bg-card overflow-hidden flex flex-col justify-between hover:border-primary/50 transition-all shadow-xs"
-                    >
-                      {app.bannerImage && (
-                        <div
-                          onClick={() => handleOpenDetail(app)}
-                          className="h-24 w-full bg-zinc-900 overflow-hidden cursor-pointer relative"
-                        >
-                          <img src={app.bannerImage} alt={app.title} className="w-full h-full object-cover" />
-                          <div className="absolute inset-0 bg-gradient-to-t from-card/80 to-transparent" />
-                        </div>
-                      )}
-                      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
-                        <div className="space-y-3">
-                          <div className="flex items-start justify-between gap-2">
-                            <div
-                              onClick={() => handleOpenDetail(app)}
-                              className="flex items-center gap-3 min-w-0 cursor-pointer group"
-                            >
-                              <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 overflow-hidden">
-                                {app.logoUrl ? (
-                                  <img src={app.logoUrl} alt={app.title} className="w-full h-full object-cover" />
-                                ) : (
-                                  <AppIcon className="w-5 h-5" />
-                                )}
-                              </div>
-                              <div className="min-w-0">
-                                <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors truncate">
-                                  {app.title}
-                                </h3>
-                                <span className="text-[10px] text-muted-foreground font-semibold">
-                                  {getCategoryLabel(app.category, t)}
-                                </span>
-                              </div>
-                            </div>
-
-                            <div className="flex flex-col items-end gap-1 shrink-0">
-                              <Badge
-                                variant="outline"
-                                className={cn(
-                                  'text-[10px] font-semibold gap-1',
-                                  isPublic
-                                    ? 'bg-blue-500/10 text-blue-400 border-blue-500/20'
-                                    : 'bg-amber-500/10 text-amber-500 border-amber-500/20'
-                                )}
-                              >
-                                {isPublic ? <Globe className="w-2.5 h-2.5" /> : <Lock className="w-2.5 h-2.5" />}
-                                <span>{isPublic ? t('Public') : t('Private')}</span>
-                              </Badge>
-                              {isVerified ? (
-                                <Badge variant="outline" className="text-[9px] bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
-                                  {t('Verified')}
-                                </Badge>
-                              ) : (
-                                <Badge variant="outline" className="text-[9px] bg-zinc-800 text-zinc-400 border-zinc-700">
-                                  {t('Menunggu Kurasi')}
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-
-                          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-                            {app.description}
-                          </p>
-
-                          {app.launchUrl && (
-                            <div className="text-[11px] font-mono text-muted-foreground/80 bg-muted/40 px-2 py-1 rounded truncate flex items-center gap-1.5">
-                              <ExternalLink className="w-3 h-3 shrink-0 text-primary" />
-                              <span className="truncate">{app.launchUrl}</span>
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5">
+                      app={app}
+                      onOpenDetail={handleOpenDetail}
+                      showStatusBadges
+                      showLaunchUrl
+                      footer={
+                        <>
+                          <div className="flex items-center gap-1">
                             <Button
                               size="sm"
                               onClick={() => handleLaunchStandalone(app)}
-                              className="h-8 px-3 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 cursor-pointer"
+                              className="h-7 px-2.5 text-[11px] font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1 cursor-pointer"
                             >
-                              <Play className="w-3.5 h-3.5" />
+                              <Play className="w-3 h-3" />
                               <span>{t('Uji Coba')}</span>
                             </Button>
                             <Button
                               size="sm"
                               variant="outline"
                               onClick={() => handleOpenSendToChannel(app)}
-                              className="h-8 px-3 text-xs font-medium cursor-pointer"
+                              className="h-7 px-2.5 text-[11px] font-medium cursor-pointer"
                             >
                               <span>{t('Kirim')}</span>
                             </Button>
@@ -1141,7 +982,7 @@ export function AppsView({
                               size="sm"
                               variant="ghost"
                               onClick={() => openEditModal(app)}
-                              className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+                              className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
                               title={t('Edit Aplikasi')}
                             >
                               <Pencil className="w-3.5 h-3.5" />
@@ -1150,7 +991,7 @@ export function AppsView({
                               size="sm"
                               variant="ghost"
                               onClick={() => handleToggleVisibility(app.id)}
-                              className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+                              className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
                               title={isPublic ? t('Ubah ke Private') : t('Ubah ke Public')}
                             >
                               {isPublic ? <Lock className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
@@ -1159,15 +1000,15 @@ export function AppsView({
                               size="sm"
                               variant="ghost"
                               onClick={() => handleDeleteCustomApp(app.id)}
-                              className="h-8 px-2 text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 cursor-pointer"
+                              className="h-7 w-7 p-0 text-red-400 hover:text-red-300 hover:bg-red-500/10 cursor-pointer"
                               title={t('Hapus')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </Button>
                           </div>
-                        </div>
-                      </div>
-                    </div>
+                        </>
+                      }
+                    />
                   );
                 })}
               </div>

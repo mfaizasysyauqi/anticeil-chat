@@ -49,6 +49,7 @@ import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
 import { appsApi } from '../api/apps-api';
 import { useTranslation } from '@/core/i18n';
 import { uploadMediaToR2 } from '@/lib/upload';
+import { getAppCategoryLabel } from './activity-card';
 
 export interface AppDetailViewProps {
   app: VoiceAppDefinition;
@@ -170,12 +171,7 @@ export function AppDetailView({
             'https://images.unsplash.com/photo-1611162616475-46b635cb6868?auto=format&fit=crop&w=1200&q=80',
         ];
 
-  const categoryLabel =
-    currentApp.category === 'productivity'
-      ? t('Utilitas & Produktivitas')
-      : currentApp.category === 'game'
-      ? t('Game')
-      : t('Hiburan');
+  const categoryLabel = getAppCategoryLabel(currentApp.category, t);
 
   const appLinks = useMemo(() => {
     const items: { label: string; url: string; icon: React.ElementType }[] = [];
