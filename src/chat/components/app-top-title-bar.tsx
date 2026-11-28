@@ -261,7 +261,7 @@ export function AppTopTitleBar({
     if (onOpenDocs) {
       onOpenDocs();
     } else {
-      window.open('https://anticeil.com/docs', '_blank', 'noopener,noreferrer');
+      window.open('https://docs.anticeil.com/docs/chat/overview', '_blank', 'noopener,noreferrer');
     }
   };
 
