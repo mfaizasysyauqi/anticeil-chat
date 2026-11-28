@@ -1,9 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
+import { useTranslation } from '@/core/i18n';
 import type { CallLogItem } from '../types';
 import { callsApi } from '../api/calls-api';
 
 export function useCallLogs(initialData: CallLogItem[] = []) {
+  const { t } = useTranslation();
   const [calls, setCalls] = useState<CallLogItem[]>(initialData);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -56,7 +58,7 @@ export function useCallLogs(initialData: CallLogItem[] = []) {
     setCalls((prev) => prev.filter((c) => c.id !== id));
     try {
       await callsApi.deleteCallLog(id);
-      toast.success('Riwayat panggilan dihapus.');
+      toast.success(t('Riwayat panggilan dihapus.'));
     } catch {
       // Ignored
     }

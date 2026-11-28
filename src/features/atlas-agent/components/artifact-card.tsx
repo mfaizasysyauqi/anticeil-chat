@@ -59,11 +59,11 @@ export function ArtifactCard({ artifact, onClick, isActive }: ArtifactCardProps)
         'group my-2 flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer select-none shadow-sm',
         isActive
           ? 'bg-primary/10 border-primary shadow-primary/10 ring-1 ring-primary/40'
-          : 'bg-[#18191c] hover:bg-[#1e1f22] border-white/10 hover:border-primary/40'
+          : 'bg-card hover:bg-muted/60 border-border hover:border-primary/40'
       )}
     >
       <div className="flex items-center gap-3 min-w-0 pr-3">
-        <div className="w-10 h-10 rounded-lg bg-black/40 border border-white/5 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+        <div className="w-10 h-10 rounded-lg bg-muted/60 border border-border flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
           {getIcon()}
         </div>
         <div className="flex flex-col min-w-0">
@@ -71,7 +71,7 @@ export function ArtifactCard({ artifact, onClick, isActive }: ArtifactCardProps)
             <span className="font-semibold text-xs text-foreground truncate max-w-[240px] sm:max-w-[340px]">
               {artifact.title || 'Untitled Artifact'}
             </span>
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider bg-white/5 text-muted-foreground border border-white/10 shrink-0">
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider bg-muted text-muted-foreground border border-border shrink-0">
               {getTypeLabel()}
             </span>
           </div>

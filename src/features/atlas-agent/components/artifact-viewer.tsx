@@ -180,16 +180,16 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
   return (
     <div
       className={cn(
-        'flex flex-col h-full bg-[#111214] text-foreground select-none overflow-hidden',
+        'flex flex-col h-full bg-background text-foreground select-none overflow-hidden',
         isFullscreen ? 'fixed inset-0 z-50' : 'relative',
         className
       )}
     >
       {/* 1. Artifact Top Navigation Bar */}
-      <div className={cn("h-12 border-b border-white/10 flex items-center justify-between shrink-0 bg-[#16171a] gap-2", LAYOUT_PAGE_SPACING.HORIZONTAL)}>
+      <div className={cn("h-12 border-b border-border flex items-center justify-between shrink-0 bg-card gap-2", LAYOUT_PAGE_SPACING.HORIZONTAL)}>
         {/* Left: Icon, Title & Type */}
         <div className="flex items-center gap-2.5 min-w-0 pr-2">
-          <div className="w-6 h-6 rounded-md bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+          <div className="w-6 h-6 rounded-md bg-muted border border-border flex items-center justify-center shrink-0">
             {type.includes('html') ? (
               <Globe className="w-3.5 h-3.5 text-blue-400" />
             ) : type.includes('svg') ? (
@@ -205,14 +205,14 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
           <span className="font-semibold text-xs truncate text-foreground max-w-[160px] sm:max-w-[240px]">
             {artifact.title || 'Artifact'}
           </span>
-          <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-white/5 text-muted-foreground border border-white/10 shrink-0">
+          <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-muted text-muted-foreground border border-border shrink-0">
             .{fileExtension}
           </span>
         </div>
 
         {/* Center: Segmented Preview / Code Switch */}
         {canPreview && (
-          <div className="flex items-center bg-[#0d0e10] p-0.5 rounded-lg border border-white/10 shrink-0">
+          <div className="flex items-center bg-muted/60 p-0.5 rounded-lg border border-border shrink-0">
             <button
               type="button"
               onClick={() => setViewMode('code')}

@@ -36,6 +36,7 @@ import { assignmentsApi } from '@/features/assignments/api/assignments-api';
 import { KanbanCardDialog } from './kanban-card-dialog';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { toast } from 'sonner';
+import { useTranslation } from '@/core/i18n';
 
 export interface KanbanChannelViewProps {
   activeChannel: ColonyChannel;
@@ -63,6 +64,7 @@ export function KanbanChannelView({
   horizontalPadding = CHANNEL_HORIZONTAL_PADDING,
   onCardsUpdate,
 }: KanbanChannelViewProps) {
+  const { t } = useTranslation();
   const [cards, setCards] = useState<KanbanCard[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -154,7 +156,7 @@ export function KanbanChannelView({
         completedAt: completedAt || null,
       });
     } catch {
-      toast.error('Gagal memperbarui status kartu di database.');
+      toast.error(t('Gagal memperbarui status kartu di database.'));
       fetchCards(); // Rollback on error
     }
   };
@@ -167,9 +169,9 @@ export function KanbanChannelView({
 
     try {
       await assignmentsApi.deleteAssignment(cardId);
-      toast.success('Kartu tugas berhasil dihapus dari database');
+      toast.success(t('Kartu tugas berhasil dihapus dari database'));
     } catch {
-      toast.error('Gagal menghapus kartu dari database.');
+      toast.error(t('Gagal menghapus kartu dari database.'));
       setCards(previous);
       onCardsUpdate?.(previous);
     }
@@ -217,9 +219,9 @@ export function KanbanChannelView({
       setCards(updated);
       onCardsUpdate?.(updated);
       setIsAddCardOpen(false);
-      toast.success('Kartu tugas berhasil disimpan ke database! 🎉');
+      toast.success(t('Kartu tugas berhasil disimpan ke database! 🎉'));
     } catch (err) {
-      toast.error('Gagal menyimpan kartu ke database.');
+      toast.error(t('Gagal menyimpan kartu ke database.'));
     } finally {
       setIsSubmitting(false);
     }

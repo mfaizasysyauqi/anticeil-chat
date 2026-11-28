@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { subscriptionsApi, loadMidtransSnap, DEFAULT_MIDTRANS_CLIENT_KEY } from '@/features/billing/api/subscriptions-api';
+import { SendGiftDialog } from '@/features/gifts';
 
 export interface NectarSubtabProps {
   theme?: any;
@@ -31,6 +32,7 @@ export type NitroSubtabProps = NectarSubtabProps;
 export function NectarSubtab({ theme }: NectarSubtabProps) {
   const { t } = useTranslation();
   const [subscribing, setSubscribing] = useState<string | null>(null);
+  const [isGiftDialogOpen, setIsGiftDialogOpen] = useState(false);
 
   const handleSubscribe = async (plan: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise') => {
     setSubscribing(plan);
@@ -148,11 +150,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             <Button
               size="default"
               variant="outline"
-              onClick={() =>
-                toast.info(
-                  t('Pilih kontak atau colony untuk mengirimkan Gift Nectar.'),
-                )
-              }
+              onClick={() => setIsGiftDialogOpen(true)}
               className="bg-white/10 hover:bg-white/20 text-white border-white/30 font-bold text-xs sm:text-sm h-9 px-5 rounded-xl backdrop-blur-sm cursor-pointer flex items-center gap-2"
             >
               <Gift className="w-4 h-4 text-pink-300" />
@@ -313,9 +311,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             <Button
               variant="outline"
               size="sm"
-              onClick={() =>
-                toast.info(t('Pilih penerima untuk Gift Nectar Full.'))
-              }
+              onClick={() => setIsGiftDialogOpen(true)}
               className="w-full text-xs font-semibold h-8 rounded-xl border-border text-muted-foreground hover:text-foreground cursor-pointer"
             >
               {t('Gift Nectar')}
@@ -497,19 +493,28 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
         <Button
           size="sm"
           variant="outline"
-          onClick={() =>
-            toast.info(
-              t(
-                'Pilih teman dari daftar kontak untuk mengirimkan Gift Nectar.',
-              ),
-            )
-          }
+          onClick={() => setIsGiftDialogOpen(true)}
           className="border-border hover:bg-muted font-bold text-xs h-9 px-4 rounded-xl cursor-pointer flex items-center gap-1.5 text-foreground shrink-0"
         >
           <Gift className="w-3.5 h-3.5 text-pink-500" />
           <span>{t('Gift Nectar')}</span>
         </Button>
       </div>
+
+      <SendGiftDialog
+        open={isGiftDialogOpen}
+        onOpenChange={setIsGiftDialogOpen}
+        onSendGift={(tier) => {
+          setIsGiftDialogOpen(false);
+          const mappedPlan =
+            tier === 'pollen' || tier === 'nitro_basic'
+              ? 'nectar_basic'
+              : tier === 'royal'
+              ? 'royal_enterprise'
+              : 'nectar_boost';
+          handleSubscribe(mappedPlan);
+        }}
+      />
     </div>
   );
 }

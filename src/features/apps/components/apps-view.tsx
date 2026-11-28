@@ -20,7 +20,6 @@ import {
   CheckCircle2,
   HelpCircle,
   Pencil,
-  Upload,
   MoreVertical,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -71,6 +70,7 @@ import { InboxPopover } from '@/features/inbox';
 import { useTranslation } from '@/core/i18n';
 import { uploadMediaToR2 } from '@/lib/upload';
 import { ActivityCard, resolveValidAppIcon } from './activity-card';
+import { AppFormModal, EMPTY_APP_FORM, type AppFormState } from './app-form-modal';
 
 export interface AppsViewProps {
   channels: ColonyChannel[];
@@ -191,22 +191,9 @@ export function AppsView({
     } catch {}
   };
 
-  const EMPTY_APP_FORM = {
-    title: '',
-    description: '',
-    category: 'productivity' as 'productivity' | 'game' | 'entertainment',
-    launchUrl: '',
-    visibility: 'private' as 'private' | 'public',
-    logoUrl: '',
-    bannerImage: '',
-    termsUrl: '',
-    privacyUrl: '',
-    supportUrl: '',
-  };
-
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingAppId, setEditingAppId] = useState<string | null>(null);
-  const [createForm, setCreateForm] = useState(EMPTY_APP_FORM);
+  const [createForm, setCreateForm] = useState<AppFormState>(EMPTY_APP_FORM);
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const [isUploadingBanner, setIsUploadingBanner] = useState(false);
 
@@ -1054,11 +1041,11 @@ export function AppsView({
           filteredApps.length === 0 ? (
             <EmptyState
               icon={<Rocket className="w-8 h-8 stroke-[1.8] text-primary/80" />}
-              title="Tidak Ada Aktivitas Ditemukan"
+              title={t('Tidak Ada Aktivitas Ditemukan')}
               description={
                 searchQuery
-                  ? `Tidak ada aktivitas yang cocok dengan "${searchQuery}". Coba kata kunci lain.`
-                  : 'Belum ada aktivitas yang tersedia di kategori ini.'
+                  ? t('Tidak ada aktivitas yang cocok dengan "{{query}}". Coba kata kunci lain.', { query: searchQuery })
+                  : t('Belum ada aktivitas yang tersedia di kategori ini.')
               }
               action={
                 searchQuery ? (
@@ -1108,193 +1095,20 @@ export function AppsView({
         </div>
       </ScrollArea>
 
-      {/* ── Modal Dialog: Buat / Edit Aplikasi ────────────────────────── */}
-      <Dialog
+      <AppFormModal
         open={isCreateModalOpen}
-        onOpenChange={(open) => {
-          setIsCreateModalOpen(open);
-          if (!open) setEditingAppId(null);
+        editingAppId={editingAppId}
+        form={createForm}
+        setForm={setCreateForm}
+        isUploadingLogo={isUploadingLogo}
+        isUploadingBanner={isUploadingBanner}
+        onUploadAsset={handleUploadAsset}
+        onSubmit={handleCreateApp}
+        onClose={() => {
+          setIsCreateModalOpen(false);
+          setEditingAppId(null);
         }}
-      >
-        <DialogContent className="max-w-lg bg-card border-border p-6 rounded-2xl shadow-2xl">
-          <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
-              <Code2 className="w-5 h-5 text-primary" />
-              <span>{editingAppId ? t('Edit Aplikasi') : t('Daftarkan Aplikasi Baru')}</span>
-            </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground">
-              {t('Aplikasi yang Anda buat akan tersedia di Anticeil untuk diuji coba langsung atau dibagikan ke komunitas.')}
-            </DialogDescription>
-          </DialogHeader>
-
-          <form onSubmit={handleCreateApp} className="space-y-4 pt-2 max-h-[72vh] overflow-y-auto pr-1">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">{t('Nama Aplikasi')}</label>
-              <Input
-                value={createForm.title}
-                onChange={(e) => setCreateForm((prev) => ({ ...prev, title: e.target.value }))}
-                placeholder={t('Contoh: Kuis Komunitas, Bot Musik...')}
-                required
-                className="bg-background"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">{t('Deskripsi Singkat')}</label>
-              <Input
-                value={createForm.description}
-                onChange={(e) => setCreateForm((prev) => ({ ...prev, description: e.target.value }))}
-                placeholder={t('Apa fungsi atau tujuan aplikasi ini?')}
-                className="bg-background"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">{t('Kategori')}</label>
-                <select
-                  value={createForm.category}
-                  onChange={(e) => setCreateForm((prev) => ({ ...prev, category: e.target.value as any }))}
-                  className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-xs text-foreground focus:outline-none cursor-pointer"
-                >
-                  <option value="productivity">{t('Utilitas & Produktivitas')}</option>
-                  <option value="game">{t('Game')}</option>
-                  <option value="entertainment">{t('Hiburan')}</option>
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">{t('Visibilitas Awal')}</label>
-                <select
-                  value={createForm.visibility}
-                  onChange={(e) => setCreateForm((prev) => ({ ...prev, visibility: e.target.value as any }))}
-                  className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-xs text-foreground focus:outline-none cursor-pointer"
-                >
-                  <option value="private">{t('Private (Hanya Anda)')}</option>
-                  <option value="public">{t('Public (Bisa Dicari)')}</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">
-                {t('URL Web App / Embed (Opsional)')}
-              </label>
-              <Input
-                value={createForm.launchUrl}
-                onChange={(e) => setCreateForm((prev) => ({ ...prev, launchUrl: e.target.value }))}
-                placeholder="https://aplikasi-anda.vercel.app"
-                type="url"
-                className="bg-background font-mono text-xs"
-              />
-              <span className="text-[10px] text-muted-foreground block">
-                {t('Dapat berupa URL web app yang akan dijalankan langsung di layar panggung Anticeil.')}
-              </span>
-            </div>
-
-            {/* Logo App & Banner (Opsional) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">{t('Logo Aplikasi (Opsional)')}</label>
-                <div className="flex items-center gap-1.5">
-                  <Input
-                    value={createForm.logoUrl}
-                    onChange={(e) => setCreateForm((prev) => ({ ...prev, logoUrl: e.target.value }))}
-                    placeholder="https://..."
-                    className="bg-background text-xs flex-1"
-                  />
-                  <label className="h-9 px-2.5 inline-flex items-center gap-1 rounded-md border border-input bg-background hover:bg-accent text-xs font-medium cursor-pointer shrink-0">
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>{isUploadingLogo ? '...' : t('Upload')}</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      disabled={isUploadingLogo}
-                      onChange={(e) => handleUploadAsset('logoUrl', e.target.files?.[0])}
-                    />
-                  </label>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">{t('Banner Aplikasi (Opsional)')}</label>
-                <div className="flex items-center gap-1.5">
-                  <Input
-                    value={createForm.bannerImage}
-                    onChange={(e) => setCreateForm((prev) => ({ ...prev, bannerImage: e.target.value }))}
-                    placeholder="https://..."
-                    className="bg-background text-xs flex-1"
-                  />
-                  <label className="h-9 px-2.5 inline-flex items-center gap-1 rounded-md border border-input bg-background hover:bg-accent text-xs font-medium cursor-pointer shrink-0">
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>{isUploadingBanner ? '...' : t('Upload')}</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      disabled={isUploadingBanner}
-                      onChange={(e) => handleUploadAsset('bannerImage', e.target.files?.[0])}
-                    />
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            {/* Tautan Opsional */}
-            <div className="space-y-2 pt-2 border-t border-border/50">
-              <span className="text-xs font-semibold text-muted-foreground block">
-                {t('Tautan Eksternal (Opsional — hanya tampil jika diisi)')}
-              </span>
-              <div className="space-y-2">
-                <Input
-                  value={createForm.termsUrl}
-                  onChange={(e) => setCreateForm((prev) => ({ ...prev, termsUrl: e.target.value }))}
-                  placeholder={t('URL Ketentuan Layanan (Opsional)')}
-                  type="url"
-                  className="bg-background text-xs"
-                />
-                <Input
-                  value={createForm.privacyUrl}
-                  onChange={(e) => setCreateForm((prev) => ({ ...prev, privacyUrl: e.target.value }))}
-                  placeholder={t('URL Kebijakan Privasi (Opsional)')}
-                  type="url"
-                  className="bg-background text-xs"
-                />
-                <Input
-                  value={createForm.supportUrl}
-                  onChange={(e) => setCreateForm((prev) => ({ ...prev, supportUrl: e.target.value }))}
-                  placeholder={t('URL Pusat Bantuan (Opsional)')}
-                  type="url"
-                  className="bg-background text-xs"
-                />
-              </div>
-            </div>
-
-            <DialogFooter className="pt-2 gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setIsCreateModalOpen(false);
-                  setEditingAppId(null);
-                }}
-                className="cursor-pointer"
-              >
-                {t('Batal')}
-              </Button>
-              <Button
-                type="submit"
-                size="sm"
-                className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold cursor-pointer"
-              >
-                {editingAppId ? t('Simpan Perubahan') : t('Simpan & Daftarkan')}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      />
 
       {/* ── Modal Dialog: Pilih Tujuan Luncurkan (DM vs Server) ─────── */}
       <ActivityDestinationDialog

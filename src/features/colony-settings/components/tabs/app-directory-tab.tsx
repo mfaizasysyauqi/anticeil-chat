@@ -400,10 +400,7 @@ export function AppDirectoryTab({
             {/* Quests */}
             <button
               type="button"
-              onClick={() => {
-                setActiveSidebarNav('quests');
-                toast.info(t('Quest & Reward server akan segera hadir!'));
-              }}
+              onClick={() => setActiveSidebarNav('quests')}
               className={cn(
                 'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-left',
                 activeSidebarNav === 'quests'

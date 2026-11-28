@@ -33,6 +33,7 @@ import type { Colony, ColonyChannel } from '@/chat/chat-types';
 import type { CalendarEvent } from '@/features/calendar/types';
 import { calendarApi } from '@/features/calendar/api/calendar-api';
 import { EventCreateWizard } from './event-create-wizard';
+import { useTranslation } from '@/core/i18n';
 
 export interface ColonyEventsModalProps {
   isOpen: boolean;
@@ -55,6 +56,7 @@ export function ColonyEventsModal({
   currentUser,
   onJoinChannel,
 }: ColonyEventsModalProps) {
+  const { t } = useTranslation();
   const [viewState, setViewState] = useState<'list' | 'create' | 'share'>('list');
   const [createdShareEvent, setCreatedShareEvent] = useState<CalendarEvent | null>(null);
   const [interestedEventIds, setInterestedEventIds] = useState<Set<string>>(() => {
@@ -72,10 +74,10 @@ export function ColonyEventsModal({
       const isInterested = !next.has(eventId);
       if (next.has(eventId)) {
         next.delete(eventId);
-        toast.info('Kamu membatalkan tanda tertarik pada event ini.');
+        toast.info(t('Kamu membatalkan tanda tertarik pada event ini.'));
       } else {
         next.add(eventId);
-        toast.success('Kamu ditandai tertarik pada event ini! 🔔');
+        toast.success(t('Kamu ditandai tertarik pada event ini! 🔔'));
       }
       try {
         localStorage.setItem('anticeil_interested_events', JSON.stringify(Array.from(next)));
@@ -114,7 +116,7 @@ export function ColonyEventsModal({
         setViewState('share');
       }
     } catch {
-      toast.error('Gagal membuat event');
+      toast.error(t('Gagal membuat event'));
     }
   };
 
@@ -125,7 +127,7 @@ export function ColonyEventsModal({
 
   const copyShareLink = () => {
     navigator.clipboard.writeText(getShareLink());
-    toast.success('Link event berhasil disalin!');
+    toast.success(t('Link event berhasil disalin!'));
   };
 
   if (viewState === 'create') {

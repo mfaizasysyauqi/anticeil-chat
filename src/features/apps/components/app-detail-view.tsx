@@ -16,7 +16,6 @@ import {
   FileText,
   Edit3,
   Loader2,
-  Upload,
   ExternalLink,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -50,6 +49,7 @@ import { appsApi } from '../api/apps-api';
 import { useTranslation } from '@/core/i18n';
 import { uploadMediaToR2 } from '@/lib/upload';
 import { getAppCategoryLabel, resolveValidAppIcon } from './activity-card';
+import { AppAssetInput } from './app-form-modal';
 
 export interface AppDetailViewProps {
   app: VoiceAppDefinition;
@@ -351,7 +351,7 @@ export function AppDetailView({
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                onClick={() => toast.info('Aplikasi ini terhubung langsung ke database aktif Anticeil.')}
+                onClick={() => toast.info(t('Aplikasi ini terhubung langsung ke database aktif Anticeil.'))}
                 className="gap-2 cursor-pointer text-xs"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
@@ -839,51 +839,20 @@ export function AppDetailView({
 
               {/* Logo App & Banner (Opsional) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-muted-foreground block">{t('Logo Aplikasi (Opsional)')}</label>
-                  <div className="flex items-center gap-1.5">
-                    <Input
-                      value={editForm.logoUrl}
-                      onChange={(e) => setEditForm((prev) => ({ ...prev, logoUrl: e.target.value }))}
-                      placeholder="https://..."
-                      className="bg-background/80 text-xs flex-1"
-                    />
-                    <label className="h-9 px-2.5 inline-flex items-center gap-1 rounded-md border border-input bg-background hover:bg-accent text-xs font-medium cursor-pointer shrink-0">
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>{isUploadingLogo ? '...' : t('Upload')}</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        disabled={isUploadingLogo}
-                        onChange={(e) => handleUploadAsset('logoUrl', e.target.files?.[0])}
-                      />
-                    </label>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-muted-foreground block">{t('Banner Aplikasi (Opsional)')}</label>
-                  <div className="flex items-center gap-1.5">
-                    <Input
-                      value={editForm.bannerImage}
-                      onChange={(e) => setEditForm((prev) => ({ ...prev, bannerImage: e.target.value }))}
-                      placeholder="https://..."
-                      className="bg-background/80 text-xs flex-1"
-                    />
-                    <label className="h-9 px-2.5 inline-flex items-center gap-1 rounded-md border border-input bg-background hover:bg-accent text-xs font-medium cursor-pointer shrink-0">
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>{isUploadingBanner ? '...' : t('Upload')}</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        disabled={isUploadingBanner}
-                        onChange={(e) => handleUploadAsset('bannerImage', e.target.files?.[0])}
-                      />
-                    </label>
-                  </div>
-                </div>
+                <AppAssetInput
+                  label={t('Logo Aplikasi (Opsional)')}
+                  value={editForm.logoUrl}
+                  isUploading={isUploadingLogo}
+                  onChange={(val) => setEditForm((prev) => ({ ...prev, logoUrl: val }))}
+                  onUpload={(file) => handleUploadAsset('logoUrl', file)}
+                />
+                <AppAssetInput
+                  label={t('Banner Aplikasi (Opsional)')}
+                  value={editForm.bannerImage}
+                  isUploading={isUploadingBanner}
+                  onChange={(val) => setEditForm((prev) => ({ ...prev, bannerImage: val }))}
+                  onUpload={(file) => handleUploadAsset('bannerImage', file)}
+                />
               </div>
 
               <div className="space-y-1.5">

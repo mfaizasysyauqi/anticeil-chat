@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sparkles, Key, Cpu, ExternalLink, CheckCircle2, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from '@/core/i18n';
 import {
   GROQ_MODELS,
   DEFAULT_GROQ_API_KEY,
@@ -29,6 +30,7 @@ export function GroqSettingsDialog({
   onClose,
   onConfigSaved,
 }: GroqSettingsDialogProps) {
+  const { t } = useTranslation();
   const currentConfig = getStoredGroqConfig();
   const [apiKey, setApiKey] = useState(currentConfig.apiKey);
   const [model, setModel] = useState(currentConfig.model);
@@ -37,7 +39,7 @@ export function GroqSettingsDialog({
 
   const handleTestConnection = async () => {
     if (!apiKey.trim()) {
-      toast.error('Masukkan Groq API Key terlebih dahulu');
+      toast.error(t('Masukkan Groq API Key terlebih dahulu'));
       return;
     }
     setIsTesting(true);
@@ -53,23 +55,23 @@ export function GroqSettingsDialog({
       if (res.ok) {
         setTestResult({
           ok: true,
-          message: 'Koneksi Berhasil! API Key valid dan siap digunakan.',
+          message: t('Koneksi Berhasil! API Key valid dan siap digunakan.'),
         });
-        toast.success('Koneksi Groq API berhasil!');
+        toast.success(t('Koneksi Groq API berhasil!'));
       } else {
         const data = await res.json().catch(() => ({}));
         setTestResult({
           ok: false,
-          message: data?.error?.message || 'Gagal memverifikasi API Key. Periksa kembali kunci Anda.',
+          message: data?.error?.message || t('Gagal memverifikasi API Key. Periksa kembali kunci Anda.'),
         });
-        toast.error('Gagal menghubungkan ke Groq');
+        toast.error(t('Gagal menghubungkan ke Groq'));
       }
     } catch {
       setTestResult({
         ok: false,
-        message: 'Koneksi jaringan terputus atau terblokir.',
+        message: t('Koneksi jaringan terputus atau terblokir.'),
       });
-      toast.error('Koneksi ke Groq gagal');
+      toast.error(t('Koneksi ke Groq gagal'));
     } finally {
       setIsTesting(false);
     }
@@ -77,7 +79,7 @@ export function GroqSettingsDialog({
 
   const handleSave = () => {
     saveStoredGroqConfig(apiKey, model);
-    toast.success('Konfigurasi Groq AI berhasil disimpan!');
+    toast.success(t('Konfigurasi Groq AI berhasil disimpan!'));
     onConfigSaved?.();
     onClose();
   };
@@ -91,11 +93,11 @@ export function GroqSettingsDialog({
               <Sparkles className="w-4 h-4" />
             </div>
             <DialogTitle className="text-base font-bold text-foreground">
-              Pengaturan Mesin AI (Groq LPU)
+              {t('Pengaturan Mesin AI (Groq LPU)')}
             </DialogTitle>
           </div>
           <DialogDescription className="text-xs text-muted-foreground">
-            Konfigurasikan API Key Groq untuk mengaktifkan penalaran super cepat (&lt;500ms) dengan Function Calling.
+            {t('Konfigurasikan API Key Groq untuk mengaktifkan penalaran super cepat (<500ms) dengan Function Calling.')}
           </DialogDescription>
         </DialogHeader>
 
@@ -113,7 +115,7 @@ export function GroqSettingsDialog({
                 rel="noopener noreferrer"
                 className="text-[11px] text-primary hover:underline flex items-center gap-1"
               >
-                Dapatkan Kunci Gratis <ExternalLink className="w-3 h-3" />
+                {t('Dapatkan Kunci Gratis')} <ExternalLink className="w-3 h-3" />
               </a>
             </div>
             <Input
@@ -125,18 +127,18 @@ export function GroqSettingsDialog({
             />
             <div className="flex items-center justify-between gap-2 mt-1">
               <p className="text-[10px] text-muted-foreground truncate">
-                Sistem menyediakan kunci gratis, atau gunakan kunci sendiri (BYOK).
+                {t('Sistem menyediakan kunci gratis, atau gunakan kunci sendiri (BYOK).')}
               </p>
               {apiKey !== DEFAULT_GROQ_API_KEY && (
                 <button
                   type="button"
                   onClick={() => {
                     setApiKey(DEFAULT_GROQ_API_KEY);
-                    toast.info('Kunci bawaan sistem dipilih');
+                    toast.info(t('Kunci bawaan sistem dipilih'));
                   }}
                   className="text-[10px] text-primary hover:underline font-semibold cursor-pointer shrink-0"
                 >
-                  Pakai Default
+                  {t('Pakai Default')}
                 </button>
               )}
             </div>

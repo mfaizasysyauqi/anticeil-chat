@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
+import React from 'react';
 import {
   Heart,
   Sparkles,
@@ -93,6 +93,7 @@ import { ShopWishlistModal } from './shop-wishlist-modal';
 import { ShopAddProductModal } from './shop-add-product-modal';
 import { ShopItemCard } from './shop-item-card';
 import { ShopFilterContent } from './shop-filter-content';
+import { useShopView } from '../hooks/use-shop-view';
 
 export {
   ITEM_TYPE_OPTIONS,
@@ -121,730 +122,87 @@ export function ShopView({
   requireAuth,
 }: ShopViewProps) {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<'featured' | 'browse' | 'dew' | 'app_shops' | 'all'>('featured');
-  const [isBrowseOpen, setIsBrowseOpen] = useState(false);
-  const [isAppShopsOpen, setIsAppShopsOpen] = useState(false);
-  const [browseCategory, setBrowseCategory] = useState<string | null>(null);
-  const [selectedApp, setSelectedApp] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [isMoreOpen, setIsMoreOpen] = useState(false);
-  const [expandedMoreSubmenu, setExpandedMoreSubmenu] = useState<'browse' | 'app_shops' | null>(null);
-
-  // Responsive dynamic tabs container (collapse overflowing tabs to the left of More into More)
-  const tabsContainerRef = useRef<HTMLDivElement | null>(null);
-  const tabWidthsRef = useRef<{ [key: string]: number }>({
-    featured: 78,
-    browse: 88,
-    dew: 88,
-    app_shops: 110,
-    more: 74,
-  });
-  const [collapsedCount, setCollapsedCount] = useState<number>(0);
-
-  // Measure and compute collapsed tabs based on available container width
-  const updateTabsLayout = useCallback(() => {
-    const el = tabsContainerRef.current;
-    if (!el) return;
-
-    // 1. Update cached widths from currently rendered tab elements
-    const children = Array.from(el.children) as HTMLElement[];
-    for (const child of children) {
-      const tabId = child.getAttribute('data-tab-id');
-      if (tabId && child.offsetWidth > 0) {
-        tabWidthsRef.current[tabId] = child.offsetWidth;
-      }
-    }
-
-    const availableWidth = el.clientWidth;
-    if (availableWidth <= 0) return;
-
-    const gap = 4; // gap-1 (4px)
-    const hysteresis = 4; // Small margin to prevent boundary oscillation
-    const wFeatured = tabWidthsRef.current.featured || 78;
-    const wBrowse = tabWidthsRef.current.browse || 88;
-    const wDew = tabWidthsRef.current.dew || 88;
-    const wAppShops = tabWidthsRef.current.app_shops || 110;
-    const wMore = tabWidthsRef.current.more || 74;
-
-    // Width needed for all 4 tabs without More button:
-    const widthAll = wFeatured + gap + wBrowse + gap + wDew + gap + wAppShops + hysteresis;
-
-    // Width needed for 3 tabs + More (App Shops collapsed into More):
-    const width3PlusMore = wFeatured + gap + wBrowse + gap + wDew + gap + wMore + hysteresis;
-
-    // Width needed for 2 tabs + More (Dew Shop & App Shops collapsed into More):
-    const width2PlusMore = wFeatured + gap + wBrowse + gap + wMore + hysteresis;
-
-    let targetCollapsed = 0;
-    if (availableWidth >= widthAll) {
-      targetCollapsed = 0;
-    } else if (availableWidth >= width3PlusMore) {
-      targetCollapsed = 1;
-    } else if (availableWidth >= width2PlusMore) {
-      targetCollapsed = 2;
-    } else {
-      targetCollapsed = 3;
-    }
-
-    setCollapsedCount(targetCollapsed);
-  }, []);
-
-  useEffect(() => {
-    const el = tabsContainerRef.current;
-    if (!el) return;
-    updateTabsLayout();
-
-    const observer = new ResizeObserver(() => {
-      updateTabsLayout();
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [updateTabsLayout]);
-
-  // Safety check: if More button still overflows (scrollWidth > clientWidth),
-  // collapse the next tab to the left into More until More does not overflow.
-  useLayoutEffect(() => {
-    const el = tabsContainerRef.current;
-    if (!el) return;
-    if (el.scrollWidth > el.clientWidth + 1 && collapsedCount < 3) {
-      setCollapsedCount((prev) => Math.min(3, prev + 1));
-    }
-  });
-
-  const showAppShops = collapsedCount < 1;
-  const showDewShop = collapsedCount < 2;
-  const showBrowse = collapsedCount < 3;
-  const hasOverflow = collapsedCount > 0;
-
-  const isMoreActive =
-    (!showAppShops && activeTab === 'app_shops') ||
-    (!showDewShop && activeTab === 'dew') ||
-    (!showBrowse && (activeTab === 'browse' || activeTab === 'all'));
-  
-  // Backend data states with resilient fallbacks
-  const [items, setItems] = useState<ShopItem[]>([]);
-  const [collections, setCollections] = useState<ShopCollection[]>([]);
-  const [heroCollection, setHeroCollection] = useState<ShopCollection | null>(null);
-  const [balance, setBalance] = useState<ShopBalance>({ dew: 0, currencyCode: 'IDR' });
-  const [inventory, setInventory] = useState<ShopItem[]>([]);
-  const [wishlist, setWishlist] = useState<ShopItem[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-
-  // Selected item modal preview & purchase
-  const [activeModalItem, setActiveModalItem] = useState<ShopItem | null>(null);
-  const [isPurchasing, setIsPurchasing] = useState(false);
-  const [isEquipping, setIsEquipping] = useState(false);
-  const [isWishlistDrawerOpen, setIsWishlistDrawerOpen] = useState(false);
-
-  // Custom product creation & editing modal (Fullstack CRUD)
-  const [isAddProductOpen, setIsAddProductOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState<ShopItem | null>(null);
-  const [isCreatingProduct, setIsCreatingProduct] = useState(false);
-  const [productImageFile, setProductImageFile] = useState<File | null>(null);
-  const [productImagePreview, setProductImagePreview] = useState<string>('');
-  const productFileInputRef = useRef<HTMLInputElement>(null);
-
-  const [newProductForm, setNewProductForm] = useState({
-    name: '',
-    collection: 'Anticeil Cyber Core',
-    category: 'avatar_decoration' as ShopItem['category'],
-    description: '',
-    priceIdr: 65000,
-    priceDew: 500,
-    allowDew: true,
-    previewIcon: '',
-    badge: 'Baru',
-    featured: true,
-  });
-
-  const isAdmin = currentUser?.email?.toLowerCase() === 'anticeil.official@gmail.com';
-
-  const handleOpenCreateProduct = () => {
-    if (!currentUser && requireAuth) {
-      requireAuth(
-        () => handleOpenCreateProduct(),
-        t('Tambah Produk'),
-        t('Masuk ke Anticeil untuk menambahkan produk baru ke Database Shop.'),
-      );
-      return;
-    }
-    if (!isAdmin) {
-      toast.error(t('Hanya akun admin yang dapat menambahkan produk'));
-      return;
-    }
-    setEditingProduct(null);
-    setProductImageFile(null);
-    setProductImagePreview('');
-    setNewProductForm({
-      name: '',
-      collection: 'Anticeil Cyber Core',
-      category: 'avatar_decoration',
-      description: '',
-      priceIdr: 65000,
-      priceDew: 500,
-      allowDew: true,
-      previewIcon: '',
-      badge: 'Baru',
-      featured: true,
-    });
-    setIsAddProductOpen(true);
-  };
-
-  const handleOpenEditProduct = (item: ShopItem) => {
-    if (!currentUser && requireAuth) {
-      requireAuth(
-        () => handleOpenEditProduct(item),
-        t('Edit Produk'),
-        t('Masuk ke Anticeil untuk mengedit item di Database Shop.'),
-      );
-      return;
-    }
-    if (!isAdmin) {
-      toast.error(t('Hanya akun admin yang dapat mengedit produk'));
-      return;
-    }
-    setEditingProduct(item);
-    setProductImageFile(null);
-    const existingMedia = item.previewIcon || item.gifUrl || '';
-    setProductImagePreview(existingMedia);
-    const itemCanUseDew = item.allowDew !== false && (item.priceDew !== 0);
-    setNewProductForm({
-      name: item.name,
-      collection: item.collection,
-      category: item.category,
-      description: item.description,
-      priceIdr: item.priceIdr || 65000,
-      priceDew: itemCanUseDew ? (item.priceDew || item.priceOrbs || 500) : 0,
-      allowDew: itemCanUseDew,
-      previewIcon: existingMedia,
-      badge: item.badge || 'Baru',
-      featured: Boolean(item.featured),
-    });
-    setIsAddProductOpen(true);
-  };
-
-  const handleProductFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      toast.error(t('Hanya file animasi GIF atau gambar (GIF, PNG, WebP) yang diperbolehkan'));
-      return;
-    }
-    setProductImageFile(file);
-    const objectUrl = URL.createObjectURL(file);
-    setProductImagePreview(objectUrl);
-  };
-
-  const handleRemoveProductImage = () => {
-    setProductImageFile(null);
-    setProductImagePreview('');
-    setNewProductForm((f) => ({ ...f, previewIcon: '' }));
-    if (productFileInputRef.current) {
-      productFileInputRef.current.value = '';
-    }
-  };
-
-  // Load Shop data from fullstack backend
-  const fetchShopData = async () => {
-    setIsLoading(true);
-    try {
-      const isAuth = Boolean(currentUser && (currentUser.id || currentUser.email));
-      const [allItems, featuredRes, userBal, userInv, userWish] = await Promise.all([
-        shopApi.getItems(),
-        shopApi.getFeatured(),
-        isAuth ? shopApi.getBalance() : Promise.resolve({ dew: 0, currencyCode: 'IDR' }),
-        isAuth ? shopApi.getInventory() : Promise.resolve([]),
-        isAuth ? shopApi.getWishlist() : Promise.resolve([]),
-      ]);
-      if (Array.isArray(allItems)) {
-        setItems(allItems);
-      }
-      if (featuredRes && featuredRes.heroCollection) {
-        setHeroCollection(featuredRes.heroCollection);
-        setCollections(featuredRes.collections || []);
-      }
-      if (userBal && typeof (userBal as any).dew === 'number') {
-        setBalance(userBal as any);
-      } else if (!isAuth) {
-        setBalance({ dew: 0, currencyCode: 'IDR' });
-      }
-      if (Array.isArray(userInv)) {
-        setInventory(isAuth ? userInv : []);
-      }
-      if (Array.isArray(userWish)) {
-        setWishlist(isAuth ? userWish : []);
-      } else if (!isAuth) {
-        setWishlist([]);
-      }
-    } catch (err) {
-      console.warn('Failed to fetch shop data from API', err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchShopData();
-    const handleBalanceChanged = (e: any) => {
-      if (e.detail) {
-        setBalance(e.detail);
-      } else if (currentUser) {
-        shopApi.getBalance().then((b) => b && setBalance(b));
-      }
-    };
-    window.addEventListener('anticeil_balance_changed', handleBalanceChanged);
-    return () => window.removeEventListener('anticeil_balance_changed', handleBalanceChanged);
-  }, [currentUser?.id, Boolean(currentUser)]);
-
-  const ownedItemIds = useMemo(() => new Set(inventory.map((i) => i.id)), [inventory]);
-  const wishlistedItemIds = useMemo(() => {
-    if (!currentUser) return new Set<string>();
-    return new Set(wishlist.map((i) => i.id));
-  }, [currentUser, wishlist]);
-
-  // Unified reusable category tabs matching Apps & Colonies pattern
-  const CATEGORY_TABS = useMemo(() => [
-    { id: 'all', label: t('Semua') },
-    { id: 'featured', label: t('Unggulan') },
-    { id: 'avatar_decoration', label: t('Bingkai Profil') },
-    { id: 'profile_effect', label: t('Overlay Profil') },
-    { id: 'nameplate', label: t('Namecard') },
-    { id: 'bundle', label: t('Bundel Animasi') },
-    { id: 'dew', label: t('Dew Shop') },
-  ], [t]);
-
-  // Filter Drawer State (Sheet Drawer ensures 100% Symmetrical Page Layout)
-  const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
-  const [sortBy, setSortBy] = useState<'recent' | 'price_asc' | 'price_desc' | 'name_asc'>('recent');
-  const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
-  const [showOnlyDew, setShowOnlyDew] = useState(false);
-  const [showOnlyFeatured, setShowOnlyFeatured] = useState(false);
-
-  useEffect(() => {
-    const handleCategoryEvent = (e: any) => {
-      const cat = typeof e.detail === 'string' ? e.detail : e.detail?.category;
-      if (cat) {
-        setActiveTab('browse');
-        setBrowseCategory(cat);
-        setSelectedTypes([cat]);
-      }
-    };
-    window.addEventListener('anticeil:shop-category', handleCategoryEvent);
-    return () => window.removeEventListener('anticeil:shop-category', handleCategoryEvent);
-  }, []);
-  const [showOnlyDiscount, setShowOnlyDiscount] = useState(false);
-  const [selectedColor, setSelectedColor] = useState<string | null>(null);
-  const [selectedThemes, setSelectedThemes] = useState<string[]>([]);
-
-  const toggleType = (typeId: string) => {
-    setSelectedTypes((prev) =>
-      prev.includes(typeId) ? prev.filter((t) => t !== typeId) : [...prev, typeId]
-    );
-  };
-
-  const toggleTheme = (themeId: string) => {
-    setSelectedThemes((prev) =>
-      prev.includes(themeId) ? prev.filter((t) => t !== themeId) : [...prev, themeId]
-    );
-  };
-
-  const toggleColor = (colorId: string) => {
-    setSelectedColor((prev) => (prev === colorId ? null : colorId));
-  };
-
-  const activeFilterCount = useMemo(() => {
-    let count = 0;
-    count += selectedTypes.length;
-    if (showOnlyDew) count += 1;
-    if (showOnlyFeatured) count += 1;
-    if (showOnlyDiscount) count += 1;
-    if (selectedColor) count += 1;
-    count += selectedThemes.length;
-    return count;
-  }, [selectedTypes, showOnlyDew, showOnlyFeatured, showOnlyDiscount, selectedColor, selectedThemes]);
-
-  const handleResetFilters = () => {
-    setSelectedTypes([]);
-    setShowOnlyDew(false);
-    setShowOnlyFeatured(false);
-    setShowOnlyDiscount(false);
-    setSelectedColor(null);
-    setSelectedThemes([]);
-  };
-
-  // Filtered and sorted browse list
-  const filteredItems = useMemo(() => {
-    let list = [...items];
-
-    // Discord Top App Bar Navigation Filtering
-    if (activeTab === 'dew') {
-      list = list.filter((i) => (i.priceDew ?? i.priceOrbs ?? 0) > 0);
-    } else if (activeTab === 'featured') {
-      list = list.filter((i) => i.featured);
-    } else if (activeTab === 'app_shops' && selectedApp) {
-      const targetApp = APP_SHOPS_ITEMS.find((a) => a.name === selectedApp);
-      const q = (targetApp?.query || selectedApp).toLowerCase();
-      list = list.filter(
-        (i) =>
-          i.collection?.toLowerCase().includes(q) ||
-          i.name?.toLowerCase().includes(q) ||
-          i.description?.toLowerCase().includes(q)
-      );
-    } else if (activeTab === 'browse' && browseCategory && browseCategory !== 'all') {
-      if (browseCategory === 'collabs') {
-        list = list.filter((i) => i.featured || i.collection?.toLowerCase().includes('anticeil'));
-      } else {
-        list = list.filter((i) => i.category === browseCategory);
-      }
-    }
-
-    // Right Filter: Item Types (Multi-select)
-    if (selectedTypes.length > 0) {
-      list = list.filter((i) => selectedTypes.includes(i.category));
-    }
-
-    // Right Filter: Show Only
-    if (showOnlyDew) {
-      list = list.filter((i) => (i.priceDew ?? i.priceOrbs ?? 0) > 0);
-    }
-    if (showOnlyFeatured) {
-      list = list.filter((i) => Boolean(i.featured));
-    }
-    if (showOnlyDiscount) {
-      list = list.filter((i) =>
-        Boolean(
-          (i.discountPercent && i.discountPercent > 0) ||
-            i.badge?.toLowerCase().includes('diskon') ||
-            i.badge?.toLowerCase().includes('promo')
-        )
-      );
-    }
-
-    // Right Filter: Color
-    if (selectedColor) {
-      const colorOpt = COLOR_OPTIONS.find((c) => c.id === selectedColor);
-      if (colorOpt) {
-        list = list.filter((i) => {
-          const text = `${i.name} ${i.description} ${i.collection} ${i.badge || ''}`.toLowerCase();
-          return colorOpt.keywords.some((kw) => text.includes(kw));
-        });
-      }
-    }
-
-    // Right Filter: Theme (Multi-select)
-    if (selectedThemes.length > 0) {
-      list = list.filter((i) => {
-        const text = `${i.name} ${i.description} ${i.collection} ${i.badge || ''}`.toLowerCase();
-        return selectedThemes.some((themeId) => {
-          const themeOpt = THEME_OPTIONS.find((t) => t.id === themeId);
-          return themeOpt ? themeOpt.keywords.some((kw) => text.includes(kw)) : false;
-        });
-      });
-    }
-
-    // Global Search Query
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      list = list.filter(
-        (i) =>
-          i.name?.toLowerCase().includes(q) ||
-          i.description?.toLowerCase().includes(q) ||
-          i.collection?.toLowerCase().includes(q)
-      );
-    }
-
-    // Sorting
-    if (sortBy === 'price_asc') {
-      list.sort((a, b) => (a.priceIdr || 0) - (b.priceIdr || 0));
-    } else if (sortBy === 'price_desc') {
-      list.sort((a, b) => (b.priceIdr || 0) - (a.priceIdr || 0));
-    } else if (sortBy === 'name_asc') {
-      list.sort((a, b) => a.name.localeCompare(b.name));
-    }
-
-    return list;
-  }, [
-    items,
+  const {
     activeTab,
+    setActiveTab,
+    isBrowseOpen,
+    setIsBrowseOpen,
+    isAppShopsOpen,
+    setIsAppShopsOpen,
     browseCategory,
+    setBrowseCategory,
     selectedApp,
-    selectedTypes,
-    showOnlyDew,
-    showOnlyFeatured,
-    showOnlyDiscount,
-    selectedColor,
-    selectedThemes,
+    setSelectedApp,
     searchQuery,
+    setSearchQuery,
+    isMoreOpen,
+    setIsMoreOpen,
+    expandedMoreSubmenu,
+    setExpandedMoreSubmenu,
+    tabsContainerRef,
+    showAppShops,
+    showDewShop,
+    showBrowse,
+    hasOverflow,
+    isMoreActive,
+    items,
+    collections,
+    heroCollection,
+    balance,
+    wishlist,
+    isLoading,
+    activeModalItem,
+    setActiveModalItem,
+    isPurchasing,
+    isEquipping,
+    isWishlistDrawerOpen,
+    setIsWishlistDrawerOpen,
+    isAddProductOpen,
+    setIsAddProductOpen,
+    editingProduct,
+    isCreatingProduct,
+    productImageFile,
+    productImagePreview,
+    productFileInputRef,
+    newProductForm,
+    setNewProductForm,
+    isAdmin,
+    ownedItemIds,
+    wishlistedItemIds,
+    isFilterDrawerOpen,
+    setIsFilterDrawerOpen,
     sortBy,
-  ]);
-
-  // Top Up / Klaim Dew Poin
-  const handleTopupDew = async (amount: number = 500) => {
-    try {
-      const res = await shopApi.topupDew(amount);
-      if (res.success && res.balance) {
-        setBalance(res.balance);
-        window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: res.balance }));
-        toast.success(res.message);
-      } else {
-        toast.error(res.message);
-      }
-    } catch {
-      toast.error('Gagal menambahkan Dew');
-    }
-  };
-
-  // Wishlist toggle action
-  const handleToggleWishlist = async (e: React.MouseEvent, item: ShopItem) => {
-    e.stopPropagation();
-    if (!currentUser) {
-      if (requireAuth) {
-        requireAuth(
-          () => handleToggleWishlist(e, item),
-          t('Wishlist Shop'),
-          t('Masuk ke Anticeil untuk menambahkan item ke wishlist Anda.'),
-        );
-      } else {
-        toast.info(t('Masuk ke Anticeil untuk menambahkan item ke wishlist Anda.'));
-      }
-      return;
-    }
-    try {
-      const res = await shopApi.toggleWishlist(item.id);
-      if (res.success) {
-        if (res.isWishlisted) {
-          setWishlist((prev) => [...prev.filter((i) => i.id !== item.id), item]);
-          toast.success(t('Item ditambahkan ke Wishlist! ❤️'));
-        } else {
-          setWishlist((prev) => prev.filter((i) => i.id !== item.id));
-          toast.info(t('Item dihapus dari Wishlist.'));
-        }
-      }
-    } catch {
-      toast.error(t('Gagal mengubah wishlist'));
-    }
-  };
-
-  // Purchase item action (Supports Dew F2P or Midtrans Sandbox IDR)
-  const handlePurchase = async (item: ShopItem, currency: 'dew' | 'idr') => {
-    if (!currentUser && requireAuth) {
-      requireAuth(
-        () => handlePurchase(item, currency),
-        t('Beli Item Shop'),
-        t('Masuk ke Anticeil untuk membeli avatar deco dan kosmetik.'),
-      );
-      return;
-    }
-    setIsPurchasing(true);
-    try {
-      if (currency === 'idr') {
-        toast.loading(t('Menghubungkan ke Midtrans Sandbox...'), { id: 'midtrans-shop-init' });
-        const tokenRes = await api.post<{ snapToken: string; orderId: string; clientKey?: string }>(
-          '/v1/billing/midtrans-token',
-          { isShop: true, itemId: item.id, itemName: item.name, price: item.priceIdr },
-        );
-        toast.dismiss('midtrans-shop-init');
-
-        if (tokenRes?.snapToken) {
-          await loadMidtransSnap(tokenRes.clientKey);
-          if ((window as any).snap) {
-            (window as any).snap.pay(tokenRes.snapToken, {
-              onSuccess: async () => {
-                toast.loading(t('Memverifikasi transaksi Midtrans Sandbox...'), { id: 'midtrans-shop-verify' });
-                await api.post('/v1/billing/midtrans-verify', { orderId: tokenRes.orderId });
-                toast.dismiss('midtrans-shop-verify');
-                const res = await shopApi.purchaseItem(item.id, 'idr');
-                if (res.success) {
-                  toast.success(res.message || t('Pembelian IDR via Midtrans Sandbox berhasil! 🎉'));
-                  if (res.item) {
-                    setInventory((prev) => [...prev.filter((i) => i.id !== res.item!.id), res.item!]);
-                  }
-                  setActiveModalItem(null);
-                }
-              },
-              onError: (err: any) => {
-                toast.error(t('Pembayaran Midtrans dibatalkan atau terjadi kesalahan'));
-                console.error(err);
-              },
-            });
-            return;
-          }
-        }
-      }
-
-      const res = await shopApi.purchaseItem(item.id, currency);
-      if (res.success) {
-        toast.success(res.message || t('Pembelian berhasil! 🎉'));
-        if (res.item) {
-          setInventory((prev) => [...prev.filter((i) => i.id !== res.item!.id), res.item!]);
-        }
-        if (res.newBalance) {
-          setBalance(res.newBalance);
-          window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: res.newBalance }));
-        }
-        setActiveModalItem(null);
-      } else {
-        toast.error(res.message || t('Gagal melakukan pembelian'));
-      }
-    } catch {
-      toast.error(t('Terjadi kesalahan saat memproses pembelian'));
-    } finally {
-      setIsPurchasing(false);
-    }
-  };
-
-  // Equip item to user profile
-  const handleEquip = async (item: ShopItem) => {
-    if (!currentUser && requireAuth) {
-      requireAuth(
-        () => handleEquip(item),
-        t('Pasang Item'),
-        t('Masuk ke Anticeil untuk memasang item ke profil Anda.'),
-      );
-      return;
-    }
-    setIsEquipping(true);
-    try {
-      const slot =
-        item.category === 'avatar_decoration'
-          ? 'avatarDecoration'
-          : item.category === 'profile_effect'
-          ? 'profileEffect'
-          : item.category === 'nameplate'
-          ? 'nameplate'
-          : 'profileTheme';
-      const res = await shopApi.equipItem(item.id, slot);
-      if (res.success) {
-        toast.success(t('Item berhasil dipasang ke profil Anda! ✨'));
-        setActiveModalItem(null);
-      } else {
-        toast.error(t('Gagal memasang item'));
-      }
-    } catch {
-      toast.error(t('Gagal memasang item'));
-    } finally {
-      setIsEquipping(false);
-    }
-  };
-
-  // Save product to database (Create or Update Fullstack CRUD)
-  const handleSaveProduct = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newProductForm.name.trim()) {
-      toast.error(t('Nama produk tidak boleh kosong'));
-      return;
-    }
-    if (!productImageFile && !productImagePreview.trim()) {
-      toast.error(t('Silakan unggah file animasi GIF atau gambar produk'));
-      return;
-    }
-
-    setIsCreatingProduct(true);
-    try {
-      let finalPreviewUrl = newProductForm.previewIcon || productImagePreview;
-
-      // Jika ada file lokal baru, upload ke Cloudflare R2 sekarang saat tombol simpan diklik
-      if (productImageFile) {
-        const uploadRes = await uploadMediaToR2(productImageFile, `shop_${Date.now()}`);
-        if (uploadRes.url) {
-          finalPreviewUrl = uploadRes.url;
-        }
-      }
-
-      const payload = {
-        ...newProductForm,
-        allowDew: newProductForm.allowDew,
-        priceDew: newProductForm.allowDew ? newProductForm.priceDew : 0,
-        priceOrbs: newProductForm.allowDew ? newProductForm.priceDew : 0,
-        previewIcon: finalPreviewUrl,
-        gifUrl: finalPreviewUrl,
-      };
-
-      if (editingProduct) {
-        const res = await shopApi.updateItem(editingProduct.id, payload);
-        if (res.success && res.item) {
-          setItems((prev) => prev.map((i) => (i.id === editingProduct.id ? res.item! : i)));
-          toast.success(res.message || t('Produk berhasil diperbarui! ✨'));
-          setIsAddProductOpen(false);
-          setEditingProduct(null);
-          setProductImageFile(null);
-          setProductImagePreview('');
-          if (activeModalItem?.id === editingProduct.id) {
-            setActiveModalItem(res.item);
-          }
-        } else {
-          toast.error(res.message || t('Gagal memperbarui produk'));
-        }
-      } else {
-        const res = await shopApi.createItem(payload);
-        if (res.success && res.item) {
-          setItems((prev) => [res.item!, ...prev]);
-          toast.success(res.message || t('Produk baru berhasil ditambahkan! 🎉'));
-          setIsAddProductOpen(false);
-          setEditingProduct(null);
-          setProductImageFile(null);
-          setProductImagePreview('');
-          setNewProductForm({
-            name: '',
-            collection: 'Anticeil Cyber Core',
-            category: 'avatar_decoration',
-            description: '',
-            priceIdr: 65000,
-            priceDew: 500,
-            allowDew: true,
-            previewIcon: '',
-            badge: 'Baru',
-            featured: true,
-          });
-        } else {
-          toast.error(res.message || t('Gagal menambahkan produk'));
-        }
-      }
-    } catch {
-      toast.error(t('Terjadi kesalahan saat menyimpan produk'));
-    } finally {
-      setIsCreatingProduct(false);
-    }
-  };
-
-  // Delete custom product from database
-  const handleDeleteProduct = async (e: React.MouseEvent, itemId: string) => {
-    e.stopPropagation();
-    if (!currentUser && requireAuth) {
-      requireAuth(
-        () => handleDeleteProduct(e, itemId),
-        t('Hapus Produk'),
-        t('Masuk ke Anticeil untuk menghapus item dari Database Shop.'),
-      );
-      return;
-    }
-    if (!isAdmin) {
-      toast.error(t('Hanya akun admin yang dapat menghapus produk'));
-      return;
-    }
-    try {
-      const res = await shopApi.deleteItem(itemId);
-      if (res.success) {
-        setItems((prev) => prev.filter((i) => i.id !== itemId));
-        toast.info(res.message || t('Item berhasil dihapus dari database Shop'));
-      }
-    } catch {
-      toast.error(t('Gagal menghapus produk'));
-    }
-  };
-
-  // Open item detail with authentication guard
-  const handleOpenItemDetail = (item: ShopItem) => {
-    if (!currentUser && requireAuth) {
-      requireAuth(
-        () => handleOpenItemDetail(item),
-        t('Buka Detail Produk'),
-        t('Masuk ke Anticeil untuk melihat dan membeli item di Shop.'),
-      );
-      return;
-    }
-    setActiveModalItem(item);
-  };
+    setSortBy,
+    selectedTypes,
+    setSelectedTypes,
+    showOnlyDew,
+    setShowOnlyDew,
+    showOnlyFeatured,
+    setShowOnlyFeatured,
+    showOnlyDiscount,
+    setShowOnlyDiscount,
+    selectedColor,
+    setSelectedColor,
+    selectedThemes,
+    setSelectedThemes,
+    activeFilterCount,
+    filteredItems,
+    toggleType,
+    toggleTheme,
+    toggleColor,
+    handleResetFilters,
+    handleOpenCreateProduct,
+    handleOpenEditProduct,
+    handleProductFileChange,
+    handleRemoveProductImage,
+    handleTopupDew,
+    handleToggleWishlist,
+    handlePurchase,
+    handleEquip,
+    handleSaveProduct,
+    handleDeleteProduct,
+    handleOpenItemDetail,
+  } = useShopView({ currentUser, requireAuth });
 
   return (
     <div className="flex-1 flex flex-col h-full min-h-0 bg-background overflow-hidden select-none">

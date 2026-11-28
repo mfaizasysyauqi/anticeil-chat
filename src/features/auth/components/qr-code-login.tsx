@@ -170,7 +170,6 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
       setStatus('authorizing');
 
       setTimeout(() => {
-        // Pick current user or mock demo user
         const storedUser = localStorage.getItem('anticeil_current_user');
         let authUser: any = null;
         if (storedUser) {
@@ -179,16 +178,10 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
           } catch {}
         }
         if (!authUser) {
-          authUser = {
-            id: 'usr_mobile_' + Math.random().toString(36).slice(2, 7),
-            name: 'Anticeil Mobile User',
-            email: 'user@anticeil.com',
-            firstName: 'Mobile',
-            lastName: 'Explorer',
-            avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=anticeil_mobile',
-            imageUrl: 'https://api.dicebear.com/7.x/bottts/svg?seed=anticeil_mobile',
-            role: 'MEMBER',
-          };
+          setIsSimulating(false);
+          setStatus('waiting');
+          toast.error(t('Silakan pindai QR menggunakan akun Anticeil yang sudah login di perangkat seluler.'));
+          return;
         }
 
         const token = `qr_jwt_${authUser.id}_${Date.now()}`;

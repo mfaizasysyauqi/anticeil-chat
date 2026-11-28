@@ -407,10 +407,10 @@ export function ChannelInvitesTab({
             {/* Duration Select */}
             <div className="space-y-1.5">
               <Select value={pauseDuration} onValueChange={setPauseDuration}>
-                <SelectTrigger className="w-full bg-[#111214] border-border/60 text-xs font-semibold h-10 rounded-lg">
+                <SelectTrigger className="w-full bg-background border-border/60 text-xs font-semibold h-10 rounded-lg">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-[#111214] border-border text-foreground">
+                <SelectContent className="bg-popover border-border text-foreground">
                   <SelectItem value="1 hour">1 hour</SelectItem>
                   <SelectItem value="2 hours">2 hours</SelectItem>
                   <SelectItem value="4 hours">4 hours</SelectItem>
@@ -422,7 +422,7 @@ export function ChannelInvitesTab({
             </div>
 
             {/* Toggle 1: Pause Invites */}
-            <div className="p-3.5 rounded-xl bg-[#2b2d31]/50 border border-border/40 flex items-start justify-between gap-3">
+            <div className="p-3.5 rounded-xl bg-muted/50 border border-border/40 flex items-start justify-between gap-3">
               <div className="space-y-1 flex-1">
                 <div className="text-xs font-bold text-foreground">{t('Pause Invites')}</div>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -437,7 +437,7 @@ export function ChannelInvitesTab({
             </div>
 
             {/* Toggle 2: Pause DMs */}
-            <div className="p-3.5 rounded-xl bg-[#2b2d31]/50 border border-border/40 flex items-start justify-between gap-3">
+            <div className="p-3.5 rounded-xl bg-muted/50 border border-border/40 flex items-start justify-between gap-3">
               <div className="space-y-1 flex-1">
                 <div className="text-xs font-bold text-foreground">{t('Pause DMs')}</div>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -492,7 +492,7 @@ export function ChannelInvitesTab({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('Search for friends')}
-              className="w-full bg-[#111214] border border-border/60 rounded-lg pl-9 pr-8 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors font-medium"
+              className="w-full bg-background border border-border/60 rounded-lg pl-9 pr-8 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors font-medium"
             />
             {searchQuery && (
               <button
@@ -567,7 +567,7 @@ export function ChannelInvitesTab({
                 type="text"
                 readOnly
                 value={activeInviteUrl}
-                className="flex-1 bg-[#111214] border border-border/60 rounded-lg px-3 py-2 text-xs font-mono text-foreground focus:outline-none select-all"
+                className="flex-1 bg-background border border-border/60 rounded-lg px-3 py-2 text-xs font-mono text-foreground focus:outline-none select-all"
               />
               <Button
                 size="sm"
@@ -591,15 +591,15 @@ export function ChannelInvitesTab({
 
             {/* Edit Invite Link Options */}
             {isEditLinkOpen && (
-              <div className="p-3 rounded-xl bg-[#111214] border border-border/60 space-y-3 animate-in fade-in-50 duration-150">
+              <div className="p-3 rounded-xl bg-background border border-border/60 space-y-3 animate-in fade-in-50 duration-150">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold text-muted-foreground uppercase">{t('Expire After')}</label>
                     <Select value={customExpiry} onValueChange={setCustomExpiry}>
-                      <SelectTrigger className="h-8 text-xs bg-[#1e1f22]">
+                      <SelectTrigger className="h-8 text-xs bg-muted">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="bg-[#111214]">
+                      <SelectContent className="bg-popover">
                         <SelectItem value="30m">30 minutes</SelectItem>
                         <SelectItem value="1h">1 hour</SelectItem>
                         <SelectItem value="6h">6 hours</SelectItem>
@@ -612,10 +612,10 @@ export function ChannelInvitesTab({
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold text-muted-foreground uppercase">{t('Max Number of Uses')}</label>
                     <Select value={String(customMaxUses)} onValueChange={(val) => setCustomMaxUses(Number(val))}>
-                      <SelectTrigger className="h-8 text-xs bg-[#1e1f22]">
+                      <SelectTrigger className="h-8 text-xs bg-muted">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="bg-[#111214]">
+                      <SelectContent className="bg-popover">
                         <SelectItem value="0">No limit</SelectItem>
                         <SelectItem value="1">1 use</SelectItem>
                         <SelectItem value="5">5 uses</SelectItem>

@@ -1,9 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
+import { useTranslation } from '@/core/i18n';
 import type { CalendarEvent } from '../types';
 import { calendarApi } from '../api/calendar-api';
 
 export function useCalendarEvents(initialData: CalendarEvent[] = []) {
+  const { t } = useTranslation();
   const [events, setEvents] = useState<CalendarEvent[]>(initialData);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -58,11 +60,11 @@ export function useCalendarEvents(initialData: CalendarEvent[] = []) {
       const created = await calendarApi.createCalendarEvent(eventData);
       if (created && created.id) {
         setEvents((prev) => [created, ...prev]);
-        toast.success(`Jadwal "${created.title}" berhasil dibuat!`);
+        toast.success(t('Jadwal "{{title}}" berhasil dibuat!', { title: created.title }));
         return created;
       }
     } catch {
-      toast.error('Gagal membuat jadwal baru.');
+      toast.error(t('Gagal membuat jadwal baru.'));
     }
     return null;
   };
@@ -71,10 +73,10 @@ export function useCalendarEvents(initialData: CalendarEvent[] = []) {
     try {
       const updated = await calendarApi.updateCalendarEvent(id, updates);
       setEvents((prev) => prev.map((e) => (e.id === id ? { ...e, ...updated } : e)));
-      toast.success('Jadwal berhasil diperbarui!');
+      toast.success(t('Jadwal berhasil diperbarui!'));
       return updated;
     } catch {
-      toast.error('Gagal memperbarui jadwal.');
+      toast.error(t('Gagal memperbarui jadwal.'));
       return null;
     }
   };
@@ -83,7 +85,7 @@ export function useCalendarEvents(initialData: CalendarEvent[] = []) {
     setEvents((prev) => prev.filter((e) => e.id !== id));
     try {
       await calendarApi.deleteCalendarEvent(id);
-      toast.success('Jadwal berhasil dihapus.');
+      toast.success(t('Jadwal berhasil dihapus.'));
     } catch {
       // Ignored
     }

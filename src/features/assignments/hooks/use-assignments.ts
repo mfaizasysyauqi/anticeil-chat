@@ -1,9 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
+import { useTranslation } from '@/core/i18n';
 import type { AssignmentItem } from '../types';
 import { assignmentsApi } from '../api/assignments-api';
 
 export function useAssignments(initialData: AssignmentItem[] = []) {
+  const { t } = useTranslation();
   const [assignments, setAssignments] = useState<AssignmentItem[]>(initialData);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -79,9 +81,9 @@ export function useAssignments(initialData: AssignmentItem[] = []) {
         columnId: nextCol,
         completedAt: nextCompletedAt || null,
       });
-      toast.success(isDone ? 'Tugas dipindahkan ke To Do.' : 'Tugas selesai!');
+      toast.success(isDone ? t('Tugas dipindahkan ke To Do.') : t('Tugas selesai!'));
     } catch {
-      toast.error('Gagal memperbarui status tugas.');
+      toast.error(t('Gagal memperbarui status tugas.'));
     }
   };
 
@@ -90,11 +92,11 @@ export function useAssignments(initialData: AssignmentItem[] = []) {
       const created = await assignmentsApi.createAssignment(data);
       if (created && created.id) {
         setAssignments((prev) => [created, ...prev]);
-        toast.success(`Tugas "${created.title}" berhasil dibuat!`);
+        toast.success(t('Tugas "{{title}}" berhasil dibuat!', { title: created.title }));
         return created;
       }
     } catch {
-      toast.error('Gagal membuat tugas.');
+      toast.error(t('Gagal membuat tugas.'));
     }
     return null;
   };
@@ -105,9 +107,9 @@ export function useAssignments(initialData: AssignmentItem[] = []) {
     );
     try {
       await assignmentsApi.updateAssignment(cardId, updates as any);
-      toast.success('Tugas berhasil diperbarui.');
+      toast.success(t('Tugas berhasil diperbarui.'));
     } catch {
-      toast.error('Gagal memperbarui tugas.');
+      toast.error(t('Gagal memperbarui tugas.'));
     }
   };
 
@@ -115,7 +117,7 @@ export function useAssignments(initialData: AssignmentItem[] = []) {
     setAssignments((prev) => prev.filter((c) => c.id !== cardId));
     try {
       await assignmentsApi.deleteAssignment(cardId);
-      toast.success('Tugas dihapus.');
+      toast.success(t('Tugas dihapus.'));
     } catch {
       // Ignored
     }

@@ -346,7 +346,7 @@ export function ChannelIntegrationsTab({
             {/* Card 1: Webhooks */}
             <div
               onClick={() => setSubView('webhooks')}
-              className="p-4 rounded-xl border border-border/50 bg-[#2b2d31]/50 hover:bg-[#2b2d31]/80 transition-all flex items-center justify-between gap-4 cursor-pointer group shadow-sm"
+              className="p-4 rounded-xl border border-border/50 bg-muted/50 hover:bg-muted/80 transition-all flex items-center justify-between gap-4 cursor-pointer group shadow-sm"
             >
               <div className="flex items-center gap-4 min-w-0">
                 <div className="w-10 h-10 rounded-lg bg-white/[0.04] border border-border/30 flex items-center justify-center shrink-0 text-muted-foreground group-hover:text-foreground transition-colors">
@@ -397,7 +397,7 @@ export function ChannelIntegrationsTab({
             </div>
 
             {/* Card 2: Channels Followed */}
-            <div className="p-4 rounded-xl border border-border/50 bg-[#2b2d31]/50 flex items-center justify-between gap-4 shadow-sm">
+            <div className="p-4 rounded-xl border border-border/50 bg-muted/50 flex items-center justify-between gap-4 shadow-sm">
               <div className="flex items-center gap-4 min-w-0">
                 <div className="w-10 h-10 rounded-lg bg-white/[0.04] border border-border/30 flex items-center justify-center shrink-0 text-muted-foreground">
                   {/* Channels Followed icon */}
@@ -523,7 +523,7 @@ export function ChannelIntegrationsTab({
                 return (
                   <div
                     key={hook.id}
-                    className="border border-border/50 rounded-xl bg-[#2b2d31]/50 overflow-hidden shadow-sm transition-all"
+                    className="border border-border/50 rounded-xl bg-muted/50 overflow-hidden shadow-sm transition-all"
                   >
                     {/* Collapsed Header Bar */}
                     <div
@@ -611,7 +611,7 @@ export function ChannelIntegrationsTab({
                                 value={currentName}
                                 onChange={(e) => handleDraftChange(hook.id, 'name', e.target.value)}
                                 placeholder="Spidey Bot"
-                                className="bg-[#1e1f22] border-border/50 text-foreground text-xs h-9 focus-visible:ring-1 focus-visible:ring-primary rounded-md"
+                                className="bg-muted border-border/50 text-foreground text-xs h-9 focus-visible:ring-1 focus-visible:ring-primary rounded-md"
                               />
                             </div>
 
@@ -624,7 +624,7 @@ export function ChannelIntegrationsTab({
                                 value={currentChannelId}
                                 onValueChange={(val) => handleDraftChange(hook.id, 'channelId', val)}
                               >
-                                <SelectTrigger className="bg-[#1e1f22] border-border/50 text-foreground text-xs h-9 rounded-md">
+                                <SelectTrigger className="bg-muted border-border/50 text-foreground text-xs h-9 rounded-md">
                                   <SelectValue placeholder={`#${channel.name}`} />
                                 </SelectTrigger>
                                 <SelectContent className="bg-popover border-border">
