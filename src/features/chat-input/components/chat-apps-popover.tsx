@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Search, Gamepad2 } from 'lucide-react';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { ANTICEIL_APPS, type VoiceAppDefinition } from '@/features/voice/data/voice-activities';
 import { appsApi } from '@/features/apps/api/apps-api';
@@ -56,30 +55,32 @@ export function ChatAppsPopover({
   }, [appList, appsSearchQuery]);
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => onOpenChange(true)}
-        className="w-6 h-6 text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
-        title={t('Aplikasi & Aktivitas')}
-      >
-        {/* Discord 4-shapes Activity icon */}
-        <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-          <path d="M7 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm10 0a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm-10 10a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm10 0a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" />
-        </svg>
-      </button>
-
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent
-          size="md"
-          className="w-[480px] max-w-[95vw] h-[520px] max-h-[85vh] p-5 bg-background border border-border text-foreground shadow-2xl rounded-2xl select-none flex flex-col"
+    <Popover open={open} onOpenChange={onOpenChange}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className="w-6 h-6 text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
+          title={t('Aplikasi & Aktivitas')}
         >
-          <DialogHeader className="p-0 pb-3 flex flex-row items-center justify-between border-b border-border/40 shrink-0">
-            <DialogTitle className="text-sm font-bold flex items-center gap-2">
-              <Gamepad2 className="w-4 h-4 text-primary" />
-              <span>{t('Aplikasi & Aktivitas')}</span>
-            </DialogTitle>
-          </DialogHeader>
+          {/* Discord 4-shapes Activity icon */}
+          <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
+            <path d="M7 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm10 0a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm-10 10a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm10 0a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" />
+          </svg>
+        </button>
+      </PopoverTrigger>
+
+      <PopoverContent
+        side="top"
+        align="end"
+        sideOffset={14}
+        className="w-[460px] max-w-[95vw] h-[480px] max-h-[75vh] p-4 bg-background border border-border text-foreground shadow-2xl rounded-2xl select-none z-50 flex flex-col overflow-hidden"
+      >
+        <div className="pb-3 flex items-center justify-between border-b border-border/40 shrink-0">
+          <div className="text-sm font-bold flex items-center gap-2">
+            <Gamepad2 className="w-4 h-4 text-primary" />
+            <span>{t('Aplikasi & Aktivitas')}</span>
+          </div>
+        </div>
 
           {/* Search Apps & Commands */}
           <div className="relative w-full my-3 shrink-0">
@@ -98,7 +99,7 @@ export function ChatAppsPopover({
             {!appsSearchQuery && (
               <div>
                 <span className="text-xs font-bold text-foreground block mb-2">
-                  Aktivitas Resmi Anticeil
+                  {t('Aktivitas Resmi Anticeil')}
                 </span>
                 <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
                   {appList.map((app) => {
@@ -134,12 +135,12 @@ export function ChatAppsPopover({
             {/* List of Functional Apps */}
             <div>
               <span className="text-xs font-bold text-foreground block mb-2">
-                {appsSearchQuery ? 'Hasil Pencarian' : 'Daftar Aktivitas Realtime'}
+                {appsSearchQuery ? t('Hasil Pencarian') : t('Daftar Aktivitas Realtime')}
               </span>
               <div className="space-y-2">
                 {filteredApps.length === 0 ? (
                   <div className="text-center py-6 text-xs text-muted-foreground">
-                    Tidak ada aktivitas yang cocok dengan &quot;{appsSearchQuery}&quot;
+                    {t('Tidak ada aktivitas yang cocok dengan')} &quot;{appsSearchQuery}&quot;
                   </div>
                 ) : (
                   filteredApps.map((app) => {
@@ -184,8 +185,7 @@ export function ChatAppsPopover({
               </div>
             </div>
           </div>
-        </DialogContent>
-      </Dialog>
-    </>
+      </PopoverContent>
+    </Popover>
   );
 }
