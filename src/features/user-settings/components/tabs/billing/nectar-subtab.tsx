@@ -97,16 +97,18 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
   return (
     <div className="space-y-6 pb-8 relative">
       {/* ── 1. HERO BANNER ── */}
-      <div className="rounded-2xl p-5 sm:p-6 bg-linear-to-r from-[#4A32B3] via-[#5865F2] to-[#7946E0] text-white relative overflow-hidden shadow-xl">
-        {/* Starry sparkle accents */}
-        <Sparkles className="w-5 h-5 text-amber-300 absolute top-5 left-8 animate-pulse pointer-events-none" />
-        <Sparkles className="w-4 h-4 text-purple-200 absolute top-14 left-1/3 opacity-70 pointer-events-none" />
-        <Sparkles className="w-6 h-6 text-pink-300 absolute bottom-6 right-12 animate-pulse pointer-events-none" />
-        <div className="absolute -top-16 -right-16 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-purple-500/20 rounded-full blur-2xl pointer-events-none" />
+      <div className="rounded-2xl p-5 sm:p-6 bg-linear-to-r from-[#4A32B3] via-[#5865F2] to-[#7946E0] text-white relative overflow-visible shadow-xl">
+        {/* Clipped background accents */}
+        <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
+          <Sparkles className="w-5 h-5 text-amber-300 absolute top-5 left-8 animate-pulse" />
+          <Sparkles className="w-4 h-4 text-purple-200 absolute top-14 left-1/3 opacity-70" />
+          <Sparkles className="w-6 h-6 text-pink-300 absolute bottom-6 right-12 animate-pulse" />
+          <div className="absolute -top-16 -right-16 w-48 h-48 bg-white/10 rounded-full blur-2xl" />
+          <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-purple-500/20 rounded-full blur-2xl" />
+        </div>
 
-        {/* Mascot decoration */}
-        <div className="hidden md:block absolute right-6 -bottom-1 h-48 sm:h-52 w-auto pointer-events-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.35)] z-20">
+        {/* Mascot decoration (z-30 & overflow-visible so antennas never clip) */}
+        <div className="hidden md:block absolute right-6 -bottom-1 h-48 sm:h-52 w-auto pointer-events-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.35)] z-30">
           <img
             src="/atlas-nectar.png"
             alt="Atlas Mascot"
