@@ -752,25 +752,6 @@ export function EditProfileDialog({
                           </>
                         ) : (
                           <div className="relative size-full rounded-full flex items-center justify-center">
-                            {/* Ethereal smoky ring SVG matching Discord */}
-                            <svg
-                              viewBox="0 0 100 100"
-                              className="absolute -inset-2.5 size-[calc(100%+20px)] animate-pulse pointer-events-none"
-                              style={{ animationDuration: '4s' }}
-                            >
-                              <circle
-                                cx="50"
-                                cy="50"
-                                r="42"
-                                stroke="rgba(255, 255, 255, 0.25)"
-                                strokeWidth="3"
-                                strokeDasharray="12 8 20 6"
-                                strokeLinecap="round"
-                                filter="blur(1px) drop-shadow(0 0 8px rgba(255,255,255,0.3))"
-                                className="animate-spin"
-                                style={{ animationDuration: '18s' }}
-                              />
-                            </svg>
                             <div className="size-full rounded-full bg-[#2b2d31] border border-white/10 flex items-center justify-center overflow-hidden">
                               <AnticeilAvatarMannequin
                                 size="md"
