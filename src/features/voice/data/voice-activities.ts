@@ -43,6 +43,7 @@ export interface VoiceAppDefinition {
   category: 'game' | 'entertainment' | 'productivity' | 'dev';
   bannerGradient: string;
   bannerImage?: string;
+  logoUrl?: string;
   iconBg: string;
   iconColor: string;
   icon: React.ElementType;
@@ -59,6 +60,13 @@ export interface VoiceAppDefinition {
   screenshots?: string[];
   overviewLong?: string;
   howToPlay?: string;
+  launchUrl?: string;
+  visibility?: 'private' | 'public';
+  isVerified?: boolean;
+  isCustom?: boolean;
+  termsUrl?: string;
+  privacyUrl?: string;
+  supportUrl?: string;
 }
 
 export type AnticeilAppDefinition = VoiceAppDefinition;

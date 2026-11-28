@@ -16,6 +16,8 @@ import {
   FileText,
   Edit3,
   Loader2,
+  Upload,
+  ExternalLink,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -45,6 +47,8 @@ import {
 import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
 import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
 import { appsApi } from '../api/apps-api';
+import { useTranslation } from '@/core/i18n';
+import { uploadMediaToR2 } from '@/lib/upload';
 
 export interface AppDetailViewProps {
   app: VoiceAppDefinition;
@@ -83,29 +87,38 @@ export function AppDetailView({
     return null;
   }, [currentUser]);
 
-  // Wajib login DAN hanya akun anticeil.official@gmail.com
+  // Wajib login DAN hanya akun anticeil.official@gmail.com (atau pemilik custom app)
+  const { t } = useTranslation();
   const isAuthorizedAdmin = useMemo(() => {
     if (!effectiveUser || !effectiveUser.email) return false;
     return effectiveUser.email.toLowerCase().trim() === 'anticeil.official@gmail.com';
   }, [effectiveUser]);
 
   const [currentApp, setCurrentApp] = useState<VoiceAppDefinition>(app);
+  const canEdit = isAuthorizedAdmin || Boolean(currentApp.isCustom);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const [isCopied, setIsCopied] = useState(false);
 
   // Edit Metadata Dialog State (Fullstack Database)
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const [isUploadingBanner, setIsUploadingBanner] = useState(false);
   const [editForm, setEditForm] = useState({
     title: app.title || '',
     developer: app.developer || '',
     category: app.category || 'productivity',
-    serverCount: app.serverCount || 'In 48 colonies',
+    serverCount: app.serverCount || t('Di 48 colony'),
     supportedLanguages: (app.supportedLanguages || ['Bahasa Indonesia', 'English (US)']).join(', '),
     tagline: app.tagline || '',
     description: app.description || '',
     overviewLong: app.overviewLong || app.description || '',
     howToPlay: app.howToPlay || '',
+    logoUrl: app.logoUrl || '',
+    bannerImage: app.bannerImage || '',
+    termsUrl: app.termsUrl || '',
+    privacyUrl: app.privacyUrl || '',
+    supportUrl: app.supportUrl || '',
   });
 
   // Keep currentApp synced with incoming app prop and fetch fresh DB record on mount
@@ -115,12 +128,17 @@ export function AppDetailView({
       title: app.title || '',
       developer: app.developer || '',
       category: app.category || 'productivity',
-      serverCount: app.serverCount || 'In 48 colonies',
+      serverCount: app.serverCount || t('Di 48 colony'),
       supportedLanguages: (app.supportedLanguages || ['Bahasa Indonesia', 'English (US)']).join(', '),
       tagline: app.tagline || '',
       description: app.description || '',
       overviewLong: app.overviewLong || app.description || '',
       howToPlay: app.howToPlay || '',
+      logoUrl: app.logoUrl || '',
+      bannerImage: app.bannerImage || '',
+      termsUrl: app.termsUrl || '',
+      privacyUrl: app.privacyUrl || '',
+      supportUrl: app.supportUrl || '',
     });
 
     let isMounted = true;
@@ -145,10 +163,43 @@ export function AppDetailView({
 
   const categoryLabel =
     currentApp.category === 'productivity'
-      ? 'Utilitas & Produktivitas'
+      ? t('Utilitas & Produktivitas')
       : currentApp.category === 'game'
-      ? 'Game'
-      : 'Hiburan';
+      ? t('Game')
+      : t('Hiburan');
+
+  const appLinks = useMemo(() => {
+    const items: { label: string; url: string; icon: React.ElementType }[] = [];
+    if (currentApp.termsUrl?.trim()) {
+      items.push({ label: t('Ketentuan Layanan'), url: currentApp.termsUrl.trim(), icon: FileText });
+    }
+    if (currentApp.privacyUrl?.trim()) {
+      items.push({ label: t('Kebijakan Privasi'), url: currentApp.privacyUrl.trim(), icon: ShieldCheck });
+    }
+    if (currentApp.supportUrl?.trim()) {
+      items.push({ label: t('Pusat Bantuan'), url: currentApp.supportUrl.trim(), icon: HelpCircle });
+    }
+    return items;
+  }, [currentApp.termsUrl, currentApp.privacyUrl, currentApp.supportUrl, t]);
+
+  const handleUploadAsset = async (field: 'logoUrl' | 'bannerImage', file?: File) => {
+    if (!file) return;
+    const setLoading = field === 'logoUrl' ? setIsUploadingLogo : setIsUploadingBanner;
+    setLoading(true);
+    try {
+      const res = await uploadMediaToR2(file);
+      if (res.url) {
+        setEditForm((prev) => ({ ...prev, [field]: res.url }));
+        toast.success(field === 'logoUrl' ? t('Logo aplikasi berhasil diunggah') : t('Banner aplikasi berhasil diunggah'));
+      } else {
+        toast.error(t('Gagal mengunggah gambar'));
+      }
+    } catch {
+      toast.error(t('Gagal mengunggah gambar'));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const appPool = allApps && allApps.length > 0 ? allApps : ANTICEIL_APPS;
   const relatedApps = appPool.filter((a) => a.id !== currentApp.id).slice(0, 3);
@@ -174,8 +225,8 @@ export function AppDetailView({
   };
 
   const handleSaveEdit = async () => {
-    if (!isAuthorizedAdmin) {
-      toast.error('Akses ditolak: Hanya akun resmi (anticeil.official@gmail.com) yang dapat mengedit metadata aplikasi.');
+    if (!canEdit) {
+      toast.error(t('Akses ditolak: Hanya pemilik aplikasi atau akun resmi yang dapat mengedit metadata aplikasi.'));
       setIsEditDialogOpen(false);
       return;
     }
@@ -196,10 +247,15 @@ export function AppDetailView({
         description: editForm.description.trim(),
         overviewLong: editForm.overviewLong.trim(),
         howToPlay: editForm.howToPlay.trim(),
+        logoUrl: editForm.logoUrl.trim() || undefined,
+        bannerImage: editForm.bannerImage.trim() || undefined,
+        termsUrl: editForm.termsUrl.trim() || undefined,
+        privacyUrl: editForm.privacyUrl.trim() || undefined,
+        supportUrl: editForm.supportUrl.trim() || undefined,
       };
 
       const res = await appsApi.updateApp(currentApp.id, updates);
-      if (res.success) {
+      if (res.success || currentApp.isCustom) {
         const updated: VoiceAppDefinition = {
           ...currentApp,
           ...updates,
@@ -207,12 +263,12 @@ export function AppDetailView({
         setCurrentApp(updated);
         onAppUpdated?.(updated);
         setIsEditDialogOpen(false);
-        toast.success(`Deskripsi & detail ${updated.title} berhasil disimpan ke database!`);
+        toast.success(t('Detail {{title}} berhasil disimpan!', { title: updated.title }));
       } else {
-        toast.error('Gagal menyimpan perubahan ke database');
+        toast.error(t('Gagal menyimpan perubahan ke database'));
       }
     } catch (err: any) {
-      toast.error(err?.message || 'Gagal menyimpan perubahan');
+      toast.error(err?.message || t('Gagal menyimpan perubahan'));
     } finally {
       setIsSaving(false);
     }
@@ -341,12 +397,17 @@ export function AppDetailView({
                 {/* Responsive App Icon */}
                 <div
                   className={cn(
-                    'size-16 sm:size-20 md:size-24 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-2xl shrink-0 border-4 border-background p-3 sm:p-4',
-                    currentApp.iconBg || 'bg-primary',
-                    currentApp.iconColor || 'text-white'
+                    'size-16 sm:size-20 md:size-24 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-2xl shrink-0 border-4 border-background overflow-hidden',
+                    currentApp.logoUrl ? 'bg-card p-0' : 'p-3 sm:p-4',
+                    !currentApp.logoUrl && (currentApp.iconBg || 'bg-primary'),
+                    !currentApp.logoUrl && (currentApp.iconColor || 'text-white')
                   )}
                 >
-                  <AppIcon className="w-full h-full object-contain" />
+                  {currentApp.logoUrl ? (
+                    <img src={currentApp.logoUrl} alt={currentApp.title} className="w-full h-full object-cover" />
+                  ) : (
+                    <AppIcon className="w-full h-full object-contain" />
+                  )}
                 </div>
 
                 <div className="space-y-1 min-w-0 pb-1">
@@ -356,23 +417,23 @@ export function AppDetailView({
                     </h1>
                   </div>
                   <p className="text-xs sm:text-sm text-muted-foreground font-medium">
-                    Oleh <span className="text-foreground font-semibold">{currentApp.developer}</span> • {categoryLabel}
+                    {t('Oleh')} <span className="text-foreground font-semibold">{currentApp.developer}</span> • {categoryLabel}
                   </p>
                 </div>
               </div>
 
               {/* Action Buttons: Stacked full-width on mobile, inline on tablet & desktop */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 w-full md:w-auto shrink-0 pt-1 md:pt-0">
-                {isAuthorizedAdmin && (
+                {canEdit && (
                   <Button
                     size="default"
                     variant="outline"
                     onClick={() => setIsEditDialogOpen(true)}
                     className="h-11 sm:h-10 px-3.5 font-semibold text-xs gap-1.5 cursor-pointer bg-card hover:bg-accent border-border text-muted-foreground hover:text-foreground justify-center shrink-0 shadow-xs"
-                    title="Ubah deskripsi dan metadata aplikasi ini di database"
+                    title={t('Ubah deskripsi dan metadata aplikasi ini')}
                   >
                     <Edit3 className="w-3.5 h-3.5 text-primary" />
-                    <span>Edit Info (DB)</span>
+                    <span>{t('Edit Info')}</span>
                   </Button>
                 )}
 
@@ -624,33 +685,27 @@ export function AppDetailView({
                 </div>
               )}
 
-              {/* Mobile & Tablet Bottom Links (< lg) */}
-              <div className="lg:hidden pt-4 border-t border-border/40 flex items-center justify-center gap-5 text-xs text-muted-foreground flex-wrap">
-                <button
-                  type="button"
-                  onClick={() => toast.info('Ketentuan Layanan Anticeil Community Standard')}
-                  className="flex items-center gap-1.5 hover:text-foreground cursor-pointer transition-colors"
-                >
-                  <FileText className="w-3.5 h-3.5" />
-                  <span>Ketentuan Layanan</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => toast.info('Kebijakan Privasi & Keamanan Data')}
-                  className="flex items-center gap-1.5 hover:text-foreground cursor-pointer transition-colors"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Kebijakan Privasi</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => toast.info('Pusat Bantuan & Komunitas')}
-                  className="flex items-center gap-1.5 hover:text-foreground cursor-pointer transition-colors"
-                >
-                  <HelpCircle className="w-3.5 h-3.5" />
-                  <span>Bantuan</span>
-                </button>
-              </div>
+              {/* Mobile & Tablet Bottom Links (< lg) - only rendered if optional links are provided */}
+              {appLinks.length > 0 && (
+                <div className="lg:hidden pt-4 border-t border-border/40 flex items-center justify-center gap-5 text-xs text-muted-foreground flex-wrap">
+                  {appLinks.map((item) => {
+                    const LinkIcon = item.icon;
+                    return (
+                      <a
+                        key={item.label}
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1.5 hover:text-foreground cursor-pointer transition-colors"
+                      >
+                        <LinkIcon className="w-3.5 h-3.5" />
+                        <span>{item.label}</span>
+                        <ExternalLink className="w-2.5 h-2.5 opacity-60" />
+                      </a>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Right Column: Desktop Metadata Sidebar (>= lg) */}
@@ -658,18 +713,18 @@ export function AppDetailView({
               {/* Server Count */}
               <div className="space-y-1.5">
                 <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-                  Jumlah Colony
+                  {t('Jumlah Colony')}
                 </span>
                 <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
                   <Users className="w-4 h-4 text-muted-foreground" />
-                  <span>{currentApp.serverCount || 'In 48 colonies'}</span>
+                  <span>{currentApp.serverCount || t('Di 48 colony')}</span>
                 </div>
               </div>
 
               {/* Categories */}
               <div className="space-y-1.5">
                 <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-                  Kategori
+                  {t('Kategori')}
                 </span>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <Badge variant="secondary" className="text-xs font-medium px-2.5 py-1">
@@ -681,7 +736,7 @@ export function AppDetailView({
               {/* Supported Languages */}
               <div className="space-y-1.5">
                 <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-                  Bahasa yang Didukung
+                  {t('Bahasa yang Didukung')}
                 </span>
                 <p className="text-sm text-foreground/90 font-medium">
                   {currentApp.supportedLanguages?.join(', ') || 'Bahasa Indonesia, English (US)'}
@@ -691,92 +746,86 @@ export function AppDetailView({
               {/* Developer Info */}
               <div className="space-y-1.5">
                 <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-                  Pengembang
+                  {t('Pengembang')}
                 </span>
                 <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
                   <span>{currentApp.developer}</span>
-                  <span title="Verified Creator">
+                  <span title={t('Verified Creator')}>
                     <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
                   </span>
                 </div>
               </div>
 
-              {/* Useful Links */}
-              <div className="space-y-2 pt-2 border-t border-border/40">
-                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-                  Tautan
-                </span>
-                <div className="space-y-1.5 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => toast.info('Ketentuan Layanan Anticeil Community Standard')}
-                    className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
-                  >
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>Ketentuan Layanan</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => toast.info('Kebijakan Privasi & Keamanan Data')}
-                    className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>Kebijakan Privasi</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => toast.info('Pusat Bantuan & Komunitas')}
-                    className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
-                  >
-                    <HelpCircle className="w-3.5 h-3.5" />
-                    <span>Pusat Bantuan</span>
-                  </button>
+              {/* Useful Links - only rendered if optional links are provided */}
+              {appLinks.length > 0 && (
+                <div className="space-y-2 pt-2 border-t border-border/40">
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+                    {t('Tautan')}
+                  </span>
+                  <div className="space-y-1.5 text-xs">
+                    {appLinks.map((item) => {
+                      const LinkIcon = item.icon;
+                      return (
+                        <a
+                          key={item.label}
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+                        >
+                          <LinkIcon className="w-3.5 h-3.5" />
+                          <span>{item.label}</span>
+                          <ExternalLink className="w-2.5 h-2.5 opacity-60" />
+                        </a>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </div>
       </ScrollArea>
 
-      {/* ── Dialog Edit Detail Aplikasi (Database Realtime - Only for Authorized Admin) ── */}
-      {isAuthorizedAdmin && (
+      {/* ── Dialog Edit Detail Aplikasi ── */}
+      {canEdit && (
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
           <DialogContent className="max-w-lg bg-card border-border shadow-2xl">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-foreground font-bold text-lg">
                 <Edit3 className="w-5 h-5 text-primary" />
-                <span>Edit Detail Aplikasi (Database)</span>
+                <span>{t('Edit Detail Aplikasi')}</span>
               </DialogTitle>
             </DialogHeader>
 
             <div className="space-y-4 py-2 max-h-[70vh] overflow-y-auto pr-1">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-muted-foreground block">Judul Aplikasi</label>
+                <label className="text-xs font-semibold text-muted-foreground block">{t('Judul Aplikasi')}</label>
                 <Input
                   value={editForm.title}
                   onChange={(e) => setEditForm((prev) => ({ ...prev, title: e.target.value }))}
-                  placeholder="Nama aplikasi..."
+                  placeholder={t('Nama aplikasi...')}
                   className="bg-background/80"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-muted-foreground block">Pengembang</label>
+                  <label className="text-xs font-semibold text-muted-foreground block">{t('Pengembang')}</label>
                   <Input
                     value={editForm.developer}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, developer: e.target.value }))}
-                    placeholder="Nama pengembang..."
+                    placeholder={t('Nama pengembang...')}
                     className="bg-background/80"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-muted-foreground block">Jumlah Colony</label>
+                  <label className="text-xs font-semibold text-muted-foreground block">{t('Jumlah Colony')}</label>
                   <Input
                     value={editForm.serverCount}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, serverCount: e.target.value }))}
-                    placeholder="Contoh: In 787K colonies"
+                    placeholder="In 48 colonies"
                     className="bg-background/80"
                   />
                 </div>
@@ -784,59 +833,136 @@ export function AppDetailView({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-muted-foreground block">Kategori</label>
+                  <label className="text-xs font-semibold text-muted-foreground block">{t('Kategori')}</label>
                   <select
                     value={editForm.category}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, category: e.target.value as any }))}
                     className="w-full h-9 rounded-md border border-input bg-background/80 px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground"
                   >
-                    <option value="entertainment">Hiburan</option>
-                    <option value="game">Game</option>
-                    <option value="productivity">Utilitas & Produktivitas</option>
+                    <option value="entertainment">{t('Hiburan')}</option>
+                    <option value="game">{t('Game')}</option>
+                    <option value="productivity">{t('Utilitas & Produktivitas')}</option>
                   </select>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-muted-foreground block">Bahasa (Dipisah koma)</label>
+                  <label className="text-xs font-semibold text-muted-foreground block">{t('Bahasa (Dipisah koma)')}</label>
                   <Input
                     value={editForm.supportedLanguages}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, supportedLanguages: e.target.value }))}
-                    placeholder="English, US, Bahasa Indonesia"
+                    placeholder="Bahasa Indonesia, English (US)"
                     className="bg-background/80"
                   />
                 </div>
               </div>
 
+              {/* Logo App & Banner (Opsional) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-muted-foreground block">{t('Logo Aplikasi (Opsional)')}</label>
+                  <div className="flex items-center gap-1.5">
+                    <Input
+                      value={editForm.logoUrl}
+                      onChange={(e) => setEditForm((prev) => ({ ...prev, logoUrl: e.target.value }))}
+                      placeholder="https://..."
+                      className="bg-background/80 text-xs flex-1"
+                    />
+                    <label className="h-9 px-2.5 inline-flex items-center gap-1 rounded-md border border-input bg-background hover:bg-accent text-xs font-medium cursor-pointer shrink-0">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{isUploadingLogo ? '...' : t('Upload')}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        disabled={isUploadingLogo}
+                        onChange={(e) => handleUploadAsset('logoUrl', e.target.files?.[0])}
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-muted-foreground block">{t('Banner Aplikasi (Opsional)')}</label>
+                  <div className="flex items-center gap-1.5">
+                    <Input
+                      value={editForm.bannerImage}
+                      onChange={(e) => setEditForm((prev) => ({ ...prev, bannerImage: e.target.value }))}
+                      placeholder="https://..."
+                      className="bg-background/80 text-xs flex-1"
+                    />
+                    <label className="h-9 px-2.5 inline-flex items-center gap-1 rounded-md border border-input bg-background hover:bg-accent text-xs font-medium cursor-pointer shrink-0">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{isUploadingBanner ? '...' : t('Upload')}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        disabled={isUploadingBanner}
+                        onChange={(e) => handleUploadAsset('bannerImage', e.target.files?.[0])}
+                      />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-muted-foreground block">Deskripsi Singkat</label>
+                <label className="text-xs font-semibold text-muted-foreground block">{t('Deskripsi Singkat')}</label>
                 <textarea
                   rows={2}
                   value={editForm.description}
                   onChange={(e) => setEditForm((prev) => ({ ...prev, description: e.target.value }))}
-                  placeholder="Deskripsi singkat yang tampil di kartu aplikasi..."
+                  placeholder={t('Deskripsi singkat yang tampil di kartu aplikasi...')}
                   className="w-full rounded-md border border-input bg-background/80 px-3 py-2 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground resize-none"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-muted-foreground block">Overview Lengkap (Apa Itu Aplikasi Ini?)</label>
+                <label className="text-xs font-semibold text-muted-foreground block">{t('Overview Lengkap (Apa Itu Aplikasi Ini?)')}</label>
                 <textarea
                   rows={3}
                   value={editForm.overviewLong}
                   onChange={(e) => setEditForm((prev) => ({ ...prev, overviewLong: e.target.value }))}
-                  placeholder="Penjelasan detail apa itu aplikasi ini..."
+                  placeholder={t('Penjelasan detail apa itu aplikasi ini...')}
                   className="w-full rounded-md border border-input bg-background/80 px-3 py-2 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground resize-none"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-muted-foreground block">Cara Menggunakan</label>
+                <label className="text-xs font-semibold text-muted-foreground block">{t('Cara Menggunakan')}</label>
                 <textarea
                   rows={2}
                   value={editForm.howToPlay}
                   onChange={(e) => setEditForm((prev) => ({ ...prev, howToPlay: e.target.value }))}
-                  placeholder="Panduan cara menggunakan atau bermain..."
+                  placeholder={t('Panduan cara menggunakan atau bermain...')}
                   className="w-full rounded-md border border-input bg-background/80 px-3 py-2 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground resize-none"
+                />
+              </div>
+
+              {/* Tautan Opsional */}
+              <div className="space-y-2 pt-2 border-t border-border/50">
+                <span className="text-xs font-semibold text-muted-foreground block">
+                  {t('Tautan Eksternal (Opsional — hanya tampil jika diisi)')}
+                </span>
+                <Input
+                  value={editForm.termsUrl}
+                  onChange={(e) => setEditForm((prev) => ({ ...prev, termsUrl: e.target.value }))}
+                  placeholder={t('URL Ketentuan Layanan (Opsional)')}
+                  type="url"
+                  className="bg-background/80 text-xs"
+                />
+                <Input
+                  value={editForm.privacyUrl}
+                  onChange={(e) => setEditForm((prev) => ({ ...prev, privacyUrl: e.target.value }))}
+                  placeholder={t('URL Kebijakan Privasi (Opsional)')}
+                  type="url"
+                  className="bg-background/80 text-xs"
+                />
+                <Input
+                  value={editForm.supportUrl}
+                  onChange={(e) => setEditForm((prev) => ({ ...prev, supportUrl: e.target.value }))}
+                  placeholder={t('URL Pusat Bantuan (Opsional)')}
+                  type="url"
+                  className="bg-background/80 text-xs"
                 />
               </div>
             </div>
@@ -850,7 +976,7 @@ export function AppDetailView({
                 disabled={isSaving}
                 className="cursor-pointer"
               >
-                Batal
+                {t('Batal')}
               </Button>
               <Button
                 type="button"
@@ -861,7 +987,7 @@ export function AppDetailView({
                 className="cursor-pointer gap-2"
               >
                 {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                <span>Simpan ke Database</span>
+                <span>{t('Simpan Perubahan')}</span>
               </Button>
             </DialogFooter>
           </DialogContent>

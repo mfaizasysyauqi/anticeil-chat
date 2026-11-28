@@ -19,6 +19,8 @@ import {
   Code2,
   CheckCircle2,
   HelpCircle,
+  Pencil,
+  Upload,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -59,6 +61,14 @@ import { AppDetailView } from './app-detail-view';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { InboxPopover } from '@/features/inbox';
 import { useTranslation } from '@/core/i18n';
+import { uploadMediaToR2 } from '@/lib/upload';
+
+function getCategoryLabel(category: string | undefined, t: (key: string) => string) {
+  if (category === 'productivity') return t('Utilitas & Produktivitas');
+  if (category === 'game') return t('Game');
+  if (category === 'entertainment') return t('Hiburan');
+  return category ? t(category) : t('Utilitas & Produktivitas');
+}
 
 export interface AppsViewProps {
   channels: ColonyChannel[];
@@ -133,12 +143,7 @@ function ActivityCard({
   const { t } = useTranslation();
   const AppIcon = app.icon || Gamepad2;
 
-  const categoryLabel =
-    app.category === 'productivity'
-      ? t('Utilitas')
-      : app.category === 'game'
-      ? t('Game')
-      : t('Hiburan');
+  const categoryLabel = getCategoryLabel(app.category, t);
 
   return (
     <div
@@ -183,12 +188,17 @@ function ActivityCard({
       <div className="relative z-20 -mt-5 sm:-mt-7 mr-2.5 sm:mr-4 ml-auto flex items-center justify-end pointer-events-none">
         <div
           className={cn(
-            'size-9 sm:size-12 rounded-lg sm:rounded-2xl flex items-center justify-center shadow-xl shrink-0 border-2 sm:border-[3px] border-card group-hover:scale-105 transition-transform p-1.5 sm:p-2',
-            app.iconBg || 'bg-primary',
-            app.iconColor || 'text-white'
+            'size-9 sm:size-12 rounded-lg sm:rounded-2xl flex items-center justify-center shadow-xl shrink-0 border-2 sm:border-[3px] border-card group-hover:scale-105 transition-transform overflow-hidden',
+            app.logoUrl ? 'bg-card p-0' : 'p-1.5 sm:p-2',
+            !app.logoUrl && (app.iconBg || 'bg-primary'),
+            !app.logoUrl && (app.iconColor || 'text-white')
           )}
         >
-          <AppIcon className="w-full h-full object-contain" />
+          {app.logoUrl ? (
+            <img src={app.logoUrl} alt={app.title} className="w-full h-full object-cover" />
+          ) : (
+            <AppIcon className="w-full h-full object-contain" />
+          )}
         </div>
       </div>
 
@@ -249,14 +259,69 @@ export function AppsView({
     } catch {}
   };
 
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [createForm, setCreateForm] = useState({
+  const EMPTY_APP_FORM = {
     title: '',
     description: '',
     category: 'productivity' as 'productivity' | 'game' | 'entertainment',
     launchUrl: '',
     visibility: 'private' as 'private' | 'public',
-  });
+    logoUrl: '',
+    bannerImage: '',
+    termsUrl: '',
+    privacyUrl: '',
+    supportUrl: '',
+  };
+
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [editingAppId, setEditingAppId] = useState<string | null>(null);
+  const [createForm, setCreateForm] = useState(EMPTY_APP_FORM);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const [isUploadingBanner, setIsUploadingBanner] = useState(false);
+
+  const openCreateModal = () => {
+    setEditingAppId(null);
+    setCreateForm(EMPTY_APP_FORM);
+    setIsCreateModalOpen(true);
+  };
+
+  const openEditModal = (app: any) => {
+    setEditingAppId(app.id);
+    setCreateForm({
+      title: app.title || '',
+      description: app.description || '',
+      category: (app.category === 'game' || app.category === 'entertainment' ? app.category : 'productivity') as
+        | 'productivity'
+        | 'game'
+        | 'entertainment',
+      launchUrl: app.launchUrl || '',
+      visibility: (app.visibility === 'public' ? 'public' : 'private') as 'private' | 'public',
+      logoUrl: app.logoUrl || '',
+      bannerImage: app.bannerImage || '',
+      termsUrl: app.termsUrl || '',
+      privacyUrl: app.privacyUrl || '',
+      supportUrl: app.supportUrl || '',
+    });
+    setIsCreateModalOpen(true);
+  };
+
+  const handleUploadAsset = async (field: 'logoUrl' | 'bannerImage', file?: File) => {
+    if (!file) return;
+    const setLoading = field === 'logoUrl' ? setIsUploadingLogo : setIsUploadingBanner;
+    setLoading(true);
+    try {
+      const res = await uploadMediaToR2(file);
+      if (res.url) {
+        setCreateForm((prev) => ({ ...prev, [field]: res.url }));
+        toast.success(field === 'logoUrl' ? t('Logo aplikasi berhasil diunggah') : t('Banner aplikasi berhasil diunggah'));
+      } else {
+        toast.error(t('Gagal mengunggah gambar'));
+      }
+    } catch {
+      toast.error(t('Gagal mengunggah gambar'));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleCreateApp = (e: React.FormEvent) => {
     e.preventDefault();
@@ -265,40 +330,74 @@ export function AppsView({
       return;
     }
 
+    const cleanDesc = createForm.description.trim() || t('Aplikasi kustom buatan Anda');
+    const cleanIcon = createForm.category === 'game' ? Gamepad2 : createForm.category === 'entertainment' ? Tv : Sparkles;
+
+    if (editingAppId) {
+      const updated = myApps.map((a: any) => {
+        if (a.id !== editingAppId) return a;
+        const nextApp = {
+          ...a,
+          title: createForm.title.trim(),
+          category: createForm.category,
+          icon: cleanIcon,
+          tagline: cleanDesc,
+          description: cleanDesc,
+          overviewLong: cleanDesc,
+          visibility: createForm.visibility,
+          badge: createForm.visibility === 'public' ? (a.isVerified ? 'VERIFIED' : t('KOMUNITAS')) : t('PRIVATE'),
+          launchUrl: createForm.launchUrl.trim() || undefined,
+          logoUrl: createForm.logoUrl.trim() || undefined,
+          bannerImage: createForm.bannerImage.trim() || undefined,
+          termsUrl: createForm.termsUrl.trim() || undefined,
+          privacyUrl: createForm.privacyUrl.trim() || undefined,
+          supportUrl: createForm.supportUrl.trim() || undefined,
+        };
+        appsApi.updateApp(editingAppId, nextApp).catch(() => {});
+        return nextApp;
+      });
+      saveMyApps(updated);
+      setIsCreateModalOpen(false);
+      setEditingAppId(null);
+      setCreateForm(EMPTY_APP_FORM);
+      toast.success(t('Aplikasi berhasil diperbarui!'));
+      return;
+    }
+
     const newAppId = `custom-app-${Date.now()}`;
     const newApp: any = {
       id: newAppId,
       title: createForm.title.trim(),
-      developer: currentUser?.name || currentUser?.username || 'Anda',
+      developer: currentUser?.name || currentUser?.username || t('Anda'),
       category: createForm.category,
       bannerGradient: 'from-blue-600 via-indigo-800 to-zinc-950',
+      bannerImage: createForm.bannerImage.trim() || undefined,
+      logoUrl: createForm.logoUrl.trim() || undefined,
       iconBg: 'bg-primary/10 border border-primary/20',
       iconColor: 'text-primary',
-      icon: createForm.category === 'game' ? Gamepad2 : createForm.category === 'entertainment' ? Tv : Sparkles,
-      tagline: createForm.description.trim() || 'Aplikasi kustom buatan Anda',
-      description: createForm.description.trim() || 'Aplikasi kustom buatan Anda',
+      icon: cleanIcon,
+      tagline: cleanDesc,
+      description: cleanDesc,
       accentColor: '#026fe4',
-      badge: createForm.visibility === 'public' ? 'KOMUNITAS' : 'PRIVATE',
-      serverCount: 'In 1 colony',
+      badge: createForm.visibility === 'public' ? t('KOMUNITAS') : t('PRIVATE'),
+      serverCount: t('Di 1 colony'),
       supportedLanguages: ['Bahasa Indonesia', 'English (US)'],
-      screenshots: [],
-      overviewLong: createForm.description.trim(),
+      screenshots: createForm.bannerImage.trim() ? [createForm.bannerImage.trim()] : [],
+      overviewLong: cleanDesc,
       visibility: createForm.visibility,
       isVerified: false,
       isCustom: true,
       launchUrl: createForm.launchUrl.trim() || undefined,
+      termsUrl: createForm.termsUrl.trim() || undefined,
+      privacyUrl: createForm.privacyUrl.trim() || undefined,
+      supportUrl: createForm.supportUrl.trim() || undefined,
     };
 
     const updated = [newApp, ...myApps];
     saveMyApps(updated);
+    appsApi.registerApp(newApp).catch(() => {});
     setIsCreateModalOpen(false);
-    setCreateForm({
-      title: '',
-      description: '',
-      category: 'productivity',
-      launchUrl: '',
-      visibility: 'private',
-    });
+    setCreateForm(EMPTY_APP_FORM);
     toast.success(t('Aplikasi berhasil dibuat!'));
   };
 
@@ -306,10 +405,12 @@ export function AppsView({
     const updated = myApps.map((a: any) => {
       if (a.id === appId) {
         const nextVis = a.visibility === 'public' ? 'private' : 'public';
+        const nextBadge = nextVis === 'public' ? (a.isVerified ? 'VERIFIED' : t('KOMUNITAS')) : t('PRIVATE');
+        appsApi.updateApp(appId, { visibility: nextVis, badge: nextBadge }).catch(() => {});
         return {
           ...a,
           visibility: nextVis,
-          badge: nextVis === 'public' ? (a.isVerified ? 'VERIFIED' : 'KOMUNITAS') : 'PRIVATE',
+          badge: nextBadge,
         };
       }
       return a;
@@ -321,6 +422,7 @@ export function AppsView({
   const handleDeleteCustomApp = (appId: string) => {
     const updated = myApps.filter((a) => a.id !== appId);
     saveMyApps(updated);
+    appsApi.deleteApp(appId).catch(() => {});
     toast.success(t('Aplikasi berhasil dihapus'));
   };
 
@@ -683,6 +785,15 @@ export function AppsView({
           onSelectOtherApp={handleOpenDetail}
           onAppUpdated={(updated) => {
             setAppList((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
+            setMyApps((prev) => {
+              const exists = prev.some((a) => a.id === updated.id);
+              if (!exists) return prev;
+              const next = prev.map((a) => (a.id === updated.id ? updated : a));
+              try {
+                localStorage.setItem(MY_APPS_STORAGE_KEY, JSON.stringify(next));
+              } catch {}
+              return next;
+            });
             setSelectedDetailApp(updated);
           }}
           horizontalPadding={horizontalPadding}
@@ -882,19 +993,19 @@ export function AppsView({
                 </p>
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
-                    <Lock className="w-3 h-3" /> Private: Pengujian Mandiri
+                    <Lock className="w-3 h-3" /> {t('Private: Pengujian Mandiri')}
                   </span>
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-md border border-blue-500/20">
-                    <Globe className="w-3 h-3" /> Public: Tersedia via Pencarian
+                    <Globe className="w-3 h-3" /> {t('Public: Tersedia via Pencarian')}
                   </span>
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
-                    <ShieldCheck className="w-3 h-3" /> Verifikasi Gratis (0% Fee)
+                    <ShieldCheck className="w-3 h-3" /> {t('Verifikasi Gratis (0% Fee)')}
                   </span>
                 </div>
               </div>
 
               <Button
-                onClick={() => setIsCreateModalOpen(true)}
+                onClick={openCreateModal}
                 className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shrink-0 cursor-pointer shadow-md"
               >
                 <Plus className="w-4 h-4" />
@@ -909,12 +1020,12 @@ export function AppsView({
                 title={searchQuery ? t('Tidak Ada Aplikasi Cocok') : t('Belum Ada Aplikasi Kustom')}
                 description={
                   searchQuery
-                    ? `Tidak ada aplikasi yang cocok dengan "${searchQuery}".`
+                    ? t('Tidak ada aplikasi yang cocok dengan "{{query}}".', { query: searchQuery })
                     : t('Bangun aplikasi interaktif, bot, atau integrasi webhook Anda menggunakan @anticeil/sdk dan jalankan langsung di Anticeil.')
                 }
                 action={
                   <Button
-                    onClick={() => setIsCreateModalOpen(true)}
+                    onClick={openCreateModal}
                     className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
@@ -932,98 +1043,127 @@ export function AppsView({
                   return (
                     <div
                       key={app.id}
-                      className="rounded-2xl border border-border/80 bg-card p-4 sm:p-5 flex flex-col justify-between hover:border-primary/50 transition-all shadow-xs space-y-4"
+                      className="rounded-2xl border border-border/80 bg-card overflow-hidden flex flex-col justify-between hover:border-primary/50 transition-all shadow-xs"
                     >
-                      <div className="space-y-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-3">
-                            <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
-                              <AppIcon className="w-5 h-5" />
-                            </div>
-                            <div className="min-w-0">
-                              <h3 className="text-sm font-bold text-foreground truncate">{app.title}</h3>
-                              <span className="text-[10px] text-muted-foreground uppercase font-semibold">
-                                {app.category}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="flex flex-col items-end gap-1">
-                            <Badge
-                              variant="outline"
-                              className={cn(
-                                'text-[10px] font-semibold gap-1',
-                                isPublic
-                                  ? 'bg-blue-500/10 text-blue-400 border-blue-500/20'
-                                  : 'bg-amber-500/10 text-amber-500 border-amber-500/20'
-                              )}
+                      {app.bannerImage && (
+                        <div
+                          onClick={() => handleOpenDetail(app)}
+                          className="h-24 w-full bg-zinc-900 overflow-hidden cursor-pointer relative"
+                        >
+                          <img src={app.bannerImage} alt={app.title} className="w-full h-full object-cover" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-card/80 to-transparent" />
+                        </div>
+                      )}
+                      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <div className="space-y-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div
+                              onClick={() => handleOpenDetail(app)}
+                              className="flex items-center gap-3 min-w-0 cursor-pointer group"
                             >
-                              {isPublic ? <Globe className="w-2.5 h-2.5" /> : <Lock className="w-2.5 h-2.5" />}
-                              <span>{isPublic ? 'Public' : 'Private'}</span>
-                            </Badge>
-                            {isVerified ? (
-                              <Badge variant="outline" className="text-[9px] bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
-                                Verified
+                              <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 overflow-hidden">
+                                {app.logoUrl ? (
+                                  <img src={app.logoUrl} alt={app.title} className="w-full h-full object-cover" />
+                                ) : (
+                                  <AppIcon className="w-5 h-5" />
+                                )}
+                              </div>
+                              <div className="min-w-0">
+                                <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors truncate">
+                                  {app.title}
+                                </h3>
+                                <span className="text-[10px] text-muted-foreground font-semibold">
+                                  {getCategoryLabel(app.category, t)}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex flex-col items-end gap-1 shrink-0">
+                              <Badge
+                                variant="outline"
+                                className={cn(
+                                  'text-[10px] font-semibold gap-1',
+                                  isPublic
+                                    ? 'bg-blue-500/10 text-blue-400 border-blue-500/20'
+                                    : 'bg-amber-500/10 text-amber-500 border-amber-500/20'
+                                )}
+                              >
+                                {isPublic ? <Globe className="w-2.5 h-2.5" /> : <Lock className="w-2.5 h-2.5" />}
+                                <span>{isPublic ? t('Public') : t('Private')}</span>
                               </Badge>
-                            ) : (
-                              <Badge variant="outline" className="text-[9px] bg-zinc-800 text-zinc-400 border-zinc-700">
-                                Menunggu Kurasi
-                              </Badge>
-                            )}
+                              {isVerified ? (
+                                <Badge variant="outline" className="text-[9px] bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
+                                  {t('Verified')}
+                                </Badge>
+                              ) : (
+                                <Badge variant="outline" className="text-[9px] bg-zinc-800 text-zinc-400 border-zinc-700">
+                                  {t('Menunggu Kurasi')}
+                                </Badge>
+                              )}
+                            </div>
                           </div>
+
+                          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                            {app.description}
+                          </p>
+
+                          {app.launchUrl && (
+                            <div className="text-[11px] font-mono text-muted-foreground/80 bg-muted/40 px-2 py-1 rounded truncate flex items-center gap-1.5">
+                              <ExternalLink className="w-3 h-3 shrink-0 text-primary" />
+                              <span className="truncate">{app.launchUrl}</span>
+                            </div>
+                          )}
                         </div>
 
-                        <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-                          {app.description}
-                        </p>
-
-                        {app.launchUrl && (
-                          <div className="text-[11px] font-mono text-muted-foreground/80 bg-muted/40 px-2 py-1 rounded truncate flex items-center gap-1.5">
-                            <ExternalLink className="w-3 h-3 shrink-0 text-primary" />
-                            <span className="truncate">{app.launchUrl}</span>
+                        <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5">
+                            <Button
+                              size="sm"
+                              onClick={() => handleLaunchStandalone(app)}
+                              className="h-8 px-3 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 cursor-pointer"
+                            >
+                              <Play className="w-3.5 h-3.5" />
+                              <span>{t('Uji Coba')}</span>
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleOpenSendToChannel(app)}
+                              className="h-8 px-3 text-xs font-medium cursor-pointer"
+                            >
+                              <span>{t('Kirim')}</span>
+                            </Button>
                           </div>
-                        )}
-                      </div>
 
-                      <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5">
-                          <Button
-                            size="sm"
-                            onClick={() => handleLaunchStandalone(app)}
-                            className="h-8 px-3 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 cursor-pointer"
-                          >
-                            <Play className="w-3.5 h-3.5" />
-                            <span>{t('Uji Coba')}</span>
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleOpenSendToChannel(app)}
-                            className="h-8 px-3 text-xs font-medium cursor-pointer"
-                          >
-                            <span>{t('Kirim')}</span>
-                          </Button>
-                        </div>
-
-                        <div className="flex items-center gap-1">
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => handleToggleVisibility(app.id)}
-                            className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-                            title={isPublic ? 'Ubah ke Private' : 'Ubah ke Public'}
-                          >
-                            {isPublic ? <Lock className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => handleDeleteCustomApp(app.id)}
-                            className="h-8 px-2 text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 cursor-pointer"
-                            title={t('Hapus')}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </Button>
+                          <div className="flex items-center gap-0.5">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => openEditModal(app)}
+                              className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+                              title={t('Edit Aplikasi')}
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleToggleVisibility(app.id)}
+                              className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+                              title={isPublic ? t('Ubah ke Private') : t('Ubah ke Public')}
+                            >
+                              {isPublic ? <Lock className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleDeleteCustomApp(app.id)}
+                              className="h-8 px-2 text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 cursor-pointer"
+                              title={t('Hapus')}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </Button>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -1091,26 +1231,32 @@ export function AppsView({
         </div>
       </ScrollArea>
 
-      {/* ── Modal Dialog: Buat Aplikasi Baru ────────────────────────── */}
-      <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-        <DialogContent className="max-w-md bg-card border-border p-6 rounded-2xl shadow-2xl">
+      {/* ── Modal Dialog: Buat / Edit Aplikasi ────────────────────────── */}
+      <Dialog
+        open={isCreateModalOpen}
+        onOpenChange={(open) => {
+          setIsCreateModalOpen(open);
+          if (!open) setEditingAppId(null);
+        }}
+      >
+        <DialogContent className="max-w-lg bg-card border-border p-6 rounded-2xl shadow-2xl">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
               <Code2 className="w-5 h-5 text-primary" />
-              <span>{t('Daftarkan Aplikasi Baru')}</span>
+              <span>{editingAppId ? t('Edit Aplikasi') : t('Daftarkan Aplikasi Baru')}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
               {t('Aplikasi yang Anda buat akan tersedia di Anticeil untuk diuji coba langsung atau dibagikan ke komunitas.')}
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleCreateApp} className="space-y-4 pt-2">
+          <form onSubmit={handleCreateApp} className="space-y-4 pt-2 max-h-[72vh] overflow-y-auto pr-1">
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground">{t('Nama Aplikasi')}</label>
               <Input
                 value={createForm.title}
                 onChange={(e) => setCreateForm((prev) => ({ ...prev, title: e.target.value }))}
-                placeholder="Contoh: Kuis Komunitas, Bot Musik..."
+                placeholder={t('Contoh: Kuis Komunitas, Bot Musik...')}
                 required
                 className="bg-background"
               />
@@ -1121,7 +1267,7 @@ export function AppsView({
               <Input
                 value={createForm.description}
                 onChange={(e) => setCreateForm((prev) => ({ ...prev, description: e.target.value }))}
-                placeholder="Apa fungsi atau tujuan aplikasi ini?"
+                placeholder={t('Apa fungsi atau tujuan aplikasi ini?')}
                 className="bg-background"
               />
             </div>
@@ -1134,7 +1280,7 @@ export function AppsView({
                   onChange={(e) => setCreateForm((prev) => ({ ...prev, category: e.target.value as any }))}
                   className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-xs text-foreground focus:outline-none cursor-pointer"
                 >
-                  <option value="productivity">{t('Utilitas')}</option>
+                  <option value="productivity">{t('Utilitas & Produktivitas')}</option>
                   <option value="game">{t('Game')}</option>
                   <option value="entertainment">{t('Hiburan')}</option>
                 </select>
@@ -1169,12 +1315,94 @@ export function AppsView({
               </span>
             </div>
 
+            {/* Logo App & Banner (Opsional) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">{t('Logo Aplikasi (Opsional)')}</label>
+                <div className="flex items-center gap-1.5">
+                  <Input
+                    value={createForm.logoUrl}
+                    onChange={(e) => setCreateForm((prev) => ({ ...prev, logoUrl: e.target.value }))}
+                    placeholder="https://..."
+                    className="bg-background text-xs flex-1"
+                  />
+                  <label className="h-9 px-2.5 inline-flex items-center gap-1 rounded-md border border-input bg-background hover:bg-accent text-xs font-medium cursor-pointer shrink-0">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{isUploadingLogo ? '...' : t('Upload')}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      disabled={isUploadingLogo}
+                      onChange={(e) => handleUploadAsset('logoUrl', e.target.files?.[0])}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">{t('Banner Aplikasi (Opsional)')}</label>
+                <div className="flex items-center gap-1.5">
+                  <Input
+                    value={createForm.bannerImage}
+                    onChange={(e) => setCreateForm((prev) => ({ ...prev, bannerImage: e.target.value }))}
+                    placeholder="https://..."
+                    className="bg-background text-xs flex-1"
+                  />
+                  <label className="h-9 px-2.5 inline-flex items-center gap-1 rounded-md border border-input bg-background hover:bg-accent text-xs font-medium cursor-pointer shrink-0">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{isUploadingBanner ? '...' : t('Upload')}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      disabled={isUploadingBanner}
+                      onChange={(e) => handleUploadAsset('bannerImage', e.target.files?.[0])}
+                    />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            {/* Tautan Opsional */}
+            <div className="space-y-2 pt-2 border-t border-border/50">
+              <span className="text-xs font-semibold text-muted-foreground block">
+                {t('Tautan Eksternal (Opsional — hanya tampil jika diisi)')}
+              </span>
+              <div className="space-y-2">
+                <Input
+                  value={createForm.termsUrl}
+                  onChange={(e) => setCreateForm((prev) => ({ ...prev, termsUrl: e.target.value }))}
+                  placeholder={t('URL Ketentuan Layanan (Opsional)')}
+                  type="url"
+                  className="bg-background text-xs"
+                />
+                <Input
+                  value={createForm.privacyUrl}
+                  onChange={(e) => setCreateForm((prev) => ({ ...prev, privacyUrl: e.target.value }))}
+                  placeholder={t('URL Kebijakan Privasi (Opsional)')}
+                  type="url"
+                  className="bg-background text-xs"
+                />
+                <Input
+                  value={createForm.supportUrl}
+                  onChange={(e) => setCreateForm((prev) => ({ ...prev, supportUrl: e.target.value }))}
+                  placeholder={t('URL Pusat Bantuan (Opsional)')}
+                  type="url"
+                  className="bg-background text-xs"
+                />
+              </div>
+            </div>
+
             <DialogFooter className="pt-2 gap-2">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => setIsCreateModalOpen(false)}
+                onClick={() => {
+                  setIsCreateModalOpen(false);
+                  setEditingAppId(null);
+                }}
                 className="cursor-pointer"
               >
                 {t('Batal')}
@@ -1184,7 +1412,7 @@ export function AppsView({
                 size="sm"
                 className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold cursor-pointer"
               >
-                {t('Simpan & Daftarkan')}
+                {editingAppId ? t('Simpan Perubahan') : t('Simpan & Daftarkan')}
               </Button>
             </DialogFooter>
           </form>
