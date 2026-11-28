@@ -18,6 +18,7 @@ import {
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
+import { resolveValidAppIcon } from './activity-card';
 
 export function YouTubeBadgeIcon({ className = 'w-5 h-3.5' }: { className?: string }) {
   return (
@@ -78,7 +79,7 @@ export function ActivityAppBar({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const AppIcon = app.icon || Sparkles;
+  const AppIcon = resolveValidAppIcon(app);
   const appTitle =
     app.id === 'anticeil-flow' ||
     app.id === 'anticeil-platform' ||

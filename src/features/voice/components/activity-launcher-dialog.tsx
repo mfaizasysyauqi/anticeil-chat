@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { ANTICEIL_APPS, DiscordAppDefinition } from '../data/voice-activities';
 import { appsApi } from '@/features/apps/api/apps-api';
+import { resolveValidAppIcon } from '@/features/apps/components/activity-card';
 import { Colony } from '@/chat/chat-types';
 import { useTranslation } from '@/core/i18n';
 
@@ -242,7 +243,7 @@ export function ActivityLauncherDialog({
                 <h3 className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-2.5">{t('Terbaru')}</h3>
                 <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
                   {appList.map((app) => {
-                    const IconComp = app.icon || Gamepad2;
+                    const IconComp = resolveValidAppIcon(app);
                     return (
                       <TooltipProvider key={app.id} delayDuration={150}>
                         <Tooltip>
@@ -328,7 +329,7 @@ export function ActivityLauncherDialog({
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pb-1">
                   {filteredApps.map((app) => {
-                    const IconComp = app.icon || Gamepad2;
+                    const IconComp = resolveValidAppIcon(app);
                     return (
                       <div
                         key={app.id}

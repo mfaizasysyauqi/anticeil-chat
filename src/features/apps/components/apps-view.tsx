@@ -819,12 +819,19 @@ export function AppsView({
                 ) : (
                   <div
                     className={cn(
-                      'size-14 sm:size-18 md:size-20 rounded-2xl sm:rounded-3xl flex items-center justify-center shadow-2xl shadow-black/60 group-hover:scale-105 group-hover:rotate-2 transition-all duration-300 border border-white/20',
-                      featuredApp.iconBg || 'bg-primary',
-                      featuredApp.iconColor || 'text-white'
+                      'size-14 sm:size-18 md:size-20 rounded-2xl sm:rounded-3xl flex items-center justify-center shadow-2xl shadow-black/60 group-hover:scale-105 group-hover:rotate-2 transition-all duration-300 border border-white/20 overflow-hidden',
+                      featuredApp.logoUrl ? 'bg-card' : featuredApp.iconBg || 'bg-primary',
+                      !featuredApp.logoUrl && (featuredApp.iconColor || 'text-white')
                     )}
                   >
-                    <featuredApp.icon className="w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10" />
+                    {featuredApp.logoUrl ? (
+                      <img src={featuredApp.logoUrl} alt={featuredApp.title} className="w-full h-full object-cover" />
+                    ) : (
+                      (() => {
+                        const FeaturedIcon = resolveValidAppIcon(featuredApp);
+                        return <FeaturedIcon className="w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10" />;
+                      })()
+                    )}
                   </div>
                 )}
               </div>
