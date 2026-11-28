@@ -21,6 +21,7 @@ import {
   HelpCircle,
   Pencil,
   Upload,
+  MoreVertical,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -39,6 +40,13 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
 import { toast } from 'sonner';
 import {
   CHANNEL_HORIZONTAL_PADDING,
@@ -997,35 +1005,42 @@ export function AppsView({
                             </Button>
                           </div>
 
-                          <div className="flex items-center gap-0.5">
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => openEditModal(app)}
-                              className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
-                              title={t('Edit Aplikasi')}
-                            >
-                              <Pencil className="w-3.5 h-3.5" />
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => handleToggleVisibility(app.id)}
-                              className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
-                              title={isPublic ? t('Ubah ke Private') : t('Ubah ke Public')}
-                            >
-                              {isPublic ? <Lock className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => handleDeleteCustomApp(app.id)}
-                              className="h-7 w-7 p-0 text-red-400 hover:text-red-300 hover:bg-red-500/10 cursor-pointer"
-                              title={t('Hapus')}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </Button>
-                          </div>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
+                                title={t('Menu Aksi')}
+                              >
+                                <MoreVertical className="w-4 h-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-44">
+                              <DropdownMenuItem
+                                onClick={() => openEditModal(app)}
+                                className="gap-2 text-xs cursor-pointer"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                                <span>{t('Edit Aplikasi')}</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => handleToggleVisibility(app.id)}
+                                className="gap-2 text-xs cursor-pointer"
+                              >
+                                {isPublic ? <Lock className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
+                                <span>{isPublic ? t('Ubah ke Private') : t('Ubah ke Public')}</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                onClick={() => handleDeleteCustomApp(app.id)}
+                                className="gap-2 text-xs text-red-400 focus:text-red-300 focus:bg-red-500/10 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>{t('Hapus')}</span>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </>
                       }
                     />
