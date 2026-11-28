@@ -56,6 +56,7 @@ export interface VoiceAppDefinition {
   accentColor: string;
   buttonClass?: string;
   serverCount?: string;
+  colonyCount?: number;
   supportedLanguages?: string[];
   screenshots?: string[];
   overviewLong?: string;

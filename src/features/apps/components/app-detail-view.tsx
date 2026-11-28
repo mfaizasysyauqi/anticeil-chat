@@ -53,6 +53,7 @@ import { uploadMediaToR2 } from '@/lib/upload';
 export interface AppDetailViewProps {
   app: VoiceAppDefinition;
   allApps?: VoiceAppDefinition[];
+  colonies?: any[];
   currentUser?: any;
   onBack: () => void;
   onLaunchStandalone: (app: VoiceAppDefinition) => void;
@@ -66,6 +67,7 @@ export interface AppDetailViewProps {
 export function AppDetailView({
   app,
   allApps,
+  colonies = [],
   currentUser,
   onBack,
   onLaunchStandalone,
@@ -106,9 +108,7 @@ export function AppDetailView({
   const [isUploadingBanner, setIsUploadingBanner] = useState(false);
   const [editForm, setEditForm] = useState({
     title: app.title || '',
-    developer: app.developer || '',
     category: app.category || 'productivity',
-    serverCount: app.serverCount || t('Di 48 colony'),
     supportedLanguages: (app.supportedLanguages || ['Bahasa Indonesia', 'English (US)']).join(', '),
     tagline: app.tagline || '',
     description: app.description || '',
@@ -121,14 +121,19 @@ export function AppDetailView({
     supportUrl: app.supportUrl || '',
   });
 
-  // Keep currentApp synced with incoming app prop and fetch fresh DB record on mount
+  const localInstalledCount = useMemo(() => {
+    if (!Array.isArray(colonies)) return 0;
+    return colonies.filter(
+      (c) => Array.isArray(c?.installedApps) && c.installedApps.some((ia: any) => ia?.id === currentApp.id)
+    ).length;
+  }, [colonies, currentApp.id]);
+
+  // Keep currentApp synced with incoming app prop and fetch fresh DB record whenever app or colonies change
   useEffect(() => {
     setCurrentApp(app);
     setEditForm({
       title: app.title || '',
-      developer: app.developer || '',
       category: app.category || 'productivity',
-      serverCount: app.serverCount || t('Di 48 colony'),
       supportedLanguages: (app.supportedLanguages || ['Bahasa Indonesia', 'English (US)']).join(', '),
       tagline: app.tagline || '',
       description: app.description || '',
@@ -150,7 +155,11 @@ export function AppDetailView({
     return () => {
       isMounted = false;
     };
-  }, [app]);
+  }, [app, localInstalledCount]);
+
+  const displayColonyCount =
+    typeof currentApp.colonyCount === 'number' ? currentApp.colonyCount : localInstalledCount;
+  const colonyCountLabel = t('{{count}} Colony', { count: displayColonyCount });
 
   const AppIcon = currentApp.icon || Gamepad2;
   const screenshots =
@@ -239,9 +248,7 @@ export function AppDetailView({
 
       const updates: Partial<VoiceAppDefinition> = {
         title: editForm.title.trim() || currentApp.title,
-        developer: editForm.developer.trim() || currentApp.developer,
         category: editForm.category as any,
-        serverCount: editForm.serverCount.trim() || currentApp.serverCount,
         supportedLanguages: langs.length > 0 ? langs : currentApp.supportedLanguages,
         tagline: editForm.tagline.trim(),
         description: editForm.description.trim(),
@@ -467,8 +474,8 @@ export function AppDetailView({
             <div className="p-3 rounded-xl bg-card/60 border border-border/60 flex items-center gap-2.5">
               <Users className="w-4 h-4 text-primary shrink-0" />
               <div className="min-w-0">
-                <span className="text-[10px] uppercase font-semibold text-muted-foreground block truncate">Colony</span>
-                <span className="text-xs font-bold text-foreground block truncate">{currentApp.serverCount || 'In 48 colonies'}</span>
+                <span className="text-[10px] uppercase font-semibold text-muted-foreground block truncate">{t('Colony')}</span>
+                <span className="text-xs font-bold text-foreground block truncate">{colonyCountLabel}</span>
               </div>
             </div>
             <div className="p-3 rounded-xl bg-card/60 border border-border/60 flex items-center gap-2.5">
@@ -717,7 +724,7 @@ export function AppDetailView({
                 </span>
                 <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
                   <Users className="w-4 h-4 text-muted-foreground" />
-                  <span>{currentApp.serverCount || t('Di 48 colony')}</span>
+                  <span>{colonyCountLabel}</span>
                 </div>
               </div>
 
@@ -807,28 +814,6 @@ export function AppDetailView({
                   placeholder={t('Nama aplikasi...')}
                   className="bg-background/80"
                 />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-muted-foreground block">{t('Pengembang')}</label>
-                  <Input
-                    value={editForm.developer}
-                    onChange={(e) => setEditForm((prev) => ({ ...prev, developer: e.target.value }))}
-                    placeholder={t('Nama pengembang...')}
-                    className="bg-background/80"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-muted-foreground block">{t('Jumlah Colony')}</label>
-                  <Input
-                    value={editForm.serverCount}
-                    onChange={(e) => setEditForm((prev) => ({ ...prev, serverCount: e.target.value }))}
-                    placeholder="In 48 colonies"
-                    className="bg-background/80"
-                  />
-                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">

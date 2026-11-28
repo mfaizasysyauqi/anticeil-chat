@@ -380,7 +380,7 @@ export function AppsView({
       description: cleanDesc,
       accentColor: '#026fe4',
       badge: createForm.visibility === 'public' ? t('KOMUNITAS') : t('PRIVATE'),
-      serverCount: t('Di 1 colony'),
+      colonyCount: 0,
       supportedLanguages: ['Bahasa Indonesia', 'English (US)'],
       screenshots: createForm.bannerImage.trim() ? [createForm.bannerImage.trim()] : [],
       overviewLong: cleanDesc,
@@ -777,7 +777,8 @@ export function AppsView({
       <>
         <AppDetailView
           app={selectedDetailApp}
-          allApps={appList}
+          allApps={allCombinedApps}
+          colonies={colonies}
           currentUser={currentUser}
           onBack={handleBackFromDetail}
           onLaunchStandalone={handleLaunchStandalone}
