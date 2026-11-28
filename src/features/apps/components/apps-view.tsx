@@ -62,7 +62,7 @@ import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { InboxPopover } from '@/features/inbox';
 import { useTranslation } from '@/core/i18n';
 import { uploadMediaToR2 } from '@/lib/upload';
-import { ActivityCard } from './activity-card';
+import { ActivityCard, resolveValidAppIcon } from './activity-card';
 
 export interface AppsViewProps {
   channels: ColonyChannel[];
@@ -157,16 +157,29 @@ export function AppsView({
     if (typeof window !== 'undefined') {
       try {
         const saved = localStorage.getItem(MY_APPS_STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            return parsed.map((item) => ({
+              ...item,
+              icon: resolveValidAppIcon(item),
+            }));
+          }
+        }
       } catch {}
     }
     return [];
   });
 
   const saveMyApps = (apps: VoiceAppDefinition[]) => {
-    setMyApps(apps);
+    const sanitized = apps.map((item) => ({
+      ...item,
+      icon: resolveValidAppIcon(item),
+    }));
+    setMyApps(sanitized);
     try {
-      localStorage.setItem(MY_APPS_STORAGE_KEY, JSON.stringify(apps));
+      const serializable = sanitized.map(({ icon: _icon, ...rest }) => rest);
+      localStorage.setItem(MY_APPS_STORAGE_KEY, JSON.stringify(serializable));
     } catch {}
   };
 
@@ -832,7 +845,7 @@ export function AppsView({
             {/* Horizontal Row of Squircle Icon Buttons (100% Match to User Screenshot) */}
             <div className="flex items-center gap-3 overflow-x-auto no-scrollbar py-1 touch-pan-x">
               {recentApps.map((app) => {
-                const AppIcon = app.icon || Gamepad2;
+                const AppIcon = resolveValidAppIcon(app);
                 return (
                   <TooltipProvider key={app.id} delayDuration={150}>
                     <Tooltip>

@@ -1,9 +1,19 @@
 import React from 'react';
-import { Gamepad2, Globe, Lock, ExternalLink } from 'lucide-react';
+import { Gamepad2, Globe, Lock, ExternalLink, Sparkles, Tv } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+
+export function resolveValidAppIcon(app: Partial<VoiceAppDefinition>): React.ElementType {
+  const icon = app.icon as any;
+  if (typeof icon === 'function' || (typeof icon === 'object' && icon !== null && '$$typeof' in icon)) {
+    return icon;
+  }
+  if (app.category === 'game') return Gamepad2;
+  if (app.category === 'entertainment') return Tv;
+  return Sparkles;
+}
 
 export function getAppCategoryLabel(category: string | undefined, t: (key: string) => string) {
   if (category === 'productivity') return t('Utilitas & Produktivitas');
@@ -28,7 +38,7 @@ export function ActivityCard({
   footer,
 }: ActivityCardProps) {
   const { t } = useTranslation();
-  const AppIcon = app.icon || Gamepad2;
+  const AppIcon = resolveValidAppIcon(app);
   const categoryLabel = getAppCategoryLabel(app.category, t);
   const isPublic = app.visibility === 'public';
   const isVerified = Boolean(app.isVerified);

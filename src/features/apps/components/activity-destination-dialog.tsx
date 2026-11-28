@@ -26,6 +26,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useTranslation } from '@/core/i18n';
 import { cn } from '@/lib/utils';
 import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+import { resolveValidAppIcon } from './activity-card';
 import type { ColonyChannel, Colony, ColonyMember } from '@/chat/chat-types';
 import { colonyApi } from '@/chat/chat-api';
 
@@ -189,7 +190,7 @@ export function ActivityDestinationDialog({
     onOpenChange(false);
   };
 
-  const AppIcon = app.icon || Sparkles;
+  const AppIcon = resolveValidAppIcon(app);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

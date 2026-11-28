@@ -49,7 +49,7 @@ import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
 import { appsApi } from '../api/apps-api';
 import { useTranslation } from '@/core/i18n';
 import { uploadMediaToR2 } from '@/lib/upload';
-import { getAppCategoryLabel } from './activity-card';
+import { getAppCategoryLabel, resolveValidAppIcon } from './activity-card';
 
 export interface AppDetailViewProps {
   app: VoiceAppDefinition;
@@ -162,7 +162,7 @@ export function AppDetailView({
     typeof currentApp.colonyCount === 'number' ? currentApp.colonyCount : localInstalledCount;
   const colonyCountLabel = t('{{count}} Colony', { count: displayColonyCount });
 
-  const AppIcon = currentApp.icon || Gamepad2;
+  const AppIcon = resolveValidAppIcon(currentApp);
   const screenshots =
     currentApp.screenshots && currentApp.screenshots.length > 0
       ? currentApp.screenshots
@@ -620,7 +620,7 @@ export function AppDetailView({
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
                     {relatedApps.map((rel) => {
-                      const RelIcon = rel.icon || Gamepad2;
+                      const RelIcon = resolveValidAppIcon(rel);
                       const relCategoryLabel =
                         rel.category === 'productivity'
                           ? 'Utilitas'
