@@ -87,11 +87,13 @@ export const appsApi = {
       const item = await api.get<any>(`/v1/community/activities/catalog/${appId}`);
       if (item && item.id) {
         const defaultApp = ANTICEIL_APPS.find((d) => d.id === item.id);
-        const resolvedIcon = resolveAppIcon(item.id, item.iconName);
+        const hasResolvedIcon = Boolean(
+          (item.iconName && ICON_MAP[item.iconName]) || ICON_MAP[item.id] || defaultApp?.icon
+        );
         return {
           ...(defaultApp || {}),
           ...item,
-          icon: resolvedIcon,
+          ...(hasResolvedIcon ? { icon: resolveAppIcon(item.id, item.iconName) } : {}),
         };
       }
     } catch {}
