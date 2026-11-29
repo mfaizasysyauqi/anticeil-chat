@@ -1,11 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Socket } from 'socket.io-client';
 import {
   Volume2,
   MessageSquare,
   Menu,
   Maximize2,
+  Briefcase,
+  Languages,
 } from 'lucide-react';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { ColonyChannel, Colony } from '@/chat/chat-types';
@@ -22,6 +25,8 @@ import { VoiceInviteDialog } from './voice-invite-dialog';
 import { PiPCallStage } from './pip-call-stage';
 import { ActivityFilmstrip } from './activity-filmstrip';
 import { ActivityStage } from './activities/activity-stage';
+import { InterviewCopilotStage } from './activities/interview-copilot-stage';
+import { LiveTranslatorStage } from './activities/live-translator-stage';
 import { MagneticFloatingCollapseButton } from '@/components/ui/magnetic-floating-collapse-button';
 import { ActivityAppBar, YouTubeBadgeIcon } from '@/features/apps/components/activity-app-bar';
 
@@ -78,6 +83,12 @@ export function CallStage({
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const [isAppLauncherOpen, setIsAppLauncherOpen] = useState(false);
   const [isFilmstripCollapsed, setIsFilmstripCollapsed] = useState(false);
+  const [floatingAiApp, setFloatingAiApp] = useState<'interview-copilot' | 'live-translator' | null>(null);
+
+  const isFloatingAiAppId = (
+    id: string | null | undefined,
+  ): id is 'interview-copilot' | 'live-translator' =>
+    id === 'interview-copilot' || id === 'live-translator';
 
   // WebRTC & Media hook
   const {
@@ -114,6 +125,23 @@ export function CallStage({
     onToggleActivity,
     onActivityChange,
   });
+
+  // Keep AI Interview Copilot & Live Translator as floating overlay dialogs so they
+  // never replace the main call/screen-share stage or get replaced by other activities.
+  useEffect(() => {
+    if (isFloatingAiAppId(activeAppId)) {
+      setFloatingAiApp(activeAppId);
+      handleStopActivity();
+    }
+  }, [activeAppId, handleStopActivity]);
+
+  const handleLaunchVoiceApp = (appId: string) => {
+    if (isFloatingAiAppId(appId)) {
+      setFloatingAiApp(appId);
+      return;
+    }
+    handleLaunchApp(appId);
+  };
 
   const handleCopyCallLink = () => {
     setIsInviteVoiceOpen(true);
@@ -362,7 +390,7 @@ export function CallStage({
         onOpenAppLauncher={() => setIsAppLauncherOpen(true)}
         isAppLauncherOpen={isAppLauncherOpen}
         onAppLauncherOpenChange={setIsAppLauncherOpen}
-        onLaunchApp={handleLaunchApp}
+        onLaunchApp={handleLaunchVoiceApp}
         onStopActivity={handleStopActivity}
         activeColony={activeColony}
         onCopyCallLink={handleCopyCallLink}
@@ -386,7 +414,7 @@ export function CallStage({
         onOpenChange={setIsAppLauncherOpen}
         activeAppId={activeAppId}
         currentActiveApp={currentActiveApp}
-        onLaunchApp={handleLaunchApp}
+        onLaunchApp={handleLaunchVoiceApp}
         onStopActivity={handleStopActivity}
         isUpgradeModalOpen={isUpgradeModalOpen}
         setIsUpgradeModalOpen={setIsUpgradeModalOpen}
@@ -405,6 +433,67 @@ export function CallStage({
         onCopyCallLink={handleExecuteCopyCallLink}
         currentActiveApp={currentActiveApp}
       />
+      {/* Floating AI Assistant Buttons (Voice Channel Only) */}
+      {channel.type === 'voice' && !isTheaterMode && (
+        <div className="fixed md:absolute bottom-20 right-4 z-30 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              setFloatingAiApp((prev) =>
+                prev === 'interview-copilot' ? null : 'interview-copilot',
+              )
+            }
+            className={cn(
+              'h-9 px-3 rounded-full border shadow-lg backdrop-blur-md flex items-center gap-1.5 text-xs font-semibold transition-all cursor-pointer hover:scale-105 active:scale-95',
+              floatingAiApp === 'interview-copilot'
+                ? 'bg-cyan-600 text-white border-cyan-400/50'
+                : 'bg-card/90 text-foreground border-border hover:border-cyan-500/50',
+            )}
+            title="Buka AI Interview Copilot (Pop-up)"
+          >
+            <Briefcase className="w-3.5 h-3.5 text-cyan-400" />
+            <span className="hidden sm:inline">Interview Copilot</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              setFloatingAiApp((prev) =>
+                prev === 'live-translator' ? null : 'live-translator',
+              )
+            }
+            className={cn(
+              'h-9 px-3 rounded-full border shadow-lg backdrop-blur-md flex items-center gap-1.5 text-xs font-semibold transition-all cursor-pointer hover:scale-105 active:scale-95',
+              floatingAiApp === 'live-translator'
+                ? 'bg-emerald-600 text-white border-emerald-400/50'
+                : 'bg-card/90 text-foreground border-border hover:border-emerald-500/50',
+            )}
+            title="Buka AI Live Translator & Dub (Pop-up)"
+          >
+            <Languages className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="hidden sm:inline">Live Dub</span>
+          </button>
+        </div>
+      )}
+
+      {/* Floating AI Pop-up Dialog */}
+      <Dialog
+        open={floatingAiApp !== null}
+        onOpenChange={(open) => {
+          if (!open) setFloatingAiApp(null);
+        }}
+      >
+        <DialogContent className="max-w-4xl w-[95vw] h-[82vh] p-0 overflow-hidden bg-background border border-border rounded-2xl shadow-2xl flex flex-col">
+          <DialogTitle className="sr-only">
+            {floatingAiApp === 'interview-copilot'
+              ? 'AI Interview Copilot'
+              : 'AI Live Translator & Auto-Dub'}
+          </DialogTitle>
+          {floatingAiApp === 'interview-copilot' && <InterviewCopilotStage />}
+          {floatingAiApp === 'live-translator' && <LiveTranslatorStage />}
+        </DialogContent>
+      </Dialog>
+
       {/* Continuous Audio Streams for Remote Participants */}
       {participants.map((p) => (
         <RemoteAudioView key={`call-audio-${p.socketId}`} stream={p.stream} isMuted={!p.hasAudio} />
