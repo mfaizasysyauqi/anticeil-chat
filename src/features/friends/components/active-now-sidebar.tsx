@@ -1,4 +1,5 @@
 import React from 'react';
+import { ExternalLink } from 'lucide-react';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { useTranslation } from '@/core/i18n';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/lib/layout-constants';
@@ -20,7 +21,12 @@ export function ActiveNowSidebar({
 }: ActiveNowSidebarProps) {
   const { t } = useTranslation();
 
-  if (onlineFriends.length === 0) {
+  // Only show friends who have a real, non-mockup activity from opened Applications or connected services
+  const friendsWithActivity = onlineFriends.filter(
+    (f) => Boolean(f?.activity && f.activity.title),
+  );
+
+  if (friendsWithActivity.length === 0) {
     return null;
   }
 
@@ -29,40 +35,68 @@ export function ActiveNowSidebar({
       className={cn(
         'hidden xl:flex flex-col w-80 border-l border-sidebar-border bg-background shrink-0',
         horizontalPadding,
-        verticalPadding
+        verticalPadding,
       )}
     >
       <h3 className="text-sm font-bold text-foreground mb-4">{t('Sedang Aktif')}</h3>
-      <div className="space-y-2">
-        {onlineFriends.slice(0, 5).map((f) => (
-          <div
-            key={f.id}
-            onClick={() => onStartDM(f)}
-            className="p-3 rounded-xl bg-card hover:bg-muted border border-border transition-colors cursor-pointer group"
-          >
-            <div className="flex items-center gap-2.5 mb-2">
-              <CommunityAvatar
-                name={f.name}
-                imageUrl={f.avatar || f.imageUrl}
-                size={32}
-                status={f.status as any}
-                showStatus
-              />
-              <div className="flex flex-col min-w-0 flex-1">
-                <span className="text-xs font-semibold text-foreground group-hover:text-primary truncate">
-                  {f.name}
-                </span>
-                <span className="text-[10px] text-muted-foreground truncate">
-                  {f.username ? `@${f.username}` : t('Online')}
-                </span>
+      <div className="space-y-2.5">
+        {friendsWithActivity.slice(0, 8).map((f) => {
+          const act = f.activity!;
+          return (
+            <div
+              key={f.id}
+              onClick={() => onStartDM(f)}
+              className="p-3 rounded-xl bg-card hover:bg-muted/70 border border-border transition-colors cursor-pointer group space-y-2.5"
+            >
+              <div className="flex items-center gap-2.5">
+                <CommunityAvatar
+                  name={f.name}
+                  imageUrl={f.avatar || f.imageUrl}
+                  size={32}
+                  status={f.status as any}
+                  showStatus
+                />
+                <div className="flex flex-col min-w-0 flex-1">
+                  <span className="text-xs font-semibold text-foreground group-hover:text-primary truncate">
+                    {f.name}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground truncate">
+                    {act.title}
+                  </span>
+                </div>
+              </div>
+
+              {/* Discord-style Activity Card */}
+              <div className="p-2.5 rounded-lg bg-background/80 border border-border/70 flex items-center gap-2.5">
+                <div className="size-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-base shrink-0">
+                  {act.icon || '🚀'}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[11px] font-bold text-foreground truncate">
+                    {act.title}
+                  </div>
+                  {act.subtitle && (
+                    <div className="text-[10px] text-muted-foreground truncate">
+                      {act.subtitle}
+                    </div>
+                  )}
+                </div>
+                {act.profileUrl && (
+                  <a
+                    href={act.profileUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="text-muted-foreground hover:text-primary shrink-0"
+                    title={t('Buka Profil')}
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
               </div>
             </div>
-            <div className="text-[11px] text-muted-foreground/80 flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-emerald-500 shrink-0 inline-block" />
-              <span className="truncate">{t('Sedang aktif di workspace')}</span>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

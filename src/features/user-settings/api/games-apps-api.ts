@@ -17,6 +17,23 @@ export interface UserConnectionItem {
   icon: string;
   displayOnProfile: boolean;
   displayStatus: boolean;
+  displayName?: string;
+  profileUrl?: string | null;
+  avatarUrl?: string | null;
+  bio?: string | null;
+  publicRepos?: number;
+  verified?: boolean;
+  connectedAt?: string;
+}
+
+export interface LiveActivityPresence {
+  appId?: string | null;
+  title: string;
+  subtitle: string;
+  icon?: string;
+  type?: string;
+  startedAt?: string;
+  profileUrl?: string | null;
 }
 
 export interface AuthorizedAppDetail {
@@ -97,38 +114,18 @@ export const gamesAppsApi = {
     localStorage.setItem(GAMES_STORAGE_KEY, JSON.stringify(updated));
   },
 
-  // Connections
+  // Connections (Fullstack DB CRUD + Real Verification)
   getUserConnections: async (): Promise<UserConnectionItem[]> => {
     try {
       const data = await api.get<UserConnectionItem[]>('/v1/community/connections');
-      if (Array.isArray(data) && data.length > 0) {
-        localStorage.setItem(CONNS_STORAGE_KEY, JSON.stringify(data));
-        return data;
-      }
-    } catch {}
-
-    try {
-      const stored = localStorage.getItem(CONNS_STORAGE_KEY);
-      if (stored) return JSON.parse(stored);
-    } catch {}
-
-    return DEFAULT_CONNECTIONS;
+      return Array.isArray(data) ? data : [];
+    } catch {
+      return [];
+    }
   },
 
   addConnection: async (conn: Omit<UserConnectionItem, 'id'>): Promise<UserConnectionItem> => {
-    const newConn: UserConnectionItem = {
-      ...conn,
-      id: `conn_${Date.now()}`,
-    };
-
-    try {
-      await api.post('/v1/community/connections', newConn);
-    } catch {}
-
-    const current = await gamesAppsApi.getUserConnections();
-    const updated = [newConn, ...current];
-    localStorage.setItem(CONNS_STORAGE_KEY, JSON.stringify(updated));
-    return newConn;
+    return api.post<UserConnectionItem>('/v1/community/connections', conn);
   },
 
   toggleConnectionField: async (
@@ -136,23 +133,26 @@ export const gamesAppsApi = {
     field: 'displayOnProfile' | 'displayStatus',
     value: boolean
   ): Promise<void> => {
-    try {
-      await api.put(`/v1/community/connections/${id}`, { [field]: value });
-    } catch {}
-
-    const current = await gamesAppsApi.getUserConnections();
-    const updated = current.map((c) => (c.id === id ? { ...c, [field]: value } : c));
-    localStorage.setItem(CONNS_STORAGE_KEY, JSON.stringify(updated));
+    await api.put(`/v1/community/connections/${id}`, { [field]: value });
   },
 
   removeConnection: async (id: string): Promise<void> => {
-    try {
-      await api.delete(`/v1/community/connections/${id}`);
-    } catch {}
+    await api.delete(`/v1/community/connections/${id}`);
+  },
 
-    const current = await gamesAppsApi.getUserConnections();
-    const updated = current.filter((c) => c.id !== id);
-    localStorage.setItem(CONNS_STORAGE_KEY, JSON.stringify(updated));
+  // Live Activity Presence (Fullstack DB)
+  getActiveActivity: async (): Promise<LiveActivityPresence | null> => {
+    try {
+      return await api.get<LiveActivityPresence | null>('/v1/community/activity');
+    } catch {
+      return null;
+    }
+  },
+
+  setActiveActivity: async (activity: Omit<LiveActivityPresence, 'startedAt'> | null): Promise<void> => {
+    try {
+      await api.put('/v1/community/activity', activity || {});
+    } catch {}
   },
 
   // Authorized Apps

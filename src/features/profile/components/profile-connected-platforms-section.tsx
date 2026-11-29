@@ -24,7 +24,7 @@ export function ProfileConnectedPlatformsSection({
             {t('Akun & Layanan Terhubung')}
           </span>
           <p className="text-[11px] text-muted-foreground">
-            {t('Hubungkan profil GitHub, Spotify, Discord, atau Twitter Anda.')}
+            {t('Hubungkan akun GitHub atau Bluesky Anda yang terverifikasi.')}
           </p>
         </div>
         <Button

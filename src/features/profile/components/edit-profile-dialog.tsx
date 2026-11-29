@@ -490,13 +490,16 @@ export function EditProfileDialog({
     toast.success(t('Membuka Shop Katalog! 🏪'));
   };
 
-  // Connect Account Handler
+  const [isConnectingPlatform, setIsConnectingPlatform] = useState(false);
+
+  // Connect Account Handler (Fullstack DB + Real Verification)
   const handleConnectPlatform = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!platformAccountInput.trim()) {
-      toast.error(t('Nama akun / handle diperlukan'));
+    if (!platformAccountInput.trim() || isConnectingPlatform) {
+      if (!platformAccountInput.trim()) toast.error(t('Nama akun / handle diperlukan'));
       return;
     }
+    setIsConnectingPlatform(true);
     try {
       const newConn = await gamesAppsApi.addConnection({
         platformId: selectedPlatformToConnect.id,
@@ -506,12 +509,17 @@ export function EditProfileDialog({
         displayOnProfile: true,
         displayStatus: true,
       });
-      setUserConnections((prev) => [newConn, ...prev]);
+      setUserConnections((prev) => [
+        newConn,
+        ...prev.filter((c) => c.id !== newConn.id && c.platformId !== newConn.platformId),
+      ]);
       setPlatformAccountInput('');
       setIsConnectModalOpen(false);
-      toast.success(t(`Akun ${selectedPlatformToConnect.name} berhasil dihubungkan!`));
-    } catch {
-      toast.error(t('Gagal menghubungkan akun'));
+      toast.success(t(`Akun ${selectedPlatformToConnect.name} (@${newConn.accountName}) terverifikasi & terhubung!`));
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal memverifikasi & menghubungkan akun'));
+    } finally {
+      setIsConnectingPlatform(false);
     }
   };
 

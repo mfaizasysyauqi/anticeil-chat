@@ -10,6 +10,7 @@ import {
 } from '@/chat/chat-types';
 import { EXTENDED_DISCORD_APPS } from '../anticeil-media-data';
 import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
+import { gamesAppsApi } from '@/features/user-settings/api/games-apps-api';
 import { colonyApi } from '../chat-api';
 import { channelWatchStateCache, clearChannelWatchCache } from '@/features/voice/components/activities/hooks/use-youtube-player';
 
@@ -183,6 +184,14 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
           channelId: voiceDest.id,
           action: 'START_ACTIVITY',
           payload: { appId },
+        });
+
+        void gamesAppsApi.setActiveActivity({
+          appId,
+          title: app.title,
+          subtitle: voiceDest.name ? `Di #${voiceDest.name}` : 'Sedang berjalan',
+          icon: '🚀',
+          type: 'app',
         });
 
         toast.success(t(`Aktivitas ${app.title} diluncurkan! 🚀`));

@@ -43,6 +43,9 @@ export function ConnectedAppsSubtab({
   }, []);
 
   const [authorizedAppSearch, setAuthorizedAppSearch] = useState('');
+  const [selectedPlatformId, setSelectedPlatformId] = useState<string | null>(null);
+  const [handleInput, setHandleInput] = useState('');
+  const [isConnecting, setIsConnecting] = useState(false);
   const [expandedAppAbout, setExpandedAppAbout] = useState<
     Record<string, boolean>
   >({});
@@ -75,51 +78,86 @@ export function ConnectedAppsSubtab({
               const isConnected = userConnections.some(
                 (c) => c.platformId === p.id,
               );
+              const isSelected = selectedPlatformId === p.id;
               return (
                 <button
                   key={p.id}
                   type="button"
                   onClick={() => {
-                    if (isConnected) {
-                      toast.info(t(`Akun ${p.name} sudah terhubung!`));
-                      return;
-                    }
-                    setUserConnections((prev) => [
-                      ...prev,
-                      {
-                        id: `conn-${p.id}`,
-                        platformId: p.id,
-                        accountName: currentUserName || 'User',
-                        platformName: p.name,
-                        icon: p.icon,
-                        displayOnProfile: true,
-                        displayStatus: true,
-                      },
-                    ]);
-                    toast.success(t(`Akun ${p.name} berhasil dihubungkan!`));
+                    setSelectedPlatformId(isSelected ? null : p.id);
+                    setHandleInput('');
                   }}
                   className={cn(
-                    'size-10 rounded-xl border border-border/70 flex items-center justify-center text-lg transition-all cursor-pointer shadow-sm relative group',
+                    'h-10 px-3 rounded-xl border border-border/70 flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer shadow-sm relative group',
                     isConnected
-                      ? 'bg-primary/20 border-primary ring-1 ring-primary'
-                      : 'bg-card hover:bg-muted/40 hover:border-border hover:scale-105',
+                      ? 'bg-emerald-500/10 border-emerald-500/60 text-foreground'
+                      : isSelected
+                        ? 'bg-primary/15 border-primary text-foreground'
+                        : 'bg-card hover:bg-muted/40 hover:border-border',
                   )}
-                  title={
-                    isConnected
-                      ? `${p.name} (Terhubung)`
-                      : `Hubungkan ${p.name}`
-                  }
+                  title={p.description}
                 >
-                  <span>{p.icon}</span>
+                  <span className="text-base">{p.icon}</span>
+                  <span>{p.name}</span>
                   {isConnected && (
-                    <div className="absolute -top-1 -right-1 size-3.5 bg-primary rounded-full text-primary-foreground flex items-center justify-center text-[9px] font-bold">
-                      ✓
-                    </div>
+                    <span className="size-2 rounded-full bg-emerald-500" />
                   )}
                 </button>
               );
             })}
           </div>
+
+          {selectedPlatformId && (() => {
+            const platform = availablePlatforms.find((p) => p.id === selectedPlatformId);
+            if (!platform) return null;
+            return (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!handleInput.trim() || isConnecting) return;
+                  setIsConnecting(true);
+                  try {
+                    const created = await gamesAppsApi.addConnection({
+                      platformId: platform.id,
+                      accountName: handleInput.trim(),
+                      platformName: platform.name,
+                      icon: platform.icon,
+                      displayOnProfile: true,
+                      displayStatus: true,
+                    });
+                    setUserConnections((prev) => [
+                      created,
+                      ...prev.filter((c) => c.id !== created.id && c.platformId !== created.platformId),
+                    ]);
+                    setHandleInput('');
+                    setSelectedPlatformId(null);
+                    toast.success(t(`Akun ${platform.name} (@${created.accountName}) terverifikasi & terhubung!`));
+                  } catch (err: any) {
+                    toast.error(err?.message || t(`Gagal memverifikasi akun ${platform.name}.`));
+                  } finally {
+                    setIsConnecting(false);
+                  }
+                }}
+                className="flex items-center gap-2 pt-1 max-w-md"
+              >
+                <Input
+                  value={handleInput}
+                  onChange={(e) => setHandleInput(e.target.value)}
+                  placeholder={platform.placeholder}
+                  className="h-8 text-xs bg-background flex-1"
+                  autoFocus
+                />
+                <Button
+                  type="submit"
+                  size="sm"
+                  disabled={!handleInput.trim() || isConnecting}
+                  className="h-8 text-xs font-semibold cursor-pointer"
+                >
+                  {isConnecting ? t('Memverifikasi...') : t('Hubungkan')}
+                </Button>
+              </form>
+            );
+          })()}
         </div>
 
         {/* Active Connections List */}

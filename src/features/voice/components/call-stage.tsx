@@ -30,6 +30,7 @@ import { AtlasInterviewStage } from './activities/atlas-interview-stage';
 import { AtlasLiveDubStage } from './activities/atlas-live-dub-stage';
 import { MagneticFloatingCollapseButton } from '@/components/ui/magnetic-floating-collapse-button';
 import { ActivityAppBar, YouTubeBadgeIcon } from '@/features/apps/components/activity-app-bar';
+import { gamesAppsApi } from '@/features/user-settings/api/games-apps-api';
 
 export { YouTubeBadgeIcon };
 
@@ -156,8 +157,31 @@ export function CallStage({
       prevVoiceChannelIdRef.current = channel.id;
       setFloatingAiApp(null);
       setIsFloatingPopupOpen(false);
+      void gamesAppsApi.setActiveActivity(null);
     }
   }, [channel.id, channel.type]);
+
+  // Sync floating AI app presence to database
+  useEffect(() => {
+    if (channel.type !== 'voice') return;
+    if (floatingAiApp === 'atlas-interview') {
+      void gamesAppsApi.setActiveActivity({
+        appId: 'atlas-interview',
+        title: 'Atlas Interview',
+        subtitle: `Di ${channel.name}`,
+        icon: '💼',
+        type: 'app',
+      });
+    } else if (floatingAiApp === 'atlas-live-dub') {
+      void gamesAppsApi.setActiveActivity({
+        appId: 'atlas-live-dub',
+        title: 'Atlas Live Dub',
+        subtitle: `Di ${channel.name}`,
+        icon: '🌐',
+        type: 'app',
+      });
+    }
+  }, [floatingAiApp, channel.type, channel.name]);
 
   const handleLaunchVoiceApp = (appId: string) => {
     if (isFloatingAiAppId(appId)) {
