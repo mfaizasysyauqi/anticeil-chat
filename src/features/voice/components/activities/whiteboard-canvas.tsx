@@ -50,6 +50,11 @@ export function WhiteboardCanvas({
   };
 
   const canvasTheme = isLightHex(bgColor) ? 'light' : 'dark';
+  const isLightCanvas = canvasTheme === 'light';
+  const controlSurfaceClass = isLightCanvas
+    ? 'bg-[#ececf4]/95 hover:bg-[#e2e2ee] border border-black/10 text-[#1b1b1f] shadow-xs'
+    : 'bg-[#232329] hover:bg-[#2c2c34] border border-white/10 text-zinc-200 shadow-sm';
+  const iconMutedClass = isLightCanvas ? 'text-[#5b5b66]' : 'text-zinc-400';
 
   const handleChangeBgColor = (hex: string) => {
     setBgColor(hex);
@@ -209,13 +214,13 @@ export function WhiteboardCanvas({
       <div className="flex-1 w-full h-full min-h-0 relative excalidraw-container rounded-none border-0">
         {/* Active Users Badge next to Excalidraw Burger Menu */}
         <div
-          className="absolute top-4 left-16 z-10 h-9 px-2.5 rounded-lg bg-[#232329] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-1.5 shadow-sm pointer-events-none"
+          className={`absolute top-4 left-16 z-10 h-9 px-2.5 rounded-lg text-xs font-medium flex items-center gap-1.5 pointer-events-none transition-colors ${controlSurfaceClass}`}
           title={isSynced ? 'Realtime Synced' : 'Syncing...'}
         >
           <span
-            className={`w-1.5 h-1.5 rounded-full ${isSynced ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'}`}
+            className={`w-1.5 h-1.5 rounded-full ${isSynced ? 'bg-emerald-500' : 'bg-amber-400 animate-pulse'}`}
           />
-          <Users className="w-3.5 h-3.5 text-zinc-400" />
+          <Users className={`w-3.5 h-3.5 ${iconMutedClass}`} />
           <span>{participants.length + 1} Aktif</span>
         </div>
 
@@ -234,22 +239,26 @@ export function WhiteboardCanvas({
                 <button
                   type="button"
                   onClick={() => setShowBgPicker((v) => !v)}
-                  className="h-9 px-2.5 rounded-lg bg-[#232329] hover:bg-[#2c2c34] border border-white/10 text-xs font-medium text-zinc-200 flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className={`h-9 px-2.5 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${controlSurfaceClass}`}
                   title="Ubah Warna Latar Kanvas"
                 >
                   <span
-                    className="w-3.5 h-3.5 rounded-full border border-white/30 shrink-0"
+                    className={`w-3.5 h-3.5 rounded-full border shrink-0 ${isLightCanvas ? 'border-black/25' : 'border-white/30'}`}
                     style={{ backgroundColor: bgColor }}
                   />
-                  <Palette className="w-3.5 h-3.5 text-zinc-400" />
+                  <Palette className={`w-3.5 h-3.5 ${iconMutedClass}`} />
                   <span className="hidden sm:inline">Latar</span>
                 </button>
                 {showBgPicker && (
                   <div
-                    className="absolute right-0 top-11 z-30 w-52 p-2.5 rounded-xl bg-[#1c1c21] border border-white/15 shadow-2xl space-y-2.5"
+                    className={`absolute right-0 top-11 z-30 w-52 p-2.5 rounded-xl border space-y-2.5 ${
+                      isLightCanvas
+                        ? 'bg-white border-black/10 text-[#1b1b1f] shadow-xl'
+                        : 'bg-[#1c1c21] border-white/15 text-zinc-200 shadow-2xl'
+                    }`}
                     onMouseLeave={() => setShowBgPicker(false)}
                   >
-                    <div className="text-[11px] font-semibold text-zinc-300">
+                    <div className={`text-[11px] font-semibold ${isLightCanvas ? 'text-[#1b1b1f]' : 'text-zinc-300'}`}>
                       Warna Latar Kanvas
                     </div>
                     <div className="grid grid-cols-4 gap-1.5">
@@ -264,14 +273,20 @@ export function WhiteboardCanvas({
                           className={`h-7 rounded-lg border transition-transform hover:scale-105 cursor-pointer ${
                             bgColor.toLowerCase() === p.hex.toLowerCase()
                               ? 'border-blue-500 ring-2 ring-blue-500/50'
-                              : 'border-white/20'
+                              : isLightCanvas
+                                ? 'border-black/15'
+                                : 'border-white/20'
                           }`}
                           style={{ backgroundColor: p.hex }}
                           title={p.label}
                         />
                       ))}
                     </div>
-                    <label className="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10 text-[11px] text-zinc-400 cursor-pointer">
+                    <label
+                      className={`flex items-center justify-between gap-2 pt-1.5 border-t text-[11px] cursor-pointer ${
+                        isLightCanvas ? 'border-black/10 text-[#5b5b66]' : 'border-white/10 text-zinc-400'
+                      }`}
+                    >
                       <span>Warna Kustom</span>
                       <input
                         type="color"
@@ -286,7 +301,11 @@ export function WhiteboardCanvas({
               <button
                 type="button"
                 onClick={handleClearBoard}
-                className="h-9 px-3 rounded-lg bg-[#232329] hover:bg-red-500/15 border border-white/10 hover:border-red-500/30 text-xs font-medium text-red-400 hover:text-red-300 flex items-center gap-1.5 cursor-pointer transition-colors"
+                className={`h-9 px-3 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  isLightCanvas
+                    ? 'bg-[#ececf4]/95 hover:bg-red-500/10 border border-black/10 hover:border-red-500/30 text-red-600 hover:text-red-700 shadow-xs'
+                    : 'bg-[#232329] hover:bg-red-500/15 border border-white/10 hover:border-red-500/30 text-red-400 hover:text-red-300 shadow-sm'
+                }`}
                 title="Bersihkan Semua Gambar"
               >
                 <Trash2 className="w-3.5 h-3.5" />
