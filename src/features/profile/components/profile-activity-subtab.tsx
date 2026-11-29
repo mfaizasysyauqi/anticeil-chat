@@ -9,6 +9,7 @@ import {
   type UserConnectionItem,
 } from '@/features/user-settings/api/games-apps-api';
 import { ProfileConnectedPlatformsSection } from './profile-connected-platforms-section';
+import { PlatformLogo } from '@/features/user-settings/components/platform-logo';
 
 export interface ProfileActivitySubtabProps {
   profileWidgets: UserProfileWidgets;
@@ -80,8 +81,29 @@ export function ProfileActivitySubtab({
         <div className="p-4 rounded-xl border border-border/80 bg-card space-y-2 shadow-xs">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="size-10 rounded-xl bg-sidebar-primary/20 border border-sidebar-primary/40 flex items-center justify-center text-xl text-sidebar-primary shrink-0">
-                {resolvedActivity.icon || '🚀'}
+              <div className="size-10 rounded-xl bg-sidebar-primary/15 border border-sidebar-primary/30 flex items-center justify-center text-xl text-sidebar-primary shrink-0 overflow-hidden">
+                {resolvedActivity.icon &&
+                (resolvedActivity.icon.startsWith('http') ||
+                  resolvedActivity.icon.startsWith('/') ||
+                  resolvedActivity.icon.startsWith('data:')) ? (
+                  <img
+                    src={resolvedActivity.icon}
+                    alt={resolvedActivity.title}
+                    className="w-6 h-6 object-contain rounded"
+                  />
+                ) : resolvedActivity.type === 'connection' ||
+                  ['github', 'bluesky'].includes(
+                    (resolvedActivity.icon || '').toLowerCase()
+                  ) ? (
+                  <PlatformLogo
+                    platformId={
+                      (resolvedActivity.icon || resolvedActivity.title || '').toLowerCase()
+                    }
+                    className="w-5 h-5"
+                  />
+                ) : (
+                  resolvedActivity.icon || '🚀'
+                )}
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-bold text-foreground flex items-center gap-1.5 truncate">
