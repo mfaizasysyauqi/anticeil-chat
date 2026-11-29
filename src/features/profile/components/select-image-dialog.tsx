@@ -13,16 +13,24 @@ import {
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
+import { toast } from 'sonner';
 import { profileApi } from '../api/profile-api';
+
+export interface OwnedAnimatedItem {
+  id: string;
+  name: string;
+  imageUrl: string;
+}
 
 export interface SelectImageDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   mode: 'avatar' | 'banner';
   currentImageUrl?: string | null;
-  onSelectImage: (dataUrlOrHttpUrl: string) => void;
+  onSelectImage: (previewUrl: string, file?: File) => void;
   onOpenNectarUpgrade?: () => void;
   onOpenShop?: (category?: string) => void;
+  ownedAnimatedItems?: OwnedAnimatedItem[];
 }
 
 // Curated high quality animated GIF presets
@@ -61,6 +69,7 @@ export function SelectImageDialog({
   onSelectImage,
   onOpenNectarUpgrade,
   onOpenShop,
+  ownedAnimatedItems = [],
 }: SelectImageDialogProps) {
   const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -98,37 +107,29 @@ export function SelectImageDialog({
       });
   }, [open, isAvatar, currentImageUrl]);
 
-  const addRecentUpload = async (url: string) => {
-    const updated = [url, ...recentUploads.filter((u) => u !== url)].slice(0, 6);
-    setRecentUploads(updated);
-    try {
-      if (isAvatar) {
-        await profileApi.updateProfile({ recentAvatars: updated, avatarUrl: url });
-      } else {
-        await profileApi.updateProfile({ recentBanners: updated, bannerUrl: url });
-      }
-    } catch {}
-  };
-
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    e.target.value = '';
 
-    const reader = new FileReader();
-    reader.onload = async () => {
-      if (typeof reader.result === 'string') {
-        const resultUrl = reader.result;
-        onSelectImage(resultUrl);
-        await addRecentUpload(resultUrl);
-        onOpenChange(false);
-      }
-    };
-    reader.readAsDataURL(file);
+    // Animated files (GIF) are Shop-only; static images (PNG/JPG/WebP) are free & previewed locally until Save
+    if (file.type === 'image/gif' || file.name.toLowerCase().endsWith('.gif')) {
+      toast.info(
+        isAvatar
+          ? t('Avatar animasi (GIF) tersedia eksklusif melalui Shop! Gambar statis gratis untuk diunggah.')
+          : t('Banner animasi (GIF) tersedia eksklusif melalui Shop! Gambar statis gratis untuk diunggah.')
+      );
+      setActiveTab('gif');
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+    onSelectImage(previewUrl, file);
+    onOpenChange(false);
   };
 
-  const handleSelectRecent = async (url: string) => {
+  const handleSelectRecent = (url: string) => {
     onSelectImage(url);
-    await addRecentUpload(url);
     onOpenChange(false);
   };
 
@@ -194,11 +195,11 @@ export function SelectImageDialog({
           </button>
         </div>
 
-        {/* Hidden file input */}
+        {/* Hidden file input (Static images free: PNG, JPG, WebP) */}
         <input
           type="file"
           ref={fileInputRef}
-          accept="image/*,.gif"
+          accept="image/png,image/jpeg,image/webp"
           className="hidden"
           onChange={handleFileUpload}
         />
@@ -238,9 +239,9 @@ export function SelectImageDialog({
                   </div>
                   <div className="absolute inset-0 bg-background/60 backdrop-blur-2xs" />
 
-                  {/* Top-right GIF badge */}
-                  <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[8px] font-black tracking-widest bg-emerald-500/80 text-white shadow-xs z-10">
-                    GIF
+                  {/* Top-right SHOP badge */}
+                  <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[8px] font-black tracking-widest bg-amber-500/90 text-white shadow-xs z-10">
+                    SHOP
                   </span>
 
                   {/* Centered label */}
@@ -249,7 +250,7 @@ export function SelectImageDialog({
                       <Sparkles className="w-5 h-5" />
                     </div>
                     <span className="text-xs font-bold text-white drop-shadow-sm">
-                      {t('Choose GIF')}
+                      {isAvatar ? t('Animated Avatars') : t('Animated Banners')}
                     </span>
                   </div>
                 </button>
@@ -323,62 +324,83 @@ export function SelectImageDialog({
             </>
           )}
 
-          {/* TAB 2: GIF GALLERY */}
+          {/* TAB 2: SHOP-ONLY ANIMATED BANNERS / AVATARS */}
           {activeTab === 'gif' && (
             <div className="space-y-3">
-              {/* Search Bar */}
-              <div className="relative">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={t('Cari GIF anime, lofi, gaming...')}
-                  className="w-full h-8 pl-8 pr-3 bg-muted/30 border border-border/80 rounded-lg text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
-                />
-              </div>
-
-              {/* Curated Categories */}
-              <div className="space-y-3 max-h-64 overflow-y-auto custom-scrollbar pr-1">
-                {CURATED_GIFS.map((cat) => (
-                  <div key={cat.category} className="space-y-1.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                      {cat.category}
-                    </div>
-                    <div className="grid grid-cols-3 gap-2">
-                      {cat.items
-                        .filter(
-                          (it) =>
-                            !searchQuery ||
-                            it.title.toLowerCase().includes(searchQuery.toLowerCase())
-                        )
-                        .map((it) => (
-                          <button
-                            key={it.id}
-                            type="button"
-                            onClick={() => handleSelectRecent(it.url)}
-                            className={cn(
-                              'relative aspect-video rounded-lg overflow-hidden border border-border/70 hover:border-primary hover:scale-105 transition-all cursor-pointer group shadow-xs',
-                              isAvatar && 'aspect-square rounded-full'
-                            )}
-                            title={it.title}
-                          >
-                            <img
-                              src={it.url}
-                              alt={it.title}
-                              className="w-full h-full object-cover"
-                            />
-                            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                              <span className="text-[9px] font-bold text-white text-center px-1 truncate">
-                                {it.title}
-                              </span>
-                            </div>
-                          </button>
-                        ))}
-                    </div>
+              {ownedAnimatedItems.length > 0 ? (
+                <>
+                  <div className="relative">
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder={isAvatar ? t('Cari animated avatar milik Anda...') : t('Cari animated banner milik Anda...')}
+                      className="w-full h-8 pl-8 pr-3 bg-muted/30 border border-border/80 rounded-lg text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+                    />
                   </div>
-                ))}
-              </div>
+                  <div className="grid grid-cols-3 gap-2 max-h-56 overflow-y-auto custom-scrollbar pr-1">
+                    {ownedAnimatedItems
+                      .filter(
+                        (it) =>
+                          !searchQuery ||
+                          it.name.toLowerCase().includes(searchQuery.toLowerCase())
+                      )
+                      .map((it) => (
+                        <button
+                          key={it.id}
+                          type="button"
+                          onClick={() => handleSelectRecent(it.imageUrl)}
+                          className={cn(
+                            'relative aspect-video rounded-lg overflow-hidden border border-border/70 hover:border-primary hover:scale-105 transition-all cursor-pointer group shadow-xs',
+                            isAvatar && 'aspect-square rounded-full'
+                          )}
+                          title={it.name}
+                        >
+                          <img
+                            src={it.imageUrl}
+                            alt={it.name}
+                            className="w-full h-full object-cover"
+                          />
+                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <span className="text-[9px] font-bold text-white text-center px-1 truncate">
+                              {it.name}
+                            </span>
+                          </div>
+                        </button>
+                      ))}
+                  </div>
+                </>
+              ) : (
+                <div className="p-5 rounded-xl border border-border/70 bg-muted/20 text-center space-y-2.5">
+                  <div className="size-10 rounded-full bg-primary/15 text-primary flex items-center justify-center mx-auto">
+                    <Sparkles className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-xs font-bold text-foreground">
+                      {isAvatar ? t('Belum Ada Animated Avatar') : t('Belum Ada Animated Banner')}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                      {isAvatar
+                        ? t('Avatar statis gratis diunggah, sedangkan Animated Avatar berbayar hanya tersedia melalui Shop.')
+                        : t('Banner statis gratis diunggah, sedangkan Animated Banner berbayar hanya tersedia melalui Shop.')}
+                    </p>
+                  </div>
+                  {onOpenShop && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        onOpenChange(false);
+                        onOpenShop(isAvatar ? 'animated_avatar' : 'profile_banner');
+                      }}
+                      className="h-8 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer"
+                    >
+                      {isAvatar ? t('Beli Animated Avatar di Shop') : t('Beli Animated Banner di Shop')}
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
           )}
 

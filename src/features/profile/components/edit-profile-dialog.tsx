@@ -95,6 +95,8 @@ export function EditProfileDialog({
   const [profileBannerColor, setProfileBannerColor] = useState('#5c4d44');
   const [profileBannerUrl, setProfileBannerUrl] = useState<string | null>(null);
   const [profileAvatarUrl, setProfileAvatarUrl] = useState<string | null>(defaultAvatar);
+  const [pendingBannerFile, setPendingBannerFile] = useState<File | null>(null);
+  const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
   const [profileAvatarDecoration, setProfileAvatarDecoration] = useState<string>('none');
   const [profileStatusThought, setProfileStatusThought] = useState('');
   const [isEditingStatusThought, setIsEditingStatusThought] = useState(false);
@@ -141,6 +143,7 @@ export function EditProfileDialog({
   // Real Wishlist & Shop Catalog State
   const [wishlistItems, setWishlistItems] = useState<ShopItem[]>([]);
   const [catalogItems, setCatalogItems] = useState<ShopItem[]>([]);
+  const [ownedItemIds, setOwnedItemIds] = useState<string[]>([]);
   const [shopAvatarDecorations, setShopAvatarDecorations] = useState<ShopItem[]>([]);
   const [hoveredShopDecoration, setHoveredShopDecoration] = useState<ShopItem | null>(null);
   const [isLoadingWishlist, setIsLoadingWishlist] = useState(false);
@@ -267,10 +270,12 @@ export function EditProfileDialog({
       shopApi.getWishlist(),
       shopApi.getItems(),
       shopApi.getItems('avatar_decoration'),
+      shopApi.getInventory().catch(() => []),
     ])
-      .then(([wList, cList, dList]) => {
+      .then(([wList, cList, dList, invList]) => {
         setWishlistItems(wList || []);
         setCatalogItems(cList || []);
+        setOwnedItemIds((invList || []).map((it: any) => it.id || it.itemId).filter(Boolean));
         if (Array.isArray(dList) && dList.length > 0) {
           setShopAvatarDecorations(dList);
         } else if (Array.isArray(cList)) {
@@ -334,10 +339,22 @@ export function EditProfileDialog({
         wishlist: wishlistItems as any,
       };
 
+      let finalBannerUrl = profileBannerUrl;
+      if (pendingBannerFile) {
+        const up = await uploadMediaToR2(pendingBannerFile, pendingBannerFile.name);
+        if (up.url) finalBannerUrl = up.url;
+      }
+
+      let finalAvatarUrl = profileAvatarUrl === defaultAvatar ? null : profileAvatarUrl;
+      if (pendingAvatarFile) {
+        const up = await uploadMediaToR2(pendingAvatarFile, pendingAvatarFile.name);
+        if (up.url) finalAvatarUrl = up.url;
+      }
+
       await profileApi.updateProfile({
         bannerColor: profileBannerColor,
-        bannerUrl: profileBannerUrl,
-        avatarUrl: profileAvatarUrl === defaultAvatar ? null : profileAvatarUrl,
+        bannerUrl: finalBannerUrl,
+        avatarUrl: finalAvatarUrl,
         avatarDecoration: profileAvatarDecoration,
         statusThought: profileStatusThought,
         bio: profileBioText,
@@ -349,6 +366,10 @@ export function EditProfileDialog({
         displayNameStyle: displayNameStyle,
         widgets: mergedWidgets,
       });
+      if (finalBannerUrl !== profileBannerUrl) setProfileBannerUrl(finalBannerUrl);
+      if (finalAvatarUrl && finalAvatarUrl !== profileAvatarUrl) setProfileAvatarUrl(finalAvatarUrl);
+      setPendingBannerFile(null);
+      setPendingAvatarFile(null);
       toast.success(t('Profil berhasil diperbarui dan disimpan! 🎉'));
     } catch {
       toast.error(t('Gagal menyimpan profil'));
@@ -1322,11 +1343,24 @@ export function EditProfileDialog({
           onOpenChange={setIsSelectImageOpen}
           mode={selectImageMode}
           currentImageUrl={selectImageMode === 'avatar' ? profileAvatarUrl : profileBannerUrl}
-          onSelectImage={(url) => {
+          ownedAnimatedItems={catalogItems
+            .filter((item) => {
+              const targetCat = selectImageMode === 'avatar' ? 'animated_avatar' : 'profile_banner';
+              return item.category === targetCat && ownedItemIds.includes(item.id);
+            })
+            .map((item) => ({
+              id: item.id,
+              name: item.name,
+              imageUrl: item.gifUrl || (item as any).bannerUrl || item.previewIcon || '',
+            }))
+            .filter((it) => Boolean(it.imageUrl))}
+          onSelectImage={(url, file) => {
             if (selectImageMode === 'avatar') {
               setProfileAvatarUrl(url);
+              setPendingAvatarFile(file || null);
             } else {
               setProfileBannerUrl(url);
+              setPendingBannerFile(file || null);
             }
           }}
           onOpenNectarUpgrade={handleNectarCta}
