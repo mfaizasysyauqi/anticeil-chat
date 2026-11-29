@@ -3,6 +3,8 @@ import {
   Briefcase,
   Mic,
   MicOff,
+  MonitorSpeaker,
+  Square,
   Sparkles,
   Send,
   Copy,
@@ -22,9 +24,11 @@ import { useTranslation } from '@/core/i18n';
 import { getStoredAiConfig, getProviderMeta } from '@/features/atlas-agent/services/ai-storage';
 import { executeAtlasAgentCommand } from '@/features/atlas-agent/services/atlas-agent-service';
 import { AiMarkdown } from '@/features/atlas-agent/components/ai-markdown';
+import { transcribeAudioWithGroqWhisper } from '@/features/voice/services/whisper-service';
 
 interface CopilotQAItem {
   id: string;
+  speaker: 'Interviewer' | 'Kandidat';
   question: string;
   answer: string;
   createdAt: string;
@@ -60,13 +64,18 @@ export function InterviewCopilotStage() {
 
   const [isContextOpen, setIsContextOpen] = useState(false);
   const [speechLang, setSpeechLang] = useState<'id-ID' | 'en-US'>('id-ID');
-  const [isListening, setIsListening] = useState(false);
+  const [isMicListening, setIsMicListening] = useState(false);
+  const [isTabRecording, setIsTabRecording] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
   const [questionInput, setQuestionInput] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [qaList, setQaList] = useState<CopilotQAItem[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const recognitionRef = useRef<any>(null);
+  const tabStreamRef = useRef<MediaStream | null>(null);
+  const tabRecorderRef = useRef<MediaRecorder | null>(null);
+  const tabChunksRef = useRef<Blob[]>([]);
 
   const aiConfig = getStoredAiConfig();
   const providerMeta = getProviderMeta(aiConfig.provider);
@@ -82,22 +91,119 @@ export function InterviewCopilotStage() {
       try {
         recognitionRef.current?.stop();
       } catch {}
+      try {
+        tabRecorderRef.current?.stop();
+      } catch {}
+      tabStreamRef.current?.getTracks().forEach((tr) => tr.stop());
     };
   }, []);
 
-  const toggleListening = () => {
-    if (isListening) {
+  // ── Stream 1: Tab Audio Capture (Interviewer) + Groq Whisper ──────────
+  const stopAndTranscribeTabAudio = () => {
+    const recorder = tabRecorderRef.current;
+    if (recorder && recorder.state !== 'inactive') {
+      recorder.stop();
+    } else {
+      tabStreamRef.current?.getTracks().forEach((tr) => tr.stop());
+      tabStreamRef.current = null;
+      setIsTabRecording(false);
+    }
+  };
+
+  const toggleTabAudioCapture = async () => {
+    if (isTabRecording) {
+      stopAndTranscribeTabAudio();
+      return;
+    }
+
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      toast.error(t('Browser ini tidak mendukung tangkap audio tab.'));
+      return;
+    }
+
+    try {
+      const displayStream = await navigator.mediaDevices.getDisplayMedia({
+        video: true,
+        audio: true,
+      });
+
+      const audioTracks = displayStream.getAudioTracks();
+      if (audioTracks.length === 0) {
+        displayStream.getTracks().forEach((tr) => tr.stop());
+        toast.error(t('Tidak ada audio tab terdeteksi. Pastikan centang "Share tab audio" saat memilih tab meeting!'));
+        return;
+      }
+
+      // Stop video track immediately so we only capture interviewer audio cleanly
+      displayStream.getVideoTracks().forEach((tr) => tr.stop());
+      const audioOnlyStream = new MediaStream(audioTracks);
+      tabStreamRef.current = audioOnlyStream;
+      tabChunksRef.current = [];
+
+      const recorder = new MediaRecorder(audioOnlyStream, {
+        mimeType: MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+          ? 'audio/webm;codecs=opus'
+          : 'audio/webm',
+      });
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) {
+          tabChunksRef.current.push(ev.data);
+        }
+      };
+
+      recorder.onstop = async () => {
+        setIsTabRecording(false);
+        audioOnlyStream.getTracks().forEach((tr) => tr.stop());
+        tabStreamRef.current = null;
+
+        const blob = new Blob(tabChunksRef.current, { type: 'audio/webm' });
+        tabChunksRef.current = [];
+        if (blob.size < 1000) return;
+
+        setIsTranscribing(true);
+        try {
+          const langCode = speechLang === 'en-US' ? 'en' : 'id';
+          const transcript = await transcribeAudioWithGroqWhisper(blob, langCode);
+          if (!transcript) {
+            toast.info(t('Tidak ada suara interviewer yang terdeteksi.'));
+            return;
+          }
+          await handleGenerateAnswer(transcript, 'Interviewer');
+        } catch (err: any) {
+          toast.error(err?.message || t('Gagal mentranskrip audio via Groq Whisper.'));
+        } finally {
+          setIsTranscribing(false);
+        }
+      };
+
+      audioTracks[0].onended = () => {
+        if (recorder.state !== 'inactive') recorder.stop();
+      };
+
+      tabRecorderRef.current = recorder;
+      recorder.start();
+      setIsTabRecording(true);
+      toast.success(t('Merekam audio Interviewer (tab meeting)... Klik Stop untuk langsung dijawab AI!'));
+    } catch {
+      toast.info(t('Tangkap audio tab dibatalkan.'));
+    }
+  };
+
+  // ── Stream 2: Local Microphone (Kandidat) via Web Speech API ──────────
+  const toggleMicListening = () => {
+    if (isMicListening) {
       try {
         recognitionRef.current?.stop();
       } catch {}
-      setIsListening(false);
+      setIsMicListening(false);
       return;
     }
 
     const SpeechRecognition =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      toast.error(t('Browser ini belum mendukung Web Speech API. Ketik pertanyaan secara manual.'));
+      toast.error(t('Browser ini belum mendukung Web Speech API. Gunakan tombol Audio Tab (Whisper) atau ketik manual.'));
       return;
     }
 
@@ -121,24 +227,27 @@ export function InterviewCopilotStage() {
       };
 
       recognition.onerror = () => {
-        setIsListening(false);
+        setIsMicListening(false);
         toast.error(t('Mikrofon terhenti atau izin ditolak.'));
       };
 
       recognition.onend = () => {
-        setIsListening(false);
+        setIsMicListening(false);
       };
 
       recognitionRef.current = recognition;
       recognition.start();
-      setIsListening(true);
-      toast.success(t('Mendengarkan pertanyaan interviewer...'));
+      setIsMicListening(true);
+      toast.success(t('Mikrofon aktif (Mode Kandidat)...'));
     } catch {
       toast.error(t('Gagal mengaktifkan mikrofon.'));
     }
   };
 
-  const handleGenerateAnswer = async (promptOverride?: string) => {
+  const handleGenerateAnswer = async (
+    promptOverride?: string,
+    speaker: 'Interviewer' | 'Kandidat' = 'Interviewer',
+  ) => {
     const q = (promptOverride ?? questionInput).trim();
     if (!q || isGenerating) return;
 
@@ -150,10 +259,11 @@ export function InterviewCopilotStage() {
       'Tugas Anda: berikan jawaban interview yang ringkas, percaya diri, dan langsung siap diucapkan kandidat.',
       roleTitle ? `Posisi yang dilamar: ${roleTitle}` : '',
       candidateBio ? `Latar belakang / CV kandidat: ${candidateBio}` : '',
+      `Pembicara terdeteksi: ${speaker}`,
       'Format jawaban:',
       '1. **Poin Inti** (2-3 bullet singkat agar cepat dibaca sekilas)',
       '2. **Draft Jawaban Siap Ucap** (gunakan metode STAR jika pertanyaan behavioral, natural, padat)',
-      `Pertanyaan Interviewer: "${q}"`,
+      `Pertanyaan / Konteks: "${q}"`,
     ]
       .filter(Boolean)
       .join('\n');
@@ -174,6 +284,7 @@ export function InterviewCopilotStage() {
 
       const item: CopilotQAItem = {
         id: `qa_${Date.now()}`,
+        speaker,
         question: q,
         answer: res.replyText || t('Tidak ada jawaban yang dihasilkan.'),
         createdAt: new Date().toISOString(),
@@ -207,11 +318,11 @@ export function InterviewCopilotStage() {
                 {t('AI Interview Copilot')}
               </h2>
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 shrink-0">
-                {providerMeta.shortName}
+                {providerMeta.shortName} + Whisper
               </span>
             </div>
             <p className="text-[11px] text-muted-foreground truncate">
-              {t('Transkrip pertanyaan live & saran jawaban instan berbasis konteks CV')}
+              {t('Dual-stream: Audio Tab (Interviewer via Groq Whisper) & Mic (Kandidat)')}
             </p>
           </div>
         </div>
@@ -286,7 +397,7 @@ export function InterviewCopilotStage() {
                   {t('Siap Mendampingi Sesi Interview Anda')}
                 </h3>
                 <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                  {t('Klik tombol Mikrofon untuk menangkap pertanyaan secara live, ketik pertanyaan di bawah, atau coba contoh pertanyaan berikut:')}
+                  {t('Klik "Tangkap Interviewer" untuk merekam suara dari tab Meet/Zoom via Groq Whisper, atau gunakan Mikrofon / ketik pertanyaan di bawah:')}
                 </p>
               </div>
               <div className="grid grid-cols-1 gap-2 max-w-xl mx-auto text-left pt-2">
@@ -294,7 +405,7 @@ export function InterviewCopilotStage() {
                   <button
                     key={q}
                     type="button"
-                    onClick={() => handleGenerateAnswer(q)}
+                    onClick={() => handleGenerateAnswer(q, 'Interviewer')}
                     disabled={isGenerating}
                     className="p-3 rounded-xl bg-card hover:bg-muted/60 border border-border text-xs text-foreground transition-colors cursor-pointer flex items-center justify-between gap-2"
                   >
@@ -313,7 +424,9 @@ export function InterviewCopilotStage() {
                 <div className="flex items-start justify-between gap-3 border-b border-border/60 pb-2.5">
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-primary block mb-0.5">
-                      {t('Pertanyaan Interviewer')}
+                      {item.speaker === 'Interviewer'
+                        ? t('Pertanyaan Interviewer')
+                        : t('Catatan Kandidat')}
                     </span>
                     <p className="text-xs font-semibold text-foreground">{item.question}</p>
                   </div>
@@ -342,50 +455,82 @@ export function InterviewCopilotStage() {
         </div>
       </ScrollArea>
 
-      {/* Bottom Input + Mic Bar */}
+      {/* Bottom Input + Dual-Stream Controls */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          handleGenerateAnswer();
+          handleGenerateAnswer(undefined, 'Interviewer');
         }}
         className="p-3 border-t border-border bg-card shrink-0"
       >
-        <div className="max-w-3xl mx-auto flex items-center gap-2">
+        <div className="max-w-3xl mx-auto flex flex-wrap sm:flex-nowrap items-center gap-2">
           <button
             type="button"
             onClick={() => setSpeechLang((l) => (l === 'id-ID' ? 'en-US' : 'id-ID'))}
             className="h-9 px-2.5 rounded-lg border border-border bg-background text-[11px] font-bold text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
-            title={t('Ganti Bahasa Pengenalan Suara')}
+            title={t('Ganti Bahasa Transkripsi')}
           >
             {speechLang === 'id-ID' ? 'ID' : 'EN'}
           </button>
 
+          {/* Stream 1: Interviewer Tab Audio -> Groq Whisper */}
           <Button
             type="button"
-            variant={isListening ? 'destructive' : 'outline'}
-            size="icon"
-            onClick={toggleListening}
-            className={cn('h-9 w-9 shrink-0 cursor-pointer', isListening && 'animate-pulse')}
-            title={isListening ? t('Hentikan Mikrofon') : t('Dengarkan Pertanyaan Live')}
+            variant={isTabRecording ? 'destructive' : 'outline'}
+            size="sm"
+            onClick={toggleTabAudioCapture}
+            disabled={isTranscribing}
+            className={cn(
+              'h-9 px-3 text-xs font-semibold gap-1.5 shrink-0 cursor-pointer',
+              isTabRecording && 'animate-pulse',
+            )}
+            title={t('Tangkap audio tab Google Meet / Zoom / Call sebagai suara Interviewer')}
           >
-            {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+            {isTranscribing ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : isTabRecording ? (
+              <Square className="w-3.5 h-3.5 fill-current" />
+            ) : (
+              <MonitorSpeaker className="w-3.5 h-3.5" />
+            )}
+            <span className="hidden md:inline">
+              {isTranscribing
+                ? t('Transkrip...')
+                : isTabRecording
+                ? t('Stop & Jawab')
+                : t('Tangkap Interviewer')}
+            </span>
+          </Button>
+
+          {/* Stream 2: Candidate Mic */}
+          <Button
+            type="button"
+            variant={isMicListening ? 'destructive' : 'outline'}
+            size="icon"
+            onClick={toggleMicListening}
+            className={cn('h-9 w-9 shrink-0 cursor-pointer', isMicListening && 'animate-pulse')}
+            title={isMicListening ? t('Hentikan Mikrofon') : t('Mikrofon Kandidat')}
+          >
+            {isMicListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
           </Button>
 
           <Input
             value={questionInput}
             onChange={(e) => setQuestionInput(e.target.value)}
             placeholder={
-              isListening
-                ? t('Mendengarkan suara... (edit atau tekan Enter untuk jawab)')
+              isTabRecording
+                ? t('Merekam suara Interviewer... Klik "Stop & Jawab" setelah pertanyaan selesai.')
+                : isMicListening
+                ? t('Mendengarkan mikrofon Anda...')
                 : t('Ketik atau tempel pertanyaan interviewer...')
             }
-            className="h-9 text-xs bg-background flex-1"
+            className="h-9 text-xs bg-background flex-1 min-w-[160px]"
           />
 
           <Button
             type="submit"
             size="sm"
-            disabled={!questionInput.trim() || isGenerating}
+            disabled={!questionInput.trim() || isGenerating || isTranscribing}
             className="h-9 px-4 text-xs font-bold gap-1.5 cursor-pointer shrink-0"
           >
             {isGenerating ? (
