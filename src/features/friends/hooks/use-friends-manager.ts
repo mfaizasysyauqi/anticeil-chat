@@ -72,20 +72,9 @@ export function useFriendsManager({
         const username = (f?.username || '').toLowerCase().trim();
         const id = String(f?.id || '');
 
-        // Exclude test mock seed
+        // Exclude test mock seed and internal check probe accounts
         if (id === 'u1') return false;
-
-        // Exclude generic placeholder labels & internal check probe accounts
-        const isGeneric =
-          !name ||
-          name === 'pengguna' ||
-          name === 'pengguna anticeil' ||
-          name === 'user' ||
-          name === 'direct message' ||
-          name === 'teman' ||
-          name.includes('probe x') ||
-          username.includes('apcheck');
-        if (isGeneric) return false;
+        if (name.includes('probe x') || username.includes('apcheck')) return false;
 
         const isSelf =
           (currentUser?.id && f.id === currentUser.id) ||
