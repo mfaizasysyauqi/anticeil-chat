@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="ch-bg" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b0907" />
+      <stop offset="55%" stop-color="#1a130b" />
+      <stop offset="100%" stop-color="#090807" />
+    </linearGradient>
+    <radialGradient id="ch-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(600 245) rotate(0) scale(460 280)">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#b45309" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="ch-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+    <linearGradient id="ch-fade" x1="0" y1="420" x2="0" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090807" stop-opacity="0" />
+      <stop offset="100%" stop-color="#090807" stop-opacity="0.94" />
+    </linearGradient>
+    <filter id="ch-shadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#000000" flood-opacity="0.65" />
+    </filter>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#ch-bg)" />
+  <rect width="1200" height="675" fill="url(#ch-glow)" />
+
+  <!-- Chessboard Panel (Center-Left) -->
+  <g filter="url(#ch-shadow)">
+    <rect x="284" y="68" width="388" height="388" rx="20" fill="#18120c" stroke="#f59e0b" stroke-opacity="0.38" stroke-width="1.5" />
+
+    <!-- 6x6 Stylized Board Grid -->
+    <g transform="translate(306 90)">
+      <rect width="344" height="344" rx="10" fill="#120e0a" />
+      <!-- Light amber-tinted squares (checkerboard) -->
+      <g fill="#f59e0b" fill-opacity="0.14">
+        <rect x="57" y="0" width="57" height="57" /><rect x="171" y="0" width="57" height="57" /><rect x="285" y="0" width="59" height="57" />
+        <rect x="0" y="57" width="57" height="57" /><rect x="114" y="57" width="57" height="57" /><rect x="228" y="57" width="57" height="57" />
+        <rect x="57" y="114" width="57" height="57" /><rect x="171" y="114" width="57" height="57" /><rect x="285" y="114" width="59" height="57" />
+        <rect x="0" y="171" width="57" height="57" /><rect x="114" y="171" width="57" height="57" /><rect x="228" y="171" width="57" height="57" />
+        <rect x="57" y="228" width="57" height="57" /><rect x="171" y="228" width="57" height="57" /><rect x="285" y="228" width="59" height="57" />
+        <rect x="0" y="285" width="57" height="59" /><rect x="114" y="285" width="57" height="59" /><rect x="228" y="285" width="57" height="59" />
+      </g>
+
+      <!-- Highlighted Active Square & Legal Move Dots -->
+      <rect x="114" y="171" width="57" height="57" fill="#f59e0b" fill-opacity="0.28" stroke="#fbbf24" stroke-opacity="0.7" stroke-width="1.5" />
+      <circle cx="142.5" cy="142.5" r="8" fill="#fbbf24" fill-opacity="0.6" />
+      <circle cx="200" cy="142.5" r="8" fill="#fbbf24" fill-opacity="0.6" />
+      <circle cx="200" cy="85" r="8" fill="#fbbf24" fill-opacity="0.6" />
+
+      <!-- Tactical Move Arrow -->
+      <path d="M 142 198 L 196 146" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5" />
+
+      <!-- Geometric King Silhouette (Gold) -->
+      <g transform="translate(122 178)">
+        <path d="M20 4 V12 M16 8 H24" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round" />
+        <path d="M11 16 C11 12, 29 12, 29 16 L26 30 H14 Z" fill="url(#ch-gold)" />
+        <rect x="9" y="31" width="22" height="5" rx="2.5" fill="#fbbf24" />
+      </g>
+
+      <!-- Geometric Queen / Rook Silhouette (Silver/Slate) -->
+      <g transform="translate(238 66)">
+        <path d="M8 10 L13 20 L20 10 L27 20 L32 10 L29 28 H11 Z" fill="#e2e8f0" fill-opacity="0.88" />
+        <rect x="9" y="29" width="22" height="5" rx="2.5" fill="#cbd5e1" />
+      </g>
+
+      <!-- Geometric Pawn Silhouette -->
+      <g transform="translate(66 238)">
+        <circle cx="20" cy="12" r="7" fill="#f59e0b" fill-opacity="0.85" />
+        <path d="M14 20 L26 20 L29 31 H11 Z" fill="#d97706" />
+      </g>
+    </g>
+  </g>
+
+  <!-- Right Match / Bot AI Panel -->
+  <g filter="url(#ch-shadow)">
+    <rect x="698" y="96" width="246" height="328" rx="18" fill="#16110c" fill-opacity="0.92" stroke="#f59e0b" stroke-opacity="0.28" stroke-width="1.2" />
+
+    <!-- Player / AI Status Cards -->
+    <rect x="718" y="118" width="206" height="62" rx="12" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1" />
+    <circle cx="744" cy="149" r="14" fill="#f59e0b" fill-opacity="0.2" stroke="#fbbf24" stroke-opacity="0.5" stroke-width="1.2" />
+    <rect x="768" y="139" width="84" height="8" rx="4" fill="#f8fafc" fill-opacity="0.9" />
+    <rect x="768" y="155" width="54" height="6" rx="3" fill="#fbbf24" fill-opacity="0.7" />
+
+    <!-- Move History Skeleton -->
+    <rect x="718" y="198" width="206" height="148" rx="12" fill="#0d0a07" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1" />
+    <rect x="734" y="216" width="64" height="7" rx="3.5" fill="#94a3b8" fill-opacity="0.65" />
+    <rect x="822" y="216" width="64" height="7" rx="3.5" fill="#fbbf24" fill-opacity="0.8" />
+    <rect x="734" y="240" width="58" height="7" rx="3.5" fill="#94a3b8" fill-opacity="0.55" />
+    <rect x="822" y="240" width="72" height="7" rx="3.5" fill="#e2e8f0" fill-opacity="0.7" />
+    <rect x="734" y="264" width="68" height="7" rx="3.5" fill="#94a3b8" fill-opacity="0.55" />
+    <rect x="822" y="264" width="54" height="7" rx="3.5" fill="#fbbf24" fill-opacity="0.8" />
+    <rect x="734" y="288" width="52" height="7" rx="3.5" fill="#94a3b8" fill-opacity="0.45" />
+    <rect x="822" y="288" width="66" height="7" rx="3.5" fill="#e2e8f0" fill-opacity="0.6" />
+
+    <!-- Timer / Turn Pill -->
+    <rect x="718" y="364" width="206" height="40" rx="12" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1" />
+    <circle cx="740" cy="384" r="5" fill="#fbbf24" />
+    <rect x="754" y="380" width="110" height="8" rx="4" fill="#fde68a" fill-opacity="0.92" />
+  </g>
+
+  <rect y="420" width="1200" height="255" fill="url(#ch-fade)" />
+</svg>
