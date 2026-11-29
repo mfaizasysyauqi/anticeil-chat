@@ -30,6 +30,7 @@ import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { ShareProfileDialog } from '@/features/profile/components/share-profile-dialog';
 import { AvatarDecorationRenderer, NameplateRenderer, NAMEPLATES_LIST } from '@/features/profile';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import {
   parseDisplayNameStyle,
   getDisplayNameInlineStyles,
@@ -220,15 +221,14 @@ export function ProfilePreviewCard({
           <div className="relative z-20 px-4 pb-3 flex items-end justify-between gap-3">
             {/* Left: Name and Username sitting directly on top of banner */}
             <div className="min-w-0 flex-1 drop-shadow-md">
-              <div
+              <DisplayNameText
+                name={currentUserName}
+                displayNameStyle={displayNameStyle}
                 className={cn(
-                  "text-lg sm:text-xl font-black text-white leading-tight transition-all truncate tracking-tight drop-shadow-sm",
+                  "text-lg sm:text-xl font-black text-white leading-tight transition-all truncate tracking-tight drop-shadow-sm block",
                   !isJsonStyle && getDisplayNameStyleClass(displayNameStyle)
                 )}
-                style={inlineStyles}
-              >
-                {currentUserName}
-              </div>
+              />
               <div className="flex items-center gap-1.5 text-xs text-white/80 font-mono mt-0.5 truncate drop-shadow-xs">
                 <span>@{currentUserName.toLowerCase().replace(/\s+/g, '')}</span>
               </div>

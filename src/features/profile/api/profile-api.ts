@@ -1,4 +1,18 @@
 import { api } from '@/lib/api';
+import { setUserDisplayNameStyle } from '../data/display-name-styles';
+
+function getCurrentUserIdFromStorage(): string | undefined {
+  if (typeof window === 'undefined') return undefined;
+  try {
+    return (
+      JSON.parse(localStorage.getItem('anticeil_current_user') || '{}')?.id ||
+      JSON.parse(localStorage.getItem('user') || '{}')?.id ||
+      JSON.parse(localStorage.getItem('currentUser') || '{}')?.id
+    );
+  } catch {
+    return undefined;
+  }
+}
 
 export interface FavoriteGameWidget {
   title: string;
@@ -141,7 +155,10 @@ export const profileApi = {
       const endpoint = userId ? `/v1/users/${userId}/profile` : '/v1/users/me/profile';
       const data = await api.get<UserProfileData>(endpoint);
       if (data && (data.bio !== undefined || data.bannerColor || data.statusThought !== undefined)) {
-        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(data));
+        const resolvedUid = userId || getCurrentUserIdFromStorage();
+        const styleVal = data.displayNameStyle || data.widgets?.displayNameStyle;
+        if (resolvedUid && styleVal) setUserDisplayNameStyle(resolvedUid, styleVal);
+        if (!userId) localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(data));
         return data;
       }
     } catch {}
@@ -162,12 +179,18 @@ export const profileApi = {
 
     try {
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(updated));
+      const myUid = getCurrentUserIdFromStorage();
+      const styleVal = updated.displayNameStyle || updated.widgets?.displayNameStyle;
+      if (myUid && styleVal) setUserDisplayNameStyle(myUid, styleVal);
     } catch {}
 
     try {
       const res = await api.put<UserProfileData>('/v1/users/me/profile', updated);
       if (res && (res.bio !== undefined || res.bannerColor)) {
         localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(res));
+        const myUid = getCurrentUserIdFromStorage();
+        const styleVal = res.displayNameStyle || res.widgets?.displayNameStyle;
+        if (myUid && styleVal) setUserDisplayNameStyle(myUid, styleVal);
         return res;
       }
     } catch {}

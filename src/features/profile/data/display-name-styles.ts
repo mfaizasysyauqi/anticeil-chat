@@ -152,3 +152,31 @@ export function getDisplayNameInlineStyles(config: DisplayNameStyleConfig): Reac
       };
   }
 }
+
+export function resolveDisplayNameInlineStyles(raw?: string | null): React.CSSProperties {
+  if (!raw || raw === 'default') return {};
+  return getDisplayNameInlineStyles(parseDisplayNameStyle(raw));
+}
+
+// Lightweight reactive cache so saved Display Name Styles update everywhere immediately
+const displayNameStyleCache = new Map<string, string>();
+const displayNameStyleListeners = new Set<() => void>();
+
+export function setUserDisplayNameStyle(userId?: string | null, style?: string | null) {
+  if (!userId || !style) return;
+  if (displayNameStyleCache.get(userId) === style) return;
+  displayNameStyleCache.set(userId, style);
+  displayNameStyleListeners.forEach((cb) => cb());
+}
+
+export function getUserDisplayNameStyle(userId?: string | null): string | undefined {
+  if (!userId) return undefined;
+  return displayNameStyleCache.get(userId);
+}
+
+export function subscribeDisplayNameStyle(listener: () => void): () => void {
+  displayNameStyleListeners.add(listener);
+  return () => {
+    displayNameStyleListeners.delete(listener);
+  };
+}

@@ -5,6 +5,7 @@ import { CommunityAvatar } from '@/chat/chat-avatar';
 import { ColonyMember } from '@/chat/chat-types';
 import { cn } from '@/lib/utils';
 import { RoleBadge } from './role-badge';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 
 export interface ColonyMembersSidebarProps {
   displayMembers: ColonyMember[];
@@ -104,16 +105,17 @@ export function ColonyMembersSidebar({
                       />
                       <div className="flex flex-col min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span
+                          <DisplayNameText
+                            name={member.name}
+                            userId={member.id}
+                            displayNameStyle={(member as any).displayNameStyle}
                             className={cn(
                               'text-xs font-medium truncate',
                               member.status === 'offline'
                                 ? 'text-muted-foreground/60'
                                 : 'text-foreground group-hover:text-primary',
                             )}
-                          >
-                            {member.name}
-                          </span>
+                          />
                           <RoleBadge role={member.role} roleLabel={member.roleLabel} />
                           {member.isBooster && (
                             <span title={t('Server Booster 💎')} className="text-pink-500 shrink-0 text-xs">

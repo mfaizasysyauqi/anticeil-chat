@@ -1,4 +1,5 @@
 import React from 'react';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import {
   Hash,
   Plus,
@@ -541,9 +542,13 @@ export function MessagesFeed({
                 size={80}
                 className="w-20 h-20 text-3xl font-bold mb-3 shadow-md"
               />
-              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
-                {dmFriend?.name || activeChannel.name}
-              </h2>
+              <DisplayNameText
+                as="h2"
+                name={dmFriend?.name || activeChannel.name}
+                userId={dmFriend?.id}
+                displayNameStyle={(dmFriend as any)?.displayNameStyle}
+                className="text-2xl sm:text-3xl font-black tracking-tight text-foreground"
+              />
               {dmFriend?.username && (
                 <p className="text-base sm:text-lg font-medium text-foreground/80 mt-0.5">
                   {dmFriend.username}

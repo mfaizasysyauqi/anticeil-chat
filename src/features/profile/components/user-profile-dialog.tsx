@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { CommunityAvatar } from '@/chat/chat-avatar';
+import { DisplayNameText } from './display-name-text';
 import { cn } from '@/lib/utils';
 import { TEXT_STYLES } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
@@ -329,9 +330,13 @@ export function UserProfileDialog({
               {/* Left: Name and Username */}
               <div className="min-w-0 flex-1 drop-shadow-md">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-base sm:text-lg font-black text-white leading-tight truncate tracking-tight drop-shadow-sm">
-                    {currentUserName}
-                  </h3>
+                  <DisplayNameText
+                    as="h3"
+                    name={currentUserName}
+                    userId={currentUser?.id}
+                    displayNameStyle={profileData?.displayNameStyle || profileData?.widgets?.displayNameStyle}
+                    className="text-base sm:text-lg font-black text-white leading-tight truncate tracking-tight drop-shadow-sm"
+                  />
                   {pronouns && (
                     <span className="text-[11px] text-white/80 font-normal shrink-0">
                       ({pronouns})

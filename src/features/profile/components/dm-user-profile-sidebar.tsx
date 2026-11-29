@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { CommunityAvatar } from '@/chat/chat-avatar';
+import { DisplayNameText } from './display-name-text';
 import { api } from '@/lib/api';
 import type { ColonyMember, Colony } from '@/chat/chat-types';
 import dayjs from 'dayjs';
@@ -205,9 +206,13 @@ export function DmUserProfileSidebar({
           <div className="relative z-20 px-4 pb-3 flex items-end justify-between gap-3">
             {/* Left: Name and Username */}
             <div className="min-w-0 flex-1 drop-shadow-md">
-              <h2 className="text-lg font-black text-white leading-tight truncate tracking-tight drop-shadow-sm">
-                {displayName}
-              </h2>
+              <DisplayNameText
+                as="h2"
+                name={displayName}
+                userId={userId}
+                displayNameStyle={(dbUser as any)?.displayNameStyle || (member as any)?.displayNameStyle}
+                className="text-lg font-black text-white leading-tight truncate tracking-tight drop-shadow-sm"
+              />
               <div className="flex items-center gap-1.5 text-xs text-white/80 font-mono mt-0.5 truncate">
                 <span>@{username}</span>
                 <button

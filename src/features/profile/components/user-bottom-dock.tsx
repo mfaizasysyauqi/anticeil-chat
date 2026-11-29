@@ -17,6 +17,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { CommunityAvatar } from '@/chat/chat-avatar';
+import { DisplayNameText } from './display-name-text';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
@@ -357,9 +358,12 @@ export function UserBottomDock({
               className="shrink-0"
             />
             <div className="flex flex-col min-w-0 flex-1">
-              <span className="text-xs font-semibold truncate leading-tight text-foreground group-hover/user:text-primary transition-colors">
-                {currentUserName}
-              </span>
+              <DisplayNameText
+                name={currentUserName}
+                userId={currentUser?.id}
+                displayNameStyle={currentUser?.displayNameStyle}
+                className="text-xs font-semibold truncate leading-tight text-foreground group-hover/user:text-primary transition-colors"
+              />
               <span className="text-[10px] text-muted-foreground font-mono leading-tight mt-0.5 truncate">
                 {currentUser?.username
                   ? `@${currentUser.username}`

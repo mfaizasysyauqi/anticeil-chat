@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import {
   Pin,
   MessageSquare,
@@ -366,9 +367,18 @@ export function MessageItem({
                     {/* Message Body */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
-                        <span className="text-xs font-semibold text-foreground hover:underline cursor-pointer">
-                          {act ? act.name : msg.senderName}
-                        </span>
+                        {act ? (
+                          <span className="text-xs font-semibold text-foreground hover:underline cursor-pointer">
+                            {act.name}
+                          </span>
+                        ) : (
+                          <DisplayNameText
+                            name={msg.senderName}
+                            userId={msg.senderId}
+                            displayNameStyle={(msg as any).senderDisplayNameStyle}
+                            className="text-xs font-semibold text-foreground hover:underline cursor-pointer"
+                          />
+                        )}
                         {msg.senderId === 'atlas_agent' ? (
                           <span className="bg-sky-500/20 text-sky-400 border border-sky-500/30 text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-1 leading-none shadow-xs uppercase">
                             <Bot className="w-2.5 h-2.5" />
