@@ -82,7 +82,7 @@ export function ColoniesView({
   requireAuth,
 }: ColoniesViewProps) {
   const colonyList = colonies ?? servers ?? [];
-  const handleSelectColony = onSelectColony ?? onSelectServer ?? (() => {});
+  const rawSelectColony = onSelectColony ?? onSelectServer ?? (() => {});
   const handleOpenCreateColony = onOpenCreateColony ?? onOpenCreateServer ?? (() => {});
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'joined' | 'pending' | 'explore'>('joined');
@@ -90,6 +90,12 @@ export function ColoniesView({
   const [colonyInvitations, setColonyInvitations] = useState<ColonyInvitation[]>(() =>
     loadStoredColonyInvitations()
   );
+
+  // Real Public Servers from Backend DB
+  const [publicColonies, setPublicColonies] = useState<Colony[]>([]);
+  const [isLoadingPublic, setIsLoadingPublic] = useState(false);
+  const [inviteCodeInput, setInviteCodeInput] = useState('');
+  const [isJoiningByCode, setIsJoiningByCode] = useState(false);
 
   const fetchColonyInvitations = useCallback(async () => {
     try {
@@ -102,11 +108,23 @@ export function ColoniesView({
     }
   }, []);
 
-  // Real Public Servers from Backend DB
-  const [publicColonies, setPublicColonies] = useState<Colony[]>([]);
-  const [isLoadingPublic, setIsLoadingPublic] = useState(false);
-  const [inviteCodeInput, setInviteCodeInput] = useState('');
-  const [isJoiningByCode, setIsJoiningByCode] = useState(false);
+  const handleSelectColony = useCallback(
+    (colonyId: string) => {
+      // Ensure the selected colony is present in stored colonies so activeColony never falls back to Pesan Langsung
+      const stored = loadStoredColonies();
+      if (!stored.some((c) => c.id === colonyId)) {
+        const match =
+          publicColonies.find((c) => c.id === colonyId) ||
+          colonyList.find((c) => c.id === colonyId);
+        if (match) {
+          saveStoredColonies([...stored, { ...match, role: match.role || 'member' }]);
+          window.dispatchEvent(new Event('anticeil_colonies_changed'));
+        }
+      }
+      rawSelectColony(colonyId);
+    },
+    [rawSelectColony, publicColonies, colonyList],
+  );
 
   useEffect(() => {
     fetchColonyInvitations();

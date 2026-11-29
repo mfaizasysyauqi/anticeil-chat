@@ -87,13 +87,19 @@ export function useColonyData(options?: UseColonyDataOptions) {
       onOpenAddFriend?.();
     };
 
+    const handleColoniesChanged = () => {
+      setColonies(loadStoredColonies());
+    };
+
     window.addEventListener('anticeil_switch_colony', handleSwitchColony as EventListener);
     window.addEventListener('anticeil_switch_hub', handleSwitchColony as EventListener);
+    window.addEventListener('anticeil_colonies_changed', handleColoniesChanged);
     window.addEventListener('anticeil_open_create_colony', handleCreateColony);
     window.addEventListener('anticeil_open_add_friend', handleAddFriend);
     return () => {
       window.removeEventListener('anticeil_switch_colony', handleSwitchColony as EventListener);
       window.removeEventListener('anticeil_switch_hub', handleSwitchColony as EventListener);
+      window.removeEventListener('anticeil_colonies_changed', handleColoniesChanged);
       window.removeEventListener('anticeil_open_create_colony', handleCreateColony);
       window.removeEventListener('anticeil_open_add_friend', handleAddFriend);
     };
