@@ -4,23 +4,28 @@ import type { ColonyMember } from '@/chat/chat-types';
 export const membersApi = {
   async getMembers(projectId?: string, colonyId?: string): Promise<ColonyMember[]> {
     try {
-      // 1. If a specific colonyId is given, fetch that colony's real members first
+      // 1. If a specific colonyId is given, fetch ONLY that colony's real members (never fall back to all platform users)
       if (colonyId && colonyId !== 'anticeil') {
-        const colonyRes = await api.get<any>(`/v1/colony/colonies/${encodeURIComponent(colonyId)}/members`);
-        const colonyList = Array.isArray(colonyRes) ? colonyRes : colonyRes?.data || colonyRes?.members;
-        if (Array.isArray(colonyList)) {
-          return colonyList.map((u: any) => ({
-            id: u.id || u.userId,
-            name: u.name || `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.username || u.email?.split('@')[0] || 'Pengguna Anticeil',
-            email: u.email || '',
-            avatar: u.avatar || u.imageUrl || null,
-            username: u.username || u.email?.split('@')[0]?.toLowerCase().replace(/[^a-z0-9_]/g, '') || null,
-            role: (u.role || 'member') as any,
-            isBooster: Boolean(u.isBooster),
-            subscriptionPlan: u.subscriptionPlan || 'free',
-            status: (u.status || 'online') as any,
-          }));
+        try {
+          const colonyRes = await api.get<any>(`/v1/colony/colonies/${encodeURIComponent(colonyId)}/members`);
+          const colonyList = Array.isArray(colonyRes) ? colonyRes : colonyRes?.data || colonyRes?.members;
+          if (Array.isArray(colonyList)) {
+            return colonyList.map((u: any) => ({
+              id: u.id || u.userId,
+              name: u.name || `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.username || u.email?.split('@')[0] || 'Pengguna Anticeil',
+              email: u.email || '',
+              avatar: u.avatar || u.imageUrl || null,
+              username: u.username || u.email?.split('@')[0]?.toLowerCase().replace(/[^a-z0-9_]/g, '') || null,
+              role: (u.role || 'member') as any,
+              isBooster: Boolean(u.isBooster),
+              subscriptionPlan: u.subscriptionPlan || 'free',
+              status: (u.status || 'online') as any,
+            }));
+          }
+        } catch {
+          return [];
         }
+        return [];
       }
 
       // 2. Fallback: community members endpoint (always available for workspace/home users)

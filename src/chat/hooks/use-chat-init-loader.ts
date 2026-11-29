@@ -476,8 +476,8 @@ export function useChatInitLoader({
           colonyApi.getChannels(activeColonyId),
           colonyApi.getMembers(undefined, activeColonyId).catch(() => []),
         ]);
-        if (mounted && Array.isArray(colonyMembers) && colonyMembers.length > 0) {
-          setMembers(colonyMembers);
+        if (mounted) {
+          setMembers(Array.isArray(colonyMembers) ? colonyMembers : []);
         }
         if (mounted && Array.isArray(res)) {
           const validColonyChannels = res

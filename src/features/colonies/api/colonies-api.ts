@@ -112,6 +112,7 @@ export const coloniesApi = {
         ownerId: user?.id,
         ownerName: user?.name || user?.firstName,
         ownerUsername: user?.username || user?.email?.split('@')[0],
+        ownerEmail: user?.email,
         ownerAvatar: user?.avatar,
         user,
         membersCount: 1,
@@ -647,46 +648,24 @@ export const coloniesApi = {
     const inviteCode = typeof colonyOrId === 'object' ? colonyOrId.inviteCode : undefined;
     const user = getCurrentAuthUser();
 
-    try {
-      const res = await api.post<{ success: boolean; colony: Colony }>('/v1/colony/colonies/join', {
-        colonyId,
-        inviteCode,
-        userId: user?.id,
-        user,
-      });
-      if (res?.colony && res.colony.id) {
-        const stored = loadStoredColonies();
-        const joinedItem: Colony = { ...res.colony, role: 'member' as const };
-        const next = [...stored.filter((c) => c.id !== res.colony.id), joinedItem];
-        saveStoredColonies(next);
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new Event('anticeil_colonies_changed'));
-        }
-        return res.colony;
+    const res = await api.post<{ success: boolean; colony: Colony }>('/v1/colony/colonies/join', {
+      colonyId,
+      inviteCode,
+      userId: user?.id,
+      email: user?.email,
+      user,
+    });
+    if (res?.colony && res.colony.id) {
+      const stored = loadStoredColonies();
+      const joinedItem: Colony = { ...res.colony, role: res.colony.role || ('member' as const) };
+      const next = [...stored.filter((c) => c.id !== res.colony.id), joinedItem];
+      saveStoredColonies(next);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('anticeil_colonies_changed'));
       }
-    } catch {}
-
-    const stored = loadStoredColonies();
-    const existing = stored.find((c) => c.id === colonyId);
-    if (existing) return existing;
-
-    const newJoined: Colony =
-      typeof colonyOrId === 'object'
-        ? { ...colonyOrId, role: 'member' as const }
-        : {
-            id: colonyId,
-            name: 'Colony Komunitas',
-            initials: 'CK',
-            iconType: 'initials',
-            role: 'member' as const,
-            membersCount: 1,
-            onlineCount: 1,
-          };
-    saveStoredColonies([...stored, newJoined]);
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new Event('anticeil_colonies_changed'));
+      return joinedItem;
     }
-    return newJoined;
+    throw new Error('Gagal bergabung ke colony');
   },
 
   /**
@@ -793,36 +772,23 @@ export const coloniesApi = {
     if (existing) {
       return existing;
     }
-    try {
-      const res = await api.post<{ success: boolean; colony: Colony }>('/v1/colony/colonies/join', {
-        colonyId: targetColonyId || cleanId,
-        inviteCode,
-        userId: user?.id,
-        user,
-      });
-      if (res?.colony && res.colony.id) {
-        const next = [...stored.filter((h) => h.id !== res.colony.id), res.colony];
-        saveStoredColonies(next);
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new Event('anticeil_colonies_changed'));
-        }
-        return res.colony;
-      }
-    } catch {}
-    const newColony: Colony = {
-      id: targetColonyId || cleanId,
-      name: `Server Komunitas`,
-      iconType: 'initials',
-      initials: 'SK',
-      description: 'Bergabung melalui link undangan',
+    const res = await api.post<{ success: boolean; colony: Colony }>('/v1/colony/colonies/join', {
+      colonyId: targetColonyId || cleanId,
       inviteCode,
-      membersCount: 1,
-      onlineCount: 1,
-      color: 'bg-emerald-600',
-      role: 'member',
-    };
-    saveStoredColonies([...stored, newColony]);
-    return newColony;
+      userId: user?.id,
+      email: user?.email,
+      user,
+    });
+    if (res?.colony && res.colony.id) {
+      const joinedItem: Colony = { ...res.colony, role: res.colony.role || ('member' as const) };
+      const next = [...stored.filter((h) => h.id !== joinedItem.id), joinedItem];
+      saveStoredColonies(next);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('anticeil_colonies_changed'));
+      }
+      return joinedItem;
+    }
+    throw new Error('Kode undangan tidak valid atau colony tidak ditemukan');
   },
 
   // ── Colony Blueprint & Server Templates ────────────────────────────

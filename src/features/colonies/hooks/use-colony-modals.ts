@@ -81,6 +81,7 @@ export function useColonyModals({
       const updatedHubs = [...colonies.filter((h) => h.id !== createdHub.id), createdHub];
       setColonies(updatedHubs);
       saveStoredColonies(updatedHubs);
+      if (setMembers) setMembers([]);
       setActiveColonyId(createdHub.id);
 
       let colonyChannels = await colonyApi.getChannels(createdHub.id);
