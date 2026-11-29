@@ -201,10 +201,10 @@ export function AppearanceTab({
                 </div>
                 <div className="flex items-center gap-3">
                   {[
-                    { id: 'light', label: 'Light', bg: 'bg-white border-zinc-300', themeVal: 'light' },
-                    { id: 'dark', label: 'Dark', bg: 'bg-[#313338] border-zinc-700', themeVal: 'dark' },
-                    { id: 'midnight', label: 'Midnight', bg: 'bg-[#111214] border-zinc-800', themeVal: 'dark' },
-                    { id: 'navy', label: 'Darker', bg: 'bg-[#1e1f22] border-zinc-800', themeVal: 'dark' },
+                    { id: 'light', label: 'Light', bg: 'bg-[#ffffff] border-zinc-300', themeVal: 'light' },
+                    { id: 'midnight', label: 'Ash', bg: 'bg-[#313338] border-zinc-600', themeVal: 'midnight' },
+                    { id: 'navy', label: 'Darker', bg: 'bg-[#18191c] border-zinc-700', themeVal: 'darker' },
+                    { id: 'dark', label: 'Onyx', bg: 'bg-[#000000] border-zinc-800', themeVal: 'dark' },
                     { id: 'system', label: 'Sync', bg: 'bg-[#232428] border-zinc-700', icon: '🔄', themeVal: 'system' },
                   ].map((item) => {
                     const isSelected = selectedDefaultTheme === item.id;
@@ -214,8 +214,14 @@ export function AppearanceTab({
                         type="button"
                         onClick={() => {
                           setSelectedDefaultTheme(item.id);
-                          setTheme(item.themeVal);
-                          persistAppearance({ selectedDefaultTheme: item.id, theme: item.themeVal as any });
+                          setSelectedColorTheme('default_dark');
+                          applyColorTheme('default_dark', true);
+                          setTheme(item.themeVal as any);
+                          persistAppearance({
+                            selectedDefaultTheme: item.id,
+                            selectedColorTheme: 'default_dark',
+                            theme: item.themeVal as any,
+                          });
                           toast.success(t(`Tema diubah ke ${item.label}`));
                         }}
                         className={cn(
