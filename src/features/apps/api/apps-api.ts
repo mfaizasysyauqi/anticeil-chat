@@ -13,6 +13,7 @@ import {
   Palette,
   Crown,
   ScreenShare,
+  Briefcase,
 } from 'lucide-react';
 
 const ICON_MAP: Record<string, any> = {
@@ -30,6 +31,8 @@ const ICON_MAP: Record<string, any> = {
   AnticeilLogo,
   flow: AnticeilLogo,
   'anticeil-flow': AnticeilLogo,
+  Briefcase,
+  'interview-copilot': Briefcase,
   Sparkles,
   Gamepad2,
   Tv,

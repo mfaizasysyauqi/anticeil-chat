@@ -33,6 +33,7 @@ import {
   ScreenShare,
   Gamepad2,
   Sparkles,
+  Briefcase,
 } from 'lucide-react';
 
 export interface VoiceAppDefinition {
@@ -238,6 +239,28 @@ export const VOICE_APPS: VoiceAppDefinition[] = [
     ],
     overviewLong: 'Fitur berbagi layar bawaan beresolusi tinggi dengan dukungan transmisi audio jernih dan frame rate lancar untuk demonstrasi produk, presentasi slide, atau kerja kolaboratif.',
     howToPlay: 'Pilih jendela atau layar yang ingin Anda presentasikan, atur resolusi dan frame rate, lalu mulai sesi siaran langsung kepada semua partisipan.',
+  },
+  {
+    id: 'interview-copilot',
+    title: 'AI Interview Copilot',
+    bannerTitle: 'INTERVIEW COPILOT',
+    developer: 'Anticeil Official',
+    category: 'productivity',
+    bannerGradient: 'from-cyan-600 via-blue-700 to-zinc-950',
+    iconBg: 'bg-cyan-500/10 border border-cyan-500/20',
+    iconColor: 'text-cyan-400',
+    icon: Briefcase,
+    tagline: 'Asisten wawancara real-time & saran jawaban berbasis CV...',
+    description: 'Tangkap pertanyaan interviewer secara live via mikrofon dan dapatkan poin jawaban terstruktur (STAR method) dari mesin AI Atlas.',
+    isRecent: true,
+    isPromoted: true,
+    badge: 'AI',
+    accentColor: '#06b6d4',
+    buttonClass: 'bg-cyan-600 hover:bg-cyan-700 text-white shadow-md shadow-cyan-600/25 border-0',
+    serverCount: 'Built-in AI App',
+    supportedLanguages: ['Bahasa Indonesia', 'English, US'],
+    overviewLong: 'Asisten wawancara real-time ala Parakeet AI yang terhubung langsung ke 25+ provider AI di Atlas Agent, lengkap dengan konteks posisi & CV kandidat.',
+    howToPlay: 'Isi konteks posisi & ringkasan CV Anda, aktifkan mikrofon (atau ketik pertanyaan), lalu dapatkan saran jawaban instan.',
   },
 ];
 

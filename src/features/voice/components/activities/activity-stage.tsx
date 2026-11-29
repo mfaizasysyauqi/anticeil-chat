@@ -8,6 +8,7 @@ import { ChessGame } from './chess-game';
 import { ScreenShareView } from './screen-share-view';
 import { TradingViewChart } from './tradingview-chart';
 import { AnticeilPlatformStage } from './anticeil-platform-stage';
+import { InterviewCopilotStage } from './interview-copilot-stage';
 import { ColonyAppStage } from './colony-app-stage';
 
 export interface ActivityStageProps {
@@ -104,6 +105,8 @@ export function ActivityStage({
         />
       )}
 
+      {activeAppId === 'interview-copilot' && <InterviewCopilotStage />}
+
       {activeAppId !== 'watch-together' &&
         activeAppId !== 'youtube' &&
         activeAppId !== 'whiteboard' &&
@@ -115,7 +118,8 @@ export function ActivityStage({
         activeAppId !== 'anticeil-flow' &&
         activeAppId !== 'flow' &&
         activeAppId !== 'anticeil-platform' &&
-        activeAppId !== 'platform' && (
+        activeAppId !== 'platform' &&
+        activeAppId !== 'interview-copilot' && (
           <ColonyAppStage
             appId={activeAppId}
             channel={channel}
