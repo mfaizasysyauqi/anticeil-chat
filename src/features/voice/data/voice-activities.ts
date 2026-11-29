@@ -112,7 +112,7 @@ export const VOICE_APPS: VoiceAppDefinition[] = [
     developer: 'YouTube',
     category: 'entertainment',
     bannerGradient: 'from-red-600 via-rose-700 to-zinc-950',
-    bannerImage: 'https://images.unsplash.com/photo-1611162616475-46b635cb6868?auto=format&fit=crop&w=1200&q=80',
+    bannerImage: '/images/apps/watch-together-banner.svg',
     iconBg: 'bg-red-500/10 border border-red-500/20',
     iconColor: 'text-[#ff0000]',
     icon: YouTubeIcon,
