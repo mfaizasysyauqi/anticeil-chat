@@ -7,8 +7,8 @@ import {
   Maximize2,
   Briefcase,
   Languages,
+  X,
 } from 'lucide-react';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { ColonyChannel, Colony } from '@/chat/chat-types';
@@ -476,23 +476,23 @@ export function CallStage({
         </div>
       )}
 
-      {/* Floating AI Pop-up Dialog */}
-      <Dialog
-        open={floatingAiApp !== null}
-        onOpenChange={(open) => {
-          if (!open) setFloatingAiApp(null);
-        }}
-      >
-        <DialogContent className="max-w-4xl w-[95vw] h-[82vh] p-0 overflow-hidden bg-background border border-border rounded-2xl shadow-2xl flex flex-col">
-          <DialogTitle className="sr-only">
-            {floatingAiApp === 'interview-copilot'
-              ? 'AI Interview Copilot'
-              : 'AI Live Translator & Auto-Dub'}
-          </DialogTitle>
-          {floatingAiApp === 'interview-copilot' && <InterviewCopilotStage />}
-          {floatingAiApp === 'live-translator' && <LiveTranslatorStage />}
-        </DialogContent>
-      </Dialog>
+      {/* Floating AI Pop-up Window (Non-blocking overlay above floating buttons) */}
+      {channel.type === 'voice' && !isTheaterMode && floatingAiApp !== null && (
+        <div className="fixed md:absolute bottom-32 right-4 z-40 w-[440px] max-w-[calc(100vw-2rem)] h-[min(580px,calc(100vh-11rem))] rounded-2xl border border-border bg-background shadow-2xl overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-3 duration-150">
+          <button
+            type="button"
+            onClick={() => setFloatingAiApp(null)}
+            className="absolute top-2.5 right-2.5 z-50 w-7 h-7 rounded-lg bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer transition-colors"
+            title="Tutup Pop-up"
+          >
+            <X className="w-4 h-4" />
+          </button>
+          <div className="flex-1 min-h-0 w-full overflow-hidden">
+            {floatingAiApp === 'interview-copilot' && <InterviewCopilotStage />}
+            {floatingAiApp === 'live-translator' && <LiveTranslatorStage />}
+          </div>
+        </div>
+      )}
 
       {/* Continuous Audio Streams for Remote Participants */}
       {participants.map((p) => (

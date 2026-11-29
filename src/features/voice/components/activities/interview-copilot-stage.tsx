@@ -468,83 +468,88 @@ export function InterviewCopilotStage() {
         }}
         className="p-3 border-t border-border bg-card shrink-0"
       >
-        <div className="max-w-3xl mx-auto flex flex-wrap sm:flex-nowrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSpeechLang((l) => (l === 'id-ID' ? 'en-US' : 'id-ID'))}
-            className="h-9 px-2.5 rounded-lg border border-border bg-background text-[11px] font-bold text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
-            title={t('Ganti Bahasa Transkripsi')}
-          >
-            {speechLang === 'id-ID' ? 'ID' : 'EN'}
-          </button>
+        <div className="max-w-3xl mx-auto flex flex-col gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setSpeechLang((l) => (l === 'id-ID' ? 'en-US' : 'id-ID'))}
+              className="h-8 px-2.5 rounded-lg border border-border bg-background text-[11px] font-bold text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
+              title={t('Ganti Bahasa Transkripsi')}
+            >
+              {speechLang === 'id-ID' ? 'ID' : 'EN'}
+            </button>
 
-          {/* Stream 1: Interviewer Tab Audio -> Groq Whisper */}
-          <Button
-            type="button"
-            variant={isTabRecording ? 'destructive' : 'outline'}
-            size="sm"
-            onClick={toggleTabAudioCapture}
-            disabled={isTranscribing}
-            className={cn(
-              'h-9 px-3 text-xs font-semibold gap-1.5 shrink-0 cursor-pointer',
-              isTabRecording && 'animate-pulse',
-            )}
-            title={t('Tangkap audio tab Google Meet / Zoom / Call sebagai suara Interviewer')}
-          >
-            {isTranscribing ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : isTabRecording ? (
-              <Square className="w-3.5 h-3.5 fill-current" />
-            ) : (
-              <MonitorSpeaker className="w-3.5 h-3.5" />
-            )}
-            <span className="hidden md:inline">
-              {isTranscribing
-                ? t('Transkrip...')
-                : isTabRecording
-                ? t('Stop & Jawab')
-                : t('Tangkap Interviewer')}
-            </span>
-          </Button>
+            {/* Stream 1: Interviewer Tab Audio -> Whisper */}
+            <Button
+              type="button"
+              variant={isTabRecording ? 'destructive' : 'outline'}
+              size="sm"
+              onClick={toggleTabAudioCapture}
+              disabled={isTranscribing}
+              className={cn(
+                'h-8 px-3 text-xs font-semibold gap-1.5 shrink-0 cursor-pointer',
+                isTabRecording && 'animate-pulse',
+              )}
+              title={t('Tangkap audio tab Google Meet / Zoom / Call sebagai suara Interviewer')}
+            >
+              {isTranscribing ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : isTabRecording ? (
+                <Square className="w-3.5 h-3.5 fill-current" />
+              ) : (
+                <MonitorSpeaker className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {isTranscribing
+                  ? t('Transkrip...')
+                  : isTabRecording
+                  ? t('Stop & Jawab')
+                  : t('Tangkap Interviewer')}
+              </span>
+            </Button>
 
-          {/* Stream 2: Candidate Mic */}
-          <Button
-            type="button"
-            variant={isMicListening ? 'destructive' : 'outline'}
-            size="icon"
-            onClick={toggleMicListening}
-            className={cn('h-9 w-9 shrink-0 cursor-pointer', isMicListening && 'animate-pulse')}
-            title={isMicListening ? t('Hentikan Mikrofon') : t('Mikrofon Kandidat')}
-          >
-            {isMicListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-          </Button>
+            {/* Stream 2: Candidate Mic */}
+            <Button
+              type="button"
+              variant={isMicListening ? 'destructive' : 'outline'}
+              size="sm"
+              onClick={toggleMicListening}
+              className={cn('h-8 px-2.5 text-xs gap-1.5 shrink-0 cursor-pointer', isMicListening && 'animate-pulse')}
+              title={isMicListening ? t('Hentikan Mikrofon') : t('Mikrofon Kandidat')}
+            >
+              {isMicListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+              <span>{isMicListening ? t('Stop Mic') : t('Mic')}</span>
+            </Button>
+          </div>
 
-          <Input
-            value={questionInput}
-            onChange={(e) => setQuestionInput(e.target.value)}
-            placeholder={
-              isTabRecording
-                ? t('Merekam suara Interviewer... Klik "Stop & Jawab" setelah pertanyaan selesai.')
-                : isMicListening
-                ? t('Mendengarkan mikrofon Anda...')
-                : t('Ketik atau tempel pertanyaan interviewer...')
-            }
-            className="h-9 text-xs bg-background flex-1 min-w-[160px]"
-          />
+          <div className="flex items-center gap-2 w-full">
+            <Input
+              value={questionInput}
+              onChange={(e) => setQuestionInput(e.target.value)}
+              placeholder={
+                isTabRecording
+                  ? t('Merekam suara Interviewer... Klik "Stop & Jawab" setelah selesai.')
+                  : isMicListening
+                  ? t('Mendengarkan mikrofon Anda...')
+                  : t('Ketik atau tempel pertanyaan interviewer...')
+              }
+              className="h-9 text-xs bg-background flex-1 min-w-0"
+            />
 
-          <Button
-            type="submit"
-            size="sm"
-            disabled={!questionInput.trim() || isGenerating || isTranscribing}
-            className="h-9 px-4 text-xs font-bold gap-1.5 cursor-pointer shrink-0"
-          >
-            {isGenerating ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <Send className="w-3.5 h-3.5" />
-            )}
-            <span>{isGenerating ? t('Menjawab...') : t('Jawab')}</span>
-          </Button>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={!questionInput.trim() || isGenerating || isTranscribing}
+              className="h-9 px-3.5 text-xs font-bold gap-1.5 cursor-pointer shrink-0"
+            >
+              {isGenerating ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Send className="w-3.5 h-3.5" />
+              )}
+              <span>{isGenerating ? t('Menjawab...') : t('Jawab')}</span>
+            </Button>
+          </div>
         </div>
       </form>
     </div>

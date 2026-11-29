@@ -266,9 +266,9 @@ export function LiveTranslatorStage() {
       </div>
 
       {/* Language Pair Selector Bar */}
-      <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex flex-wrap items-center justify-center gap-2 shrink-0">
+      <div className="px-4 py-2.5 border-b border-border bg-muted/30 grid grid-cols-[1fr_auto_1fr] items-center gap-2 shrink-0">
         <Select value={sourceLang} onValueChange={setSourceLang}>
-          <SelectTrigger className="w-44 h-8 text-xs bg-background border-border">
+          <SelectTrigger className="w-full min-w-0 h-8 text-xs bg-background border-border">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -283,7 +283,7 @@ export function LiveTranslatorStage() {
         <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
 
         <Select value={targetLang} onValueChange={setTargetLang}>
-          <SelectTrigger className="w-44 h-8 text-xs bg-background border-border">
+          <SelectTrigger className="w-full min-w-0 h-8 text-xs bg-background border-border">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -399,7 +399,7 @@ export function LiveTranslatorStage() {
             value={textInput}
             onChange={(e) => setTextInput(e.target.value)}
             placeholder={t('Atau ketik kalimat untuk langsung diterjemahkan & di-dub...')}
-            className="h-9 text-xs bg-background flex-1"
+            className="h-9 text-xs bg-background flex-1 min-w-0"
           />
 
           <Button
