@@ -3,7 +3,6 @@ import {
   Plus,
   Compass,
   Loader2,
-  Link as LinkIcon,
   Gamepad2,
   Code2,
   Music2,
@@ -12,7 +11,6 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty';
-import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ColonyCard } from './colony-card';
 import type { Colony } from '@/chat/chat-types';
@@ -22,10 +20,6 @@ import { PageSectionHeader } from '@/components/ui/page-section-header';
 
 export interface ColoniesExploreTabProps {
   filteredExplore: Colony[];
-  inviteCodeInput: string;
-  setInviteCodeInput: (val: string) => void;
-  handleJoinByCode: (e: React.FormEvent) => void;
-  isJoiningByCode: boolean;
   isLoadingPublic: boolean;
   handleOpenCreateColony: () => void;
   handleJoinPublic: (pub: Colony) => Promise<void> | void;
@@ -45,10 +39,6 @@ const CATEGORIES = [
 
 export function ColoniesExploreTab({
   filteredExplore,
-  inviteCodeInput,
-  setInviteCodeInput,
-  handleJoinByCode,
-  isJoiningByCode,
   isLoadingPublic,
   handleOpenCreateColony,
   handleJoinPublic,
@@ -82,48 +72,7 @@ export function ColoniesExploreTab({
 
   return (
     <div className="space-y-6 w-full text-foreground">
-      {/* ── 1. Quick Invite Code / Link Join Banner ── */}
-      <div className="p-4 rounded-xl border border-border/80 bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="size-9 rounded-lg bg-sidebar-primary/15 text-sidebar-primary border border-sidebar-primary/30 flex items-center justify-center shrink-0">
-            <LinkIcon className="w-4 h-4" />
-          </div>
-          <div>
-            <h3 className="text-xs font-bold text-foreground">
-              {t('Punya Tautan atau Kode Undangan?')}
-            </h3>
-            <p className="text-[11px] text-muted-foreground">
-              {t('Masukkan kode atau tautan colony untuk langsung bergabung ke server kawan.')}
-            </p>
-          </div>
-        </div>
-
-        <form onSubmit={handleJoinByCode} className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-          <Input
-            type="text"
-            value={inviteCodeInput}
-            onChange={(e) => setInviteCodeInput(e.target.value)}
-            placeholder="Contoh: hub_xyz atau inv_abc"
-            className="h-8 text-xs bg-muted/40 border-border w-full sm:w-56"
-          />
-          <Button
-            type="submit"
-            size="sm"
-            variant="teal"
-            disabled={!inviteCodeInput.trim() || isJoiningByCode}
-            className="h-8 px-4 text-xs font-semibold shrink-0 cursor-pointer shadow-xs flex items-center gap-1.5"
-          >
-            {isJoiningByCode ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-            )}
-            <span>{t('Gabung')}</span>
-          </Button>
-        </form>
-      </div>
-
-      {/* ── 2. Category Filter Tabs (Reusable Tabs System) ── */}
+      {/* ── Category Filter Tabs (Reusable Tabs System) ── */}
       <div className="space-y-3">
         <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="w-full">
           <TabsList className="h-auto p-1 bg-muted/40 border border-border/60 rounded-lg flex items-center gap-1 overflow-x-auto scrollbar-none justify-start">

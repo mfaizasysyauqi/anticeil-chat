@@ -24,6 +24,7 @@ import { EmptyState } from '@/components/ui/empty';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { TopBarActionButton } from '@/components/ui/top-bar-action-button';
 import { Input } from '@/components/ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { InboxPopover } from '@/features/inbox';
@@ -383,6 +384,52 @@ export function ColoniesView({
             inputWidth="w-36 sm:w-44 md:w-56"
           />
 
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-8 px-2.5 text-xs font-semibold gap-1.5 cursor-pointer shrink-0"
+                title={t('Gabung via Tautan atau Kode Undangan')}
+              >
+                <LinkIcon className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">{t('Gabung Kode')}</span>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-72 p-3 space-y-2.5">
+              <div className="space-y-0.5">
+                <div className="text-xs font-bold text-foreground">
+                  {t('Punya Tautan atau Kode Undangan?')}
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  {t('Masukkan kode atau tautan colony untuk langsung bergabung.')}
+                </p>
+              </div>
+              <form onSubmit={handleJoinByCode} className="flex items-center gap-1.5">
+                <Input
+                  type="text"
+                  value={inviteCodeInput}
+                  onChange={(e) => setInviteCodeInput(e.target.value)}
+                  placeholder="hub_xyz / inv_abc"
+                  className="h-8 text-xs bg-muted/40 flex-1 min-w-0"
+                />
+                <Button
+                  type="submit"
+                  size="sm"
+                  disabled={!inviteCodeInput.trim() || isJoiningByCode}
+                  className="h-8 px-3 text-xs font-semibold shrink-0 cursor-pointer"
+                >
+                  {isJoiningByCode ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    t('Gabung')
+                  )}
+                </Button>
+              </form>
+            </PopoverContent>
+          </Popover>
+
           {/* Primary Theme Action Button: Buat Colony placed at FAR RIGHT */}
           <TopBarActionButton
             onClick={handleOpenCreateColony}
@@ -554,10 +601,6 @@ export function ColoniesView({
           /* Explore Tab (Full DB Integration - No Dummy Data) */
           <ColoniesExploreTab
             filteredExplore={filteredExplore}
-            inviteCodeInput={inviteCodeInput}
-            setInviteCodeInput={setInviteCodeInput}
-            handleJoinByCode={handleJoinByCode}
-            isJoiningByCode={isJoiningByCode}
             isLoadingPublic={isLoadingPublic}
             handleOpenCreateColony={handleOpenCreateColony}
             handleJoinPublic={handleJoinPublic}
