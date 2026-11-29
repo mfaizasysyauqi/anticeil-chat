@@ -17,6 +17,7 @@ import {
   availablePlatforms,
   type UserConnection,
 } from '../../../data/platforms';
+import { PlatformLogo } from '../../platform-logo';
 import {
   gamesAppsApi,
   type AuthorizedAppDetail,
@@ -97,7 +98,7 @@ export function ConnectedAppsSubtab({
                   )}
                   title={p.description}
                 >
-                  <span className="text-base">{p.icon}</span>
+                  <PlatformLogo platformId={p.id} className="w-4 h-4" />
                   <span>{p.name}</span>
                   {isConnected && (
                     <span className="size-2 rounded-full bg-emerald-500" />

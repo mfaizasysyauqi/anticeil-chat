@@ -32,6 +32,7 @@ import {
   type UserConnectionItem,
 } from '@/features/user-settings/api/games-apps-api';
 import { availablePlatforms } from '@/features/user-settings/data/platforms';
+import { PlatformLogo } from '@/features/user-settings/components/platform-logo';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';
 import { shopApi, type ShopItem } from '@/features/shop/api/shop-api';
 import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
@@ -1238,7 +1239,7 @@ export function EditProfileDialog({
             <div className="bg-card border border-border/80 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl animate-in zoom-in-95">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="text-xl">{selectedPlatformToConnect.icon}</span>
+                  <PlatformLogo platformId={selectedPlatformToConnect.id} className="w-5 h-5" />
                   <span className="text-sm font-bold text-foreground">
                     {t('Hubungkan')} {selectedPlatformToConnect.name}
                   </span>

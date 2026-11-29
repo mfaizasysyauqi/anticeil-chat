@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { availablePlatforms } from '@/features/user-settings/data/platforms';
+import { PlatformLogo } from '@/features/user-settings/components/platform-logo';
 import type { UserConnectionItem } from '@/features/user-settings/api/games-apps-api';
 
 export interface ProfileConnectedPlatformsSectionProps {
@@ -53,7 +54,7 @@ export function ProfileConnectedPlatformsSection({
               )}
               title={isConnected ? `${p.name} (Terhubung)` : `Hubungkan ${p.name}`}
             >
-              <span>{p.icon}</span>
+              <PlatformLogo platformId={p.id} className="w-4 h-4" />
               {isConnected && (
                 <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-emerald-500 border border-card" />
               )}
