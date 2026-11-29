@@ -1,5 +1,5 @@
 import React, { useState, useRef, useMemo } from 'react';
-import { Camera, Smile, CheckCircle2, BadgeCheck } from 'lucide-react';
+import { Camera, Smile, CheckCircle2, ImagePlus, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getColonyInitials } from '@/features/colonies/components/colony-icon';
 import { Input } from '@/components/ui/input';
@@ -42,6 +42,8 @@ export function ProfileTab({
   t,
 }: ProfileTabProps) {
   const serverIconFileInputRef = useRef<HTMLInputElement | null>(null);
+  const serverBannerFileInputRef = useRef<HTMLInputElement | null>(null);
+  const [bannerUrl, setBannerUrl] = useState<string>(activeColony?.serverBannerUrl || '');
 
   // 10 Preset Banner Gradients (Matching Discord Screenshots)
   const bannerGradients = useMemo(
@@ -115,6 +117,35 @@ export function ProfileTab({
         accept="image/*"
         className="hidden"
       />
+      {/* Hidden File Input for Server Banner Upload */}
+      <input
+        type="file"
+        ref={serverBannerFileInputRef}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          if (file.size > 5 * 1024 * 1024) {
+            toast.error(t('Ukuran file maksimal 5 MB.'));
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = (event) => {
+            const res = event.target?.result as string;
+            if (res) {
+              setBannerUrl(res);
+              toast.success(
+                t(
+                  'Banner colony berhasil dimuat! Klik "Simpan Perubahan" untuk menerapkan.',
+                ),
+              );
+            }
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        }}
+        accept="image/*"
+        className="hidden"
+      />
 
       {/* Main 2-Column Discord Layout */}
       <div className="w-full flex flex-col lg:flex-row gap-8 items-start justify-between">
@@ -164,11 +195,35 @@ export function ProfileTab({
 
           <div className="border-b border-border/50 my-6" />
 
-          {/* Banner Field (10 Swatches) */}
+          {/* Banner Field (Upload Image + 10 Swatches) */}
           <div className="space-y-3">
             <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
               {t('Banner')}
             </label>
+            <div className="text-xs text-muted-foreground">
+              {t('Unggah gambar banner (disarankan 960x540 / rasio 16:9) untuk header sidebar & kartu colony.')}
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                onClick={() => serverBannerFileInputRef.current?.click()}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-4 h-9 rounded-lg cursor-pointer gap-1.5"
+              >
+                <ImagePlus className="w-3.5 h-3.5" />
+                {bannerUrl ? t('Ganti Gambar Banner') : t('Unggah Gambar Banner')}
+              </Button>
+              {bannerUrl && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setBannerUrl('')}
+                  className="text-xs font-semibold px-3 h-9 rounded-lg cursor-pointer gap-1.5 text-destructive hover:text-destructive"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  {t('Hapus Banner')}
+                </Button>
+              )}
+            </div>
             <div className="grid grid-cols-5 gap-2.5">
               {bannerGradients.map((b) => {
                 const isSelected = selectedGradientId === b.id;
@@ -266,6 +321,7 @@ export function ProfileTab({
                   description: serverSettingsEditDesc,
                   color: activeGradient.cls,
                   iconUrl: serverSettingsEditIconUrl || undefined,
+                  serverBannerUrl: bannerUrl || '',
                   tags: cleanedTraits,
                 } as any);
                 toast.success(t('Profil colony berhasil diperbarui! ✅'));
@@ -287,13 +343,30 @@ export function ProfileTab({
         {/* RIGHT COLUMN: LIVE SERVER CARD PREVIEW (Discord Parity) */}
         <div className="w-full sm:w-80 shrink-0 sticky top-2">
           <div className="rounded-2xl border border-border/80 bg-[#111214] shadow-2xl overflow-hidden">
-            {/* Top Banner with live gradient */}
+            {/* Top Banner with uploaded image or live gradient */}
             <div
+              onClick={() => serverBannerFileInputRef.current?.click()}
               className={cn(
-                'h-32 bg-gradient-to-r relative transition-all duration-300',
+                'h-32 bg-gradient-to-r relative transition-all duration-300 overflow-hidden cursor-pointer group',
                 activeGradient.cls,
               )}
-            />
+              title={t('Klik untuk mengunggah gambar banner')}
+            >
+              {bannerUrl && (
+                <>
+                  <img
+                    src={bannerUrl}
+                    alt="Colony banner"
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/30" />
+                </>
+              )}
+              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs font-semibold transition-opacity gap-1.5">
+                <ImagePlus className="w-4 h-4" />
+                <span>{bannerUrl ? t('Ganti Banner') : t('Unggah Banner')}</span>
+              </div>
+            </div>
 
             {/* Content overlapping banner */}
             <div className="px-4 pb-5">

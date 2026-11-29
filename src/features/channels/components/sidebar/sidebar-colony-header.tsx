@@ -69,9 +69,27 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
   const isAdmin = Boolean(isOwner || activeColony?.role === 'admin' || currentUser?.role === 'admin');
   const isOwnerOrAdmin = isOwner || isAdmin;
 
+  const hasBanner = Boolean(activeColony?.serverBannerUrl);
+
   return (
-    <div className="h-12 border-b border-sidebar-border px-2 flex items-center justify-between gap-1 font-semibold shadow-2xs shrink-0 bg-sidebar z-10">
-      <div className="flex-1 min-w-0">
+    <div
+      className={
+        hasBanner
+          ? 'relative h-[136px] border-b border-sidebar-border px-2 pt-2 flex items-start justify-between gap-1 font-semibold shadow-2xs shrink-0 bg-sidebar z-10 overflow-hidden'
+          : 'h-12 border-b border-sidebar-border px-2 flex items-center justify-between gap-1 font-semibold shadow-2xs shrink-0 bg-sidebar z-10'
+      }
+    >
+      {hasBanner && activeColony?.serverBannerUrl && (
+        <>
+          <img
+            src={activeColony.serverBannerUrl}
+            alt={activeColony.name || 'Colony Banner'}
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/20 to-black/35 pointer-events-none" />
+        </>
+      )}
+      <div className="relative z-10 flex-1 min-w-0">
         <input
           type="file"
           ref={serverIconQuickInputRef}
@@ -90,7 +108,11 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="w-full h-8 px-2 flex items-center justify-between rounded-md hover:bg-sidebar-accent/60 transition-colors cursor-pointer text-left focus:outline-none focus:ring-1 focus:ring-sidebar-ring group"
+              className={
+                hasBanner
+                  ? 'w-full h-8 px-2 flex items-center justify-between rounded-md hover:bg-black/30 transition-colors cursor-pointer text-left focus:outline-none focus:ring-1 focus:ring-sidebar-ring group'
+                  : 'w-full h-8 px-2 flex items-center justify-between rounded-md hover:bg-sidebar-accent/60 transition-colors cursor-pointer text-left focus:outline-none focus:ring-1 focus:ring-sidebar-ring group'
+              }
             >
               <div className="flex items-center gap-2 min-w-0">
                 {activeColony?.iconUrl ? (
@@ -104,11 +126,23 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
                     {getColonyInitials(activeColony.name)}
                   </div>
                 ) : null}
-                <span className="text-sm font-semibold truncate tracking-tight text-foreground group-hover:text-primary transition-colors">
+                <span
+                  className={
+                    hasBanner
+                      ? 'text-sm font-semibold truncate tracking-tight text-white drop-shadow-sm group-hover:text-white/90 transition-colors'
+                      : 'text-sm font-semibold truncate tracking-tight text-foreground group-hover:text-primary transition-colors'
+                  }
+                >
                   {activeColony?.name || t('Colony')}
                 </span>
               </div>
-              <ChevronDown className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0 ml-1 transition-colors" />
+              <ChevronDown
+                className={
+                  hasBanner
+                    ? 'w-4 h-4 text-white/85 group-hover:text-white shrink-0 ml-1 transition-colors drop-shadow-sm'
+                    : 'w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0 ml-1 transition-colors'
+                }
+              />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-60">
@@ -228,7 +262,11 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
               variant="ghost"
               size="icon"
               onClick={onToggleCollapseSidebar}
-              className="hidden md:flex h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent cursor-pointer shrink-0 ml-0.5"
+              className={
+                hasBanner
+                  ? 'relative z-10 hidden md:flex h-7 w-7 text-white/85 hover:text-white hover:bg-black/30 cursor-pointer shrink-0 ml-0.5'
+                  : 'hidden md:flex h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent cursor-pointer shrink-0 ml-0.5'
+              }
               title={t('Tutup Sidebar (Ctrl+B)')}
             >
               <PanelLeftClose className="w-4 h-4" />
