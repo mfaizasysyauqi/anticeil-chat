@@ -84,13 +84,18 @@ export function CallStage({
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const [isAppLauncherOpen, setIsAppLauncherOpen] = useState(false);
   const [isFilmstripCollapsed, setIsFilmstripCollapsed] = useState(false);
-  const [floatingAiApp, setFloatingAiApp] = useState<'atlas-interview' | 'atlas-live-dub' | null>(null);
-  const [isFloatingPopupOpen, setIsFloatingPopupOpen] = useState(false);
-
   const isFloatingAiAppId = (
     id: string | null | undefined,
   ): id is 'atlas-interview' | 'atlas-live-dub' =>
     id === 'atlas-interview' || id === 'atlas-live-dub';
+
+  const [floatingAiApp, setFloatingAiApp] = useState<'atlas-interview' | 'atlas-live-dub' | null>(() =>
+    isFloatingAiAppId(initialAppId) ? initialAppId : null,
+  );
+  const [isFloatingPopupOpen, setIsFloatingPopupOpen] = useState(() =>
+    isFloatingAiAppId(initialAppId),
+  );
+  const prevVoiceChannelIdRef = React.useRef<string>(channel.id);
 
   // WebRTC & Media hook
   const {
@@ -128,23 +133,31 @@ export function CallStage({
     onActivityChange,
   });
 
-  // Keep AI Interview Copilot & Live Translator as floating overlay pop-up so they
+  // Keep Atlas Interview & Atlas Live Dub as floating overlay pop-up so they
   // never replace the main call/screen-share stage or get replaced by other activities.
   useEffect(() => {
-    if (isFloatingAiAppId(activeAppId)) {
-      setFloatingAiApp(activeAppId);
+    const incoming = isFloatingAiAppId(activeAppId)
+      ? activeAppId
+      : isFloatingAiAppId(initialAppId)
+        ? initialAppId
+        : null;
+    if (incoming) {
+      setFloatingAiApp(incoming);
       setIsFloatingPopupOpen(true);
-      handleStopActivity();
+      if (activeAppId) {
+        handleStopActivity();
+      }
     }
-  }, [activeAppId, handleStopActivity]);
+  }, [activeAppId, initialAppId, handleStopActivity]);
 
-  // Automatically close floating AI app when leaving the voice channel
+  // Automatically close floating AI app when leaving or switching away from the voice channel
   useEffect(() => {
-    if (!isCallActive || channel.type !== 'voice') {
+    if (channel.type !== 'voice' || channel.id !== prevVoiceChannelIdRef.current) {
+      prevVoiceChannelIdRef.current = channel.id;
       setFloatingAiApp(null);
       setIsFloatingPopupOpen(false);
     }
-  }, [isCallActive, channel.type]);
+  }, [channel.id, channel.type]);
 
   const handleLaunchVoiceApp = (appId: string) => {
     if (isFloatingAiAppId(appId)) {
