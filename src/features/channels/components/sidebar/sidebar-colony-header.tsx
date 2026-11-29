@@ -151,9 +151,9 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
               onClick={() => {
                 serverIconQuickInputRef.current?.click();
               }}
-              className="cursor-pointer font-medium text-primary focus:text-primary focus:bg-primary/10"
+              className="cursor-pointer font-medium text-primary focus:text-primary-foreground focus:bg-primary"
             >
-              <Camera className="w-4 h-4 mr-2 text-primary" /> {t('Ubah Foto Colony')}
+              <Camera className="w-4 h-4 mr-2 text-current" /> {t('Ubah Foto Colony')}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             {/* Boost */}
@@ -161,9 +161,9 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
               onClick={() => {
                 onOpenServerSettings('boost');
               }}
-              className="cursor-pointer font-medium text-primary focus:text-primary focus:bg-primary/10"
+              className="cursor-pointer font-medium text-primary focus:text-primary-foreground focus:bg-primary"
             >
-              <Zap className="w-4 h-4 mr-2 text-primary" /> {t('Colony Boost')}
+              <Zap className="w-4 h-4 mr-2 text-current" /> {t('Colony Boost')}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             {/* Invite & Settings */}
