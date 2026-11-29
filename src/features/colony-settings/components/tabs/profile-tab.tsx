@@ -1,5 +1,6 @@
-import React, { useState, useRef, useMemo } from 'react';
-import { Camera, Smile, CheckCircle2, ImagePlus, Trash2 } from 'lucide-react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
+import { Camera, Smile, CheckCircle2, ImagePlus, Trash2, Loader2 } from 'lucide-react';
+import { uploadMediaToR2 } from '@/lib/upload';
 import { cn } from '@/lib/utils';
 import { getColonyInitials } from '@/features/colonies/components/colony-icon';
 import { Input } from '@/components/ui/input';
@@ -44,6 +45,16 @@ export function ProfileTab({
   const serverIconFileInputRef = useRef<HTMLInputElement | null>(null);
   const serverBannerFileInputRef = useRef<HTMLInputElement | null>(null);
   const [bannerUrl, setBannerUrl] = useState<string>(activeColony?.serverBannerUrl || '');
+  const [pendingBannerFile, setPendingBannerFile] = useState<File | null>(null);
+  const [isSaving, setIsSaving] = useState<boolean>(false);
+
+  useEffect(() => {
+    return () => {
+      if (bannerUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(bannerUrl);
+      }
+    };
+  }, [bannerUrl]);
 
   // 10 Preset Banner Gradients (Matching Discord Screenshots)
   const bannerGradients = useMemo(
@@ -128,19 +139,14 @@ export function ProfileTab({
             toast.error(t('Ukuran file maksimal 5 MB.'));
             return;
           }
-          const reader = new FileReader();
-          reader.onload = (event) => {
-            const res = event.target?.result as string;
-            if (res) {
-              setBannerUrl(res);
-              toast.success(
-                t(
-                  'Banner colony berhasil dimuat! Klik "Simpan Perubahan" untuk menerapkan.',
-                ),
-              );
-            }
-          };
-          reader.readAsDataURL(file);
+          const previewUrl = URL.createObjectURL(file);
+          setPendingBannerFile(file);
+          setBannerUrl(previewUrl);
+          toast.success(
+            t(
+              'Preview banner dimuat! Klik "Simpan Perubahan" untuk mengunggah dan menerapkan.',
+            ),
+          );
           e.target.value = '';
         }}
         accept="image/*"
@@ -216,7 +222,10 @@ export function ProfileTab({
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setBannerUrl('')}
+                  onClick={() => {
+                    setPendingBannerFile(null);
+                    setBannerUrl('');
+                  }}
                   className="text-xs font-semibold px-3 h-9 rounded-lg cursor-pointer gap-1.5 text-destructive hover:text-destructive"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -313,26 +322,46 @@ export function ProfileTab({
           {/* Footer Save & Cancel Buttons */}
           <div className="pt-4 flex items-center gap-3">
             <Button
-              className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs px-5 h-9 rounded-lg font-semibold cursor-pointer"
+              disabled={isSaving}
+              className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs px-5 h-9 rounded-lg font-semibold cursor-pointer gap-1.5"
               onClick={async () => {
-                const cleanedTraits = traits.filter((t) => t && t.trim().length > 0);
-                await onUpdateColony(activeColony.id, {
-                  name: serverSettingsEditName,
-                  description: serverSettingsEditDesc,
-                  color: activeGradient.cls,
-                  iconUrl: serverSettingsEditIconUrl || undefined,
-                  serverBannerUrl: bannerUrl || '',
-                  tags: cleanedTraits,
-                } as any);
-                toast.success(t('Profil colony berhasil diperbarui! ✅'));
-                onClose();
+                setIsSaving(true);
+                try {
+                  let finalBannerUrl = bannerUrl;
+                  if (pendingBannerFile) {
+                    const uploaded = await uploadMediaToR2(pendingBannerFile);
+                    if (uploaded.url) {
+                      finalBannerUrl = uploaded.url;
+                    }
+                  }
+                  const cleanedTraits = traits.filter((t) => t && t.trim().length > 0);
+                  await onUpdateColony(activeColony.id, {
+                    name: serverSettingsEditName,
+                    description: serverSettingsEditDesc,
+                    color: activeGradient.cls,
+                    iconUrl: serverSettingsEditIconUrl || undefined,
+                    serverBannerUrl: finalBannerUrl || '',
+                    tags: cleanedTraits,
+                  } as any);
+                  toast.success(t('Profil colony berhasil diperbarui! ✅'));
+                  onClose();
+                } catch {
+                  toast.error(t('Gagal menyimpan perubahan profil colony.'));
+                } finally {
+                  setIsSaving(false);
+                }
               }}
             >
-              {t('Simpan Perubahan')}
+              {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {isSaving ? t('Menyimpan...') : t('Simpan Perubahan')}
             </Button>
             <Button
               variant="outline"
-              onClick={onClose}
+              disabled={isSaving}
+              onClick={() => {
+                setPendingBannerFile(null);
+                onClose();
+              }}
               className="text-xs h-9 px-4 rounded-lg cursor-pointer"
             >
               {t('Batal')}
