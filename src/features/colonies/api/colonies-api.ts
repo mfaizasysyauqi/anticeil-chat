@@ -625,7 +625,7 @@ export const coloniesApi = {
       if (params?.category) queryParams.set('category', params.category);
       const qs = queryParams.toString();
       const res = await api.get<Colony[]>(`/v1/colony/colonies/discover${qs ? `?${qs}` : ''}`);
-      if (Array.isArray(res) && res.length > 0) {
+      if (Array.isArray(res)) {
         return res.filter((c) =>
           c.id !== 'anticeil' &&
           c.id !== 'direct-messages' &&
