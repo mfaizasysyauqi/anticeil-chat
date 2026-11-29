@@ -463,7 +463,7 @@ export function CallStage({
         <MagneticFloatingCollapseButton
           onCollapse={() => setIsFloatingPopupOpen((v) => !v)}
           enableEscape={false}
-          initialY={typeof window !== 'undefined' ? Math.max(100, window.innerHeight - 160) : 400}
+          initialY={typeof window !== 'undefined' ? Math.max(100, window.innerHeight - 112) : 400}
           icon={
             floatingAiApp === 'atlas-interview' ? (
               <Briefcase className="w-5 h-5 text-cyan-400 pointer-events-none" />
@@ -486,7 +486,7 @@ export function CallStage({
 
       {/* Floating AI Pop-up Window (Non-blocking overlay) */}
       {channel.type === 'voice' && !isTheaterMode && floatingAiApp !== null && isFloatingPopupOpen && (
-        <div className="fixed md:absolute bottom-24 right-4 z-40 w-[440px] max-w-[calc(100vw-2rem)] h-[min(580px,calc(100vh-11rem))] rounded-2xl border border-border bg-background shadow-2xl overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-3 duration-150">
+        <div className="fixed md:absolute bottom-32 right-4 z-40 w-[440px] max-w-[calc(100vw-2rem)] h-[min(560px,calc(100vh-12rem))] rounded-2xl border border-border bg-background shadow-2xl overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-3 duration-150">
           <div className="absolute top-2.5 right-2.5 z-50 flex items-center gap-1">
             <button
               type="button"
