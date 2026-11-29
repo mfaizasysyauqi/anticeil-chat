@@ -1232,6 +1232,9 @@ export const coloniesApi = {
       '/v1/colony/colonies/reset-all',
       {},
     );
+    if (!res?.success) {
+      throw new Error('Gagal mereset database Colony di server');
+    }
     if (typeof window !== 'undefined') {
       const keysToRemove: string[] = [];
       for (let i = 0; i < localStorage.length; i++) {
