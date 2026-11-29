@@ -23,6 +23,7 @@ import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { getStoredAiConfig, getProviderMeta } from '@/features/atlas-agent/services/ai-storage';
 import { executeAtlasAgentCommand } from '@/features/atlas-agent/services/atlas-agent-service';
+import { AtlasModelSelector } from '@/features/atlas-agent/components/atlas-model-selector';
 import { AiMarkdown } from '@/features/atlas-agent/components/ai-markdown';
 import { transcribeAudioWithGroqWhisper } from '@/features/voice/services/whisper-service';
 
@@ -77,7 +78,7 @@ export function InterviewCopilotStage() {
   const tabRecorderRef = useRef<MediaRecorder | null>(null);
   const tabChunksRef = useRef<Blob[]>([]);
 
-  const aiConfig = getStoredAiConfig();
+  const [aiConfig, setAiConfig] = useState(() => getStoredAiConfig());
   const providerMeta = getProviderMeta(aiConfig.provider);
 
   useEffect(() => {
@@ -280,6 +281,9 @@ export function InterviewCopilotStage() {
         ],
         context: { colonies: [], channels: [], friends: [], apps: [] },
         config: aiConfig,
+        systemPromptOverride:
+          'Anda adalah AI Interview Copilot real-time. Berikan jawaban wawancara yang akurat, ringkas, dan siap diucapkan kandidat tanpa menjalankan perintah atau tool apa pun.',
+        disableTools: true,
       });
 
       const item: CopilotQAItem = {
@@ -327,13 +331,14 @@ export function InterviewCopilotStage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <AtlasModelSelector config={aiConfig} onConfigChange={setAiConfig} />
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => setIsContextOpen((v) => !v)}
-            className="h-8 text-xs gap-1.5 cursor-pointer"
+            className="h-7 text-xs gap-1.5 cursor-pointer"
           >
             <Settings2 className="w-3.5 h-3.5" />
             <span>{t('Konteks CV')}</span>

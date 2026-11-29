@@ -724,10 +724,14 @@ export async function executeAtlasAgentCommand({
   messages,
   context,
   config,
+  systemPromptOverride,
+  disableTools = false,
 }: {
   messages: AiMessage[];
   context: AiSystemContext;
   config: AiEngineConfig;
+  systemPromptOverride?: string;
+  disableTools?: boolean;
 }): Promise<{ replyText: string; toolCalls: AiToolCall[] }> {
   const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user');
   const userPrompt = lastUserMsg?.content || '';
@@ -737,8 +741,14 @@ export async function executeAtlasAgentCommand({
   const cleanKey = (config.apiKey || '').trim();
   const cleanBase = (config.baseUrl || meta.defaultBaseUrl).trim().replace(/\/+$/, '');
 
-  // If Groq without key, use local heuristic parser
+  // If Groq without key, use local heuristic parser for Atlas Agent, or prompt for key in direct chat mode
   if (provider === 'groq' && (!cleanKey || !cleanKey.startsWith('gsk_'))) {
+    if (disableTools) {
+      return {
+        replyText: `API Key untuk **${meta.name}** belum dikonfigurasi. Klik ikon Pengaturan AI untuk mengisi API Key atau pilih provider lain.`,
+        toolCalls: [],
+      };
+    }
     await new Promise((r) => setTimeout(r, 450));
     return parseIntentLocally(userPrompt, context);
   }
@@ -751,7 +761,7 @@ export async function executeAtlasAgentCommand({
   }
 
   try {
-    const systemPrompt = buildSystemPrompt(context);
+    const systemPrompt = systemPromptOverride ?? buildSystemPrompt(context);
     const recentMessages = messages.slice(-6).map((m) => ({
       role: m.role === 'system' ? 'user' : m.role,
       content: m.content,
@@ -778,7 +788,7 @@ export async function executeAtlasAgentCommand({
           max_tokens: 4096,
           system: systemPrompt,
           messages: recentMessages,
-          tools: anthropicTools,
+          ...(disableTools ? {} : { tools: anthropicTools }),
           temperature: config.temperature ?? 0.2,
         }),
       });
@@ -852,8 +862,7 @@ export async function executeAtlasAgentCommand({
       body: JSON.stringify({
         model: activeModel,
         messages: apiMessages,
-        tools: ATLAS_AGENT_TOOLS,
-        tool_choice: 'auto',
+        ...(disableTools ? {} : { tools: ATLAS_AGENT_TOOLS, tool_choice: 'auto' }),
         temperature: config.temperature ?? 0.2,
       }),
     });
@@ -865,8 +874,7 @@ export async function executeAtlasAgentCommand({
         body: JSON.stringify({
           model: 'openai/gpt-oss-120b',
           messages: apiMessages,
-          tools: ATLAS_AGENT_TOOLS,
-          tool_choice: 'auto',
+          ...(disableTools ? {} : { tools: ATLAS_AGENT_TOOLS, tool_choice: 'auto' }),
           temperature: config.temperature ?? 0.2,
         }),
       });
@@ -875,7 +883,7 @@ export async function executeAtlasAgentCommand({
     if (!response.ok) {
       const errJson = await response.json().catch(() => ({}));
       console.warn(`${meta.name} API returned error status:`, response.status, errJson);
-      if (provider === 'groq') {
+      if (provider === 'groq' && !disableTools) {
         const localFallback = parseIntentLocally(userPrompt, context);
         return {
           replyText: localFallback.replyText,
@@ -924,7 +932,7 @@ export async function executeAtlasAgentCommand({
     };
   } catch (error) {
     console.warn(`${meta.name} API call failed with network error`, error);
-    if (provider === 'groq') {
+    if (provider === 'groq' && !disableTools) {
       return parseIntentLocally(userPrompt, context);
     }
     return {

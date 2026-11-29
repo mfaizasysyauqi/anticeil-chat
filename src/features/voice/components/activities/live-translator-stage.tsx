@@ -27,6 +27,7 @@ import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { getStoredAiConfig, getProviderMeta } from '@/features/atlas-agent/services/ai-storage';
 import { executeAtlasAgentCommand } from '@/features/atlas-agent/services/atlas-agent-service';
+import { AtlasModelSelector } from '@/features/atlas-agent/components/atlas-model-selector';
 import { transcribeAudioWithGroqWhisper } from '@/features/voice/services/whisper-service';
 
 interface TranslationItem {
@@ -66,7 +67,7 @@ export function LiveTranslatorStage() {
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
 
-  const aiConfig = getStoredAiConfig();
+  const [aiConfig, setAiConfig] = useState(() => getStoredAiConfig());
   const providerMeta = getProviderMeta(aiConfig.provider);
 
   useEffect(() => {
@@ -117,6 +118,9 @@ export function LiveTranslatorStage() {
         ],
         context: { colonies: [], channels: [], friends: [], apps: [] },
         config: aiConfig,
+        systemPromptOverride:
+          'You are a real-time speech translator. Output ONLY the natural translated text ready to be spoken aloud, with no quotes, notes, or explanations.',
+        disableTools: true,
       });
 
       const translated = (res.replyText || '').trim();
@@ -236,13 +240,14 @@ export function LiveTranslatorStage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <AtlasModelSelector config={aiConfig} onConfigChange={setAiConfig} />
           <Button
             type="button"
             variant={autoDubEnabled ? 'default' : 'outline'}
             size="sm"
             onClick={() => setAutoDubEnabled((v) => !v)}
-            className="h-8 text-xs gap-1.5 cursor-pointer"
+            className="h-7 text-xs gap-1.5 cursor-pointer"
           >
             {autoDubEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
             <span>{autoDubEnabled ? t('Auto-Dub ON') : t('Auto-Dub OFF')}</span>
