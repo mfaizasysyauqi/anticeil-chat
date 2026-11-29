@@ -1,11 +1,8 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Socket } from 'socket.io-client';
-import { Trash2, Users, Sparkles, RefreshCw } from 'lucide-react';
+import { Trash2, Users } from 'lucide-react';
 import { Excalidraw } from '@excalidraw/excalidraw';
 import '@excalidraw/excalidraw/index.css';
-import { Button } from '@/components/ui/button';
-import { CommunityAvatar } from '@/chat/chat-avatar';
-import { cn } from '@/lib/utils';
 import { ColonyChannel } from '@/chat/chat-types';
 import { toast } from 'sonner';
 
@@ -163,60 +160,42 @@ export function WhiteboardCanvas({
 
   return (
     <div className="h-full w-full min-h-0 flex flex-col bg-[#121212] select-none relative overflow-hidden rounded-none border-0">
-      {/* ── Discord Style Jamspace Top Header Bar ───────────────────── */}
-      <div className="h-11 px-3 sm:px-4 bg-[#1e1f22] border-b border-border/50 flex items-center justify-between shrink-0 z-10 shadow-xs">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="size-6 rounded-lg bg-primary flex items-center justify-center text-primary-foreground shrink-0 shadow-xs">
-            <Sparkles className="w-3.5 h-3.5" />
-          </div>
-          <span className="text-xs font-bold text-foreground truncate">Jamspace Whiteboard</span>
-
-          {/* Realtime Synced Badge */}
-          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-semibold ml-1">
-            <span
-              className={cn(
-                'w-1.5 h-1.5 rounded-full bg-emerald-400',
-                isSynced ? 'animate-pulse' : 'bg-amber-400',
-              )}
-            />
-            <span className="hidden sm:inline">{isSynced ? 'Realtime Synced' : 'Syncing...'}</span>
-          </div>
-        </div>
-
-        {/* Right Actions: Participants & Clear */}
-        <div className="flex items-center gap-2">
-          {/* Active Collaborators count */}
-          <div className="hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-muted/50 text-[11px] text-muted-foreground border border-border/40">
-            <Users className="w-3.5 h-3.5" />
-            <span>{participants.length + 1} Aktif</span>
-          </div>
-
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={handleClearBoard}
-            className="h-7 text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 gap-1.5 cursor-pointer"
-            title="Bersihkan Semua Gambar"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Bersihkan</span>
-          </Button>
-        </div>
-      </div>
-
       {/* ── Excalidraw Full Collaborative Canvas ────────────────────── */}
       <div className="flex-1 w-full h-full min-h-0 relative excalidraw-container rounded-none border-0">
+        {/* Active Users Badge next to Excalidraw Burger Menu */}
+        <div
+          className="absolute top-4 left-16 z-10 h-9 px-2.5 rounded-lg bg-[#232329] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-1.5 shadow-sm pointer-events-none"
+          title={isSynced ? 'Realtime Synced' : 'Syncing...'}
+        >
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${isSynced ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'}`}
+          />
+          <Users className="w-3.5 h-3.5 text-zinc-400" />
+          <span>{participants.length + 1} Aktif</span>
+        </div>
+
         <Excalidraw
           excalidrawAPI={(api) => setExcalidrawAPI(api)}
           onChange={handleChange}
           theme="dark"
+          renderTopRightUI={() => (
+            <button
+              type="button"
+              onClick={handleClearBoard}
+              className="h-9 px-3 rounded-lg bg-[#232329] hover:bg-red-500/15 border border-white/10 hover:border-red-500/30 text-xs font-medium text-red-400 hover:text-red-300 flex items-center gap-1.5 cursor-pointer transition-colors"
+              title="Bersihkan Semua Gambar"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Bersihkan</span>
+            </button>
+          )}
           UIOptions={{
             canvasActions: {
               loadScene: false,
               saveAsImage: true,
               export: { saveFileToDisk: true },
               changeViewBackgroundColor: true,
-              clearCanvas: false, // Handled via our top bar
+              clearCanvas: false,
             },
           }}
         />
