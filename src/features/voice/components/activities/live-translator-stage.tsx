@@ -29,6 +29,13 @@ import { getStoredAiConfig, getProviderMeta } from '@/features/atlas-agent/servi
 import { executeAtlasAgentCommand } from '@/features/atlas-agent/services/atlas-agent-service';
 import { AtlasModelSelector } from '@/features/atlas-agent/components/atlas-model-selector';
 import { transcribeAudioWithActiveProvider } from '@/features/voice/services/whisper-service';
+import {
+  type TtsEngine,
+  getStoredElevenLabsKey,
+  saveStoredElevenLabsKey,
+  speakWithTtsEngine,
+  stopTtsPlayback,
+} from '@/features/voice/services/tts-service';
 
 interface TranslationItem {
   id: string;
@@ -69,6 +76,8 @@ export function LiveTranslatorStage() {
 
   const [aiConfig, setAiConfig] = useState(() => getStoredAiConfig());
   const providerMeta = getProviderMeta(aiConfig.provider);
+  const [ttsEngine, setTtsEngine] = useState<TtsEngine>('browser');
+  const [elevenLabsKey, setElevenLabsKey] = useState(() => getStoredElevenLabsKey());
 
   useEffect(() => {
     return () => {
@@ -76,20 +85,24 @@ export function LiveTranslatorStage() {
         recorderRef.current?.stop();
       } catch {}
       micStreamRef.current?.getTracks().forEach((tr) => tr.stop());
-      if (typeof window !== 'undefined' && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
+      stopTtsPlayback();
     };
   }, []);
 
-  const speakText = (text: string, langCode: string) => {
-    if (typeof window === 'undefined' || !window.speechSynthesis || !text.trim()) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
+  const speakText = async (text: string, langCode: string) => {
+    if (!text.trim()) return;
     const langMeta = LANGUAGES.find((l) => l.code === langCode);
-    utterance.lang = langMeta?.bcp47 || langCode;
-    utterance.rate = 1.02;
-    window.speechSynthesis.speak(utterance);
+    try {
+      await speakWithTtsEngine({
+        text,
+        bcp47Lang: langMeta?.bcp47 || langCode,
+        engine: ttsEngine,
+        elevenLabsKey,
+        openAiKey: aiConfig.provider === 'openai' ? aiConfig.apiKey : undefined,
+      });
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal memutar suara dubbing.'));
+    }
   };
 
   const translateAndDub = async (inputText: string) => {
@@ -265,35 +278,70 @@ export function LiveTranslatorStage() {
         </div>
       </div>
 
-      {/* Language Pair Selector Bar */}
-      <div className="px-4 py-2.5 border-b border-border bg-muted/30 grid grid-cols-[1fr_auto_1fr] items-center gap-2 shrink-0">
-        <Select value={sourceLang} onValueChange={setSourceLang}>
-          <SelectTrigger className="w-full min-w-0 h-8 text-xs bg-background border-border">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {LANGUAGES.map((l) => (
-              <SelectItem key={l.code} value={l.code} className="text-xs">
-                {l.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      {/* Language Pair & TTS Engine Selector Bar */}
+      <div className="px-4 py-2.5 border-b border-border bg-muted/30 space-y-2 shrink-0">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <Select value={sourceLang} onValueChange={setSourceLang}>
+            <SelectTrigger className="w-full min-w-0 h-8 text-xs bg-background border-border">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {LANGUAGES.map((l) => (
+                <SelectItem key={l.code} value={l.code} className="text-xs">
+                  {l.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-        <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
+          <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
 
-        <Select value={targetLang} onValueChange={setTargetLang}>
-          <SelectTrigger className="w-full min-w-0 h-8 text-xs bg-background border-border">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {LANGUAGES.map((l) => (
-              <SelectItem key={l.code} value={l.code} className="text-xs">
-                {l.label}
+          <Select value={targetLang} onValueChange={setTargetLang}>
+            <SelectTrigger className="w-full min-w-0 h-8 text-xs bg-background border-border">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {LANGUAGES.map((l) => (
+                <SelectItem key={l.code} value={l.code} className="text-xs">
+                  {l.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <Select value={ttsEngine} onValueChange={(v) => setTtsEngine(v as TtsEngine)}>
+            <SelectTrigger className="h-7 flex-1 min-w-[175px] text-[11px] bg-background border-border">
+              <Volume2 className="w-3 h-3 mr-1 text-emerald-400 shrink-0" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="browser" className="text-xs">
+                Browser Voice (Microsoft / Google OS)
               </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+              <SelectItem value="openai" className="text-xs">
+                OpenAI TTS (tts-1 · Natural)
+              </SelectItem>
+              <SelectItem value="elevenlabs" className="text-xs">
+                ElevenLabs (Multilingual v2)
+              </SelectItem>
+            </SelectContent>
+          </Select>
+
+          {ttsEngine === 'elevenlabs' && (
+            <Input
+              type="password"
+              value={elevenLabsKey}
+              onChange={(e) => {
+                setElevenLabsKey(e.target.value);
+                saveStoredElevenLabsKey(e.target.value);
+              }}
+              placeholder="ElevenLabs API Key..."
+              className="h-7 flex-1 min-w-[150px] text-[11px] font-mono bg-background"
+            />
+          )}
+        </div>
       </div>
 
       {/* Translation Feed */}
