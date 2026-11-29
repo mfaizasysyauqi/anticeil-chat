@@ -7,6 +7,7 @@ import {
   Maximize2,
   Briefcase,
   Languages,
+  Minus,
   X,
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -84,6 +85,7 @@ export function CallStage({
   const [isAppLauncherOpen, setIsAppLauncherOpen] = useState(false);
   const [isFilmstripCollapsed, setIsFilmstripCollapsed] = useState(false);
   const [floatingAiApp, setFloatingAiApp] = useState<'interview-copilot' | 'live-translator' | null>(null);
+  const [isFloatingPopupOpen, setIsFloatingPopupOpen] = useState(false);
 
   const isFloatingAiAppId = (
     id: string | null | undefined,
@@ -126,18 +128,28 @@ export function CallStage({
     onActivityChange,
   });
 
-  // Keep AI Interview Copilot & Live Translator as floating overlay dialogs so they
+  // Keep AI Interview Copilot & Live Translator as floating overlay pop-up so they
   // never replace the main call/screen-share stage or get replaced by other activities.
   useEffect(() => {
     if (isFloatingAiAppId(activeAppId)) {
       setFloatingAiApp(activeAppId);
+      setIsFloatingPopupOpen(true);
       handleStopActivity();
     }
   }, [activeAppId, handleStopActivity]);
 
+  // Automatically close floating AI app when leaving the voice channel
+  useEffect(() => {
+    if (!isCallActive || channel.type !== 'voice') {
+      setFloatingAiApp(null);
+      setIsFloatingPopupOpen(false);
+    }
+  }, [isCallActive, channel.type]);
+
   const handleLaunchVoiceApp = (appId: string) => {
     if (isFloatingAiAppId(appId)) {
       setFloatingAiApp(appId);
+      setIsFloatingPopupOpen(true);
       return;
     }
     handleLaunchApp(appId);
@@ -433,60 +445,56 @@ export function CallStage({
         onCopyCallLink={handleExecuteCopyCallLink}
         currentActiveApp={currentActiveApp}
       />
-      {/* Floating AI Assistant Buttons (Voice Channel Only) */}
-      {channel.type === 'voice' && !isTheaterMode && (
-        <div className="fixed md:absolute bottom-20 right-4 z-30 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() =>
-              setFloatingAiApp((prev) =>
-                prev === 'interview-copilot' ? null : 'interview-copilot',
-              )
-            }
-            className={cn(
-              'h-9 px-3 rounded-full border shadow-lg backdrop-blur-md flex items-center gap-1.5 text-xs font-semibold transition-all cursor-pointer hover:scale-105 active:scale-95',
-              floatingAiApp === 'interview-copilot'
-                ? 'bg-cyan-600 text-white border-cyan-400/50'
-                : 'bg-card/90 text-foreground border-border hover:border-cyan-500/50',
-            )}
-            title="Buka AI Interview Copilot (Pop-up)"
-          >
-            <Briefcase className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="hidden sm:inline">Interview Copilot</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              setFloatingAiApp((prev) =>
-                prev === 'live-translator' ? null : 'live-translator',
-              )
-            }
-            className={cn(
-              'h-9 px-3 rounded-full border shadow-lg backdrop-blur-md flex items-center gap-1.5 text-xs font-semibold transition-all cursor-pointer hover:scale-105 active:scale-95',
-              floatingAiApp === 'live-translator'
-                ? 'bg-emerald-600 text-white border-emerald-400/50'
-                : 'bg-card/90 text-foreground border-border hover:border-emerald-500/50',
-            )}
-            title="Buka AI Live Translator & Dub (Pop-up)"
-          >
-            <Languages className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="hidden sm:inline">Live Dub</span>
-          </button>
-        </div>
+      {/* Single Magnetic Drag-and-Drop Floating Button (only shown when an AI app is active in Voice Channel) */}
+      {channel.type === 'voice' && !isTheaterMode && floatingAiApp !== null && (
+        <MagneticFloatingCollapseButton
+          onCollapse={() => setIsFloatingPopupOpen((v) => !v)}
+          enableEscape={false}
+          initialY={typeof window !== 'undefined' ? Math.max(100, window.innerHeight - 160) : 400}
+          icon={
+            floatingAiApp === 'interview-copilot' ? (
+              <Briefcase className="w-5 h-5 text-cyan-400 pointer-events-none" />
+            ) : (
+              <Languages className="w-5 h-5 text-emerald-400 pointer-events-none" />
+            )
+          }
+          tooltipText={
+            floatingAiApp === 'interview-copilot'
+              ? 'AI Interview Copilot (Klik untuk buka/minimize, drag ke tepi layar)'
+              : 'AI Live Translator & Dub (Klik untuk buka/minimize, drag ke tepi layar)'
+          }
+          className={cn(
+            floatingAiApp === 'interview-copilot'
+              ? 'border-cyan-500/50 hover:border-cyan-400'
+              : 'border-emerald-500/50 hover:border-emerald-400',
+          )}
+        />
       )}
 
-      {/* Floating AI Pop-up Window (Non-blocking overlay above floating buttons) */}
-      {channel.type === 'voice' && !isTheaterMode && floatingAiApp !== null && (
-        <div className="fixed md:absolute bottom-32 right-4 z-40 w-[440px] max-w-[calc(100vw-2rem)] h-[min(580px,calc(100vh-11rem))] rounded-2xl border border-border bg-background shadow-2xl overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-3 duration-150">
-          <button
-            type="button"
-            onClick={() => setFloatingAiApp(null)}
-            className="absolute top-2.5 right-2.5 z-50 w-7 h-7 rounded-lg bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer transition-colors"
-            title="Tutup Pop-up"
-          >
-            <X className="w-4 h-4" />
-          </button>
+      {/* Floating AI Pop-up Window (Non-blocking overlay) */}
+      {channel.type === 'voice' && !isTheaterMode && floatingAiApp !== null && isFloatingPopupOpen && (
+        <div className="fixed md:absolute bottom-24 right-4 z-40 w-[440px] max-w-[calc(100vw-2rem)] h-[min(580px,calc(100vh-11rem))] rounded-2xl border border-border bg-background shadow-2xl overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-3 duration-150">
+          <div className="absolute top-2.5 right-2.5 z-50 flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setIsFloatingPopupOpen(false)}
+              className="w-7 h-7 rounded-lg bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer transition-colors"
+              title="Minimize ke Floating Button"
+            >
+              <Minus className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFloatingAiApp(null);
+                setIsFloatingPopupOpen(false);
+              }}
+              className="w-7 h-7 rounded-lg bg-muted/80 hover:bg-destructive/20 text-muted-foreground hover:text-destructive flex items-center justify-center cursor-pointer transition-colors"
+              title="Tutup Aplikasi"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
           <div className="flex-1 min-h-0 w-full overflow-hidden">
             {floatingAiApp === 'interview-copilot' && <InterviewCopilotStage />}
             {floatingAiApp === 'live-translator' && <LiveTranslatorStage />}

@@ -7,6 +7,9 @@ export interface MagneticFloatingCollapseButtonProps {
   onCollapse: () => void;
   className?: string;
   tooltipText?: string;
+  icon?: React.ReactNode;
+  enableEscape?: boolean;
+  initialY?: number;
 }
 
 /**
@@ -23,19 +26,22 @@ export function MagneticFloatingCollapseButton({
   onCollapse,
   className,
   tooltipText = 'Keluar Mode Layar Penuh (ESC)',
+  icon,
+  enableEscape = true,
+  initialY = 80,
 }: MagneticFloatingCollapseButtonProps) {
   const BUTTON_SIZE = 44; // 44px
   const PADDING = 16; // 16px from edge
 
-  // Initial position: top-right corner with 16px padding
+  // Initial position: right edge with 16px padding
   const [position, setPosition] = useState<{ x: number; y: number }>(() => {
     if (typeof window !== 'undefined') {
       return {
         x: Math.max(PADDING, window.innerWidth - BUTTON_SIZE - PADDING),
-        y: 80,
+        y: Math.min(initialY, Math.max(PADDING, window.innerHeight - BUTTON_SIZE - PADDING)),
       };
     }
-    return { x: 100, y: 80 };
+    return { x: 100, y: initialY };
   });
 
   const [isDragging, setIsDragging] = useState(false);
@@ -63,6 +69,7 @@ export function MagneticFloatingCollapseButton({
 
   // Keyboard ESC listener
   useEffect(() => {
+    if (!enableEscape) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -72,7 +79,7 @@ export function MagneticFloatingCollapseButton({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onCollapse]);
+  }, [onCollapse, enableEscape]);
 
   // Global mousemove / touch listener for idle auto-dim
   useEffect(() => {
@@ -196,7 +203,7 @@ export function MagneticFloatingCollapseButton({
               )}
               aria-label={tooltipText}
             >
-              <Minimize2 className="w-5 h-5 pointer-events-none" />
+              {icon || <Minimize2 className="w-5 h-5 pointer-events-none" />}
             </button>
           </TooltipTrigger>
           <TooltipContent
