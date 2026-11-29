@@ -14,6 +14,7 @@ import {
   Crown,
   ScreenShare,
   Briefcase,
+  Languages,
 } from 'lucide-react';
 
 const ICON_MAP: Record<string, any> = {
@@ -33,6 +34,8 @@ const ICON_MAP: Record<string, any> = {
   'anticeil-flow': AnticeilLogo,
   Briefcase,
   'interview-copilot': Briefcase,
+  Languages,
+  'live-translator': Languages,
   Sparkles,
   Gamepad2,
   Tv,

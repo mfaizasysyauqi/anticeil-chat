@@ -9,6 +9,7 @@ import { ScreenShareView } from './screen-share-view';
 import { TradingViewChart } from './tradingview-chart';
 import { AnticeilPlatformStage } from './anticeil-platform-stage';
 import { InterviewCopilotStage } from './interview-copilot-stage';
+import { LiveTranslatorStage } from './live-translator-stage';
 import { ColonyAppStage } from './colony-app-stage';
 
 export interface ActivityStageProps {
@@ -107,6 +108,8 @@ export function ActivityStage({
 
       {activeAppId === 'interview-copilot' && <InterviewCopilotStage />}
 
+      {activeAppId === 'live-translator' && <LiveTranslatorStage />}
+
       {activeAppId !== 'watch-together' &&
         activeAppId !== 'youtube' &&
         activeAppId !== 'whiteboard' &&
@@ -119,7 +122,8 @@ export function ActivityStage({
         activeAppId !== 'flow' &&
         activeAppId !== 'anticeil-platform' &&
         activeAppId !== 'platform' &&
-        activeAppId !== 'interview-copilot' && (
+        activeAppId !== 'interview-copilot' &&
+        activeAppId !== 'live-translator' && (
           <ColonyAppStage
             appId={activeAppId}
             channel={channel}

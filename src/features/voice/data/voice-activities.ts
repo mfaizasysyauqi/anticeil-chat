@@ -34,6 +34,7 @@ import {
   Gamepad2,
   Sparkles,
   Briefcase,
+  Languages,
 } from 'lucide-react';
 
 export interface VoiceAppDefinition {
@@ -261,6 +262,28 @@ export const VOICE_APPS: VoiceAppDefinition[] = [
     supportedLanguages: ['Bahasa Indonesia', 'English, US'],
     overviewLong: 'Asisten wawancara real-time ala Parakeet AI yang terhubung langsung ke 25+ provider AI di Atlas Agent, lengkap dengan konteks posisi & CV kandidat.',
     howToPlay: 'Isi konteks posisi & ringkasan CV Anda, aktifkan mikrofon (atau ketik pertanyaan), lalu dapatkan saran jawaban instan.',
+  },
+  {
+    id: 'live-translator',
+    title: 'AI Live Translator & Dub',
+    bannerTitle: 'AI LIVE DUB',
+    developer: 'Anticeil Official',
+    category: 'productivity',
+    bannerGradient: 'from-emerald-600 via-teal-700 to-zinc-950',
+    iconBg: 'bg-emerald-500/10 border border-emerald-500/20',
+    iconColor: 'text-emerald-400',
+    icon: Languages,
+    tagline: 'Terjemahan suara real-time & auto-dub ke berbagai bahasa...',
+    description: 'Bicara dengan bahasa lokal Anda dan biarkan AI menerjemahkan serta mendubbing suara ke bahasa target secara instan.',
+    isRecent: true,
+    isPromoted: true,
+    badge: 'AI',
+    accentColor: '#10b981',
+    buttonClass: 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/25 border-0',
+    serverCount: 'Built-in AI App',
+    supportedLanguages: ['Bahasa Indonesia', 'English, US', 'Japanese', 'Korean', 'Mandarin', 'Arabic'],
+    overviewLong: 'Penerjemah suara dan auto-dubbing real-time bertenaga Groq Whisper dan 25+ model LLM Atlas Agent untuk komunikasi lintas bahasa.',
+    howToPlay: 'Pilih bahasa asal & bahasa target, tekan Bicara, lalu klik Stop & Dub untuk mendengar hasil dubbing suara otomatis.',
   },
 ];
 
