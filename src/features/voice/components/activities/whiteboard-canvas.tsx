@@ -56,7 +56,7 @@ export function WhiteboardCanvas({
     if (excalidrawAPI) {
       excalidrawAPI.updateScene({
         appState: {
-          viewBackgroundColor: hex,
+          viewBackgroundColor: 'transparent',
         },
       });
     }
@@ -194,7 +194,17 @@ export function WhiteboardCanvas({
   };
 
   return (
-    <div className="h-full w-full min-h-0 flex flex-col bg-[#121212] select-none relative overflow-hidden rounded-none border-0">
+    <div
+      className="h-full w-full min-h-0 flex flex-col select-none relative overflow-hidden rounded-none border-0 jamspace-whiteboard transition-colors duration-150"
+      style={{ backgroundColor: bgColor }}
+    >
+      <style>{`
+        .jamspace-whiteboard .excalidraw,
+        .jamspace-whiteboard .excalidraw .excalidraw-canvas-container {
+          background-color: transparent !important;
+          --view-background-color: transparent !important;
+        }
+      `}</style>
       {/* ── Excalidraw Full Collaborative Canvas ────────────────────── */}
       <div className="flex-1 w-full h-full min-h-0 relative excalidraw-container rounded-none border-0">
         {/* Active Users Badge next to Excalidraw Burger Menu */}
@@ -215,7 +225,7 @@ export function WhiteboardCanvas({
           theme={canvasTheme}
           initialData={{
             appState: {
-              viewBackgroundColor: bgColor,
+              viewBackgroundColor: 'transparent',
             },
           }}
           renderTopRightUI={() => (
