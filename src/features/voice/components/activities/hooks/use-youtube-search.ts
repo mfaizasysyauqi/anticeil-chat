@@ -405,13 +405,20 @@ export function useYouTubeSearch({
   });
   const [ytIsSearching, setYtIsSearching] = useState(false);
   const [ytSearchError, setYtSearchError] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const ytCacheRef = useRef<Map<string, YouTubeVideoItem[]>>(new Map());
+  const isLoadingMoreRef = useRef(false);
 
   useEffect(() => {
     const catObj = YT_CATEGORIES.find((c) => c.id === ytCategory);
     const rawQ = submittedSearchQuery.trim();
 
     if (rawQ.length === 1) return;
+
+    setPage(1);
+    setHasMore(true);
 
     const cacheKey = rawQ ? `search:${rawQ.toLowerCase()}` : `cat:${ytCategory}`;
 
@@ -521,10 +528,83 @@ export function useYouTubeSearch({
     };
   }, [submittedSearchQuery, ytCategory, searchTriggerCount]);
 
+  const loadMore = async () => {
+    if (ytIsSearching || isLoadingMoreRef.current || !hasMore) return;
+    isLoadingMoreRef.current = true;
+    setIsLoadingMore(true);
+
+    const nextPage = page + 1;
+    const rawQ = submittedSearchQuery.trim();
+    const catObj = YT_CATEGORIES.find((c) => c.id === ytCategory);
+
+    try {
+      let nextItems: YouTubeVideoItem[] = [];
+
+      // 1. Backend paginated scrape
+      try {
+        const endpoint = rawQ
+          ? `/v1/community/youtube/search?q=${encodeURIComponent(rawQ)}&page=${nextPage}`
+          : `/v1/community/youtube/search?category=${encodeURIComponent(catObj?.q || ytCategory || '')}&page=${nextPage}`;
+        const backendRes = await api.get<{ items: any[]; hasMore?: boolean }>(endpoint);
+        if (Array.isArray(backendRes?.items) && backendRes.items.length > 0) {
+          nextItems = backendRes.items;
+        }
+      } catch {}
+
+      // 2. Fallback to Piped with varied page query if backend returned empty
+      if (nextItems.length === 0) {
+        const DISCOVERY_FALLBACK = [
+          'trending music',
+          'gaming highlights',
+          'lofi beats',
+          'indonesian music',
+          'tech review',
+          'anime ost',
+        ];
+        const fallbackQ = rawQ
+          ? `${rawQ} ${['official', 'live', 'mix', 'full'][nextPage % 4]}`
+          : DISCOVERY_FALLBACK[(nextPage - 2) % DISCOVERY_FALLBACK.length];
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 4500);
+          const pipedItems = await searchPipedVideos(fallbackQ, controller.signal);
+          clearTimeout(timeoutId);
+          if (pipedItems.length > 0) {
+            nextItems = pipedItems;
+          }
+        } catch {}
+      }
+
+      // 3. Fallback to remaining curated videos from other categories
+      if (nextItems.length === 0) {
+        const allCurated = Object.values(CURATED_CATEGORY_VIDEOS).flat();
+        nextItems = allCurated;
+      }
+
+      setYtVideos((prev) => {
+        const seen = new Set(prev.map((v) => v.id));
+        const uniqueNew = nextItems.filter((v) => v && v.id && !seen.has(v.id));
+        if (uniqueNew.length === 0) {
+          setHasMore(false);
+          return prev;
+        }
+        if (nextPage >= 10) setHasMore(false);
+        return [...prev, ...uniqueNew];
+      });
+      setPage(nextPage);
+    } finally {
+      isLoadingMoreRef.current = false;
+      setIsLoadingMore(false);
+    }
+  };
+
   return {
     ytVideos,
     setYtVideos,
     ytIsSearching,
     ytSearchError,
+    isLoadingMore,
+    hasMore,
+    loadMore,
   };
 }

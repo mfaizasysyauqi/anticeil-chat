@@ -10,6 +10,7 @@ import {
   ListVideo,
   Search,
   X,
+  Loader2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -168,11 +169,30 @@ export function YouTubeWatchTogether({
   isPlayingRef.current = isPlaying;
 
   // Search hook
-  const { ytVideos, setYtVideos, ytIsSearching, ytSearchError } = useYouTubeSearch({
+  const { ytVideos, setYtVideos, ytIsSearching, ytSearchError, isLoadingMore, hasMore, loadMore } = useYouTubeSearch({
     submittedSearchQuery,
     ytCategory,
     searchTriggerCount,
   });
+
+  const loadMoreSentinelRef = useRef<HTMLDivElement | null>(null);
+  const loadMoreRef = useRef(loadMore);
+  loadMoreRef.current = loadMore;
+
+  useEffect(() => {
+    const el = loadMoreSentinelRef.current;
+    if (!el || !hasMore) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          loadMoreRef.current();
+        }
+      },
+      { rootMargin: '250px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasMore, activeVideoId, ytVideos.length]);
 
   // Realtime Socket Sync
   useYouTubeSyncSocket({
@@ -663,6 +683,14 @@ export function YouTubeWatchTogether({
                 />
               ))}
             </div>
+            <div ref={loadMoreSentinelRef} className="py-4 flex items-center justify-center min-h-[32px]">
+              {isLoadingMore && (
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                  <span>Memuat video lainnya...</span>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       ) : (
@@ -714,6 +742,14 @@ export function YouTubeWatchTogether({
                 onAddToQueue={handleAddToQueue}
               />
             ))}
+          </div>
+          <div ref={loadMoreSentinelRef} className="py-4 flex items-center justify-center min-h-[32px] shrink-0">
+            {isLoadingMore && (
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                <span>Memuat video lainnya...</span>
+              </div>
+            )}
           </div>
         </div>
       )}
