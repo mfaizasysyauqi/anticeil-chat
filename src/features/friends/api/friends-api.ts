@@ -140,7 +140,41 @@ export const friendsApi = {
   searchUsers: async (query: string): Promise<FriendMember[]> => {
     const clean = query.trim().replace(/^@/, '').toLowerCase();
     if (!clean) return [];
+    const mapUser = (u: any): FriendMember => {
+      const firstName = u.firstName || '';
+      const lastName = u.lastName || '';
+      const fullName =
+        `${firstName} ${lastName}`.trim() ||
+        u.name ||
+        u.displayName ||
+        u.email?.split('@')[0] ||
+        'Pengguna Anticeil';
+      const username =
+        u.username ||
+        u.email?.split('@')[0]?.toLowerCase().replace(/[^a-z0-9_]/g, '') ||
+        null;
+      return {
+        id: u.id,
+        name: fullName,
+        username,
+        avatar: u.imageUrl || u.profileImageUrl || u.avatar || u.picture || null,
+        email: u.email || '',
+        status: 'online' as const,
+      };
+    };
+
     try {
+      // 1. Primary: dedicated backend fullstack user search across all registered users
+      try {
+        const directSearch = await api.get<any[]>('/v1/community/users/search', {
+          params: { q: clean },
+        });
+        if (Array.isArray(directSearch) && directSearch.length > 0) {
+          return directSearch.map(mapUser);
+        }
+      } catch {}
+
+      // 2. Fallback: community/platform members list
       let list: any[] = [];
       try {
         const commMembers = await api.get<any[]>('/v1/community/members');
@@ -156,28 +190,7 @@ export const friendsApi = {
 
       if (Array.isArray(list)) {
         return list
-          .map((u: any) => {
-            const firstName = u.firstName || '';
-            const lastName = u.lastName || '';
-            const fullName =
-              `${firstName} ${lastName}`.trim() ||
-              u.name ||
-              u.displayName ||
-              u.email?.split('@')[0] ||
-              'Pengguna Anticeil';
-            const username =
-              u.username ||
-              u.email?.split('@')[0]?.toLowerCase().replace(/[^a-z0-9_]/g, '') ||
-              null;
-            return {
-              id: u.id,
-              name: fullName,
-              username,
-              avatar: u.imageUrl || u.profileImageUrl || u.avatar || u.picture || null,
-              email: u.email || '',
-              status: 'online' as const,
-            };
-          })
+          .map(mapUser)
           .filter(
             (u: FriendMember) =>
               (u.username && u.username.toLowerCase().includes(clean)) ||

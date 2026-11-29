@@ -38,6 +38,7 @@ export function AddFriendDialog({
 }: AddFriendDialogProps) {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
+  const [searchedQuery, setSearchedQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [searchResults, setSearchResults] = useState<FriendMember[]>([]);
@@ -49,6 +50,7 @@ export function AddFriendDialog({
     const clean = query.trim().replace(/^@/, '');
     if (!clean) return;
 
+    setSearchedQuery(clean);
     setIsSearching(true);
     setHasSearched(true);
 
@@ -56,13 +58,20 @@ export function AddFriendDialog({
       // 1. Fetch matches from API
       const apiResults = await friendsApi.searchUsers(clean);
 
-      // 2. Also match from current members list if available
+      // 2. Also match from existing friends and current members list if available
+      const qLower = clean.toLowerCase();
+      const friendMatches: FriendMember[] = allFriends.filter(
+        (f) =>
+          (f.username && f.username.toLowerCase().includes(qLower)) ||
+          f.name.toLowerCase().includes(qLower) ||
+          (f.email && f.email.toLowerCase().includes(qLower)),
+      );
       const localMatches: FriendMember[] = members
         .filter(
           (m) =>
-            (m.username && m.username.toLowerCase().includes(clean.toLowerCase())) ||
-            m.name.toLowerCase().includes(clean.toLowerCase()) ||
-            (m.email && m.email.toLowerCase().includes(clean.toLowerCase())),
+            (m.username && m.username.toLowerCase().includes(qLower)) ||
+            m.name.toLowerCase().includes(qLower) ||
+            (m.email && m.email.toLowerCase().includes(qLower)),
         )
         .map((m) => ({
           id: m.id,
@@ -75,7 +84,7 @@ export function AddFriendDialog({
       // 3. Deduplicate
       const seen = new Set<string>();
       const combined: FriendMember[] = [];
-      [...apiResults, ...localMatches].forEach((u) => {
+      [...apiResults, ...friendMatches, ...localMatches].forEach((u) => {
         if (u && u.id && !seen.has(u.id)) {
           seen.add(u.id);
           combined.push(u);
@@ -135,7 +144,14 @@ export function AddFriendDialog({
             <Search className="w-4 h-4 text-muted-foreground ml-2 shrink-0" />
             <Input
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                setQuery(val);
+                if (!val.trim()) {
+                  setHasSearched(false);
+                  setSearchResults([]);
+                }
+              }}
               placeholder={t('Ketik username atau nama, lalu tekan Enter...')}
               className="border-0 bg-transparent shadow-none focus-visible:ring-0 text-xs px-2.5 h-8 placeholder:text-muted-foreground/60 flex-1 text-foreground"
               autoFocus
@@ -164,7 +180,7 @@ export function AddFriendDialog({
               </div>
               <h4 className="text-xs font-semibold text-foreground mb-1">{t('Pengguna Tidak Ditemukan')}</h4>
               <p className="text-[11px] max-w-xs leading-relaxed text-muted-foreground/80">
-                {t('Tidak ada pengguna yang cocok dengan nama atau username')} "{query}". {t('Coba periksa kembali ejaannya.')}
+                {t('Tidak ada pengguna yang cocok dengan nama atau username')} "{searchedQuery || query}". {t('Coba periksa kembali ejaannya.')}
               </p>
             </div>
           ) : hasSearched && searchResults.length > 0 ? (

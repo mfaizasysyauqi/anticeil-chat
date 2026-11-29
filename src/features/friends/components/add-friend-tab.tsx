@@ -29,6 +29,7 @@ export function AddFriendTab({
 }: AddFriendTabProps) {
   const { t } = useTranslation();
   const [inputVal, setInputVal] = useState('');
+  const [searchedQuery, setSearchedQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [searchResults, setSearchResults] = useState<FriendMember[]>([]);
@@ -40,17 +41,25 @@ export function AddFriendTab({
     const clean = inputVal.trim().replace(/^@/, '');
     if (!clean) return;
 
+    setSearchedQuery(clean);
     setIsSearching(true);
     setHasSearched(true);
 
     try {
       const apiResults = await friendsApi.searchUsers(clean);
+      const qLower = clean.toLowerCase();
+      const friendMatches: FriendMember[] = allFriends.filter(
+        (f) =>
+          (f.username && f.username.toLowerCase().includes(qLower)) ||
+          f.name.toLowerCase().includes(qLower) ||
+          (f.email && f.email.toLowerCase().includes(qLower)),
+      );
       const localMatches: FriendMember[] = members
         .filter(
           (m) =>
-            (m.username && m.username.toLowerCase().includes(clean.toLowerCase())) ||
-            m.name.toLowerCase().includes(clean.toLowerCase()) ||
-            (m.email && m.email.toLowerCase().includes(clean.toLowerCase())),
+            (m.username && m.username.toLowerCase().includes(qLower)) ||
+            m.name.toLowerCase().includes(qLower) ||
+            (m.email && m.email.toLowerCase().includes(qLower)),
         )
         .map((m) => ({
           id: m.id,
@@ -62,7 +71,7 @@ export function AddFriendTab({
 
       const seen = new Set<string>();
       const combined: FriendMember[] = [];
-      [...apiResults, ...localMatches].forEach((u) => {
+      [...apiResults, ...friendMatches, ...localMatches].forEach((u) => {
         if (u && u.id && !seen.has(u.id)) {
           seen.add(u.id);
           combined.push(u);
@@ -117,7 +126,14 @@ export function AddFriendTab({
           <Search className="w-4 h-4 text-muted-foreground ml-2 shrink-0" />
           <Input
             value={inputVal}
-            onChange={(e) => setInputVal(e.target.value)}
+            onChange={(e) => {
+              const val = e.target.value;
+              setInputVal(val);
+              if (!val.trim()) {
+                setHasSearched(false);
+                setSearchResults([]);
+              }
+            }}
             placeholder={t('Ketik username atau nama, lalu tekan Enter...')}
             className="border-0 bg-transparent shadow-none focus-visible:ring-0 text-xs px-2.5 h-8 placeholder:text-muted-foreground/60 flex-1 text-foreground"
             autoFocus
@@ -156,7 +172,7 @@ export function AddFriendTab({
               compact
               icon={<AlertCircle className="w-6 h-6 stroke-[1.8] text-primary/80" />}
               title={t('Pengguna Tidak Ditemukan')}
-              description={`${t('Tidak ada pengguna yang cocok dengan nama atau username')} "${inputVal}". ${t('Coba periksa kembali ejaannya.')}`}
+              description={`${t('Tidak ada pengguna yang cocok dengan nama atau username')} "${searchedQuery || inputVal}". ${t('Coba periksa kembali ejaannya.')}`}
             />
           ) : (
             <div className="space-y-2">
