@@ -943,40 +943,24 @@ export function AppsView({
 
         {/* ── Tab: Aplikasi Saya (Developer Portal) vs Explore ── */}
         {activeCategory === 'my-apps' ? (
-          <div className="space-y-6">
-            {/* Header Card with Developer Info & Create Button */}
-            <div className="p-5 sm:p-6 rounded-2xl border border-border bg-card/80 backdrop-blur-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
-              <div className="space-y-1.5 max-w-2xl">
-                <div className="flex items-center gap-2">
-                  <Code2 className="w-5 h-5 text-primary" />
-                  <h2 className="text-lg font-bold text-foreground">
-                    {t('Aplikasi Saya (Developer Portal)')}
-                  </h2>
-                </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  {t('Kelola bot, webhook, dan mini-app buatan Anda. Aplikasi Private hanya aktif untuk pengujian Anda, sedangkan Public dapat dicari di direktori komunitas.')}
-                </p>
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
-                    <Lock className="w-3 h-3" /> {t('Private: Pengujian Mandiri')}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-md border border-blue-500/20">
-                    <Globe className="w-3 h-3" /> {t('Public: Tersedia via Pencarian')}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
-                    <ShieldCheck className="w-3 h-3" /> {t('Verifikasi Gratis (0% Fee)')}
-                  </span>
-                </div>
+          <div className="space-y-4">
+            {filteredApps.length > 0 && (
+              <div className="flex items-center justify-between gap-3">
+                <PageSectionHeader
+                  icon={Code2}
+                  title={t('Aplikasi Saya')}
+                  count={filteredApps.length}
+                />
+                <Button
+                  size="sm"
+                  onClick={openCreateModal}
+                  className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shrink-0 cursor-pointer h-8 text-xs"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>{t('Buat Aplikasi Baru')}</span>
+                </Button>
               </div>
-
-              <Button
-                onClick={openCreateModal}
-                className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shrink-0 cursor-pointer shadow-md"
-              >
-                <Plus className="w-4 h-4" />
-                <span>{t('Buat Aplikasi Baru')}</span>
-              </Button>
-            </div>
+            )}
 
             {/* List or Empty State */}
             {filteredApps.length === 0 ? (
