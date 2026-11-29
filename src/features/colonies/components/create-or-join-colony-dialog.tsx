@@ -93,7 +93,7 @@ export function CreateOrJoinColonyDialog({
           <DialogHeader className="pb-2">
             <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
               <Server className="w-5 h-5 text-primary" />
-              <span>{t('Colony Komunitas')}</span>
+              <span>{t('Buat Colony')}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
               {t('Buat colony baru untuk proyek Anda atau gabung ke colony lain menggunakan kode/link undangan.')}
