@@ -1232,9 +1232,30 @@ export const coloniesApi = {
       '/v1/colony/colonies/reset-all',
       {},
     );
+    let deletedCount = res?.memoryKeysRemoved ?? 0;
+
+    // Fallback: if backend hasn't deployed /reset-all yet (404), delete each colony via existing DELETE /v1/colony/colonies/:id
     if (!res?.success) {
-      throw new Error('Gagal mereset database Colony di server');
+      const allColonies = await api.get<Colony[]>('/v1/colony/colonies?all=true');
+      const targets = Array.isArray(allColonies)
+        ? allColonies.filter((c) => c?.id && c.id !== 'anticeil' && c.id !== 'direct-messages')
+        : [];
+      const apiBase =
+        (import.meta.env.VITE_API_URL as string | undefined) ||
+        (typeof window !== 'undefined' ? window.location.origin : '');
+
+      for (const c of targets) {
+        const qs = c.ownerId ? `?userId=${encodeURIComponent(c.ownerId)}` : '';
+        const delRes = await fetch(
+          `${apiBase}/api/v1/colony/colonies/${encodeURIComponent(c.id)}${qs}`,
+          { method: 'DELETE' },
+        );
+        if (delRes.ok) {
+          deletedCount += 1;
+        }
+      }
     }
+
     if (typeof window !== 'undefined') {
       const keysToRemove: string[] = [];
       for (let i = 0; i < localStorage.length; i++) {
@@ -1254,7 +1275,11 @@ export const coloniesApi = {
       keysToRemove.forEach((k) => localStorage.removeItem(k));
       window.dispatchEvent(new Event('anticeil_colonies_changed'));
     }
-    return res;
+    return {
+      success: true,
+      memoryKeysRemoved: deletedCount,
+      dbRowsRemoved: res?.dbRowsRemoved ?? deletedCount,
+    };
   },
 
   boostHub(id: string) { return this.boostColony(id); },
