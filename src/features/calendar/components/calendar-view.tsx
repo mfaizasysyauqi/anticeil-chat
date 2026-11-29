@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { TopBarActionButton } from '@/components/ui/top-bar-action-button';
+import { PageSectionHeader } from '@/components/ui/page-section-header';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { InboxPopover } from '@/features/inbox';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -564,11 +565,11 @@ export function CalendarView({
         ) : (
           /* Agenda / List Mode */
           <div className="w-full space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-border">
-              <h2 className="text-sm font-bold text-foreground">
-                Semua Agenda Mendatang ({filteredEvents.length})
-              </h2>
-            </div>
+            <PageSectionHeader
+              icon={CalendarIcon}
+              title="Semua Agenda Mendatang"
+              count={filteredEvents.length}
+            />
 
             <div className="space-y-3">
               {filteredEvents.length === 0 ? (
