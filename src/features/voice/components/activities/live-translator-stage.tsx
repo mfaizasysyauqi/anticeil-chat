@@ -28,7 +28,7 @@ import { useTranslation } from '@/core/i18n';
 import { getStoredAiConfig, getProviderMeta } from '@/features/atlas-agent/services/ai-storage';
 import { executeAtlasAgentCommand } from '@/features/atlas-agent/services/atlas-agent-service';
 import { AtlasModelSelector } from '@/features/atlas-agent/components/atlas-model-selector';
-import { transcribeAudioWithGroqWhisper } from '@/features/voice/services/whisper-service';
+import { transcribeAudioWithActiveProvider } from '@/features/voice/services/whisper-service';
 
 interface TranslationItem {
   id: string;
@@ -187,8 +187,7 @@ export function LiveTranslatorStage() {
 
         setIsProcessing(true);
         try {
-          const whisperLang = sourceLang === 'id' ? 'id' : 'en';
-          const transcript = await transcribeAudioWithGroqWhisper(blob, whisperLang);
+          const transcript = await transcribeAudioWithActiveProvider(blob, sourceLang, aiConfig);
           if (!transcript) {
             toast.info(t('Suara tidak terdengar jelas. Coba ulangi.'));
             setIsProcessing(false);
@@ -241,7 +240,7 @@ export function LiveTranslatorStage() {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <AtlasModelSelector config={aiConfig} onConfigChange={setAiConfig} />
+          <AtlasModelSelector config={aiConfig} onConfigChange={setAiConfig} capability="fast" />
           <Button
             type="button"
             variant={autoDubEnabled ? 'default' : 'outline'}

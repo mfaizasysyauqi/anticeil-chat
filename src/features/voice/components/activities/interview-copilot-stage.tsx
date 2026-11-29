@@ -25,7 +25,7 @@ import { getStoredAiConfig, getProviderMeta } from '@/features/atlas-agent/servi
 import { executeAtlasAgentCommand } from '@/features/atlas-agent/services/atlas-agent-service';
 import { AtlasModelSelector } from '@/features/atlas-agent/components/atlas-model-selector';
 import { AiMarkdown } from '@/features/atlas-agent/components/ai-markdown';
-import { transcribeAudioWithGroqWhisper } from '@/features/voice/services/whisper-service';
+import { transcribeAudioWithActiveProvider } from '@/features/voice/services/whisper-service';
 
 interface CopilotQAItem {
   id: string;
@@ -165,7 +165,7 @@ export function InterviewCopilotStage() {
         setIsTranscribing(true);
         try {
           const langCode = speechLang === 'en-US' ? 'en' : 'id';
-          const transcript = await transcribeAudioWithGroqWhisper(blob, langCode);
+          const transcript = await transcribeAudioWithActiveProvider(blob, langCode, aiConfig);
           if (!transcript) {
             toast.info(t('Tidak ada suara interviewer yang terdeteksi.'));
             return;
@@ -332,7 +332,7 @@ export function InterviewCopilotStage() {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <AtlasModelSelector config={aiConfig} onConfigChange={setAiConfig} />
+          <AtlasModelSelector config={aiConfig} onConfigChange={setAiConfig} capability="reasoning" />
           <Button
             type="button"
             variant="outline"

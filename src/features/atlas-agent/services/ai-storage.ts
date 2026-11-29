@@ -357,7 +357,7 @@ export function getAvailableModelsForConfig(config?: AiEngineConfig): AiModelOpt
 }
 
 const NON_CHAT_MODEL_PATTERN =
-  /(whisper|tts|dall-e|embedding|moderation|imagen|veo|aqa|babbage|davinci|audio|realtime|transcribe|speech|guard|sora|rerank|embed)/i;
+  /(whisper|tts|dall-e|embedding|moderation|imagen|veo|aqa|babbage|davinci|audio|realtime|transcribe|speech|guard|safeguard|prompt-guard|ocr|sora|rerank|embed)/i;
 
 const PERPLEXITY_MODELS: AiModelOption[] = [
   { id: 'sonar-pro', name: 'Sonar Pro', desc: 'Perplexity • Terverifikasi aktif', provider: 'perplexity' },

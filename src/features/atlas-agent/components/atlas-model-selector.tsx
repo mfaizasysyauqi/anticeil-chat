@@ -21,12 +21,22 @@ import {
 } from '../services/ai-storage';
 import { AiSettingsDialog } from './ai-settings-dialog';
 
+export type AtlasModelCapability = 'reasoning' | 'fast' | 'all';
+
+const FAST_MODEL_PATTERN = /(mini|flash|haiku|instant|8b|nano|lite|small|fast|turbo|3b|7b|9b)/i;
+const REASONING_MODEL_PATTERN = /(pro|sonnet|opus|70b|120b|405b|4o|r1|reasoning|o1|o3|o4|large|2\.5|3\.5|3\.7)/i;
+
 export interface AtlasModelSelectorProps {
   config: AiEngineConfig;
   onConfigChange: (next: AiEngineConfig) => void;
+  capability?: AtlasModelCapability;
 }
 
-export function AtlasModelSelector({ config, onConfigChange }: AtlasModelSelectorProps) {
+export function AtlasModelSelector({
+  config,
+  onConfigChange,
+  capability = 'all',
+}: AtlasModelSelectorProps) {
   const { t } = useTranslation();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
@@ -43,8 +53,15 @@ export function AtlasModelSelector({ config, onConfigChange }: AtlasModelSelecto
     if (list.length === 0 && config.provider === 'groq') {
       list.push({ id: DEFAULT_AI_MODEL, name: DEFAULT_AI_MODEL, desc: '' });
     }
-    return list;
-  }, [verifiedModels, config.model, config.provider]);
+    if (capability === 'all') return list;
+
+    const pattern = capability === 'fast' ? FAST_MODEL_PATTERN : REASONING_MODEL_PATTERN;
+    return [...list].sort((a, b) => {
+      const aMatch = pattern.test(a.id) || pattern.test(a.name) ? 1 : 0;
+      const bMatch = pattern.test(b.id) || pattern.test(b.name) ? 1 : 0;
+      return bMatch - aMatch;
+    });
+  }, [verifiedModels, config.model, config.provider, capability]);
 
   const handleProviderChange = (nextProvider: AiProviderId) => {
     const meta = getProviderMeta(nextProvider);
@@ -92,11 +109,22 @@ export function AtlasModelSelector({ config, onConfigChange }: AtlasModelSelecto
               <SelectValue placeholder={t('Pilih Model')} />
             </SelectTrigger>
             <SelectContent className="max-h-64">
-              {modelOptions.map((m) => (
-                <SelectItem key={m.id} value={m.id} className="text-xs">
-                  {m.name}
-                </SelectItem>
-              ))}
+              {modelOptions.map((m) => {
+                const isFast = FAST_MODEL_PATTERN.test(m.id) || FAST_MODEL_PATTERN.test(m.name);
+                const isReasoning = REASONING_MODEL_PATTERN.test(m.id) || REASONING_MODEL_PATTERN.test(m.name);
+                const tag =
+                  capability === 'fast' && isFast
+                    ? ' · Fast'
+                    : capability === 'reasoning' && isReasoning
+                      ? ' · Reasoning'
+                      : '';
+                return (
+                  <SelectItem key={m.id} value={m.id} className="text-xs">
+                    {m.name}
+                    {tag}
+                  </SelectItem>
+                );
+              })}
             </SelectContent>
           </Select>
         ) : (
