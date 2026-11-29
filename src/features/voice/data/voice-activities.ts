@@ -84,7 +84,7 @@ export const VOICE_APPS: VoiceAppDefinition[] = [
     developer: 'Anticeil Official',
     category: 'productivity',
     bannerGradient: 'from-blue-600 via-indigo-800 to-zinc-950',
-    bannerImage: 'https://images.unsplash.com/photo-1644088379091-d574269d422f?auto=format&fit=crop&w=1200&q=80',
+    bannerImage: '/images/apps/anticeil-flow-banner.svg',
     iconBg: 'bg-primary/10 border border-primary/20',
     iconColor: 'text-primary',
     icon: AnticeilLogo,
