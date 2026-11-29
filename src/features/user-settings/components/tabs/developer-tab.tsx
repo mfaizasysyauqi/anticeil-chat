@@ -92,11 +92,16 @@ export function DeveloperTab(_props: DeveloperTabProps) {
             }
             setIsResettingColonies(true);
             try {
-              await colonyApi.resetAllColonies();
-              toast.success(t('Semua database dan storage Colony berhasil dihapus. Memuat ulang...'));
+              const res = await colonyApi.resetAllColonies();
+              toast.success(
+                t('Semua Colony berhasil dihapus (memori: {{mem}}, DB: {{db}}). Memuat ulang...', {
+                  mem: res.memoryKeysRemoved ?? 0,
+                  db: res.dbRowsRemoved ?? 0,
+                }),
+              );
               setTimeout(() => window.location.reload(), 600);
-            } catch {
-              toast.error(t('Gagal menghapus database Colony'));
+            } catch (err: any) {
+              toast.error(err?.message || t('Gagal menghapus database Colony'));
             } finally {
               setIsResettingColonies(false);
             }
