@@ -74,6 +74,77 @@ export function CommunityOverviewTab({
     setServerDescription(comm.description || activeColony.description || '');
   };
 
+  const handleEnableCommunity = async () => {
+    setIsSaving(true);
+    try {
+      await onUpdateColony(activeColony.id, {
+        communitySettings: {
+          ...comm,
+          enabled: true,
+          rulesChannelId,
+          primaryLanguage,
+          description: serverDescription,
+        },
+      });
+      toast.success(t('Community Mode berhasil diaktifkan! 🌐'));
+    } catch {
+      toast.error(t('Gagal mengaktifkan Community Mode'));
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (!comm.enabled) {
+    return (
+      <div className="space-y-6 pb-8">
+        <div className="rounded-2xl border border-primary/30 bg-card p-6 space-y-4 shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shrink-0">
+              <Globe className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-foreground">
+                {t('Aktifkan Community Mode')}
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                {t('Ubah Colony biasa ini menjadi Community Colony dengan fitur lengkap untuk komunitas publik.')}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div className="p-3 rounded-xl bg-muted/40 border border-border/60 space-y-1">
+              <Sparkles className="w-4 h-4 text-primary" />
+              <div className="text-xs font-semibold text-foreground">{t('Onboarding & Rules')}</div>
+              <p className="text-[11px] text-muted-foreground">{t('Sambut anggota baru dengan alur aturan dan pilihan channel otomatis.')}</p>
+            </div>
+            <div className="p-3 rounded-xl bg-muted/40 border border-border/60 space-y-1">
+              <LineChart className="w-4 h-4 text-emerald-400" />
+              <div className="text-xs font-semibold text-foreground">{t('Colony Insights')}</div>
+              <p className="text-[11px] text-muted-foreground">{t('Pantau pertumbuhan anggota, retensi, dan aktivitas harian.')}</p>
+            </div>
+            <div className="p-3 rounded-xl bg-muted/40 border border-border/60 space-y-1">
+              <Shield className="w-4 h-4 text-amber-400" />
+              <div className="text-xs font-semibold text-foreground">{t('Safety Setup')}</div>
+              <p className="text-[11px] text-muted-foreground">{t('Perlindungan moderasi dan screening anggota untuk komunitas besar.')}</p>
+            </div>
+          </div>
+
+          <div className="pt-2">
+            <Button
+              type="button"
+              onClick={handleEnableCommunity}
+              disabled={isSaving}
+              className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold h-9 px-5 rounded-xl cursor-pointer"
+            >
+              {isSaving ? t('Mengaktifkan...') : t('Aktifkan Community Mode')}
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const handleSave = async () => {
     setIsSaving(true);
     try {

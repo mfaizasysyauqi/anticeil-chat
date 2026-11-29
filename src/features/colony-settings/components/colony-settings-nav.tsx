@@ -29,12 +29,14 @@ import type { SettingsNavGroup } from '@/components/ui/two-pane-settings-dialog'
 interface BuildColonyNavGroupsOptions {
   activeColonyName?: string;
   isOwnerOrAdmin?: boolean;
+  isCommunityEnabled?: boolean;
   t: (key: string) => string;
 }
 
 export function buildColonyNavGroups({
   activeColonyName,
   isOwnerOrAdmin = true,
+  isCommunityEnabled = false,
   t,
 }: BuildColonyNavGroupsOptions): SettingsNavGroup[] {
   const groups: SettingsNavGroup[] = [
@@ -109,7 +111,9 @@ export function buildColonyNavGroups({
       key: 'MODERATION',
       title: t('Moderation'),
       items: [
-        { id: 'safety-setup', label: t('Safety Setup'), icon: <ShieldAlert className="h-4 w-4 shrink-0" /> },
+        ...(isCommunityEnabled
+          ? [{ id: 'safety-setup', label: t('Safety Setup'), icon: <ShieldAlert className="h-4 w-4 shrink-0" /> }]
+          : []),
         { id: 'audit-log', label: t('Audit Log'), icon: <ScrollText className="h-4 w-4 shrink-0" /> },
         { id: 'bans', label: t('Bans'), icon: <Ban className="h-4 w-4 shrink-0" /> },
       ],
@@ -117,9 +121,17 @@ export function buildColonyNavGroups({
   }
 
   const communityItems = [
-    { id: 'community-overview', label: t('Community Overview'), icon: <Globe className="h-4 w-4 shrink-0" /> },
-    ...(isOwnerOrAdmin ? [{ id: 'onboarding', label: t('Onboarding'), icon: <Sparkles className="h-4 w-4 shrink-0" /> }] : []),
-    { id: 'server-insights', label: t('Colony Insights'), icon: <LineChart className="h-4 w-4 shrink-0" /> },
+    {
+      id: 'community-overview',
+      label: isCommunityEnabled ? t('Community Overview') : t('Enable Community'),
+      icon: <Globe className="h-4 w-4 shrink-0" />,
+    },
+    ...(isCommunityEnabled && isOwnerOrAdmin
+      ? [{ id: 'onboarding', label: t('Onboarding'), icon: <Sparkles className="h-4 w-4 shrink-0" /> }]
+      : []),
+    ...(isCommunityEnabled
+      ? [{ id: 'server-insights', label: t('Colony Insights'), icon: <LineChart className="h-4 w-4 shrink-0" /> }]
+      : []),
     ...(isOwnerOrAdmin ? [{ id: 'server-template', label: t('Colony Template'), icon: <Layers className="h-4 w-4 shrink-0" /> }] : []),
   ];
 

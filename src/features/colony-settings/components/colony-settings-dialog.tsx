@@ -203,9 +203,12 @@ export function ColonySettingsDialog({
   const isAdmin = Boolean(isOwner || activeColony?.role === 'admin' || currentUser?.role === 'admin');
   const isOwnerOrAdmin = isOwner || isAdmin;
 
+  const isCommunityEnabled = Boolean(activeColony?.communitySettings?.enabled);
+
   const colonyGroups = buildColonyNavGroups({
     activeColonyName: activeColony?.name,
     isOwnerOrAdmin,
+    isCommunityEnabled,
     t,
   });
 
