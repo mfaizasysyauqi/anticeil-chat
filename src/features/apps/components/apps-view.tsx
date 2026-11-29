@@ -68,6 +68,7 @@ import { AppDetailView } from './app-detail-view';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { InboxPopover } from '@/features/inbox';
 import { useTranslation } from '@/core/i18n';
+import { userSettingsApi } from '@/features/user-settings/api/user-settings-api';
 import { uploadMediaToR2 } from '@/lib/upload';
 import { ActivityCard, resolveValidAppIcon } from './activity-card';
 import { AppFormModal, EMPTY_APP_FORM, type AppFormState } from './app-form-modal';
@@ -158,6 +159,28 @@ export function AppsView({
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<'all' | 'entertainment' | 'game' | 'productivity' | 'my-apps'>('all');
+  const [isDeveloperMode, setIsDeveloperMode] = useState<boolean>(false);
+
+  useEffect(() => {
+    let mounted = true;
+    userSettingsApi.getSettings().then((settings) => {
+      if (mounted && settings?.developer) {
+        setIsDeveloperMode(Boolean(settings.developer.developerMode));
+      }
+    });
+    const handleDevModeChanged = (e: any) => {
+      const next = Boolean(e?.detail);
+      setIsDeveloperMode(next);
+      if (!next) {
+        setActiveCategory((prev) => (prev === 'my-apps' ? 'all' : prev));
+      }
+    };
+    window.addEventListener('anticeil_developer_mode_changed', handleDevModeChanged);
+    return () => {
+      mounted = false;
+      window.removeEventListener('anticeil_developer_mode_changed', handleDevModeChanged);
+    };
+  }, []);
   const [appList, setAppList] = useState<VoiceAppDefinition[]>(ANTICEIL_APPS);
 
   // My Custom Apps State (Persisted in localStorage & developer-ready)
@@ -754,7 +777,7 @@ export function AppsView({
 
         {/* Category Tabs: 100% DRY TopBarTabButton */}
         <div className="flex-1 min-w-0 flex items-center gap-1 shrink-0 overflow-x-auto scrollbar-none touch-pan-x">
-          {CATEGORY_TABS.map((tab) => (
+          {CATEGORY_TABS.filter((tab) => tab.id !== 'my-apps' || isDeveloperMode).map((tab) => (
             <React.Fragment key={tab.id}>
               {tab.id === 'my-apps' && (
                 <span className="h-4 w-px bg-border mx-1 shrink-0" aria-hidden="true" />
