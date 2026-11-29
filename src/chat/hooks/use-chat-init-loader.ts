@@ -472,7 +472,13 @@ export function useChatInitLoader({
     let mounted = true;
     const loadColonyChannels = async () => {
       try {
-        const res = await colonyApi.getChannels(activeColonyId);
+        const [res, colonyMembers] = await Promise.all([
+          colonyApi.getChannels(activeColonyId),
+          colonyApi.getMembers(undefined, activeColonyId).catch(() => []),
+        ]);
+        if (mounted && Array.isArray(colonyMembers) && colonyMembers.length > 0) {
+          setMembers(colonyMembers);
+        }
         if (mounted && Array.isArray(res)) {
           const validColonyChannels = res
             .map((c) => ({

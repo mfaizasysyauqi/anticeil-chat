@@ -126,6 +126,9 @@ export const coloniesApi = {
         const stored = loadStoredColonies();
         const updated = [...stored.filter((h) => h.id !== res.id), res];
         saveStoredColonies(updated);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new Event('anticeil_colonies_changed'));
+        }
         this.recordAudit(res.id, 'COLONY_CREATED', 'Admin', res.name);
         return res;
       }
@@ -134,6 +137,9 @@ export const coloniesApi = {
     const stored = loadStoredColonies();
     const updated = [...stored.filter((h) => h.id !== newId), newColony];
     saveStoredColonies(updated);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('anticeil_colonies_changed'));
+    }
     this.recordAudit(newId, 'COLONY_CREATED', 'Admin', newColony.name);
     return newColony;
   },

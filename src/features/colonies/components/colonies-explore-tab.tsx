@@ -94,7 +94,7 @@ export function ColoniesExploreTab({
 
         <PageSectionHeader
           icon={Compass}
-          title={t('Daftar Direktori Komunitas')}
+          title={t('Daftar Colony')}
           count={categorizedList.length}
         />
       </div>

@@ -161,7 +161,9 @@ export function ColoniesView({
 
     let mounted = true;
     const fetchPublicColonies = async () => {
-      setIsLoadingPublic(true);
+      if (publicColonies.length === 0) {
+        setIsLoadingPublic(true);
+      }
       try {
         const all = await colonyApi.getDiscoverColonies();
         if (mounted && Array.isArray(all)) {
@@ -189,7 +191,7 @@ export function ColoniesView({
       mounted = false;
       window.removeEventListener('anticeil_colonies_changed', handleColoniesChange);
     };
-  }, [colonyList, activeTab]);
+  }, [activeTab]);
 
   // Exclude default home if desired or keep all
   const myColonies = colonyList.filter((s) => s.id !== 'anticeil');
@@ -449,7 +451,7 @@ export function ColoniesView({
           <div className="space-y-3 w-full">
             <PageSectionHeader
               icon={Users}
-              title={t('Daftar Komunitas yang Anda Ikuti')}
+              title={t('Daftar Colony')}
               count={filteredMyColonies.length}
             />
 
