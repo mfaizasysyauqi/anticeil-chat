@@ -465,7 +465,10 @@ export function useChatInitLoader({
 
   // 5. Auto-fetch and sync channels when switching to a colony
   useEffect(() => {
-    if (!activeColonyId || activeColonyId === 'anticeil') return;
+    if (!activeColonyId || activeColonyId === 'anticeil') {
+      initialTargetChannelRef.current = null;
+      return;
+    }
     let mounted = true;
     const loadColonyChannels = async () => {
       try {
@@ -492,10 +495,10 @@ export function useChatInitLoader({
               ? pathParts[2]
               : null;
           const targetChannelParam =
+            activeChannelId ||
             initialTargetChannelRef.current ||
             new URLSearchParams(window.location.search).get('channel') ||
-            pathChannel ||
-            activeChannelId;
+            pathChannel;
           const targetActivityParam = new URLSearchParams(
             window.location.search,
           ).get('activity');
