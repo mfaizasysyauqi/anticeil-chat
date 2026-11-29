@@ -662,8 +662,9 @@ export function ShopView({
         </div>
       </div>
 
-      {/* ── 2. Main Scrollable Body (100% Symmetrical with AppsView, CallsView, ColoniesView) ── */}
-      <ScrollArea className="flex-1 min-h-0">
+      {/* ── 2. Main Scrollable Body + Desktop Filter Sidebar ── */}
+      <div className="flex-1 flex min-h-0 overflow-hidden">
+        <ScrollArea className="flex-1 min-h-0">
         <div className={cn(LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, LAYOUT_PAGE_SPACING.SECTION_SPACING, verticalPadding)}>
           {/* Top Catalog Toolbar: PageSectionHeader */}
           <PageSectionHeader
@@ -685,12 +686,12 @@ export function ShopView({
               </SelectContent>
             </Select>
 
-            {/* Filter Sheet Trigger (100% Symmetrical layout on all screen sizes) */}
+            {/* Filter Sheet / Sidebar Trigger */}
             <FilterToggleButton
               isOpen={isFilterDrawerOpen}
               label={t('Filter')}
               activeCount={activeFilterCount}
-              onClick={() => setIsFilterDrawerOpen(true)}
+              onClick={() => setIsFilterDrawerOpen((prev) => !prev)}
             />
 
             {/* Tambah Item button - to the right of filter button, matching Quests */}
@@ -902,6 +903,7 @@ export function ShopView({
           setSelectedThemes={setSelectedThemes}
         />
       </AppFilterDrawer>
+      </div>
 
       {/* ── 3. Reusable Dialog: Item Detail & Purchase Modal ── */}
       <ShopItemModal
