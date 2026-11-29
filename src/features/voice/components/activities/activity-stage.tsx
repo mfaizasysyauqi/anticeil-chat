@@ -8,8 +8,8 @@ import { ChessGame } from './chess-game';
 import { ScreenShareView } from './screen-share-view';
 import { TradingViewChart } from './tradingview-chart';
 import { AnticeilPlatformStage } from './anticeil-platform-stage';
-import { InterviewCopilotStage } from './interview-copilot-stage';
-import { LiveTranslatorStage } from './live-translator-stage';
+import { AtlasInterviewStage } from './atlas-interview-stage';
+import { AtlasLiveDubStage } from './atlas-live-dub-stage';
 import { ColonyAppStage } from './colony-app-stage';
 
 export interface ActivityStageProps {
@@ -106,9 +106,9 @@ export function ActivityStage({
         />
       )}
 
-      {activeAppId === 'interview-copilot' && <InterviewCopilotStage />}
+      {activeAppId === 'atlas-interview' && <AtlasInterviewStage />}
 
-      {activeAppId === 'live-translator' && <LiveTranslatorStage />}
+      {activeAppId === 'atlas-live-dub' && <AtlasLiveDubStage />}
 
       {activeAppId !== 'watch-together' &&
         activeAppId !== 'youtube' &&
@@ -122,8 +122,8 @@ export function ActivityStage({
         activeAppId !== 'flow' &&
         activeAppId !== 'anticeil-platform' &&
         activeAppId !== 'platform' &&
-        activeAppId !== 'interview-copilot' &&
-        activeAppId !== 'live-translator' && (
+        activeAppId !== 'atlas-interview' &&
+        activeAppId !== 'atlas-live-dub' && (
           <ColonyAppStage
             appId={activeAppId}
             channel={channel}

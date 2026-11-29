@@ -26,8 +26,8 @@ import { VoiceInviteDialog } from './voice-invite-dialog';
 import { PiPCallStage } from './pip-call-stage';
 import { ActivityFilmstrip } from './activity-filmstrip';
 import { ActivityStage } from './activities/activity-stage';
-import { InterviewCopilotStage } from './activities/interview-copilot-stage';
-import { LiveTranslatorStage } from './activities/live-translator-stage';
+import { AtlasInterviewStage } from './activities/atlas-interview-stage';
+import { AtlasLiveDubStage } from './activities/atlas-live-dub-stage';
 import { MagneticFloatingCollapseButton } from '@/components/ui/magnetic-floating-collapse-button';
 import { ActivityAppBar, YouTubeBadgeIcon } from '@/features/apps/components/activity-app-bar';
 
@@ -84,13 +84,13 @@ export function CallStage({
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const [isAppLauncherOpen, setIsAppLauncherOpen] = useState(false);
   const [isFilmstripCollapsed, setIsFilmstripCollapsed] = useState(false);
-  const [floatingAiApp, setFloatingAiApp] = useState<'interview-copilot' | 'live-translator' | null>(null);
+  const [floatingAiApp, setFloatingAiApp] = useState<'atlas-interview' | 'atlas-live-dub' | null>(null);
   const [isFloatingPopupOpen, setIsFloatingPopupOpen] = useState(false);
 
   const isFloatingAiAppId = (
     id: string | null | undefined,
-  ): id is 'interview-copilot' | 'live-translator' =>
-    id === 'interview-copilot' || id === 'live-translator';
+  ): id is 'atlas-interview' | 'atlas-live-dub' =>
+    id === 'atlas-interview' || id === 'atlas-live-dub';
 
   // WebRTC & Media hook
   const {
@@ -452,19 +452,19 @@ export function CallStage({
           enableEscape={false}
           initialY={typeof window !== 'undefined' ? Math.max(100, window.innerHeight - 160) : 400}
           icon={
-            floatingAiApp === 'interview-copilot' ? (
+            floatingAiApp === 'atlas-interview' ? (
               <Briefcase className="w-5 h-5 text-cyan-400 pointer-events-none" />
             ) : (
               <Languages className="w-5 h-5 text-emerald-400 pointer-events-none" />
             )
           }
           tooltipText={
-            floatingAiApp === 'interview-copilot'
-              ? 'AI Interview Copilot (Klik untuk buka/minimize, drag ke tepi layar)'
-              : 'AI Live Translator & Dub (Klik untuk buka/minimize, drag ke tepi layar)'
+            floatingAiApp === 'atlas-interview'
+              ? 'Atlas Interview (Klik untuk buka/minimize, drag ke tepi layar)'
+              : 'Atlas Live Dub (Klik untuk buka/minimize, drag ke tepi layar)'
           }
           className={cn(
-            floatingAiApp === 'interview-copilot'
+            floatingAiApp === 'atlas-interview'
               ? 'border-cyan-500/50 hover:border-cyan-400'
               : 'border-emerald-500/50 hover:border-emerald-400',
           )}
@@ -496,8 +496,8 @@ export function CallStage({
             </button>
           </div>
           <div className="flex-1 min-h-0 w-full overflow-hidden">
-            {floatingAiApp === 'interview-copilot' && <InterviewCopilotStage />}
-            {floatingAiApp === 'live-translator' && <LiveTranslatorStage />}
+            {floatingAiApp === 'atlas-interview' && <AtlasInterviewStage />}
+            {floatingAiApp === 'atlas-live-dub' && <AtlasLiveDubStage />}
           </div>
         </div>
       )}

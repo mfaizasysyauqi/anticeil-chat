@@ -35,7 +35,7 @@ interface CopilotQAItem {
   createdAt: string;
 }
 
-const CONTEXT_STORAGE_KEY = 'anticeil_interview_copilot_context_v1';
+const CONTEXT_STORAGE_KEY = 'anticeil_atlas_interview_context_v1';
 
 const SAMPLE_QUESTIONS = [
   'Ceritakan tentang diri Anda dan pengalaman paling relevan untuk posisi ini.',
@@ -43,7 +43,7 @@ const SAMPLE_QUESTIONS = [
   'Mengapa Anda tertarik bergabung dengan perusahaan kami?',
 ];
 
-export function InterviewCopilotStage() {
+export function AtlasInterviewStage() {
   const { t } = useTranslation();
 
   const [roleTitle, setRoleTitle] = useState(() => {
@@ -256,7 +256,7 @@ export function InterviewCopilotStage() {
     if (!promptOverride) setQuestionInput('');
 
     const systemPrompt = [
-      'Anda adalah AI Interview Copilot real-time (seperti Parakeet AI).',
+      'Anda adalah Atlas Interview, asisten wawancara real-time.',
       'Tugas Anda: berikan jawaban interview yang ringkas, percaya diri, dan langsung siap diucapkan kandidat.',
       roleTitle ? `Posisi yang dilamar: ${roleTitle}` : '',
       candidateBio ? `Latar belakang / CV kandidat: ${candidateBio}` : '',
@@ -282,7 +282,7 @@ export function InterviewCopilotStage() {
         context: { colonies: [], channels: [], friends: [], apps: [] },
         config: aiConfig,
         systemPromptOverride:
-          'Anda adalah AI Interview Copilot real-time. Berikan jawaban wawancara yang akurat, ringkas, dan siap diucapkan kandidat tanpa menjalankan perintah atau tool apa pun.',
+          'Anda adalah Atlas Interview real-time. Berikan jawaban wawancara yang akurat, ringkas, dan siap diucapkan kandidat tanpa menjalankan perintah atau tool apa pun.',
         disableTools: true,
       });
 
@@ -319,7 +319,7 @@ export function InterviewCopilotStage() {
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-bold text-foreground truncate">
-                {t('AI Interview Copilot')}
+                {t('Atlas Interview')}
               </h2>
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 shrink-0">
                 {providerMeta.shortName} + Whisper

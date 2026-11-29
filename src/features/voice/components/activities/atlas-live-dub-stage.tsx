@@ -58,7 +58,7 @@ const LANGUAGES = [
   { code: 'de', bcp47: 'de-DE', label: 'German (Deutsch)' },
 ] as const;
 
-export function LiveTranslatorStage() {
+export function AtlasLiveDubStage() {
   const { t } = useTranslation();
 
   const [sourceLang, setSourceLang] = useState<string>('id');
@@ -240,7 +240,7 @@ export function LiveTranslatorStage() {
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-bold text-foreground truncate">
-                {t('AI Live Translator & Auto-Dub')}
+                {t('Atlas Live Dub')}
               </h2>
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
                 {providerMeta.shortName} + Whisper
