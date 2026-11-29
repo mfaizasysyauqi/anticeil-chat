@@ -1227,6 +1227,33 @@ export const coloniesApi = {
     return membersApi.getMembers(projectId, colonyId);
   },
 
+  async resetAllColonies(): Promise<{ success: boolean; memoryKeysRemoved?: number; dbRowsRemoved?: number }> {
+    const res = await api.post<{ success: boolean; memoryKeysRemoved?: number; dbRowsRemoved?: number }>(
+      '/v1/colony/colonies/reset-all',
+      {},
+    );
+    if (typeof window !== 'undefined') {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (
+          k &&
+          (k.startsWith('anticeil_colony_') ||
+            k.startsWith('anticeil_hub') ||
+            k === 'anticeil_active_colony_id' ||
+            k === 'anticeil_active_channel_id')
+        ) {
+          if (k !== 'anticeil_colony_dm_channels_v3') {
+            keysToRemove.push(k);
+          }
+        }
+      }
+      keysToRemove.forEach((k) => localStorage.removeItem(k));
+      window.dispatchEvent(new Event('anticeil_colonies_changed'));
+    }
+    return res;
+  },
+
   boostHub(id: string) { return this.boostColony(id); },
   createHub(payload: any) { return this.createColony(payload); },
   deleteHub(id: string) { return this.deleteColony(id); },

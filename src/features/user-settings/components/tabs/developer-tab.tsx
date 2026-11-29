@@ -1,15 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Trash2 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
+import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { userSettingsApi } from '../../api/user-settings-api';
+import { colonyApi } from '@/features/colonies/api/colonies-api';
 
 export interface DeveloperTabProps {}
 
 export function DeveloperTab(_props: DeveloperTabProps) {
   const { t } = useTranslation();
   const [developerMode, setDeveloperMode] = useState<boolean>(false);
+  const [isResettingColonies, setIsResettingColonies] = useState<boolean>(false);
 
   useEffect(() => {
     userSettingsApi.getSettings().then((settings) => {
@@ -68,6 +71,41 @@ export function DeveloperTab(_props: DeveloperTabProps) {
           checked={developerMode}
           onCheckedChange={handleToggleDeveloperMode}
         />
+      </div>
+
+      {/* Reset Database & Storage Colony */}
+      <div className="flex items-center justify-between gap-4 py-3 border-b border-border/40">
+        <div className="space-y-0.5 pr-4">
+          <div className="text-xs font-semibold text-foreground">{t('Reset Database & Storage Colony')}</div>
+          <div className="text-[11px] text-muted-foreground leading-relaxed">
+            {t('Hapus seluruh data Colony, channel, member, dan cache lokal agar bisa mulai dari kondisi bersih.')}
+          </div>
+        </div>
+        <Button
+          type="button"
+          variant="destructive"
+          size="sm"
+          disabled={isResettingColonies}
+          onClick={async () => {
+            if (!window.confirm(t('Yakin ingin menghapus SEMUA database dan storage Colony? Tindakan ini tidak bisa dibatalkan.'))) {
+              return;
+            }
+            setIsResettingColonies(true);
+            try {
+              await colonyApi.resetAllColonies();
+              toast.success(t('Semua database dan storage Colony berhasil dihapus. Memuat ulang...'));
+              setTimeout(() => window.location.reload(), 600);
+            } catch {
+              toast.error(t('Gagal menghapus database Colony'));
+            } finally {
+              setIsResettingColonies(false);
+            }
+          }}
+          className="shrink-0 gap-1.5"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+          {isResettingColonies ? t('Menghapus...') : t('Hapus Semua Colony')}
+        </Button>
       </div>
     </div>
   );
