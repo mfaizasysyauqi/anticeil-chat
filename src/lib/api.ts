@@ -24,6 +24,7 @@ export const api = {
     try {
       const token = localStorage.getItem('token') || localStorage.getItem('ap_token') || '';
       const res = await fetch(buildUrl(url, config), {
+        cache: 'no-store',
         headers: {
           'Content-Type': 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),

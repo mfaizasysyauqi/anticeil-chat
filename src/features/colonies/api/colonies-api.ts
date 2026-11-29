@@ -1236,10 +1236,21 @@ export const coloniesApi = {
 
     // Fallback: if backend hasn't deployed /reset-all yet (404), delete each colony via existing DELETE /v1/colony/colonies/:id
     if (!res?.success) {
-      const allColonies = await api.get<Colony[]>('/v1/colony/colonies?all=true');
-      const targets = Array.isArray(allColonies)
-        ? allColonies.filter((c) => c?.id && c.id !== 'anticeil' && c.id !== 'direct-messages')
-        : [];
+      const [allColonies, discoverColonies] = await Promise.all([
+        api.get<Colony[]>(`/v1/colony/colonies?all=true&_t=${Date.now()}`),
+        api.get<Colony[]>(`/v1/colony/colonies/discover?_t=${Date.now()}`),
+      ]);
+      const combined = new Map<string, Colony>();
+      for (const list of [allColonies, discoverColonies]) {
+        if (Array.isArray(list)) {
+          for (const c of list) {
+            if (c?.id && c.id !== 'anticeil' && c.id !== 'direct-messages') {
+              combined.set(c.id, c);
+            }
+          }
+        }
+      }
+      const targets = Array.from(combined.values());
       const apiBase =
         (import.meta.env.VITE_API_URL as string | undefined) ||
         (typeof window !== 'undefined' ? window.location.origin : '');

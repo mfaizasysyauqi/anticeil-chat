@@ -229,7 +229,8 @@ export function ColoniesView({
       toast.success(t('Berhasil bergabung dengan {{name}}! 🎉', { name: community.name }));
       handleSelectColony(joined.id || community.id);
     } catch {
-      toast.error(t('Gagal bergabung ke colony'));
+      toast.error(t('Colony sudah tidak tersedia atau gagal bergabung'));
+      setPublicColonies((prev) => prev.filter((c) => c.id !== community.id));
     }
   };
 
