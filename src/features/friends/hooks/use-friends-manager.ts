@@ -25,21 +25,25 @@ export function useFriendsManager({
   const [isAddingFriend, setIsAddingFriend] = useState(false);
   const [friendRequests, setFriendRequests] = useState<FriendRequest[]>([]);
   const [persistedFriends, setPersistedFriends] = useState<any[]>([]);
+  const [blockedUsers, setBlockedUsers] = useState<FriendMember[]>([]);
 
   const fetchFriendRequests = useCallback(async () => {
     if (!currentUser?.id) {
       setFriendRequests([]);
       setPersistedFriends([]);
+      setBlockedUsers([]);
       return;
     }
     try {
       const uid = currentUser.id;
-      const [reqs, friends] = await Promise.all([
+      const [reqs, friends, blocked] = await Promise.all([
         friendsApi.getFriendRequests(uid),
         friendsApi.getFriends(uid),
+        friendsApi.getBlockedUsers(uid),
       ]);
       setFriendRequests(reqs);
       setPersistedFriends(friends);
+      setBlockedUsers(blocked);
       if (typeof window !== 'undefined' && Array.isArray(friends)) {
         window.dispatchEvent(new CustomEvent('anticeil_friends_updated', { detail: friends }));
       }
@@ -52,6 +56,7 @@ export function useFriendsManager({
     const handleLogout = () => {
       setFriendRequests([]);
       setPersistedFriends([]);
+      setBlockedUsers([]);
     };
     window.addEventListener('anticeil_logout', handleLogout);
     return () => window.removeEventListener('anticeil_logout', handleLogout);
@@ -270,6 +275,37 @@ export function useFriendsManager({
     }
   };
 
+  const handleBlockUser = async (targetUser: FriendMember | string) => {
+    const targetId = typeof targetUser === 'string' ? targetUser : targetUser.id;
+    if (!targetId) return;
+    const existingMember =
+      typeof targetUser === 'string'
+        ? allFriends.find((f) => f.id === targetId) ||
+          effectiveMembers.find((m) => m.id === targetId) || { id: targetId, name: 'Pengguna Anticeil' }
+        : targetUser;
+    setBlockedUsers((prev) => (prev.some((b) => b.id === targetId) ? prev : [existingMember, ...prev]));
+    setPersistedFriends((prev) => prev.filter((f) => f.id !== targetId));
+    setFriendRequests((prev) => prev.filter((r) => r.id !== targetId));
+    try {
+      await friendsApi.blockUser(targetId);
+      toast.success(t('Pengguna berhasil diblokir'));
+    } catch {
+      toast.error(t('Gagal memblokir pengguna'));
+      fetchFriendRequests();
+    }
+  };
+
+  const handleUnblockUser = async (targetUserId: string) => {
+    setBlockedUsers((prev) => prev.filter((b) => b.id !== targetUserId));
+    try {
+      await friendsApi.unblockUser(targetUserId);
+      toast.success(t('Pengguna telah dibuka blokirnya'));
+    } catch {
+      toast.error(t('Gagal membuka blokir pengguna'));
+      fetchFriendRequests();
+    }
+  };
+
   return {
     friendsTab,
     setFriendsTab,
@@ -285,12 +321,15 @@ export function useFriendsManager({
     onlineFriends,
     allFriends,
     filteredFriends,
+    blockedUsers,
     effectiveMembers,
     onAddFriend: handleAddFriend,
     onAcceptRequest: handleAcceptRequest,
     onRejectRequest: handleRejectRequest,
     onCancelRequest: handleCancelRequest,
     onDeleteFriend: handleDeleteFriend,
+    onBlockUser: handleBlockUser,
+    onUnblockUser: handleUnblockUser,
     refetch: fetchFriendRequests,
   };
 }

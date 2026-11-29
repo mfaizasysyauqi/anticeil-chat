@@ -17,6 +17,7 @@ interface FriendsHeaderProps {
   onlineCount: number;
   allCount: number;
   pendingCount: number;
+  blockedCount?: number;
   onOpenDmSearch: () => void;
   onOpenAddFriendDialog?: () => void;
   onOpenSidebar?: () => void;
@@ -29,6 +30,7 @@ export function FriendsHeader({
   onlineCount,
   allCount,
   pendingCount,
+  blockedCount = 0,
   onOpenDmSearch,
   onOpenAddFriendDialog,
   onOpenSidebar,
@@ -88,6 +90,21 @@ export function FriendsHeader({
               <span className="size-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
                 {pendingCount}
               </span>
+            )}
+          </button>
+
+          <button
+            onClick={() => onTabChange('blocked')}
+            className={cn(
+              'px-2.5 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
+              friendsTab === 'blocked'
+                ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+            )}
+          >
+            <span>{t('Diblokir')}</span>
+            {blockedCount > 0 && (
+              <span className="text-[10px] text-muted-foreground/70">({blockedCount})</span>
             )}
           </button>
         </div>

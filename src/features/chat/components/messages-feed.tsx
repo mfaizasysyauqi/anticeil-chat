@@ -165,14 +165,25 @@ export function MessagesFeed({
     setIsInviteGroupDmOpen(false);
   };
 
-  // Block state
-  const [blockedUsers, setBlockedUsers] = React.useState<string[]>(() => {
-    try {
-      return JSON.parse(localStorage.getItem('anticeil_blocked_users') || '[]');
-    } catch {
-      return [];
+  // Block state (synced with backend PostgreSQL via friendsApi)
+  const [localBlockedIds, setLocalBlockedIds] = React.useState<string[]>([]);
+  const blockedUsers = React.useMemo(() => {
+    if (Array.isArray(friends?.blockedUsers)) {
+      return friends.blockedUsers.map((b: any) => b.id);
     }
-  });
+    return localBlockedIds;
+  }, [friends?.blockedUsers, localBlockedIds]);
+
+  React.useEffect(() => {
+    if (Array.isArray(friends?.blockedUsers) || !currentUser?.id) return;
+    let active = true;
+    friendsApi.getBlockedUsers(currentUser.id).then((list) => {
+      if (active) setLocalBlockedIds(list.map((b) => b.id));
+    });
+    return () => {
+      active = false;
+    };
+  }, [currentUser?.id, friends?.blockedUsers]);
 
   // Removed friends optimistic state
   const [removedFriendIds, setRemovedFriendIds] = React.useState<Set<string>>(new Set());
@@ -425,18 +436,30 @@ export function MessagesFeed({
   const handleToggleBlock = async () => {
     if (!dmFriend?.id) return;
     if (isBlocked) {
-      const next = blockedUsers.filter((id) => id !== dmFriend.id);
-      setBlockedUsers(next);
-      localStorage.setItem('anticeil_blocked_users', JSON.stringify(next));
-      toast.success(t('Pengguna telah dibuka blokirnya'));
+      if (friends?.onUnblockUser) {
+        await friends.onUnblockUser(dmFriend.id);
+      } else {
+        setLocalBlockedIds((prev) => prev.filter((id) => id !== dmFriend.id));
+        try {
+          await friendsApi.unblockUser(dmFriend.id);
+          toast.success(t('Pengguna telah dibuka blokirnya'));
+        } catch {
+          toast.error(t('Gagal membuka blokir pengguna'));
+        }
+      }
     } else {
-      const next = [...blockedUsers, dmFriend.id];
-      setBlockedUsers(next);
-      localStorage.setItem('anticeil_blocked_users', JSON.stringify(next));
-      try {
-        await api.post('/v1/community/users/block', { targetUserId: dmFriend.id });
-      } catch {}
-      toast.success(t('Pengguna berhasil diblokir'));
+      setRemovedFriendIds((prev) => new Set([...prev, dmFriend.id]));
+      if (friends?.onBlockUser) {
+        await friends.onBlockUser(dmFriend);
+      } else {
+        setLocalBlockedIds((prev) => (prev.includes(dmFriend.id) ? prev : [...prev, dmFriend.id]));
+        try {
+          await friendsApi.blockUser(dmFriend.id);
+          toast.success(t('Pengguna berhasil diblokir'));
+        } catch {
+          toast.error(t('Gagal memblokir pengguna'));
+        }
+      }
     }
   };
   return (

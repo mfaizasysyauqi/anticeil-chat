@@ -21,4 +21,4 @@ export interface FriendRequest {
   [key: string]: any;
 }
 
-export type FriendsTab = 'online' | 'all' | 'pending' | 'add';
+export type FriendsTab = 'online' | 'all' | 'pending' | 'blocked' | 'add';

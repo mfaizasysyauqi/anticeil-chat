@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
+import { ShieldBan } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty';
+import { useTranslation } from '@/core/i18n';
 import { FriendsHeader } from './friends-header';
 import { FriendsList } from './friends-list';
 import { AddFriendTab } from './add-friend-tab';
@@ -16,6 +21,7 @@ interface FriendsViewProps {
   onlineFriends: FriendMember[];
   allFriends: FriendMember[];
   filteredFriends: FriendMember[];
+  blockedUsers?: FriendMember[];
   friendRequests: FriendRequest[];
   friendsSearchQuery: string;
   onSearchChange: (query: string) => void;
@@ -27,6 +33,7 @@ interface FriendsViewProps {
   onAcceptRequest: (req: FriendRequest) => void;
   onRejectRequest: (req: FriendRequest) => void;
   onCancelRequest: (req: FriendRequest) => void;
+  onUnblockUser?: (userId: string) => void;
   onOpenDmSearch: () => void;
   onOpenSidebar?: () => void;
   horizontalPadding?: string;
@@ -40,6 +47,7 @@ export function FriendsView({
   onlineFriends,
   allFriends,
   filteredFriends,
+  blockedUsers = [],
   friendRequests,
   friendsSearchQuery,
   onSearchChange,
@@ -51,17 +59,20 @@ export function FriendsView({
   onAcceptRequest,
   onRejectRequest,
   onCancelRequest,
+  onUnblockUser,
   onOpenDmSearch,
   onOpenSidebar,
   horizontalPadding = CHANNEL_HORIZONTAL_PADDING,
   verticalPadding = CHANNEL_VERTICAL_PADDING,
   requireAuth,
 }: FriendsViewProps) {
+  const { t } = useTranslation();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
   const safeOnlineFriends = !currentUser ? [] : onlineFriends;
   const safeAllFriends = !currentUser ? [] : allFriends;
   const safeFilteredFriends = !currentUser ? [] : filteredFriends;
+  const safeBlockedUsers = !currentUser ? [] : blockedUsers;
   const safeFriendRequests = !currentUser ? [] : friendRequests;
 
   return (
@@ -73,6 +84,7 @@ export function FriendsView({
         onlineCount={safeOnlineFriends.length}
         allCount={safeAllFriends.length}
         pendingCount={safeFriendRequests.length}
+        blockedCount={safeBlockedUsers.length}
         onOpenDmSearch={onOpenDmSearch}
         onOpenAddFriendDialog={() => {
           if (!currentUser && requireAuth) {
@@ -110,6 +122,49 @@ export function FriendsView({
                 onRejectRequest={onRejectRequest}
                 onCancelRequest={onCancelRequest}
               />
+            ) : friendsTab === 'blocked' ? (
+              <div className="space-y-3">
+                <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                  {t('Diblokir')} — {safeBlockedUsers.length}
+                </div>
+                {safeBlockedUsers.length === 0 ? (
+                  <EmptyState
+                    compact
+                    icon={<ShieldBan className="w-6 h-6 stroke-[1.8] text-muted-foreground/70" />}
+                    title={t('Belum Ada Pengguna Diblokir')}
+                    description={t('Pengguna yang Anda blokir akan muncul di sini dan tidak dapat mengirim pesan atau permintaan pertemanan.')}
+                  />
+                ) : (
+                  <div className="divide-y divide-border/40 border border-border/50 rounded-xl bg-card/40 overflow-hidden">
+                    {safeBlockedUsers.map((u) => (
+                      <div key={u.id} className="flex items-center justify-between px-4 py-3 hover:bg-accent/30 transition-colors">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <Avatar className="w-9 h-9 shrink-0 border border-border/50">
+                            {u.avatar ? <AvatarImage src={u.avatar} alt={u.name} /> : null}
+                            <AvatarFallback className="text-xs font-bold bg-destructive/10 text-destructive">
+                              {u.name.slice(0, 2).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-foreground truncate">{u.name}</p>
+                            {u.username && (
+                              <p className="text-xs text-muted-foreground truncate">@{u.username}</p>
+                            )}
+                          </div>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => onUnblockUser?.(u.id)}
+                          className="h-8 px-3 text-xs font-semibold cursor-pointer shrink-0"
+                        >
+                          {t('Unblock')}
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             ) : (
               <FriendsList
                 friendsTab={friendsTab}

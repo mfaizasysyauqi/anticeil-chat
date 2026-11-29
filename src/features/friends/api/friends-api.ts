@@ -223,4 +223,30 @@ export const friendsApi = {
   deleteFriend: async (friendId: string): Promise<{ success: boolean }> => {
     return api.delete(`/v1/community/friends/${friendId}`);
   },
+
+  getBlockedUsers: async (userId?: string): Promise<FriendMember[]> => {
+    try {
+      const qs = userId ? `?userId=${encodeURIComponent(userId)}` : '';
+      const data = await api.get<any[]>(`/v1/community/users/blocked${qs}`);
+      if (!Array.isArray(data)) return [];
+      return data.map((u: any) => ({
+        id: u.id,
+        name: u.name || 'Pengguna Anticeil',
+        username: u.username || null,
+        avatar: u.avatar || null,
+        status: 'offline',
+        blockedAt: u.blockedAt,
+      }));
+    } catch {
+      return [];
+    }
+  },
+
+  blockUser: async (targetUserId: string): Promise<{ success: boolean; targetUserId?: string }> => {
+    return api.post('/v1/community/users/block', { targetUserId });
+  },
+
+  unblockUser: async (targetUserId: string): Promise<{ success: boolean; targetUserId?: string }> => {
+    return api.delete(`/v1/community/users/block/${encodeURIComponent(targetUserId)}`);
+  },
 };
