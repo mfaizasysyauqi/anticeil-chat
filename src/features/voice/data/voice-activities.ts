@@ -54,6 +54,7 @@ export interface VoiceAppDefinition {
   isRecent?: boolean;
   isInServer?: boolean;
   isPromoted?: boolean;
+  voiceOnly?: boolean;
   badge?: string;
   accentColor: string;
   buttonClass?: string;
@@ -255,6 +256,7 @@ export const VOICE_APPS: VoiceAppDefinition[] = [
     description: 'Tangkap pertanyaan interviewer secara live via mikrofon dan dapatkan poin jawaban terstruktur (STAR method) dari mesin AI Atlas.',
     isRecent: true,
     isPromoted: true,
+    voiceOnly: true,
     badge: 'AI',
     accentColor: '#06b6d4',
     buttonClass: 'bg-cyan-600 hover:bg-cyan-700 text-white shadow-md shadow-cyan-600/25 border-0',
@@ -277,6 +279,7 @@ export const VOICE_APPS: VoiceAppDefinition[] = [
     description: 'Bicara dengan bahasa lokal Anda dan biarkan AI menerjemahkan serta mendubbing suara ke bahasa target secara instan.',
     isRecent: true,
     isPromoted: true,
+    voiceOnly: true,
     badge: 'AI',
     accentColor: '#10b981',
     buttonClass: 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/25 border-0',

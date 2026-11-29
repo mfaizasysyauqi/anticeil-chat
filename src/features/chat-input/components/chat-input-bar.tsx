@@ -1066,6 +1066,7 @@ export function ChatInputBar({
               appsSearchQuery={appsSearchQuery}
               setAppsSearchQuery={setAppsSearchQuery}
               onLaunchActivity={onLaunchActivity}
+              isVoiceChannel={false}
             />
           </div>
 

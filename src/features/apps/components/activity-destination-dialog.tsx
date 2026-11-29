@@ -59,8 +59,15 @@ export function ActivityDestinationDialog({
   onConfirmLaunch,
 }: ActivityDestinationDialogProps) {
   const { t } = useTranslation();
+  const isVoiceOnly = Boolean(app?.voiceOnly);
   const [targetType, setTargetType] = useState<'server' | 'dm'>('server');
   const [searchQuery, setSearchQuery] = useState('');
+
+  React.useEffect(() => {
+    if (isVoiceOnly && targetType !== 'server') {
+      setTargetType('server');
+    }
+  }, [isVoiceOnly, targetType]);
 
   // Server & Channel Selection
   const availableServers = useMemo(() => {
@@ -119,8 +126,12 @@ export function ActivityDestinationDialog({
 
   const [selectedChannelId, setSelectedChannelId] = useState<string>('');
 
-  // Default selected channel: prefer first text channel, otherwise first server channel
+  // Default selected channel: prefer voice channel when voiceOnly, otherwise first text channel
   React.useEffect(() => {
+    if (isVoiceOnly) {
+      setSelectedChannelId(voiceChannels[0]?.id || '');
+      return;
+    }
     if (textChannels.length > 0) {
       setSelectedChannelId(textChannels[0].id);
     } else if (serverChannels.length > 0) {
@@ -128,7 +139,7 @@ export function ActivityDestinationDialog({
     } else {
       setSelectedChannelId('');
     }
-  }, [selectedColonyId, textChannels, serverChannels]);
+  }, [isVoiceOnly, selectedColonyId, textChannels, voiceChannels, serverChannels]);
 
   // DM / Friends Selection
   const availableDMs = useMemo(() => {
@@ -156,8 +167,10 @@ export function ActivityDestinationDialog({
   if (!app) return null;
 
   const handleLaunch = () => {
-    if (targetType === 'server') {
-      const ch = serverChannels.find((c) => c.id === selectedChannelId) || textChannels[0] || voiceChannels[0] || serverChannels[0];
+    if (targetType === 'server' || isVoiceOnly) {
+      const ch = isVoiceOnly
+        ? voiceChannels.find((c) => c.id === selectedChannelId) || voiceChannels[0]
+        : serverChannels.find((c) => c.id === selectedChannelId) || textChannels[0] || voiceChannels[0] || serverChannels[0];
       if (!ch) return;
       onConfirmLaunch({
         targetType: 'server',
@@ -227,39 +240,47 @@ export function ActivityDestinationDialog({
 
         {/* ── Destination Type Switcher (Pesan Langsung vs Server) ─ */}
         <div className="p-4 sm:p-5 space-y-4">
-          <div>
-            <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
-              {t('Pilih Tempat Peluncuran')}
-            </label>
-            <div className="grid grid-cols-2 gap-2 p-1 bg-muted/50 rounded-xl border border-border/60">
-              <button
-                type="button"
-                onClick={() => setTargetType('server')}
-                className={cn(
-                  'flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer',
-                  targetType === 'server'
-                    ? 'bg-background text-foreground shadow-xs border border-border'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <Server className="w-4 h-4" />
-                <span>{t('Ke Colony')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setTargetType('dm')}
-                className={cn(
-                  'flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer',
-                  targetType === 'dm'
-                    ? 'bg-background text-foreground shadow-xs border border-border'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <MessageSquare className="w-4 h-4" />
-                <span>{t('Pesan Langsung')}</span>
-              </button>
+          {/* ── Target Type Switcher ───────────────────────────────── */}
+          {!isVoiceOnly ? (
+            <div>
+              <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
+                {t('Pilih Tempat Peluncuran')}
+              </label>
+              <div className="grid grid-cols-2 gap-2 p-1 bg-muted/50 rounded-xl border border-border/60">
+                <button
+                  type="button"
+                  onClick={() => setTargetType('server')}
+                  className={cn(
+                    'flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer',
+                    targetType === 'server'
+                      ? 'bg-background text-foreground shadow-xs border border-border'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  <Server className="w-4 h-4" />
+                  <span>{t('Ke Colony')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTargetType('dm')}
+                  className={cn(
+                    'flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer',
+                    targetType === 'dm'
+                      ? 'bg-background text-foreground shadow-xs border border-border'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  <span>{t('Pesan Langsung')}</span>
+                </button>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-primary/10 border border-primary/20 text-xs text-primary font-medium">
+              <Volume2 className="w-4 h-4 shrink-0" />
+              <span>{t('Aplikasi ini hanya dapat dijalankan di Saluran Suara (Voice Channel).')}</span>
+            </div>
+          )}
 
           {/* ── SERVER MODE ────────────────────────────────────────── */}
           {targetType === 'server' && (
@@ -348,8 +369,8 @@ export function ActivityDestinationDialog({
                         );
                       })}
 
-                      {/* Text channels */}
-                      {textChannels.map((ch) => {
+                      {/* Text channels (hidden for voiceOnly apps) */}
+                      {!isVoiceOnly && textChannels.map((ch) => {
                         const isSelected = selectedChannelId === ch.id;
                         return (
                           <div
@@ -373,9 +394,11 @@ export function ActivityDestinationDialog({
                         );
                       })}
 
-                      {serverChannels.length === 0 && (
+                      {(isVoiceOnly ? voiceChannels.length === 0 : serverChannels.length === 0) && (
                         <div className="p-3 text-center text-xs text-muted-foreground italic">
-                          Tidak ada channel ditemukan di server ini.
+                          {isVoiceOnly
+                            ? t('Tidak ada saluran suara (Voice Channel) di server ini.')
+                            : 'Tidak ada channel ditemukan di server ini.'}
                         </div>
                       )}
                     </div>
@@ -447,7 +470,7 @@ export function ActivityDestinationDialog({
 
           {/* ── Action Buttons ──────────────────────────────────────── */}
           <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-2">
-            {onLaunchStandalone ? (
+            {onLaunchStandalone && !isVoiceOnly ? (
               <Button
                 type="button"
                 variant="outline"
@@ -479,8 +502,9 @@ export function ActivityDestinationDialog({
                 type="button"
                 size="sm"
                 variant="default"
+                disabled={isVoiceOnly && voiceChannels.length === 0}
                 onClick={handleLaunch}
-                className="text-xs h-8 px-4 font-bold gap-1.5 cursor-pointer shadow-md transition-colors"
+                className="text-xs h-8 px-4 font-bold gap-1.5 cursor-pointer shadow-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 <span>{t('Luncurkan ke Saluran')}</span>

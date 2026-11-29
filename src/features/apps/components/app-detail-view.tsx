@@ -424,25 +424,35 @@ export function AppDetailView({
 
                 <Button
                   size="default"
-                  variant="outline"
+                  variant={currentApp.voiceOnly ? 'default' : 'outline'}
                   onClick={() => onOpenSendToChannel(currentApp)}
-                  className="h-11 sm:h-10 px-4 font-semibold text-sm gap-2 cursor-pointer bg-card hover:bg-accent border-border text-foreground justify-center shrink-0 shadow-xs w-full sm:w-auto"
-                  title="Buka atau kirim undangan aktivitas ke saluran colony"
+                  className={
+                    currentApp.voiceOnly
+                      ? 'h-11 sm:h-10 px-5 sm:px-6 font-bold text-sm gap-2 cursor-pointer shadow-md transition-transform active:scale-95 justify-center shrink-0 w-full sm:w-auto'
+                      : 'h-11 sm:h-10 px-4 font-semibold text-sm gap-2 cursor-pointer bg-card hover:bg-accent border-border text-foreground justify-center shrink-0 shadow-xs w-full sm:w-auto'
+                  }
+                  title={
+                    currentApp.voiceOnly
+                      ? 'Aplikasi ini hanya dapat dijalankan di Voice Channel'
+                      : 'Buka atau kirim undangan aktivitas ke saluran colony'
+                  }
                 >
-                  <Radio className="w-4 h-4 text-primary" />
-                  <span>Buka di Saluran</span>
+                  <Radio className={currentApp.voiceOnly ? 'w-4 h-4' : 'w-4 h-4 text-primary'} />
+                  <span>{currentApp.voiceOnly ? 'Buka di Voice Channel' : 'Buka di Saluran'}</span>
                 </Button>
 
-                <Button
-                  size="default"
-                  variant="default"
-                  onClick={() => onLaunchStandalone(currentApp)}
-                  className="h-11 sm:h-10 px-5 sm:px-6 font-bold text-sm gap-2 cursor-pointer shadow-md transition-transform active:scale-95 justify-center shrink-0 w-full sm:w-auto"
-                  title="Mulai dan jalankan aktivitas ini"
-                >
-                  <Play className="w-4 h-4 fill-current shrink-0" />
-                  <span>Luncurkan</span>
-                </Button>
+                {!currentApp.voiceOnly && (
+                  <Button
+                    size="default"
+                    variant="default"
+                    onClick={() => onLaunchStandalone(currentApp)}
+                    className="h-11 sm:h-10 px-5 sm:px-6 font-bold text-sm gap-2 cursor-pointer shadow-md transition-transform active:scale-95 justify-center shrink-0 w-full sm:w-auto"
+                    title="Mulai dan jalankan aktivitas ini"
+                  >
+                    <Play className="w-4 h-4 fill-current shrink-0" />
+                    <span>Luncurkan</span>
+                  </Button>
+                )}
               </div>
             </div>
           </div>

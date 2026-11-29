@@ -7,6 +7,7 @@ import { CalendarView, type CalendarEvent } from '@/features/calendar';
 import { AssignmentsView, type AssignmentItem } from '@/features/assignments';
 import { CallsView, type CallLogItem } from '@/features/calls';
 import { AppsView } from '@/features/apps';
+import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
 import { ColoniesView } from '@/features/colonies';
 import { ShopView } from '@/features/shop';
 import { QuestsView } from '@/features/quests';
@@ -168,6 +169,16 @@ export const ChatHomeViews: React.FC<ChatHomeViewsProps> = ({
     setActiveColonyId('anticeil');
     setActiveChannelId('');
     setHomeView?.('apps');
+
+    const isVoiceOnlyApp = ANTICEIL_APPS.some((a) => a.id === appId && a.voiceOnly);
+    if (isVoiceOnlyApp) {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('anticeil_launch_standalone', { detail: { appId } }),
+        );
+      }
+      return;
+    }
 
     setSelectedActivityAppId?.(appId);
     setIsActivityOpen?.(true);

@@ -24,6 +24,7 @@ export interface AppsActivityPopoverProps {
   activeAppId?: string | null;
   onStopActivity?: () => void;
   activeColony?: Colony | null;
+  isVoiceChannel?: boolean;
   trigger?: React.ReactNode;
   side?: 'top' | 'bottom' | 'left' | 'right';
   align?: 'start' | 'center' | 'end';
@@ -40,6 +41,7 @@ export function AppsActivityPopover({
   activeAppId,
   onStopActivity,
   activeColony,
+  isVoiceChannel = true,
   trigger,
   side = 'top',
   align = 'end',
@@ -67,16 +69,20 @@ export function AppsActivityPopover({
 
   const installedColonyApps = useMemo(() => activeColony?.installedApps || [], [activeColony?.installedApps]);
 
+  const availableApps = useMemo(() => {
+    return isVoiceChannel ? appList : appList.filter((app) => !app.voiceOnly);
+  }, [appList, isVoiceChannel]);
+
   const filteredApps = useMemo(() => {
-    if (!appsSearchQuery.trim()) return appList;
+    if (!appsSearchQuery.trim()) return availableApps;
     const q = appsSearchQuery.toLowerCase();
-    return appList.filter(
+    return availableApps.filter(
       (app) =>
         (app?.title || '').toLowerCase().includes(q) ||
         (app?.description || '').toLowerCase().includes(q) ||
         (app?.developer || '').toLowerCase().includes(q)
     );
-  }, [appList, appsSearchQuery]);
+  }, [availableApps, appsSearchQuery]);
 
   const filteredColonyApps = useMemo(() => {
     if (!installedColonyApps.length) return [];
@@ -154,7 +160,7 @@ export function AppsActivityPopover({
                   {t('Aktivitas Resmi Anticeil')}
                 </span>
                 <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
-                  {appList.map((app) => {
+                  {availableApps.map((app) => {
                     const AppIcon = resolveValidAppIcon(app);
                     const isActive = activeAppId === app.id;
                     return (

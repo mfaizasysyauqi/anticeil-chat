@@ -383,7 +383,14 @@ export function AppsView({
           appList.find((a) => a.id === targetId) ||
           ANTICEIL_APPS.find((a) => a.id === targetId) ||
           null;
-        if (app) setStandaloneApp(app);
+        if (app) {
+          if (app.voiceOnly) {
+            setSelectedAppForLaunch(app);
+            setIsLaunchDialogOpen(true);
+            return;
+          }
+          setStandaloneApp(app);
+        }
       }
     };
     window.addEventListener('anticeil_activity_close', handleClose);
@@ -573,6 +580,10 @@ export function AppsView({
       ? appList.find((a) => a.id === appOrId) || ANTICEIL_APPS.find((a) => a.id === appOrId) || null
       : appOrId;
     if (app) {
+      if (app.voiceOnly) {
+        handleOpenSendToChannel(app);
+        return;
+      }
       trackRecentApp(app.id);
       if (activeCallChannelId && socket) {
         socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
@@ -978,21 +989,23 @@ export function AppsView({
                       footer={
                         <>
                           <div className="flex items-center gap-1">
+                            {!app.voiceOnly && (
+                              <Button
+                                size="sm"
+                                onClick={() => handleLaunchStandalone(app)}
+                                className="h-7 px-2.5 text-[11px] font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1 cursor-pointer"
+                              >
+                                <Play className="w-3 h-3" />
+                                <span>{t('Uji Coba')}</span>
+                              </Button>
+                            )}
                             <Button
                               size="sm"
-                              onClick={() => handleLaunchStandalone(app)}
-                              className="h-7 px-2.5 text-[11px] font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1 cursor-pointer"
-                            >
-                              <Play className="w-3 h-3" />
-                              <span>{t('Uji Coba')}</span>
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
+                              variant={app.voiceOnly ? 'default' : 'outline'}
                               onClick={() => handleOpenSendToChannel(app)}
                               className="h-7 px-2.5 text-[11px] font-medium cursor-pointer"
                             >
-                              <span>{t('Kirim')}</span>
+                              <span>{app.voiceOnly ? t('Buka di Voice') : t('Kirim')}</span>
                             </Button>
                           </div>
 
