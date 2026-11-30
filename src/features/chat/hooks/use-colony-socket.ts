@@ -226,21 +226,36 @@ export function useColonySocket({
       }
     };
 
-    const handleFriendRemoved = ({ userId, friendId }: { userId?: string; friendId?: string }) => {
+    const handleFriendRemoved = ({
+      userId,
+      friendId,
+      userIds,
+      friendIds,
+    }: {
+      userId?: string;
+      friendId?: string;
+      userIds?: string[];
+      friendIds?: string[];
+    }) => {
       const myId = currentUser?.id ? String(currentUser.id) : '';
       if (!myId || (!userId && !friendId)) return;
-      if (userId !== myId && friendId !== myId) return;
-      const peerId = userId === myId ? String(friendId || '') : String(userId || '');
+      const uList = Array.isArray(userIds) && userIds.length > 0 ? userIds.map(String) : userId ? [String(userId)] : [];
+      const fList = Array.isArray(friendIds) && friendIds.length > 0 ? friendIds.map(String) : friendId ? [String(friendId)] : [];
+      const isUserSide = uList.includes(myId);
+      const isFriendSide = fList.includes(myId);
+      if (!isUserSide && !isFriendSide) return;
+      const peerIds = isUserSide ? fList : uList;
+      const peerId = peerIds[0] || '';
       if (!peerId) return;
 
-      clearFriendCache(peerId, myId);
+      peerIds.forEach((pid) => clearFriendCache(pid, myId));
 
       setChannels((prev) => {
         const next = prev.filter(
           (c) =>
             !(
               c.category === 'DIRECT MESSAGES' &&
-              (c.dmUserId === peerId || c.id === `dm-${peerId}` || c.id.includes(`-${peerId}-`) || c.id.endsWith(`-${peerId}`))
+              peerIds.some((pid) => c.dmUserId === pid || c.id === `dm-${pid}` || c.id.includes(pid))
             ),
         );
         if (next.length !== prev.length) {
@@ -255,7 +270,7 @@ export function useColonySocket({
         let changed = false;
         const next = { ...prev };
         for (const key of Object.keys(next)) {
-          if (key === `dm-${peerId}` || key.includes(`-${peerId}-`) || key.endsWith(`-${peerId}`)) {
+          if (peerIds.some((pid) => key === `dm-${pid}` || key.includes(pid))) {
             delete next[key];
             changed = true;
           }
@@ -270,11 +285,13 @@ export function useColonySocket({
       });
 
       setActiveChannelId((curr) =>
-        curr && (curr === `dm-${peerId}` || curr.includes(`-${peerId}-`) || curr.endsWith(`-${peerId}`)) ? '' : curr,
+        curr && peerIds.some((pid) => curr === `dm-${pid}` || curr.includes(pid)) ? '' : curr,
       );
 
       if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('anticeil_friend_removed', { detail: { friendId: peerId } }));
+        peerIds.forEach((pid) => {
+          window.dispatchEvent(new CustomEvent('anticeil_friend_removed', { detail: { friendId: pid } }));
+        });
       }
     };
 

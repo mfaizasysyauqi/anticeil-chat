@@ -655,12 +655,13 @@ export function HomeChannelsSidebar({
                           className="w-48"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          {otherUserId && (
+                          {(member?.id || otherUserId) && (
                             <>
                               <DropdownMenuItem
                                 onClick={async () => {
+                                  const targetId = member?.id || otherUserId!;
                                   try {
-                                    await friendsApi.deleteFriend(otherUserId, currentUser?.id);
+                                    await friendsApi.deleteFriend(targetId, currentUser?.id);
                                     toast.success(t('Teman dihapus.'));
                                   } catch {
                                     toast.error(t('Gagal menghapus teman.'));
@@ -673,8 +674,9 @@ export function HomeChannelsSidebar({
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={async () => {
+                                  const targetId = member?.id || otherUserId!;
                                   try {
-                                    await friendsApi.blockUser(otherUserId);
+                                    await friendsApi.blockUser(targetId);
                                     toast.success(t('Pengguna berhasil diblokir'));
                                     onCloseDM?.(dm.id);
                                   } catch {
@@ -693,7 +695,7 @@ export function HomeChannelsSidebar({
                             onClick={() =>
                               setClearTargetDm({
                                 id: dm.id,
-                                peerId: otherUserId,
+                                peerId: member?.id || otherUserId,
                                 name: member?.name || member?.username || dm.name || 'DM',
                               })
                             }
