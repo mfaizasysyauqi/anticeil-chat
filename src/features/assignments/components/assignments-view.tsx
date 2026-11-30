@@ -213,8 +213,15 @@ export function AssignmentsView({
             })}
           </div>
 
-        {/* Hub Filter & Search (Server Filter on Left, Search on Far Right) */}
+        {/* Search & Hub Filter (Search on Left, Colony Filter on Right) */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <ResponsiveSearchBar
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Cari tugas..."
+            inputWidth="w-32 sm:w-40 md:w-48"
+          />
+
           <Select
             value={selectedColonyFilter}
             onValueChange={setSelectedColonyFilter}
@@ -234,13 +241,6 @@ export function AssignmentsView({
               ))}
             </SelectContent>
           </Select>
-
-          <ResponsiveSearchBar
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder="Cari tugas..."
-            inputWidth="w-32 sm:w-40 md:w-48"
-          />
         </div>
       </div>
 
