@@ -43,7 +43,7 @@ function SelectTrigger({
       type={type}
       data-slot="select-trigger"
       className={cn(
-        'group flex w-full items-center justify-between gap-2 rounded-lg border border-border/80 bg-muted/40 hover:bg-muted/70 font-medium text-foreground transition-all cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary disabled:cursor-not-allowed disabled:opacity-50 select-none [&>span]:line-clamp-1',
+        'group flex w-full items-center justify-between gap-2 rounded-md border border-border/80 bg-muted/40 hover:bg-muted/70 font-medium text-foreground transition-all cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary disabled:cursor-not-allowed disabled:opacity-50 select-none [&>span]:line-clamp-1',
         sizeClasses[size],
         className
       )}
