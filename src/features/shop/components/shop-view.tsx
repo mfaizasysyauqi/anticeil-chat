@@ -8,6 +8,8 @@ import {
   Store,
   Coins,
   Gem,
+  Droplet,
+  Target,
   Droplets,
   Check,
   Flame,
@@ -526,7 +528,7 @@ export function ShopView({
                     )}
                   >
                     <div className="flex items-center gap-1.5">
-                      <span>💧</span>
+                      <Droplet className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                       <span>{t('Dew Shop')}</span>
                     </div>
                   </DropdownMenuItem>
@@ -616,7 +618,7 @@ export function ShopView({
                 title={t('Lihat & Tambah Saldo Dew')}
               >
                 <div className="flex items-center gap-1.5 text-cyan-400">
-                  <span className="text-xs">💧</span>
+                  <Droplet className="w-3.5 h-3.5 shrink-0" />
                   <span>{(balance?.dew ?? balance?.orbs ?? 0).toLocaleString()}</span>
                 </div>
               </button>
@@ -627,7 +629,10 @@ export function ShopView({
               </DropdownMenuLabel>
               <div className="p-2.5 rounded-lg bg-muted/40 border border-border text-xs">
                 <div className="flex justify-between items-center font-bold">
-                  <span className="text-cyan-400 flex items-center gap-1">💧 Saldo Dew:</span>
+                  <span className="text-cyan-400 flex items-center gap-1.5">
+                    <Droplet className="w-3.5 h-3.5 shrink-0" />
+                    <span>{t('Saldo Dew:')}</span>
+                  </span>
                   <span>{(balance?.dew ?? balance?.orbs ?? 0).toLocaleString()}</span>
                 </div>
               </div>
@@ -646,7 +651,7 @@ export function ShopView({
                 className="text-xs cursor-pointer text-cyan-400 font-bold flex items-center justify-between"
               >
                 <span>{t('Dapatkan Dew dari Quests')}</span>
-                <span>🎯</span>
+                <Target className="w-3.5 h-3.5 shrink-0" />
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

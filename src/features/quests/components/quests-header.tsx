@@ -1,5 +1,5 @@
 import React from 'react';
-import { Compass, Menu, Plus } from 'lucide-react';
+import { Compass, Menu, Plus, Droplet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { TopBarTabButton } from '@/components/ui/top-bar-tab-button';
@@ -93,7 +93,7 @@ export function QuestsHeader({
           className="h-7 px-2 sm:px-2.5 rounded-md bg-muted/40 border border-border flex items-center gap-1 sm:gap-1.5 text-xs font-bold text-cyan-400 select-none shrink-0"
           title={t('Dew adalah mata uang F2P eksklusif yang hanya bisa didapatkan dari Quest!')}
         >
-          <span className="text-xs">💧</span>
+          <Droplet className="w-3.5 h-3.5 shrink-0" />
           <span>{dewBalance.toLocaleString()}</span>
         </div>
 

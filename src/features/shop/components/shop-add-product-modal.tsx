@@ -7,6 +7,7 @@ import {
   Loader2,
   Check,
   Sparkles,
+  Droplet,
 } from 'lucide-react';
 import { MediumDialog } from '@/components/ui/medium-dialog';
 import { Button } from '@/components/ui/button';
@@ -138,7 +139,8 @@ export function ShopAddProductModal({
           <div className="flex items-center justify-between p-2.5 rounded-lg border border-border/80 bg-muted/20">
             <div className="space-y-0.5 pr-2">
               <label className="text-xs font-semibold text-foreground flex items-center gap-1.5 cursor-pointer">
-                <span>💧 {t('Bisa Dibeli dengan Dew')}</span>
+                <Droplet className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                <span>{t('Bisa Dibeli dengan Dew')}</span>
               </label>
               <p className="text-[11px] text-muted-foreground">
                 {newProductForm.allowDew

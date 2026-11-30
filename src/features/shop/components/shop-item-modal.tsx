@@ -6,6 +6,7 @@ import {
   Loader2,
   Pencil,
   Trash2,
+  Droplet,
 } from 'lucide-react';
 import { MediumDialog } from '@/components/ui/medium-dialog';
 import { Button } from '@/components/ui/button';
@@ -206,7 +207,7 @@ export function ShopItemModal({
             <div className="space-y-0.5 text-right min-w-0">
               <div className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">{t('Harga Dew')}</div>
               <div className="text-xs sm:text-sm font-bold text-cyan-400 flex items-center justify-end gap-1 truncate">
-                <span>💧</span>
+                <Droplet className="w-3.5 h-3.5 shrink-0" />
                 <span>{item.priceDew ?? item.priceOrbs ?? 0} Dew</span>
               </div>
             </div>
@@ -250,7 +251,7 @@ export function ShopItemModal({
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
                       <>
-                        <span>💧</span>
+                        <Droplet className="w-3.5 h-3.5 shrink-0" />
                         <span className="truncate">{t('Beli')} ({item.priceDew ?? item.priceOrbs ?? 0} Dew)</span>
                       </>
                     )}

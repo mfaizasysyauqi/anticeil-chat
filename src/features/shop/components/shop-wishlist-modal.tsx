@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart, X } from 'lucide-react';
+import { Heart, X, Droplet } from 'lucide-react';
 import { ShopEmptyState } from './shop-empty-state';
 import { MediumDialog } from '@/components/ui/medium-dialog';
 import { useTranslation } from '@/core/i18n';
@@ -92,7 +92,10 @@ export function ShopWishlistModal({
             <div className="flex items-center gap-2.5 shrink-0">
               <div className="text-right">
                 <div className="text-xs font-bold text-foreground">IDR {(item.priceIdr ?? 0).toLocaleString('id-ID')}</div>
-                <div className="text-[10px] text-cyan-400 font-bold">💧 {item.priceDew ?? item.priceOrbs ?? 0} Dew</div>
+                <div className="text-[10px] text-cyan-400 font-bold flex items-center justify-end gap-1">
+                  <Droplet className="w-3 h-3 shrink-0" />
+                  <span>{item.priceDew ?? item.priceOrbs ?? 0} Dew</span>
+                </div>
               </div>
               <button
                 type="button"

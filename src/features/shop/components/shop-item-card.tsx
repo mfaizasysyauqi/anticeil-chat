@@ -5,6 +5,7 @@ import {
   Trash2,
   Check,
   User,
+  Droplet,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AvatarDecorationRenderer } from '@/features/profile/components/avatar-decoration-renderer';
@@ -301,7 +302,7 @@ export function ShopItemCard({
             </div>
             {item.allowDew !== false && (item.priceDew ?? item.priceOrbs ?? 0) > 0 ? (
               <div className="flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold text-cyan-400">
-                <span>💧</span>
+                <Droplet className="w-3 h-3 shrink-0" />
                 <span>{item.priceDew ?? item.priceOrbs ?? 0} Dew</span>
               </div>
             ) : (

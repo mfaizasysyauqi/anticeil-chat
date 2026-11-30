@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check } from 'lucide-react';
+import { Check, Droplet } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import {
@@ -101,7 +101,7 @@ export function ShopFilterContent({
             </div>
             <span className="truncate flex items-center gap-1.5">
               <span>{t('Dew Eligible')}</span>
-              <span className="text-[11px]">💧</span>
+              <Droplet className="w-3 h-3 text-cyan-400 shrink-0" />
             </span>
           </button>
 
