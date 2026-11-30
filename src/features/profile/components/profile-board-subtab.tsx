@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { FormDropdown } from '@/components/ui/form-dropdown';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import type { Colony } from '@/chat/chat-types';
@@ -186,7 +187,7 @@ export function ProfileBoardSubtab({
   const handleDeleteFeaturedColony = () => {
     const updated: UserProfileWidgets = { ...profileWidgets, featuredColony: null };
     persistWidgets(updated);
-    toast.info(t('Widget Komunitas Unggulan dihapus'));
+    toast.info(t('Widget Colony Unggulan dihapus'));
   };
 
   return (
@@ -321,15 +322,9 @@ export function ProfileBoardSubtab({
               </span>
             </div>
 
-            {/* Suggestion 4: Komunitas Unggulan */}
+            {/* Suggestion 4: Colony Unggulan */}
             <div
-              onClick={() => {
-                if (userColoniesList.length > 0) {
-                  handleSelectFeaturedColony(userColoniesList[0]);
-                } else {
-                  setActiveWidgetCreator('colony');
-                }
-              }}
+              onClick={() => setActiveWidgetCreator('colony')}
               className="h-20 rounded-xl border border-border/70 bg-secondary/30 hover:bg-secondary/60 p-3 flex flex-col justify-between hover:border-sidebar-primary/60 cursor-pointer group shadow-2xs transition-all"
             >
               <div className="flex items-center justify-between">
@@ -339,7 +334,7 @@ export function ProfileBoardSubtab({
                 <Plus className="w-3.5 h-3.5 text-muted-foreground group-hover:text-sidebar-primary" />
               </div>
               <span className="text-xs font-semibold text-foreground">
-                {t('Komunitas Unggulan')}
+                {t('Colony Unggulan')}
               </span>
             </div>
           </div>
@@ -496,59 +491,41 @@ export function ProfileBoardSubtab({
       )}
 
       {/* Inline Creator: Featured Colony */}
-      {activeWidgetCreator === 'colony' && !profileWidgets.featuredColony && (
-        <div className="p-4 rounded-xl border border-sidebar-primary/40 bg-card space-y-3 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-              <Shield className="w-3.5 h-3.5 text-sidebar-primary" />
-              {t('Pilih Komunitas Unggulan')}
-            </span>
-            <X
-              className="w-4 h-4 cursor-pointer text-muted-foreground hover:text-foreground"
-              onClick={() => setActiveWidgetCreator(null)}
-            />
-          </div>
-          {userColoniesList.length > 0 ? (
-            <div className="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar pr-1">
-              {userColoniesList.map((col) => (
-                <div
-                  key={col.id}
-                  onClick={() => handleSelectFeaturedColony(col)}
-                  className="p-2.5 rounded-lg border border-border/70 hover:border-sidebar-primary bg-secondary/30 hover:bg-secondary/60 flex items-center justify-between cursor-pointer transition-colors"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="size-7 rounded-lg bg-sidebar-primary/20 flex items-center justify-center font-bold text-xs text-sidebar-primary overflow-hidden">
-                      {col.iconUrl ? (
-                        <img
-                          src={col.iconUrl}
-                          alt={col.name}
-                          className="size-full object-cover"
-                        />
-                      ) : (
-                        (col.name || 'C').slice(0, 2).toUpperCase()
-                      )}
-                    </div>
-                    <span className="text-xs font-semibold text-foreground truncate">
-                      {col.name}
-                    </span>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="tealGhost"
-                    className="h-6 text-[11px] px-2"
-                  >
-                    {t('Pilih')}
-                  </Button>
-                </div>
-              ))}
+      {activeWidgetCreator === 'colony' && !profileWidgets.featuredColony && (() => {
+        const selectableColonies = userColoniesList.filter((c) => c.id !== 'anticeil');
+        return (
+          <div className="p-4 rounded-xl border border-sidebar-primary/40 bg-card space-y-3 shadow-xs">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                <Shield className="w-3.5 h-3.5 text-sidebar-primary" />
+                {t('Pilih Colony Unggulan')}
+              </span>
+              <X
+                className="w-4 h-4 cursor-pointer text-muted-foreground hover:text-foreground"
+                onClick={() => setActiveWidgetCreator(null)}
+              />
             </div>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              {t('Anda belum bergabung dengan komunitas apapun.')}
-            </p>
-          )}
-        </div>
-      )}
+            {selectableColonies.length > 0 ? (
+              <FormDropdown
+                size="sm"
+                placeholder={t('Pilih colony untuk ditampilkan...')}
+                options={selectableColonies.map((col) => ({
+                  value: col.id,
+                  label: col.name,
+                }))}
+                onValueChange={(colonyId) => {
+                  const found = selectableColonies.find((c) => c.id === colonyId);
+                  if (found) handleSelectFeaturedColony(found);
+                }}
+              />
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                {t('Anda belum bergabung dengan colony apapun.')}
+              </p>
+            )}
+          </div>
+        );
+      })()}
 
       {/* WIDGET 1: Custom Note Card (Active) */}
       {profileWidgets.customNote && (
@@ -762,13 +739,28 @@ export function ProfileBoardSubtab({
                   <Shield className="w-4 h-4" />
                 )}
               </div>
-              <div>
+              <div className="min-w-0 flex-1 space-y-1">
                 <div className="text-[10px] text-muted-foreground uppercase font-semibold">
-                  {t('Komunitas Unggulan')}
+                  {t('Colony Unggulan')}
                 </div>
-                <div className="text-xs font-bold text-foreground">
-                  {profileWidgets.featuredColony.colonyName}
-                </div>
+                {userColoniesList.filter((c) => c.id !== 'anticeil').length > 0 ? (
+                  <FormDropdown
+                    size="xs"
+                    value={profileWidgets.featuredColony.colonyId}
+                    options={userColoniesList
+                      .filter((c) => c.id !== 'anticeil')
+                      .map((col) => ({ value: col.id, label: col.name }))}
+                    onValueChange={(colonyId) => {
+                      const found = userColoniesList.find((c) => c.id === colonyId);
+                      if (found) handleSelectFeaturedColony(found);
+                    }}
+                    triggerClassName="max-w-[200px]"
+                  />
+                ) : (
+                  <div className="text-xs font-bold text-foreground">
+                    {profileWidgets.featuredColony.colonyName}
+                  </div>
+                )}
               </div>
             </div>
             <Button
