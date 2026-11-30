@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Search,
   Users,
@@ -13,9 +13,31 @@ import {
   Radio,
   X,
   PanelLeftClose,
+  MoreHorizontal,
+  UserMinus,
+  ShieldBan,
+  Trash2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { toast } from 'sonner';
+import { api } from '@/lib/api';
+import { friendsApi } from '@/features/friends/api/friends-api';
 import { cn } from '@/lib/utils';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import type { ColonyChannel, ColonyMember } from '@/chat/chat-types';
@@ -72,6 +94,30 @@ export function HomeChannelsSidebar({
   onToggleCollapseSidebar,
   t,
 }: HomeChannelsSidebarProps) {
+  const [clearTargetDm, setClearTargetDm] = useState<{ id: string; peerId?: string | null; name: string } | null>(null);
+  const [isClearingDm, setIsClearingDm] = useState(false);
+
+  const handleConfirmClearDm = async () => {
+    if (!clearTargetDm) return;
+    setIsClearingDm(true);
+    try {
+      const qs = clearTargetDm.peerId ? `?peerId=${encodeURIComponent(clearTargetDm.peerId)}` : '';
+      const res: any = await api.delete(`/v1/colony/channels/${encodeURIComponent(clearTargetDm.id)}/messages${qs}`);
+      const candidateIds =
+        Array.isArray(res?.clearedIds) && res.clearedIds.length > 0 ? res.clearedIds : [clearTargetDm.id];
+      window.dispatchEvent(
+        new CustomEvent('anticeil_dm_history_cleared', {
+          detail: { channelId: clearTargetDm.id, candidateIds },
+        }),
+      );
+      setClearTargetDm(null);
+      toast.success(t('Riwayat DM berhasil dihapus.'));
+    } catch {
+      toast.error(t('Gagal menghapus riwayat DM'));
+    } finally {
+      setIsClearingDm(false);
+    }
+  };
   const msgReqBadge = formatSidebarBadge(messageRequestsCount);
   const friendReqBadge = formatSidebarBadge(friendRequests?.length);
   return (
@@ -578,18 +624,95 @@ export function HomeChannelsSidebar({
                         {activeCallCounts[dm.id]}
                       </span>
                     ) : null}
-                    {onCloseDM && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onCloseDM(dm.id);
-                        }}
-                        className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-sidebar hover:text-foreground text-muted-foreground/60 transition-opacity shrink-0"
-                        title={isGroup ? t('Tinggalkan Grup') : t('Tutup Percakapan')}
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
+                    {isGroup ? (
+                      onCloseDM && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onCloseDM(dm.id);
+                          }}
+                          className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-sidebar hover:text-foreground text-muted-foreground/60 transition-opacity shrink-0"
+                          title={t('Tinggalkan Grup')}
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )
+                    ) : (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            onClick={(e) => e.stopPropagation()}
+                            className="opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100 p-0.5 rounded hover:bg-sidebar hover:text-foreground text-muted-foreground/60 transition-opacity shrink-0 cursor-pointer"
+                            title={t('Menu Aksi')}
+                          >
+                            <MoreHorizontal className="w-3.5 h-3.5" />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                          align="end"
+                          className="w-48"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {otherUserId && (
+                            <>
+                              <DropdownMenuItem
+                                onClick={async () => {
+                                  try {
+                                    await friendsApi.deleteFriend(otherUserId, currentUser?.id);
+                                    toast.success(t('Teman dihapus.'));
+                                  } catch {
+                                    toast.error(t('Gagal menghapus teman.'));
+                                  }
+                                }}
+                                className="gap-2 text-xs cursor-pointer"
+                              >
+                                <UserMinus className="w-3.5 h-3.5" />
+                                <span>{t('Remove Friend')}</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={async () => {
+                                  try {
+                                    await friendsApi.blockUser(otherUserId);
+                                    toast.success(t('Pengguna berhasil diblokir'));
+                                    onCloseDM?.(dm.id);
+                                  } catch {
+                                    toast.error(t('Gagal memblokir pengguna'));
+                                  }
+                                }}
+                                className="gap-2 text-xs cursor-pointer"
+                              >
+                                <ShieldBan className="w-3.5 h-3.5" />
+                                <span>{t('Block')}</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                            </>
+                          )}
+                          <DropdownMenuItem
+                            onClick={() =>
+                              setClearTargetDm({
+                                id: dm.id,
+                                peerId: otherUserId,
+                                name: member?.name || member?.username || dm.name || 'DM',
+                              })
+                            }
+                            className="gap-2 text-xs text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>{t('Hapus Riwayat DM')}</span>
+                          </DropdownMenuItem>
+                          {onCloseDM && (
+                            <DropdownMenuItem
+                              onClick={() => onCloseDM(dm.id)}
+                              className="gap-2 text-xs cursor-pointer"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                              <span>{t('Tutup Percakapan')}</span>
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     )}
                   </div>
                 );
@@ -598,6 +721,42 @@ export function HomeChannelsSidebar({
           );
         })()}
       </div>
+
+      <Dialog open={Boolean(clearTargetDm)} onOpenChange={(open) => !open && setClearTargetDm(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-base font-bold flex items-center gap-2 text-destructive">
+              <Trash2 className="w-4 h-4" />
+              <span>{t('Hapus Riwayat DM')}</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground leading-relaxed pt-1">
+              {t('Seluruh riwayat pesan di percakapan ini akan dihapus untuk Anda dan cache lokal dibersihkan. Lawan bicara tetap dapat melihat riwayatnya kecuali mereka juga menghapusnya.')}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 pt-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={isClearingDm}
+              onClick={() => setClearTargetDm(null)}
+              className="text-xs cursor-pointer"
+            >
+              {t('Batal')}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={isClearingDm}
+              onClick={handleConfirmClearDm}
+              className="text-xs font-semibold cursor-pointer"
+            >
+              {isClearingDm ? t('Menghapus...') : t('Hapus Riwayat')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
