@@ -322,16 +322,17 @@ export function DmUserProfileSidebar({
           {/* Bottom Row: Name + Username on Left, Avatar on Right */}
           <div className="relative z-10 flex items-end justify-between gap-3 pt-4">
             <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="flex items-baseline gap-1.5 flex-wrap">
+              <div className="flex items-baseline gap-1.5 min-w-0">
                 <DisplayNameText
                   as="h2"
                   name={displayName}
                   userId={userId}
                   displayNameStyle={profileData?.displayNameStyle || (dbUser as any)?.displayNameStyle || (member as any)?.displayNameStyle}
-                  className="text-base font-black text-white leading-snug tracking-tight break-words drop-shadow-xs"
+                  className="text-base font-black text-white leading-snug tracking-tight truncate min-w-0 drop-shadow-xs"
+                  title={displayName}
                 />
                 {profileData?.pronouns && (
-                  <span className="text-[11px] text-white/75 font-medium">
+                  <span className="text-[11px] text-white/75 font-medium shrink-0">
                     • {profileData.pronouns}
                   </span>
                 )}
