@@ -310,28 +310,13 @@ export function DmUserProfileSidebar({
       <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
         {/* Popup-Style Banner: Left Fullname & Username, Right Avatar */}
         <div
-          className="min-h-[128px] w-full bg-cover bg-center relative shrink-0 overflow-hidden transition-colors flex flex-col justify-between p-4 pb-5"
+          className="min-h-[128px] w-full bg-cover bg-center relative shrink-0 overflow-hidden transition-colors flex flex-col justify-end p-4 pb-5"
           style={{
             backgroundColor: profileData?.bannerUrl ? undefined : (profileData?.bannerColor || 'var(--card)'),
             backgroundImage: profileData?.bannerUrl ? `url(${profileData.bannerUrl})` : undefined,
           }}
         >
           <div className="absolute inset-0 bg-gradient-to-t from-sidebar via-sidebar/70 via-40% to-black/15 pointer-events-none" />
-
-          {/* Top-Left: Role Badge */}
-          <div className="relative z-10 flex items-center justify-between">
-            {role === 'owner' || role === 'admin' ? (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sidebar-primary/20 border border-sidebar-primary/40 text-sidebar-primary flex items-center gap-1 backdrop-blur-xs shadow-xs">
-                <ShieldCheck className="w-3 h-3" />
-                {role === 'owner' ? t('Pemilik') : t('Admin')}
-              </span>
-            ) : (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/45 border border-white/15 text-white/90 flex items-center gap-1 backdrop-blur-xs shadow-xs">
-                <Sparkles className="w-3 h-3 text-sidebar-primary" />
-                {t('Anggota')}
-              </span>
-            )}
-          </div>
 
           {/* Bottom Row: Name + Username on Left, Avatar on Right */}
           <div className="relative z-10 flex items-end justify-between gap-3 pt-4">
