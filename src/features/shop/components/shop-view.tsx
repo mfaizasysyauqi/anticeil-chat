@@ -158,6 +158,7 @@ export function ShopView({
     setActiveModalItem,
     isPurchasing,
     isEquipping,
+    appShops,
     isWishlistDrawerOpen,
     setIsWishlistDrawerOpen,
     isAddProductOpen,
@@ -356,7 +357,7 @@ export function ShopView({
                 <DropdownMenuLabel className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-2 py-1">
                   {t('Aplikasi & Aktivitas Anticeil')}
                 </DropdownMenuLabel>
-                {APP_SHOPS_ITEMS.map((app) => (
+                {appShops.map((app) => (
                   <DropdownMenuItem
                     key={app.id}
                     onClick={() => {
@@ -562,7 +563,7 @@ export function ShopView({
                         <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-2 py-1">
                           {t('Aplikasi & Aktivitas Anticeil')}
                         </div>
-                        {APP_SHOPS_ITEMS.map((app) => (
+                        {appShops.map((app) => (
                           <DropdownMenuItem
                             key={app.id}
                             onClick={() => {

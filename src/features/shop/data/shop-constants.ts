@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-  Palette,
-  Crown,
-  ScreenShare,
-} from 'lucide-react';
-import { YouTubeIcon, TradingViewIcon } from '@/features/voice/data/voice-activities';
-import { AnticeilLogo } from '@/components/ui/anticeil-logo';
+import { ANTICEIL_APPS, type VoiceAppDefinition } from '@/features/voice/data/voice-activities';
 
 // Discord-style 1:1 Filter Definitions
 export const ITEM_TYPE_OPTIONS = [
@@ -44,60 +38,80 @@ export const THEME_OPTIONS = [
   { id: 'dark_moody', label: 'Dark & Moody', icon: '🥀', keywords: ['dark', 'moody', 'void', 'obsidian', 'night', 'shadow', 'gothic'] },
 ];
 
-// Discord-style App Shops dropdown items (Anticeil Native Ecosystem)
-export const APP_SHOPS_ITEMS = [
-  {
-    id: 'app_watch_together',
-    name: 'YouTube Watch Together',
-    icon: YouTubeIcon,
+export interface AppShopEntry {
+  id: string;
+  name: string;
+  icon: React.ElementType;
+  tag: string;
+  tagColor: string;
+  iconBg: string;
+  query: string;
+}
+
+const CATEGORY_TAG_META: Record<string, { tag: string; tagColor: string }> = {
+  game: { tag: 'Game', tagColor: 'bg-amber-500/15 text-amber-400 border-amber-500/25' },
+  entertainment: { tag: 'Hiburan', tagColor: 'bg-red-500/15 text-red-400 border-red-500/25' },
+  productivity: { tag: 'Produktivitas', tagColor: 'bg-sky-500/15 text-sky-400 border-sky-500/25' },
+  dev: { tag: 'Dev', tagColor: 'bg-violet-500/15 text-violet-400 border-violet-500/25' },
+};
+
+const APP_TAG_OVERRIDES: Record<string, { tag: string; tagColor: string; iconBg?: string; query?: string }> = {
+  'watch-together': {
     tag: 'Video',
     tagColor: 'bg-red-500/15 text-red-400 border-red-500/25',
     iconBg: 'bg-red-500/10 border-red-500/20 text-[#ff0000]',
     query: 'watch',
   },
-  {
-    id: 'app_jamspace',
-    name: 'Jamspace Whiteboard',
-    icon: Palette,
+  whiteboard: {
     tag: 'Board',
     tagColor: 'bg-blue-500/15 text-blue-400 border-blue-500/25',
     iconBg: 'bg-blue-500/10 border-blue-500/20 text-blue-400',
     query: 'whiteboard',
   },
-  {
-    id: 'app_tradingview',
-    name: 'TradingView Charts',
-    icon: TradingViewIcon,
+  tradingview: {
     tag: 'Charts',
     tagColor: 'bg-sky-500/15 text-sky-400 border-sky-500/25',
     iconBg: 'bg-[#1e222d] border-sky-500/30 text-[#2962ff]',
-    query: 'tradingview',
   },
-  {
-    id: 'app_chess',
-    name: 'Anticeil Chess',
-    icon: Crown,
+  chess: {
     tag: 'Game',
     tagColor: 'bg-amber-500/15 text-amber-400 border-amber-500/25',
     iconBg: 'bg-amber-500/10 border-amber-500/20 text-amber-400',
-    query: 'chess',
   },
-  {
-    id: 'app_screenshare',
-    name: 'Share Screen',
-    icon: ScreenShare,
+  screenshare: {
     tag: 'Utilitas',
     tagColor: 'bg-violet-500/15 text-violet-400 border-violet-500/25',
     iconBg: 'bg-violet-500/10 border-violet-500/20 text-violet-400',
-    query: 'screenshare',
   },
-  {
-    id: 'app_anticeil_flow',
-    name: 'Anticeil Flow',
-    icon: AnticeilLogo,
+  'anticeil-flow': {
     tag: 'Official',
     tagColor: 'bg-primary/15 text-primary border-primary/25',
     iconBg: 'bg-primary/10 border-primary/20 text-primary',
     query: 'flow',
   },
-];
+};
+
+export function mapAppsToShopItems(apps: VoiceAppDefinition[]): AppShopEntry[] {
+  return apps.map((app) => {
+    const override = APP_TAG_OVERRIDES[app.id];
+    const catMeta = CATEGORY_TAG_META[app.category] || CATEGORY_TAG_META.productivity;
+    const badgeTag = app.badge === 'AI' ? 'AI' : override?.tag || catMeta.tag;
+    const badgeColor =
+      app.badge === 'AI'
+        ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
+        : override?.tagColor || catMeta.tagColor;
+
+    return {
+      id: app.id,
+      name: app.title,
+      icon: app.icon,
+      tag: badgeTag,
+      tagColor: badgeColor,
+      iconBg: override?.iconBg || `${app.iconBg || 'bg-primary/10'} ${app.iconColor || 'text-primary'} border-border/60`,
+      query: override?.query || app.title.toLowerCase(),
+    };
+  });
+}
+
+// Automatically derived from ANTICEIL_APPS (synced with Applications directory)
+export const APP_SHOPS_ITEMS: AppShopEntry[] = mapAppsToShopItems(ANTICEIL_APPS);

@@ -5,7 +5,8 @@ import { uploadMediaToR2 } from '@/lib/upload';
 import { api } from '@/lib/api';
 import { loadMidtransSnap } from '@/features/billing/api/subscriptions-api';
 import { shopApi, type ShopItem, type ShopCollection, type ShopBalance } from '../api/shop-api';
-import { COLOR_OPTIONS, THEME_OPTIONS, APP_SHOPS_ITEMS } from '../data/shop-constants';
+import { COLOR_OPTIONS, THEME_OPTIONS, APP_SHOPS_ITEMS, mapAppsToShopItems, type AppShopEntry } from '../data/shop-constants';
+import { appsApi } from '@/features/apps/api/apps-api';
 
 export interface UseShopViewOptions {
   currentUser?: any;
@@ -118,6 +119,19 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
     (!showBrowse && (activeTab === 'browse' || activeTab === 'all'));
 
   const [items, setItems] = useState<ShopItem[]>([]);
+  const [appShops, setAppShops] = useState<AppShopEntry[]>(APP_SHOPS_ITEMS);
+
+  useEffect(() => {
+    let mounted = true;
+    appsApi.getApps().then((apps) => {
+      if (mounted && Array.isArray(apps) && apps.length > 0) {
+        setAppShops(mapAppsToShopItems(apps));
+      }
+    }).catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
   const [collections, setCollections] = useState<ShopCollection[]>([]);
   const [heroCollection, setHeroCollection] = useState<ShopCollection | null>(null);
   const [balance, setBalance] = useState<ShopBalance>({ dew: 0, currencyCode: 'IDR' });
@@ -333,7 +347,7 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
     } else if (activeTab === 'featured') {
       list = list.filter((i) => i.featured);
     } else if (activeTab === 'app_shops' && selectedApp) {
-      const targetApp = APP_SHOPS_ITEMS.find((a) => a.name === selectedApp);
+      const targetApp = appShops.find((a) => a.name === selectedApp);
       const q = (targetApp?.query || selectedApp).toLowerCase();
       list = list.filter(
         (i) =>
@@ -748,5 +762,6 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
     handleSaveProduct,
     handleDeleteProduct,
     handleOpenItemDetail,
+    appShops,
   };
 }
