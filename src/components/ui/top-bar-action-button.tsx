@@ -87,7 +87,7 @@ export const TopBarIconButton = React.forwardRef<HTMLButtonElement, TopBarIconBu
         variant={variant}
         size={size}
         className={cn(
-          'relative h-7 w-7 rounded-md border border-sidebar-border bg-muted/40 hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors cursor-pointer shrink-0 p-0 flex items-center justify-center',
+          'relative h-7 w-7 rounded-md border border-border bg-muted/40 hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors cursor-pointer shrink-0 p-0 flex items-center justify-center',
           active && 'border-primary/50 text-primary bg-primary/10 hover:bg-primary/20',
           className
         )}

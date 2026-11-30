@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Search, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { TopBarIconButton } from '@/components/ui/top-bar-action-button';
 import { cn } from '@/lib/utils';
 
 export interface ResponsiveSearchBarProps {
@@ -53,7 +54,7 @@ export function ResponsiveSearchBar({
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="h-7 pl-7 pr-7 text-xs bg-muted/40 border-sidebar-border hover:bg-muted/60 focus:bg-background transition-colors"
+          className="h-7 pl-7 pr-7 text-xs bg-muted/40 border-border hover:bg-muted/60 focus:bg-background transition-colors"
         />
         {value && (
           <button
@@ -70,25 +71,19 @@ export function ResponsiveSearchBar({
       {/* ── Mobile & Tablet View (< lg): Icon Button that toggles search overlay ── */}
       <div className="lg:hidden flex items-center">
         {!isMobileOpen ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
+          <TopBarIconButton
+            active={Boolean(value)}
             onClick={() => setIsMobileOpen(true)}
-            className={cn(
-              'h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-accent/50 relative cursor-pointer',
-              value && 'text-primary bg-primary/10 hover:bg-primary/20',
-            )}
             title={placeholder}
             aria-label={placeholder}
           >
-            <Search className="w-4 h-4" />
+            <Search className="w-3.5 h-3.5" />
             {value && (
-              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-primary" />
+              <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-primary" />
             )}
-          </Button>
+          </TopBarIconButton>
         ) : (
-          <div className="fixed inset-x-0 top-7 h-12 bg-background border-b border-sidebar-border z-50 flex items-center px-3.5 sm:px-4 md:px-5 gap-2 animate-in fade-in slide-in-from-top-1 duration-150 shadow-md">
+          <div className="fixed inset-x-0 top-7 h-12 bg-background border-b border-border z-50 flex items-center px-3.5 sm:px-4 md:px-5 gap-2 animate-in fade-in slide-in-from-top-1 duration-150 shadow-md">
             <Search className="w-4 h-4 text-muted-foreground shrink-0 ml-1" />
             <Input
               ref={inputRef}
@@ -97,7 +92,7 @@ export function ResponsiveSearchBar({
               onChange={(e) => onChange(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={placeholder}
-              className="h-8 text-xs bg-muted/50 border-input flex-1 focus-visible:ring-1 focus-visible:ring-primary"
+              className="h-8 text-xs bg-muted/50 border-border flex-1 focus-visible:ring-1 focus-visible:ring-primary"
             />
             {value && (
               <Button
@@ -111,17 +106,13 @@ export function ResponsiveSearchBar({
                 <X className="w-3.5 h-3.5" />
               </Button>
             )}
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
+            <TopBarIconButton
               onClick={() => setIsMobileOpen(false)}
-              className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80 cursor-pointer shrink-0"
               title="Tutup (ESC)"
               aria-label="Tutup"
             >
               <X className="w-4 h-4" />
-            </Button>
+            </TopBarIconButton>
           </div>
         )}
       </div>
