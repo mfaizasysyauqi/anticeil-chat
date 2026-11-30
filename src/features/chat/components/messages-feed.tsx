@@ -71,7 +71,7 @@ export interface MessagesFeedProps {
   onTogglePin: (messageId: string) => void;
   onReply?: (message: ColonyMessage) => void;
   onStartThread: (initialName: string, initialContent: string) => void;
-  onDeleteMessage: (messageId: string) => void;
+  onDeleteMessage: (messageId: string, scope?: 'me' | 'everyone') => void;
   onJoinActivity?: (appId: string, channelId?: string) => void;
   onJumpToMessage?: (messageId: string) => void;
   activeActivityAppId?: string | null;

@@ -15,7 +15,14 @@ import {
   Sparkles,
   Gamepad2,
   Bot,
+  EyeOff,
 } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from '@/components/ui/dropdown-menu';
 import { Link } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
@@ -43,7 +50,7 @@ export interface MessageItemProps {
   onTogglePin: (messageId: string) => void;
   onReply?: (message: ColonyMessage) => void;
   onStartThread: (initialName: string, initialContent: string) => void;
-  onDeleteMessage: (messageId: string) => void;
+  onDeleteMessage: (messageId: string, scope?: 'me' | 'everyone') => void;
   onJoinActivity?: (appId: string, channelId?: string) => void;
   onJumpToMessage?: (messageId: string) => void;
   activeActivityAppId?: string | null;
@@ -780,14 +787,44 @@ export function MessageItem({
 
                   <Separator orientation="vertical" className="h-4 mx-0.5" />
 
-                  {/* Delete Message button */}
-                  <button
-                    onClick={() => onDeleteMessage(msg.id)}
-                    className="p-1 hover:bg-red-500/10 text-muted-foreground hover:text-red-400 rounded transition-colors"
-                    title="Hapus Pesan"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  {/* Delete Message menu (Hapus untuk saya / Hapus untuk semua orang) */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        className="p-1 hover:bg-red-500/10 text-muted-foreground hover:text-red-400 rounded transition-colors cursor-pointer"
+                        title={t('Hapus Pesan')}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-48">
+                      <DropdownMenuItem
+                        onClick={() => onDeleteMessage(msg.id, 'me')}
+                        className="gap-2 text-xs cursor-pointer"
+                      >
+                        <EyeOff className="w-3.5 h-3.5" />
+                        <span>{t('Hapus untuk saya')}</span>
+                      </DropdownMenuItem>
+                      {(Boolean(
+                        currentUser &&
+                          ((currentUser.id && msg.senderId === currentUser.id) ||
+                            (currentUser.email &&
+                              msg.senderEmail &&
+                              msg.senderEmail.toLowerCase() === currentUser.email.toLowerCase())),
+                      ) ||
+                        currentUser?.role === 'owner' ||
+                        currentUser?.role === 'admin') && (
+                        <DropdownMenuItem
+                          onClick={() => onDeleteMessage(msg.id, 'everyone')}
+                          className="gap-2 text-xs text-red-400 focus:text-red-300 focus:bg-red-500/10 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>{t('Hapus untuk semua orang')}</span>
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               </div>
             </div>

@@ -91,9 +91,9 @@ export const messagesApi = {
     return fallbackMsg;
   },
 
-  async deleteMessage(messageId: string): Promise<{ success: boolean; id: string }> {
+  async deleteMessage(messageId: string, scope: 'me' | 'everyone' = 'everyone'): Promise<{ success: boolean; id: string }> {
     try {
-      await api.delete(`/v1/colony/messages/${messageId}`);
+      await api.delete(`/v1/colony/messages/${messageId}?scope=${scope}`);
     } catch {}
     const stored = loadStoredMessages();
     for (const chId in stored) {

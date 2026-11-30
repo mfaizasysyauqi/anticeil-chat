@@ -109,7 +109,10 @@ export function useColonySocket({
       });
     };
 
-    const handleMessageDeleted = ({ id, channelId }: { id: string; channelId?: string }) => {
+    const handleMessageDeleted = ({ id, channelId, deletedForUserId }: { id: string; channelId?: string; deletedForUserId?: string }) => {
+      if (deletedForUserId && currentUser?.id && String(deletedForUserId) !== String(currentUser.id)) {
+        return;
+      }
       setMessagesMap((prev) => {
         const ch = channelId || activeChannelId;
         const list = prev[ch] || [];

@@ -101,7 +101,7 @@ export interface ChatChannelViewProps {
   handleToggleReaction: (messageId: string, emoji: string) => void;
   setNewThreadName: (name: string) => void;
   setNewThreadInitialMsg: (msg: string) => void;
-  handleDeleteMessage: (messageId: string) => void;
+  handleDeleteMessage: (messageId: string, scope?: 'me' | 'everyone') => void;
   handleLaunchActivity: (appId: string, autoJoin?: boolean, channelId?: string, colonyId?: string) => void;
   messagesEndRef: React.RefObject<HTMLDivElement | null>;
   stagedAttachment: CommunityAttachment | null;

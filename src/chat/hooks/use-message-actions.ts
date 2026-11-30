@@ -845,7 +845,7 @@ export function useMessageActions({
   };
 
   // Delete message (Message CRUD)
-  const handleDeleteMessage = async (msgId: string) => {
+  const handleDeleteMessage = async (msgId: string, scope: 'me' | 'everyone' = 'everyone') => {
     if (!activeChannel) return;
     setMessagesMap((prev) => {
       const list = prev[activeChannel.id] || [];
@@ -855,7 +855,7 @@ export function useMessageActions({
       };
     });
     try {
-      await colonyApi.deleteMessage(msgId);
+      await colonyApi.deleteMessage(msgId, scope);
     } catch (err) {
       console.error('Failed to delete message', err);
     }
