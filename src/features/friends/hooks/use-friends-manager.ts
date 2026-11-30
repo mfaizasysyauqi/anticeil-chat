@@ -75,6 +75,11 @@ export function useFriendsManager({
 
   useEffect(() => {
     fetchFriendRequests();
+    const handleSocketSync = () => {
+      fetchFriendRequests();
+    };
+    window.addEventListener('anticeil_friends_socket_sync', handleSocketSync);
+    return () => window.removeEventListener('anticeil_friends_socket_sync', handleSocketSync);
   }, [fetchFriendRequests]);
 
   const allFriends = useMemo(() => {

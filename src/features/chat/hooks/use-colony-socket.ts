@@ -312,6 +312,24 @@ export function useColonySocket({
       clearDmKeysFromMessages(keys);
     };
 
+    const handleFriendRequestSocket = (payload: any) => {
+      const myId = currentUser?.id ? String(currentUser.id) : '';
+      if (!myId || !payload) return;
+      const involved = new Set<string>([
+        ...(payload.senderIds || []),
+        ...(payload.receiverIds || []),
+        ...(payload.userIds || []),
+        ...(payload.friendIds || []),
+        payload.senderId,
+        payload.receiverId,
+        payload.userId,
+        payload.friendId,
+      ].filter(Boolean).map(String));
+      if (involved.has(myId) && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_friends_socket_sync', { detail: payload }));
+      }
+    };
+
     socket.on('COMMUNITY_CALL_STATE', handleCallState);
     socket.on('COMMUNITY_CHAT_MESSAGE', handleIncomingMessage);
     socket.on('COMMUNITY_MESSAGE_DELETED', handleMessageDeleted);
@@ -322,6 +340,8 @@ export function useColonySocket({
     socket.on('COMMUNITY_COLONY_DELETED', handleColonyDeleted);
     socket.on('COMMUNITY_COLONY_DISCOVER_UPDATED', handleDiscoverColonyUpdated);
     socket.on('COMMUNITY_FRIEND_REMOVED', handleFriendRemoved);
+    socket.on('COMMUNITY_FRIEND_REQUEST_SENT', handleFriendRequestSocket);
+    socket.on('COMMUNITY_FRIEND_REQUEST_ACCEPTED', handleFriendRequestSocket);
     socket.on('COMMUNITY_DM_HISTORY_CLEARED', handleDmHistoryCleared);
     if (typeof window !== 'undefined') {
       window.addEventListener('anticeil_dm_history_cleared', handleLocalDmHistoryCleared);
@@ -338,6 +358,8 @@ export function useColonySocket({
       socket.off('COMMUNITY_COLONY_DELETED', handleColonyDeleted);
       socket.off('COMMUNITY_COLONY_DISCOVER_UPDATED', handleDiscoverColonyUpdated);
       socket.off('COMMUNITY_FRIEND_REMOVED', handleFriendRemoved);
+      socket.off('COMMUNITY_FRIEND_REQUEST_SENT', handleFriendRequestSocket);
+      socket.off('COMMUNITY_FRIEND_REQUEST_ACCEPTED', handleFriendRequestSocket);
       socket.off('COMMUNITY_DM_HISTORY_CLEARED', handleDmHistoryCleared);
       if (typeof window !== 'undefined') {
         window.removeEventListener('anticeil_dm_history_cleared', handleLocalDmHistoryCleared);
