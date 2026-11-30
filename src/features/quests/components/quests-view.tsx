@@ -808,6 +808,8 @@ export function QuestsView({
         dewBalance={balance?.dew ?? 0}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        isAdmin={isAdmin}
+        onCreateQuest={handleOpenCreateQuest}
       />
 
       {/* ── 2. Main Scrollable Body + Desktop Filter Sidebar ── */}
@@ -859,19 +861,6 @@ export function QuestsView({
                 activeCount={activeFilterCount}
                 onClick={() => setIsFilterDrawerOpen((prev) => !prev)}
               />
-
-              {/* Create Quest Button (Fullstack CRUD) - Placed at the far right after Filters */}
-              {isAdmin && (
-                <Button
-                  size="sm"
-                  onClick={handleOpenCreateQuest}
-                  className={cn(BUTTON_STYLES.TOOLBAR_ACTION, 'px-2 sm:px-3 h-7')}
-                  title={t('Tambah Quest Baru ke Database')}
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{t('Tambah Quest')}</span>
-                </Button>
-              )}
             </PageSectionHeader>
 
             {/* ── Featured Hero Quest Banner (Discord 1:1) ── */}

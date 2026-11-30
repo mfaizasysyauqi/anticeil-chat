@@ -1,8 +1,9 @@
 import React from 'react';
-import { Compass, Menu } from 'lucide-react';
+import { Compass, Menu, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { TopBarTabButton } from '@/components/ui/top-bar-tab-button';
+import { TopBarActionButton } from '@/components/ui/top-bar-action-button';
 import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { InboxPopover } from '@/features/inbox';
@@ -20,6 +21,8 @@ export interface QuestsHeaderProps {
   dewBalance?: number;
   searchQuery?: string;
   onSearchChange?: (q: string) => void;
+  isAdmin?: boolean;
+  onCreateQuest?: () => void;
 }
 
 /**
@@ -36,6 +39,8 @@ export function QuestsHeader({
   dewBalance = 0,
   searchQuery,
   onSearchChange,
+  isAdmin,
+  onCreateQuest,
 }: QuestsHeaderProps) {
   const { t } = useTranslation();
 
@@ -82,7 +87,7 @@ export function QuestsHeader({
         </TopBarTabButton>
       </div>
 
-      {/* Right: F2P Dew Balance Chip & Search Bar (Far Right) */}
+      {/* Right: F2P Dew Balance Chip, Tambah Misi, & Search Bar (Far Right) */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <div
           className="h-7 px-2 sm:px-2.5 rounded-[4px] bg-muted/40 border border-border/60 flex items-center gap-1 sm:gap-1.5 text-xs font-bold text-cyan-400 select-none shrink-0"
@@ -91,6 +96,17 @@ export function QuestsHeader({
           <span className="text-xs">💧</span>
           <span>{dewBalance.toLocaleString()}</span>
         </div>
+
+        {isAdmin && onCreateQuest && (
+          <TopBarActionButton
+            onClick={onCreateQuest}
+            icon={<Plus className="w-3.5 h-3.5 stroke-[2.5]" />}
+            label={t('Tambah Quest')}
+            iconOnlyTablet={true}
+            title={t('Tambah Quest Baru ke Database')}
+            aria-label={t('Tambah Quest')}
+          />
+        )}
 
         {onSearchChange !== undefined && (
           <ResponsiveSearchBar

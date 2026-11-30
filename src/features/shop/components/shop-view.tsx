@@ -35,7 +35,7 @@ import { Separator } from '@/components/ui/separator';
 import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
 import { FilterToggleButton } from '@/components/ui/filter-toggle-button';
 import { TopBarTabButton } from '@/components/ui/top-bar-tab-button';
-import { TopBarIconButton } from '@/components/ui/top-bar-action-button';
+import { TopBarActionButton, TopBarIconButton } from '@/components/ui/top-bar-action-button';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { InboxPopover } from '@/features/inbox';
 import { ShopEmptyState } from './shop-empty-state';
@@ -651,6 +651,17 @@ export function ShopView({
             </DropdownMenuContent>
           </DropdownMenu>
 
+          {isAdmin && (
+            <TopBarActionButton
+              onClick={handleOpenCreateProduct}
+              icon={<Plus className="w-3.5 h-3.5 stroke-[2.5]" />}
+              label={t('Tambah Item')}
+              iconOnlyTablet={true}
+              title={t('Tambah Produk Baru ke Database Shop')}
+              aria-label={t('Tambah Item')}
+            />
+          )}
+
           <ResponsiveSearchBar
             value={searchQuery}
             onChange={setSearchQuery}
@@ -691,19 +702,6 @@ export function ShopView({
               activeCount={activeFilterCount}
               onClick={() => setIsFilterDrawerOpen((prev) => !prev)}
             />
-
-            {/* Tambah Item button - to the right of filter button, matching Quests */}
-            {isAdmin && (
-              <Button
-                size="sm"
-                onClick={handleOpenCreateProduct}
-                className={cn(BUTTON_STYLES.TOOLBAR_ACTION, 'px-2 sm:px-3 h-7')}
-                title={t('Tambah Produk Baru ke Database Shop')}
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{t('Tambah Item')}</span>
-              </Button>
-            )}
           </PageSectionHeader>
         {/* ── Reusable Hero Banner (Matches AppsView YouTube Watch Together layout) ── */}
         {!searchQuery && (activeTab === 'all' || activeTab === 'featured') && heroCollection && items.length > 0 && (
