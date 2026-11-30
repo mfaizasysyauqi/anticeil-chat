@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { CommunityAvatar } from '@/chat/chat-avatar';
+import { ColonyAvatar } from '@/features/colonies/components/colony-icon';
 import { DisplayNameText } from './display-name-text';
 import { cn } from '@/lib/utils';
 import { TEXT_STYLES } from '@/lib/layout-constants';
@@ -559,9 +560,7 @@ export function UserProfileDialog({
                       className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-card/60 border border-border/40 text-[11px] text-foreground font-medium truncate max-w-[150px]"
                       title={c.name}
                     >
-                      <div className="size-4 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-[9px] shrink-0">
-                        {c.name.charAt(0).toUpperCase()}
-                      </div>
+                      <ColonyAvatar hub={c} size="xs" />
                       <span className="truncate">{c.name}</span>
                     </div>
                   ))}

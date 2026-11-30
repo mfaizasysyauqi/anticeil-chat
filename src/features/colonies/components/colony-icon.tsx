@@ -87,14 +87,19 @@ export function ColonyIcon({ hub, className, isActive }: ColonyIconProps) {
 
 export interface ColonyAvatarProps {
   hub: Colony;
-  size?: 'sm' | 'md';
+  size?: 'xs' | 'sm' | 'md';
   isActive?: boolean;
   className?: string;
 }
 
 export function ColonyAvatar({ hub, size = 'md', isActive = false, className }: ColonyAvatarProps) {
   const hasCustomIcon = Boolean(hub.iconUrl);
-  const sizeClass = size === 'sm' ? 'w-7 h-7 rounded-[10px]' : 'size-10 rounded-[14px]';
+  const sizeClass =
+    size === 'xs'
+      ? 'size-4 rounded-[5px]'
+      : size === 'sm'
+      ? 'w-7 h-7 rounded-[10px]'
+      : 'size-10 rounded-[14px]';
   return (
     <div
       className={cn(
@@ -108,7 +113,17 @@ export function ColonyAvatar({ hub, size = 'md', isActive = false, className }: 
         className,
       )}
     >
-      <ColonyIcon hub={hub} isActive={isActive} className={size === 'sm' ? 'rounded-[10px]' : undefined} />
+      <ColonyIcon
+        hub={hub}
+        isActive={isActive}
+        className={
+          size === 'xs'
+            ? 'rounded-[5px] text-[9px]'
+            : size === 'sm'
+            ? 'rounded-[10px]'
+            : undefined
+        }
+      />
     </div>
   );
 }
