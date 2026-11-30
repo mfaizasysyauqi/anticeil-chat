@@ -535,14 +535,7 @@ export function ColoniesView({
                       count={0}
                     />
                     <EmptyState
-                      media={
-                        <img
-                          src="/atlas-colony-empty.png"
-                          alt={t('Belum Bergabung dengan Colony')}
-                          className="h-36 sm:h-44 md:h-48 w-auto object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.45)] select-none pointer-events-none mb-1 animate-in fade-in zoom-in-95 duration-300"
-                          loading="lazy"
-                        />
-                      }
+                      icon={<Layers className="w-8 h-8 stroke-[1.8] text-primary/80" />}
                       title={t('Belum Bergabung dengan Colony')}
                       description={t(
                         'Anda belum memiliki atau bergabung dengan colony komunitas. Buat colony baru atau jelajahi komunitas publik yang tersedia!'
