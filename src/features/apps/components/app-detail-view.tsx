@@ -17,6 +17,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { TopBarIconButton } from '@/components/ui/top-bar-action-button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
@@ -290,11 +291,8 @@ export function AppDetailView({
 
         {/* Right: Actions + Close X */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <Button
-            size="icon-xs"
-            variant="ghost"
+          <TopBarIconButton
             onClick={handleShare}
-            className="h-7 w-7 rounded-md border border-sidebar-border bg-muted/40 hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             title={isCopied ? 'Tersalin!' : 'Bagikan'}
             aria-label="Bagikan"
           >
@@ -303,18 +301,13 @@ export function AppDetailView({
             ) : (
               <Share2 className="w-4 h-4" />
             )}
-          </Button>
+          </TopBarIconButton>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
-                size="icon-xs"
-                variant="ghost"
-                className="h-7 w-7 rounded-md border border-sidebar-border bg-muted/40 hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                title="Opsi lainnya"
-              >
+              <TopBarIconButton title="Opsi lainnya" aria-label="Opsi lainnya">
                 <MoreHorizontal className="w-4 h-4" />
-              </Button>
+              </TopBarIconButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
               {isAuthorizedAdmin && (
@@ -342,16 +335,13 @@ export function AppDetailView({
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
+          <TopBarIconButton
             onClick={onBack}
-            className="h-7 w-7 rounded-md border border-sidebar-border bg-muted/40 hover:bg-muted/60 text-muted-foreground hover:text-foreground cursor-pointer shrink-0 transition-colors"
             title="Tutup Detail"
+            aria-label="Tutup Detail"
           >
             <X className="w-4 h-4" />
-          </Button>
+          </TopBarIconButton>
         </div>
       </div>
 

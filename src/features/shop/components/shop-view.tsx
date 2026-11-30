@@ -35,6 +35,7 @@ import { Separator } from '@/components/ui/separator';
 import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
 import { FilterToggleButton } from '@/components/ui/filter-toggle-button';
 import { TopBarTabButton } from '@/components/ui/top-bar-tab-button';
+import { TopBarIconButton } from '@/components/ui/top-bar-action-button';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { InboxPopover } from '@/features/inbox';
 import { ShopEmptyState } from './shop-empty-state';
@@ -600,13 +601,10 @@ export function ShopView({
           />
 
           {/* Wishlist Button */}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
+          <TopBarIconButton
             onClick={() => setIsWishlistDrawerOpen(true)}
-            className="relative h-7 w-7 rounded-md border border-sidebar-border bg-muted/40 hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors cursor-pointer shrink-0"
             title={t('Wishlist Anda')}
+            aria-label={t('Wishlist Anda')}
           >
             <Heart className={cn('w-4 h-4', currentUser && wishlist.length > 0 && 'text-pink-500 fill-pink-500')} />
             {Boolean(currentUser && wishlist.length > 0) && (
@@ -614,7 +612,7 @@ export function ShopView({
                 {wishlist.length}
               </span>
             )}
-          </Button>
+          </TopBarIconButton>
 
           {/* Currency Pill with quick Top Up (Single Dew Currency) */}
           <DropdownMenu>

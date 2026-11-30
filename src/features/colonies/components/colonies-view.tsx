@@ -28,7 +28,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { TopBarActionButton } from '@/components/ui/top-bar-action-button';
+import { TopBarActionButton, TopBarIconButton } from '@/components/ui/top-bar-action-button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
@@ -425,16 +425,12 @@ export function ColoniesView({
 
           <Popover>
             <PopoverTrigger asChild>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="h-8 px-2.5 text-xs font-semibold gap-1.5 cursor-pointer shrink-0"
+              <TopBarIconButton
                 title={t('Gabung via Tautan atau Kode Undangan')}
+                aria-label={t('Gabung Kode')}
               >
                 <LinkIcon className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">{t('Gabung Kode')}</span>
-              </Button>
+              </TopBarIconButton>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-72 p-3 space-y-2.5">
               <div className="space-y-0.5">

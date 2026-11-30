@@ -60,3 +60,41 @@ export const TopBarActionButton = React.forwardRef<HTMLButtonElement, TopBarActi
 
 TopBarActionButton.displayName = 'TopBarActionButton';
 
+export interface TopBarIconButtonProps extends ButtonProps {
+  active?: boolean;
+}
+
+/**
+ * Reusable bordered icon-only button for page top bars.
+ * Matches ResponsiveSearchBar height (h-7), rounded-md, and sidebar-border styling.
+ */
+export const TopBarIconButton = React.forwardRef<HTMLButtonElement, TopBarIconButtonProps>(
+  (
+    {
+      className,
+      active = false,
+      type = 'button',
+      variant = 'ghost',
+      size = 'icon-xs',
+      ...props
+    },
+    ref
+  ) => {
+    return (
+      <Button
+        ref={ref}
+        type={type}
+        variant={variant}
+        size={size}
+        className={cn(
+          'relative h-7 w-7 rounded-md border border-sidebar-border bg-muted/40 hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors cursor-pointer shrink-0 p-0 flex items-center justify-center',
+          active && 'border-primary/50 text-primary bg-primary/10 hover:bg-primary/20',
+          className
+        )}
+        {...props}
+      />
+    );
+  }
+);
+TopBarIconButton.displayName = 'TopBarIconButton';
+

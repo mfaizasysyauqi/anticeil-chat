@@ -3,7 +3,7 @@ import { Users, MessageSquare, Menu, Plus } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
-import { TopBarActionButton } from '@/components/ui/top-bar-action-button';
+import { TopBarActionButton, TopBarIconButton } from '@/components/ui/top-bar-action-button';
 import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
 import { InboxPopover } from '@/features/inbox';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -128,14 +128,9 @@ export function FriendsHeader({
         {/* Start new DM */}
         <Tooltip delayDuration={150}>
           <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              onClick={onOpenDmSearch}
-              className="h-7 w-7 rounded-md border border-sidebar-border bg-muted/40 hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-            >
+            <TopBarIconButton onClick={onOpenDmSearch} aria-label={t('Mulai DM Baru')}>
               <MessageSquare className="w-4 h-4" />
-            </Button>
+            </TopBarIconButton>
           </TooltipTrigger>
           <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
             {t('Mulai DM Baru')}

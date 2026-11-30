@@ -22,7 +22,7 @@ import dayjs from 'dayjs';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { TopBarActionButton } from '@/components/ui/top-bar-action-button';
+import { TopBarActionButton, TopBarIconButton } from '@/components/ui/top-bar-action-button';
 import { PageSectionHeader } from '@/components/ui/page-section-header';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { InboxPopover } from '@/features/inbox';
@@ -328,13 +328,8 @@ export function CalendarView({
           {/* Filter Jadwal Icon Button Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon-xs"
-                className={cn(
-                  'h-7 w-7 text-xs font-semibold bg-muted/40 border-sidebar-border hover:bg-muted text-foreground p-0 flex items-center justify-center relative cursor-pointer',
-                  filterType !== 'all' && 'border-primary/50 text-primary bg-primary/10'
-                )}
+              <TopBarIconButton
+                active={filterType !== 'all'}
                 title={filterType === 'all' ? 'Filter Jadwal: Semua' : `Filter: ${filterType}`}
                 aria-label="Filter Jadwal"
               >
@@ -342,7 +337,7 @@ export function CalendarView({
                 {filterType !== 'all' && (
                   <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-primary" />
                 )}
-              </Button>
+              </TopBarIconButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-32">
               {[

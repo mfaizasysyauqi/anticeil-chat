@@ -23,6 +23,7 @@ import { EmptyState } from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
+import { TopBarIconButton } from '@/components/ui/top-bar-action-button';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { InboxPopover } from '@/features/inbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -231,14 +232,8 @@ export function AssignmentsView({
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon-xs"
-                className={cn(
-                  'h-7 w-7 text-xs font-semibold bg-muted/40 border-sidebar-border hover:bg-muted text-foreground p-0 flex items-center justify-center relative cursor-pointer',
-                  selectedColonyFilter !== 'all' && 'border-primary/50 text-primary bg-primary/10'
-                )}
+              <TopBarIconButton
+                active={selectedColonyFilter !== 'all'}
                 title={
                   selectedColonyFilter === 'all'
                     ? `${t('Filter Colony')}: ${t('Semua Colony')}`
@@ -250,7 +245,7 @@ export function AssignmentsView({
                 {selectedColonyFilter !== 'all' && (
                   <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-primary" />
                 )}
-              </Button>
+              </TopBarIconButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44">
               <DropdownMenuItem
