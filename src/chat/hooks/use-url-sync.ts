@@ -39,7 +39,7 @@ export function useUrlSync({
         const key = `anticeil_recent_colonies_${uid}`;
         const raw = localStorage.getItem(key);
         const prev = raw ? JSON.parse(raw) : [];
-        const next = [activeColonyId, ...(Array.isArray(prev) ? prev : []).filter((id: string) => id !== activeColonyId)].slice(0, 8);
+        const next = [activeColonyId, ...(Array.isArray(prev) ? prev : []).filter((id: string) => id !== activeColonyId)].slice(0, 10);
         localStorage.setItem(key, JSON.stringify(next));
         window.dispatchEvent(new CustomEvent('anticeil_recent_colonies_updated', { detail: next }));
       } catch {}

@@ -128,7 +128,7 @@ export function ColoniesView({
     try {
       const raw = localStorage.getItem(recentColonyStorageKey);
       const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed.slice(0, 8) : [];
+      return Array.isArray(parsed) ? parsed.slice(0, 10) : [];
     } catch {
       return [];
     }
@@ -138,13 +138,13 @@ export function ColoniesView({
     try {
       const raw = localStorage.getItem(recentColonyStorageKey);
       const parsed = raw ? JSON.parse(raw) : [];
-      setRecentColonyIds(Array.isArray(parsed) ? parsed.slice(0, 8) : []);
+      setRecentColonyIds(Array.isArray(parsed) ? parsed.slice(0, 10) : []);
     } catch {
       setRecentColonyIds([]);
     }
     const handleUpdated = (e: any) => {
       if (Array.isArray(e?.detail)) {
-        setRecentColonyIds(e.detail.slice(0, 8));
+        setRecentColonyIds(e.detail.slice(0, 10));
       }
     };
     window.addEventListener('anticeil_recent_colonies_updated', handleUpdated);
