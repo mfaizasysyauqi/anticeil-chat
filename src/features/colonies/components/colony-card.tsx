@@ -58,16 +58,7 @@ export function ColonyCard({
       )}
 
       <div className="relative z-10 space-y-3">
-        <div className="flex items-start gap-3">
-          <div
-            className={cn(
-              'size-12 rounded-lg border flex items-center justify-center shrink-0 overflow-hidden shadow-xs group-hover:scale-105 transition-transform',
-              hasBanner ? 'bg-black/45 border-white/20 backdrop-blur-sm' : 'bg-secondary/60 border-border',
-            )}
-          >
-            <ColonyIcon hub={colony} />
-          </div>
-
+        <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
               <h3
@@ -98,6 +89,15 @@ export function ColonyCard({
             >
               {colony.description || t('Komunitas Anticeil untuk kolaborasi dan obrolan.')}
             </p>
+          </div>
+
+          <div
+            className={cn(
+              'size-12 rounded-lg border flex items-center justify-center shrink-0 overflow-hidden shadow-xs group-hover:scale-105 transition-transform',
+              hasBanner ? 'bg-black/45 border-white/20 backdrop-blur-sm' : 'bg-secondary/60 border-border',
+            )}
+          >
+            <ColonyIcon hub={colony} />
           </div>
         </div>
 
