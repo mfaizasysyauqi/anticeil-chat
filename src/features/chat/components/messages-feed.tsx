@@ -379,13 +379,16 @@ export function MessagesFeed({
   ]);
 
   // Check if target is a friend
+  const isBlocked = Boolean(dmFriend?.id && blockedUsers.includes(dmFriend.id));
+
   const isFriend = Boolean(
     dmFriend?.id &&
+      !isBlocked &&
       !removedFriendIds.has(dmFriend.id) &&
-      (friends?.allFriends?.some((f: any) => f.id === dmFriend.id) ?? true)
+      (friends?.allFriends
+        ? friends.allFriends.some((f: any) => f.id === dmFriend.id)
+        : false)
   );
-
-  const isBlocked = Boolean(dmFriend?.id && blockedUsers.includes(dmFriend.id));
 
   // Mutual colonies
   const mutualColonies = React.useMemo(() => {
@@ -625,6 +628,19 @@ export function MessagesFeed({
                   </Button>
                 </div>
               </div>
+
+              {isBlocked && (
+                <div className="mt-3 px-3 py-2 rounded-lg bg-destructive/10 border border-destructive/25 text-xs text-destructive flex items-center justify-between gap-2 max-w-md">
+                  <span>{t('Anda telah memblokir pengguna ini. Pesan dan permintaan pertemanan diblokir.')}</span>
+                  <button
+                    type="button"
+                    onClick={handleToggleBlock}
+                    className="font-bold underline shrink-0 cursor-pointer"
+                  >
+                    {t('Unblock')}
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="mb-6 pt-4 pb-2">

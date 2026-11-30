@@ -1,6 +1,20 @@
 import { api } from '@/lib/api';
 import type { FriendMember, FriendRequest } from '../types';
 
+function resolveCurrentUserId(userId?: string): string | undefined {
+  if (userId && userId !== 'me') return userId;
+  if (typeof window === 'undefined') return undefined;
+  try {
+    const uid =
+      JSON.parse(localStorage.getItem('anticeil_current_user') || '{}')?.id ||
+      JSON.parse(localStorage.getItem('user') || '{}')?.id ||
+      JSON.parse(localStorage.getItem('currentUser') || '{}')?.id;
+    return uid && uid !== 'me' ? uid : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export const friendsApi = {
   getFriends: async (userId?: string): Promise<FriendMember[]> => {
     try {
@@ -10,14 +24,8 @@ export const friendsApi = {
           : null;
       if (!token) return [];
 
-      const currentUserId =
-        userId ||
-        (typeof window !== 'undefined'
-          ? JSON.parse(localStorage.getItem('anticeil_current_user') || '{}')?.id ||
-            JSON.parse(localStorage.getItem('user') || '{}')?.id ||
-            JSON.parse(localStorage.getItem('currentUser') || '{}')?.id
-          : undefined);
-      if (!currentUserId || currentUserId === 'me') return [];
+      const currentUserId = resolveCurrentUserId(userId);
+      if (!currentUserId) return [];
 
       const qs = `?userId=${encodeURIComponent(currentUserId)}`;
       const data = await api.get<any[]>(`/v1/community/friends${qs}`);
@@ -220,13 +228,16 @@ export const friendsApi = {
     return api.post(`/v1/community/friends/request/${requestId}/ignore`);
   },
 
-  deleteFriend: async (friendId: string): Promise<{ success: boolean }> => {
-    return api.delete(`/v1/community/friends/${friendId}`);
+  deleteFriend: async (friendId: string, userId?: string): Promise<{ success: boolean }> => {
+    const uid = resolveCurrentUserId(userId);
+    const qs = uid ? `?userId=${encodeURIComponent(uid)}` : '';
+    return api.delete(`/v1/community/friends/${encodeURIComponent(friendId)}${qs}`);
   },
 
   getBlockedUsers: async (userId?: string): Promise<FriendMember[]> => {
     try {
-      const qs = userId ? `?userId=${encodeURIComponent(userId)}` : '';
+      const uid = resolveCurrentUserId(userId);
+      const qs = uid ? `?userId=${encodeURIComponent(uid)}` : '';
       const data = await api.get<any[]>(`/v1/community/users/blocked${qs}`);
       if (!Array.isArray(data)) return [];
       return data.map((u: any) => ({
@@ -242,11 +253,14 @@ export const friendsApi = {
     }
   },
 
-  blockUser: async (targetUserId: string): Promise<{ success: boolean; targetUserId?: string }> => {
-    return api.post('/v1/community/users/block', { targetUserId });
+  blockUser: async (targetUserId: string, userId?: string): Promise<{ success: boolean; targetUserId?: string }> => {
+    const uid = resolveCurrentUserId(userId);
+    return api.post('/v1/community/users/block', { targetUserId, userId: uid });
   },
 
-  unblockUser: async (targetUserId: string): Promise<{ success: boolean; targetUserId?: string }> => {
-    return api.delete(`/v1/community/users/block/${encodeURIComponent(targetUserId)}`);
+  unblockUser: async (targetUserId: string, userId?: string): Promise<{ success: boolean; targetUserId?: string }> => {
+    const uid = resolveCurrentUserId(userId);
+    const qs = uid ? `?userId=${encodeURIComponent(uid)}` : '';
+    return api.delete(`/v1/community/users/block/${encodeURIComponent(targetUserId)}${qs}`);
   },
 };

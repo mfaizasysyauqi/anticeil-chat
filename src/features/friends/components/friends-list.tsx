@@ -15,6 +15,8 @@ interface FriendsListProps {
   filteredFriends: FriendMember[];
   onStartDM: (member: FriendMember) => void;
   onSwitchToAddTab: () => void;
+  onDeleteFriend?: (friendId: string) => void;
+  onBlockUser?: (member: FriendMember) => void;
 }
 
 export function FriendsList({
@@ -24,6 +26,8 @@ export function FriendsList({
   filteredFriends,
   onStartDM,
   onSwitchToAddTab,
+  onDeleteFriend,
+  onBlockUser,
 }: FriendsListProps) {
   const { t } = useTranslation();
 
@@ -91,7 +95,13 @@ export function FriendsList({
       ) : (
         <div className="space-y-0.5">
           {filteredFriends.map((member) => (
-            <FriendItem key={member.id} member={member} onStartDM={onStartDM} />
+            <FriendItem
+              key={member.id}
+              member={member}
+              onStartDM={onStartDM}
+              onDeleteFriend={onDeleteFriend}
+              onBlockUser={onBlockUser}
+            />
           ))}
         </div>
       )}

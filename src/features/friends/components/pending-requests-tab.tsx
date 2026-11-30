@@ -1,5 +1,5 @@
 import React from 'react';
-import { Inbox, UserCheck, UserX, X } from 'lucide-react';
+import { Inbox, UserCheck, UserX, X, Clock } from 'lucide-react';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { EmptyState } from '@/components/ui/empty';
@@ -65,33 +65,58 @@ export function PendingRequestsTab({
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <Tooltip delayDuration={150}>
-                  <TooltipTrigger asChild>
-                    <button
-                      onClick={() => onAcceptRequest(req)}
-                      className="size-9 rounded-full bg-emerald-500/10 hover:bg-emerald-600 text-emerald-500 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      <UserCheck className="w-4 h-4" />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" sideOffset={4} className="font-semibold text-xs">
-                    {t('Terima')}
-                  </TooltipContent>
-                </Tooltip>
+                {req.direction === 'incoming' ? (
+                  <>
+                    <Tooltip delayDuration={150}>
+                      <TooltipTrigger asChild>
+                        <button
+                          onClick={() => onAcceptRequest(req)}
+                          className="size-9 rounded-full bg-emerald-500/10 hover:bg-emerald-600 text-emerald-500 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <UserCheck className="w-4 h-4" />
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" sideOffset={4} className="font-semibold text-xs">
+                        {t('Terima')}
+                      </TooltipContent>
+                    </Tooltip>
 
-                <Tooltip delayDuration={150}>
-                  <TooltipTrigger asChild>
-                    <button
-                      onClick={() => (req.direction === 'incoming' ? onRejectRequest(req) : onCancelRequest(req))}
-                      className="size-9 rounded-full bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      {req.direction === 'incoming' ? <UserX className="w-4 h-4" /> : <X className="w-4 h-4" />}
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" sideOffset={4} className="font-semibold text-xs">
-                    {req.direction === 'incoming' ? t('Tolak') : t('Batalkan')}
-                  </TooltipContent>
-                </Tooltip>
+                    <Tooltip delayDuration={150}>
+                      <TooltipTrigger asChild>
+                        <button
+                          onClick={() => onRejectRequest(req)}
+                          className="size-9 rounded-full bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <UserX className="w-4 h-4" />
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" sideOffset={4} className="font-semibold text-xs">
+                        {t('Tolak')}
+                      </TooltipContent>
+                    </Tooltip>
+                  </>
+                ) : (
+                  <>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                      <Clock className="w-3 h-3" />
+                      <span>{t('Menunggu')}</span>
+                    </span>
+
+                    <Tooltip delayDuration={150}>
+                      <TooltipTrigger asChild>
+                        <button
+                          onClick={() => onCancelRequest(req)}
+                          className="size-9 rounded-full bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" sideOffset={4} className="font-semibold text-xs">
+                        {t('Batalkan')}
+                      </TooltipContent>
+                    </Tooltip>
+                  </>
+                )}
               </div>
             </div>
           ))}

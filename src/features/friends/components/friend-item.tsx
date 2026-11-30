@@ -1,16 +1,25 @@
 import React from 'react';
-import { MessageSquare } from 'lucide-react';
+import { MessageSquare, MoreVertical, UserMinus, ShieldBan } from 'lucide-react';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { useTranslation } from '@/core/i18n';
 import type { FriendMember } from '../types';
 
 interface FriendItemProps {
   member: FriendMember;
   onStartDM: (member: FriendMember) => void;
+  onDeleteFriend?: (friendId: string) => void;
+  onBlockUser?: (member: FriendMember) => void;
 }
 
-export function FriendItem({ member, onStartDM }: FriendItemProps) {
+export function FriendItem({ member, onStartDM, onDeleteFriend, onBlockUser }: FriendItemProps) {
   const { t } = useTranslation();
 
   return (
@@ -27,9 +36,12 @@ export function FriendItem({ member, onStartDM }: FriendItemProps) {
           showStatus
         />
         <div className="flex flex-col min-w-0">
-          <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">
-            {member.name}
-          </span>
+          <DisplayNameText
+            name={member.name}
+            userId={member.id}
+            displayNameStyle={member.displayNameStyle}
+            className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate"
+          />
           <span className="text-xs text-muted-foreground truncate">
             {member.username
               ? `@${member.username}`
@@ -52,6 +64,40 @@ export function FriendItem({ member, onStartDM }: FriendItemProps) {
             {t('Pesan')}
           </TooltipContent>
         </Tooltip>
+
+        {(onDeleteFriend || onBlockUser) && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="size-9 rounded-full bg-[#111214] hover:bg-[#1e1f22] hover:text-foreground text-muted-foreground flex items-center justify-center transition-colors cursor-pointer"
+                title={t('Lainnya')}
+              >
+                <MoreVertical className="w-4 h-4" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-44 bg-popover border-border z-[160]">
+              {onDeleteFriend && (
+                <DropdownMenuItem
+                  onClick={() => onDeleteFriend(member.id)}
+                  className="text-xs cursor-pointer gap-2 text-foreground"
+                >
+                  <UserMinus className="w-3.5 h-3.5 text-muted-foreground" />
+                  <span>{t('Remove Friend')}</span>
+                </DropdownMenuItem>
+              )}
+              {onBlockUser && (
+                <DropdownMenuItem
+                  onClick={() => onBlockUser(member)}
+                  className="text-xs cursor-pointer gap-2 text-destructive focus:text-destructive"
+                >
+                  <ShieldBan className="w-3.5 h-3.5" />
+                  <span>{t('Block')}</span>
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
     </div>
   );

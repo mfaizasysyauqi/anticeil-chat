@@ -33,6 +33,8 @@ interface FriendsViewProps {
   onAcceptRequest: (req: FriendRequest) => void;
   onRejectRequest: (req: FriendRequest) => void;
   onCancelRequest: (req: FriendRequest) => void;
+  onDeleteFriend?: (friendId: string) => void;
+  onBlockUser?: (member: FriendMember) => void;
   onUnblockUser?: (userId: string) => void;
   onOpenDmSearch: () => void;
   onOpenSidebar?: () => void;
@@ -59,6 +61,8 @@ export function FriendsView({
   onAcceptRequest,
   onRejectRequest,
   onCancelRequest,
+  onDeleteFriend,
+  onBlockUser,
   onUnblockUser,
   onOpenDmSearch,
   onOpenSidebar,
@@ -172,6 +176,8 @@ export function FriendsView({
                 onSearchChange={onSearchChange}
                 filteredFriends={safeFilteredFriends}
                 onStartDM={onStartDM}
+                onDeleteFriend={onDeleteFriend}
+                onBlockUser={onBlockUser}
                 onSwitchToAddTab={() => {
                   if (!currentUser && requireAuth) {
                     requireAuth(
