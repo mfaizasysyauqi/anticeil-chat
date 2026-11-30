@@ -55,6 +55,7 @@ import { SelectImageDialog } from './select-image-dialog';
 import { PreviewNectarDialog } from './preview-nectar-dialog';
 import { ProfileThemeColorPicker } from './profile-theme-color-picker';
 import { ChangeAvatarDecorationDialog } from './change-avatar-decoration-dialog';
+import { ChangeProfileCosmeticDialog } from './change-profile-cosmetic-dialog';
 import { AvatarDecorationRenderer } from './avatar-decoration-renderer';
 import { ChangeNameplateDialog } from './change-nameplate-dialog';
 import { NameplateRenderer } from './nameplate-renderer';
@@ -137,9 +138,11 @@ export function EditProfileDialog({
   const [isThemeColorPickerOpen, setIsThemeColorPickerOpen] = useState(false);
   const [themeColorPickerTarget, setThemeColorPickerTarget] = useState<'primary' | 'accent'>('primary');
 
-  // Standalone Avatar Decoration & Nameplate Dialog states
+  // Standalone Avatar Decoration, Nameplate, Effect & Frame Dialog states
   const [isAvatarDecorationDialogOpen, setIsAvatarDecorationDialogOpen] = useState(false);
   const [isNameplateDialogOpen, setIsNameplateDialogOpen] = useState(false);
+  const [isProfileEffectDialogOpen, setIsProfileEffectDialogOpen] = useState(false);
+  const [isProfileFrameDialogOpen, setIsProfileFrameDialogOpen] = useState(false);
 
   // Widgets State
   const [profileWidgets, setProfileWidgets] = useState<UserProfileWidgets>({
@@ -903,26 +906,68 @@ export function EditProfileDialog({
                   </div>
                 </div>
 
-                {/* 4. Profile Effect & Frame */}
+                {/* 4. Profile Effect & Frame (Discord 2-Card Picker) */}
                 <div className="space-y-1.5">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                     {t('Profile Effect & Frame')}
                   </span>
                   <div className="grid grid-cols-2 gap-2.5">
-                    <FormDropdown
-                      label={<span className="text-[10px] text-muted-foreground">{t('Avatar Frame')}</span>}
-                      value={profileFrame}
-                      onChange={(val) => setProfileFrame(val)}
-                      size="sm"
-                      options={FRAME_OPTIONS.map((frm) => ({ value: frm.id, label: frm.label }))}
-                    />
-                    <FormDropdown
-                      label={<span className="text-[10px] text-muted-foreground">{t('Visual Effect')}</span>}
-                      value={profileEffect}
-                      onChange={(val) => setProfileEffect(val)}
-                      size="sm"
-                      options={EFFECT_OPTIONS.map((eff) => ({ value: eff.id, label: eff.label }))}
-                    />
+                    {/* Profile Effect Card */}
+                    <button
+                      type="button"
+                      onClick={() => setIsProfileEffectDialogOpen(true)}
+                      title={t('Change Profile Effect')}
+                      className="relative aspect-square rounded-xl bg-muted/40 border border-border hover:border-primary/70 p-2 flex items-center justify-center overflow-hidden transition-all cursor-pointer group"
+                    >
+                      <div className="w-[72%] h-[82%] rounded-lg bg-card border border-border/70 p-1.5 flex flex-col justify-between opacity-75 group-hover:opacity-100 transition-opacity">
+                        <div className="flex items-center gap-1">
+                          <div className="size-3.5 rounded-full bg-muted-foreground/30 shrink-0" />
+                          <div className="h-1.5 flex-1 rounded bg-muted-foreground/25" />
+                        </div>
+                        <div className="space-y-1">
+                          <div className="h-1.5 w-3/4 rounded bg-muted-foreground/20" />
+                          <div className="h-1.5 w-1/2 rounded bg-muted-foreground/15" />
+                        </div>
+                      </div>
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div className="size-7 rounded-full bg-background/90 border border-border text-foreground flex items-center justify-center shadow-md group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all">
+                          <Plus className="w-4 h-4" />
+                        </div>
+                      </div>
+                      {profileEffect && profileEffect !== 'none' && (
+                        <span className="absolute bottom-1.5 inset-x-1.5 text-[9px] font-bold text-center text-primary bg-background/90 border border-primary/30 rounded-full px-1.5 py-0.5 truncate">
+                          {EFFECT_OPTIONS.find((e) => e.id === profileEffect)?.label || profileEffect}
+                        </span>
+                      )}
+                    </button>
+
+                    {/* Profile Frame Card */}
+                    <button
+                      type="button"
+                      onClick={() => setIsProfileFrameDialogOpen(true)}
+                      title={t('Change Profile Frame')}
+                      className="relative aspect-square rounded-xl bg-muted/40 border border-border hover:border-primary/70 p-2 flex items-center justify-center overflow-hidden transition-all cursor-pointer group"
+                    >
+                      <div className="w-[82%] h-[82%] rounded-lg border-2 border-dashed border-border/80 p-1.5 flex items-center justify-center">
+                        <div className="w-full h-full rounded bg-card/80 border border-border/60 p-1.5 flex flex-col justify-between opacity-75 group-hover:opacity-100 transition-opacity">
+                          <div className="size-3.5 rounded-full bg-muted-foreground/30" />
+                          <div className="space-y-1">
+                            <div className="h-1.5 w-2/3 rounded bg-muted-foreground/20" />
+                            <div className="h-1.5 w-1/2 rounded bg-muted-foreground/15" />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div className="size-7 rounded-full bg-background/90 border border-border text-foreground flex items-center justify-center shadow-md group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all">
+                          <Plus className="w-4 h-4" />
+                        </div>
+                      </div>
+                      {profileFrame && profileFrame !== 'none' && (
+                        <span className="absolute bottom-1.5 inset-x-1.5 text-[9px] font-bold text-center text-primary bg-background/90 border border-primary/30 rounded-full px-1.5 py-0.5 truncate">
+                          {FRAME_OPTIONS.find((f) => f.id === profileFrame)?.label || profileFrame}
+                        </span>
+                      )}
+                    </button>
                   </div>
                 </div>
 
@@ -1483,6 +1528,42 @@ export function EditProfileDialog({
           avatarUrl={activeAvatar}
           userName={activeName}
           avatarDecoration={profileAvatarDecoration}
+          onOpenShop={handleOpenShop}
+        />
+
+        {/* 7. Reusable Change Profile Effect Dialog */}
+        <ChangeProfileCosmeticDialog
+          mode="effect"
+          open={isProfileEffectDialogOpen}
+          onClose={() => setIsProfileEffectDialogOpen(false)}
+          currentValue={profileEffect}
+          onApply={(newEffect) => setProfileEffect(newEffect)}
+          userName={activeName}
+          username={currentUser?.username}
+          avatarUrl={activeAvatar}
+          avatarDecoration={profileAvatarDecoration}
+          bannerColor={profileBannerColor}
+          bannerUrl={profileBannerUrl}
+          profileEffect={profileEffect}
+          profileFrame={profileFrame}
+          onOpenShop={handleOpenShop}
+        />
+
+        {/* 8. Reusable Change Profile Frame Dialog */}
+        <ChangeProfileCosmeticDialog
+          mode="frame"
+          open={isProfileFrameDialogOpen}
+          onClose={() => setIsProfileFrameDialogOpen(false)}
+          currentValue={profileFrame}
+          onApply={(newFrame) => setProfileFrame(newFrame)}
+          userName={activeName}
+          username={currentUser?.username}
+          avatarUrl={activeAvatar}
+          avatarDecoration={profileAvatarDecoration}
+          bannerColor={profileBannerColor}
+          bannerUrl={profileBannerUrl}
+          profileEffect={profileEffect}
+          profileFrame={profileFrame}
           onOpenShop={handleOpenShop}
         />
       </DialogContent>
