@@ -6,6 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty';
+import { PageSectionHeader } from '@/components/ui/page-section-header';
 import { useTranslation } from '@/core/i18n';
 import { FriendsHeader } from './friends-header';
 import { FriendsList } from './friends-list';
@@ -133,14 +134,16 @@ export function FriendsView({
                 onCancelRequest={onCancelRequest}
               />
             ) : friendsTab === 'blocked' ? (
-              <div className="space-y-3">
-                <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
-                  {t('Diblokir')} — {safeBlockedUsers.length}
-                </div>
+              <div className="w-full">
+                <PageSectionHeader
+                  icon={ShieldBan}
+                  title={t('Diblokir')}
+                  count={safeBlockedUsers.length}
+                  className="mb-3"
+                />
                 {safeBlockedUsers.length === 0 ? (
                   <EmptyState
-                    compact
-                    icon={<ShieldBan className="w-6 h-6 stroke-[1.8] text-muted-foreground/70" />}
+                    icon={<ShieldBan className="w-8 h-8 stroke-[1.8] text-primary/80" />}
                     title={t('Belum Ada Pengguna Diblokir')}
                     description={t('Pengguna yang Anda blokir akan muncul di sini dan tidak dapat mengirim pesan atau permintaan pertemanan.')}
                   />
