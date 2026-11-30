@@ -1,6 +1,9 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Users, Globe, UserPlus, Compass, LayoutGrid, Sparkles, PanelLeftOpen, Folder, FolderOpen } from 'lucide-react';
+import { Plus, Users, Globe, UserPlus, Compass, LayoutGrid, Sparkles, PanelLeftOpen, Folder, FolderOpen, Pencil } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { AnticeilAppIcon } from '@/features/user-settings/utils/app-icon-definitions';
 import { cn } from '@/lib/utils';
@@ -364,6 +367,97 @@ export function MiniRail({
 
   const currentFolders = isFriendsMode ? friendFolders : colonyFolders;
   const updateCurrentFolders = isFriendsMode ? updateFriendFolders : updateColonyFolders;
+
+  const [renamingFolderId, setRenamingFolderId] = useState<string | null>(null);
+  const [folderNameDraft, setFolderNameDraft] = useState('');
+
+  useEffect(() => {
+    const handleColonyFoldersChanged = (e: any) => {
+      if (Array.isArray(e?.detail)) {
+        setColonyFolders(e.detail);
+      }
+    };
+    window.addEventListener('anticeil_colony_folders_changed', handleColonyFoldersChanged);
+    return () => window.removeEventListener('anticeil_colony_folders_changed', handleColonyFoldersChanged);
+  }, []);
+
+  const handleSaveFolderName = (folderId: string) => {
+    const trimmed = folderNameDraft.trim();
+    if (trimmed) {
+      updateCurrentFolders(
+        currentFolders.map((f) => (f.id === folderId ? { ...f, name: trimmed } : f)),
+      );
+    }
+    setRenamingFolderId(null);
+  };
+
+  const renderFolderRenameControls = (folder: RailFolder, children: React.ReactNode) => (
+    <Popover
+      open={renamingFolderId === folder.id}
+      onOpenChange={(open) => {
+        if (!open) setRenamingFolderId(null);
+      }}
+    >
+      <PopoverAnchor asChild>
+        <div className="relative group/folder flex items-center justify-center">
+          {children}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setFolderNameDraft(folder.name || '');
+              setRenamingFolderId(folder.id);
+            }}
+            title={t('Ubah Nama Folder')}
+            aria-label={t('Ubah Nama Folder')}
+            className="absolute -top-1 -right-1 z-20 size-4 rounded-full bg-background border border-border text-muted-foreground hover:text-foreground hover:border-primary/60 shadow-xs flex items-center justify-center opacity-0 group-hover/folder:opacity-100 transition-opacity cursor-pointer"
+          >
+            <Pencil className="size-2.5" />
+          </button>
+        </div>
+      </PopoverAnchor>
+      <PopoverContent side="right" align="start" sideOffset={10} className="w-56 p-2.5">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSaveFolderName(folder.id);
+          }}
+          className="space-y-2"
+        >
+          <div className="text-[11px] font-semibold text-muted-foreground">
+            {t('Ubah Nama Folder')}
+          </div>
+          <Input
+            value={folderNameDraft}
+            onChange={(e) => setFolderNameDraft(e.target.value)}
+            placeholder={t('Nama folder...')}
+            autoFocus
+            className="h-7 text-xs"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.stopPropagation();
+                setRenamingFolderId(null);
+              }
+            }}
+          />
+          <div className="flex justify-end gap-1.5">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-6 px-2 text-[11px]"
+              onClick={() => setRenamingFolderId(null)}
+            >
+              {t('Batal')}
+            </Button>
+            <Button type="submit" size="sm" className="h-6 px-2 text-[11px]">
+              {t('Simpan')}
+            </Button>
+          </div>
+        </form>
+      </PopoverContent>
+    </Popover>
+  );
 
   // Drag and drop state
   const [draggedItemId, setDraggedItemId] = useState<string | null>(null);
@@ -989,65 +1083,68 @@ export function MiniRail({
                   )}
                 />
 
-                <Tooltip delayDuration={150}>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => toggleFolderExpanded(folder.id)}
-                      onContextMenu={(e) => handleDissolveFolder(folder.id, e)}
-                      className={cn(
-                        'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-[14px]',
-                        dragOverFolderId === folder.id
-                          ? 'ring-2 ring-primary ring-offset-2 ring-offset-sidebar bg-primary/20 scale-105 shadow-md'
-                          : isAnyChildActive
-                          ? 'bg-primary/20 text-primary border border-primary/30 shadow-xs'
-                          : 'bg-sidebar-accent text-sidebar-foreground hover:bg-sidebar-accent/80 hover:text-foreground',
-                      )}
-                    >
-                      {items.length > 0 ? (
-                        <div className="grid grid-cols-2 grid-rows-2 gap-[3px] p-[5px] w-full h-full">
-                          {items.slice(0, 4).map((child: any) =>
-                            isFriendsMode ? (
-                              <div
-                                key={child.id}
-                                className="w-full h-full rounded-[4px] bg-sidebar flex items-center justify-center overflow-hidden text-[8px] font-bold text-foreground"
-                              >
-                                {child.imageUrl ? (
-                                  <img src={child.imageUrl} alt={child.name} className="w-full h-full object-cover" />
-                                ) : (
-                                  <span>{(child.name || 'F').slice(0, 1).toUpperCase()}</span>
-                                )}
-                              </div>
-                            ) : (
-                              <ColonyAvatar
-                                key={child.id}
-                                hub={child}
-                                size="sm"
-                                className="w-full h-full rounded-[4px] text-[8px]"
-                              />
-                            ),
-                          )}
-                        </div>
-                      ) : (
-                        <Folder className="size-5 fill-[#5865F2] text-[#5865F2] transition-transform duration-200 group-hover:scale-110" />
-                      )}
+                {renderFolderRenameControls(
+                  folder,
+                  <Tooltip delayDuration={150}>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        onClick={() => toggleFolderExpanded(folder.id)}
+                        onContextMenu={(e) => handleDissolveFolder(folder.id, e)}
+                        className={cn(
+                          'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-[14px]',
+                          dragOverFolderId === folder.id
+                            ? 'ring-2 ring-primary ring-offset-2 ring-offset-sidebar bg-primary/20 scale-105 shadow-md'
+                            : isAnyChildActive
+                            ? 'bg-primary/20 text-primary border border-primary/30 shadow-xs'
+                            : 'bg-sidebar-accent text-sidebar-foreground hover:bg-sidebar-accent/80 hover:text-foreground',
+                        )}
+                      >
+                        {items.length > 0 ? (
+                          <div className="grid grid-cols-2 grid-rows-2 gap-[3px] p-[5px] w-full h-full">
+                            {items.slice(0, 4).map((child: any) =>
+                              isFriendsMode ? (
+                                <div
+                                  key={child.id}
+                                  className="w-full h-full rounded-[4px] bg-sidebar flex items-center justify-center overflow-hidden text-[8px] font-bold text-foreground"
+                                >
+                                  {child.imageUrl ? (
+                                    <img src={child.imageUrl} alt={child.name} className="w-full h-full object-cover" />
+                                  ) : (
+                                    <span>{(child.name || 'F').slice(0, 1).toUpperCase()}</span>
+                                  )}
+                                </div>
+                              ) : (
+                                <ColonyAvatar
+                                  key={child.id}
+                                  hub={child}
+                                  size="sm"
+                                  className="w-full h-full rounded-[4px] text-[8px]"
+                                />
+                              ),
+                            )}
+                          </div>
+                        ) : (
+                          <Folder className="size-5 fill-[#5865F2] text-[#5865F2] transition-transform duration-200 group-hover:scale-110" />
+                        )}
 
-                      {folderUnread && (
-                        <span className="absolute -bottom-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#da373c] text-white text-[10px] font-black rounded-full flex items-center justify-center border-2 border-sidebar z-20 shadow-md pointer-events-none leading-none tracking-tight animate-in zoom-in-75">
-                          {folderUnread}
-                        </span>
-                      )}
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs max-w-[220px]">
-                    <div>
-                      <div className="font-bold line-clamp-3">{folderTooltipText}</div>
-                      <div className="text-[10px] text-muted-foreground mt-0.5">
-                        {t('Klik untuk membuka, klik kanan untuk membongkar')}
+                        {folderUnread && (
+                          <span className="absolute -bottom-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#da373c] text-white text-[10px] font-black rounded-full flex items-center justify-center border-2 border-sidebar z-20 shadow-md pointer-events-none leading-none tracking-tight animate-in zoom-in-75">
+                            {folderUnread}
+                          </span>
+                        )}
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs max-w-[220px]">
+                      <div>
+                        <div className="font-bold line-clamp-3">{folderTooltipText}</div>
+                        <div className="text-[10px] text-muted-foreground mt-0.5">
+                          {t('Klik untuk membuka, klik kanan untuk membongkar')}
+                        </div>
                       </div>
-                    </div>
-                  </TooltipContent>
-                </Tooltip>
+                    </TooltipContent>
+                  </Tooltip>,
+                )}
               </div>
             );
           }
@@ -1076,26 +1173,29 @@ export function MiniRail({
               }}
             >
               {/* Folder header toggle */}
-              <Tooltip delayDuration={150}>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={() => toggleFolderExpanded(folder.id)}
-                    onContextMenu={(e) => handleDissolveFolder(folder.id, e)}
-                    className="relative size-10 rounded-[14px] flex items-center justify-center cursor-pointer transition-all duration-200 hover:bg-sidebar-accent/80 text-primary"
-                  >
-                    <FolderOpen className="size-5 fill-[#5865F2]/40 text-[#5865F2] transition-transform duration-200 hover:scale-110" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
-                  <div>
-                    <div className="font-bold">{folder.name || t('Folder')}</div>
-                    <div className="text-[10px] text-muted-foreground">
-                      {t('Klik untuk menutup folder, klik kanan untuk membongkar')}
+              {renderFolderRenameControls(
+                folder,
+                <Tooltip delayDuration={150}>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => toggleFolderExpanded(folder.id)}
+                      onContextMenu={(e) => handleDissolveFolder(folder.id, e)}
+                      className="relative size-10 rounded-[14px] flex items-center justify-center cursor-pointer transition-all duration-200 hover:bg-sidebar-accent/80 text-primary"
+                    >
+                      <FolderOpen className="size-5 fill-[#5865F2]/40 text-[#5865F2] transition-transform duration-200 hover:scale-110" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
+                    <div>
+                      <div className="font-bold">{folder.name || t('Folder')}</div>
+                      <div className="text-[10px] text-muted-foreground">
+                        {t('Klik untuk menutup folder, klik kanan untuk membongkar')}
+                      </div>
                     </div>
-                  </div>
-                </TooltipContent>
-              </Tooltip>
+                  </TooltipContent>
+                </Tooltip>,
+              )}
 
               {/* Items inside folder */}
               {items.map((it) =>

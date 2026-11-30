@@ -20,6 +20,7 @@ import {
   Folder,
   ChevronDown,
   ChevronRight,
+  Pencil,
 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -162,6 +163,23 @@ export function ColoniesView({
     }
   });
   const [collapsedSectionIds, setCollapsedSectionIds] = useState<Record<string, boolean>>({});
+  const [editingFolderId, setEditingFolderId] = useState<string | null>(null);
+  const [folderNameDraft, setFolderNameDraft] = useState('');
+
+  const handleSaveFolderName = (folderId: string) => {
+    const trimmed = folderNameDraft.trim();
+    if (trimmed) {
+      const updated = colonyFolders.map((f) =>
+        f.id === folderId ? { ...f, name: trimmed } : f,
+      );
+      setColonyFolders(updated);
+      try {
+        localStorage.setItem('anticeil_colony_folders', JSON.stringify(updated));
+        window.dispatchEvent(new CustomEvent('anticeil_colony_folders_changed', { detail: updated }));
+      } catch {}
+    }
+    setEditingFolderId(null);
+  };
 
   useEffect(() => {
     const handleFoldersChanged = (e: any) => {
@@ -662,29 +680,85 @@ export function ColoniesView({
                     const isCollapsed = Boolean(collapsedSectionIds[folder.id]);
                     return (
                       <div key={folder.id} className="space-y-3 w-full">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setCollapsedSectionIds((prev) => ({
-                              ...prev,
-                              [folder.id]: !prev[folder.id],
-                            }))
-                          }
-                          className="flex items-center gap-2 text-left group cursor-pointer"
-                        >
-                          <Folder className="w-4 h-4 text-[#5865F2] fill-[#5865F2]/25 shrink-0" />
-                          <span className="text-xs font-bold uppercase tracking-wider text-foreground group-hover:text-primary transition-colors">
-                            {folder.name || t('Folder')}
-                          </span>
-                          <span className="text-[11px] font-semibold text-muted-foreground">
-                            ({fColonies.length})
-                          </span>
-                          {isCollapsed ? (
-                            <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+                        <div className="flex items-center gap-2 group/sec">
+                          {editingFolderId === folder.id ? (
+                            <form
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                handleSaveFolderName(folder.id);
+                              }}
+                              className="flex items-center gap-1.5"
+                            >
+                              <Folder className="w-4 h-4 text-[#5865F2] fill-[#5865F2]/25 shrink-0" />
+                              <Input
+                                value={folderNameDraft}
+                                onChange={(e) => setFolderNameDraft(e.target.value)}
+                                placeholder={t('Nama folder...')}
+                                autoFocus
+                                className="h-6 w-44 text-xs px-2 py-0.5"
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Escape') {
+                                    e.preventDefault();
+                                    setEditingFolderId(null);
+                                  }
+                                }}
+                              />
+                              <button
+                                type="submit"
+                                title={t('Simpan')}
+                                className="p-1 rounded hover:bg-muted text-primary transition-colors cursor-pointer"
+                              >
+                                <Check className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingFolderId(null)}
+                                title={t('Batal')}
+                                className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </form>
                           ) : (
-                            <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                            <>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setCollapsedSectionIds((prev) => ({
+                                    ...prev,
+                                    [folder.id]: !prev[folder.id],
+                                  }))
+                                }
+                                className="flex items-center gap-2 text-left group cursor-pointer"
+                              >
+                                <Folder className="w-4 h-4 text-[#5865F2] fill-[#5865F2]/25 shrink-0" />
+                                <span className="text-xs font-bold uppercase tracking-wider text-foreground group-hover:text-primary transition-colors">
+                                  {folder.name || t('Folder')}
+                                </span>
+                                <span className="text-[11px] font-semibold text-muted-foreground">
+                                  ({fColonies.length})
+                                </span>
+                                {isCollapsed ? (
+                                  <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+                                ) : (
+                                  <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setFolderNameDraft(folder.name || '');
+                                  setEditingFolderId(folder.id);
+                                }}
+                                title={t('Ubah Nama Folder')}
+                                aria-label={t('Ubah Nama Folder')}
+                                className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground opacity-0 group-hover/sec:opacity-100 transition-opacity cursor-pointer"
+                              >
+                                <Pencil className="w-3 h-3" />
+                              </button>
+                            </>
                           )}
-                        </button>
+                        </div>
                         {!isCollapsed && (
                           <div className={SURFACE_STYLES.CARD_GRID}>
                             {fColonies.map((srv) => (
