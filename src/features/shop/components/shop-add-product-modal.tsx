@@ -120,6 +120,8 @@ export function ShopAddProductModal({
                 { value: 'avatar_decoration', label: t('Avatar Decorations') },
                 { value: 'nameplate', label: t('Nameplates') },
                 { value: 'profile_effect', label: t('Profile Effects') },
+                { value: 'profile_banner', label: t('Profile Banners') },
+                { value: 'animated_avatar', label: t('Animated Avatars') },
                 { value: 'bundle', label: t('Bundles') },
               ]}
             />
@@ -186,17 +188,21 @@ export function ShopAddProductModal({
           <div>
             <label className="text-xs font-semibold text-foreground block mb-1.5">
               {newProductForm.category === 'avatar_decoration'
-                ? t('File Animasi Bingkai / Avatar Decoration (GIF / PNG)')
+                ? t('File Animasi Bingkai / Avatar Decoration (GIF)')
                 : newProductForm.category === 'nameplate'
-                ? t('File Animasi Nameplate / Strip Profil (GIF / PNG / WebP)')
+                ? t('File Animasi Nameplate / Strip Profil (GIF)')
                 : newProductForm.category === 'profile_effect'
-                ? t('File Animasi Efek Profil / Profile Effect (GIF / PNG / WebP)')
-                : t('File Animasi GIF / Gambar (Upload ke Cloudflare R2)')}
+                ? t('File Animasi Efek Profil / Profile Effect (GIF)')
+                : newProductForm.category === 'profile_banner'
+                ? t('File Animasi Profile Banner (GIF)')
+                : newProductForm.category === 'animated_avatar'
+                ? t('File Animasi Avatar (GIF)')
+                : t('File Animasi GIF (Upload ke Cloudflare R2)')}
             </label>
             <input
               ref={productFileInputRef}
               type="file"
-              accept="image/gif,image/png,image/webp,image/*"
+              accept="image/gif,.gif"
               onChange={onProductFileChange}
               className="hidden"
             />
@@ -271,7 +277,7 @@ export function ShopAddProductModal({
                     className="h-7 text-xs gap-1.5 border-dashed border-primary/50 text-primary hover:bg-primary/10 cursor-pointer"
                   >
                     <UploadCloud className="w-3.5 h-3.5" />
-                    <span>{t('Pilih File Dekorasi (GIF / PNG)')}</span>
+                    <span>{t('Pilih File Dekorasi (GIF)')}</span>
                   </Button>
                 )}
               </div>
@@ -353,7 +359,7 @@ export function ShopAddProductModal({
                     className="h-7 text-xs gap-1.5 border-dashed border-primary/50 text-primary hover:bg-primary/10 cursor-pointer"
                   >
                     <UploadCloud className="w-3.5 h-3.5" />
-                    <span>{t('Pilih File Nameplate (GIF / PNG)')}</span>
+                    <span>{t('Pilih File Nameplate (GIF)')}</span>
                   </Button>
                 )}
               </div>
@@ -447,7 +453,7 @@ export function ShopAddProductModal({
                     className="h-7 text-xs gap-1.5 border-dashed border-primary/50 text-primary hover:bg-primary/10 cursor-pointer"
                   >
                     <UploadCloud className="w-3.5 h-3.5" />
-                    <span>{t('Pilih File Efek Profil (GIF / PNG)')}</span>
+                    <span>{t('Pilih File Efek Profil (GIF)')}</span>
                   </Button>
                 )}
               </div>

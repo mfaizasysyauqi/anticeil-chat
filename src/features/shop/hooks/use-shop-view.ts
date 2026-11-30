@@ -196,8 +196,9 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
   const handleProductFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      toast.error(t('Hanya file animasi GIF atau gambar (GIF, PNG, WebP) yang diperbolehkan'));
+    if (file.type !== 'image/gif' && !file.name.toLowerCase().endsWith('.gif')) {
+      toast.error(t('Hanya file animasi GIF (.gif) yang diperbolehkan untuk item Shop'));
+      e.target.value = '';
       return;
     }
     setProductImageFile(file);
