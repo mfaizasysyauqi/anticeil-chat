@@ -60,7 +60,9 @@ export function ColonyCard({
   };
 
   const cardBanner = colony.bannerUrl;
-  const hasBanner = Boolean(cardBanner);
+  const hasBannerImage = Boolean(cardBanner);
+  const hasBannerColor = !hasBannerImage && Boolean(colony.color && colony.color.includes('from-'));
+  const hasBanner = hasBannerImage || hasBannerColor;
 
   return (
     <Card
@@ -71,7 +73,7 @@ export function ColonyCard({
         className
       )}
     >
-      {hasBanner && cardBanner && (
+      {hasBannerImage && cardBanner && (
         <>
           <img
             src={cardBanner}
@@ -79,6 +81,12 @@ export function ColonyCard({
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 pointer-events-none select-none"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/75 to-black/60 backdrop-blur-[1px] pointer-events-none" />
+        </>
+      )}
+      {hasBannerColor && (
+        <>
+          <div className={cn('absolute inset-0 bg-gradient-to-br pointer-events-none transition-opacity', colony.color)} />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/45 to-black/25 pointer-events-none" />
         </>
       )}
 

@@ -378,6 +378,7 @@ export function ProfileTab({
               name: serverSettingsEditName || activeColony?.name || 'Colony',
               description: serverSettingsEditDesc || activeColony?.description,
               iconUrl: serverSettingsEditIconUrl || undefined,
+              color: activeGradient.cls,
               bannerUrl: bannerUrl || undefined,
               tags: traits.filter((tr) => tr && tr.trim()).map((tr) => tr.trim()),
               onlineCount: onlineMembersCount,
