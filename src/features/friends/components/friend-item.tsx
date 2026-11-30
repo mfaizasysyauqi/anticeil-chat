@@ -90,9 +90,9 @@ export function FriendItem({ member, isPinned, onStartDM, onTogglePinFriend, onD
                   className="text-xs cursor-pointer gap-2 text-foreground"
                 >
                   {isPinned ? (
-                    <PinOff className="w-3.5 h-3.5 text-muted-foreground" />
+                    <PinOff className="w-3.5 h-3.5" />
                   ) : (
-                    <Pin className="w-3.5 h-3.5 text-muted-foreground" />
+                    <Pin className="w-3.5 h-3.5" />
                   )}
                   <span>{isPinned ? t('Lepas Pin') : t('Pin Teman')}</span>
                 </DropdownMenuItem>
@@ -102,7 +102,7 @@ export function FriendItem({ member, isPinned, onStartDM, onTogglePinFriend, onD
                   onClick={() => onDeleteFriend(member.id)}
                   className="text-xs cursor-pointer gap-2 text-foreground"
                 >
-                  <UserMinus className="w-3.5 h-3.5 text-muted-foreground" />
+                  <UserMinus className="w-3.5 h-3.5" />
                   <span>{t('Remove Friend')}</span>
                 </DropdownMenuItem>
               )}
