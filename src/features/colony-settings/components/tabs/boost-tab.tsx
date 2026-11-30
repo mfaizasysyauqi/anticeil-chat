@@ -218,16 +218,16 @@ export function BoostTab({
           <div className="rounded-2xl border border-border/80 bg-sidebar shadow-2xl overflow-hidden flex h-[296px] select-none">
             {/* Left miniature Anticeil Mini Rail */}
             <div className="w-12 bg-background flex flex-col items-center py-2.5 gap-2 border-r border-sidebar-border shrink-0">
-              <div className="size-8 rounded-full bg-sidebar-accent flex items-center justify-center">
+              <div className="size-8 rounded-[10px] bg-sidebar-accent flex items-center justify-center">
                 <AnticeilLogo className="w-4 h-4" />
               </div>
-              <div className="size-8 rounded-full bg-sidebar-accent/70 flex items-center justify-center text-muted-foreground">
+              <div className="size-8 rounded-[10px] bg-sidebar-accent/70 flex items-center justify-center text-muted-foreground">
                 <LayoutGrid className="w-3.5 h-3.5" />
               </div>
-              <div className="size-8 rounded-full bg-sidebar-accent/70 flex items-center justify-center text-muted-foreground">
+              <div className="size-8 rounded-[10px] bg-sidebar-accent/70 flex items-center justify-center text-muted-foreground">
                 <Compass className="w-3.5 h-3.5" />
               </div>
-              <div className="size-8 rounded-full bg-sidebar-accent/70 flex items-center justify-center text-muted-foreground">
+              <div className="size-8 rounded-[10px] bg-sidebar-accent/70 flex items-center justify-center text-muted-foreground">
                 <Plus className="w-3.5 h-3.5" />
               </div>
               <div className="w-5 h-px bg-sidebar-border my-0.5" />
