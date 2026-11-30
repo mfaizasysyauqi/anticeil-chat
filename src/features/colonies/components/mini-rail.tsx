@@ -206,50 +206,56 @@ export function MiniRail({
   const mainServer = serverList.find((s) => s.id === 'anticeil') || serverList[0];
   const otherServers = serverList.filter((s) => s.id !== 'anticeil');
 
-  // Derive friends: use friends prop, or if empty, extract active DM contacts from dmChannels / stored DMs / members
+  // Derive friends: use explicit friends list + active dmChannels only (no colony member / bot fallback)
   const friendList = useMemo(() => {
     if (!currentUser?.id) return [];
     const list: any[] = [];
-    const seen = new Set<string>();
+    const seenIds = new Set<string>();
+    const seenNames = new Set<string>();
 
     const currentUserId = currentUser?.id;
     const currentUserName = currentUser?.name?.toLowerCase().trim();
 
-    const isSelfUser = (id?: string | null, name?: string | null) => {
+    const isSelfOrBot = (id?: string | null, name?: string | null, isBot?: boolean) => {
+      if (isBot) return true;
       if (!id && !name) return false;
+      if (id === 'atlas_agent' || id === 'u1') return true;
       if (currentUserId && id === currentUserId) return true;
-      if (currentUserName && name && name.toLowerCase().trim() === currentUserName) return true;
+      const n = (name || '').toLowerCase().trim();
+      if (currentUserName && n && n === currentUserName) return true;
+      if (n === 'atlas agent' || n === 'atlas') return true;
       return false;
     };
 
     // 1. Explicit friends list (from database or props)
     if (Array.isArray(friends) && friends.length > 0) {
       for (const f of friends) {
-        if (!f || !f.id || seen.has(f.id)) continue;
-        if (isSelfUser(f.id, f.name || f.username)) continue;
-        seen.add(f.id);
+        if (!f || !f.id || seenIds.has(f.id)) continue;
+        if (isSelfOrBot(f.id, f.name || f.username, f.isBot || f.role === 'bot')) continue;
+        const normName = (f.name || '').toLowerCase().trim();
+        if (normName && seenNames.has(normName)) continue;
+        seenIds.add(f.id);
+        if (normName) seenNames.add(normName);
         list.push(f);
       }
     }
 
-    // 2. Derive from active / stored DM channels
-    const allDms = (Array.isArray(dmChannels) && dmChannels.length > 0)
-      ? dmChannels
-      : (typeof window !== 'undefined' ? loadStoredDmChannels() : []);
+    // 2. Derive from active dmChannels prop only (never resurrect stale localStorage DMs or dump colony members)
+    const allDms = Array.isArray(dmChannels) ? dmChannels : [];
 
     for (const dm of allDms) {
       if (!dm?.id || dm.isGroupDm || dm.id.startsWith('gdm-') || dm.type === 'voice' || dm.type === 'forum' || dm.type === 'kanban') continue;
-      
+
       let otherId = dm.dmUserId || null;
       if (!otherId && dm.id.startsWith('dm-')) {
         const parts = dm.id.slice(3).split('-').filter(Boolean);
         otherId = parts.find((p: string) => p !== currentUserId) || parts[0] || null;
       }
 
-      if (isSelfUser(otherId, dm.name)) continue;
+      if (isSelfOrBot(otherId, dm.name)) continue;
 
       const otherMember = members?.find((m: any) => {
-        if (isSelfUser(m.id, m.name || m.username)) return false;
+        if (isSelfOrBot(m.id, m.name || m.username, m.isBot || m.role === 'bot')) return false;
         if (otherId && m.id === otherId) return true;
         if (m.name && dm.name && m.name.toLowerCase() === dm.name.toLowerCase()) return true;
         if (m.id && dm.id.includes(m.id)) return true;
@@ -272,9 +278,10 @@ export function MiniRail({
       }
 
       const friendId = otherMember?.id || otherId || dm.id.replace('dm-', '');
-      if (isSelfUser(friendId, resolvedName)) continue;
-      if (seen.has(friendId)) continue;
-      seen.add(friendId);
+      if (isSelfOrBot(friendId, resolvedName, otherMember?.isBot || otherMember?.role === 'bot')) continue;
+      if (seenIds.has(friendId) || seenNames.has(lowerName)) continue;
+      seenIds.add(friendId);
+      seenNames.add(lowerName);
 
       list.push({
         id: friendId,
@@ -285,37 +292,6 @@ export function MiniRail({
         status: otherMember?.status || (dm as any).status || 'online',
         unreadCount: unreadCounts?.[dm.id] ?? 0,
       });
-    }
-
-    // 3. Fallback: If list is still empty, populate from colony members (excluding self & test accounts) so the friends rail is never empty!
-    if (list.length === 0 && Array.isArray(members) && members.length > 0) {
-      for (const m of members) {
-        const name = (m.name || '').trim();
-        const lowerName = name.toLowerCase();
-        if (
-          !m.id ||
-          m.id === 'u1' ||
-          isSelfUser(m.id, name) ||
-          seen.has(m.id) ||
-          lowerName === 'pengguna' ||
-          lowerName === 'pengguna anticeil' ||
-          lowerName === 'user' ||
-          lowerName.includes('probe x') ||
-          (m.username || '').toLowerCase().includes('apcheck')
-        ) {
-          continue;
-        }
-        seen.add(m.id);
-        list.push({
-          id: m.id,
-          dmChannelId: `dm-${m.id}`,
-          name: m.name,
-          username: m.username || null,
-          imageUrl: m.avatar || (m as any).imageUrl || null,
-          status: m.status || 'online',
-          unreadCount: 0,
-        });
-      }
     }
 
     return list;
