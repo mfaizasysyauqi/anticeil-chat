@@ -21,6 +21,10 @@ import {
   HelpCircle,
   Pencil,
   MoreVertical,
+  Bot,
+  Copy,
+  Send,
+  Webhook,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -61,6 +65,7 @@ import { cn } from '@/lib/utils';
 import { ANTICEIL_APPS, type VoiceAppDefinition } from '@/features/voice/data/voice-activities';
 import { clearChannelWatchCache } from '@/features/voice/components/activities/hooks/use-youtube-player';
 import { appsApi } from '../api/apps-api';
+import { webhooksApi, type ColonyWebhook } from '@/features/webhooks/api/webhooks-api';
 import type { ColonyChannel, Colony, ColonyMember } from '@/chat/chat-types';
 import { ActivityDestinationDialog } from './activity-destination-dialog';
 import { StandaloneAppStage } from './standalone-app-stage';
@@ -182,6 +187,8 @@ export function AppsView({
     };
   }, []);
   const [appList, setAppList] = useState<VoiceAppDefinition[]>(ANTICEIL_APPS);
+  const [myColonyWebhooks, setMyColonyWebhooks] = useState<ColonyWebhook[]>([]);
+  const [isLoadingMyWebhooks, setIsLoadingMyWebhooks] = useState(false);
 
   // My Custom Apps State (Persisted in localStorage & developer-ready)
   const [myApps, setMyApps] = useState<VoiceAppDefinition[]>(() => {
@@ -522,6 +529,24 @@ export function AppsView({
     appsApi.getApps().then((apps) => {
       if (isMounted && Array.isArray(apps) && apps.length > 0) {
         setAppList(apps);
+        // Sync user's DB custom apps into myApps if missing from localStorage
+        const uid = currentUser?.id;
+        const uemail = String(currentUser?.email || '').toLowerCase().trim();
+        if (uid || uemail) {
+          const ownedDbApps = apps.filter(
+            (a: any) =>
+              (uid && a.creatorId === uid) ||
+              (uemail && String(a.creatorEmail || '').toLowerCase().trim() === uemail),
+          );
+          if (ownedDbApps.length > 0) {
+            setMyApps((prev) => {
+              const existingIds = new Set(prev.map((p) => p.id));
+              const missing = ownedDbApps.filter((a) => !existingIds.has(a.id));
+              if (missing.length === 0) return prev;
+              return [...missing, ...prev];
+            });
+          }
+        }
         setSelectedDetailApp((prev) => {
           if (!prev) return null;
           return apps.find((a) => a.id === prev.id) || prev;
@@ -531,7 +556,24 @@ export function AppsView({
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [currentUser?.id, currentUser?.email]);
+
+  useEffect(() => {
+    let isMounted = true;
+    if (!isDeveloperMode && activeCategory !== 'my-apps') return;
+    setIsLoadingMyWebhooks(true);
+    webhooksApi
+      .getMyWebhooks()
+      .then((list) => {
+        if (isMounted) setMyColonyWebhooks(list);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingMyWebhooks(false);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [isDeveloperMode, activeCategory, currentUser?.id]);
 
   const [selectedAppForLaunch, setSelectedAppForLaunch] = useState<VoiceAppDefinition | null>(null);
   const [isLaunchDialogOpen, setIsLaunchDialogOpen] = useState(false);
@@ -549,6 +591,17 @@ export function AppsView({
     const newCustom = customPublicOrOwned.filter((a) => !existingIds.has(a.id));
     return [...appList, ...newCustom];
   }, [appList, myApps]);
+
+  const filteredMyWebhooks = useMemo(() => {
+    if (!searchQuery.trim()) return myColonyWebhooks;
+    const q = searchQuery.toLowerCase();
+    return myColonyWebhooks.filter(
+      (wh) =>
+        wh.name.toLowerCase().includes(q) ||
+        (wh.colonyName || '').toLowerCase().includes(q) ||
+        (wh.channelName || '').toLowerCase().includes(q),
+    );
+  }, [myColonyWebhooks, searchQuery]);
 
   const filteredApps = useMemo(() => {
     if (activeCategory === 'my-apps') {
@@ -943,8 +996,8 @@ export function AppsView({
 
         {/* ── Tab: Aplikasi Saya (Developer Portal) vs Explore ── */}
         {activeCategory === 'my-apps' ? (
-          <div className="space-y-4">
-            {filteredApps.length > 0 && (
+          <div className="space-y-6">
+            {(filteredApps.length > 0 || filteredMyWebhooks.length > 0) && (
               <div className="flex items-center justify-between gap-3">
                 <PageSectionHeader
                   icon={Code2}
@@ -963,7 +1016,7 @@ export function AppsView({
             )}
 
             {/* List or Empty State */}
-            {filteredApps.length === 0 ? (
+            {filteredApps.length === 0 && filteredMyWebhooks.length === 0 && !isLoadingMyWebhooks ? (
               <EmptyState
                 icon={<Code2 className="w-8 h-8 stroke-[1.8] text-primary/80" />}
                 title={searchQuery ? t('Tidak Ada Aplikasi Cocok') : t('Belum Ada Aplikasi Kustom')}
@@ -983,81 +1036,187 @@ export function AppsView({
                 }
               />
             ) : (
-              <div className={SURFACE_STYLES.CARD_GRID}>
-                {filteredApps.map((app: any) => {
-                  const isPublic = app.visibility === 'public';
-                  return (
-                    <ActivityCard
-                      key={app.id}
-                      app={app}
-                      onOpenDetail={handleOpenDetail}
-                      showStatusBadges
-                      showLaunchUrl
-                      footer={
-                        <>
-                          <div className="flex items-center gap-1">
-                            {!app.voiceOnly && (
-                              <Button
-                                size="sm"
-                                onClick={() => handleLaunchStandalone(app)}
-                                className="h-7 px-2.5 text-[11px] font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1 cursor-pointer"
-                              >
-                                <Play className="w-3 h-3" />
-                                <span>{t('Uji Coba')}</span>
-                              </Button>
-                            )}
-                            <Button
-                              size="sm"
-                              variant={app.voiceOnly ? 'default' : 'outline'}
-                              onClick={() => handleOpenSendToChannel(app)}
-                              className="h-7 px-2.5 text-[11px] font-medium cursor-pointer"
-                            >
-                              <span>{app.voiceOnly ? t('Buka di Voice') : t('Kirim')}</span>
-                            </Button>
+              <>
+                {filteredApps.length > 0 && (
+                  <div className={SURFACE_STYLES.CARD_GRID}>
+                    {filteredApps.map((app: any) => {
+                      const isPublic = app.visibility === 'public';
+                      return (
+                        <ActivityCard
+                          key={app.id}
+                          app={app}
+                          onOpenDetail={handleOpenDetail}
+                          showStatusBadges
+                          showLaunchUrl
+                          footer={
+                            <>
+                              <div className="flex items-center gap-1">
+                                {!app.voiceOnly && (
+                                  <Button
+                                    size="sm"
+                                    onClick={() => handleLaunchStandalone(app)}
+                                    className="h-7 px-2.5 text-[11px] font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1 cursor-pointer"
+                                  >
+                                    <Play className="w-3 h-3" />
+                                    <span>{t('Uji Coba')}</span>
+                                  </Button>
+                                )}
+                                <Button
+                                  size="sm"
+                                  variant={app.voiceOnly ? 'default' : 'outline'}
+                                  onClick={() => handleOpenSendToChannel(app)}
+                                  className="h-7 px-2.5 text-[11px] font-medium cursor-pointer"
+                                >
+                                  <span>{app.voiceOnly ? t('Buka di Voice') : t('Kirim')}</span>
+                                </Button>
+                              </div>
+
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
+                                    title={t('Menu Aksi')}
+                                  >
+                                    <MoreVertical className="w-4 h-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="w-44">
+                                  <DropdownMenuItem
+                                    onClick={() => openEditModal(app)}
+                                    className="gap-2 text-xs cursor-pointer"
+                                  >
+                                    <Pencil className="w-3.5 h-3.5" />
+                                    <span>{t('Edit Aplikasi')}</span>
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    onClick={() => handleToggleVisibility(app.id)}
+                                    className="gap-2 text-xs cursor-pointer"
+                                  >
+                                    {isPublic ? <Lock className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
+                                    <span>{isPublic ? t('Ubah ke Private') : t('Ubah ke Public')}</span>
+                                  </DropdownMenuItem>
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuItem
+                                    onClick={() => handleDeleteCustomApp(app.id)}
+                                    className="gap-2 text-xs text-red-400 focus:text-red-300 focus:bg-red-500/10 cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                    <span>{t('Hapus')}</span>
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </>
+                          }
+                        />
+                      );
+                    })}
+                  </div>
+                )}
+
+                {filteredMyWebhooks.length > 0 && (
+                  <div className="space-y-3 pt-2">
+                    <PageSectionHeader
+                      icon={Bot}
+                      title={t('Bot & Webhook Colony')}
+                      count={filteredMyWebhooks.length}
+                      description={t('Otomatis tersinkron dari seluruh Colony yang Anda buat')}
+                    />
+                    <div className={SURFACE_STYLES.CARD_GRID}>
+                      {filteredMyWebhooks.map((wh) => (
+                        <div
+                          key={wh.id}
+                          className="rounded-2xl border border-border/70 bg-card p-4 flex flex-col justify-between gap-3 shadow-xs hover:border-primary/40 transition-colors"
+                        >
+                          <div className="flex items-start gap-3 min-w-0">
+                            <div className="size-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 overflow-hidden">
+                              {wh.avatarUrl ? (
+                                <img src={wh.avatarUrl} alt={wh.name} className="w-full h-full object-cover" />
+                              ) : (
+                                <Webhook className="w-5 h-5 text-primary" />
+                              )}
+                            </div>
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <h4 className="text-sm font-bold text-foreground truncate">{wh.name}</h4>
+                                <Badge
+                                  variant="outline"
+                                  className="text-[9px] font-semibold bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                                >
+                                  {t('Bot / Webhook')}
+                                </Badge>
+                              </div>
+                              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground flex-wrap">
+                                <span className="font-medium text-foreground/80 truncate">{wh.colonyName || 'Colony'}</span>
+                                <span>•</span>
+                                <span className="truncate">#{wh.channelName || 'general'}</span>
+                              </div>
+                            </div>
                           </div>
 
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
+                          <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-border/50">
+                            <div className="flex items-center gap-1">
                               <Button
                                 size="sm"
-                                variant="ghost"
-                                className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
-                                title={t('Menu Aksi')}
+                                variant="outline"
+                                onClick={() => {
+                                  const fullUrl = wh.url.startsWith('http')
+                                    ? wh.url
+                                    : `${window.location.origin}${wh.url}`;
+                                  navigator.clipboard.writeText(fullUrl);
+                                  toast.success(t('URL Webhook berhasil disalin!'));
+                                }}
+                                className="h-7 px-2.5 text-[11px] font-medium gap-1 cursor-pointer"
                               >
-                                <MoreVertical className="w-4 h-4" />
+                                <Copy className="w-3 h-3" />
+                                <span>{t('Salin URL')}</span>
                               </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-44">
-                              <DropdownMenuItem
-                                onClick={() => openEditModal(app)}
-                                className="gap-2 text-xs cursor-pointer"
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={async () => {
+                                  const ok = await webhooksApi.sendTestWebhook(wh.url, {
+                                    content: `Halo dari **${wh.name}** via Aplikasi Saya! 🚀`,
+                                    username: wh.name,
+                                    avatar_url: wh.avatarUrl || undefined,
+                                  });
+                                  if (ok) {
+                                    toast.success(t('Pesan tes berhasil dikirim!'));
+                                  } else {
+                                    toast.error(t('Gagal mengirim tes webhook'));
+                                  }
+                                }}
+                                className="h-7 px-2.5 text-[11px] font-medium gap-1 cursor-pointer"
                               >
-                                <Pencil className="w-3.5 h-3.5" />
-                                <span>{t('Edit Aplikasi')}</span>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={() => handleToggleVisibility(app.id)}
-                                className="gap-2 text-xs cursor-pointer"
-                              >
-                                {isPublic ? <Lock className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
-                                <span>{isPublic ? t('Ubah ke Private') : t('Ubah ke Public')}</span>
-                              </DropdownMenuItem>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem
-                                onClick={() => handleDeleteCustomApp(app.id)}
-                                className="gap-2 text-xs text-red-400 focus:text-red-300 focus:bg-red-500/10 cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                                <span>{t('Hapus')}</span>
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </>
-                      }
-                    />
-                  );
-                })}
-              </div>
+                                <Send className="w-3 h-3" />
+                                <span>{t('Tes')}</span>
+                              </Button>
+                            </div>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={async () => {
+                                const ok = await webhooksApi.deleteColonyWebhook(wh.colonyId, wh.id);
+                                if (ok) {
+                                  setMyColonyWebhooks((prev) => prev.filter((item) => item.id !== wh.id));
+                                  toast.info(t('Webhook telah dihapus.'));
+                                } else {
+                                  toast.error(t('Gagal menghapus webhook'));
+                                }
+                              }}
+                              className="h-7 w-7 p-0 text-muted-foreground hover:text-red-400 cursor-pointer shrink-0"
+                              title={t('Hapus Webhook')}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
         ) : (

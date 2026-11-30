@@ -3,6 +3,8 @@ import { api } from '@/lib/api';
 export interface ColonyWebhook {
   id: string;
   colonyId: string;
+  colonyName?: string;
+  colonyIcon?: string | null;
   channelId: string;
   channelName?: string;
   name: string;
@@ -13,6 +15,15 @@ export interface ColonyWebhook {
 }
 
 export const webhooksApi = {
+  getMyWebhooks: async (): Promise<ColonyWebhook[]> => {
+    try {
+      const res = await api.get<ColonyWebhook[]>('/v1/community/my-webhooks');
+      return Array.isArray(res) ? res : [];
+    } catch {
+      return [];
+    }
+  },
+
   getColonyWebhooks: async (colonyId: string): Promise<ColonyWebhook[]> => {
     try {
       const res = await api.get<ColonyWebhook[]>(`/v1/colonies/${colonyId}/webhooks`);
