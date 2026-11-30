@@ -649,9 +649,6 @@ export function HomeChannelsSidebar({
                       />
                     )}
                     <span className="truncate flex-1">{isGroup ? dm.name : (member?.name || member?.username || dm.name)}</span>
-                    {!isGroup && (member?.id || otherUserId) && pinnedFriendIds.includes(member?.id || otherUserId!) && (
-                      <Pin className="w-3 h-3 text-primary shrink-0 rotate-45" />
-                    )}
                     {isGroup && dm.dmUserIds && dm.dmUserIds.length > 0 && (
                       <span className="text-[10px] text-muted-foreground/70 font-semibold px-1 rounded bg-muted/40 shrink-0">
                         {dm.dmUserIds.length}
@@ -786,6 +783,9 @@ export function HomeChannelsSidebar({
                           )}
                         </DropdownMenuContent>
                       </DropdownMenu>
+                    )}
+                    {!isGroup && (member?.id || otherUserId) && pinnedFriendIds.includes(member?.id || otherUserId!) && (
+                      <Pin className="w-3 h-3 text-primary shrink-0 rotate-45" />
                     )}
                   </div>
                 );
