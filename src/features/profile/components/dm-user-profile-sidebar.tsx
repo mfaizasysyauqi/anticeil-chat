@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   UserRound,
   Calendar,
-  ShieldCheck,
   Mail,
   Copy,
   Check,
@@ -502,17 +501,6 @@ export function DmUserProfileSidebar({
                 <span className="truncate">{email}</span>
               </div>
             )}
-
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <ShieldCheck className="w-3.5 h-3.5 text-sidebar-primary shrink-0" />
-              <span className="capitalize">
-                {role === 'owner'
-                  ? t('Pemilik Platform')
-                  : role === 'admin'
-                  ? t('Administrator')
-                  : t('Anggota Komunitas')}
-              </span>
-            </div>
           </SidebarSectionCard>
 
           {/* Card: Anggota Sejak (Member Since) */}
