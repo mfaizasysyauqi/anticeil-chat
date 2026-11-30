@@ -349,6 +349,9 @@ export function MiniRail({
     setColonyFolders(newFolders);
     try {
       localStorage.setItem('anticeil_colony_folders', JSON.stringify(newFolders));
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_colony_folders_changed', { detail: newFolders }));
+      }
     } catch {}
   };
 
