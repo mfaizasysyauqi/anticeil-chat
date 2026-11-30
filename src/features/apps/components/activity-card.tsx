@@ -129,9 +129,9 @@ export function ActivityCard({
       </div>
 
       {/* Body Content below banner */}
-      <div className="px-2.5 sm:px-4 -mt-3 sm:-mt-4 pt-0 pb-3 sm:pb-4 flex-1 flex flex-col justify-between gap-2.5">
+      <div className="px-2.5 sm:px-4 -mt-4 sm:-mt-5 pt-0 pb-3 sm:pb-4 flex-1 flex flex-col justify-between gap-2.5">
         <div>
-          <span className="text-[10px] sm:text-xs text-muted-foreground/80 font-medium capitalize">
+          <span className="block pr-11 sm:pr-14 text-[10px] sm:text-xs text-muted-foreground/80 font-medium capitalize truncate">
             {categoryLabel}
           </span>
 
