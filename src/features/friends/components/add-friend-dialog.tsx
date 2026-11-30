@@ -1,5 +1,19 @@
-import React, { useState } from 'react';
-import { UserPlus, Sparkles, Search, Loader2, Check, UserCheck, AlertCircle } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import {
+  UserPlus,
+  Sparkles,
+  Search,
+  Loader2,
+  Check,
+  UserCheck,
+  AlertCircle,
+  QrCode,
+  ScanLine,
+  Copy,
+  Upload,
+  CameraOff,
+} from 'lucide-react';
+import QRCode from 'qrcode';
 import {
   Dialog,
   DialogContent,
@@ -8,12 +22,27 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { TopBarIconButton } from '@/components/ui/top-bar-action-button';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/core/i18n';
+import { toast } from 'sonner';
 import { friendsApi, deduplicateUsers } from '../api/friends-api';
 import type { FriendMember, FriendRequest } from '../types';
 import type { ColonyMember } from '@/chat/chat-types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+
+function extractFriendHandle(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('anticeil:friend:')) {
+    return trimmed.slice('anticeil:friend:'.length).trim().replace(/^@/, '');
+  }
+  const usersMatch = trimmed.match(/\/users\/([^/?#]+)/i);
+  if (usersMatch?.[1]) {
+    return decodeURIComponent(usersMatch[1]).replace(/^@/, '');
+  }
+  return trimmed.replace(/^@/, '');
+}
 
 export interface AddFriendDialogProps {
   open: boolean;
@@ -44,49 +73,210 @@ export function AddFriendDialog({
   const [searchResults, setSearchResults] = useState<FriendMember[]>([]);
   const [sentMap, setSentMap] = useState<Record<string, boolean>>({});
   const [sendingId, setSendingId] = useState<string | null>(null);
+  const [qrMode, setQrMode] = useState<'none' | 'show' | 'scan'>('none');
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
+  const [qrCopied, setQrCopied] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
+  const [manualQrInput, setManualQrInput] = useState('');
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const myHandle =
+    currentUser?.username ||
+    currentUser?.email?.split('@')[0] ||
+    currentUser?.id ||
+    'me';
+  const myQrPayload = `anticeil:friend:${myHandle}`;
+
+  const stopCamera = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+  }, []);
+
+  const performSearch = useCallback(
+    async (rawTerm: string) => {
+      const clean = extractFriendHandle(rawTerm);
+      if (!clean) return;
+
+      setQrMode('none');
+      setQuery(clean);
+      setSearchedQuery(clean);
+      setIsSearching(true);
+      setHasSearched(true);
+
+      try {
+        const apiResults = await friendsApi.searchUsers(clean);
+        const qLower = clean.toLowerCase();
+        const friendMatches: FriendMember[] = allFriends.filter(
+          (f) =>
+            (f.username && f.username.toLowerCase().includes(qLower)) ||
+            f.name.toLowerCase().includes(qLower) ||
+            (f.email && f.email.toLowerCase().includes(qLower)),
+        );
+        const localMatches: FriendMember[] = members
+          .filter(
+            (m) =>
+              (m.username && m.username.toLowerCase().includes(qLower)) ||
+              m.name.toLowerCase().includes(qLower) ||
+              (m.email && m.email.toLowerCase().includes(qLower)),
+          )
+          .map((m) => ({
+            id: m.id,
+            name: m.name,
+            username: m.username || null,
+            avatar: m.avatar || null,
+            status: m.status || 'online',
+          }));
+
+        setSearchResults(deduplicateUsers([...apiResults, ...friendMatches, ...localMatches]));
+      } catch {
+        setSearchResults([]);
+      } finally {
+        setIsSearching(false);
+      }
+    },
+    [allFriends, members],
+  );
 
   const handleSearch = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const clean = query.trim().replace(/^@/, '');
-    if (!clean) return;
+    await performSearch(query);
+  };
 
-    setSearchedQuery(clean);
-    setIsSearching(true);
-    setHasSearched(true);
+  // Generate QR code when switching to 'show'
+  useEffect(() => {
+    if (!open) {
+      setQrMode('none');
+      stopCamera();
+      return;
+    }
+    if (qrMode !== 'show') return;
+    let active = true;
+    QRCode.toDataURL(myQrPayload, {
+      width: 220,
+      margin: 2,
+      color: { dark: '#111827', light: '#ffffff' },
+    })
+      .then((url) => {
+        if (active) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (active) setQrDataUrl('');
+      });
+    return () => {
+      active = false;
+    };
+  }, [open, qrMode, myQrPayload, stopCamera]);
+
+  // Start camera & BarcodeDetector loop when switching to 'scan'
+  useEffect(() => {
+    if (!open || qrMode !== 'scan') {
+      stopCamera();
+      return;
+    }
+
+    let cancelled = false;
+    let rafId = 0;
+    setScanError(null);
+
+    const startScanner = async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setScanError(t('Kamera tidak tersedia di browser ini. Unggah gambar QR atau tempel kode teman di bawah.'));
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' },
+        });
+        if (cancelled) {
+          stream.getTracks().forEach((tr) => tr.stop());
+          return;
+        }
+        streamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          await videoRef.current.play().catch(() => {});
+        }
+
+        const BarcodeDetectorCtor = (window as any).BarcodeDetector;
+        if (!BarcodeDetectorCtor) {
+          setScanError(t('Pemindaian kamera otomatis belum didukung browser ini. Unggah gambar QR atau tempel kode teman.'));
+          return;
+        }
+        const detector = new BarcodeDetectorCtor({ formats: ['qr_code'] });
+
+        const tick = async () => {
+          if (cancelled) return;
+          if (videoRef.current && videoRef.current.readyState >= 2) {
+            try {
+              const codes = await detector.detect(videoRef.current);
+              const raw = codes?.[0]?.rawValue;
+              if (raw) {
+                const handle = extractFriendHandle(raw);
+                if (handle) {
+                  stopCamera();
+                  toast.success(t('QR Code terbaca! Mencari akun...'));
+                  void performSearch(handle);
+                  return;
+                }
+              }
+            } catch {
+              // Ignore single-frame detection errors
+            }
+          }
+          rafId = requestAnimationFrame(tick);
+        };
+        rafId = requestAnimationFrame(tick);
+      } catch {
+        if (!cancelled) {
+          setScanError(t('Izin kamera ditolak atau kamera tidak ditemukan. Unggah gambar QR atau tempel kode teman.'));
+        }
+      }
+    };
+
+    void startScanner();
+
+    return () => {
+      cancelled = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      stopCamera();
+    };
+  }, [open, qrMode, stopCamera, performSearch, t]);
+
+  const handleScanImageFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const BarcodeDetectorCtor = (window as any).BarcodeDetector;
+    if (!BarcodeDetectorCtor) {
+      toast.error(t('Browser belum mendukung baca QR dari gambar. Silakan tempel kode/tautan teman.'));
+      return;
+    }
 
     try {
-      // 1. Fetch matches from API
-      const apiResults = await friendsApi.searchUsers(clean);
-
-      // 2. Also match from existing friends and current members list if available
-      const qLower = clean.toLowerCase();
-      const friendMatches: FriendMember[] = allFriends.filter(
-        (f) =>
-          (f.username && f.username.toLowerCase().includes(qLower)) ||
-          f.name.toLowerCase().includes(qLower) ||
-          (f.email && f.email.toLowerCase().includes(qLower)),
-      );
-      const localMatches: FriendMember[] = members
-        .filter(
-          (m) =>
-            (m.username && m.username.toLowerCase().includes(qLower)) ||
-            m.name.toLowerCase().includes(qLower) ||
-            (m.email && m.email.toLowerCase().includes(qLower)),
-        )
-        .map((m) => ({
-          id: m.id,
-          name: m.name,
-          username: m.username || null,
-          avatar: m.avatar || null,
-          status: m.status || 'online',
-        }));
-
-      // 3. Deduplicate by id, email, and username
-      setSearchResults(deduplicateUsers([...apiResults, ...friendMatches, ...localMatches]));
+      const bitmap = await createImageBitmap(file);
+      const detector = new BarcodeDetectorCtor({ formats: ['qr_code'] });
+      const codes = await detector.detect(bitmap);
+      bitmap.close?.();
+      const raw = codes?.[0]?.rawValue;
+      if (!raw) {
+        toast.error(t('QR Code tidak ditemukan pada gambar tersebut.'));
+        return;
+      }
+      const handle = extractFriendHandle(raw);
+      if (handle) {
+        toast.success(t('QR Code terbaca! Mencari akun...'));
+        await performSearch(handle);
+      }
     } catch {
-      setSearchResults([]);
-    } finally {
-      setIsSearching(false);
+      toast.error(t('Gagal membaca gambar QR Code.'));
     }
   };
 
@@ -130,36 +320,150 @@ export function AddFriendDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSearch} className="mt-2">
-          <div className="relative flex items-center rounded-lg bg-background border border-border focus-within:border-primary/80 transition-colors p-1.5 shadow-2xs">
-            <Search className="w-4 h-4 text-muted-foreground ml-2 shrink-0" />
-            <Input
-              value={query}
-              onChange={(e) => {
-                const val = e.target.value;
-                setQuery(val);
-                if (!val.trim()) {
-                  setHasSearched(false);
-                  setSearchResults([]);
-                }
-              }}
-              placeholder={t('Ketik username atau nama, lalu tekan Enter...')}
-              className="border-0 bg-transparent shadow-none focus-visible:ring-0 text-xs px-2.5 h-8 placeholder:text-muted-foreground/60 flex-1 text-foreground"
-              autoFocus
-            />
-            <Button
-              type="submit"
-              disabled={!query.trim() || isSearching}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-8 px-3.5 shrink-0 transition-all cursor-pointer disabled:opacity-50"
+        <div className="mt-2 flex items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <TopBarIconButton
+              active={qrMode === 'show'}
+              onClick={() => setQrMode((prev) => (prev === 'show' ? 'none' : 'show'))}
+              className="h-10 w-10 rounded-lg"
+              title={t('Tampilkan QR Code Saya')}
+              aria-label={t('Tampilkan QR Code Saya')}
             >
-              {isSearching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t('Cari')}
-            </Button>
+              <QrCode className="w-4 h-4" />
+            </TopBarIconButton>
+            <TopBarIconButton
+              active={qrMode === 'scan'}
+              onClick={() => setQrMode((prev) => (prev === 'scan' ? 'none' : 'scan'))}
+              className="h-10 w-10 rounded-lg"
+              title={t('Pindai QR Code Teman')}
+              aria-label={t('Pindai QR Code Teman')}
+            >
+              <ScanLine className="w-4 h-4" />
+            </TopBarIconButton>
           </div>
-        </form>
 
-        {/* Results / Empty View */}
-        <div className="mt-3 min-h-[140px] max-h-[280px] overflow-y-auto custom-scrollbar">
-          {isSearching ? (
+          <form onSubmit={handleSearch} className="flex-1 min-w-0">
+            <div className="relative flex items-center rounded-lg bg-background border border-border focus-within:border-primary/80 transition-colors p-1 shadow-2xs">
+              <Search className="w-4 h-4 text-muted-foreground ml-2 shrink-0" />
+              <Input
+                value={query}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setQuery(val);
+                  setQrMode('none');
+                  if (!val.trim()) {
+                    setHasSearched(false);
+                    setSearchResults([]);
+                  }
+                }}
+                placeholder={t('Ketik username atau nama, lalu tekan Enter...')}
+                className="border-0 bg-transparent shadow-none focus-visible:ring-0 text-xs px-2.5 h-8 placeholder:text-muted-foreground/60 flex-1 text-foreground"
+                autoFocus
+              />
+              <Button
+                type="submit"
+                disabled={!query.trim() || isSearching}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-8 px-3.5 shrink-0 transition-all cursor-pointer disabled:opacity-50"
+              >
+                {isSearching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t('Cari')}
+              </Button>
+            </div>
+          </form>
+        </div>
+
+        {/* Results / QR / Empty View */}
+        <div className="mt-3 min-h-[140px] max-h-[320px] overflow-y-auto custom-scrollbar">
+          {qrMode === 'show' ? (
+            <div className="flex flex-col items-center justify-center py-4 text-center space-y-3">
+              <div className="p-3 rounded-2xl bg-white border border-border shadow-sm">
+                {qrDataUrl ? (
+                  <img src={qrDataUrl} alt="QR Code Pertemanan" className="w-40 h-40 object-contain" />
+                ) : (
+                  <div className="w-40 h-40 flex items-center justify-center">
+                    <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                  </div>
+                )}
+              </div>
+              <div className="space-y-0.5">
+                <p className="text-xs font-bold text-foreground">
+                  {currentUser?.name || currentUser?.firstName || t('Akun Saya')}
+                </p>
+                <p className="text-[11px] text-muted-foreground">@{myHandle}</p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  navigator.clipboard?.writeText(myQrPayload);
+                  setQrCopied(true);
+                  toast.success(t('Kode teman disalin!'));
+                  setTimeout(() => setQrCopied(false), 2000);
+                }}
+                className="h-8 px-3 text-xs font-semibold gap-1.5 cursor-pointer"
+              >
+                {qrCopied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{qrCopied ? t('Tersalin') : t('Salin Kode Teman')}</span>
+              </Button>
+            </div>
+          ) : qrMode === 'scan' ? (
+            <div className="flex flex-col items-center justify-center py-2 space-y-3">
+              {!scanError ? (
+                <div className="relative w-full max-w-[260px] aspect-square rounded-xl overflow-hidden border border-border bg-black">
+                  <video ref={videoRef} muted playsInline className="w-full h-full object-cover" />
+                  <div className="absolute inset-6 border-2 border-primary/70 rounded-xl pointer-events-none" />
+                </div>
+              ) : (
+                <div className="w-full p-3 rounded-xl bg-muted/40 border border-border text-center space-y-1.5">
+                  <CameraOff className="w-6 h-6 mx-auto text-muted-foreground" />
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">{scanError}</p>
+                </div>
+              )}
+
+              <div className="w-full flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleScanImageFile}
+                  className="hidden"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="h-8 px-3 text-xs font-semibold gap-1.5 cursor-pointer shrink-0"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{t('Unggah Gambar QR')}</span>
+                </Button>
+                <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                  <Input
+                    value={manualQrInput}
+                    onChange={(e) => setManualQrInput(e.target.value)}
+                    placeholder={t('Atau tempel kode/tautan QR...')}
+                    className="h-8 text-xs bg-muted/40 border-border flex-1 min-w-0"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && manualQrInput.trim()) {
+                        e.preventDefault();
+                        void performSearch(manualQrInput);
+                      }
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={!manualQrInput.trim()}
+                    onClick={() => void performSearch(manualQrInput)}
+                    className="h-8 px-3 text-xs font-semibold bg-primary text-primary-foreground cursor-pointer shrink-0"
+                  >
+                    {t('Cari')}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ) : isSearching ? (
             <div className="flex flex-col items-center justify-center py-8 text-center gap-2 text-muted-foreground">
               <Loader2 className="w-6 h-6 animate-spin text-primary" />
               <p className="text-xs">{t('Mencari pengguna...')}</p>
