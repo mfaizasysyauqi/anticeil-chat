@@ -17,6 +17,9 @@ import {
   Minus,
   Square,
   X,
+  ArrowLeft,
+  ArrowRight,
+  RotateCw,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -57,6 +60,7 @@ export function AppTopTitleBar({
 }: AppTopTitleBarProps) {
   const { t } = useTranslation();
   const [showReactControls, setShowReactControls] = useState(false);
+  const [isDesktopTauri, setIsDesktopTauri] = useState(false);
 
   const handleWinAction = async (action: 'minimize' | 'toggle_maximize' | 'close') => {
     try {
@@ -163,6 +167,7 @@ export function AppTopTitleBar({
     );
 
     if (hasTauri) {
+      setIsDesktopTauri(true);
       const found = bindInjectedControls();
       if (!found) {
         const timer = setTimeout(() => {
@@ -279,8 +284,39 @@ export function AppTopTitleBar({
         className
       )}
     >
-      {/* Left: Window draggable spacing / subtle branding (always visible including on mobile) */}
+      {/* Left: Tauri Desktop Nav Controls (Back/Forward/Reload) + Branding */}
       <div className="flex items-center gap-1.5 w-16 sm:w-48 shrink-0">
+        {isDesktopTauri && (
+          <div className="flex items-center gap-0.5 mr-1 no-drag">
+            <button
+              type="button"
+              onClick={() => window.history.back()}
+              className="h-5 w-5 rounded hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center cursor-pointer"
+              title={t('Kembali')}
+              aria-label={t('Kembali')}
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => window.history.forward()}
+              className="h-5 w-5 rounded hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center cursor-pointer"
+              title={t('Maju')}
+              aria-label={t('Maju')}
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="h-5 w-5 rounded hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center cursor-pointer"
+              title={t('Muat Ulang')}
+              aria-label={t('Muat Ulang')}
+            >
+              <RotateCw className="w-3 h-3" />
+            </button>
+          </div>
+        )}
         <span className="text-[10px] font-bold tracking-wider uppercase text-muted-foreground/60 select-none">
           Anticeil
         </span>
