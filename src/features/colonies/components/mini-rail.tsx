@@ -1050,7 +1050,7 @@ export function MiniRail({
               : currentActiveId === it.id,
           );
           const folderUnread = getFolderUnreadBadge(folder.itemIds);
-          const folderTooltipText = items.map((it) => it.name).join(', ');
+          const folderTooltipText = folder.name?.trim() || items.map((it) => it.name).join(', ');
 
           if (!folder.expanded) {
             return (
