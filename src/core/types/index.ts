@@ -117,6 +117,12 @@ export type ColonyAttachment = {
   name: string;
   size?: string;
   duration?: number;
+  s3Key?: string;
+  uploadedAt?: string;
+  retentionPaused?: boolean;
+  expiresAt?: string | null;
+  expired?: boolean;
+  expiredAt?: string;
   templateData?: {
     name: string;
     description: string;

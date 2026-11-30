@@ -719,6 +719,30 @@ export function MessageItem({
                                 </div>
                               );
                             }
+                            if (
+                              att.expired ||
+                              (!att.url &&
+                                (att.type === 'image' ||
+                                  att.type === 'video' ||
+                                  att.type === 'audio' ||
+                                  att.type === 'voice-note' ||
+                                  att.type === 'file'))
+                            ) {
+                              return (
+                                <div
+                                  key={attIdx}
+                                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/40 border border-dashed border-border/60 text-xs text-muted-foreground select-none"
+                                >
+                                  <Paperclip className="w-3.5 h-3.5 shrink-0 opacity-70" />
+                                  <span className="italic">{t('Media telah kedaluwarsa')}</span>
+                                  {att.name && (
+                                    <span className="text-[11px] opacity-70 truncate max-w-[180px]">
+                                      • {att.name}
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            }
                             if (att.type === 'image') {
                               return (
                                 <img
