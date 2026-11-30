@@ -198,7 +198,7 @@ export function ChannelOverviewTab({
             </SelectContent>
           </Select>
           <p className="text-[11px] text-muted-foreground">
-            {t('Kelompokkan saluran ini ke dalam kategori tertentu agar susunan server lebih teratur.')}
+            {t('Kelompokkan saluran ini ke dalam kategori tertentu agar susunan colony lebih teratur.')}
           </p>
         </div>
 
@@ -236,7 +236,7 @@ export function ChannelOverviewTab({
             </SelectContent>
           </Select>
           <p className="text-[11px] text-muted-foreground">
-            {t('Ubah format interaksi saluran sesuai kebutuhan diskusi server.')}
+            {t('Ubah format interaksi saluran sesuai kebutuhan diskusi colony.')}
           </p>
         </div>
       </div>
@@ -529,7 +529,7 @@ export function ChannelOverviewTab({
               {t('Announcement Channel')}
             </div>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
-              {t('Users can follow this channel in their own servers. Posts you "Publish" from this channel will appear in those servers.')}{' '}
+              {t('Users can follow this channel in their own colonies. Posts you "Publish" from this channel will appear in those colonies.')}{' '}
               <span className="text-primary hover:underline cursor-pointer">{t('Learn more.')}</span>
             </p>
           </div>
@@ -546,7 +546,7 @@ export function ChannelOverviewTab({
         <div className="rounded-xl border border-blue-500/25 bg-blue-500/10 p-3 text-xs text-blue-400 flex items-start gap-2.5 leading-relaxed">
           <Info className="w-4 h-4 shrink-0 text-blue-400 mt-0.5" />
           <div className="text-[11px] text-blue-300/90 leading-relaxed">
-            {t('By creating an announcement channel, your server profile will be visible to others outside your server members. You can control Profile privacy in Server Settings > Profile.')}
+            {t('By creating an announcement channel, your colony profile will be visible to others outside your colony members. You can control Profile privacy in Colony Settings > Profile.')}
           </div>
         </div>
       </div>

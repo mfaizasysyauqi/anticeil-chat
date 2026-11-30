@@ -264,7 +264,7 @@ export function AppDirectoryTab({
       toast.success(t(`${app.name} berhasil ditambahkan ke server! 🤖🎉`));
       setSelectedApp(null);
     } catch {
-      toast.error(t('Gagal menambahkan aplikasi ke server'));
+      toast.error(t('Gagal menambahkan aplikasi ke colony'));
     } finally {
       setIsInstalling(false);
     }
@@ -282,7 +282,7 @@ export function AppDirectoryTab({
       toast.success(t(`Bot ${appName} berhasil dicabut dari server.`));
       setManagingApp(null);
     } catch {
-      toast.error(t('Gagal mencabut bot dari server'));
+      toast.error(t('Gagal mencabut bot dari colony'));
     } finally {
       setIsRevoking(false);
     }
@@ -384,7 +384,7 @@ export function AppDirectoryTab({
               type="button"
               onClick={() => {
                 setActiveSidebarNav('servers');
-                toast.info(t('Jelajahi server komunitas publik di tab Server Discovery!'));
+                toast.info(t('Jelajahi colony komunitas publik di tab Colony Discovery!'));
               }}
               className={cn(
                 'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-left',
@@ -394,7 +394,7 @@ export function AppDirectoryTab({
               )}
             >
               <Compass className="w-4 h-4 shrink-0" />
-              <span>{t('Servers')}</span>
+              <span>{t('Colonies')}</span>
             </button>
 
             {/* Quests */}
@@ -613,7 +613,7 @@ export function AppDirectoryTab({
                   </span>
                 </h2>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {t('Kelola bot dan aplikasi yang aktif di server ini, sesuaikan perizinan slash command, dan atur batasan saluran.')}
+                  {t('Kelola bot dan aplikasi yang aktif di colony ini, sesuaikan perizinan slash command, dan atur batasan saluran.')}
                 </p>
               </div>
 
@@ -740,7 +740,7 @@ export function AppDirectoryTab({
                           variant="ghost"
                           onClick={() => handleUninstallApp(app.id, app.name)}
                           className="h-8 px-2.5 text-xs text-muted-foreground hover:text-red-400 gap-1 cursor-pointer"
-                          title="Hapus dari Server"
+                          title="Hapus dari Colony"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </Button>
@@ -815,14 +815,14 @@ export function AppDirectoryTab({
                   {isAppInstalled(selectedApp.id) ? (
                     <span className="flex items-center gap-1.5">
                       <Check className="w-3.5 h-3.5" />
-                      {t('Added to Server')}
+                      {t('Added to Colony')}
                     </span>
                   ) : isInstalling ? (
                     t('Adding...')
                   ) : (
                     <span className="flex items-center gap-1.5">
                       <Plus className="w-3.5 h-3.5" />
-                      {t('Add to Server')}
+                      {t('Add to Colony')}
                     </span>
                   )}
                 </Button>
@@ -957,7 +957,7 @@ export function AppDirectoryTab({
               <div className="space-y-3">
                 <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
                   <Shield className="w-3.5 h-3.5 text-primary" />
-                  <span>{t('Izin Bot & Hak Akses Server')}</span>
+                  <span>{t('Izin Bot & Hak Akses Colony')}</span>
                 </label>
 
                 <div className="rounded-xl border border-border/60 bg-card divide-y divide-border/40 overflow-hidden">
@@ -1065,7 +1065,7 @@ export function AppDirectoryTab({
                 className="text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 gap-1.5 h-9 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>{isRevoking ? t('Mencabut...') : t('Cabut Bot dari Server')}</span>
+                <span>{isRevoking ? t('Mencabut...') : t('Cabut Bot dari Colony')}</span>
               </Button>
 
               <div className="flex items-center gap-2">

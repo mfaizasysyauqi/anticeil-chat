@@ -397,7 +397,7 @@ export function GameOverlaySubtab({
             {
               id: 'welcome',
               label: t('Welcome Messages'),
-              desc: t('Notifies you when someone joins the server.'),
+              desc: t('Notifies you when someone joins the colony.'),
               checked: overlayNotifWelcome,
               setter: setOverlayNotifWelcome,
             },

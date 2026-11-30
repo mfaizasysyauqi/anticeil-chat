@@ -40,7 +40,7 @@ export function EmojisTab({
           setServerEmojis(mapped);
         }
       } catch (err) {
-        console.error('Failed to load server emojis:', err);
+        console.error('Failed to load colony emojis:', err);
       }
     };
     fetchEmojis();
@@ -99,7 +99,7 @@ export function EmojisTab({
             });
             toast.success(t(`Emoji :${cleanName}: berhasil diunggah! ✨`));
           } catch {
-            toast.error(t('Gagal mengunggah emoji ke server.'));
+            toast.error(t('Gagal mengunggah emoji ke colony.'));
           }
         }
       };
@@ -179,7 +179,7 @@ export function EmojisTab({
           <h2 className="text-xl font-bold text-foreground">{t('Emoji')}</h2>
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
             {t(
-              'Add up to 50 custom emoji that anyone can use in this server. Animated GIF emoji may be used by members with Anticeil Nectar.',
+              'Add up to 50 custom emoji that anyone can use in this colony. Animated GIF emoji may be used by members with Anticeil Nectar.',
             )}
           </p>
         </div>

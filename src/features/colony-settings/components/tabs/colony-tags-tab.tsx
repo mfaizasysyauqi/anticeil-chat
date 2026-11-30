@@ -100,7 +100,7 @@ export function ColonyTagsTab({
       return;
     }
     if (currentTags.length >= 8) {
-      toast.error(t('Maksimal 8 tag per server.'));
+      toast.error(t('Maksimal 8 tag per colony.'));
       return;
     }
     const updated = [...currentTags, val];
@@ -128,10 +128,10 @@ export function ColonyTagsTab({
         serverTag: tagPayload,
         tags: currentTags,
       } as any);
-      toast.success(t('Server Tag & Lencana berhasil disimpan! 🎉'));
+      toast.success(t('Colony Tag & Lencana berhasil disimpan! 🎉'));
       onClose?.();
     } catch {
-      toast.error(t('Gagal menyimpan server tag'));
+      toast.error(t('Gagal menyimpan colony tag'));
     } finally {
       setIsSaving(false);
     }
@@ -155,7 +155,7 @@ export function ColonyTagsTab({
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-bold text-foreground">
-                {t('Server Tag & Badges')}
+                {t('Colony Tag & Badges')}
               </h2>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
                 Identity
@@ -174,7 +174,7 @@ export function ColonyTagsTab({
             <div>
               <span>
                 {t(
-                  'Tag dan lencana server akan terlihat di samping profil anggota ketika mereka mengirim pesan di server ini.'
+                  'Tag dan lencana colony akan terlihat di samping profil anggota ketika mereka mengirim pesan di colony ini.'
                 )}{' '}
               </span>
               <button
@@ -182,7 +182,7 @@ export function ColonyTagsTab({
                 onClick={() => onNavigateSection?.('profile')}
                 className="text-primary hover:underline font-semibold cursor-pointer ml-1"
               >
-                {t('Edit Profil Server')}
+                {t('Edit Profil Colony')}
               </button>
             </div>
           </div>
@@ -193,12 +193,12 @@ export function ColonyTagsTab({
               type="button"
               onClick={() => {
                 onNavigateSection?.('boost');
-                toast.info(t('Server Tag memerlukan Colony Boost Level 2.'));
+                toast.info(t('Colony Tag memerlukan Colony Boost Level 2.'));
               }}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 text-slate-950 text-xs font-bold shadow-lg shadow-teal-500/20 hover:opacity-95 transition-opacity cursor-pointer border border-white/20"
             >
               <Gem className="w-4 h-4 text-slate-950" />
-              <span>{t('Unlocked via Server Boost Level 2')}</span>
+              <span>{t('Unlocked via Colony Boost Level 2')}</span>
             </button>
           </div>
 
@@ -206,7 +206,7 @@ export function ColonyTagsTab({
           <div className="space-y-2">
             <div className="flex items-baseline justify-between">
               <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {t('Nama Server Tag')}
+                {t('Nama Colony Tag')}
               </label>
               <span className="text-[11px] text-muted-foreground">
                 {t('Maksimal 4 karakter huruf & angka.')}
@@ -240,7 +240,7 @@ export function ColonyTagsTab({
             <div>
               <span>
                 {t(
-                  'Mengubah Server Tag akan secara otomatis memperbarui lencana pada semua anggota komunitas.'
+                  'Mengubah Colony Tag akan secara otomatis memperbarui lencana pada semua anggota komunitas.'
                 )}
               </span>
             </div>
@@ -347,10 +347,10 @@ export function ColonyTagsTab({
           <div className="space-y-3 pt-2">
             <div>
               <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
-                {t('Tag Kategori Server')}
+                {t('Tag Kategori Colony')}
               </label>
               <p className="text-xs text-muted-foreground mt-0.5">
-                {t('Tag ini membantu pengguna menemukan server Anda di menu Eksplorasi Komunitas.')}
+                {t('Tag ini membantu pengguna menemukan colony Anda di menu Eksplorasi Komunitas.')}
               </p>
             </div>
 

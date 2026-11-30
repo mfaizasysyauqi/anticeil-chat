@@ -199,7 +199,7 @@ export function useColonyModals({
 
         setIsCreateHubOpen(false);
         setJoinInviteCode('');
-        toast.success(t('Berhasil membuat server baru dari blueprint template!'));
+        toast.success(t('Berhasil membuat colony baru dari blueprint template!'));
         return;
       }
       const pathParts = window.location.pathname.split('/').filter(Boolean);
@@ -253,7 +253,7 @@ export function useColonyModals({
         window.history.replaceState({}, '', url.pathname + (url.search ? url.search : ''));
       }
     } catch {
-      toast.error(t('Kode undangan tidak valid atau server tidak ditemukan.'));
+      toast.error(t('Kode undangan tidak valid atau colony tidak ditemukan.'));
     } finally {
       setIsJoiningColony(false);
     }
@@ -281,7 +281,7 @@ export function useColonyModals({
       setColonies(updatedHubs);
       saveStoredColonies(updatedHubs);
       setColonyToEdit(null);
-      toast.success(t('Nama server berhasil diperbarui!'));
+      toast.success(t('Nama colony berhasil diperbarui!'));
     } catch {
       const updatedHubs: Colony[] = colonies.map((h) => {
         if (h.id === colonyToEdit.id) {
@@ -298,7 +298,7 @@ export function useColonyModals({
       setColonies(updatedHubs);
       saveStoredColonies(updatedHubs);
       setColonyToEdit(null);
-      toast.success(t('Nama server berhasil diperbarui!'));
+      toast.success(t('Nama colony berhasil diperbarui!'));
     }
   };
 
@@ -306,7 +306,7 @@ export function useColonyModals({
   const handleDeleteHubConfirm = async () => {
     if (!colonyToDelete) return;
     if (colonyToDelete.id === 'anticeil') {
-      toast.error(t('Server default tidak dapat dihapus.'));
+      toast.error(t('Colony default tidak dapat dihapus.'));
       setColonyToDelete(null);
       return;
     }
@@ -333,7 +333,7 @@ export function useColonyModals({
     setActiveChannelId(firstDm?.id || '');
 
     setColonyToDelete(null);
-    toast.success(t('Server berhasil dihapus!'));
+    toast.success(t('Colony berhasil dihapus!'));
   };
 
   const [colonyToLeave, setColonyToLeave] = useState<Colony | null>(null);
@@ -342,7 +342,7 @@ export function useColonyModals({
   const handleLeaveHubConfirm = async () => {
     if (!colonyToLeave) return;
     if (colonyToLeave.id === 'anticeil') {
-      toast.error(t('Server default tidak dapat ditinggalkan.'));
+      toast.error(t('Colony default tidak dapat ditinggalkan.'));
       setColonyToLeave(null);
       return;
     }
@@ -383,7 +383,7 @@ export function useColonyModals({
 
     const currentHubId = activeColony?.id;
     if (!currentHubId) {
-      toast.error(t('Server tidak valid.'));
+      toast.error(t('Colony tidak valid.'));
       return false;
     }
 

@@ -295,7 +295,7 @@ export function RolesTab({
             {t('Organize your members')}
           </h3>
           <p className="text-xs text-muted-foreground max-w-sm leading-relaxed">
-            {t('Use roles to group your server members and assign permissions.')}
+            {t('Use roles to group your colony members and assign permissions.')}
           </p>
 
           <Button
@@ -326,7 +326,7 @@ export function RolesTab({
                 {t('Default Permissions')}
               </span>
               <span className="text-[11px] text-muted-foreground">
-                @everyone • {t('applies to all server members')}
+                @everyone • {t('applies to all colony members')}
               </span>
             </div>
           </div>

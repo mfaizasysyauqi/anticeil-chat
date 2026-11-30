@@ -415,15 +415,15 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                 <div className="text-xs font-bold text-foreground">{t('Navigation')}</div>
                 <div className="rounded-xl border border-border/70 bg-[#1e1f22] divide-y divide-border/50 overflow-hidden">
                   {[
-                    { action: 'Navigate between servers', key: 'CTRL ALT ↑  /  ↓' },
+                    { action: 'Navigate between colonies', key: 'CTRL ALT ↑  /  ↓' },
                     { action: 'Navigate between channels', key: 'ALT ↑  /  ↓' },
                     { action: 'Navigate forward and backward in page history', key: 'ALT ←  /  →' },
                     { action: 'Navigate between unread channels', key: 'ALT SHIFT ↑  /  ↓' },
                     { action: 'Navigate between unread channels with mentions', key: 'CTRL SHIFT ALT ↑  /  ↓' },
                     { action: 'Navigate to current call', key: 'CTRL SHIFT ALT V' },
-                    { action: 'Toggle between last server and DMs', key: 'CTRL ALT →' },
+                    { action: 'Toggle between last colony and DMs', key: 'CTRL ALT →' },
                     { action: 'Toggle QuickSwitcher', key: 'CTRL K' },
-                    { action: 'Create or join a server', key: 'CTRL SHIFT N' },
+                    { action: 'Create or join a colony', key: 'CTRL SHIFT N' },
                   ].map((row, i) => (
                     <div key={i} className="p-3 flex items-center justify-between hover:bg-white/[0.02]">
                       <span className="text-xs text-foreground font-medium">{row.action}</span>
@@ -463,7 +463,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                 <div className="text-xs font-bold text-foreground">{t('Chat')}</div>
                 <div className="rounded-xl border border-border/70 bg-[#1e1f22] divide-y divide-border/50 overflow-hidden">
                   {[
-                    { action: 'Mark server read', key: 'SHIFT ESC' },
+                    { action: 'Mark colony read', key: 'SHIFT ESC' },
                     { action: 'Mark channel as read', key: 'ESC' },
                     { action: 'Create a private group', key: 'CTRL SHIFT T' },
                     { action: 'Create a thread', key: 'CTRL SHIFT ALT N' },

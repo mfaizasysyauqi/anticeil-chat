@@ -147,7 +147,7 @@ export function CreateOrJoinColonyDialog({
                       </div>
                     )}
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-1.5">{t('Pilih ikon atau logo untuk server Anda (opsional)')}</p>
+                  <p className="text-[11px] text-muted-foreground mt-1.5">{t('Pilih ikon atau logo untuk colony Anda (opsional)')}</p>
                 </div>
 
                 <div className="grid gap-1.5">

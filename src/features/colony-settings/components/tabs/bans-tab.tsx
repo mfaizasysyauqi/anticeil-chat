@@ -169,7 +169,7 @@ export function BansTab({
       {/* ── Header ── */}
       <div className="space-y-1">
         <h2 className="text-xl font-bold text-foreground">
-          {t('Server Ban List')}
+          {t('Colony Ban List')}
         </h2>
         <p className="text-xs text-muted-foreground leading-relaxed">
           {t(
@@ -344,10 +344,10 @@ export function BansTab({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
               <ShieldAlert className="w-4 h-4 text-destructive" />
-              <span>{t('Blokir Pengguna dari Server')}</span>
+              <span>{t('Blokir Pengguna dari Colony')}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              {t('Pengguna yang diblokir akan dikeluarkan dari server dan tidak dapat bergabung kembali melalui undangan.')}
+              {t('Pengguna yang diblokir akan dikeluarkan dari colony dan tidak dapat bergabung kembali melalui undangan.')}
             </DialogDescription>
           </DialogHeader>
 
@@ -357,9 +357,9 @@ export function BansTab({
                 label={t('Pilih Anggota')}
                 value={selectedMemberId}
                 onChange={(val) => setSelectedMemberId(val)}
-                placeholder={t('-- Pilih anggota server --')}
+                placeholder={t('-- Pilih anggota colony --')}
                 options={[
-                  { value: '', label: t('-- Pilih anggota server --') },
+                  { value: '', label: t('-- Pilih anggota colony --') },
                   ...members.map((m) => ({
                     value: m.id,
                     label: `${m.name} (${m.id})`,

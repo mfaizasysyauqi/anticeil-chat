@@ -268,7 +268,7 @@ export function AccessTab({
           </Badge>
         </h2>
         <p className="text-xs text-muted-foreground mt-1">
-          {t('Atur metode verifikasi masuk, permohonan keanggotaan, dan kepatuhan aturan server.')}
+          {t('Atur metode verifikasi masuk, permohonan keanggotaan, dan kepatuhan aturan colony.')}
         </p>
       </div>
 
@@ -276,10 +276,10 @@ export function AccessTab({
       <div className="space-y-3">
         <div>
           <h3 className="text-sm font-semibold text-foreground">
-            {t('How can people join your server?')}
+            {t('How can people join your colony?')}
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {t('Keep your server private, or open it up for more people to join.')}{' '}
+            {t('Keep your colony private, or open it up for more people to join.')}{' '}
             <span className="text-primary hover:underline cursor-pointer inline-flex items-center gap-0.5">
               {t('Learn More')} <ExternalLink className="w-3 h-3 inline" />
             </span>
@@ -321,7 +321,7 @@ export function AccessTab({
                   {t('Invite Only')}
                 </h4>
                 <p className="text-[11px] text-muted-foreground leading-relaxed mt-1">
-                  {t('People can join your server directly with an invite')}
+                  {t('People can join your colony directly with an invite')}
                 </p>
               </div>
             </div>
@@ -404,7 +404,7 @@ export function AccessTab({
                   {t('Discoverable')}
                 </h4>
                 <p className="text-[11px] text-muted-foreground leading-relaxed mt-1">
-                  {t('Anyone can join your server directly through Server Discovery')}
+                  {t('Anyone can join your colony directly through Colony Discovery')}
                 </p>
               </div>
             </div>
@@ -664,10 +664,10 @@ export function AccessTab({
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-1 pr-4">
           <h3 className="text-sm font-semibold text-foreground">
-            {t('Age-Restricted Server')}
+            {t('Age-Restricted Colony')}
           </h3>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            {t('Users will need to confirm they are over the legal age to view the content in this server.')}{' '}
+            {t('Users will need to confirm they are over the legal age to view the content in this colony.')}{' '}
             <span className="text-primary hover:underline cursor-pointer inline-flex items-center gap-0.5">
               {t('Learn more.')}
             </span>
@@ -687,10 +687,10 @@ export function AccessTab({
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-1 pr-4">
             <h3 className="text-sm font-semibold text-foreground">
-              {t('Server Rules')}
+              {t('Colony Rules')}
             </h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              {t('Members must agree to rules before they can chat or interact in the server.')}
+              {t('Members must agree to rules before they can chat or interact in the colony.')}
             </p>
           </div>
           <Switch

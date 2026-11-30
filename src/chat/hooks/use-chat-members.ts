@@ -216,7 +216,7 @@ export function useChatMembers({
         type: 'text',
       })
       .catch((err) => {
-        console.warn('Failed to sync group DM with server:', err);
+        console.warn('Failed to sync group DM with colony:', err);
       });
 
     setActiveColonyId('anticeil');
@@ -257,7 +257,7 @@ export function useChatMembers({
         description: `Grup DM dengan ${nextMembers.length} anggota`,
       })
       .catch((err) => {
-        console.warn('Failed to sync group DM member update with server:', err);
+        console.warn('Failed to sync group DM member update with colony:', err);
       });
   };
 

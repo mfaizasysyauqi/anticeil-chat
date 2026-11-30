@@ -239,7 +239,7 @@ export function PrivacyTab(_props: PrivacyTabProps) {
         <div className="rounded-xl border border-border bg-card divide-y divide-border/60 overflow-hidden shadow-xs">
           <div className="p-4 space-y-3">
             <div className="text-xs font-semibold text-foreground">
-              {t('Izinkan DM dari anggota server')}
+              {t('Izinkan DM dari anggota colony')}
             </div>
             <div className="flex items-center justify-between">
               <span className="text-[11px] text-muted-foreground">
@@ -264,7 +264,7 @@ export function PrivacyTab(_props: PrivacyTabProps) {
             {t('End-to-End Encryption (E2EE)')}
           </h3>
           <p className="text-[11px] text-muted-foreground leading-relaxed">
-            {t('Enkripsi end-to-end memastikan pesan teks dan panggilan audio hanya dapat dibaca atau didengar oleh peserta, bukan oleh server Anticeil.')}
+            {t('Enkripsi end-to-end memastikan pesan teks dan panggilan audio hanya dapat dibaca atau didengar oleh peserta, bukan oleh colony Anticeil.')}
           </p>
         </div>
 
@@ -275,7 +275,7 @@ export function PrivacyTab(_props: PrivacyTabProps) {
                 {t('Aktifkan Pesan Terenkripsi (E2EE)')}
               </div>
               <div className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">
-                {t('Setiap pesan dienkripsi secara lokal di perangkat Anda menggunakan AES-256-GCM sebelum dikirim ke server. Server hanya menyimpan teks sandi acak.')}
+                {t('Setiap pesan dienkripsi secara lokal di perangkat Anda menggunakan AES-256-GCM sebelum dikirim ke colony. Colony hanya menyimpan teks sandi acak.')}
               </div>
             </div>
             <Switch checked={e2eeActive} onCheckedChange={handleToggleE2ee} />

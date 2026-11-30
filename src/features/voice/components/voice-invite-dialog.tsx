@@ -125,14 +125,14 @@ export function VoiceInviteDialog({
           {currentActiveApp ? (
             <>
               Bagikan link ini ke rekan Anda. Saat membuka link, mereka akan{' '}
-              <strong className="text-foreground">otomatis bergabung ke server</strong>,{' '}
+              <strong className="text-foreground">otomatis bergabung ke colony</strong>,{' '}
               <strong className="text-foreground">langsung masuk ke panggilan</strong>, dan langsung membuka aktivitas{' '}
               <strong className="text-primary font-semibold">{currentActiveApp.title}</strong> bersama.
             </>
           ) : (
             <>
               Bagikan link ini ke rekan Anda. Saat membuka link, mereka akan{' '}
-              <strong className="text-foreground">otomatis bergabung ke server</strong> dan{' '}
+              <strong className="text-foreground">otomatis bergabung ke colony</strong> dan{' '}
               <strong className="text-foreground">langsung masuk ke panggilan</strong> di channel ini.
             </>
           )}

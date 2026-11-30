@@ -42,7 +42,7 @@ export function ColonyHeroCard({
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sidebar-primary/20 text-sidebar-primary border border-sidebar-primary/40 flex items-center gap-1">
                 <TrendingUp className="w-3 h-3" />
-                {t('Server Pilihan Komunitas')}
+                {t('Colony Pilihan Komunitas')}
               </span>
               {colony.verified && (
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">

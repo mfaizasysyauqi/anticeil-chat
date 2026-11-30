@@ -84,7 +84,7 @@ const MEMBERSHIP_PERMISSIONS: PermissionDefinition[] = [
   {
     key: 'CREATE_INSTANT_INVITE',
     name: 'Create Invite',
-    description: 'Allows members to invite new people to this server via a direct invite link to this channel.',
+    description: 'Allows members to invite new people to this colony via a direct invite link to this channel.',
   },
 ];
 
@@ -128,12 +128,12 @@ const TEXT_PERMISSIONS: PermissionDefinition[] = [
   {
     key: 'USE_EXTERNAL_EMOJIS',
     name: 'Use External Emoji',
-    description: "Allows members to use emoji from other servers in this channel, if they're a Discord Nitro member.",
+    description: "Allows members to use emoji from other colonies in this channel, if they're a Discord Nitro member.",
   },
   {
     key: 'USE_EXTERNAL_STICKERS',
     name: 'Use External Stickers',
-    description: "Allows members to use stickers from other servers in this channel, if they're a Discord Nitro member.",
+    description: "Allows members to use stickers from other colonies in this channel, if they're a Discord Nitro member.",
   },
   {
     key: 'MENTION_EVERYONE',
@@ -552,7 +552,7 @@ export function ChannelPermissionsTab({
                 ...perm,
                 name: 'Send Messages',
                 description:
-                  'Allows members to publish their own messages to all servers following this Announcement Channel.',
+                  'Allows members to publish their own messages to all colonies following this Announcement Channel.',
               };
             }
             return perm;
@@ -855,7 +855,7 @@ export function ChannelPermissionsTab({
             {/* Roles Section */}
             <div className="space-y-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                {t('Peran Server')}
+                {t('Peran Colony')}
               </span>
               <div className="max-h-40 overflow-y-auto space-y-1 custom-scrollbar">
                 {colonyRoles.map((role) => (

@@ -157,7 +157,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
               },
               {
                 key: 'server' as const,
-                label: t('Messages in server channels'),
+                label: t('Messages in colony channels'),
               },
             ].map((target) => {
               const currentVal = contentFilterSettings[contentFilterTab][target.key];
@@ -247,10 +247,10 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
           <div className="p-4 flex items-center justify-between gap-4">
             <div className="space-y-0.5">
               <div className="text-xs font-semibold text-foreground">
-                {t('Allow access to age-restricted servers on iOS')}
+                {t('Allow access to age-restricted colonies on iOS')}
               </div>
               <div className="text-[11px] text-muted-foreground leading-relaxed">
-                {t('Access age-restricted servers (18+) on iOS devices, after joining them on desktop.')}
+                {t('Access age-restricted colonies (18+) on iOS devices, after joining them on desktop.')}
               </div>
             </div>
             <Switch
@@ -375,7 +375,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border text-xs font-semibold text-foreground hover:bg-muted/50 transition-colors cursor-pointer w-fit"
           >
             <Globe className="w-3.5 h-3.5 text-primary" />
-            <span>{t('All servers / colonies')}</span>
+            <span>{t('All colonies / colonies')}</span>
             <ChevronDown className="w-3.5 h-3.5 text-muted-foreground ml-1" />
           </button>
         </div>
@@ -387,7 +387,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
                 {t('Direct Messages')}
               </div>
               <div className="text-[11px] text-muted-foreground leading-relaxed">
-                {t('Allow DMs from other server members')}
+                {t('Allow DMs from other colony members')}
               </div>
             </div>
             <Switch
@@ -405,7 +405,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
                 {t('Message requests')}
               </div>
               <div className="text-[11px] text-muted-foreground leading-relaxed">
-                {t('Filter messages from server members you may not know.')}{' '}
+                {t('Filter messages from colony members you may not know.')}{' '}
                 <button
                   type="button"
                   onClick={() => toast.info(t('Pesan dari pengguna di luar daftar teman akan masuk ke Permintaan Pesan terlebih dahulu.'))}
@@ -459,8 +459,8 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
               },
               {
                 key: 'serverMembers' as const,
-                label: t('Server members'),
-                desc: t('Server members can only send you friend requests from servers where you also allow Direct Messages.'),
+                label: t('Colony members'),
+                desc: t('Colony members can only send you friend requests from colonies where you also allow Direct Messages.'),
               },
             ].map((item) => (
               <div key={item.key} className="p-4 flex items-center justify-between gap-4">

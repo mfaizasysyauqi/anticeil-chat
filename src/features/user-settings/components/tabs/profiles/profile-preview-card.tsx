@@ -317,7 +317,7 @@ export function ProfilePreviewCard({
                   <NameplateRenderer nameplateId={nameplate} className="opacity-40" />
                 )}
                 <span className="relative z-10">
-                  {colonyName ? `@${colonyName}` : (NAMEPLATES_LIST.find((n) => n.id === nameplate)?.name || nameplate || 'Server Tag ⌵')}
+                  {colonyName ? `@${colonyName}` : (NAMEPLATES_LIST.find((n) => n.id === nameplate)?.name || nameplate || 'Colony Tag ⌵')}
                 </span>
               </span>
             </div>

@@ -229,7 +229,7 @@ export function ActivityPrivacySubtab({
               </div>
               <div className="text-[11px] text-muted-foreground">
                 {t(
-                  'Allow members that you interact with the most to get a notification when you start streaming in small servers.',
+                  'Allow members that you interact with the most to get a notification when you start streaming in small colonies.',
                 )}
               </div>
             </div>
@@ -348,7 +348,7 @@ export function ActivityPrivacySubtab({
               </div>
               <div className="text-[11px] text-muted-foreground">
                 {t(
-                  'Allow anyone in a shared voice channel to join my game without sending a request. This feature only works in non-Community enabled servers.',
+                  'Allow anyone in a shared voice channel to join my game without sending a request. This feature only works in non-Community enabled colonies.',
                 )}
               </div>
             </div>
@@ -371,7 +371,7 @@ export function ActivityPrivacySubtab({
         {/* Footer Note */}
         <div className="text-[11px] text-muted-foreground leading-relaxed pt-2">
           {t(
-            'Looking for per-server controls? Navigate to the server, select the dropdown menu next to the server name, then select Privacy Settings. From there, you can toggle on or off Activity Joining for just that server.',
+            'Looking for per-colony controls? Navigate to the colony, select the dropdown menu next to the colony name, then select Privacy Settings. From there, you can toggle on or off Activity Joining for just that colony.',
           )}
         </div>
       </div>

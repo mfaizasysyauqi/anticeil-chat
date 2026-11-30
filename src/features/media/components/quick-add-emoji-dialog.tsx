@@ -45,11 +45,11 @@ export function QuickAddEmojiDialog({
       <DialogContent size="md">
         <DialogHeader className="pb-1">
           <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
-            ✨ {t('Tambah Emoji Kustom ke Server')}
+            ✨ {t('Tambah Emoji Kustom ke Colony')}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
             {t(
-              'Emoji ini akan disimpan ke database server {{name}} dan dapat digunakan oleh anggota server.',
+              'Emoji ini akan disimpan ke database colony {{name}} dan dapat digunakan oleh anggota colony.',
               { name: activeColony?.name || '' }
             )}
           </DialogDescription>

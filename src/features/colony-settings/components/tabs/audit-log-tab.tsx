@@ -224,7 +224,7 @@ export function AuditLogTab({
         <div>
           <h2 className="text-xl font-bold text-foreground">{t('Audit Log')}</h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {t('Catatan aktivitas administratif dan moderasi server secara realtime.')}
+            {t('Catatan aktivitas administratif dan moderasi colony secara realtime.')}
           </p>
         </div>
 
@@ -266,7 +266,7 @@ export function AuditLogTab({
                   {t('All Actions')}
                 </SelectItem>
                 <SelectItem value="server" className="text-xs">
-                  {t('Server Settings')}
+                  {t('Colony Settings')}
                 </SelectItem>
                 <SelectItem value="roles" className="text-xs">
                   {t('Roles & Permissions')}

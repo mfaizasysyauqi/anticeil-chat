@@ -42,7 +42,7 @@ export function StickersTab({
           setStickers(mapped);
         }
       } catch (err) {
-        console.error('Failed to load server stickers:', err);
+        console.error('Failed to load colony stickers:', err);
       }
     };
     fetchStickers();
@@ -93,7 +93,7 @@ export function StickersTab({
           await onUpdateColony(activeColony.id, { stickers: next });
           toast.success(t(`Stiker "${newSticker.name}" berhasil diunggah! 🎨`));
         } catch {
-          toast.error(t('Gagal mengunggah stiker ke server.'));
+          toast.error(t('Gagal mengunggah stiker ke colony.'));
         }
       }
     };
@@ -139,7 +139,7 @@ export function StickersTab({
           </h3>
           <p className="text-xs text-white/90 leading-relaxed max-w-md mx-auto">
             {t(
-              'Enjoy more stickers and other perks by boosting your server to Level 1. Each Level unlocks more sticker slots and new benefits for everyone.',
+              'Enjoy more stickers and other perks by boosting your colony to Level 1. Each Level unlocks more sticker slots and new benefits for everyone.',
             )}
           </p>
           <div className="pt-2 flex items-center justify-center gap-3">
@@ -149,13 +149,13 @@ export function StickersTab({
               onClick={() => onNavigateSection?.('boost')}
               className="font-bold text-xs h-9 px-5 rounded-lg cursor-pointer shadow-md"
             >
-              {t('Boost Server')}
+              {t('Boost Colony')}
             </Button>
             <Button
               type="button"
               variant="outline"
               onClick={() =>
-                toast.info(t('Server Boosting membuka slot stiker ekstra.'))
+                toast.info(t('Colony Boosting membuka slot stiker ekstra.'))
               }
               className="bg-transparent hover:bg-white/10 text-white border-white/40 text-xs h-9 px-4 rounded-lg cursor-pointer"
             >
@@ -182,11 +182,11 @@ export function StickersTab({
 
           <div>
             <h4 className="text-sm font-bold text-foreground">
-              {t('No Server Boost')}
+              {t('No Colony Boost')}
             </h4>
             <p className="text-xs text-muted-foreground mt-0.5">
               {t(
-                'No one has bestowed Boosts to this server yet. See if any members would kindly bless your server for server-wide Boost Perks!',
+                'No one has bestowed Boosts to this colony yet. See if any members would kindly bless your colony for colony-wide Boost Perks!',
               )}
             </p>
           </div>

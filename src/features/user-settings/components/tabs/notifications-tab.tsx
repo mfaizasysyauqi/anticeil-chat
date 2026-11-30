@@ -153,7 +153,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                       {t('Enable Desktop Notifications')}
                     </div>
                     <div className="text-[11px] text-muted-foreground leading-relaxed">
-                      {t("If you're looking for per-channel or per-server notifications, right-click the desired server icon and select Notification Settings.")}
+                      {t("If you're looking for per-channel or per-colony notifications, right-click the desired colony icon and select Notification Settings.")}
                     </div>
                   </div>
                   <Switch
@@ -193,7 +193,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                 <div className="rounded-xl border border-border bg-card divide-y divide-border/60 overflow-hidden shadow-xs">
                   <div className="p-4 flex items-center justify-between gap-4">
                     <span className="text-xs font-medium text-foreground">
-                      {t('People I know start streaming in small servers')}
+                      {t('People I know start streaming in small colonies')}
                     </span>
                     <Switch
                       checked={notifyStreaming}
@@ -443,7 +443,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                       {t('Social Emails')}
                     </div>
                     <div className="text-[11px] text-muted-foreground leading-relaxed">
-                      {t('Receive emails for friend requests, new friend suggestions, and events in your server.')}
+                      {t('Receive emails for friend requests, new friend suggestions, and events in your colony.')}
                     </div>
                   </div>
                   <Switch
@@ -488,7 +488,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                       {t('Recommendations Emails')}
                     </div>
                     <div className="text-[11px] text-muted-foreground leading-relaxed">
-                      {t('Receive emails with recommended servers and suggested events.')}
+                      {t('Receive emails with recommended colonies and suggested events.')}
                     </div>
                   </div>
                   <Switch
@@ -613,7 +613,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                           {t('Allow playback and usage of /tts command')}
                         </div>
                         <div className="text-[11px] text-muted-foreground leading-relaxed">
-                          {t('Allows server members and friends to trigger speech playback using /tts.')}
+                          {t('Allows colony members and friends to trigger speech playback using /tts.')}
                         </div>
                       </div>
                       <Switch

@@ -66,7 +66,7 @@ export function ColonyInsightsTab({
       const data = await colonyApi.getColonyInsights(activeColony.id, targetDays);
       setInsights(data);
     } catch (err) {
-      console.warn('Failed to load server insights:', err);
+      console.warn('Failed to load colony insights:', err);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -88,7 +88,7 @@ export function ColonyInsightsTab({
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
-      toast.success(t('Laporan Server Insights berhasil diekspor (JSON)! 📁'));
+      toast.success(t('Laporan Colony Insights berhasil diekspor (JSON)! 📁'));
     } catch {
       toast.error(t('Gagal mengekspor laporan.'));
     }
@@ -163,7 +163,7 @@ export function ColonyInsightsTab({
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-bold text-foreground">
-              {t('Server Insights & Member Analytics')}
+              {t('Colony Insights & Member Analytics')}
             </h2>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
               Live Hub
@@ -568,7 +568,7 @@ export function ColonyInsightsTab({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
               <LineChart className="w-5 h-5 text-primary" />
-              <span>{t('Dasbor Lengkap Server Insights')} - {activeColony.name}</span>
+              <span>{t('Dasbor Lengkap Colony Insights')} - {activeColony.name}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
               {t('Tinjauan statistik menyeluruh, demografi pesan, dan pertumbuhan komunitas.')}

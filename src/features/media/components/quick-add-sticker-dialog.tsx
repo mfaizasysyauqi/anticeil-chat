@@ -41,11 +41,11 @@ export function QuickAddStickerDialog({
       <DialogContent size="md">
         <DialogHeader className="pb-1">
           <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
-            🏷️ {t('Tambah Stiker Kustom ke Server')}
+            🏷️ {t('Tambah Stiker Kustom ke Colony')}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
             {t(
-              'Stiker ini akan disimpan ke database server {{name}} dan dapat dikirim langsung ke obrolan.',
+              'Stiker ini akan disimpan ke database colony {{name}} dan dapat dikirim langsung ke obrolan.',
               { name: activeColony?.name || '' }
             )}
           </DialogDescription>

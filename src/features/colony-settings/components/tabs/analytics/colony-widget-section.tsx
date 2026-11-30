@@ -31,7 +31,7 @@ export function ColonyWidgetSection({
     <div className="space-y-3">
       <div>
         <h3 className="text-sm font-bold text-foreground">
-          {t('Server Widget')}
+          {t('Colony Widget')}
         </h3>
         <p className="text-xs text-muted-foreground mt-0.5">
           {t(
@@ -42,7 +42,7 @@ export function ColonyWidgetSection({
 
       <div className="flex items-center justify-between gap-4">
         <span className="text-xs text-foreground font-medium">
-          {t('Enable Server Widget')}
+          {t('Enable Colony Widget')}
         </span>
         <Switch
           checked={widgetEnabled}
@@ -52,7 +52,7 @@ export function ColonyWidgetSection({
 
       <p className="text-xs text-muted-foreground leading-relaxed">
         {t(
-          'By enabling the widget, your server profile will be visible to others outside of your server members. You can control Profile privacy in Server Settings > Profile.',
+          'By enabling the widget, your colony profile will be visible to others outside of your colony members. You can control Profile privacy in Colony Settings > Profile.',
         )}
       </p>
 
@@ -62,7 +62,7 @@ export function ColonyWidgetSection({
           {/* Server ID */}
           <div className="space-y-1.5">
             <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              {t('Server ID')}
+              {t('Colony ID')}
             </label>
             <div className="flex items-center gap-2">
               <input
@@ -77,7 +77,7 @@ export function ColonyWidgetSection({
                 onClick={() => {
                   navigator.clipboard.writeText(activeColonyId);
                   setHasCopiedId(true);
-                  toast.success(t('Server ID disalin ke clipboard!'));
+                  toast.success(t('Colony ID disalin ke clipboard!'));
                   setTimeout(() => setHasCopiedId(false), 2000);
                 }}
                 className="h-9 px-3 shrink-0"

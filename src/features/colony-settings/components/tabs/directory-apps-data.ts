@@ -24,7 +24,7 @@ export const DIRECTORY_APPS: DirectoryAppItem[] = [
     category: 'Games',
     description: 'Andy Weir presents Exoplanet, listen now only on Audible. Your ship is wrecked and stranded...',
     longDescription:
-      'Immerse your server in an audio-driven sci-fi survival narrative from bestselling author Andy Weir. Make collective story choices, survive planetary perils, and unlock exclusive space badges.',
+      'Immerse your colony in an audio-driven sci-fi survival narrative from bestselling author Andy Weir. Make collective story choices, survive planetary perils, and unlock exclusive space badges.',
     bannerGradient: 'from-amber-900/60 via-stone-900/80 to-zinc-950',
     bannerImage: 'https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?w=800&auto=format&fit=crop&q=80',
     iconBg: 'bg-amber-600',
@@ -41,7 +41,7 @@ export const DIRECTORY_APPS: DirectoryAppItem[] = [
     category: 'Games',
     description: "It is the Second Age. Enter Sauron's forge in Barad-dûr and discover exclusive lore, quizzes, and rewards.",
     longDescription:
-      "Journey into Middle-earth's Second Age. Forge legendary rings, conquer server trivia challenges, and pledge your allegiance to the Elves, Dwarves, Númenóreans, or Southlands.",
+      "Journey into Middle-earth's Second Age. Forge legendary rings, conquer colony trivia challenges, and pledge your allegiance to the Elves, Dwarves, Númenóreans, or Southlands.",
     bannerGradient: 'from-amber-600/50 via-zinc-900/80 to-black',
     bannerImage: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&auto=format&fit=crop&q=80',
     iconBg: 'bg-amber-500',
@@ -58,7 +58,7 @@ export const DIRECTORY_APPS: DirectoryAppItem[] = [
     category: 'Games',
     description: 'Enjoy Wordle from New York Times Games! You have 6 chances to guess a 5-letter word with friends.',
     longDescription:
-      'The viral word guessing sensation directly in your server. Compete synchronously with colony members on the daily puzzle or generate endless custom 5-letter showdowns.',
+      'The viral word guessing sensation directly in your colony. Compete synchronously with colony members on the daily puzzle or generate endless custom 5-letter showdowns.',
     bannerGradient: 'from-emerald-950/70 via-stone-900 to-zinc-950',
     bannerImage: 'https://images.unsplash.com/photo-1632516643720-e7f5d7d6ecc9?w=800&auto=format&fit=crop&q=80',
     iconBg: 'bg-emerald-600',
@@ -75,7 +75,7 @@ export const DIRECTORY_APPS: DirectoryAppItem[] = [
     category: 'Games',
     description: 'Farm, merge, grow and expand your land! Welcome to the world of farming that gets better together.',
     longDescription:
-      'A cozy cooperative multiplayer merge puzzle game. Cultivate your shared server valley, harvest crops, trade goods with other colonies, and raise adorable farm animals.',
+      'A cozy cooperative multiplayer merge puzzle game. Cultivate your shared colony valley, harvest crops, trade goods with other colonies, and raise adorable farm animals.',
     bannerGradient: 'from-rose-950/70 via-stone-900 to-zinc-950',
     bannerImage: 'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=800&auto=format&fit=crop&q=80',
     iconBg: 'bg-red-500',
@@ -107,7 +107,7 @@ export const DIRECTORY_APPS: DirectoryAppItem[] = [
     name: 'Carl-bot',
     badge: 'Moderation • Reaction Roles',
     category: 'Moderation and Tools',
-    description: 'Advanced reaction roles, mod logs, auto-moderation, custom embeds, and server management.',
+    description: 'Advanced reaction roles, mod logs, auto-moderation, custom embeds, and colony management.',
     longDescription:
       'One of the most trusted moderation suites in Anticeil history. Fast reaction role assignment, highly configurable auto-punishments, logging feeds, and announcement builders.',
     bannerGradient: 'from-cyan-950/70 via-stone-900 to-zinc-950',

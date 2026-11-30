@@ -308,12 +308,12 @@ export function ProfileTab({
               {t('Description')}
             </label>
             <div className="text-xs text-muted-foreground mb-1.5">
-              {t('How did your server get started? Why should people join?')}
+              {t('How did your colony get started? Why should people join?')}
             </div>
             <textarea
               value={serverSettingsEditDesc}
               onChange={(e) => setServerSettingsEditDesc(e.target.value)}
-              placeholder={t('Tell the world a bit about this server.')}
+              placeholder={t('Tell the world a bit about this colony.')}
               rows={3}
               className="w-full text-xs text-foreground bg-card border border-border rounded-xl p-3 focus:outline-none focus:border-primary min-h-[90px] resize-none leading-relaxed"
             />
@@ -402,12 +402,12 @@ export function ProfileTab({
               <div
                 onClick={() => serverIconFileInputRef.current?.click()}
                 className="relative group w-16 h-16 rounded-[18px] border-4 border-[#111214] bg-[#2b2d31] flex items-center justify-center -mt-8 text-xl font-bold text-white shadow-lg overflow-hidden cursor-pointer"
-                title={t('Klik untuk mengganti foto server')}
+                title={t('Klik untuk mengganti foto colony')}
               >
                 {serverSettingsEditIconUrl ? (
                   <img
                     src={serverSettingsEditIconUrl}
-                    alt="Server icon"
+                    alt="Colony icon"
                     className="w-full h-full object-cover"
                   />
                 ) : (
@@ -428,7 +428,7 @@ export function ProfileTab({
                 </span>
                 <span
                   className="size-4 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[10px] font-bold"
-                  title="Verified Server"
+                  title="Verified Colony"
                 >
                   ✓
                 </span>

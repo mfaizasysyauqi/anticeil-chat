@@ -34,7 +34,7 @@ export const coloniesInvitesAssetsApi = {
         } as ColonyInvitation;
       });
     } catch (e) {
-      console.warn('Failed to fetch server invitations from API', e);
+      console.warn('Failed to fetch colony invitations from API', e);
       return [];
     }
   },
@@ -50,7 +50,7 @@ export const coloniesInvitesAssetsApi = {
         targetUsername,
       });
     } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message || 'Gagal mengirim undangan server';
+      const msg = err?.response?.data?.message || err?.message || 'Gagal mengirim undangan colony';
       return { success: false, message: msg };
     }
   },

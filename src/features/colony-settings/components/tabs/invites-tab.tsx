@@ -113,8 +113,8 @@ export function InvitesTab({
               setIsPaused((prev) => !prev);
               toast.info(
                 isPaused
-                  ? t('Undangan server telah diaktifkan kembali.')
-                  : t('Semua tautan undangan server dijeda.'),
+                  ? t('Undangan colony telah diaktifkan kembali.')
+                  : t('Semua tautan undangan colony dijeda.'),
               );
             }}
             className={cn(
@@ -145,7 +145,7 @@ export function InvitesTab({
       {isPaused && (
         <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
           <span>⚠️</span>
-          <span>{t('Undangan server sedang dijeda. Pengguna baru tidak dapat bergabung menggunakan tautan undangan.')}</span>
+          <span>{t('Undangan colony sedang dijeda. Pengguna baru tidak dapat bergabung menggunakan tautan undangan.')}</span>
         </div>
       )}
 
@@ -171,7 +171,7 @@ export function InvitesTab({
                       ⭐
                     </div>
                     <span className="font-bold text-foreground text-xs">
-                      {activeColony.name} ({t('Server Link')})
+                      {activeColony.name} ({t('Colony Link')})
                     </span>
                   </div>
                 </td>

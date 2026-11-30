@@ -285,11 +285,11 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                 <Server className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
                 <div>
                   <div className="text-xs font-semibold text-foreground">
-                    {t('Servers joined or participated in')}
+                    {t('Colonies joined or participated in')}
                   </div>
                   <div className="text-[11px] text-muted-foreground">
                     {t(
-                      'Includes servers your teen has recently created, joined, sent messages in, or participated in a voice and video call',
+                      'Includes colonies your teen has recently created, joined, sent messages in, or participated in a voice and video call',
                     )}
                   </div>
                 </div>
@@ -314,7 +314,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                     {t('Total time spent in voice or video')}
                   </div>
                   <div className="text-[11px] text-muted-foreground">
-                    {t('Minutes spent in calls across direct messages, group chats, and servers')}
+                    {t('Minutes spent in calls across direct messages, group chats, and colonies')}
                   </div>
                 </div>
               </div>

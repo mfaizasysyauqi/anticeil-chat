@@ -163,7 +163,7 @@ export function IntegrationsTab({
       <div>
         <h2 className="text-xl font-bold text-foreground">{t('Integrations')}</h2>
         <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-          {t('Customize your server with integrations. Manage webhooks, followed channels, and apps, as well as Twitch and YouTube settings for creators.')}{' '}
+          {t('Customize your colony with integrations. Manage webhooks, followed channels, and apps, as well as Twitch and YouTube settings for creators.')}{' '}
           <a
             href="#"
             onClick={(e) => {
@@ -411,7 +411,7 @@ export function IntegrationsTab({
                 >
                   {t('App Directory')}
                 </button>{' '}
-                {t('to add apps to your server')}
+                {t('to add apps to your colony')}
               </p>
             </div>
           </div>

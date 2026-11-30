@@ -303,7 +303,7 @@ export function AnalyticsTab({
             </label>
             <p className="text-[11px] text-muted-foreground pl-7">
               {t(
-                'We highly recommend setting this to only @mentions for a Community Server.',
+                'We highly recommend setting this to only @mentions for a Community Colony.',
               )}
             </p>
           </div>

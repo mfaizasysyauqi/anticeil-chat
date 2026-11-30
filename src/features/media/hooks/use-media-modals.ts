@@ -53,7 +53,7 @@ export function useMediaModals({ activeColony }: UseMediaModalsOptions) {
           setServerDbStickers(stickers || []);
         }
       } catch (err) {
-        console.warn('Failed to load server emojis/stickers', activeColony.id, err);
+        console.warn('Failed to load colony emojis/stickers', activeColony.id, err);
       } finally {
         if (mounted) setIsLoadingServerMedia(false);
       }

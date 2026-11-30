@@ -39,7 +39,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
     try {
       const res = await subscriptionsApi.createMidtransToken(plan);
       if (!res || !res.snapToken) {
-        throw new Error('Gagal mendapatkan token pembayaran dari server');
+        throw new Error('Gagal mendapatkan token pembayaran dari colony');
       }
 
       await loadMidtransSnap(res.clientKey || DEFAULT_MIDTRANS_CLIENT_KEY);
@@ -442,7 +442,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               icon: <User className="w-5 h-5 text-emerald-400" />,
               title: t('Custom Colony Profiles'),
               desc: t(
-                'Be who you want in every colony. Change your avatar, banner, bio, and theme per server.',
+                'Be who you want in every colony. Change your avatar, banner, bio, and theme per colony.',
               ),
             },
             {

@@ -457,7 +457,7 @@ export function MembersTab({
         title={t('Prune Inactive Members')}
         titleClassName="text-base font-bold text-foreground"
         description={t(
-          'Members who have not been seen for 7 or 30 days and have no roles assigned will be kicked from the server.',
+          'Members who have not been seen for 7 or 30 days and have no roles assigned will be kicked from the colony.',
         )}
         confirmLabel={t('Prune Members')}
         cancelLabel={t('Cancel')}

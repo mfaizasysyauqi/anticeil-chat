@@ -34,7 +34,7 @@ export function DeleteColonyTab({
       onDeleteHub(activeColony);
       toast.success(t(`Server "${activeColony.name}" berhasil dihapus.`));
     } catch {
-      toast.error(t('Gagal menghapus server'));
+      toast.error(t('Gagal menghapus colony'));
       setIsDeleting(false);
     }
   };
@@ -63,7 +63,7 @@ export function DeleteColonyTab({
         {/* Enter Server Name */}
         <div className="space-y-2">
           <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
-            {t('Enter Server Name')}
+            {t('Enter Colony Name')}
           </label>
           <Input
             value={confirmName}
@@ -99,7 +99,7 @@ export function DeleteColonyTab({
             )}
           >
             <Trash2 className="w-3.5 h-3.5 mr-1.5" />
-            {isDeleting ? t('Deleting...') : t('Delete Server')}
+            {isDeleting ? t('Deleting...') : t('Delete Colony')}
           </Button>
         </div>
       </div>

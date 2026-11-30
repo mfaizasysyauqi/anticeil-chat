@@ -161,7 +161,7 @@ export function ChannelInvitesTab({
     if (securityPauseInvites) {
       toast.info(t(`Semua tautan undangan dijeda selama ${pauseDuration}.`));
     } else {
-      toast.success(t('Undangan server aktif kembali.'));
+      toast.success(t('Undangan colony aktif kembali.'));
     }
   };
 
@@ -297,7 +297,7 @@ export function ChannelInvitesTab({
       {isPaused && (
         <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 text-amber-400" />
-          <span>{t('Undangan server sedang dijeda. Pengguna baru tidak dapat bergabung menggunakan tautan undangan.')}</span>
+          <span>{t('Undangan colony sedang dijeda. Pengguna baru tidak dapat bergabung menggunakan tautan undangan.')}</span>
         </div>
       )}
 
@@ -426,7 +426,7 @@ export function ChannelInvitesTab({
               <div className="space-y-1 flex-1">
                 <div className="text-xs font-bold text-foreground">{t('Pause Invites')}</div>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  {t('Temporarily stop new members from joining this server via invite or vanity links.')}
+                  {t('Temporarily stop new members from joining this colony via invite or vanity links.')}
                 </p>
               </div>
               <Switch
@@ -441,7 +441,7 @@ export function ChannelInvitesTab({
               <div className="space-y-1 flex-1">
                 <div className="text-xs font-bold text-foreground">{t('Pause DMs')}</div>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  {t('Temporarily stop new direct messages from being sent between members in your server. Friends can still DM each other, moderators can still DM members, and your Apps can still DM members.')}
+                  {t('Temporarily stop new direct messages from being sent between members in your colony. Friends can still DM each other, moderators can still DM members, and your Apps can still DM members.')}
                 </p>
               </div>
               <Switch
@@ -560,7 +560,7 @@ export function ChannelInvitesTab({
           {/* Bottom Server Invite Link Card */}
           <div className="pt-2 border-t border-border/50 space-y-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
-              {t('Or, send a server invite link to a friend')}
+              {t('Or, send a colony invite link to a friend')}
             </span>
             <div className="flex items-center gap-2">
               <input

@@ -474,7 +474,7 @@ export function ColoniesView({
             onChange={setSearchQuery}
             placeholder={
               activeTab === 'joined'
-                ? 'Cari server saya...'
+                ? 'Cari colony saya...'
                 : activeTab === 'pending'
                 ? 'Cari undangan...'
                 : 'Cari komunitas...'

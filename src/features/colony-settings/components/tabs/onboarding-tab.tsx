@@ -44,7 +44,7 @@ interface OnboardingTabProps {
 const TESTIMONIALS = [
   {
     quote:
-      'Onboarding let newbies tailor their own unique experience on the server based on how they wanted to engage. It strengthened our retention over 10% since enabling!',
+      'Onboarding let newbies tailor their own unique experience on the colony based on how they wanted to engage. It strengthened our retention over 10% since enabling!',
     author: 'Howl, Harry Potter admin',
   },
   {
@@ -85,7 +85,7 @@ export function OnboardingTab({
     onboarding.questions || [
       {
         id: 'q1',
-        title: 'Apa yang ingin Anda lakukan di server ini?',
+        title: 'Apa yang ingin Anda lakukan di colony ini?',
         options: [
           { id: 'opt1', label: '📚 Diskusi dan belajar bersama rekan', channelId: channels[0]?.id },
           { id: 'opt2', label: '🎮 Main bareng dan obrolan santai', channelId: channels[1]?.id },
@@ -166,8 +166,8 @@ export function OnboardingTab({
       setEnabled(targetEnabled);
       toast.success(
         targetEnabled
-          ? t('Alur Onboarding server berhasil diaktifkan & disimpan! 🎉')
-          : t('Onboarding server dinonaktifkan.')
+          ? t('Alur Onboarding colony berhasil diaktifkan & disimpan! 🎉')
+          : t('Onboarding colony dinonaktifkan.')
       );
       setIsBuilderOpen(false);
     } catch {
@@ -320,7 +320,7 @@ export function OnboardingTab({
           {/* Visual Mockup Card */}
           <div className="p-5 rounded-2xl bg-card border border-border/70 shadow-lg space-y-3">
             <span className="text-xs font-bold text-foreground block">
-              {questions[0]?.title || t('What do you want to do in this server?')}
+              {questions[0]?.title || t('What do you want to do in this colony?')}
             </span>
             <div className="space-y-2">
               <div className="flex items-center justify-between p-2.5 rounded-xl border border-sidebar-primary/60 bg-sidebar-primary/10 cursor-pointer">
@@ -365,7 +365,7 @@ export function OnboardingTab({
             </h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               {t(
-                'Tulis pesan sambutan langsung dari pemilik atau tim moderator server Anda, lengkap dengan panduan orientasi.'
+                'Tulis pesan sambutan langsung dari pemilik atau tim moderator colony Anda, lengkap dengan panduan orientasi.'
               )}
             </p>
           </div>
@@ -443,10 +443,10 @@ export function OnboardingTab({
           <DialogHeader className="p-5 border-b border-border/60 shrink-0">
             <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
               <Sparkles className="w-4 h-4 text-sidebar-primary" />
-              <span>{t('Konfigurasi Onboarding Server')}</span>
+              <span>{t('Konfigurasi Onboarding Colony')}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              {t('Atur pesan sambutan, saluran default, pertanyaan preferensi, dan peraturan server.')}
+              {t('Atur pesan sambutan, saluran default, pertanyaan preferensi, dan peraturan colony.')}
             </DialogDescription>
           </DialogHeader>
 
@@ -588,7 +588,7 @@ export function OnboardingTab({
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-foreground flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-sidebar-primary" />
-                  <span>{t('Peraturan Komunitas Server')}</span>
+                  <span>{t('Peraturan Komunitas Colony')}</span>
                 </label>
                 <label className="flex items-center gap-1.5 cursor-pointer text-[11px] text-muted-foreground">
                   <input
@@ -625,7 +625,7 @@ export function OnboardingTab({
                   <Input
                     value={newRuleInput}
                     onChange={(e) => setNewRuleInput(e.target.value)}
-                    placeholder={t('Tambah butir peraturan server baru...')}
+                    placeholder={t('Tambah butir peraturan colony baru...')}
                     className="h-8 text-xs bg-muted/50 border-border"
                   />
                   <Button

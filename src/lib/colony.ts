@@ -409,7 +409,7 @@ export function saveStoredColonyInvitations(invitations: ServerInvitation[]): vo
     localStorage.setItem(STORAGE_KEY_SERVER_INVITES, JSON.stringify(invitations));
     window.dispatchEvent(new Event('anticeil_server_invites_changed'));
   } catch (err) {
-    console.error('Failed to save server invitations to storage', err);
+    console.error('Failed to save colony invitations to storage', err);
   }
 }
 

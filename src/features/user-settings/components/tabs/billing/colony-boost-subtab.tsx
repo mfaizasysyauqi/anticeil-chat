@@ -623,11 +623,11 @@ export function ColonyBoostSubtab({
               a: 'Additional perks are unlocked using available Boost slots or through community contributor points.',
             },
             {
-              q: 'Are additional perks replacing the current server level system?',
+              q: 'Are additional perks replacing the current colony level system?',
               a: 'No, the 3-tier Level system remains the core progression milestone for all colonies.',
             },
             {
-              q: 'Do additional perks use separate Boosts from my server level?',
+              q: 'Do additional perks use separate Boosts from my colony level?',
               a: "No, all Boosts contribute towards your colony's total level pool.",
             },
             {

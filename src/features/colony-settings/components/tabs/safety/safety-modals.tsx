@@ -117,7 +117,7 @@ export function SafetyModals({
               <span>{t('Raid Protection and CAPTCHA')}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              {t('Lindungi server Anda dari serangan bot otomatis dan gelombang join masif.')}
+              {t('Lindungi colony Anda dari serangan bot otomatis dan gelombang join masif.')}
             </DialogDescription>
           </DialogHeader>
 
@@ -193,7 +193,7 @@ export function SafetyModals({
               <span>{t('DM and Spam Protection')}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              {t('Cegah spam pesan, link jebakan, dan konten eksplisit yang menyasar anggota server.')}
+              {t('Cegah spam pesan, link jebakan, dan konten eksplisit yang menyasar anggota colony.')}
             </DialogDescription>
           </DialogHeader>
 
@@ -204,7 +204,7 @@ export function SafetyModals({
                   {t('Scan direct messages for explicit media')}
                 </span>
                 <span className="text-[11px] text-muted-foreground block">
-                  {t('Pindai gambar atau video eksplisit dalam obrolan sesama anggota server.')}
+                  {t('Pindai gambar atau video eksplisit dalam obrolan sesama anggota colony.')}
                 </span>
               </div>
               <Switch
@@ -264,7 +264,7 @@ export function SafetyModals({
                   {t('Filter suspicious invite links in chat')}
                 </span>
                 <span className="text-[11px] text-muted-foreground block">
-                  {t('Cegah anggota mempromosikan atau mengirim link invite server lain tanpa izin.')}
+                  {t('Cegah anggota mempromosikan atau mengirim link invite colony lain tanpa izin.')}
                 </span>
               </div>
               <Switch
@@ -355,7 +355,7 @@ export function SafetyModals({
                   {t('Block mentions of @everyone by non-admins')}
                 </span>
                 <span className="text-[11px] text-muted-foreground block">
-                  {t('Cegah ping massal yang mengganggu seluruh server.')}
+                  {t('Cegah ping massal yang mengganggu seluruh colony.')}
                 </span>
               </div>
               <Switch

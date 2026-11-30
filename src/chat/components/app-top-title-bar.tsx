@@ -196,7 +196,7 @@ export function AppTopTitleBar({
         IconNode = <Hash className="size-3.5 text-muted-foreground shrink-0" />;
       }
     } else {
-      title = activeColony.name || t('Server');
+      title = activeColony.name || t('Colony');
       IconNode = (
         <span className="size-3.5 rounded bg-primary/20 text-primary font-bold text-[9px] flex items-center justify-center shrink-0">
           {title.charAt(0).toUpperCase()}

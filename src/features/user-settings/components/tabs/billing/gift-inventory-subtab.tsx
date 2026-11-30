@@ -29,9 +29,9 @@ const GIFT_OPTIONS = [
     id: 'boost_1m',
     name: '2x Colony Boost Pass (1 Bulan)',
     price: 'Rp 65.000',
-    description: 'Langsung berikan 2 slot boost server untuk koloni favorit penerima.',
+    description: 'Langsung berikan 2 slot boost colony untuk koloni favorit penerima.',
     icon: '💎',
-    badge: 'Server Boost',
+    badge: 'Colony Boost',
   },
   {
     id: 'nectar_1y',

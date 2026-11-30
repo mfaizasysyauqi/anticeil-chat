@@ -232,7 +232,7 @@ export function AccessibilityTab({
                 <div>
                   <div className="text-xs font-bold text-foreground">{t('UI Density')}</div>
                   <div className="text-[11px] text-muted-foreground mt-0.5">
-                    {t('Adjust the space between server, channel, and member lists.')}
+                    {t('Adjust the space between colony, channel, and member lists.')}
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -501,7 +501,7 @@ export function AccessibilityTab({
                 <div className="flex-1">
                   <div className="text-xs font-bold text-foreground">{t('Official Messages')}</div>
                   <div className="text-[11px] text-muted-foreground mt-0.5">
-                    {t('Choose how official developer messages look on verified servers that support it.')}
+                    {t('Choose how official developer messages look on verified colonies that support it.')}
                   </div>
                 </div>
                 <div className="w-full sm:w-56 shrink-0">

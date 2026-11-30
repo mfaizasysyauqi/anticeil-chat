@@ -104,12 +104,12 @@ export const VoiceSoundboardSection: React.FC<VoiceSoundboardSectionProps> = ({
           {/* Choose a Server */}
           <div>
             <FormDropdown
-              label={t('Choose a Server')}
+              label={t('Choose a Colony')}
               value={entranceServer}
               onChange={(val) => setEntranceServer(val)}
               options={[
-                { value: 'all', label: 'All Servers' },
-                { value: 's1', label: "zmsta's server" },
+                { value: 'all', label: 'All Colonies' },
+                { value: 's1', label: "zmsta's colony" },
                 { value: 's2', label: 'Anticeil Official Community' },
                 { value: 's3', label: 'Developer Hub Colony' },
               ]}

@@ -803,7 +803,7 @@ export function AccountTab({
                   <DialogDescription className="text-xs text-muted-foreground leading-relaxed space-y-2">
                     <p>
                       {t(
-                        'Tindakan ini bersifat PERMANEN dan tidak dapat dibatalkan. Seluruh riwayat pesan, servers/colony, profil, dan data terkait akan dihapus secara menyeluruh dari sistem.',
+                        'Tindakan ini bersifat PERMANEN dan tidak dapat dibatalkan. Seluruh riwayat pesan, colonies/colony, profil, dan data terkait akan dihapus secara menyeluruh dari sistem.',
                       )}
                     </p>
                   </DialogDescription>

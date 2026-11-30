@@ -169,7 +169,7 @@ export const coloniesApi = {
     }
     const fallback: Colony = {
       id,
-      name: payload.name || 'Server',
+      name: payload.name || 'Colony',
       description: payload.description || '',
       initials: (payload.name || 'SV').slice(0, 2).toUpperCase(),
       iconType: 'initials',
@@ -184,7 +184,7 @@ export const coloniesApi = {
     try {
       await api.delete(`/v1/colony/colonies/${id}`);
     } catch (err) {
-      console.warn('Failed to delete colony on server', err);
+      console.warn('Failed to delete colony on colony', err);
     }
     const stored = loadStoredColonies();
     saveStoredColonies(stored.filter((h) => h.id !== id));
@@ -201,7 +201,7 @@ export const coloniesApi = {
       const user = getCurrentAuthUser();
       await api.post(`/v1/colony/colonies/${id}/leave`, { userId: user?.id });
     } catch (err) {
-      console.warn('Failed to leave colony on server', err);
+      console.warn('Failed to leave colony on colony', err);
     }
     const stored = loadStoredColonies();
     saveStoredColonies(stored.filter((h) => h.id !== id));
@@ -613,7 +613,7 @@ export const coloniesApi = {
     return {
       id: cleanId,
       name: `Server #${inviteCode.slice(0, 4)}`,
-      description: 'Undangan server komunitas Anticeil',
+      description: 'Undangan colony komunitas Anticeil',
       membersCount: 2,
     };
   },
@@ -850,8 +850,8 @@ export const coloniesApi = {
     } catch {}
     const newColony: Colony = {
       id: `hub_${Date.now()}`,
-      name: payload?.name || 'Server dari Template',
-      description: 'Dibuat dari template server komunitas',
+      name: payload?.name || 'Colony dari Template',
+      description: 'Dibuat dari template colony komunitas',
       iconType: 'initials',
       initials: (payload?.name || 'SV').slice(0, 2).toUpperCase(),
       role: 'owner',

@@ -327,7 +327,7 @@ export function ChannelIntegrationsTab({
               {t('Integrations')}
             </h2>
             <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed max-w-xl">
-              {t('Customize your server with integrations. Manage webhooks and followed channels that post into this channel.')}{' '}
+              {t('Customize your colony with integrations. Manage webhooks and followed channels that post into this channel.')}{' '}
               <button
                 type="button"
                 onClick={() => setIsLearnMoreIntegrationsOpen(true)}
@@ -725,7 +725,7 @@ export function ChannelIntegrationsTab({
             </DialogTitle>
             <DialogDescription className="text-center text-xs text-muted-foreground leading-relaxed">
               {t(
-                'Fitur Mengikuti Saluran memungkinkan Anda menerima pembaruan dari saluran Pengumuman (Announcement) server lain secara otomatis dan langsung dipublikasikan ke dalam saluran #{{name}} ini.',
+                'Fitur Mengikuti Saluran memungkinkan Anda menerima pembaruan dari saluran Pengumuman (Announcement) colony lain secara otomatis dan langsung dipublikasikan ke dalam saluran #{{name}} ini.',
                 { name: channel.name },
               )}
             </DialogDescription>
@@ -738,7 +738,7 @@ export function ChannelIntegrationsTab({
             </div>
             <p>
               {t(
-                'Buka saluran pengumuman publik di server lain, klik tombol "Follow" (Ikuti) di bagian atas, lalu pilih server dan saluran ini sebagai tujuannya.',
+                'Buka saluran pengumuman publik di colony lain, klik tombol "Follow" (Ikuti) di bagian atas, lalu pilih colony dan saluran ini sebagai tujuannya.',
               )}
             </p>
           </div>

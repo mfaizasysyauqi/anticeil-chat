@@ -60,7 +60,7 @@ export function ColonyTemplateTab({
   const handleCopyLink = () => {
     navigator.clipboard.writeText(templateUrl);
     setIsCopied(true);
-    toast.success(t('Tautan templat server berhasil disalin! 📋'));
+    toast.success(t('Tautan templat colony berhasil disalin! 📋'));
     setTimeout(() => setIsCopied(false), 2000);
   };
 
@@ -83,9 +83,9 @@ export function ColonyTemplateTab({
       await onUpdateColony(activeColony.id, {
         templateSettings: updatedSettings,
       });
-      toast.success(t('Templat server berhasil disinkronkan dengan konfigurasi terbaru! 🚀'));
+      toast.success(t('Templat colony berhasil disinkronkan dengan konfigurasi terbaru! 🚀'));
     } catch {
-      toast.error(t('Gagal menyinkronkan templat server'));
+      toast.error(t('Gagal menyinkronkan templat colony'));
     } finally {
       setIsSyncing(false);
     }
@@ -98,9 +98,9 @@ export function ColonyTemplateTab({
       await onUpdateColony(activeColony.id, {
         templateSettings: undefined,
       });
-      toast.info(t('Tautan templat server telah dihapus.'));
+      toast.info(t('Tautan templat colony telah dihapus.'));
     } catch {
-      toast.error(t('Gagal menghapus templat server'));
+      toast.error(t('Gagal menghapus templat colony'));
     } finally {
       setIsDeleting(false);
     }
@@ -113,12 +113,12 @@ export function ColonyTemplateTab({
         <div className="flex items-center gap-2">
           <Layers className="w-5 h-5 text-sidebar-primary" />
           <h2 className="text-xl font-bold text-foreground">
-            {t('Server Template & Blueprint')}
+            {t('Colony Template & Blueprint')}
           </h2>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
           {t(
-            'Templat server memungkinkan siapapun membuat server persis seperti ini! Perubahan baru tidak akan mengubah tautan templat Anda sampai Anda melakukan sinkronisasi manual.'
+            'Templat colony memungkinkan siapapun membuat colony persis seperti ini! Perubahan baru tidak akan mengubah tautan templat Anda sampai Anda melakukan sinkronisasi manual.'
           )}
         </p>
       </div>
@@ -148,7 +148,7 @@ export function ColonyTemplateTab({
             onChange={(e) => setTemplateDescription(e.target.value)}
             rows={2}
             className="w-full p-2.5 text-xs bg-muted/40 border border-border text-foreground resize-none rounded-xl focus:outline-none focus:border-sidebar-primary"
-            placeholder={t('Jelaskan tujuan dan fitur utama templat server ini...')}
+            placeholder={t('Jelaskan tujuan dan fitur utama templat colony ini...')}
           />
         </div>
 
@@ -218,7 +218,7 @@ export function ColonyTemplateTab({
       <div className="p-5 rounded-2xl border border-border/80 bg-card space-y-4 shadow-sm">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
-            {t('Komposisi Blueprint Server')}
+            {t('Komposisi Blueprint Colony')}
           </span>
           <span className="text-[10px] text-sidebar-primary font-bold bg-sidebar-primary/10 px-2 py-0.5 rounded-full border border-sidebar-primary/20">
             {channels.length} {t('Saluran')}

@@ -477,7 +477,7 @@ export function SafetySetupTab({
           </span>
         </div>
         <p className="text-xs text-muted-foreground">
-          {t('Riwayat penegakan otomatis AutoMod, pemblokiran kata terlarang, proteksi anti-raid, dan pembaruan keamanan server.')}
+          {t('Riwayat penegakan otomatis AutoMod, pemblokiran kata terlarang, proteksi anti-raid, dan pembaruan keamanan colony.')}
         </p>
 
         {incidents.length === 0 ? (
@@ -487,7 +487,7 @@ export function SafetySetupTab({
               {t('Tidak Ada Insiden Pelanggaran')}
             </p>
             <p className="text-[11px] text-muted-foreground">
-              {t('Server Anda aman dan seluruh pesan yang dikirim mematuhi standar keamanan komunitas.')}
+              {t('Colony Anda aman dan seluruh pesan yang dikirim mematuhi standar keamanan komunitas.')}
             </p>
           </div>
         ) : (

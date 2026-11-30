@@ -51,7 +51,7 @@ export function RolePermissionsSubtab({
             {/* Group 1: General Server Permissions */}
             <div className="space-y-4">
               <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {t('General Server Permissions')}
+                {t('General Colony Permissions')}
               </h4>
 
               <div className="space-y-3.5">
@@ -74,32 +74,32 @@ export function RolePermissionsSubtab({
                   {
                     key: 'create_expressions',
                     name: 'Create Expressions',
-                    desc: 'Allows members to add custom emoji, stickers, and sounds in this server.',
+                    desc: 'Allows members to add custom emoji, stickers, and sounds in this colony.',
                   },
                   {
                     key: 'manage_expressions',
                     name: 'Manage Expressions',
-                    desc: 'Allows members to edit or remove custom emoji, stickers, and sounds in this server.',
+                    desc: 'Allows members to edit or remove custom emoji, stickers, and sounds in this colony.',
                   },
                   {
                     key: 'view_audit_log',
                     name: 'View Audit Log',
-                    desc: 'Allows members to view a record of who made which changes in this server.',
+                    desc: 'Allows members to view a record of who made which changes in this colony.',
                   },
                   {
                     key: 'view_server_insights',
-                    name: 'View Server Insights',
-                    desc: 'Allows members to view Server Insights, which shows data on community growth, engagement, and more.',
+                    name: 'View Colony Insights',
+                    desc: 'Allows members to view Colony Insights, which shows data on community growth, engagement, and more.',
                   },
                   {
                     key: 'manage_webhooks',
                     name: 'Manage Webhooks',
-                    desc: 'Allows members to create, edit, or delete webhooks, which can post messages from other apps or sites into this server.',
+                    desc: 'Allows members to create, edit, or delete webhooks, which can post messages from other apps or sites into this colony.',
                   },
                   {
                     key: 'manage_server',
-                    name: 'Manage Server',
-                    desc: "Allows members to change this server's name, switch regions, view all invites, add apps to this server and create and update AutoMod rules.",
+                    name: 'Manage Colony',
+                    desc: "Allows members to change this colony's name, switch regions, view all invites, add apps to this colony and create and update AutoMod rules.",
                   },
                 ].map((perm) => (
                   <div
@@ -136,12 +136,12 @@ export function RolePermissionsSubtab({
                   {
                     key: 'create_invite',
                     name: 'Create Invite',
-                    desc: 'Allows members to invite new people to this server.',
+                    desc: 'Allows members to invite new people to this colony.',
                   },
                   {
                     key: 'change_nickname',
                     name: 'Change Nickname',
-                    desc: 'Allows members to change their own nickname, a custom name for just this server.',
+                    desc: 'Allows members to change their own nickname, a custom name for just this colony.',
                   },
                   {
                     key: 'manage_nicknames',
@@ -151,12 +151,12 @@ export function RolePermissionsSubtab({
                   {
                     key: 'kick_members',
                     name: 'Kick, Approve, and Reject Members',
-                    desc: 'Kick will remove other members from this server. Kicked members will be able to rejoin if they have another invite.',
+                    desc: 'Kick will remove other members from this colony. Kicked members will be able to rejoin if they have another invite.',
                   },
                   {
                     key: 'ban_members',
                     name: 'Ban Members',
-                    desc: 'Allows members to permanently ban and delete the message history of other members from this server.',
+                    desc: 'Allows members to permanently ban and delete the message history of other members from this colony.',
                   },
                   {
                     key: 'timeout_members',

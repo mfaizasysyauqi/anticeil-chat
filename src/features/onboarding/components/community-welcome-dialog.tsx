@@ -57,7 +57,7 @@ export function CommunityWelcomeDialog({
   const questions = onboarding.questions || [
     {
       id: 'q1',
-      title: 'Apa yang ingin Anda lakukan di server ini?',
+      title: 'Apa yang ingin Anda lakukan di colony ini?',
       options: [
         { id: 'opt1', label: '📚 Diskusi dan belajar bersama rekan' },
         { id: 'opt2', label: '🎮 Main bareng dan ngobrol santai' },
@@ -95,7 +95,7 @@ export function CommunityWelcomeDialog({
 
   const handleFinish = async () => {
     if (requireRulesAgreement && !hasAgreedRules) {
-      toast.error(t('Harap setujui peraturan server terlebih dahulu.'));
+      toast.error(t('Harap setujui peraturan colony terlebih dahulu.'));
       return;
     }
 
@@ -152,7 +152,7 @@ export function CommunityWelcomeDialog({
                 </span>
               </div>
               <p className="text-xs text-muted-foreground line-clamp-1">
-                {activeColony.description || t('Selamat datang di server komunitas Anticeil kami!')}
+                {activeColony.description || t('Selamat datang di colony komunitas Anticeil kami!')}
               </p>
             </div>
           </div>
@@ -259,7 +259,7 @@ export function CommunityWelcomeDialog({
           <div className="p-4 rounded-xl border border-border/70 bg-card space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold text-foreground">
               <ShieldCheck className="w-4 h-4 text-sidebar-primary" />
-              <span>{t('Peraturan Komunitas Server')}</span>
+              <span>{t('Peraturan Komunitas Colony')}</span>
             </div>
 
             <ol className="list-decimal list-inside space-y-1.5 text-xs text-muted-foreground pl-1">
@@ -279,7 +279,7 @@ export function CommunityWelcomeDialog({
                   className="mt-0.5 rounded border-border text-sidebar-primary focus:ring-sidebar-ring cursor-pointer"
                 />
                 <span className="text-xs font-medium text-foreground">
-                  {t('Saya telah membaca dan menyetujui semua peraturan server di atas.')}
+                  {t('Saya telah membaca dan menyetujui semua peraturan colony di atas.')}
                 </span>
               </label>
             )}

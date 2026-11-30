@@ -176,7 +176,7 @@ export function ChangeDisplayNameStyleDialog({
       <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1">
         <p className="max-w-[80%] leading-tight text-[10px]">
           {t(
-            'Note: Display name colors and effects will not appear in servers. Styles may also look different across Anticeil and light/dark mode.'
+            'Note: Display name colors and effects will not appear in colonies. Styles may also look different across Anticeil and light/dark mode.'
           )}
         </p>
         <button

@@ -100,7 +100,7 @@ export function RoleDisplaySubtab({
                 </div>
                 <button
                   type="button"
-                  onClick={() => toast.info(t('Tingkatkan server untuk membuka gaya peran kustom.'))}
+                  onClick={() => toast.info(t('Tingkatkan colony untuk membuka gaya peran kustom.'))}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-teal-500 via-teal-600 to-emerald-600 text-white text-[10px] font-bold shadow-sm"
                 >
                   <Gem className="w-3 h-3" />

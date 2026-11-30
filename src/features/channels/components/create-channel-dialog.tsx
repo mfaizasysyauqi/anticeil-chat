@@ -114,7 +114,7 @@ export function CreateChannelDialog({
       type: 'announcement' as const,
       icon: Megaphone,
       title: t('Announcement'),
-      description: t('Important updates for people in and out of the server'),
+      description: t('Important updates for people in and out of the colony'),
     },
     {
       type: 'stage' as const,
@@ -309,7 +309,7 @@ export function CreateChannelDialog({
             <DialogBody className="space-y-4 py-2">
               <p className="text-xs text-muted-foreground leading-relaxed">
                 {t(
-                  "Stage moderators are Speakers who can add and remove other Speakers. They can also start the Stage event. Stage moderators don't have to be mods of the server.",
+                  "Stage moderators are Speakers who can add and remove other Speakers. They can also start the Stage event. Stage moderators don't have to be mods of the colony.",
                 )}
               </p>
 

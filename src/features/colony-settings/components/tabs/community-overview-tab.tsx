@@ -173,7 +173,7 @@ export function CommunityOverviewTab({
       await onUpdateColony(activeColony.id, {
         communitySettings: { enabled: false },
       });
-      toast.info(t('Fitur Server Komunitas dinonaktifkan.'));
+      toast.info(t('Fitur Colony Komunitas dinonaktifkan.'));
     } catch {
       toast.error(t('Gagal menonaktifkan fitur komunitas'));
     }
@@ -201,11 +201,11 @@ export function CommunityOverviewTab({
 
           <div className="space-y-1.5 pr-8">
             <h3 className="text-sm font-bold text-foreground">
-              {t('Your server is now a Community Server!')}
+              {t('Your colony is now a Community Colony!')}
             </h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               {t(
-                'You now have access to additional tools that can help you moderate, run, and grow your server. Check out some of them to get started!'
+                'You now have access to additional tools that can help you moderate, run, and grow your colony. Check out some of them to get started!'
               )}
             </p>
           </div>
@@ -235,7 +235,7 @@ export function CommunityOverviewTab({
               onClick={() => onNavigateSection?.('server-insights')}
               className="text-xs font-semibold bg-secondary hover:bg-secondary/80 text-secondary-foreground border-border h-8 px-3.5 rounded-lg cursor-pointer"
             >
-              {t('Check Server Insights')}
+              {t('Check Colony Insights')}
             </Button>
           </div>
         </div>
@@ -325,7 +325,7 @@ export function CommunityOverviewTab({
             </h3>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
               {t(
-                'This is the channel where Anticeil will send you important safety updates about your server. As some info might be sensitive, we recommend selecting a role-restricted channel.'
+                'This is the channel where Anticeil will send you important safety updates about your colony. As some info might be sensitive, we recommend selecting a role-restricted channel.'
               )}
             </p>
           </div>
@@ -360,7 +360,7 @@ export function CommunityOverviewTab({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-0.5 max-w-md">
             <h3 className="text-xs font-bold text-foreground">
-              {t('Server Primary Language')}
+              {t('Colony Primary Language')}
             </h3>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
               {t('This helps Anticeil customize features for you and your members.')}
@@ -400,18 +400,18 @@ export function CommunityOverviewTab({
       <div className="space-y-2">
         <div className="space-y-0.5">
           <h3 className="text-xs font-bold text-foreground">
-            {t('Server Description')}
+            {t('Colony Description')}
           </h3>
           <p className="text-[11px] text-muted-foreground leading-relaxed">
             {t(
-              "Describe your community. This description will be displayed in external embeds of this server's invite link."
+              "Describe your community. This description will be displayed in external embeds of this colony's invite link."
             )}
           </p>
         </div>
         <textarea
           value={serverDescription}
           onChange={(e) => setServerDescription(e.target.value)}
-          placeholder={t('Tell the world a bit about this server.')}
+          placeholder={t('Tell the world a bit about this colony.')}
           rows={3}
           className="w-full p-2.5 text-xs bg-muted border border-border text-foreground resize-none rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
         />
@@ -427,7 +427,7 @@ export function CommunityOverviewTab({
           </h3>
           <p className="text-[11px] text-muted-foreground leading-relaxed">
             {t(
-              'This will remove specific features for Community Servers, like Server Discovery and Server Insights.'
+              'This will remove specific features for Community Colonies, like Colony Discovery and Colony Insights.'
             )}
           </p>
         </div>

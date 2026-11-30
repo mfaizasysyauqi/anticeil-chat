@@ -620,7 +620,7 @@ export function MessagesFeed({
                     </div>
                   )}
                   <span className="text-xs text-muted-foreground font-medium">
-                    {mutualColonies.length} {t('Mutual Servers')}
+                    {mutualColonies.length} {t('Mutual Colonies')}
                   </span>
                 </div>
 

@@ -118,7 +118,7 @@ export function ColonyMembersSidebar({
                           />
                           <RoleBadge role={member.role} roleLabel={member.roleLabel} />
                           {member.isBooster && (
-                            <span title={t('Server Booster 💎')} className="text-pink-500 shrink-0 text-xs">
+                            <span title={t('Colony Booster 💎')} className="text-pink-500 shrink-0 text-xs">
                               💎
                             </span>
                           )}

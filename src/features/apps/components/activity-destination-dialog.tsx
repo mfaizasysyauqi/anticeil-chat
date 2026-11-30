@@ -397,8 +397,8 @@ export function ActivityDestinationDialog({
                       {(isVoiceOnly ? voiceChannels.length === 0 : serverChannels.length === 0) && (
                         <div className="p-3 text-center text-xs text-muted-foreground italic">
                           {isVoiceOnly
-                            ? t('Tidak ada saluran suara (Voice Channel) di server ini.')
-                            : 'Tidak ada channel ditemukan di server ini.'}
+                            ? t('Tidak ada saluran suara (Voice Channel) di colony ini.')
+                            : 'Tidak ada channel ditemukan di colony ini.'}
                         </div>
                       )}
                     </div>

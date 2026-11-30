@@ -339,7 +339,7 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
       return;
     } catch (err: any) {
       console.error('Google OAuth initiation failed:', err);
-      toast.error(t('Google OAuth belum aktif di server atau gagal terhubung.'), { id: 'google-oauth' });
+      toast.error(t('Google OAuth belum aktif di colony atau gagal terhubung.'), { id: 'google-oauth' });
     }
   };
 
@@ -385,7 +385,7 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
       return;
     } catch (err: any) {
       console.error('Microsoft OAuth initiation failed:', err);
-      toast.error(t('Microsoft OAuth belum aktif di server atau gagal terhubung.'), { id: 'ms-oauth' });
+      toast.error(t('Microsoft OAuth belum aktif di colony atau gagal terhubung.'), { id: 'ms-oauth' });
     }
   };
 
@@ -429,7 +429,7 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
       return;
     } catch (err: any) {
       console.error('Okta OAuth initiation failed:', err);
-      toast.error(t('Okta OAuth belum aktif di server atau gagal terhubung.'), { id: 'okta-oauth' });
+      toast.error(t('Okta OAuth belum aktif di colony atau gagal terhubung.'), { id: 'okta-oauth' });
     }
   };
 

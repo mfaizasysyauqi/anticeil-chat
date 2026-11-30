@@ -114,7 +114,7 @@ export function BoostTab({
             const res = event.target?.result as string;
             if (res) {
               setServerBannerUrl(res);
-              toast.success(t('Server Banner berhasil dipilih!'));
+              toast.success(t('Colony Banner berhasil dipilih!'));
             }
           };
           reader.readAsDataURL(file);
@@ -156,7 +156,7 @@ export function BoostTab({
             {t('Boost Perks')}
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {t('Kelola fitur dan fasilitas eksklusif dari Server Boosting.')}
+            {t('Kelola fitur dan fasilitas eksklusif dari Colony Boosting.')}
           </p>
         </div>
 
@@ -194,7 +194,7 @@ export function BoostTab({
               </h3>
               <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                 {t(
-                  'Servers with the Boost progress bar enabled get more Boosts. This progress bar will display in your channel list, attached to your server name (or server banner if you have one set).',
+                  'Colonies with the Boost progress bar enabled get more Boosts. This progress bar will display in your channel list, attached to your colony name (or colony banner if you have one set).',
                 )}
               </p>
             </div>
@@ -321,7 +321,7 @@ export function BoostTab({
         <div className="flex-1 space-y-3 max-w-md">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-bold text-foreground">
-              {t('Server Banner Background')}
+              {t('Colony Banner Background')}
             </h3>
             <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-400 border border-purple-500/40">
               <Gem className="w-3 h-3" />
@@ -340,7 +340,7 @@ export function BoostTab({
               href="#"
               onClick={(e) => {
                 e.preventDefault();
-                toast.info(t('Banner server akan tampil di bagian atas daftar saluran.'));
+                toast.info(t('Banner colony akan tampil di bagian atas daftar saluran.'));
               }}
               className="text-blue-400 hover:underline font-semibold"
             >
@@ -378,7 +378,7 @@ export function BoostTab({
               if (boostTier >= 2) {
                 serverBannerInputRef.current?.click();
               } else {
-                toast.info(t('Fitur ini membutuhkan Server Boost Level 2.'));
+                toast.info(t('Fitur ini membutuhkan Colony Boost Level 2.'));
               }
             }}
             className={cn(
@@ -410,7 +410,7 @@ export function BoostTab({
         <div className="flex-1 space-y-3 max-w-md">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-bold text-foreground">
-              {t('Server Invite Background')}
+              {t('Colony Invite Background')}
             </h3>
             <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-400 border border-purple-500/40">
               <Gem className="w-3 h-3" />
@@ -420,7 +420,7 @@ export function BoostTab({
 
           <p className="text-xs text-muted-foreground leading-relaxed">
             {t(
-              'This image will display when your server invite is viewed in a browser, as well as in invite confirmation screens and Server Onboarding.',
+              'This image will display when your colony invite is viewed in a browser, as well as in invite confirmation screens and Colony Onboarding.',
             )}
           </p>
           <p className="text-xs text-muted-foreground leading-relaxed">
@@ -469,7 +469,7 @@ export function BoostTab({
               if (boostTier >= 1) {
                 inviteBackgroundInputRef.current?.click();
               } else {
-                toast.info(t('Fitur ini membutuhkan Server Boost Level 1.'));
+                toast.info(t('Fitur ini membutuhkan Colony Boost Level 1.'));
               }
             }}
             className={cn(
@@ -510,13 +510,13 @@ export function BoostTab({
 
         <p className="text-xs text-muted-foreground leading-relaxed">
           {t(
-            "Bring others to your server easily with your own customized invite link. Heads up though, anyone with the link can join and you'll need at least one text channel that is open to all server members.",
+            "Bring others to your colony easily with your own customized invite link. Heads up though, anyone with the link can join and you'll need at least one text channel that is open to all colony members.",
           )}{' '}
           <a
             href="#"
             onClick={(e) => {
               e.preventDefault();
-              toast.info(t('Tautan undangan kustom vanity URL untuk server tingkat 3.'));
+              toast.info(t('Tautan undangan kustom vanity URL untuk colony tingkat 3.'));
             }}
             className="text-blue-400 hover:underline font-semibold"
           >
@@ -538,7 +538,7 @@ export function BoostTab({
                     e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''),
                   )
                 }
-                placeholder="nama-server-kustom"
+                placeholder="nama-colony-kustom"
                 className="h-9 px-3 rounded-lg bg-[#1e1f22] border border-border/80 text-xs font-semibold text-foreground focus:outline-none focus:border-primary w-full"
               />
             </div>

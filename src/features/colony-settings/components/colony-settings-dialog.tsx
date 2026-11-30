@@ -186,7 +186,7 @@ export function ColonySettingsDialog({
         setServerAuditLogs(auditRes || []);
         setServerStats(statsRes || null);
       } catch (err) {
-        console.error('Failed to load server settings data', err);
+        console.error('Failed to load colony settings data', err);
       }
     };
     loadData();
@@ -379,7 +379,7 @@ export function ColonySettingsDialog({
                   onUpdateMembers={onUpdateMembers}
                   onInitiateBan={(m) => {
                     setBanTargetMember(m);
-                    setBanReasonInput('Melanggar aturan komunitas server');
+                    setBanReasonInput('Melanggar aturan komunitas colony');
                     setIsBanningUser(true);
                   }}
                   t={t}
@@ -532,7 +532,7 @@ export function ColonySettingsDialog({
           <DialogHeader>
             <DialogTitle className="text-red-500 flex items-center gap-2">
               <Ban className="w-5 h-5" />
-              {t('Blokir Anggota dari Server')}
+              {t('Blokir Anggota dari Colony')}
             </DialogTitle>
             <DialogDescription>
               {t(

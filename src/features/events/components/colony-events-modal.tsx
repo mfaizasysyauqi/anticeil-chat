@@ -155,7 +155,7 @@ export function ColonyEventsModal({
           }
         }}
         title="All set. Now share your event!"
-        description="Copy the event link below to invite people to your event. This also acts as a server invite link."
+        description="Copy the event link below to invite people to your event. This also acts as a colony invite link."
         icon={<Sparkles className="w-5 h-5 text-primary" />}
         footer={
           <Button
@@ -203,7 +203,7 @@ export function ColonyEventsModal({
     <MediumDialog
       open={isOpen}
       onOpenChange={(open) => !open && onClose()}
-      title={activeColony ? `${activeColony.name} Events` : 'Server Events'}
+      title={activeColony ? `${activeColony.name} Events` : 'Colony Events'}
       description="Rencanakan dan ikuti jadwal aktivitas komunitas."
       icon={<CalendarIcon className="w-5 h-5 text-primary" />}
       headerContent={

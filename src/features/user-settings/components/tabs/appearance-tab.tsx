@@ -593,7 +593,7 @@ export function AppearanceTab({
                     onChange={(val) => setSpoilerDisplay(val as any)}
                     options={[
                       { value: 'click', label: 'On click' },
-                      { value: 'mod', label: 'On servers I moderate' },
+                      { value: 'mod', label: 'On colonies I moderate' },
                       { value: 'always', label: 'Always' },
                     ]}
                   />
@@ -618,7 +618,7 @@ export function AppearanceTab({
                 <div className="flex items-center justify-between py-2 border-b border-border/50">
                   <div>
                     <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                      <span>{t('Show Favorites server')}</span>
+                      <span>{t('Show Favorites colony')}</span>
                       <span className="text-[9px] font-black uppercase tracking-wider bg-primary text-primary-foreground px-1.5 py-0.5 rounded-full shadow-xs">
                         BETA
                       </span>

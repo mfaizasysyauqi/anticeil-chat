@@ -146,10 +146,10 @@ export function FollowedChannelsDialog({
         </DialogHeader>
         <div className="space-y-3 py-2 text-xs text-muted-foreground leading-relaxed">
           <p>
-            {t('Following an Announcement channel from another server lets you automatically receive updates and news directly in your own channels.')}
+            {t('Following an Announcement channel from another colony lets you automatically receive updates and news directly in your own channels.')}
           </p>
           <p>
-            {t('To follow a channel, navigate to any Announcement channel across Anticeil servers and click the "Follow" button.')}
+            {t('To follow a channel, navigate to any Announcement channel across Anticeil colonies and click the "Follow" button.')}
           </p>
         </div>
         <DialogFooter>

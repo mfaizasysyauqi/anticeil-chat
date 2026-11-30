@@ -63,13 +63,13 @@ export const ATLAS_AGENT_TOOLS = [
     function: {
       name: 'send_colony_channel_message',
       description:
-        'Kirim pesan ke saluran/channel teks tertentu di dalam suatu colony/server komunitas.',
+        'Kirim pesan ke saluran/channel teks tertentu di dalam suatu colony/colony komunitas.',
       parameters: {
         type: 'object',
         properties: {
           colonyName: {
             type: 'string',
-            description: 'Nama colony atau server tujuan (contoh: "Tech", "as", "General")',
+            description: 'Nama colony atau colony tujuan (contoh: "Tech", "as", "General")',
           },
           channelName: {
             type: 'string',

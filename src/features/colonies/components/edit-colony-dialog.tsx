@@ -58,9 +58,9 @@ export function EditColonyDialog({
       <DialogContent size="md">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>{t('Ganti Nama Server')}</DialogTitle>
+            <DialogTitle>{t('Ganti Nama Colony')}</DialogTitle>
             <DialogDescription>
-              {t('Perbarui nama dan deskripsi server atau workspace ini.')}
+              {t('Perbarui nama dan deskripsi colony atau workspace ini.')}
             </DialogDescription>
           </DialogHeader>
 
@@ -70,7 +70,7 @@ export function EditColonyDialog({
               <Input
                 value={serverName}
                 onChange={(e) => setServerName(e.target.value)}
-                placeholder={t('Nama server...')}
+                placeholder={t('Nama colony...')}
                 className="text-xs"
                 required
                 autoFocus
@@ -82,7 +82,7 @@ export function EditColonyDialog({
               <Input
                 value={serverDesc}
                 onChange={(e) => setServerDesc(e.target.value)}
-                placeholder={t('Deskripsi server...')}
+                placeholder={t('Deskripsi colony...')}
                 className="text-xs"
               />
             </div>
