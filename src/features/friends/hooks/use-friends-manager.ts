@@ -58,8 +58,18 @@ export function useFriendsManager({
       setPersistedFriends([]);
       setBlockedUsers([]);
     };
+    const handleFriendRemoved = (e: any) => {
+      const removedId = e?.detail?.friendId;
+      if (!removedId) return;
+      setPersistedFriends((prev) => prev.filter((f) => f.id !== removedId));
+      setFriendRequests((prev) => prev.filter((r) => r.id !== removedId));
+    };
     window.addEventListener('anticeil_logout', handleLogout);
-    return () => window.removeEventListener('anticeil_logout', handleLogout);
+    window.addEventListener('anticeil_friend_removed', handleFriendRemoved);
+    return () => {
+      window.removeEventListener('anticeil_logout', handleLogout);
+      window.removeEventListener('anticeil_friend_removed', handleFriendRemoved);
+    };
   }, []);
 
   useEffect(() => {
@@ -115,57 +125,8 @@ export function useFriendsManager({
         friendMap.set(key, friendItem);
       });
 
-    // 2. Also populate friends from active direct message channels (DMs)
-    if (Array.isArray(dmChannels)) {
-      dmChannels.forEach((dm) => {
-        if (dm.isGroupDm || dm.id?.startsWith('gdm-')) return;
-        const name = (dm.name || '').trim();
-        if (!name) return;
-        const lowerName = name.toLowerCase();
-        if (
-          lowerName === 'pengguna' ||
-          lowerName === 'pengguna anticeil' ||
-          lowerName === 'user' ||
-          lowerName === 'direct message' ||
-          lowerName === 'general voice' ||
-          lowerName.includes('probe x') ||
-          (dm as any)?.username?.toLowerCase()?.includes('apcheck')
-        ) {
-          return;
-        }
-
-        const match = members.concat(displayMembers).find((m) => {
-          if (currentUser?.id && m.id === currentUser.id) return false;
-          return (
-            (dm.dmUserId && m.id === dm.dmUserId) ||
-            (dm.id && m.id && dm.id.includes(m.id)) ||
-            (m.name && m.name.toLowerCase() === lowerName) ||
-            (m.username && m.username.toLowerCase() === lowerName)
-          );
-        });
-
-        const friendId = dm.dmUserId || match?.id || dm.id.replace(/^dm-/, '');
-        if (currentUser?.id && friendId === currentUser.id) return;
-        if (friendId === 'u1') return;
-
-        const friendItem: FriendMember = {
-          id: friendId,
-          name: match?.name || name,
-          username: match?.username || name.toLowerCase().replace(/[^a-z0-9_]/g, ''),
-          avatar: match?.avatar || (dm as any).avatar || (dm as any).imageUrl || null,
-          email: match?.email || '',
-          status: (match?.status || 'online') as any,
-        };
-
-        const key = friendItem.id || friendItem.name;
-        if (!friendMap.has(key)) {
-          friendMap.set(key, friendItem);
-        }
-      });
-    }
-
     return Array.from(friendMap.values());
-  }, [persistedFriends, dmChannels, currentUser, members, displayMembers]);
+  }, [persistedFriends, currentUser, members, displayMembers]);
 
   const onlineFriends = useMemo(() => {
     return allFriends.filter((f) => f.status !== 'offline');
@@ -268,10 +229,11 @@ export function useFriendsManager({
   const handleDeleteFriend = async (friendId: string) => {
     setPersistedFriends((prev) => prev.filter((f) => f.id !== friendId));
     try {
-      await friendsApi.deleteFriend(friendId);
+      await friendsApi.deleteFriend(friendId, currentUser?.id);
       toast.success(t('Teman dihapus.'));
     } catch {
-      // Ignored
+      toast.error(t('Gagal menghapus teman.'));
+      fetchFriendRequests();
     }
   };
 

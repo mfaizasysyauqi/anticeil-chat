@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import { clearFriendCache } from '@/chat/chat-defaults';
 import type { FriendMember, FriendRequest } from '../types';
 
 function resolveCurrentUserId(userId?: string): string | undefined {
@@ -231,7 +232,12 @@ export const friendsApi = {
   deleteFriend: async (friendId: string, userId?: string): Promise<{ success: boolean }> => {
     const uid = resolveCurrentUserId(userId);
     const qs = uid ? `?userId=${encodeURIComponent(uid)}` : '';
-    return api.delete(`/v1/community/friends/${encodeURIComponent(friendId)}${qs}`);
+    const res = await api.delete<{ success: boolean }>(`/v1/community/friends/${encodeURIComponent(friendId)}${qs}`);
+    clearFriendCache(friendId, uid);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('anticeil_friend_removed', { detail: { friendId } }));
+    }
+    return res;
   },
 
   getBlockedUsers: async (userId?: string): Promise<FriendMember[]> => {

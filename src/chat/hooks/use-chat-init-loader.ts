@@ -441,9 +441,28 @@ export function useChatInitLoader({
     const handleFriendsUpdated = (e: any) => {
       syncFriendsToDm(e?.detail);
     };
+    const handleFriendRemoved = (e: any) => {
+      const removedId = e?.detail?.friendId;
+      if (!removedId) return;
+      setChannels((prev) => {
+        const next = prev.filter(
+          (c) =>
+            !(
+              c.category === 'DIRECT MESSAGES' &&
+              (c.dmUserId === removedId || c.id === `dm-${removedId}` || c.id.includes(`-${removedId}-`) || c.id.endsWith(`-${removedId}`))
+            ),
+        );
+        if (next.length !== prev.length) {
+          saveStoredDmChannels(next.filter((c) => c.category === 'DIRECT MESSAGES'));
+        }
+        return next;
+      });
+    };
     window.addEventListener('anticeil_friends_updated', handleFriendsUpdated);
+    window.addEventListener('anticeil_friend_removed', handleFriendRemoved);
     return () => {
       window.removeEventListener('anticeil_friends_updated', handleFriendsUpdated);
+      window.removeEventListener('anticeil_friend_removed', handleFriendRemoved);
     };
   }, [currentUser?.id, setChannels]);
 

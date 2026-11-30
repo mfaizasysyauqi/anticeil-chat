@@ -197,6 +197,48 @@ export function saveStoredDmChannels(channels: ColonyChannel[]): void {
   }
 }
 
+export function clearFriendCache(friendId: string, currentUserId?: string): void {
+  try {
+    if (typeof window === 'undefined' || !friendId) return;
+    const targetDmIds = new Set<string>([`dm-${friendId}`]);
+    if (currentUserId) {
+      const sorted = [String(currentUserId), String(friendId)].sort();
+      targetDmIds.add(`dm-${sorted[0]}-${sorted[1]}`);
+      targetDmIds.add(`dm-${currentUserId}-${friendId}`);
+      targetDmIds.add(`dm-${friendId}-${currentUserId}`);
+    }
+
+    const storedDms = loadStoredDmChannels();
+    const removedIds: string[] = [];
+    const remainingDms = storedDms.filter((c) => {
+      const match =
+        c.dmUserId === friendId ||
+        targetDmIds.has(c.id) ||
+        c.id.includes(`-${friendId}-`) ||
+        c.id.endsWith(`-${friendId}`);
+      if (match) removedIds.push(c.id);
+      return !match;
+    });
+    if (removedIds.length > 0) {
+      saveStoredDmChannels(remainingDms);
+      removedIds.forEach((id) => setClosedDmId(id, true));
+    }
+    targetDmIds.forEach((id) => setClosedDmId(id, true));
+
+    const storedMessages = loadStoredMessages();
+    let msgChanged = false;
+    for (const id of [...targetDmIds, ...removedIds]) {
+      if (id in storedMessages) {
+        delete storedMessages[id];
+        msgChanged = true;
+      }
+    }
+    if (msgChanged) {
+      saveStoredMessages(storedMessages);
+    }
+  } catch {}
+}
+
 // ── Extended Storage (Invites, Bans, Roles, Audit Log) ──
 const STORAGE_KEY_INVITES = 'anticeil_colony_invites_v3';
 const STORAGE_KEY_BANS = 'anticeil_colony_bans_v3';

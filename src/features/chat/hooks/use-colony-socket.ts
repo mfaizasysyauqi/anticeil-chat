@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { type ColonyMessage, type ColonyChannel, type Colony, resolveChannelType } from '@/chat/chat-types';
-import { saveStoredChannels, saveStoredMessages, loadStoredMessages, saveStoredDmChannels, saveStoredColonies, setClosedDmId } from '@/chat/chat-defaults';
+import { saveStoredChannels, saveStoredMessages, loadStoredMessages, saveStoredDmChannels, saveStoredColonies, setClosedDmId, clearFriendCache } from '@/chat/chat-defaults';
 
 export interface UseColonySocketOptions {
   socket: any;
@@ -223,6 +223,58 @@ export function useColonySocket({
       }
     };
 
+    const handleFriendRemoved = ({ userId, friendId }: { userId?: string; friendId?: string }) => {
+      const myId = currentUser?.id ? String(currentUser.id) : '';
+      if (!myId || (!userId && !friendId)) return;
+      if (userId !== myId && friendId !== myId) return;
+      const peerId = userId === myId ? String(friendId || '') : String(userId || '');
+      if (!peerId) return;
+
+      clearFriendCache(peerId, myId);
+
+      setChannels((prev) => {
+        const next = prev.filter(
+          (c) =>
+            !(
+              c.category === 'DIRECT MESSAGES' &&
+              (c.dmUserId === peerId || c.id === `dm-${peerId}` || c.id.includes(`-${peerId}-`) || c.id.endsWith(`-${peerId}`))
+            ),
+        );
+        if (next.length !== prev.length) {
+          try {
+            saveStoredDmChannels(next.filter((c) => c.category === 'DIRECT MESSAGES'));
+          } catch {}
+        }
+        return next;
+      });
+
+      setMessagesMap((prev) => {
+        let changed = false;
+        const next = { ...prev };
+        for (const key of Object.keys(next)) {
+          if (key === `dm-${peerId}` || key.includes(`-${peerId}-`) || key.endsWith(`-${peerId}`)) {
+            delete next[key];
+            changed = true;
+          }
+        }
+        if (changed) {
+          try {
+            saveStoredMessages(next);
+          } catch {}
+          return next;
+        }
+        return prev;
+      });
+
+      setActiveChannelId((curr) =>
+        curr && (curr === `dm-${peerId}` || curr.includes(`-${peerId}-`) || curr.endsWith(`-${peerId}`)) ? '' : curr,
+      );
+
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_friend_removed', { detail: { friendId: peerId } }));
+      }
+    };
+
     socket.on('COMMUNITY_CALL_STATE', handleCallState);
     socket.on('COMMUNITY_CHAT_MESSAGE', handleIncomingMessage);
     socket.on('COMMUNITY_MESSAGE_DELETED', handleMessageDeleted);
@@ -232,6 +284,7 @@ export function useColonySocket({
     socket.on('COMMUNITY_CHANNEL_DELETED', handleChannelDeleted);
     socket.on('COMMUNITY_COLONY_DELETED', handleColonyDeleted);
     socket.on('COMMUNITY_COLONY_DISCOVER_UPDATED', handleDiscoverColonyUpdated);
+    socket.on('COMMUNITY_FRIEND_REMOVED', handleFriendRemoved);
 
     return () => {
       socket.off('COMMUNITY_CALL_STATE', handleCallState);
@@ -243,6 +296,7 @@ export function useColonySocket({
       socket.off('COMMUNITY_CHANNEL_DELETED', handleChannelDeleted);
       socket.off('COMMUNITY_COLONY_DELETED', handleColonyDeleted);
       socket.off('COMMUNITY_COLONY_DISCOVER_UPDATED', handleDiscoverColonyUpdated);
+      socket.off('COMMUNITY_FRIEND_REMOVED', handleFriendRemoved);
     };
-  }, [socket, activeChannelId, setMessagesMap, setChannels, setActiveChannelId, setActiveCallCounts, setColonies, activeColonyId, setActiveColonyId]);
+  }, [socket, activeChannelId, currentUser?.id, setMessagesMap, setChannels, setActiveChannelId, setActiveCallCounts, setColonies, activeColonyId, setActiveColonyId]);
 }
