@@ -66,26 +66,67 @@ export function useChatNavigation({
   const activeChannel = useMemo(() => {
     if (isHome) {
       if (!activeChannelId) return null;
-      const found = dmChannels.find((c) => c.id === activeChannelId);
+      const lowerActiveId = activeChannelId.toLowerCase();
+      const found = dmChannels.find((c) => c.id === activeChannelId || c.id.toLowerCase() === lowerActiveId);
       if (found) return found;
       if (activeChannelId.startsWith('gdm-')) {
         return channels.find((c) => c.id === activeChannelId) || null;
       }
+      if (!activeChannelId.startsWith('dm-')) {
+        const targetUsername = lowerActiveId.replace(/^@/, '');
+        const byDmUsername = dmChannels.find(
+          (c) =>
+            ((c as any).username && String((c as any).username).toLowerCase() === targetUsername) ||
+            (c.name && c.name.toLowerCase().replace(/\s+/g, '') === targetUsername),
+        );
+        if (byDmUsername) return byDmUsername;
+        const byMemberUsername = members.find(
+          (m) =>
+            (m.username && m.username.toLowerCase() === targetUsername) ||
+            (m.email && m.email.split('@')[0].toLowerCase() === targetUsername),
+        );
+        if (byMemberUsername) {
+          const byMemberDm = dmChannels.find((c) => c.dmUserId === byMemberUsername.id || c.id.includes(byMemberUsername.id));
+          if (byMemberDm) return byMemberDm;
+          return {
+            id: `dm-${[currentUser?.id, byMemberUsername.id].filter(Boolean).sort().join('-')}`,
+            name: byMemberUsername.name || byMemberUsername.username || targetUsername,
+            username: byMemberUsername.username,
+            description: `Percakapan langsung dengan ${byMemberUsername.name || targetUsername}`,
+            category: 'DIRECT MESSAGES',
+            colonyId: 'anticeil',
+            isDirectMessage: true,
+            dmUserId: byMemberUsername.id,
+            avatar: byMemberUsername.avatar || (byMemberUsername as any).imageUrl,
+            type: 'text',
+          } as ColonyChannel;
+        }
+      }
       if (activeChannelId.startsWith('dm-')) {
         const parts = activeChannelId.slice(3).split('-').filter(Boolean);
+        const myIdLower = currentUser?.id ? String(currentUser.id).toLowerCase() : '';
         const otherUserId =
-          parts.find((p) => p !== currentUser?.id) || parts[0];
-        const otherMember = members.find((m) => m.id === otherUserId || m.email === otherUserId);
+          parts.find((p) => p.toLowerCase() !== myIdLower) || parts[0];
+        const otherLower = otherUserId ? otherUserId.toLowerCase() : '';
+        const otherMember = members.find(
+          (m) =>
+            m.id === otherUserId ||
+            m.id.toLowerCase() === otherLower ||
+            m.email === otherUserId,
+        );
         const dmName =
           otherMember?.name || otherMember?.username || 'Pengguna Anticeil';
         return {
-          id: activeChannelId,
+          id: otherMember && currentUser?.id
+            ? `dm-${[String(currentUser.id), String(otherMember.id)].sort().join('-')}`
+            : activeChannelId,
           name: dmName,
+          username: otherMember?.username,
           description: `Percakapan langsung dengan ${dmName}`,
           category: 'DIRECT MESSAGES',
           colonyId: 'anticeil',
           isDirectMessage: true,
-          dmUserId: otherUserId,
+          dmUserId: otherMember?.id || otherUserId,
           type: 'text',
         } as ColonyChannel;
       }

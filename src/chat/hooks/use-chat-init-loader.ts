@@ -10,6 +10,7 @@ import {
   loadStoredDmChannels,
   saveStoredDmChannels,
   getClosedDmIds,
+  setClosedDmId,
 } from '../chat-defaults';
 import type {
   Colony,
@@ -145,6 +146,7 @@ export function useChatInitLoader({
                   storedDms.push({
                     id: canonicalDmId,
                     name: dmName,
+                    username: f.username || null,
                     description: `Percakapan langsung dengan ${dmName}`,
                     category: 'DIRECT MESSAGES',
                     colonyId: 'anticeil',
@@ -153,14 +155,19 @@ export function useChatInitLoader({
                     avatar: dmAvatar,
                     recipientAvatar: dmAvatar,
                     type: 'text',
-                  });
-                } else if (dmAvatar) {
+                  } as any);
+                } else {
                   const existingDm = storedDms.find(
                     (c) => c.id === canonicalDmId || c.dmUserId === f.id || c.id === `dm-${f.id}`,
                   );
-                  if (existingDm && !existingDm.avatar) {
-                    existingDm.avatar = dmAvatar;
-                    existingDm.recipientAvatar = dmAvatar;
+                  if (existingDm) {
+                    if (f.username && !(existingDm as any).username) {
+                      (existingDm as any).username = f.username;
+                    }
+                    if (dmAvatar && !existingDm.avatar) {
+                      existingDm.avatar = dmAvatar;
+                      existingDm.recipientAvatar = dmAvatar;
+                    }
                   }
                 }
               });
@@ -211,9 +218,52 @@ export function useChatInitLoader({
               setIsActivityOpen(true);
             }
             if (targetChannelParam) {
-              const matchedChannel = mergedAllChannels.find(
-                (c) => c.id === targetChannelParam,
+              const decodedParam = decodeURIComponent(targetChannelParam);
+              const lowerParam = decodedParam.toLowerCase();
+              const targetUsername = lowerParam.replace(/^@/, '');
+              let matchedChannel = mergedAllChannels.find(
+                (c) => c.id === decodedParam || c.id.toLowerCase() === lowerParam,
               );
+              if (!matchedChannel && !lowerParam.startsWith('dm-') && !lowerParam.startsWith('gdm-')) {
+                matchedChannel = mergedAllChannels.find(
+                  (c) =>
+                    c.category === 'DIRECT MESSAGES' &&
+                    (((c as any).username && String((c as any).username).toLowerCase() === targetUsername) ||
+                      (c.name && c.name.toLowerCase().replace(/\s+/g, '') === targetUsername)),
+                );
+                if (!matchedChannel && Array.isArray(friendsRes) && effectiveUser?.id) {
+                  const matchedFriend = friendsRes.find(
+                    (f: any) =>
+                      (f.username && f.username.toLowerCase() === targetUsername) ||
+                      (f.email && f.email.split('@')[0].toLowerCase() === targetUsername),
+                  );
+                  if (matchedFriend) {
+                    const canonicalDmId = getDmChannelId(effectiveUser.id, matchedFriend.id);
+                    const dmName = matchedFriend.name || matchedFriend.username || 'Direct Message';
+                    const dmAvatar = matchedFriend.avatar || matchedFriend.imageUrl || null;
+                    matchedChannel = {
+                      id: canonicalDmId,
+                      name: dmName,
+                      username: matchedFriend.username || null,
+                      description: `Percakapan langsung dengan ${dmName}`,
+                      category: 'DIRECT MESSAGES',
+                      colonyId: 'anticeil',
+                      isDirectMessage: true,
+                      dmUserId: matchedFriend.id,
+                      avatar: dmAvatar,
+                      recipientAvatar: dmAvatar,
+                      type: 'text',
+                    } as any;
+                    setClosedDmId(canonicalDmId, false);
+                    setChannels((prev) => {
+                      if (prev.some((c) => c.id === canonicalDmId)) return prev;
+                      const next = [matchedChannel!, ...prev];
+                      saveStoredDmChannels(next.filter((c) => c.category === 'DIRECT MESSAGES'));
+                      return next;
+                    });
+                  }
+                }
+              }
               if (matchedChannel) {
                 setActiveChannelId(matchedChannel.id);
                 if (matchedChannel.type === 'voice') {

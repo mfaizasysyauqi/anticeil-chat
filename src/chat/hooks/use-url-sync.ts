@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 interface UseUrlSyncOptions {
   activeColonyId: string;
   activeChannelId: string;
+  activeDmUsername?: string | null;
   selectedActivityAppId: string | null;
   channelsCount: number;
   isActivityOpen: boolean;
@@ -15,6 +16,7 @@ interface UseUrlSyncOptions {
 export function useUrlSync({
   activeColonyId,
   activeChannelId,
+  activeDmUsername,
   selectedActivityAppId,
   channelsCount,
   isActivityOpen,
@@ -33,7 +35,8 @@ export function useUrlSync({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      const pathname = window.location.pathname.toLowerCase();
+      const rawPathname = window.location.pathname;
+      const pathname = rawPathname.toLowerCase();
 
       if (
         pathname === '/ai' ||
@@ -91,18 +94,18 @@ export function useUrlSync({
         setActiveColonyId?.('anticeil');
         setActiveChannelId?.('');
       } else if (pathname.startsWith('/channels/@me')) {
-        const parts = pathname.split('/').filter(Boolean);
+        const parts = rawPathname.split('/').filter(Boolean);
         setActiveColonyId?.('anticeil');
         if (parts[2]) {
-          setActiveChannelId?.(parts[2]);
+          setActiveChannelId?.(decodeURIComponent(parts[2]));
         }
       } else if (pathname.startsWith('/channels/')) {
-        const parts = pathname.split('/').filter(Boolean);
+        const parts = rawPathname.split('/').filter(Boolean);
         if (parts[1]) {
-          setActiveColonyId?.(parts[1]);
+          setActiveColonyId?.(decodeURIComponent(parts[1]));
         }
         if (parts[2]) {
-          setActiveChannelId?.(parts[2]);
+          setActiveChannelId?.(decodeURIComponent(parts[2]));
         }
       }
 
@@ -122,7 +125,8 @@ export function useUrlSync({
   useEffect(() => {
     const handlePopState = () => {
       try {
-        const pathname = window.location.pathname.toLowerCase();
+        const rawPathname = window.location.pathname;
+      const pathname = rawPathname.toLowerCase();
         if (
           pathname === '/ai' ||
           pathname === '/ai-center' ||
@@ -179,18 +183,18 @@ export function useUrlSync({
           setActiveColonyId?.('anticeil');
           setActiveChannelId?.('');
         } else if (pathname.startsWith('/channels/@me')) {
-          const parts = pathname.split('/').filter(Boolean);
+          const parts = rawPathname.split('/').filter(Boolean);
           setActiveColonyId?.('anticeil');
           if (parts[2]) {
-            setActiveChannelId?.(parts[2]);
+            setActiveChannelId?.(decodeURIComponent(parts[2]));
           }
         } else if (pathname.startsWith('/channels/')) {
-          const parts = pathname.split('/').filter(Boolean);
+          const parts = rawPathname.split('/').filter(Boolean);
           if (parts[1]) {
-            setActiveColonyId?.(parts[1]);
+            setActiveColonyId?.(decodeURIComponent(parts[1]));
           }
           if (parts[2]) {
-            setActiveChannelId?.(parts[2]);
+            setActiveChannelId?.(decodeURIComponent(parts[2]));
           }
         }
 
@@ -219,7 +223,11 @@ export function useUrlSync({
       if (activeColonyId && activeColonyId !== 'anticeil') {
         targetPath = `/channels/${activeColonyId}${activeChannelId ? '/' + activeChannelId : ''}`;
       } else if (activeChannelId) {
-        targetPath = `/channels/@me/${activeChannelId}`;
+        if (!activeChannelId.startsWith('gdm-') && activeDmUsername) {
+          targetPath = `/channels/@me/${encodeURIComponent(activeDmUsername.replace(/^@/, ''))}`;
+        } else {
+          targetPath = `/channels/@me/${activeChannelId}`;
+        }
       } else if (homeView) {
         switch (homeView) {
           case 'ai':
@@ -283,5 +291,5 @@ export function useUrlSync({
         window.history.replaceState(null, '', targetPath + newSearch);
       }
     } catch {}
-  }, [activeColonyId, activeChannelId, homeView, selectedActivityAppId, channelsCount, isActivityOpen]);
+  }, [activeColonyId, activeChannelId, activeDmUsername, homeView, selectedActivityAppId, channelsCount, isActivityOpen]);
 }

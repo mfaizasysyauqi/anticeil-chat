@@ -327,10 +327,28 @@ export function useColonyPageState(): ChatPageContentProps {
     t,
   });
 
+  const activeDmUsername = useMemo(() => {
+    if (!isHome || !activeChannel || activeChannel.isGroupDm || activeChannel.id?.startsWith('gdm-')) {
+      return null;
+    }
+    const chUsername = (activeChannel as any)?.username;
+    if (chUsername) return String(chUsername);
+    const peerId = activeChannel.dmUserId;
+    const matchFriend = friends.allFriends.find(
+      (f) => (peerId && f.id === peerId) || (activeChannel.name && f.name.toLowerCase() === activeChannel.name.toLowerCase()),
+    );
+    if (matchFriend?.username) return matchFriend.username;
+    const matchMember = members.find(
+      (m) => (peerId && m.id === peerId) || (activeChannel.name && m.name.toLowerCase() === activeChannel.name.toLowerCase()),
+    );
+    return matchMember?.username || null;
+  }, [isHome, activeChannel, friends.allFriends, members]);
+
   // ── URL & Path Sync Hook ───────────────────────────────────────────
   useUrlSync({
     activeColonyId,
     activeChannelId,
+    activeDmUsername,
     selectedActivityAppId,
     channelsCount: channels.length,
     isActivityOpen,
