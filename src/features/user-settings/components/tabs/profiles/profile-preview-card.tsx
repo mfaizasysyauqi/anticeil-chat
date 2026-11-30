@@ -312,19 +312,6 @@ export function ProfilePreviewCard({
                   {profilePronouns || t('Tambah kata ganti')}
                 </span>
               )}
-              {(colonyName || (nameplate && nameplate !== 'none')) && (
-                <>
-                  <span>•</span>
-                  <span className="text-[11px] bg-sidebar-primary/15 text-sidebar-primary px-2 py-0.5 rounded border border-sidebar-primary/30 font-medium relative overflow-hidden inline-flex items-center gap-1.5">
-                    {nameplate && nameplate !== 'none' && (
-                      <NameplateRenderer nameplateId={nameplate} className="opacity-40" />
-                    )}
-                    <span className="relative z-10">
-                      {colonyName ? `@${colonyName}` : (NAMEPLATES_LIST.find((n) => n.id === nameplate)?.name || nameplate)}
-                    </span>
-                  </span>
-                </>
-              )}
             </div>
 
             {/* Status Cloud Bubble */}
