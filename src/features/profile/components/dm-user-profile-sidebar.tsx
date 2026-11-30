@@ -11,12 +11,18 @@ import {
   Phone,
   Video,
   Sparkles,
+  UserPlus,
+  UserMinus,
+  ShieldBan,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { DisplayNameText } from './display-name-text';
+import { profileApi, type UserProfileData } from '../api/profile-api';
+import { friendsApi } from '@/features/friends/api/friends-api';
+import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import type { ColonyMember, Colony } from '@/chat/chat-types';
 import dayjs from 'dayjs';
@@ -26,7 +32,7 @@ export interface DmUserProfileSidebarProps {
   member?: ColonyMember;
   currentUser?: any;
   colonies?: Colony[];
-  friends?: any[];
+  friends?: any;
   onStartCall?: (type: 'voice' | 'video') => void;
   onSelectColony?: (colonyId: string) => void;
   onClose?: () => void;
@@ -38,15 +44,20 @@ export function DmUserProfileSidebar({
   member,
   currentUser,
   colonies = [],
+  friends,
   onStartCall,
   onSelectColony,
   onClose,
   t,
 }: DmUserProfileSidebarProps) {
   const [dbUser, setDbUser] = useState<any | null>(null);
+  const [profileData, setProfileData] = useState<UserProfileData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isCopiedUsername, setIsCopiedUsername] = useState(false);
   const [isCopiedId, setIsCopiedId] = useState(false);
+  const [localRemoved, setLocalRemoved] = useState(false);
+  const [localBlocked, setLocalBlocked] = useState<boolean | null>(null);
+  const [localPendingSent, setLocalPendingSent] = useState(false);
 
   // Private note persisted per user
   const [userNote, setUserNote] = useState('');
@@ -55,6 +66,9 @@ export function DmUserProfileSidebar({
     if (!userId) return;
     let isMounted = true;
     setIsLoading(true);
+    setLocalRemoved(false);
+    setLocalBlocked(null);
+    setLocalPendingSent(false);
 
     // Load persisted local note
     try {
@@ -62,16 +76,15 @@ export function DmUserProfileSidebar({
       setUserNote(saved || '');
     } catch {}
 
-    // Real database query to /v1/users/:id
-    api
-      .get<any>(`/v1/users/${userId}`)
-      .then((data) => {
-        if (isMounted && data && (data.id || data.email)) {
-          setDbUser(data);
-        }
-      })
-      .catch(() => {
-        // Graceful fallback to member prop
+    // Real database query to /v1/users/:id and /v1/users/:id/profile
+    Promise.all([
+      api.get<any>(`/v1/users/${userId}`).catch(() => null),
+      profileApi.getProfile(userId).catch(() => null),
+    ])
+      .then(([uData, pData]) => {
+        if (!isMounted) return;
+        if (uData && (uData.id || uData.email)) setDbUser(uData);
+        if (pData) setProfileData(pData);
       })
       .finally(() => {
         if (isMounted) setIsLoading(false);
@@ -159,6 +172,81 @@ export function DmUserProfileSidebar({
     setTimeout(() => setIsCopiedId(false), 2000);
   };
 
+  const isSelfUser = Boolean(currentUser?.id && currentUser.id === userId);
+  const friendsList = Array.isArray(friends) ? friends : friends?.allFriends || [];
+  const blockedList = !Array.isArray(friends) ? friends?.blockedUsers || [] : [];
+  const isBlocked =
+    localBlocked !== null
+      ? localBlocked
+      : blockedList.some((b: any) => b.id === userId);
+  const isFriend =
+    !isBlocked &&
+    !localRemoved &&
+    friendsList.some((f: any) => f.id === userId);
+
+  const handleToggleFriend = async () => {
+    if (!userId || isSelfUser) return;
+    if (isFriend) {
+      setLocalRemoved(true);
+      try {
+        if (!Array.isArray(friends) && friends?.onDeleteFriend) {
+          await friends.onDeleteFriend(userId);
+        } else {
+          await friendsApi.deleteFriend(userId, currentUser?.id);
+          toast.success(t('Teman dihapus'));
+        }
+      } catch {
+        setLocalRemoved(false);
+        toast.error(t('Gagal menghapus teman'));
+      }
+    } else {
+      setLocalPendingSent(true);
+      try {
+        if (!Array.isArray(friends) && friends?.onAddFriend) {
+          await friends.onAddFriend(username || displayName, userId);
+        } else {
+          await friendsApi.sendFriendRequest(username || displayName, userId);
+          toast.success(t('Permintaan pertemanan terkirim!'));
+        }
+      } catch {
+        setLocalPendingSent(false);
+        toast.error(t('Gagal mengirim permintaan pertemanan'));
+      }
+    }
+  };
+
+  const handleToggleBlock = async () => {
+    if (!userId || isSelfUser) return;
+    if (isBlocked) {
+      setLocalBlocked(false);
+      try {
+        if (!Array.isArray(friends) && friends?.onUnblockUser) {
+          await friends.onUnblockUser(userId);
+        } else {
+          await friendsApi.unblockUser(userId, currentUser?.id);
+          toast.success(t('Pengguna telah dibuka blokirnya'));
+        }
+      } catch {
+        setLocalBlocked(true);
+        toast.error(t('Gagal membuka blokir pengguna'));
+      }
+    } else {
+      setLocalBlocked(true);
+      setLocalRemoved(true);
+      try {
+        if (!Array.isArray(friends) && friends?.onBlockUser) {
+          await friends.onBlockUser({ id: userId, name: displayName, username, avatar: avatarUrl });
+        } else {
+          await friendsApi.blockUser(userId, currentUser?.id);
+          toast.success(t('Pengguna berhasil diblokir'));
+        }
+      } catch {
+        setLocalBlocked(false);
+        toast.error(t('Gagal memblokir pengguna'));
+      }
+    }
+  };
+
   return (
     <div className="flex flex-col h-full bg-sidebar border-l border-sidebar-border select-none w-full overflow-hidden">
       {/* Top Header Bar */}
@@ -182,8 +270,14 @@ export function DmUserProfileSidebar({
 
       {/* Scrollable Profile Body */}
       <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
-        {/* Banner (TikTok Style) */}
-        <div className="h-36 w-full bg-gradient-to-r from-teal-900/40 via-sidebar-primary/20 to-emerald-900/30 relative border-b border-sidebar-border shrink-0 flex flex-col justify-end overflow-hidden">
+        {/* Banner (Synced with Edit Profile Banner Color & Image) */}
+        <div
+          className="h-36 w-full bg-cover bg-center relative border-b border-sidebar-border shrink-0 flex flex-col justify-end overflow-hidden transition-colors"
+          style={{
+            backgroundColor: profileData?.bannerUrl ? undefined : (profileData?.bannerColor || '#5c4d44'),
+            backgroundImage: profileData?.bannerUrl ? `url(${profileData.bannerUrl})` : undefined,
+          }}
+        >
           {/* Theme Gradient Overlay (TikTok style fade-to-bottom) */}
           <div className="absolute inset-0 bg-gradient-to-t from-sidebar via-sidebar/70 via-40% to-transparent pointer-events-none z-10" />
 
@@ -210,7 +304,7 @@ export function DmUserProfileSidebar({
                 as="h2"
                 name={displayName}
                 userId={userId}
-                displayNameStyle={(dbUser as any)?.displayNameStyle || (member as any)?.displayNameStyle}
+                displayNameStyle={profileData?.displayNameStyle || (dbUser as any)?.displayNameStyle || (member as any)?.displayNameStyle}
                 className="text-lg font-black text-white leading-tight truncate tracking-tight drop-shadow-sm"
               />
               <div className="flex items-center gap-1.5 text-xs text-white/80 font-mono mt-0.5 truncate">
@@ -234,7 +328,7 @@ export function DmUserProfileSidebar({
             <div className="relative rounded-full ring-4 ring-sidebar bg-sidebar shrink-0 shadow-xl">
               <CommunityAvatar
                 name={displayName}
-                imageUrl={avatarUrl}
+                imageUrl={profileData?.avatarUrl || avatarUrl}
                 size={68}
                 showStatus
                 status={status === 'offline' ? 'offline' : 'online'}
@@ -244,26 +338,65 @@ export function DmUserProfileSidebar({
         </div>
 
         {/* Action Buttons below Banner */}
-        {onStartCall && (
-          <div className="px-4 pt-3 flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onStartCall('voice')}
-              className="flex-1 h-8 rounded-lg bg-sidebar-accent/60 hover:bg-sidebar-accent text-foreground text-xs gap-1.5 cursor-pointer"
-            >
-              <Phone className="w-3.5 h-3.5 text-emerald-400" />
-              <span>{t('Panggilan Suara')}</span>
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onStartCall('video')}
-              className="flex-1 h-8 rounded-lg bg-sidebar-accent/60 hover:bg-sidebar-accent text-foreground text-xs gap-1.5 cursor-pointer"
-            >
-              <Video className="w-3.5 h-3.5 text-cyan-400" />
-              <span>{t('Panggilan Video')}</span>
-            </Button>
+        {(onStartCall || !isSelfUser) && (
+          <div className="px-4 pt-3 space-y-2">
+            {onStartCall && (
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onStartCall('voice')}
+                  className="flex-1 h-8 rounded-lg bg-sidebar-accent/60 hover:bg-sidebar-accent text-foreground text-xs gap-1.5 cursor-pointer"
+                >
+                  <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>{t('Panggilan Suara')}</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onStartCall('video')}
+                  className="flex-1 h-8 rounded-lg bg-sidebar-accent/60 hover:bg-sidebar-accent text-foreground text-xs gap-1.5 cursor-pointer"
+                >
+                  <Video className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>{t('Panggilan Video')}</span>
+                </Button>
+              </div>
+            )}
+
+            {!isSelfUser && (
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant={isFriend ? 'secondary' : 'default'}
+                  size="sm"
+                  disabled={!isFriend && localPendingSent}
+                  onClick={handleToggleFriend}
+                  className="flex-1 h-8 rounded-lg text-xs font-semibold gap-1.5 cursor-pointer"
+                >
+                  {isFriend ? (
+                    <>
+                      <UserMinus className="w-3.5 h-3.5" />
+                      <span>{t('Remove Friend')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus className="w-3.5 h-3.5" />
+                      <span>{localPendingSent ? t('Menunggu') : t('Add Friend')}</span>
+                    </>
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  variant={isBlocked ? 'destructive' : 'outline'}
+                  size="sm"
+                  onClick={handleToggleBlock}
+                  className="flex-1 h-8 rounded-lg text-xs font-semibold gap-1.5 cursor-pointer"
+                >
+                  <ShieldBan className="w-3.5 h-3.5" />
+                  <span>{isBlocked ? t('Unblock') : t('Block')}</span>
+                </Button>
+              </div>
+            )}
           </div>
         )}
 
