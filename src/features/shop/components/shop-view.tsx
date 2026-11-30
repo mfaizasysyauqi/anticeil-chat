@@ -612,7 +612,7 @@ export function ShopView({
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="h-7 px-2.5 rounded-[4px] bg-muted/40 hover:bg-muted border border-border/60 flex items-center gap-1.5 text-xs font-bold cursor-pointer transition-colors"
+                className="h-7 px-2.5 rounded-md bg-muted/40 hover:bg-muted border border-border flex items-center gap-1.5 text-xs font-bold cursor-pointer transition-colors"
                 title={t('Lihat & Tambah Saldo Dew')}
               >
                 <div className="flex items-center gap-1.5 text-cyan-400">

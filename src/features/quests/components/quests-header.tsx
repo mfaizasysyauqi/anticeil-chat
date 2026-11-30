@@ -90,7 +90,7 @@ export function QuestsHeader({
       {/* Right: F2P Dew Balance Chip, Tambah Misi, & Search Bar (Far Right) */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <div
-          className="h-7 px-2 sm:px-2.5 rounded-[4px] bg-muted/40 border border-border/60 flex items-center gap-1 sm:gap-1.5 text-xs font-bold text-cyan-400 select-none shrink-0"
+          className="h-7 px-2 sm:px-2.5 rounded-md bg-muted/40 border border-border flex items-center gap-1 sm:gap-1.5 text-xs font-bold text-cyan-400 select-none shrink-0"
           title={t('Dew adalah mata uang F2P eksklusif yang hanya bisa didapatkan dari Quest!')}
         >
           <span className="text-xs">💧</span>
