@@ -1,5 +1,5 @@
 import React from 'react';
-import { Users, Plus, ArrowRight, ShieldCheck, Loader2, Crown } from 'lucide-react';
+import { Users, Plus, ArrowRight, Loader2, Crown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ColonyIcon } from './colony-icon';
@@ -86,11 +86,6 @@ export function ColonyCard({
                 >
                   <Crown className="w-2.5 h-2.5 fill-amber-400" />
                   ROYAL
-                </span>
-              )}
-              {colony.verified && (
-                <span title={t('Terverifikasi')}>
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 </span>
               )}
             </div>
