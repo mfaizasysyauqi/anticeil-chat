@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { ScreenShare, StopCircle, Maximize2, Monitor, ShieldCheck, Radio } from 'lucide-react';
+import { ScreenShare, StopCircle, Maximize2, Monitor, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
@@ -67,13 +67,6 @@ export function ScreenShareView({
             playsInline
             className="w-full h-full object-contain"
           />
-
-          {/* Top Overlay Badge */}
-          <div className="absolute top-3 left-3 flex items-center gap-2 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 text-xs">
-            <Radio className="size-3 text-red-500 animate-pulse" />
-            <span className="font-semibold text-white">Live Screen Share</span>
-            <span className="text-[10px] text-zinc-400">1080p @ 60fps</span>
-          </div>
 
           {/* Bottom Control Bar on Hover */}
           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-zinc-900/90 backdrop-blur-md px-4 py-2 rounded-full border border-zinc-700/80 shadow-lg opacity-90 group-hover:opacity-100 transition-opacity">
