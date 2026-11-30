@@ -316,96 +316,7 @@ export function BoostTab({
 
       <div className="border-b border-border/50 my-6" />
 
-      {/* SECTION 2: SERVER BANNER BACKGROUND (LVL 2) */}
-      <div className="flex flex-col lg:flex-row gap-8 items-start justify-between">
-        <div className="flex-1 space-y-3 max-w-md">
-          <div className="flex items-center gap-2">
-            <h3 className="text-sm font-bold text-foreground">
-              {t('Colony Banner Background')}
-            </h3>
-            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-400 border border-purple-500/40">
-              <Gem className="w-3 h-3" />
-              LVL 2
-            </span>
-          </div>
-
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            {t('This image will display at the top of your channels list.')}
-          </p>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            {t(
-              'The recommended minimum size is 960x540 and recommended aspect ratio is 16:9.',
-            )}{' '}
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                toast.info(t('Banner colony akan tampil di bagian atas daftar saluran.'));
-              }}
-              className="text-blue-400 hover:underline font-semibold"
-            >
-              {t('Learn more.')}
-            </a>
-          </p>
-
-          <div className="pt-2">
-            {boostTier >= 2 ? (
-              <Button
-                type="button"
-                onClick={() => serverBannerInputRef.current?.click()}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-4 h-9 rounded-lg cursor-pointer"
-              >
-                <Camera className="w-3.5 h-3.5 mr-1.5" />
-                {serverBannerUrl ? t('Change Background') : t('Upload Background')}
-              </Button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleBoost}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#5865F2] via-[#8b5cf6] to-[#ec4899] text-white text-xs font-bold shadow-lg shadow-purple-500/20 hover:opacity-95 transition-opacity cursor-pointer border border-white/20"
-              >
-                <Gem className="w-4 h-4 text-white" />
-                <span>{t('Unlock with Boosting')}</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* 16:9 Preview Card */}
-        <div className="w-full sm:w-[320px] shrink-0">
-          <div
-            onClick={() => {
-              if (boostTier >= 2) {
-                serverBannerInputRef.current?.click();
-              } else {
-                toast.info(t('Fitur ini membutuhkan Colony Boost Level 2.'));
-              }
-            }}
-            className={cn(
-              'aspect-video rounded-2xl bg-[#2b2d31]/80 border border-border/80 relative overflow-hidden flex items-center justify-center group cursor-pointer shadow-lg',
-              serverBannerUrl && 'bg-cover bg-center',
-            )}
-            style={
-              serverBannerUrl
-                ? { backgroundImage: `url(${serverBannerUrl})` }
-                : undefined
-            }
-          >
-            <div className="absolute top-3 right-3 p-1.5 rounded-lg bg-black/40 text-muted-foreground group-hover:text-white transition-colors">
-              <ImagePlus className="w-4 h-4" />
-            </div>
-            {!serverBannerUrl && (
-              <span className="text-xs text-muted-foreground/60 font-semibold">
-                960 x 540
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="border-b border-border/50 my-6" />
-
-      {/* SECTION 3: SERVER INVITE BACKGROUND (LVL 1) */}
+      {/* SECTION 2: COLONY INVITE BACKGROUND (LVL 1) */}
       <div className="flex flex-col lg:flex-row gap-8 items-start justify-between">
         <div className="flex-1 space-y-3 max-w-md">
           <div className="flex items-center gap-2">
@@ -488,6 +399,95 @@ export function BoostTab({
             {!inviteBackgroundUrl && (
               <span className="text-xs text-muted-foreground/60 font-semibold">
                 1920 x 1080
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="border-b border-border/50 my-6" />
+
+      {/* SECTION 3: COLONY BANNER BACKGROUND (LVL 2) */}
+      <div className="flex flex-col lg:flex-row gap-8 items-start justify-between">
+        <div className="flex-1 space-y-3 max-w-md">
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-bold text-foreground">
+              {t('Colony Banner Background')}
+            </h3>
+            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-400 border border-purple-500/40">
+              <Gem className="w-3 h-3" />
+              LVL 2
+            </span>
+          </div>
+
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            {t('This image will display at the top of your channels list.')}
+          </p>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            {t(
+              'The recommended minimum size is 960x540 and recommended aspect ratio is 16:9.',
+            )}{' '}
+            <a
+              href="#"
+              onClick={(e) => {
+                e.preventDefault();
+                toast.info(t('Banner colony akan tampil di bagian atas daftar saluran.'));
+              }}
+              className="text-blue-400 hover:underline font-semibold"
+            >
+              {t('Learn more.')}
+            </a>
+          </p>
+
+          <div className="pt-2">
+            {boostTier >= 2 ? (
+              <Button
+                type="button"
+                onClick={() => serverBannerInputRef.current?.click()}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-4 h-9 rounded-lg cursor-pointer"
+              >
+                <Camera className="w-3.5 h-3.5 mr-1.5" />
+                {serverBannerUrl ? t('Change Background') : t('Upload Background')}
+              </Button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleBoost}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#5865F2] via-[#8b5cf6] to-[#ec4899] text-white text-xs font-bold shadow-lg shadow-purple-500/20 hover:opacity-95 transition-opacity cursor-pointer border border-white/20"
+              >
+                <Gem className="w-4 h-4 text-white" />
+                <span>{t('Unlock with Boosting')}</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* 16:9 Preview Card */}
+        <div className="w-full sm:w-[320px] shrink-0">
+          <div
+            onClick={() => {
+              if (boostTier >= 2) {
+                serverBannerInputRef.current?.click();
+              } else {
+                toast.info(t('Fitur ini membutuhkan Colony Boost Level 2.'));
+              }
+            }}
+            className={cn(
+              'aspect-video rounded-2xl bg-[#2b2d31]/80 border border-border/80 relative overflow-hidden flex items-center justify-center group cursor-pointer shadow-lg',
+              serverBannerUrl && 'bg-cover bg-center',
+            )}
+            style={
+              serverBannerUrl
+                ? { backgroundImage: `url(${serverBannerUrl})` }
+                : undefined
+            }
+          >
+            <div className="absolute top-3 right-3 p-1.5 rounded-lg bg-black/40 text-muted-foreground group-hover:text-white transition-colors">
+              <ImagePlus className="w-4 h-4" />
+            </div>
+            {!serverBannerUrl && (
+              <span className="text-xs text-muted-foreground/60 font-semibold">
+                960 x 540
               </span>
             )}
           </div>

@@ -44,7 +44,7 @@ export function ProfileTab({
 }: ProfileTabProps) {
   const serverIconFileInputRef = useRef<HTMLInputElement | null>(null);
   const serverBannerFileInputRef = useRef<HTMLInputElement | null>(null);
-  const [bannerUrl, setBannerUrl] = useState<string>(activeColony?.serverBannerUrl || '');
+  const [bannerUrl, setBannerUrl] = useState<string>(activeColony?.bannerUrl || '');
   const [pendingBannerFile, setPendingBannerFile] = useState<File | null>(null);
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
@@ -340,7 +340,7 @@ export function ProfileTab({
                     description: serverSettingsEditDesc,
                     color: activeGradient.cls,
                     iconUrl: serverSettingsEditIconUrl || undefined,
-                    serverBannerUrl: finalBannerUrl || '',
+                    bannerUrl: finalBannerUrl || '',
                     tags: cleanedTraits,
                   } as any);
                   toast.success(t('Profil colony berhasil diperbarui! ✅'));

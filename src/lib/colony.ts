@@ -207,6 +207,7 @@ export type Colony = {
     widgetEnabled?: boolean;
   };
   showBoostProgressBar?: boolean;
+  bannerUrl?: string;
   serverBannerUrl?: string;
   inviteBackgroundUrl?: string;
   customInviteVanity?: string;

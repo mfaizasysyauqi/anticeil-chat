@@ -34,7 +34,8 @@ export function ColonyCard({
     }
   };
 
-  const hasBanner = Boolean(colony.serverBannerUrl);
+  const cardBanner = colony.bannerUrl;
+  const hasBanner = Boolean(cardBanner);
 
   return (
     <Card
@@ -45,10 +46,10 @@ export function ColonyCard({
         className
       )}
     >
-      {hasBanner && colony.serverBannerUrl && (
+      {hasBanner && cardBanner && (
         <>
           <img
-            src={colony.serverBannerUrl}
+            src={cardBanner}
             alt=""
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 pointer-events-none select-none"
           />
