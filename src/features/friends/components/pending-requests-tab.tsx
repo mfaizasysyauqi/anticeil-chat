@@ -58,8 +58,8 @@ export function PendingRequestsTab({
                   <span className="text-xs text-muted-foreground truncate">
                     {req.username ? `@${req.username} • ` : ''}
                     {req.direction === 'incoming'
-                      ? t('Permintaan Pertemanan Masuk')
-                      : t('Permintaan Pertemanan Keluar')}
+                      ? t('Permintaan Masuk')
+                      : t('Permintaan Terkirim')}
                   </span>
                 </div>
               </div>
