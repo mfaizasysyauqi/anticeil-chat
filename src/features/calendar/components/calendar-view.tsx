@@ -325,69 +325,45 @@ export function CalendarView({
 
         {/* Right side: Filters & FAR RIGHT Action Button (+) */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Desktop Pills */}
-          <div className="hidden lg:flex items-center gap-1">
-            {[
-              { id: 'all', label: 'Semua' },
-              { id: 'meeting', label: 'Meeting' },
-              { id: 'task', label: 'Tugas' },
-            ].map((pill) => (
-              <button
-                key={pill.id}
-                onClick={() => setFilterType(pill.id as any)}
+          {/* Filter Jadwal Icon Button Dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon-xs"
                 className={cn(
-                  'px-2 py-0.5 rounded-[4px] text-[11px] font-medium transition-colors cursor-pointer',
-                  filterType === pill.id
-                    ? 'bg-muted text-foreground font-bold'
-                    : 'text-muted-foreground/80 hover:text-foreground'
+                  'h-7 w-7 text-xs font-semibold bg-muted/40 border-sidebar-border hover:bg-muted text-foreground p-0 flex items-center justify-center relative cursor-pointer',
+                  filterType !== 'all' && 'border-primary/50 text-primary bg-primary/10'
                 )}
+                title={filterType === 'all' ? 'Filter Jadwal: Semua' : `Filter: ${filterType}`}
+                aria-label="Filter Jadwal"
               >
-                {pill.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Mobile & Tablet Dropdown (Icon button only on mobile & tablet) */}
-          <div className="flex lg:hidden">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon-xs"
+                <Filter className="w-3.5 h-3.5" />
+                {filterType !== 'all' && (
+                  <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-primary" />
+                )}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-32">
+              {[
+                { id: 'all', label: 'Semua' },
+                { id: 'meeting', label: 'Meeting' },
+                { id: 'task', label: 'Tugas' },
+              ].map((pill) => (
+                <DropdownMenuItem
+                  key={pill.id}
+                  onClick={() => setFilterType(pill.id as any)}
                   className={cn(
-                    'h-7 w-7 text-xs font-semibold bg-muted/40 border-sidebar-border hover:bg-muted text-foreground p-0 flex items-center justify-center relative cursor-pointer',
-                    filterType !== 'all' && 'border-primary/50 text-primary bg-primary/10'
+                    'flex items-center justify-between text-xs',
+                    filterType === pill.id && 'font-bold text-primary bg-primary/10'
                   )}
-                  title={filterType === 'all' ? 'Filter Jadwal: Semua' : `Filter: ${filterType}`}
-                  aria-label="Filter Jadwal"
                 >
-                  <Filter className="w-3.5 h-3.5" />
-                  {filterType !== 'all' && (
-                    <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-primary" />
-                  )}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-32">
-                {[
-                  { id: 'all', label: 'Semua' },
-                  { id: 'meeting', label: 'Meeting' },
-                  { id: 'task', label: 'Tugas' },
-                ].map((pill) => (
-                  <DropdownMenuItem
-                    key={pill.id}
-                    onClick={() => setFilterType(pill.id as any)}
-                    className={cn(
-                      'flex items-center justify-between text-xs',
-                      filterType === pill.id && 'font-bold text-primary bg-primary/10'
-                    )}
-                  >
-                    <span>{pill.label}</span>
-                    {filterType === pill.id && <Check className="w-3.5 h-3.5 text-primary stroke-[2.5]" />}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+                  <span>{pill.label}</span>
+                  {filterType === pill.id && <Check className="w-3.5 h-3.5 text-primary stroke-[2.5]" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           {/* Primary Theme Action Button: Jadwalkan Meeting placed at FAR RIGHT */}
           <TopBarActionButton

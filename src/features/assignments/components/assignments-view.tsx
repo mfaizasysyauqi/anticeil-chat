@@ -14,6 +14,7 @@ import {
   Filter,
   Trash2,
   Pencil,
+  Check,
 } from 'lucide-react';
 import dayjs from 'dayjs';
 import confetti from 'canvas-confetti';
@@ -39,6 +40,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { CommunityAvatar } from '@/chat/chat-avatar';
@@ -222,25 +229,55 @@ export function AssignmentsView({
             inputWidth="w-32 sm:w-40 md:w-48"
           />
 
-          <Select
-            value={selectedColonyFilter}
-            onValueChange={setSelectedColonyFilter}
-          >
-            <SelectTrigger
-              size="xs"
-              className="h-7 w-24 sm:w-28 md:w-32 lg:w-36 text-xs bg-muted/40 border-sidebar-border"
-            >
-              <SelectValue placeholder={t('Semua Colony')} />
-            </SelectTrigger>
-            <SelectContent align="end">
-              <SelectItem value="all">{t('Semua Colony')}</SelectItem>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-xs"
+                className={cn(
+                  'h-7 w-7 text-xs font-semibold bg-muted/40 border-sidebar-border hover:bg-muted text-foreground p-0 flex items-center justify-center relative cursor-pointer',
+                  selectedColonyFilter !== 'all' && 'border-primary/50 text-primary bg-primary/10'
+                )}
+                title={
+                  selectedColonyFilter === 'all'
+                    ? `${t('Filter Colony')}: ${t('Semua Colony')}`
+                    : `${t('Filter Colony')}: ${colonies.find((c) => c.id === selectedColonyFilter)?.name || ''}`
+                }
+                aria-label={t('Filter Colony')}
+              >
+                <Filter className="w-3.5 h-3.5" />
+                {selectedColonyFilter !== 'all' && (
+                  <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-primary" />
+                )}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuItem
+                onClick={() => setSelectedColonyFilter('all')}
+                className={cn(
+                  'flex items-center justify-between text-xs',
+                  selectedColonyFilter === 'all' && 'font-bold text-primary bg-primary/10'
+                )}
+              >
+                <span>{t('Semua Colony')}</span>
+                {selectedColonyFilter === 'all' && <Check className="w-3.5 h-3.5 text-primary stroke-[2.5]" />}
+              </DropdownMenuItem>
               {colonies.map((h) => (
-                <SelectItem key={h.id} value={h.id}>
-                  {h.name}
-                </SelectItem>
+                <DropdownMenuItem
+                  key={h.id}
+                  onClick={() => setSelectedColonyFilter(h.id)}
+                  className={cn(
+                    'flex items-center justify-between gap-2 text-xs',
+                    selectedColonyFilter === h.id && 'font-bold text-primary bg-primary/10'
+                  )}
+                >
+                  <span className="truncate">{h.name}</span>
+                  {selectedColonyFilter === h.id && <Check className="w-3.5 h-3.5 text-primary stroke-[2.5] shrink-0" />}
+                </DropdownMenuItem>
               ))}
-            </SelectContent>
-          </Select>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
