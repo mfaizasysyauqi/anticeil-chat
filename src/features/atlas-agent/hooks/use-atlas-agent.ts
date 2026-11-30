@@ -80,14 +80,26 @@ export function useAtlasAgent() {
   }, []);
 
   // Fullstack Create Session
-  const handleCreateNewSession = useCallback(async (title?: string) => {
-    const safeTitle = typeof title === 'string' && title.trim() ? title.trim() : 'Percakapan Baru';
-    const newSession = await atlasAgentApi.createSession(safeTitle);
-    setSessions((prev) => [newSession, ...prev.filter((s) => s.id !== newSession.id)]);
-    setActiveSessionId(newSession.id);
-    storeActiveSessionId(newSession.id);
-    return newSession;
-  }, []);
+  const handleCreateNewSession = useCallback(
+    async (title?: string) => {
+      if (!title) {
+        const current = sessions.find((s) => s.id === activeSessionId) || sessions[0];
+        if (!current) {
+          return null as unknown as AiSession;
+        }
+        if ((current.messages?.length ?? 0) === 0) {
+          return current;
+        }
+      }
+      const safeTitle = typeof title === 'string' && title.trim() ? title.trim() : 'Percakapan Baru';
+      const newSession = await atlasAgentApi.createSession(safeTitle);
+      setSessions((prev) => [newSession, ...prev.filter((s) => s.id !== newSession.id)]);
+      setActiveSessionId(newSession.id);
+      storeActiveSessionId(newSession.id);
+      return newSession;
+    },
+    [sessions, activeSessionId],
+  );
 
   // Fullstack Update Session Title (Rename)
   const handleRenameSession = useCallback(async (sessionId: string, newTitle: string) => {
