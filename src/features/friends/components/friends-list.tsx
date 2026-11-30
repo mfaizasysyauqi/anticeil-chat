@@ -1,6 +1,5 @@
 import React from 'react';
-import { Search, Users, UserPlus, X } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { Users, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty';
 import { useTranslation } from '@/core/i18n';
@@ -37,25 +36,6 @@ export function FriendsList({
 
   return (
     <div className="w-full">
-      {/* Search Bar */}
-      <div className="relative mb-5">
-        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={friendsSearchQuery}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={t('Cari...')}
-          className="pl-9 h-9 text-xs bg-muted/50 border-border focus:border-primary text-foreground placeholder:text-muted-foreground rounded-[6px]"
-        />
-        {friendsSearchQuery && (
-          <button
-            onClick={() => onSearchChange('')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        )}
-      </div>
-
       <PageSectionHeader
         icon={Users}
         title={friendsTab === 'online' ? t('Online') : t('Semua Teman')}

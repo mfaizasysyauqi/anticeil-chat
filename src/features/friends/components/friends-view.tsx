@@ -93,6 +93,8 @@ export function FriendsView({
         allCount={safeAllFriends.length}
         pendingCount={safeFriendRequests.length}
         blockedCount={safeBlockedUsers.length}
+        searchQuery={friendsSearchQuery}
+        onSearchChange={onSearchChange}
         onOpenDmSearch={onOpenDmSearch}
         onOpenAddFriendDialog={() => {
           if (!currentUser && requireAuth) {

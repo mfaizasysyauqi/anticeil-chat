@@ -4,6 +4,7 @@ import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { TopBarActionButton } from '@/components/ui/top-bar-action-button';
+import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
 import { InboxPopover } from '@/features/inbox';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -18,6 +19,8 @@ interface FriendsHeaderProps {
   allCount: number;
   pendingCount: number;
   blockedCount?: number;
+  searchQuery?: string;
+  onSearchChange?: (query: string) => void;
   onOpenDmSearch: () => void;
   onOpenAddFriendDialog?: () => void;
   onOpenSidebar?: () => void;
@@ -31,6 +34,8 @@ export function FriendsHeader({
   allCount,
   pendingCount,
   blockedCount = 0,
+  searchQuery = '',
+  onSearchChange,
   onOpenDmSearch,
   onOpenAddFriendDialog,
   onOpenSidebar,
@@ -111,6 +116,15 @@ export function FriendsHeader({
 
       {/* Right Top Header Actions & FAR RIGHT Action Button (+) */}
       <div className="flex items-center gap-1.5 shrink-0">
+        {onSearchChange && (
+          <ResponsiveSearchBar
+            value={searchQuery}
+            onChange={onSearchChange}
+            placeholder={t('Cari teman...')}
+            inputWidth="w-36 sm:w-44 md:w-48"
+          />
+        )}
+
         {/* Start new DM */}
         <Tooltip delayDuration={150}>
           <TooltipTrigger asChild>
