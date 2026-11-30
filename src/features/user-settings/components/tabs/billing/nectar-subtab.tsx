@@ -192,6 +192,10 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                 <span>{t('Upload file hingga 50MB')}</span>
               </div>
               <div className="flex items-center gap-2">
+                <span>⏳</span>
+                <span>{t('Media DM aman selama aktif (+90 hari setelah berakhir)')}</span>
+              </div>
+              <div className="flex items-center gap-2">
                 <span>😊</span>
                 <span>{t('Custom emoji di mana saja')}</span>
               </div>
@@ -262,6 +266,10 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               <div className="flex items-center gap-2">
                 <span className="text-primary font-black">↑</span>
                 <span>{t('Kapasitas upload file 1GB')}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span>⏳</span>
+                <span>{t('Media DM aman selama aktif (+90 hari setelah berakhir)')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span>😊</span>
@@ -353,6 +361,10 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               <div className="flex items-center gap-2">
                 <span className="text-amber-400 font-black">↑</span>
                 <span>{t('Upload file tanpa batas')}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span>⏳</span>
+                <span>{t('Media DM aman selama aktif (+90 hari setelah berakhir)')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span>💎</span>

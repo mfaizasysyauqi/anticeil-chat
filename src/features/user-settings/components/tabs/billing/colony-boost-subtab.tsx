@@ -364,6 +364,7 @@ export function ColonyBoostSubtab({
                   t('720p 60fps Go Live streams'),
                   t('Custom colony invite background'),
                   t('Animated colony icon display'),
+                  t('Retensi media colony 6 bulan sejak upload'),
                 ].map((item, idx) => (
                   <div
                     key={idx}
@@ -411,6 +412,7 @@ export function ColonyBoostSubtab({
                   t('Colony banner art display'),
                   t('50MB upload limit for all members'),
                   t('Custom role icons for members'),
+                  t('Retensi media colony 12 bulan sejak upload'),
                 ].map((item, idx) => (
                   <div
                     key={idx}
@@ -456,6 +458,7 @@ export function ColonyBoostSubtab({
                   t('Vanity invite URL (e.g. .gg/nama)'),
                   t('100MB file upload limit for members'),
                   t('Animated colony banner background'),
+                  t('Timer hapus media di-pause selama Level 3 aktif (+90 hari masa tenggang)'),
                 ].map((item, idx) => (
                   <div
                     key={idx}
