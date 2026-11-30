@@ -48,7 +48,7 @@ export interface AuthorizedAppDetail {
 }
 
 const GAMES_STORAGE_KEY = 'anticeil_registered_games';
-const CONNS_STORAGE_KEY = 'anticeil_user_connections';
+const CONNS_STORAGE_KEY = 'anticeil_user_connectors';
 const APPS_STORAGE_KEY = 'anticeil_authorized_apps';
 
 const DEFAULT_GAMES: RegisteredGame[] = [];
@@ -114,10 +114,10 @@ export const gamesAppsApi = {
     localStorage.setItem(GAMES_STORAGE_KEY, JSON.stringify(updated));
   },
 
-  // Connections (Fullstack DB CRUD + Real Verification)
+  // Connectors (Fullstack DB CRUD + Real Verification)
   getUserConnections: async (): Promise<UserConnectionItem[]> => {
     try {
-      const data = await api.get<UserConnectionItem[]>('/v1/community/connections');
+      const data = await api.get<UserConnectionItem[]>('/v1/community/connectors');
       return Array.isArray(data) ? data : [];
     } catch {
       return [];
@@ -125,7 +125,7 @@ export const gamesAppsApi = {
   },
 
   addConnection: async (conn: Omit<UserConnectionItem, 'id'>): Promise<UserConnectionItem> => {
-    return api.post<UserConnectionItem>('/v1/community/connections', conn);
+    return api.post<UserConnectionItem>('/v1/community/connectors', conn);
   },
 
   toggleConnectionField: async (
@@ -133,11 +133,11 @@ export const gamesAppsApi = {
     field: 'displayOnProfile' | 'displayStatus',
     value: boolean
   ): Promise<void> => {
-    await api.put(`/v1/community/connections/${id}`, { [field]: value });
+    await api.put(`/v1/community/connectors/${id}`, { [field]: value });
   },
 
   removeConnection: async (id: string): Promise<void> => {
-    await api.delete(`/v1/community/connections/${id}`);
+    await api.delete(`/v1/community/connectors/${id}`);
   },
 
   // Live Activity Presence (Fullstack DB)

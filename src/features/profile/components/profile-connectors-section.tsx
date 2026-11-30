@@ -6,15 +6,15 @@ import { availablePlatforms } from '@/features/user-settings/data/platforms';
 import { PlatformLogo } from '@/features/user-settings/components/platform-logo';
 import type { UserConnectionItem } from '@/features/user-settings/api/games-apps-api';
 
-export interface ProfileConnectedPlatformsSectionProps {
+export interface ProfileConnectorsSectionProps {
   userConnections: UserConnectionItem[];
   onOpenConnectModal: (platform?: any) => void;
 }
 
-export function ProfileConnectedPlatformsSection({
+export function ProfileConnectorsSection({
   userConnections,
   onOpenConnectModal,
-}: ProfileConnectedPlatformsSectionProps) {
+}: ProfileConnectorsSectionProps) {
   const { t } = useTranslation();
 
   return (
@@ -22,7 +22,7 @@ export function ProfileConnectedPlatformsSection({
       <div className="flex items-center justify-between">
         <div>
           <span className="text-xs font-bold text-foreground">
-            {t('Akun & Layanan Terhubung')}
+            {t('Konektor')}
           </span>
           <p className="text-[11px] text-muted-foreground">
             {t('Hubungkan akun GitHub atau Bluesky Anda yang terverifikasi.')}

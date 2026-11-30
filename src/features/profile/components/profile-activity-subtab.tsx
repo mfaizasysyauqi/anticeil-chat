@@ -8,7 +8,7 @@ import {
   type LiveActivityPresence,
   type UserConnectionItem,
 } from '@/features/user-settings/api/games-apps-api';
-import { ProfileConnectedPlatformsSection } from './profile-connected-platforms-section';
+import { ProfileConnectorsSection } from './profile-connectors-section';
 import { PlatformLogo } from '@/features/user-settings/components/platform-logo';
 
 export interface ProfileActivitySubtabProps {
@@ -150,8 +150,8 @@ export function ProfileActivitySubtab({
         </div>
       )}
 
-      {/* Connected Platforms Section */}
-      <ProfileConnectedPlatformsSection
+      {/* Connectors Section */}
+      <ProfileConnectorsSection
         userConnections={userConnections}
         onOpenConnectModal={onOpenConnectModal}
       />

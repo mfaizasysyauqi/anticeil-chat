@@ -280,7 +280,7 @@ export function UserSettingsModal({
             label: t('Connected Apps'),
             icon: <Link2 className="w-4 h-4" />,
             subItems: [
-              { id: 'connected-connections', label: t('Connections') },
+              { id: 'connected-connections', label: t('Konektor') },
               { id: 'connected-authorized-apps', label: t('Authorized Apps') },
             ],
           },
