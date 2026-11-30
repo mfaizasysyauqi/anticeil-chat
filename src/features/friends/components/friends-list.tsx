@@ -1,9 +1,16 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Users, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty';
 import { useTranslation } from '@/core/i18n';
 import { PageSectionHeader } from '@/components/ui/page-section-header';
+import { CommunityAvatar } from '@/chat/chat-avatar';
+import {
+  useRailFolders,
+  useRecentItemIds,
+  FolderSectionHeader,
+  RecentItemsStrip,
+} from '@/components/ui/rail-folder-section';
 import { FriendItem } from './friend-item';
 import type { FriendMember, FriendsTab } from '../types';
 
@@ -12,6 +19,8 @@ interface FriendsListProps {
   friendsSearchQuery: string;
   onSearchChange: (query: string) => void;
   filteredFriends: FriendMember[];
+  allFriends?: FriendMember[];
+  currentUserId?: string;
   pinnedFriendIds?: string[];
   onStartDM: (member: FriendMember) => void;
   onSwitchToAddTab: () => void;
@@ -23,8 +32,9 @@ interface FriendsListProps {
 export function FriendsList({
   friendsTab,
   friendsSearchQuery,
-  onSearchChange,
   filteredFriends,
+  allFriends = [],
+  currentUserId,
   pinnedFriendIds = [],
   onStartDM,
   onSwitchToAddTab,
@@ -33,62 +43,167 @@ export function FriendsList({
   onBlockUser,
 }: FriendsListProps) {
   const { t } = useTranslation();
+  const uid = currentUserId || 'guest';
+
+  const {
+    folders: friendFolders,
+    collapsedSectionIds,
+    toggleCollapse,
+    saveFolderName,
+  } = useRailFolders('anticeil_friend_folders', 'anticeil_friend_folders_changed');
+
+  const { recentIds, recordRecent, removeRecent } = useRecentItemIds(
+    `anticeil_recent_friends_${uid}`,
+    'anticeil_recent_friends_updated',
+    10,
+  );
+
+  const handleOpenDm = (member: FriendMember) => {
+    recordRecent(member.id);
+    onStartDM(member);
+  };
+
+  const recentStripItems = useMemo(() => {
+    const source = allFriends.length > 0 ? allFriends : filteredFriends;
+    return recentIds
+      .map((id) => source.find((f) => f.id === id))
+      .filter((f): f is FriendMember => Boolean(f))
+      .map((f) => ({
+        id: f.id,
+        label: f.name,
+        tooltip: f.username ? `${f.name} (@${f.username})` : f.name,
+        data: f,
+        renderIcon: () => (
+          <CommunityAvatar
+            name={f.name}
+            imageUrl={f.avatar}
+            size={44}
+            status={f.status as 'online' | 'idle' | 'dnd' | 'offline' | undefined}
+            showStatus={true}
+          />
+        ),
+      }));
+  }, [recentIds, allFriends, filteredFriends]);
+
+  const isSearching = Boolean(friendsSearchQuery.trim());
+  const folderSections = !isSearching
+    ? friendFolders
+        .map((folder) => ({
+          folder,
+          friends: folder.itemIds
+            .map((id) => filteredFriends.find((f) => f.id === id))
+            .filter((f): f is FriendMember => Boolean(f)),
+        }))
+        .filter((sec) => sec.friends.length > 0)
+    : [];
+  const folderedIds = new Set(folderSections.flatMap((s) => s.friends.map((f) => f.id)));
+  const unfolderedFriends = filteredFriends.filter((f) => !folderedIds.has(f.id));
+
+  const renderFriendItems = (items: FriendMember[]) => (
+    <div className="space-y-0.5">
+      {items.map((member) => (
+        <FriendItem
+          key={member.id}
+          member={member}
+          isPinned={pinnedFriendIds.includes(member.id)}
+          onStartDM={handleOpenDm}
+          onTogglePinFriend={onTogglePinFriend}
+          onDeleteFriend={onDeleteFriend}
+          onBlockUser={onBlockUser}
+        />
+      ))}
+    </div>
+  );
 
   return (
-    <div className="w-full">
-      <PageSectionHeader
-        icon={Users}
-        title={friendsTab === 'online' ? t('Online') : t('Semua Teman')}
-        count={filteredFriends.length}
-        className="mb-3"
-      />
+    <div className="w-full space-y-6">
+      {!isSearching && (
+        <RecentItemsStrip
+          title={t('Teman yang Dibuka Sebelumnya')}
+          description={t('Diurutkan dari yang paling baru dibuka')}
+          items={recentStripItems}
+          onSelect={handleOpenDm}
+          onRemove={removeRecent}
+          removeTitle={t('Hapus dari riwayat')}
+        />
+      )}
 
       {filteredFriends.length === 0 ? (
-        <EmptyState
-          media={
-            <img
-              src="/atlas-friends-empty.png"
-              alt={friendsTab === 'online' ? t('Tidak ada teman online') : t('Belum ada teman')}
-              className="h-36 sm:h-44 md:h-48 w-auto object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.45)] select-none pointer-events-none mb-1 animate-in fade-in zoom-in-95 duration-300"
-              loading="lazy"
-            />
-          }
-          title={
-            friendsTab === 'online'
-              ? t('Tidak ada teman online')
-              : t('Belum ada teman')
-          }
-          description={
-            friendsTab === 'online'
-              ? t('Saat teman Anda online, mereka akan muncul di sini.')
-              : t('Tambahkan teman untuk mulai mengobrol dan berkolaborasi!')
-          }
-          action={
-            friendsTab !== 'online' ? (
-              <Button
-                size="sm"
-                onClick={onSwitchToAddTab}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs shadow-2xs cursor-pointer"
-              >
-                <UserPlus className="w-3.5 h-3.5 mr-1.5" />
-                {t('Tambah Teman')}
-              </Button>
-            ) : undefined
-          }
-        />
+        <div>
+          <PageSectionHeader
+            icon={Users}
+            title={friendsTab === 'online' ? t('Online') : t('Semua Teman')}
+            count={0}
+            className="mb-3"
+          />
+          <EmptyState
+            media={
+              <img
+                src="/atlas-friends-empty.png"
+                alt={friendsTab === 'online' ? t('Tidak ada teman online') : t('Belum ada teman')}
+                className="h-36 sm:h-44 md:h-48 w-auto object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.45)] select-none pointer-events-none mb-1 animate-in fade-in zoom-in-95 duration-300"
+                loading="lazy"
+              />
+            }
+            title={
+              friendsTab === 'online'
+                ? t('Tidak ada teman online')
+                : t('Belum ada teman')
+            }
+            description={
+              friendsTab === 'online'
+                ? t('Saat teman Anda online, mereka akan muncul di sini.')
+                : t('Tambahkan teman untuk mulai mengobrol dan berkolaborasi!')
+            }
+            action={
+              friendsTab !== 'online' ? (
+                <Button
+                  size="sm"
+                  onClick={onSwitchToAddTab}
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-8 text-xs cursor-pointer shadow-2xs"
+                >
+                  <UserPlus className="w-3.5 h-3.5 mr-1.5" /> {t('Tambah Teman')}
+                </Button>
+              ) : undefined
+            }
+          />
+        </div>
       ) : (
-        <div className="space-y-0.5">
-          {filteredFriends.map((member) => (
-            <FriendItem
-              key={member.id}
-              member={member}
-              isPinned={pinnedFriendIds.includes(member.id)}
-              onStartDM={onStartDM}
-              onTogglePinFriend={onTogglePinFriend}
-              onDeleteFriend={onDeleteFriend}
-              onBlockUser={onBlockUser}
-            />
-          ))}
+        <div className="space-y-6">
+          {folderSections.map(({ folder, friends: fMembers }) => {
+            const isCollapsed = Boolean(collapsedSectionIds[folder.id]);
+            return (
+              <div key={folder.id} className="space-y-2.5">
+                <FolderSectionHeader
+                  folder={folder}
+                  count={fMembers.length}
+                  isCollapsed={isCollapsed}
+                  onToggleCollapse={() => toggleCollapse(folder.id)}
+                  onRename={(newName) => saveFolderName(folder.id, newName)}
+                  t={t}
+                />
+                {!isCollapsed && renderFriendItems(fMembers)}
+              </div>
+            );
+          })}
+
+          {(unfolderedFriends.length > 0 || folderSections.length === 0) && (
+            <div>
+              <PageSectionHeader
+                icon={Users}
+                title={
+                  folderSections.length > 0
+                    ? t('Teman Lainnya')
+                    : friendsTab === 'online'
+                    ? t('Online')
+                    : t('Semua Teman')
+                }
+                count={unfolderedFriends.length}
+                className="mb-3"
+              />
+              {renderFriendItems(unfolderedFriends)}
+            </div>
+          )}
         </div>
       )}
     </div>

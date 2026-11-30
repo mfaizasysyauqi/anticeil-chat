@@ -374,6 +374,9 @@ export function MiniRail({
     setFriendFolders(newFolders);
     try {
       localStorage.setItem('anticeil_friend_folders', JSON.stringify(newFolders));
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_friend_folders_changed', { detail: newFolders }));
+      }
     } catch {}
   };
 
@@ -389,8 +392,17 @@ export function MiniRail({
         setColonyFolders(e.detail);
       }
     };
+    const handleFriendFoldersChanged = (e: any) => {
+      if (Array.isArray(e?.detail)) {
+        setFriendFolders(e.detail);
+      }
+    };
     window.addEventListener('anticeil_colony_folders_changed', handleColonyFoldersChanged);
-    return () => window.removeEventListener('anticeil_colony_folders_changed', handleColonyFoldersChanged);
+    window.addEventListener('anticeil_friend_folders_changed', handleFriendFoldersChanged);
+    return () => {
+      window.removeEventListener('anticeil_colony_folders_changed', handleColonyFoldersChanged);
+      window.removeEventListener('anticeil_friend_folders_changed', handleFriendFoldersChanged);
+    };
   }, []);
 
   const handleSaveFolderName = (folderId: string) => {
@@ -698,7 +710,18 @@ export function MiniRail({
           <TooltipTrigger asChild>
             <button
               type="button"
-              onClick={() => onSelectFriend?.(f)}
+              onClick={() => {
+                try {
+                  const uid = currentUser?.id || 'guest';
+                  const key = `anticeil_recent_friends_${uid}`;
+                  const raw = localStorage.getItem(key);
+                  const prev = raw ? JSON.parse(raw) : [];
+                  const next = [f.id, ...(Array.isArray(prev) ? prev : []).filter((id: string) => id !== f.id)].slice(0, 10);
+                  localStorage.setItem(key, JSON.stringify(next));
+                  window.dispatchEvent(new CustomEvent('anticeil_recent_friends_updated', { detail: next }));
+                } catch {}
+                onSelectFriend?.(f);
+              }}
               className={cn(
                 'relative size-10 flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0 rounded-[14px]',
                 isTargetOfDrag

@@ -16,12 +16,13 @@ import {
   Loader2,
   Link as LinkIcon,
   Hash,
-  Clock,
-  Folder,
-  ChevronDown,
-  ChevronRight,
-  Pencil,
 } from 'lucide-react';
+import {
+  useRailFolders,
+  useRecentItemIds,
+  FolderSectionHeader,
+  RecentItemsStrip,
+} from '@/components/ui/rail-folder-section';
 import { Separator } from '@/components/ui/separator';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
@@ -124,92 +125,17 @@ export function ColoniesView({
     return `anticeil_recent_colonies_${uid}`;
   }, [currentUser?.id]);
 
-  const [recentColonyIds, setRecentColonyIds] = useState<string[]>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const raw = localStorage.getItem(recentColonyStorageKey);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed.slice(0, 10) : [];
-    } catch {
-      return [];
-    }
-  });
+  const {
+    recentIds: recentColonyIds,
+    removeRecent: removeRecentColony,
+  } = useRecentItemIds(recentColonyStorageKey, 'anticeil_recent_colonies_updated', 10);
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(recentColonyStorageKey);
-      const parsed = raw ? JSON.parse(raw) : [];
-      setRecentColonyIds(Array.isArray(parsed) ? parsed.slice(0, 10) : []);
-    } catch {
-      setRecentColonyIds([]);
-    }
-    const handleUpdated = (e: any) => {
-      if (Array.isArray(e?.detail)) {
-        setRecentColonyIds(e.detail.slice(0, 10));
-      }
-    };
-    window.addEventListener('anticeil_recent_colonies_updated', handleUpdated);
-    return () => window.removeEventListener('anticeil_recent_colonies_updated', handleUpdated);
-  }, [recentColonyStorageKey]);
-
-  const [colonyFolders, setColonyFolders] = useState<RailFolder[]>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const raw = localStorage.getItem('anticeil_colony_folders');
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  });
-  const [collapsedSectionIds, setCollapsedSectionIds] = useState<Record<string, boolean>>({});
-  const [editingFolderId, setEditingFolderId] = useState<string | null>(null);
-  const [folderNameDraft, setFolderNameDraft] = useState('');
-
-  const handleSaveFolderName = (folderId: string) => {
-    const trimmed = folderNameDraft.trim();
-    if (trimmed) {
-      const updated = colonyFolders.map((f) =>
-        f.id === folderId ? { ...f, name: trimmed } : f,
-      );
-      setColonyFolders(updated);
-      try {
-        localStorage.setItem('anticeil_colony_folders', JSON.stringify(updated));
-        window.dispatchEvent(new CustomEvent('anticeil_colony_folders_changed', { detail: updated }));
-      } catch {}
-    }
-    setEditingFolderId(null);
-  };
-
-  useEffect(() => {
-    const handleFoldersChanged = (e: any) => {
-      if (Array.isArray(e?.detail)) {
-        setColonyFolders(e.detail);
-      } else {
-        try {
-          const raw = localStorage.getItem('anticeil_colony_folders');
-          const parsed = raw ? JSON.parse(raw) : [];
-          setColonyFolders(Array.isArray(parsed) ? parsed : []);
-        } catch {}
-      }
-    };
-    window.addEventListener('anticeil_colony_folders_changed', handleFoldersChanged);
-    return () => window.removeEventListener('anticeil_colony_folders_changed', handleFoldersChanged);
-  }, []);
-
-  const handleRemoveRecentColony = useCallback(
-    (e: React.MouseEvent, colonyId: string) => {
-      e.stopPropagation();
-      setRecentColonyIds((prev) => {
-        const next = prev.filter((id) => id !== colonyId);
-        try {
-          localStorage.setItem(recentColonyStorageKey, JSON.stringify(next));
-        } catch {}
-        return next;
-      });
-    },
-    [recentColonyStorageKey],
-  );
+  const {
+    folders: colonyFolders,
+    collapsedSectionIds,
+    toggleCollapse: toggleFolderSectionCollapse,
+    saveFolderName: handleSaveFolderName,
+  } = useRailFolders('anticeil_colony_folders', 'anticeil_colony_folders_changed');
 
   const fetchColonyInvitations = useCallback(async () => {
     try {
@@ -563,56 +489,27 @@ export function ColoniesView({
         <div className={cn(LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, LAYOUT_PAGE_SPACING.SECTION_SPACING, verticalPadding)}>
         {activeTab === 'joined' ? (
           <div className="space-y-6 w-full">
-            {!searchQuery.trim() && (() => {
-              const recentColonies = recentColonyIds
-                .map((id) => myColonies.find((c) => c.id === id))
-                .filter((c): c is Colony => Boolean(c));
-              if (recentColonies.length === 0) return null;
-              return (
-                <div className="space-y-3">
-                  <PageSectionHeader
-                    icon={Clock}
-                    title={t('Colony yang Dibuka Sebelumnya')}
-                    count={recentColonies.length}
-                    description={t('Diurutkan dari yang paling baru dibuka')}
-                  />
-                  <div className="flex items-center gap-3 overflow-x-auto no-scrollbar py-1 touch-pan-x">
-                    {recentColonies.map((srv) => (
-                      <Tooltip key={srv.id} delayDuration={150}>
-                        <TooltipTrigger asChild>
-                          <div
-                            onClick={() => handleSelectColony(srv.id)}
-                            className="group relative flex flex-col items-center cursor-pointer shrink-0"
-                          >
-                            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-card border border-border/80 flex items-center justify-center transition-all duration-200 group-hover:scale-105 active:scale-95 group-hover:border-primary/50 group-hover:shadow-lg shadow-xs relative overflow-hidden">
-                              <ColonyAvatar hub={srv} size="md" className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl" />
-                              <button
-                                type="button"
-                                onClick={(e) => handleRemoveRecentColony(e, srv.id)}
-                                className="group/btn absolute top-1 right-1 size-4.5 rounded-full bg-background/90 hover:bg-red-600 border border-border/80 hover:border-red-600 items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-20 flex shadow-sm cursor-pointer"
-                                title={t('Hapus dari riwayat')}
-                                aria-label={t('Hapus dari riwayat')}
-                              >
-                                <X className="w-2.5 h-2.5 stroke-[2.8] text-foreground/80 group-hover/btn:text-white group-hover/btn:stroke-white transition-colors" />
-                              </button>
-                            </div>
-                            <span className="text-[11px] font-semibold text-foreground/90 group-hover:text-primary transition-colors truncate max-w-[70px] sm:max-w-[76px] text-center mt-1.5 drop-shadow-2xs">
-                              {srv.name}
-                            </span>
-                          </div>
-                        </TooltipTrigger>
-                        <TooltipContent side="bottom" className="text-xs font-semibold p-2">
-                          <p className="font-bold text-foreground">{srv.name}</p>
-                          <p className="text-[10px] text-muted-foreground font-normal">
-                            {srv.membersCount || 1} {t('anggota')}
-                          </p>
-                        </TooltipContent>
-                      </Tooltip>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
+            {!searchQuery.trim() && (
+              <RecentItemsStrip
+                title={t('Colony yang Dibuka Sebelumnya')}
+                description={t('Diurutkan dari yang paling baru dibuka')}
+                items={recentColonyIds
+                  .map((id) => myColonies.find((c) => c.id === id))
+                  .filter((c): c is Colony => Boolean(c))
+                  .map((srv) => ({
+                    id: srv.id,
+                    label: srv.name,
+                    tooltip: `${srv.name} • ${srv.membersCount || 1} ${t('anggota')}`,
+                    data: srv,
+                    renderIcon: () => (
+                      <ColonyAvatar hub={srv} size="md" className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl" />
+                    ),
+                  }))}
+                onSelect={(srv) => handleSelectColony(srv.id)}
+                onRemove={removeRecentColony}
+                removeTitle={t('Hapus dari riwayat')}
+              />
+            )}
 
             {(() => {
               const isSearching = Boolean(searchQuery.trim());
@@ -680,85 +577,14 @@ export function ColoniesView({
                     const isCollapsed = Boolean(collapsedSectionIds[folder.id]);
                     return (
                       <div key={folder.id} className="space-y-3 w-full">
-                        <div className="flex items-center gap-2 group/sec">
-                          {editingFolderId === folder.id ? (
-                            <form
-                              onSubmit={(e) => {
-                                e.preventDefault();
-                                handleSaveFolderName(folder.id);
-                              }}
-                              className="flex items-center gap-1.5"
-                            >
-                              <Folder className="w-4 h-4 text-[#5865F2] fill-[#5865F2]/25 shrink-0" />
-                              <Input
-                                value={folderNameDraft}
-                                onChange={(e) => setFolderNameDraft(e.target.value)}
-                                placeholder={t('Nama folder...')}
-                                autoFocus
-                                className="h-6 w-44 text-xs px-2 py-0.5"
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Escape') {
-                                    e.preventDefault();
-                                    setEditingFolderId(null);
-                                  }
-                                }}
-                              />
-                              <button
-                                type="submit"
-                                title={t('Simpan')}
-                                className="p-1 rounded hover:bg-muted text-primary transition-colors cursor-pointer"
-                              >
-                                <Check className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setEditingFolderId(null)}
-                                title={t('Batal')}
-                                className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                              >
-                                <X className="w-3.5 h-3.5" />
-                              </button>
-                            </form>
-                          ) : (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setCollapsedSectionIds((prev) => ({
-                                    ...prev,
-                                    [folder.id]: !prev[folder.id],
-                                  }))
-                                }
-                                className="flex items-center gap-2 text-left group cursor-pointer"
-                              >
-                                <Folder className="w-4 h-4 text-[#5865F2] fill-[#5865F2]/25 shrink-0" />
-                                <span className="text-xs font-bold uppercase tracking-wider text-foreground group-hover:text-primary transition-colors">
-                                  {folder.name || t('Folder')}
-                                </span>
-                                <span className="text-[11px] font-semibold text-muted-foreground">
-                                  ({fColonies.length})
-                                </span>
-                                {isCollapsed ? (
-                                  <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
-                                ) : (
-                                  <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
-                                )}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setFolderNameDraft(folder.name || '');
-                                  setEditingFolderId(folder.id);
-                                }}
-                                title={t('Ubah Nama Folder')}
-                                aria-label={t('Ubah Nama Folder')}
-                                className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground opacity-0 group-hover/sec:opacity-100 transition-opacity cursor-pointer"
-                              >
-                                <Pencil className="w-3 h-3" />
-                              </button>
-                            </>
-                          )}
-                        </div>
+                        <FolderSectionHeader
+                          folder={folder}
+                          count={fColonies.length}
+                          isCollapsed={isCollapsed}
+                          onToggleCollapse={() => toggleFolderSectionCollapse(folder.id)}
+                          onRename={(newName) => handleSaveFolderName(folder.id, newName)}
+                          t={t}
+                        />
                         {!isCollapsed && (
                           <div className={SURFACE_STYLES.CARD_GRID}>
                             {fColonies.map((srv) => (

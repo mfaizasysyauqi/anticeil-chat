@@ -181,6 +181,8 @@ export function FriendsView({
                 friendsSearchQuery={friendsSearchQuery}
                 onSearchChange={onSearchChange}
                 filteredFriends={safeFilteredFriends}
+                allFriends={safeAllFriends}
+                currentUserId={currentUser?.id}
                 pinnedFriendIds={pinnedFriendIds}
                 onStartDM={onStartDM}
                 onTogglePinFriend={onTogglePinFriend}
