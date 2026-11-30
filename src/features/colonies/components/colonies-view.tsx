@@ -398,16 +398,13 @@ export function ColoniesView({
             <button
               onClick={() => setActiveTab('explore')}
               className={cn(
-                'px-2 sm:px-2.5 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
+                'px-2.5 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
                 activeTab === 'explore'
                   ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground'
               )}
-              title={t('Jelajahi Colony')}
-              aria-label={t('Jelajahi Colony')}
             >
-              <Compass className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden lg:inline">{t('Jelajahi Colony')}</span>
+              <span>{t('Jelajahi Colony')}</span>
             </button>
           </div>
 
