@@ -10,7 +10,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/core/i18n';
-import { friendsApi } from '../api/friends-api';
+import { friendsApi, deduplicateUsers } from '../api/friends-api';
 import type { FriendMember, FriendRequest } from '../types';
 import type { ColonyMember } from '@/chat/chat-types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -81,17 +81,8 @@ export function AddFriendDialog({
           status: m.status || 'online',
         }));
 
-      // 3. Deduplicate
-      const seen = new Set<string>();
-      const combined: FriendMember[] = [];
-      [...apiResults, ...friendMatches, ...localMatches].forEach((u) => {
-        if (u && u.id && !seen.has(u.id)) {
-          seen.add(u.id);
-          combined.push(u);
-        }
-      });
-
-      setSearchResults(combined);
+      // 3. Deduplicate by id, email, and username
+      setSearchResults(deduplicateUsers([...apiResults, ...friendMatches, ...localMatches]));
     } catch {
       setSearchResults([]);
     } finally {

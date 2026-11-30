@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/ui/empty';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useTranslation } from '@/core/i18n';
-import { friendsApi } from '../api/friends-api';
+import { friendsApi, deduplicateUsers } from '../api/friends-api';
 import type { FriendMember, FriendRequest } from '../types';
 import type { ColonyMember } from '@/chat/chat-types';
 
@@ -69,15 +69,7 @@ export function AddFriendTab({
           status: m.status || 'online',
         }));
 
-      const seen = new Set<string>();
-      const combined: FriendMember[] = [];
-      [...apiResults, ...friendMatches, ...localMatches].forEach((u) => {
-        if (u && u.id && !seen.has(u.id)) {
-          seen.add(u.id);
-          combined.push(u);
-        }
-      });
-      setSearchResults(combined);
+      setSearchResults(deduplicateUsers([...apiResults, ...friendMatches, ...localMatches]));
     } catch {
       setSearchResults([]);
     } finally {
