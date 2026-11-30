@@ -740,7 +740,7 @@ export function EditProfileDialog({
                   </div>
 
                   {/* Right circle plus icon */}
-                  <div className="size-7 rounded-full bg-zinc-700/80 text-white flex items-center justify-center border border-white/20 group-hover:scale-110 group-hover:bg-[#5865f2] transition-all relative z-10">
+                  <div className="size-7 rounded-full bg-zinc-700/80 text-white flex items-center justify-center border border-white/20 group-hover:scale-110 group-hover:bg-primary transition-all relative z-10">
                     <Plus className="w-4 h-4" />
                   </div>
                 </div>
@@ -823,7 +823,7 @@ export function EditProfileDialog({
 
                             {/* Plus badge in the center only when no decoration */}
                             <div className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none">
-                              <div className="size-7 rounded-full bg-zinc-700/90 border border-white/30 text-white flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-[#5865f2] transition-all">
+                              <div className="size-7 rounded-full bg-zinc-700/90 border border-white/30 text-white flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-primary transition-all">
                                 <Plus className="w-4 h-4" />
                               </div>
                             </div>
@@ -928,7 +928,7 @@ export function EditProfileDialog({
                 {/* Discord-style Nectar & Customization Sections */}
 
                 {/* 1. Nectar Promo Box */}
-                <div className="p-3.5 rounded-xl bg-gradient-to-r from-[#5865F2]/25 via-purple-600/20 to-pink-600/20 border border-[#5865F2]/40 space-y-2.5 shadow-sm">
+                <div className="p-3.5 rounded-xl bg-gradient-to-r from-primary/25 via-purple-600/20 to-pink-600/20 border border-primary/40 space-y-2.5 shadow-sm">
                   <div className="text-xs font-bold text-foreground leading-snug">
                     {t('Level up your look, only with Nectar')}
                   </div>
@@ -936,7 +936,7 @@ export function EditProfileDialog({
                     type="button"
                     size="sm"
                     onClick={() => setIsPreviewNectarOpen(true)}
-                    className="w-full text-xs h-8 font-bold bg-[#5865F2] hover:bg-[#4752c4] text-white cursor-pointer shadow-sm rounded-lg flex items-center justify-center gap-1.5 transition-all"
+                    className="w-full text-xs h-8 font-bold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-sm rounded-lg flex items-center justify-center gap-1.5 transition-all"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>{t('Preview Nectar')}</span>
@@ -951,7 +951,7 @@ export function EditProfileDialog({
                   <button
                     type="button"
                     onClick={() => setIsNameStyleDialogOpen(true)}
-                    className="w-full h-12 px-3 rounded-xl bg-[#111214] border border-border/80 hover:border-[#5865F2] flex items-center justify-center transition-all cursor-pointer group shadow-xs"
+                    className="w-full h-12 px-3 rounded-xl bg-[#111214] border border-border/80 hover:border-primary flex items-center justify-center transition-all cursor-pointer group shadow-xs"
                   >
                     <span
                       className="text-base font-black truncate group-hover:scale-105 transition-transform"
@@ -1013,7 +1013,7 @@ export function EditProfileDialog({
                       setSelectImageMode('banner');
                       setIsSelectImageOpen(true);
                     }}
-                    className="w-full h-16 rounded-xl border border-border/80 hover:border-[#5865F2] bg-cover bg-center overflow-hidden transition-all cursor-pointer shadow-xs relative group flex items-center justify-center bg-[#111214]"
+                    className="w-full h-16 rounded-xl border border-border/80 hover:border-primary bg-cover bg-center overflow-hidden transition-all cursor-pointer shadow-xs relative group flex items-center justify-center bg-[#111214]"
                     style={{
                       backgroundColor: profileBannerColor,
                       backgroundImage: profileBannerUrl ? `url(${profileBannerUrl})` : undefined,
@@ -1038,7 +1038,7 @@ export function EditProfileDialog({
                       setSelectImageMode('avatar');
                       setIsSelectImageOpen(true);
                     }}
-                    className="w-full h-16 rounded-xl bg-[#111214] border border-border/80 hover:border-[#5865F2] flex items-center justify-center transition-all cursor-pointer group shadow-xs"
+                    className="w-full h-16 rounded-xl bg-[#111214] border border-border/80 hover:border-primary flex items-center justify-center transition-all cursor-pointer group shadow-xs"
                   >
                     <div className="size-11 rounded-full border-2 border-white/20 overflow-hidden shadow-sm group-hover:scale-105 transition-transform">
                       {profileAvatarUrl ? (
@@ -1060,7 +1060,7 @@ export function EditProfileDialog({
                 <Button
                   type="button"
                   onClick={handleNectarCta}
-                  className="w-full h-9 rounded-xl font-bold text-xs bg-gradient-to-r from-[#5865F2] via-purple-600 to-pink-600 hover:opacity-95 text-white shadow-lg cursor-pointer flex items-center justify-center gap-1.5 transition-all hover:scale-[1.02]"
+                  className="w-full h-9 rounded-xl font-bold text-xs bg-gradient-to-r from-primary via-purple-600 to-pink-600 hover:opacity-95 text-white shadow-lg cursor-pointer flex items-center justify-center gap-1.5 transition-all hover:scale-[1.02]"
                 >
                   <Zap className="w-4 h-4 fill-white" />
                   <span>{t('Get Nectar')}</span>
