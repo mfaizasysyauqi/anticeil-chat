@@ -128,7 +128,7 @@ export function ShopEmptyState({
   if (variant === 'dew') {
     return (
       <EmptyState
-        icon={<Sparkles className="w-8 h-8 text-cyan-400 stroke-[1.8]" />}
+        icon={<Sparkles className="w-8 h-8 text-primary/80 stroke-[1.8]" />}
         title={t('Belum Ada Item Dew Shop')}
         description={t('Item eksklusif yang dapat dibeli dengan Dew akan segera hadir di sini.')}
         action={
@@ -136,7 +136,7 @@ export function ShopEmptyState({
             <Button
               size="sm"
               onClick={onOpenAddProduct}
-              className="gap-1.5 text-xs font-semibold cursor-pointer bg-cyan-600 hover:bg-cyan-500 text-white"
+              className="gap-1.5 text-xs font-semibold cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{t('Tambah Produk Dew')}</span>

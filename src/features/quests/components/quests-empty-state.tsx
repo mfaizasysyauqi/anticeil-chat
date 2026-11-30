@@ -92,9 +92,8 @@ export function QuestsEmptyState({
           onGoToAll ? (
             <Button
               size="sm"
-              variant="outline"
               onClick={onGoToAll}
-              className="font-semibold text-xs h-8 px-4 cursor-pointer"
+              className="gap-1.5 text-xs font-semibold cursor-pointer"
             >
               {t('Lihat Semua Quest')}
             </Button>
@@ -115,9 +114,8 @@ export function QuestsEmptyState({
           onGoToAll ? (
             <Button
               size="sm"
-              variant="outline"
               onClick={onGoToAll}
-              className="font-semibold text-xs h-8 px-4 cursor-pointer"
+              className="gap-1.5 text-xs font-semibold cursor-pointer"
             >
               {t('Lihat Semua Quest')}
             </Button>
