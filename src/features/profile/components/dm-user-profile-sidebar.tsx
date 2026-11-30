@@ -301,13 +301,13 @@ export function DmUserProfileSidebar({
       <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
         {/* Popup-Style Banner: Left Fullname & Username, Right Avatar */}
         <div
-          className="min-h-[116px] w-full bg-cover bg-center relative border-b border-sidebar-border shrink-0 overflow-hidden transition-colors flex flex-col justify-between p-4"
+          className="min-h-[128px] w-full bg-cover bg-center relative shrink-0 overflow-hidden transition-colors flex flex-col justify-between p-4 pb-5"
           style={{
             backgroundColor: profileData?.bannerUrl ? undefined : (profileData?.bannerColor || 'var(--card)'),
             backgroundImage: profileData?.bannerUrl ? `url(${profileData.bannerUrl})` : undefined,
           }}
         >
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/15 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-sidebar via-sidebar/70 via-40% to-black/15 pointer-events-none" />
 
           {/* Top-Left: Role Badge */}
           <div className="relative z-10 flex items-center justify-between">
