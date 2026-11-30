@@ -1005,7 +1005,7 @@ export function MiniRail({
                       )}
                     >
                       {items.length > 0 ? (
-                        <div className="grid grid-cols-2 gap-[3px] p-[5px] w-full h-full">
+                        <div className="grid grid-cols-2 grid-rows-2 gap-[3px] p-[5px] w-full h-full">
                           {items.slice(0, 4).map((child: any) =>
                             isFriendsMode ? (
                               <div
