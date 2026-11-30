@@ -520,7 +520,7 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
       }
       try {
         const [user, profile]: any = await Promise.all([
-          api.get(`/v1/users/${payload.id}`).catch(() => null),
+          api.get('/v1/users/me').catch(() => null),
           api.get('/v1/users/me/profile').catch(() => null),
         ]);
         if (user && (user.id || user.email)) {

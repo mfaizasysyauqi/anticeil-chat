@@ -106,9 +106,11 @@ export function DmUserProfileSidebar({
       setUserNote(saved || '');
     } catch {}
 
-    // Real database query to /v1/users/:id, /v1/users/:id/profile, and mutual colonies
+    // Query /v1/users/me (for self), profile, and mutual colonies (cross-platform /v1/users/:id returns 404)
     Promise.all([
-      api.get<any>(`/v1/users/${userId}`).catch(() => null),
+      currentUser?.id && userId === currentUser.id
+        ? api.get<any>('/v1/users/me').catch(() => null)
+        : Promise.resolve(null),
       profileApi.getProfile(userId).catch(() => null),
       currentUser?.id && userId !== currentUser.id
         ? api
