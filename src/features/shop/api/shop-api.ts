@@ -45,6 +45,15 @@ export interface ShopBalance {
 
 export const FALLBACK_SHOP_ITEMS: ShopItem[] = [];
 
+export function isShopGifItem(item: Partial<ShopItem> | null | undefined): boolean {
+  if (!item) return false;
+  const asset = (item.gifUrl || (item as any).bannerUrl || item.previewIcon || '').trim().toLowerCase();
+  if (!asset) return false;
+  if (asset.startsWith('data:image/gif')) return true;
+  const clean = asset.split('?')[0].split('#')[0];
+  return clean.endsWith('.gif');
+}
+
 export const shopApi = {
   async getItems(category?: string, query?: string): Promise<ShopItem[]> {
     try {
@@ -52,7 +61,7 @@ export const shopApi = {
       if (category && category !== 'all') params.category = category;
       if (query) params.q = query;
       const res = await api.get<any>('/v1/community/shop/items', { params });
-      if (Array.isArray(res)) return res;
+      if (Array.isArray(res)) return res.filter(isShopGifItem);
     } catch {}
     return [];
   },
@@ -61,7 +70,10 @@ export const shopApi = {
     try {
       const res = await api.get<any>('/v1/community/shop/featured');
       if (res && res.heroCollection && Array.isArray(res.featuredItems)) {
-        return res;
+        return {
+          ...res,
+          featuredItems: res.featuredItems.filter(isShopGifItem),
+        };
       }
     } catch {
       return null;

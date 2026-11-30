@@ -191,7 +191,7 @@ export function ShopAddProductModal({
                 : newProductForm.category === 'profile_effect'
                 ? t('File Animasi Efek Profil / Profile Effect (GIF)')
                 : newProductForm.category === 'profile_banner'
-                ? t('File Animasi Profile Banner (GIF)')
+                ? t('File Animasi Animated Banner (GIF)')
                 : newProductForm.category === 'animated_avatar'
                 ? t('File Animasi Avatar (GIF)')
                 : t('File Animasi GIF (Upload ke Cloudflare R2)')}
