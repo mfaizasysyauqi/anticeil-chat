@@ -15,10 +15,18 @@ import {
   UserMinus,
   ShieldBan,
   Trash2,
+  MoreHorizontal,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { DisplayNameText } from './display-name-text';
 import { profileApi, type UserProfileData } from '../api/profile-api';
@@ -291,83 +299,120 @@ export function DmUserProfileSidebar({
 
       {/* Scrollable Profile Body */}
       <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
-        {/* Clean Banner (No overlapping text clutter) */}
+        {/* Popup-Style Banner: Left Fullname & Username, Right Avatar */}
         <div
-          className="h-24 w-full bg-cover bg-center relative border-b border-sidebar-border shrink-0 overflow-hidden transition-colors"
+          className="min-h-[116px] w-full bg-cover bg-center relative border-b border-sidebar-border shrink-0 overflow-hidden transition-colors flex flex-col justify-between p-4"
           style={{
             backgroundColor: profileData?.bannerUrl ? undefined : (profileData?.bannerColor || 'var(--card)'),
             backgroundImage: profileData?.bannerUrl ? `url(${profileData.bannerUrl})` : undefined,
           }}
         >
-          <div className="absolute inset-0 bg-gradient-to-t from-sidebar/80 via-transparent to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/15 pointer-events-none" />
 
-          {/* Top-Right: Role Badge */}
-          <div className="absolute top-2.5 right-2.5 z-10">
+          {/* Top-Left: Role Badge */}
+          <div className="relative z-10 flex items-center justify-between">
             {role === 'owner' || role === 'admin' ? (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sidebar-primary/20 border border-sidebar-primary/40 text-sidebar-primary flex items-center gap-1 backdrop-blur-xs shadow-xs">
                 <ShieldCheck className="w-3 h-3" />
                 {role === 'owner' ? t('Pemilik') : t('Admin')}
               </span>
             ) : (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/40 border border-white/15 text-white/90 flex items-center gap-1 backdrop-blur-xs shadow-xs">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/45 border border-white/15 text-white/90 flex items-center gap-1 backdrop-blur-xs shadow-xs">
                 <Sparkles className="w-3 h-3 text-sidebar-primary" />
                 {t('Anggota')}
               </span>
             )}
           </div>
+
+          {/* Bottom Row: Name + Username on Left, Avatar on Right */}
+          <div className="relative z-10 flex items-end justify-between gap-3 pt-4">
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <div className="flex items-baseline gap-1.5 flex-wrap">
+                <DisplayNameText
+                  as="h2"
+                  name={displayName}
+                  userId={userId}
+                  displayNameStyle={profileData?.displayNameStyle || (dbUser as any)?.displayNameStyle || (member as any)?.displayNameStyle}
+                  className="text-base font-black text-white leading-snug tracking-tight break-words drop-shadow-xs"
+                />
+                {profileData?.pronouns && (
+                  <span className="text-[11px] text-white/75 font-medium">
+                    • {profileData.pronouns}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5 text-xs text-white/75 font-mono">
+                <span className="truncate">@{username}</span>
+                <button
+                  onClick={handleCopyUsername}
+                  className="text-white/60 hover:text-white transition-colors cursor-pointer shrink-0"
+                  title={t('Salin Username')}
+                >
+                  {isCopiedUsername ? (
+                    <Check className="w-3 h-3 text-emerald-400" />
+                  ) : (
+                    <Copy className="w-3 h-3" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div className="relative rounded-full ring-2 ring-sidebar/90 bg-sidebar shrink-0 shadow-xl">
+              <CommunityAvatar
+                name={displayName}
+                imageUrl={profileData?.avatarUrl || avatarUrl}
+                size={64}
+                showStatus
+                status={status === 'offline' ? 'offline' : 'online'}
+              />
+            </div>
+          </div>
         </div>
 
-        {/* Overlapping Avatar + Compact Action Icons */}
-        <div className="px-4 flex items-end justify-between gap-2 -mt-9 relative z-20">
-          <div className="relative rounded-full ring-4 ring-sidebar bg-sidebar shrink-0 shadow-xl">
-            <CommunityAvatar
-              name={displayName}
-              imageUrl={profileData?.avatarUrl || avatarUrl}
-              size={72}
-              showStatus
-              status={status === 'offline' ? 'offline' : 'online'}
-            />
-          </div>
+        {/* Clean Action Row: Frequent Actions + Three-Dots Menu */}
+        {(onStartCall || !isSelfUser) && (
+          <div className="px-4 pt-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {onStartCall && (
+                <>
+                  <Tooltip delayDuration={150}>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onStartCall('voice')}
+                        className="h-8 px-2.5 rounded-lg bg-sidebar-accent/70 hover:bg-sidebar-accent gap-1.5 text-xs font-semibold cursor-pointer"
+                      >
+                        <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>{t('Suara')}</span>
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" className="text-xs font-semibold">
+                      {t('Panggilan Suara')}
+                    </TooltipContent>
+                  </Tooltip>
 
-          <div className="flex items-center gap-1.5 pb-1">
-            {onStartCall && (
-              <>
-                <Tooltip delayDuration={150}>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => onStartCall('voice')}
-                      className="h-8 w-8 rounded-lg bg-sidebar-accent/70 hover:bg-sidebar-accent cursor-pointer"
-                    >
-                      <Phone className="w-3.5 h-3.5 text-emerald-400" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" className="text-xs font-semibold">
-                    {t('Panggilan Suara')}
-                  </TooltipContent>
-                </Tooltip>
+                  <Tooltip delayDuration={150}>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onStartCall('video')}
+                        className="h-8 px-2.5 rounded-lg bg-sidebar-accent/70 hover:bg-sidebar-accent gap-1.5 text-xs font-semibold cursor-pointer"
+                      >
+                        <Video className="w-3.5 h-3.5 text-cyan-400" />
+                        <span>{t('Video')}</span>
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" className="text-xs font-semibold">
+                      {t('Panggilan Video')}
+                    </TooltipContent>
+                  </Tooltip>
+                </>
+              )}
 
-                <Tooltip delayDuration={150}>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => onStartCall('video')}
-                      className="h-8 w-8 rounded-lg bg-sidebar-accent/70 hover:bg-sidebar-accent cursor-pointer"
-                    >
-                      <Video className="w-3.5 h-3.5 text-cyan-400" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" className="text-xs font-semibold">
-                    {t('Panggilan Video')}
-                  </TooltipContent>
-                </Tooltip>
-              </>
-            )}
-
-            {!isSelfUser && (
-              <>
+              {!isSelfUser && (
                 <Tooltip delayDuration={150}>
                   <TooltipTrigger asChild>
                     <Button
@@ -389,78 +434,54 @@ export function DmUserProfileSidebar({
                     {isFriend ? t('Remove Friend') : localPendingSent ? t('Menunggu') : t('Add Friend')}
                   </TooltipContent>
                 </Tooltip>
+              )}
+            </div>
 
-                <Tooltip delayDuration={150}>
-                  <TooltipTrigger asChild>
-                    <Button
-                      type="button"
-                      variant={isBlocked ? 'destructive' : 'outline'}
-                      size="icon"
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="h-8 w-8 rounded-lg bg-sidebar-accent/50 hover:bg-sidebar-accent cursor-pointer shrink-0"
+                  title={t('Menu Aksi')}
+                >
+                  <MoreHorizontal className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem onClick={handleCopyId} className="gap-2 text-xs cursor-pointer">
+                  {isCopiedId ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isCopiedId ? t('ID Pengguna Tersalin!') : t('Salin ID Pengguna')}</span>
+                </DropdownMenuItem>
+
+                {!isSelfUser && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
                       onClick={handleToggleBlock}
-                      className="h-8 w-8 rounded-lg cursor-pointer"
+                      className="gap-2 text-xs cursor-pointer"
                     >
                       <ShieldBan className="w-3.5 h-3.5" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" className="text-xs font-semibold">
-                    {isBlocked ? t('Unblock') : t('Block')}
-                  </TooltipContent>
-                </Tooltip>
-
-                <Tooltip delayDuration={150}>
-                  <TooltipTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
+                      <span>{isBlocked ? t('Unblock') : t('Block')}</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
                       onClick={() => window.dispatchEvent(new Event('anticeil_open_clear_dm_dialog'))}
-                      className="h-8 w-8 rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/30 cursor-pointer"
+                      className="gap-2 text-xs text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" className="text-xs font-semibold">
-                    {t('Hapus Riwayat DM')}
-                  </TooltipContent>
-                </Tooltip>
-              </>
-            )}
+                      <span>{t('Hapus Riwayat DM')}</span>
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
-        </div>
-
-        {/* Full-Width Name, Username, Pronouns & Status */}
-        <div className="px-4 pt-2.5 space-y-1">
-          <div className="flex items-baseline gap-1.5 flex-wrap">
-            <DisplayNameText
-              as="h2"
-              name={displayName}
-              userId={userId}
-              displayNameStyle={profileData?.displayNameStyle || (dbUser as any)?.displayNameStyle || (member as any)?.displayNameStyle}
-              className="text-base font-black text-foreground leading-snug tracking-tight break-words"
-            />
-            {profileData?.pronouns && (
-              <span className="text-[11px] text-muted-foreground font-medium">
-                • {profileData.pronouns}
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
-            <span className="truncate">@{username}</span>
-            <button
-              type="button"
-              onClick={handleCopyUsername}
-              className="text-muted-foreground/70 hover:text-foreground transition-colors p-0.5 rounded cursor-pointer shrink-0"
-              title={t('Salin Username')}
-            >
-              {isCopiedUsername ? (
-                <Check className="w-3 h-3 text-emerald-400" />
-              ) : (
-                <Copy className="w-3 h-3" />
-              )}
-            </button>
-          </div>
-        </div>
+        )}
 
         {/* Custom Status / Status Thought */}
         {(profileData?.statusThought || member?.customStatus || member?.activity) && (
@@ -561,28 +582,6 @@ export function DmUserProfileSidebar({
               {t('Hanya Anda yang dapat melihat catatan ini.')}
             </p>
           </SidebarSectionCard>
-
-          {/* Card: Aksi Cepat */}
-          <div className="pt-1">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleCopyId}
-              className="w-full text-xs text-muted-foreground hover:text-foreground justify-center gap-1.5 cursor-pointer"
-            >
-              {isCopiedId ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>{t('ID Pengguna Tersalin!')}</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>{t('Salin ID Pengguna')}</span>
-                </>
-              )}
-            </Button>
-          </div>
         </div>
       </div>
     </div>
