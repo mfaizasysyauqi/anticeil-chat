@@ -13,6 +13,7 @@ import {
   Trash2,
   Image as ImageIcon,
   Layers,
+  Lock,
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -925,135 +926,148 @@ export function EditProfileDialog({
                   </div>
                 </div>
 
-                {/* Discord-style Nectar & Customization Sections */}
-
-                {/* 1. Nectar Promo Box */}
-                <div className="p-3.5 rounded-xl bg-gradient-to-r from-primary/25 via-purple-600/20 to-pink-600/20 border border-primary/40 space-y-2.5 shadow-sm">
-                  <div className="text-xs font-bold text-foreground leading-snug">
-                    {t('Level up your look, only with Nectar')}
+                {/* Discord-style Nectar-Locked Customization Section */}
+                <div className="relative mt-4 pt-5 p-3.5 rounded-2xl bg-gradient-to-b from-primary/20 via-purple-600/15 to-card border border-primary/35 space-y-4 shadow-sm">
+                  {/* Top-center Lock Badge */}
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 size-7 rounded-full bg-card border border-primary/40 shadow-md flex items-center justify-center">
+                    <Lock className="w-3.5 h-3.5 text-muted-foreground" />
                   </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => setIsPreviewNectarOpen(true)}
-                    className="w-full text-xs h-8 font-bold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-sm rounded-lg flex items-center justify-center gap-1.5 transition-all"
-                  >
-                    <Eye className="w-3.5 h-3.5" />
-                    <span>{t('Preview Nectar')}</span>
-                  </Button>
-                </div>
 
-                {/* 2. Display Name Style */}
-                <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    {t('Display Name Style')}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setIsNameStyleDialogOpen(true)}
-                    className="w-full h-12 px-3 rounded-xl bg-[#111214] border border-border/80 hover:border-primary flex items-center justify-center transition-all cursor-pointer group shadow-xs"
-                  >
-                    <span
-                      className="text-base font-black truncate group-hover:scale-105 transition-transform"
-                      style={getDisplayNameInlineStyles(parseDisplayNameStyle(displayNameStyle))}
+                  {/* 1. Nectar Promo Header & Preview CTA */}
+                  <div className="space-y-2.5">
+                    <div className="text-xs font-medium text-foreground leading-snug">
+                      {t('Level up your look, only with')}{' '}
+                      <button
+                        type="button"
+                        onClick={handleNectarCta}
+                        className="text-primary hover:underline font-bold cursor-pointer"
+                      >
+                        Nectar
+                      </button>
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => setIsPreviewNectarOpen(true)}
+                      className="w-full text-xs h-8 font-bold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-sm rounded-lg flex items-center justify-center gap-1.5 transition-all"
                     >
-                      {currentUserName}
-                    </span>
-                  </button>
-                </div>
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>{t('Preview Nectar')}</span>
+                    </Button>
+                  </div>
 
-                {/* 3. Profile Theme (Dual Color Gradient Box) */}
-                <div className="space-y-1.5 relative">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    {t('Profile Theme')}
-                  </span>
-                  <div
-                    className="w-full h-24 rounded-xl border border-border/80 p-2.5 flex flex-col justify-between relative shadow-xs overflow-hidden"
-                    style={{
-                      background: `linear-gradient(to bottom, ${themePrimary}, ${themeAccent})`,
-                    }}
-                  >
-                    {/* Top Color Box (Primary) */}
-                    <div className="flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setThemeColorPickerTarget('primary');
-                          setIsThemeColorPickerOpen(true);
-                        }}
-                        title={t('Pilih Warna Utama')}
-                        className="size-6 rounded-lg border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform"
-                        style={{ backgroundColor: themePrimary }}
-                      />
-                    </div>
-                    {/* Bottom Color Box (Accent) */}
-                    <div className="flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setThemeColorPickerTarget('accent');
-                          setIsThemeColorPickerOpen(true);
-                        }}
-                        title={t('Pilih Warna Aksen')}
-                        className="size-6 rounded-lg border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform"
-                        style={{ backgroundColor: themeAccent }}
-                      />
+                  {/* 2. Display Name Style */}
+                  <div className="space-y-1.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                      {t('Display Name Style')}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setIsNameStyleDialogOpen(true)}
+                      className="w-full h-12 px-3 rounded-xl bg-background/80 border border-border/80 hover:border-primary flex items-center justify-center transition-all cursor-pointer group shadow-xs"
+                    >
+                      <span
+                        className="text-base font-black truncate group-hover:scale-105 transition-transform"
+                        style={getDisplayNameInlineStyles(parseDisplayNameStyle(displayNameStyle))}
+                      >
+                        {currentUserName}
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* 3. Profile Theme (Dual Color Gradient Box) */}
+                  <div className="space-y-1.5 relative">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                      {t('Profile Theme')}
+                    </span>
+                    <div
+                      className="w-full h-24 rounded-xl border border-border/80 p-2.5 flex flex-col justify-between relative shadow-xs overflow-hidden"
+                      style={{
+                        background: `linear-gradient(to bottom, ${themePrimary}, ${themeAccent})`,
+                      }}
+                    >
+                      {/* Top Color Box (Primary) */}
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setThemeColorPickerTarget('primary');
+                            setIsThemeColorPickerOpen(true);
+                          }}
+                          title={t('Pilih Warna Utama')}
+                          className="size-6 rounded-lg border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform"
+                          style={{ backgroundColor: themePrimary }}
+                        />
+                      </div>
+                      {/* Bottom Color Box (Accent) */}
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setThemeColorPickerTarget('accent');
+                            setIsThemeColorPickerOpen(true);
+                          }}
+                          title={t('Pilih Warna Aksen')}
+                          className="size-6 rounded-lg border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform"
+                          style={{ backgroundColor: themeAccent }}
+                        />
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* 4. Profile Banner */}
-                <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    {t('Profile Banner')}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectImageMode('banner');
-                      setIsSelectImageOpen(true);
-                    }}
-                    className="w-full h-16 rounded-xl border border-border/80 hover:border-primary bg-cover bg-center overflow-hidden transition-all cursor-pointer shadow-xs relative group flex items-center justify-center bg-[#111214]"
-                    style={{
-                      backgroundColor: profileBannerColor,
-                      backgroundImage: profileBannerUrl ? `url(${profileBannerUrl})` : undefined,
-                    }}
-                  >
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="text-[11px] font-bold text-white bg-black/60 px-3 py-1 rounded-full">
-                        {t('Ubah Banner')}
-                      </span>
-                    </div>
-                  </button>
-                </div>
+                  {/* 4. Profile Banner */}
+                  <div className="space-y-1.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                      {t('Profile Banner')}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectImageMode('banner');
+                        setIsSelectImageOpen(true);
+                      }}
+                      className="w-full h-16 rounded-xl border border-border/80 hover:border-primary bg-cover bg-center overflow-hidden transition-all cursor-pointer shadow-xs relative group flex items-center justify-center bg-background/80"
+                      style={{
+                        backgroundColor: profileBannerColor,
+                        backgroundImage: profileBannerUrl ? `url(${profileBannerUrl})` : undefined,
+                      }}
+                    >
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span className="text-[11px] font-bold text-white bg-black/60 px-3 py-1 rounded-full">
+                          {t('Ubah Banner')}
+                        </span>
+                      </div>
+                    </button>
+                  </div>
 
-                {/* 5. Animated Avatar */}
-                <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    {t('Animated Avatar')}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectImageMode('avatar');
-                      setIsSelectImageOpen(true);
-                    }}
-                    className="w-full h-16 rounded-xl bg-[#111214] border border-border/80 hover:border-primary flex items-center justify-center transition-all cursor-pointer group shadow-xs"
-                  >
-                    <div className="size-11 rounded-full border-2 border-white/20 overflow-hidden shadow-sm group-hover:scale-105 transition-transform">
-                      {profileAvatarUrl ? (
-                        <img
-                          src={profileAvatarUrl}
-                          alt="Avatar"
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center font-bold text-white text-xs bg-[#2b2d31]">
-                          {currentUserName.slice(0, 2).toUpperCase()}
-                        </div>
-                      )}
-                    </div>
-                  </button>
+                  {/* 5. Animated Avatar */}
+                  <div className="space-y-1.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                      {t('Animated Avatar')}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectImageMode('avatar');
+                        setIsSelectImageOpen(true);
+                      }}
+                      className="w-full h-16 rounded-xl bg-background/80 border border-border/80 hover:border-primary flex items-center justify-center transition-all cursor-pointer group shadow-xs"
+                    >
+                      <div className="size-11 rounded-full border-2 border-white/20 overflow-hidden shadow-sm group-hover:scale-105 transition-transform">
+                        {profileAvatarUrl ? (
+                          <img
+                            src={profileAvatarUrl}
+                            alt="Avatar"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center font-bold text-foreground text-xs bg-muted">
+                            {currentUserName.slice(0, 2).toUpperCase()}
+                          </div>
+                        )}
+                      </div>
+                    </button>
+                  </div>
                 </div>
 
                 {/* 6. Unlock / Get Nectar button */}
