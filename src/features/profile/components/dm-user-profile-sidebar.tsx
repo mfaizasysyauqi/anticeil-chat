@@ -28,6 +28,7 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { CommunityAvatar } from '@/chat/chat-avatar';
+import { ColonyAvatar } from '@/features/colonies/components/colony-icon';
 import { DisplayNameText } from './display-name-text';
 import { profileApi, type UserProfileData } from '../api/profile-api';
 import { friendsApi } from '@/features/friends/api/friends-api';
@@ -81,6 +82,7 @@ export function DmUserProfileSidebar({
 }: DmUserProfileSidebarProps) {
   const [dbUser, setDbUser] = useState<any | null>(null);
   const [profileData, setProfileData] = useState<UserProfileData | null>(null);
+  const [mutualHubs, setMutualHubs] = useState<Colony[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isCopiedUsername, setIsCopiedUsername] = useState(false);
   const [isCopiedId, setIsCopiedId] = useState(false);
@@ -105,15 +107,27 @@ export function DmUserProfileSidebar({
       setUserNote(saved || '');
     } catch {}
 
-    // Real database query to /v1/users/:id and /v1/users/:id/profile
+    // Real database query to /v1/users/:id, /v1/users/:id/profile, and mutual colonies
     Promise.all([
       api.get<any>(`/v1/users/${userId}`).catch(() => null),
       profileApi.getProfile(userId).catch(() => null),
+      currentUser?.id && userId !== currentUser.id
+        ? api
+            .get<Colony[]>(
+              `/v1/community/users/${encodeURIComponent(userId)}/mutual-colonies?userId=${encodeURIComponent(currentUser.id)}`,
+            )
+            .catch(() => [])
+        : Promise.resolve([]),
     ])
-      .then(([uData, pData]) => {
+      .then(([uData, pData, mutualData]) => {
         if (!isMounted) return;
         if (uData && (uData.id || uData.email)) setDbUser(uData);
         if (pData) setProfileData(pData);
+        const list = Array.isArray(mutualData) ? mutualData : [];
+        // Ensure current user is also in colonies list when colonies prop is populated
+        const filtered =
+          colonies.length > 0 ? list.filter((h) => colonies.some((c) => c.id === h.id)) : list;
+        setMutualHubs(filtered);
       })
       .finally(() => {
         if (isMounted) setIsLoading(false);
@@ -122,7 +136,7 @@ export function DmUserProfileSidebar({
     return () => {
       isMounted = false;
     };
-  }, [userId]);
+  }, [userId, currentUser?.id, colonies]);
 
   const handleSaveNote = (val: string) => {
     setUserNote(val);
@@ -183,11 +197,6 @@ export function DmUserProfileSidebar({
   const status = member?.status || (dbUser?.status === 'ACTIVE' ? 'online' : 'online');
   const role = (dbUser?.platformRole || member?.role || 'member').toLowerCase();
   const createdAt = dbUser?.created || member?.joinedAt || null;
-
-  // Mutual hubs
-  const mutualHubs = useMemo(() => {
-    return colonies.filter((h) => h.id !== 'anticeil');
-  }, [colonies]);
 
   const handleCopyUsername = () => {
     navigator.clipboard.writeText(`@${username}`);
@@ -548,13 +557,7 @@ export function DmUserProfileSidebar({
                     onClick={() => onSelectColony?.(hub.id)}
                     className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-left hover:bg-sidebar-accent transition-colors group cursor-pointer"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-sidebar-primary/20 text-sidebar-primary flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden group-hover:bg-sidebar-primary group-hover:text-sidebar-primary-foreground transition-colors">
-                      {hub.iconUrl ? (
-                        <img src={hub.iconUrl} alt={hub.name} className="w-full h-full object-cover" />
-                      ) : (
-                        hub.initials || hub.name.slice(0, 2).toUpperCase()
-                      )}
-                    </div>
+                    <ColonyAvatar hub={hub} size="sm" />
                     <div className="flex-1 min-w-0">
                       <div className="text-xs font-semibold text-foreground truncate">
                         {hub.name}

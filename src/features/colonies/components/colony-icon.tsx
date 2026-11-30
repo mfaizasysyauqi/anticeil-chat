@@ -85,6 +85,34 @@ export function ColonyIcon({ hub, className, isActive }: ColonyIconProps) {
   );
 }
 
+export interface ColonyAvatarProps {
+  hub: Colony;
+  size?: 'sm' | 'md';
+  isActive?: boolean;
+  className?: string;
+}
+
+export function ColonyAvatar({ hub, size = 'md', isActive = false, className }: ColonyAvatarProps) {
+  const hasCustomIcon = Boolean(hub.iconUrl);
+  const sizeClass = size === 'sm' ? 'w-7 h-7 rounded-[10px]' : 'size-10 rounded-[14px]';
+  return (
+    <div
+      className={cn(
+        'relative flex items-center justify-center font-bold text-xs transition-all duration-200 shrink-0 overflow-hidden',
+        sizeClass,
+        isActive
+          ? hasCustomIcon
+            ? 'ring-1 ring-primary/30 shadow-xs'
+            : 'bg-primary/20 text-primary border border-primary/30 shadow-xs'
+          : 'bg-sidebar-accent text-sidebar-foreground group-hover:bg-sidebar-accent/80 group-hover:text-foreground',
+        className,
+      )}
+    >
+      <ColonyIcon hub={hub} isActive={isActive} className={size === 'sm' ? 'rounded-[10px]' : undefined} />
+    </div>
+  );
+}
+
 // Backward-compatible aliases
 export const ServerIcon = ColonyIcon;
 export type ServerIconProps = ColonyIconProps;
