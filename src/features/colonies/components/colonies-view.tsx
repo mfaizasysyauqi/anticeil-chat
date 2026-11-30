@@ -420,7 +420,7 @@ export function ColoniesView({
                 ? 'Cari undangan...'
                 : 'Cari komunitas...'
             }
-            inputWidth="w-36 sm:w-44 md:w-56"
+            inputWidth="w-36 sm:w-44 md:w-48"
           />
 
           <Popover>
