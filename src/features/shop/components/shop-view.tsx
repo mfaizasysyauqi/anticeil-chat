@@ -605,7 +605,7 @@ export function ShopView({
             variant="ghost"
             size="icon-xs"
             onClick={() => setIsWishlistDrawerOpen(true)}
-            className="relative h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-accent/50 cursor-pointer shrink-0"
+            className="relative h-7 w-7 rounded-md border border-sidebar-border bg-muted/40 hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors cursor-pointer shrink-0"
             title={t('Wishlist Anda')}
           >
             <Heart className={cn('w-4 h-4', currentUser && wishlist.length > 0 && 'text-pink-500 fill-pink-500')} />

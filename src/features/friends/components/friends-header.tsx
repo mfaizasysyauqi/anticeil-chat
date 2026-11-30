@@ -132,7 +132,7 @@ export function FriendsHeader({
               variant="ghost"
               size="icon-xs"
               onClick={onOpenDmSearch}
-              className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-accent/50 cursor-pointer"
+              className="h-7 w-7 rounded-md border border-sidebar-border bg-muted/40 hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             >
               <MessageSquare className="w-4 h-4" />
             </Button>

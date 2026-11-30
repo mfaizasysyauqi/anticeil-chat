@@ -294,7 +294,7 @@ export function AppDetailView({
             size="icon-xs"
             variant="ghost"
             onClick={handleShare}
-            className="h-8 w-8 text-muted-foreground hover:text-foreground cursor-pointer"
+            className="h-7 w-7 rounded-md border border-sidebar-border bg-muted/40 hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             title={isCopied ? 'Tersalin!' : 'Bagikan'}
             aria-label="Bagikan"
           >
@@ -310,7 +310,7 @@ export function AppDetailView({
               <Button
                 size="icon-xs"
                 variant="ghost"
-                className="h-8 w-8 text-muted-foreground hover:text-foreground cursor-pointer"
+                className="h-7 w-7 rounded-md border border-sidebar-border bg-muted/40 hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                 title="Opsi lainnya"
               >
                 <MoreHorizontal className="w-4 h-4" />
@@ -347,7 +347,7 @@ export function AppDetailView({
             variant="ghost"
             size="icon-xs"
             onClick={onBack}
-            className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent/60 cursor-pointer shrink-0 transition-colors"
+            className="h-7 w-7 rounded-md border border-sidebar-border bg-muted/40 hover:bg-muted/60 text-muted-foreground hover:text-foreground cursor-pointer shrink-0 transition-colors"
             title="Tutup Detail"
           >
             <X className="w-4 h-4" />
