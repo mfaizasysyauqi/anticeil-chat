@@ -27,26 +27,33 @@ export function useFriendsManager({
   const [friendRequests, setFriendRequests] = useState<FriendRequest[]>([]);
   const [persistedFriends, setPersistedFriends] = useState<any[]>([]);
   const [blockedUsers, setBlockedUsers] = useState<FriendMember[]>([]);
+  const [pinnedFriendIds, setPinnedFriendIds] = useState<string[]>([]);
 
   const fetchFriendRequests = useCallback(async () => {
     if (!currentUser?.id) {
       setFriendRequests([]);
       setPersistedFriends([]);
       setBlockedUsers([]);
+      setPinnedFriendIds([]);
       return;
     }
     try {
       const uid = currentUser.id;
-      const [reqs, friends, blocked] = await Promise.all([
+      const [reqs, friends, blocked, pinned] = await Promise.all([
         friendsApi.getFriendRequests(uid),
         friendsApi.getFriends(uid),
         friendsApi.getBlockedUsers(uid),
+        friendsApi.getPinnedFriends(uid),
       ]);
       setFriendRequests(reqs);
       setPersistedFriends(friends);
       setBlockedUsers(blocked);
+      setPinnedFriendIds(Array.isArray(pinned) ? pinned.slice(0, 3) : []);
       if (typeof window !== 'undefined' && Array.isArray(friends)) {
         window.dispatchEvent(new CustomEvent('anticeil_friends_updated', { detail: friends }));
+      }
+      if (typeof window !== 'undefined' && Array.isArray(pinned)) {
+        window.dispatchEvent(new CustomEvent('anticeil_pinned_friends_updated', { detail: pinned.slice(0, 3) }));
       }
     } catch {
       // Keep optimistic state
@@ -131,8 +138,17 @@ export function useFriendsManager({
         friendMap.set(key, friendItem);
       });
 
-    return Array.from(friendMap.values());
-  }, [persistedFriends, currentUser, members, displayMembers]);
+    const arr = Array.from(friendMap.values());
+    if (pinnedFriendIds.length === 0) return arr;
+    return arr.sort((a, b) => {
+      const ia = pinnedFriendIds.indexOf(a.id);
+      const ib = pinnedFriendIds.indexOf(b.id);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return 0;
+    });
+  }, [persistedFriends, pinnedFriendIds, currentUser, members, displayMembers]);
 
   const onlineFriends = useMemo(() => {
     return allFriends.filter((f) => f.status !== 'offline');
@@ -278,6 +294,37 @@ export function useFriendsManager({
     }
   };
 
+  const handleTogglePinFriend = useCallback(
+    async (friendId: string) => {
+      if (!friendId || !currentUser?.id) return;
+      const isAlreadyPinned = pinnedFriendIds.includes(friendId);
+      if (!isAlreadyPinned && pinnedFriendIds.length >= 3) {
+        toast.error(t('Maksimal 3 teman yang dapat disematkan.'));
+        return;
+      }
+      const nextPinned = isAlreadyPinned
+        ? pinnedFriendIds.filter((id) => id !== friendId)
+        : [friendId, ...pinnedFriendIds];
+      setPinnedFriendIds(nextPinned);
+      try {
+        localStorage.setItem(`anticeil_pinned_friends_${currentUser.id}`, JSON.stringify(nextPinned));
+      } catch {}
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_pinned_friends_updated', { detail: nextPinned }));
+      }
+      try {
+        const res = await friendsApi.togglePinFriend(friendId, currentUser.id);
+        if (Array.isArray(res?.pinnedIds)) {
+          setPinnedFriendIds(res.pinnedIds);
+        }
+        toast.success(isAlreadyPinned ? t('Pin teman dilepas.') : t('Teman disematkan (Pin).'));
+      } catch {
+        // Keep optimistic state unless backend explicitly rejected
+      }
+    },
+    [pinnedFriendIds, currentUser?.id, t],
+  );
+
   return {
     friendsTab,
     setFriendsTab,
@@ -300,6 +347,8 @@ export function useFriendsManager({
     onRejectRequest: handleRejectRequest,
     onCancelRequest: handleCancelRequest,
     onDeleteFriend: handleDeleteFriend,
+    pinnedFriendIds,
+    onTogglePinFriend: handleTogglePinFriend,
     onBlockUser: handleBlockUser,
     onUnblockUser: handleUnblockUser,
     refetch: fetchFriendRequests,

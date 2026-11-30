@@ -260,6 +260,47 @@ export const friendsApi = {
     return res;
   },
 
+  getPinnedFriends: async (userId?: string): Promise<string[]> => {
+    const uid = resolveCurrentUserId(userId);
+    const storageKey = uid ? `anticeil_pinned_friends_${uid}` : null;
+    try {
+      if (uid) {
+        const res = await api.get<string[]>(`/v1/community/friends/pinned?userId=${encodeURIComponent(uid)}`);
+        if (Array.isArray(res)) {
+          if (storageKey) localStorage.setItem(storageKey, JSON.stringify(res.slice(0, 3)));
+          return res.slice(0, 3);
+        }
+      }
+    } catch {}
+    try {
+      if (storageKey) {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed.slice(0, 3);
+        }
+      }
+    } catch {}
+    return [];
+  },
+
+  togglePinFriend: async (
+    friendId: string,
+    userId?: string,
+  ): Promise<{ success: boolean; pinned?: boolean; pinnedIds?: string[] }> => {
+    const uid = resolveCurrentUserId(userId);
+    const res = await api.post<{ success: boolean; pinned?: boolean; pinnedIds?: string[] }>(
+      `/v1/community/friends/${encodeURIComponent(friendId)}/pin`,
+      { userId: uid },
+    );
+    if (uid && Array.isArray(res?.pinnedIds)) {
+      try {
+        localStorage.setItem(`anticeil_pinned_friends_${uid}`, JSON.stringify(res.pinnedIds.slice(0, 3)));
+      } catch {}
+    }
+    return res;
+  },
+
   getBlockedUsers: async (userId?: string): Promise<FriendMember[]> => {
     try {
       const uid = resolveCurrentUserId(userId);

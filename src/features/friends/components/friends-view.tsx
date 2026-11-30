@@ -33,6 +33,8 @@ interface FriendsViewProps {
   onAcceptRequest: (req: FriendRequest) => void;
   onRejectRequest: (req: FriendRequest) => void;
   onCancelRequest: (req: FriendRequest) => void;
+  pinnedFriendIds?: string[];
+  onTogglePinFriend?: (friendId: string) => void;
   onDeleteFriend?: (friendId: string) => void;
   onBlockUser?: (member: FriendMember) => void;
   onUnblockUser?: (userId: string) => void;
@@ -61,6 +63,8 @@ export function FriendsView({
   onAcceptRequest,
   onRejectRequest,
   onCancelRequest,
+  pinnedFriendIds = [],
+  onTogglePinFriend,
   onDeleteFriend,
   onBlockUser,
   onUnblockUser,
@@ -175,7 +179,9 @@ export function FriendsView({
                 friendsSearchQuery={friendsSearchQuery}
                 onSearchChange={onSearchChange}
                 filteredFriends={safeFilteredFriends}
+                pinnedFriendIds={pinnedFriendIds}
                 onStartDM={onStartDM}
+                onTogglePinFriend={onTogglePinFriend}
                 onDeleteFriend={onDeleteFriend}
                 onBlockUser={onBlockUser}
                 onSwitchToAddTab={() => {

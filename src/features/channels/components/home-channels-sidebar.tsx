@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
   Search,
   Users,
@@ -17,6 +17,8 @@ import {
   UserMinus,
   ShieldBan,
   Trash2,
+  Pin,
+  PinOff,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
@@ -96,6 +98,28 @@ export function HomeChannelsSidebar({
 }: HomeChannelsSidebarProps) {
   const [clearTargetDm, setClearTargetDm] = useState<{ id: string; peerId?: string | null; name: string } | null>(null);
   const [isClearingDm, setIsClearingDm] = useState(false);
+  const [pinnedFriendIds, setPinnedFriendIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    if (currentUser?.id) {
+      friendsApi.getPinnedFriends(currentUser.id).then((ids) => {
+        if (mounted) setPinnedFriendIds(Array.isArray(ids) ? ids.slice(0, 3) : []);
+      });
+    } else {
+      setPinnedFriendIds([]);
+    }
+    const handlePinnedUpdate = (e: any) => {
+      if (Array.isArray(e?.detail)) {
+        setPinnedFriendIds(e.detail.slice(0, 3));
+      }
+    };
+    window.addEventListener('anticeil_pinned_friends_updated', handlePinnedUpdate);
+    return () => {
+      mounted = false;
+      window.removeEventListener('anticeil_pinned_friends_updated', handlePinnedUpdate);
+    };
+  }, [currentUser?.id]);
 
   const handleConfirmClearDm = async () => {
     if (!clearTargetDm) return;
@@ -463,9 +487,21 @@ export function HomeChannelsSidebar({
             );
           }
 
+          const sortedValidDms =
+            pinnedFriendIds.length === 0
+              ? validDms
+              : [...validDms].sort((a, b) => {
+                  const pa = a.dmUserId ? pinnedFriendIds.indexOf(a.dmUserId) : -1;
+                  const pb = b.dmUserId ? pinnedFriendIds.indexOf(b.dmUserId) : -1;
+                  if (pa !== -1 && pb !== -1) return pa - pb;
+                  if (pa !== -1) return -1;
+                  if (pb !== -1) return 1;
+                  return 0;
+                });
+
           return (
             <div className="space-y-0.5">
-              {validDms.map((dm) => {
+              {sortedValidDms.map((dm) => {
                 const isActiveDm = activeChannelId === dm.id;
                 const isGroup = Boolean(dm.isGroupDm || dm.id.startsWith('gdm-'));
 
@@ -613,6 +649,9 @@ export function HomeChannelsSidebar({
                       />
                     )}
                     <span className="truncate flex-1">{isGroup ? dm.name : (member?.name || member?.username || dm.name)}</span>
+                    {!isGroup && (member?.id || otherUserId) && pinnedFriendIds.includes(member?.id || otherUserId!) && (
+                      <Pin className="w-3 h-3 text-primary shrink-0 rotate-45" />
+                    )}
                     {isGroup && dm.dmUserIds && dm.dmUserIds.length > 0 && (
                       <span className="text-[10px] text-muted-foreground/70 font-semibold px-1 rounded bg-muted/40 shrink-0">
                         {dm.dmUserIds.length}
@@ -657,6 +696,38 @@ export function HomeChannelsSidebar({
                         >
                           {(member?.id || otherUserId) && (
                             <>
+                              <DropdownMenuItem
+                                onClick={async () => {
+                                  const targetId = member?.id || otherUserId!;
+                                  const isPinned = pinnedFriendIds.includes(targetId);
+                                  if (!isPinned && pinnedFriendIds.length >= 3) {
+                                    toast.error(t('Maksimal 3 teman yang dapat disematkan.'));
+                                    return;
+                                  }
+                                  const nextPinned = isPinned
+                                    ? pinnedFriendIds.filter((id) => id !== targetId)
+                                    : [targetId, ...pinnedFriendIds];
+                                  setPinnedFriendIds(nextPinned);
+                                  window.dispatchEvent(new CustomEvent('anticeil_pinned_friends_updated', { detail: nextPinned }));
+                                  try {
+                                    const res = await friendsApi.togglePinFriend(targetId, currentUser?.id);
+                                    if (Array.isArray(res?.pinnedIds)) setPinnedFriendIds(res.pinnedIds);
+                                    toast.success(isPinned ? t('Pin teman dilepas.') : t('Teman disematkan (Pin).'));
+                                  } catch {}
+                                }}
+                                className="gap-2 text-xs cursor-pointer"
+                              >
+                                {(member?.id || otherUserId) && pinnedFriendIds.includes(member?.id || otherUserId!) ? (
+                                  <PinOff className="w-3.5 h-3.5" />
+                                ) : (
+                                  <Pin className="w-3.5 h-3.5" />
+                                )}
+                                <span>
+                                  {(member?.id || otherUserId) && pinnedFriendIds.includes(member?.id || otherUserId!)
+                                    ? t('Lepas Pin')
+                                    : t('Pin Teman')}
+                                </span>
+                              </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={async () => {
                                   const targetId = member?.id || otherUserId!;

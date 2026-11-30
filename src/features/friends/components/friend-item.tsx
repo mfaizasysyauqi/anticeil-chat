@@ -1,5 +1,5 @@
 import React from 'react';
-import { MessageSquare, MoreVertical, UserMinus, ShieldBan } from 'lucide-react';
+import { MessageSquare, MoreVertical, UserMinus, ShieldBan, Pin, PinOff } from 'lucide-react';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
@@ -14,12 +14,14 @@ import type { FriendMember } from '../types';
 
 interface FriendItemProps {
   member: FriendMember;
+  isPinned?: boolean;
   onStartDM: (member: FriendMember) => void;
+  onTogglePinFriend?: (friendId: string) => void;
   onDeleteFriend?: (friendId: string) => void;
   onBlockUser?: (member: FriendMember) => void;
 }
 
-export function FriendItem({ member, onStartDM, onDeleteFriend, onBlockUser }: FriendItemProps) {
+export function FriendItem({ member, isPinned, onStartDM, onTogglePinFriend, onDeleteFriend, onBlockUser }: FriendItemProps) {
   const { t } = useTranslation();
 
   return (
@@ -36,12 +38,17 @@ export function FriendItem({ member, onStartDM, onDeleteFriend, onBlockUser }: F
           showStatus
         />
         <div className="flex flex-col min-w-0">
-          <DisplayNameText
-            name={member.name}
-            userId={member.id}
-            displayNameStyle={member.displayNameStyle}
-            className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate"
-          />
+          <div className="flex items-center gap-1.5 min-w-0">
+            <DisplayNameText
+              name={member.name}
+              userId={member.id}
+              displayNameStyle={member.displayNameStyle}
+              className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate"
+            />
+            {isPinned && (
+              <Pin className="w-3 h-3 text-primary shrink-0 rotate-45" />
+            )}
+          </div>
           <span className="text-xs text-muted-foreground truncate">
             {member.username
               ? `@${member.username}`
@@ -65,7 +72,7 @@ export function FriendItem({ member, onStartDM, onDeleteFriend, onBlockUser }: F
           </TooltipContent>
         </Tooltip>
 
-        {(onDeleteFriend || onBlockUser) && (
+        {(onTogglePinFriend || onDeleteFriend || onBlockUser) && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
@@ -77,6 +84,19 @@ export function FriendItem({ member, onStartDM, onDeleteFriend, onBlockUser }: F
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44 bg-popover border-border z-[160]">
+              {onTogglePinFriend && (
+                <DropdownMenuItem
+                  onClick={() => onTogglePinFriend(member.id)}
+                  className="text-xs cursor-pointer gap-2 text-foreground"
+                >
+                  {isPinned ? (
+                    <PinOff className="w-3.5 h-3.5 text-muted-foreground" />
+                  ) : (
+                    <Pin className="w-3.5 h-3.5 text-muted-foreground" />
+                  )}
+                  <span>{isPinned ? t('Lepas Pin') : t('Pin Teman')}</span>
+                </DropdownMenuItem>
+              )}
               {onDeleteFriend && (
                 <DropdownMenuItem
                   onClick={() => onDeleteFriend(member.id)}

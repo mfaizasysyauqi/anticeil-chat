@@ -13,8 +13,10 @@ interface FriendsListProps {
   friendsSearchQuery: string;
   onSearchChange: (query: string) => void;
   filteredFriends: FriendMember[];
+  pinnedFriendIds?: string[];
   onStartDM: (member: FriendMember) => void;
   onSwitchToAddTab: () => void;
+  onTogglePinFriend?: (friendId: string) => void;
   onDeleteFriend?: (friendId: string) => void;
   onBlockUser?: (member: FriendMember) => void;
 }
@@ -24,8 +26,10 @@ export function FriendsList({
   friendsSearchQuery,
   onSearchChange,
   filteredFriends,
+  pinnedFriendIds = [],
   onStartDM,
   onSwitchToAddTab,
+  onTogglePinFriend,
   onDeleteFriend,
   onBlockUser,
 }: FriendsListProps) {
@@ -98,7 +102,9 @@ export function FriendsList({
             <FriendItem
               key={member.id}
               member={member}
+              isPinned={pinnedFriendIds.includes(member.id)}
               onStartDM={onStartDM}
+              onTogglePinFriend={onTogglePinFriend}
               onDeleteFriend={onDeleteFriend}
               onBlockUser={onBlockUser}
             />
