@@ -1166,7 +1166,7 @@ export function MiniRail({
             <div
               key={folder.id}
               className={cn(
-                'w-12 py-1.5 px-0.5 rounded-3xl bg-sidebar-accent/50 dark:bg-zinc-800/50 border border-sidebar-border/40 flex flex-col items-center gap-2 transition-all duration-200 animate-in fade-in zoom-in-95',
+                'w-12 py-1.5 px-0.5 rounded-[14px] bg-transparent border border-border flex flex-col items-center gap-2 transition-all duration-200 animate-in fade-in zoom-in-95',
                 dragOverFolderId === folder.id && 'ring-2 ring-primary ring-offset-2 ring-offset-sidebar bg-primary/10',
               )}
               onDragOver={(e) => {
