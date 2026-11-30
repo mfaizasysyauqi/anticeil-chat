@@ -20,6 +20,8 @@ import {
   ChevronDown,
   Check,
   Zap,
+  Folder,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyIconBadge } from '@/components/ui/empty';
@@ -59,6 +61,11 @@ import { useTranslation } from '@/core/i18n';
 import { executeAtlasAgentCommand } from '../services/atlas-agent-service';
 import { AiSettingsDialog } from './ai-settings-dialog';
 import { AiCreditsDialog } from './ai-credits-dialog';
+import {
+  AtlasPromptPlusMenu,
+  AtlasAddonsDialogs,
+  type AtlasProject,
+} from './atlas-prompt-addons';
 import {
   getAiCreditsStatus,
   consumeAiCredit,
@@ -279,6 +286,59 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   const activeProviderMeta = getProviderMeta(aiConfig.provider);
   const [selectedModel, setSelectedModel] = useState<string>(() => aiConfig.model || DEFAULT_AI_MODEL);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
+  const [projects, setProjects] = useState<AtlasProject[]>(() => {
+    try {
+      const raw = localStorage.getItem('anticeil_atlas_projects');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [activeSkills, setActiveSkills] = useState<string[]>([]);
+  const [enabledSkills, setEnabledSkills] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('anticeil_atlas_enabled_skills');
+      return raw ? JSON.parse(raw) : ['docx', 'pdf', 'pptx', 'xlsx'];
+    } catch {
+      return ['docx', 'pdf', 'pptx', 'xlsx'];
+    }
+  });
+  const [connectedApps, setConnectedApps] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('anticeil_atlas_connectors');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
+  const [manageModalSection, setManageModalSection] = useState<'connectors' | 'skills' | null>(null);
+
+  const recentFiles = useMemo(() => {
+    const seen = new Set<string>();
+    const list: { name: string; size?: number }[] = [];
+    for (const f of attachedFiles) {
+      if (!seen.has(f.name)) {
+        seen.add(f.name);
+        list.push({ name: f.name, size: f.size });
+      }
+    }
+    for (const s of sessions) {
+      for (const m of s.messages || []) {
+        const matches = m.content?.match(/\[Lampiran:\s*([^\]]+)\]/g) || [];
+        for (const tag of matches) {
+          const name = tag.replace(/^\[Lampiran:\s*/, '').replace(/\]$/, '').trim();
+          if (name && !seen.has(name)) {
+            seen.add(name);
+            list.push({ name });
+          }
+        }
+      }
+    }
+    return list;
+  }, [attachedFiles, sessions]);
+
   const [creditsStatus, setCreditsStatus] = useState<AiCreditsStatus>(() => getAiCreditsStatus());
   const [isCreditsDialogOpen, setIsCreditsDialogOpen] = useState(false);
 
@@ -763,9 +823,44 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
               onChange={handleFileSelect}
             />
 
-            {/* Attached file chips */}
-            {attachedFiles.length > 0 && (
+            {/* Attached file chips + active project & skill pills */}
+            {(attachedFiles.length > 0 || activeProjectId || activeSkills.length > 0) && (
               <div className="flex flex-wrap gap-1.5 px-1.5 pb-2">
+                {activeProjectId && (() => {
+                  const proj = projects.find((p) => p.id === activeProjectId);
+                  if (!proj) return null;
+                  return (
+                    <div className="flex items-center gap-1.5 px-2.5 py-1 bg-primary/10 border border-primary/30 rounded-lg text-xs text-primary">
+                      <Folder className="w-3.5 h-3.5 shrink-0" />
+                      <span className="max-w-[140px] truncate font-medium">{proj.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveProjectId(null)}
+                        className="hover:text-foreground ml-0.5 p-0.5 rounded-full cursor-pointer"
+                        title="Lepas proyek"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  );
+                })()}
+                {activeSkills.map((skillId) => (
+                  <div
+                    key={skillId}
+                    className="flex items-center gap-1.5 px-2.5 py-1 bg-muted/80 border border-border/80 rounded-lg text-xs text-foreground"
+                  >
+                    <SlidersHorizontal className="w-3 h-3 text-primary shrink-0" />
+                    <span className="font-medium uppercase">{skillId}</span>
+                    <button
+                      type="button"
+                      onClick={() => setActiveSkills((prev) => prev.filter((id) => id !== skillId))}
+                      className="text-muted-foreground hover:text-foreground ml-0.5 p-0.5 rounded-full cursor-pointer"
+                      title="Hapus keterampilan"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
                 {attachedFiles.map((file, idx) => (
                   <div
                     key={idx}
@@ -789,12 +884,9 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
 
             {/* Input Row: [+] Prefix -> Textarea -> [Model Selector Dropdown] -> [Send Button] */}
             <div className="flex items-end gap-1.5 w-full">
-              {/* + Prefix button for file upload */}
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => {
+              {/* + Prefix Grok-style Menu */}
+              <AtlasPromptPlusMenu
+                onUploadFile={() => {
                   if (!currentUser && requireAuth) {
                     requireAuth(
                       () => fileInputRef.current?.click(),
@@ -805,12 +897,24 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                   }
                   fileInputRef.current?.click();
                 }}
-                className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-accent/60 rounded-full cursor-pointer shrink-0 mb-0.5"
-                title="Unggah berkas / file"
-                aria-label="Unggah berkas"
-              >
-                <Plus className="w-4 h-4" />
-              </Button>
+                projects={projects}
+                activeProjectId={activeProjectId}
+                onSelectProject={setActiveProjectId}
+                onOpenCreateProject={() => setIsCreateProjectOpen(true)}
+                activeSkills={activeSkills}
+                enabledSkills={enabledSkills}
+                onToggleSkill={(skillId) =>
+                  setActiveSkills((prev) =>
+                    prev.includes(skillId) ? prev.filter((id) => id !== skillId) : [...prev, skillId],
+                  )
+                }
+                onOpenManageModal={(section) => setManageModalSection(section)}
+                recentFiles={recentFiles}
+                onPickRecentFile={(fileName) => {
+                  setInputPrompt((prev) => (prev ? `${prev} [Berkas: ${fileName}]` : `Analisis berkas ${fileName}: `));
+                  textareaRef.current?.focus();
+                }}
+              />
 
               {/* Textarea */}
               <textarea
@@ -972,6 +1076,47 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     open={isCreditsDialogOpen}
     onOpenChange={setIsCreditsDialogOpen}
     status={creditsStatus}
+  />
+
+  {/* Prompt + Addons Dialogs (Proyek, Keterampilan, Connect Apps) */}
+  <AtlasAddonsDialogs
+    isCreateProjectOpen={isCreateProjectOpen}
+    onCloseCreateProject={() => setIsCreateProjectOpen(false)}
+    onCreateProject={(name, description) => {
+      const newProj: AtlasProject = { id: `proj_${Date.now()}`, name, description };
+      const updated = [newProj, ...projects];
+      setProjects(updated);
+      setActiveProjectId(newProj.id);
+      try {
+        localStorage.setItem('anticeil_atlas_projects', JSON.stringify(updated));
+      } catch {}
+      toast.success(`Proyek "${name}" dibuat`);
+    }}
+    manageModalSection={manageModalSection}
+    onChangeManageSection={setManageModalSection}
+    connectedApps={connectedApps}
+    onToggleConnector={(appId) => {
+      const updated = connectedApps.includes(appId)
+        ? connectedApps.filter((id) => id !== appId)
+        : [...connectedApps, appId];
+      setConnectedApps(updated);
+      try {
+        localStorage.setItem('anticeil_atlas_connectors', JSON.stringify(updated));
+      } catch {}
+      toast.success(
+        updated.includes(appId) ? 'Aplikasi berhasil dihubungkan' : 'Koneksi aplikasi diputus',
+      );
+    }}
+    enabledSkills={enabledSkills}
+    onToggleEnabledSkill={(skillId) => {
+      const updated = enabledSkills.includes(skillId)
+        ? enabledSkills.filter((id) => id !== skillId)
+        : [...enabledSkills, skillId];
+      setEnabledSkills(updated);
+      try {
+        localStorage.setItem('anticeil_atlas_enabled_skills', JSON.stringify(updated));
+      } catch {}
+    }}
   />
 </div>
   );
