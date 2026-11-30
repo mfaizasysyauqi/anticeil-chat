@@ -8,11 +8,19 @@ import {
   Check,
   Plus,
   ExternalLink,
+  LayoutGrid,
+  Compass,
+  Calendar,
+  Hash,
+  Volume2,
+  PanelLeftClose,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
+import { AnticeilLogo } from '@/components/ui/anticeil-logo';
+import { ColonyAvatar } from '@/features/colonies/components/colony-icon';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { colonyApi } from '@/chat/chat-api';
@@ -207,68 +215,66 @@ export function BoostTab({
 
         {/* Right Side: Discord Client Mockup (Discord 1:1 Parity) */}
         <div className="w-full sm:w-[320px] shrink-0">
-          <div className="rounded-2xl border border-border/80 bg-[#1e1f22] shadow-2xl overflow-hidden flex h-[280px]">
-            {/* Left miniature server icon strip */}
-            <div className="w-12 bg-[#111214] flex flex-col items-center py-3 gap-3 border-r border-border/40 shrink-0">
-              <div className="size-8 rounded-full bg-[#5865F2] flex items-center justify-center text-white text-xs font-bold shadow-sm">
-                💬
+          <div className="rounded-2xl border border-border/80 bg-sidebar shadow-2xl overflow-hidden flex h-[296px] select-none">
+            {/* Left miniature Anticeil Mini Rail */}
+            <div className="w-12 bg-background flex flex-col items-center py-2.5 gap-2 border-r border-sidebar-border shrink-0">
+              <div className="size-8 rounded-full bg-sidebar-accent flex items-center justify-center">
+                <AnticeilLogo className="w-4 h-4" />
               </div>
+              <div className="size-8 rounded-full bg-sidebar-accent/70 flex items-center justify-center text-muted-foreground">
+                <LayoutGrid className="w-3.5 h-3.5" />
+              </div>
+              <div className="size-8 rounded-full bg-sidebar-accent/70 flex items-center justify-center text-muted-foreground">
+                <Compass className="w-3.5 h-3.5" />
+              </div>
+              <div className="size-8 rounded-full bg-sidebar-accent/70 flex items-center justify-center text-muted-foreground">
+                <Plus className="w-3.5 h-3.5" />
+              </div>
+              <div className="w-5 h-px bg-sidebar-border my-0.5" />
               <div className="relative flex items-center justify-center w-full">
-                {/* Active server pill indicator */}
-                <div className="absolute -left-0.5 w-1 h-5 bg-white rounded-r-full" />
-                <div className="size-8 rounded-[12px] bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center text-white text-xs font-bold shadow-md">
-                  🎲
-                </div>
-              </div>
-              <div className="size-8 rounded-full bg-[#2b2d31] flex items-center justify-center text-muted-foreground text-xs font-bold hover:bg-[#35373c] transition-colors">
-                🎮
-              </div>
-              <div className="size-8 rounded-full bg-[#2b2d31] flex items-center justify-center text-muted-foreground text-xs font-bold hover:bg-[#35373c] transition-colors">
-                🦆
-              </div>
-              <div className="size-8 rounded-full bg-[#2b2d31] flex items-center justify-center text-emerald-400 text-xs font-bold hover:bg-emerald-600 hover:text-white transition-colors">
-                <Plus className="w-4 h-4" />
+                <div className="absolute left-0 w-[3px] h-5 bg-foreground rounded-r-full" />
+                <ColonyAvatar hub={activeColony} size="sm" className="size-8 rounded-[10px]" />
               </div>
             </div>
 
-            {/* Right channels container */}
-            <div className="flex-1 bg-[#1e1f22] flex flex-col min-w-0">
-              {/* Server Header Banner */}
-              <div
-                className={cn(
-                  'h-24 p-3 relative flex flex-col justify-between transition-all duration-300',
-                  serverBannerUrl
-                    ? 'bg-cover bg-center'
-                    : 'bg-gradient-to-r from-purple-900/60 via-sky-900/50 to-indigo-900/60',
-                )}
-                style={
-                  serverBannerUrl
-                    ? { backgroundImage: `url(${serverBannerUrl})` }
-                    : undefined
-                }
-              >
-                <div className="flex items-center justify-between text-white drop-shadow-md">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-xs font-bold truncate">
-                      {activeColony?.name || "Xena's Lounge"}
+            {/* Right Anticeil Colony Sidebar Preview */}
+            <div className="flex-1 bg-sidebar flex flex-col min-w-0">
+              {/* Colony Header (Banner only at LVL 2+, otherwise compact bar like real sidebar) */}
+              {serverBannerUrl && boostTier >= 2 ? (
+                <div
+                  className="h-24 p-2.5 relative flex items-start justify-between bg-cover bg-center border-b border-sidebar-border"
+                  style={{ backgroundImage: `url(${serverBannerUrl})` }}
+                >
+                  <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/20 to-black/35 pointer-events-none" />
+                  <div className="relative z-10 flex items-center gap-1.5 min-w-0 text-white">
+                    <ColonyAvatar hub={activeColony} size="sm" className="size-5 rounded-md text-[9px]" />
+                    <span className="text-xs font-bold truncate drop-shadow-sm">
+                      {activeColony?.name || 'Colony'}
                     </span>
-                    <span className="text-[10px] text-emerald-400">💮</span>
                   </div>
-                  <ChevronDown className="w-3.5 h-3.5 text-white/80 shrink-0" />
+                  <div className="relative z-10 flex items-center gap-1 text-white/80 shrink-0">
+                    <ChevronDown className="w-3.5 h-3.5" />
+                    <PanelLeftClose className="w-3.5 h-3.5" />
+                  </div>
                 </div>
-
-                {!serverBannerUrl && (
-                  <div className="self-center -mb-2">
-                    <div className="text-3xl opacity-80 filter drop-shadow">
-                      🧊
-                    </div>
+              ) : (
+                <div className="h-10 px-2.5 border-b border-sidebar-border flex items-center justify-between gap-1.5 shrink-0">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <ColonyAvatar hub={activeColony} size="sm" className="size-5 rounded-md text-[9px]" />
+                    <span className="text-xs font-bold text-foreground truncate">
+                      {activeColony?.name || 'Colony'}
+                    </span>
                   </div>
-                )}
-              </div>
+                  <div className="flex items-center gap-1 text-muted-foreground shrink-0">
+                    <ChevronDown className="w-3.5 h-3.5" />
+                    <PanelLeftClose className="w-3.5 h-3.5" />
+                  </div>
+                </div>
+              )}
 
-              {/* Dynamic Boost Goal Bar attached under banner */}
+              {/* Dynamic Boost Goal Bar attached under header */}
               {showBoostProgressBar && (
-                <div className="px-2.5 py-2 bg-[#2b2d31]/80 border-b border-border/40 transition-all">
+                <div className="px-2.5 py-2 bg-sidebar-accent/60 border-b border-sidebar-border transition-all">
                   <div className="flex items-center justify-between text-[10px] mb-1">
                     <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-indigo-400">
                       Boost Goal
@@ -277,7 +283,7 @@ export function BoostTab({
                       {boostsCount}/{targetBoosts} Boosts &gt;
                     </span>
                   </div>
-                  <div className="w-full bg-[#111214] rounded-full h-1.5 overflow-hidden">
+                  <div className="w-full bg-background rounded-full h-1.5 overflow-hidden">
                     <div
                       className="bg-gradient-to-r from-[#ec4899] via-[#8b5cf6] to-[#5865F2] h-full rounded-full transition-all duration-500"
                       style={{
@@ -288,25 +294,37 @@ export function BoostTab({
                 </div>
               )}
 
-              {/* Mini Channels List */}
-              <div className="p-2 space-y-1 overflow-hidden flex-1">
-                <div className="flex items-center gap-2 px-2 py-1 rounded bg-white/[0.06] text-foreground text-xs font-medium">
-                  <span className="text-muted-foreground text-sm font-semibold">
-                    #
-                  </span>
-                  <span>general</span>
+              {/* Real Sidebar Items & Channels */}
+              <div className="p-2 space-y-2.5 overflow-hidden flex-1 text-xs">
+                <div className="space-y-0.5 text-muted-foreground">
+                  <div className="flex items-center gap-2 px-1.5 py-1 rounded text-[11px] font-semibold">
+                    <Calendar className="w-3.5 h-3.5 shrink-0" />
+                    <span>0 Events</span>
+                  </div>
+                  <div className="flex items-center gap-2 px-1.5 py-1 rounded text-[11px] font-semibold">
+                    <Gem className="w-3.5 h-3.5 shrink-0" />
+                    <span>Colony Boosts</span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 px-2 py-1 rounded text-muted-foreground text-xs hover:bg-white/[0.03]">
-                  <span className="text-muted-foreground text-sm font-semibold">
-                    #
-                  </span>
-                  <span>memes</span>
+
+                <div className="space-y-1">
+                  <div className="px-1.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground/70">
+                    TEXT CHANNELS (1)
+                  </div>
+                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-sidebar-accent text-foreground text-[11px] font-semibold">
+                    <Hash className="w-3.5 h-3.5 text-primary shrink-0" />
+                    <span>general</span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 px-2 py-1 rounded text-muted-foreground text-xs hover:bg-white/[0.03]">
-                  <span className="text-muted-foreground text-sm font-semibold">
-                    #
-                  </span>
-                  <span>gaming</span>
+
+                <div className="space-y-1">
+                  <div className="px-1.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground/70">
+                    VOICE CHANNELS (1)
+                  </div>
+                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-md text-muted-foreground text-[11px] font-medium">
+                    <Volume2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>General</span>
+                  </div>
                 </div>
               </div>
             </div>
