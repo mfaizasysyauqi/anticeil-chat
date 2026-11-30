@@ -21,6 +21,7 @@ import { FormDropdown } from '@/components/ui/form-dropdown';
 import { cn } from '@/lib/utils';
 import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
+import { useTheme } from '@/core/theme';
 import { toast } from 'sonner';
 import { ProfilePreviewCard } from '@/features/user-settings/components/tabs/profiles/profile-preview-card';
 import {
@@ -87,6 +88,19 @@ export function EditProfileDialog({
   onOpenUserSettings,
 }: EditProfileDialogProps) {
   const { t } = useTranslation();
+  const { theme: appTheme } = useTheme();
+  const getThemeDefaultColors = useCallback(() => {
+    const resolved =
+      appTheme === 'system'
+        ? (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light')
+        : appTheme;
+    if (resolved === 'light') return { primary: '#ffffff', accent: '#f4f4f5' };
+    if (resolved === 'midnight') return { primary: '#313338', accent: '#2b2d31' };
+    if (resolved === 'darker') return { primary: '#18191c', accent: '#1e1f22' };
+    return { primary: '#000000', accent: '#09090b' };
+  }, [appTheme]);
   const defaultAvatar = currentUser?.imageUrl || currentUser?.avatar || null;
   const [profileSubTab, setProfileSubTab] = useState<'board' | 'activity' | 'wishlist'>('board');
   const [activeViewMode, setActiveViewMode] = useState<'edit' | 'preview' | 'widgets'>('edit');
@@ -109,12 +123,12 @@ export function EditProfileDialog({
   const [profileNameplate, setProfileNameplate] = useState('none');
   const [profileFrame, setProfileFrame] = useState('none');
   const [profileEffect, setProfileEffect] = useState('none');
-  const [profileTheme, setProfileTheme] = useState('teal');
+  const [profileTheme, setProfileTheme] = useState('default');
   const [displayNameStyle, setDisplayNameStyle] = useState('default');
 
-  // Discord-style Profile Customization States
-  const [themePrimary, setThemePrimary] = useState('#3b37af');
-  const [themeAccent, setThemeAccent] = useState('#ad3e3a');
+  // Discord-style Profile Customization States (default matches active app theme)
+  const [themePrimary, setThemePrimary] = useState(() => getThemeDefaultColors().primary);
+  const [themeAccent, setThemeAccent] = useState(() => getThemeDefaultColors().accent);
   const [isNameStyleDialogOpen, setIsNameStyleDialogOpen] = useState(false);
   const [isPreviewNectarOpen, setIsPreviewNectarOpen] = useState(false);
   const [isSelectImageOpen, setIsSelectImageOpen] = useState(false);
@@ -223,6 +237,15 @@ export function EditProfileDialog({
   };
 
   // Load Profile, Connections, Colonies, Wishlist & Catalog
+  // Keep default Profile Theme swatches synced when app theme changes (unless custom gradient is set)
+  useEffect(() => {
+    if (!profileTheme || !profileTheme.startsWith('custom:')) {
+      const defaults = getThemeDefaultColors();
+      setThemePrimary(defaults.primary);
+      setThemeAccent(defaults.accent);
+    }
+  }, [appTheme, profileTheme, getThemeDefaultColors]);
+
   useEffect(() => {
     if (!open) return;
 
@@ -252,7 +275,15 @@ export function EditProfileDialog({
           const parts = data.theme.replace('custom:', '').split(',');
           if (parts[0]) setThemePrimary(parts[0]);
           if (parts[1]) setThemeAccent(parts[1]);
+        } else {
+          const defaults = getThemeDefaultColors();
+          setThemePrimary(defaults.primary);
+          setThemeAccent(defaults.accent);
         }
+      } else {
+        const defaults = getThemeDefaultColors();
+        setThemePrimary(defaults.primary);
+        setThemeAccent(defaults.accent);
       }
       if (data.displayNameStyle) setDisplayNameStyle(data.displayNameStyle);
 
