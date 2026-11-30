@@ -201,6 +201,7 @@ export function MessageItem({
   allMessages = [],
   t,
 }: MessageItemProps) {
+  const [isDeleteMenuOpen, setIsDeleteMenuOpen] = useState(false);
   const activityAtt = msg.attachments?.find((a) => a.type === 'activity');
   const act = activityAtt?.activityData;
   const actInfo = useMemo(() => (act ? getAppVisualInfo(act.appId, act.icon || act.name) : null), [act]);
@@ -719,7 +720,12 @@ export function MessageItem({
                 </div>
 
                 {/* Discord Hover Action Bar */}
-                <div className="absolute right-3 -top-3.5 hidden group-hover:flex items-center bg-background border border-border/80 shadow-md rounded-md p-0.5 gap-0.5 z-10">
+                <div
+                  className={cn(
+                    'absolute right-3 -top-3.5 items-center bg-background border border-border/80 shadow-md rounded-md p-0.5 gap-0.5 z-10',
+                    isDeleteMenuOpen ? 'flex' : 'hidden group-hover:flex',
+                  )}
+                >
                   <button
                     onClick={() => onToggleReaction(msg.id, '👍')}
                     className="p-1 hover:bg-muted rounded text-xs transition-colors"
@@ -788,7 +794,7 @@ export function MessageItem({
                   <Separator orientation="vertical" className="h-4 mx-0.5" />
 
                   {/* Delete Message menu (Hapus untuk saya / Hapus untuk semua orang) */}
-                  <DropdownMenu>
+                  <DropdownMenu open={isDeleteMenuOpen} onOpenChange={setIsDeleteMenuOpen}>
                     <DropdownMenuTrigger asChild>
                       <button
                         type="button"
