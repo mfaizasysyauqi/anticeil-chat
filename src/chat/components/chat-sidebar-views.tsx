@@ -691,6 +691,7 @@ export const MembersSidebarContentWrapper: React.FC<MembersSidebarContentWrapper
 
   return (
     <ColonyMembersSidebar
+      colonyId={activeChannel?.colonyId}
       displayMembers={displayMembers}
       onInviteClick={() => setIsInviteOpen(true)}
       onStartDM={handleStartDM}

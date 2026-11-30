@@ -61,16 +61,19 @@ export function RolesTab({
   const activeRole = useMemo(() => {
     if (!activeRoleId) return null;
     if (activeRoleId === 'everyone') {
-      return {
-        id: 'everyone',
-        colonyId: activeColony.id,
-        name: '@everyone',
-        color: '#94a3b8',
-        permissions: [],
-      } as CommunityCustomRole;
+      return (
+        serverRoles.find((r) => r.id === 'everyone') ||
+        ({
+          id: 'everyone',
+          colonyId: activeColony.id,
+          name: '@everyone',
+          color: '#94a3b8',
+          permissions: [],
+        } as CommunityCustomRole)
+      );
     }
     return serverRoles.find((r) => r.id === activeRoleId) || null;
-  }, [activeRoleId, serverRoles]);
+  }, [activeRoleId, serverRoles, activeColony.id]);
 
   // Form edit states
   const [roleName, setRoleName] = useState('');
@@ -186,38 +189,50 @@ export function RolesTab({
 
   const handleSaveRole = async () => {
     if (!activeRole) return;
-    if (activeRole.id === 'everyone') {
-      toast.success(t('Izin @everyone berhasil diperbarui!'));
-      return;
-    }
     setIsSaving(true);
     const activePerms = Object.keys(permissions).filter((k) => permissions[k]);
+    const nextName = activeRole.id === 'everyone' ? '@everyone' : roleName;
     try {
       const res = await colonyApi.updateRole(activeColony.id, activeRole.id, {
-        name: roleName,
+        name: nextName,
         color: roleColor,
         permissions: activePerms,
       });
-      const updated = serverRoles.map((r) =>
-        r.id === activeRole.id
-          ? {
-              ...r,
-              name: res?.name || roleName,
-              color: res?.color || roleColor,
-              permissions: res?.permissions || activePerms,
-            }
-          : r,
-      );
+      const savedRole: CommunityCustomRole = {
+        ...activeRole,
+        name: res?.name || nextName,
+        color: res?.color || roleColor,
+        permissions: res?.permissions || activePerms,
+      };
+      const exists = serverRoles.some((r) => r.id === activeRole.id);
+      const updated = exists
+        ? serverRoles.map((r) => (r.id === activeRole.id ? savedRole : r))
+        : [...serverRoles, savedRole];
       setServerRoles(updated);
-      toast.success(t(`Peran "${roleName}" berhasil disimpan! 🛡️`));
+      window.dispatchEvent(
+        new CustomEvent('anticeil_colony_roles_updated', {
+          detail: { colonyId: activeColony.id, roles: updated },
+        }),
+      );
+      toast.success(t(`Peran "${nextName}" berhasil disimpan! 🛡️`));
     } catch {
-      const updated = serverRoles.map((r) =>
-        r.id === activeRole.id
-          ? { ...r, name: roleName, color: roleColor, permissions: activePerms }
-          : r,
-      );
+      const savedRole: CommunityCustomRole = {
+        ...activeRole,
+        name: nextName,
+        color: roleColor,
+        permissions: activePerms,
+      };
+      const exists = serverRoles.some((r) => r.id === activeRole.id);
+      const updated = exists
+        ? serverRoles.map((r) => (r.id === activeRole.id ? savedRole : r))
+        : [...serverRoles, savedRole];
       setServerRoles(updated);
-      toast.success(t(`Peran "${roleName}" berhasil disimpan! 🛡️`));
+      window.dispatchEvent(
+        new CustomEvent('anticeil_colony_roles_updated', {
+          detail: { colonyId: activeColony.id, roles: updated },
+        }),
+      );
+      toast.success(t(`Peran "${nextName}" berhasil disimpan! 🛡️`));
     } finally {
       setIsSaving(false);
     }

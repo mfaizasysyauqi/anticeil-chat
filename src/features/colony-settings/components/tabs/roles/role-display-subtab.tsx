@@ -123,6 +123,24 @@ export function RoleDisplaySubtab({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                {/* Custom Color Picker (matching Banner Color) */}
+                <div className="flex items-center gap-1.5 mr-1">
+                  <input
+                    type="color"
+                    value={/^#[0-9a-fA-F]{6}$/.test(roleColor) ? roleColor : '#94a3b8'}
+                    onChange={(e) => setRoleColor(e.target.value)}
+                    className="size-9 rounded-xl border border-border cursor-pointer bg-transparent p-0.5"
+                    title={t('Pilih Warna Custom')}
+                  />
+                  <input
+                    type="text"
+                    value={roleColor}
+                    onChange={(e) => setRoleColor(e.target.value)}
+                    placeholder="#94a3b8"
+                    className="w-20 h-9 text-xs px-2 rounded-xl border border-border/80 bg-card text-foreground font-mono"
+                  />
+                </div>
+
                 {/* Clear / Default swatch */}
                 <button
                   type="button"

@@ -1,13 +1,15 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { Users, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CommunityAvatar } from '@/chat/chat-avatar';
-import { ColonyMember } from '@/chat/chat-types';
+import { ColonyMember, CommunityCustomRole } from '@/chat/chat-types';
+import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { cn } from '@/lib/utils';
 import { RoleBadge } from './role-badge';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 
 export interface ColonyMembersSidebarProps {
+  colonyId?: string;
   displayMembers: ColonyMember[];
   onInviteClick: () => void;
   onStartDM: (member: ColonyMember) => void;
@@ -15,11 +17,50 @@ export interface ColonyMembersSidebarProps {
 }
 
 export function ColonyMembersSidebar({
+  colonyId,
   displayMembers,
   onInviteClick,
   onStartDM,
   t,
 }: ColonyMembersSidebarProps) {
+  const [roles, setRoles] = useState<CommunityCustomRole[]>([]);
+
+  useEffect(() => {
+    if (!colonyId || colonyId === 'anticeil') {
+      setRoles([]);
+      return;
+    }
+    let mounted = true;
+    colonyApi.getRoles(colonyId).then((fetched) => {
+      if (mounted && Array.isArray(fetched)) setRoles(fetched);
+    }).catch(() => {});
+
+    const onUpdated = (e: Event) => {
+      const detail = (e as CustomEvent<{ colonyId: string; roles: CommunityCustomRole[] }>).detail;
+      if (detail?.colonyId === colonyId && Array.isArray(detail.roles)) {
+        setRoles(detail.roles);
+      }
+    };
+    window.addEventListener('anticeil_colony_roles_updated', onUpdated);
+    return () => {
+      mounted = false;
+      window.removeEventListener('anticeil_colony_roles_updated', onUpdated);
+    };
+  }, [colonyId]);
+
+  const getMemberRoleColor = (member: ColonyMember): string | undefined => {
+    if (roles.length === 0) return undefined;
+    const roleKey = (member.role || 'member').toLowerCase();
+    const matched = roles.find(
+      (r) =>
+        r.name?.toLowerCase() === roleKey ||
+        r.id?.toLowerCase().includes(roleKey),
+    );
+    const everyone = roles.find((r) => r.id === 'everyone');
+    const col = matched?.color || everyone?.color;
+    if (!col || col.toLowerCase() === '#94a3b8') return undefined;
+    return col;
+  };
   const roleGroups = useMemo(
     () => [
       {
@@ -109,6 +150,11 @@ export function ColonyMembersSidebar({
                             name={member.name}
                             userId={member.id}
                             displayNameStyle={(member as any).displayNameStyle}
+                            style={
+                              getMemberRoleColor(member)
+                                ? { color: getMemberRoleColor(member) }
+                                : undefined
+                            }
                             className={cn(
                               'text-xs font-medium truncate',
                               member.status === 'offline'
