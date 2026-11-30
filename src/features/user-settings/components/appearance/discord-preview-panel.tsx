@@ -93,50 +93,6 @@ export function DiscordPreviewPanel({
               </Button>
             </div>
 
-            {/* Limited Time Color Theme (Vice City) */}
-            {limitedTimeTheme && (
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-foreground">
-                    {t('Limited Time Color Theme')}
-                  </span>
-                  <span className="px-1.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 text-[10px] font-extrabold uppercase tracking-wide border border-pink-500/30">
-                    ⏱️ 20D LEFT
-                  </span>
-                </div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  {t(
-                    'Promoted by Rockstar Games, available to everyone through December 14 and to Nectar members (excluding Pollen) through February 21.',
-                  )}{' '}
-                  <span className="text-primary hover:underline cursor-pointer">{t('Learn more')}</span>
-                </p>
-
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={() => onSelectPreview(limitedTimeTheme.id)}
-                    className={cn(
-                      'relative size-16 rounded-2xl border-2 transition-all cursor-pointer shadow-md group',
-                      currentPreviewId === limitedTimeTheme.id
-                        ? 'border-white ring-2 ring-primary/80 scale-105'
-                        : 'border-white/20 hover:scale-105',
-                    )}
-                    style={{ background: limitedTimeTheme.gradient }}
-                    title={limitedTimeTheme.name}
-                  >
-                    {currentPreviewId === limitedTimeTheme.id && (
-                      <span className="absolute -top-1 -right-1 size-5 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold shadow-md">
-                        ✓
-                      </span>
-                    )}
-                  </button>
-                  <div className="text-[11px] font-semibold text-muted-foreground mt-1">
-                    {limitedTimeTheme.name}
-                  </div>
-                </div>
-              </div>
-            )}
-
             {/* Color Themes Grid */}
             <div className="space-y-3 pt-2">
               <div>
@@ -192,52 +148,6 @@ export function DiscordPreviewPanel({
                 {t('Live on Mini Rail')}
               </span>
             </div>
-
-            {/* Limited Time App Icon */}
-            {limitedTimeIcon && (
-              <div className="space-y-2 pt-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-foreground">
-                    {t('Limited Time App Icon')}
-                  </span>
-                  <span className="px-1.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 text-[10px] font-extrabold uppercase tracking-wide border border-pink-500/30">
-                    ⏱️ 20D LEFT
-                  </span>
-                </div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  {t(
-                    'Promoted by Rockstar Games, available to everyone through December 14 and to Nectar members through February 21.',
-                  )}
-                </p>
-
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={() => onSelectPreview(limitedTimeIcon.id)}
-                    className={cn(
-                      'relative size-16 rounded-2xl border-2 transition-all cursor-pointer shadow-md',
-                      currentPreviewId === limitedTimeIcon.id
-                        ? 'border-white ring-2 ring-primary/80 scale-105'
-                        : 'border-white/20 hover:scale-105',
-                    )}
-                  >
-                    <AnticeilAppIcon
-                      iconId={limitedTimeIcon.id}
-                      className="w-full h-full"
-                      rounded="rounded-2xl"
-                    />
-                    {currentPreviewId === limitedTimeIcon.id && (
-                      <span className="absolute -top-1 -right-1 size-5 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold shadow-md">
-                        ✓
-                      </span>
-                    )}
-                  </button>
-                  <div className="text-[11px] font-semibold text-muted-foreground mt-1">
-                    {limitedTimeIcon.name}
-                  </div>
-                </div>
-              </div>
-            )}
 
             {/* App Icon Grid */}
             <div className="space-y-3 pt-2">

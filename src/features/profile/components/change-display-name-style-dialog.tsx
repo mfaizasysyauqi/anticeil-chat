@@ -4,7 +4,6 @@ import {
   Sun,
   Moon,
   Pipette,
-  Clock,
   Dices,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -13,7 +12,6 @@ import { useTranslation } from '@/core/i18n';
 import { SplitPaneDialog } from '@/components/ui/split-pane-dialog';
 import {
   FONT_OPTIONS,
-  LIMITED_TIME_FONT,
   EFFECT_OPTIONS,
   COLOR_SWATCHES,
   parseDisplayNameStyle,
@@ -57,8 +55,7 @@ export function ChangeDisplayNameStyleDialog({
   }, [open, initialStyle]);
 
   const handleSurpriseMe = () => {
-    const allFonts = [...FONT_OPTIONS, LIMITED_TIME_FONT];
-    const randomFont = allFonts[Math.floor(Math.random() * allFonts.length)];
+    const randomFont = FONT_OPTIONS[Math.floor(Math.random() * FONT_OPTIONS.length)];
     const randomEffect = EFFECT_OPTIONS[Math.floor(Math.random() * EFFECT_OPTIONS.length)];
     const randomColor = COLOR_SWATCHES[Math.floor(Math.random() * COLOR_SWATCHES.length)];
 
@@ -272,46 +269,7 @@ export function ChangeDisplayNameStyleDialog({
         </div>
       </div>
 
-      {/* 2. Limited Time Font */}
-      <div className="space-y-1.5">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          <span>{t('Limited Time Font')}</span>
-          <span className="flex items-center gap-1 text-[10px] bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full font-mono font-bold">
-            <Clock className="w-3 h-3" />
-            20D LEFT
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setConfig((prev) => ({ ...prev, fontId: LIMITED_TIME_FONT.id }))}
-          className={cn(
-            'w-full p-2.5 rounded-xl border flex items-center justify-between transition-all cursor-pointer bg-gradient-to-r from-purple-950/40 via-card to-pink-950/40 text-left',
-            config.fontId === LIMITED_TIME_FONT.id
-              ? 'border-primary ring-2 ring-primary/40 shadow-xs'
-              : 'border-border/70 hover:border-border'
-          )}
-        >
-          <div className="flex items-center gap-2.5">
-            <span className="text-[10px] font-black tracking-widest text-pink-400 bg-pink-500/20 px-1.5 py-0.5 rounded">
-              VICE CITY
-            </span>
-            <span
-              className="text-sm font-black italic tracking-widest text-pink-300 drop-shadow-[0_0_8px_rgba(244,114,182,0.6)]"
-              style={{ fontFamily: LIMITED_TIME_FONT.fontFamily }}
-            >
-              {currentUserName.toUpperCase()}
-            </span>
-          </div>
-        </button>
-        <p className="text-[10px] text-muted-foreground leading-tight">
-          {t(
-            'Promoted by Rockstar Games, available to everyone through December 14 and to Nectar members through February 21.'
-          )}
-        </p>
-      </div>
-
-      {/* 3. Choose Effect */}
+      {/* 2. Choose Effect */}
       <div className="space-y-2">
         <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
           <span>{t('Choose Effect')}</span>
