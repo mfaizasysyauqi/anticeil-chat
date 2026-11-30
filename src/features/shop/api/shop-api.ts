@@ -1,4 +1,7 @@
 import { api } from '@/lib/api';
+import { AVATAR_DECORATIONS_LIST } from '@/features/profile/data/avatar-decorations';
+import { NAMEPLATES_LIST } from '@/features/profile/data/nameplates';
+import { EFFECT_OPTIONS, FRAME_OPTIONS } from '@/features/profile/data/profile-constants';
 
 export interface ShopItem {
   id: string;
@@ -43,7 +46,55 @@ export interface ShopBalance {
   currencyCode: string;
 }
 
-export const FALLBACK_SHOP_ITEMS: ShopItem[] = [];
+export const FALLBACK_SHOP_ITEMS: ShopItem[] = [
+  ...AVATAR_DECORATIONS_LIST.map((item, idx) => ({
+    id: item.id,
+    name: item.name,
+    collection: item.isExclusiveToNectar ? 'Nectar Exclusive' : 'Anticeil Shop',
+    category: 'avatar_decoration' as const,
+    description: item.description || `Dekorasi avatar ${item.name} untuk profil Anticeil.`,
+    priceIdr: 45000,
+    priceDew: 450,
+    allowDew: !item.isExclusiveToNectar,
+    badge: item.isExclusiveToNectar ? 'Nectar' : undefined,
+    featured: idx < 3,
+  })),
+  ...NAMEPLATES_LIST.map((item, idx) => ({
+    id: item.id,
+    name: item.name,
+    collection: item.isExclusiveToNectar ? 'Nectar Exclusive' : 'Anticeil Shop',
+    category: 'nameplate' as const,
+    description: item.description || `Nameplate ${item.name} untuk daftar anggota dan profil.`,
+    priceIdr: 40000,
+    priceDew: 400,
+    allowDew: !item.isExclusiveToNectar,
+    badge: item.isExclusiveToNectar ? 'Nectar' : undefined,
+    featured: idx < 2,
+  })),
+  ...EFFECT_OPTIONS.filter((e) => e.id !== 'none').map((item, idx) => ({
+    id: item.id,
+    name: item.label.replace(/\s*[\u{1F300}-\u{1FAFF}✨🌟🌌]+$/gu, '').trim(),
+    collection: idx === 0 ? 'Nectar Exclusive' : 'Anticeil Shop',
+    category: 'profile_effect' as const,
+    description: `Efek visual kartu profil ${item.label}.`,
+    priceIdr: 35000,
+    priceDew: 350,
+    allowDew: true,
+    badge: idx === 0 ? 'Nectar' : undefined,
+    featured: idx === 0,
+  })),
+  ...FRAME_OPTIONS.filter((f) => f.id !== 'none').map((item, idx) => ({
+    id: item.id,
+    name: item.label,
+    collection: 'Anticeil Shop',
+    category: 'profile_frame' as const,
+    description: `Bingkai kartu profil ${item.label}.`,
+    priceIdr: 35000,
+    priceDew: 350,
+    allowDew: true,
+    featured: idx === 0,
+  })),
+];
 
 export function isShopGifItem(item: Partial<ShopItem> | null | undefined): boolean {
   if (!item) return false;
@@ -56,24 +107,44 @@ export function isShopGifItem(item: Partial<ShopItem> | null | undefined): boole
 
 export const shopApi = {
   async getItems(category?: string, query?: string): Promise<ShopItem[]> {
+    let remoteItems: ShopItem[] = [];
     try {
       const params: Record<string, string> = {};
       if (category && category !== 'all') params.category = category;
       if (query) params.q = query;
       const res = await api.get<any>('/v1/community/shop/items', { params });
-      if (Array.isArray(res)) return res.filter(isShopGifItem);
+      if (Array.isArray(res)) remoteItems = res;
     } catch {}
-    return [];
+
+    const byId = new Map<string, ShopItem>();
+    for (const item of FALLBACK_SHOP_ITEMS) {
+      byId.set(item.id, item);
+    }
+    for (const item of remoteItems) {
+      if (item?.id) byId.set(item.id, item);
+    }
+
+    let merged = Array.from(byId.values());
+    if (category && category !== 'all') {
+      merged = merged.filter((i) => i.category === category);
+    }
+    if (query) {
+      const q = query.toLowerCase();
+      merged = merged.filter(
+        (i) =>
+          i.name?.toLowerCase().includes(q) ||
+          i.collection?.toLowerCase().includes(q) ||
+          i.description?.toLowerCase().includes(q),
+      );
+    }
+    return merged;
   },
 
   async getFeatured(): Promise<ShopFeaturedResponse | null> {
     try {
       const res = await api.get<any>('/v1/community/shop/featured');
       if (res && res.heroCollection && Array.isArray(res.featuredItems)) {
-        return {
-          ...res,
-          featuredItems: res.featuredItems.filter(isShopGifItem),
-        };
+        return res;
       }
     } catch {
       return null;

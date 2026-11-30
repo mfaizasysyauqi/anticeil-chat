@@ -167,8 +167,16 @@ export function ShopItemCard({
     }
 
     if (item.category === 'profile_effect') {
+      const effectGradient =
+        item.id === 'teal_sparkles'
+          ? 'bg-gradient-to-br from-cyan-500/30 via-teal-600/20 to-indigo-900/40'
+          : item.id === 'fireflies'
+          ? 'bg-gradient-to-br from-amber-500/30 via-yellow-600/20 to-orange-950/40'
+          : item.id === 'aurora_glow'
+          ? 'bg-gradient-to-br from-purple-500/30 via-pink-500/20 to-emerald-900/40'
+          : 'bg-muted/40';
       return (
-        <div className="h-32 sm:h-36 relative overflow-hidden bg-muted/40 border-b border-border/40">
+        <div className={cn('h-32 sm:h-36 relative overflow-hidden border-b border-border/40', effectGradient)}>
           {gifUrl && (
             <img
               src={gifUrl}
@@ -188,8 +196,35 @@ export function ShopItemCard({
             </div>
           </div>
 
-          <span className="absolute bottom-2.5 left-3 text-[8px] font-bold text-foreground/80 bg-background/70 px-1.5 py-0.5 rounded backdrop-blur-xs tracking-wider z-10 border border-border/40">
-            OVERLAY .GIF
+          <span className="absolute bottom-2.5 right-3 text-[8px] font-bold text-foreground/80 bg-background/70 px-1.5 py-0.5 rounded backdrop-blur-xs tracking-wider z-10 border border-border/40">
+            {gifUrl ? 'OVERLAY .GIF' : 'PROFILE EFFECT'}
+          </span>
+        </div>
+      );
+    }
+
+    if (item.category === 'profile_frame') {
+      const frameBorder =
+        item.id === 'teal_ring'
+          ? 'border-cyan-400/80'
+          : item.id === 'gold_bee'
+          ? 'border-amber-400/80'
+          : item.id === 'cyber_matrix'
+          ? 'border-emerald-400/80'
+          : item.id === 'sakura_blossom'
+          ? 'border-pink-400/80'
+          : 'border-zinc-500/80';
+      return (
+        <div className="h-32 sm:h-36 relative overflow-hidden bg-muted/40 border-b border-border/40 flex items-center justify-center p-3">
+          <div className={cn('w-20 h-24 rounded-xl border-2 bg-card/90 p-2 flex flex-col justify-between shadow-lg group-hover:scale-105 transition-transform', frameBorder)}>
+            <div className="size-5 rounded-full bg-muted-foreground/30" />
+            <div className="space-y-1">
+              <div className="h-1.5 w-3/4 rounded bg-muted-foreground/30" />
+              <div className="h-1.5 w-1/2 rounded bg-muted-foreground/20" />
+            </div>
+          </div>
+          <span className="absolute bottom-2 left-2 text-[8px] font-bold text-muted-foreground/60 tracking-wider">
+            PROFILE FRAME
           </span>
         </div>
       );
