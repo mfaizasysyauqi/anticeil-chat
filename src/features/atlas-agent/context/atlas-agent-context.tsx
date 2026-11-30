@@ -1,6 +1,6 @@
 import React, { createContext, useContext } from 'react';
 import { useAtlasAgent } from '../hooks/use-atlas-agent';
-import type { AiSession, AiMessage } from '../types';
+import type { AiSession, AiMessage, AtlasProject } from '../types';
 
 export interface AtlasAgentContextValue {
   sessions: AiSession[];
@@ -14,6 +14,11 @@ export interface AtlasAgentContextValue {
   handleTogglePinSession: (sessionId: string) => Promise<void>;
   isGroqSettingsOpen: boolean;
   setIsGroqSettingsOpen: (open: boolean) => void;
+  projects: AtlasProject[];
+  activeProjectId: string | null;
+  setActiveProjectId: (id: string | null) => void;
+  handleCreateProject: (name: string, description?: string) => AtlasProject;
+  handleDeleteProject: (projectId: string) => void;
 }
 
 const AtlasAgentContext = createContext<AtlasAgentContextValue | null>(null);

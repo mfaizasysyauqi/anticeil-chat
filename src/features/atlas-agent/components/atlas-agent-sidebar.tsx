@@ -11,13 +11,14 @@ import {
   Check,
   X,
   PanelLeftClose,
+  Folder,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyIconBadge } from '@/components/ui/empty';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
-import type { AiSession } from '../types';
+import type { AiSession, AtlasProject } from '../types';
 import { useOptionalAtlasAgentContext } from '../context/atlas-agent-context';
 
 export interface AtlasAgentSidebarProps {
@@ -31,6 +32,10 @@ export interface AtlasAgentSidebarProps {
   onSelectPromptPreset?: (prompt: string) => void;
   onOpenGroqSettings?: () => void;
   onToggleCollapseSidebar?: () => void;
+  projects?: AtlasProject[];
+  activeProjectId?: string | null;
+  onSelectProject?: (id: string | null) => void;
+  onDeleteProject?: (id: string) => void;
   currentUser?: any;
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
 }
@@ -45,6 +50,10 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
   const onRenameSession = props.onRenameSession || contextValue?.handleRenameSession || (() => {});
   const onDeleteSession = props.onDeleteSession || contextValue?.handleDeleteSession || (() => {});
   const onTogglePinSession = props.onTogglePinSession || contextValue?.handleTogglePinSession || (() => {});
+  const projects = props.projects || contextValue?.projects || [];
+  const activeProjectId = props.activeProjectId ?? contextValue?.activeProjectId ?? null;
+  const onSelectProject = props.onSelectProject || contextValue?.setActiveProjectId || (() => {});
+  const onDeleteProject = props.onDeleteProject || contextValue?.handleDeleteProject || (() => {});
   const onOpenGroqSettings = props.onOpenGroqSettings || (() => contextValue?.setIsGroqSettingsOpen(true));
   const onSelectPromptPreset = props.onSelectPromptPreset;
   const currentUser = props.currentUser;
@@ -79,6 +88,15 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
 
   const pinnedSessions = filteredSessions.filter((s) => s.isPinned);
   const regularSessions = filteredSessions.filter((s) => !s.isPinned);
+
+  const filteredProjects = projects.filter((p) => {
+    const query = searchQuery.toLowerCase();
+    if (!query) return true;
+    return (
+      p.name.toLowerCase().includes(query) ||
+      (p.description && p.description.toLowerCase().includes(query))
+    );
+  });
 
   return (
     <div className="flex flex-col flex-1 min-h-0 bg-sidebar select-none overflow-hidden">
@@ -141,6 +159,55 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
             <Sparkles className="w-3.5 h-3.5 text-primary/70 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
           </button>
         </div>
+
+        {/* Proyek Section */}
+        {filteredProjects.length > 0 && (
+          <div className="mb-2">
+            <span className="px-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+              {t('Proyek')} ({filteredProjects.length})
+            </span>
+            <div className="space-y-0.5 mt-1">
+              {filteredProjects.map((proj) => {
+                const isActiveProj = proj.id === activeProjectId;
+                return (
+                  <div
+                    key={proj.id}
+                    onClick={() => onSelectProject(isActiveProj ? null : proj.id)}
+                    title={proj.description || proj.name}
+                    className={cn(
+                      'group flex items-center gap-2 px-2.5 py-2 rounded-md text-xs transition-all cursor-pointer relative',
+                      isActiveProj
+                        ? 'bg-accent text-accent-foreground font-semibold'
+                        : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                    )}
+                  >
+                    <Folder
+                      className={cn(
+                        'w-3.5 h-3.5 shrink-0',
+                        isActiveProj ? 'text-primary' : 'text-muted-foreground/70',
+                      )}
+                    />
+                    <span className="flex-1 truncate text-left">{proj.name}</span>
+                    <div className="hidden group-hover:flex items-center gap-0.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDeleteProject(proj.id);
+                        }}
+                        className="p-1 rounded hover:bg-destructive/15 text-muted-foreground hover:text-destructive cursor-pointer"
+                        title={t('Hapus proyek')}
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Pinned Section */}
         {pinnedSessions.length > 0 && (
           <div className="mb-2">

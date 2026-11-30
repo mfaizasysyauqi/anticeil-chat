@@ -128,3 +128,9 @@ export interface AiSystemContext {
   apps: Array<{ id: string; name: string; description?: string }>;
   currentUser?: { id: string; name?: string; username?: string; email?: string };
 }
+
+export interface AtlasProject {
+  id: string;
+  name: string;
+  description?: string;
+}

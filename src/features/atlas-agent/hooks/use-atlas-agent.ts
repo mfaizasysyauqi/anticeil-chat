@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import type { AiSession, AiMessage } from '../types';
+import type { AiSession, AiMessage, AtlasProject } from '../types';
 import {
   getStoredSessions,
   getActiveSessionId,
@@ -21,6 +21,40 @@ export function useAtlasAgent() {
   });
 
   const [isGroqSettingsOpen, setIsGroqSettingsOpen] = useState(false);
+
+  const [projects, setProjects] = useState<AtlasProject[]>(() => {
+    try {
+      const raw = localStorage.getItem('anticeil_atlas_projects');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+
+  const handleCreateProject = useCallback((name: string, description?: string): AtlasProject => {
+    const newProj: AtlasProject = { id: `proj_${Date.now()}`, name, description };
+    setProjects((prev) => {
+      const updated = [newProj, ...prev];
+      try {
+        localStorage.setItem('anticeil_atlas_projects', JSON.stringify(updated));
+      } catch {}
+      return updated;
+    });
+    setActiveProjectId(newProj.id);
+    return newProj;
+  }, []);
+
+  const handleDeleteProject = useCallback((projectId: string) => {
+    setProjects((prev) => {
+      const updated = prev.filter((p) => p.id !== projectId);
+      try {
+        localStorage.setItem('anticeil_atlas_projects', JSON.stringify(updated));
+      } catch {}
+      return updated;
+    });
+    setActiveProjectId((prevId) => (prevId === projectId ? null : prevId));
+  }, []);
 
   // Load sessions from API / persistent backend on mount
   useEffect(() => {
@@ -189,6 +223,11 @@ export function useAtlasAgent() {
     handleTogglePinSession,
     isGroqSettingsOpen,
     setIsGroqSettingsOpen,
+    projects,
+    activeProjectId,
+    setActiveProjectId,
+    handleCreateProject,
+    handleDeleteProject,
   };
 }
 

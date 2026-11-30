@@ -286,7 +286,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   const activeProviderMeta = getProviderMeta(aiConfig.provider);
   const [selectedModel, setSelectedModel] = useState<string>(() => aiConfig.model || DEFAULT_AI_MODEL);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
-  const [projects, setProjects] = useState<AtlasProject[]>(() => {
+  const [localProjects, setLocalProjects] = useState<AtlasProject[]>(() => {
     try {
       const raw = localStorage.getItem('anticeil_atlas_projects');
       return raw ? JSON.parse(raw) : [];
@@ -294,7 +294,10 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
       return [];
     }
   });
-  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [localActiveProjectId, setLocalActiveProjectId] = useState<string | null>(null);
+  const projects = contextValue?.projects ?? localProjects;
+  const activeProjectId = contextValue ? contextValue.activeProjectId : localActiveProjectId;
+  const setActiveProjectId = contextValue?.setActiveProjectId ?? setLocalActiveProjectId;
   const [activeSkills, setActiveSkills] = useState<string[]>([]);
   const [enabledSkills, setEnabledSkills] = useState<string[]>(() => {
     try {
@@ -1083,13 +1086,17 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     isCreateProjectOpen={isCreateProjectOpen}
     onCloseCreateProject={() => setIsCreateProjectOpen(false)}
     onCreateProject={(name, description) => {
-      const newProj: AtlasProject = { id: `proj_${Date.now()}`, name, description };
-      const updated = [newProj, ...projects];
-      setProjects(updated);
-      setActiveProjectId(newProj.id);
-      try {
-        localStorage.setItem('anticeil_atlas_projects', JSON.stringify(updated));
-      } catch {}
+      if (contextValue?.handleCreateProject) {
+        contextValue.handleCreateProject(name, description);
+      } else {
+        const newProj: AtlasProject = { id: `proj_${Date.now()}`, name, description };
+        const updated = [newProj, ...projects];
+        setLocalProjects(updated);
+        setActiveProjectId(newProj.id);
+        try {
+          localStorage.setItem('anticeil_atlas_projects', JSON.stringify(updated));
+        } catch {}
+      }
       toast.success(`Proyek "${name}" dibuat`);
     }}
     manageModalSection={manageModalSection}

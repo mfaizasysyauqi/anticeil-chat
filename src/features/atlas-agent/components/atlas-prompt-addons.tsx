@@ -35,12 +35,9 @@ import { SmallDialog } from '@/components/ui/small-dialog';
 import { TwoPaneSettingsDialog, type SettingsNavGroup } from '@/components/ui/two-pane-settings-dialog';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import type { AtlasProject } from '../types';
 
-export interface AtlasProject {
-  id: string;
-  name: string;
-  description?: string;
-}
+export type { AtlasProject };
 
 export interface AtlasSkillItem {
   id: string;
