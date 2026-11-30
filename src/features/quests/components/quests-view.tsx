@@ -810,6 +810,7 @@ export function QuestsView({
         onSearchChange={setSearchQuery}
         isAdmin={isAdmin}
         onCreateQuest={handleOpenCreateQuest}
+        onNavigateShop={onNavigateShop}
       />
 
       {/* ── 2. Main Scrollable Body + Desktop Filter Sidebar ── */}

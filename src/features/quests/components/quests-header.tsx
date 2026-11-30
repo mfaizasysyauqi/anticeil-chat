@@ -1,5 +1,6 @@
 import React from 'react';
-import { Compass, Menu, Plus, Droplet } from 'lucide-react';
+import { Plus, Store } from 'lucide-react';
+import { DewBalancePopover } from '@/components/ui/dew-balance-popover';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { TopBarTabButton } from '@/components/ui/top-bar-tab-button';
@@ -23,6 +24,7 @@ export interface QuestsHeaderProps {
   onSearchChange?: (q: string) => void;
   isAdmin?: boolean;
   onCreateQuest?: () => void;
+  onNavigateShop?: () => void;
 }
 
 /**
@@ -41,6 +43,7 @@ export function QuestsHeader({
   onSearchChange,
   isAdmin,
   onCreateQuest,
+  onNavigateShop,
 }: QuestsHeaderProps) {
   const { t } = useTranslation();
 
@@ -89,13 +92,18 @@ export function QuestsHeader({
 
       {/* Right: F2P Dew Balance Chip, Tambah Misi, & Search Bar (Far Right) */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div
-          className="h-7 px-2 sm:px-2.5 rounded-md bg-muted/40 border border-border flex items-center gap-1 sm:gap-1.5 text-xs font-bold text-cyan-400 select-none shrink-0"
-          title={t('Dew adalah mata uang F2P eksklusif yang hanya bisa didapatkan dari Quest!')}
-        >
-          <Droplet className="w-3.5 h-3.5 shrink-0" />
-          <span>{dewBalance.toLocaleString()}</span>
-        </div>
+        <DewBalancePopover
+          dewBalance={dewBalance}
+          actionLabel={t('Gunakan Dew di Toko')}
+          actionIcon={<Store className="w-3.5 h-3.5 shrink-0" />}
+          onAction={() => {
+            if (onNavigateShop) {
+              onNavigateShop();
+            } else {
+              window.location.pathname = '/shop';
+            }
+          }}
+        />
 
         {isAdmin && onCreateQuest && (
           <TopBarActionButton
