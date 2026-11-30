@@ -720,7 +720,7 @@ export function EditProfileDialog({
                 </span>
                 <div
                   onClick={() => setIsNameplateDialogOpen(true)}
-                  className="h-14 rounded-2xl border border-border/70 bg-[#1e1f22]/70 hover:bg-[#2b2d31] hover:border-sidebar-primary/60 px-4 flex items-center justify-between cursor-pointer group transition-all relative overflow-hidden"
+                  className="h-14 rounded-xl border border-border bg-muted/40 hover:border-primary/70 px-4 flex items-center justify-between cursor-pointer group transition-all relative overflow-hidden"
                   title={t('Change Nameplate')}
                 >
                   {/* Nameplate background if active */}
@@ -770,14 +770,14 @@ export function EditProfileDialog({
                       }
                     }}
                   />
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-2.5">
                     {/* Left Card: Avatar */}
                     <div
                       onClick={() => {
                         setSelectImageMode('avatar');
                         setIsSelectImageOpen(true);
                       }}
-                      className="h-28 rounded-2xl border border-border/70 bg-[#1e1f22]/70 hover:bg-[#2b2d31] hover:border-sidebar-primary/60 flex items-center justify-center cursor-pointer group relative transition-all"
+                      className="aspect-square rounded-xl border border-border bg-muted/40 hover:border-primary/70 flex items-center justify-center cursor-pointer group relative transition-all"
                       title={t('Pilih Avatar')}
                     >
                       <div className="size-16 sm:size-18 rounded-full overflow-hidden border border-border/80 bg-muted/40 flex items-center justify-center text-xl shadow-inner relative group-hover:scale-105 transition-transform">
@@ -800,7 +800,7 @@ export function EditProfileDialog({
                       onClick={() => setIsAvatarDecorationDialogOpen(true)}
                       onMouseEnter={handleHoverDecorationBox}
                       onMouseLeave={() => setHoveredShopDecoration(null)}
-                      className="h-28 rounded-2xl border border-border/70 bg-[#1e1f22]/70 hover:bg-[#2b2d31] hover:border-sidebar-primary/60 flex items-center justify-center cursor-pointer group relative transition-all"
+                      className="aspect-square rounded-xl border border-border bg-muted/40 hover:border-primary/70 flex items-center justify-center cursor-pointer group relative transition-all"
                       title={hoveredShopDecoration ? t(`Contoh Toko: ${hoveredShopDecoration.name}`) : t('Pilih Dekorasi Avatar')}
                     >
                       <div className="relative size-16 sm:size-18 rounded-full flex items-center justify-center">
