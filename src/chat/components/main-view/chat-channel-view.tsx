@@ -101,6 +101,7 @@ export interface ChatChannelViewProps {
   handleToggleReaction: (messageId: string, emoji: string) => void;
   setNewThreadName: (name: string) => void;
   setNewThreadInitialMsg: (msg: string) => void;
+  handleEditMessage?: (messageId: string, newContent: string) => void;
   handleDeleteMessage: (messageId: string, scope?: 'me' | 'everyone') => void;
   handleLaunchActivity: (appId: string, autoJoin?: boolean, channelId?: string, colonyId?: string) => void;
   messagesEndRef: React.RefObject<HTMLDivElement | null>;
@@ -223,6 +224,7 @@ export function ChatChannelView({
   handleToggleReaction,
   setNewThreadName,
   setNewThreadInitialMsg,
+  handleEditMessage,
   handleDeleteMessage,
   handleLaunchActivity,
   messagesEndRef,
@@ -431,6 +433,7 @@ export function ChatChannelView({
           setNewThreadInitialMsg(initialContent);
           setIsCreateThreadModalOpen(true);
         }}
+        onEditMessage={handleEditMessage}
         onDeleteMessage={handleDeleteMessage}
         onJoinActivity={(appId, channelId) => handleLaunchActivity(appId, true, channelId)}
         onJumpToMessage={handleJumpToMessage}

@@ -16,6 +16,7 @@ import {
   Gamepad2,
   Bot,
   EyeOff,
+  Pencil,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -50,6 +51,7 @@ export interface MessageItemProps {
   onTogglePin: (messageId: string) => void;
   onReply?: (message: ColonyMessage) => void;
   onStartThread: (initialName: string, initialContent: string) => void;
+  onEditMessage?: (messageId: string, newContent: string) => void;
   onDeleteMessage: (messageId: string, scope?: 'me' | 'everyone') => void;
   onJoinActivity?: (appId: string, channelId?: string) => void;
   onJumpToMessage?: (messageId: string) => void;
@@ -192,6 +194,7 @@ export function MessageItem({
   onTogglePin,
   onReply,
   onStartThread,
+  onEditMessage,
   onDeleteMessage,
   onJoinActivity,
   onJumpToMessage,
@@ -202,6 +205,15 @@ export function MessageItem({
   t,
 }: MessageItemProps) {
   const [isDeleteMenuOpen, setIsDeleteMenuOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editDraft, setEditDraft] = useState(msg.content);
+  const isOwnMessage = Boolean(
+    currentUser &&
+      ((currentUser.id && msg.senderId === currentUser.id) ||
+        (currentUser.email &&
+          msg.senderEmail &&
+          msg.senderEmail.toLowerCase() === currentUser.email.toLowerCase())),
+  );
   const activityAtt = msg.attachments?.find((a) => a.type === 'activity');
   const act = activityAtt?.activityData;
   const actInfo = useMemo(() => (act ? getAppVisualInfo(act.appId, act.icon || act.name) : null), [act]);
@@ -413,9 +425,66 @@ export function MessageItem({
                         </span>
                       </div>
 
-                      {msg.content && (!currentPoll || !msg.content.includes('POLL:')) ? (
+                      {isEditing ? (
+                        <div className="mt-1 space-y-1.5">
+                          <textarea
+                            value={editDraft}
+                            onChange={(e) => setEditDraft(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Escape') {
+                                e.preventDefault();
+                                setIsEditing(false);
+                                setEditDraft(msg.content);
+                              } else if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                const trimmed = editDraft.trim();
+                                if (trimmed && trimmed !== msg.content) {
+                                  onEditMessage?.(msg.id, trimmed);
+                                }
+                                setIsEditing(false);
+                              }
+                            }}
+                            rows={Math.min(6, Math.max(1, editDraft.split('\n').length))}
+                            autoFocus
+                            className="w-full rounded-md bg-muted/60 border border-border px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-none"
+                          />
+                          <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+                            <span>escape untuk batal • enter untuk simpan</span>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setIsEditing(false);
+                                  setEditDraft(msg.content);
+                                }}
+                                className="hover:text-foreground transition-colors cursor-pointer"
+                              >
+                                {t('Batal')}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const trimmed = editDraft.trim();
+                                  if (trimmed && trimmed !== msg.content) {
+                                    onEditMessage?.(msg.id, trimmed);
+                                  }
+                                  setIsEditing(false);
+                                }}
+                                className="text-primary font-medium hover:underline cursor-pointer"
+                              >
+                                {t('Simpan')}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ) : msg.content && (!currentPoll || !msg.content.includes('POLL:')) ? (
                         <div className="text-xs leading-relaxed text-foreground/90 break-words">
                           <DecryptedMessageText content={msg.content} channelId={msg.channelId} />
+                          {msg.editedAt && (
+                            <span className="ml-1.5 text-[10px] text-muted-foreground/70 select-none">
+                              ({t('diedit')})
+                            </span>
+                          )}
                         </div>
                       ) : null}
 
@@ -768,6 +837,21 @@ export function MessageItem({
                     </button>
                   )}
 
+                  {/* Edit Own Message Button */}
+                  {isOwnMessage && onEditMessage && !currentPoll && !activityAtt && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditDraft(msg.content);
+                        setIsEditing(true);
+                      }}
+                      className="p-1 hover:bg-muted text-muted-foreground hover:text-foreground rounded transition-colors cursor-pointer"
+                      title={t('Edit Pesan')}
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+
                   {/* Pin/Unpin Message Button */}
                   <button
                     onClick={() => onTogglePin(msg.id)}
@@ -812,13 +896,7 @@ export function MessageItem({
                         <EyeOff className="w-3.5 h-3.5" />
                         <span>{t('Hapus untuk saya')}</span>
                       </DropdownMenuItem>
-                      {(Boolean(
-                        currentUser &&
-                          ((currentUser.id && msg.senderId === currentUser.id) ||
-                            (currentUser.email &&
-                              msg.senderEmail &&
-                              msg.senderEmail.toLowerCase() === currentUser.email.toLowerCase())),
-                      ) ||
+                      {(isOwnMessage ||
                         currentUser?.role === 'owner' ||
                         currentUser?.role === 'admin') && (
                         <DropdownMenuItem

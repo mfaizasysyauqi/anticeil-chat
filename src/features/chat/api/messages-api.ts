@@ -91,6 +91,29 @@ export const messagesApi = {
     return fallbackMsg;
   },
 
+  async editMessage(
+    messageId: string,
+    content: string,
+    channelId?: string,
+  ): Promise<{ success: boolean; id: string; content: string; editedAt: string }> {
+    let editedAt = new Date().toISOString();
+    try {
+      const res = await api.patch<{ success: boolean; id: string; content: string; editedAt?: string }>(
+        `/v1/colony/messages/${messageId}`,
+        { content, channelId },
+      );
+      if (res?.editedAt) editedAt = res.editedAt;
+    } catch {}
+    const stored = loadStoredMessages();
+    for (const chId in stored) {
+      stored[chId] = stored[chId].map((m) =>
+        m.id === messageId ? { ...m, content, editedAt } : m,
+      );
+    }
+    saveStoredMessages(stored);
+    return { success: true, id: messageId, content, editedAt };
+  },
+
   async deleteMessage(messageId: string, scope: 'me' | 'everyone' = 'everyone'): Promise<{ success: boolean; id: string }> {
     try {
       await api.delete(`/v1/colony/messages/${messageId}?scope=${scope}`);

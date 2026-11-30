@@ -844,6 +844,28 @@ export function useMessageActions({
     }
   };
 
+  // Edit message (Message CRUD)
+  const handleEditMessage = async (msgId: string, newContent: string) => {
+    if (!activeChannel) return;
+    const trimmed = newContent.trim();
+    if (!trimmed) return;
+    const editedAt = new Date().toISOString();
+    setMessagesMap((prev) => {
+      const list = prev[activeChannel.id] || [];
+      return {
+        ...prev,
+        [activeChannel.id]: list.map((m) =>
+          m.id === msgId ? { ...m, content: trimmed, editedAt } : m,
+        ),
+      };
+    });
+    try {
+      await colonyApi.editMessage(msgId, trimmed, activeChannel.id);
+    } catch (err) {
+      console.error('Failed to edit message', err);
+    }
+  };
+
   // Delete message (Message CRUD)
   const handleDeleteMessage = async (msgId: string, scope: 'me' | 'everyone' = 'everyone') => {
     if (!activeChannel) return;
@@ -1010,6 +1032,7 @@ export function useMessageActions({
     handleSendGif,
     handleSendGift,
     handleSelectEmoji,
+    handleEditMessage,
     handleDeleteMessage,
     handleToggleReaction,
     handleTogglePin,

@@ -167,6 +167,7 @@ export type ColonyMessage = {
   senderRole: ColonyRole;
   content: string;
   createdAt: string;
+  editedAt?: string | null;
   attachments?: ColonyAttachment[];
   poll?: DiscordPollData;
   reactions?: Record<string, string[]>; // emoji: [userId, ...]
