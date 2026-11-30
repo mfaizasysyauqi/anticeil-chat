@@ -1539,6 +1539,8 @@ export function EditProfileDialog({
           currentValue={profileEffect}
           onApply={(newEffect) => setProfileEffect(newEffect)}
           userName={activeName}
+          userId={currentUser?.id}
+          displayNameStyle={displayNameStyle}
           username={currentUser?.username}
           avatarUrl={activeAvatar}
           avatarDecoration={profileAvatarDecoration}
@@ -1557,6 +1559,8 @@ export function EditProfileDialog({
           currentValue={profileFrame}
           onApply={(newFrame) => setProfileFrame(newFrame)}
           userName={activeName}
+          userId={currentUser?.id}
+          displayNameStyle={displayNameStyle}
           username={currentUser?.username}
           avatarUrl={activeAvatar}
           avatarDecoration={profileAvatarDecoration}

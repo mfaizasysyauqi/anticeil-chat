@@ -42,6 +42,7 @@ import { api } from '@/lib/api';
 import { friendsApi } from '@/features/friends/api/friends-api';
 import { cn } from '@/lib/utils';
 import { CommunityAvatar } from '@/chat/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import type { ColonyChannel, ColonyMember } from '@/chat/chat-types';
 
 export interface HomeChannelsSidebarProps {
@@ -658,7 +659,16 @@ export function HomeChannelsSidebar({
                         showStatus={Boolean(member?.status || (dm as any).status || !isSelf(dm))}
                       />
                     )}
-                    <span className="truncate flex-1">{isGroup ? dm.name : (member?.name || member?.username || dm.name)}</span>
+                    {isGroup ? (
+                      <span className="truncate flex-1">{dm.name}</span>
+                    ) : (
+                      <DisplayNameText
+                        name={member?.name || member?.username || dm.name}
+                        userId={member?.id || otherUserId || dm.dmUserId}
+                        displayNameStyle={(member as any)?.displayNameStyle || (dm as any).displayNameStyle}
+                        className="truncate flex-1"
+                      />
+                    )}
                     {isGroup && dm.dmUserIds && dm.dmUserIds.length > 0 && (
                       <span className="text-[10px] text-muted-foreground/70 font-semibold px-1 rounded bg-muted/40 shrink-0">
                         {dm.dmUserIds.length}

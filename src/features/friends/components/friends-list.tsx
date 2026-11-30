@@ -12,6 +12,7 @@ import {
   RecentItemsStrip,
 } from '@/components/ui/rail-folder-section';
 import { FriendItem } from './friend-item';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import type { FriendMember, FriendsTab } from '../types';
 
 interface FriendsListProps {
@@ -70,7 +71,7 @@ export function FriendsList({
       .filter((f): f is FriendMember => Boolean(f))
       .map((f) => ({
         id: f.id,
-        label: f.name,
+        label: <DisplayNameText name={f.name} userId={f.id} displayNameStyle={f.displayNameStyle} />,
         tooltip: f.username ? `${f.name} (@${f.username})` : f.name,
         data: f,
         renderIcon: () => (

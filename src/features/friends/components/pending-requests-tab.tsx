@@ -5,6 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { EmptyState } from '@/components/ui/empty';
 import { useTranslation } from '@/core/i18n';
 import { PageSectionHeader } from '@/components/ui/page-section-header';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import type { FriendRequest } from '../types';
 
 interface PendingRequestsTabProps {
@@ -47,7 +48,11 @@ export function PendingRequestsTab({
               <div className="flex items-center gap-3 min-w-0">
                 <CommunityAvatar name={req.name} imageUrl={req.avatar} size={40} />
                 <div className="flex flex-col min-w-0">
-                  <span className="text-sm font-semibold text-foreground truncate">{req.name}</span>
+                  <DisplayNameText
+                    name={req.name}
+                    userId={req.id}
+                    className="text-sm font-semibold text-foreground truncate"
+                  />
                   <span className="text-xs text-muted-foreground truncate">
                     {req.username ? `@${req.username} • ` : ''}
                     {req.direction === 'incoming'

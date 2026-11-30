@@ -28,6 +28,7 @@ import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { ThreadsPopover, type ChannelThreadItem } from '@/features/threads';
 import { ChannelNotificationDropdown, type ChannelNotificationSettings } from './channel-notification-dropdown';
 import { PinnedMessagesPopover } from './pinned-messages-popover';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import type { ColonyChannel, ColonyMessage } from '@/chat/chat-types';
 
 export interface ChannelTopHeaderBarProps {
@@ -153,12 +154,22 @@ export function ChannelTopHeaderBar({
           )}
           title={!isDmMode && onOpenEditChannel ? t('Klik untuk membuka Pengaturan Channel') : undefined}
         >
-          <span
-            className="text-sm font-semibold text-foreground truncate min-w-0 block"
-            title={channelDisplayName || (activeChannel ? activeChannel.name : t('Belum ada channel'))}
-          >
-            {channelDisplayName || (activeChannel ? activeChannel.name : t('Belum ada channel'))}
-          </span>
+          {activeChannel?.id?.startsWith('dm-') && !activeChannel?.isGroupDm ? (
+            <DisplayNameText
+              name={channelDisplayName || activeChannel.name}
+              userId={activeChannel.dmUserId || activeChannel.id.replace(/^dm-/, '')}
+              displayNameStyle={(activeChannel as any)?.displayNameStyle}
+              className="text-sm font-semibold text-foreground truncate min-w-0 block"
+              title={channelDisplayName || activeChannel.name}
+            />
+          ) : (
+            <span
+              className="text-sm font-semibold text-foreground truncate min-w-0 block"
+              title={channelDisplayName || (activeChannel ? activeChannel.name : t('Belum ada channel'))}
+            >
+              {channelDisplayName || (activeChannel ? activeChannel.name : t('Belum ada channel'))}
+            </span>
+          )}
           {activeChannel?.isGroupDm && activeChannel?.dmUserIds && activeChannel.dmUserIds.length > 0 && (
             <span className="px-1.5 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-bold shrink-0 whitespace-nowrap">
               {activeChannel.dmUserIds.length} {t('Anggota')}

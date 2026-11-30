@@ -244,7 +244,7 @@ export function FolderSectionHeader({
 
 export interface RecentStripItem<T = any> {
   id: string;
-  label: string;
+  label: React.ReactNode;
   tooltip?: string;
   data: T;
   renderIcon: () => React.ReactNode;

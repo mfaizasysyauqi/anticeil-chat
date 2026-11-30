@@ -4,6 +4,7 @@ import { useTranslation } from '@/core/i18n';
 import { cn } from '@/lib/utils';
 import { SplitPaneDialog } from '@/components/ui/split-pane-dialog';
 import { AvatarDecorationRenderer } from './avatar-decoration-renderer';
+import { DisplayNameText } from './display-name-text';
 import { shopApi, type ShopItem } from '@/features/shop/api/shop-api';
 import { EFFECT_OPTIONS, FRAME_OPTIONS } from '../data/profile-constants';
 
@@ -14,6 +15,8 @@ export interface ChangeProfileCosmeticDialogProps {
   currentValue?: string;
   onApply: (id: string) => void;
   userName: string;
+  userId?: string;
+  displayNameStyle?: string;
   username?: string | null;
   avatarUrl?: string | null;
   avatarDecoration?: string;
@@ -48,6 +51,8 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
   currentValue = 'none',
   onApply,
   userName,
+  userId,
+  displayNameStyle,
   username,
   avatarUrl,
   avatarDecoration,
@@ -234,7 +239,12 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
                     <span className="absolute bottom-0 right-0 size-4 rounded-full bg-emerald-500 border-2 border-card" />
                   </div>
                   <div className="space-y-0.5">
-                    <div className="text-sm font-bold text-foreground truncate">{userName}</div>
+                    <DisplayNameText
+                      name={userName}
+                      userId={userId}
+                      displayNameStyle={displayNameStyle}
+                      className="text-sm font-bold text-foreground truncate block"
+                    />
                     <div className="text-xs text-muted-foreground truncate">
                       @{username || userName.toLowerCase().replace(/\s+/g, '')}
                     </div>
