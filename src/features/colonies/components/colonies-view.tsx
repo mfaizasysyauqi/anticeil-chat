@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Plus,
   Users,
@@ -16,6 +16,7 @@ import {
   Loader2,
   Link as LinkIcon,
   Hash,
+  Clock,
 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -50,7 +51,7 @@ import {
   type ColonyInvitation,
 } from '@/lib/colony';
 import { chatApi, colonyApi } from '@/chat/chat-api';
-import { ColonyIcon } from './colony-icon';
+import { ColonyIcon, ColonyAvatar } from './colony-icon';
 import { ColonyCard } from './colony-card';
 import { ColoniesExploreTab } from './colonies-explore-tab';
 import { toast } from 'sonner';
@@ -97,6 +98,68 @@ export function ColoniesView({
   const [isLoadingPublic, setIsLoadingPublic] = useState(false);
   const [inviteCodeInput, setInviteCodeInput] = useState('');
   const [isJoiningByCode, setIsJoiningByCode] = useState(false);
+
+  const recentColonyStorageKey = useMemo(() => {
+    const uid =
+      currentUser?.id ||
+      (typeof window !== 'undefined'
+        ? (() => {
+            try {
+              return (
+                JSON.parse(localStorage.getItem('anticeil_current_user') || '{}')?.id ||
+                JSON.parse(localStorage.getItem('user') || '{}')?.id ||
+                JSON.parse(localStorage.getItem('currentUser') || '{}')?.id
+              );
+            } catch {
+              return null;
+            }
+          })()
+        : null) ||
+      'guest';
+    return `anticeil_recent_colonies_${uid}`;
+  }, [currentUser?.id]);
+
+  const [recentColonyIds, setRecentColonyIds] = useState<string[]>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+      const raw = localStorage.getItem(recentColonyStorageKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.slice(0, 8) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(recentColonyStorageKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      setRecentColonyIds(Array.isArray(parsed) ? parsed.slice(0, 8) : []);
+    } catch {
+      setRecentColonyIds([]);
+    }
+    const handleUpdated = (e: any) => {
+      if (Array.isArray(e?.detail)) {
+        setRecentColonyIds(e.detail.slice(0, 8));
+      }
+    };
+    window.addEventListener('anticeil_recent_colonies_updated', handleUpdated);
+    return () => window.removeEventListener('anticeil_recent_colonies_updated', handleUpdated);
+  }, [recentColonyStorageKey]);
+
+  const handleRemoveRecentColony = useCallback(
+    (e: React.MouseEvent, colonyId: string) => {
+      e.stopPropagation();
+      setRecentColonyIds((prev) => {
+        const next = prev.filter((id) => id !== colonyId);
+        try {
+          localStorage.setItem(recentColonyStorageKey, JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+    },
+    [recentColonyStorageKey],
+  );
 
   const fetchColonyInvitations = useCallback(async () => {
     try {
@@ -449,12 +512,64 @@ export function ColoniesView({
       <ScrollArea className="flex-1 min-h-0">
         <div className={cn(LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, LAYOUT_PAGE_SPACING.SECTION_SPACING, verticalPadding)}>
         {activeTab === 'joined' ? (
-          <div className="space-y-3 w-full">
-            <PageSectionHeader
-              icon={Users}
-              title={t('Daftar Colony')}
-              count={filteredMyColonies.length}
-            />
+          <div className="space-y-6 w-full">
+            {!searchQuery.trim() && (() => {
+              const recentColonies = recentColonyIds
+                .map((id) => myColonies.find((c) => c.id === id))
+                .filter((c): c is Colony => Boolean(c));
+              if (recentColonies.length === 0) return null;
+              return (
+                <div className="space-y-3">
+                  <PageSectionHeader
+                    icon={Clock}
+                    title={t('Colony yang Dibuka Sebelumnya')}
+                    count={recentColonies.length}
+                    description={t('Diurutkan dari yang paling baru dibuka')}
+                  />
+                  <div className="flex items-center gap-3 overflow-x-auto no-scrollbar py-1 touch-pan-x">
+                    {recentColonies.map((srv) => (
+                      <Tooltip key={srv.id} delayDuration={150}>
+                        <TooltipTrigger asChild>
+                          <div
+                            onClick={() => handleSelectColony(srv.id)}
+                            className="group relative flex flex-col items-center cursor-pointer shrink-0"
+                          >
+                            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-card border border-border/80 flex items-center justify-center transition-all duration-200 group-hover:scale-105 active:scale-95 group-hover:border-primary/50 group-hover:shadow-lg shadow-xs relative overflow-hidden">
+                              <ColonyAvatar hub={srv} size="md" className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl" />
+                              <button
+                                type="button"
+                                onClick={(e) => handleRemoveRecentColony(e, srv.id)}
+                                className="group/btn absolute top-1 right-1 size-4.5 rounded-full bg-background/90 hover:bg-red-600 border border-border/80 hover:border-red-600 items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-20 flex shadow-sm cursor-pointer"
+                                title={t('Hapus dari riwayat')}
+                                aria-label={t('Hapus dari riwayat')}
+                              >
+                                <X className="w-2.5 h-2.5 stroke-[2.8] text-foreground/80 group-hover/btn:text-white group-hover/btn:stroke-white transition-colors" />
+                              </button>
+                            </div>
+                            <span className="text-[11px] font-semibold text-foreground/90 group-hover:text-primary transition-colors truncate max-w-[70px] sm:max-w-[76px] text-center mt-1.5 drop-shadow-2xs">
+                              {srv.name}
+                            </span>
+                          </div>
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom" className="text-xs font-semibold p-2">
+                          <p className="font-bold text-foreground">{srv.name}</p>
+                          <p className="text-[10px] text-muted-foreground font-normal">
+                            {srv.membersCount || 1} {t('anggota')}
+                          </p>
+                        </TooltipContent>
+                      </Tooltip>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+
+            <div className="space-y-3 w-full">
+              <PageSectionHeader
+                icon={Users}
+                title={t('Daftar Colony')}
+                count={filteredMyColonies.length}
+              />
 
             {filteredMyColonies.length === 0 ? (
               <EmptyState
@@ -502,6 +617,7 @@ export function ColoniesView({
                 ))}
               </div>
             )}
+            </div>
           </div>
         ) : activeTab === 'pending' ? (
           /* Pending Server Invitations Tab */

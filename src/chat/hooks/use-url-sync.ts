@@ -25,10 +25,25 @@ export function useUrlSync({
   setActiveColonyId,
   setActiveChannelId,
 }: UseUrlSyncOptions) {
-  // 1. Broadcast activeColonyId to Unified Mini Rail
+  // 1. Broadcast activeColonyId to Unified Mini Rail & record recent colonies
   useEffect(() => {
     window.dispatchEvent(new CustomEvent('anticeil_active_colony_changed', { detail: activeColonyId }));
     window.dispatchEvent(new CustomEvent('anticeil_active_hub_changed', { detail: activeColonyId }));
+    if (activeColonyId && activeColonyId !== 'anticeil') {
+      try {
+        const uid =
+          JSON.parse(localStorage.getItem('anticeil_current_user') || '{}')?.id ||
+          JSON.parse(localStorage.getItem('user') || '{}')?.id ||
+          JSON.parse(localStorage.getItem('currentUser') || '{}')?.id ||
+          'guest';
+        const key = `anticeil_recent_colonies_${uid}`;
+        const raw = localStorage.getItem(key);
+        const prev = raw ? JSON.parse(raw) : [];
+        const next = [activeColonyId, ...(Array.isArray(prev) ? prev : []).filter((id: string) => id !== activeColonyId)].slice(0, 8);
+        localStorage.setItem(key, JSON.stringify(next));
+        window.dispatchEvent(new CustomEvent('anticeil_recent_colonies_updated', { detail: next }));
+      } catch {}
+    }
   }, [activeColonyId]);
 
   // 2. Initial Route Parsing on Mount
