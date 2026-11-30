@@ -101,9 +101,9 @@ export function ActivityCard({
         )}
 
         {/* App Title Over Banner (Bottom-Left) */}
-        <div className="absolute inset-x-0 bottom-0 z-20 px-2.5 sm:px-4 pb-2 sm:pb-2.5 flex items-end justify-between gap-2 pointer-events-none">
+        <div className="absolute inset-x-0 bottom-0 z-20 px-2.5 sm:px-4 pb-1 sm:pb-1.5 flex items-end justify-between gap-2 pointer-events-none">
           <div className="min-w-0 flex-1 pr-10 sm:pr-14 drop-shadow-md">
-            <h4 className="text-xs sm:text-base font-black text-white group-hover:text-primary transition-colors truncate tracking-tight drop-shadow-sm">
+            <h4 className="text-xs sm:text-base font-black text-white group-hover:text-primary transition-colors truncate tracking-tight leading-tight drop-shadow-sm">
               {app.title}
             </h4>
           </div>
@@ -131,7 +131,7 @@ export function ActivityCard({
       {/* Body Content below banner */}
       <div className="px-2.5 sm:px-4 -mt-4 sm:-mt-5 pt-0 pb-3 sm:pb-4 flex-1 flex flex-col justify-between gap-2.5">
         <div>
-          <span className="block pr-11 sm:pr-14 text-[10px] sm:text-xs text-muted-foreground/80 font-medium capitalize truncate">
+          <span className="block pr-11 sm:pr-14 text-[10px] sm:text-xs leading-tight text-muted-foreground/80 font-medium capitalize truncate">
             {categoryLabel}
           </span>
 
