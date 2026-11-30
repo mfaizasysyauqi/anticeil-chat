@@ -39,7 +39,7 @@ export function FilterToggleButton({
         'h-7 px-2.5 rounded-md border text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors select-none shrink-0',
         isOpen || activeCount > 0
           ? 'border-border bg-muted/70 hover:bg-muted text-foreground'
-          : 'border-border/70 bg-muted/40 hover:bg-muted text-foreground',
+          : 'border-border bg-muted/40 hover:bg-muted text-foreground',
         className
       )}
       {...props}

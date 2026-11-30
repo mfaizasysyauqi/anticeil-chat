@@ -673,7 +673,7 @@ export function ShopView({
           >
             {/* Sort dropdown */}
             <Select value={sortBy} onValueChange={(val: any) => setSortBy(val)}>
-              <SelectTrigger size="xs" className="w-auto min-w-[7.5rem] px-2.5 sm:px-3 h-7 text-xs bg-muted/40 border-border/60 gap-1.5 whitespace-nowrap shrink-0">
+              <SelectTrigger size="xs" className="w-auto min-w-[7.5rem] px-2.5 sm:px-3 h-7 rounded-md text-xs bg-muted/40 border-border gap-1.5 whitespace-nowrap shrink-0">
                 <SelectValue placeholder={t('Recently Added')} />
               </SelectTrigger>
               <SelectContent align="end" className="w-auto min-w-[var(--radix-select-trigger-width)] bg-card border-border z-[160]">
