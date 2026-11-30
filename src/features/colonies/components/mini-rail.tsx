@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { type Colony, DEFAULT_COLONIES } from '@/lib/colony';
 import { CommunityAvatar } from '@/chat/chat-avatar';
-import { ServerIcon } from './colony-icon';
+import { ServerIcon, ColonyAvatar } from './colony-icon';
 import { toast } from 'sonner';
 import { loadStoredDmChannels } from '@/chat/chat-defaults';
 
@@ -1001,7 +1001,33 @@ export function MiniRail({
                           : 'bg-sidebar-accent text-sidebar-foreground hover:bg-sidebar-accent/80 hover:text-foreground',
                       )}
                     >
-                      <Folder className="size-5 fill-[#5865F2] text-[#5865F2] transition-transform duration-200 group-hover:scale-110" />
+                      {items.length > 0 ? (
+                        <div className="grid grid-cols-2 gap-[3px] p-[5px] w-full h-full">
+                          {items.slice(0, 4).map((child: any) =>
+                            isFriendsMode ? (
+                              <div
+                                key={child.id}
+                                className="w-full h-full rounded-[4px] bg-sidebar flex items-center justify-center overflow-hidden text-[8px] font-bold text-foreground"
+                              >
+                                {child.imageUrl ? (
+                                  <img src={child.imageUrl} alt={child.name} className="w-full h-full object-cover" />
+                                ) : (
+                                  <span>{(child.name || 'F').slice(0, 1).toUpperCase()}</span>
+                                )}
+                              </div>
+                            ) : (
+                              <ColonyAvatar
+                                key={child.id}
+                                hub={child}
+                                size="sm"
+                                className="w-full h-full rounded-[4px] text-[8px]"
+                              />
+                            ),
+                          )}
+                        </div>
+                      ) : (
+                        <Folder className="size-5 fill-[#5865F2] text-[#5865F2] transition-transform duration-200 group-hover:scale-110" />
+                      )}
 
                       {folderUnread && (
                         <span className="absolute -bottom-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#da373c] text-white text-[10px] font-black rounded-full flex items-center justify-center border-2 border-sidebar z-20 shadow-md pointer-events-none leading-none tracking-tight animate-in zoom-in-75">
