@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Palette,
   Sparkles,
   Pencil,
   Smile,
@@ -223,12 +222,6 @@ export function ProfilePreviewCard({
                 : undefined
             }
           />
-
-          {/* Top-Right Tag: Tema Profil */}
-          <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] text-white font-semibold border border-white/10 shadow-xs z-20">
-            <Palette className="w-3 h-3 text-sidebar-primary" />
-            <span>{t('Tema Profil')}</span>
-          </div>
 
           {/* Content Over Banner: Name & Username on Left, Avatar on Right */}
           <div className="relative z-20 px-4 pb-3 flex items-end justify-between gap-3">
