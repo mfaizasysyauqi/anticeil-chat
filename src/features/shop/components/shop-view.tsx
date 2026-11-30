@@ -279,8 +279,8 @@ export function ShopView({
                 <DropdownMenuItem
                   onClick={() => {
                     setActiveTab('browse');
-                    setBrowseCategory('avatar_decoration');
-                    setSelectedTypes(['avatar_decoration']);
+                    setBrowseCategory('profile_frame');
+                    setSelectedTypes(['profile_frame']);
                   }}
                   className="text-xs cursor-pointer py-1.5 px-2.5 font-medium rounded-md hover:bg-muted"
                 >
@@ -464,8 +464,8 @@ export function ShopView({
                         <DropdownMenuItem
                           onClick={() => {
                             setActiveTab('browse');
-                            setBrowseCategory('avatar_decoration');
-                            setSelectedTypes(['avatar_decoration']);
+                            setBrowseCategory('profile_frame');
+                            setSelectedTypes(['profile_frame']);
                             setIsMoreOpen(false);
                           }}
                           className="text-xs cursor-pointer py-1.5 px-2.5 font-medium rounded-md hover:bg-muted"
@@ -806,6 +806,8 @@ export function ShopView({
                       ? t('Nameplates')
                       : browseCategory === 'profile_effect'
                       ? t('Profile Effects')
+                      : browseCategory === 'profile_frame'
+                      ? t('Profile Frames')
                       : browseCategory === 'bundle'
                       ? t('Bundles')
                       : t('Browse Katalog')

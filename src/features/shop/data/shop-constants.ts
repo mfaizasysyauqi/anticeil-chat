@@ -14,6 +14,7 @@ export const ITEM_TYPE_OPTIONS = [
   { id: 'profile_banner', label: 'Animated Banners' },
   { id: 'animated_avatar', label: 'Animated Avatars' },
   { id: 'profile_effect', label: 'Profile Effects' },
+  { id: 'profile_frame', label: 'Profile Frames' },
   { id: 'bundle', label: 'Bundles' },
 ];
 
