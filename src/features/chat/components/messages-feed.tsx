@@ -899,7 +899,7 @@ export function MessagesFeed({
               <span>{t('Hapus Riwayat DM')}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground leading-relaxed pt-1">
-              {t('Seluruh riwayat pesan di percakapan ini akan dihapus permanen dari database dan cache lokal. Tindakan ini tidak dapat dibatalkan.')}
+              {t('Seluruh riwayat pesan di percakapan ini akan dihapus untuk Anda dan cache lokal dibersihkan. Lawan bicara tetap dapat melihat riwayatnya kecuali mereka juga menghapusnya.')}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 pt-2">

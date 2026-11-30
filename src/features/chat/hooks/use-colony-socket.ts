@@ -296,7 +296,10 @@ export function useColonySocket({
       });
     };
 
-    const handleDmHistoryCleared = ({ channelId, candidateIds }: { channelId?: string; candidateIds?: string[] }) => {
+    const handleDmHistoryCleared = ({ channelId, candidateIds, clearedBy }: { channelId?: string; candidateIds?: string[]; clearedBy?: string }) => {
+      if (clearedBy && currentUser?.id && String(clearedBy) !== String(currentUser.id)) {
+        return;
+      }
       const keys = Array.isArray(candidateIds) && candidateIds.length > 0 ? candidateIds : channelId ? [channelId] : [];
       clearDmKeysFromMessages(keys);
     };
