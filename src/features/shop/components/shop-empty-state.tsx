@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShoppingBag, Search, Sparkles, Store, Heart, Plus } from 'lucide-react';
+import { ShoppingBag, Search, Sparkles, Store, Heart, Plus, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty';
 import { useTranslation } from '@/core/i18n';
@@ -111,11 +111,11 @@ export function ShopEmptyState({
           onResetFilters ? (
             <Button
               size="sm"
-              variant="outline"
               onClick={onResetFilters}
-              className="h-8 px-4 text-xs font-semibold cursor-pointer"
+              className="gap-1.5 text-xs font-semibold cursor-pointer"
             >
-              {t('Reset Filter')}
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>{t('Reset Filter')}</span>
             </Button>
           ) : undefined
         }
