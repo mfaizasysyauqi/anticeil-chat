@@ -88,7 +88,7 @@ export function ResponsiveSearchBar({
             )}
           </Button>
         ) : (
-          <div className="fixed inset-x-0 top-0 h-12 bg-background border-b border-sidebar-border z-50 flex items-center px-3.5 sm:px-4 md:px-5 gap-2 animate-in fade-in slide-in-from-top-1 duration-150 shadow-md">
+          <div className="fixed inset-x-0 top-7 h-12 bg-background border-b border-sidebar-border z-50 flex items-center px-3.5 sm:px-4 md:px-5 gap-2 animate-in fade-in slide-in-from-top-1 duration-150 shadow-md">
             <Search className="w-4 h-4 text-muted-foreground shrink-0 ml-1" />
             <Input
               ref={inputRef}
