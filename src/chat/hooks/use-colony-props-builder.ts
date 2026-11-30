@@ -266,6 +266,8 @@ export function buildChatPageProps(state: any): ChatPageContentProps {
       railMode,
       homeView,
       friends: friends.allFriends,
+      pendingFriendsCount: friends.friendRequests?.length || 0,
+      messageRequestsCount: messageRequests.filter((r: any) => !r.isSpam).length,
       activeChannelId,
       setUnreadCounts,
       setActiveColonyId,
@@ -291,6 +293,7 @@ export function buildChatPageProps(state: any): ChatPageContentProps {
     },
     channelsSidebarProps: {
       currentUser,
+      colonies,
       isHome,
       activeColony,
       channels,

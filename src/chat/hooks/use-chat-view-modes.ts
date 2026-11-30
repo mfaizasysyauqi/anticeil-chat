@@ -123,6 +123,14 @@ export function useChatViewModes({
     });
   }, [unreadNotifCount]);
 
+  useEffect(() => {
+    if (!activeChannel?.id) return;
+    setUnreadCounts((prev) => {
+      if (!prev[activeChannel.id]) return prev;
+      return { ...prev, [activeChannel.id]: 0 };
+    });
+  }, [activeChannel?.id]);
+
   const handleToggleRailMode = () => {
     setRailMode((prev) => {
       const next = prev === 'servers' ? 'friends' : 'servers';

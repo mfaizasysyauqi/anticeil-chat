@@ -2,7 +2,7 @@ import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { Camera, Smile, CheckCircle2, ImagePlus, Trash2, Loader2 } from 'lucide-react';
 import { uploadMediaToR2 } from '@/lib/upload';
 import { cn } from '@/lib/utils';
-import { getColonyInitials } from '@/features/colonies/components/colony-icon';
+import { ColonyCard } from '@/features/colonies/components/colony-card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -369,112 +369,27 @@ export function ProfileTab({
           </div>
         </div>
 
-        {/* RIGHT COLUMN: LIVE SERVER CARD PREVIEW (Discord Parity) */}
+        {/* RIGHT COLUMN: LIVE COLONY CARD PREVIEW */}
         <div className="w-full sm:w-80 shrink-0 sticky top-2">
-          <div className="rounded-2xl border border-border/80 bg-[#111214] shadow-2xl overflow-hidden">
-            {/* Top Banner with uploaded image or live gradient */}
-            <div
-              onClick={() => serverBannerFileInputRef.current?.click()}
-              className={cn(
-                'h-32 bg-gradient-to-r relative transition-all duration-300 overflow-hidden cursor-pointer group',
-                activeGradient.cls,
-              )}
-              title={t('Klik untuk mengunggah gambar banner')}
-            >
-              {bannerUrl && (
-                <>
-                  <img
-                    src={bannerUrl}
-                    alt="Colony banner"
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/30" />
-                </>
-              )}
-              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs font-semibold transition-opacity gap-1.5">
-                <ImagePlus className="w-4 h-4" />
-                <span>{bannerUrl ? t('Ganti Banner') : t('Unggah Banner')}</span>
-              </div>
-            </div>
-
-            {/* Content overlapping banner */}
-            <div className="px-4 pb-5">
-              <div
-                onClick={() => serverIconFileInputRef.current?.click()}
-                className="relative group w-16 h-16 rounded-[18px] border-4 border-[#111214] bg-[#2b2d31] flex items-center justify-center -mt-8 text-xl font-bold text-white shadow-lg overflow-hidden cursor-pointer"
-                title={t('Klik untuk mengganti foto colony')}
-              >
-                {serverSettingsEditIconUrl ? (
-                  <img
-                    src={serverSettingsEditIconUrl}
-                    alt="Colony icon"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span>
-                    {getColonyInitials(serverSettingsEditName || activeColony?.name)}
-                  </span>
-                )}
-                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white text-[9px] font-semibold transition-opacity">
-                  <Camera className="w-4 h-4 mb-0.5" />
-                  <span>{t('Ganti')}</span>
-                </div>
-              </div>
-
-              {/* Server Name & Badges */}
-              <div className="mt-2.5 flex items-center gap-1.5 flex-wrap">
-                <span className="text-base font-extrabold text-white leading-tight">
-                  {serverSettingsEditName || activeColony?.name || 'Server'}
-                </span>
-                <span
-                  className="size-4 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[10px] font-bold"
-                  title="Verified Colony"
-                >
-                  ✓
-                </span>
-              </div>
-
-              {/* Online status & members */}
-              <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
-                <span className="flex items-center gap-1">
-                  <span className="size-2 rounded-full bg-emerald-500 inline-block" />
-                  {onlineMembersCount} {t('Online')}
-                </span>
-                <span>•</span>
-                <span>
-                  {members.length > 0 ? members.length : 1} {t('Member')}
-                </span>
-              </div>
-
-              {/* Est. date */}
-              <div className="text-xs text-muted-foreground/80 mt-1">
-                Est. Oct 2026
-              </div>
-
-              {/* Traits Badges Preview */}
-              {traits.filter((tr) => tr && tr.trim()).length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-3">
-                  {traits
-                    .filter((tr) => tr && tr.trim())
-                    .map((tr, i) => (
-                      <span
-                        key={i}
-                        className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#1e1f22] border border-border/60 text-foreground"
-                      >
-                        #{tr.trim()}
-                      </span>
-                    ))}
-                </div>
-              )}
-
-              {/* Description Preview */}
-              {(serverSettingsEditDesc || activeColony?.description) && (
-                <p className="text-xs text-muted-foreground mt-3 line-clamp-3 leading-relaxed border-t border-border/40 pt-2">
-                  {serverSettingsEditDesc || activeColony?.description}
-                </p>
-              )}
-            </div>
-          </div>
+          {/* Live Actual ColonyCard Preview */}
+          <ColonyCard
+            colony={{
+              ...activeColony,
+              name: serverSettingsEditName || activeColony?.name || 'Colony',
+              description: serverSettingsEditDesc || activeColony?.description,
+              iconUrl: serverSettingsEditIconUrl || undefined,
+              bannerUrl: bannerUrl || undefined,
+              tags: traits.filter((tr) => tr && tr.trim()).map((tr) => tr.trim()),
+              onlineCount: onlineMembersCount,
+              membersCount: members.length > 0 ? members.length : 1,
+            }}
+            isJoined={true}
+            onOpen={() => serverBannerFileInputRef.current?.click()}
+            className="w-full"
+          />
+          <p className="text-[11px] text-muted-foreground mt-2 text-center">
+            {t('Pratinjau langsung sesuai tampilan card di halaman Colony')}
+          </p>
         </div>
       </div>
     </div>

@@ -49,6 +49,8 @@ export interface MiniRailProps {
   homeView?: string;
   isSidebarCollapsed?: boolean;
   onToggleCollapseSidebar?: () => void;
+  pendingFriendsCount?: number;
+  messageRequestsCount?: number;
 }
 
 export type ColonyRailProps = MiniRailProps;
@@ -134,6 +136,8 @@ export function MiniRail({
   homeView,
   isSidebarCollapsed,
   onToggleCollapseSidebar,
+  pendingFriendsCount = 0,
+  messageRequestsCount = 0,
 }: ColonyRailProps) {
   const { t } = useTranslation();
 
@@ -303,12 +307,20 @@ export function MiniRail({
     return list;
   }, [friends, dmChannels, members, unreadCounts, currentUser]);
 
-  // Logo Anticeil: ONLY notification count, not chat messages
-  const mainUnread = formatUnreadBadge(unreadCounts?.['anticeil'] ?? 0);
+  const pendingTotal = (Number(pendingFriendsCount) || 0) + (Number(messageRequestsCount) || 0);
+  const dmUnreadTotal = friendList.reduce((acc, f) => {
+    const val = f.unreadCount ?? 0;
+    const n = typeof val === 'string' ? parseInt(val, 10) || 0 : val;
+    return acc + n;
+  }, 0);
+  const anticeilBase = Number(unreadCounts?.['anticeil']) || 0;
 
-  // Switcher badges: total server chats vs total DM chats
+  // Logo Anticeil: total notifications + unread DMs + pending requests (Discord style)
+  const mainUnread = formatUnreadBadge(anticeilBase + dmUnreadTotal + pendingTotal);
+
+  // Switcher badges: total colony chats vs total DM chats + pending requests
   const serverModeBadge = sumServerUnread(unreadCounts, otherServers);
-  const friendModeBadge = sumFriendUnread(unreadCounts, friendList);
+  const friendModeBadge = formatUnreadBadge(dmUnreadTotal + pendingTotal);
 
   const isAiCurrentlyActive =
     Boolean(isAiActive) ||

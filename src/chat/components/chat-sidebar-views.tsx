@@ -21,6 +21,8 @@ export interface MiniRailWrapperProps {
   platformName?: string;
   railMode: 'servers' | 'friends';
   friends: any[];
+  pendingFriendsCount?: number;
+  messageRequestsCount?: number;
   activeChannelId: string;
   homeView?: any;
   setUnreadCounts: React.Dispatch<React.SetStateAction<Record<string, number | string>>>;
@@ -54,6 +56,8 @@ export const MiniRailWrapper: React.FC<MiniRailWrapperProps> = ({
   platformName,
   railMode,
   friends,
+  pendingFriendsCount = 0,
+  messageRequestsCount = 0,
   activeChannelId,
   setUnreadCounts,
   setActiveColonyId,
@@ -79,6 +83,8 @@ export const MiniRailWrapper: React.FC<MiniRailWrapperProps> = ({
       servers={colonies}
       activeServerId={activeColonyId}
       unreadCounts={unreadCounts}
+      pendingFriendsCount={pendingFriendsCount}
+      messageRequestsCount={messageRequestsCount}
       homeView={homeView}
       isSidebarCollapsed={isSidebarCollapsed}
       onToggleCollapseSidebar={onToggleCollapseSidebar}
@@ -169,6 +175,7 @@ export const ColonyRailWrapper = MiniRailWrapper;
 
 export interface ChannelsSidebarWrapperProps {
   currentUser: any;
+  colonies?: Colony[];
   isHome: boolean;
   activeColony: Colony | null;
   channels: ColonyChannel[];
@@ -223,6 +230,7 @@ export interface ChannelsSidebarWrapperProps {
 
 export const ChannelsSidebarWrapper: React.FC<ChannelsSidebarWrapperProps> = ({
   currentUser,
+  colonies = [],
   isHome,
   activeColony,
   channels,
@@ -291,6 +299,14 @@ export const ChannelsSidebarWrapper: React.FC<ChannelsSidebarWrapperProps> = ({
       setHomeView={setHomeView}
       messageRequestsCount={messageRequests.filter((r) => !r.isSpam).length}
       unreadNotificationsCount={unreadCounts?.['anticeil'] ?? unreadNotifCount}
+      unreadCounts={unreadCounts}
+      coloniesUnreadCount={(colonies || [])
+        .filter((c) => c.id !== 'anticeil')
+        .reduce((acc, c) => {
+          const val = unreadCounts?.[c.id] ?? (c as any).unreadCount ?? 0;
+          const n = typeof val === 'string' ? parseInt(val, 10) || 0 : val;
+          return acc + n;
+        }, 0)}
       setFriendsTab={friends.setFriendsTab}
       friendRequests={friends.friendRequests}
       dmChannels={dmChannels}

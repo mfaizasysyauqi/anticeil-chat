@@ -60,6 +60,8 @@ export interface ChannelsSidebarProps {
   userBottomDock?: React.ReactNode;
   selectedActivityAppId?: string | null;
   onToggleCollapseSidebar?: () => void;
+  unreadCounts?: Record<string, number | string>;
+  coloniesUnreadCount?: number;
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
   t: (key: string, params?: Record<string, any>) => string;
 }

@@ -52,6 +52,8 @@ export interface HomeChannelsSidebarProps {
   setHomeView?: (view: 'ai' | 'friends' | 'colonies' | 'servers' | 'message-requests' | 'notifications' | 'calendar' | 'assignments' | 'calls' | 'apps' | 'shop' | 'quests') => void;
   messageRequestsCount?: number | string;
   unreadNotificationsCount?: number | string;
+  unreadCounts?: Record<string, number | string>;
+  coloniesUnreadCount?: number;
   setFriendsTab: (tab: any) => void;
   friendRequests: any[];
   dmChannels: ColonyChannel[];
@@ -84,6 +86,8 @@ export function HomeChannelsSidebar({
   setHomeView,
   messageRequestsCount = 0,
   unreadNotificationsCount = 0,
+  unreadCounts,
+  coloniesUnreadCount = 0,
   setFriendsTab,
   friendRequests,
   dmChannels,
@@ -144,6 +148,7 @@ export function HomeChannelsSidebar({
   };
   const msgReqBadge = formatSidebarBadge(messageRequestsCount);
   const friendReqBadge = formatSidebarBadge(friendRequests?.length);
+  const coloniesBadge = formatSidebarBadge(coloniesUnreadCount);
   return (
     <>
       {/* Home Header: Search bar "Find or start a conversation" */}
@@ -227,6 +232,11 @@ export function HomeChannelsSidebar({
               )}
             />
             <span className="flex-1 font-medium">{t('Colony')}</span>
+            {coloniesBadge && (
+              <span className="min-w-[18px] h-[18px] px-1 bg-[#da373c] text-white text-[10px] font-black rounded-full flex items-center justify-center shrink-0 ml-auto leading-none shadow-xs">
+                {coloniesBadge}
+              </span>
+            )}
           </button>
 
           {/* 3. Kalender & Tugas Saya (Jadwal operasional & tugas lintas app) */}
@@ -660,6 +670,15 @@ export function HomeChannelsSidebar({
                         {activeCallCounts[dm.id]}
                       </span>
                     ) : null}
+                    {(() => {
+                      const dmUnread = formatSidebarBadge(unreadCounts?.[dm.id] ?? unreadCounts?.[`dm-${member?.id || otherUserId}`]);
+                      if (!dmUnread) return null;
+                      return (
+                        <span className="min-w-[18px] h-[18px] px-1 bg-[#da373c] text-white text-[10px] font-black rounded-full flex items-center justify-center shrink-0 leading-none shadow-xs">
+                          {dmUnread}
+                        </span>
+                      );
+                    })()}
                     {isGroup ? (
                       onCloseDM && (
                         <button
