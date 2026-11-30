@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import type { ColonyMember, ColonyChannel } from '@/chat/chat-types';
 import type { FriendMember, FriendRequest, FriendsTab } from '../types';
 import { friendsApi } from '../api/friends-api';
+import { clearFriendCache } from '@/chat/chat-defaults';
 
 export interface UseFriendsManagerOptions {
   displayMembers: ColonyMember[];
@@ -228,6 +229,10 @@ export function useFriendsManager({
 
   const handleDeleteFriend = async (friendId: string) => {
     setPersistedFriends((prev) => prev.filter((f) => f.id !== friendId));
+    clearFriendCache(friendId, currentUser?.id);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('anticeil_friend_removed', { detail: { friendId } }));
+    }
     try {
       await friendsApi.deleteFriend(friendId, currentUser?.id);
       toast.success(t('Teman dihapus.'));

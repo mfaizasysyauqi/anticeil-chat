@@ -448,8 +448,10 @@ export function useChatInitLoader({
         const next = prev.filter(
           (c) =>
             !(
-              c.category === 'DIRECT MESSAGES' &&
-              (c.dmUserId === removedId || c.id === `dm-${removedId}` || c.id.includes(`-${removedId}-`) || c.id.endsWith(`-${removedId}`))
+              !c.isGroupDm &&
+              !c.id?.startsWith('gdm-') &&
+              (c.category === 'DIRECT MESSAGES' || c.isDirectMessage || c.id?.startsWith('dm-')) &&
+              (c.dmUserId === removedId || c.id === `dm-${removedId}` || c.id.includes(removedId))
             ),
         );
         if (next.length !== prev.length) {
@@ -457,6 +459,9 @@ export function useChatInitLoader({
         }
         return next;
       });
+      setActiveChannelId((curr) =>
+        curr && (curr === `dm-${removedId}` || curr.includes(removedId)) ? '' : curr,
+      );
     };
     window.addEventListener('anticeil_friends_updated', handleFriendsUpdated);
     window.addEventListener('anticeil_friend_removed', handleFriendRemoved);

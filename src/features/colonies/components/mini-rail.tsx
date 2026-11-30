@@ -280,6 +280,9 @@ export function MiniRail({
       const friendId = otherMember?.id || otherId || dm.id.replace('dm-', '');
       if (isSelfOrBot(friendId, resolvedName, otherMember?.isBot || otherMember?.role === 'bot')) continue;
       if (seenIds.has(friendId) || seenNames.has(lowerName)) continue;
+      const unreadCount = unreadCounts?.[dm.id] ?? 0;
+      const isKnownFriend = Array.isArray(friends) && friends.some((f) => f.id === friendId);
+      if (Array.isArray(friends) && !isKnownFriend && unreadCount === 0) continue;
       seenIds.add(friendId);
       seenNames.add(lowerName);
 
@@ -290,7 +293,7 @@ export function MiniRail({
         username: otherMember?.username || null,
         imageUrl: otherMember?.avatar || (otherMember as any)?.imageUrl || (dm as any).avatar || (dm as any).imageUrl || null,
         status: otherMember?.status || (dm as any).status || 'online',
-        unreadCount: unreadCounts?.[dm.id] ?? 0,
+        unreadCount,
       });
     }
 

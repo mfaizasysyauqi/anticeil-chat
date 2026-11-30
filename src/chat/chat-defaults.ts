@@ -103,11 +103,13 @@ export function loadStoredDmChannels(): ColonyChannel[] {
     if (!Array.isArray(parsed)) return [];
 
     const seenKeys = new Set<string>();
+    const closedIds = getClosedDmIds();
     const validDms: ColonyChannel[] = [];
 
     for (const c of parsed) {
       const name = (c?.name || '').toLowerCase().trim();
       const id = String(c?.id || '');
+      if (closedIds.has(id)) continue;
       const dmUserId = String(c?.dmUserId || '');
       if (
         !id.startsWith('dm-') ||
@@ -214,8 +216,7 @@ export function clearFriendCache(friendId: string, currentUserId?: string): void
       const match =
         c.dmUserId === friendId ||
         targetDmIds.has(c.id) ||
-        c.id.includes(`-${friendId}-`) ||
-        c.id.endsWith(`-${friendId}`);
+        c.id.includes(friendId);
       if (match) removedIds.push(c.id);
       return !match;
     });
