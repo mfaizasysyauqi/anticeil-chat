@@ -17,6 +17,7 @@ import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
+import { ITEM_TYPE_OPTIONS } from '../data/shop-constants';
 import type { ShopItem } from '../api/shop-api';
 
 export interface ShopAddProductModalProps {
@@ -116,14 +117,10 @@ export function ShopAddProductModal({
               onChange={(val) => setNewProductForm({ ...newProductForm, category: val as any })}
               size="sm"
               contentClassName="z-[350]"
-              options={[
-                { value: 'avatar_decoration', label: t('Avatar Decorations') },
-                { value: 'nameplate', label: t('Nameplates') },
-                { value: 'profile_effect', label: t('Profile Effects') },
-                { value: 'profile_banner', label: t('Profile Banners') },
-                { value: 'animated_avatar', label: t('Animated Avatars') },
-                { value: 'bundle', label: t('Bundles') },
-              ]}
+              options={ITEM_TYPE_OPTIONS.map((opt) => ({
+                value: opt.id,
+                label: t(opt.label),
+              }))}
             />
 
             <div>
