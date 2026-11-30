@@ -14,6 +14,7 @@ import {
   UserPlus,
   UserMinus,
   ShieldBan,
+  Trash2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -403,6 +404,23 @@ export function DmUserProfileSidebar({
                   </TooltipTrigger>
                   <TooltipContent side="bottom" className="text-xs font-semibold">
                     {isBlocked ? t('Unblock') : t('Block')}
+                  </TooltipContent>
+                </Tooltip>
+
+                <Tooltip delayDuration={150}>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      onClick={() => window.dispatchEvent(new Event('anticeil_open_clear_dm_dialog'))}
+                      className="h-8 w-8 rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/30 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="text-xs font-semibold">
+                    {t('Hapus Riwayat DM')}
                   </TooltipContent>
                 </Tooltip>
               </>

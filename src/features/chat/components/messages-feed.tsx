@@ -437,6 +437,36 @@ export function MessagesFeed({
     }
   };
 
+  const [isClearDmDialogOpen, setIsClearDmDialogOpen] = React.useState(false);
+  const [isClearingDm, setIsClearingDm] = React.useState(false);
+
+  React.useEffect(() => {
+    const onOpenClear = () => setIsClearDmDialogOpen(true);
+    window.addEventListener('anticeil_open_clear_dm_dialog', onOpenClear);
+    return () => window.removeEventListener('anticeil_open_clear_dm_dialog', onOpenClear);
+  }, []);
+
+  const handleConfirmClearDmHistory = async () => {
+    if (!activeChannel?.id) return;
+    setIsClearingDm(true);
+    try {
+      const qs = dmFriend?.id ? `?peerId=${encodeURIComponent(dmFriend.id)}` : '';
+      const res: any = await api.delete(`/v1/colony/channels/${encodeURIComponent(activeChannel.id)}/messages${qs}`);
+      const candidateIds = Array.isArray(res?.clearedIds) && res.clearedIds.length > 0 ? res.clearedIds : [activeChannel.id];
+      window.dispatchEvent(
+        new CustomEvent('anticeil_dm_history_cleared', {
+          detail: { channelId: activeChannel.id, candidateIds },
+        }),
+      );
+      setIsClearDmDialogOpen(false);
+      toast.success(t('Riwayat DM berhasil dihapus.'));
+    } catch {
+      toast.error(t('Gagal menghapus riwayat DM'));
+    } finally {
+      setIsClearingDm(false);
+    }
+  };
+
   const handleToggleBlock = async () => {
     if (!dmFriend?.id) return;
     if (isBlocked) {
@@ -625,6 +655,17 @@ export function MessagesFeed({
                     className="font-semibold text-xs shadow-2xs cursor-pointer active:scale-95"
                   >
                     {isBlocked ? t('Unblock') : t('Block')}
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsClearDmDialogOpen(true)}
+                    className="font-semibold text-xs text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/30 gap-1.5 shadow-2xs cursor-pointer active:scale-95"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>{t('Hapus Riwayat DM')}</span>
                   </Button>
                 </div>
               </div>
@@ -844,6 +885,43 @@ export function MessagesFeed({
               className="text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-2xs"
             >
               {t('Tambahkan')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog Konfirmasi Hapus Riwayat DM */}
+      <Dialog open={isClearDmDialogOpen} onOpenChange={setIsClearDmDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-base font-bold flex items-center gap-2 text-destructive">
+              <Trash2 className="w-4 h-4" />
+              <span>{t('Hapus Riwayat DM')}</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground leading-relaxed pt-1">
+              {t('Seluruh riwayat pesan di percakapan ini akan dihapus permanen dari database dan cache lokal. Tindakan ini tidak dapat dibatalkan.')}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 pt-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={isClearingDm}
+              onClick={() => setIsClearDmDialogOpen(false)}
+              className="text-xs cursor-pointer"
+            >
+              {t('Batal')}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={isClearingDm}
+              onClick={handleConfirmClearDmHistory}
+              className="text-xs font-semibold cursor-pointer"
+            >
+              {isClearingDm ? t('Menghapus...') : t('Hapus Riwayat')}
             </Button>
           </DialogFooter>
         </DialogContent>

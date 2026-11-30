@@ -275,6 +275,37 @@ export function useColonySocket({
       }
     };
 
+    const clearDmKeysFromMessages = (keys: string[]) => {
+      if (!keys.length) return;
+      setMessagesMap((prev) => {
+        let changed = false;
+        const next = { ...prev };
+        for (const key of keys) {
+          if (key in next) {
+            delete next[key];
+            changed = true;
+          }
+        }
+        if (changed) {
+          try {
+            saveStoredMessages(next);
+          } catch {}
+          return next;
+        }
+        return prev;
+      });
+    };
+
+    const handleDmHistoryCleared = ({ channelId, candidateIds }: { channelId?: string; candidateIds?: string[] }) => {
+      const keys = Array.isArray(candidateIds) && candidateIds.length > 0 ? candidateIds : channelId ? [channelId] : [];
+      clearDmKeysFromMessages(keys);
+    };
+
+    const handleLocalDmHistoryCleared = (e: any) => {
+      const keys = Array.isArray(e?.detail?.candidateIds) ? e.detail.candidateIds : e?.detail?.channelId ? [e.detail.channelId] : [];
+      clearDmKeysFromMessages(keys);
+    };
+
     socket.on('COMMUNITY_CALL_STATE', handleCallState);
     socket.on('COMMUNITY_CHAT_MESSAGE', handleIncomingMessage);
     socket.on('COMMUNITY_MESSAGE_DELETED', handleMessageDeleted);
@@ -285,6 +316,10 @@ export function useColonySocket({
     socket.on('COMMUNITY_COLONY_DELETED', handleColonyDeleted);
     socket.on('COMMUNITY_COLONY_DISCOVER_UPDATED', handleDiscoverColonyUpdated);
     socket.on('COMMUNITY_FRIEND_REMOVED', handleFriendRemoved);
+    socket.on('COMMUNITY_DM_HISTORY_CLEARED', handleDmHistoryCleared);
+    if (typeof window !== 'undefined') {
+      window.addEventListener('anticeil_dm_history_cleared', handleLocalDmHistoryCleared);
+    }
 
     return () => {
       socket.off('COMMUNITY_CALL_STATE', handleCallState);
@@ -297,6 +332,10 @@ export function useColonySocket({
       socket.off('COMMUNITY_COLONY_DELETED', handleColonyDeleted);
       socket.off('COMMUNITY_COLONY_DISCOVER_UPDATED', handleDiscoverColonyUpdated);
       socket.off('COMMUNITY_FRIEND_REMOVED', handleFriendRemoved);
+      socket.off('COMMUNITY_DM_HISTORY_CLEARED', handleDmHistoryCleared);
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('anticeil_dm_history_cleared', handleLocalDmHistoryCleared);
+      }
     };
   }, [socket, activeChannelId, currentUser?.id, setMessagesMap, setChannels, setActiveChannelId, setActiveCallCounts, setColonies, activeColonyId, setActiveColonyId]);
 }
