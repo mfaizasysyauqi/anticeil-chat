@@ -27,6 +27,26 @@ import { api } from '@/lib/api';
 import type { ColonyMember, Colony } from '@/chat/chat-types';
 import dayjs from 'dayjs';
 
+function SidebarSectionCard({
+  title,
+  right,
+  children,
+}: {
+  title: string;
+  right?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="bg-card/40 border border-border/50 rounded-xl p-3 shadow-2xs space-y-2">
+      <div className="flex items-center justify-between text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+        <span>{title}</span>
+        {right}
+      </div>
+      {children}
+    </div>
+  );
+}
+
 export interface DmUserProfileSidebarProps {
   userId: string;
   member?: ColonyMember;
@@ -270,156 +290,177 @@ export function DmUserProfileSidebar({
 
       {/* Scrollable Profile Body */}
       <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
-        {/* Banner (Synced with Edit Profile Banner Color & Image) */}
+        {/* Clean Banner (No overlapping text clutter) */}
         <div
-          className="h-36 w-full bg-cover bg-center relative border-b border-sidebar-border shrink-0 flex flex-col justify-end overflow-hidden transition-colors"
+          className="h-24 w-full bg-cover bg-center relative border-b border-sidebar-border shrink-0 overflow-hidden transition-colors"
           style={{
-            backgroundColor: profileData?.bannerUrl ? undefined : (profileData?.bannerColor || '#5c4d44'),
+            backgroundColor: profileData?.bannerUrl ? undefined : (profileData?.bannerColor || 'var(--card)'),
             backgroundImage: profileData?.bannerUrl ? `url(${profileData.bannerUrl})` : undefined,
           }}
         >
-          {/* Theme Gradient Overlay (TikTok style fade-to-bottom) */}
-          <div className="absolute inset-0 bg-gradient-to-t from-sidebar via-sidebar/70 via-40% to-transparent pointer-events-none z-10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-sidebar/80 via-transparent to-transparent pointer-events-none" />
 
           {/* Top-Right: Role Badge */}
-          <div className="absolute top-2.5 right-2.5 z-20">
+          <div className="absolute top-2.5 right-2.5 z-10">
             {role === 'owner' || role === 'admin' ? (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sidebar-primary/20 border border-sidebar-primary/40 text-sidebar-primary flex items-center gap-1 backdrop-blur-xs shadow-xs">
                 <ShieldCheck className="w-3 h-3" />
                 {role === 'owner' ? t('Pemilik') : t('Admin')}
               </span>
             ) : (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 border border-white/15 text-white/90 flex items-center gap-1 backdrop-blur-xs shadow-xs">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/40 border border-white/15 text-white/90 flex items-center gap-1 backdrop-blur-xs shadow-xs">
                 <Sparkles className="w-3 h-3 text-sidebar-primary" />
                 {t('Anggota')}
               </span>
             )}
           </div>
-
-          {/* Content Over Banner: Name & Username on Left, Avatar on Right */}
-          <div className="relative z-20 px-4 pb-3 flex items-end justify-between gap-3">
-            {/* Left: Name and Username */}
-            <div className="min-w-0 flex-1 drop-shadow-md">
-              <DisplayNameText
-                as="h2"
-                name={displayName}
-                userId={userId}
-                displayNameStyle={profileData?.displayNameStyle || (dbUser as any)?.displayNameStyle || (member as any)?.displayNameStyle}
-                className="text-lg font-black text-white leading-tight truncate tracking-tight drop-shadow-sm"
-              />
-              <div className="flex items-center gap-1.5 text-xs text-white/80 font-mono mt-0.5 truncate">
-                <span>@{username}</span>
-                <button
-                  type="button"
-                  onClick={handleCopyUsername}
-                  className="text-white/70 hover:text-white transition-colors p-0.5 rounded cursor-pointer"
-                  title={t('Salin Username')}
-                >
-                  {isCopiedUsername ? (
-                    <Check className="w-3 h-3 text-emerald-400" />
-                  ) : (
-                    <Copy className="w-3 h-3" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Right: Avatar on the right */}
-            <div className="relative rounded-full ring-4 ring-sidebar bg-sidebar shrink-0 shadow-xl">
-              <CommunityAvatar
-                name={displayName}
-                imageUrl={profileData?.avatarUrl || avatarUrl}
-                size={68}
-                showStatus
-                status={status === 'offline' ? 'offline' : 'online'}
-              />
-            </div>
-          </div>
         </div>
 
-        {/* Action Buttons below Banner */}
-        {(onStartCall || !isSelfUser) && (
-          <div className="px-4 pt-3 space-y-2">
+        {/* Overlapping Avatar + Compact Action Icons */}
+        <div className="px-4 flex items-end justify-between gap-2 -mt-9 relative z-20">
+          <div className="relative rounded-full ring-4 ring-sidebar bg-sidebar shrink-0 shadow-xl">
+            <CommunityAvatar
+              name={displayName}
+              imageUrl={profileData?.avatarUrl || avatarUrl}
+              size={72}
+              showStatus
+              status={status === 'offline' ? 'offline' : 'online'}
+            />
+          </div>
+
+          <div className="flex items-center gap-1.5 pb-1">
             {onStartCall && (
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onStartCall('voice')}
-                  className="flex-1 h-8 rounded-lg bg-sidebar-accent/60 hover:bg-sidebar-accent text-foreground text-xs gap-1.5 cursor-pointer"
-                >
-                  <Phone className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>{t('Panggilan Suara')}</span>
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onStartCall('video')}
-                  className="flex-1 h-8 rounded-lg bg-sidebar-accent/60 hover:bg-sidebar-accent text-foreground text-xs gap-1.5 cursor-pointer"
-                >
-                  <Video className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>{t('Panggilan Video')}</span>
-                </Button>
-              </div>
+              <>
+                <Tooltip delayDuration={150}>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => onStartCall('voice')}
+                      className="h-8 w-8 rounded-lg bg-sidebar-accent/70 hover:bg-sidebar-accent cursor-pointer"
+                    >
+                      <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="text-xs font-semibold">
+                    {t('Panggilan Suara')}
+                  </TooltipContent>
+                </Tooltip>
+
+                <Tooltip delayDuration={150}>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => onStartCall('video')}
+                      className="h-8 w-8 rounded-lg bg-sidebar-accent/70 hover:bg-sidebar-accent cursor-pointer"
+                    >
+                      <Video className="w-3.5 h-3.5 text-cyan-400" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="text-xs font-semibold">
+                    {t('Panggilan Video')}
+                  </TooltipContent>
+                </Tooltip>
+              </>
             )}
 
             {!isSelfUser && (
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant={isFriend ? 'secondary' : 'default'}
-                  size="sm"
-                  disabled={!isFriend && localPendingSent}
-                  onClick={handleToggleFriend}
-                  className="flex-1 h-8 rounded-lg text-xs font-semibold gap-1.5 cursor-pointer"
-                >
-                  {isFriend ? (
-                    <>
-                      <UserMinus className="w-3.5 h-3.5" />
-                      <span>{t('Remove Friend')}</span>
-                    </>
-                  ) : (
-                    <>
-                      <UserPlus className="w-3.5 h-3.5" />
-                      <span>{localPendingSent ? t('Menunggu') : t('Add Friend')}</span>
-                    </>
-                  )}
-                </Button>
-                <Button
-                  type="button"
-                  variant={isBlocked ? 'destructive' : 'outline'}
-                  size="sm"
-                  onClick={handleToggleBlock}
-                  className="flex-1 h-8 rounded-lg text-xs font-semibold gap-1.5 cursor-pointer"
-                >
-                  <ShieldBan className="w-3.5 h-3.5" />
-                  <span>{isBlocked ? t('Unblock') : t('Block')}</span>
-                </Button>
-              </div>
+              <>
+                <Tooltip delayDuration={150}>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant={isFriend ? 'secondary' : 'default'}
+                      size="icon"
+                      disabled={!isFriend && localPendingSent}
+                      onClick={handleToggleFriend}
+                      className="h-8 w-8 rounded-lg cursor-pointer"
+                    >
+                      {isFriend ? (
+                        <UserMinus className="w-3.5 h-3.5" />
+                      ) : (
+                        <UserPlus className="w-3.5 h-3.5" />
+                      )}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="text-xs font-semibold">
+                    {isFriend ? t('Remove Friend') : localPendingSent ? t('Menunggu') : t('Add Friend')}
+                  </TooltipContent>
+                </Tooltip>
+
+                <Tooltip delayDuration={150}>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant={isBlocked ? 'destructive' : 'outline'}
+                      size="icon"
+                      onClick={handleToggleBlock}
+                      className="h-8 w-8 rounded-lg cursor-pointer"
+                    >
+                      <ShieldBan className="w-3.5 h-3.5" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="text-xs font-semibold">
+                    {isBlocked ? t('Unblock') : t('Block')}
+                  </TooltipContent>
+                </Tooltip>
+              </>
             )}
           </div>
-        )}
+        </div>
 
-        {/* Custom Status / Activity */}
-        {(member?.customStatus || member?.activity) && (
+        {/* Full-Width Name, Username, Pronouns & Status */}
+        <div className="px-4 pt-2.5 space-y-1">
+          <div className="flex items-baseline gap-1.5 flex-wrap">
+            <DisplayNameText
+              as="h2"
+              name={displayName}
+              userId={userId}
+              displayNameStyle={profileData?.displayNameStyle || (dbUser as any)?.displayNameStyle || (member as any)?.displayNameStyle}
+              className="text-base font-black text-foreground leading-snug tracking-tight break-words"
+            />
+            {profileData?.pronouns && (
+              <span className="text-[11px] text-muted-foreground font-medium">
+                • {profileData.pronouns}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
+            <span className="truncate">@{username}</span>
+            <button
+              type="button"
+              onClick={handleCopyUsername}
+              className="text-muted-foreground/70 hover:text-foreground transition-colors p-0.5 rounded cursor-pointer shrink-0"
+              title={t('Salin Username')}
+            >
+              {isCopiedUsername ? (
+                <Check className="w-3 h-3 text-emerald-400" />
+              ) : (
+                <Copy className="w-3 h-3" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Custom Status / Status Thought */}
+        {(profileData?.statusThought || member?.customStatus || member?.activity) && (
           <div className="px-4 pt-2.5">
             <div className="bg-card/40 border border-border/50 rounded-xl px-3 py-2 text-xs text-foreground/85 flex items-center gap-2 shadow-2xs">
-              <span className="text-sm">💬</span>
+              <span className="text-sm shrink-0">💬</span>
               <span className="truncate italic">
-                {member.customStatus || member.activity}
+                {profileData?.statusThought || member?.customStatus || member?.activity}
               </span>
             </div>
           </div>
         )}
 
-        <div className="px-4 pt-3 pb-4 space-y-3.5">
+        <div className="px-4 pt-3 pb-4 space-y-3">
           {/* Card: Tentang Saya (About Me) */}
-          <div className="bg-card/40 border border-border/50 rounded-xl p-3 shadow-2xs space-y-2">
-            <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-              {t('Tentang Saya')}
-            </div>
-            <p className="text-xs text-foreground/90 leading-relaxed">
-              {member?.bio || t('Anggota komunitas Anticeil')}
+          <SidebarSectionCard title={t('Tentang Saya')}>
+            <p className="text-xs text-foreground/90 leading-relaxed whitespace-pre-wrap break-words">
+              {profileData?.bio || member?.bio || t('Belum ada bio yang ditulis.')}
             </p>
 
             {email && (
@@ -439,30 +480,22 @@ export function DmUserProfileSidebar({
                   : t('Anggota Komunitas')}
               </span>
             </div>
-          </div>
+          </SidebarSectionCard>
 
           {/* Card: Anggota Sejak (Member Since) */}
-          <div className="bg-card/40 border border-border/50 rounded-xl p-3 shadow-2xs space-y-1.5">
-            <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-              {t('Anggota Sejak')}
-            </div>
+          <SidebarSectionCard title={t('Anggota Sejak')}>
             <div className="flex items-center gap-2 text-xs text-foreground/90">
               <Calendar className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
               <span>
-                {createdAt
-                  ? dayjs(createdAt).format('D MMMM YYYY')
-                  : dayjs().format('D MMMM YYYY')}
+                {profileData?.createdAt || createdAt
+                  ? dayjs(profileData?.createdAt || createdAt).format('D MMMM YYYY')
+                  : '-'}
               </span>
             </div>
-          </div>
+          </SidebarSectionCard>
 
-          {/* Card: Server Bersama (Mutual Servers) */}
-          <div className="bg-card/40 border border-border/50 rounded-xl p-3 shadow-2xs space-y-2">
-            <div className="flex items-center justify-between text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-              <span>{t('Colony Bersama')}</span>
-              <span>{mutualHubs.length}</span>
-            </div>
-
+          {/* Card: Colony Bersama (Mutual Colonies) */}
+          <SidebarSectionCard title={t('Colony Bersama')} right={<span>{mutualHubs.length}</span>}>
             {mutualHubs.length === 0 ? (
               <div className="py-2 text-center text-xs text-muted-foreground/60">
                 {t('Belum ada colony bersama')}
@@ -476,8 +509,12 @@ export function DmUserProfileSidebar({
                     onClick={() => onSelectColony?.(hub.id)}
                     className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-left hover:bg-sidebar-accent transition-colors group cursor-pointer"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-sidebar-primary/20 text-sidebar-primary flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-sidebar-primary group-hover:text-sidebar-primary-foreground transition-colors">
-                      {hub.initials || hub.name.slice(0, 2).toUpperCase()}
+                    <div className="w-7 h-7 rounded-lg bg-sidebar-primary/20 text-sidebar-primary flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden group-hover:bg-sidebar-primary group-hover:text-sidebar-primary-foreground transition-colors">
+                      {hub.iconUrl ? (
+                        <img src={hub.iconUrl} alt={hub.name} className="w-full h-full object-cover" />
+                      ) : (
+                        hub.initials || hub.name.slice(0, 2).toUpperCase()
+                      )}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-xs font-semibold text-foreground truncate">
@@ -491,13 +528,10 @@ export function DmUserProfileSidebar({
                 ))}
               </div>
             )}
-          </div>
+          </SidebarSectionCard>
 
           {/* Card: Catatan Pribadi (Private Note) */}
-          <div className="bg-card/40 border border-border/50 rounded-xl p-3 shadow-2xs space-y-1.5">
-            <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-              {t('Catatan Pribadi')}
-            </div>
+          <SidebarSectionCard title={t('Catatan Pribadi')}>
             <textarea
               value={userNote}
               onChange={(e) => handleSaveNote(e.target.value)}
@@ -508,7 +542,7 @@ export function DmUserProfileSidebar({
             <p className="text-[10px] text-muted-foreground/60">
               {t('Hanya Anda yang dapat melihat catatan ini.')}
             </p>
-          </div>
+          </SidebarSectionCard>
 
           {/* Card: Aksi Cepat */}
           <div className="pt-1">
