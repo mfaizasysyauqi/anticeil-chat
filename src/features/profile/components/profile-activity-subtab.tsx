@@ -92,7 +92,7 @@ export function ProfileActivitySubtab({
                     className="w-6 h-6 object-contain rounded"
                   />
                 ) : resolvedActivity.type === 'connection' ||
-                  ['github', 'bluesky'].includes(
+                  ['github'].includes(
                     (resolvedActivity.icon || '').toLowerCase()
                   ) ? (
                   <PlatformLogo

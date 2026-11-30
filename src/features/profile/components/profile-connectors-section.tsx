@@ -25,7 +25,7 @@ export function ProfileConnectorsSection({
             {t('Konektor')}
           </span>
           <p className="text-[11px] text-muted-foreground">
-            {t('Hubungkan akun GitHub atau Bluesky Anda yang terverifikasi.')}
+            {t('Hubungkan akun GitHub Anda yang terverifikasi.')}
           </p>
         </div>
         <Button

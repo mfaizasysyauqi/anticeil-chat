@@ -18,15 +18,6 @@ export const availablePlatforms: ConnectedPlatformItem[] = [
     placeholder: 'Username GitHub (mis. torvalds)',
     description: 'Verifikasi profil & repositori GitHub publik secara real-time.',
   },
-  {
-    id: 'bluesky',
-    name: 'Bluesky',
-    icon: '🦋',
-    bg: 'bg-[#1185fe]',
-    text: 'text-white',
-    placeholder: 'Handle Bluesky (mis. alice.bsky.social)',
-    description: 'Verifikasi profil Bluesky via AT Protocol API.',
-  },
 ];
 
 export interface UserConnection {
