@@ -114,17 +114,8 @@ export function FriendsHeader({
           </button>
         </div>
 
-      {/* Right Top Header Actions & FAR RIGHT Action Button (+) */}
+      {/* Right Top Header Actions & Search Bar (Far Right) */}
       <div className="flex items-center gap-1.5 shrink-0">
-        {onSearchChange && (
-          <ResponsiveSearchBar
-            value={searchQuery}
-            onChange={onSearchChange}
-            placeholder={t('Cari teman...')}
-            inputWidth="w-36 sm:w-44 md:w-48"
-          />
-        )}
-
         {/* Start new DM */}
         <Tooltip delayDuration={150}>
           <TooltipTrigger asChild>
@@ -137,7 +128,7 @@ export function FriendsHeader({
           </TooltipContent>
         </Tooltip>
 
-        {/* Primary Theme Action Button: Tambah Teman placed at FAR RIGHT */}
+        {/* Primary Theme Action Button: Tambah Teman */}
         <TopBarActionButton
           onClick={onOpenAddFriendDialog}
           icon={<Plus className="w-3.5 h-3.5 stroke-[2.5]" />}
@@ -146,6 +137,15 @@ export function FriendsHeader({
           iconOnlyTablet={true}
           title={t('Tambah Teman')}
         />
+
+        {onSearchChange && (
+          <ResponsiveSearchBar
+            value={searchQuery}
+            onChange={onSearchChange}
+            placeholder={t('Cari teman...')}
+            inputWidth="w-36 sm:w-44 md:w-48"
+          />
+        )}
       </div>
     </div>
   );

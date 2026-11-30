@@ -82,17 +82,8 @@ export function QuestsHeader({
         </TopBarTabButton>
       </div>
 
-      {/* Right: Search Bar & F2P Dew Balance Chip (No Shop Button) */}
+      {/* Right: F2P Dew Balance Chip & Search Bar (Far Right) */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        {onSearchChange !== undefined && (
-          <ResponsiveSearchBar
-            value={searchQuery || ''}
-            onChange={onSearchChange}
-            placeholder={t('Cari quest...')}
-            inputWidth="w-24 sm:w-36 md:w-44"
-          />
-        )}
-
         <div
           className="h-7 px-2 sm:px-2.5 rounded-[4px] bg-muted/40 border border-border/60 flex items-center gap-1 sm:gap-1.5 text-xs font-bold text-cyan-400 select-none shrink-0"
           title={t('Dew adalah mata uang F2P eksklusif yang hanya bisa didapatkan dari Quest!')}
@@ -100,6 +91,15 @@ export function QuestsHeader({
           <span className="text-xs">💧</span>
           <span>{dewBalance.toLocaleString()}</span>
         </div>
+
+        {onSearchChange !== undefined && (
+          <ResponsiveSearchBar
+            value={searchQuery || ''}
+            onChange={onSearchChange}
+            placeholder={t('Cari quest...')}
+            inputWidth="w-36 sm:w-44 md:w-48"
+          />
+        )}
       </div>
     </div>
   );

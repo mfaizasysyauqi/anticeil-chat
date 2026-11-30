@@ -408,21 +408,8 @@ export function ColoniesView({
             </button>
           </div>
 
-        {/* Right side: Responsive Search Bar & FAR RIGHT Action Button (+) */}
+        {/* Right side: Join Code, Buat Colony, & Search Bar (Far Right) */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <ResponsiveSearchBar
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder={
-              activeTab === 'joined'
-                ? 'Cari colony saya...'
-                : activeTab === 'pending'
-                ? 'Cari undangan...'
-                : 'Cari komunitas...'
-            }
-            inputWidth="w-36 sm:w-44 md:w-48"
-          />
-
           <Popover>
             <PopoverTrigger asChild>
               <TopBarIconButton
@@ -465,7 +452,7 @@ export function ColoniesView({
             </PopoverContent>
           </Popover>
 
-          {/* Primary Theme Action Button: Buat Colony placed at FAR RIGHT */}
+          {/* Primary Theme Action Button: Buat Colony */}
           <TopBarActionButton
             onClick={handleOpenCreateColony}
             icon={<Plus className="w-3.5 h-3.5 stroke-[2.5]" />}
@@ -473,6 +460,19 @@ export function ColoniesView({
             iconOnlyTablet={true}
             title={t('Buat Colony')}
             aria-label={t('Buat Colony')}
+          />
+
+          <ResponsiveSearchBar
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder={
+              activeTab === 'joined'
+                ? 'Cari colony saya...'
+                : activeTab === 'pending'
+                ? 'Cari undangan...'
+                : 'Cari komunitas...'
+            }
+            inputWidth="w-36 sm:w-44 md:w-48"
           />
         </div>
       </div>

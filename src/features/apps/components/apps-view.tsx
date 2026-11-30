@@ -851,7 +851,7 @@ export function AppsView({
             value={searchQuery}
             onChange={setSearchQuery}
             placeholder={t('Cari aktivitas...')}
-            inputWidth="w-32 sm:w-44 md:w-48"
+            inputWidth="w-36 sm:w-44 md:w-48"
           />
         </div>
       </div>

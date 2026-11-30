@@ -198,7 +198,7 @@ export function CallsView({
               setCurrentPage(1);
             }}
             placeholder="Cari riwayat..."
-            inputWidth="w-28 sm:w-40 md:w-48"
+            inputWidth="w-36 sm:w-44 md:w-48"
           />
         </div>
       </div>

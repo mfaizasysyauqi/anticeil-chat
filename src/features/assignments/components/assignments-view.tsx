@@ -221,15 +221,8 @@ export function AssignmentsView({
             })}
           </div>
 
-        {/* Search & Hub Filter (Search on Left, Colony Filter on Right) */}
+        {/* Colony Filter (Left) & Search Bar (Far Right) */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <ResponsiveSearchBar
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder="Cari tugas..."
-            inputWidth="w-32 sm:w-40 md:w-48"
-          />
-
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <TopBarIconButton
@@ -273,6 +266,13 @@ export function AssignmentsView({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+
+          <ResponsiveSearchBar
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Cari tugas..."
+            inputWidth="w-36 sm:w-44 md:w-48"
+          />
         </div>
       </div>
 

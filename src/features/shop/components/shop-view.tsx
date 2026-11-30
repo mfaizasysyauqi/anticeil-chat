@@ -591,15 +591,8 @@ export function ShopView({
           )}
         </div>
 
-        {/* Right side: Search, Wishlist, Currency Balance, TopBarActionButton */}
+        {/* Right side: Wishlist, Currency Balance, Search (Far Right) */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <ResponsiveSearchBar
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder={t('Cari di shop...')}
-            inputWidth="w-28 sm:w-40 md:w-48"
-          />
-
           {/* Wishlist Button */}
           <TopBarIconButton
             onClick={() => setIsWishlistDrawerOpen(true)}
@@ -657,6 +650,13 @@ export function ShopView({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+
+          <ResponsiveSearchBar
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder={t('Cari di shop...')}
+            inputWidth="w-36 sm:w-44 md:w-48"
+          />
         </div>
       </div>
 
