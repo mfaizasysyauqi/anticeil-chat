@@ -1,7 +1,15 @@
 import React from 'react';
-import { Users, Plus, ArrowRight, Loader2, Crown } from 'lucide-react';
+import { Users, Plus, ArrowRight, Loader2, Crown, Pin, Heart, BellOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { ChatItemContextMenu } from '@/components/ui/chat-item-context-menu';
+import {
+  DEFAULT_CHAT_PREFS,
+  isItemMuted,
+  type ChatPrefs,
+  type ChatPrefsAction,
+  type MuteDuration,
+} from '@/features/chat/api/chat-prefs-api';
 import { ColonyIcon } from './colony-icon';
 import type { Colony } from '@/chat/chat-types';
 import { cn } from '@/lib/utils';
@@ -10,8 +18,15 @@ import { useTranslation } from '@/core/i18n';
 export interface ColonyCardProps {
   colony: Colony;
   isJoined?: boolean;
+  isPinned?: boolean;
+  prefs?: ChatPrefs;
   onJoin?: (colony: Colony) => void;
   onOpen?: (colonyId: string) => void;
+  onPrefsAction?: (targetId: string, action: ChatPrefsAction, duration?: MuteDuration) => void;
+  onTogglePin?: (colonyId: string) => void;
+  onToggleListItem?: (listId: string, targetId: string) => void;
+  onOpenNewList?: (targetId: string) => void;
+  onLeaveColony?: (colony: Colony) => void;
   isJoining?: boolean;
   className?: string;
 }
@@ -19,12 +34,22 @@ export interface ColonyCardProps {
 export function ColonyCard({
   colony,
   isJoined = false,
+  isPinned = false,
+  prefs = DEFAULT_CHAT_PREFS,
   onJoin,
   onOpen,
+  onPrefsAction,
+  onTogglePin,
+  onToggleListItem,
+  onOpenNewList,
+  onLeaveColony,
   isJoining = false,
   className,
 }: ColonyCardProps) {
   const { t } = useTranslation();
+  const isMuted = Boolean(isItemMuted(prefs, colony.id));
+  const isFavourite = prefs.favouriteIds.includes(colony.id);
+  const isUnread = prefs.unreadIds.includes(colony.id);
 
   const handleCardClick = () => {
     if (isJoined && onOpen) {
@@ -79,6 +104,12 @@ export function ColonyCard({
                   <Crown className="w-2.5 h-2.5 fill-amber-400" />
                   ROYAL
                 </span>
+              )}
+              {isJoined && isPinned && <Pin className="w-3 h-3 text-primary shrink-0 rotate-45" />}
+              {isJoined && isFavourite && <Heart className="w-3 h-3 text-pink-500 fill-pink-500 shrink-0" />}
+              {isJoined && isMuted && <BellOff className="w-3 h-3 text-muted-foreground shrink-0" />}
+              {isJoined && isUnread && (
+                <span className="size-2 rounded-full bg-emerald-500 shrink-0" title={t('Belum dibaca')} />
               )}
             </div>
             <p
@@ -145,18 +176,34 @@ export function ColonyCard({
         </div>
 
         {isJoined ? (
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpen?.(colony.id);
-            }}
-            className="h-7 px-3 text-xs font-bold gap-1 cursor-pointer rounded-lg shadow-xs"
-          >
-            <span>{t('Buka Colony')}</span>
-            <ArrowRight className="w-3 h-3" />
-          </Button>
+          <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpen?.(colony.id);
+              }}
+              className="h-7 px-3 text-xs font-bold gap-1 cursor-pointer rounded-lg shadow-xs"
+            >
+              <span>{t('Buka Colony')}</span>
+              <ArrowRight className="w-3 h-3" />
+            </Button>
+            {onPrefsAction && (
+              <ChatItemContextMenu
+                targetId={colony.id}
+                kind="colony"
+                prefs={prefs}
+                isPinned={isPinned}
+                onAction={onPrefsAction}
+                onTogglePin={onTogglePin ? () => onTogglePin(colony.id) : undefined}
+                onToggleListItem={(listId, id) => onToggleListItem?.(listId, id)}
+                onOpenNewList={(id) => onOpenNewList?.(id)}
+                onRemoveOrExit={onLeaveColony ? () => onLeaveColony(colony) : undefined}
+                triggerClassName="size-7 rounded-lg bg-secondary/80 hover:bg-secondary"
+              />
+            )}
+          </div>
         ) : (
           <Button
             size="sm"

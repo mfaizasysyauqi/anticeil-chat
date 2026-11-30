@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/rail-folder-section';
 import { FriendItem } from './friend-item';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import type { ChatPrefs, ChatPrefsAction, MuteDuration } from '@/features/chat/api/chat-prefs-api';
 import type { FriendMember, FriendsTab } from '../types';
 
 interface FriendsListProps {
@@ -23,11 +24,16 @@ interface FriendsListProps {
   allFriends?: FriendMember[];
   currentUserId?: string;
   pinnedFriendIds?: string[];
+  prefs?: ChatPrefs;
   onStartDM: (member: FriendMember) => void;
   onSwitchToAddTab: () => void;
   onTogglePinFriend?: (friendId: string) => void;
   onDeleteFriend?: (friendId: string) => void;
   onBlockUser?: (member: FriendMember) => void;
+  onPrefsAction?: (targetId: string, action: ChatPrefsAction, duration?: MuteDuration) => void;
+  onToggleListItem?: (listId: string, targetId: string) => void;
+  onOpenNewList?: (targetId: string) => void;
+  onClearChat?: (member: FriendMember) => void;
 }
 
 export function FriendsList({
@@ -37,11 +43,16 @@ export function FriendsList({
   allFriends = [],
   currentUserId,
   pinnedFriendIds = [],
+  prefs,
   onStartDM,
   onSwitchToAddTab,
   onTogglePinFriend,
   onDeleteFriend,
   onBlockUser,
+  onPrefsAction,
+  onToggleListItem,
+  onOpenNewList,
+  onClearChat,
 }: FriendsListProps) {
   const { t } = useTranslation();
   const uid = currentUserId || 'guest';
@@ -107,10 +118,15 @@ export function FriendsList({
           key={member.id}
           member={member}
           isPinned={pinnedFriendIds.includes(member.id)}
+          prefs={prefs}
           onStartDM={handleOpenDm}
           onTogglePinFriend={onTogglePinFriend}
           onDeleteFriend={onDeleteFriend}
           onBlockUser={onBlockUser}
+          onPrefsAction={onPrefsAction}
+          onToggleListItem={onToggleListItem}
+          onOpenNewList={onOpenNewList}
+          onClearChat={onClearChat}
         />
       ))}
     </div>

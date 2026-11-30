@@ -1,28 +1,50 @@
 import React from 'react';
-import { MessageSquare, MoreVertical, UserMinus, ShieldBan, Pin, PinOff } from 'lucide-react';
+import { MessageSquare, Pin, BellOff, Heart } from 'lucide-react';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { ChatItemContextMenu } from '@/components/ui/chat-item-context-menu';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import {
+  DEFAULT_CHAT_PREFS,
+  isItemMuted,
+  type ChatPrefs,
+  type ChatPrefsAction,
+  type MuteDuration,
+} from '@/features/chat/api/chat-prefs-api';
 import { useTranslation } from '@/core/i18n';
 import type { FriendMember } from '../types';
 
 interface FriendItemProps {
   member: FriendMember;
   isPinned?: boolean;
+  prefs?: ChatPrefs;
   onStartDM: (member: FriendMember) => void;
   onTogglePinFriend?: (friendId: string) => void;
   onDeleteFriend?: (friendId: string) => void;
   onBlockUser?: (member: FriendMember) => void;
+  onPrefsAction?: (targetId: string, action: ChatPrefsAction, duration?: MuteDuration) => void;
+  onToggleListItem?: (listId: string, targetId: string) => void;
+  onOpenNewList?: (targetId: string) => void;
+  onClearChat?: (member: FriendMember) => void;
 }
 
-export function FriendItem({ member, isPinned, onStartDM, onTogglePinFriend, onDeleteFriend, onBlockUser }: FriendItemProps) {
+export function FriendItem({
+  member,
+  isPinned,
+  prefs = DEFAULT_CHAT_PREFS,
+  onStartDM,
+  onTogglePinFriend,
+  onDeleteFriend,
+  onBlockUser,
+  onPrefsAction,
+  onToggleListItem,
+  onOpenNewList,
+  onClearChat,
+}: FriendItemProps) {
   const { t } = useTranslation();
+  const isMuted = Boolean(isItemMuted(prefs, member.id));
+  const isFavourite = prefs.favouriteIds.includes(member.id);
+  const isUnread = prefs.unreadIds.includes(member.id);
 
   return (
     <div
@@ -48,6 +70,15 @@ export function FriendItem({ member, isPinned, onStartDM, onTogglePinFriend, onD
             {isPinned && (
               <Pin className="w-3 h-3 text-primary shrink-0 rotate-45" />
             )}
+            {isFavourite && (
+              <Heart className="w-3 h-3 text-pink-500 fill-pink-500 shrink-0" />
+            )}
+            {isMuted && (
+              <BellOff className="w-3 h-3 text-muted-foreground shrink-0" />
+            )}
+            {isUnread && (
+              <span className="size-2 rounded-full bg-emerald-500 shrink-0" title={t('Belum dibaca')} />
+            )}
           </div>
           <span className="text-xs text-muted-foreground truncate">
             {member.username
@@ -72,52 +103,19 @@ export function FriendItem({ member, isPinned, onStartDM, onTogglePinFriend, onD
           </TooltipContent>
         </Tooltip>
 
-        {(onTogglePinFriend || onDeleteFriend || onBlockUser) && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="size-9 rounded-full bg-[#111214] hover:bg-[#1e1f22] hover:text-foreground text-muted-foreground flex items-center justify-center transition-colors cursor-pointer"
-                title={t('Lainnya')}
-              >
-                <MoreVertical className="w-4 h-4" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44 bg-popover border-border z-[160]">
-              {onTogglePinFriend && (
-                <DropdownMenuItem
-                  onClick={() => onTogglePinFriend(member.id)}
-                  className="text-xs cursor-pointer gap-2 text-foreground"
-                >
-                  {isPinned ? (
-                    <PinOff className="w-3.5 h-3.5" />
-                  ) : (
-                    <Pin className="w-3.5 h-3.5" />
-                  )}
-                  <span>{isPinned ? t('Lepas Pin') : t('Pin Teman')}</span>
-                </DropdownMenuItem>
-              )}
-              {onDeleteFriend && (
-                <DropdownMenuItem
-                  onClick={() => onDeleteFriend(member.id)}
-                  className="text-xs cursor-pointer gap-2 text-foreground"
-                >
-                  <UserMinus className="w-3.5 h-3.5" />
-                  <span>{t('Remove Friend')}</span>
-                </DropdownMenuItem>
-              )}
-              {onBlockUser && (
-                <DropdownMenuItem
-                  onClick={() => onBlockUser(member)}
-                  className="text-xs cursor-pointer gap-2 text-destructive focus:text-destructive"
-                >
-                  <ShieldBan className="w-3.5 h-3.5" />
-                  <span>{t('Block')}</span>
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
+        <ChatItemContextMenu
+          targetId={member.id}
+          kind="friend"
+          prefs={prefs}
+          isPinned={isPinned}
+          onAction={(id, action, dur) => onPrefsAction?.(id, action, dur)}
+          onTogglePin={onTogglePinFriend ? () => onTogglePinFriend(member.id) : undefined}
+          onToggleListItem={(listId, id) => onToggleListItem?.(listId, id)}
+          onOpenNewList={(id) => onOpenNewList?.(id)}
+          onBlock={onBlockUser ? () => onBlockUser(member) : undefined}
+          onClearChat={onClearChat ? () => onClearChat(member) : undefined}
+          onRemoveOrExit={onDeleteFriend ? () => onDeleteFriend(member.id) : undefined}
+        />
       </div>
     </div>
   );

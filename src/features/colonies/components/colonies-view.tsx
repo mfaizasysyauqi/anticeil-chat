@@ -60,6 +60,9 @@ import { ColonyIcon, ColonyAvatar } from './colony-icon';
 import type { RailFolder } from './mini-rail';
 import { ColonyCard } from './colony-card';
 import { ColoniesExploreTab } from './colonies-explore-tab';
+import { ChatListFilterBar, type ChatListFilter } from '@/components/ui/chat-list-filter-bar';
+import { CreateChatListDialog } from '@/components/ui/create-chat-list-dialog';
+import { useChatPrefs } from '@/features/chat/api/chat-prefs-api';
 import { toast } from 'sonner';
 
 export interface ColoniesViewProps {
@@ -234,12 +237,52 @@ export function ColoniesView({
 
   // Exclude default home if desired or keep all
   const myColonies = colonyList.filter((s) => s.id !== 'anticeil');
+  const { prefs, performAction, createList, toggleListItem, deleteList } = useChatPrefs(currentUser?.id);
+  const [activeListFilter, setActiveListFilter] = useState<ChatListFilter>('all');
+  const [isNewListOpen, setIsNewListOpen] = useState(false);
+  const [newListInitialIds, setNewListInitialIds] = useState<string[]>([]);
 
-  const filteredMyColonies = myColonies.filter(
+  const baseFilteredMyColonies = myColonies.filter(
     (s) =>
       s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (s.description && s.description.toLowerCase().includes(searchQuery.toLowerCase()))
   );
+
+  const filteredMyColonies = useMemo(() => {
+    if (activeListFilter === 'unread') {
+      return baseFilteredMyColonies.filter((c) => prefs.unreadIds.includes(c.id));
+    }
+    if (activeListFilter === 'favourites') {
+      return baseFilteredMyColonies.filter((c) => prefs.favouriteIds.includes(c.id));
+    }
+    if (activeListFilter === 'archived') {
+      return baseFilteredMyColonies.filter((c) => prefs.archivedIds.includes(c.id));
+    }
+    if (activeListFilter !== 'all') {
+      const targetList = prefs.lists.find((l) => l.id === activeListFilter);
+      if (targetList) {
+        return baseFilteredMyColonies.filter((c) => targetList.itemIds.includes(c.id));
+      }
+    }
+    return baseFilteredMyColonies.filter((c) => !prefs.archivedIds.includes(c.id));
+  }, [baseFilteredMyColonies, activeListFilter, prefs]);
+
+  const colonyCountsByList = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const l of prefs.lists) {
+      map[l.id] = myColonies.filter((c) => l.itemIds.includes(c.id)).length;
+    }
+    return map;
+  }, [prefs.lists, myColonies]);
+
+  const handleLeaveColony = async (colony: Colony) => {
+    try {
+      await colonyApi.leaveColony(colony.id);
+      toast.success(t(`Berhasil keluar dari ${colony.name}.`));
+    } catch {
+      toast.error(t('Gagal keluar dari colony'));
+    }
+  };
 
   const filteredPendingInvites = colonyInvitations.filter(
     (inv) =>
@@ -477,6 +520,25 @@ export function ColoniesView({
         </div>
       </div>
 
+      {activeTab === 'joined' && currentUser && (
+        <div className={horizontalPadding}>
+          <ChatListFilterBar
+            activeFilter={activeListFilter}
+            onSelectFilter={setActiveListFilter}
+            unreadCount={myColonies.filter((c) => prefs.unreadIds.includes(c.id)).length}
+            favouritesCount={myColonies.filter((c) => prefs.favouriteIds.includes(c.id)).length}
+            archivedCount={myColonies.filter((c) => prefs.archivedIds.includes(c.id)).length}
+            lists={prefs.lists}
+            itemCountsByList={colonyCountsByList}
+            onDeleteList={deleteList}
+            onOpenNewList={() => {
+              setNewListInitialIds([]);
+              setIsNewListOpen(true);
+            }}
+          />
+        </div>
+      )}
+
       {/* ── Main Content Area ─────────────────────────────────────── */}
       <ScrollArea className="flex-1 min-h-0">
         <div className={cn(LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, LAYOUT_PAGE_SPACING.SECTION_SPACING, verticalPadding)}>
@@ -578,7 +640,19 @@ export function ColoniesView({
                                 key={srv.id}
                                 colony={srv}
                                 isJoined={true}
+                                isPinned={prefs.pinnedColonyIds.includes(srv.id)}
+                                prefs={prefs}
                                 onOpen={handleSelectColony}
+                                onPrefsAction={performAction}
+                                onTogglePin={(id) =>
+                                  performAction(id, prefs.pinnedColonyIds.includes(id) ? 'unpin_colony' : 'pin_colony')
+                                }
+                                onToggleListItem={toggleListItem}
+                                onOpenNewList={(id) => {
+                                  setNewListInitialIds(id ? [id] : []);
+                                  setIsNewListOpen(true);
+                                }}
+                                onLeaveColony={handleLeaveColony}
                               />
                             ))}
                           </div>
@@ -600,7 +674,19 @@ export function ColoniesView({
                             key={srv.id}
                             colony={srv}
                             isJoined={true}
+                            isPinned={prefs.pinnedColonyIds.includes(srv.id)}
+                            prefs={prefs}
                             onOpen={handleSelectColony}
+                            onPrefsAction={performAction}
+                            onTogglePin={(id) =>
+                              performAction(id, prefs.pinnedColonyIds.includes(id) ? 'unpin_colony' : 'pin_colony')
+                            }
+                            onToggleListItem={toggleListItem}
+                            onOpenNewList={(id) => {
+                              setNewListInitialIds(id ? [id] : []);
+                              setIsNewListOpen(true);
+                            }}
+                            onLeaveColony={handleLeaveColony}
                           />
                         ))}
                       </div>
@@ -721,6 +807,26 @@ export function ColoniesView({
         )}
         </div>
       </ScrollArea>
+
+      <CreateChatListDialog
+        open={isNewListOpen}
+        onOpenChange={setIsNewListOpen}
+        items={myColonies.map((c) => ({
+          id: c.id,
+          name: c.name,
+          subtitle: `${c.membersCount || 1} ${t('anggota')}`,
+          avatar: c.iconUrl,
+          kind: 'colony' as const,
+        }))}
+        initialSelectedIds={newListInitialIds}
+        onSave={async (name, selectedIds) => {
+          const created = await createList(name, selectedIds);
+          if (created) {
+            setActiveListFilter(created.id);
+            toast.success(t(`List "${created.name}" berhasil dibuat.`));
+          }
+        }}
+      />
     </div>
   );
 }

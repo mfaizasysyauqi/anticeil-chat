@@ -1,5 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ShieldBan } from 'lucide-react';
+import { toast } from 'sonner';
+import { ChatListFilterBar, type ChatListFilter } from '@/components/ui/chat-list-filter-bar';
+import { CreateChatListDialog } from '@/components/ui/create-chat-list-dialog';
+import { useChatPrefs } from '@/features/chat/api/chat-prefs-api';
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -77,12 +81,55 @@ export function FriendsView({
 }: FriendsViewProps) {
   const { t } = useTranslation();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const { prefs, performAction, createList, toggleListItem, deleteList } = useChatPrefs(currentUser?.id);
+  const [activeListFilter, setActiveListFilter] = useState<ChatListFilter>('all');
+  const [isNewListOpen, setIsNewListOpen] = useState(false);
+  const [newListInitialIds, setNewListInitialIds] = useState<string[]>([]);
 
   const safeOnlineFriends = !currentUser ? [] : onlineFriends;
   const safeAllFriends = !currentUser ? [] : allFriends;
-  const safeFilteredFriends = !currentUser ? [] : filteredFriends;
+  const baseFilteredFriends = !currentUser ? [] : filteredFriends;
   const safeBlockedUsers = !currentUser ? [] : blockedUsers;
   const safeFriendRequests = !currentUser ? [] : friendRequests;
+
+  const safeFilteredFriends = useMemo(() => {
+    if (activeListFilter === 'unread') {
+      return baseFilteredFriends.filter((f) => prefs.unreadIds.includes(f.id));
+    }
+    if (activeListFilter === 'favourites') {
+      return baseFilteredFriends.filter((f) => prefs.favouriteIds.includes(f.id));
+    }
+    if (activeListFilter === 'archived') {
+      return baseFilteredFriends.filter((f) => prefs.archivedIds.includes(f.id));
+    }
+    if (activeListFilter !== 'all') {
+      const targetList = prefs.lists.find((l) => l.id === activeListFilter);
+      if (targetList) {
+        return baseFilteredFriends.filter((f) => targetList.itemIds.includes(f.id));
+      }
+    }
+    return baseFilteredFriends.filter((f) => !prefs.archivedIds.includes(f.id));
+  }, [baseFilteredFriends, activeListFilter, prefs]);
+
+  const friendCountsByList = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const l of prefs.lists) {
+      map[l.id] = safeAllFriends.filter((f) => l.itemIds.includes(f.id)).length;
+    }
+    return map;
+  }, [prefs.lists, safeAllFriends]);
+
+  const handleClearFriendChat = (member: FriendMember) => {
+    try {
+      const raw = localStorage.getItem('anticeil_colony_messages_v3');
+      if (raw) {
+        const map = JSON.parse(raw);
+        delete map[`dm-${member.id}`];
+        localStorage.setItem('anticeil_colony_messages_v3', JSON.stringify(map));
+      }
+    } catch {}
+    toast.success(t(`Riwayat chat dengan ${member.name} dibersihkan.`));
+  };
 
   return (
     <div className="flex flex-col flex-1 h-full min-h-0 min-w-0 bg-background overflow-hidden">
@@ -111,6 +158,25 @@ export function FriendsView({
         onOpenSidebar={onOpenSidebar}
         horizontalPadding={horizontalPadding}
       />
+
+      {(friendsTab === 'online' || friendsTab === 'all') && currentUser && (
+        <div className={horizontalPadding}>
+          <ChatListFilterBar
+            activeFilter={activeListFilter}
+            onSelectFilter={setActiveListFilter}
+            unreadCount={safeAllFriends.filter((f) => prefs.unreadIds.includes(f.id)).length}
+            favouritesCount={safeAllFriends.filter((f) => prefs.favouriteIds.includes(f.id)).length}
+            archivedCount={safeAllFriends.filter((f) => prefs.archivedIds.includes(f.id)).length}
+            lists={prefs.lists}
+            itemCountsByList={friendCountsByList}
+            onDeleteList={deleteList}
+            onOpenNewList={() => {
+              setNewListInitialIds([]);
+              setIsNewListOpen(true);
+            }}
+          />
+        </div>
+      )}
 
       {/* Body Content */}
       <div className="flex flex-1 min-h-0 overflow-hidden bg-background">
@@ -187,10 +253,18 @@ export function FriendsView({
                 allFriends={safeAllFriends}
                 currentUserId={currentUser?.id}
                 pinnedFriendIds={pinnedFriendIds}
+                prefs={prefs}
                 onStartDM={onStartDM}
                 onTogglePinFriend={onTogglePinFriend}
                 onDeleteFriend={onDeleteFriend}
                 onBlockUser={onBlockUser}
+                onPrefsAction={performAction}
+                onToggleListItem={toggleListItem}
+                onOpenNewList={(targetId) => {
+                  setNewListInitialIds(targetId ? [targetId] : []);
+                  setIsNewListOpen(true);
+                }}
+                onClearChat={handleClearFriendChat}
                 onSwitchToAddTab={() => {
                   if (!currentUser && requireAuth) {
                     requireAuth(
@@ -228,6 +302,27 @@ export function FriendsView({
         allFriends={allFriends}
         friendRequests={friendRequests}
         members={members}
+      />
+
+      {/* Create New List Dialog */}
+      <CreateChatListDialog
+        open={isNewListOpen}
+        onOpenChange={setIsNewListOpen}
+        items={safeAllFriends.map((f) => ({
+          id: f.id,
+          name: f.name,
+          subtitle: f.username ? `@${f.username}` : t('Teman'),
+          avatar: f.avatar || f.imageUrl,
+          kind: 'friend' as const,
+        }))}
+        initialSelectedIds={newListInitialIds}
+        onSave={async (name, selectedIds) => {
+          const created = await createList(name, selectedIds);
+          if (created) {
+            setActiveListFilter(created.id);
+            toast.success(t(`List "${created.name}" berhasil dibuat.`));
+          }
+        }}
       />
     </div>
   );
