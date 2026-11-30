@@ -28,6 +28,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
+import { PlatformLogo } from '@/features/user-settings/components/platform-logo';
 import { ShareProfileDialog } from '@/features/profile/components/share-profile-dialog';
 import { AvatarDecorationRenderer, NameplateRenderer, NAMEPLATES_LIST } from '@/features/profile';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
@@ -549,8 +550,8 @@ export function ProfilePreviewCard({
                     key={conn.id || conn.platformId}
                     className="flex items-center gap-2 p-2 rounded-lg bg-secondary/80 border border-border/60"
                   >
-                    <div className="size-5 rounded-full bg-sidebar-primary/20 text-sidebar-primary flex items-center justify-center text-xs font-bold shadow-xs">
-                      {conn.icon || '🔗'}
+                    <div className="size-6 rounded-md bg-secondary border border-border/60 flex items-center justify-center shrink-0">
+                      <PlatformLogo platformId={conn.platformId || conn.icon || 'github'} className="w-3.5 h-3.5" />
                     </div>
                     <div className="flex flex-col min-w-0 flex-1">
                       <span className="text-xs font-semibold text-foreground truncate">
