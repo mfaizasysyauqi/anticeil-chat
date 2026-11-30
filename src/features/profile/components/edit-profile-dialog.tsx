@@ -96,10 +96,10 @@ export function EditProfileDialog({
             ? 'dark'
             : 'light')
         : appTheme;
-    if (resolved === 'light') return { primary: '#ffffff', accent: '#f4f4f5' };
-    if (resolved === 'midnight') return { primary: '#313338', accent: '#2b2d31' };
-    if (resolved === 'darker') return { primary: '#18191c', accent: '#1e1f22' };
-    return { primary: '#000000', accent: '#09090b' };
+    if (resolved === 'light') return { primary: '#ffffff', accent: '#ffffff' };
+    if (resolved === 'midnight') return { primary: '#313338', accent: '#313338' };
+    if (resolved === 'darker') return { primary: '#18191c', accent: '#18191c' };
+    return { primary: '#000000', accent: '#000000' };
   }, [appTheme]);
   const defaultAvatar = currentUser?.imageUrl || currentUser?.avatar || null;
   const [profileSubTab, setProfileSubTab] = useState<'board' | 'activity' | 'wishlist'>('board');

@@ -177,6 +177,9 @@ export function ProfilePreviewCard({
 
   const isCustomGradient =
     Boolean(profileTheme?.startsWith('custom:') || profileTheme?.startsWith('linear-gradient'));
+  const customPrimaryColor = profileTheme?.startsWith('custom:')
+    ? profileTheme.replace('custom:', '').split(',')[0]?.trim()
+    : null;
   const customCardStyle = isCustomGradient
     ? {
         background: profileTheme?.startsWith('custom:')
@@ -195,7 +198,7 @@ export function ProfilePreviewCard({
         <div
           className="h-36 sm:h-40 relative transition-colors bg-cover bg-center overflow-hidden flex flex-col justify-end"
           style={{
-            backgroundColor: profileBannerColor || '#1e1f22',
+            backgroundColor: profileBannerColor || 'var(--card)',
             backgroundImage: profileBannerUrl ? `url(${profileBannerUrl})` : undefined,
           }}
         >
@@ -208,8 +211,17 @@ export function ProfilePreviewCard({
             />
           )}
 
-          {/* Theme Gradient Overlay (TikTok style fade-to-bottom) */}
-          <div className="absolute inset-0 bg-gradient-to-t from-card via-card/70 via-40% to-transparent pointer-events-none z-10" />
+          {/* Theme Gradient Overlay (matches custom Profile Theme primary or active app theme card) */}
+          <div
+            className="absolute inset-0 bg-gradient-to-t from-card via-card/70 via-40% to-transparent pointer-events-none z-10"
+            style={
+              customPrimaryColor
+                ? {
+                    background: `linear-gradient(to top, ${customPrimaryColor} 0%, ${customPrimaryColor}b3 40%, transparent 100%)`,
+                  }
+                : undefined
+            }
+          />
 
           {/* Top-Right Tag: Tema Profil */}
           <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] text-white font-semibold border border-white/10 shadow-xs z-20">
