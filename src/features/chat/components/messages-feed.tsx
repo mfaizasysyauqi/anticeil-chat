@@ -612,7 +612,7 @@ export function MessagesFeed({
                             <img src={colony.iconUrl} alt={colony.name} className="w-full h-full object-cover" />
                           ) : (
                             <span className="text-[9px] font-bold text-foreground">
-                              {colony.initials || colony.name.slice(0, 2).toUpperCase()}
+                              {colony.initials || (colony.name || 'C').slice(0, 2).toUpperCase()}
                             </span>
                           )}
                         </div>

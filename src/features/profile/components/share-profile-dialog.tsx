@@ -258,7 +258,7 @@ export function ShareProfileDialog({
                             className="size-full object-cover"
                           />
                         ) : (
-                          dest.name.slice(0, 2).toUpperCase()
+                          (dest.name || 'U').slice(0, 2).toUpperCase()
                         )}
                       </div>
                     )}

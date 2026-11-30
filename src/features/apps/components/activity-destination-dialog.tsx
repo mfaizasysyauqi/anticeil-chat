@@ -318,7 +318,7 @@ export function ActivityDestinationDialog({
                               {hub.iconUrl ? (
                                 <img src={hub.iconUrl} alt={hub.name} className="w-full h-full rounded-md object-cover" />
                               ) : (
-                                (hub.initials || hub.name.slice(0, 2)).toUpperCase()
+                                (hub.initials || (hub.name || 'C').slice(0, 2)).toUpperCase()
                               )}
                             </div>
                             <span className="text-xs font-semibold truncate leading-tight flex-1">
@@ -443,7 +443,7 @@ export function ActivityDestinationDialog({
                           <Avatar className="w-7 h-7 shrink-0">
                             <AvatarImage src={member.avatar || undefined} />
                             <AvatarFallback className="text-[10px] font-bold bg-zinc-800 text-white">
-                              {member.name.slice(0, 2).toUpperCase()}
+                              {(member.name || 'U').slice(0, 2).toUpperCase()}
                             </AvatarFallback>
                           </Avatar>
                           <div className="truncate">

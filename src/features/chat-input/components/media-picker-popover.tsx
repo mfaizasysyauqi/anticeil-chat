@@ -269,9 +269,9 @@ export function MediaPickerPopover({
                 title={`Colony: ${activeColony.name}`}
               >
                 {activeColony.iconUrl ? (
-                  <img src={activeColony.iconUrl} alt={activeColony.name} className="w-full h-full object-cover" />
+                  <img src={activeColony.iconUrl} alt={activeColony.name || 'Colony'} className="w-full h-full object-cover" />
                 ) : (
-                  activeColony.name.slice(0, 2).toUpperCase()
+                  (activeColony.name || 'C').slice(0, 2).toUpperCase()
                 )}
               </div>
             )}

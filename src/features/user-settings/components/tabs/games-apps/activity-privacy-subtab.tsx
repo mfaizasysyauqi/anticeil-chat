@@ -78,7 +78,7 @@ export function ActivityPrivacySubtab({
         id: String(c.id),
         name: c.name,
         members: memberCount,
-        avatarFallback: c.initials || c.name.slice(0, 2).toUpperCase(),
+        avatarFallback: c.initials || (c.name || 'C').slice(0, 2).toUpperCase(),
         iconUrl: c.iconUrl,
         color: c.color,
         isPrimary: index < 5,

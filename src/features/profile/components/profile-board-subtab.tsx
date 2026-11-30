@@ -525,7 +525,7 @@ export function ProfileBoardSubtab({
                           className="size-full object-cover"
                         />
                       ) : (
-                        col.name.slice(0, 2).toUpperCase()
+                        (col.name || 'C').slice(0, 2).toUpperCase()
                       )}
                     </div>
                     <span className="text-xs font-semibold text-foreground truncate">

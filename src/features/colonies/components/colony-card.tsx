@@ -108,7 +108,7 @@ export function ColonyCard({
         {/* Tags row */}
         {colony.tags && colony.tags.length > 0 && (
           <div className="flex flex-wrap gap-1">
-            {colony.tags.slice(0, 3).map((tag, idx) => (
+            {(colony.tags || []).slice(0, 3).map((tag, idx) => (
               <span
                 key={idx}
                 className={cn(
