@@ -92,6 +92,77 @@ export function setClosedDmId(dmId: string, closed: boolean): void {
   } catch {}
 }
 
+function normalizeStoredDmChannels(
+  channels: any[],
+  respectClosedIds: boolean,
+): ColonyChannel[] {
+  const seenKeys = new Set<string>();
+  const closedIds = respectClosedIds ? getClosedDmIds() : new Set<string>();
+  const validDms: ColonyChannel[] = [];
+
+  for (const c of channels) {
+    const name = (c?.name || '').toLowerCase().trim();
+    const id = String(c?.id || '');
+    if (!id || closedIds.has(id)) continue;
+
+    const isGroup = Boolean(c?.isGroupDm || id.startsWith('gdm-'));
+    if (isGroup) {
+      if (
+        (c?.colonyId && c.colonyId !== 'anticeil') ||
+        c?.type === 'voice' ||
+        c?.type === 'forum' ||
+        c?.type === 'kanban'
+      ) {
+        continue;
+      }
+      const groupKey = `gdm-${id}`;
+      if (seenKeys.has(groupKey)) continue;
+      seenKeys.add(groupKey);
+      validDms.push({
+        ...c,
+        category: 'DIRECT MESSAGES',
+        colonyId: 'anticeil',
+        isDirectMessage: true,
+        isGroupDm: true,
+      });
+      continue;
+    }
+
+    const dmUserId = String(c?.dmUserId || '');
+    if (
+      !id.startsWith('dm-') ||
+      id === 'dm-u1' ||
+      dmUserId === 'u1' ||
+      (!dmUserId && (name === 'direct message' || name === 'pengguna')) ||
+      c?.category !== 'DIRECT MESSAGES' ||
+      (c?.colonyId && c.colonyId !== 'anticeil') ||
+      c?.type === 'voice' ||
+      c?.type === 'forum' ||
+      c?.type === 'kanban' ||
+      name === 'general voice' ||
+      name === 'general' ||
+      name === 'forum-diskusi' ||
+      name === 'pengguna anticeil'
+    ) {
+      continue;
+    }
+
+    const dedupKey = dmUserId ? `user-${dmUserId}` : `name-${name}`;
+    if (seenKeys.has(dedupKey) || seenKeys.has(`name-${name}`) || (dmUserId && seenKeys.has(`user-${dmUserId}`))) {
+      continue;
+    }
+    seenKeys.add(dedupKey);
+    seenKeys.add(`name-${name}`);
+    if (dmUserId) seenKeys.add(`user-${dmUserId}`);
+    if (c.description && typeof c.description === 'string') {
+      c.description = c.description.replace(/\s*\((?:Member|member)\)/gi, '').trim();
+    }
+    validDms.push(c);
+  }
+
+  return validDms;
+}
+
 export function loadStoredDmChannels(): ColonyChannel[] {
   try {
     if (typeof window === 'undefined') return [];
@@ -102,47 +173,7 @@ export function loadStoredDmChannels(): ColonyChannel[] {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
 
-    const seenKeys = new Set<string>();
-    const closedIds = getClosedDmIds();
-    const validDms: ColonyChannel[] = [];
-
-    for (const c of parsed) {
-      const name = (c?.name || '').toLowerCase().trim();
-      const id = String(c?.id || '');
-      if (closedIds.has(id)) continue;
-      const dmUserId = String(c?.dmUserId || '');
-      if (
-        !id.startsWith('dm-') ||
-        id === 'dm-u1' ||
-        dmUserId === 'u1' ||
-        (!dmUserId && (name === 'direct message' || name === 'pengguna')) ||
-        c?.category !== 'DIRECT MESSAGES' ||
-        (c?.colonyId && c.colonyId !== 'anticeil') ||
-        c?.type === 'voice' ||
-        c?.type === 'forum' ||
-        c?.type === 'kanban' ||
-        name === 'general voice' ||
-        name === 'general' ||
-        name === 'forum-diskusi' ||
-        name === 'pengguna anticeil'
-      ) {
-        continue;
-      }
-
-      // Deduplicate strictly by name or user id to prevent duplicate DM items
-      const dedupKey = dmUserId ? `user-${dmUserId}` : `name-${name}`;
-      if (seenKeys.has(dedupKey) || seenKeys.has(`name-${name}`) || (dmUserId && seenKeys.has(`user-${dmUserId}`))) {
-        continue;
-      }
-      seenKeys.add(dedupKey);
-      seenKeys.add(`name-${name}`);
-      if (dmUserId) seenKeys.add(`user-${dmUserId}`);
-      if (c.description && typeof c.description === 'string') {
-        c.description = c.description.replace(/\s*\((?:Member|member)\)/gi, '').trim();
-      }
-      validDms.push(c);
-    }
-
+    const validDms = normalizeStoredDmChannels(parsed, true);
     localStorage.setItem(STORAGE_KEY_DM_CHANNELS, JSON.stringify(validDms));
     return validDms;
   } catch {
@@ -158,41 +189,7 @@ export function saveStoredDmChannels(channels: ColonyChannel[]): void {
       localStorage.removeItem(STORAGE_KEY_DM_CHANNELS);
       return;
     }
-    const seenKeys = new Set<string>();
-    const dmsOnly: ColonyChannel[] = [];
-    for (const c of channels) {
-      const name = (c?.name || '').toLowerCase().trim();
-      const id = String(c?.id || '');
-      const dmUserId = String(c?.dmUserId || '');
-      if (
-        !id.startsWith('dm-') ||
-        id === 'dm-u1' ||
-        dmUserId === 'u1' ||
-        (!dmUserId && (name === 'direct message' || name === 'pengguna')) ||
-        c?.category !== 'DIRECT MESSAGES' ||
-        (c?.colonyId && c.colonyId !== 'anticeil') ||
-        c?.type === 'voice' ||
-        c?.type === 'forum' ||
-        c?.type === 'kanban' ||
-        name === 'general voice' ||
-        name === 'general' ||
-        name === 'forum-diskusi' ||
-        name === 'pengguna anticeil'
-      ) {
-        continue;
-      }
-      const dedupKey = dmUserId ? `user-${dmUserId}` : `name-${name}`;
-      if (seenKeys.has(dedupKey) || seenKeys.has(`name-${name}`) || (dmUserId && seenKeys.has(`user-${dmUserId}`))) {
-        continue;
-      }
-      seenKeys.add(dedupKey);
-      seenKeys.add(`name-${name}`);
-      if (dmUserId) seenKeys.add(`user-${dmUserId}`);
-      if (c.description && typeof c.description === 'string') {
-        c.description = c.description.replace(/\s*\((?:Member|member)\)/gi, '').trim();
-      }
-      dmsOnly.push(c);
-    }
+    const dmsOnly = normalizeStoredDmChannels(channels, false);
     localStorage.setItem(STORAGE_KEY_DM_CHANNELS, JSON.stringify(dmsOnly));
   } catch (err) {
     console.error('Failed to save DM channels to storage', err);
@@ -213,6 +210,7 @@ export function clearFriendCache(friendId: string, currentUserId?: string): void
     const storedDms = loadStoredDmChannels();
     const removedIds: string[] = [];
     const remainingDms = storedDms.filter((c) => {
+      if (c.isGroupDm || c.id.startsWith('gdm-')) return true;
       const match =
         c.dmUserId === friendId ||
         targetDmIds.has(c.id) ||
