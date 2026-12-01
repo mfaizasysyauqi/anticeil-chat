@@ -1,7 +1,6 @@
 import React from 'react';
-import { MessageSquare, Pin, BellOff, Heart } from 'lucide-react';
+import { Pin, BellOff, Heart } from 'lucide-react';
 import { CommunityAvatar } from '@/chat/chat-avatar';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { ChatItemContextMenu } from '@/components/ui/chat-item-context-menu';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import {
@@ -89,20 +88,6 @@ export function FriendItem({
       </div>
 
       <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-        <Tooltip delayDuration={150}>
-          <TooltipTrigger asChild>
-            <button
-              onClick={() => onStartDM(member)}
-              className="size-9 rounded-full bg-[#111214] hover:bg-[#1e1f22] hover:text-foreground text-muted-foreground flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <MessageSquare className="w-4 h-4" />
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="top" sideOffset={4} className="font-semibold text-xs">
-            {t('Pesan')}
-          </TooltipContent>
-        </Tooltip>
-
         <ChatItemContextMenu
           targetId={member.id}
           kind="friend"
