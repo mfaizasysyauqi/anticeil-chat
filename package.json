@@ -12,6 +12,7 @@
   "dependencies": {
     "@capacitor/android": "^8.6.3",
     "@capacitor/core": "^8.6.3",
+    "@capacitor/local-notifications": "^8.3.1",
     "@excalidraw/excalidraw": "^0.18.1",
     "@tauri-apps/api": "^2.12.5",
     "@types/qrcode": "^1.5.6",

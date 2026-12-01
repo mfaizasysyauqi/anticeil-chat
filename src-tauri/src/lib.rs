@@ -53,6 +53,22 @@ fn set_autostart_enabled(app: tauri::AppHandle, enabled: bool) -> Result<(), Str
   Ok(())
 }
 
+#[tauri::command]
+fn show_native_notification(
+  app: tauri::AppHandle,
+  title: String,
+  body: String,
+) -> Result<(), String> {
+  use tauri_plugin_notification::NotificationExt;
+  app
+    .notification()
+    .builder()
+    .title(title)
+    .body(body)
+    .show()
+    .map_err(|e| e.to_string())
+}
+
 const INIT_SCRIPT: &str = r#"
 (function() {
   function injectStyles() {
@@ -176,13 +192,15 @@ const INIT_SCRIPT: &str = r#"
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
+    .plugin(tauri_plugin_notification::init())
     .invoke_handler(tauri::generate_handler![
       minimize_window,
       toggle_maximize_window,
       close_window,
       start_drag_window,
       is_autostart_enabled,
-      set_autostart_enabled
+      set_autostart_enabled,
+      show_native_notification
     ])
     .setup(|app| {
       #[cfg(desktop)]

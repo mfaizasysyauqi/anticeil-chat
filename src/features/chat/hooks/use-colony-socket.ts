@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { type ColonyMessage, type ColonyChannel, type Colony, resolveChannelType } from '@/chat/chat-types';
 import { saveStoredChannels, saveStoredMessages, loadStoredMessages, saveStoredDmChannels, saveStoredColonies, setClosedDmId, clearFriendCache } from '@/chat/chat-defaults';
+import { showMessageNotification } from '@/lib/native-notifications';
 
 export interface UseColonySocketOptions {
   socket: any;
@@ -105,6 +106,34 @@ export function useColonySocket({
         try {
           saveStoredMessages(updated);
         } catch {}
+
+        const myId = currentUser?.id ? String(currentUser.id) : '';
+        if (!myId || String(newMsg.senderId) !== myId) {
+          const isDm = newMsg.channelId.startsWith('dm-');
+          const isGroupDm = newMsg.channelId.startsWith('gdm-');
+          const sender = newMsg.senderName || 'Pengguna';
+          const title = isDm
+            ? sender
+            : isGroupDm
+            ? `${sender} (Group DM)`
+            : `${sender} • Colony`;
+          const body =
+            newMsg.content?.trim() ||
+            (newMsg.attachments && newMsg.attachments.length > 0
+              ? 'Mengirim lampiran'
+              : 'Pesan baru');
+
+          queueMicrotask(() => {
+            void showMessageNotification({
+              messageId: newMsg.id,
+              channelId: newMsg.channelId,
+              activeChannelId,
+              title,
+              body,
+            });
+          });
+        }
+
         return updated;
       });
     };
