@@ -723,7 +723,7 @@ export function MiniRail({
                 onSelectFriend?.(f);
               }}
               className={cn(
-                'relative size-10 flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0 rounded-[14px]',
+                'relative size-10 flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0 rounded-full',
                 isTargetOfDrag
                   ? 'ring-2 ring-primary ring-offset-2 ring-offset-sidebar scale-105 shadow-md'
                   : isDmActive
@@ -738,7 +738,7 @@ export function MiniRail({
                 imageUrl={f.imageUrl || f.avatar}
                 size={40}
                 isActive={isDmActive}
-                className="rounded-[14px]"
+                className="rounded-full"
               />
 
               {/* Online Status Dot */}
@@ -1141,7 +1141,7 @@ export function MiniRail({
                               isFriendsMode ? (
                                 <div
                                   key={child.id}
-                                  className="w-full h-full rounded-[4px] bg-sidebar flex items-center justify-center overflow-hidden text-[8px] font-bold text-foreground"
+                                  className="w-full h-full rounded-full bg-sidebar flex items-center justify-center overflow-hidden text-[8px] font-bold text-foreground"
                                 >
                                   {child.imageUrl ? (
                                     <img src={child.imageUrl} alt={child.name} className="w-full h-full object-cover" />
