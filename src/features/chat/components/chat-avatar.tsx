@@ -75,7 +75,13 @@ export function ChatAvatar({
       className?.includes('rounded-lg')
     );
 
-  const roundedClass = isSquircle ? 'rounded-[14px]' : 'rounded-full';
+  const roundedClass = isSquircle
+    ? size <= 24
+      ? 'rounded-[6px]'
+      : size <= 32
+        ? 'rounded-[10px]'
+        : 'rounded-[14px]'
+    : 'rounded-full';
 
   const isLogoPlaceholder = Boolean(
     imageUrl &&

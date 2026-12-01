@@ -647,7 +647,7 @@ export function HomeChannelsSidebar({
                     )}
                   >
                     {isGroup ? (
-                      <div className="w-5 h-5 rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                      <div className="w-5 h-5 rounded-[6px] bg-primary/15 text-primary flex items-center justify-center shrink-0">
                         <Users className="w-3 h-3" />
                       </div>
                     ) : (
@@ -655,6 +655,7 @@ export function HomeChannelsSidebar({
                         name={member?.name || member?.username || dm.name || 'Pengguna'}
                         imageUrl={resolvedImageUrl}
                         size={20}
+                        variant="squircle"
                         status={member?.status || (dm as any).status || (!isSelf(dm) ? 'online' : undefined)}
                         showStatus={Boolean(member?.status || (dm as any).status || !isSelf(dm))}
                       />
