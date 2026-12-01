@@ -59,6 +59,7 @@ import {
 } from '../services/ai-storage';
 import { useTranslation } from '@/core/i18n';
 import { executeAtlasAgentCommand } from '../services/atlas-agent-service';
+import { api } from '@/lib/api';
 import { AiSettingsDialog } from './ai-settings-dialog';
 import { AiCreditsDialog } from './ai-credits-dialog';
 import {
@@ -618,6 +619,24 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
       } catch (e) {
         toast.error('Gagal mengirim pesan langsung.');
       }
+    } else if (toolCall.function.name === 'github_mcp_action') {
+      const args = (toolCall.parsedArgs || {}) as Record<string, any>;
+      try {
+        const res = await api.post<{ success: boolean; action: string; data: any }>(
+          '/v1/connectors/github/mcp',
+          { ...args, userId: currentUser?.id || 'me' },
+        );
+        const summary = typeof res?.data === 'string'
+          ? res.data
+          : JSON.stringify(res?.data, null, 2).slice(0, 800);
+        toast.success(`MCP GitHub (${args.action}) berhasil dijalankan!`);
+        updateToolCallStatus(messageId, toolCall.id, 'executed', {
+          success: true,
+          message: summary || `Tool GitHub ${args.action} berhasil.`,
+        });
+      } catch (err: any) {
+        toast.error(err?.response?.data?.message || err?.message || 'Gagal menjalankan MCP GitHub. Pastikan konektor GitHub sudah terhubung.');
+      }
     }
   };
 
@@ -1102,8 +1121,50 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     manageModalSection={manageModalSection}
     onChangeManageSection={setManageModalSection}
     connectedApps={connectedApps}
-    onToggleConnector={(appId) => {
-      const updated = connectedApps.includes(appId)
+    onToggleConnector={async (appId) => {
+      const isCurrentlyConnected = connectedApps.includes(appId);
+      const userId = currentUser?.id || 'me';
+
+      if (appId === 'github') {
+        if (isCurrentlyConnected) {
+          await api.delete(`/v1/connectors/github?userId=${encodeURIComponent(userId)}`).catch(() => {});
+          const updated = connectedApps.filter((id) => id !== 'github');
+          setConnectedApps(updated);
+          try {
+            localStorage.setItem('anticeil_atlas_connectors', JSON.stringify(updated));
+          } catch {}
+          toast.success('Koneksi GitHub diputus');
+          return;
+        }
+
+        try {
+          const status = await api.get<{ configured: boolean; connected: boolean; login?: string }>(
+            `/v1/connectors/github/status?userId=${encodeURIComponent(userId)}`,
+          );
+          if (status?.configured && !status.connected) {
+            const authUrl = `/api/v1/connectors/github/authorize?userId=${encodeURIComponent(userId)}`;
+            window.open(authUrl, 'anticeil-github-oauth', 'width=600,height=720');
+            const onMessage = (ev: MessageEvent) => {
+              if (ev.data?.type === 'ANTICEIL_GITHUB_CONNECTED') {
+                window.removeEventListener('message', onMessage);
+                const updated = Array.from(new Set([...connectedApps, 'github']));
+                setConnectedApps(updated);
+                try {
+                  localStorage.setItem('anticeil_atlas_connectors', JSON.stringify(updated));
+                } catch {}
+                toast.success(`GitHub terhubung (@${ev.data.login || 'GitHub'})! MCP GitHub siap dipakai.`);
+              } else if (ev.data?.type === 'ANTICEIL_GITHUB_ERROR') {
+                window.removeEventListener('message', onMessage);
+                toast.error(`Gagal menghubungkan GitHub: ${ev.data.error}`);
+              }
+            };
+            window.addEventListener('message', onMessage);
+            return;
+          }
+        } catch {}
+      }
+
+      const updated = isCurrentlyConnected
         ? connectedApps.filter((id) => id !== appId)
         : [...connectedApps, appId];
       setConnectedApps(updated);

@@ -154,8 +154,42 @@ export function ConnectedAppsSubtab({
                   disabled={!handleInput.trim() || isConnecting}
                   className="h-8 text-xs font-semibold cursor-pointer"
                 >
-                  {isConnecting ? t('Memverifikasi...') : t('Hubungkan')}
+                  {isConnecting ? t('Menyambung...') : t('Hubungkan')}
                 </Button>
+                {platform.id === 'github' && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-8 text-xs font-semibold cursor-pointer shrink-0"
+                    onClick={() => {
+                      window.open('/api/v1/connectors/github/authorize', 'anticeil-github-oauth', 'width=600,height=720');
+                      const onMessage = async (ev: MessageEvent) => {
+                        if (ev.data?.type === 'ANTICEIL_GITHUB_CONNECTED') {
+                          window.removeEventListener('message', onMessage);
+                          const ghLogin = ev.data.login || 'github';
+                          const created = await gamesAppsApi.addConnection({
+                            platformId: 'github',
+                            accountName: ghLogin,
+                            platformName: 'GitHub',
+                            icon: 'github',
+                            displayOnProfile: true,
+                            displayStatus: true,
+                          });
+                          setUserConnections((prev) => [
+                            created,
+                            ...prev.filter((c) => c.id !== created.id && c.platformId !== 'github'),
+                          ]);
+                          setSelectedPlatformId(null);
+                          toast.success(t(`GitHub (@${ghLogin}) terhubung via OAuth!`));
+                        }
+                      };
+                      window.addEventListener('message', onMessage);
+                    }}
+                  >
+                    {t('Login OAuth')}
+                  </Button>
+                )}
               </form>
             );
           })()}

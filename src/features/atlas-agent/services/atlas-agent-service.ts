@@ -84,6 +84,31 @@ export const ATLAS_AGENT_TOOLS = [
       },
     },
   },
+  {
+    type: 'function',
+    function: {
+      name: 'github_mcp_action',
+      description:
+        'Jalankan tool MCP GitHub menggunakan akun GitHub yang terhubung (list_repos, search_code, get_file_contents, list_issues, create_issue, list_pull_requests).',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: {
+            type: 'string',
+            enum: ['list_repos', 'search_code', 'get_file_contents', 'list_issues', 'create_issue', 'list_pull_requests'],
+            description: 'Aksi MCP GitHub yang ingin dijalankan.',
+          },
+          owner: { type: 'string', description: 'Pemilik repo / organisasi (contoh: mfaizasysyauqi).' },
+          repo: { type: 'string', description: 'Nama repositori (contoh: anticeil).' },
+          path: { type: 'string', description: 'Path file untuk get_file_contents.' },
+          query: { type: 'string', description: 'Kata kunci pencarian untuk search_code.' },
+          title: { type: 'string', description: 'Judul issue untuk create_issue.' },
+          body: { type: 'string', description: 'Isi/deskripsi issue untuk create_issue.' },
+        },
+        required: ['action'],
+      },
+    },
+  },
 ];
 
 function buildSystemPrompt(context: AiSystemContext): string {
