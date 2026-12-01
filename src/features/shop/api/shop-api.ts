@@ -203,9 +203,12 @@ export const shopApi = {
     return [];
   },
 
-  async toggleWishlist(itemId: string): Promise<{ success: boolean; isWishlisted: boolean; wishlist?: ShopItem[] }> {
+  async toggleWishlist(
+    itemId: string,
+    item?: Partial<ShopItem>,
+  ): Promise<{ success: boolean; isWishlisted: boolean; wishlist?: ShopItem[] }> {
     try {
-      return await api.post(`/v1/community/shop/wishlist/${itemId}`);
+      return await api.post(`/v1/community/shop/wishlist/${itemId}`, item ? { item } : {});
     } catch {
       return { success: false, isWishlisted: false };
     }

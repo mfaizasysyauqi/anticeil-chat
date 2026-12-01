@@ -468,15 +468,25 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
       return;
     }
     try {
-      const res = await shopApi.toggleWishlist(item.id);
+      const res = await shopApi.toggleWishlist(item.id, item);
       if (res.success) {
-        if (res.isWishlisted) {
+        if (Array.isArray(res.wishlist)) {
+          setWishlist(res.wishlist);
+        } else if (res.isWishlisted) {
           setWishlist((prev) => [...prev.filter((i) => i.id !== item.id), item]);
-          toast.success(t('Item ditambahkan ke Wishlist! ❤️'));
         } else {
           setWishlist((prev) => prev.filter((i) => i.id !== item.id));
+        }
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('anticeil:wishlist-updated', { detail: res.wishlist }));
+        }
+        if (res.isWishlisted) {
+          toast.success(t('Item ditambahkan ke Wishlist! ❤️'));
+        } else {
           toast.info(t('Item dihapus dari Wishlist.'));
         }
+      } else {
+        toast.error(t('Gagal mengubah wishlist'));
       }
     } catch {
       toast.error(t('Gagal mengubah wishlist'));
