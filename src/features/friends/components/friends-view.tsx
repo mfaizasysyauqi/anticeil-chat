@@ -218,9 +218,9 @@ export function FriendsView({
                     {safeBlockedUsers.map((u) => (
                       <div key={u.id} className="flex items-center justify-between px-4 py-3 hover:bg-accent/30 transition-colors">
                         <div className="flex items-center gap-3 min-w-0">
-                          <Avatar className="w-9 h-9 shrink-0 border border-border/50">
+                          <Avatar className="w-9 h-9 rounded-[14px] shrink-0 border border-border/50">
                             {u.avatar ? <AvatarImage src={u.avatar} alt={u.name} /> : null}
-                            <AvatarFallback className="text-xs font-bold bg-destructive/10 text-destructive">
+                            <AvatarFallback className="rounded-[14px] text-xs font-bold bg-destructive/10 text-destructive">
                               {u.name.slice(0, 2).toUpperCase()}
                             </AvatarFallback>
                           </Avatar>
