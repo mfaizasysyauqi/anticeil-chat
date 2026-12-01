@@ -39,12 +39,9 @@ export function SendGiftDialog({
             <div className="min-w-0">
               <DialogTitle className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2 truncate">
                 <span>{t('Send a Gift')}</span>
-                <span className="text-[10px] font-semibold bg-primary/15 text-primary border border-primary/30 px-2 py-0.5 rounded-full shrink-0">
-                  Midtrans Sandbox
-                </span>
               </DialogTitle>
               <p className="text-[11px] text-muted-foreground truncate">
-                {t('Kirim hadiah langganan ke teman dan komunitas dengan pembayaran Midtrans Sandbox')}
+                {t('Kirim hadiah langganan ke teman dan komunitas dengan pembayaran instan')}
               </p>
             </div>
           </div>
@@ -71,7 +68,7 @@ export function SendGiftDialog({
               <div>
                 <h4 className="text-xs font-bold text-foreground">{t('Beri Kejutan Spesial untuk Teman Anda')}</h4>
                 <p className="text-[11px] text-muted-foreground">
-                  {t('Pilih paket hadiah di bawah ini. Kode voucher instan akan digenerate otomatis setelah pembayaran Midtrans selesai.')}
+                  {t('Pilih paket hadiah di bawah ini. Kode voucher instan akan digenerate otomatis setelah pembayaran selesai.')}
                 </p>
               </div>
             </div>
@@ -126,7 +123,7 @@ export function SendGiftDialog({
                 onClick={() => onSendGift('pollen')}
                 className="mt-6 w-full py-2.5 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-black font-bold text-xs transition-all shadow-xs active:scale-95 cursor-pointer"
               >
-                Kirim Hadiah Pollen (Midtrans)
+                Kirim Hadiah Pollen
               </button>
             </div>
 
@@ -196,7 +193,7 @@ export function SendGiftDialog({
                 onClick={() => onSendGift('nectar')}
                 className="mt-6 w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-pink-500 hover:opacity-95 text-white font-bold text-xs transition-all shadow-md active:scale-95 cursor-pointer"
               >
-                Kirim Hadiah Nectar (Midtrans)
+                Kirim Hadiah Nectar
               </button>
             </div>
 
@@ -267,7 +264,7 @@ export function SendGiftDialog({
                 onClick={() => onSendGift('royal')}
                 className="mt-6 w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:opacity-95 text-black font-black text-xs transition-all shadow-md active:scale-95 cursor-pointer"
               >
-                Kirim Hadiah Royal 👑 (Midtrans)
+                Kirim Hadiah Royal 👑
               </button>
             </div>
           </div>
@@ -284,7 +281,7 @@ export function SendGiftDialog({
             </div>
 
             <span className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-              <span>🔒 Pembayaran Resmi & Terverifikasi Midtrans Sandbox</span>
+              <span>🔒 Pembayaran Resmi & Terverifikasi</span>
             </span>
           </div>
         </div>
