@@ -686,6 +686,17 @@ export function AppsView({
       );
       return;
     }
+    if (app.voiceOnly && activeCallChannelId) {
+      const activeVoiceCh = channels.find(
+        (c) => c.id === activeCallChannelId && c.type === 'voice',
+      );
+      if (activeVoiceCh) {
+        trackRecentApp(app.id);
+        setStandaloneApp(null);
+        onLaunchActivity(app.id, false, activeVoiceCh.id, activeVoiceCh.colonyId);
+        return;
+      }
+    }
     setSelectedAppForLaunch(app);
     setIsLaunchDialogOpen(true);
   };

@@ -83,6 +83,11 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
       setSelectedActivityAppId(appId);
       setIsTemplatePopoverOpen(false);
 
+      const appDef =
+        ANTICEIL_APPS.find((a) => a.id === appId) ||
+        EXTENDED_DISCORD_APPS.find((a) => a.id === appId);
+      const isVoiceOnlyApp = Boolean((appDef as any)?.voiceOnly);
+
       // 1. Determine target channel and whether it's a DM
       const targetChannel =
         (targetChannelId ? channels.find((c) => c.id === targetChannelId) : null) ||
@@ -121,13 +126,28 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
             found ||
             ({
               id: targetChannelId,
-              name: 'Channel',
-              type: 'text',
+              name: isVoiceOnlyApp ? 'General' : 'Channel',
+              type: isVoiceOnlyApp ? 'voice' : 'text',
               colonyId: targetColonyId || activeColonyId,
             } as ColonyChannel);
           if (targetColonyId && voiceDest) {
             voiceDest.colonyId = targetColonyId;
           }
+          if (!found && voiceDest) {
+            setChannels((prev) =>
+              prev.some((c) => c.id === voiceDest!.id) ? prev : [...prev, voiceDest!],
+            );
+          }
+        } else if (isVoiceOnlyApp) {
+          const colonyId = targetColonyId || activeColonyId || 'anticeil';
+          const activeVoice = activeCallChannelId
+            ? channels.find((c) => c.id === activeCallChannelId && c.type === 'voice')
+            : null;
+          voiceDest =
+            activeVoice ||
+            channels.find((c) => (c.colonyId || 'anticeil') === colonyId && c.type === 'voice') ||
+            channels.find((c) => c.type === 'voice') ||
+            null;
         } else if (activeChannel && activeChannel.type !== 'voice') {
           voiceDest = activeChannel;
         } else if (activeCallChannelId) {
