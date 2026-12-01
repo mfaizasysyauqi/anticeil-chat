@@ -35,8 +35,36 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
   const { t } = useTranslation();
   const [subscribing, setSubscribing] = useState<string | null>(null);
   const [isGiftDialogOpen, setIsGiftDialogOpen] = useState(false);
-  const [isNectarWishlisted, setIsNectarWishlisted] = useState(false);
-  const [isTogglingWishlist, setIsTogglingWishlist] = useState(false);
+  const [wishlistedPlanIds, setWishlistedPlanIds] = useState<Set<string>>(new Set());
+  const [togglingPlanId, setTogglingPlanId] = useState<string | null>(null);
+
+  const isNectarWishlisted = wishlistedPlanIds.has('nectar_boost');
+  const isTogglingWishlist = togglingPlanId === 'nectar_boost';
+
+  const PLAN_WISHLIST_META: Record<
+    'nectar_basic' | 'nectar_boost' | 'royal_enterprise',
+    { name: string; description: string; priceIdr: number; priceDew: number }
+  > = {
+    nectar_basic: {
+      name: 'Pollen (Basic)',
+      description: 'Upload file hingga 50MB, custom emoji, Super Reactions, dan 100 Kredit AI Atlas / hari.',
+      priceIdr: 29000,
+      priceDew: 290,
+    },
+    nectar_boost: {
+      name: 'Nectar (Paket VIP)',
+      description:
+        'Kapasitas upload 1GB, streaming 4K, 2 Colony Boost gratis, custom banner & avatar profil, dan 500 Kredit AI Atlas / hari.',
+      priceIdr: 85000,
+      priceDew: 850,
+    },
+    royal_enterprise: {
+      name: 'Royal Enterprise',
+      description: 'Corporate SSO, upload tanpa batas, 10 Colony Boosts, audit log 365 hari, dan Atlas AI Unlimited.',
+      priceIdr: 499000,
+      priceDew: 4990,
+    },
+  };
 
   useEffect(() => {
     let active = true;
@@ -44,7 +72,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
       .getWishlist()
       .then((list) => {
         if (active && Array.isArray(list)) {
-          setIsNectarWishlisted(list.some((it) => it.id === 'nectar_boost'));
+          setWishlistedPlanIds(new Set(list.map((it) => it.id)));
         }
       })
       .catch(() => {});
@@ -53,40 +81,66 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
     };
   }, []);
 
-  const handleToggleNectarWishlist = async () => {
-    if (isTogglingWishlist) return;
-    const prev = isNectarWishlisted;
-    setIsNectarWishlisted(!prev);
-    setIsTogglingWishlist(true);
+  const handleTogglePlanWishlist = async (
+    planId: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise',
+  ) => {
+    if (togglingPlanId) return;
+    const wasWishlisted = wishlistedPlanIds.has(planId);
+    const meta = PLAN_WISHLIST_META[planId];
+
+    setWishlistedPlanIds((prev) => {
+      const next = new Set(prev);
+      if (wasWishlisted) next.delete(planId);
+      else next.add(planId);
+      return next;
+    });
+    setTogglingPlanId(planId);
+
     try {
-      const res = await shopApi.toggleWishlist('nectar_boost', {
-        id: 'nectar_boost',
-        name: 'Nectar (Paket VIP)',
-        description:
-          'Kapasitas upload 1GB, streaming 4K, 2 Colony Boost gratis, custom banner & avatar profil, dan 500 Kredit AI Atlas / hari.',
+      const res = await shopApi.toggleWishlist(planId, {
+        id: planId,
+        name: meta.name,
+        description: meta.description,
         category: 'subscription' as any,
-        priceIdr: 85000,
-        priceDew: 850,
+        priceIdr: meta.priceIdr,
+        priceDew: meta.priceDew,
         previewIcon: '/atlas-nectar.png',
       });
       if (res.success) {
-        setIsNectarWishlisted(res.isWishlisted);
+        setWishlistedPlanIds((prev) => {
+          const next = new Set(prev);
+          if (res.isWishlisted) next.add(planId);
+          else next.delete(planId);
+          return next;
+        });
         toast.success(
           res.isWishlisted
-            ? t('Paket Nectar ditambahkan ke wishlist!')
-            : t('Paket Nectar dihapus dari wishlist.'),
+            ? t(`${meta.name} ditambahkan ke wishlist!`)
+            : t(`${meta.name} dihapus dari wishlist.`),
         );
       } else {
-        setIsNectarWishlisted(prev);
+        setWishlistedPlanIds((prev) => {
+          const next = new Set(prev);
+          if (wasWishlisted) next.add(planId);
+          else next.delete(planId);
+          return next;
+        });
         toast.error(t('Gagal memperbarui wishlist'));
       }
     } catch {
-      setIsNectarWishlisted(prev);
+      setWishlistedPlanIds((prev) => {
+        const next = new Set(prev);
+        if (wasWishlisted) next.add(planId);
+        else next.delete(planId);
+        return next;
+      });
       toast.error(t('Gagal memperbarui wishlist'));
     } finally {
-      setIsTogglingWishlist(false);
+      setTogglingPlanId(null);
     }
   };
+
+  const handleToggleNectarWishlist = () => handleTogglePlanWishlist('nectar_boost');
 
   const handleSubscribe = async (plan: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise') => {
     setSubscribing(plan);
@@ -238,9 +292,29 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                 </div>
                 <span className="text-[10px] text-muted-foreground block mt-0.5">IDR 290,000/tahun</span>
               </div>
-              <div className="size-10 rounded-xl bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center text-xl shadow-2xs shrink-0">
-                🌼
-              </div>
+              <button
+                type="button"
+                onClick={() => handleTogglePlanWishlist('nectar_basic')}
+                disabled={togglingPlanId === 'nectar_basic'}
+                title={
+                  wishlistedPlanIds.has('nectar_basic')
+                    ? t('Hapus dari Wishlist')
+                    : t('Simpan ke Wishlist')
+                }
+                className="size-10 rounded-xl bg-yellow-500/10 border border-yellow-500/20 hover:border-pink-500/50 hover:bg-pink-500/10 flex items-center justify-center text-xl shadow-2xs shrink-0 transition-colors cursor-pointer"
+              >
+                <span className={cn(wishlistedPlanIds.has('nectar_basic') ? 'hidden' : 'group-hover:hidden')}>
+                  🌼
+                </span>
+                <Heart
+                  className={cn(
+                    'w-4 h-4 transition-transform group-hover:scale-110',
+                    wishlistedPlanIds.has('nectar_basic')
+                      ? 'block text-pink-400 fill-pink-400'
+                      : 'hidden group-hover:block text-pink-400',
+                  )}
+                />
+              </button>
             </div>
 
             <div className="w-full h-px bg-border/60" />
@@ -314,9 +388,29 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                   IDR 850,000/tahun • <span className="text-amber-400 font-semibold">{t('Hemat 16% per tahun')}</span>
                 </span>
               </div>
-              <div className="size-10 rounded-xl bg-gradient-to-br from-indigo-500/20 to-pink-500/20 border border-primary/30 flex items-center justify-center text-xl shadow-2xs shrink-0">
-                🚀
-              </div>
+              <button
+                type="button"
+                onClick={() => handleTogglePlanWishlist('nectar_boost')}
+                disabled={togglingPlanId === 'nectar_boost'}
+                title={
+                  wishlistedPlanIds.has('nectar_boost')
+                    ? t('Hapus dari Wishlist')
+                    : t('Simpan ke Wishlist')
+                }
+                className="size-10 rounded-xl bg-gradient-to-br from-indigo-500/20 to-pink-500/20 border border-primary/30 hover:border-pink-500/50 hover:bg-pink-500/15 flex items-center justify-center text-xl shadow-2xs shrink-0 transition-colors cursor-pointer"
+              >
+                <span className={cn(wishlistedPlanIds.has('nectar_boost') ? 'hidden' : 'group-hover:hidden')}>
+                  🚀
+                </span>
+                <Heart
+                  className={cn(
+                    'w-4 h-4 transition-transform group-hover:scale-110',
+                    wishlistedPlanIds.has('nectar_boost')
+                      ? 'block text-pink-400 fill-pink-400'
+                      : 'hidden group-hover:block text-pink-400',
+                  )}
+                />
+              </button>
             </div>
 
             <div className="w-full h-px bg-border/60" />
@@ -405,9 +499,29 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                 </div>
                 <span className="text-[10px] text-amber-400/90 font-medium block mt-0.5">Sovereign Colony Tier</span>
               </div>
-              <div className="size-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-xl shadow-2xs shrink-0">
-                👑
-              </div>
+              <button
+                type="button"
+                onClick={() => handleTogglePlanWishlist('royal_enterprise')}
+                disabled={togglingPlanId === 'royal_enterprise'}
+                title={
+                  wishlistedPlanIds.has('royal_enterprise')
+                    ? t('Hapus dari Wishlist')
+                    : t('Simpan ke Wishlist')
+                }
+                className="size-10 rounded-xl bg-amber-500/15 border border-amber-500/30 hover:border-pink-500/50 hover:bg-pink-500/15 flex items-center justify-center text-xl shadow-2xs shrink-0 transition-colors cursor-pointer"
+              >
+                <span className={cn(wishlistedPlanIds.has('royal_enterprise') ? 'hidden' : 'group-hover:hidden')}>
+                  👑
+                </span>
+                <Heart
+                  className={cn(
+                    'w-4 h-4 transition-transform group-hover:scale-110',
+                    wishlistedPlanIds.has('royal_enterprise')
+                      ? 'block text-pink-400 fill-pink-400'
+                      : 'hidden group-hover:block text-pink-400',
+                  )}
+                />
+              </button>
             </div>
 
             <div className="w-full h-px bg-border/60" />
