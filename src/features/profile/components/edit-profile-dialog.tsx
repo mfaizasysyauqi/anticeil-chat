@@ -251,15 +251,52 @@ export function EditProfileDialog({
     }
   }, [appTheme, profileTheme, getThemeDefaultColors]);
 
-  useEffect(() => {
-    if (!open) return;
+  const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null);
 
+  const buildProfileSnapshot = useCallback(
+    (vals: {
+      bannerColor: string;
+      bannerUrl: string | null;
+      avatarUrl: string | null;
+      avatarDecoration: string;
+      statusThought: string;
+      bio: string;
+      pronouns: string;
+      nameplate: string;
+      profileFrame: string;
+      profileEffect: string;
+      theme: string;
+      displayNameStyle: string;
+    }) => JSON.stringify(vals),
+    [],
+  );
+
+  useEffect(() => {
+    if (!open) {
+      setSavedSnapshot(null);
+      return;
+    }
+
+    const initialAvatar = profileAvatarUrl || defaultAvatar || null;
     if (defaultAvatar && !profileAvatarUrl) {
       setProfileAvatarUrl(defaultAvatar);
     }
 
     // Load main profile
     profileApi.getProfile().then((data) => {
+      const nextBannerColor = data.bannerColor || profileBannerColor;
+      const nextBannerUrl = data.bannerUrl !== undefined ? data.bannerUrl : profileBannerUrl;
+      const nextAvatarUrl = data.avatarUrl || defaultAvatar || initialAvatar;
+      const nextAvatarDecoration = data.avatarDecoration || profileAvatarDecoration;
+      const nextStatusThought = data.statusThought !== undefined ? data.statusThought : profileStatusThought;
+      const nextBio = data.bio !== undefined ? data.bio : profileBioText;
+      const nextPronouns = data.pronouns !== undefined ? data.pronouns : profilePronouns;
+      const nextNameplate = data.nameplate || profileNameplate;
+      const nextProfileFrame = data.profileFrame || profileFrame;
+      const nextProfileEffect = data.profileEffect || profileEffect;
+      const nextTheme = data.theme || profileTheme;
+      const nextDisplayNameStyle = data.displayNameStyle || displayNameStyle;
+
       if (data.bannerColor) setProfileBannerColor(data.bannerColor);
       if (data.bannerUrl !== undefined) setProfileBannerUrl(data.bannerUrl);
       if (data.avatarUrl) {
@@ -295,6 +332,23 @@ export function EditProfileDialog({
       if (data.widgets) {
         setProfileWidgets((prev) => ({ ...prev, ...data.widgets }));
       }
+
+      setSavedSnapshot(
+        buildProfileSnapshot({
+          bannerColor: nextBannerColor,
+          bannerUrl: nextBannerUrl,
+          avatarUrl: nextAvatarUrl,
+          avatarDecoration: nextAvatarDecoration,
+          statusThought: nextStatusThought,
+          bio: nextBio,
+          pronouns: nextPronouns,
+          nameplate: nextNameplate,
+          profileFrame: nextProfileFrame,
+          profileEffect: nextProfileEffect,
+          theme: nextTheme,
+          displayNameStyle: nextDisplayNameStyle,
+        }),
+      );
     });
 
     // Load real user connections
@@ -406,6 +460,22 @@ export function EditProfileDialog({
       if (finalAvatarUrl && finalAvatarUrl !== profileAvatarUrl) setProfileAvatarUrl(finalAvatarUrl);
       setPendingBannerFile(null);
       setPendingAvatarFile(null);
+      setSavedSnapshot(
+        buildProfileSnapshot({
+          bannerColor: profileBannerColor,
+          bannerUrl: finalBannerUrl,
+          avatarUrl: finalAvatarUrl || defaultAvatar || null,
+          avatarDecoration: profileAvatarDecoration,
+          statusThought: profileStatusThought,
+          bio: profileBioText,
+          pronouns: profilePronouns,
+          nameplate: profileNameplate,
+          profileFrame: profileFrame,
+          profileEffect: profileEffect,
+          theme: profileTheme,
+          displayNameStyle: displayNameStyle,
+        }),
+      );
       toast.success(t('Profil berhasil diperbarui dan disimpan! 🎉'));
     } catch {
       toast.error(t('Gagal menyimpan profil'));
@@ -1301,17 +1371,34 @@ export function EditProfileDialog({
           </div>
         </div>
 
-        {/* Reusable Save Bar: Docked on Mobile/Tablet (< lg), Floating Discord-style on Desktop (>= lg) */}
-        <FloatingSaveBar
-          disablePortal
-          message={t('Perubahan akan langsung disimpan ke profil publik Anda.')}
-          shortMessage={t('Simpan perubahan profil?')}
-          onReset={() => onOpenChange(false)}
-          resetLabel={t('Batal')}
-          onSave={handleSaveProfile}
-          isSaving={isSaving}
-          saveVariant="teal"
-        />
+        {/* Reusable Save Bar: Only shown when there are unsaved changes */}
+        {(Boolean(pendingBannerFile || pendingAvatarFile) ||
+          (savedSnapshot !== null &&
+            buildProfileSnapshot({
+              bannerColor: profileBannerColor,
+              bannerUrl: profileBannerUrl,
+              avatarUrl: profileAvatarUrl,
+              avatarDecoration: profileAvatarDecoration,
+              statusThought: profileStatusThought,
+              bio: profileBioText,
+              pronouns: profilePronouns,
+              nameplate: profileNameplate,
+              profileFrame: profileFrame,
+              profileEffect: profileEffect,
+              theme: profileTheme,
+              displayNameStyle: displayNameStyle,
+            }) !== savedSnapshot)) && (
+          <FloatingSaveBar
+            disablePortal
+            message={t('Perubahan akan langsung disimpan ke profil publik Anda.')}
+            shortMessage={t('Simpan perubahan profil?')}
+            onReset={() => onOpenChange(false)}
+            resetLabel={t('Batal')}
+            onSave={handleSaveProfile}
+            isSaving={isSaving}
+            saveVariant="teal"
+          />
+        )}
         </div>
 
         {/* Quick Connect Account Dialog */}
