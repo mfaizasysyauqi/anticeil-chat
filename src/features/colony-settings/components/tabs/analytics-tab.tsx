@@ -398,7 +398,7 @@ export function AnalyticsTab({
               <MessageSquare className="w-3.5 h-3.5 text-primary" />
             </div>
             <p className="text-lg font-bold text-foreground mt-1">
-              {serverStats?.totalMessages || 0}
+              {serverStats?.totalMessages ?? 0}
             </p>
           </Card>
 
@@ -410,7 +410,7 @@ export function AnalyticsTab({
               <Hash className="w-3.5 h-3.5 text-emerald-500" />
             </div>
             <p className="text-lg font-bold text-foreground mt-1">
-              {serverStats?.totalChannels || colonyChannels.length}
+              {serverStats?.totalChannels ?? colonyChannels.length}
             </p>
           </Card>
 
@@ -422,7 +422,7 @@ export function AnalyticsTab({
               <Users className="w-3.5 h-3.5 text-purple-500" />
             </div>
             <p className="text-lg font-bold text-foreground mt-1">
-              {members.length}
+              {serverStats?.totalMembers ?? members.length}
             </p>
           </Card>
 
@@ -434,7 +434,7 @@ export function AnalyticsTab({
               <Bot className="w-3.5 h-3.5 text-blue-500" />
             </div>
             <p className="text-lg font-bold text-foreground mt-1">
-              {serverStats?.botMessages || 0}
+              {serverStats?.totalBots ?? serverStats?.botMessages ?? 0}
             </p>
           </Card>
         </div>
