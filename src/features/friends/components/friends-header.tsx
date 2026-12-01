@@ -1,5 +1,5 @@
 import React from 'react';
-import { Users, MessageSquare, Menu, Plus } from 'lucide-react';
+import { Users, Menu, Plus } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
@@ -23,6 +23,7 @@ interface FriendsHeaderProps {
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
   onOpenDmSearch: () => void;
+  onOpenCreateGroupDm?: () => void;
   onOpenAddFriendDialog?: () => void;
   onOpenSidebar?: () => void;
   horizontalPadding?: string;
@@ -39,6 +40,7 @@ export function FriendsHeader({
   searchQuery = '',
   onSearchChange,
   onOpenDmSearch,
+  onOpenCreateGroupDm,
   onOpenAddFriendDialog,
   onOpenSidebar,
   horizontalPadding = CHANNEL_HORIZONTAL_PADDING,
@@ -118,15 +120,18 @@ export function FriendsHeader({
 
       {/* Right Top Header Actions & Search Bar (Far Right) */}
       <div className="flex items-center gap-1.5 shrink-0">
-        {/* Start new DM */}
+        {/* Create Group DM */}
         <Tooltip delayDuration={150}>
           <TooltipTrigger asChild>
-            <TopBarIconButton onClick={onOpenDmSearch} aria-label={t('Mulai DM Baru')}>
-              <MessageSquare className="w-4 h-4" />
+            <TopBarIconButton
+              onClick={onOpenCreateGroupDm ?? onOpenDmSearch}
+              aria-label={t('Buat Group DM')}
+            >
+              <Users className="w-4 h-4" />
             </TopBarIconButton>
           </TooltipTrigger>
           <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
-            {t('Mulai DM Baru')}
+            {t('Buat Group DM')}
           </TooltipContent>
         </Tooltip>
 

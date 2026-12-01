@@ -173,6 +173,7 @@ export function FriendsView({
         searchQuery={friendsSearchQuery}
         onSearchChange={onSearchChange}
         onOpenDmSearch={onOpenDmSearch}
+        onOpenCreateGroupDm={onOpenCreateGroupDm}
         onOpenAddFriendDialog={() => {
           if (!currentUser && requireAuth) {
             requireAuth(
