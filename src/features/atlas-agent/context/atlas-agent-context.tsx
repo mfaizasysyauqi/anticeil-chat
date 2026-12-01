@@ -19,6 +19,7 @@ export interface AtlasAgentContextValue {
   setActiveProjectId: (id: string | null) => void;
   handleCreateProject: (name: string, description?: string) => AtlasProject;
   handleDeleteProject: (projectId: string) => void;
+  handleRenameProject: (projectId: string, newName: string) => void;
 }
 
 const AtlasAgentContext = createContext<AtlasAgentContextValue | null>(null);

@@ -56,6 +56,18 @@ export function useAtlasAgent() {
     setActiveProjectId((prevId) => (prevId === projectId ? null : prevId));
   }, []);
 
+  const handleRenameProject = useCallback((projectId: string, newName: string) => {
+    const trimmed = newName.trim();
+    if (!trimmed) return;
+    setProjects((prev) => {
+      const updated = prev.map((p) => (p.id === projectId ? { ...p, name: trimmed } : p));
+      try {
+        localStorage.setItem('anticeil_atlas_projects', JSON.stringify(updated));
+      } catch {}
+      return updated;
+    });
+  }, []);
+
   // Load sessions from API / persistent backend on mount
   useEffect(() => {
     let isMounted = true;
@@ -228,6 +240,7 @@ export function useAtlasAgent() {
     setActiveProjectId,
     handleCreateProject,
     handleDeleteProject,
+    handleRenameProject,
   };
 }
 

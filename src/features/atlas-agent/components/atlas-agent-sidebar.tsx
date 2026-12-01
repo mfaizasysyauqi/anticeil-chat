@@ -74,6 +74,7 @@ export interface AtlasAgentSidebarProps {
   projects?: AtlasProject[];
   activeProjectId?: string | null;
   onSelectProject?: (id: string | null) => void;
+  onRenameProject?: (id: string, newName: string) => void;
   onDeleteProject?: (id: string) => void;
   currentUser?: any;
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
@@ -92,6 +93,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
   const projects = props.projects || contextValue?.projects || [];
   const activeProjectId = props.activeProjectId ?? contextValue?.activeProjectId ?? null;
   const onSelectProject = props.onSelectProject || contextValue?.setActiveProjectId || (() => {});
+  const onRenameProject = props.onRenameProject || contextValue?.handleRenameProject || (() => {});
   const onDeleteProject = props.onDeleteProject || contextValue?.handleDeleteProject || (() => {});
   const onOpenGroqSettings = props.onOpenGroqSettings || (() => contextValue?.setIsGroqSettingsOpen(true));
   const onSelectPromptPreset = props.onSelectPromptPreset;
@@ -116,6 +118,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isAllProjectsOpen, setIsAllProjectsOpen] = useState(false);
   const [modalProjectSearch, setModalProjectSearch] = useState('');
+  const [projectModalTarget, setProjectModalTarget] = useState<AtlasProject | null>(null);
   const [pinnedProjectIds, setPinnedProjectIds] = useState<string[]>(() => {
     try {
       const raw = localStorage.getItem(PINNED_PROJECTS_STORAGE_KEY);
@@ -188,10 +191,6 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
   };
 
   const filteredSessions = sessions.filter((s) => {
-    const sessionProjId = s.projectId || sessionProjectMap[s.id] || null;
-    if (activeProjectId && sessionProjId !== activeProjectId) {
-      return false;
-    }
     const title = typeof s?.title === 'string' ? s.title : '';
     const query = searchQuery.toLowerCase();
     return (
@@ -314,61 +313,17 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
               {t('Proyek')} ({filteredProjects.length})
             </span>
             <div className="space-y-0.5 mt-1">
-              {visibleSidebarProjects.map((proj) => {
-                const isActiveProj = proj.id === activeProjectId;
-                const isPinnedProj = pinnedProjectIds.includes(proj.id);
-                return (
-                  <div
-                    key={proj.id}
-                    onClick={() => onSelectProject(isActiveProj ? null : proj.id)}
-                    title={proj.description || proj.name}
-                    className={cn(
-                      'group flex items-center gap-2 px-2.5 py-2 rounded-md text-xs transition-all cursor-pointer relative',
-                      isActiveProj
-                        ? 'bg-accent text-accent-foreground font-semibold'
-                        : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-                    )}
-                  >
-                    <Folder
-                      className={cn(
-                        'w-3.5 h-3.5 shrink-0',
-                        isActiveProj ? 'text-primary' : 'text-muted-foreground/70',
-                      )}
-                    />
-                    <span className="flex-1 truncate text-left">{proj.name}</span>
-                    {isPinnedProj && (
-                      <Pin className="w-3 h-3 text-primary shrink-0 rotate-45 group-hover:hidden" />
-                    )}
-                    <div className="hidden group-hover:flex items-center gap-0.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleTogglePinProject(proj.id);
-                        }}
-                        className={cn(
-                          'p-1 rounded hover:bg-background/80 cursor-pointer',
-                          isPinnedProj ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
-                        )}
-                        title={isPinnedProj ? t('Lepas sematan proyek') : t('Sematkan proyek (maks. 3)')}
-                      >
-                        <Pin className={cn('w-3 h-3', isPinnedProj && 'rotate-45')} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onDeleteProject(proj.id);
-                        }}
-                        className="p-1 rounded hover:bg-destructive/15 text-muted-foreground hover:text-destructive cursor-pointer"
-                        title={t('Hapus proyek')}
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
+              {visibleSidebarProjects.map((proj) => (
+                <ProjectItem
+                  key={proj.id}
+                  project={proj}
+                  isPinned={pinnedProjectIds.includes(proj.id)}
+                  onOpen={() => setProjectModalTarget(proj)}
+                  onTogglePin={() => handleTogglePinProject(proj.id)}
+                  onRename={(newName) => onRenameProject(proj.id, newName)}
+                  onDelete={() => onDeleteProject(proj.id)}
+                />
+              ))}
             </div>
             <button
               type="button"
@@ -516,8 +471,8 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
                 <div
                   key={proj.id}
                   onClick={() => {
-                    onSelectProject(isActiveProj ? null : proj.id);
                     setIsAllProjectsOpen(false);
+                    setProjectModalTarget(proj);
                   }}
                   className={cn(
                     'flex items-center justify-between gap-2 px-3 py-2 rounded-md text-xs transition-colors cursor-pointer group',
@@ -580,6 +535,97 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
             })
           )}
         </div>
+      </MediumDialog>
+
+      {/* Project Chats Dialog (MediumDialog template) */}
+      <MediumDialog
+        open={Boolean(projectModalTarget)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setProjectModalTarget(null);
+        }}
+        icon={<FolderOpen className="w-4 h-4 text-primary" />}
+        title={projectModalTarget?.name || t('Proyek')}
+        description={
+          projectModalTarget?.description ||
+          t('Daftar percakapan yang dimasukkan ke dalam proyek ini.')
+        }
+        bodyClassName="p-0 space-y-0"
+        footer={
+          <div className="w-full flex items-center justify-end">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setProjectModalTarget(null)}
+              className="h-8 text-xs cursor-pointer"
+            >
+              {t('Tutup')}
+            </Button>
+          </div>
+        }
+      >
+        {(() => {
+          const projectSessions = projectModalTarget
+            ? sessions.filter(
+                (s) => (s.projectId || sessionProjectMap[s.id] || null) === projectModalTarget.id,
+              )
+            : [];
+          return (
+            <div className="max-h-[320px] min-h-[160px] overflow-y-auto custom-scrollbar divide-y divide-border/20 px-2 py-2">
+              {projectSessions.length === 0 ? (
+                <div className="py-10 px-4 text-center space-y-1.5">
+                  <MessageSquare className="w-6 h-6 text-muted-foreground/50 mx-auto" />
+                  <p className="text-xs font-medium text-foreground">
+                    {t('Belum ada percakapan di proyek ini')}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground max-w-[280px] mx-auto">
+                    {t('Klik titik tiga pada Riwayat Percakapan lalu pilih "Masukan ke dalam proyek".')}
+                  </p>
+                </div>
+              ) : (
+                projectSessions.map((session) => {
+                  const isCurrent = session.id === activeSessionId;
+                  return (
+                    <div
+                      key={session.id}
+                      onClick={() => {
+                        onSelectSession(session.id);
+                        setProjectModalTarget(null);
+                      }}
+                      className={cn(
+                        'flex items-center justify-between gap-2 px-3 py-2 rounded-md text-xs transition-colors cursor-pointer group',
+                        isCurrent
+                          ? 'bg-primary/15 text-foreground font-semibold'
+                          : 'hover:bg-muted/60 text-foreground/90',
+                      )}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                        <MessageSquare
+                          className={cn(
+                            'w-3.5 h-3.5 shrink-0',
+                            isCurrent ? 'text-primary' : 'text-muted-foreground',
+                          )}
+                        />
+                        <span className="truncate">{session.title || t('Percakapan Baru')}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleAssignSessionProject(session.id, null);
+                        }}
+                        className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-destructive/15 text-muted-foreground hover:text-destructive transition-opacity cursor-pointer shrink-0"
+                        title={t('Keluarkan dari proyek')}
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          );
+        })()}
       </MediumDialog>
     </div>
   );
@@ -757,4 +803,136 @@ function SessionItem({
 // Backward compatibility alias
 export const AiCommandCenterSidebar = AtlasAgentSidebar;
 export type { AtlasAgentSidebarProps as AiCommandCenterSidebarProps };
+
+function ProjectItem({
+  project,
+  isPinned,
+  onOpen,
+  onTogglePin,
+  onRename,
+  onDelete,
+}: {
+  project: AtlasProject;
+  isPinned: boolean;
+  onOpen: () => void;
+  onTogglePin: () => void;
+  onRename: (newName: string) => void;
+  onDelete: () => void;
+}) {
+  const { t } = useTranslation();
+  const [isEditing, setIsEditing] = useState(false);
+  const [editName, setEditName] = useState(project.name);
+
+  useEffect(() => {
+    setEditName(project.name);
+  }, [project.name]);
+
+  const handleSave = () => {
+    if (editName.trim()) {
+      onRename(editName.trim());
+    }
+    setIsEditing(false);
+  };
+
+  if (isEditing) {
+    return (
+      <div className="flex items-center gap-1 px-2 py-1 rounded-md bg-sidebar-accent">
+        <input
+          autoFocus
+          value={editName}
+          onChange={(e) => setEditName(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              handleSave();
+            } else if (e.key === 'Escape') {
+              setIsEditing(false);
+              setEditName(project.name);
+            }
+          }}
+          className="flex-1 bg-transparent text-xs text-foreground outline-hidden border-b border-primary"
+        />
+        <button
+          type="button"
+          onClick={handleSave}
+          className="p-1 text-emerald-400 hover:text-emerald-300 cursor-pointer"
+          title={t('Simpan')}
+        >
+          <Check className="w-3 h-3" />
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setIsEditing(false);
+            setEditName(project.name);
+          }}
+          className="p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+          title={t('Batal')}
+        >
+          <X className="w-3 h-3" />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      onClick={onOpen}
+      title={project.description || project.name}
+      className="group flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-all cursor-pointer"
+    >
+      <div className="flex items-center gap-2 min-w-0 flex-1">
+        <Folder className="w-3.5 h-3.5 shrink-0 text-muted-foreground/70" />
+        <span className="truncate text-left">{project.name}</span>
+        {isPinned && (
+          <Pin className="w-3 h-3 text-primary shrink-0 rotate-45" />
+        )}
+      </div>
+      <div
+        className="flex items-center shrink-0 ml-1"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className="p-1 rounded hover:bg-white/10 text-muted-foreground hover:text-foreground opacity-70 group-hover:opacity-100 transition-opacity cursor-pointer"
+              title={t('Opsi proyek')}
+              aria-label={t('Opsi proyek')}
+            >
+              <MoreVertical className="w-3.5 h-3.5" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-44 z-[200]">
+            <DropdownMenuItem
+              onClick={() => onTogglePin()}
+              className="text-xs gap-2 cursor-pointer"
+            >
+              <Pin className={cn('w-3.5 h-3.5', isPinned && 'text-primary rotate-45')} />
+              <span>{isPinned ? t('Lepas Sematan') : t('Pin')}</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                setEditName(project.name);
+                setIsEditing(true);
+              }}
+              className="text-xs gap-2 cursor-pointer"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+              <span>{t('Edit')}</span>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => onDelete()}
+              className="text-xs gap-2 text-destructive focus:text-destructive cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>{t('Delete')}</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </div>
+  );
+}
 
