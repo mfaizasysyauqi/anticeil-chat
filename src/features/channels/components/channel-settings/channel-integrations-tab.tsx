@@ -16,6 +16,7 @@ import {
   Hash,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -682,34 +683,13 @@ export function ChannelIntegrationsTab({
       {/* ───────────────────────────────────────────────────────────────── */}
       {/* 3. FLOATING SAVE BAR (Discord Style)                             */}
       {/* ───────────────────────────────────────────────────────────────── */}
-      {hasUnsavedChanges && expandedWebhookId && (
-        <div className="sticky bottom-2 z-30 p-3 rounded-xl bg-card/95 backdrop-blur-md border border-border shadow-2xl flex items-center justify-between animate-in slide-in-from-bottom-3 duration-200 mt-6">
-          <div className="flex items-center gap-2 text-xs font-semibold text-foreground min-w-0 mr-2">
-            <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
-            <span className="truncate">
-              {t('Perhatian — Anda memiliki perubahan yang belum disimpan!')}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => handleResetDraft(expandedWebhookId)}
-              className="text-xs text-muted-foreground hover:text-foreground h-8 px-3 cursor-pointer"
-            >
-              {t('Reset')}
-            </Button>
-            <Button
-              size="sm"
-              onClick={() => handleSaveWebhook(expandedWebhookId)}
-              disabled={isSaving}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-8 px-4 rounded-lg cursor-pointer shadow-xs"
-            >
-              {isSaving ? t('Menyimpan...') : t('Simpan Perubahan')}
-            </Button>
-          </div>
-        </div>
-      )}
+      {/* 3. FLOATING SAVE BAR (When Webhook Draft Edited) */}
+      <FloatingSaveBar
+        open={Boolean(hasUnsavedChanges && expandedWebhookId)}
+        onReset={() => expandedWebhookId && handleResetDraft(expandedWebhookId)}
+        onSave={() => expandedWebhookId && handleSaveWebhook(expandedWebhookId)}
+        isSaving={isSaving}
+      />
 
       {/* ───────────────────────────────────────────────────────────────── */}
       {/* 4. MODAL: Channels Followed Learn More                            */}

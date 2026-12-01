@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
+import { TwoPaneSaveBarPortalContext } from '@/components/ui/floating-save-bar';
 
 export interface SettingsNavItem {
   id: string;
@@ -32,6 +33,7 @@ export interface TwoPaneSettingsDialogProps {
   activeSection: string;
   onSectionChange: (sectionId: string) => void;
   footerAction?: React.ReactNode;
+  saveBar?: React.ReactNode;
   children: React.ReactNode;
   contentClassName?: string;
   className?: string;
@@ -49,6 +51,7 @@ export function TwoPaneSettingsDialog({
   activeSection,
   onSectionChange,
   footerAction,
+  saveBar,
   children,
   contentClassName,
   className,
@@ -59,6 +62,7 @@ export function TwoPaneSettingsDialog({
   const [mobileView, setMobileView] = useState<'menu' | 'detail'>(initialMobileView);
   const [activeSubIds, setActiveSubIds] = useState<string[]>([]);
   const [expandedSectionId, setExpandedSectionId] = useState<string | null>(null);
+  const [saveBarContainer, setSaveBarContainer] = useState<HTMLDivElement | null>(null);
   const internalScrollRef = useRef<HTMLDivElement>(null);
   const scrollRef = externalScrollRef ?? internalScrollRef;
 
@@ -422,14 +426,20 @@ export function TwoPaneSettingsDialog({
             ref={scrollRef as React.RefObject<HTMLDivElement>}
             className={cn(
               LAYOUT_DIALOG_SPACING.BODY_PADDING,
-              'overflow-x-hidden custom-scrollbar',
+              'overflow-x-hidden custom-scrollbar pb-6 lg:pb-20',
               contentClassName,
             )}
           >
             <div className="w-full min-w-0">
-              {children}
+              <TwoPaneSaveBarPortalContext.Provider value={saveBarContainer}>
+                {children}
+              </TwoPaneSaveBarPortalContext.Provider>
             </div>
           </div>
+
+          {/* Docked (< lg) / Floating (>= lg) Save Bar Slot */}
+          <div ref={setSaveBarContainer} className="shrink-0" />
+          {saveBar}
         </section>
       </DialogContent>
     </Dialog>

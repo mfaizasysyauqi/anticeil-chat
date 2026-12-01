@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
 import { Input } from '@/components/ui/input';
 import { FormDropdown } from '@/components/ui/form-dropdown';
 import { cn } from '@/lib/utils';
@@ -597,6 +598,7 @@ export function EditProfileDialog({
       >
         <DialogTitle className="sr-only">{t('Edit Profiles')}</DialogTitle>
 
+        <div className="flex-1 w-full h-full min-h-0 flex flex-col overflow-hidden relative">
         {/* Mobile Header (< md) */}
         <div className="flex md:hidden items-center justify-between px-4 py-2.5 border-b border-border/60 bg-card shrink-0">
           <div className="flex items-center gap-2">
@@ -670,11 +672,11 @@ export function EditProfileDialog({
         </div>
 
         {/* Main Profile Editor Body (Responsive: Mobile 1-Col | Tablet 2-Col | Desktop 3-Col) */}
-        <div className="flex-1 w-full h-full min-h-0 overflow-hidden flex flex-col md:flex-row">
+        <div className="flex-1 w-full min-h-0 overflow-hidden flex flex-col md:flex-row">
           {/* COLUMN 1: LEFT AREA (Edit Form) */}
           <div
             className={cn(
-              'shrink-0 bg-background/30 p-4 sm:p-5 overflow-y-auto custom-scrollbar overflow-x-hidden space-y-4 flex-col',
+              'flex-1 min-h-0 md:flex-initial md:h-full bg-background/30 p-4 sm:p-5 pb-6 lg:pb-20 overflow-y-auto custom-scrollbar overflow-x-hidden space-y-4 flex-col',
               activeViewMode === 'edit' || (activeViewMode !== 'widgets' && activeViewMode !== 'preview') ? 'flex' : 'hidden',
               activeViewMode !== 'widgets' ? 'md:flex' : 'md:hidden',
               'xl:flex',
@@ -1125,26 +1127,12 @@ export function EditProfileDialog({
                   <span>{t('Get Nectar')}</span>
                 </Button>
               </div>
-
-            {/* Save Changes Button */}
-            <div className="pt-2 border-t border-border/60">
-              <Button
-                size="sm"
-                variant="teal"
-                onClick={handleSaveProfile}
-                disabled={isSaving}
-                className="w-full font-bold text-xs h-9 rounded-xl shadow-xs cursor-pointer flex items-center justify-center gap-2"
-              >
-                <Check className="w-4 h-4" />
-                <span>{isSaving ? t('Menyimpan...') : t('Simpan Perubahan')}</span>
-              </Button>
-            </div>
           </div>
 
           {/* COLUMN 2: MIDDLE AREA LIVE PROFILE CARD PREVIEW */}
           <div
             className={cn(
-              'shrink-0 bg-muted/20 px-3 sm:px-4 py-4 sm:py-5 items-center justify-center overflow-y-auto custom-scrollbar overflow-x-hidden flex-col',
+              'flex-1 min-h-0 md:flex-initial md:h-full bg-muted/20 px-3 sm:px-4 py-4 sm:py-5 pb-6 lg:pb-20 items-center justify-start overflow-y-auto custom-scrollbar overflow-x-hidden flex-col',
               activeViewMode === 'preview' ? 'flex' : 'hidden',
               'md:flex md:order-2 xl:order-none',
               'w-full md:w-1/2 xl:w-[380px] 2xl:w-[420px]',
@@ -1196,7 +1184,7 @@ export function EditProfileDialog({
           {/* COLUMN 3: RIGHT AREA PROFILE TABS (BOARD | ACTIVITY | WISHLIST) */}
           <div
             className={cn(
-              'flex-1 min-w-0 p-4 sm:p-6 overflow-y-auto custom-scrollbar overflow-x-hidden space-y-4 flex-col',
+              'flex-1 min-w-0 min-h-0 md:h-full p-4 sm:p-6 pb-6 lg:pb-20 overflow-y-auto custom-scrollbar overflow-x-hidden space-y-4 flex-col',
               activeViewMode === 'widgets' ? 'flex' : 'hidden',
               activeViewMode === 'widgets' ? 'md:flex md:order-1 xl:order-none' : 'md:hidden',
               'xl:flex',
@@ -1313,35 +1301,17 @@ export function EditProfileDialog({
           </div>
         </div>
 
-        {/* Sticky Mobile & Tablet Bottom Action Bar (< xl) */}
-        <div className="xl:hidden p-3 border-t border-border/60 bg-card/95 backdrop-blur-md flex items-center justify-between gap-3 shrink-0 z-30">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-[11px] text-muted-foreground truncate hidden sm:inline">
-              {t('Perubahan akan langsung disimpan ke profil publik Anda.')}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              className="text-xs h-8 px-3 cursor-pointer"
-            >
-              {t('Batal')}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="teal"
-              onClick={handleSaveProfile}
-              disabled={isSaving}
-              className="text-xs font-bold h-8 px-4 rounded-xl shadow-xs cursor-pointer flex items-center gap-1.5"
-            >
-              <Check className="w-3.5 h-3.5" />
-              <span>{isSaving ? t('Menyimpan...') : t('Simpan Perubahan')}</span>
-            </Button>
-          </div>
+        {/* Reusable Save Bar: Docked on Mobile/Tablet (< lg), Floating Discord-style on Desktop (>= lg) */}
+        <FloatingSaveBar
+          disablePortal
+          message={t('Perubahan akan langsung disimpan ke profil publik Anda.')}
+          shortMessage={t('Simpan perubahan profil?')}
+          onReset={() => onOpenChange(false)}
+          resetLabel={t('Batal')}
+          onSave={handleSaveProfile}
+          isSaving={isSaving}
+          saveVariant="teal"
+        />
         </div>
 
         {/* Quick Connect Account Dialog */}

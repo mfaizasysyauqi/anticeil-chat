@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TwoPaneSettingsDialog, SettingsNavGroup } from '@/components/ui/two-pane-settings-dialog';
+import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
 import { useTranslation } from '@/core/i18n';
 import {
   type Colony,
@@ -313,6 +314,14 @@ export function ChannelSettingsDialog({
           <Trash2 className="w-3.5 h-3.5 text-destructive/80 group-hover:text-destructive shrink-0" />
         </button>
       }
+      saveBar={
+        <FloatingSaveBar
+          open={hasChanges && activeTab === 'overview'}
+          onReset={handleReset}
+          onSave={handleSave}
+          isSaving={isSubmitting}
+        />
+      }
     >
       <div className="w-full space-y-6 pb-6">
         {activeTab === 'overview' && (
@@ -370,37 +379,6 @@ export function ChannelSettingsDialog({
             activeColony={activeColony}
             channels={channels}
           />
-        )}
-
-        {/* ── Discord Floating Save Bar at Bottom (Overview Tab) ─────────────────────────── */}
-        {hasChanges && activeTab === 'overview' && (
-          <div className="sticky bottom-2 z-30 p-3 rounded-xl bg-card/95 backdrop-blur-md border border-border shadow-2xl flex items-center justify-between animate-in slide-in-from-bottom-3 duration-200 mt-6">
-            <div className="flex items-center gap-2 text-xs font-semibold text-foreground min-w-0 mr-2">
-              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
-              <span className="hidden sm:inline truncate">{t('Perhatian — Anda memiliki perubahan yang belum disimpan!')}</span>
-              <span className="sm:hidden truncate">{t('Perubahan belum disimpan!')}</span>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={handleReset}
-                disabled={isSubmitting}
-                className="text-xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
-              >
-                {t('Reset')}
-              </Button>
-              <Button
-                size="sm"
-                variant="default"
-                onClick={handleSave}
-                disabled={isSubmitting}
-                className="font-bold text-xs shadow-md cursor-pointer"
-              >
-                {isSubmitting ? t('Menyimpan...') : t('Simpan Perubahan')}
-              </Button>
-            </div>
-          </div>
         )}
       </div>
     </TwoPaneSettingsDialog>

@@ -11,6 +11,7 @@ import {
   Languages,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
 import {
   Select,
   SelectContent,
@@ -442,34 +443,16 @@ export function CommunityOverviewTab({
       </div>
 
       {/* Floating Save Changes Bar when dirty */}
-      {isDirty && (
-        <div className="sticky bottom-4 z-20 flex items-center justify-between p-3.5 rounded-xl bg-card border border-border shadow-2xl animate-in slide-in-from-bottom-3">
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
-            <span>{t('Careful — you have unsaved changes!')}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={handleReset}
-              className="text-xs text-muted-foreground hover:text-foreground h-8 px-3 cursor-pointer"
-            >
-              {t('Reset')}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleSave}
-              disabled={isSaving}
-              className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white h-8 px-4 font-semibold cursor-pointer shadow-xs"
-            >
-              {isSaving ? t('Menyimpan...') : t('Save Changes')}
-            </Button>
-          </div>
-        </div>
-      )}
+      <FloatingSaveBar
+        open={isDirty}
+        message={t('Careful — you have unsaved changes!')}
+        icon={<AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />}
+        onReset={handleReset}
+        onSave={handleSave}
+        saveLabel={t('Save Changes')}
+        saveVariant="emerald"
+        isSaving={isSaving}
+      />
     </div>
   );
 }
