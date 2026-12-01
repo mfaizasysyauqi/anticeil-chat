@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import type { ChatList } from '@/features/chat/api/chat-prefs-api';
 
-export type ChatListFilter = 'all' | 'unread' | 'favourites' | 'archived' | string;
+export type ChatListFilter = 'all' | 'unread' | 'favourites' | 'archived' | 'blocked' | string;
 
 export interface ChatListFilterBarProps {
   activeFilter: ChatListFilter;
@@ -12,6 +12,8 @@ export interface ChatListFilterBarProps {
   unreadCount?: number;
   favouritesCount?: number;
   archivedCount?: number;
+  blockedCount?: number;
+  showBlockedFilter?: boolean;
   lists: ChatList[];
   itemCountsByList?: Record<string, number>;
   onDeleteList?: (listId: string) => void;
@@ -25,6 +27,8 @@ export function ChatListFilterBar({
   unreadCount = 0,
   favouritesCount = 0,
   archivedCount = 0,
+  blockedCount = 0,
+  showBlockedFilter = false,
   lists,
   itemCountsByList = {},
   onDeleteList,
@@ -82,6 +86,17 @@ export function ChatListFilterBar({
         <span>{t('Diarsipkan')}</span>
         {archivedCount > 0 && <span className="text-[10px] opacity-80">{archivedCount}</span>}
       </button>
+
+      {showBlockedFilter && (
+        <button
+          type="button"
+          onClick={() => onSelectFilter('blocked')}
+          className={pillClass(activeFilter === 'blocked')}
+        >
+          <span>{t('Diblokir')}</span>
+          {blockedCount > 0 && <span className="text-[10px] opacity-80">{blockedCount}</span>}
+        </button>
+      )}
 
       {lists.map((list) => {
         const count = itemCountsByList[list.id] ?? 0;

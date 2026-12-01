@@ -97,21 +97,6 @@ export function FriendsHeader({
               </span>
             )}
           </button>
-
-          <button
-            onClick={() => onTabChange('blocked')}
-            className={cn(
-              'px-2.5 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
-              friendsTab === 'blocked'
-                ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
-                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-            )}
-          >
-            <span>{t('Diblokir')}</span>
-            {blockedCount > 0 && (
-              <span className="text-[10px] text-muted-foreground/70">({blockedCount})</span>
-            )}
-          </button>
         </div>
 
       {/* Right Top Header Actions & Search Bar (Far Right) */}

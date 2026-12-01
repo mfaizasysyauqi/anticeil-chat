@@ -136,7 +136,12 @@ export function FriendsView({
       {/* Top Header: Discord Friends Bar */}
       <FriendsHeader
         friendsTab={friendsTab}
-        onTabChange={onTabChange}
+        onTabChange={(tab) => {
+          if (activeListFilter === 'blocked') {
+            setActiveListFilter('all');
+          }
+          onTabChange(tab);
+        }}
         onlineCount={safeOnlineFriends.length}
         allCount={safeAllFriends.length}
         pendingCount={safeFriendRequests.length}
@@ -167,6 +172,8 @@ export function FriendsView({
             unreadCount={safeAllFriends.filter((f) => prefs.unreadIds.includes(f.id)).length}
             favouritesCount={safeAllFriends.filter((f) => prefs.favouriteIds.includes(f.id)).length}
             archivedCount={safeAllFriends.filter((f) => prefs.archivedIds.includes(f.id)).length}
+            showBlockedFilter
+            blockedCount={safeBlockedUsers.length}
             lists={prefs.lists}
             itemCountsByList={friendCountsByList}
             onDeleteList={deleteList}
@@ -199,7 +206,7 @@ export function FriendsView({
                 onRejectRequest={onRejectRequest}
                 onCancelRequest={onCancelRequest}
               />
-            ) : friendsTab === 'blocked' ? (
+            ) : activeListFilter === 'blocked' || friendsTab === 'blocked' ? (
               <div className="w-full">
                 <PageSectionHeader
                   icon={ShieldBan}
