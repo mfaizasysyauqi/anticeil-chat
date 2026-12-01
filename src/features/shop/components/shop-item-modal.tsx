@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Heart,
   Sparkles,
@@ -7,12 +7,22 @@ import {
   Pencil,
   Trash2,
   Droplet,
+  Calendar,
+  ShieldCheck,
+  Crown,
+  Smile,
+  Check,
 } from 'lucide-react';
+import dayjs from 'dayjs';
+import 'dayjs/locale/id';
 import { MediumDialog } from '@/components/ui/medium-dialog';
 import { Button } from '@/components/ui/button';
+import { CommunityAvatar } from '@/chat/chat-avatar';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { NameplateRenderer } from '@/features/profile/components/nameplate-renderer';
+import { profileApi, type UserProfileData } from '@/features/profile/api/profile-api';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import type { ShopItem, ShopBalance } from '../api/shop-api';
@@ -53,6 +63,27 @@ export function ShopItemModal({
   onTopupDew,
 }: ShopItemModalProps) {
   const { t } = useTranslation();
+  const [profileData, setProfileData] = useState<UserProfileData | null>(null);
+
+  useEffect(() => {
+    if (
+      !open ||
+      !currentUser?.id ||
+      (item?.category !== 'profile_effect' && item?.category !== 'profile_frame')
+    ) {
+      return;
+    }
+    let active = true;
+    profileApi
+      .getProfile(currentUser.id)
+      .then((data) => {
+        if (active && data) setProfileData(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [open, currentUser?.id, item?.category]);
 
   if (!item) return null;
 
@@ -72,7 +103,7 @@ export function ShopItemModal({
         className={cn(
           'relative bg-muted/30 flex items-center justify-center p-4 sm:p-5 border-b border-border/60 overflow-hidden shrink-0',
           item.category === 'profile_effect' || item.category === 'profile_frame'
-            ? 'h-56 sm:h-60'
+            ? 'min-h-64 sm:min-h-72 py-4 sm:py-5'
             : 'h-36 sm:h-44',
         )}
       >
@@ -142,78 +173,146 @@ export function ShopItemModal({
                 ? 'bg-gradient-to-b from-purple-500/25 via-pink-500/20 to-emerald-900/35'
                 : ''
               : '';
-            const resolvedAvatar = currentUser?.avatar || currentUser?.imageUrl;
+            const resolvedAvatar =
+              profileData?.avatarUrl || currentUser?.imageUrl || currentUser?.avatar || null;
             const resolvedName = currentUser?.name || 'Anticeil Official';
             const resolvedHandle =
               currentUser?.username ||
-              (currentUser?.email ? currentUser.email.split('@')[0] : 'anticeilofficial');
+              (currentUser?.email
+                ? currentUser.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '')
+                : 'anticeilofficial');
+            const bannerColor = profileData?.bannerColor || '#5c4d44';
+            const bannerUrl = profileData?.bannerUrl || currentUser?.bannerUrl || null;
+            const pronouns = profileData?.pronouns || '';
+            const resolvedThought =
+              profileData?.statusThought || currentUser?.customStatus || t('Sedang online di Anticeil');
+            const resolvedBio = profileData?.bio || currentUser?.bio || '';
+            const memberSinceRaw =
+              currentUser?.created || currentUser?.createdAt || profileData?.createdAt;
+            const memberSinceFormatted = memberSinceRaw
+              ? dayjs(memberSinceRaw).locale('id').format('D MMMM YYYY')
+              : 'Anggota Aktif';
+            const isOwner =
+              currentUser?.role === 'owner' ||
+              currentUser?.role === 'ADMIN' ||
+              currentUser?.platformRole === 'ADMIN';
+            const isSubscriber = Boolean(
+              currentUser?.isNectarSubscriber ||
+                profileData?.widgets?.displayNameStyle === 'sparkle',
+            );
+            const isEmailVerified = Boolean(currentUser?.emailVerified || currentUser?.email);
 
             return (
               <div
                 className={cn(
-                  'relative w-full max-w-[290px] sm:max-w-[310px] rounded-2xl bg-[#18191c] overflow-hidden z-10 select-none',
+                  'relative w-full max-w-[290px] sm:max-w-[310px] rounded-2xl bg-[#111214] overflow-hidden z-10 select-none',
                   frameClass,
                 )}
               >
-                {/* Top Banner (Matching Real Anticeil Profile Card: Name Left + Avatar Right) */}
-                <div className="h-16 relative bg-gradient-to-r from-[#4b3f39] via-[#342d2b] to-[#1f232b] border-b border-white/10">
-                  {currentUser?.bannerUrl && (
-                    <img
-                      src={currentUser.bannerUrl}
-                      alt="Profile Banner"
-                      className="absolute inset-0 size-full object-cover"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+                {/* 1. Header Banner (Matching UserProfileDialog: Name & @handle Left + Avatar Right) */}
+                <div
+                  className="h-24 w-full relative bg-cover bg-center overflow-hidden flex flex-col justify-end shrink-0"
+                  style={{
+                    backgroundColor: bannerUrl ? undefined : bannerColor,
+                    backgroundImage: bannerUrl ? `url(${bannerUrl})` : undefined,
+                  }}
+                >
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#111214] via-[#111214]/70 via-40% to-transparent pointer-events-none z-10" />
 
-                  {/* Name & Username (Bottom-Left of Banner) */}
-                  <div className="absolute bottom-2 left-3 right-16 min-w-0 z-10">
-                    <div className="text-xs font-bold text-white drop-shadow truncate">
-                      {resolvedName}
-                    </div>
-                    <div className="text-[10px] text-white/75 truncate">
-                      @{resolvedHandle}
-                    </div>
-                  </div>
-
-                  {/* Circle Avatar (Bottom-Right Overlapping Banner) */}
-                  <div className="absolute -bottom-4 right-3 size-12 rounded-full bg-[#2b2d31] border-[3px] border-[#18191c] flex items-center justify-center shrink-0 z-10 shadow-lg">
-                    {resolvedAvatar ? (
-                      <img
-                        src={resolvedAvatar}
-                        alt={resolvedName}
-                        className="size-full rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="size-6 text-muted-foreground/70 flex items-center justify-center">
-                        <AnticeilLogo className="size-full fill-current" />
+                  <div className="relative z-20 px-3 pb-2 flex items-end justify-between gap-2">
+                    {/* Left: Display Name & @username */}
+                    <div className="min-w-0 flex-1 drop-shadow-md">
+                      <div className="flex items-center gap-1">
+                        <DisplayNameText
+                          as="h3"
+                          name={resolvedName}
+                          userId={currentUser?.id}
+                          displayNameStyle={
+                            profileData?.displayNameStyle ||
+                            profileData?.widgets?.displayNameStyle
+                          }
+                          className="text-sm font-black text-white leading-tight truncate tracking-tight drop-shadow-sm"
+                        />
+                        {pronouns && (
+                          <span className="text-[10px] text-white/80 font-normal shrink-0">
+                            ({pronouns})
+                          </span>
+                        )}
                       </div>
-                    )}
-                    <div className="absolute bottom-0 right-0 size-3 rounded-full bg-[#23a55a] border-2 border-[#18191c]" />
+                      <div className="text-[10px] text-white/85 font-mono truncate mt-0.5">
+                        @{resolvedHandle}
+                      </div>
+                    </div>
+
+                    {/* Right: Circle Avatar inside banner bottom-right */}
+                    <div className="relative rounded-full ring-3 ring-[#111214] bg-[#111214] shrink-0 shadow-xl">
+                      <CommunityAvatar
+                        name={resolvedName}
+                        imageUrl={resolvedAvatar}
+                        size={48}
+                        showStatus
+                        status="online"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                {/* Card Body below banner */}
-                <div className="px-3 pt-2.5 pb-3 space-y-2 relative">
-                  {/* Badges row */}
-                  <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/[0.04] border border-white/10">
-                    <span className="size-2.5 rounded-xs bg-amber-400/80" />
-                    <span className="size-2.5 rounded-xs bg-emerald-400/80" />
-                    <span className="size-2.5 rounded-xs bg-primary/80" />
+                {/* 2. Card Body below banner */}
+                <div className="px-3 pt-2 pb-2.5 space-y-2 relative">
+                  {/* Real Badges row */}
+                  <div className="flex items-center gap-1 p-1 rounded-lg bg-card/60 border border-border/50 w-fit">
+                    {isOwner && (
+                      <div className="p-0.5 rounded bg-amber-500/15 text-amber-400">
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                      </div>
+                    )}
+                    {isSubscriber && (
+                      <div className="p-0.5 rounded bg-purple-500/15 text-purple-400">
+                        <Crown className="w-3.5 h-3.5" />
+                      </div>
+                    )}
+                    <div className="p-0.5 rounded bg-emerald-500/15 text-emerald-400">
+                      <Sparkles className="w-3.5 h-3.5" />
+                    </div>
+                    {isEmailVerified && (
+                      <div className="p-0.5 rounded bg-blue-500/15 text-blue-400">
+                        <Check className="w-3.5 h-3.5" />
+                      </div>
+                    )}
                   </div>
 
-                  {/* Status Thought Pill */}
-                  <div className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10 text-[10px] text-white/75 truncate">
-                    {currentUser?.customStatus || t('Sedang online di Anticeil')}
+                  {/* Custom Status Thought Pill */}
+                  <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-card/60 border border-border/50 text-[10px] text-foreground">
+                    <Smile className="w-3 h-3 text-primary shrink-0" />
+                    <span className="truncate italic">"{resolvedThought}"</span>
                   </div>
 
-                  {/* Tentang Saya preview */}
-                  <div className="space-y-1 pt-0.5">
-                    <div className="text-[9px] font-bold uppercase tracking-wider text-white/45">
+                  <div className="h-px bg-border/60" />
+
+                  {/* Tentang Saya */}
+                  <div className="space-y-0.5">
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
                       {t('TENTANG SAYA')}
                     </div>
-                    <div className="text-[10px] text-white/65 truncate">
-                      {currentUser?.bio || t('Pratinjau tampilan kartu profil Anda')}
+                    {resolvedBio ? (
+                      <p className="text-[10px] text-muted-foreground/90 bg-card/40 p-1.5 rounded-md border border-border/40 line-clamp-2">
+                        {resolvedBio}
+                      </p>
+                    ) : (
+                      <p className="text-[10px] text-muted-foreground/60 italic">
+                        {t('Belum ada bio yang ditulis.')}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Anggota Sejak */}
+                  <div className="space-y-0.5">
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+                      {t('Anggota Sejak')}
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[10px] text-foreground/90">
+                      <Calendar className="w-3 h-3 text-primary shrink-0" />
+                      <span>{memberSinceFormatted}</span>
                     </div>
                   </div>
                 </div>
