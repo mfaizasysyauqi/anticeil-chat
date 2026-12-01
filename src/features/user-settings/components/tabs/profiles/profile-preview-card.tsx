@@ -236,17 +236,26 @@ export function ProfilePreviewCard({
   return (
     <div className="w-full max-w-[340px] sm:max-w-[360px] 2xl:max-w-[380px] mx-auto overflow-hidden">
       <div
-        className="rounded-2xl bg-card border border-border/80 shadow-2xl overflow-hidden transition-all"
+        className={cn(
+          'rounded-2xl border border-border/80 shadow-2xl overflow-hidden transition-all',
+          !isCustomGradient && 'bg-card',
+        )}
         style={customCardStyle}
       >
-        {/* Banner Area (TikTok Style with Gradient & Overlay Content) */}
-        <div
-          className="h-36 sm:h-40 relative transition-colors bg-cover bg-center overflow-hidden flex flex-col justify-end"
-          style={{
-            backgroundColor: profileBannerColor || 'var(--card)',
-            backgroundImage: profileBannerUrl ? `url(${profileBannerUrl})` : undefined,
-          }}
-        >
+        {/* Banner Area (Fades seamlessly via mask into the single main card container) */}
+        <div className="h-36 sm:h-40 relative overflow-hidden flex flex-col justify-end">
+          {(profileBannerUrl || profileBannerColor) && (
+            <div
+              className="absolute inset-0 bg-cover bg-center transition-all pointer-events-none"
+              style={{
+                backgroundColor: profileBannerUrl ? undefined : profileBannerColor,
+                backgroundImage: profileBannerUrl ? `url(${profileBannerUrl})` : undefined,
+                maskImage: 'linear-gradient(to bottom, black 40%, transparent 100%)',
+                WebkitMaskImage: 'linear-gradient(to bottom, black 40%, transparent 100%)',
+              }}
+            />
+          )}
+
           {/* Animated Profile Effect Overlay */}
           {profileEffect && profileEffect !== 'none' && profileEffect.startsWith('http') && (
             <img
@@ -255,18 +264,6 @@ export function ProfilePreviewCard({
               className="absolute inset-0 size-full object-cover opacity-80 mix-blend-screen pointer-events-none select-none z-10"
             />
           )}
-
-          {/* Theme Gradient Overlay (matches custom Profile Theme primary or active app theme card) */}
-          <div
-            className="absolute inset-0 bg-gradient-to-t from-card via-card/70 via-40% to-transparent pointer-events-none z-10"
-            style={
-              customPrimaryColor
-                ? {
-                    background: `linear-gradient(to top, ${customPrimaryColor} 0%, ${customPrimaryColor}b3 40%, transparent 100%)`,
-                  }
-                : undefined
-            }
-          />
 
           {/* Content Over Banner: Name & Username on Left, Avatar on Right */}
           <div className="relative z-20 px-4 pb-3 flex items-end justify-between gap-3">
@@ -296,9 +293,14 @@ export function ProfilePreviewCard({
               {/* Avatar Decoration / Animated Frame Overlay */}
               <AvatarDecorationRenderer decorationId={avatarDecoration} />
               <div
-                className={`size-18 sm:size-20 rounded-full border-[3px] border-card overflow-hidden bg-muted flex items-center justify-center text-3xl shadow-2xl transition-all relative ${getFrameClassName(
-                  profileFrame,
-                )}`}
+                className={cn(
+                  'size-18 sm:size-20 rounded-full border-[3px] overflow-hidden bg-muted flex items-center justify-center text-3xl shadow-2xl transition-all relative',
+                  !customPrimaryColor && 'border-card',
+                  getFrameClassName(profileFrame),
+                )}
+                style={
+                  customPrimaryColor ? { borderColor: customPrimaryColor } : undefined
+                }
               >
                 {displayAvatar ? (
                   <img
@@ -326,7 +328,15 @@ export function ProfilePreviewCard({
                   </div>
                 )}
               </div>
-              <div className="absolute bottom-0 right-0 size-4 sm:size-5 rounded-full border-2 border-card bg-emerald-500 shadow-sm" />
+              <div
+                className={cn(
+                  'absolute bottom-0 right-0 size-4 sm:size-5 rounded-full border-2 bg-emerald-500 shadow-sm',
+                  !customPrimaryColor && 'border-card',
+                )}
+                style={
+                  customPrimaryColor ? { borderColor: customPrimaryColor } : undefined
+                }
+              />
             </div>
           </div>
         </div>
