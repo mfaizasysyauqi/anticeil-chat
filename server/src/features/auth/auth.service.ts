@@ -103,7 +103,7 @@ export async function ensureCoreAuthTables(): Promise<void> {
     `);
     coreTablesChecked = true;
   } catch {
-    coreTablesChecked = true;
+    // Retry on next request if initial database connection was not ready yet
   }
 }
 

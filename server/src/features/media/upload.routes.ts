@@ -80,10 +80,14 @@ async function signAndSendS3(
   });
 }
 
-function getMediaCachePath(s3Key: string): string {
+function getMediaCachePath(s3Key: string): string | null {
   const mediaDir = path.resolve(process.cwd(), 'cache', 'media');
   if (!fs.existsSync(mediaDir)) fs.mkdirSync(mediaDir, { recursive: true });
-  return path.join(mediaDir, s3Key.replace(/[/\\]/g, '_'));
+  const safeName = s3Key.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^\.+/, '');
+  if (!safeName || safeName === '.' || safeName === '..') return null;
+  const resolved = path.resolve(mediaDir, safeName);
+  if (!resolved.startsWith(mediaDir + path.sep)) return null;
+  return resolved;
 }
 
 export const uploadRoutes: FastifyPluginAsync = async (app) => {
@@ -102,8 +106,10 @@ export const uploadRoutes: FastifyPluginAsync = async (app) => {
 
       const pureBase64 = base64.includes(',') ? base64.split(',')[1] : base64;
       const buffer = Buffer.from(pureBase64, 'base64');
-      const cleanName = filename.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const s3Key = `community/media/${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${cleanName}`;
+      const cleanName = filename.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^\.+/, '') || 'file.bin';
+      const baseKey = `community/media/${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${cleanName}`;
+      const prefixDir = env.s3.keyPrefix();
+      const s3Key = prefixDir ? `${prefixDir}/${baseKey}` : baseKey;
 
       const reqOrigin =
         String(req.headers?.origin || '').replace(/\/+$/, '') ||
@@ -128,7 +134,11 @@ export const uploadRoutes: FastifyPluginAsync = async (app) => {
       }
 
       if (!url) {
-        fs.writeFileSync(getMediaCachePath(s3Key), buffer);
+        const localPath = getMediaCachePath(s3Key);
+        if (!localPath) {
+          return reply.status(400).send({ error: 'Invalid upload filename' });
+        }
+        fs.writeFileSync(localPath, buffer);
         url = `${reqOrigin}/api/v1/community/media/${encodeURIComponent(s3Key)}`;
       }
 
@@ -137,7 +147,20 @@ export const uploadRoutes: FastifyPluginAsync = async (app) => {
 
     app.get(`${prefix}/media/:s3Key`, async (req, reply) => {
       const { s3Key } = (req.params as { s3Key: string }) || {};
-      const decodedKey = decodeURIComponent(s3Key || '');
+      let decodedKey = '';
+      try {
+        decodedKey = decodeURIComponent(s3Key || '');
+      } catch {
+        return reply.status(400).send({ error: 'Invalid media key' });
+      }
+      if (
+        !decodedKey ||
+        decodedKey.includes('\0') ||
+        decodedKey.split(/[/\\]/).some((seg) => seg === '..' || seg === '.')
+      ) {
+        return reply.status(400).send({ error: 'Invalid media key' });
+      }
+
       let fileBuffer: Buffer | null = null;
 
       if (isS3Configured()) {
@@ -151,7 +174,7 @@ export const uploadRoutes: FastifyPluginAsync = async (app) => {
 
       if (!fileBuffer) {
         const localPath = getMediaCachePath(decodedKey);
-        if (fs.existsSync(localPath)) {
+        if (localPath && fs.existsSync(localPath)) {
           fileBuffer = fs.readFileSync(localPath);
         }
       }

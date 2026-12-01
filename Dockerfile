@@ -20,4 +20,4 @@ COPY --from=builder /app/dist /usr/share/nginx/html
 
 EXPOSE 3005
 
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["sh", "-c", "if [ -n \"$CHAT_API_UPSTREAM\" ]; then sed -i \"s|http://anticeil-chat-api:3007|${CHAT_API_UPSTREAM}|g\" /etc/nginx/conf.d/default.conf; fi && exec nginx -g 'daemon off;'"]

@@ -38,6 +38,10 @@ export const env = {
     accessKeyId: () => (process.env.AP_S3_ACCESS_KEY_ID || process.env.S3_ACCESS_KEY_ID || '').trim(),
     secretAccessKey: () => (process.env.AP_S3_SECRET_ACCESS_KEY || process.env.S3_SECRET_ACCESS_KEY || '').trim(),
     publicUrl: () => (process.env.AP_S3_PUBLIC_URL || process.env.S3_PUBLIC_URL || '').trim().replace(/\/+$/, ''),
+    keyPrefix: () =>
+      (process.env.AP_S3_KEY_PREFIX || process.env.S3_KEY_PREFIX || '')
+        .trim()
+        .replace(/^\/+|\/+$/g, ''),
   },
   mayar: {
     apiKey: () => (process.env.MAYAR_API_KEY || '').trim(),
