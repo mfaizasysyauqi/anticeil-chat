@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Zap,
   Gift,
@@ -18,9 +18,11 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { subscriptionsApi, loadMidtransSnap, DEFAULT_MIDTRANS_CLIENT_KEY } from '@/features/billing/api/subscriptions-api';
+import { shopApi } from '@/features/shop/api/shop-api';
 import { SendGiftDialog } from '@/features/gifts';
 
 export interface NectarSubtabProps {
@@ -33,6 +35,58 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
   const { t } = useTranslation();
   const [subscribing, setSubscribing] = useState<string | null>(null);
   const [isGiftDialogOpen, setIsGiftDialogOpen] = useState(false);
+  const [isNectarWishlisted, setIsNectarWishlisted] = useState(false);
+  const [isTogglingWishlist, setIsTogglingWishlist] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    shopApi
+      .getWishlist()
+      .then((list) => {
+        if (active && Array.isArray(list)) {
+          setIsNectarWishlisted(list.some((it) => it.id === 'nectar_boost'));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleToggleNectarWishlist = async () => {
+    if (isTogglingWishlist) return;
+    const prev = isNectarWishlisted;
+    setIsNectarWishlisted(!prev);
+    setIsTogglingWishlist(true);
+    try {
+      const res = await shopApi.toggleWishlist('nectar_boost', {
+        id: 'nectar_boost',
+        name: 'Nectar (Paket VIP)',
+        description:
+          'Kapasitas upload 1GB, streaming 4K, 2 Colony Boost gratis, custom banner & avatar profil, dan 500 Kredit AI Atlas / hari.',
+        category: 'subscription' as any,
+        priceIdr: 85000,
+        priceDew: 850,
+        previewIcon: '/atlas-nectar.png',
+      });
+      if (res.success) {
+        setIsNectarWishlisted(res.isWishlisted);
+        toast.success(
+          res.isWishlisted
+            ? t('Paket Nectar ditambahkan ke wishlist!')
+            : t('Paket Nectar dihapus dari wishlist.'),
+        );
+      } else {
+        setIsNectarWishlisted(prev);
+        toast.error(t('Gagal memperbarui wishlist'));
+      }
+    } catch {
+      setIsNectarWishlisted(prev);
+      toast.error(t('Gagal memperbarui wishlist'));
+    } finally {
+      setIsTogglingWishlist(false);
+    }
+  };
 
   const handleSubscribe = async (plan: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise') => {
     setSubscribing(plan);
@@ -121,11 +175,16 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
         {/* Heart bookmark top-right */}
         <button
           type="button"
-          onClick={() => toast.success(t('Disimpan ke daftar favorit!'))}
-          className="absolute top-4 right-4 p-2 rounded-xl bg-black/20 hover:bg-black/35 backdrop-blur-md transition-colors cursor-pointer text-white/90 hover:text-white z-30"
-          title={t('Simpan')}
+          onClick={handleToggleNectarWishlist}
+          disabled={isTogglingWishlist}
+          aria-label={isNectarWishlisted ? t('Hapus dari Wishlist') : t('Simpan ke Wishlist')}
+          className={cn(
+            'absolute top-4 right-4 p-2 rounded-xl bg-black/20 hover:bg-black/35 backdrop-blur-md transition-colors cursor-pointer z-30',
+            isNectarWishlisted ? 'text-pink-400' : 'text-white/90 hover:text-white',
+          )}
+          title={isNectarWishlisted ? t('Hapus dari Wishlist') : t('Simpan ke Wishlist')}
         >
-          <Heart className="w-4 h-4" />
+          <Heart className={cn('w-4 h-4', isNectarWishlisted && 'fill-pink-400')} />
         </button>
 
         <div className="relative z-10 max-w-xl mx-auto text-center space-y-2">
