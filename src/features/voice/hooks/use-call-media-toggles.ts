@@ -36,9 +36,37 @@ export function useCallMediaToggles({
   socket,
   participants = [],
 }: UseCallMediaTogglesProps) {
-  const handleToggleMute = () => {
-    if (!localStream) return;
+  const handleToggleMute = async () => {
     const next = !isMuted;
+    if (!localStream) {
+      if (next) {
+        setIsMuted(true);
+        socket?.emit('COMMUNITY_CALL_TOGGLE_MEDIA', {
+          channelId: channel.id,
+          hasAudio: false,
+        });
+        return;
+      }
+      try {
+        const micStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        });
+        setLocalStream(micStream);
+        for (const sId in peerConnections.current) {
+          const pc = peerConnections.current[sId];
+          micStream.getAudioTracks().forEach((track) => pc.addTrack(track, micStream));
+        }
+        setIsMuted(false);
+        socket?.emit('COMMUNITY_CALL_TOGGLE_MEDIA', {
+          channelId: channel.id,
+          hasAudio: true,
+        });
+      } catch {
+        toast.error('Tidak dapat mengakses mikrofon. Pastikan izin mikrofon aktif.');
+      }
+      return;
+    }
+
     localStream.getAudioTracks().forEach((track) => {
       track.enabled = !next;
     });
@@ -61,7 +89,6 @@ export function useCallMediaToggles({
       try {
         const camStream = await navigator.mediaDevices.getUserMedia({
           video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
-          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
         });
         setLocalStream(camStream);
         setIsVideoOff(false);
@@ -83,10 +110,10 @@ export function useCallMediaToggles({
         socket?.emit('COMMUNITY_CALL_TOGGLE_MEDIA', {
           channelId: channel.id,
           hasVideo: true,
-          hasAudio: true,
+          hasAudio: !isMuted,
         });
         toast.success('Kamera diaktifkan');
-      } catch (err) {
+      } catch {
         toast.error('Tidak dapat mengakses kamera. Pastikan izin kamera aktif.');
       }
       return;
