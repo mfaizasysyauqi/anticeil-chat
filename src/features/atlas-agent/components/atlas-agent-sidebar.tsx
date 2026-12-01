@@ -325,18 +325,18 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
                 />
               ))}
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setModalProjectSearch('');
-                setIsAllProjectsOpen(true);
-              }}
-              className="mt-1 w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors cursor-pointer"
-            >
-              <FolderOpen className="w-3.5 h-3.5 shrink-0 text-primary/80" />
-              <span className="truncate">{t('Tampilkan semua proyek')}</span>
-              <span className="ml-auto text-[10px] opacity-70">{projects.length}</span>
-            </button>
+            {projects.length > 5 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setModalProjectSearch('');
+                  setIsAllProjectsOpen(true);
+                }}
+                className="mt-1 w-full flex items-center justify-center px-2.5 py-1.5 rounded-md text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors cursor-pointer text-center"
+              >
+                <span className="truncate">{t('Tampilkan semua proyek')}</span>
+              </button>
+            )}
           </div>
         )}
 
