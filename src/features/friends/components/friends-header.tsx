@@ -49,8 +49,23 @@ export function FriendsHeader({
     >
       <SidebarNavToggle onClick={onOpenSidebar} />
 
-      {/* Tabs: Online, Semua, Tertunda & Action: Tambah Teman Dialog */}
+      {/* Tabs: Teman Saya, Online, Tertunda & Action: Tambah Teman Dialog */}
       <div className="flex-1 min-w-0 flex items-center gap-1 shrink-0 overflow-x-auto scrollbar-none touch-pan-x">
+          <button
+            onClick={() => onTabChange('all')}
+            className={cn(
+              'px-2.5 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
+              friendsTab === 'all'
+                ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+            )}
+          >
+            <span>{t('Teman Saya')}</span>
+            {allCount > 0 && (
+              <span className="text-[10px] text-muted-foreground/70">({allCount})</span>
+            )}
+          </button>
+
           <button
             onClick={() => onTabChange('online')}
             className={cn(
@@ -63,21 +78,6 @@ export function FriendsHeader({
             <span>{t('Online')}</span>
             {onlineCount > 0 && (
               <span className="text-[10px] text-muted-foreground/70">({onlineCount})</span>
-            )}
-          </button>
-
-          <button
-            onClick={() => onTabChange('all')}
-            className={cn(
-              'px-2.5 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
-              friendsTab === 'all'
-                ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
-                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-            )}
-          >
-            <span>{t('Semua')}</span>
-            {allCount > 0 && (
-              <span className="text-[10px] text-muted-foreground/70">({allCount})</span>
             )}
           </button>
 

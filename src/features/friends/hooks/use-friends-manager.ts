@@ -20,7 +20,7 @@ export function useFriendsManager({
   dmChannels,
   t,
 }: UseFriendsManagerOptions) {
-  const [friendsTab, setFriendsTab] = useState<FriendsTab>('online');
+  const [friendsTab, setFriendsTab] = useState<FriendsTab>('all');
   const [friendsSearchQuery, setFriendsSearchQuery] = useState('');
   const [addFriendInput, setAddFriendInput] = useState('');
   const [isAddingFriend, setIsAddingFriend] = useState(false);
