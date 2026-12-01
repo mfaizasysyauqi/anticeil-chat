@@ -1,24 +1,16 @@
-import React, { useState } from 'react';
-import {
-  Users,
-  Pin,
-  Mic,
-  Headphones,
-  ChevronRight,
-} from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
+import {
+  userSettingsApi,
+  DEFAULT_USER_SETTINGS,
+  type OverlaySettings,
+} from '../../../api/user-settings-api';
 import { OverlayVoiceWidgetSection } from './overlay-voice-widget-section';
 
 export interface GameOverlaySubtabProps {
@@ -32,50 +24,45 @@ export function GameOverlaySubtab({
 }: GameOverlaySubtabProps = {}) {
   const { t } = useTranslation();
 
-  // Overview
-  const [enableOverlay, setEnableOverlay] = useState(true);
-  const [enableLegacyOverlay, setEnableLegacyOverlay] = useState(true);
-  const [overlayLockKeybind, setOverlayLockKeybind] = useState("SHIFT + '");
-  const [isEditingOverlayKeybind, setIsEditingOverlayKeybind] = useState(false);
-  const [tempOverlayKeybind, setTempOverlayKeybind] = useState("SHIFT + '");
-  const [enableClickableRegions, setEnableClickableRegions] = useState(true);
-
-  // Widgets
-  const [widgetVoice, setWidgetVoice] = useState(true);
-  const [widgetQuickActions, setWidgetQuickActions] = useState(true);
-  const [widgetNotifications, setWidgetNotifications] = useState(true);
-  const [widgetChat, setWidgetChat] = useState(true);
-  const [widgetActivity, setWidgetActivity] = useState(true);
-  const [widgetVideo, setWidgetVideo] = useState(true);
-  const [widgetStreams, setWidgetStreams] = useState(true);
-
-  // Voice Widget
-  const [overlayAvatarSize, setOverlayAvatarSize] = useState<'Large' | 'Small'>(
-    'Large',
+  const [overlay, setOverlay] = useState<OverlaySettings>(
+    DEFAULT_USER_SETTINGS.overlay,
   );
-  const [overlayDisplayNames, setOverlayDisplayNames] = useState<
-    'Always' | 'Only While Speaking' | 'Never'
-  >('Always');
-  const [overlayDisplayUsers, setOverlayDisplayUsers] = useState<
-    'Always' | 'Only While Speaking'
-  >('Always');
-  const [isVoiceWidgetPinned, setIsVoiceWidgetPinned] = useState(true);
+  const [isEditingOverlayKeybind, setIsEditingOverlayKeybind] = useState(false);
+  const [tempOverlayKeybind, setTempOverlayKeybind] = useState(
+    DEFAULT_USER_SETTINGS.overlay.overlayLockKeybind,
+  );
 
-  // Notifications
-  const [overlayNotifMessages, setOverlayNotifMessages] = useState(true);
-  const [overlayNotifWelcome, setOverlayNotifWelcome] = useState(true);
-  const [overlayNotifGoLive, setOverlayNotifGoLive] = useState(true);
-  const [overlayNotifGameActivity, setOverlayNotifGameActivity] = useState(true);
-  const [overlayNotifNowPlaying, setOverlayNotifNowPlaying] = useState(true);
+  useEffect(() => {
+    let active = true;
+    userSettingsApi.getSettings().then((s) => {
+      if (active && s?.overlay) {
+        setOverlay(s.overlay);
+        setTempOverlayKeybind(s.overlay.overlayLockKeybind);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const updateOverlay = (patch: Partial<OverlaySettings>) => {
+    setOverlay((prev) => {
+      const next = { ...prev, ...patch };
+      userSettingsApi.updateSettings({ overlay: next });
+      return next;
+    });
+  };
 
   const handleResetOverlayWidgets = () => {
-    setWidgetVoice(true);
-    setWidgetQuickActions(true);
-    setWidgetNotifications(true);
-    setWidgetChat(true);
-    setWidgetActivity(true);
-    setWidgetVideo(true);
-    setWidgetStreams(true);
+    updateOverlay({
+      widgetVoice: true,
+      widgetQuickActions: true,
+      widgetNotifications: true,
+      widgetChat: true,
+      widgetActivity: true,
+      widgetVideo: true,
+      widgetStreams: true,
+    });
     toast.success(t('Tata letak widget overlay dikembalikan ke default!'));
   };
 
@@ -103,9 +90,9 @@ export function GameOverlaySubtab({
           </div>
           <div className="flex items-center gap-3 shrink-0">
             <Switch
-              checked={enableOverlay}
+              checked={overlay.enableOverlay}
               onCheckedChange={(checked) => {
-                setEnableOverlay(checked);
+                updateOverlay({ enableOverlay: checked });
                 toast.success(
                   checked ? t('Overlay diaktifkan') : t('Overlay dinonaktifkan'),
                 );
@@ -127,9 +114,9 @@ export function GameOverlaySubtab({
           </div>
           <div className="flex items-center gap-3 shrink-0">
             <Switch
-              checked={enableLegacyOverlay}
+              checked={overlay.enableLegacyOverlay}
               onCheckedChange={(checked) => {
-                setEnableLegacyOverlay(checked);
+                updateOverlay({ enableLegacyOverlay: checked });
                 toast.success(
                   checked
                     ? t('Legacy Overlay diaktifkan')
@@ -192,7 +179,9 @@ export function GameOverlaySubtab({
                     className="h-8 px-3 text-xs bg-primary hover:bg-primary/90 text-primary-foreground"
                     onClick={() => {
                       if (tempOverlayKeybind.trim()) {
-                        setOverlayLockKeybind(tempOverlayKeybind.trim());
+                        updateOverlay({
+                          overlayLockKeybind: tempOverlayKeybind.trim(),
+                        });
                       }
                       setIsEditingOverlayKeybind(false);
                       toast.success(t('Shortcut lock overlay diperbarui!'));
@@ -204,13 +193,13 @@ export function GameOverlaySubtab({
               ) : (
                 <>
                   <div className="px-3 py-1.5 rounded-lg bg-[#2b2d31] border border-border/70 text-xs font-mono font-bold text-foreground tracking-wider">
-                    {overlayLockKeybind}
+                    {overlay.overlayLockKeybind}
                   </div>
                   <Button
                     size="sm"
                     variant="ghost"
                     onClick={() => {
-                      setTempOverlayKeybind(overlayLockKeybind);
+                      setTempOverlayKeybind(overlay.overlayLockKeybind);
                       setIsEditingOverlayKeybind(true);
                     }}
                     className="h-8 px-3 text-xs bg-[#2b2d31] hover:bg-[#35373c] text-foreground font-semibold rounded-lg cursor-pointer"
@@ -235,9 +224,9 @@ export function GameOverlaySubtab({
               </div>
             </div>
             <Switch
-              checked={enableClickableRegions}
+              checked={overlay.enableClickableRegions}
               onCheckedChange={(checked) => {
-                setEnableClickableRegions(checked);
+                updateOverlay({ enableClickableRegions: checked });
                 toast.success(
                   checked
                     ? t('Clickable regions overlay aktif')
@@ -265,52 +254,45 @@ export function GameOverlaySubtab({
           {[
             {
               id: 'voice',
+              key: 'widgetVoice' as const,
               label: t('Voice'),
               desc: t("Who's talking in your call"),
-              checked: widgetVoice,
-              setter: setWidgetVoice,
             },
             {
               id: 'quick-actions',
+              key: 'widgetQuickActions' as const,
               label: t('Quick Actions'),
               desc: t('Mute, deafen and more'),
-              checked: widgetQuickActions,
-              setter: setWidgetQuickActions,
             },
             {
               id: 'notifications',
+              key: 'widgetNotifications' as const,
               label: t('Notifications'),
               desc: t('Messages, calls and invites'),
-              checked: widgetNotifications,
-              setter: setWidgetNotifications,
             },
             {
               id: 'chat',
+              key: 'widgetChat' as const,
               label: t('Chat'),
               desc: t('Chat without leaving your game'),
-              checked: widgetChat,
-              setter: setWidgetChat,
             },
             {
               id: 'activity',
+              key: 'widgetActivity' as const,
               label: t('Activity'),
               desc: t('What friends are playing'),
-              checked: widgetActivity,
-              setter: setWidgetActivity,
             },
             {
               id: 'video',
+              key: 'widgetVideo' as const,
               label: t('Video'),
               desc: t('Cameras in your call'),
-              checked: widgetVideo,
-              setter: setWidgetVideo,
             },
             {
               id: 'streams',
+              key: 'widgetStreams' as const,
               label: t('Streams'),
               desc: t('Streams in your call'),
-              checked: widgetStreams,
-              setter: setWidgetStreams,
             },
           ].map((w, idx) => (
             <div
@@ -329,9 +311,9 @@ export function GameOverlaySubtab({
                 </div>
               </div>
               <Switch
-                checked={w.checked}
+                checked={overlay[w.key]}
                 onCheckedChange={(checked) => {
-                  w.setter(checked);
+                  updateOverlay({ [w.key]: checked });
                   toast.success(
                     checked
                       ? t(`Widget ${w.label} diaktifkan`)
@@ -361,14 +343,25 @@ export function GameOverlaySubtab({
 
       {/* SUB-SECTION 3: VOICE WIDGET */}
       <OverlayVoiceWidgetSection
-        overlayAvatarSize={overlayAvatarSize}
-        setOverlayAvatarSize={setOverlayAvatarSize}
-        overlayDisplayNames={overlayDisplayNames}
-        setOverlayDisplayNames={setOverlayDisplayNames}
-        overlayDisplayUsers={overlayDisplayUsers}
-        setOverlayDisplayUsers={setOverlayDisplayUsers}
-        isVoiceWidgetPinned={isVoiceWidgetPinned}
-        setIsVoiceWidgetPinned={setIsVoiceWidgetPinned}
+        overlayAvatarSize={overlay.overlayAvatarSize}
+        setOverlayAvatarSize={(val) => updateOverlay({ overlayAvatarSize: val })}
+        overlayDisplayNames={overlay.overlayDisplayNames}
+        setOverlayDisplayNames={(val) =>
+          updateOverlay({ overlayDisplayNames: val })
+        }
+        overlayDisplayUsers={overlay.overlayDisplayUsers}
+        setOverlayDisplayUsers={(val) =>
+          updateOverlay({ overlayDisplayUsers: val })
+        }
+        isVoiceWidgetPinned={overlay.isVoiceWidgetPinned}
+        setIsVoiceWidgetPinned={(val) =>
+          updateOverlay({
+            isVoiceWidgetPinned:
+              typeof val === 'function'
+                ? val(overlay.isVoiceWidgetPinned)
+                : val,
+          })
+        }
         t={t}
         currentUser={currentUser}
         currentUserName={currentUserName}
@@ -389,42 +382,37 @@ export function GameOverlaySubtab({
           {[
             {
               id: 'messages',
+              key: 'overlayNotifMessages' as const,
               label: t('Messages'),
               desc: t('Show text messages from open channels and DMs.'),
-              checked: overlayNotifMessages,
-              setter: setOverlayNotifMessages,
             },
             {
               id: 'welcome',
+              key: 'overlayNotifWelcome' as const,
               label: t('Welcome Messages'),
               desc: t('Notifies you when someone joins the colony.'),
-              checked: overlayNotifWelcome,
-              setter: setOverlayNotifWelcome,
             },
             {
               id: 'go-live',
+              key: 'overlayNotifGoLive' as const,
               label: t('Go Live'),
               desc: t('Notifies you when a friend starts streaming.'),
-              checked: overlayNotifGoLive,
-              setter: setOverlayNotifGoLive,
             },
             {
               id: 'game-activity',
+              key: 'overlayNotifGameActivity' as const,
               label: t('Game Activity'),
               desc: t(
                 'Shows friends who are currently playing, or have recently played the game you’re currently playing.',
               ),
-              checked: overlayNotifGameActivity,
-              setter: setOverlayNotifGameActivity,
             },
             {
               id: 'now-playing',
+              key: 'overlayNotifNowPlaying' as const,
               label: t('Now Playing'),
               desc: t(
                 'Notifies you when a friend starts playing the game you are currently playing.',
               ),
-              checked: overlayNotifNowPlaying,
-              setter: setOverlayNotifNowPlaying,
             },
           ].map((n, idx) => (
             <div
@@ -443,9 +431,9 @@ export function GameOverlaySubtab({
                 </div>
               </div>
               <Switch
-                checked={n.checked}
+                checked={overlay[n.key]}
                 onCheckedChange={(checked) => {
-                  n.setter(checked);
+                  updateOverlay({ [n.key]: checked });
                   toast.success(
                     checked
                       ? t(`Notifikasi overlay ${n.label} diaktifkan`)

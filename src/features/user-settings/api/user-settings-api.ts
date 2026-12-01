@@ -124,6 +124,29 @@ export interface VoiceVideoSettings {
   echoCancellation: boolean;
 }
 
+export interface OverlaySettings {
+  enableOverlay: boolean;
+  enableLegacyOverlay: boolean;
+  overlayLockKeybind: string;
+  enableClickableRegions: boolean;
+  widgetVoice: boolean;
+  widgetQuickActions: boolean;
+  widgetNotifications: boolean;
+  widgetChat: boolean;
+  widgetActivity: boolean;
+  widgetVideo: boolean;
+  widgetStreams: boolean;
+  overlayAvatarSize: 'Large' | 'Small';
+  overlayDisplayNames: 'Always' | 'Only While Speaking' | 'Never';
+  overlayDisplayUsers: 'Always' | 'Only While Speaking';
+  isVoiceWidgetPinned: boolean;
+  overlayNotifMessages: boolean;
+  overlayNotifWelcome: boolean;
+  overlayNotifGoLive: boolean;
+  overlayNotifGameActivity: boolean;
+  overlayNotifNowPlaying: boolean;
+}
+
 export interface UserSettings {
   privacy: PrivacySettings;
   permissions: PermissionsSettings;
@@ -132,6 +155,7 @@ export interface UserSettings {
   notifications: NotificationSettings;
   appearance: AppearanceSettings;
   voiceVideo: VoiceVideoSettings;
+  overlay: OverlaySettings;
   language: string;
   developer: {
     developerMode: boolean;
@@ -274,6 +298,28 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
     noiseSuppression: true,
     echoCancellation: true,
   },
+  overlay: {
+    enableOverlay: true,
+    enableLegacyOverlay: true,
+    overlayLockKeybind: "SHIFT + '",
+    enableClickableRegions: true,
+    widgetVoice: true,
+    widgetQuickActions: true,
+    widgetNotifications: true,
+    widgetChat: true,
+    widgetActivity: true,
+    widgetVideo: true,
+    widgetStreams: true,
+    overlayAvatarSize: 'Large',
+    overlayDisplayNames: 'Always',
+    overlayDisplayUsers: 'Always',
+    isVoiceWidgetPinned: true,
+    overlayNotifMessages: true,
+    overlayNotifWelcome: true,
+    overlayNotifGoLive: true,
+    overlayNotifGameActivity: true,
+    overlayNotifNowPlaying: true,
+  },
   language: 'id',
   developer: {
     developerMode: false,
@@ -298,6 +344,7 @@ export const userSettingsApi = {
           notifications: { ...DEFAULT_USER_SETTINGS.notifications, ...(parsed.notifications || {}) },
           appearance: { ...DEFAULT_USER_SETTINGS.appearance, ...(parsed.appearance || {}) },
           voiceVideo: { ...DEFAULT_USER_SETTINGS.voiceVideo, ...(parsed.voiceVideo || {}) },
+          overlay: { ...DEFAULT_USER_SETTINGS.overlay, ...(parsed.overlay || {}) },
           developer: { ...DEFAULT_USER_SETTINGS.developer, ...(parsed.developer || {}) },
         };
         if (cached.appearance?.selectedAppIcon === 'blurple') {
@@ -321,6 +368,7 @@ export const userSettingsApi = {
           notifications: { ...DEFAULT_USER_SETTINGS.notifications, ...cached.notifications, ...(remote.notifications || {}) },
           appearance: { ...DEFAULT_USER_SETTINGS.appearance, ...cached.appearance, ...(remote.appearance || {}) },
           voiceVideo: { ...DEFAULT_USER_SETTINGS.voiceVideo, ...cached.voiceVideo, ...(remote.voiceVideo || {}) },
+          overlay: { ...DEFAULT_USER_SETTINGS.overlay, ...cached.overlay, ...(remote.overlay || {}) },
           developer: { ...DEFAULT_USER_SETTINGS.developer, ...cached.developer, ...(remote.developer || {}) },
         };
         try {
@@ -350,6 +398,7 @@ export const userSettingsApi = {
           notifications: { ...DEFAULT_USER_SETTINGS.notifications, ...(parsed.notifications || {}) },
           appearance: { ...DEFAULT_USER_SETTINGS.appearance, ...(parsed.appearance || {}) },
           voiceVideo: { ...DEFAULT_USER_SETTINGS.voiceVideo, ...(parsed.voiceVideo || {}) },
+          overlay: { ...DEFAULT_USER_SETTINGS.overlay, ...(parsed.overlay || {}) },
           developer: { ...DEFAULT_USER_SETTINGS.developer, ...(parsed.developer || {}) },
         };
         if (current.appearance?.selectedAppIcon === 'blurple') {
@@ -368,6 +417,7 @@ export const userSettingsApi = {
       notifications: { ...current.notifications, ...(updates.notifications || {}) },
       appearance: { ...current.appearance, ...(updates.appearance || {}) },
       voiceVideo: { ...current.voiceVideo, ...(updates.voiceVideo || {}) },
+      overlay: { ...current.overlay, ...(updates.overlay || {}) },
       developer: { ...current.developer, ...(updates.developer || {}) },
     };
 
@@ -389,6 +439,7 @@ export const userSettingsApi = {
           notifications: { ...updated.notifications, ...(res.notifications || {}) },
           appearance: { ...updated.appearance, ...(res.appearance || {}) },
           voiceVideo: { ...updated.voiceVideo, ...(res.voiceVideo || {}) },
+          overlay: { ...updated.overlay, ...(res.overlay || {}) },
           developer: { ...updated.developer, ...(res.developer || {}) },
         };
         try {
