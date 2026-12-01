@@ -53,7 +53,6 @@ export function ActiveNowSidebar({
                   name={f.name}
                   imageUrl={f.avatar || f.imageUrl}
                   size={32}
-                  variant="squircle"
                   status={f.status as any}
                   showStatus
                 />

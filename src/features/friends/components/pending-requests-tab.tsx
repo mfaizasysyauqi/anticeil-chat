@@ -46,7 +46,7 @@ export function PendingRequestsTab({
               className="flex items-center justify-between p-3 rounded-lg hover:bg-accent/40 border-t border-border/40 transition-colors group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <CommunityAvatar name={req.name} imageUrl={req.avatar} size={40} variant="squircle" />
+                <CommunityAvatar name={req.name} imageUrl={req.avatar} size={40} />
                 <div className="flex flex-col min-w-0">
                   <DisplayNameText
                     name={req.name}

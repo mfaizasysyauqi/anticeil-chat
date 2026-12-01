@@ -300,7 +300,6 @@ export function CreateGroupDmDialog({
                     name={friend.name}
                     imageUrl={friend.avatar}
                     size={34}
-                    variant="squircle"
                     status={friend.status}
                     showStatus
                   />

@@ -56,7 +56,6 @@ export function FriendItem({
           name={member.name}
           imageUrl={member.avatar || member.imageUrl}
           size={40}
-          variant="squircle"
           status={member.status as any}
           showStatus
         />

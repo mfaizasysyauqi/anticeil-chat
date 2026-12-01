@@ -90,7 +90,6 @@ export function FriendsList({
             name={f.name}
             imageUrl={f.avatar}
             size={44}
-            variant="squircle"
             status={f.status as 'online' | 'idle' | 'dnd' | 'offline' | undefined}
             showStatus={true}
           />
