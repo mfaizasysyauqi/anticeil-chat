@@ -76,6 +76,7 @@ export interface AiSession {
   createdAt: string;
   updatedAt: string;
   isPinned?: boolean;
+  projectId?: string | null;
   messages: AiMessage[];
 }
 

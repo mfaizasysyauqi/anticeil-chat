@@ -13,10 +13,22 @@ import {
   PanelLeftClose,
   Folder,
   FolderOpen,
+  MoreVertical,
+  FolderInput,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MediumDialog } from '@/components/ui/medium-dialog';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+} from '@/components/ui/dropdown-menu';
 import { EmptyIconBadge } from '@/components/ui/empty';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -26,6 +38,7 @@ import type { AiSession, AtlasProject } from '../types';
 import { useOptionalAtlasAgentContext } from '../context/atlas-agent-context';
 
 const PINNED_PROJECTS_STORAGE_KEY = 'anticeil_atlas_pinned_projects';
+const SESSION_PROJECTS_STORAGE_KEY = 'anticeil_atlas_session_projects';
 const MAX_PINNED_PROJECTS = 3;
 const MAX_SIDEBAR_PROJECTS = 5;
 
@@ -112,6 +125,36 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
       return [];
     }
   });
+  const [sessionProjectMap, setSessionProjectMap] = useState<Record<string, string>>(() => {
+    try {
+      const raw = localStorage.getItem(SESSION_PROJECTS_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const handleAssignSessionProject = (sessionId: string, projectId: string | null) => {
+    setSessionProjectMap((prev) => {
+      const next = { ...prev };
+      if (projectId) {
+        next[sessionId] = projectId;
+      } else {
+        delete next[sessionId];
+      }
+      try {
+        localStorage.setItem(SESSION_PROJECTS_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    if (projectId) {
+      const proj = projects.find((p) => p.id === projectId);
+      toast.success(t(`Percakapan dimasukkan ke proyek "${proj?.name || 'Proyek'}"`));
+    } else {
+      toast.info(t('Percakapan dikeluarkan dari proyek'));
+    }
+  };
 
   useEffect(() => {
     const validIds = new Set(projects.map((p) => p.id));
@@ -145,6 +188,10 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
   };
 
   const filteredSessions = sessions.filter((s) => {
+    const sessionProjId = s.projectId || sessionProjectMap[s.id] || null;
+    if (activeProjectId && sessionProjId !== activeProjectId) {
+      return false;
+    }
     const title = typeof s?.title === 'string' ? s.title : '';
     const query = searchQuery.toLowerCase();
     return (
@@ -350,10 +397,13 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
                   key={session.id}
                   session={session}
                   isActive={session.id === activeSessionId}
+                  projects={orderedProjects}
+                  assignedProjectId={session.projectId || sessionProjectMap[session.id] || null}
                   onSelect={() => onSelectSession(session.id)}
                   onRename={(newTitle) => onRenameSession(session.id, newTitle)}
                   onDelete={() => onDeleteSession(session.id)}
                   onTogglePin={() => onTogglePinSession(session.id)}
+                  onAssignProject={(projId) => handleAssignSessionProject(session.id, projId)}
                 />
               ))}
             </div>
@@ -400,10 +450,13 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
                   key={session.id}
                   session={session}
                   isActive={session.id === activeSessionId}
+                  projects={orderedProjects}
+                  assignedProjectId={session.projectId || sessionProjectMap[session.id] || null}
                   onSelect={() => onSelectSession(session.id)}
                   onRename={(newTitle) => onRenameSession(session.id, newTitle)}
                   onDelete={() => onDeleteSession(session.id)}
                   onTogglePin={() => onTogglePinSession(session.id)}
+                  onAssignProject={(projId) => handleAssignSessionProject(session.id, projId)}
                 />
               ))}
             </div>
@@ -535,18 +588,25 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
 function SessionItem({
   session,
   isActive,
+  projects,
+  assignedProjectId,
   onSelect,
   onRename,
   onDelete,
   onTogglePin,
+  onAssignProject,
 }: {
   session: AiSession;
   isActive: boolean;
+  projects: AtlasProject[];
+  assignedProjectId?: string | null;
   onSelect: () => void;
   onRename: (newTitle: string) => void;
   onDelete: () => void;
   onTogglePin: () => void;
+  onAssignProject: (projectId: string | null) => void;
 }) {
+  const { t } = useTranslation();
   const displayTitle = typeof session?.title === 'string' && session.title.trim() ? session.title.trim() : 'Percakapan Baru';
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(displayTitle);
@@ -618,46 +678,77 @@ function SessionItem({
         <span className="truncate leading-tight">{displayTitle}</span>
       </div>
 
-      <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 ml-1">
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            setEditTitle(session.title);
-            setIsEditing(true);
-          }}
-          className="p-1 rounded hover:bg-white/10 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-          title="Ubah Nama Percakapan"
-        >
-          <Pencil className="w-3 h-3" />
-        </button>
-
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onTogglePin();
-          }}
-          className={cn(
-            'p-1 rounded hover:bg-white/10 transition-colors cursor-pointer',
-            session.isPinned ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
-          )}
-          title={session.isPinned ? 'Lepas Sematan' : 'Sematkan'}
-        >
-          <Pin className="w-3 h-3" />
-        </button>
-
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete();
-          }}
-          className="p-1 rounded hover:bg-red-500/20 text-muted-foreground hover:text-red-400 transition-colors cursor-pointer"
-          title="Hapus Percakapan"
-        >
-          <Trash2 className="w-3 h-3" />
-        </button>
+      <div
+        className="flex items-center shrink-0 ml-1"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className="p-1 rounded hover:bg-white/10 text-muted-foreground hover:text-foreground opacity-70 group-hover:opacity-100 transition-opacity cursor-pointer"
+              title={t('Opsi percakapan')}
+              aria-label={t('Opsi percakapan')}
+            >
+              <MoreVertical className="w-3.5 h-3.5" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-52 z-[200]">
+            <DropdownMenuItem
+              onClick={() => onTogglePin()}
+              className="text-xs gap-2 cursor-pointer"
+            >
+              <Pin className={cn('w-3.5 h-3.5', session.isPinned && 'text-primary rotate-45')} />
+              <span>{session.isPinned ? t('Lepas Sematan') : t('Pin')}</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                setEditTitle(displayTitle);
+                setIsEditing(true);
+              }}
+              className="text-xs gap-2 cursor-pointer"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+              <span>{t('Edit')}</span>
+            </DropdownMenuItem>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger className="text-xs gap-2 cursor-pointer">
+                <FolderInput className="w-3.5 h-3.5" />
+                <span>{t('Masukan ke dalam proyek')}</span>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="w-48 z-[210]">
+                {projects.length === 0 ? (
+                  <DropdownMenuItem disabled className="text-xs text-muted-foreground">
+                    {t('Belum ada proyek')}
+                  </DropdownMenuItem>
+                ) : (
+                  projects.map((proj) => {
+                    const isAssigned = assignedProjectId === proj.id;
+                    return (
+                      <DropdownMenuItem
+                        key={proj.id}
+                        onClick={() => onAssignProject(isAssigned ? null : proj.id)}
+                        className="text-xs gap-2 cursor-pointer"
+                      >
+                        <Folder className={cn('w-3.5 h-3.5 shrink-0', isAssigned && 'text-primary')} />
+                        <span className="truncate flex-1">{proj.name}</span>
+                        {isAssigned && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
+                      </DropdownMenuItem>
+                    );
+                  })
+                )}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => onDelete()}
+              className="text-xs gap-2 text-destructive focus:text-destructive cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>{t('Delete')}</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   );
