@@ -1,6 +1,6 @@
 import { env } from '../../config/env';
 
-export async function exchangeGitHubOAuthCode(code: string) {
+export async function exchangeGitHubOAuthCode(code: string, redirectUri?: string) {
   const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
@@ -8,7 +8,7 @@ export async function exchangeGitHubOAuthCode(code: string) {
       client_id: env.github.clientId(),
       client_secret: env.github.clientSecret(),
       code,
-      redirect_uri: env.github.callbackUrl(),
+      redirect_uri: redirectUri || env.github.callbackUrl(),
     }),
   });
   const tokenJson = (await tokenRes.json()) as any;
@@ -18,15 +18,25 @@ export async function exchangeGitHubOAuthCode(code: string) {
   }
 
   const userRes = await fetch('https://api.github.com/user', {
-    headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/vnd.github+json' },
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      Accept: 'application/vnd.github+json',
+      'User-Agent': 'anticeil-chat-api',
+    },
   });
   const ghUser = (await userRes.json()) as any;
+  if (!userRes.ok || !ghUser?.login) {
+    throw new Error(ghUser?.message || 'Gagal membaca profil user GitHub');
+  }
 
   return {
     accessToken,
-    login: ghUser?.login as string,
-    name: (ghUser?.name || ghUser?.login) as string,
-    avatarUrl: ghUser?.avatar_url as string | undefined,
+    login: ghUser.login as string,
+    name: (ghUser.name || ghUser.login) as string,
+    avatarUrl: ghUser.avatar_url as string | undefined,
+    htmlUrl: ghUser.html_url as string | undefined,
+    bio: ghUser.bio as string | undefined,
+    publicRepos: typeof ghUser.public_repos === 'number' ? ghUser.public_repos : undefined,
   };
 }
 

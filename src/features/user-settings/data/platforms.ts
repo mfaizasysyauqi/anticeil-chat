@@ -12,11 +12,11 @@ export const availablePlatforms: ConnectedPlatformItem[] = [
   {
     id: 'github',
     name: 'GitHub',
-    icon: '🐙',
+    icon: 'github',
     bg: 'bg-[#24292e]',
     text: 'text-white',
-    placeholder: 'Username GitHub (mis. torvalds)',
-    description: 'Verifikasi profil & repositori GitHub publik secara real-time.',
+    placeholder: 'Hubungkan akun GitHub via OAuth',
+    description: 'Verifikasi akun, repositori, issue, dan pull request GitHub melalui OAuth.',
   },
 ];
 

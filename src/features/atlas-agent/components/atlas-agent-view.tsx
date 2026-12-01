@@ -60,6 +60,12 @@ import {
 import { useTranslation } from '@/core/i18n';
 import { executeAtlasAgentCommand } from '../services/atlas-agent-service';
 import { api } from '@/lib/api';
+import {
+  connectGitHubWithOAuth,
+  disconnectGitHubOAuth,
+  getActiveUserId,
+  getGitHubConnectorStatus,
+} from '@/lib/github-oauth';
 import { AiSettingsDialog } from './ai-settings-dialog';
 import { AiCreditsDialog } from './ai-credits-dialog';
 import {
@@ -308,16 +314,25 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
       return ['docx', 'pdf', 'pptx', 'xlsx'];
     }
   });
-  const [connectedApps, setConnectedApps] = useState<string[]>(() => {
-    try {
-      const raw = localStorage.getItem('anticeil_atlas_connectors');
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [connectedApps, setConnectedApps] = useState<string[]>([]);
+  const [githubAccount, setGithubAccount] = useState<{ login?: string | null; avatarUrl?: string | null } | null>(null);
+  const [connectingAppId, setConnectingAppId] = useState<string | null>(null);
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
   const [manageModalSection, setManageModalSection] = useState<'connectors' | 'skills' | null>(null);
+
+  useEffect(() => {
+    const userId = getActiveUserId(currentUser?.id);
+    getGitHubConnectorStatus(userId)
+      .then((status) => {
+        const next = status.connected ? ['github'] : [];
+        setConnectedApps(next);
+        setGithubAccount(status.connected ? { login: status.login, avatarUrl: status.avatarUrl } : null);
+        try {
+          localStorage.setItem('anticeil_atlas_connectors', JSON.stringify(next));
+        } catch {}
+      })
+      .catch(() => {});
+  }, [currentUser?.id]);
 
   const recentFiles = useMemo(() => {
     const seen = new Set<string>();
@@ -624,7 +639,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
       try {
         const res = await api.post<{ success: boolean; action: string; data: any }>(
           '/v1/connectors/github/mcp',
-          { ...args, userId: currentUser?.id || 'me' },
+          { ...args, userId: getActiveUserId(currentUser?.id) },
         );
         const summary = typeof res?.data === 'string'
           ? res.data
@@ -1121,59 +1136,37 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     manageModalSection={manageModalSection}
     onChangeManageSection={setManageModalSection}
     connectedApps={connectedApps}
+    connectingAppId={connectingAppId}
+    githubAccount={githubAccount}
     onToggleConnector={async (appId) => {
-      const isCurrentlyConnected = connectedApps.includes(appId);
-      const userId = currentUser?.id || 'me';
-
-      if (appId === 'github') {
+      if (appId !== 'github' || connectingAppId) return;
+      const isCurrentlyConnected = connectedApps.includes('github');
+      const userId = getActiveUserId(currentUser?.id);
+      setConnectingAppId('github');
+      try {
         if (isCurrentlyConnected) {
-          await api.delete(`/v1/connectors/github?userId=${encodeURIComponent(userId)}`).catch(() => {});
-          const updated = connectedApps.filter((id) => id !== 'github');
-          setConnectedApps(updated);
+          await disconnectGitHubOAuth(userId);
+          setConnectedApps([]);
+          setGithubAccount(null);
           try {
-            localStorage.setItem('anticeil_atlas_connectors', JSON.stringify(updated));
+            localStorage.setItem('anticeil_atlas_connectors', JSON.stringify([]));
           } catch {}
           toast.success('Koneksi GitHub diputus');
           return;
         }
 
+        const res = await connectGitHubWithOAuth(userId);
+        setConnectedApps(['github']);
+        setGithubAccount({ login: res.login, avatarUrl: res.avatarUrl });
         try {
-          const status = await api.get<{ configured: boolean; connected: boolean; login?: string }>(
-            `/v1/connectors/github/status?userId=${encodeURIComponent(userId)}`,
-          );
-          if (status?.configured && !status.connected) {
-            const authUrl = `/api/v1/connectors/github/authorize?userId=${encodeURIComponent(userId)}`;
-            window.open(authUrl, 'anticeil-github-oauth', 'width=600,height=720');
-            const onMessage = (ev: MessageEvent) => {
-              if (ev.data?.type === 'ANTICEIL_GITHUB_CONNECTED') {
-                window.removeEventListener('message', onMessage);
-                const updated = Array.from(new Set([...connectedApps, 'github']));
-                setConnectedApps(updated);
-                try {
-                  localStorage.setItem('anticeil_atlas_connectors', JSON.stringify(updated));
-                } catch {}
-                toast.success(`GitHub terhubung (@${ev.data.login || 'GitHub'})! MCP GitHub siap dipakai.`);
-              } else if (ev.data?.type === 'ANTICEIL_GITHUB_ERROR') {
-                window.removeEventListener('message', onMessage);
-                toast.error(`Gagal menghubungkan GitHub: ${ev.data.error}`);
-              }
-            };
-            window.addEventListener('message', onMessage);
-            return;
-          }
+          localStorage.setItem('anticeil_atlas_connectors', JSON.stringify(['github']));
         } catch {}
+        toast.success(`GitHub terhubung (@${res.login || 'GitHub'}) via OAuth! MCP GitHub siap dipakai.`);
+      } catch (err: any) {
+        toast.error(err?.message || 'Gagal menghubungkan GitHub via OAuth.');
+      } finally {
+        setConnectingAppId(null);
       }
-
-      const updated = isCurrentlyConnected
-        ? connectedApps.filter((id) => id !== appId)
-        : [...connectedApps, appId];
-      setConnectedApps(updated);
-      try {
-        localStorage.setItem('anticeil_atlas_connectors', JSON.stringify(updated));
-      } catch {}
-      toast.success(
-        updated.includes(appId) ? 'Aplikasi berhasil dihubungkan' : 'Koneksi aplikasi diputus',
-      );
     }}
     enabledSkills={enabledSkills}
     onToggleEnabledSkill={(skillId) => {

@@ -15,7 +15,7 @@ export function PlatformLogo({ platformId, className }: PlatformLogoProps) {
         viewBox="0 0 24 24"
         fill="currentColor"
         aria-label="GitHub"
-        className={cn('w-4 h-4 text-white shrink-0', className)}
+        className={cn('w-4 h-4 text-foreground shrink-0', className)}
       >
         <path
           fillRule="evenodd"

@@ -7917,14 +7917,37 @@ async function setupCommunityApi(app) {
 
     async function loadUserConnectors(userId) {
         const key = `community_connectors_${userId}`;
-        const list = await kvGet(key, null);
-        if (Array.isArray(list)) return list;
-        const legacy = await kvGet(`community_connections_${userId}`, []);
-        if (Array.isArray(legacy) && legacy.length > 0) {
-            await kvSet(key, legacy);
-            return legacy;
+        let list = await kvGet(key, null);
+        if (!Array.isArray(list)) {
+            const legacy = await kvGet(`community_connections_${userId}`, []);
+            list = Array.isArray(legacy) ? legacy : [];
         }
-        return [];
+        const oauthConn = await kvGet(`github_connector_${userId}`, null);
+        if (oauthConn && oauthConn.accessToken && oauthConn.login) {
+            const hasOAuthGithub = list.some(c => c && c.platformId === 'github' && c.oauthConnected);
+            if (!hasOAuthGithub) {
+                const synced = {
+                    id: `conn_github_${userId}`,
+                    platformId: 'github',
+                    platformName: 'GitHub',
+                    icon: 'github',
+                    accountName: oauthConn.login,
+                    displayName: oauthConn.name || oauthConn.login,
+                    profileUrl: oauthConn.htmlUrl || `https://github.com/${oauthConn.login}`,
+                    avatarUrl: oauthConn.avatarUrl || null,
+                    bio: oauthConn.bio || null,
+                    publicRepos: oauthConn.publicRepos,
+                    displayOnProfile: true,
+                    displayStatus: true,
+                    verified: true,
+                    oauthConnected: true,
+                    connectedAt: oauthConn.connectedAt || new Date().toISOString(),
+                };
+                list = [synced, ...list.filter(c => c && c.platformId !== 'github')];
+                await kvSet(key, list);
+            }
+        }
+        return list;
     }
 
     const getConnectorsHandler = async (req, reply) => {
@@ -7940,55 +7963,52 @@ async function setupCommunityApi(app) {
         }
         const body = req.body || {};
         const platformId = String(body.platformId || '').trim().toLowerCase();
-        const rawHandle = String(body.accountName || '').trim().replace(/^@/, '');
-        if (!platformId || !rawHandle) {
-            return reply.status(400).send({ message: 'Platform dan username wajib diisi.' });
+        if (!platformId) {
+            return reply.status(400).send({ message: 'Platform wajib diisi.' });
         }
         let verifiedConn = null;
         if (platformId === 'github') {
-            const ghRes = await fetch(`https://api.github.com/users/${encodeURIComponent(rawHandle)}`, {
-                headers: { 'User-Agent': 'Anticeil-App', Accept: 'application/vnd.github+json' },
+            const oauthConn = await kvGet(`github_connector_${userId}`, null);
+            if (!oauthConn || !oauthConn.accessToken) {
+                return reply.status(401).send({
+                    error: 'GITHUB_OAUTH_REQUIRED',
+                    message: 'Hubungkan GitHub melalui GitHub OAuth terlebih dahulu.',
+                });
+            }
+            const ghRes = await fetch('https://api.github.com/user', {
+                headers: {
+                    Authorization: `Bearer ${oauthConn.accessToken}`,
+                    'User-Agent': 'anticeil-chat-api',
+                    Accept: 'application/vnd.github+json',
+                },
             });
             if (!ghRes.ok) {
-                return reply.status(400).send({ message: `Akun GitHub "@${rawHandle}" tidak ditemukan.` });
+                return reply.status(401).send({
+                    error: 'GITHUB_OAUTH_EXPIRED',
+                    message: 'Sesi GitHub OAuth tidak valid atau kadaluarsa. Silakan hubungkan ulang via OAuth.',
+                });
             }
             const gh = await ghRes.json();
             verifiedConn = {
                 platformId: 'github',
                 platformName: 'GitHub',
                 icon: 'github',
-                accountName: gh.login || rawHandle,
-                displayName: gh.name || gh.login || rawHandle,
-                profileUrl: gh.html_url || `https://github.com/${gh.login || rawHandle}`,
+                accountName: gh.login,
+                displayName: gh.name || gh.login,
+                profileUrl: gh.html_url || `https://github.com/${gh.login}`,
                 avatarUrl: gh.avatar_url || null,
                 bio: gh.bio || null,
                 publicRepos: typeof gh.public_repos === 'number' ? gh.public_repos : undefined,
-            };
-        } else if (platformId === 'bluesky') {
-            const actor = rawHandle.includes('.') ? rawHandle : `${rawHandle}.bsky.social`;
-            const bskyRes = await fetch(`https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=${encodeURIComponent(actor)}`);
-            if (!bskyRes.ok) {
-                return reply.status(400).send({ message: `Akun Bluesky "${actor}" tidak ditemukan.` });
-            }
-            const bsky = await bskyRes.json();
-            verifiedConn = {
-                platformId: 'bluesky',
-                platformName: 'Bluesky',
-                icon: 'bluesky',
-                accountName: bsky.handle || actor,
-                displayName: bsky.displayName || bsky.handle || actor,
-                profileUrl: `https://bsky.app/profile/${bsky.handle || actor}`,
-                avatarUrl: bsky.avatar || null,
-                bio: bsky.description || null,
+                oauthConnected: true,
             };
         } else {
-            return reply.status(400).send({ message: 'Hanya platform terverifikasi (GitHub & Bluesky) yang didukung saat ini.' });
+            return reply.status(400).send({ message: 'Hanya konektor GitHub via OAuth yang didukung saat ini.' });
         }
 
         const key = `community_connectors_${userId}`;
         const list = await loadUserConnectors(userId);
         const newConn = {
-            id: `conn_${platformId}_${Date.now()}`,
+            id: `conn_${platformId}_${userId}`,
             ...verifiedConn,
             displayOnProfile: body.displayOnProfile !== false,
             displayStatus: body.displayStatus !== false,
@@ -7997,9 +8017,7 @@ async function setupCommunityApi(app) {
         };
         const updated = [
             newConn,
-            ...(Array.isArray(list) ? list : []).filter(
-                c => !(c.platformId === platformId && String(c.accountName || '').toLowerCase() === String(newConn.accountName).toLowerCase())
-            ),
+            ...(Array.isArray(list) ? list : []).filter(c => c && c.platformId !== platformId),
         ];
         await kvSet(key, updated);
         return reply.send(newConn);
@@ -8021,6 +8039,10 @@ async function setupCommunityApi(app) {
         const { id } = req.params || {};
         const key = `community_connectors_${userId}`;
         const list = await loadUserConnectors(userId);
+        const target = (Array.isArray(list) ? list : []).find(c => c.id === id);
+        if (target && target.platformId === 'github') {
+            await kvSet(`github_connector_${userId}`, null);
+        }
         await kvSet(key, (Array.isArray(list) ? list : []).filter(c => c.id !== id));
         return reply.send({ success: true });
     };

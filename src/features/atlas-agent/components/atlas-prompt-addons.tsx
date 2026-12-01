@@ -11,13 +11,8 @@ import {
   Search,
   Plug,
   Check,
-  Mail,
-  HardDrive,
-  Calendar,
-  GitBranch,
-  BookOpen,
-  Wallet,
 } from 'lucide-react';
+import { PlatformLogo } from '@/features/user-settings/components/platform-logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -77,52 +72,17 @@ interface ConnectorApp {
   id: string;
   name: string;
   desc: string;
-  category: 'Produktivitas' | 'Developer' | 'Keuangan';
+  category: 'Developer';
   icon: React.ReactNode;
 }
 
 const CONNECTOR_APPS: ConnectorApp[] = [
   {
-    id: 'gmail',
-    name: 'Gmail',
-    desc: 'Cari kotak masuk, rangkum email, dan buat draf balasan.',
-    category: 'Produktivitas',
-    icon: <Mail className="w-5 h-5 text-rose-500" />,
-  },
-  {
-    id: 'gdrive',
-    name: 'Google Drive',
-    desc: 'Temukan dokumen, spreadsheet, dan file di Drive Anda.',
-    category: 'Produktivitas',
-    icon: <HardDrive className="w-5 h-5 text-amber-500" />,
-  },
-  {
-    id: 'gcal',
-    name: 'Google Calendar',
-    desc: 'Periksa jadwal rapat dan rencanakan agenda harian.',
-    category: 'Produktivitas',
-    icon: <Calendar className="w-5 h-5 text-sky-500" />,
-  },
-  {
     id: 'github',
     name: 'GitHub',
-    desc: 'Cari kode, issue, dan pull request di repositori Anda.',
+    desc: 'Cari kode, issue, dan pull request di repositori Anda melalui GitHub OAuth.',
     category: 'Developer',
-    icon: <GitBranch className="w-5 h-5 text-foreground" />,
-  },
-  {
-    id: 'notion',
-    name: 'Notion',
-    desc: 'Cari halaman catatan, wiki tim, dan basis pengetahuan.',
-    category: 'Produktivitas',
-    icon: <BookOpen className="w-5 h-5 text-foreground" />,
-  },
-  {
-    id: 'finance',
-    name: 'Keuangan',
-    desc: 'Hubungkan akun keuangan untuk analisis arus kas & anggaran.',
-    category: 'Keuangan',
-    icon: <Wallet className="w-5 h-5 text-emerald-500" />,
+    icon: <PlatformLogo platformId="github" className="w-5 h-5 text-foreground" />,
   },
 ];
 
@@ -320,6 +280,8 @@ export interface AtlasAddonsDialogsProps {
   manageModalSection: 'connectors' | 'skills' | null;
   onChangeManageSection: (section: 'connectors' | 'skills' | null) => void;
   connectedApps: string[];
+  connectingAppId?: string | null;
+  githubAccount?: { login?: string | null; avatarUrl?: string | null } | null;
   onToggleConnector: (appId: string) => void;
   enabledSkills: string[];
   onToggleEnabledSkill: (skillId: string) => void;
@@ -332,6 +294,8 @@ export function AtlasAddonsDialogs({
   manageModalSection,
   onChangeManageSection,
   connectedApps,
+  connectingAppId,
+  githubAccount,
   onToggleConnector,
   enabledSkills,
   onToggleEnabledSkill,
@@ -339,7 +303,7 @@ export function AtlasAddonsDialogs({
   const [projectName, setProjectName] = useState('');
   const [projectDesc, setProjectDesc] = useState('');
   const [appSearch, setAppSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<'Semua' | 'Produktivitas' | 'Developer' | 'Keuangan'>('Semua');
+  const [selectedCategory, setSelectedCategory] = useState<'Semua' | 'Developer'>('Semua');
 
   const navGroups: SettingsNavGroup[] = [
     {
@@ -461,7 +425,7 @@ export function AtlasAddonsDialogs({
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              {(['Semua', 'Produktivitas', 'Developer', 'Keuangan'] as const).map((cat) => (
+              {(['Semua', 'Developer'] as const).map((cat) => (
                 <button
                   key={cat}
                   type="button"
@@ -478,31 +442,45 @@ export function AtlasAddonsDialogs({
               ))}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3">
               {filteredConnectors.map((app) => {
                 const isConnected = connectedApps.includes(app.id);
+                const isBusy = connectingAppId === app.id;
+                const subtitle =
+                  isConnected && app.id === 'github' && githubAccount?.login
+                    ? `Terhubung via OAuth sebagai @${githubAccount.login}`
+                    : app.desc;
                 return (
                   <div
                     key={app.id}
-                    className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border bg-card/60 hover:bg-card transition-colors"
+                    className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-border bg-card/60 hover:bg-card transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="size-9 rounded-lg bg-muted/60 border border-border/60 flex items-center justify-center shrink-0">
+                      <div className="size-10 rounded-lg bg-muted/60 border border-border/60 flex items-center justify-center shrink-0">
                         {app.icon}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-foreground truncate">{app.name}</div>
-                        <div className="text-[11px] text-muted-foreground line-clamp-1">{app.desc}</div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-semibold text-foreground truncate">{app.name}</span>
+                          {isConnected && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                              <span className="size-1.5 rounded-full bg-emerald-500" />
+                              OAuth Aktif
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-muted-foreground line-clamp-1">{subtitle}</div>
                       </div>
                     </div>
                     <Button
                       type="button"
                       size="sm"
+                      disabled={isBusy}
                       variant={isConnected ? 'secondary' : 'outline'}
                       onClick={() => onToggleConnector(app.id)}
-                      className="h-7 px-2.5 text-xs shrink-0 cursor-pointer"
+                      className="h-8 px-3 text-xs shrink-0 cursor-pointer"
                     >
-                      {isConnected ? 'Terhubung' : 'Connect'}
+                      {isBusy ? 'Menyambung...' : isConnected ? 'Putuskan' : 'Connect OAuth'}
                     </Button>
                   </div>
                 );

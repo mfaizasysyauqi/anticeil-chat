@@ -19,7 +19,6 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
 import { Input } from '@/components/ui/input';
-import { FormDropdown } from '@/components/ui/form-dropdown';
 import { cn } from '@/lib/utils';
 import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
@@ -34,8 +33,8 @@ import {
   gamesAppsApi,
   type UserConnectionItem,
 } from '@/features/user-settings/api/games-apps-api';
-import { availablePlatforms } from '@/features/user-settings/data/platforms';
 import { PlatformLogo } from '@/features/user-settings/components/platform-logo';
+import { connectGitHubWithOAuth, disconnectGitHubOAuth } from '@/lib/github-oauth';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';
 import { shopApi, type ShopItem } from '@/features/shop/api/shop-api';
 import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
@@ -168,11 +167,9 @@ export function EditProfileDialog({
   const [isLoadingWishlist, setIsLoadingWishlist] = useState(false);
   const [newCustomWishlistInput, setNewCustomWishlistInput] = useState('');
 
-  // Account Connections
+  // Account Connections (GitHub OAuth)
   const [userConnections, setUserConnections] = useState<UserConnectionItem[]>([]);
   const [isConnectModalOpen, setIsConnectModalOpen] = useState(false);
-  const [selectedPlatformToConnect, setSelectedPlatformToConnect] = useState(availablePlatforms[0]);
-  const [platformAccountInput, setPlatformAccountInput] = useState('');
 
   const [isSaving, setIsSaving] = useState(false);
 
@@ -638,32 +635,33 @@ export function EditProfileDialog({
 
   const [isConnectingPlatform, setIsConnectingPlatform] = useState(false);
 
-  // Connect Account Handler (Fullstack DB + Real Verification)
-  const handleConnectPlatform = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!platformAccountInput.trim() || isConnectingPlatform) {
-      if (!platformAccountInput.trim()) toast.error(t('Nama akun / handle diperlukan'));
-      return;
-    }
+  // Connect Account Handler (Real Fullstack GitHub OAuth)
+  const handleConnectGitHubOAuth = async () => {
+    if (isConnectingPlatform) return;
     setIsConnectingPlatform(true);
     try {
-      const newConn = await gamesAppsApi.addConnection({
-        platformId: selectedPlatformToConnect.id,
-        accountName: platformAccountInput.trim(),
-        platformName: selectedPlatformToConnect.name,
-        icon: selectedPlatformToConnect.icon,
-        displayOnProfile: true,
-        displayStatus: true,
-      });
-      setUserConnections((prev) => [
-        newConn,
-        ...prev.filter((c) => c.id !== newConn.id && c.platformId !== newConn.platformId),
-      ]);
-      setPlatformAccountInput('');
+      const gh = await connectGitHubWithOAuth(currentUser?.id);
+      const updatedList = await gamesAppsApi.getUserConnections();
+      setUserConnections(updatedList);
       setIsConnectModalOpen(false);
-      toast.success(t(`Akun ${selectedPlatformToConnect.name} (@${newConn.accountName}) terverifikasi & terhubung!`));
+      toast.success(t(`Akun GitHub (@${gh.login || 'GitHub'}) terverifikasi & terhubung via OAuth!`));
     } catch (err: any) {
-      toast.error(err?.message || t('Gagal memverifikasi & menghubungkan akun'));
+      toast.error(err?.message || t('Gagal menghubungkan akun GitHub via OAuth'));
+    } finally {
+      setIsConnectingPlatform(false);
+    }
+  };
+
+  const handleDisconnectGitHubOAuth = async () => {
+    if (isConnectingPlatform) return;
+    setIsConnectingPlatform(true);
+    try {
+      await disconnectGitHubOAuth(currentUser?.id);
+      setUserConnections((prev) => prev.filter((c) => c.platformId !== 'github'));
+      setIsConnectModalOpen(false);
+      toast.success(t('Koneksi GitHub diputus'));
+    } catch {
+      toast.error(t('Gagal memutus koneksi GitHub'));
     } finally {
       setIsConnectingPlatform(false);
     }
@@ -1365,8 +1363,7 @@ export function EditProfileDialog({
                 profileWidgets={profileWidgets}
                 persistWidgets={persistWidgets}
                 userConnections={userConnections}
-                onOpenConnectModal={(p) => {
-                  if (p) setSelectedPlatformToConnect(p);
+                onOpenConnectModal={() => {
                   setIsConnectModalOpen(true);
                 }}
               />
@@ -1419,76 +1416,84 @@ export function EditProfileDialog({
         )}
         </div>
 
-        {/* Quick Connect Account Dialog */}
-        {isConnectModalOpen && (
-          <div className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-card border border-border/80 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl animate-in zoom-in-95">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <PlatformLogo platformId={selectedPlatformToConnect.id} className="w-5 h-5" />
-                  <span className="text-sm font-bold text-foreground">
-                    {t('Hubungkan')} {selectedPlatformToConnect.name}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsConnectModalOpen(false)}
-                  className="p-1 rounded-md text-muted-foreground hover:text-foreground"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* Platform Selector */}
-              <FormDropdown
-                label={<span className="text-[10px] font-bold uppercase text-muted-foreground">{t('Pilih Platform')}</span>}
-                value={selectedPlatformToConnect.id}
-                onChange={(val) => {
-                  const found = availablePlatforms.find((p) => p.id === val);
-                  if (found) setSelectedPlatformToConnect(found);
-                }}
-                size="sm"
-                options={availablePlatforms.map((p) => ({ value: p.id, label: p.name }))}
-              />
-
-              <form onSubmit={handleConnectPlatform} className="space-y-3">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold uppercase text-muted-foreground">
-                    {t('Nama Akun / Username')}
-                  </label>
-                  <input
-                    type="text"
-                    value={platformAccountInput}
-                    onChange={(e) => setPlatformAccountInput(e.target.value)}
-                    placeholder={`Username di ${selectedPlatformToConnect.name}`}
-                    autoFocus
-                    className="w-full text-xs p-2 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:border-sidebar-primary"
-                  />
+        {/* Quick Connect GitHub OAuth Dialog */}
+        {isConnectModalOpen && (() => {
+          const connectedGithub = userConnections.find((c) => c.platformId === 'github');
+          return (
+            <div className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="bg-card border border-border/80 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl animate-in zoom-in-95">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <div className="size-8 rounded-lg bg-muted/70 border border-border/60 flex items-center justify-center">
+                      <PlatformLogo platformId="github" className="w-5 h-5 text-foreground" />
+                    </div>
+                    <span className="text-sm font-bold text-foreground">
+                      {t('Hubungkan GitHub')}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsConnectModalOpen(false)}
+                    className="p-1 rounded-md text-muted-foreground hover:text-foreground cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-2">
+                {connectedGithub ? (
+                  <div className="p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 space-y-1">
+                    <div className="text-xs font-semibold text-emerald-400">
+                      {t('Akun GitHub terhubung via OAuth')}
+                    </div>
+                    <div className="text-xs text-foreground font-medium">
+                      @{connectedGithub.accountName}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    {t('Hubungkan akun GitHub Anda secara resmi menggunakan GitHub OAuth untuk memverifikasi profil dan repositori Anda.')}
+                  </p>
+                )}
+
+                <div className="flex justify-end gap-2 pt-1">
                   <Button
                     type="button"
                     size="sm"
                     variant="tealSecondary"
                     onClick={() => setIsConnectModalOpen(false)}
-                    className="h-8 text-xs"
+                    className="h-8 text-xs cursor-pointer"
                   >
                     {t('Batal')}
                   </Button>
-                  <Button
-                    type="submit"
-                    size="sm"
-                    variant="teal"
-                    className="h-8 text-xs font-bold"
-                  >
-                    {t('Hubungkan')}
-                  </Button>
+                  {connectedGithub ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="destructive"
+                      disabled={isConnectingPlatform}
+                      onClick={handleDisconnectGitHubOAuth}
+                      className="h-8 text-xs font-bold cursor-pointer"
+                    >
+                      {isConnectingPlatform ? t('Memproses...') : t('Putuskan')}
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="teal"
+                      disabled={isConnectingPlatform}
+                      onClick={handleConnectGitHubOAuth}
+                      className="h-8 text-xs font-bold gap-1.5 cursor-pointer"
+                    >
+                      <PlatformLogo platformId="github" className="w-3.5 h-3.5 text-white" />
+                      {isConnectingPlatform ? t('Menyambung...') : t('Login via GitHub OAuth')}
+                    </Button>
+                  )}
                 </div>
-              </form>
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* 1. Change Display Name Style Dialog */}
         <ChangeDisplayNameStyleDialog

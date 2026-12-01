@@ -13,11 +13,9 @@ import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
-import {
-  availablePlatforms,
-  type UserConnection,
-} from '../../../data/platforms';
+import { availablePlatforms } from '../../../data/platforms';
 import { PlatformLogo } from '../../platform-logo';
+import { connectGitHubWithOAuth } from '@/lib/github-oauth';
 import {
   gamesAppsApi,
   type AuthorizedAppDetail,
@@ -44,8 +42,6 @@ export function ConnectedAppsSubtab({
   }, []);
 
   const [authorizedAppSearch, setAuthorizedAppSearch] = useState('');
-  const [selectedPlatformId, setSelectedPlatformId] = useState<string | null>(null);
-  const [handleInput, setHandleInput] = useState('');
   const [isConnecting, setIsConnecting] = useState(false);
   const [expandedAppAbout, setExpandedAppAbout] = useState<
     Record<string, boolean>
@@ -79,27 +75,39 @@ export function ConnectedAppsSubtab({
               const isConnected = userConnections.some(
                 (c) => c.platformId === p.id,
               );
-              const isSelected = selectedPlatformId === p.id;
               return (
                 <button
                   key={p.id}
                   type="button"
-                  onClick={() => {
-                    setSelectedPlatformId(isSelected ? null : p.id);
-                    setHandleInput('');
+                  disabled={isConnecting}
+                  onClick={async () => {
+                    if (isConnecting) return;
+                    if (isConnected) {
+                      toast.info(t(`${p.name} sudah terhubung.`));
+                      return;
+                    }
+                    setIsConnecting(true);
+                    try {
+                      const res = await connectGitHubWithOAuth();
+                      const refreshed = await gamesAppsApi.getUserConnections();
+                      setUserConnections(refreshed);
+                      toast.success(t(`Akun ${p.name} (@${res.login || 'GitHub'}) terverifikasi & terhubung via OAuth!`));
+                    } catch (err: any) {
+                      toast.error(err?.message || t(`Gagal menghubungkan ${p.name} via OAuth.`));
+                    } finally {
+                      setIsConnecting(false);
+                    }
                   }}
                   className={cn(
-                    'h-10 px-3 rounded-xl border border-border/70 flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer shadow-sm relative group',
+                    'h-10 px-3.5 rounded-xl border border-border/70 flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer shadow-sm relative group',
                     isConnected
                       ? 'bg-emerald-500/10 border-emerald-500/60 text-foreground'
-                      : isSelected
-                        ? 'bg-primary/15 border-primary text-foreground'
-                        : 'bg-card hover:bg-muted/40 hover:border-border',
+                      : 'bg-card hover:bg-muted/40 hover:border-border',
                   )}
                   title={p.description}
                 >
-                  <PlatformLogo platformId={p.id} className="w-4 h-4" />
-                  <span>{p.name}</span>
+                  <PlatformLogo platformId={p.id} className="w-4 h-4 text-foreground" />
+                  <span>{isConnecting ? t('Menyambung OAuth...') : isConnected ? `${p.name} (${t('Terhubung')})` : `${t('Hubungkan')} ${p.name} OAuth`}</span>
                   {isConnected && (
                     <span className="size-2 rounded-full bg-emerald-500" />
                   )}
@@ -107,92 +115,6 @@ export function ConnectedAppsSubtab({
               );
             })}
           </div>
-
-          {selectedPlatformId && (() => {
-            const platform = availablePlatforms.find((p) => p.id === selectedPlatformId);
-            if (!platform) return null;
-            return (
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  if (!handleInput.trim() || isConnecting) return;
-                  setIsConnecting(true);
-                  try {
-                    const created = await gamesAppsApi.addConnection({
-                      platformId: platform.id,
-                      accountName: handleInput.trim(),
-                      platformName: platform.name,
-                      icon: platform.icon,
-                      displayOnProfile: true,
-                      displayStatus: true,
-                    });
-                    setUserConnections((prev) => [
-                      created,
-                      ...prev.filter((c) => c.id !== created.id && c.platformId !== created.platformId),
-                    ]);
-                    setHandleInput('');
-                    setSelectedPlatformId(null);
-                    toast.success(t(`Akun ${platform.name} (@${created.accountName}) terverifikasi & terhubung!`));
-                  } catch (err: any) {
-                    toast.error(err?.message || t(`Gagal memverifikasi akun ${platform.name}.`));
-                  } finally {
-                    setIsConnecting(false);
-                  }
-                }}
-                className="flex items-center gap-2 pt-1 max-w-md"
-              >
-                <Input
-                  value={handleInput}
-                  onChange={(e) => setHandleInput(e.target.value)}
-                  placeholder={platform.placeholder}
-                  className="h-8 text-xs bg-background flex-1"
-                  autoFocus
-                />
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={!handleInput.trim() || isConnecting}
-                  className="h-8 text-xs font-semibold cursor-pointer"
-                >
-                  {isConnecting ? t('Menyambung...') : t('Hubungkan')}
-                </Button>
-                {platform.id === 'github' && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="h-8 text-xs font-semibold cursor-pointer shrink-0"
-                    onClick={() => {
-                      window.open('/api/v1/connectors/github/authorize', 'anticeil-github-oauth', 'width=600,height=720');
-                      const onMessage = async (ev: MessageEvent) => {
-                        if (ev.data?.type === 'ANTICEIL_GITHUB_CONNECTED') {
-                          window.removeEventListener('message', onMessage);
-                          const ghLogin = ev.data.login || 'github';
-                          const created = await gamesAppsApi.addConnection({
-                            platformId: 'github',
-                            accountName: ghLogin,
-                            platformName: 'GitHub',
-                            icon: 'github',
-                            displayOnProfile: true,
-                            displayStatus: true,
-                          });
-                          setUserConnections((prev) => [
-                            created,
-                            ...prev.filter((c) => c.id !== created.id && c.platformId !== 'github'),
-                          ]);
-                          setSelectedPlatformId(null);
-                          toast.success(t(`GitHub (@${ghLogin}) terhubung via OAuth!`));
-                        }
-                      };
-                      window.addEventListener('message', onMessage);
-                    }}
-                  >
-                    {t('Login OAuth')}
-                  </Button>
-                )}
-              </form>
-            );
-          })()}
         </div>
 
         {/* Active Connections List */}
@@ -210,8 +132,8 @@ export function ConnectedAppsSubtab({
                 {/* Top Header Row with Icon, Names, and X button */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="size-9 rounded-full bg-[#1ed760] text-black flex items-center justify-center text-lg font-bold shadow-sm">
-                      {conn.icon}
+                    <div className="size-9 rounded-full bg-[#24292e] text-white flex items-center justify-center shadow-sm border border-border/60">
+                      <PlatformLogo platformId={conn.platformId || 'github'} className="w-5 h-5 text-white" />
                     </div>
                     <div>
                       <div className="text-sm font-bold text-foreground">

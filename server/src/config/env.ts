@@ -50,8 +50,10 @@ export const env = {
     apiSecret: () => (process.env.LIVEKIT_API_SECRET || '').trim(),
   },
   github: {
-    clientId: () => (process.env.GITHUB_CLIENT_ID || process.env.AP_GITHUB_CLIENT_ID || '').trim(),
-    clientSecret: () => (process.env.GITHUB_CLIENT_SECRET || process.env.AP_GITHUB_CLIENT_SECRET || '').trim(),
+    clientId: () =>
+      (process.env.GITHUB_CLIENT_ID || process.env.AP_GITHUB_CLIENT_ID || process.env.GH_OAUTH_CLIENT_ID || '').trim(),
+    clientSecret: () =>
+      (process.env.GITHUB_CLIENT_SECRET || process.env.AP_GITHUB_CLIENT_SECRET || process.env.GH_OAUTH_CLIENT_SECRET || '').trim(),
     callbackUrl: () =>
       (process.env.GITHUB_CALLBACK_URL || '').trim() ||
       `${(process.env.CHAT_FRONTEND_URL || process.env.AP_FRONTEND_URL || 'https://chat.anticeil.com').replace(/\/+$/, '')}/api/v1/connectors/github/callback`,
