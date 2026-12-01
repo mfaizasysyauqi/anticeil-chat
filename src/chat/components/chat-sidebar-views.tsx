@@ -224,6 +224,7 @@ export interface ChannelsSidebarWrapperProps {
   selectedActivityAppId: string | null;
   onItemClick?: () => void;
   onCloseDM?: (id: string) => void;
+  onLeaveGroupDM?: (id: string) => void;
   onToggleCollapseSidebar?: () => void;
   t: (key: string, params?: Record<string, any>) => string;
 }
@@ -279,6 +280,7 @@ export const ChannelsSidebarWrapper: React.FC<ChannelsSidebarWrapperProps> = ({
   selectedActivityAppId,
   onItemClick,
   onCloseDM,
+  onLeaveGroupDM,
   onToggleCollapseSidebar,
   t,
 }) => {
@@ -327,6 +329,7 @@ export const ChannelsSidebarWrapper: React.FC<ChannelsSidebarWrapperProps> = ({
       onMoveChannelCategory={channelModals.handleMoveChannelCategory}
       onItemClick={onItemClick}
       onCloseDM={onCloseDM}
+      onLeaveGroupDM={onLeaveGroupDM}
       onOpenCreateGroupDm={() =>
         requireAuth(
           () => setIsCreateGroupDmOpen?.(true),

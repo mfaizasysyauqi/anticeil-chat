@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Users, Globe, UserPlus, Compass, LayoutGrid, Sparkles, PanelLeftOpen, Folder, FolderOpen, Pencil } from 'lucide-react';
+import { Plus, Users, Globe, UserPlus, Compass, LayoutGrid, Sparkles, PanelLeftOpen, Folder, FolderOpen, Pencil, Pin } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
@@ -10,7 +10,8 @@ import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { type Colony, DEFAULT_COLONIES } from '@/lib/colony';
 import { CommunityAvatar } from '@/chat/chat-avatar';
-import { ServerIcon, ColonyAvatar } from './colony-icon';
+import { ServerIcon, ColonyAvatar, GroupDmAvatar } from './colony-icon';
+import { friendsApi } from '@/features/friends/api/friends-api';
 import { toast } from 'sonner';
 import { loadStoredDmChannels } from '@/chat/chat-defaults';
 
@@ -187,6 +188,22 @@ export function MiniRail({
     };
   }, []);
 
+  // Collateral pinned IDs (friends + Group DMs, max 3) shown at top of MiniRail
+  const [pinnedFriendIds, setPinnedFriendIds] = useState<string[]>([]);
+  useEffect(() => {
+    const uid = currentUser?.id;
+    friendsApi.getPinnedFriends(uid).then(setPinnedFriendIds).catch(() => {});
+    const onPinsUpdated = (e: any) => {
+      if (Array.isArray(e?.detail)) {
+        setPinnedFriendIds(e.detail);
+      } else {
+        friendsApi.getPinnedFriends(uid).then(setPinnedFriendIds).catch(() => {});
+      }
+    };
+    window.addEventListener('anticeil_pinned_friends_updated', onPinsUpdated);
+    return () => window.removeEventListener('anticeil_pinned_friends_updated', onPinsUpdated);
+  }, [currentUser?.id]);
+
   const handleToggleMode = () => {
     if (onToggleRailMode) {
       onToggleRailMode();
@@ -251,7 +268,21 @@ export function MiniRail({
     const allDms = Array.isArray(dmChannels) ? dmChannels : [];
 
     for (const dm of allDms) {
-      if (!dm?.id || dm.isGroupDm || dm.id.startsWith('gdm-') || dm.type === 'voice' || dm.type === 'forum' || dm.type === 'kanban') continue;
+      if (!dm?.id || dm.type === 'voice' || dm.type === 'forum' || dm.type === 'kanban') continue;
+
+      if (dm.isGroupDm || dm.id.startsWith('gdm-')) {
+        if (seenIds.has(dm.id)) continue;
+        seenIds.add(dm.id);
+        list.push({
+          id: dm.id,
+          dmChannelId: dm.id,
+          isGroupDm: true,
+          name: (dm.name || 'Group DM').trim(),
+          imageUrl: (dm as any).avatar || (dm as any).iconUrl || (dm as any).imageUrl || null,
+          unreadCount: unreadCounts?.[dm.id] ?? 0,
+        });
+        continue;
+      }
 
       let otherId = dm.dmUserId || null;
       if (!otherId && dm.id.startsWith('dm-')) {
@@ -304,8 +335,19 @@ export function MiniRail({
       });
     }
 
+    if (pinnedFriendIds.length > 0) {
+      list.sort((a, b) => {
+        const pa = pinnedFriendIds.indexOf(a.id);
+        const pb = pinnedFriendIds.indexOf(b.id);
+        if (pa !== -1 && pb !== -1) return pa - pb;
+        if (pa !== -1) return -1;
+        if (pb !== -1) return 1;
+        return 0;
+      });
+    }
+
     return list;
-  }, [friends, dmChannels, members, unreadCounts, currentUser]);
+  }, [friends, dmChannels, members, unreadCounts, currentUser, pinnedFriendIds]);
 
   const pendingTotal = (Number(pendingFriendsCount) || 0) + (Number(messageRequestsCount) || 0);
   const dmUnreadTotal = friendList.reduce((acc, f) => {
@@ -733,27 +775,45 @@ export function MiniRail({
                   : 'bg-sidebar-accent text-sidebar-foreground hover:bg-sidebar-accent/80 hover:text-foreground',
               )}
             >
-              <CommunityAvatar
-                name={f.name}
-                imageUrl={f.imageUrl || f.avatar}
-                size={40}
-                isActive={isDmActive}
-                className="rounded-full"
-              />
+              {f.isGroupDm ? (
+                <GroupDmAvatar
+                  name={f.name}
+                  imageUrl={f.imageUrl || f.avatar}
+                  size={40}
+                  isActive={isDmActive}
+                />
+              ) : (
+                <CommunityAvatar
+                  name={f.name}
+                  imageUrl={f.imageUrl || f.avatar}
+                  size={40}
+                  isActive={isDmActive}
+                  className="rounded-full"
+                />
+              )}
 
-              {/* Online Status Dot */}
-              <span
-                className={cn(
-                  'absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-sidebar',
-                  f.status === 'online'
-                    ? 'bg-emerald-500'
-                    : f.status === 'idle'
-                    ? 'bg-amber-500'
-                    : f.status === 'dnd'
-                    ? 'bg-red-500'
-                    : 'bg-muted-foreground/40',
-                )}
-              />
+              {/* Pinned indicator */}
+              {pinnedFriendIds.includes(f.id) && (
+                <span className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full bg-sidebar border border-border/80 flex items-center justify-center z-20 shadow-xs">
+                  <Pin className="size-2 text-primary rotate-45" />
+                </span>
+              )}
+
+              {/* Online Status Dot (1-on-1 Friends only) */}
+              {!f.isGroupDm && (
+                <span
+                  className={cn(
+                    'absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-sidebar',
+                    f.status === 'online'
+                      ? 'bg-emerald-500'
+                      : f.status === 'idle'
+                      ? 'bg-amber-500'
+                      : f.status === 'dnd'
+                      ? 'bg-red-500'
+                      : 'bg-muted-foreground/40',
+                  )}
+                />
+              )}
 
               {/* Discord-style bottom-right unread badge pill for friend */}
               {friendUnread && (
@@ -767,7 +827,7 @@ export function MiniRail({
             <div>
               <div className="font-bold">{f.name}</div>
               <div className="text-[10px] text-muted-foreground capitalize">
-                {f.status || 'Offline'}
+                {f.isGroupDm ? t('Group DM') : (f.status || 'Offline')}
               </div>
             </div>
           </TooltipContent>

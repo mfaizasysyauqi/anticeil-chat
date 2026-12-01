@@ -119,11 +119,18 @@ export function useChannelModals({
         categoryName: updates.categoryName,
         isAnnouncement: updates.isAnnouncement,
         defaultAutoArchiveDuration: updates.defaultAutoArchiveDuration,
-      });
+        avatar: updates.avatar,
+        iconUrl: (updates as any).iconUrl,
+      } as any);
       const merged = { ...updated, ...updates };
-      setChannels((prev) =>
-        prev.map((c) => (c.id === channelId ? { ...c, ...merged } : c)),
-      );
+      setChannels((prev) => {
+        const next = prev.map((c) => (c.id === channelId ? { ...c, ...merged } : c));
+        try {
+          const dms = next.filter((c) => c.category === 'DIRECT MESSAGES');
+          localStorage.setItem('anticeil_dm_channels_v2', JSON.stringify(dms));
+        } catch {}
+        return next;
+      });
       setChannelForSettings((prev) =>
         prev && prev.id === channelId ? { ...prev, ...merged } : prev,
       );

@@ -24,6 +24,7 @@ import {
   TooltipContent,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { ThreadsPopover, type ChannelThreadItem } from '@/features/threads';
 import { ChannelNotificationDropdown, type ChannelNotificationSettings } from './channel-notification-dropdown';
@@ -126,7 +127,11 @@ export function ChannelTopHeaderBar({
         <SidebarNavToggle onClick={onOpenMobileChannels} />
 
         {activeChannel?.isGroupDm || activeChannel?.id?.startsWith('gdm-') ? (
-          <Users className="w-5 h-5 text-muted-foreground shrink-0" />
+          <GroupDmAvatar
+            name={activeChannel.name}
+            imageUrl={activeChannel.avatar || (activeChannel as any).iconUrl}
+            size={22}
+          />
         ) : isDmMode ? (
           <span className="text-muted-foreground font-bold text-base shrink-0 select-none">@</span>
         ) : activeChannel?.type === 'voice' ? (

@@ -25,6 +25,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
+import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
 import type { ColonyChannel, ColonyChannelType } from '@/chat/chat-types';
 import type { ColonyCategory } from '../../api/categories-api';
 
@@ -32,6 +33,8 @@ export interface ChannelOverviewTabProps {
   channel: ColonyChannel;
   name: string;
   setName: (name: string) => void;
+  groupAvatar?: string;
+  setGroupAvatar?: (avatar: string) => void;
   channelType: ColonyChannelType;
   setChannelType: (type: ColonyChannelType) => void;
   categoryId: string;
@@ -82,6 +85,8 @@ export function ChannelOverviewTab({
   channel,
   name,
   setName,
+  groupAvatar = '',
+  setGroupAvatar,
   channelType,
   setChannelType,
   categoryId,
@@ -126,12 +131,58 @@ export function ChannelOverviewTab({
     }, 10);
   };
 
+  const isGroupDm = Boolean(channel?.isGroupDm || channel?.id?.startsWith('gdm-'));
+
   return (
     <div className="w-full space-y-6">
       {/* ── Section Title ────────────────────────────────────────────── */}
       <div>
         <h2 className="text-xl font-bold text-foreground tracking-tight">{t('Overview')}</h2>
       </div>
+
+      {/* ── Group DM Avatar Picker ───────────────────────────────────── */}
+      {isGroupDm && setGroupAvatar && (
+        <div className="flex items-center gap-4 p-4 rounded-xl border border-border/60 bg-card/50">
+          <GroupDmAvatar name={name} imageUrl={groupAvatar} size={64} />
+          <div className="space-y-2 flex-1 min-w-0">
+            <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              {t('Avatar Group DM')}
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <label className="inline-flex items-center px-3 py-1.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold cursor-pointer transition-colors">
+                <span>{t('Ganti Foto')}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    if (!file) return;
+                    if (file.size > 5 * 1024 * 1024) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      if (typeof reader.result === 'string') {
+                        setGroupAvatar(reader.result);
+                      }
+                    };
+                    reader.readAsDataURL(file);
+                  }}
+                />
+              </label>
+              {groupAvatar && (
+                <button
+                  type="button"
+                  onClick={() => setGroupAvatar('')}
+                  className="px-3 py-1.5 rounded-lg border border-border/60 hover:bg-destructive/10 hover:text-destructive text-xs font-semibold text-muted-foreground cursor-pointer transition-colors"
+                >
+                  {t('Hapus Foto')}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── 1. Channel Name ──────────────────────────────────────────── */}
       <div className="space-y-2">

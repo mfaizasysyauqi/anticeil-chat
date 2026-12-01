@@ -36,6 +36,7 @@ import {
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { CommunityAvatar } from '@/chat/chat-avatar';
+import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
 import { RoleBadge } from '@/features/members';
 import { renderFormattedMessage, DecryptedMessageText } from '../utils/format-message';
 import { colonyApi } from '@/chat/chat-api';
@@ -528,11 +529,11 @@ export function MessagesFeed({
           {/* Welcome banner at top of channel / Group DM / DM (Discord Style) */}
           {isGroupDm ? (
             <div className="mb-6 pt-4 pb-2">
-              <CommunityAvatar
+              <GroupDmAvatar
                 name={activeChannel.name}
                 imageUrl={activeChannel.avatar || (activeChannel as any).iconUrl}
                 size={80}
-                className="w-20 h-20 text-3xl font-bold mb-3 shadow-md"
+                className="mb-3 shadow-md"
               />
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
                 {activeChannel.name}

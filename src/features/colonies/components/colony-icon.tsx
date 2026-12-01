@@ -128,6 +128,90 @@ export function ColonyAvatar({ hub, size = 'md', isActive = false, className }: 
   );
 }
 
+export interface GroupDmAvatarProps {
+  name?: string;
+  imageUrl?: string | null;
+  size?: number | 'xs' | 'sm' | 'md' | 'lg';
+  isActive?: boolean;
+  className?: string;
+}
+
+/**
+ * Reusable circular Group DM avatar.
+ * Mirrors ColonyAvatar's empty/initials styling, rendered as a circle (`rounded-full`).
+ */
+export function GroupDmAvatar({
+  name,
+  imageUrl,
+  size = 'md',
+  isActive = false,
+  className,
+}: GroupDmAvatarProps) {
+  const [imgError, setImgError] = React.useState(false);
+
+  React.useEffect(() => {
+    setImgError(false);
+  }, [imageUrl]);
+
+  const hasCustomIcon = Boolean(imageUrl) && !imgError;
+  const initials = getColonyInitials(name || 'Grup DM');
+
+  const sizeClass =
+    typeof size === 'number'
+      ? ''
+      : size === 'xs'
+      ? 'size-5 text-[10px]'
+      : size === 'sm'
+      ? 'size-7 text-xs'
+      : size === 'lg'
+      ? 'size-20 text-2xl'
+      : 'size-10 text-sm';
+
+  const inlineStyle =
+    typeof size === 'number' ? { width: size, height: size } : undefined;
+
+  return (
+    <div
+      style={inlineStyle}
+      className={cn(
+        'relative flex items-center justify-center font-semibold transition-all duration-200 shrink-0 overflow-hidden rounded-full select-none',
+        sizeClass,
+        isActive
+          ? hasCustomIcon
+            ? 'ring-1 ring-primary/30 shadow-xs'
+            : 'bg-primary/20 text-primary border border-primary/30 shadow-xs'
+          : 'bg-sidebar-accent text-sidebar-foreground group-hover:bg-sidebar-accent/80 group-hover:text-foreground',
+        className,
+      )}
+    >
+      {hasCustomIcon ? (
+        <img
+          src={imageUrl!}
+          alt={name || 'Group DM'}
+          className="w-full h-full object-cover rounded-full"
+          onError={() => setImgError(true)}
+        />
+      ) : (
+        <span
+          className={cn(
+            'font-medium leading-none tracking-normal flex items-center justify-center transition-colors duration-200',
+            isActive ? 'text-primary' : 'text-foreground',
+            typeof size === 'number' && size >= 64
+              ? 'text-2xl font-bold'
+              : typeof size === 'number' && size <= 22
+              ? 'text-[10px] font-semibold'
+              : initials.length >= 3
+              ? 'text-xs'
+              : 'text-sm font-semibold',
+          )}
+        >
+          {initials}
+        </span>
+      )}
+    </div>
+  );
+}
+
 // Backward-compatible aliases
 export const ServerIcon = ColonyIcon;
 export type ServerIconProps = ColonyIconProps;

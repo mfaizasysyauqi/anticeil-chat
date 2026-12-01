@@ -277,6 +277,74 @@ export function useChatMembers({
     }
   };
 
+  // Leave a Group DM; if 0 members remain, delete all DB records & local storage for it
+  const handleLeaveGroupDM = (dmId: string) => {
+    const myId = currentUser?.id ? String(currentUser.id) : '';
+    let remainingIds: string[] = [];
+
+    setChannels((prev) => {
+      const target = prev.find((c) => c.id === dmId);
+      const currentIds = Array.isArray(target?.dmUserIds) ? target.dmUserIds : [];
+      remainingIds = currentIds.filter((id) => String(id) !== myId);
+
+      const updated = prev.filter((c) => c.id !== dmId);
+      saveStoredDmChannels(
+        updated.filter((c) => c.category === 'DIRECT MESSAGES'),
+      );
+      return updated;
+    });
+
+    if (activeChannel?.id === dmId) {
+      setActiveChannelId('');
+      setHomeView('friends');
+    }
+
+    // Remove from pinned friends/DMs if present
+    try {
+      const pinKey = `anticeil_pinned_friends_${myId || 'guest'}`;
+      const rawPins = localStorage.getItem(pinKey);
+      if (rawPins) {
+        const parsed = JSON.parse(rawPins);
+        if (Array.isArray(parsed) && parsed.includes(dmId)) {
+          const nextPins = parsed.filter((id: string) => id !== dmId);
+          localStorage.setItem(pinKey, JSON.stringify(nextPins));
+          window.dispatchEvent(new CustomEvent('anticeil_pinned_friends_updated', { detail: nextPins }));
+        }
+      }
+    } catch {}
+
+    if (remainingIds.length === 0) {
+      // 0 members left: permanently purge messages, local cache, and backend records
+      try {
+        const rawMsgs = localStorage.getItem('anticeil_colony_messages_v3');
+        if (rawMsgs) {
+          const parsed = JSON.parse(rawMsgs);
+          if (parsed && typeof parsed === 'object' && dmId in parsed) {
+            delete parsed[dmId];
+            localStorage.setItem('anticeil_colony_messages_v3', JSON.stringify(parsed));
+          }
+        }
+      } catch {}
+      setClosedDmId(dmId, false);
+      api
+        .delete(`/v1/colony/channels/${dmId}?colonyId=anticeil`)
+        .catch((err) => {
+          console.warn('Failed to delete empty group DM from backend:', err);
+        });
+    } else {
+      setClosedDmId(dmId, true);
+      api
+        .put(`/v1/colony/channels/${dmId}`, {
+          colonyId: 'anticeil',
+          dmUserIds: remainingIds,
+          description: `Grup DM dengan ${remainingIds.length} anggota`,
+        })
+        .catch((err) => {
+          console.warn('Failed to update remaining group DM members:', err);
+        });
+    }
+  };
+
   // Comprehensive directory of all known members (friends + server members + current user + message authors)
   const allKnownMembers = useMemo(() => {
     const map = new Map<string, ColonyMember>();
@@ -365,6 +433,7 @@ export function useChatMembers({
     displayMembers,
     handleStartDM,
     handleCloseDM,
+    handleLeaveGroupDM,
     handleCreateGroupDM,
     handleAddMemberToGroupDM,
     allKnownMembers,

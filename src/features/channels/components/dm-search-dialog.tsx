@@ -3,6 +3,7 @@ import { Search, Users } from 'lucide-react';
 import { MediumDialog } from '@/components/ui/medium-dialog';
 import { Input } from '@/components/ui/input';
 import { CommunityAvatar } from '@/chat/chat-avatar';
+import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
 import type { ColonyChannel, ColonyMember } from '@/chat/chat-types';
 
 export interface DmSearchDialogProps {
@@ -200,9 +201,11 @@ export function DmSearchDialog({
                     className="w-full flex items-center gap-3 px-4 py-2 text-left hover:bg-accent transition-colors cursor-pointer"
                   >
                     {isGroup ? (
-                      <div className="size-7 rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0">
-                        <Users className="w-3.5 h-3.5" />
-                      </div>
+                      <GroupDmAvatar
+                        name={displayName}
+                        imageUrl={(dm as any).avatar || (dm as any).iconUrl || (dm as any).imageUrl}
+                        size={28}
+                      />
                     ) : (
                       <CommunityAvatar
                         name={displayName}

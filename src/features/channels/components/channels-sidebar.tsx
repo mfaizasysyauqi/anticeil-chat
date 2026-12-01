@@ -38,6 +38,7 @@ export interface ChannelsSidebarProps {
   activeCallCounts?: Record<string, number>;
   onItemClick?: () => void;
   onCloseDM?: (id: string) => void;
+  onLeaveGroupDM?: (id: string) => void;
   onOpenDmSearch: () => void;
   onOpenCreateGroupDm?: () => void;
   onOpenInvite: () => void;

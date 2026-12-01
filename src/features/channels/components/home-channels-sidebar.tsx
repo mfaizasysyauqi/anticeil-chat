@@ -13,7 +13,8 @@ import {
   Radio,
   X,
   PanelLeftClose,
-  MoreHorizontal,
+  MoreVertical,
+  LogOut,
   UserMinus,
   ShieldBan,
   Trash2,
@@ -42,6 +43,7 @@ import { api } from '@/lib/api';
 import { friendsApi } from '@/features/friends/api/friends-api';
 import { cn } from '@/lib/utils';
 import { CommunityAvatar } from '@/chat/chat-avatar';
+import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import type { ColonyChannel, ColonyMember } from '@/chat/chat-types';
 
@@ -62,6 +64,7 @@ export interface HomeChannelsSidebarProps {
   activeCallCounts?: Record<string, number>;
   onItemClick?: () => void;
   onCloseDM?: (id: string) => void;
+  onLeaveGroupDM?: (id: string) => void;
   onOpenDmSearch: () => void;
   onOpenCreateGroupDm?: () => void;
   onToggleCollapseSidebar?: () => void;
@@ -96,6 +99,7 @@ export function HomeChannelsSidebar({
   activeCallCounts = {},
   onItemClick,
   onCloseDM,
+  onLeaveGroupDM,
   onOpenDmSearch,
   onOpenCreateGroupDm,
   onToggleCollapseSidebar,
@@ -498,12 +502,16 @@ export function HomeChannelsSidebar({
             );
           }
 
+          const getPinKey = (d: ColonyChannel) =>
+            d.isGroupDm || d.id.startsWith('gdm-') ? d.id : d.dmUserId;
           const sortedValidDms =
             pinnedFriendIds.length === 0
               ? validDms
               : [...validDms].sort((a, b) => {
-                  const pa = a.dmUserId ? pinnedFriendIds.indexOf(a.dmUserId) : -1;
-                  const pb = b.dmUserId ? pinnedFriendIds.indexOf(b.dmUserId) : -1;
+                  const ka = getPinKey(a);
+                  const kb = getPinKey(b);
+                  const pa = ka ? pinnedFriendIds.indexOf(ka) : -1;
+                  const pb = kb ? pinnedFriendIds.indexOf(kb) : -1;
                   if (pa !== -1 && pb !== -1) return pa - pb;
                   if (pa !== -1) return -1;
                   if (pb !== -1) return 1;
@@ -647,9 +655,12 @@ export function HomeChannelsSidebar({
                     )}
                   >
                     {isGroup ? (
-                      <div className="w-5 h-5 rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0">
-                        <Users className="w-3 h-3" />
-                      </div>
+                      <GroupDmAvatar
+                        name={dm.name}
+                        imageUrl={(dm as any).avatar || (dm as any).iconUrl || (dm as any).imageUrl}
+                        size={20}
+                        isActive={isActiveDm}
+                      />
                     ) : (
                       <CommunityAvatar
                         name={member?.name || member?.username || dm.name || 'Pengguna'}
@@ -669,11 +680,6 @@ export function HomeChannelsSidebar({
                         className="truncate flex-1"
                       />
                     )}
-                    {isGroup && dm.dmUserIds && dm.dmUserIds.length > 0 && (
-                      <span className="text-[10px] text-muted-foreground/70 font-semibold px-1 rounded bg-muted/40 shrink-0">
-                        {dm.dmUserIds.length}
-                      </span>
-                    )}
                     {activeCallCounts[dm.id] && activeCallCounts[dm.id] > 0 ? (
                       <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 flex items-center gap-1 shrink-0 animate-pulse">
                         <Radio className="w-2.5 h-2.5" />
@@ -689,133 +695,144 @@ export function HomeChannelsSidebar({
                         </span>
                       );
                     })()}
-                    {isGroup ? (
-                      onCloseDM && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onCloseDM(dm.id);
-                          }}
-                          className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-sidebar hover:text-foreground text-muted-foreground/60 transition-opacity shrink-0"
-                          title={t('Tinggalkan Grup')}
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      )
-                    ) : (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button
-                            type="button"
-                            onClick={(e) => e.stopPropagation()}
-                            className="opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100 p-0.5 rounded hover:bg-sidebar hover:text-foreground text-muted-foreground/60 transition-opacity shrink-0 cursor-pointer"
-                            title={t('Menu Aksi')}
-                          >
-                            <MoreHorizontal className="w-3.5 h-3.5" />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent
-                          align="end"
-                          className="w-48"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          {(member?.id || otherUserId) && (
-                            <>
-                              <DropdownMenuItem
-                                onClick={async () => {
-                                  const targetId = member?.id || otherUserId!;
-                                  const isPinned = pinnedFriendIds.includes(targetId);
-                                  if (!isPinned && pinnedFriendIds.length >= 3) {
-                                    toast.error(t('Maksimal 3 teman yang dapat disematkan.'));
-                                    return;
-                                  }
-                                  const nextPinned = isPinned
-                                    ? pinnedFriendIds.filter((id) => id !== targetId)
-                                    : [targetId, ...pinnedFriendIds];
-                                  setPinnedFriendIds(nextPinned);
-                                  window.dispatchEvent(new CustomEvent('anticeil_pinned_friends_updated', { detail: nextPinned }));
-                                  try {
-                                    const res = await friendsApi.togglePinFriend(targetId, currentUser?.id);
-                                    if (Array.isArray(res?.pinnedIds)) setPinnedFriendIds(res.pinnedIds);
-                                    toast.success(isPinned ? t('Pin teman dilepas.') : t('Teman disematkan (Pin).'));
-                                  } catch {}
-                                }}
-                                className="gap-2 text-xs cursor-pointer"
+                    {(() => {
+                      const pinTargetId = isGroup ? dm.id : (member?.id || otherUserId);
+                      const isPinned = Boolean(pinTargetId && pinnedFriendIds.includes(pinTargetId));
+
+                      return (
+                        <>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <button
+                                type="button"
+                                onClick={(e) => e.stopPropagation()}
+                                className="opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100 p-0.5 rounded hover:bg-sidebar hover:text-foreground text-muted-foreground/60 transition-opacity shrink-0 cursor-pointer"
+                                title={t('Menu Aksi')}
                               >
-                                {(member?.id || otherUserId) && pinnedFriendIds.includes(member?.id || otherUserId!) ? (
-                                  <PinOff className="w-3.5 h-3.5" />
-                                ) : (
-                                  <Pin className="w-3.5 h-3.5" />
-                                )}
-                                <span>
-                                  {(member?.id || otherUserId) && pinnedFriendIds.includes(member?.id || otherUserId!)
-                                    ? t('Lepas Pin')
-                                    : t('Pin Teman')}
-                                </span>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={async () => {
-                                  const targetId = member?.id || otherUserId!;
-                                  try {
-                                    await friendsApi.deleteFriend(targetId, currentUser?.id);
-                                    toast.success(t('Teman dihapus.'));
-                                  } catch {
-                                    toast.error(t('Gagal menghapus teman.'));
-                                  }
-                                }}
-                                className="gap-2 text-xs cursor-pointer"
-                              >
-                                <UserMinus className="w-3.5 h-3.5" />
-                                <span>{t('Remove Friend')}</span>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={async () => {
-                                  const targetId = member?.id || otherUserId!;
-                                  try {
-                                    await friendsApi.blockUser(targetId);
-                                    toast.success(t('Pengguna berhasil diblokir'));
-                                    onCloseDM?.(dm.id);
-                                  } catch {
-                                    toast.error(t('Gagal memblokir pengguna'));
-                                  }
-                                }}
-                                className="gap-2 text-xs cursor-pointer"
-                              >
-                                <ShieldBan className="w-3.5 h-3.5" />
-                                <span>{t('Block')}</span>
-                              </DropdownMenuItem>
-                              <DropdownMenuSeparator />
-                            </>
-                          )}
-                          <DropdownMenuItem
-                            onClick={() =>
-                              setClearTargetDm({
-                                id: dm.id,
-                                peerId: member?.id || otherUserId,
-                                name: member?.name || member?.username || dm.name || 'DM',
-                              })
-                            }
-                            className="gap-2 text-xs text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>{t('Hapus Riwayat DM')}</span>
-                          </DropdownMenuItem>
-                          {onCloseDM && (
-                            <DropdownMenuItem
-                              onClick={() => onCloseDM(dm.id)}
-                              className="gap-2 text-xs cursor-pointer"
+                                <MoreVertical className="w-3.5 h-3.5" />
+                              </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="end"
+                              className="w-48"
+                              onClick={(e) => e.stopPropagation()}
                             >
-                              <X className="w-3.5 h-3.5" />
-                              <span>{t('Tutup Percakapan')}</span>
-                            </DropdownMenuItem>
+                              {pinTargetId && (
+                                <DropdownMenuItem
+                                  onClick={async () => {
+                                    if (!isPinned && pinnedFriendIds.length >= 3) {
+                                      toast.error(t('Maksimal 3 teman atau Group DM yang dapat disematkan.'));
+                                      return;
+                                    }
+                                    const nextPinned = isPinned
+                                      ? pinnedFriendIds.filter((id) => id !== pinTargetId)
+                                      : [pinTargetId, ...pinnedFriendIds];
+                                    setPinnedFriendIds(nextPinned);
+                                    window.dispatchEvent(new CustomEvent('anticeil_pinned_friends_updated', { detail: nextPinned }));
+                                    try {
+                                      const res = await friendsApi.togglePinFriend(pinTargetId, currentUser?.id);
+                                      if (Array.isArray(res?.pinnedIds)) setPinnedFriendIds(res.pinnedIds);
+                                      toast.success(isPinned ? t('Pin dilepas.') : t('Disematkan (Pin).'));
+                                    } catch {}
+                                  }}
+                                  className="gap-2 text-xs cursor-pointer"
+                                >
+                                  {isPinned ? (
+                                    <PinOff className="w-3.5 h-3.5" />
+                                  ) : (
+                                    <Pin className="w-3.5 h-3.5" />
+                                  )}
+                                  <span>{isPinned ? t('Lepas Pin') : t('Pasang Pin')}</span>
+                                </DropdownMenuItem>
+                              )}
+
+                              {!isGroup && (member?.id || otherUserId) && (
+                                <>
+                                  <DropdownMenuItem
+                                    onClick={async () => {
+                                      const targetId = member?.id || otherUserId!;
+                                      try {
+                                        await friendsApi.deleteFriend(targetId, currentUser?.id);
+                                        toast.success(t('Teman dihapus.'));
+                                      } catch {
+                                        toast.error(t('Gagal menghapus teman.'));
+                                      }
+                                    }}
+                                    className="gap-2 text-xs cursor-pointer"
+                                  >
+                                    <UserMinus className="w-3.5 h-3.5" />
+                                    <span>{t('Remove Friend')}</span>
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    onClick={async () => {
+                                      const targetId = member?.id || otherUserId!;
+                                      try {
+                                        await friendsApi.blockUser(targetId);
+                                        toast.success(t('Pengguna berhasil diblokir'));
+                                        onCloseDM?.(dm.id);
+                                      } catch {
+                                        toast.error(t('Gagal memblokir pengguna'));
+                                      }
+                                    }}
+                                    className="gap-2 text-xs cursor-pointer"
+                                  >
+                                    <ShieldBan className="w-3.5 h-3.5" />
+                                    <span>{t('Block')}</span>
+                                  </DropdownMenuItem>
+                                </>
+                              )}
+
+                              {isGroup && (
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    if (onLeaveGroupDM) {
+                                      onLeaveGroupDM(dm.id);
+                                    } else {
+                                      onCloseDM?.(dm.id);
+                                    }
+                                    toast.success(t('Keluar dari Group DM'));
+                                  }}
+                                  className="gap-2 text-xs text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
+                                >
+                                  <LogOut className="w-3.5 h-3.5" />
+                                  <span>{t('Keluar dari Group DM')}</span>
+                                </DropdownMenuItem>
+                              )}
+
+                              <DropdownMenuSeparator />
+
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  setClearTargetDm({
+                                    id: dm.id,
+                                    peerId: member?.id || otherUserId,
+                                    name: member?.name || member?.username || dm.name || 'DM',
+                                  })
+                                }
+                                className="gap-2 text-xs text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>{t('Hapus Riwayat DM')}</span>
+                              </DropdownMenuItem>
+
+                              {onCloseDM && (
+                                <DropdownMenuItem
+                                  onClick={() => onCloseDM(dm.id)}
+                                  className="gap-2 text-xs cursor-pointer"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                  <span>{t('Tutup Percakapan')}</span>
+                                </DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+
+                          {isPinned && (
+                            <Pin className="w-3 h-3 text-primary shrink-0 rotate-45" />
                           )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
-                    {!isGroup && (member?.id || otherUserId) && pinnedFriendIds.includes(member?.id || otherUserId!) && (
-                      <Pin className="w-3 h-3 text-primary shrink-0 rotate-45" />
-                    )}
+                        </>
+                      );
+                    })()}
                   </div>
                 );
               })}

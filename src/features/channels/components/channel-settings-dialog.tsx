@@ -65,8 +65,11 @@ export function ChannelSettingsDialog({
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<SettingsTab>('overview');
 
+  const isGroupDm = Boolean(channel?.isGroupDm || channel?.id?.startsWith('gdm-'));
+
   // Form State
   const [name, setName] = useState('');
+  const [groupAvatar, setGroupAvatar] = useState('');
   const [channelType, setChannelType] = useState<ColonyChannelType>('text');
   const [categoryId, setCategoryId] = useState('');
   const [topic, setTopic] = useState('');
@@ -82,6 +85,7 @@ export function ChannelSettingsDialog({
   // Baseline state representing saved values to accurately detect changes
   const [baseline, setBaseline] = useState(() => ({
     name: channel ? (channel.name || '') : '',
+    groupAvatar: channel ? (channel.avatar || (channel as any).iconUrl || '') : '',
     channelType: channel ? resolveChannelType(channel) : ('text' as ColonyChannelType),
     categoryId: channel ? (channel.categoryId || '') : '',
     topic: channel ? (channel.description || '') : '',
@@ -99,6 +103,7 @@ export function ChannelSettingsDialog({
       const initialType = resolveChannelType(channel);
       const initial = {
         name: channel.name || '',
+        groupAvatar: channel.avatar || (channel as any).iconUrl || '',
         channelType: initialType,
         categoryId: channel.categoryId || '',
         topic: channel.description || '',
@@ -110,6 +115,7 @@ export function ChannelSettingsDialog({
         bitrate: channel.bitrate ?? 64000,
       };
       setName(initial.name);
+      setGroupAvatar(initial.groupAvatar);
       setChannelType(initial.channelType);
       setCategoryId(initial.categoryId);
       setTopic(initial.topic);
@@ -126,6 +132,7 @@ export function ChannelSettingsDialog({
 
   const hasChanges =
     name !== baseline.name ||
+    groupAvatar !== baseline.groupAvatar ||
     channelType !== baseline.channelType ||
     categoryId !== baseline.categoryId ||
     topic !== baseline.topic ||
@@ -138,6 +145,7 @@ export function ChannelSettingsDialog({
 
   const handleReset = () => {
     setName(baseline.name);
+    setGroupAvatar(baseline.groupAvatar);
     setChannelType(baseline.channelType);
     setCategoryId(baseline.categoryId);
     setTopic(baseline.topic);
@@ -158,10 +166,14 @@ export function ChannelSettingsDialog({
     setIsSubmitting(true);
     try {
       const selectedCat = categories.find((c) => c.id === categoryId);
-      const finalName = channelType === 'voice' ? name.trim() : name.trim().toLowerCase().replace(/\s+/g, '-');
+      const finalName =
+        isGroupDm || channelType === 'voice'
+          ? name.trim()
+          : name.trim().toLowerCase().replace(/\s+/g, '-');
       const cleanTopic = topic.trim();
       const newSaved = {
         name: finalName,
+        groupAvatar,
         channelType,
         categoryId,
         topic: cleanTopic,
@@ -176,6 +188,12 @@ export function ChannelSettingsDialog({
       await onUpdateChannel(channel.id, {
         name: newSaved.name,
         description: newSaved.topic,
+        ...(isGroupDm
+          ? {
+              avatar: groupAvatar || '',
+              iconUrl: groupAvatar || '',
+            }
+          : {}),
         type: newSaved.channelType,
         slowmode: newSaved.slowmode,
         contentVisibility: newSaved.contentVisibility,
@@ -329,6 +347,8 @@ export function ChannelSettingsDialog({
             channel={channel}
             name={name}
             setName={setName}
+            groupAvatar={groupAvatar}
+            setGroupAvatar={setGroupAvatar}
             channelType={channelType}
             setChannelType={setChannelType}
             categoryId={categoryId}
