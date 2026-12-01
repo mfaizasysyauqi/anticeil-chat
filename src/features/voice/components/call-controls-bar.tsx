@@ -404,11 +404,11 @@ export function CallControlsBar({
                   onClick={onToggleMute}
                   className={cn(
                     'h-9 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 rounded-lg transition-colors cursor-pointer text-sm font-medium',
-                    isMuted ? 'hover:bg-red-500/10' : 'hover:bg-muted/60',
+                    isMuted ? 'hover:bg-destructive/10' : 'hover:bg-muted/60',
                   )}
                 >
                   {isMuted ? (
-                    <MicOff className="w-5 h-5 text-red-500" />
+                    <MicOff className="w-5 h-5 text-destructive" />
                   ) : (
                     <Mic className="w-5 h-5 text-foreground" />
                   )}
@@ -430,11 +430,11 @@ export function CallControlsBar({
                   onClick={onToggleVideo}
                   className={cn(
                     'h-9 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 rounded-lg transition-colors cursor-pointer text-sm font-medium',
-                    isVideoOff ? 'hover:bg-red-500/10' : 'hover:bg-muted/60',
+                    isVideoOff ? 'hover:bg-destructive/10' : 'hover:bg-muted/60',
                   )}
                 >
                   {isVideoOff ? (
-                    <VideoOff className="w-5 h-5 text-red-500" />
+                    <VideoOff className="w-5 h-5 text-destructive" />
                   ) : (
                     <Video className="w-5 h-5 text-foreground" />
                   )}

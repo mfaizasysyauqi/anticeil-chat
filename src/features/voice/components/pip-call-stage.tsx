@@ -125,17 +125,17 @@ export function PiPCallStage({
   // Discord-style Minimized Activity PiP Window (Image 2)
   if (activeAppId !== null && currentActiveApp) {
     return (
-      <div className="fixed bottom-4 right-4 z-50 w-[300px] sm:w-[320px] rounded-2xl bg-[#111214] border border-white/10 text-foreground shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
+      <div className="fixed bottom-4 right-4 z-50 w-[300px] sm:w-[320px] rounded-2xl bg-card border border-border text-foreground shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
         {/* Top Header: ← Watch Together */}
         <div className="h-10 px-3.5 pt-2 flex items-center justify-between select-none">
           <button
             type="button"
             onClick={onTogglePiP}
-            className="flex items-center gap-2 hover:text-white transition-colors cursor-pointer text-left min-w-0 group"
+            className="flex items-center gap-2 hover:text-foreground transition-colors cursor-pointer text-left min-w-0 group"
             title={`Kembali ke ${currentActiveApp.title}`}
           >
-            <ArrowLeft className="w-4 h-4 text-muted-foreground group-hover:text-white group-hover:-translate-x-0.5 transition-transform shrink-0" />
-            <span className="text-sm font-bold text-white truncate">
+            <ArrowLeft className="w-4 h-4 text-muted-foreground group-hover:text-foreground group-hover:-translate-x-0.5 transition-transform shrink-0" />
+            <span className="text-sm font-bold text-foreground truncate">
               {currentActiveApp.title}
             </span>
           </button>
@@ -148,7 +148,7 @@ export function PiPCallStage({
           title="Klik untuk membuka aktivitas"
         >
           <ActivityMonitorGraphic />
-          <p className="mt-3 text-xs font-semibold text-[#949ba4] text-center group-hover:text-white transition-colors">
+          <p className="mt-3 text-xs font-semibold text-muted-foreground text-center group-hover:text-foreground transition-colors">
             {activeAppId === 'watch-together' || activeAppId === 'youtube'
               ? 'Return to Watch Together to add videos!'
               : `Return to ${currentActiveApp.title} to play!`}
@@ -359,7 +359,7 @@ export function PiPCallStage({
           onClick={handleToggleMute}
           className={cn(
             'h-7 w-7 rounded-full',
-            isMuted ? 'bg-red-500/20 text-red-400' : 'text-white hover:bg-white/10',
+            isMuted ? 'bg-destructive/20 text-destructive' : 'text-foreground hover:bg-muted/80',
           )}
           title={isMuted ? 'Nyalakan Mikrofon' : 'Bisukan Mikrofon'}
         >
@@ -371,7 +371,7 @@ export function PiPCallStage({
           onClick={handleToggleVideo}
           className={cn(
             'h-7 w-7 rounded-full',
-            isVideoOff ? 'bg-red-500/20 text-red-400' : 'text-white hover:bg-white/10',
+            isVideoOff ? 'bg-destructive/20 text-destructive' : 'text-foreground hover:bg-muted/80',
           )}
           title={isVideoOff ? 'Nyalakan Kamera' : 'Matikan Kamera'}
         >
@@ -381,7 +381,7 @@ export function PiPCallStage({
           size="icon"
           variant="ghost"
           onClick={onTogglePiP}
-          className="h-7 w-7 rounded-full text-white hover:bg-white/10"
+          className="h-7 w-7 rounded-full text-foreground hover:bg-muted/80"
           title="Layar Penuh"
         >
           <Maximize2 className="w-3.5 h-3.5" />
@@ -390,7 +390,7 @@ export function PiPCallStage({
           size="icon"
           variant="destructive"
           onClick={onEndCall}
-          className="h-7 w-7 rounded-full bg-red-600 hover:bg-red-700 text-white"
+          className="h-7 w-7 rounded-full bg-destructive hover:bg-destructive/90 text-destructive-foreground"
           title="Putus Panggilan"
         >
           <PhoneOff className="w-3.5 h-3.5" />
