@@ -62,6 +62,22 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
         if (sys.customKeybinds) setCustomKeybinds(sys.customKeybinds);
       }
     });
+
+    // Sync actual OS autostart state when running in Tauri desktop app
+    const tauriInvoke =
+      typeof window !== 'undefined'
+        ? (window as any).__TAURI_INTERNALS__?.invoke ||
+          (window as any).__TAURI__?.core?.invoke
+        : null;
+    if (tauriInvoke) {
+      tauriInvoke('is_autostart_enabled')
+        .then((enabled: boolean) => {
+          if (typeof enabled === 'boolean') {
+            setAutoStartApp(enabled);
+          }
+        })
+        .catch(() => {});
+    }
   }, []);
 
   const persistSystem = (partial: Partial<SystemSettings>) => {
@@ -111,9 +127,26 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                   </div>
                   <Switch
                     checked={autoStartApp}
-                    onCheckedChange={(val) => {
+                    onCheckedChange={async (val) => {
                       setAutoStartApp(val);
                       persistSystem({ autoStartApp: val });
+                      const tauriInvoke =
+                        typeof window !== 'undefined'
+                          ? (window as any).__TAURI_INTERNALS__?.invoke ||
+                            (window as any).__TAURI__?.core?.invoke
+                          : null;
+                      if (tauriInvoke) {
+                        try {
+                          await tauriInvoke('set_autostart_enabled', { enabled: val });
+                          toast.success(
+                            val
+                              ? t('Anticeil akan terbuka otomatis saat komputer menyala')
+                              : t('Startup otomatis Anticeil dinonaktifkan'),
+                          );
+                        } catch {
+                          toast.error(t('Gagal mengubah pengaturan startup OS'));
+                        }
+                      }
                     }}
                   />
                 </div>

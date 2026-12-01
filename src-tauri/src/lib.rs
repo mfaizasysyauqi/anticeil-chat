@@ -22,6 +22,37 @@ fn start_drag_window(window: tauri::WebviewWindow) {
   let _ = window.start_dragging();
 }
 
+#[tauri::command]
+fn is_autostart_enabled(app: tauri::AppHandle) -> bool {
+  #[cfg(desktop)]
+  {
+    use tauri_plugin_autostart::ManagerExt;
+    return app.autolaunch().is_enabled().unwrap_or(false);
+  }
+  #[cfg(not(desktop))]
+  {
+    let _ = app;
+    false
+  }
+}
+
+#[tauri::command]
+fn set_autostart_enabled(app: tauri::AppHandle, enabled: bool) -> Result<(), String> {
+  #[cfg(desktop)]
+  {
+    use tauri_plugin_autostart::ManagerExt;
+    let manager = app.autolaunch();
+    if enabled {
+      manager.enable().map_err(|e| e.to_string())?;
+    } else {
+      manager.disable().map_err(|e| e.to_string())?;
+    }
+  }
+  #[cfg(not(desktop))]
+  let _ = (app, enabled);
+  Ok(())
+}
+
 const INIT_SCRIPT: &str = r#"
 (function() {
   function injectStyles() {
@@ -149,9 +180,32 @@ pub fn run() {
       minimize_window,
       toggle_maximize_window,
       close_window,
-      start_drag_window
+      start_drag_window,
+      is_autostart_enabled,
+      set_autostart_enabled
     ])
     .setup(|app| {
+      #[cfg(desktop)]
+      {
+        use tauri::Manager;
+        use tauri_plugin_autostart::ManagerExt;
+
+        app.handle().plugin(tauri_plugin_autostart::init(
+          tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+          Some(vec!["--minimized"]),
+        ))?;
+
+        // Enable OS autostart by default on first desktop launch (like Discord / WhatsApp)
+        if let Ok(config_dir) = app.path().app_config_dir() {
+          let _ = std::fs::create_dir_all(&config_dir);
+          let marker = config_dir.join(".autostart_initialized");
+          if !marker.exists() {
+            let _ = app.autolaunch().enable();
+            let _ = std::fs::write(&marker, b"1");
+          }
+        }
+      }
+
       let window_config = app.config().app.windows[0].clone();
       let window = tauri::WebviewWindowBuilder::from_config(app.handle(), &window_config)?
         .decorations(false)
@@ -161,6 +215,9 @@ pub fn run() {
         .build()?;
       let _ = window.set_decorations(false);
       let _ = window.set_min_size(Some(tauri::LogicalSize::new(860.0, 560.0)));
+      if std::env::args().any(|arg| arg == "--minimized") {
+        let _ = window.minimize();
+      }
       let _ = window.navigate("https://app.anticeil.com".parse().unwrap());
 
       if cfg!(debug_assertions) {

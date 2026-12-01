@@ -216,7 +216,7 @@ export const DEFAULT_ACCESSIBILITY_SETTINGS: AccessibilitySettings = {
 };
 
 export const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
-  autoStartApp: false,
+  autoStartApp: true,
   startMinimized: false,
   minimizeToTray: true,
   enableHardwareAcceleration: true,
