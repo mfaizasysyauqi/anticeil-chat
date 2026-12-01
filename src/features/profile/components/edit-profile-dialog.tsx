@@ -64,6 +64,7 @@ import {
   parseDisplayNameStyle,
   getDisplayNameInlineStyles,
   serializeDisplayNameStyle,
+  isLightColor,
   FONT_OPTIONS,
   LIMITED_TIME_FONT,
   EFFECT_OPTIONS as DISPLAY_EFFECT_OPTIONS,
@@ -1101,7 +1102,9 @@ export function EditProfileDialog({
                     >
                       <span
                         className="text-base font-black truncate group-hover:scale-105 transition-transform"
-                        style={getDisplayNameInlineStyles(parseDisplayNameStyle(displayNameStyle))}
+                        style={getDisplayNameInlineStyles(parseDisplayNameStyle(displayNameStyle), {
+                          isLightBackground: appTheme === 'light',
+                        })}
                       >
                         {currentUserName}
                       </span>
@@ -1128,7 +1131,10 @@ export function EditProfileDialog({
                             setIsThemeColorPickerOpen(true);
                           }}
                           title={t('Pilih Warna Utama')}
-                          className="size-6 rounded-lg border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform"
+                          className={cn(
+                            'size-6 rounded-lg border-2 shadow-md cursor-pointer hover:scale-110 transition-transform',
+                            isLightColor(themePrimary) ? 'border-zinc-900/45' : 'border-white',
+                          )}
                           style={{ backgroundColor: themePrimary }}
                         />
                       </div>
@@ -1141,7 +1147,10 @@ export function EditProfileDialog({
                             setIsThemeColorPickerOpen(true);
                           }}
                           title={t('Pilih Warna Aksen')}
-                          className="size-6 rounded-lg border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform"
+                          className={cn(
+                            'size-6 rounded-lg border-2 shadow-md cursor-pointer hover:scale-110 transition-transform',
+                            isLightColor(themeAccent) ? 'border-zinc-900/45' : 'border-white',
+                          )}
                           style={{ backgroundColor: themeAccent }}
                         />
                       </div>

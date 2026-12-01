@@ -34,6 +34,9 @@ import { DisplayNameText } from '@/features/profile/components/display-name-text
 import {
   parseDisplayNameStyle,
   getDisplayNameInlineStyles,
+  isLightColor,
+  mixHexColors,
+  getContrastCssVars,
 } from '@/features/profile/data/display-name-styles';
 
 import type { UserConnectionItem } from '@/features/user-settings/api/games-apps-api';
@@ -134,18 +137,26 @@ export function ProfilePreviewCard({
     }
   };
 
-  const getDisplayNameStyleClass = (style?: string) => {
+  const getDisplayNameStyleClass = (style?: string, isLightSurface = false) => {
     switch (style) {
       case 'cyber':
-        return 'font-mono tracking-wider text-cyan-400 drop-shadow-[0_0_8px_rgba(6,182,212,0.5)]';
+        return isLightSurface
+          ? 'font-mono tracking-wider text-cyan-700'
+          : 'font-mono tracking-wider text-cyan-400 drop-shadow-[0_0_8px_rgba(6,182,212,0.5)]';
       case 'retro':
-        return 'font-serif italic text-amber-300 tracking-wide';
+        return isLightSurface
+          ? 'font-serif italic text-amber-800 tracking-wide'
+          : 'font-serif italic text-amber-300 tracking-wide';
       case 'gradient':
-        return 'bg-gradient-to-r from-teal-400 via-emerald-400 to-cyan-400 bg-clip-text text-transparent font-black';
+        return isLightSurface
+          ? 'bg-gradient-to-r from-teal-700 via-emerald-700 to-cyan-700 bg-clip-text text-transparent font-black'
+          : 'bg-gradient-to-r from-teal-400 via-emerald-400 to-cyan-400 bg-clip-text text-transparent font-black';
       case 'mono':
-        return 'font-mono font-bold tracking-tight text-emerald-400';
+        return isLightSurface
+          ? 'font-mono font-bold tracking-tight text-emerald-700'
+          : 'font-mono font-bold tracking-tight text-emerald-400';
       default:
-        return 'text-foreground';
+        return isLightSurface ? 'text-[#111214]' : 'text-white';
     }
   };
 
@@ -177,59 +188,39 @@ export function ProfilePreviewCard({
 
   const isCustomGradient =
     Boolean(profileTheme?.startsWith('custom:') || profileTheme?.startsWith('linear-gradient'));
-  const customPrimaryColor = profileTheme?.startsWith('custom:')
-    ? profileTheme.replace('custom:', '').split(',')[0]?.trim()
-    : null;
+  const customColors = profileTheme?.match(/#[0-9a-fA-F]{3,8}/g) || [];
+  const customPrimaryColor = customColors[0] || null;
+  const customAccentColor = customColors[customColors.length - 1] || customPrimaryColor;
 
-  const isLightHex = (hex: string | null | undefined): boolean | null => {
-    if (!hex) return null;
-    const cleaned = hex.trim().replace('#', '');
-    if (!/^[0-9a-fA-F]{3}$|^[0-9a-fA-F]{6}$/.test(cleaned)) return null;
-    const full =
-      cleaned.length === 3
-        ? cleaned
-            .split('')
-            .map((c) => c + c)
-            .join('')
-        : cleaned;
-    const r = parseInt(full.slice(0, 2), 16);
-    const g = parseInt(full.slice(2, 4), 16);
-    const b = parseInt(full.slice(4, 6), 16);
-    // Perceived luminance (0-255); threshold 150 gives crisp black/white switch
-    return 0.299 * r + 0.587 * g + 0.114 * b > 150;
+  const sampleGradientLight = (tPos: number): boolean => {
+    if (!customPrimaryColor || !customAccentColor) return false;
+    return Boolean(isLightColor(mixHexColors(customPrimaryColor, customAccentColor, tPos)));
   };
 
-  const themeHexMatches = profileTheme?.match(/#[0-9a-fA-F]{3,6}/g) || [];
-  const lightChecks = themeHexMatches
-    .map((h) => isLightHex(h))
-    .filter((v): v is boolean => v !== null);
-  const isLightThemeCard =
-    isCustomGradient && lightChecks.length > 0
-      ? lightChecks.filter(Boolean).length >= lightChecks.length / 2
-      : false;
+  const bannerZoneBg =
+    isCustomGradient && customPrimaryColor && customAccentColor
+      ? profileBannerUrl
+        ? mixHexColors(customPrimaryColor, customAccentColor, 0.2)
+        : mixHexColors(
+            mixHexColors(customPrimaryColor, customAccentColor, 0.2),
+            profileBannerColor || customPrimaryColor,
+            0.2,
+          )
+      : !profileBannerUrl && profileBannerColor
+      ? profileBannerColor
+      : null;
 
-  const isLightBannerText = customPrimaryColor
-    ? Boolean(isLightHex(customPrimaryColor))
-    : !profileBannerUrl && profileBannerColor
-    ? Boolean(isLightHex(profileBannerColor))
-    : false;
+  const isLightBannerText = bannerZoneBg ? Boolean(isLightColor(bannerZoneBg)) : false;
+  const isLightUpperBody = isCustomGradient ? sampleGradientLight(0.45) : false;
+  const isLightBioZone = isCustomGradient ? sampleGradientLight(0.68) : false;
+  const isLightLowerBody = isCustomGradient ? sampleGradientLight(0.86) : false;
 
   const customCardStyle = isCustomGradient
     ? ({
         background: profileTheme?.startsWith('custom:')
           ? `linear-gradient(to bottom, ${profileTheme.replace('custom:', '')})`
           : profileTheme,
-        color: isLightThemeCard ? '#111214' : '#ffffff',
-        '--foreground': isLightThemeCard ? '#111214' : '#ffffff',
-        '--muted-foreground': isLightThemeCard
-          ? 'rgba(17, 18, 20, 0.72)'
-          : 'rgba(255, 255, 255, 0.78)',
-        '--secondary': isLightThemeCard
-          ? 'rgba(17, 18, 20, 0.08)'
-          : 'rgba(255, 255, 255, 0.12)',
-        '--border': isLightThemeCard
-          ? 'rgba(17, 18, 20, 0.18)'
-          : 'rgba(255, 255, 255, 0.18)',
+        ...getContrastCssVars(isLightUpperBody),
       } as React.CSSProperties)
     : undefined;
 
@@ -271,11 +262,13 @@ export function ProfilePreviewCard({
             <div className={cn('min-w-0 flex-1', !isLightBannerText && 'drop-shadow-md')}>
               <DisplayNameText
                 name={currentUserName}
+                userId={userId}
                 displayNameStyle={displayNameStyle}
+                isLightBackground={isLightBannerText}
                 className={cn(
                   'text-lg sm:text-xl font-black leading-tight transition-all truncate tracking-tight block',
-                  isLightBannerText ? 'text-[#111214]' : 'text-white drop-shadow-sm',
-                  !isJsonStyle && getDisplayNameStyleClass(displayNameStyle),
+                  !isLightBannerText && 'drop-shadow-sm',
+                  !isJsonStyle && getDisplayNameStyleClass(displayNameStyle, isLightBannerText),
                 )}
               />
               <div
@@ -539,7 +532,10 @@ export function ProfilePreviewCard({
           </div>
 
           {/* Bio / About me preview */}
-          <div className="mt-4 pt-3 border-t border-border/60 space-y-2">
+          <div
+            className="mt-4 pt-3 border-t border-border/60 space-y-2"
+            style={isCustomGradient ? getContrastCssVars(isLightBioZone) : undefined}
+          >
             <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               <span>{t('Tentang Saya')}</span>
               <Pencil
@@ -573,7 +569,11 @@ export function ProfilePreviewCard({
             )}
           </div>
 
-          {/* Member Since */}
+          {/* Member Since & Connections (lower gradient zone) */}
+          <div
+            className="space-y-3"
+            style={isCustomGradient ? getContrastCssVars(isLightLowerBody) : undefined}
+          >
           <div className="mt-3 pt-3 border-t border-border/40 space-y-1">
             <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               {t('Anggota Sejak')}
@@ -621,6 +621,7 @@ export function ProfilePreviewCard({
               </p>
             </div>
           )}
+          </div>
         </div>
       </div>
     </div>

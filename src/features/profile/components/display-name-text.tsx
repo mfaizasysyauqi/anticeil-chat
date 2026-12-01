@@ -12,6 +12,7 @@ export interface DisplayNameTextProps {
   displayNameStyle?: string | null;
   className?: string;
   style?: React.CSSProperties;
+  isLightBackground?: boolean;
   as?: 'span' | 'h1' | 'h2' | 'h3' | 'p' | 'div';
   title?: string;
 }
@@ -26,6 +27,7 @@ export function DisplayNameText({
   displayNameStyle,
   className,
   style,
+  isLightBackground,
   as: Component = 'span',
   title,
 }: DisplayNameTextProps) {
@@ -46,7 +48,7 @@ export function DisplayNameText({
       ? displayNameStyle
       : getUserDisplayNameStyle(userId);
 
-  const inlineStyles = resolveDisplayNameInlineStyles(effectiveStyle);
+  const inlineStyles = resolveDisplayNameInlineStyles(effectiveStyle, { isLightBackground });
 
   return (
     <Component className={className} style={{ ...inlineStyles, ...style }} title={title}>

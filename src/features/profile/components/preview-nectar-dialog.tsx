@@ -15,6 +15,7 @@ import { AvatarDecorationRenderer } from './avatar-decoration-renderer';
 import {
   parseDisplayNameStyle,
   getDisplayNameInlineStyles,
+  isLightColor,
 } from '../data/display-name-styles';
 
 export interface PreviewNectarDialogProps {
@@ -147,7 +148,10 @@ export function PreviewNectarDialog({
                       type="button"
                       onClick={() => onOpenThemeColorPicker('primary')}
                       title={t('Ubah Warna Utama')}
-                      className="size-5 rounded-md border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform"
+                      className={cn(
+                        'size-5 rounded-md border-2 shadow-md cursor-pointer hover:scale-110 transition-transform',
+                        isLightColor(themePrimary) ? 'border-zinc-900/45' : 'border-white',
+                      )}
                       style={{ backgroundColor: themePrimary }}
                     />
                   </div>
@@ -156,7 +160,10 @@ export function PreviewNectarDialog({
                       type="button"
                       onClick={() => onOpenThemeColorPicker('accent')}
                       title={t('Ubah Warna Aksen')}
-                      className="size-5 rounded-md border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform"
+                      className={cn(
+                        'size-5 rounded-md border-2 shadow-md cursor-pointer hover:scale-110 transition-transform',
+                        isLightColor(themeAccent) ? 'border-zinc-900/45' : 'border-white',
+                      )}
                       style={{ backgroundColor: themeAccent }}
                     />
                   </div>
