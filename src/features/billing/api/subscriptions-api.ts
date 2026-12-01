@@ -34,6 +34,14 @@ export interface MidtransVerifyResponse {
   message?: string;
 }
 
+export interface MayarCheckoutResponse {
+  configured: boolean;
+  paymentId?: string;
+  paymentUrl: string;
+  orderId: string;
+  error?: string;
+}
+
 export const DEFAULT_MIDTRANS_CLIENT_KEY =
   (import.meta.env.VITE_MIDTRANS_CLIENT_KEY as string) ||
   ((import.meta.env as any).AP_MIDTRANS_CLIENT_KEY as string) ||
@@ -68,6 +76,45 @@ export const loadMidtransSnap = (clientKey?: string, isProduction?: boolean): Pr
 };
 
 export const subscriptionsApi = {
+  createMayarCheckout: async (
+    payload: {
+      plan?: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
+      cycle?: 'month' | 'year';
+      isGift?: boolean;
+      giftType?: string;
+      isBoost?: boolean;
+      count?: number;
+      colonyId?: string;
+      isShop?: boolean;
+      itemId?: string;
+      itemName?: string;
+      price?: number;
+    }
+  ): Promise<MayarCheckoutResponse> => {
+    const res = await api.post<MayarCheckoutResponse>('/v1/billing/mayar-checkout', {
+      cycle: 'month',
+      redirectUrl: window.location.href,
+      ...payload,
+    });
+    return {
+      configured: Boolean(res?.configured),
+      paymentId: res?.paymentId,
+      paymentUrl: res?.paymentUrl || '',
+      orderId: res?.orderId || '',
+      error: res?.error,
+    };
+  },
+
+  verifyMayarPayment: async (
+    orderId: string,
+    paymentId?: string
+  ): Promise<MidtransVerifyResponse> => {
+    return api.post<MidtransVerifyResponse>('/v1/billing/mayar-verify', {
+      orderId,
+      paymentId,
+    });
+  },
+
   createMidtransToken: async (
     planId: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise'
   ): Promise<MidtransTokenResponse> => {

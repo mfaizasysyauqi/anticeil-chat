@@ -145,6 +145,49 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
   const handleSubscribe = async (plan: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise') => {
     setSubscribing(plan);
     try {
+      const mayar = await subscriptionsApi.createMayarCheckout({ plan });
+      if (mayar.configured) {
+        if (!mayar.paymentUrl) {
+          throw new Error(mayar.error || 'Gagal membuat link pembayaran Mayar');
+        }
+        window.open(mayar.paymentUrl, '_blank', 'noopener,noreferrer');
+        toast.info(t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengaktifkan paket.'));
+
+        let settled = false;
+        const checkMayar = async () => {
+          if (settled) return;
+          try {
+            const verify = await subscriptionsApi.verifyMayarPayment(mayar.orderId, mayar.paymentId);
+            if (verify?.success) {
+              settled = true;
+              window.removeEventListener('focus', onFocus);
+              clearInterval(timer);
+              await subscriptionsApi.subscribe(plan);
+              confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+              toast.success(
+                plan === 'royal_enterprise'
+                  ? t('Selamat! Anda sekarang berlangganan Royal Enterprise! 👑')
+                  : plan === 'nectar_boost'
+                  ? t('Selamat! Anda sekarang berlangganan Nectar VIP! 🎉')
+                  : t('Selamat! Anda sekarang berlangganan Pollen! 🎉')
+              );
+              setSubscribing(null);
+            }
+          } catch {}
+        };
+        const onFocus = () => { void checkMayar(); };
+        window.addEventListener('focus', onFocus);
+        const timer = window.setInterval(() => { void checkMayar(); }, 5000);
+        window.setTimeout(() => {
+          if (!settled) {
+            window.removeEventListener('focus', onFocus);
+            clearInterval(timer);
+            setSubscribing(null);
+          }
+        }, 5 * 60 * 1000);
+        return;
+      }
+
       const res = await subscriptionsApi.createMidtransToken(plan);
       if (!res || !res.snapToken) {
         throw new Error('Gagal mendapatkan token pembayaran dari colony');
