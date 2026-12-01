@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { FormDropdown } from '@/components/ui/form-dropdown';
+import { CommunityAvatar } from '@/chat/chat-avatar';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import type { Colony } from '@/chat/chat-types';
@@ -728,17 +729,12 @@ export function ProfileBoardSubtab({
         <div className="rounded-xl border border-border/80 bg-card p-4 space-y-2 shadow-xs">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="size-8 rounded-lg bg-sidebar-primary/20 border border-sidebar-primary/30 flex items-center justify-center font-bold text-xs text-sidebar-primary overflow-hidden">
-                {profileWidgets.featuredColony.icon ? (
-                  <img
-                    src={profileWidgets.featuredColony.icon}
-                    alt={profileWidgets.featuredColony.colonyName}
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  <Shield className="w-4 h-4" />
-                )}
-              </div>
+              <CommunityAvatar
+                name={profileWidgets.featuredColony.colonyName}
+                imageUrl={profileWidgets.featuredColony.icon}
+                size={32}
+                variant="squircle"
+              />
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="text-[10px] text-muted-foreground uppercase font-semibold">
                   {t('Colony Unggulan')}
