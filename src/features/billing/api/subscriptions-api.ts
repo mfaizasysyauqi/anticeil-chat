@@ -33,6 +33,12 @@ export interface MidtransVerifyResponse {
   plan?: string;
   code?: string;
   gift?: any;
+  dewGranted?: number;
+  newBalance?: {
+    dew: number;
+    orbs?: number;
+    currencyCode?: string;
+  };
   message?: string;
 }
 
@@ -91,6 +97,7 @@ export const subscriptionsApi = {
       itemId?: string;
       itemName?: string;
       price?: number;
+      allowDew?: boolean;
     }
   ): Promise<MayarCheckoutResponse> => {
     const res = await api.post<MayarCheckoutResponse>('/v1/billing/mayar-checkout', {
@@ -130,6 +137,7 @@ export const subscriptionsApi = {
       itemId?: string;
       itemName?: string;
       price?: number;
+      allowDew?: boolean;
     },
     onPaid: (verify: MidtransVerifyResponse) => Promise<void> | void,
     onDone?: () => void

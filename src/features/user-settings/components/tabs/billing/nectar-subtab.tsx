@@ -147,15 +147,23 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
     try {
       const handledByMayar = await subscriptionsApi.runMayarCheckout(
         { plan },
-        async () => {
+        async (verify) => {
           await subscriptionsApi.subscribe(plan);
+          if (verify?.newBalance) {
+            window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: verify.newBalance }));
+          } else {
+            shopApi.getBalance().then((b) => {
+              if (b) window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: b }));
+            }).catch(() => {});
+          }
+          const bonusDew = verify?.dewGranted || (plan === 'royal_enterprise' ? 2500 : plan === 'nectar_boost' ? 500 : 150);
           confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
           toast.success(
             plan === 'royal_enterprise'
-              ? t('Selamat! Anda sekarang berlangganan Royal Enterprise! 👑')
+              ? t(`Selamat! Anda sekarang berlangganan Royal Enterprise (+${bonusDew} Bonus Dew)! 👑`)
               : plan === 'nectar_boost'
-              ? t('Selamat! Anda sekarang berlangganan Nectar VIP! 🎉')
-              : t('Selamat! Anda sekarang berlangganan Pollen! 🎉')
+              ? t(`Selamat! Anda sekarang berlangganan Nectar VIP (+${bonusDew} Bonus Dew)! 🎉`)
+              : t(`Selamat! Anda sekarang berlangganan Pollen (+${bonusDew} Bonus Dew)! 🎉`)
           );
         },
         () => setSubscribing(null),
@@ -373,6 +381,10 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                 <span className="text-yellow-400 font-bold">⚡</span>
                 <span className="font-semibold text-yellow-300">{t('100 Kredit AI Atlas / hari')}</span>
               </div>
+              <div className="flex items-center gap-2">
+                <span>💧</span>
+                <span className="font-semibold text-cyan-400">{t('+150 Bonus Dew untuk Toko Dew')}</span>
+              </div>
             </div>
           </div>
 
@@ -476,6 +488,10 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               <div className="flex items-center gap-2">
                 <span className="text-primary font-bold">⚡</span>
                 <span className="font-semibold text-primary">{t('500 Kredit AI Atlas / hari & Model Pro')}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span>💧</span>
+                <span className="font-semibold text-cyan-400">{t('+500 Bonus Dew untuk Toko Dew')}</span>
               </div>
             </div>
 
@@ -587,6 +603,10 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               <div className="flex items-center gap-2">
                 <span className="text-amber-400 font-bold">⚡</span>
                 <span className="font-semibold text-amber-300">{t('Kredit AI Atlas Tanpa Batas (Unlimited)')}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span>💧</span>
+                <span className="font-semibold text-cyan-400">{t('+2.500 Bonus Dew untuk Toko Dew')}</span>
               </div>
             </div>
 

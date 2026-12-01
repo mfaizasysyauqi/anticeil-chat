@@ -42,7 +42,7 @@ export interface ShopItemModalProps {
   onToggleWishlist: (e: React.MouseEvent, item: ShopItem) => void;
   onOpenEditProduct: (item: ShopItem) => void;
   onDeleteProduct: (e: React.MouseEvent, itemId: string) => void;
-  onTopupDew: (amount: number) => void;
+  onNavigateSection?: (section: string) => void;
 }
 
 export function ShopItemModal({
@@ -60,7 +60,7 @@ export function ShopItemModal({
   onToggleWishlist,
   onOpenEditProduct,
   onDeleteProduct,
-  onTopupDew,
+  onNavigateSection,
 }: ShopItemModalProps) {
   const { t } = useTranslation();
   const [profileData, setProfileData] = useState<UserProfileData | null>(null);
@@ -403,30 +403,27 @@ export function ShopItemModal({
           </p>
         </div>
 
-        {/* Pricing Grid */}
-        <div className={cn("grid gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-muted/40 border border-border/80", canUseDew ? "grid-cols-2" : "grid-cols-1")}>
-          <div className="space-y-0.5 min-w-0">
-            <div className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">{t('Harga Resmi IDR')}</div>
-            <div className="text-xs sm:text-sm font-bold text-foreground truncate">
-              IDR {(item?.priceIdr ?? 0).toLocaleString('id-ID')}
-            </div>
-          </div>
+        {/* Pricing Box (Single Currency: Dew Only or IDR Only) */}
+        <div className="p-2.5 sm:p-3 rounded-xl bg-muted/40 border border-border/80 flex items-center justify-between gap-3">
           {canUseDew ? (
-            <div className="space-y-0.5 text-right min-w-0">
-              <div className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">{t('Harga Dew')}</div>
-              <div className="text-xs sm:text-sm font-bold text-cyan-400 flex items-center justify-end gap-1 truncate">
-                <Droplet className="w-3.5 h-3.5 shrink-0" />
+            <>
+              <div className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
+                {t('Harga Eksklusif Toko Dew')}
+              </div>
+              <div className="text-xs sm:text-sm font-bold text-cyan-400 flex items-center gap-1.5">
+                <Droplet className="w-4 h-4 shrink-0" />
                 <span>{item.priceDew ?? item.priceOrbs ?? 0} Dew</span>
               </div>
-            </div>
+            </>
           ) : (
-            <div className="space-y-0.5 text-right min-w-0">
-              <div className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">{t('Metode')}</div>
-              <div className="text-xs font-semibold text-amber-400 flex items-center justify-end gap-1 truncate">
-                <span>💵</span>
-                <span>{t('Hanya Uang Asli (IDR)')}</span>
+            <>
+              <div className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
+                {t('Harga Resmi')}
               </div>
-            </div>
+              <div className="text-xs sm:text-sm font-bold text-foreground">
+                IDR {(item?.priceIdr ?? 0).toLocaleString('id-ID')}
+              </div>
+            </>
           )}
         </div>
 
@@ -445,9 +442,9 @@ export function ShopItemModal({
             </Button>
           ) : (
             <div className="space-y-2">
-              {/* Purchase Buttons */}
-              <div className={cn("grid gap-2", canUseDew ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1")}>
-                {canUseDew && (
+              {/* Purchase Button (Dew Only OR IDR Only) */}
+              <div className="grid grid-cols-1 gap-2">
+                {canUseDew ? (
                   <Button
                     size="sm"
                     variant="default"
@@ -464,21 +461,18 @@ export function ShopItemModal({
                       </>
                     )}
                   </Button>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="default"
+                    disabled={isPurchasing}
+                    onClick={() => onPurchase(item, 'idr')}
+                    className="w-full h-9 font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5 shadow-xs bg-primary hover:bg-primary/90 text-primary-foreground"
+                  >
+                    <ShoppingBag className="w-3.5 h-3.5" />
+                    <span className="truncate">{t('Beli')} IDR {(item?.priceIdr ?? 0).toLocaleString('id-ID')}</span>
+                  </Button>
                 )}
-
-                <Button
-                  size="sm"
-                  variant={canUseDew ? "outline" : "default"}
-                  disabled={isPurchasing}
-                  onClick={() => onPurchase(item, 'idr')}
-                  className={cn(
-                    "w-full h-9 font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5 shadow-xs",
-                    !canUseDew && "bg-primary hover:bg-primary/90 text-primary-foreground"
-                  )}
-                >
-                  <ShoppingBag className="w-3.5 h-3.5" />
-                  <span className="truncate">{t('Beli')} IDR {(item?.priceIdr ?? 0).toLocaleString('id-ID')}</span>
-                </Button>
               </div>
 
               {/* Secondary Actions: Wishlist, Edit, Delete */}
@@ -539,15 +533,22 @@ export function ShopItemModal({
               </div>
 
               {canUseDew && (balance.dew ?? balance.orbs ?? 0) < (item.priceDew ?? item.priceOrbs ?? 0) && (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 text-[11px] text-muted-foreground bg-cyan-950/20 p-2 sm:p-2.5 rounded-xl border border-cyan-500/30">
-                  <span className="truncate">Saldo Dew belum cukup ({balance.dew ?? balance.orbs ?? 0} / {item.priceDew ?? item.priceOrbs ?? 0})</span>
-                  <button
-                    type="button"
-                    onClick={() => onTopupDew(500)}
-                    className="text-cyan-400 hover:underline font-bold cursor-pointer shrink-0 self-start sm:self-auto"
-                  >
-                    + Klaim 500 Dew
-                  </button>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 text-[11px] text-muted-foreground bg-cyan-950/20 p-2 sm:p-2.5 rounded-xl border border-cyan-500/30">
+                  <span className="leading-snug">
+                    {t('Saldo Dew belum cukup')} ({balance.dew ?? balance.orbs ?? 0} / {item.priceDew ?? item.priceOrbs ?? 0}). {t('Kumpulkan lewat Misi atau langganan Pollen/Nectar/Royal.')}
+                  </span>
+                  {onNavigateSection && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onNavigateSection('quests');
+                      }}
+                      className="text-cyan-400 hover:underline font-bold cursor-pointer shrink-0 self-start sm:self-auto"
+                    >
+                      {t('Buka Misi')}
+                    </button>
+                  )}
                 </div>
               )}
             </div>

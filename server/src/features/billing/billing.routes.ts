@@ -2,7 +2,12 @@ import type { FastifyPluginAsync } from 'fastify';
 import { env } from '../../config/env';
 import { dbQuery, getReqUserId, kvGet, kvSet } from '../../infrastructure/db';
 import { mayarService } from './mayar.service';
-import { fulfillBillingOrder, resolveOrderPricingAndMeta } from './order.service';
+import {
+  BUILTIN_SHOP_CATALOG,
+  fulfillBillingOrder,
+  isDewOnlyShopItem,
+  resolveOrderPricingAndMeta,
+} from './order.service';
 
 export const billingRoutes: FastifyPluginAsync = async (app) => {
   const prefixes = ['/v1/billing', '/api/v1/billing'];
@@ -13,8 +18,24 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
         return reply.send({ configured: false, paymentUrl: '', orderId: '' });
       }
 
-      const meta = await resolveOrderPricingAndMeta(req);
       const body = ((req as any).body || {}) as Record<string, any>;
+      if (body.isShop || body.itemId) {
+        const storedItems = await kvGet<any[]>('community_shop_items', []);
+        const targetItem =
+          (Array.isArray(storedItems) ? storedItems : []).find((i) => i?.id === body.itemId) ||
+          (body.itemId ? BUILTIN_SHOP_CATALOG[String(body.itemId)] : undefined);
+        if (body.allowDew === true || isDewOnlyShopItem(targetItem)) {
+          return reply.status(400).send({
+            configured: true,
+            paymentUrl: '',
+            orderId: '',
+            error: 'DEW_ONLY_ITEM',
+            message: 'Item Toko Dew hanya dapat dibeli menggunakan saldo Dew, bukan uang asli.',
+          });
+        }
+      }
+
+      const meta = await resolveOrderPricingAndMeta(req);
       const origin = String(req.headers?.origin || env.frontendUrl).replace(/\/+$/, '');
       const redirectUrl = body.redirectUrl || `${origin}/?mayarOrder=${encodeURIComponent(meta.orderId)}`;
 
@@ -87,10 +108,18 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
           if (txRows[0].plan_id) planId = txRows[0].plan_id;
           if (txRows[0].description) itemDesc = txRows[0].description;
           if (txRows[0].status === 'settlement') {
+            const credited = await kvGet<{ dewGranted?: number } | null>(`mayar_dew_credited_${resolvedOrderId}`, null);
+            const bal = await kvGet<any>(`community_shop_balance_${targetUserId}`, null);
+            const currentDew = typeof bal?.dew === 'number' ? bal.dew : typeof bal?.orbs === 'number' ? bal.orbs : undefined;
             return reply.send({
               success: true,
               status: 'settlement',
               plan: planId,
+              dewGranted: credited?.dewGranted || 0,
+              newBalance:
+                typeof currentDew === 'number'
+                  ? { dew: currentDew, orbs: currentDew, currencyCode: bal?.currencyCode || 'IDR' }
+                  : undefined,
               message: 'Pembayaran Mayar sudah terverifikasi!',
             });
           }

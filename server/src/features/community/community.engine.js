@@ -1,5 +1,6 @@
 "use strict";
-const { getDbAdapter } = require("../../infrastructure/db");
+const { getDbAdapter, sharedMemoryKv } = require("../../infrastructure/db");
+const { BUILTIN_SHOP_CATALOG, isDewOnlyShopItem } = require("../billing/order.service");
 
 async function setupCommunityApi(app) {
     // Guard against duplicate routes and automatically mirror /v1/* <-> /api/v1/*
@@ -6642,7 +6643,7 @@ async function setupCommunityApi(app) {
         });
     }
 
-    const memoryKv = new Map();
+    const memoryKv = sharedMemoryKv;
     async function kvGet(key, defaultValue) {
         await ensureTables();
         const ds = await getDb();
@@ -6710,15 +6711,21 @@ async function setupCommunityApi(app) {
                 message: 'Semua item Shop wajib bertipe animasi GIF (.gif). Gambar statis tidak diperbolehkan.',
             });
         }
+        const allowDew =
+            body.allowDew === true ||
+            (body.allowDew !== false && Number(body.priceDew ?? body.priceOrbs ?? 0) > 0);
+        const resolvedPriceDew = allowDew ? (Number(body.priceDew) || Number(body.priceOrbs) || 500) : 0;
+        const resolvedPriceIdr = allowDew ? 0 : (Number(body.priceIdr) || 45000);
         const newItem = {
             id: body.id || `shop_custom_${Date.now()}`,
             name: body.name || 'Custom Product',
             collection: body.collection || 'Anticeil Custom',
             category: body.category || 'avatar_decoration',
             description: body.description || 'Eksklusif dibuat oleh komunitas.',
-            priceIdr: Number(body.priceIdr) || 78000,
-            priceDew: Number(body.priceDew) || Number(body.priceOrbs) || 600,
-            priceOrbs: Number(body.priceDew) || Number(body.priceOrbs) || 600,
+            allowDew,
+            priceIdr: resolvedPriceIdr,
+            priceDew: resolvedPriceDew,
+            priceOrbs: resolvedPriceDew,
             discountPercent: body.discountPercent ? Number(body.discountPercent) : undefined,
             gifUrl: body.gifUrl || primaryAsset,
             bannerUrl: body.bannerUrl || primaryAsset,
@@ -6852,9 +6859,27 @@ async function setupCommunityApi(app) {
         const { itemId, currency = 'dew' } = req.body || {};
 
         const storedItems = await kvGet('community_shop_items', INITIAL_SHOP_ITEMS);
-        const targetItem = storedItems.find(i => i.id === itemId);
+        const targetItem =
+            (Array.isArray(storedItems) ? storedItems : []).find(i => i.id === itemId) ||
+            BUILTIN_SHOP_CATALOG[String(itemId)] ||
+            null;
         if (!targetItem) {
-            return reply.send({ success: false, message: 'Item tidak ditemukan di Shop.' });
+            return reply.status(404).send({ success: false, message: 'Item tidak ditemukan di Shop.' });
+        }
+
+        const isDewOnly = isDewOnlyShopItem(targetItem);
+        const normCurrency = String(currency || 'dew').toLowerCase();
+        if (isDewOnly && normCurrency === 'idr') {
+            return reply.status(400).send({
+                success: false,
+                message: 'Item ini eksklusif Toko Dew dan hanya bisa dibeli menggunakan Dew.',
+            });
+        }
+        if (!isDewOnly && (normCurrency === 'dew' || normCurrency === 'orbs')) {
+            return reply.status(400).send({
+                success: false,
+                message: 'Item ini hanya dapat dibeli menggunakan uang asli (IDR).',
+            });
         }
 
         const invKey = `community_shop_inventory_${userId}`;
@@ -6870,18 +6895,19 @@ async function setupCommunityApi(app) {
             const claimed = await kvGet(`community_quests_claimed_${userId}`, []);
             if (!claimed || claimed.length === 0) currentDew = 0;
         }
-        const cost = targetItem.priceDew || targetItem.priceOrbs || 600;
+        const cost = Number(targetItem.priceDew || targetItem.priceOrbs || 0);
 
-        if ((currency === 'dew' || currency === 'orbs') && currentDew < cost) {
+        if ((normCurrency === 'dew' || normCurrency === 'orbs') && currentDew < cost) {
             return reply.send({ success: false, message: 'Saldo Dew Anda tidak mencukupi untuk item ini.' });
         }
 
-        const updatedDew = (currency === 'dew' || currency === 'orbs') ? currentDew - cost : currentDew;
+        const updatedDew = (normCurrency === 'dew' || normCurrency === 'orbs') ? currentDew - cost : currentDew;
         const newBalance = {
             dew: updatedDew,
+            orbs: updatedDew,
             currencyCode: stored.currencyCode || 'IDR'
         };
-        if (currency === 'dew' || currency === 'orbs') {
+        if (normCurrency === 'dew' || normCurrency === 'orbs') {
             await kvSet(balanceKey, newBalance);
         }
 

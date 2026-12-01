@@ -4,7 +4,7 @@ import type { FastifyRequest } from 'fastify';
 import { env } from '../config/env';
 
 let pool: Pool | null = null;
-const memoryKv = new Map<string, unknown>();
+export const sharedMemoryKv = new Map<string, unknown>();
 
 export function getPool(): Pool {
   if (!pool) {
@@ -43,11 +43,11 @@ export async function kvGet<T = any>(key: string, defaultValue: T): Promise<T> {
       return (typeof rows[0].value === 'string' ? JSON.parse(rows[0].value) : rows[0].value) as T;
     }
   } catch {}
-  return memoryKv.has(key) ? (memoryKv.get(key) as T) : defaultValue;
+  return sharedMemoryKv.has(key) ? (sharedMemoryKv.get(key) as T) : defaultValue;
 }
 
 export async function kvSet<T = any>(key: string, value: T): Promise<T> {
-  memoryKv.set(key, value);
+  sharedMemoryKv.set(key, value);
   try {
     await dbQuery(
       'INSERT INTO anticeil_key_value (key, value, updated_at) VALUES ($1, $2, NOW()) ON CONFLICT (key) DO UPDATE SET value = $2, updated_at = NOW()',

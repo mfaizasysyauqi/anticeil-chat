@@ -91,11 +91,16 @@ export function ShopWishlistModal({
             </div>
             <div className="flex items-center gap-2.5 shrink-0">
               <div className="text-right">
-                <div className="text-xs font-bold text-foreground">IDR {(item.priceIdr ?? 0).toLocaleString('id-ID')}</div>
-                <div className="text-[10px] text-cyan-400 font-bold flex items-center justify-end gap-1">
-                  <Droplet className="w-3 h-3 shrink-0" />
-                  <span>{item.priceDew ?? item.priceOrbs ?? 0} Dew</span>
-                </div>
+                {item.allowDew !== false && (item.priceDew ?? item.priceOrbs ?? 0) > 0 ? (
+                  <div className="text-xs text-cyan-400 font-bold flex items-center justify-end gap-1">
+                    <Droplet className="w-3.5 h-3.5 shrink-0" />
+                    <span>{item.priceDew ?? item.priceOrbs ?? 0} Dew</span>
+                  </div>
+                ) : (
+                  <div className="text-xs font-bold text-foreground">
+                    IDR {(item.priceIdr ?? 0).toLocaleString('id-ID')}
+                  </div>
+                )}
               </div>
               <button
                 type="button"

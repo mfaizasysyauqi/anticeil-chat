@@ -56,7 +56,7 @@ export function DewBalancePopover({
           </div>
         </div>
         <div className="px-2.5 py-1 text-[11px] text-muted-foreground leading-relaxed">
-          {t('Dew adalah mata uang F2P eksklusif yang hanya bisa didapatkan dari menyelesaikan Quests.')}
+          {t('Dew didapatkan dari menyelesaikan Misi atau bonus berlangganan Pollen, Nectar & Royal.')}
         </div>
         <DropdownMenuSeparator className="bg-border" />
         <DropdownMenuItem

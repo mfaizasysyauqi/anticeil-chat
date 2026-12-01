@@ -200,7 +200,6 @@ export function ShopView({
     handleOpenEditProduct,
     handleProductFileChange,
     handleRemoveProductImage,
-    handleTopupDew,
     handleToggleWishlist,
     handlePurchase,
     handleEquip,
@@ -717,7 +716,7 @@ export function ShopView({
                 {t('Tukarkan Dew dengan Item Eksklusif')}
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                {t('Dew adalah mata uang F2P eksklusif. Selesaikan tantangan dan misi di Quests untuk mengumpulkan Dew gratis!')}
+                {t('Dew didapatkan dari menyelesaikan Misi atau bonus berlangganan Pollen, Nectar & Royal — item Toko Dew hanya dapat ditukar dengan Dew!')}
               </p>
             </div>
 
@@ -893,7 +892,7 @@ export function ShopView({
         onToggleWishlist={handleToggleWishlist}
         onOpenEditProduct={handleOpenEditProduct}
         onDeleteProduct={handleDeleteProduct}
-        onTopupDew={handleTopupDew}
+        onNavigateSection={onNavigateSection}
       />
 
       {/* ── 4. Reusable Dialog: Wishlist Modal ── */}

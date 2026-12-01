@@ -376,24 +376,32 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     const list = await kvGet<any[]>('community_shop_items', []);
     const items = Array.isArray(list) ? list : [];
     const idx = items.findIndex((i) => i.id === itemId);
-    if (idx === -1) {
+    const existing = idx !== -1 ? items[idx] : {};
+    if (idx === -1 && !body.name) {
       return { success: false, message: 'Item tidak ditemukan di Shop.' };
     }
     const allowDew =
-      body.allowDew !== undefined ? Boolean(body.allowDew) : items[idx].allowDew !== false;
+      body.allowDew !== undefined ? Boolean(body.allowDew) : existing.allowDew !== false;
     const priceDew = allowDew
-      ? Number(body.priceDew ?? body.priceOrbs ?? items[idx].priceDew ?? 0)
+      ? Number(body.priceDew ?? body.priceOrbs ?? existing.priceDew ?? 500)
       : 0;
+    const priceIdr = allowDew
+      ? 0
+      : Number(body.priceIdr ?? existing.priceIdr ?? 45000);
     const updatedItem = {
-      ...items[idx],
+      ...existing,
       ...body,
       id: itemId,
       allowDew,
-      priceIdr: body.priceIdr !== undefined ? Number(body.priceIdr) : items[idx].priceIdr,
+      priceIdr,
       priceDew,
       priceOrbs: priceDew,
     };
-    items[idx] = updatedItem;
+    if (idx !== -1) {
+      items[idx] = updatedItem;
+    } else {
+      items.unshift(updatedItem);
+    }
     await kvSet('community_shop_items', items);
     return { success: true, message: 'Item berhasil diperbarui!', item: updatedItem };
   });

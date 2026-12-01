@@ -203,13 +203,13 @@ export function ShopItemCard({
           {/* Subtle bottom readability vignette (doesn't hide effect at bottom) */}
           <div className="absolute inset-0 bg-gradient-to-t from-background/35 via-transparent to-transparent pointer-events-none" />
 
-          {/* Mini Profile Card Silhouette (Name Left + Avatar Right matching real Profile Card) */}
-          <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2 z-10 opacity-80">
+          {/* Mini Profile Card Silhouette */}
+          <div className="absolute bottom-2.5 left-3 right-3 flex items-center gap-2 z-10 opacity-75">
+            <div className="size-7 rounded-full bg-muted border border-border backdrop-blur-xs shrink-0" />
             <div className="space-y-1 min-w-0">
               <div className="w-16 h-2 rounded bg-muted-foreground/40" />
               <div className="w-10 h-1.5 rounded bg-muted-foreground/20" />
             </div>
-            <div className="size-7 rounded-full bg-muted border border-border backdrop-blur-xs shrink-0" />
           </div>
 
           {/* Full-card animated overlay on top (cascades top-to-bottom like Discord) */}
@@ -243,16 +243,10 @@ export function ShopItemCard({
       return (
         <div className="h-32 sm:h-36 relative overflow-hidden bg-muted/40 border-b border-border/40 flex items-center justify-center p-3">
           <div className={cn('w-20 h-24 rounded-xl border-2 bg-card/90 p-2 flex flex-col justify-between shadow-lg group-hover:scale-105 transition-transform', frameBorder)}>
-            <div className="flex items-start justify-between gap-1">
-              <div className="space-y-1 flex-1 pt-1">
-                <div className="h-1.5 w-full rounded bg-muted-foreground/30" />
-                <div className="h-1.5 w-2/3 rounded bg-muted-foreground/20" />
-              </div>
-              <div className="size-5 rounded-full bg-muted-foreground/30 shrink-0" />
-            </div>
+            <div className="size-5 rounded-full bg-muted-foreground/30" />
             <div className="space-y-1">
-              <div className="h-1.5 w-3/4 rounded bg-muted-foreground/25" />
-              <div className="h-1.5 w-1/2 rounded bg-muted-foreground/15" />
+              <div className="h-1.5 w-3/4 rounded bg-muted-foreground/30" />
+              <div className="h-1.5 w-1/2 rounded bg-muted-foreground/20" />
             </div>
           </div>
           <span className="absolute bottom-2 left-2 text-[8px] font-bold text-muted-foreground/60 tracking-wider">
@@ -364,18 +358,14 @@ export function ShopItemCard({
         {/* Card Footer */}
         <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-1.5 sm:gap-2">
           <div className="min-w-0">
-            <div className="text-[11px] sm:text-xs font-bold text-foreground truncate">
-              IDR {(item.priceIdr ?? 0).toLocaleString('id-ID')}
-            </div>
             {item.allowDew !== false && (item.priceDew ?? item.priceOrbs ?? 0) > 0 ? (
-              <div className="flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold text-cyan-400">
-                <Droplet className="w-3 h-3 shrink-0" />
+              <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold text-cyan-400 truncate">
+                <Droplet className="w-3.5 h-3.5 shrink-0" />
                 <span>{item.priceDew ?? item.priceOrbs ?? 0} Dew</span>
               </div>
             ) : (
-              <div className="text-[9px] sm:text-[10px] font-semibold text-amber-400/90 flex items-center gap-1">
-                <span>💵</span>
-                <span>{t('Hanya Uang Asli')}</span>
+              <div className="text-[11px] sm:text-xs font-bold text-foreground truncate">
+                IDR {(item.priceIdr ?? 0).toLocaleString('id-ID')}
               </div>
             )}
           </div>

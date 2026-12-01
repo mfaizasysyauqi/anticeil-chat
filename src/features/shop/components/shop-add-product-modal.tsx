@@ -135,17 +135,17 @@ export function ShopAddProductModal({
             </div>
           </div>
 
-          {/* Toggle Allow Dew vs Only IDR */}
+          {/* Toggle Exclusive Dew vs IDR */}
           <div className="flex items-center justify-between p-2.5 rounded-lg border border-border/80 bg-muted/20">
             <div className="space-y-0.5 pr-2">
               <label className="text-xs font-semibold text-foreground flex items-center gap-1.5 cursor-pointer">
                 <Droplet className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                <span>{t('Bisa Dibeli dengan Dew')}</span>
+                <span>{t('Eksklusif Toko Dew (Beli dengan Dew)')}</span>
               </label>
               <p className="text-[11px] text-muted-foreground">
                 {newProductForm.allowDew
-                  ? t('Item ini bisa dibeli menggunakan Dew maupun Uang Asli (IDR).')
-                  : t('Item ini eksklusif hanya bisa dibeli menggunakan Uang Asli (IDR).')}
+                  ? t('Item ini hanya dapat dibeli menggunakan saldo Dew (tidak memakai IDR).')
+                  : t('Item ini hanya dapat dibeli menggunakan uang asli (IDR).')}
               </p>
             </div>
             <Switch
@@ -154,30 +154,31 @@ export function ShopAddProductModal({
                 setNewProductForm((f: any) => ({
                   ...f,
                   allowDew: checked,
-                  priceDew: checked ? (f.priceDew || 500) : 0,
+                  priceIdr: checked ? 0 : (f.priceIdr || 45000),
+                  priceDew: checked ? (f.priceDew || 400) : 0,
                 }))
               }
             />
           </div>
 
-          <div className={cn("grid gap-3", newProductForm.allowDew ? "grid-cols-2" : "grid-cols-1")}>
-            <div>
-              <label className="text-xs font-semibold text-foreground block mb-1">{t('Harga IDR (Uang Asli)')}</label>
-              <Input
-                type="number"
-                value={newProductForm.priceIdr}
-                onChange={(e) => setNewProductForm({ ...newProductForm, priceIdr: Number(e.target.value) })}
-                className="h-8 text-xs bg-muted/40 border-border"
-              />
-            </div>
-
-            {newProductForm.allowDew && (
+          <div className="grid grid-cols-1 gap-3">
+            {newProductForm.allowDew ? (
               <div>
                 <label className="text-xs font-semibold text-foreground block mb-1">{t('Harga Dew (Poin)')}</label>
                 <Input
                   type="number"
                   value={newProductForm.priceDew}
-                  onChange={(e) => setNewProductForm({ ...newProductForm, priceDew: Number(e.target.value) })}
+                  onChange={(e) => setNewProductForm({ ...newProductForm, priceDew: Number(e.target.value), priceIdr: 0 })}
+                  className="h-8 text-xs bg-muted/40 border-border"
+                />
+              </div>
+            ) : (
+              <div>
+                <label className="text-xs font-semibold text-foreground block mb-1">{t('Harga IDR (Uang Asli)')}</label>
+                <Input
+                  type="number"
+                  value={newProductForm.priceIdr}
+                  onChange={(e) => setNewProductForm({ ...newProductForm, priceIdr: Number(e.target.value), priceDew: 0 })}
                   className="h-8 text-xs bg-muted/40 border-border"
                 />
               </div>

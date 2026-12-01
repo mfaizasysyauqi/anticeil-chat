@@ -18,8 +18,8 @@ const DEFAULT_PRODUCT_FORM = {
   collection: 'Anticeil Cyber Core',
   category: 'avatar_decoration' as ShopItem['category'],
   description: '',
-  priceIdr: 65000,
-  priceDew: 500,
+  priceIdr: 0,
+  priceDew: 400,
   allowDew: true,
   previewIcon: '',
   badge: 'Baru',
@@ -191,14 +191,14 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
     setProductImageFile(null);
     const existingMedia = item.previewIcon || item.gifUrl || '';
     setProductImagePreview(existingMedia);
-    const itemCanUseDew = item.allowDew !== false && item.priceDew !== 0;
+    const itemCanUseDew = item.allowDew !== false && (item.priceDew ?? item.priceOrbs ?? 0) > 0;
     setNewProductForm({
       name: item.name,
       collection: item.collection,
       category: item.category,
       description: item.description,
-      priceIdr: item.priceIdr || 65000,
-      priceDew: itemCanUseDew ? (item.priceDew || item.priceOrbs || 500) : 0,
+      priceIdr: itemCanUseDew ? 0 : (item.priceIdr || 45000),
+      priceDew: itemCanUseDew ? (item.priceDew || item.priceOrbs || 400) : 0,
       allowDew: itemCanUseDew,
       previewIcon: existingMedia,
       badge: item.badge || 'Baru',
@@ -412,9 +412,9 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
       );
     }
     if (sortBy === 'price_asc') {
-      list.sort((a, b) => (a.priceIdr || 0) - (b.priceIdr || 0));
+      list.sort((a, b) => (a.priceIdr || (a.priceDew || 0) * 100) - (b.priceIdr || (b.priceDew || 0) * 100));
     } else if (sortBy === 'price_desc') {
-      list.sort((a, b) => (b.priceIdr || 0) - (a.priceIdr || 0));
+      list.sort((a, b) => (b.priceIdr || (b.priceDew || 0) * 100) - (a.priceIdr || (a.priceDew || 0) * 100));
     } else if (sortBy === 'name_asc') {
       list.sort((a, b) => a.name.localeCompare(b.name));
     }
@@ -437,21 +437,6 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
     searchQuery,
     sortBy,
   ]);
-
-  const handleTopupDew = async (amount: number = 500) => {
-    try {
-      const res = await shopApi.topupDew(amount);
-      if (res.success && res.balance) {
-        setBalance(res.balance);
-        window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: res.balance }));
-        toast.success(res.message);
-      } else {
-        toast.error(res.message);
-      }
-    } catch {
-      toast.error(t('Gagal menambahkan Dew'));
-    }
-  };
 
   const handleToggleWishlist = async (e: React.MouseEvent, item: ShopItem) => {
     e.stopPropagation();
@@ -502,11 +487,20 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
       );
       return;
     }
+    const isDewOnly = item.allowDew !== false && (item.priceDew ?? item.priceOrbs ?? 0) > 0;
+    if (isDewOnly && currency === 'idr') {
+      toast.error(t('Item Toko Dew eksklusif hanya dapat dibeli menggunakan Dew.'));
+      return;
+    }
+    if (!isDewOnly && currency === 'dew') {
+      toast.error(t('Item ini hanya dapat dibeli menggunakan uang asli (IDR).'));
+      return;
+    }
     setIsPurchasing(true);
     try {
       if (currency === 'idr') {
         const handledByMayar = await subscriptionsApi.runMayarCheckout(
-          { isShop: true, itemId: item.id, itemName: item.name, price: item.priceIdr },
+          { isShop: true, itemId: item.id, itemName: item.name, price: item.priceIdr, allowDew: false },
           async () => {
             const res = await shopApi.purchaseItem(item.id, 'idr');
             if (res.success) {
@@ -634,6 +628,7 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
       const payload = {
         ...newProductForm,
         allowDew: newProductForm.allowDew,
+        priceIdr: newProductForm.allowDew ? 0 : newProductForm.priceIdr,
         priceDew: newProductForm.allowDew ? newProductForm.priceDew : 0,
         priceOrbs: newProductForm.allowDew ? newProductForm.priceDew : 0,
         previewIcon: finalPreviewUrl,
@@ -787,7 +782,6 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
     handleOpenEditProduct,
     handleProductFileChange,
     handleRemoveProductImage,
-    handleTopupDew,
     handleToggleWishlist,
     handlePurchase,
     handleEquip,
