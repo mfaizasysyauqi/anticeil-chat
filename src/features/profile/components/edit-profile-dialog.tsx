@@ -524,19 +524,37 @@ export function EditProfileDialog({
 
   // Real Wishlist Handlers
   const handleToggleWishlist = async (itemId: string, itemTitle?: string) => {
+    const matchedItem =
+      catalogItems.find((c) => c.id === itemId) ||
+      wishlistItems.find((w) => w.id === itemId);
+    const wasWishlisted = wishlistItems.some((w) => w.id === itemId);
+
+    // Optimistic update
+    const optimisticList = wasWishlisted
+      ? wishlistItems.filter((w) => w.id !== itemId)
+      : matchedItem
+      ? [...wishlistItems, matchedItem]
+      : [...wishlistItems, { id: itemId, name: itemTitle || itemId } as any];
+    setWishlistItems(optimisticList);
+
     try {
-      const res = await shopApi.toggleWishlist(itemId);
+      const res = await shopApi.toggleWishlist(itemId, matchedItem);
       if (res.success) {
         const nextList = res.wishlist || (await shopApi.getWishlist());
         setWishlistItems(nextList);
         setProfileWidgets((prev) => ({ ...prev, wishlist: nextList as any }));
+        window.dispatchEvent(new CustomEvent('anticeil_wishlist_updated', { detail: nextList }));
         if (res.isWishlisted) {
           toast.success(t(`${itemTitle || 'Item'} ditambahkan ke Wishlist! ❤️`));
         } else {
           toast.info(t(`${itemTitle || 'Item'} dihapus dari Wishlist`));
         }
+      } else {
+        setWishlistItems(wishlistItems);
+        toast.error(t('Gagal memperbarui Wishlist. Pastikan Anda sudah masuk.'));
       }
     } catch {
+      setWishlistItems(wishlistItems);
       toast.error(t('Gagal memperbarui Wishlist'));
     }
   };
