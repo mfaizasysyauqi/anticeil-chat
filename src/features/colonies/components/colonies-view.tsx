@@ -267,13 +267,18 @@ export function ColoniesView({
     return baseFilteredMyColonies.filter((c) => !prefs.archivedIds.includes(c.id));
   }, [baseFilteredMyColonies, activeListFilter, prefs]);
 
+  const isColonyUnread = (c: Colony) =>
+    prefs.unreadIds.includes(c.id) || Boolean((c as any).unreadCount > 0);
+
   const colonyCountsByList = useMemo(() => {
     const map: Record<string, number> = {};
     for (const l of prefs.lists) {
-      map[l.id] = myColonies.filter((c) => l.itemIds.includes(c.id)).length;
+      map[l.id] = myColonies.filter(
+        (c) => l.itemIds.includes(c.id) && isColonyUnread(c),
+      ).length;
     }
     return map;
-  }, [prefs.lists, myColonies]);
+  }, [prefs.lists, prefs.unreadIds, myColonies]);
 
   const handleLeaveColony = async (colony: Colony) => {
     try {

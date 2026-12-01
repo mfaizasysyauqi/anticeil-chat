@@ -111,13 +111,18 @@ export function FriendsView({
     return baseFilteredFriends.filter((f) => !prefs.archivedIds.includes(f.id));
   }, [baseFilteredFriends, activeListFilter, prefs]);
 
+  const isFriendUnread = (f: FriendMember) =>
+    prefs.unreadIds.includes(f.id) || Boolean((f as any).unreadCount > 0);
+
   const friendCountsByList = useMemo(() => {
     const map: Record<string, number> = {};
     for (const l of prefs.lists) {
-      map[l.id] = safeAllFriends.filter((f) => l.itemIds.includes(f.id)).length;
+      map[l.id] = safeAllFriends.filter(
+        (f) => l.itemIds.includes(f.id) && isFriendUnread(f),
+      ).length;
     }
     return map;
-  }, [prefs.lists, safeAllFriends]);
+  }, [prefs.lists, prefs.unreadIds, safeAllFriends]);
 
   const handleClearFriendChat = (member: FriendMember) => {
     try {
