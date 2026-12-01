@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
-import { ShieldBan } from 'lucide-react';
+import { ShieldBan, Users, MessageSquare, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { ChatListFilterBar, type ChatListFilter } from '@/components/ui/chat-list-filter-bar';
 import { CreateChatListDialog } from '@/components/ui/create-chat-list-dialog';
 import { useChatPrefs } from '@/features/chat/api/chat-prefs-api';
+import { CommunityAvatar } from '@/chat/chat-avatar';
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -35,6 +36,9 @@ interface FriendsViewProps {
   isAddingFriend?: boolean;
   currentUser?: any;
   members?: any[];
+  dmChannels?: any[];
+  onSelectDmChannel?: (channelId: string) => void;
+  onOpenCreateGroupDm?: () => void;
   onAcceptRequest: (req: FriendRequest) => void;
   onRejectRequest: (req: FriendRequest) => void;
   onCancelRequest: (req: FriendRequest) => void;
@@ -65,6 +69,9 @@ export function FriendsView({
   isAddingFriend = false,
   currentUser,
   members,
+  dmChannels = [],
+  onSelectDmChannel,
+  onOpenCreateGroupDm,
   onAcceptRequest,
   onRejectRequest,
   onCancelRequest,
@@ -91,6 +98,17 @@ export function FriendsView({
   const baseFilteredFriends = !currentUser ? [] : filteredFriends;
   const safeBlockedUsers = !currentUser ? [] : blockedUsers;
   const safeFriendRequests = !currentUser ? [] : friendRequests;
+
+  const groupDmChannels = useMemo(() => {
+    if (!currentUser) return [];
+    const q = friendsSearchQuery.trim().toLowerCase();
+    return (dmChannels || []).filter((dm) => {
+      const isGroup = Boolean(dm?.isGroupDm || String(dm?.id || '').startsWith('gdm-'));
+      if (!isGroup) return false;
+      if (!q) return true;
+      return String(dm?.name || '').toLowerCase().includes(q);
+    });
+  }, [currentUser, dmChannels, friendsSearchQuery]);
 
   const safeFilteredFriends = useMemo(() => {
     if (activeListFilter === 'unread') {
@@ -149,6 +167,7 @@ export function FriendsView({
         }}
         onlineCount={safeOnlineFriends.length}
         allCount={safeAllFriends.length}
+        groupDmCount={groupDmChannels.length}
         pendingCount={safeFriendRequests.length}
         blockedCount={safeBlockedUsers.length}
         searchQuery={friendsSearchQuery}
@@ -211,6 +230,81 @@ export function FriendsView({
                 onRejectRequest={onRejectRequest}
                 onCancelRequest={onCancelRequest}
               />
+            ) : friendsTab === 'group_dm' ? (
+              <div className="w-full space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <PageSectionHeader
+                    icon={Users}
+                    title={t('Group DM')}
+                    count={groupDmChannels.length}
+                  />
+                  {onOpenCreateGroupDm && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={onOpenCreateGroupDm}
+                      className="h-7 px-2.5 text-xs gap-1 cursor-pointer shrink-0"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>{t('Buat Group DM')}</span>
+                    </Button>
+                  )}
+                </div>
+                {groupDmChannels.length === 0 ? (
+                  <EmptyState
+                    icon={<Users className="w-8 h-8 stroke-[1.8] text-primary/80" />}
+                    title={t('Belum Ada Group DM')}
+                    description={t('Buat Group DM untuk mengobrol bersama hingga 9 teman dalam satu ruang obrolan.')}
+                    action={
+                      onOpenCreateGroupDm ? (
+                        <Button
+                          size="sm"
+                          onClick={onOpenCreateGroupDm}
+                          className="h-8 px-4 text-xs font-semibold gap-1.5 cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>{t('Buat Group DM')}</span>
+                        </Button>
+                      ) : undefined
+                    }
+                  />
+                ) : (
+                  <div className="space-y-1">
+                    {groupDmChannels.map((dm) => {
+                      const memberCount = Array.isArray(dm.dmUserIds) ? dm.dmUserIds.length : 0;
+                      return (
+                        <div
+                          key={dm.id}
+                          onClick={() => onSelectDmChannel?.(dm.id)}
+                          className="flex items-center justify-between p-2.5 rounded-lg hover:bg-[#111214] border-t border-white/[0.04] transition-colors group cursor-pointer"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <CommunityAvatar
+                              name={dm.name || 'Group DM'}
+                              imageUrl={dm.iconUrl || dm.avatar}
+                              size={40}
+                              variant="squircle"
+                            />
+                            <div className="flex flex-col min-w-0">
+                              <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">
+                                {dm.name || t('Group DM')}
+                              </span>
+                              <span className="text-xs text-muted-foreground truncate">
+                                {memberCount > 0
+                                  ? `${memberCount} ${t('anggota')}`
+                                  : t('Obrolan Grup')}
+                              </span>
+                            </div>
+                          </div>
+                          <span className="size-9 rounded-full bg-[#111214] group-hover:bg-[#1e1f22] text-muted-foreground group-hover:text-foreground flex items-center justify-center transition-colors shrink-0">
+                            <MessageSquare className="w-4 h-4" />
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             ) : activeListFilter === 'blocked' || friendsTab === 'blocked' ? (
               <div className="w-full">
                 <PageSectionHeader

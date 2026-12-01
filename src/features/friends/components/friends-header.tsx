@@ -17,6 +17,7 @@ interface FriendsHeaderProps {
   onTabChange: (tab: FriendsTab) => void;
   onlineCount: number;
   allCount: number;
+  groupDmCount?: number;
   pendingCount: number;
   blockedCount?: number;
   searchQuery?: string;
@@ -32,6 +33,7 @@ export function FriendsHeader({
   onTabChange,
   onlineCount,
   allCount,
+  groupDmCount = 0,
   pendingCount,
   blockedCount = 0,
   searchQuery = '',
@@ -78,6 +80,21 @@ export function FriendsHeader({
             <span>{t('Online')}</span>
             {onlineCount > 0 && (
               <span className="text-[10px] text-muted-foreground/70">({onlineCount})</span>
+            )}
+          </button>
+
+          <button
+            onClick={() => onTabChange('group_dm')}
+            className={cn(
+              'px-2.5 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
+              friendsTab === 'group_dm'
+                ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+            )}
+          >
+            <span>{t('Group DM')}</span>
+            {groupDmCount > 0 && (
+              <span className="text-[10px] text-muted-foreground/70">({groupDmCount})</span>
             )}
           </button>
 

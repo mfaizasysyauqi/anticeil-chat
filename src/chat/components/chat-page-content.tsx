@@ -72,7 +72,14 @@ export const ChatPageContent: React.FC<ChatPageContentProps> = ({
 
   const renderUserBottomDock = () => <UserBottomDockWrapper {...userDockProps} />;
 
-  const renderFriendsMainPage = () => <FriendsMainPageWrapper {...friendsProps} />;
+  const renderFriendsMainPage = () => (
+    <FriendsMainPageWrapper
+      {...friendsProps}
+      dmChannels={channelsSidebarProps.dmChannels}
+      onSelectDmChannel={channelsSidebarProps.setActiveChannelId}
+      onOpenCreateGroupDm={() => channelsSidebarProps.setIsCreateGroupDmOpen?.(true)}
+    />
+  );
 
   const renderMembersSidebarContent = () => (
     <MembersSidebarContentWrapper {...membersSidebarProps} />

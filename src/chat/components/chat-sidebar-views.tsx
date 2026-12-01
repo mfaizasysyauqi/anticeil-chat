@@ -540,6 +540,9 @@ export interface FriendsMainPageWrapperProps {
   friends: any;
   currentUser: any;
   members: any[];
+  dmChannels?: any[];
+  onSelectDmChannel?: (channelId: string) => void;
+  onOpenCreateGroupDm?: () => void;
   requireAuth: (action: () => void, title?: string, desc?: string) => void;
   handleStartDM: (m: any) => void;
   setIsDmSearchOpen: (open: boolean) => void;
@@ -554,6 +557,9 @@ export const FriendsMainPageWrapper: React.FC<FriendsMainPageWrapperProps> = ({
   friends,
   currentUser,
   members,
+  dmChannels,
+  onSelectDmChannel,
+  onOpenCreateGroupDm,
   requireAuth,
   handleStartDM,
   setIsDmSearchOpen,
@@ -569,6 +575,9 @@ export const FriendsMainPageWrapper: React.FC<FriendsMainPageWrapperProps> = ({
       currentUser={currentUser}
       requireAuth={requireAuth}
       members={members}
+      dmChannels={dmChannels}
+      onSelectDmChannel={onSelectDmChannel}
+      onOpenCreateGroupDm={onOpenCreateGroupDm}
       onTabChange={(tab) => {
         if (tab === 'add' && !currentUser) {
           setAuthFeatureInfo({
