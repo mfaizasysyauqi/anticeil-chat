@@ -103,18 +103,25 @@ jobs:
             upsert_chat_env "LIVEKIT_API_SECRET" '${{ secrets.LIVEKIT_API_SECRET }}'
             upsert_chat_env "GITHUB_CLIENT_ID" '${{ secrets.GH_OAUTH_CLIENT_ID }}'
             upsert_chat_env "GITHUB_CLIENT_SECRET" '${{ secrets.GH_OAUTH_CLIENT_SECRET }}'
+            upsert_chat_env "AP_JWT_SECRET" '${{ secrets.AP_JWT_SECRET }}'
+            upsert_chat_env "GOOGLE_CLIENT_ID" '${{ secrets.GOOGLE_CLIENT_ID }}'
+            upsert_chat_env "GOOGLE_CLIENT_SECRET" '${{ secrets.GOOGLE_CLIENT_SECRET }}'
+            upsert_chat_env "AP_MIDTRANS_SERVER_KEY" '${{ secrets.AP_MIDTRANS_SERVER_KEY }}'
+            upsert_chat_env "AP_MIDTRANS_CLIENT_KEY" '${{ secrets.AP_MIDTRANS_CLIENT_KEY }}'
 
             if [ "$TAG_NAME" = "latest" ]; then
-              NET=$(docker inspect postgres --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}' 2>/dev/null || docker inspect activepieces-app --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}' 2>/dev/null || echo "activepieces")
+              NET=$(docker inspect postgres --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}' 2>/dev/null || docker inspect anticeil-chat --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}' 2>/dev/null || echo "activepieces")
               docker stop anticeil-chat-api 2>/dev/null || true
               docker rm anticeil-chat-api 2>/dev/null || true
-              docker run -d --name anticeil-chat-api --network "$NET" -p 3007:3007 --restart unless-stopped --env-file .env --env-file .env.chat-api ghcr.io/${{ github.repository_owner }}/anticeil-chat-api:latest || true
+              docker run -d --name anticeil-chat-api --network "$NET" -p 3007:3007 -v anticeil_chat_media:/app/server/cache/media --restart unless-stopped --env-file .env --env-file .env.chat-api ghcr.io/${{ github.repository_owner }}/anticeil-chat-api:latest
+              sleep 2
+              curl -sf http://127.0.0.1:3007/api/v1/chat-api/health || (docker logs --tail 50 anticeil-chat-api; exit 1)
             fi
 
             if [ "$TAG_NAME" = "dev" ]; then
               docker stop anticeil_chat_dev 2>/dev/null || true
               docker rm anticeil_chat_dev 2>/dev/null || true
-              NET=$(docker inspect anticeil-chat --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}' 2>/dev/null || echo "bridge")
+              NET=$(docker inspect anticeil-chat-api --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}' 2>/dev/null || docker inspect anticeil-chat --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}' 2>/dev/null || echo "bridge")
               docker run -d --name anticeil_chat_dev --network "$NET" -p 3006:3005 --restart unless-stopped ghcr.io/${{ github.repository_owner }}/anticeil-chat:dev
             else
               docker compose up -d --no-build chat

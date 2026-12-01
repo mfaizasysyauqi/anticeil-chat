@@ -1,4 +1,5 @@
 import { Pool } from 'pg';
+import jwt from 'jsonwebtoken';
 import type { FastifyRequest } from 'fastify';
 import { env } from '../config/env';
 
@@ -8,13 +9,14 @@ const memoryKv = new Map<string, unknown>();
 export function getPool(): Pool {
   if (!pool) {
     pool = env.postgres.connectionString
-      ? new Pool({ connectionString: env.postgres.connectionString })
+      ? new Pool({ connectionString: env.postgres.connectionString, connectionTimeoutMillis: 5000 })
       : new Pool({
           host: env.postgres.host,
           port: env.postgres.port,
           database: env.postgres.database,
           user: env.postgres.user,
           password: env.postgres.password,
+          connectionTimeoutMillis: 5000,
         });
   }
   return pool;
@@ -23,6 +25,12 @@ export function getPool(): Pool {
 export async function dbQuery<T = any>(sql: string, params: any[] = []): Promise<T[]> {
   const res = await getPool().query(sql, params);
   return (res.rows || []) as T[];
+}
+
+export function getDbAdapter() {
+  return {
+    query: dbQuery,
+  };
 }
 
 export async function kvGet<T = any>(key: string, defaultValue: T): Promise<T> {
@@ -49,21 +57,50 @@ export async function kvSet<T = any>(key: string, value: T): Promise<T> {
   return value;
 }
 
-export function getReqUserId(req: FastifyRequest): string {
+export function decodePrincipalFromHeader(req: FastifyRequest): Record<string, any> | null {
   const anyReq = req as any;
-  if (anyReq.principal?.id) return String(anyReq.principal.id);
+  if (anyReq.principal && typeof anyReq.principal === 'object') {
+    return anyReq.principal;
+  }
+  const auth = req.headers?.authorization;
+  if (!auth || !auth.startsWith('Bearer ')) return null;
+  const rawToken = auth.slice(7).trim();
+  if (!rawToken) return null;
+
   try {
-    const auth = req.headers?.authorization;
-    if (auth && auth.startsWith('Bearer ')) {
-      const parts = auth.substring(7).split('.');
-      if (parts.length === 3) {
-        const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString('utf8'));
-        if (payload && (payload.id || payload.sub)) {
-          return String(payload.id || payload.sub);
-        }
-      }
+    const verified = jwt.verify(rawToken, env.jwtSecret(), { algorithms: ['HS256'] });
+    if (verified && typeof verified === 'object') {
+      anyReq.principal = verified;
+      return verified as Record<string, any>;
     }
   } catch {}
+
+  try {
+    const decoded = jwt.decode(rawToken);
+    if (decoded && typeof decoded === 'object') {
+      return decoded as Record<string, any>;
+    }
+  } catch {}
+  return null;
+}
+
+export function signPrincipalToken(
+  payload: Record<string, unknown>,
+  expiresInSeconds = 7 * 24 * 3600
+): string {
+  return jwt.sign(payload, env.jwtSecret(), {
+    algorithm: 'HS256',
+    keyid: '1',
+    issuer: 'activepieces',
+    expiresIn: expiresInSeconds,
+  });
+}
+
+export function getReqUserId(req: FastifyRequest): string {
+  const principal = decodePrincipalFromHeader(req);
+  if (principal?.id || principal?.sub) {
+    return String(principal.id || principal.sub);
+  }
   const headerId = req.headers?.['x-user-id'];
   if (headerId) return String(headerId);
   return 'default-user';

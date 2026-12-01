@@ -1,28 +1,83 @@
 import Fastify from 'fastify';
 import { env } from './config/env';
+import { attachSocketServer } from './infrastructure/socket';
+import { authRoutes } from './features/auth/auth.routes';
 import { billingRoutes } from './features/billing/billing.routes';
-import { voiceRoutes } from './features/voice/voice.routes';
+import { communityRoutes } from './features/community/community.routes';
+import { communityExtrasRoutes } from './features/community/community-extras.routes';
 import { connectorsRoutes } from './features/connectors/connectors.routes';
+import { uploadRoutes } from './features/media/upload.routes';
+import { usersRoutes } from './features/users/users.routes';
+import { voiceRoutes } from './features/voice/voice.routes';
 
-async function bootstrap() {
-  const app = Fastify({ logger: true });
+export async function buildApp() {
+  const app = Fastify({
+    logger: true,
+    bodyLimit: 25 * 1024 * 1024,
+  });
 
-  app.get('/api/v1/chat-api/health', async () => ({
+  // Tolerate empty bodies with Content-Type: application/json (common on POST/DELETE actions)
+  app.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body, done) => {
+    const raw = typeof body === 'string' ? body.trim() : '';
+    if (!raw) {
+      done(null, {});
+      return;
+    }
+    try {
+      done(null, JSON.parse(raw));
+    } catch (err) {
+      done(err as Error, undefined);
+    }
+  });
+
+  app.addHook('onRequest', async (req, reply) => {
+    const origin = req.headers.origin || '*';
+    reply.header('Access-Control-Allow-Origin', origin);
+    reply.header('Access-Control-Allow-Credentials', 'true');
+    reply.header('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+    reply.header(
+      'Access-Control-Allow-Headers',
+      'Authorization,Content-Type,X-User-Id,X-Platform-Id,X-Mayar-Token,X-Callback-Token'
+    );
+    if (req.method === 'OPTIONS') {
+      return reply.status(204).send();
+    }
+  });
+
+  attachSocketServer(app);
+
+  const healthHandler = async () => ({
     ok: true,
+    mode: 'standalone',
     service: 'anticeil-chat-api',
     mayarConfigured: env.mayar.apiKey().length > 0,
     livekitConfigured: Boolean(env.livekit.url() && env.livekit.apiKey() && env.livekit.apiSecret()),
     githubConfigured: Boolean(env.github.clientId() && env.github.clientSecret()),
-  }));
+  });
 
+  app.get('/api/v1/chat-api/health', healthHandler);
+  app.get('/v1/chat-api/health', healthHandler);
+
+  // Authoritative standalone feature modules first
   await app.register(billingRoutes);
   await app.register(voiceRoutes);
   await app.register(connectorsRoutes);
+  await app.register(authRoutes);
+  await app.register(usersRoutes);
+  await app.register(uploadRoutes);
 
-  await app.listen({ port: env.port, host: '0.0.0.0' });
+  // Complete Colony, Community, Call Engine, Shop, Quests, Atlas Agent & User Profile/Settings routes
+  await app.register(communityExtrasRoutes);
+  await app.register(communityRoutes);
+
+  return app;
 }
 
-bootstrap().catch((err) => {
-  console.error('[anticeil-chat-api] Failed to start:', err);
-  process.exit(1);
-});
+if (require.main === module) {
+  buildApp()
+    .then((app) => app.listen({ port: env.port, host: '0.0.0.0' }))
+    .catch((err) => {
+      console.error('[anticeil-chat-api] Failed to start:', err);
+      process.exit(1);
+    });
+}
