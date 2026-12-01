@@ -1,4 +1,5 @@
 import React from 'react';
+import { COLONY_LIMITS } from '@/core/types';
 import {
   Hash,
   Volume2,
@@ -415,28 +416,28 @@ export function ChannelOverviewTab({
               </label>
               <span className="text-xs font-bold text-foreground">
                 {userLimit === 0
-                  ? t('Tidak Terbatas (No Limit)')
-                  : t('{{count}} Pengguna', { count: userLimit })}
+                  ? t('Default ({{count}} Pengguna)', { count: COLONY_LIMITS.MAX_VOICE_USERS })
+                  : t('{{count}} Pengguna', { count: Math.min(userLimit, COLONY_LIMITS.MAX_VOICE_USERS) })}
               </span>
             </div>
             <div className="space-y-1">
               <input
                 type="range"
                 min={0}
-                max={99}
+                max={COLONY_LIMITS.MAX_VOICE_USERS}
                 step={1}
-                value={userLimit || 0}
+                value={Math.min(userLimit || 0, COLONY_LIMITS.MAX_VOICE_USERS)}
                 onChange={(e) => setUserLimit?.(Number(e.target.value))}
                 className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
               />
               <div className="flex justify-between text-[10px] text-muted-foreground">
-                <span>{t('Tidak Terbatas')}</span>
-                <span>99 {t('Pengguna')}</span>
+                <span>{t('Default (25)')}</span>
+                <span>{COLONY_LIMITS.MAX_VOICE_USERS} {t('Pengguna')}</span>
               </div>
             </div>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
               {t(
-                'Membatasi jumlah pengguna yang dapat terhubung ke saluran suara ini secara bersamaan. Pengguna dengan hak Administrator dapat melewati batas ini.'
+                'Membatasi jumlah pengguna yang dapat terhubung ke saluran suara ini secara bersamaan (maksimal 25 pengguna untuk kestabilan WebRTC Mesh).'
               )}
             </p>
           </div>

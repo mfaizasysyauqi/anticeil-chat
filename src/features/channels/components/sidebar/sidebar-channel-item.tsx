@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { COLONY_LIMITS } from '@/core/types';
 import type { ColonyChannel } from '@/chat/chat-types';
 
 export interface SidebarChannelItemProps {
@@ -120,14 +121,17 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
   if (ch.type === 'voice') {
     const callCount = activeCallCounts[ch.id] || 0;
     const isLimitSet = typeof ch.userLimit === 'number' && ch.userLimit > 0;
-    const isFull = isLimitSet && callCount >= (ch.userLimit || 0);
+    const effectiveLimit = isLimitSet
+      ? Math.min(ch.userLimit!, COLONY_LIMITS.MAX_VOICE_USERS)
+      : COLONY_LIMITS.MAX_VOICE_USERS;
+    const isFull = callCount >= effectiveLimit;
 
     const handleVoiceClick = () => {
       if (isFull && activeCallChannelId !== ch.id) {
         toast.error(
           t('Saluran suara ini sudah penuh ({{current}}/{{limit}})', {
             current: callCount,
-            limit: ch.userLimit,
+            limit: effectiveLimit,
           }),
         );
         return;
@@ -201,7 +205,7 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
                 <Radio className="w-2.5 h-2.5 animate-pulse" />
               ) : null}
               <span>
-                {callCount}/{ch.userLimit}
+                {callCount}/{effectiveLimit}
               </span>
             </span>
           ) : callCount > 0 ? (

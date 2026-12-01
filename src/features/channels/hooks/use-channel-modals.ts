@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import type { ColonyChannel, ColonyChannelType } from '@/chat/chat-types';
+import { COLONY_LIMITS } from '@/core/types';
 import { colonyApi } from '@/chat/chat-api';
 import { categoriesApi, type ColonyCategory } from '../api/categories-api';
 import { toast } from 'sonner';
@@ -65,6 +66,12 @@ export function useChannelModals({
     e.preventDefault();
     if (!newChannelName.trim()) return;
 
+    const colonyChannelCount = channels.filter((c) => !c.isDirectMessage && !c.isGroupDm).length;
+    if (colonyChannelCount >= COLONY_LIMITS.MAX_CHANNELS) {
+      toast.error(t(`Maksimal ${COLONY_LIMITS.MAX_CHANNELS} channel per Colony telah tercapai.`));
+      return;
+    }
+
     const formattedName =
       newChannelType === 'voice'
         ? newChannelName.trim()
@@ -95,8 +102,9 @@ export function useChannelModals({
       setNewChannelIsPrivate(false);
       setTargetCategoryId('');
       toast.success(t(`Channel ${created.name} berhasil dibuat!`));
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to create channel', err);
+      toast.error(err?.response?.data?.message || err?.message || t('Gagal membuat channel'));
     }
   };
 

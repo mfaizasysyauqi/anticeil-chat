@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { COLONY_LIMITS } from '@/core/types';
 import {
   Plus,
   ArrowLeft,
@@ -158,6 +159,10 @@ export function RolesTab({
   };
 
   const handleCreateNewRole = async () => {
+    if (serverRoles.length >= COLONY_LIMITS.MAX_ROLES) {
+      toast.error(t(`Maksimal ${COLONY_LIMITS.MAX_ROLES} role per Colony telah tercapai.`));
+      return;
+    }
     try {
       const created = await colonyApi.createRole(activeColony.id, {
         name: 'new role',
@@ -173,17 +178,8 @@ export function RolesTab({
       setServerRoles((prev) => [...prev, roleItem]);
       handleSelectRole(roleItem);
       toast.success(t('Peran baru berhasil dibuat!'));
-    } catch {
-      const fallback: CommunityCustomRole = {
-        id: `role_${Date.now()}`,
-        colonyId: activeColony.id,
-        name: 'new role',
-        color: '#94a3b8',
-        permissions: ['view_channels', 'send_messages', 'attach_files', 'add_reactions'],
-      };
-      setServerRoles((prev) => [...prev, fallback]);
-      handleSelectRole(fallback);
-      toast.success(t('Peran baru dibuat!'));
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || err?.message || t('Gagal membuat peran baru'));
     }
   };
 

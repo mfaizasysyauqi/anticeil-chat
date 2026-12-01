@@ -59,9 +59,16 @@ export type ColonyChannel = {
   isAnnouncement?: boolean;
   defaultAutoArchiveDuration?: number;
   topic?: string;
-  userLimit?: number; // 0 = unlimited / no limit, 1-99 for voice channel
+  userLimit?: number; // 0 = default safe cap, 1-25 for voice channel (WebRTC Mesh)
   bitrate?: number; // bitrate in bps (e.g. 64000, 96000, 128000, 256000, 384000)
 };
+
+export const COLONY_LIMITS = {
+  MAX_CHANNELS: 500,
+  MAX_ROLES: 250,
+  MAX_VOICE_USERS: 25,
+  MAX_STAGE_LISTENERS: 100,
+} as const;
 
 export function resolveChannelType(channel?: Partial<ColonyChannel> | null): ColonyChannelType {
   if (!channel) return 'text';
