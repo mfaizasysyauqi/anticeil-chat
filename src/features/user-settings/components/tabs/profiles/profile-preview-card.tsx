@@ -180,12 +180,57 @@ export function ProfilePreviewCard({
   const customPrimaryColor = profileTheme?.startsWith('custom:')
     ? profileTheme.replace('custom:', '').split(',')[0]?.trim()
     : null;
+
+  const isLightHex = (hex: string | null | undefined): boolean | null => {
+    if (!hex) return null;
+    const cleaned = hex.trim().replace('#', '');
+    if (!/^[0-9a-fA-F]{3}$|^[0-9a-fA-F]{6}$/.test(cleaned)) return null;
+    const full =
+      cleaned.length === 3
+        ? cleaned
+            .split('')
+            .map((c) => c + c)
+            .join('')
+        : cleaned;
+    const r = parseInt(full.slice(0, 2), 16);
+    const g = parseInt(full.slice(2, 4), 16);
+    const b = parseInt(full.slice(4, 6), 16);
+    // Perceived luminance (0-255); threshold 150 gives crisp black/white switch
+    return 0.299 * r + 0.587 * g + 0.114 * b > 150;
+  };
+
+  const themeHexMatches = profileTheme?.match(/#[0-9a-fA-F]{3,6}/g) || [];
+  const lightChecks = themeHexMatches
+    .map((h) => isLightHex(h))
+    .filter((v): v is boolean => v !== null);
+  const isLightThemeCard =
+    isCustomGradient && lightChecks.length > 0
+      ? lightChecks.filter(Boolean).length >= lightChecks.length / 2
+      : false;
+
+  const isLightBannerText = customPrimaryColor
+    ? Boolean(isLightHex(customPrimaryColor))
+    : !profileBannerUrl && profileBannerColor
+    ? Boolean(isLightHex(profileBannerColor))
+    : false;
+
   const customCardStyle = isCustomGradient
-    ? {
+    ? ({
         background: profileTheme?.startsWith('custom:')
           ? `linear-gradient(to bottom, ${profileTheme.replace('custom:', '')})`
           : profileTheme,
-      }
+        color: isLightThemeCard ? '#111214' : '#ffffff',
+        '--foreground': isLightThemeCard ? '#111214' : '#ffffff',
+        '--muted-foreground': isLightThemeCard
+          ? 'rgba(17, 18, 20, 0.72)'
+          : 'rgba(255, 255, 255, 0.78)',
+        '--secondary': isLightThemeCard
+          ? 'rgba(17, 18, 20, 0.08)'
+          : 'rgba(255, 255, 255, 0.12)',
+        '--border': isLightThemeCard
+          ? 'rgba(17, 18, 20, 0.18)'
+          : 'rgba(255, 255, 255, 0.18)',
+      } as React.CSSProperties)
     : undefined;
 
   return (
@@ -226,16 +271,22 @@ export function ProfilePreviewCard({
           {/* Content Over Banner: Name & Username on Left, Avatar on Right */}
           <div className="relative z-20 px-4 pb-3 flex items-end justify-between gap-3">
             {/* Left: Name and Username sitting directly on top of banner */}
-            <div className="min-w-0 flex-1 drop-shadow-md">
+            <div className={cn('min-w-0 flex-1', !isLightBannerText && 'drop-shadow-md')}>
               <DisplayNameText
                 name={currentUserName}
                 displayNameStyle={displayNameStyle}
                 className={cn(
-                  "text-lg sm:text-xl font-black text-white leading-tight transition-all truncate tracking-tight drop-shadow-sm block",
-                  !isJsonStyle && getDisplayNameStyleClass(displayNameStyle)
+                  'text-lg sm:text-xl font-black leading-tight transition-all truncate tracking-tight block',
+                  isLightBannerText ? 'text-[#111214]' : 'text-white drop-shadow-sm',
+                  !isJsonStyle && getDisplayNameStyleClass(displayNameStyle),
                 )}
               />
-              <div className="flex items-center gap-1.5 text-xs text-white/80 font-mono mt-0.5 truncate drop-shadow-xs">
+              <div
+                className={cn(
+                  'flex items-center gap-1.5 text-xs font-mono mt-0.5 truncate',
+                  isLightBannerText ? 'text-[#111214]/80' : 'text-white/80 drop-shadow-xs',
+                )}
+              >
                 <span>@{currentUserName.toLowerCase().replace(/\s+/g, '')}</span>
               </div>
             </div>
