@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import { Socket } from 'socket.io-client';
+import { Room, RoomEvent, Track, type RemoteParticipant } from 'livekit-client';
 import { Bot } from 'lucide-react';
 import { toast } from 'sonner';
+import { api } from '@/lib/api';
 import { useCallMediaToggles } from './use-call-media-toggles';
 import { useCallActivitySync } from './use-call-activity-sync';
 import { DISCORD_APPS, DiscordAppDefinition } from '../data/voice-activities';
@@ -58,6 +60,7 @@ export function useCallWebRTC({
   const [participants, setParticipants] = useState<CallParticipant[]>([]);
   const peerConnections = useRef<Record<string, RTCPeerConnection>>({});
   const iceCandidateQueues = useRef<Record<string, RTCIceCandidateInit[]>>({});
+  const livekitRoomRef = useRef<Room | null>(null);
 
   const colonyId = activeColony?.id || channel.colonyId || 'anticeil';
   const inviteCode = activeColony?.inviteCode || activeColony?.id || channel.colonyId || '';
@@ -334,272 +337,434 @@ export function useCallWebRTC({
     return pc;
   };
 
-  // 3. Join / Leave Call Lifecycle & Socket Listeners
+  // 3. Join / Leave Call Lifecycle & Socket Listeners (LiveKit SFU for Colony Voice/Stage, WebRTC Mesh fallback/DM)
   useEffect(() => {
-    if (!isCallActive || !channel.id || !socket) return;
+    if (!isCallActive || !channel.id) return;
 
+    let cancelled = false;
     let localMediaStream: MediaStream | null = null;
+    let activeLivekitRoom: Room | null = null;
+    let cleanupMesh: (() => void) | null = null;
 
-    const joinRoom = (stream: MediaStream | null) => {
-      localMediaStream = stream;
-      const initialHasVideo = !isVideoOff && Boolean(stream?.getVideoTracks().length);
-      const initialHasAudio = !isMuted;
-      socket.emit(
-        'COMMUNITY_CALL_JOIN',
-        {
-          channelId: channel.id,
-          user: {
-            id: currentUserId,
-            name: currentUserName,
-            avatar: currentUser?.imageUrl,
-          },
-          hasVideo: initialHasVideo,
-          hasAudio: initialHasAudio,
-          isScreenSharing: false,
-          mediaState: {
-            hasVideo: initialHasVideo,
-            hasAudio: initialHasAudio,
-            isScreenSharing: false,
-          },
-          plan: isPlusOrAbove ? 'plus' : 'free',
-        },
-        (res: any) => {
-          if (res?.success && Array.isArray(res.participants)) {
-            res.participants.forEach((existingPeer: any) => {
-              setParticipants((prev) => {
-                if (
-                  prev.some((p) => p.socketId === existingPeer.socketId) ||
-                  existingPeer.socketId === socket?.id ||
-                  existingPeer.userId === currentUserId ||
-                  (existingPeer.userName && existingPeer.userName.toLowerCase() === currentUserName.toLowerCase())
-                ) {
-                  return prev;
-                }
-                const newPeer: CallParticipant = {
-                  socketId: existingPeer.socketId,
-                  userId: existingPeer.userId,
-                  userName: existingPeer.userName,
-                  userAvatar: existingPeer.userAvatar,
-                  hasVideo: existingPeer.mediaState?.hasVideo ?? existingPeer.hasVideo ?? true,
-                  hasAudio: existingPeer.mediaState?.hasAudio ?? existingPeer.hasAudio ?? true,
-                  isScreenSharing: existingPeer.mediaState?.isScreenSharing ?? existingPeer.isScreenSharing ?? false,
-                };
-                createPeerConnection(existingPeer.socketId, newPeer, true, localMediaStream);
-                return [...prev, newPeer];
-              });
-            });
+    const syncLivekitParticipants = (room: Room) => {
+      const mapped: CallParticipant[] = [];
+      room.remoteParticipants.forEach((rp: RemoteParticipant) => {
+        let meta: any = {};
+        try {
+          if (rp.metadata) meta = JSON.parse(rp.metadata);
+        } catch {}
+
+        const tracks: MediaStreamTrack[] = [];
+        let hasVideo = false;
+        let hasAudio = false;
+        let isScreenSharing = false;
+
+        rp.trackPublications.forEach((pub) => {
+          if (pub.track?.mediaStreamTrack) {
+            tracks.push(pub.track.mediaStreamTrack);
           }
-          socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
-            channelId: channel.id,
-            action: 'ACTIVITY_QUERY',
-          });
-        },
-      );
-    };
-
-    startLocalMedia().then((stream) => {
-      if (!socket.connected) {
-        socket.connect();
-        socket.once('connect', () => {
-          joinRoom(stream);
+          if (pub.kind === Track.Kind.Video && !pub.isMuted && pub.isSubscribed) {
+            if (pub.source === Track.Source.ScreenShare) {
+              isScreenSharing = true;
+            } else {
+              hasVideo = true;
+            }
+          }
+          if (pub.kind === Track.Kind.Audio && !pub.isMuted && pub.isSubscribed) {
+            hasAudio = true;
+          }
         });
-      } else {
-        joinRoom(stream);
-      }
-    });
 
-    const handleUserJoined = (data: {
-      socketId: string;
-      userId: string;
-      userName: string;
-      userAvatar?: string;
-      mediaState?: { hasVideo?: boolean; hasAudio?: boolean; isScreenSharing?: boolean };
-      hasVideo?: boolean;
-      hasAudio?: boolean;
-      isScreenSharing?: boolean;
-      roomSize?: number;
-    }) => {
-      const roomSize = data.roomSize || 2;
-      if (!isPlusOrAbove && roomSize > 2) {
-        setIsUpgradeModalOpen(true);
-      }
-
-      const hasVideo = data.mediaState?.hasVideo ?? data.hasVideo ?? true;
-      const hasAudio = data.mediaState?.hasAudio ?? data.hasAudio ?? true;
-      const isScreenSharing = data.mediaState?.isScreenSharing ?? data.isScreenSharing ?? false;
-
-      setParticipants((prev) => {
-        if (
-          prev.some((p) => p.socketId === data.socketId) ||
-          data.socketId === socket?.id ||
-          data.userId === currentUserId ||
-          (data.userName && data.userName.toLowerCase() === currentUserName.toLowerCase())
-        ) {
-          return prev;
-        }
-        const newPeer: CallParticipant = {
-          socketId: data.socketId,
-          userId: data.userId,
-          userName: data.userName,
-          userAvatar: data.userAvatar,
+        mapped.push({
+          socketId: rp.sid || rp.identity,
+          userId: meta.userId || rp.identity,
+          userName: rp.name || meta.userName || rp.identity,
+          userAvatar: meta.userAvatar,
+          stream: tracks.length > 0 ? new MediaStream(tracks) : undefined,
           hasVideo,
           hasAudio,
           isScreenSharing,
-        };
-        createPeerConnection(data.socketId, newPeer, false, localMediaStream);
-        return [...prev, newPeer];
-      });
-
-      if (activeAppIdRef.current) {
-        socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
-          channelId: channel.id,
-          action: 'ACTIVITY_LAUNCH',
-          payload: { appId: activeAppIdRef.current },
+          isSpeaking: rp.isSpeaking,
         });
-      }
-
-      toast.info(`${data.userName} bergabung dalam panggilan.`);
+      });
+      setParticipants(mapped);
     };
 
-    const handleUserLeft = (data: { socketId: string; userId?: string }) => {
-      setParticipants((prev) => {
-        const leaving = prev.find((p) => p.socketId === data.socketId);
-        if (leaving) {
-          toast.info(`${leaving.userName} keluar dari panggilan.`);
-        }
-        return prev.filter((p) => p.socketId !== data.socketId);
-      });
-      if (peerConnections.current[data.socketId]) {
-        peerConnections.current[data.socketId].close();
-        delete peerConnections.current[data.socketId];
-      }
-      delete iceCandidateQueues.current[data.socketId];
-    };
-
-    const handleSignal = async (data: {
-      fromSocketId: string;
-      targetSocketId?: string;
-      fromUserId?: string;
-      signal: any;
-    }) => {
-      if (data.targetSocketId && socket?.id && data.targetSocketId !== socket.id) {
-        return;
-      }
-      const peerSocketId = data.fromSocketId;
-      if (!peerSocketId || peerSocketId === socket?.id) return;
-
-      let pc = peerConnections.current[peerSocketId];
-      if (!pc) {
-        const dummyPeer: CallParticipant = {
-          socketId: peerSocketId,
-          userId: data.fromUserId || 'unknown',
-          userName: 'Rekan Panggilan',
-          hasVideo: true,
-          hasAudio: true,
-        };
-        pc = createPeerConnection(peerSocketId, dummyPeer, false, localMediaStream);
-      }
-
-      if (data.signal?.type === 'offer') {
-        if (pc.signalingState !== 'stable') {
-          try {
-            await pc.setLocalDescription({ type: 'rollback' });
-          } catch (e) {
-            console.warn('Rollback failed:', e);
-          }
-        }
-        await pc.setRemoteDescription(new RTCSessionDescription(data.signal));
-        if (iceCandidateQueues.current[peerSocketId]) {
-          for (const cand of iceCandidateQueues.current[peerSocketId]) {
-            try {
-              await pc.addIceCandidate(new RTCIceCandidate(cand));
-            } catch (e) {}
-          }
-          delete iceCandidateQueues.current[peerSocketId];
-        }
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
-        socket.emit('COMMUNITY_CALL_SIGNAL', {
-          channelId: channel.id,
-          targetSocketId: peerSocketId,
-          fromSocketId: socket.id,
-          signal: answer,
-        });
-      } else if (data.signal?.type === 'answer') {
-        await pc.setRemoteDescription(new RTCSessionDescription(data.signal));
-        if (iceCandidateQueues.current[peerSocketId]) {
-          for (const cand of iceCandidateQueues.current[peerSocketId]) {
-            try {
-              await pc.addIceCandidate(new RTCIceCandidate(cand));
-            } catch (e) {}
-          }
-          delete iceCandidateQueues.current[peerSocketId];
-        }
-      } else if (data.signal?.candidate) {
-        if (!pc.remoteDescription) {
-          if (!iceCandidateQueues.current[peerSocketId]) {
-            iceCandidateQueues.current[peerSocketId] = [];
-          }
-          iceCandidateQueues.current[peerSocketId].push(data.signal.candidate);
+    const syncLivekitLocalStreams = (room: Room) => {
+      const localTracks: MediaStreamTrack[] = [];
+      let screenTrack: MediaStreamTrack | null = null;
+      room.localParticipant.trackPublications.forEach((pub) => {
+        if (!pub.track?.mediaStreamTrack) return;
+        if (pub.source === Track.Source.ScreenShare) {
+          screenTrack = pub.track.mediaStreamTrack;
         } else {
-          try {
-            await pc.addIceCandidate(new RTCIceCandidate(data.signal.candidate));
-          } catch (e) {
-            console.warn('ICE candidate addition failed:', e);
+          localTracks.push(pub.track.mediaStreamTrack);
+        }
+      });
+      setLocalStream(localTracks.length > 0 ? new MediaStream(localTracks) : null);
+      setScreenStream(screenTrack ? new MediaStream([screenTrack]) : null);
+    };
+
+    const startMeshMode = () => {
+      if (!socket) return;
+
+      const joinRoom = (stream: MediaStream | null) => {
+        localMediaStream = stream;
+        const initialHasVideo = !isVideoOff && Boolean(stream?.getVideoTracks().length);
+        const initialHasAudio = !isMuted;
+        socket.emit(
+          'COMMUNITY_CALL_JOIN',
+          {
+            channelId: channel.id,
+            user: {
+              id: currentUserId,
+              name: currentUserName,
+              avatar: currentUser?.imageUrl,
+            },
+            hasVideo: initialHasVideo,
+            hasAudio: initialHasAudio,
+            isScreenSharing: false,
+            mediaState: {
+              hasVideo: initialHasVideo,
+              hasAudio: initialHasAudio,
+              isScreenSharing: false,
+            },
+            plan: isPlusOrAbove ? 'plus' : 'free',
+          },
+          (res: any) => {
+            if (res?.success && Array.isArray(res.participants)) {
+              res.participants.forEach((existingPeer: any) => {
+                setParticipants((prev) => {
+                  if (
+                    prev.some((p) => p.socketId === existingPeer.socketId) ||
+                    existingPeer.socketId === socket?.id ||
+                    existingPeer.userId === currentUserId ||
+                    (existingPeer.userName && existingPeer.userName.toLowerCase() === currentUserName.toLowerCase())
+                  ) {
+                    return prev;
+                  }
+                  const newPeer: CallParticipant = {
+                    socketId: existingPeer.socketId,
+                    userId: existingPeer.userId,
+                    userName: existingPeer.userName,
+                    userAvatar: existingPeer.userAvatar,
+                    hasVideo: existingPeer.mediaState?.hasVideo ?? existingPeer.hasVideo ?? true,
+                    hasAudio: existingPeer.mediaState?.hasAudio ?? existingPeer.hasAudio ?? true,
+                    isScreenSharing: existingPeer.mediaState?.isScreenSharing ?? existingPeer.isScreenSharing ?? false,
+                  };
+                  createPeerConnection(existingPeer.socketId, newPeer, true, localMediaStream);
+                  return [...prev, newPeer];
+                });
+              });
+            }
+            socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
+              channelId: channel.id,
+              action: 'ACTIVITY_QUERY',
+            });
+          },
+        );
+      };
+
+      startLocalMedia().then((stream) => {
+        if (cancelled) {
+          stream?.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        if (!socket.connected) {
+          socket.connect();
+          socket.once('connect', () => {
+            joinRoom(stream);
+          });
+        } else {
+          joinRoom(stream);
+        }
+      });
+
+      const handleUserJoined = (data: {
+        socketId: string;
+        userId: string;
+        userName: string;
+        userAvatar?: string;
+        mediaState?: { hasVideo?: boolean; hasAudio?: boolean; isScreenSharing?: boolean };
+        hasVideo?: boolean;
+        hasAudio?: boolean;
+        isScreenSharing?: boolean;
+        roomSize?: number;
+      }) => {
+        const roomSize = data.roomSize || 2;
+        if (!isPlusOrAbove && roomSize > 2) {
+          setIsUpgradeModalOpen(true);
+        }
+
+        const hasVideo = data.mediaState?.hasVideo ?? data.hasVideo ?? true;
+        const hasAudio = data.mediaState?.hasAudio ?? data.hasAudio ?? true;
+        const isScreenSharing = data.mediaState?.isScreenSharing ?? data.isScreenSharing ?? false;
+
+        setParticipants((prev) => {
+          if (
+            prev.some((p) => p.socketId === data.socketId) ||
+            data.socketId === socket?.id ||
+            data.userId === currentUserId ||
+            (data.userName && data.userName.toLowerCase() === currentUserName.toLowerCase())
+          ) {
+            return prev;
+          }
+          const newPeer: CallParticipant = {
+            socketId: data.socketId,
+            userId: data.userId,
+            userName: data.userName,
+            userAvatar: data.userAvatar,
+            hasVideo,
+            hasAudio,
+            isScreenSharing,
+          };
+          createPeerConnection(data.socketId, newPeer, false, localMediaStream);
+          return [...prev, newPeer];
+        });
+
+        if (activeAppIdRef.current) {
+          socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
+            channelId: channel.id,
+            action: 'ACTIVITY_LAUNCH',
+            payload: { appId: activeAppIdRef.current },
+          });
+        }
+
+        toast.info(`${data.userName} bergabung dalam panggilan.`);
+      };
+
+      const handleUserLeft = (data: { socketId: string; userId?: string }) => {
+        setParticipants((prev) => {
+          const leaving = prev.find((p) => p.socketId === data.socketId);
+          if (leaving) {
+            toast.info(`${leaving.userName} keluar dari panggilan.`);
+          }
+          return prev.filter((p) => p.socketId !== data.socketId);
+        });
+        if (peerConnections.current[data.socketId]) {
+          peerConnections.current[data.socketId].close();
+          delete peerConnections.current[data.socketId];
+        }
+        delete iceCandidateQueues.current[data.socketId];
+      };
+
+      const handleSignal = async (data: {
+        fromSocketId: string;
+        targetSocketId?: string;
+        fromUserId?: string;
+        signal: any;
+      }) => {
+        if (data.targetSocketId && socket?.id && data.targetSocketId !== socket.id) {
+          return;
+        }
+        const peerSocketId = data.fromSocketId;
+        if (!peerSocketId || peerSocketId === socket?.id) return;
+
+        let pc = peerConnections.current[peerSocketId];
+        if (!pc) {
+          const dummyPeer: CallParticipant = {
+            socketId: peerSocketId,
+            userId: data.fromUserId || 'unknown',
+            userName: 'Rekan Panggilan',
+            hasVideo: true,
+            hasAudio: true,
+          };
+          pc = createPeerConnection(peerSocketId, dummyPeer, false, localMediaStream);
+        }
+
+        if (data.signal?.type === 'offer') {
+          if (pc.signalingState !== 'stable') {
+            try {
+              await pc.setLocalDescription({ type: 'rollback' });
+            } catch (e) {
+              console.warn('Rollback failed:', e);
+            }
+          }
+          await pc.setRemoteDescription(new RTCSessionDescription(data.signal));
+          if (iceCandidateQueues.current[peerSocketId]) {
+            for (const cand of iceCandidateQueues.current[peerSocketId]) {
+              try {
+                await pc.addIceCandidate(new RTCIceCandidate(cand));
+              } catch (e) {}
+            }
+            delete iceCandidateQueues.current[peerSocketId];
+          }
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          socket.emit('COMMUNITY_CALL_SIGNAL', {
+            channelId: channel.id,
+            targetSocketId: peerSocketId,
+            fromSocketId: socket.id,
+            signal: answer,
+          });
+        } else if (data.signal?.type === 'answer') {
+          await pc.setRemoteDescription(new RTCSessionDescription(data.signal));
+          if (iceCandidateQueues.current[peerSocketId]) {
+            for (const cand of iceCandidateQueues.current[peerSocketId]) {
+              try {
+                await pc.addIceCandidate(new RTCIceCandidate(cand));
+              } catch (e) {}
+            }
+            delete iceCandidateQueues.current[peerSocketId];
+          }
+        } else if (data.signal?.candidate) {
+          if (!pc.remoteDescription) {
+            if (!iceCandidateQueues.current[peerSocketId]) {
+              iceCandidateQueues.current[peerSocketId] = [];
+            }
+            iceCandidateQueues.current[peerSocketId].push(data.signal.candidate);
+          } else {
+            try {
+              await pc.addIceCandidate(new RTCIceCandidate(data.signal.candidate));
+            } catch (e) {
+              console.warn('ICE candidate addition failed:', e);
+            }
           }
         }
+      };
+
+      const handlePeerMediaUpdated = (data: {
+        socketId: string;
+        hasVideo?: boolean;
+        hasAudio?: boolean;
+        isScreenSharing?: boolean;
+        isSpeaking?: boolean;
+      }) => {
+        setParticipants((prev) =>
+          prev.map((p) => {
+            if (p.socketId !== data.socketId) return p;
+            return {
+              ...p,
+              hasVideo: data.hasVideo !== undefined ? data.hasVideo : p.hasVideo,
+              hasAudio: data.hasAudio !== undefined ? data.hasAudio : p.hasAudio,
+              isScreenSharing: data.isScreenSharing !== undefined ? data.isScreenSharing : p.isScreenSharing,
+            };
+          }),
+        );
+      };
+
+      socket.on('COMMUNITY_CALL_USER_JOINED', handleUserJoined);
+      socket.on('COMMUNITY_CALL_USER_LEFT', handleUserLeft);
+      socket.on('COMMUNITY_CALL_SIGNAL', handleSignal);
+      socket.on('COMMUNITY_CALL_PEER_MEDIA_UPDATED', handlePeerMediaUpdated);
+
+      cleanupMesh = () => {
+        socket.off('COMMUNITY_CALL_USER_JOINED', handleUserJoined);
+        socket.off('COMMUNITY_CALL_USER_LEFT', handleUserLeft);
+        socket.off('COMMUNITY_CALL_SIGNAL', handleSignal);
+        socket.off('COMMUNITY_CALL_PEER_MEDIA_UPDATED', handlePeerMediaUpdated);
+
+        socket.emit('COMMUNITY_CALL_LEAVE', { channelId: channel.id });
+        for (const id in peerConnections.current) {
+          peerConnections.current[id].close();
+        }
+        peerConnections.current = {};
+
+        if (localMediaStream) {
+          localMediaStream.getTracks().forEach((track) => track.stop());
+        }
+        setLocalStream(null);
+      };
+    };
+
+    const initCall = async () => {
+      const shouldUseSfu =
+        !channel.isDirectMessage &&
+        !channel.isGroupDm &&
+        (channel.type === 'voice' || channel.type === 'stage');
+
+      if (shouldUseSfu) {
+        try {
+          const lk = await api.post<{ configured: boolean; url: string; token: string }>(
+            `/v1/colony/channels/${encodeURIComponent(channel.id)}/livekit-token`,
+            {
+              userId: currentUserId,
+              userName: currentUserName,
+              userAvatar: currentUser?.imageUrl,
+              channelType: channel.type,
+            },
+          );
+
+          if (cancelled) return;
+
+          if (lk?.configured && lk.url && lk.token) {
+            const room = new Room({
+              adaptiveStream: true,
+              dynacast: true,
+            });
+            activeLivekitRoom = room;
+            livekitRoomRef.current = room;
+
+            const refresh = () => {
+              if (!cancelled) {
+                syncLivekitParticipants(room);
+                syncLivekitLocalStreams(room);
+              }
+            };
+
+            room
+              .on(RoomEvent.ParticipantConnected, (rp) => {
+                refresh();
+                toast.info(`${rp.name || rp.identity} bergabung dalam panggilan.`);
+              })
+              .on(RoomEvent.ParticipantDisconnected, (rp) => {
+                refresh();
+                toast.info(`${rp.name || rp.identity} keluar dari panggilan.`);
+              })
+              .on(RoomEvent.TrackSubscribed, refresh)
+              .on(RoomEvent.TrackUnsubscribed, refresh)
+              .on(RoomEvent.TrackMuted, refresh)
+              .on(RoomEvent.TrackUnmuted, refresh)
+              .on(RoomEvent.LocalTrackPublished, refresh)
+              .on(RoomEvent.LocalTrackUnpublished, refresh)
+              .on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
+                if (cancelled) return;
+                setIsSpeakingLocal(speakers.some((s) => s.sid === room.localParticipant.sid));
+                refresh();
+              });
+
+            await room.connect(lk.url, lk.token);
+            if (cancelled) {
+              await room.disconnect();
+              return;
+            }
+
+            if (channel.type === 'voice') {
+              await room.localParticipant.setMicrophoneEnabled(!isMuted);
+            }
+            refresh();
+            return;
+          }
+        } catch (err) {
+          console.warn('[LiveKit] Falling back to WebRTC Mesh:', err);
+        }
+      }
+
+      if (!cancelled) {
+        startMeshMode();
       }
     };
 
-    const handlePeerMediaUpdated = (data: {
-      socketId: string;
-      hasVideo?: boolean;
-      hasAudio?: boolean;
-      isScreenSharing?: boolean;
-      isSpeaking?: boolean;
-    }) => {
-      setParticipants((prev) =>
-        prev.map((p) => {
-          if (p.socketId !== data.socketId) return p;
-          return {
-            ...p,
-            hasVideo: data.hasVideo !== undefined ? data.hasVideo : p.hasVideo,
-            hasAudio: data.hasAudio !== undefined ? data.hasAudio : p.hasAudio,
-            isScreenSharing: data.isScreenSharing !== undefined ? data.isScreenSharing : p.isScreenSharing,
-          };
-        }),
-      );
-    };
-
-    socket.on('COMMUNITY_CALL_USER_JOINED', handleUserJoined);
-    socket.on('COMMUNITY_CALL_USER_LEFT', handleUserLeft);
-    socket.on('COMMUNITY_CALL_SIGNAL', handleSignal);
-    socket.on('COMMUNITY_CALL_PEER_MEDIA_UPDATED', handlePeerMediaUpdated);
+    void initCall();
 
     return () => {
-      socket.off('COMMUNITY_CALL_USER_JOINED', handleUserJoined);
-      socket.off('COMMUNITY_CALL_USER_LEFT', handleUserLeft);
-      socket.off('COMMUNITY_CALL_SIGNAL', handleSignal);
-      socket.off('COMMUNITY_CALL_PEER_MEDIA_UPDATED', handlePeerMediaUpdated);
-
-      socket.emit('COMMUNITY_CALL_LEAVE', { channelId: channel.id });
-      for (const id in peerConnections.current) {
-        peerConnections.current[id].close();
+      cancelled = true;
+      if (activeLivekitRoom) {
+        void activeLivekitRoom.disconnect();
+        livekitRoomRef.current = null;
       }
-      peerConnections.current = {};
-
-      if (localMediaStream) {
-        localMediaStream.getTracks().forEach((track) => track.stop());
-      }
+      cleanupMesh?.();
+      setParticipants([]);
       setLocalStream(null);
+      setScreenStream(null);
     };
   }, [isCallActive, channel.id, socket, isPlusOrAbove]);
 
   // 4. Media Control Actions
   const {
-    handleToggleMute,
-    handleToggleVideo,
-    handleToggleScreenShare,
+    handleToggleMute: handleMeshToggleMute,
+    handleToggleVideo: handleMeshToggleVideo,
+    handleToggleScreenShare: handleMeshToggleScreenShare,
   } = useCallMediaToggles({
     localStream,
     setLocalStream,
@@ -616,6 +781,39 @@ export function useCallWebRTC({
     socket,
     participants,
   });
+
+  const handleToggleMute = async () => {
+    const room = livekitRoomRef.current;
+    if (room) {
+      const next = !isMuted;
+      await room.localParticipant.setMicrophoneEnabled(!next);
+      setIsMuted(next);
+      return;
+    }
+    handleMeshToggleMute();
+  };
+
+  const handleToggleVideo = async () => {
+    const room = livekitRoomRef.current;
+    if (room) {
+      const next = !isVideoOff;
+      await room.localParticipant.setCameraEnabled(!next);
+      setIsVideoOff(next);
+      return;
+    }
+    await handleMeshToggleVideo();
+  };
+
+  const handleToggleScreenShare = async () => {
+    const room = livekitRoomRef.current;
+    if (room) {
+      const next = !isScreenSharing;
+      await room.localParticipant.setScreenShareEnabled(next);
+      setIsScreenSharing(next);
+      return;
+    }
+    await handleMeshToggleScreenShare();
+  };
 
   // Activity Socket Sync Events
   useCallActivitySync({
