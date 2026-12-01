@@ -61,8 +61,9 @@ export function ColonyCard({
 
   const cardBanner = colony.bannerUrl;
   const hasBannerImage = Boolean(cardBanner);
-  const hasBannerColor = !hasBannerImage && Boolean(colony.color && colony.color.includes('from-'));
-  const hasBanner = hasBannerImage || hasBannerColor;
+  const hasBannerGradient = !hasBannerImage && Boolean(colony.color && colony.color.includes('from-'));
+  const hasBannerHex = !hasBannerImage && Boolean(colony.color && (colony.color.startsWith('#') || colony.color.startsWith('rgb')));
+  const hasBanner = hasBannerImage || hasBannerGradient || hasBannerHex;
 
   return (
     <Card
@@ -83,9 +84,15 @@ export function ColonyCard({
           <div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/75 to-black/60 backdrop-blur-[1px] pointer-events-none" />
         </>
       )}
-      {hasBannerColor && (
+      {(hasBannerGradient || hasBannerHex) && (
         <>
-          <div className={cn('absolute inset-0 bg-gradient-to-br pointer-events-none transition-opacity', colony.color)} />
+          <div
+            className={cn(
+              'absolute inset-0 pointer-events-none transition-opacity',
+              hasBannerGradient && cn('bg-gradient-to-br', colony.color),
+            )}
+            style={hasBannerHex ? { backgroundColor: colony.color } : undefined}
+          />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/45 to-black/25 pointer-events-none" />
         </>
       )}

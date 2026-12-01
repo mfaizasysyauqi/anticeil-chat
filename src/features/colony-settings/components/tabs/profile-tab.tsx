@@ -74,9 +74,18 @@ export function ProfileTab({
   );
 
   const [selectedGradientId, setSelectedGradientId] = useState<string>(() => {
+    if (serverSettingsEditColor && serverSettingsEditColor.startsWith('#')) return 'custom';
     const match = bannerGradients.find((b) => b.cls === serverSettingsEditColor);
     return match ? match.id : 'dark';
   });
+
+  const resolvedBannerHex = useMemo(() => {
+    if (serverSettingsEditColor && /^#[0-9a-fA-F]{6}$/.test(serverSettingsEditColor)) {
+      return serverSettingsEditColor;
+    }
+    const hexMatch = (serverSettingsEditColor || '').match(/#([0-9a-fA-F]{6})/);
+    return hexMatch ? `#${hexMatch[1]}` : '#5c4d44';
+  }, [serverSettingsEditColor]);
 
   // Up to 5 Traits
   const [traits, setTraits] = useState<string[]>(() => {
@@ -209,7 +218,7 @@ export function ProfileTab({
             <div className="text-xs text-muted-foreground">
               {t('Unggah gambar banner (disarankan 960x540 / rasio 16:9) untuk header sidebar & kartu colony.')}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
                 onClick={() => serverBannerFileInputRef.current?.click()}
@@ -232,6 +241,29 @@ export function ProfileTab({
                   {t('Hapus Banner')}
                 </Button>
               )}
+              <label className="flex items-center gap-2 h-9 px-2.5 rounded-lg border border-border/60 bg-background/60 cursor-pointer hover:border-border transition-colors">
+                <input
+                  type="color"
+                  value={resolvedBannerHex}
+                  onChange={(e) => {
+                    setSelectedGradientId('custom');
+                    setServerSettingsEditColor(e.target.value);
+                  }}
+                  aria-label={t('Pilih Warna Banner Kustom')}
+                  className="w-6 h-6 rounded border-0 bg-transparent p-0 cursor-pointer"
+                />
+                <input
+                  type="text"
+                  value={selectedGradientId === 'custom' ? serverSettingsEditColor : resolvedBannerHex}
+                  onChange={(e) => {
+                    setSelectedGradientId('custom');
+                    setServerSettingsEditColor(e.target.value);
+                  }}
+                  placeholder="#5c4d44"
+                  maxLength={9}
+                  className="w-20 bg-transparent text-xs font-mono text-foreground focus:outline-none"
+                />
+              </label>
             </div>
             <div className="grid grid-cols-5 gap-2.5">
               {bannerGradients.map((b) => {
@@ -338,7 +370,7 @@ export function ProfileTab({
                   await onUpdateColony(activeColony.id, {
                     name: serverSettingsEditName,
                     description: serverSettingsEditDesc,
-                    color: activeGradient.cls,
+                    color: selectedGradientId === 'custom' ? serverSettingsEditColor : activeGradient.cls,
                     iconUrl: serverSettingsEditIconUrl || undefined,
                     bannerUrl: finalBannerUrl || '',
                     tags: cleanedTraits,
@@ -378,7 +410,7 @@ export function ProfileTab({
               name: serverSettingsEditName || activeColony?.name || 'Colony',
               description: serverSettingsEditDesc || activeColony?.description,
               iconUrl: serverSettingsEditIconUrl || undefined,
-              color: activeGradient.cls,
+              color: selectedGradientId === 'custom' ? serverSettingsEditColor : activeGradient.cls,
               bannerUrl: bannerUrl || undefined,
               tags: traits.filter((tr) => tr && tr.trim()).map((tr) => tr.trim()),
               onlineCount: onlineMembersCount,
