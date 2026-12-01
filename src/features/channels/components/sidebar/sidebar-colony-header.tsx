@@ -69,7 +69,15 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
   const isAdmin = Boolean(isOwner || activeColony?.role === 'admin' || currentUser?.role === 'admin');
   const isOwnerOrAdmin = isOwner || isAdmin;
 
-  const hasBanner = Boolean(activeColony?.serverBannerUrl && (activeColony?.boostTier || 0) >= 2);
+  const isAnimatedSidebarBanner = Boolean(
+    activeColony?.serverBannerUrl &&
+      (activeColony.serverBannerUrl.toLowerCase().startsWith('data:image/gif') ||
+        activeColony.serverBannerUrl.toLowerCase().split('?')[0].endsWith('.gif')),
+  );
+  const hasBanner = Boolean(
+    activeColony?.serverBannerUrl &&
+      (activeColony?.boostTier || 0) >= (isAnimatedSidebarBanner ? 2 : 1),
+  );
 
   return (
     <div

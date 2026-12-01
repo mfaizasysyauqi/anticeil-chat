@@ -148,6 +148,15 @@ export function ProfileTab({
             toast.error(t('Ukuran file maksimal 5 MB.'));
             return;
           }
+          const isGif =
+            file.type === 'image/gif' || file.name.toLowerCase().endsWith('.gif');
+          if (isGif && (activeColony?.boostTier || 0) < 2) {
+            toast.error(
+              t('Banner animasi (GIF) membutuhkan Colony Boost Level 2.'),
+            );
+            e.target.value = '';
+            return;
+          }
           const previewUrl = URL.createObjectURL(file);
           setPendingBannerFile(file);
           setBannerUrl(previewUrl);
@@ -216,7 +225,7 @@ export function ProfileTab({
               {t('Banner')}
             </label>
             <div className="text-xs text-muted-foreground">
-              {t('Unggah gambar banner (disarankan 960x540 / rasio 16:9) untuk header sidebar & kartu colony.')}
+              {t('Unggah gambar banner (disarankan 960x540 / rasio 16:9) untuk kartu colony & invite. Gambar statis gratis • Animasi GIF membutuhkan Boost Level 2.')}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button

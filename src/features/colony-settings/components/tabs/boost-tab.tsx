@@ -117,6 +117,13 @@ export function BoostTab({
             toast.error(t('Ukuran file maksimal 10 MB.'));
             return;
           }
+          const isGif =
+            file.type === 'image/gif' || file.name.toLowerCase().endsWith('.gif');
+          if (isGif && boostTier < 2) {
+            toast.error(t('Banner animasi (GIF) membutuhkan Colony Boost Level 2.'));
+            e.target.value = '';
+            return;
+          }
           const reader = new FileReader();
           reader.onload = (event) => {
             const res = event.target?.result as string;
@@ -140,6 +147,13 @@ export function BoostTab({
           if (!file) return;
           if (file.size > 10 * 1024 * 1024) {
             toast.error(t('Ukuran file maksimal 10 MB.'));
+            return;
+          }
+          const isGif =
+            file.type === 'image/gif' || file.name.toLowerCase().endsWith('.gif');
+          if (isGif && boostTier < 2) {
+            toast.error(t('Banner animasi (GIF) membutuhkan Colony Boost Level 2.'));
+            e.target.value = '';
             return;
           }
           const reader = new FileReader();
@@ -239,8 +253,13 @@ export function BoostTab({
 
             {/* Right Anticeil Colony Sidebar Preview */}
             <div className="flex-1 bg-sidebar flex flex-col min-w-0">
-              {/* Colony Header (Banner only at LVL 2+, otherwise compact bar like real sidebar) */}
-              {serverBannerUrl && boostTier >= 2 ? (
+              {/* Colony Header (Static at LVL 1+, GIF at LVL 2+) */}
+              {serverBannerUrl &&
+              boostTier >=
+                (serverBannerUrl.toLowerCase().startsWith('data:image/gif') ||
+                serverBannerUrl.toLowerCase().split('?')[0].endsWith('.gif')
+                  ? 2
+                  : 1) ? (
                 <div
                   className="h-24 p-2.5 relative flex items-start justify-between bg-cover bg-center border-b border-sidebar-border"
                   style={{ backgroundImage: `url(${serverBannerUrl})` }}
@@ -425,16 +444,19 @@ export function BoostTab({
 
       <div className="border-b border-border/50 my-6" />
 
-      {/* SECTION 3: COLONY BANNER BACKGROUND (LVL 2) */}
+      {/* SECTION 3: COLONY BANNER BACKGROUND (Static LVL 1, GIF LVL 2) */}
       <div className="flex flex-col lg:flex-row gap-8 items-start justify-between">
         <div className="flex-1 space-y-3 max-w-md">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <h3 className="text-sm font-bold text-foreground">
               {t('Colony Banner Background')}
             </h3>
             <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-400 border border-purple-500/40">
               <Gem className="w-3 h-3" />
-              LVL 2
+              LVL 1
+            </span>
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+              GIF: LVL 2
             </span>
           </div>
 
@@ -458,7 +480,7 @@ export function BoostTab({
           </p>
 
           <div className="pt-2">
-            {boostTier >= 2 ? (
+            {boostTier >= 1 ? (
               <Button
                 type="button"
                 onClick={() => serverBannerInputRef.current?.click()}
@@ -484,10 +506,10 @@ export function BoostTab({
         <div className="w-full sm:w-[320px] shrink-0">
           <div
             onClick={() => {
-              if (boostTier >= 2) {
+              if (boostTier >= 1) {
                 serverBannerInputRef.current?.click();
               } else {
-                toast.info(t('Fitur ini membutuhkan Colony Boost Level 2.'));
+                toast.info(t('Fitur ini membutuhkan Colony Boost Level 1 (GIF: Level 2).'));
               }
             }}
             className={cn(
