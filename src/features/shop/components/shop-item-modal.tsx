@@ -68,7 +68,14 @@ export function ShopItemModal({
       className="sm:max-w-md"
     >
       {/* Header Preview Banner with Real Animated Cosmetic in Action */}
-      <div className="relative h-36 sm:h-44 bg-muted/30 flex items-center justify-center p-4 sm:p-6 border-b border-border/60 overflow-hidden shrink-0">
+      <div
+        className={cn(
+          'relative bg-muted/30 flex items-center justify-center p-4 sm:p-5 border-b border-border/60 overflow-hidden shrink-0',
+          item.category === 'profile_effect' || item.category === 'profile_frame'
+            ? 'h-56 sm:h-60'
+            : 'h-36 sm:h-44',
+        )}
+      >
         {item.category === 'avatar_decoration' ? (
           <AnticeilAvatarMannequin
             size="xl"
@@ -110,50 +117,152 @@ export function ShopItemModal({
               <div className="w-28 sm:w-36 h-4 sm:h-4.5 rounded-full bg-white/20 backdrop-blur-md z-10" />
             )}
           </div>
-        ) : item.category === 'profile_effect' ? (
-          <div className="relative w-full max-w-[280px] sm:max-w-[300px] h-36 rounded-2xl bg-[#1e1f22] border border-border/80 overflow-hidden shadow-2xl z-10 select-none">
-            {/* Top Banner area */}
-            <div className="h-12 bg-[#111214] border-b border-white/5 relative" />
+        ) : item.category === 'profile_effect' || item.category === 'profile_frame' ? (
+          (() => {
+            const isEffect = item.category === 'profile_effect';
+            const mediaSrc = item.gifUrl || item.previewIcon;
+            const frameClass =
+              item.category === 'profile_frame'
+                ? item.id === 'teal_ring'
+                  ? 'border-2 border-cyan-400/90 shadow-[0_0_24px_rgba(34,211,238,0.4)]'
+                  : item.id === 'gold_bee'
+                  ? 'border-2 border-amber-400/90 shadow-[0_0_24px_rgba(251,191,36,0.35)]'
+                  : item.id === 'cyber_matrix'
+                  ? 'border-2 border-emerald-400/90 shadow-[0_0_24px_rgba(52,211,153,0.35)]'
+                  : item.id === 'sakura_blossom'
+                  ? 'border-2 border-pink-400/90 shadow-[0_0_24px_rgba(244,114,182,0.35)]'
+                  : 'border-2 border-primary/80 shadow-[0_0_20px_rgba(59,130,246,0.3)]'
+                : 'border border-border/80 shadow-2xl';
+            const effectBg = isEffect
+              ? item.id === 'teal_sparkles'
+                ? 'bg-gradient-to-b from-cyan-500/25 via-teal-500/15 to-indigo-900/35'
+                : item.id === 'fireflies'
+                ? 'bg-gradient-to-b from-amber-500/25 via-yellow-500/15 to-orange-950/35'
+                : item.id === 'aurora_glow'
+                ? 'bg-gradient-to-b from-purple-500/25 via-pink-500/20 to-emerald-900/35'
+                : ''
+              : '';
+            const resolvedAvatar = currentUser?.avatar || currentUser?.imageUrl;
+            const resolvedName = currentUser?.name || 'Anticeil Official';
+            const resolvedHandle =
+              currentUser?.username ||
+              (currentUser?.email ? currentUser.email.split('@')[0] : 'anticeilofficial');
 
-            {/* Body area */}
-            <div className="p-3 pt-0 relative">
-              {/* Left Avatar Overlapping Banner */}
-              <div className="relative -mt-5 size-11 sm:size-12 rounded-full bg-[#2b2d31] border-[3px] border-[#1e1f22] flex items-center justify-center shrink-0 z-10 shadow-lg">
-                {currentUser?.avatar ? (
-                  <img src={currentUser.avatar} alt="User Avatar" className="size-full rounded-full object-cover" />
-                ) : (
-                  <div className="size-5 text-muted-foreground/60 flex items-center justify-center pointer-events-none">
-                    <AnticeilLogo className="size-full fill-current" />
+            return (
+              <div
+                className={cn(
+                  'relative w-full max-w-[290px] sm:max-w-[310px] rounded-2xl bg-[#18191c] overflow-hidden z-10 select-none',
+                  frameClass,
+                )}
+              >
+                {/* Top Banner (Matching Real Anticeil Profile Card: Name Left + Avatar Right) */}
+                <div className="h-16 relative bg-gradient-to-r from-[#4b3f39] via-[#342d2b] to-[#1f232b] border-b border-white/10">
+                  {currentUser?.bannerUrl && (
+                    <img
+                      src={currentUser.bannerUrl}
+                      alt="Profile Banner"
+                      className="absolute inset-0 size-full object-cover"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+
+                  {/* Name & Username (Bottom-Left of Banner) */}
+                  <div className="absolute bottom-2 left-3 right-16 min-w-0 z-10">
+                    <div className="text-xs font-bold text-white drop-shadow truncate">
+                      {resolvedName}
+                    </div>
+                    <div className="text-[10px] text-white/75 truncate">
+                      @{resolvedHandle}
+                    </div>
+                  </div>
+
+                  {/* Circle Avatar (Bottom-Right Overlapping Banner) */}
+                  <div className="absolute -bottom-4 right-3 size-12 rounded-full bg-[#2b2d31] border-[3px] border-[#18191c] flex items-center justify-center shrink-0 z-10 shadow-lg">
+                    {resolvedAvatar ? (
+                      <img
+                        src={resolvedAvatar}
+                        alt={resolvedName}
+                        className="size-full rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="size-6 text-muted-foreground/70 flex items-center justify-center">
+                        <AnticeilLogo className="size-full fill-current" />
+                      </div>
+                    )}
+                    <div className="absolute bottom-0 right-0 size-3 rounded-full bg-[#23a55a] border-2 border-[#18191c]" />
+                  </div>
+                </div>
+
+                {/* Card Body below banner */}
+                <div className="px-3 pt-2.5 pb-3 space-y-2 relative">
+                  {/* Badges row */}
+                  <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/[0.04] border border-white/10">
+                    <span className="size-2.5 rounded-xs bg-amber-400/80" />
+                    <span className="size-2.5 rounded-xs bg-emerald-400/80" />
+                    <span className="size-2.5 rounded-xs bg-primary/80" />
+                  </div>
+
+                  {/* Status Thought Pill */}
+                  <div className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10 text-[10px] text-white/75 truncate">
+                    {currentUser?.customStatus || t('Sedang online di Anticeil')}
+                  </div>
+
+                  {/* Tentang Saya preview */}
+                  <div className="space-y-1 pt-0.5">
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-white/45">
+                      {t('TENTANG SAYA')}
+                    </div>
+                    <div className="text-[10px] text-white/65 truncate">
+                      {currentUser?.bio || t('Pratinjau tampilan kartu profil Anda')}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Full-card Profile Effect Ambient / Media Overlay */}
+                {isEffect && (
+                  <div className={cn('absolute inset-0 pointer-events-none z-20', effectBg)}>
+                    {!mediaSrc && item.id === 'teal_sparkles' && (
+                      <>
+                        <span className="absolute top-3 left-5 size-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_#22d3ee] animate-pulse" />
+                        <span className="absolute top-10 right-16 size-2 rounded-full bg-teal-300 shadow-[0_0_10px_#5eead4] animate-ping" />
+                        <span className="absolute top-1/2 left-1/3 size-1.5 rounded-full bg-cyan-200 shadow-[0_0_8px_#67e8f9] animate-pulse" />
+                        <span className="absolute bottom-8 left-10 size-1.5 rounded-full bg-teal-300 shadow-[0_0_8px_#2dd4bf] animate-pulse" />
+                        <span className="absolute bottom-4 right-8 size-2 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee] animate-pulse" />
+                      </>
+                    )}
+                    {!mediaSrc && item.id === 'fireflies' && (
+                      <>
+                        <span className="absolute top-4 left-8 size-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d] animate-pulse" />
+                        <span className="absolute top-12 right-12 size-1.5 rounded-full bg-yellow-300 shadow-[0_0_8px_#fde047] animate-ping" />
+                        <span className="absolute top-1/2 left-1/2 size-2 rounded-full bg-amber-200 shadow-[0_0_10px_#fbbf24] animate-pulse" />
+                        <span className="absolute bottom-7 left-12 size-1.5 rounded-full bg-yellow-400 shadow-[0_0_8px_#facc15] animate-pulse" />
+                        <span className="absolute bottom-3 right-10 size-2 rounded-full bg-amber-300 shadow-[0_0_10px_#f59e0b] animate-pulse" />
+                      </>
+                    )}
+                    {!mediaSrc && item.id === 'aurora_glow' && (
+                      <div className="absolute inset-0 bg-gradient-to-tr from-emerald-500/20 via-purple-500/25 to-fuchsia-500/25 animate-pulse" />
+                    )}
+                    {mediaSrc && (
+                      <img
+                        src={mediaSrc}
+                        alt={item.name}
+                        className="absolute inset-0 size-full object-cover mix-blend-screen drop-shadow-[0_0_16px_rgba(0,0,0,0.8)] animate-in fade-in duration-300"
+                      />
+                    )}
                   </div>
                 )}
-                <div className="absolute bottom-0 right-0 size-2.5 rounded-full bg-[#23a55a] border-2 border-[#1e1f22]" />
+
+                {/* Custom Frame Media Overlay */}
+                {item.category === 'profile_frame' && mediaSrc && (
+                  <img
+                    src={mediaSrc}
+                    alt={item.name}
+                    className="absolute inset-0 size-full object-cover pointer-events-none z-20"
+                  />
+                )}
               </div>
-
-              {/* Profile Name & lines */}
-              {currentUser?.name ? (
-                <div className="mt-1 space-y-0.5">
-                  <div className="text-xs font-bold text-white drop-shadow-md truncate">
-                    {currentUser.name}
-                  </div>
-                  <p className="text-[10px] text-white/60 truncate">@{currentUser.username || 'user'}</p>
-                </div>
-              ) : (
-                <div className="mt-1.5 space-y-1">
-                  <div className="w-24 sm:w-28 h-2.5 rounded-full bg-white/20" />
-                  <div className="w-16 h-2 rounded-full bg-white/10" />
-                </div>
-              )}
-            </div>
-
-            {/* Overlaid Profile Effect */}
-            {(item.gifUrl || item.previewIcon) && (
-              <img
-                src={item.gifUrl || item.previewIcon}
-                alt={item.name}
-                className="absolute inset-0 size-full object-cover pointer-events-none select-none z-20 mix-blend-screen drop-shadow-[0_0_16px_rgba(0,0,0,0.8)] animate-in fade-in duration-300"
-              />
-            )}
-          </div>
+            );
+          })()
         ) : (
           <div className="absolute inset-0 size-full overflow-hidden">
             {(item.gifUrl || item.previewIcon) && (
