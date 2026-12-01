@@ -134,6 +134,7 @@ export function CreateChatListDialog({
                       name={item.name}
                       imageUrl={item.avatar || undefined}
                       size={30}
+                      variant="squircle"
                     />
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-semibold truncate">{item.name}</div>
