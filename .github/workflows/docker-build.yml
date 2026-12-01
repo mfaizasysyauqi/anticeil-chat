@@ -60,6 +60,19 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Build and push API Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile.api
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/anticeil-chat-api:${{ steps.env-config.outputs.DOCKER_TAG }}
+            ghcr.io/${{ github.repository_owner }}/anticeil-chat-api:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
       - name: Deploy to Oracle VM via SSH
         uses: appleboy/ssh-action@v1
         with:
@@ -71,6 +84,33 @@ jobs:
             cd ${{ secrets.DEPLOY_DIR }}
             echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
             docker pull ghcr.io/${{ github.repository_owner }}/anticeil-chat:$TAG_NAME
+            docker pull ghcr.io/${{ github.repository_owner }}/anticeil-chat-api:$TAG_NAME || true
+
+            touch .env.chat-api
+            upsert_chat_env() {
+              local k="$1" v="$2"
+              [ -z "$v" ] && return 0
+              grep -v "^${k}=" .env.chat-api > .env.chat-api.tmp || true
+              printf '%s=%s\n' "$k" "$v" >> .env.chat-api.tmp
+              mv .env.chat-api.tmp .env.chat-api
+            }
+            upsert_chat_env "MAYAR_API_KEY" '${{ secrets.MAYAR_API_KEY }}'
+            MAYAR_URL_VAL='${{ secrets.MAYAR_BASE_URL }}'
+            upsert_chat_env "MAYAR_BASE_URL" "${MAYAR_URL_VAL:-https://api.mayar.id/hl/v1}"
+            upsert_chat_env "MAYAR_WEBHOOK_TOKEN" '${{ secrets.MAYAR_WEBHOOK_TOKEN }}'
+            upsert_chat_env "LIVEKIT_URL" '${{ secrets.LIVEKIT_URL }}'
+            upsert_chat_env "LIVEKIT_API_KEY" '${{ secrets.LIVEKIT_API_KEY }}'
+            upsert_chat_env "LIVEKIT_API_SECRET" '${{ secrets.LIVEKIT_API_SECRET }}'
+            upsert_chat_env "GITHUB_CLIENT_ID" '${{ secrets.GH_OAUTH_CLIENT_ID }}'
+            upsert_chat_env "GITHUB_CLIENT_SECRET" '${{ secrets.GH_OAUTH_CLIENT_SECRET }}'
+
+            if [ "$TAG_NAME" = "latest" ]; then
+              NET=$(docker inspect postgres --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}' 2>/dev/null || docker inspect activepieces-app --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}' 2>/dev/null || echo "activepieces")
+              docker stop anticeil-chat-api 2>/dev/null || true
+              docker rm anticeil-chat-api 2>/dev/null || true
+              docker run -d --name anticeil-chat-api --network "$NET" -p 3007:3007 --restart unless-stopped --env-file .env --env-file .env.chat-api ghcr.io/${{ github.repository_owner }}/anticeil-chat-api:latest || true
+            fi
+
             if [ "$TAG_NAME" = "dev" ]; then
               docker stop anticeil_chat_dev 2>/dev/null || true
               docker rm anticeil_chat_dev 2>/dev/null || true

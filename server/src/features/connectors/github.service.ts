@@ -1,0 +1,130 @@
+import { env } from '../../config/env';
+
+export async function exchangeGitHubOAuthCode(code: string) {
+  const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      client_id: env.github.clientId(),
+      client_secret: env.github.clientSecret(),
+      code,
+      redirect_uri: env.github.callbackUrl(),
+    }),
+  });
+  const tokenJson = (await tokenRes.json()) as any;
+  const accessToken = tokenJson?.access_token as string | undefined;
+  if (!accessToken) {
+    throw new Error(tokenJson?.error_description || 'Gagal memperoleh access token GitHub');
+  }
+
+  const userRes = await fetch('https://api.github.com/user', {
+    headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/vnd.github+json' },
+  });
+  const ghUser = (await userRes.json()) as any;
+
+  return {
+    accessToken,
+    login: ghUser?.login as string,
+    name: (ghUser?.name || ghUser?.login) as string,
+    avatarUrl: ghUser?.avatar_url as string | undefined,
+  };
+}
+
+export async function runGitHubMcpAction(
+  accessToken: string,
+  params: {
+    action?: string;
+    owner?: string;
+    repo?: string;
+    path?: string;
+    query?: string;
+    title?: string;
+    body?: string;
+  }
+) {
+  const action = params.action || 'list_repos';
+  const headers = {
+    Authorization: `Bearer ${accessToken}`,
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+
+  if (action === 'list_repos') {
+    const r = await fetch('https://api.github.com/user/repos?sort=updated&per_page=15', { headers });
+    const list = (await r.json()) as any[];
+    return (Array.isArray(list) ? list : []).map((it) => ({
+      fullName: it.full_name,
+      private: it.private,
+      description: it.description,
+      url: it.html_url,
+      defaultBranch: it.default_branch,
+    }));
+  }
+
+  if (action === 'search_code') {
+    const q = params.owner && params.repo ? `${params.query || ''} repo:${params.owner}/${params.repo}` : String(params.query || '');
+    const r = await fetch(`https://api.github.com/search/code?q=${encodeURIComponent(q)}&per_page=10`, { headers });
+    const d = (await r.json()) as any;
+    return (d?.items || []).map((i: any) => ({
+      name: i.name,
+      path: i.path,
+      repo: i.repository?.full_name,
+      url: i.html_url,
+    }));
+  }
+
+  if (!params.owner || !params.repo) {
+    throw Object.assign(new Error('Parameter owner dan repo wajib diisi.'), { statusCode: 400 });
+  }
+
+  if (action === 'get_file_contents') {
+    const r = await fetch(
+      `https://api.github.com/repos/${params.owner}/${params.repo}/contents/${params.path || ''}`,
+      { headers }
+    );
+    const d = (await r.json()) as any;
+    const decoded =
+      d?.content && d?.encoding === 'base64' ? Buffer.from(d.content, 'base64').toString('utf8') : undefined;
+    return { name: d?.name, path: d?.path, content: decoded ?? d };
+  }
+
+  if (action === 'list_issues') {
+    const r = await fetch(
+      `https://api.github.com/repos/${params.owner}/${params.repo}/issues?state=open&per_page=15`,
+      { headers }
+    );
+    const list = (await r.json()) as any[];
+    return (Array.isArray(list) ? list : []).map((i) => ({
+      number: i.number,
+      title: i.title,
+      state: i.state,
+      url: i.html_url,
+    }));
+  }
+
+  if (action === 'create_issue') {
+    const r = await fetch(`https://api.github.com/repos/${params.owner}/${params.repo}/issues`, {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: params.title || 'New Issue', body: params.body || '' }),
+    });
+    const d = (await r.json()) as any;
+    return { number: d?.number, title: d?.title, url: d?.html_url };
+  }
+
+  if (action === 'list_pull_requests') {
+    const r = await fetch(
+      `https://api.github.com/repos/${params.owner}/${params.repo}/pulls?state=open&per_page=15`,
+      { headers }
+    );
+    const list = (await r.json()) as any[];
+    return (Array.isArray(list) ? list : []).map((p) => ({
+      number: p.number,
+      title: p.title,
+      state: p.state,
+      url: p.html_url,
+    }));
+  }
+
+  throw Object.assign(new Error(`Action MCP GitHub tidak dikenal: ${action}`), { statusCode: 400 });
+}
