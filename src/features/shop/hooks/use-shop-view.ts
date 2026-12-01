@@ -343,7 +343,7 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
     let list = [...items];
 
     if (activeTab === 'dew') {
-      list = list.filter((i) => (i.priceDew ?? i.priceOrbs ?? 0) > 0);
+      list = list.filter((i) => i.allowDew !== false && (i.priceDew ?? i.priceOrbs ?? 0) > 0);
     } else if (activeTab === 'featured') {
       list = list.filter((i) => i.featured);
     } else if (activeTab === 'app_shops' && selectedApp) {
@@ -367,7 +367,7 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
       list = list.filter((i) => selectedTypes.includes(i.category));
     }
     if (showOnlyDew) {
-      list = list.filter((i) => (i.priceDew ?? i.priceOrbs ?? 0) > 0);
+      list = list.filter((i) => i.allowDew !== false && (i.priceDew ?? i.priceOrbs ?? 0) > 0);
     }
     if (showOnlyFeatured) {
       list = list.filter((i) => Boolean(i.featured));
