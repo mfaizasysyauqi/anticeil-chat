@@ -100,9 +100,9 @@ export function isShopGifItem(item: Partial<ShopItem> | null | undefined): boole
   if (!item) return false;
   const asset = (item.gifUrl || (item as any).bannerUrl || item.previewIcon || '').trim().toLowerCase();
   if (!asset) return false;
-  if (asset.startsWith('data:image/gif')) return true;
+  if (asset.startsWith('data:image/gif') || asset.startsWith('data:image/svg+xml')) return true;
   const clean = asset.split('?')[0].split('#')[0];
-  return clean.endsWith('.gif');
+  return clean.endsWith('.gif') || clean.endsWith('.svg');
 }
 
 export const shopApi = {

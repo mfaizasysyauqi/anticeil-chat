@@ -210,8 +210,11 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
   const handleProductFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.type !== 'image/gif' && !file.name.toLowerCase().endsWith('.gif')) {
-      toast.error(t('Hanya file animasi GIF (.gif) yang diperbolehkan untuk item Shop'));
+    const lowerName = file.name.toLowerCase();
+    const isGif = file.type === 'image/gif' || lowerName.endsWith('.gif');
+    const isSvg = file.type === 'image/svg+xml' || lowerName.endsWith('.svg');
+    if (!isGif && !isSvg) {
+      toast.error(t('Hanya file animasi GIF (.gif) atau SVG (.svg) yang diperbolehkan untuk item Shop'));
       e.target.value = '';
       return;
     }
@@ -587,7 +590,7 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
       return;
     }
     if (!productImageFile && !productImagePreview.trim()) {
-      toast.error(t('Silakan unggah file animasi GIF atau gambar produk'));
+      toast.error(t('Silakan unggah file animasi GIF atau SVG produk'));
       return;
     }
 

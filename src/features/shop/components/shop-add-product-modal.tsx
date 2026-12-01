@@ -187,21 +187,21 @@ export function ShopAddProductModal({
           <div>
             <label className="text-xs font-semibold text-foreground block mb-1.5">
               {newProductForm.category === 'avatar_decoration'
-                ? t('File Animasi Bingkai / Avatar Decoration (GIF)')
+                ? t('File Animasi Bingkai / Avatar Decoration (GIF / SVG)')
                 : newProductForm.category === 'nameplate'
-                ? t('File Animasi Nameplate / Strip Profil (GIF)')
+                ? t('File Animasi Nameplate / Strip Profil (GIF / SVG)')
                 : newProductForm.category === 'profile_effect'
-                ? t('File Animasi Efek Profil / Profile Effect (GIF)')
+                ? t('File Animasi Efek Profil / Profile Effect (GIF / SVG)')
                 : newProductForm.category === 'profile_banner'
-                ? t('File Animasi Animated Banner (GIF)')
+                ? t('File Animasi Animated Banner (GIF / SVG)')
                 : newProductForm.category === 'animated_avatar'
-                ? t('File Animasi Avatar (GIF)')
-                : t('File Animasi GIF (Upload ke Cloudflare R2)')}
+                ? t('File Animasi Avatar (GIF / SVG)')
+                : t('File Animasi GIF / SVG (Upload ke Cloudflare R2)')}
             </label>
             <input
               ref={productFileInputRef}
               type="file"
-              accept="image/gif,.gif"
+              accept="image/gif,.gif,image/svg+xml,.svg"
               onChange={onProductFileChange}
               className="hidden"
             />
@@ -276,7 +276,7 @@ export function ShopAddProductModal({
                     className="h-7 text-xs gap-1.5 border-dashed border-primary/50 text-primary hover:bg-primary/10 cursor-pointer"
                   >
                     <UploadCloud className="w-3.5 h-3.5" />
-                    <span>{t('Pilih File Dekorasi (GIF)')}</span>
+                    <span>{t('Pilih File Dekorasi (GIF / SVG)')}</span>
                   </Button>
                 )}
               </div>
@@ -358,7 +358,7 @@ export function ShopAddProductModal({
                     className="h-7 text-xs gap-1.5 border-dashed border-primary/50 text-primary hover:bg-primary/10 cursor-pointer"
                   >
                     <UploadCloud className="w-3.5 h-3.5" />
-                    <span>{t('Pilih File Nameplate (GIF)')}</span>
+                    <span>{t('Pilih File Nameplate (GIF / SVG)')}</span>
                   </Button>
                 )}
               </div>
@@ -452,7 +452,7 @@ export function ShopAddProductModal({
                     className="h-7 text-xs gap-1.5 border-dashed border-primary/50 text-primary hover:bg-primary/10 cursor-pointer"
                   >
                     <UploadCloud className="w-3.5 h-3.5" />
-                    <span>{t('Pilih File Efek Profil (GIF)')}</span>
+                    <span>{t('Pilih File Efek Profil (GIF / SVG)')}</span>
                   </Button>
                 )}
               </div>
@@ -507,10 +507,10 @@ export function ShopAddProductModal({
                 </div>
                 <div className="text-center">
                   <p className="text-xs font-medium text-foreground">
-                    {t('Klik untuk upload file animasi GIF atau gambar')}
+                    {t('Klik untuk upload file animasi GIF atau SVG')}
                   </p>
                   <p className="text-[10px] text-muted-foreground">
-                    {t('Format GIF (transparan / loop), PNG, WebP. Pratinjau lokal sebelum disimpan ke Cloudflare R2.')}
+                    {t('Format GIF / SVG (transparan / animasi). Pratinjau lokal sebelum disimpan ke Cloudflare R2.')}
                   </p>
                 </div>
               </button>
