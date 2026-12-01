@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import { Socket } from 'socket.io-client';
-import { Room, RoomEvent, Track, type RemoteParticipant } from 'livekit-client';
+import { type Room } from 'livekit-client';
 import { Bot } from 'lucide-react';
 import { toast } from 'sonner';
-import { api } from '@/lib/api';
+import { useTranslation } from '@/core/i18n';
+import { connectLivekitRoom } from '../services/livekit-room';
 import { useCallMediaToggles } from './use-call-media-toggles';
 import { useCallActivitySync } from './use-call-activity-sync';
 import { DISCORD_APPS, DiscordAppDefinition } from '../data/voice-activities';
@@ -48,6 +49,7 @@ export function useCallWebRTC({
   onToggleActivity,
   onActivityChange,
 }: UseCallWebRTCOptions) {
+  const { t } = useTranslation();
   // Local Media states
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
   const [screenStream, setScreenStream] = useState<MediaStream | null>(null);
@@ -346,65 +348,6 @@ export function useCallWebRTC({
     let activeLivekitRoom: Room | null = null;
     let cleanupMesh: (() => void) | null = null;
 
-    const syncLivekitParticipants = (room: Room) => {
-      const mapped: CallParticipant[] = [];
-      room.remoteParticipants.forEach((rp: RemoteParticipant) => {
-        let meta: any = {};
-        try {
-          if (rp.metadata) meta = JSON.parse(rp.metadata);
-        } catch {}
-
-        const tracks: MediaStreamTrack[] = [];
-        let hasVideo = false;
-        let hasAudio = false;
-        let isScreenSharing = false;
-
-        rp.trackPublications.forEach((pub) => {
-          if (pub.track?.mediaStreamTrack) {
-            tracks.push(pub.track.mediaStreamTrack);
-          }
-          if (pub.kind === Track.Kind.Video && !pub.isMuted && pub.isSubscribed) {
-            if (pub.source === Track.Source.ScreenShare) {
-              isScreenSharing = true;
-            } else {
-              hasVideo = true;
-            }
-          }
-          if (pub.kind === Track.Kind.Audio && !pub.isMuted && pub.isSubscribed) {
-            hasAudio = true;
-          }
-        });
-
-        mapped.push({
-          socketId: rp.sid || rp.identity,
-          userId: meta.userId || rp.identity,
-          userName: rp.name || meta.userName || rp.identity,
-          userAvatar: meta.userAvatar,
-          stream: tracks.length > 0 ? new MediaStream(tracks) : undefined,
-          hasVideo,
-          hasAudio,
-          isScreenSharing,
-          isSpeaking: rp.isSpeaking,
-        });
-      });
-      setParticipants(mapped);
-    };
-
-    const syncLivekitLocalStreams = (room: Room) => {
-      const localTracks: MediaStreamTrack[] = [];
-      let screenTrack: MediaStreamTrack | null = null;
-      room.localParticipant.trackPublications.forEach((pub) => {
-        if (!pub.track?.mediaStreamTrack) return;
-        if (pub.source === Track.Source.ScreenShare) {
-          screenTrack = pub.track.mediaStreamTrack;
-        } else {
-          localTracks.push(pub.track.mediaStreamTrack);
-        }
-      });
-      setLocalStream(localTracks.length > 0 ? new MediaStream(localTracks) : null);
-      setScreenStream(screenTrack ? new MediaStream([screenTrack]) : null);
-    };
-
     const startMeshMode = () => {
       if (!socket) return;
 
@@ -675,78 +618,34 @@ export function useCallWebRTC({
 
       if (shouldUseSfu) {
         try {
-          const lk = await api.post<{ configured: boolean; url: string; token: string }>(
-            `/v1/colony/channels/${encodeURIComponent(channel.id)}/livekit-token`,
-            {
-              userId: currentUserId,
-              userName: currentUserName,
-              userAvatar: currentUser?.imageUrl,
-              channelType: channel.type,
-            },
-          );
+          const room = await connectLivekitRoom({
+            channelId: channel.id,
+            channelType: channel.type,
+            userId: currentUserId,
+            userName: currentUserName,
+            userAvatar: currentUser?.imageUrl,
+            isMuted,
+            isCancelled: () => cancelled,
+            onParticipantsChange: setParticipants,
+            onLocalStreamChange: setLocalStream,
+            onScreenStreamChange: setScreenStream,
+            onSpeakingChange: setIsSpeakingLocal,
+            onPeerJoined: (name) => toast.info(t('{{name}} bergabung dalam panggilan.', { name })),
+            onPeerLeft: (name) => toast.info(t('{{name}} keluar dari panggilan.', { name })),
+            onMicPermissionFallback: () => toast.warning(t('Izin mikrofon belum aktif. Anda bergabung sebagai pendengar.')),
+          });
 
-          if (cancelled) return;
-
-          if (lk?.configured && lk.url && lk.token) {
-            const room = new Room({
-              adaptiveStream: true,
-              dynacast: true,
-            });
+          if (room) {
             activeLivekitRoom = room;
             livekitRoomRef.current = room;
-
-            const refresh = () => {
-              if (!cancelled) {
-                syncLivekitParticipants(room);
-                syncLivekitLocalStreams(room);
-              }
-            };
-
-            room
-              .on(RoomEvent.ParticipantConnected, (rp) => {
-                refresh();
-                toast.info(`${rp.name || rp.identity} bergabung dalam panggilan.`);
-              })
-              .on(RoomEvent.ParticipantDisconnected, (rp) => {
-                refresh();
-                toast.info(`${rp.name || rp.identity} keluar dari panggilan.`);
-              })
-              .on(RoomEvent.TrackSubscribed, refresh)
-              .on(RoomEvent.TrackUnsubscribed, refresh)
-              .on(RoomEvent.TrackMuted, refresh)
-              .on(RoomEvent.TrackUnmuted, refresh)
-              .on(RoomEvent.LocalTrackPublished, refresh)
-              .on(RoomEvent.LocalTrackUnpublished, refresh)
-              .on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
-                if (cancelled) return;
-                setIsSpeakingLocal(speakers.some((s) => s.sid === room.localParticipant.sid));
-                refresh();
-              });
-
-            await room.connect(lk.url, lk.token);
-            if (cancelled) {
-              await room.disconnect();
-              return;
-            }
-
-            if (channel.type === 'voice') {
-              try {
-                await room.localParticipant.setMicrophoneEnabled(!isMuted);
-              } catch {
-                toast.warning('Izin mikrofon belum aktif. Anda bergabung sebagai pendengar.');
-              }
-            }
-            if (socket) {
-              socket.emit('COMMUNITY_CALL_JOIN', {
-                channelId: channel.id,
-                user: { id: currentUserId, name: currentUserName, avatar: currentUser?.imageUrl },
-                hasVideo: false,
-                hasAudio: !isMuted,
-                isScreenSharing: false,
-                isSfu: true,
-              });
-            }
-            refresh();
+            socket?.emit('COMMUNITY_CALL_JOIN', {
+              channelId: channel.id,
+              user: { id: currentUserId, name: currentUserName, avatar: currentUser?.imageUrl },
+              hasVideo: false,
+              hasAudio: !isMuted,
+              isScreenSharing: false,
+              isSfu: true,
+            });
             return;
           }
         } catch (err) {
@@ -805,7 +704,7 @@ export function useCallWebRTC({
         await room.localParticipant.setMicrophoneEnabled(!next);
         setIsMuted(next);
       } catch {
-        toast.error('Gagal mengubah status mikrofon. Pastikan izin mikrofon aktif.');
+        toast.error(t('Gagal mengubah status mikrofon. Pastikan izin mikrofon aktif.'));
       }
       return;
     }
@@ -820,7 +719,7 @@ export function useCallWebRTC({
         await room.localParticipant.setCameraEnabled(!next);
         setIsVideoOff(next);
       } catch {
-        toast.error('Tidak dapat mengakses kamera. Pastikan izin kamera aktif.');
+        toast.error(t('Tidak dapat mengakses kamera. Pastikan izin kamera aktif.'));
       }
       return;
     }
@@ -835,7 +734,7 @@ export function useCallWebRTC({
         await room.localParticipant.setScreenShareEnabled(next);
         setIsScreenSharing(next);
       } catch {
-        toast.error('Berbagi layar dibatalkan atau izin tidak diberikan.');
+        toast.error(t('Berbagi layar dibatalkan atau izin tidak diberikan.'));
       }
       return;
     }

@@ -63,12 +63,8 @@ export type ColonyChannel = {
   bitrate?: number; // bitrate in bps (e.g. 64000, 96000, 128000, 256000, 384000)
 };
 
-export const COLONY_LIMITS = {
-  MAX_CHANNELS: 500,
-  MAX_ROLES: 250,
-  MAX_VOICE_USERS: 25,
-  MAX_STAGE_LISTENERS: 100,
-} as const;
+import { COLONY_LIMITS } from '@/core/constants/layout';
+export { COLONY_LIMITS };
 
 export function resolveChannelType(channel?: Partial<ColonyChannel> | null): ColonyChannelType {
   if (!channel) return 'text';

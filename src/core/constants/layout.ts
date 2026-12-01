@@ -45,3 +45,13 @@ export function getDeviceMode(width: number): DeviceMode {
   if (width < BREAKPOINTS.TABLET) return 'tablet';
   return 'desktop';
 }
+
+/**
+ * Colony Capacity & WebRTC / SFU Limits
+ */
+export const COLONY_LIMITS = {
+  MAX_CHANNELS: 500,
+  MAX_ROLES: 250,
+  MAX_VOICE_USERS: 25,
+  MAX_STAGE_LISTENERS: 100,
+} as const;
