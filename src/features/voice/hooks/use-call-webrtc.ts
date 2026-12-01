@@ -730,7 +730,21 @@ export function useCallWebRTC({
             }
 
             if (channel.type === 'voice') {
-              await room.localParticipant.setMicrophoneEnabled(!isMuted);
+              try {
+                await room.localParticipant.setMicrophoneEnabled(!isMuted);
+              } catch {
+                toast.warning('Izin mikrofon belum aktif. Anda bergabung sebagai pendengar.');
+              }
+            }
+            if (socket) {
+              socket.emit('COMMUNITY_CALL_JOIN', {
+                channelId: channel.id,
+                user: { id: currentUserId, name: currentUserName, avatar: currentUser?.imageUrl },
+                hasVideo: false,
+                hasAudio: !isMuted,
+                isScreenSharing: false,
+                isSfu: true,
+              });
             }
             refresh();
             return;
@@ -750,6 +764,7 @@ export function useCallWebRTC({
     return () => {
       cancelled = true;
       if (activeLivekitRoom) {
+        socket?.emit('COMMUNITY_CALL_LEAVE', { channelId: channel.id });
         void activeLivekitRoom.disconnect();
         livekitRoomRef.current = null;
       }
@@ -786,8 +801,12 @@ export function useCallWebRTC({
     const room = livekitRoomRef.current;
     if (room) {
       const next = !isMuted;
-      await room.localParticipant.setMicrophoneEnabled(!next);
-      setIsMuted(next);
+      try {
+        await room.localParticipant.setMicrophoneEnabled(!next);
+        setIsMuted(next);
+      } catch {
+        toast.error('Gagal mengubah status mikrofon. Pastikan izin mikrofon aktif.');
+      }
       return;
     }
     handleMeshToggleMute();
@@ -797,8 +816,12 @@ export function useCallWebRTC({
     const room = livekitRoomRef.current;
     if (room) {
       const next = !isVideoOff;
-      await room.localParticipant.setCameraEnabled(!next);
-      setIsVideoOff(next);
+      try {
+        await room.localParticipant.setCameraEnabled(!next);
+        setIsVideoOff(next);
+      } catch {
+        toast.error('Tidak dapat mengakses kamera. Pastikan izin kamera aktif.');
+      }
       return;
     }
     await handleMeshToggleVideo();
@@ -808,8 +831,12 @@ export function useCallWebRTC({
     const room = livekitRoomRef.current;
     if (room) {
       const next = !isScreenSharing;
-      await room.localParticipant.setScreenShareEnabled(next);
-      setIsScreenSharing(next);
+      try {
+        await room.localParticipant.setScreenShareEnabled(next);
+        setIsScreenSharing(next);
+      } catch {
+        toast.error('Berbagi layar dibatalkan atau izin tidak diberikan.');
+      }
       return;
     }
     await handleMeshToggleScreenShare();

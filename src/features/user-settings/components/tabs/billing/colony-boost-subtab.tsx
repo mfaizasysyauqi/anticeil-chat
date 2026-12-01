@@ -123,6 +123,33 @@ export function ColonyBoostSubtab({
   const handleBuyBoostCheckout = async (pack: (typeof BOOST_PACKS)[0], colonyId?: string) => {
     setIsPurchasingBoost(true);
     try {
+      const handledByMayar = await subscriptionsApi.runMayarCheckout(
+        { isBoost: true, count: pack.count, colonyId },
+        async () => {
+          await subscriptionsApi.purchaseBoostSlots(pack.count, colonyId);
+          if (colonyId) {
+            await coloniesApi.boostHub(colonyId);
+            setBoostedColonies((prev) => ({
+              ...prev,
+              [colonyId]: (prev[colonyId] || 0) + 1,
+            }));
+          }
+          setUserSub((prev) =>
+            prev
+              ? { ...prev, boostSlots: prev.boostSlots + (colonyId ? pack.count - 1 : pack.count) }
+              : null,
+          );
+          confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+          toast.success(t(`Pembayaran berhasil! ${pack.name} telah aktif! 🎉`));
+          setIsBuyBoostDialogOpen(false);
+        },
+        () => setIsPurchasingBoost(false),
+      );
+      if (handledByMayar) {
+        toast.info(t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengaktifkan Boost.'));
+        return;
+      }
+
       const res = await subscriptionsApi.createBoostToken(pack.count, colonyId);
       if (!res || !res.snapToken) {
         // Direct local purchase fallback

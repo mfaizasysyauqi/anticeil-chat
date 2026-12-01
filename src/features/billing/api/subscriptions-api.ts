@@ -31,6 +31,8 @@ export interface MidtransVerifyResponse {
   success: boolean;
   status: string;
   plan?: string;
+  code?: string;
+  gift?: any;
   message?: string;
 }
 
@@ -113,6 +115,58 @@ export const subscriptionsApi = {
       orderId,
       paymentId,
     });
+  },
+
+  runMayarCheckout: async (
+    payload: {
+      plan?: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
+      cycle?: 'month' | 'year';
+      isGift?: boolean;
+      giftType?: string;
+      isBoost?: boolean;
+      count?: number;
+      colonyId?: string;
+      isShop?: boolean;
+      itemId?: string;
+      itemName?: string;
+      price?: number;
+    },
+    onPaid: (verify: MidtransVerifyResponse) => Promise<void> | void,
+    onDone?: () => void
+  ): Promise<boolean> => {
+    const mayar = await subscriptionsApi.createMayarCheckout(payload);
+    if (!mayar.configured) return false;
+    if (!mayar.paymentUrl) {
+      throw new Error(mayar.error || 'Gagal membuat link pembayaran Mayar');
+    }
+
+    window.open(mayar.paymentUrl, '_blank', 'noopener,noreferrer');
+
+    let settled = false;
+    const cleanup = () => {
+      window.removeEventListener('focus', onFocus);
+      clearInterval(timer);
+      onDone?.();
+    };
+    const checkMayar = async () => {
+      if (settled) return;
+      try {
+        const verify = await subscriptionsApi.verifyMayarPayment(mayar.orderId, mayar.paymentId);
+        if (verify?.success) {
+          settled = true;
+          cleanup();
+          await onPaid(verify);
+        }
+      } catch {}
+    };
+    const onFocus = () => { void checkMayar(); };
+    window.addEventListener('focus', onFocus);
+    const timer = window.setInterval(() => { void checkMayar(); }, 5000);
+    window.setTimeout(() => {
+      if (!settled) cleanup();
+    }, 5 * 60 * 1000);
+
+    return true;
   },
 
   createMidtransToken: async (

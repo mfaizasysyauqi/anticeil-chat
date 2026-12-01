@@ -25,7 +25,7 @@ import type {
 import { DIRECTORY_APPS } from '@/features/colony-settings/components/tabs/directory-apps-data';
 import { notificationsApi } from '@/features/notifications/api/notifications-api';
 import { giftsApi } from '@/features/billing/api/gifts-api';
-import { loadMidtransSnap } from '@/features/billing/api/subscriptions-api';
+import { loadMidtransSnap, subscriptionsApi } from '@/features/billing/api/subscriptions-api';
 import { executeAtlasAgentCommand } from '@/features/atlas-agent/services/atlas-agent-service';
 import { getStoredAiConfig } from '@/features/atlas-agent/services/ai-storage';
 import type { AiSystemContext } from '@/features/atlas-agent/types';
@@ -755,9 +755,57 @@ export function useMessageActions({
       : 'Anticeil Pollen (1 Bulan)';
     const giftPrice = isRoyal ? 'IDR 499,000' : isNectar ? 'IDR 85,000' : 'IDR 29,000';
 
-    toast.loading(t('Menghubungkan ke Midtrans Sandbox...'), { id: 'midtrans-gift-init' });
+    const proceedPostMessage = async (voucherCode?: string, gatewayName = 'Midtrans Sandbox') => {
+      const payload: Partial<ColonyMessage> = {
+        channelId: activeChannel.id,
+        senderId: currentUserId,
+        senderName: currentUserName,
+        senderEmail: currentUser?.email || 'user@anticeil.com',
+        senderAvatar: currentUser?.imageUrl ?? null,
+        senderRole: myRole,
+        content: `🎁 Hadiah Anticeil ${giftTitle} untuk kamu! ${voucherCode ? `(Kode Voucher: **${voucherCode}**)` : ''}`,
+        attachments: [
+          {
+            type: 'gift',
+            url: isRoyal
+              ? 'https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/crown.svg'
+              : isNectar
+              ? 'https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/sparkles.svg'
+              : '',
+            name: giftName,
+            giftData: {
+              tier,
+              price: giftPrice,
+              claimed: false,
+              code: voucherCode,
+            },
+          },
+        ],
+      };
+
+      const saved = await colonyApi.sendMessage(activeChannel.id, payload);
+      setMessagesMap((prev) => {
+        const list = prev[activeChannel.id] || [];
+        if (list.some((m) => m.id === saved.id)) return prev;
+        return { ...prev, [activeChannel.id]: [...list, saved] };
+      });
+      confetti({ particleCount: 80, spread: 70, origin: { y: 0.7 } });
+      toast.success(t(`Hadiah ${giftTitle} berhasil dibayar via ${gatewayName} dan terkirim! 🎉`));
+    };
 
     try {
+      const handledByMayar = await subscriptionsApi.runMayarCheckout(
+        { isGift: true, giftType: tier },
+        async (verifyRes) => {
+          await proceedPostMessage(verifyRes?.code, 'Mayar');
+        },
+      );
+      if (handledByMayar) {
+        toast.info(t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengirim hadiah.'));
+        return;
+      }
+
+      toast.loading(t('Menghubungkan ke Midtrans Sandbox...'), { id: 'midtrans-gift-init' });
       const tokenRes = await giftsApi.createGiftToken(tier as any);
       toast.dismiss('midtrans-gift-init');
 
@@ -767,44 +815,6 @@ export function useMessageActions({
       }
 
       await loadMidtransSnap(tokenRes.clientKey);
-
-      const proceedPostMessage = async (voucherCode?: string) => {
-        const payload: Partial<ColonyMessage> = {
-          channelId: activeChannel.id,
-          senderId: currentUserId,
-          senderName: currentUserName,
-          senderEmail: currentUser?.email || 'user@anticeil.com',
-          senderAvatar: currentUser?.imageUrl ?? null,
-          senderRole: myRole,
-          content: `🎁 Hadiah Anticeil ${giftTitle} untuk kamu! ${voucherCode ? `(Kode Voucher: **${voucherCode}**)` : ''}`,
-          attachments: [
-            {
-              type: 'gift',
-              url: isRoyal
-                ? 'https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/crown.svg'
-                : isNectar
-                ? 'https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/sparkles.svg'
-                : '',
-              name: giftName,
-              giftData: {
-                tier,
-                price: giftPrice,
-                claimed: false,
-                code: voucherCode,
-              },
-            },
-          ],
-        };
-
-        const saved = await colonyApi.sendMessage(activeChannel.id, payload);
-        setMessagesMap((prev) => {
-          const list = prev[activeChannel.id] || [];
-          if (list.some((m) => m.id === saved.id)) return prev;
-          return { ...prev, [activeChannel.id]: [...list, saved] };
-        });
-        confetti({ particleCount: 80, spread: 70, origin: { y: 0.7 } });
-        toast.success(t(`Hadiah ${giftTitle} berhasil dibayar via Midtrans Sandbox dan terkirim! 🎉`));
-      };
 
       if ((window as any).snap) {
         (window as any).snap.pay(tokenRes.snapToken, {

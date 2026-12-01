@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
 import { uploadMediaToR2 } from '@/lib/upload';
 import { api } from '@/lib/api';
-import { loadMidtransSnap } from '@/features/billing/api/subscriptions-api';
+import { loadMidtransSnap, subscriptionsApi } from '@/features/billing/api/subscriptions-api';
 import { shopApi, type ShopItem, type ShopCollection, type ShopBalance } from '../api/shop-api';
 import { COLOR_OPTIONS, THEME_OPTIONS, APP_SHOPS_ITEMS, mapAppsToShopItems, type AppShopEntry } from '../data/shop-constants';
 import { appsApi } from '@/features/apps/api/apps-api';
@@ -505,6 +505,25 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
     setIsPurchasing(true);
     try {
       if (currency === 'idr') {
+        const handledByMayar = await subscriptionsApi.runMayarCheckout(
+          { isShop: true, itemId: item.id, itemName: item.name, price: item.priceIdr },
+          async () => {
+            const res = await shopApi.purchaseItem(item.id, 'idr');
+            if (res.success) {
+              toast.success(res.message || t('Pembelian IDR via Mayar berhasil! 🎉'));
+              if (res.item) {
+                setInventory((prev) => [...prev.filter((i) => i.id !== res.item!.id), res.item!]);
+              }
+              setActiveModalItem(null);
+            }
+          },
+          () => setIsPurchasing(false),
+        );
+        if (handledByMayar) {
+          toast.info(t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengklaim item.'));
+          return;
+        }
+
         toast.loading(t('Menghubungkan ke Midtrans Sandbox...'), { id: 'midtrans-shop-init' });
         const tokenRes = await api.post<{ snapToken: string; orderId: string; clientKey?: string }>(
           '/v1/billing/midtrans-token',
