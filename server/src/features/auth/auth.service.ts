@@ -101,6 +101,27 @@ export async function ensureCoreAuthTables(): Promise<void> {
         sensitive BOOLEAN NOT NULL DEFAULT FALSE
       )
     `);
+    const safeAlterStatements = [
+      'ALTER TABLE "user_identity" ADD COLUMN IF NOT EXISTS "imageUrl" VARCHAR',
+      'ALTER TABLE "user_identity" ADD COLUMN IF NOT EXISTS "username" VARCHAR',
+      'ALTER TABLE "user_identity" ADD COLUMN IF NOT EXISTS "usernameUpdatedAt" TIMESTAMP WITH TIME ZONE',
+      'ALTER TABLE "user_identity" ADD COLUMN IF NOT EXISTS "lastLoggedInPlatformId" VARCHAR(21)',
+      'ALTER TABLE "user_identity" ADD COLUMN IF NOT EXISTS "tokenVersion" VARCHAR',
+      'ALTER TABLE "user" ADD COLUMN IF NOT EXISTS "externalId" VARCHAR',
+      'ALTER TABLE "user" ADD COLUMN IF NOT EXISTS "lastActiveDate" TIMESTAMP WITH TIME ZONE',
+      `UPDATE "user_identity"
+       SET "username" = CONCAT(
+         COALESCE(NULLIF(LEFT(REGEXP_REPLACE(LOWER(SPLIT_PART(email, '@', 1)), '[^a-z0-9_]', '_', 'g'), 18), ''), 'user'),
+         '_',
+         LOWER(SUBSTRING(id FROM 1 FOR 6))
+       )
+       WHERE "username" IS NULL OR TRIM("username") = ''`,
+    ];
+    for (const stmt of safeAlterStatements) {
+      try {
+        await dbQuery(stmt);
+      } catch {}
+    }
     coreTablesChecked = true;
   } catch {
     // Retry on next request if initial database connection was not ready yet
