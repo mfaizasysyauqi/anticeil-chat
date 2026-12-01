@@ -77,9 +77,16 @@ export function ColonyBoostSubtab({
   useEffect(() => {
     subscriptionsApi.getSubscription().then(setUserSub);
     coloniesApi.getColonies().then((cols) => {
-      setColoniesList(cols);
+      const realColonies = cols.filter(
+        (c) =>
+          c.id !== 'direct-messages' &&
+          c.initials !== 'DM' &&
+          c.name !== 'Pesan Langsung' &&
+          c.name !== 'Direct Messages',
+      );
+      setColoniesList(realColonies);
       const initial: Record<string, number> = {};
-      cols.forEach((c) => {
+      realColonies.forEach((c) => {
         initial[c.id] = c.boostsCount || 0;
       });
       setBoostedColonies(initial);
