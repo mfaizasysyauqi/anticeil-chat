@@ -163,7 +163,7 @@ export function ShopItemModal({
                 className="absolute inset-0 size-full object-cover opacity-85 pointer-events-none select-none"
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-card/45 via-transparent to-transparent" />
             <div className="absolute bottom-3 left-4 flex items-center gap-2.5 z-10">
               <div className="size-8 rounded-full bg-[#1e1f22] border border-white/40 backdrop-blur-xs flex items-center justify-center p-1.5 text-white shrink-0">
                 <AnticeilLogo className="size-full fill-current" />

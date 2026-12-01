@@ -169,25 +169,41 @@ export function ShopItemCard({
     if (item.category === 'profile_effect') {
       const effectGradient =
         item.id === 'teal_sparkles'
-          ? 'bg-gradient-to-br from-cyan-500/30 via-teal-600/20 to-indigo-900/40'
+          ? 'bg-gradient-to-b from-cyan-500/35 via-teal-500/25 to-indigo-900/45'
           : item.id === 'fireflies'
-          ? 'bg-gradient-to-br from-amber-500/30 via-yellow-600/20 to-orange-950/40'
+          ? 'bg-gradient-to-b from-amber-500/35 via-yellow-500/25 to-orange-950/45'
           : item.id === 'aurora_glow'
-          ? 'bg-gradient-to-br from-purple-500/30 via-pink-500/20 to-emerald-900/40'
+          ? 'bg-gradient-to-b from-purple-500/35 via-pink-500/25 to-emerald-900/45'
           : 'bg-muted/40';
       return (
         <div className={cn('h-32 sm:h-36 relative overflow-hidden border-b border-border/40', effectGradient)}>
-          {gifUrl && (
-            <img
-              src={gifUrl}
-              alt={item.name}
-              className="absolute inset-0 size-full object-cover opacity-85 pointer-events-none select-none group-hover:scale-105 transition-transform duration-500"
-              loading="lazy"
-            />
+          {/* Built-in full-height ambient particles for preset effects without custom media */}
+          {!gifUrl && item.id === 'teal_sparkles' && (
+            <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
+              <span className="absolute top-3 left-6 size-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_#22d3ee] animate-pulse" />
+              <span className="absolute top-8 right-10 size-2 rounded-full bg-teal-300 shadow-[0_0_10px_#5eead4] animate-ping" />
+              <span className="absolute top-1/2 left-1/3 size-1.5 rounded-full bg-cyan-200 shadow-[0_0_8px_#67e8f9] animate-pulse" />
+              <span className="absolute bottom-7 left-12 size-1.5 rounded-full bg-teal-300 shadow-[0_0_8px_#2dd4bf] animate-pulse" />
+              <span className="absolute bottom-4 right-1/3 size-2 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee] animate-pulse" />
+            </div>
+          )}
+          {!gifUrl && item.id === 'fireflies' && (
+            <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
+              <span className="absolute top-4 left-8 size-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d] animate-pulse" />
+              <span className="absolute top-10 right-8 size-1.5 rounded-full bg-yellow-300 shadow-[0_0_8px_#fde047] animate-ping" />
+              <span className="absolute top-1/2 left-1/2 size-2 rounded-full bg-amber-200 shadow-[0_0_10px_#fbbf24] animate-pulse" />
+              <span className="absolute bottom-6 left-10 size-1.5 rounded-full bg-yellow-400 shadow-[0_0_8px_#facc15] animate-pulse" />
+              <span className="absolute bottom-3 right-1/4 size-2 rounded-full bg-amber-300 shadow-[0_0_10px_#f59e0b] animate-pulse" />
+            </div>
+          )}
+          {!gifUrl && item.id === 'aurora_glow' && (
+            <div className="absolute inset-0 pointer-events-none select-none bg-gradient-to-tr from-emerald-500/20 via-purple-500/20 to-fuchsia-500/25 animate-pulse" />
           )}
 
-          <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/30 to-transparent pointer-events-none" />
+          {/* Subtle bottom readability vignette (doesn't hide effect at bottom) */}
+          <div className="absolute inset-0 bg-gradient-to-t from-background/35 via-transparent to-transparent pointer-events-none" />
 
+          {/* Mini Profile Card Silhouette */}
           <div className="absolute bottom-2.5 left-3 right-3 flex items-center gap-2 z-10 opacity-75">
             <div className="size-7 rounded-full bg-muted border border-border backdrop-blur-xs shrink-0" />
             <div className="space-y-1 min-w-0">
@@ -196,8 +212,18 @@ export function ShopItemCard({
             </div>
           </div>
 
-          <span className="absolute bottom-2.5 right-3 text-[8px] font-bold text-foreground/80 bg-background/70 px-1.5 py-0.5 rounded backdrop-blur-xs tracking-wider z-10 border border-border/40">
-            {gifUrl ? 'OVERLAY .GIF' : 'PROFILE EFFECT'}
+          {/* Full-card animated overlay on top (cascades top-to-bottom like Discord) */}
+          {gifUrl && (
+            <img
+              src={gifUrl}
+              alt={item.name}
+              className="absolute inset-0 size-full object-cover opacity-90 pointer-events-none select-none z-20 mix-blend-screen group-hover:scale-105 transition-transform duration-500"
+              loading="lazy"
+            />
+          )}
+
+          <span className="absolute bottom-2.5 right-3 text-[8px] font-bold text-foreground/80 bg-background/70 px-1.5 py-0.5 rounded backdrop-blur-xs tracking-wider z-30 border border-border/40">
+            {gifUrl ? 'OVERLAY' : 'PROFILE EFFECT'}
           </span>
         </div>
       );
