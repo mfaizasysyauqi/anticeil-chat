@@ -2,6 +2,7 @@ import React from 'react';
 import { ChevronDown, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CommunityAvatar } from '@/chat/chat-avatar';
+import { useTranslation } from '@/core/i18n';
 
 export interface YouTubeHostPopoverProps {
   isMeHost: boolean;
@@ -36,6 +37,7 @@ export function YouTubeHostPopover({
   handleClaimHost,
   align = 'left',
 }: YouTubeHostPopoverProps) {
+  const { t } = useTranslation();
   const displayAvatar = isMeHost
     ? currentUser?.imageUrl || currentUser?.avatar
     : hostUserAvatar;
@@ -90,7 +92,7 @@ export function YouTubeHostPopover({
               <div className="flex items-center gap-2.5 min-w-0 pr-2">
                 <Lock className="w-4 h-4 text-primary shrink-0" />
                 <span className="text-xs text-foreground font-medium leading-tight">
-                  Allow everyone to edit the playlist and video state
+                  {t('Allow everyone to edit the playlist and video state')}
                 </span>
               </div>
               <button
@@ -116,7 +118,7 @@ export function YouTubeHostPopover({
 
             {/* Select new host */}
             <div className="mt-3.5 mb-2">
-              <span className="text-xs font-semibold text-muted-foreground">Select new host:</span>
+              <span className="text-xs font-semibold text-muted-foreground">{t('Pilih host baru:')}</span>
             </div>
 
             {/* Participants List */}
@@ -131,7 +133,7 @@ export function YouTubeHostPopover({
                     showStatus={false}
                   />
                   <span className="text-xs font-medium text-foreground truncate">
-                    {currentUserName} (You)
+                    {currentUserName} ({t('Anda')})
                   </span>
                 </div>
                 {isMeHost ? (
@@ -144,7 +146,7 @@ export function YouTubeHostPopover({
                     onClick={handleClaimHost}
                     className="px-2.5 py-1 rounded-md bg-muted hover:bg-primary/10 hover:text-primary text-foreground text-xs font-medium cursor-pointer shrink-0 transition-colors"
                   >
-                    Make Host
+                    {t('Make Host')}
                   </button>
                 )}
               </div>
@@ -184,7 +186,7 @@ export function YouTubeHostPopover({
                         onClick={() => handleTransferHost(p)}
                         className="px-2.5 py-1 rounded-md bg-muted hover:bg-primary/10 hover:text-primary text-foreground text-xs font-medium cursor-pointer shrink-0 transition-colors"
                       >
-                        Make Host
+                        {t('Make Host')}
                       </button>
                     ) : null}
                   </div>

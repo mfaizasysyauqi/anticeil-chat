@@ -2,10 +2,17 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   Lock,
   Trash2,
+  Pencil,
+  Check,
+  X,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import {
+  SettingsPageHeader,
+  SettingsCard,
+  SettingsButton,
+  SettingsInput,
+} from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
 import type { Colony, ColonySticker } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 
@@ -27,6 +34,8 @@ export function StickersTab({
   const [stickers, setStickers] = useState<ColonySticker[]>(
     activeColony.stickers || [],
   );
+  const [editingStickerId, setEditingStickerId] = useState<string | null>(null);
+  const [editingStickerName, setEditingStickerName] = useState('');
 
   useEffect(() => {
     let isMounted = true;
@@ -53,9 +62,9 @@ export function StickersTab({
 
   const boostTier = activeColony.boostTier || 0;
 
-  // Max free slots is 5; higher levels add more slots
+  // Base 5 slots; Colony Boost Levels unlock 30 (Lv1), 60 (Lv2), 120 (Lv3)
   const totalSlots =
-    boostTier >= 3 ? 60 : boostTier === 2 ? 30 : boostTier === 1 ? 15 : 5;
+    boostTier >= 3 ? 120 : boostTier === 2 ? 60 : boostTier === 1 ? 30 : 5;
   const availableSlots = Math.max(0, totalSlots - stickers.length);
 
   const handleUploadSticker = (files: FileList | null) => {
@@ -100,6 +109,24 @@ export function StickersTab({
     reader.readAsDataURL(file);
   };
 
+  const handleRenameSticker = async (sticker: ColonySticker) => {
+    const clean = editingStickerName.replace(/[^a-zA-Z0-9_ -]/g, '').trim().slice(0, 30);
+    if (!clean) {
+      toast.error(t('Nama stiker tidak boleh kosong.'));
+      return;
+    }
+    try {
+      await colonyApi.updateServerSticker(activeColony.id, sticker.id, { name: clean });
+      const next = stickers.map((s) => (s.id === sticker.id ? { ...s, name: clean } : s));
+      setStickers(next);
+      await onUpdateColony(activeColony.id, { stickers: next });
+      setEditingStickerId(null);
+      toast.success(t(`Nama stiker diperbarui menjadi "${clean}".`));
+    } catch {
+      toast.error(t('Gagal memperbarui nama stiker.'));
+    }
+  };
+
   const handleDeleteSticker = async (sticker: ColonySticker) => {
     try {
       await colonyApi.deleteServerSticker(activeColony.id, sticker.id);
@@ -126,57 +153,46 @@ export function StickersTab({
         className="hidden"
       />
 
-      {/* Title */}
-      <div>
-        <h2 className="text-xl font-bold text-foreground">{t('Stickers')}</h2>
-      </div>
+      <SettingsPageHeader title={t('Stickers')} />
 
       {/* Top Banner: Get Boosted */}
-      <div className="rounded-2xl bg-gradient-to-r from-teal-900/80 via-sidebar-primary/40 to-slate-900 border border-sidebar-primary/40 p-6 text-white relative overflow-hidden shadow-xl">
+      <SettingsCard tone="primary" padding="lg" className="relative overflow-hidden">
         <div className="relative z-10 max-w-xl text-center mx-auto space-y-3">
-          <h3 className="text-xl font-extrabold tracking-tight">
+          <h3 className="text-xl font-extrabold tracking-tight text-foreground">
             {t('Get Boosted')}
           </h3>
-          <p className="text-xs text-white/90 leading-relaxed max-w-md mx-auto">
+          <p className="text-xs text-muted-foreground leading-relaxed max-w-md mx-auto">
             {t(
               'Enjoy more stickers and other perks by boosting your colony to Level 1. Each Level unlocks more sticker slots and new benefits for everyone.',
             )}
           </p>
           <div className="pt-2 flex items-center justify-center gap-3">
-            <Button
-              type="button"
-              variant="teal"
+            <SettingsButton
+              variant="primary"
+              size="default"
               onClick={() => onNavigateSection?.('boost')}
-              className="font-bold text-xs h-9 px-5 rounded-lg cursor-pointer shadow-md"
+              className="px-5"
             >
               {t('Boost Colony')}
-            </Button>
-            <Button
-              type="button"
+            </SettingsButton>
+            <SettingsButton
               variant="outline"
+              size="default"
               onClick={() =>
                 toast.info(t('Colony Boosting membuka slot stiker ekstra.'))
               }
-              className="bg-transparent hover:bg-white/10 text-white border-white/40 text-xs h-9 px-4 rounded-lg cursor-pointer"
             >
               {t('Learn More')}
-            </Button>
+            </SettingsButton>
           </div>
         </div>
-
-        {/* Decorative Floating Crystal Emojis */}
-        <div className="absolute top-4 left-6 text-2xl opacity-60">💎</div>
-        <div className="absolute bottom-4 left-16 text-xl opacity-40">✨</div>
-        <div className="absolute top-6 right-10 text-3xl opacity-70">💎</div>
-        <div className="absolute bottom-4 right-20 text-xl opacity-50">✨</div>
-      </div>
+      </SettingsCard>
 
       {/* Progression Timeline */}
-      <div className="relative pl-6 pt-2 space-y-8 before:absolute before:left-2.5 before:top-4 before:bottom-4 before:w-0.5 before:bg-border/60">
+      <div className="relative pl-6 pt-2 space-y-8 before:absolute before:left-2.5 before:top-4 before:bottom-4 before:w-px before:bg-border">
         {/* TIER 0: FREE SLOTS */}
         <div className="relative space-y-3">
-          {/* Timeline Dot Indicator */}
-          <div className="absolute -left-6 top-1 size-5 rounded-full bg-sidebar-primary text-sidebar-primary-foreground flex items-center justify-center text-[10px] font-bold shadow-md">
+          <div className="absolute -left-6 top-1 size-5 rounded-full border border-primary bg-background text-primary flex items-center justify-center text-[10px] font-bold">
             ✓
           </div>
 
@@ -191,8 +207,7 @@ export function StickersTab({
             </p>
           </div>
 
-          {/* Free Slots Card */}
-          <div className="rounded-xl border border-border/80 bg-card p-4 space-y-4">
+          <SettingsCard padding="md" className="space-y-4">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <span className="text-xs font-bold text-foreground">
@@ -203,42 +218,84 @@ export function StickersTab({
                 </span>
               </div>
 
-              <Button
-                size="sm"
-                variant="teal"
+              <SettingsButton
+                variant="primary"
                 onClick={() => fileInputRef.current?.click()}
-                className="text-xs font-semibold h-8 px-3.5 rounded-lg cursor-pointer"
               >
                 {t('Upload Sticker')}
-              </Button>
+              </SettingsButton>
             </div>
 
-            {/* Grid of 5 Sticker Slots */}
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               {[0, 1, 2, 3, 4].map((slotIdx) => {
                 const sticker = stickers[slotIdx];
                 return (
                   <div
                     key={slotIdx}
-                    className="h-28 rounded-xl bg-secondary border border-border/50 flex flex-col items-center justify-center p-2 relative group overflow-hidden"
+                    className="h-28 rounded-xl border border-border bg-transparent flex flex-col items-center justify-center p-2 relative group overflow-hidden hover:border-foreground/45 transition-colors"
                   >
                     {sticker ? (
                       <>
                         <img
                           src={sticker.url}
                           alt={sticker.name}
-                          className="w-14 h-14 object-contain mb-1 transition-transform group-hover:scale-105"
+                          className="w-12 h-12 object-contain mb-1 transition-transform group-hover:scale-105"
                         />
-                        <span className="text-[10px] font-medium text-foreground truncate max-w-full px-1">
-                          {sticker.name}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteSticker(sticker)}
-                          className="absolute top-1.5 right-1.5 p-1 rounded bg-black/60 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </button>
+                        {editingStickerId === sticker.id ? (
+                          <div className="flex items-center gap-1 w-full px-1">
+                            <SettingsInput
+                              value={editingStickerName}
+                              onChange={(e) => setEditingStickerName(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') void handleRenameSticker(sticker);
+                                if (e.key === 'Escape') setEditingStickerId(null);
+                              }}
+                              className="h-6 px-1.5 text-[10px]"
+                              autoFocus
+                            />
+                            <button
+                              type="button"
+                              onClick={() => void handleRenameSticker(sticker)}
+                              className="p-0.5 rounded border border-border text-primary cursor-pointer"
+                              title={t('Simpan')}
+                            >
+                              <Check className="w-3 h-3" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingStickerId(null)}
+                              className="p-0.5 rounded border border-border text-muted-foreground cursor-pointer"
+                              title={t('Batal')}
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-[10px] font-medium text-foreground truncate max-w-full px-1">
+                            {sticker.name}
+                          </span>
+                        )}
+                        <div className="absolute top-1.5 right-1.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingStickerId(sticker.id);
+                              setEditingStickerName(sticker.name);
+                            }}
+                            className="p-1 rounded border border-border bg-background/90 text-muted-foreground hover:text-foreground cursor-pointer"
+                            title={t('Ubah Nama Stiker')}
+                          >
+                            <Pencil className="w-3 h-3" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteSticker(sticker)}
+                            className="p-1 rounded border border-border bg-background/90 text-muted-foreground hover:text-destructive cursor-pointer"
+                            title={t('Hapus Stiker')}
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
                       </>
                     ) : (
                       <div
@@ -255,16 +312,16 @@ export function StickersTab({
                 );
               })}
             </div>
-          </div>
+          </SettingsCard>
         </div>
 
         {/* TIER 1 */}
         <div className="relative space-y-3">
-          <div className="absolute -left-6 top-1 size-5 rounded-full bg-secondary border border-border text-muted-foreground flex items-center justify-center text-[10px]">
+          <div className="absolute -left-6 top-1 size-5 rounded-full border border-border bg-background text-muted-foreground flex items-center justify-center text-[10px]">
             💎
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card p-5 space-y-4">
+          <SettingsCard padding="lg" className="space-y-4">
             <div className="flex items-center justify-between text-xs text-muted-foreground font-semibold">
               <span className="text-sm font-bold text-foreground">
                 {t('Level 1')}
@@ -280,25 +337,23 @@ export function StickersTab({
               <div className="text-xs font-semibold text-muted-foreground">
                 +10 Sticker Slots
               </div>
-              <Button
-                type="button"
-                variant="teal"
+              <SettingsButton
+                variant="primary"
                 onClick={() => onNavigateSection?.('boost')}
-                className="text-xs font-bold px-4 h-8 rounded-lg cursor-pointer"
               >
                 {t('Buy Level')}
-              </Button>
+              </SettingsButton>
             </div>
-          </div>
+          </SettingsCard>
         </div>
 
         {/* TIER 2 */}
         <div className="relative space-y-3">
-          <div className="absolute -left-6 top-1 size-5 rounded-full bg-secondary border border-border text-muted-foreground flex items-center justify-center text-[10px]">
+          <div className="absolute -left-6 top-1 size-5 rounded-full border border-border bg-background text-muted-foreground flex items-center justify-center text-[10px]">
             💎
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card p-5 space-y-4">
+          <SettingsCard padding="lg" className="space-y-4">
             <div className="flex items-center justify-between text-xs text-muted-foreground font-semibold">
               <span className="text-sm font-bold text-foreground">
                 {t('Level 2')}
@@ -314,25 +369,23 @@ export function StickersTab({
               <div className="text-xs font-semibold text-muted-foreground">
                 +15 Sticker Slots (30 total)
               </div>
-              <Button
-                type="button"
-                variant="teal"
+              <SettingsButton
+                variant="primary"
                 onClick={() => onNavigateSection?.('boost')}
-                className="text-xs font-bold px-4 h-8 rounded-lg cursor-pointer"
               >
                 {t('Buy Level')}
-              </Button>
+              </SettingsButton>
             </div>
-          </div>
+          </SettingsCard>
         </div>
 
         {/* TIER 3 */}
         <div className="relative space-y-3">
-          <div className="absolute -left-6 top-1 size-5 rounded-full bg-secondary border border-border text-muted-foreground flex items-center justify-center text-[10px]">
+          <div className="absolute -left-6 top-1 size-5 rounded-full border border-border bg-background text-muted-foreground flex items-center justify-center text-[10px]">
             💎
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card p-5 space-y-4">
+          <SettingsCard padding="lg" className="space-y-4">
             <div className="flex items-center justify-between text-xs text-muted-foreground font-semibold">
               <span className="text-sm font-bold text-foreground">
                 {t('Level 3')}
@@ -348,16 +401,14 @@ export function StickersTab({
               <div className="text-xs font-semibold text-muted-foreground">
                 +30 Sticker Slots (60 total)
               </div>
-              <Button
-                type="button"
-                variant="teal"
+              <SettingsButton
+                variant="primary"
                 onClick={() => onNavigateSection?.('boost')}
-                className="text-xs font-bold px-4 h-8 rounded-lg cursor-pointer"
               >
                 {t('Buy Level')}
-              </Button>
+              </SettingsButton>
             </div>
-          </div>
+          </SettingsCard>
         </div>
       </div>
     </div>

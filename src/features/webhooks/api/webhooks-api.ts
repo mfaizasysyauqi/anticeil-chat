@@ -14,6 +14,29 @@ export interface ColonyWebhook {
   createdAt: string;
 }
 
+export interface FollowedChannelItem {
+  id: string;
+  colonyId: string;
+  targetChannelId: string;
+  targetChannelName?: string;
+  sourceChannelId: string;
+  sourceChannelName: string;
+  sourceColonyId: string;
+  sourceColonyName: string;
+  createdAt: string;
+}
+
+export interface AnnouncementChannelOption {
+  id: string;
+  name: string;
+  description?: string;
+  colonyId: string;
+  colonyName: string;
+  colonyIcon?: string | null;
+  type: string;
+  isAnnouncement?: boolean;
+}
+
 export const webhooksApi = {
   getMyWebhooks: async (): Promise<ColonyWebhook[]> => {
     try {
@@ -83,6 +106,63 @@ export const webhooksApi = {
         body: JSON.stringify(payload),
       });
       return res.ok;
+    } catch {
+      return false;
+    }
+  },
+
+  // ── Followed Channels CRUD ──────────────────────────────────────────────
+  getAnnouncementChannels: async (): Promise<AnnouncementChannelOption[]> => {
+    try {
+      const res = await api.get<AnnouncementChannelOption[]>('/v1/colony/announcement-channels');
+      return Array.isArray(res) ? res : [];
+    } catch {
+      return [];
+    }
+  },
+
+  getFollowedChannels: async (colonyId: string, channelId?: string): Promise<FollowedChannelItem[]> => {
+    try {
+      const qs = channelId ? `?channelId=${encodeURIComponent(channelId)}` : '';
+      const res = await api.get<FollowedChannelItem[]>(`/v1/colonies/${colonyId}/followed-channels${qs}`);
+      return Array.isArray(res) ? res : [];
+    } catch {
+      return [];
+    }
+  },
+
+  followChannel: async (payload: {
+    sourceChannelId: string;
+    sourceColonyId?: string;
+    sourceChannelName?: string;
+    sourceColonyName?: string;
+    targetColonyId: string;
+    targetChannelId: string;
+    targetChannelName?: string;
+  }): Promise<FollowedChannelItem | null> => {
+    try {
+      return await api.post<FollowedChannelItem>(`/v1/channels/${payload.sourceChannelId}/follow`, payload);
+    } catch {
+      return null;
+    }
+  },
+
+  updateFollowedChannel: async (
+    colonyId: string,
+    followId: string,
+    payload: { targetChannelId: string; targetChannelName?: string },
+  ): Promise<FollowedChannelItem | null> => {
+    try {
+      return await api.put<FollowedChannelItem>(`/v1/colonies/${colonyId}/followed-channels/${followId}`, payload);
+    } catch {
+      return null;
+    }
+  },
+
+  unfollowChannel: async (colonyId: string, followId: string): Promise<boolean> => {
+    try {
+      await api.delete(`/v1/colonies/${colonyId}/followed-channels/${followId}`);
+      return true;
     } catch {
       return false;
     }

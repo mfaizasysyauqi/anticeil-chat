@@ -1,6 +1,13 @@
 import React, { useMemo } from 'react';
-import { Search, Users, Trash2, Check } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Users, Trash2, Check } from 'lucide-react';
+import {
+  SettingsButton,
+  SettingsSearchInput,
+  SettingsEmptyState,
+  SettingsListCard,
+  SettingsListRow,
+  SettingsCard,
+} from '@/components/ui/settings-ui';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { colonyApi } from '@/chat/chat-api';
 import { toast } from 'sonner';
@@ -83,51 +90,44 @@ export function RoleMembersSubtab({
     <div className="space-y-4">
       {/* Search & Add Members Bar */}
       <div className="flex items-center gap-3">
-        <div className="relative flex-1">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            value={memberSearchInRole}
-            onChange={(e) => setMemberSearchInRole(e.target.value)}
-            placeholder={t('Search Members')}
-            className="w-full text-xs h-9 pl-9 pr-3 rounded-lg bg-[#1e1f22] border border-border/80 text-foreground focus:outline-none focus:border-teal-500"
-          />
-        </div>
+        <SettingsSearchInput
+          value={memberSearchInRole}
+          onValueChange={setMemberSearchInRole}
+          placeholder={t('Search Members')}
+          containerClassName="flex-1"
+        />
 
-        <Button
-          size="sm"
-          variant="teal"
+        <SettingsButton
+          size="default"
+          variant="primary"
           onClick={() => setIsAddingMembersModalOpen(true)}
-          className="text-xs font-semibold h-9 px-4 rounded-lg cursor-pointer shrink-0"
+          className="shrink-0"
         >
           {t('Add Members')}
-        </Button>
+        </SettingsButton>
       </div>
 
       {/* Member List or Empty State */}
       {roleMembers.length === 0 ? (
-        <div className="py-16 text-center space-y-2">
-          <div className="size-12 rounded-full bg-[#2b2d31] flex items-center justify-center text-muted-foreground mx-auto text-xl">
-            <Users className="w-5 h-5 text-muted-foreground" />
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {t('No members were found.')}{' '}
-            <button
-              type="button"
-              onClick={() => setIsAddingMembersModalOpen(true)}
-              className="text-teal-400 hover:underline font-semibold cursor-pointer"
-            >
-              {t('Add members to this role.')}
-            </button>
-          </p>
-        </div>
+        <SettingsEmptyState
+          icon={<Users className="w-5 h-5" />}
+          description={
+            <>
+              {t('No members were found.')}{' '}
+              <button
+                type="button"
+                onClick={() => setIsAddingMembersModalOpen(true)}
+                className="text-primary hover:underline font-semibold cursor-pointer"
+              >
+                {t('Add members to this role.')}
+              </button>
+            </>
+          }
+        />
       ) : (
-        <div className="rounded-xl border border-border/80 bg-[#1e1f22] divide-y divide-border/60 overflow-hidden">
+        <SettingsListCard>
           {roleMembers.map((m) => (
-            <div
-              key={m.id}
-              className="flex items-center justify-between p-3 hover:bg-white/[0.02] transition-colors"
-            >
+            <SettingsListRow key={m.id} interactive className="p-3">
               <div className="flex items-center gap-3">
                 <CommunityAvatar
                   name={m.name}
@@ -144,22 +144,23 @@ export function RoleMembersSubtab({
                 </div>
               </div>
 
-              <button
-                type="button"
+              <SettingsButton
+                variant="ghost"
+                size="icon-sm"
                 onClick={() => handleRemoveMemberFromRole(m)}
-                className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                className="hover:text-destructive hover:border-destructive/40"
                 title={t('Hapus dari Peran')}
               >
                 <Trash2 className="w-3.5 h-3.5" />
-              </button>
-            </div>
+              </SettingsButton>
+            </SettingsListRow>
           ))}
-        </div>
+        </SettingsListCard>
       )}
 
-      {/* Add Members Selection Modal */}
+      {/* Add Members Selection Panel */}
       {isAddingMembersModalOpen && (
-        <div className="p-4 rounded-xl border border-border/80 bg-[#1e1f22] space-y-3">
+        <SettingsCard padding="md" className="space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-foreground">
               {t('Pilih Anggota untuk Peran Ini')}
@@ -183,10 +184,10 @@ export function RoleMembersSubtab({
                   key={m.id}
                   onClick={() => handleToggleMemberRole(m, isAlreadyAssigned)}
                   className={cn(
-                    'flex items-center justify-between p-2 rounded-lg text-xs cursor-pointer transition-colors',
+                    'flex items-center justify-between p-2 rounded-lg text-xs border cursor-pointer transition-colors',
                     isAlreadyAssigned
-                      ? 'bg-teal-500/20 text-teal-300 border border-teal-500/30'
-                      : 'hover:bg-[#2b2d31] text-foreground',
+                      ? 'border-primary text-primary bg-transparent font-semibold'
+                      : 'border-transparent hover:border-border text-foreground',
                   )}
                 >
                   <div className="flex items-center gap-2.5">
@@ -198,13 +199,13 @@ export function RoleMembersSubtab({
                     <span className="font-semibold">{m.name}</span>
                   </div>
                   {isAlreadyAssigned && (
-                    <Check className="w-4 h-4 text-teal-400" />
+                    <Check className="w-4 h-4 text-primary" />
                   )}
                 </div>
               );
             })}
           </div>
-        </div>
+        </SettingsCard>
       )}
     </div>
   );

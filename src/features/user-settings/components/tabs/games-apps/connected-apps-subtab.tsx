@@ -127,7 +127,7 @@ export function ConnectedAppsSubtab({
             {userConnections.map((conn) => (
               <div
                 key={conn.id}
-                className="rounded-2xl border border-border/80 bg-[#1e1f22] p-4 space-y-4"
+                className="rounded-2xl border border-border/80 bg-card p-4 space-y-4"
               >
                 {/* Top Header Row with Icon, Names, and X button */}
                 <div className="flex items-center justify-between">
@@ -241,7 +241,7 @@ export function ConnectedAppsSubtab({
             placeholder={t('Search installed apps')}
             value={authorizedAppSearch}
             onChange={(e) => setAuthorizedAppSearch(e.target.value)}
-            className="pl-9 h-9 text-xs bg-[#1e1f22] border-border/80 text-foreground"
+            className="pl-9 h-9 text-xs bg-card border-border/80 text-foreground"
           />
         </div>
 
@@ -260,12 +260,12 @@ export function ConnectedAppsSubtab({
               return (
                 <div
                   key={app.id}
-                  className="rounded-2xl border border-border/80 bg-[#1e1f22] overflow-hidden transition-all"
+                  className="rounded-2xl border border-border/80 bg-card overflow-hidden transition-all"
                 >
                   {/* App Header Row */}
                   <div className="p-4 flex items-center justify-between border-b border-border/40">
                     <div className="flex items-center gap-3">
-                      <div className="size-10 rounded-xl bg-[#2b2d31] border border-border/60 flex items-center justify-center text-xl shadow-inner">
+                      <div className="size-10 rounded-xl bg-muted border border-border/60 flex items-center justify-center text-xl shadow-inner">
                         {app.icon}
                       </div>
                       <div>

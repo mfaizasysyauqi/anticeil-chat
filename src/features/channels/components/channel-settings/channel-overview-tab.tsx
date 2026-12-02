@@ -18,11 +18,21 @@ import {
 } from 'lucide-react';
 import {
   Select,
-  SelectContent,
   SelectItem,
-  SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  SettingsPageHeader,
+  SettingsField,
+  SettingsInput,
+  SettingsTextarea,
+  SettingsSelectTrigger,
+  SettingsSelectContent,
+  SettingsChoiceCard,
+  SettingsBanner,
+  SettingsCard,
+  SettingsButton,
+} from '@/components/ui/settings-ui';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
@@ -136,21 +146,18 @@ export function ChannelOverviewTab({
 
   return (
     <div className="w-full space-y-6">
-      {/* ── Section Title ────────────────────────────────────────────── */}
-      <div>
-        <h2 className="text-xl font-bold text-foreground tracking-tight">{t('Overview')}</h2>
-      </div>
+      <SettingsPageHeader title={t('Overview')} />
 
-      {/* ── Group DM Avatar Picker ───────────────────────────────────── */}
+      {/* Group DM Avatar Picker */}
       {isGroupDm && setGroupAvatar && (
-        <div className="flex items-center gap-4 p-4 rounded-xl border border-border/60 bg-card/50">
+        <SettingsCard padding="md" className="flex items-center gap-4">
           <GroupDmAvatar name={name} imageUrl={groupAvatar} size={64} />
           <div className="space-y-2 flex-1 min-w-0">
-            <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
               {t('Avatar Group DM')}
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-              <label className="inline-flex items-center px-3 py-1.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold cursor-pointer transition-colors">
+              <label className="inline-flex items-center px-3 py-1.5 rounded-lg border border-primary/70 text-primary hover:border-primary hover:bg-primary/5 bg-transparent text-xs font-semibold cursor-pointer transition-colors">
                 <span>{t('Ganti Foto')}</span>
                 <input
                   type="file"
@@ -172,26 +179,23 @@ export function ChannelOverviewTab({
                 />
               </label>
               {groupAvatar && (
-                <button
-                  type="button"
+                <SettingsButton
+                  variant="destructive"
+                  size="sm"
                   onClick={() => setGroupAvatar('')}
-                  className="px-3 py-1.5 rounded-lg border border-border/60 hover:bg-destructive/10 hover:text-destructive text-xs font-semibold text-muted-foreground cursor-pointer transition-colors"
                 >
                   {t('Hapus Foto')}
-                </button>
+                </SettingsButton>
               )}
             </div>
           </div>
-        </div>
+        </SettingsCard>
       )}
 
-      {/* ── 1. Channel Name ──────────────────────────────────────────── */}
-      <div className="space-y-2">
-        <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-          {t('Channel Name')}
-        </label>
+      {/* 1. Channel Name */}
+      <SettingsField label={t('Channel Name')}>
         <div className="relative flex items-center">
-          <span className="absolute left-3.5 text-muted-foreground font-semibold">
+          <span className="absolute left-3.5 text-muted-foreground font-semibold pointer-events-none">
             {channelType === 'voice' ? (
               <Volume2 className="w-4 h-4" />
             ) : channelType === 'forum' ? (
@@ -206,12 +210,12 @@ export function ChannelOverviewTab({
               <Hash className="w-4 h-4" />
             )}
           </span>
-          <input
+          <SettingsInput
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={channel.name || 'new-channel'}
-            className="w-full bg-input/40 border border-border rounded-lg pl-9 pr-10 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors font-medium"
+            className="h-10 pl-9 pr-10 text-sm font-medium"
           />
           <button
             type="button"
@@ -222,23 +226,22 @@ export function ChannelOverviewTab({
             <Smile className="w-4 h-4" />
           </button>
         </div>
-      </div>
+      </SettingsField>
 
-      {/* ── 1.2 Category Assignment & Channel Type ───────────────────── */}
+      {/* 1.2 Category Assignment & Channel Type */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Category */}
-        <div className="space-y-2">
-          <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-            {t('Category')}
-          </label>
+        <SettingsField
+          label={t('Category')}
+          hint={t('Kelompokkan saluran ini ke dalam kategori tertentu agar susunan colony lebih teratur.')}
+        >
           <Select
             value={categoryId || 'none'}
             onValueChange={(val) => setCategoryId(val === 'none' ? '' : val)}
           >
-            <SelectTrigger className="w-full bg-input/40 border border-border rounded-lg text-xs font-medium h-10">
+            <SettingsSelectTrigger className="w-full h-10">
               <SelectValue placeholder={t('No Category')} />
-            </SelectTrigger>
-            <SelectContent className="bg-popover border-border">
+            </SettingsSelectTrigger>
+            <SettingsSelectContent>
               <SelectItem value="none" className="text-xs">
                 {t('Tanpa Kategori (Root)')}
               </SelectItem>
@@ -247,26 +250,22 @@ export function ChannelOverviewTab({
                   📁 {cat.name}
                 </SelectItem>
               ))}
-            </SelectContent>
+            </SettingsSelectContent>
           </Select>
-          <p className="text-[11px] text-muted-foreground">
-            {t('Kelompokkan saluran ini ke dalam kategori tertentu agar susunan colony lebih teratur.')}
-          </p>
-        </div>
+        </SettingsField>
 
-        {/* Channel Type */}
-        <div className="space-y-2">
-          <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-            {t('Tipe Channel')}
-          </label>
+        <SettingsField
+          label={t('Tipe Channel')}
+          hint={t('Ubah format interaksi saluran sesuai kebutuhan diskusi colony.')}
+        >
           <Select
             value={channelType}
             onValueChange={(val) => setChannelType(val as ColonyChannelType)}
           >
-            <SelectTrigger className="w-full bg-input/40 border border-border rounded-lg text-xs font-medium h-10">
+            <SettingsSelectTrigger className="w-full h-10">
               <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="bg-popover border-border">
+            </SettingsSelectTrigger>
+            <SettingsSelectContent>
               <SelectItem value="text" className="text-xs">
                 # Text Channel
               </SelectItem>
@@ -285,27 +284,20 @@ export function ChannelOverviewTab({
               <SelectItem value="kanban" className="text-xs">
                 📋 Kanban Board
               </SelectItem>
-            </SelectContent>
+            </SettingsSelectContent>
           </Select>
-          <p className="text-[11px] text-muted-foreground">
-            {t('Ubah format interaksi saluran sesuai kebutuhan diskusi colony.')}
-          </p>
-        </div>
+        </SettingsField>
       </div>
 
-      {/* ── 2. Channel Topic ─────────────────────────────────────────── */}
-      <div className="space-y-2">
-        <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-          {t('Channel Topic')}
-        </label>
-        <div className="border border-border rounded-lg bg-input/30 overflow-hidden focus-within:border-primary transition-colors">
-          {/* Rich Text Toolbar */}
-          <div className="flex items-center justify-between p-1.5 border-b border-border bg-muted/40 text-muted-foreground text-xs">
+      {/* 2. Channel Topic */}
+      <SettingsField label={t('Channel Topic')}>
+        <div className="border border-border rounded-lg bg-transparent overflow-hidden focus-within:border-primary transition-colors">
+          <div className="flex items-center justify-between p-1.5 border-b border-border/60 bg-transparent text-muted-foreground text-xs">
             <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => insertMarkdown('**')}
-                className="p-1 hover:bg-muted rounded hover:text-foreground transition-colors cursor-pointer"
+                className="p-1 rounded border border-transparent hover:border-border hover:text-foreground transition-colors cursor-pointer"
                 title="Bold"
               >
                 <Bold className="w-3.5 h-3.5" />
@@ -313,7 +305,7 @@ export function ChannelOverviewTab({
               <button
                 type="button"
                 onClick={() => insertMarkdown('*')}
-                className="p-1 hover:bg-muted rounded hover:text-foreground transition-colors cursor-pointer"
+                className="p-1 rounded border border-transparent hover:border-border hover:text-foreground transition-colors cursor-pointer"
                 title="Italic"
               >
                 <Italic className="w-3.5 h-3.5" />
@@ -321,7 +313,7 @@ export function ChannelOverviewTab({
               <button
                 type="button"
                 onClick={() => insertMarkdown('__')}
-                className="p-1 hover:bg-muted rounded hover:text-foreground transition-colors cursor-pointer"
+                className="p-1 rounded border border-transparent hover:border-border hover:text-foreground transition-colors cursor-pointer"
                 title="Underline"
               >
                 <Underline className="w-3.5 h-3.5" />
@@ -329,7 +321,7 @@ export function ChannelOverviewTab({
               <button
                 type="button"
                 onClick={() => insertMarkdown('~~')}
-                className="p-1 hover:bg-muted rounded hover:text-foreground transition-colors cursor-pointer"
+                className="p-1 rounded border border-transparent hover:border-border hover:text-foreground transition-colors cursor-pointer"
                 title="Strikethrough"
               >
                 <Strikethrough className="w-3.5 h-3.5" />
@@ -338,7 +330,7 @@ export function ChannelOverviewTab({
               <button
                 type="button"
                 onClick={() => insertMarkdown('||')}
-                className="p-1 hover:bg-muted rounded hover:text-foreground transition-colors cursor-pointer"
+                className="p-1 rounded border border-transparent hover:border-border hover:text-foreground transition-colors cursor-pointer"
                 title="Spoiler"
               >
                 <Eye className="w-3.5 h-3.5" />
@@ -348,20 +340,20 @@ export function ChannelOverviewTab({
             <button
               type="button"
               onClick={() => insertMarkdown('✨')}
-              className="p-1 hover:bg-muted rounded hover:text-foreground transition-colors cursor-pointer text-muted-foreground"
+              className="p-1 rounded border border-transparent hover:border-border hover:text-foreground transition-colors cursor-pointer text-muted-foreground"
               title="Emoji / Sticker"
             >
               <Smile className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <textarea
+          <SettingsTextarea
             id="channel-topic-textarea"
             rows={4}
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             placeholder={t('Let everyone know how to use this channel!')}
-            className="w-full bg-transparent p-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none resize-none leading-relaxed"
+            className="border-0 rounded-none leading-relaxed"
             maxLength={1024}
           />
         </div>
@@ -370,7 +362,7 @@ export function ChannelOverviewTab({
             {1024 - topic.length}
           </span>
         </div>
-      </div>
+      </SettingsField>
 
       {/* ── Voice Channel Settings: BITRATE & USER LIMIT (Discord 1:1 Parity) ── */}
       {channelType === 'voice' && (
@@ -393,7 +385,7 @@ export function ChannelOverviewTab({
                 step={8}
                 value={Math.round((bitrate || 64000) / 1000)}
                 onChange={(e) => setBitrate?.(Number(e.target.value) * 1000)}
-                className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
+                className="w-full h-1.5 bg-transparent border border-border rounded-lg appearance-none cursor-pointer accent-primary"
               />
               <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
                 <span>8kbps</span>
@@ -428,7 +420,7 @@ export function ChannelOverviewTab({
                 step={1}
                 value={Math.min(userLimit || 0, COLONY_LIMITS.MAX_VOICE_USERS)}
                 onChange={(e) => setUserLimit?.(Number(e.target.value))}
-                className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
+                className="w-full h-1.5 bg-transparent border border-border rounded-lg appearance-none cursor-pointer accent-primary"
               />
               <div className="flex justify-between text-[10px] text-muted-foreground">
                 <span>{t('Default (25)')}</span>
@@ -444,137 +436,84 @@ export function ChannelOverviewTab({
         </div>
       )}
 
-      {/* ── 3. Slowmode ──────────────────────────────────────────────── */}
-      <div className="space-y-2 pt-2 border-t border-border">
-        <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-          {t('Slowmode')}
-        </label>
-        <Select
-          value={String(slowmode)}
-          onValueChange={(val) => setSlowmode(Number(val))}
+      {/* 3. Slowmode */}
+      <div className="pt-2 border-t border-border/60">
+        <SettingsField
+          label={t('Slowmode')}
+          hint={t('Members will be restricted to sending one message and creating one thread per this interval, unless they have the Bypass Slowmode permission.')}
         >
-          <SelectTrigger className="w-full bg-input/40 border border-border rounded-lg text-xs font-medium h-10">
-            <SelectValue placeholder="Off" />
-          </SelectTrigger>
-          <SelectContent className="bg-popover border-border max-h-60">
-            {SLOWMODE_OPTIONS.map((opt) => (
-              <SelectItem key={opt.value} value={String(opt.value)} className="text-xs">
-                {opt.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <p className="text-[11px] text-muted-foreground leading-relaxed">
-          {t('Members will be restricted to sending one message and creating one thread per this interval, unless they have the Bypass Slowmode permission.')}
-        </p>
+          <Select
+            value={String(slowmode)}
+            onValueChange={(val) => setSlowmode(Number(val))}
+          >
+            <SettingsSelectTrigger className="w-full h-10">
+              <SelectValue placeholder="Off" />
+            </SettingsSelectTrigger>
+            <SettingsSelectContent className="max-h-60">
+              {SLOWMODE_OPTIONS.map((opt) => (
+                <SelectItem key={opt.value} value={String(opt.value)} className="text-xs">
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SettingsSelectContent>
+          </Select>
+        </SettingsField>
       </div>
 
-      {/* ── 4. Content Visibility ────────────────────────────────────── */}
-      <div className="space-y-3 pt-2 border-t border-border">
-        <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-          {t('Content Visibility')}
-        </label>
-        <div className="space-y-2">
-          {/* Default */}
-          <div
-            onClick={() => setContentVisibility('default')}
-            className={cn(
-              'flex items-start gap-3 p-3.5 rounded-xl border transition-all cursor-pointer',
-              contentVisibility === 'default'
-                ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
-                : 'border-border bg-card/40 hover:bg-muted/40'
-            )}
-          >
-            <div className="mt-0.5 flex items-center justify-center">
-              <div
-                className={cn(
-                  'size-4 rounded-full border flex items-center justify-center transition-colors',
-                  contentVisibility === 'default'
-                    ? 'border-primary bg-primary'
-                    : 'border-muted-foreground/60 bg-transparent'
-                )}
-              >
-                {contentVisibility === 'default' && (
-                  <div className="size-1.5 rounded-full bg-primary-foreground" />
-                )}
-              </div>
-            </div>
-            <div className="space-y-0.5">
-              <div className="text-xs font-bold text-foreground">{t('Default')}</div>
-              <div className="text-[11px] text-muted-foreground leading-snug">
-                {t('Channel content is always visible.')}
-              </div>
-            </div>
+      {/* 4. Content Visibility */}
+      <div className="pt-2 border-t border-border/60">
+        <SettingsField label={t('Content Visibility')}>
+          <div className="space-y-2">
+            {(
+              [
+                {
+                  value: 'default',
+                  title: t('Default'),
+                  desc: t('Channel content is always visible.'),
+                },
+                {
+                  value: 'spoiler',
+                  title: t('Spoiler Channel'),
+                  desc: t('Mark this channel as containing spoilers, so that plot twists, heavy topics, or other sensitive discussions are hidden until users choose to view.'),
+                },
+                {
+                  value: 'nsfw',
+                  title: t('Age-Restricted Channel'),
+                  desc: t('Users will need to confirm they are of over the legal age to view in the content in this channel. Age-restricted channels are exempt from the explicit content filter.'),
+                },
+              ] as const
+            ).map((opt) => {
+              const isSelected = contentVisibility === opt.value;
+              return (
+                <SettingsChoiceCard
+                  key={opt.value}
+                  selected={isSelected}
+                  onClick={() => setContentVisibility(opt.value)}
+                  className="flex items-start gap-3"
+                >
+                  <div className="mt-0.5 flex items-center justify-center shrink-0">
+                    <div
+                      className={cn(
+                        'size-4 rounded-full border flex items-center justify-center transition-colors bg-transparent',
+                        isSelected ? 'border-primary' : 'border-border',
+                      )}
+                    >
+                      {isSelected && <div className="size-2 rounded-full bg-primary" />}
+                    </div>
+                  </div>
+                  <div className="space-y-0.5">
+                    <div className="text-xs font-bold text-foreground">{opt.title}</div>
+                    <div className="text-[11px] text-muted-foreground leading-snug">{opt.desc}</div>
+                  </div>
+                </SettingsChoiceCard>
+              );
+            })}
           </div>
-
-          {/* Spoiler */}
-          <div
-            onClick={() => setContentVisibility('spoiler')}
-            className={cn(
-              'flex items-start gap-3 p-3.5 rounded-xl border transition-all cursor-pointer',
-              contentVisibility === 'spoiler'
-                ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
-                : 'border-border bg-card/40 hover:bg-muted/40'
-            )}
-          >
-            <div className="mt-0.5 flex items-center justify-center">
-              <div
-                className={cn(
-                  'size-4 rounded-full border flex items-center justify-center transition-colors',
-                  contentVisibility === 'spoiler'
-                    ? 'border-primary bg-primary'
-                    : 'border-muted-foreground/60 bg-transparent'
-                )}
-              >
-                {contentVisibility === 'spoiler' && (
-                  <div className="size-1.5 rounded-full bg-primary-foreground" />
-                )}
-              </div>
-            </div>
-            <div className="space-y-0.5">
-              <div className="text-xs font-bold text-foreground">{t('Spoiler Channel')}</div>
-              <div className="text-[11px] text-muted-foreground leading-snug">
-                {t('Mark this channel as containing spoilers, so that plot twists, heavy topics, or other sensitive discussions are hidden until users choose to view.')}
-              </div>
-            </div>
-          </div>
-
-          {/* Age-Restricted */}
-          <div
-            onClick={() => setContentVisibility('nsfw')}
-            className={cn(
-              'flex items-start gap-3 p-3.5 rounded-xl border transition-all cursor-pointer',
-              contentVisibility === 'nsfw'
-                ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
-                : 'border-border bg-card/40 hover:bg-muted/40'
-            )}
-          >
-            <div className="mt-0.5 flex items-center justify-center">
-              <div
-                className={cn(
-                  'size-4 rounded-full border flex items-center justify-center transition-colors',
-                  contentVisibility === 'nsfw'
-                    ? 'border-primary bg-primary'
-                    : 'border-muted-foreground/60 bg-transparent'
-                )}
-              >
-                {contentVisibility === 'nsfw' && (
-                  <div className="size-1.5 rounded-full bg-primary-foreground" />
-                )}
-              </div>
-            </div>
-            <div className="space-y-0.5">
-              <div className="text-xs font-bold text-foreground">{t('Age-Restricted Channel')}</div>
-              <div className="text-[11px] text-muted-foreground leading-snug">
-                {t('Users will need to confirm they are of over the legal age to view in the content in this channel. Age-restricted channels are exempt from the explicit content filter.')}
-              </div>
-            </div>
-          </div>
-        </div>
+        </SettingsField>
       </div>
 
-      {/* ── 5. Announcement Channel ──────────────────────────────────── */}
-      <div className="space-y-3 pt-4 border-t border-border">
+      {/* 5. Announcement Channel */}
+      <div className="space-y-3 pt-4 border-t border-border/60">
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-0.5 flex-1 min-w-0">
             <div className="text-xs font-bold text-foreground">
@@ -594,38 +533,35 @@ export function ChannelOverviewTab({
           )}
         </div>
 
-        {/* Discord Blue Info Notice Callout */}
-        <div className="rounded-xl border border-blue-500/25 bg-blue-500/10 p-3 text-xs text-blue-400 flex items-start gap-2.5 leading-relaxed">
-          <Info className="w-4 h-4 shrink-0 text-blue-400 mt-0.5" />
-          <div className="text-[11px] text-blue-300/90 leading-relaxed">
+        <SettingsBanner tone="info" icon={<Info className="w-4 h-4" />}>
+          <span className="text-[11px]">
             {t('By creating an announcement channel, your colony profile will be visible to others outside your colony members. You can control Profile privacy in Colony Settings > Profile.')}
-          </div>
-        </div>
+          </span>
+        </SettingsBanner>
       </div>
 
-      {/* ── 6. Hide After Inactivity ─────────────────────────────────── */}
-      <div className="space-y-2 pt-4 border-t border-border">
-        <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-          {t('Hide After Inactivity')}
-        </label>
-        <Select
-          value={String(defaultAutoArchiveDuration)}
-          onValueChange={(val) => setDefaultAutoArchiveDuration && setDefaultAutoArchiveDuration(Number(val))}
+      {/* 6. Hide After Inactivity */}
+      <div className="pt-4 border-t border-border/60">
+        <SettingsField
+          label={t('Hide After Inactivity')}
+          hint={t('New threads will not show in the channel list after being inactive for the specified duration.')}
         >
-          <SelectTrigger className="w-full bg-input/40 border border-border rounded-lg text-xs font-medium h-10">
-            <SelectValue placeholder="3 Days" />
-          </SelectTrigger>
-          <SelectContent className="bg-popover border-border">
-            {AUTO_ARCHIVE_OPTIONS.map((opt) => (
-              <SelectItem key={opt.value} value={String(opt.value)} className="text-xs">
-                {opt.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <p className="text-[11px] text-muted-foreground leading-relaxed">
-          {t('New threads will not show in the channel list after being inactive for the specified duration.')}
-        </p>
+          <Select
+            value={String(defaultAutoArchiveDuration)}
+            onValueChange={(val) => setDefaultAutoArchiveDuration && setDefaultAutoArchiveDuration(Number(val))}
+          >
+            <SettingsSelectTrigger className="w-full h-10">
+              <SelectValue placeholder="3 Days" />
+            </SettingsSelectTrigger>
+            <SettingsSelectContent>
+              {AUTO_ARCHIVE_OPTIONS.map((opt) => (
+                <SelectItem key={opt.value} value={String(opt.value)} className="text-xs">
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SettingsSelectContent>
+          </Select>
+        </SettingsField>
       </div>
 
       {/* ── 7. Discord Authentic Subtle Footer Graphic ───────────────── */}

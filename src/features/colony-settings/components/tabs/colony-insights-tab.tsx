@@ -19,7 +19,6 @@ import {
   Hash,
   MessagesSquare,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -27,6 +26,16 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
+import {
+  SettingsBadge,
+  SettingsButton,
+  SettingsCard,
+  SettingsEmptyState,
+  SettingsFilterGroup,
+  SettingsListCard,
+  SettingsListRow,
+  SettingsPageHeader,
+} from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { Colony, ColonyChannel, ColonyInsights } from '@/chat/chat-types';
@@ -159,115 +168,91 @@ export function ColonyInsightsTab({
   return (
     <div className="space-y-6 w-full pb-20 text-foreground">
       {/* ── Header ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold text-foreground">
-              {t('Colony Insights & Member Analytics')}
-            </h2>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
-              Live Hub
-            </span>
-          </div>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            {t(
-              'Pantau keaktifan anggota, tren percakapan harian, saluran paling ramai, serta retensi komunitas secara realtime.'
-            )}
-          </p>
-        </div>
+      <SettingsPageHeader
+        title={t('Colony Insights & Member Analytics')}
+        badge={
+          <SettingsBadge tone="primary" className="uppercase tracking-wider font-bold">
+            Live Hub
+          </SettingsBadge>
+        }
+        description={t(
+          'Pantau keaktifan anggota, tren percakapan harian, saluran paling ramai, serta retensi komunitas secara realtime.'
+        )}
+        actions={
+          <>
+            <SettingsFilterGroup
+              value={String(days)}
+              onChange={(val) => setDays(Number(val))}
+              options={[7, 14, 30].map((d) => ({
+                value: String(d),
+                label: `${d} ${t('Hari')}`,
+              }))}
+            />
 
-        {/* Time range selector & Refresh */}
-        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-          <div className="flex items-center rounded-lg bg-muted p-1 border border-border/60">
-            {[7, 14, 30].map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => setDays(d)}
-                className={cn(
-                  'px-2.5 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer',
-                  days === d
-                    ? 'bg-primary text-primary-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {d} {t('Hari')}
-              </button>
-            ))}
-          </div>
+            <SettingsButton
+              variant="outline"
+              size="icon"
+              onClick={() => fetchInsights(days, true)}
+              disabled={refreshing}
+              title={t('Segarkan data')}
+            >
+              <RefreshCw className={cn('w-3.5 h-3.5', refreshing && 'animate-spin text-primary')} />
+            </SettingsButton>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => fetchInsights(days, true)}
-            disabled={refreshing}
-            className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground"
-            title={t('Segarkan data')}
-          >
-            <RefreshCw className={cn('w-3.5 h-3.5', refreshing && 'animate-spin text-primary')} />
-          </Button>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleExportCsv}
-            disabled={!hasAnalyticsData}
-            className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground hidden sm:flex items-center gap-1.5 disabled:opacity-50"
-            title={t('Ekspor CSV')}
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>{t('Ekspor')}</span>
-          </Button>
-        </div>
-      </div>
+            <SettingsButton
+              variant="outline"
+              size="sm"
+              onClick={handleExportCsv}
+              disabled={!hasAnalyticsData}
+              className="hidden sm:inline-flex"
+              title={t('Ekspor CSV')}
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>{t('Ekspor')}</span>
+            </SettingsButton>
+          </>
+        }
+      />
 
       {loading ? (
-        <div className="rounded-2xl border border-border/70 bg-card p-16 text-center flex flex-col items-center justify-center space-y-3 shadow-xs animate-in fade-in-50">
+        <SettingsCard padding="lg" className="p-16 text-center flex flex-col items-center justify-center space-y-3 animate-in fade-in-50">
           <RefreshCw className="w-8 h-8 animate-spin text-primary" />
           <p className="text-xs text-muted-foreground font-medium">
             {t('Memuat data analitik komunitas...')}
           </p>
-        </div>
+        </SettingsCard>
       ) : !hasAnalyticsData ? (
-        <div className="rounded-2xl border border-border/70 bg-card p-16 text-center flex flex-col items-center justify-center space-y-3 shadow-xs animate-in fade-in-50">
-          <div className="w-14 h-14 rounded-2xl bg-muted/60 flex items-center justify-center text-muted-foreground border border-border/50">
-            <BarChart2 className="w-7 h-7 text-muted-foreground" />
-          </div>
-          <div className="space-y-1.5 max-w-md">
-            <h4 className="text-base font-bold text-foreground">
-              {t('Belum ada data analitik')}
-            </h4>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              {t(
-                'Aktivitas percakapan, retensi anggota, dan statistik saluran akan muncul secara otomatis setelah anggota mulai berinteraksi di colony ini.',
-              )}
-            </p>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => fetchInsights(days, true)}
-            disabled={refreshing}
-            className="mt-2 text-xs h-8 gap-2 cursor-pointer"
-          >
-            <RefreshCw className={cn('w-3.5 h-3.5', refreshing && 'animate-spin text-primary')} />
-            {t('Segarkan Analitik')}
-          </Button>
-        </div>
+        <SettingsEmptyState
+          dashed={false}
+          className="py-16 animate-in fade-in-50"
+          icon={<BarChart2 className="w-6 h-6" />}
+          title={t('Belum ada data analitik')}
+          description={t(
+            'Aktivitas percakapan, retensi anggota, dan statistik saluran akan muncul secara otomatis setelah anggota mulai berinteraksi di colony ini.',
+          )}
+          action={
+            <SettingsButton
+              variant="outline"
+              size="sm"
+              onClick={() => fetchInsights(days, true)}
+              disabled={refreshing}
+            >
+              <RefreshCw className={cn('w-3.5 h-3.5', refreshing && 'animate-spin text-primary')} />
+              {t('Segarkan Analitik')}
+            </SettingsButton>
+          }
+        />
       ) : (
         <>
           {/* ── Top Metric Cards (Bento Grid) ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {/* 1. Communicators */}
-        <div className="p-4 rounded-xl bg-card border border-border/70 hover:border-primary/40 transition-all shadow-sm space-y-2 group">
+        <SettingsCard padding="md" className="hover:border-primary/40 space-y-2 group">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
               {t('Communicators')}
             </span>
-            <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
               <Users className="w-3.5 h-3.5" />
             </div>
           </div>
@@ -275,7 +260,7 @@ export function ColonyInsightsTab({
             <span className="text-2xl font-bold text-foreground">
               {overview.communicators}
             </span>
-            <span className="text-xs font-semibold text-emerald-400 flex items-center gap-0.5">
+            <span className="text-xs font-semibold text-success flex items-center gap-0.5">
               <TrendingUp className="w-3 h-3" />
               {overview.communicatorsTrend}
             </span>
@@ -283,15 +268,15 @@ export function ColonyInsightsTab({
           <p className="text-[10px] text-muted-foreground">
             {t('Anggota aktif mengirim pesan')}
           </p>
-        </div>
+        </SettingsCard>
 
         {/* 2. New Member Retention */}
-        <div className="p-4 rounded-xl bg-card border border-border/70 hover:border-primary/40 transition-all shadow-sm space-y-2 group">
+        <SettingsCard padding="md" className="hover:border-primary/40 space-y-2 group">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
               {t('Member Retention')}
             </span>
-            <div className="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-400 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
               <CheckCircle className="w-3.5 h-3.5" />
             </div>
           </div>
@@ -299,7 +284,7 @@ export function ColonyInsightsTab({
             <span className="text-2xl font-bold text-foreground">
               {overview.memberRetention}
             </span>
-            <span className="text-xs font-semibold text-emerald-400 flex items-center gap-0.5">
+            <span className="text-xs font-semibold text-success flex items-center gap-0.5">
               <TrendingUp className="w-3 h-3" />
               {overview.memberRetentionTrend}
             </span>
@@ -307,15 +292,15 @@ export function ColonyInsightsTab({
           <p className="text-[10px] text-muted-foreground">
             {t('Bertahan setelah minggu pertama')}
           </p>
-        </div>
+        </SettingsCard>
 
         {/* 3. Welcome Screen Completion */}
-        <div className="p-4 rounded-xl bg-card border border-border/70 hover:border-primary/40 transition-all shadow-sm space-y-2 group">
+        <SettingsCard padding="md" className="hover:border-primary/40 space-y-2 group">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
               {t('Onboarding Flow')}
             </span>
-            <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
               <Sparkles className="w-3.5 h-3.5" />
             </div>
           </div>
@@ -323,7 +308,7 @@ export function ColonyInsightsTab({
             <span className="text-2xl font-bold text-foreground">
               {overview.welcomeCompletion}
             </span>
-            <span className="text-xs font-semibold text-emerald-400 flex items-center gap-0.5">
+            <span className="text-xs font-semibold text-success flex items-center gap-0.5">
               <TrendingUp className="w-3 h-3" />
               {overview.welcomeCompletionTrend}
             </span>
@@ -331,15 +316,15 @@ export function ColonyInsightsTab({
           <p className="text-[10px] text-muted-foreground">
             {t('Menyelesaikan alur onboarding')}
           </p>
-        </div>
+        </SettingsCard>
 
         {/* 4. Announcement Views */}
-        <div className="p-4 rounded-xl bg-card border border-border/70 hover:border-primary/40 transition-all shadow-sm space-y-2 group">
+        <SettingsCard padding="md" className="hover:border-primary/40 space-y-2 group">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
               {t('Announcement Views')}
             </span>
-            <div className="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
               <Eye className="w-3.5 h-3.5" />
             </div>
           </div>
@@ -347,7 +332,7 @@ export function ColonyInsightsTab({
             <span className="text-2xl font-bold text-foreground">
               {overview.announcementViews}
             </span>
-            <span className="text-xs font-semibold text-emerald-400 flex items-center gap-0.5">
+            <span className="text-xs font-semibold text-success flex items-center gap-0.5">
               <TrendingUp className="w-3 h-3" />
               {overview.announcementViewsTrend}
             </span>
@@ -355,23 +340,27 @@ export function ColonyInsightsTab({
           <p className="text-[10px] text-muted-foreground">
             {t('Total tayangan saluran pengumuman')}
           </p>
-        </div>
+        </SettingsCard>
       </div>
 
       {/* ── Engagement Score Banner ── */}
-      <div className="p-4 rounded-xl bg-primary/5 border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <SettingsCard
+        tone="primary"
+        padding="md"
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl border border-primary/40 bg-transparent text-primary flex items-center justify-center shrink-0">
             <Flame className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <h4 className="text-sm font-bold text-foreground">
                 {t('Skor Keterlibatan Komunitas:')} {overview.engagementScore} / 100
               </h4>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <SettingsBadge tone="success">
                 {overview.engagementScore >= 75 ? t('Sangat Aktif') : t('Berkembang')}
-              </span>
+              </SettingsBadge>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
               {t('Dihitung berdasarkan rasio partisipasi percakapan, durasi suara, dan penyelesaian panduan.')}
@@ -379,19 +368,20 @@ export function ColonyInsightsTab({
           </div>
         </div>
 
-        <Button
-          type="button"
+        <SettingsButton
+          variant="primary"
+          size="sm"
           onClick={() => setShowDashboardModal(true)}
-          className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold h-8 px-4 rounded-lg cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
+          className="px-4 shrink-0"
         >
           <ExternalLink className="w-3.5 h-3.5" />
           <span>{t('Buka Dasbor Lengkap')}</span>
-        </Button>
-      </div>
+        </SettingsButton>
+      </SettingsCard>
 
       {/* ── Daily Conversation Activity Chart ── */}
-      <div className="p-5 rounded-2xl bg-card border border-border/70 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
+      <SettingsCard padding="lg" className="space-y-4">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2">
             <LineChart className="w-4 h-4 text-primary" />
             <div>
@@ -405,7 +395,7 @@ export function ColonyInsightsTab({
           </div>
 
           {hoveredDay && (
-            <div className="text-right text-xs bg-muted px-2.5 py-1 rounded-md border border-border/60">
+            <div className="text-right text-xs bg-transparent px-2.5 py-1 rounded-md border border-border">
               <span className="text-muted-foreground">{hoveredDay.date}: </span>
               <span className="font-bold text-primary">{hoveredDay.messages} {t('pesan')}</span>
               <span className="text-muted-foreground text-[10px] ml-1.5">({hoveredDay.activeMembers} chatter)</span>
@@ -415,7 +405,7 @@ export function ColonyInsightsTab({
 
         {/* Interactive Bar Chart */}
         <div className="pt-2">
-          <div className="h-40 w-full rounded-xl bg-muted/40 border border-border/50 p-3 flex items-end justify-between gap-1 sm:gap-1.5">
+          <div className="h-40 w-full rounded-xl bg-transparent border border-border p-3 flex items-end justify-between gap-1 sm:gap-1.5">
             {dailyActivity.map((day, i) => {
               const heightPct = Math.max(8, Math.round((day.messages / maxDailyMsgs) * 100));
               const isHovered = hoveredDay?.date === day.date;
@@ -453,29 +443,29 @@ export function ColonyInsightsTab({
             <span>{dailyActivity[dailyActivity.length - 1]?.date || 'Hari Ini'}</span>
           </div>
         </div>
-      </div>
+      </SettingsCard>
 
       {/* ── Two Columns: Peak Hours & Channel Breakdown ── */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Peak Hours (24-Hour Distribution) */}
-        <div className="p-5 rounded-2xl bg-card border border-border/70 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
+        <SettingsCard padding="lg" className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-primary" />
               <h3 className="text-sm font-bold text-foreground">
                 {t('Jam Puncak Komunitas')}
               </h3>
             </div>
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20">
+            <SettingsBadge tone="primary" className="text-[11px] rounded-md">
               {insights?.peakHoursSummary || '19:00 - 22:00 WIB'}
-            </span>
+            </SettingsBadge>
           </div>
           <p className="text-[11px] text-muted-foreground">
             {t('Distribusi pesan berdasarkan jam dalam 24 jam (paling ramai di malam hari).')}
           </p>
 
           {/* Hourly Bar Histogram */}
-          <div className="h-28 w-full rounded-xl bg-muted/40 border border-border/50 p-2.5 flex items-end justify-between gap-1">
+          <div className="h-28 w-full rounded-xl bg-transparent border border-border p-2.5 flex items-end justify-between gap-1">
             {hourlyDistribution.map((h) => {
               const heightPct = Math.max(6, Math.round((h.count / maxHourlyCount) * 100));
               const isPeak = h.hour >= 18 && h.hour <= 22;
@@ -505,10 +495,10 @@ export function ColonyInsightsTab({
             <span>18:00</span>
             <span>23:00</span>
           </div>
-        </div>
+        </SettingsCard>
 
         {/* Top Channels Breakdown */}
-        <div className="p-5 rounded-2xl bg-card border border-border/70 shadow-sm space-y-4">
+        <SettingsCard padding="lg" className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <BarChart2 className="w-4 h-4 text-primary" />
@@ -547,7 +537,7 @@ export function ColonyInsightsTab({
                       </span>
                     </div>
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full border border-border/70 bg-transparent overflow-hidden">
                     <div
                       style={{ width: `${ch.percent}%` }}
                       className="h-full bg-primary rounded-full transition-all"
@@ -557,7 +547,7 @@ export function ColonyInsightsTab({
               );
             })}
           </div>
-        </div>
+        </SettingsCard>
       </div>
         </>
       )}
@@ -578,30 +568,30 @@ export function ColonyInsightsTab({
           <div className="space-y-4 py-2">
             {/* Quick Summary Grid */}
             <div className="grid grid-cols-3 gap-3">
-              <div className="p-3 rounded-xl bg-muted/60 border border-border/60">
+              <SettingsCard padding="sm">
                 <span className="text-[10px] text-muted-foreground font-semibold uppercase block">
                   {t('Total Pesan Dikirim')}
                 </span>
                 <span className="text-lg font-bold text-foreground">
                   {dailyActivity.reduce((acc, c) => acc + c.messages, 0)}
                 </span>
-              </div>
-              <div className="p-3 rounded-xl bg-muted/60 border border-border/60">
+              </SettingsCard>
+              <SettingsCard padding="sm">
                 <span className="text-[10px] text-muted-foreground font-semibold uppercase block">
                   {t('Communicators Unik')}
                 </span>
                 <span className="text-lg font-bold text-foreground">
                   {overview.communicators}
                 </span>
-              </div>
-              <div className="p-3 rounded-xl bg-muted/60 border border-border/60">
+              </SettingsCard>
+              <SettingsCard padding="sm">
                 <span className="text-[10px] text-muted-foreground font-semibold uppercase block">
                   {t('Waktu Aktif Puncak')}
                 </span>
                 <span className="text-lg font-bold text-primary">
                   {insights?.peakHoursSummary || '19:00 - 22:00'}
                 </span>
-              </div>
+              </SettingsCard>
             </div>
 
             {/* Channels ranking full table */}
@@ -609,48 +599,45 @@ export function ColonyInsightsTab({
               <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
                 {t('Peringkat Partisipasi Saluran Komunitas')}
               </h4>
-              <div className="rounded-xl border border-border/60 overflow-hidden divide-y divide-border/40">
+              <SettingsListCard>
                 {(insights?.channelBreakdown || []).map((ch, idx) => (
-                  <div key={ch.channelId} className="p-2.5 flex items-center justify-between text-xs bg-card hover:bg-muted/40 transition-colors">
+                  <SettingsListRow key={ch.channelId} interactive className="p-2.5 text-xs">
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-bold text-muted-foreground w-4">
                         #{idx + 1}
                       </span>
                       <span className="font-semibold text-foreground">{ch.channelName}</span>
-                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-muted text-muted-foreground">
+                      <SettingsBadge tone="default" className="rounded px-1.5 py-0">
                         {ch.channelType}
-                      </span>
+                      </SettingsBadge>
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="text-muted-foreground">{ch.messageCount} pesan</span>
                       <span className="font-bold text-primary">{ch.percent}%</span>
                     </div>
-                  </div>
+                  </SettingsListRow>
                 ))}
-              </div>
+              </SettingsListCard>
             </div>
 
             {/* Export actions */}
             <div className="flex items-center justify-end gap-2 pt-2">
-              <Button
-                type="button"
+              <SettingsButton
                 variant="outline"
                 size="sm"
                 onClick={handleExportJson}
-                className="text-xs h-8"
               >
-                <Download className="w-3.5 h-3.5 mr-1.5" />
+                <Download className="w-3.5 h-3.5" />
                 {t('Unduh JSON')}
-              </Button>
-              <Button
-                type="button"
+              </SettingsButton>
+              <SettingsButton
+                variant="primary"
                 size="sm"
                 onClick={handleExportCsv}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs h-8 font-semibold"
               >
-                <Download className="w-3.5 h-3.5 mr-1.5" />
+                <Download className="w-3.5 h-3.5" />
                 {t('Unduh CSV')}
-              </Button>
+              </SettingsButton>
             </div>
           </div>
         </DialogContent>

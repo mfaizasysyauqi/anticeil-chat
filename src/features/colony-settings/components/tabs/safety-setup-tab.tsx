@@ -5,18 +5,21 @@ import {
   Bot,
   ShieldCheck,
   Check,
-  Plus,
-  Trash2,
   AlertTriangle,
-  Lock,
-  ExternalLink,
   Sparkles,
-  Search,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import {
+  SettingsPageHeader,
+  SettingsBadge,
+  SettingsListCard,
+  SettingsListRow,
+  SettingsButton,
+  SettingsCard,
+  SettingsInput,
+  SettingsBanner,
+  SettingsEmptyState,
+} from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
 import type { Colony, ColonySafetySettings, ColonyAuditEntry } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { getSocket } from '@/providers/socket-provider';
@@ -277,25 +280,22 @@ export function SafetySetupTab({
 
   return (
     <div className="space-y-6 w-full pb-16 text-foreground">
-      {/* Header */}
-      <div className="space-y-1">
-        <div className="flex items-center gap-2">
-          <h2 className="text-xl font-bold text-foreground">{t('Safety Setup & AutoMod')}</h2>
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
+      <SettingsPageHeader
+        title={t('Safety Setup & AutoMod')}
+        badge={
+          <SettingsBadge tone="primary" className="uppercase tracking-wider">
             Active Guard
-          </span>
-        </div>
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          {t('Konfigurasikan perlindungan anti-raid, filter DM & spam, aturan sensor otomatis AutoMod, serta izin keamanan.')}
-        </p>
-      </div>
+          </SettingsBadge>
+        }
+        description={t('Konfigurasikan perlindungan anti-raid, filter DM & spam, aturan sensor otomatis AutoMod, serta izin keamanan.')}
+      />
 
       {/* Main Container Card */}
-      <div className="rounded-xl border border-border/70 bg-card divide-y divide-border/60 overflow-hidden shadow-xl">
+      <SettingsListCard>
         {/* 1. Raid Protection and CAPTCHA */}
-        <div className="p-4 flex items-center justify-between gap-4 hover:bg-muted/30 transition-colors">
+        <SettingsListRow interactive>
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+            <div className="w-10 h-10 rounded-xl border border-primary/50 bg-transparent flex items-center justify-center text-primary shrink-0">
               <ShieldAlert className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -308,20 +308,19 @@ export function SafetySetupTab({
             </div>
           </div>
 
-          <Button
-            size="sm"
+          <SettingsButton
             variant="outline"
             onClick={() => setActiveModal('raid')}
-            className="h-8 px-4 text-xs font-semibold bg-secondary hover:bg-secondary/80 text-secondary-foreground border-border/70 rounded-lg cursor-pointer shrink-0"
+            className="shrink-0"
           >
             {t('Edit')}
-          </Button>
-        </div>
+          </SettingsButton>
+        </SettingsListRow>
 
         {/* 2. DM and Spam Protection */}
-        <div className="p-4 flex items-center justify-between gap-4 hover:bg-muted/30 transition-colors">
+        <SettingsListRow interactive>
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-400 shrink-0">
+            <div className="w-10 h-10 rounded-xl border border-primary/50 bg-transparent flex items-center justify-center text-primary shrink-0">
               <MessageSquare className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -334,20 +333,19 @@ export function SafetySetupTab({
             </div>
           </div>
 
-          <Button
-            size="sm"
+          <SettingsButton
             variant="outline"
             onClick={() => setActiveModal('dm')}
-            className="h-8 px-4 text-xs font-semibold bg-secondary hover:bg-secondary/80 text-secondary-foreground border-border/70 rounded-lg cursor-pointer shrink-0"
+            className="shrink-0"
           >
             {t('Edit')}
-          </Button>
-        </div>
+          </SettingsButton>
+        </SettingsListRow>
 
         {/* 3. AutoMod */}
-        <div className="p-4 flex items-center justify-between gap-4 hover:bg-muted/30 transition-colors">
+        <SettingsListRow interactive>
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+            <div className="w-10 h-10 rounded-xl border border-primary/50 bg-transparent flex items-center justify-center text-primary shrink-0">
               <Bot className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -360,20 +358,19 @@ export function SafetySetupTab({
             </div>
           </div>
 
-          <Button
-            size="sm"
+          <SettingsButton
             variant="outline"
             onClick={() => setActiveModal('automod')}
-            className="h-8 px-4 text-xs font-semibold bg-secondary hover:bg-secondary/80 text-secondary-foreground border-border/70 rounded-lg cursor-pointer shrink-0"
+            className="shrink-0"
           >
             {t('Edit')}
-          </Button>
-        </div>
+          </SettingsButton>
+        </SettingsListRow>
 
         {/* 4. Permissions */}
-        <div className="p-4 flex items-center justify-between gap-4 hover:bg-muted/30 transition-colors">
+        <SettingsListRow interactive>
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+            <div className="w-10 h-10 rounded-xl border border-success/50 bg-transparent flex items-center justify-center text-success shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -386,19 +383,18 @@ export function SafetySetupTab({
             </div>
           </div>
 
-          <Button
-            size="sm"
+          <SettingsButton
             variant="outline"
             onClick={() => setActiveModal('permissions')}
-            className="h-8 px-4 text-xs font-semibold bg-secondary hover:bg-secondary/80 text-secondary-foreground border-border/70 rounded-lg cursor-pointer shrink-0"
+            className="shrink-0"
           >
             {t('Edit')}
-          </Button>
-        </div>
-      </div>
+          </SettingsButton>
+        </SettingsListRow>
+      </SettingsListCard>
 
-      {/* ── AutoMod Live Simulator Sandbox ── */}
-      <div className="p-5 rounded-2xl bg-card border border-border/70 shadow-sm space-y-3">
+      {/* AutoMod Live Simulator Sandbox */}
+      <SettingsCard padding="lg" className="space-y-3">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-primary" />
           <h3 className="text-sm font-bold text-foreground">
@@ -410,7 +406,7 @@ export function SafetySetupTab({
         </p>
 
         <div className="flex items-center gap-2 pt-1">
-          <Input
+          <SettingsInput
             value={testMessage}
             onChange={(e) => {
               setTestMessage(e.target.value);
@@ -420,57 +416,53 @@ export function SafetySetupTab({
               if (e.key === 'Enter') handleRunSimulator();
             }}
             placeholder="contoh: halo @everyone ada promo free nitro atau crypto-airdrop..."
-            className="text-xs bg-muted/50 border-border/70 h-9 focus-visible:ring-primary/40"
           />
-          <Button
-            type="button"
+          <SettingsButton
+            variant="primary"
+            size="default"
             onClick={handleRunSimulator}
             disabled={!testMessage.trim()}
-            className="h-9 px-4 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 cursor-pointer shadow-xs"
+            className="shrink-0"
           >
             {t('Uji Pesan')}
-          </Button>
+          </SettingsButton>
         </div>
 
         {testResult && (
-          <div
-            className={cn(
-              'p-3 rounded-xl border text-xs flex items-start gap-2.5 transition-all',
-              testResult.allowed
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                : 'bg-red-500/10 border-red-500/30 text-red-300'
-            )}
+          <SettingsBanner
+            tone={testResult.allowed ? 'success' : 'destructive'}
+            icon={
+              testResult.allowed ? (
+                <Check className="w-4 h-4" />
+              ) : (
+                <AlertTriangle className="w-4 h-4" />
+              )
+            }
           >
             {testResult.allowed ? (
               <>
-                <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold">{t('Lolos Pemeriksaan')}</span>: {t('Pesan ini aman dan akan diizinkan oleh AutoMod.')}
-                </div>
+                <span className="font-bold">{t('Lolos Pemeriksaan')}</span>: {t('Pesan ini aman dan akan diizinkan oleh AutoMod.')}
               </>
             ) : (
               <>
-                <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold">{t('Terblokir oleh AutoMod')}</span>: {testResult.reason}
-                </div>
+                <span className="font-bold">{t('Terblokir oleh AutoMod')}</span>: {testResult.reason}
               </>
             )}
-          </div>
+          </SettingsBanner>
         )}
-      </div>
+      </SettingsCard>
 
-      {/* ── AutoMod Incident History & Security Alerts Feed ── */}
-      <div className="p-5 rounded-2xl bg-card border border-border/70 shadow-sm space-y-3">
-        <div className="flex items-center justify-between">
+      {/* AutoMod Incident History & Security Alerts Feed */}
+      <SettingsCard padding="lg" className="space-y-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-amber-400" />
+            <ShieldAlert className="w-4 h-4 text-warning" />
             <h3 className="text-sm font-bold text-foreground">
               {t('Log Insiden AutoMod & Peringatan Keamanan')}
             </h3>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-bold border border-amber-500/20">
+            <SettingsBadge tone="warning">
               {incidents.length} {t('kejadian')}
-            </span>
+            </SettingsBadge>
           </div>
           <span className="text-[10px] text-muted-foreground">
             {t('Realtime Socket Updates')}
@@ -481,28 +473,26 @@ export function SafetySetupTab({
         </p>
 
         {incidents.length === 0 ? (
-          <div className="p-6 rounded-xl bg-muted/30 border border-dashed border-border/60 text-center space-y-1.5">
-            <ShieldCheck className="w-6 h-6 text-emerald-400 mx-auto" />
-            <p className="text-xs font-bold text-foreground">
-              {t('Tidak Ada Insiden Pelanggaran')}
-            </p>
-            <p className="text-[11px] text-muted-foreground">
-              {t('Colony Anda aman dan seluruh pesan yang dikirim mematuhi standar keamanan komunitas.')}
-            </p>
-          </div>
+          <SettingsEmptyState
+            icon={<ShieldCheck className="w-5 h-5 text-success" />}
+            title={t('Tidak Ada Insiden Pelanggaran')}
+            description={t('Colony Anda aman dan seluruh pesan yang dikirim mematuhi standar keamanan komunitas.')}
+            className="py-6"
+          />
         ) : (
-          <div className="rounded-xl border border-border/60 bg-muted/20 divide-y divide-border/40 max-h-56 overflow-y-auto custom-scrollbar">
+          <SettingsListCard className="max-h-56 overflow-y-auto custom-scrollbar">
             {incidents.map((inc) => {
               const details = (inc.details as any) || {};
               const isBlock = inc.action === 'AUTOMOD_BLOCK';
               return (
-                <div key={inc.id} className="p-3 flex items-center justify-between gap-3 text-xs hover:bg-muted/40 transition-colors">
+                <SettingsListRow key={inc.id} interactive className="p-3 text-xs">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div
-                      className={cn(
-                        'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold',
-                        isBlock ? 'bg-red-500/15 text-red-400' : 'bg-primary/15 text-primary'
-                      )}
+                      className={
+                        isBlock
+                          ? 'w-7 h-7 rounded-lg border border-destructive/50 text-destructive flex items-center justify-center shrink-0'
+                          : 'w-7 h-7 rounded-lg border border-primary/50 text-primary flex items-center justify-center shrink-0'
+                      }
                     >
                       {isBlock ? <AlertTriangle className="w-3.5 h-3.5" /> : <ShieldCheck className="w-3.5 h-3.5" />}
                     </div>
@@ -511,9 +501,9 @@ export function SafetySetupTab({
                         <span className="font-bold text-foreground truncate">
                           {inc.targetName || inc.actorName}
                         </span>
-                        <span className="text-[10px] px-1.5 py-0.2 rounded-sm bg-muted/60 text-muted-foreground font-mono">
+                        <SettingsBadge className="rounded-sm font-mono py-0">
                           {inc.action}
-                        </span>
+                        </SettingsBadge>
                       </div>
                       <p className="text-[11px] text-muted-foreground truncate">
                         {details.matchedKeyword
@@ -528,12 +518,12 @@ export function SafetySetupTab({
                   <span className="text-[10px] text-muted-foreground shrink-0 font-mono">
                     {new Date(inc.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
-                </div>
+                </SettingsListRow>
               );
             })}
-          </div>
+          </SettingsListCard>
         )}
-      </div>
+      </SettingsCard>
 
       <SafetyModals
         activeModal={activeModal}

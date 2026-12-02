@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
+import { CountBadge } from '@/components/ui/badge';
+import { LAYOUT_SIZES } from '@/lib/layout-constants';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { EmptyState } from '@/components/ui/empty';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -200,11 +202,12 @@ export function InboxPopover({
               aria-label={t('Kotak Masuk (Inbox)')}
             >
               <Inbox className="w-4 h-4" />
-              {totalBadgeCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#da373c] text-white text-[9px] font-black flex items-center justify-center leading-none shadow-xs border border-card">
-                  {totalBadgeCount > 9 ? '9+' : totalBadgeCount}
-                </span>
-              )}
+              <CountBadge
+                count={totalBadgeCount > 9 ? '9+' : totalBadgeCount}
+                size="sm"
+                placement="corner"
+                className="-top-0.5 -right-0.5 bottom-auto border border-card"
+              />
             </Button>
           </PopoverTrigger>
         </TooltipTrigger>
@@ -218,7 +221,8 @@ export function InboxPopover({
         align="end"
         sideOffset={8}
         className={cn(
-          'w-[420px] sm:w-[480px] max-w-[95vw] h-[520px] max-h-[85vh] p-0 bg-card border border-border text-foreground shadow-2xl rounded-2xl select-none z-50 flex flex-col overflow-hidden',
+          LAYOUT_SIZES.POPOVER_INBOX,
+          'p-0 bg-card border border-border text-foreground shadow-2xl rounded-2xl select-none z-50 flex flex-col overflow-hidden',
           className
         )}
       >
@@ -265,11 +269,7 @@ export function InboxPopover({
             )}
           >
             <span>{t('Belum Dibaca')}</span>
-            {unreadCount > 0 && (
-              <span className="min-w-[16px] h-4 px-1 rounded-full bg-[#da373c] text-white text-[9px] font-bold flex items-center justify-center">
-                {unreadCount}
-              </span>
-            )}
+            <CountBadge count={unreadCount} size="sm" className="font-bold" />
           </button>
 
           <button

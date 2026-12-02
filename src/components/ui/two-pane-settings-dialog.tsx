@@ -198,6 +198,21 @@ export function TwoPaneSettingsDialog({
     [scrollRef, activeSection, activeItem?.id, onSectionChange],
   );
 
+  useEffect(() => {
+    if (!open || !activeSubItem || activeSubItem.id !== activeSection) return;
+    const tId = setTimeout(() => {
+      const container = scrollRef.current;
+      if (!container) return;
+      const el = container.querySelector(`#${CSS.escape(activeSubItem.id)}`);
+      if (el) {
+        const containerTop = container.getBoundingClientRect().top;
+        const elTop = el.getBoundingClientRect().top;
+        container.scrollTo({ top: elTop - containerTop + container.scrollTop - 20, behavior: 'smooth' });
+      }
+    }, 90);
+    return () => clearTimeout(tId);
+  }, [open, activeSection, activeSubItem, scrollRef]);
+
   const handleSelectSubItem = (parentItem: SettingsNavItem, sub: { id: string; label: string }) => {
     setExpandedSectionId(parentItem.id);
     if (sub.id === 'account-family' || sub.id === 'family') {

@@ -29,7 +29,14 @@ import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { PlatformLogo } from '@/features/user-settings/components/platform-logo';
 import { ShareProfileDialog } from '@/features/profile/components/share-profile-dialog';
-import { AvatarDecorationRenderer, NameplateRenderer, NAMEPLATES_LIST } from '@/features/profile';
+import {
+  AvatarDecorationRenderer,
+  NameplateRenderer,
+  NAMEPLATES_LIST,
+  ProfileEffectOverlay,
+  getProfileFrameClassName,
+  resolveCosmeticMediaUrl,
+} from '@/features/profile';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import {
   parseDisplayNameStyle,
@@ -69,6 +76,7 @@ export interface ProfilePreviewCardProps {
   memberSince?: string;
   isNectarSubscriber?: boolean;
   avatarDecoration?: string;
+  customCosmeticUrls?: Record<string, string>;
   displayNameStyle?: string;
   connections?: UserConnectionItem[];
   colonyName?: string;
@@ -100,6 +108,7 @@ export function ProfilePreviewCard({
   memberSince,
   isNectarSubscriber = false,
   avatarDecoration,
+  customCosmeticUrls,
   displayNameStyle = 'default',
   connections = [],
   colonyName,
@@ -118,23 +127,6 @@ export function ProfilePreviewCard({
     const idToCopy = userId || 'usr_20261119_anticeil';
     navigator.clipboard?.writeText(idToCopy);
     toast.success(t('ID Pengguna berhasil disalin!'));
-  };
-
-  const getFrameClassName = (frame?: string) => {
-    switch (frame) {
-      case 'teal_ring':
-        return 'ring-4 ring-sidebar-primary ring-offset-2 ring-offset-card';
-      case 'gold_bee':
-        return 'ring-4 ring-amber-400 ring-offset-2 ring-offset-card';
-      case 'cyber_matrix':
-        return 'ring-4 ring-cyan-400 ring-offset-2 ring-offset-card animate-pulse';
-      case 'sakura_blossom':
-        return 'ring-4 ring-pink-400 ring-offset-2 ring-offset-card';
-      case 'dark_void':
-        return 'ring-4 ring-violet-600 ring-offset-2 ring-offset-card';
-      default:
-        return '';
-    }
   };
 
   const getDisplayNameStyleClass = (style?: string, isLightSurface = false) => {
@@ -228,11 +220,29 @@ export function ProfilePreviewCard({
     <div className="w-full max-w-[340px] sm:max-w-[360px] 2xl:max-w-[380px] mx-auto overflow-hidden">
       <div
         className={cn(
-          'rounded-2xl border border-border/80 shadow-2xl overflow-hidden transition-all',
+          'relative rounded-2xl shadow-2xl overflow-hidden transition-all',
+          profileFrame && profileFrame !== 'none'
+            ? getProfileFrameClassName(profileFrame, 'border')
+            : 'border border-border/80',
           !isCustomGradient && 'bg-card',
         )}
         style={customCardStyle}
       >
+        {/* Full-card Profile Effect Overlay (Preset + Custom GIF/SVG) */}
+        {profileEffect && profileEffect !== 'none' && (
+          <ProfileEffectOverlay
+            effectId={profileEffect}
+            imageUrl={resolveCosmeticMediaUrl('profileEffect', profileEffect, customCosmeticUrls)}
+          />
+        )}
+        {/* Custom Frame Image Overlay */}
+        {profileFrame && profileFrame !== 'none' && resolveCosmeticMediaUrl('profileFrame', profileFrame, customCosmeticUrls) && (
+          <img
+            src={resolveCosmeticMediaUrl('profileFrame', profileFrame, customCosmeticUrls)!}
+            alt="Profile Frame"
+            className="absolute inset-0 size-full object-cover pointer-events-none z-20"
+          />
+        )}
         {/* Banner Area (Fades seamlessly via mask into the single main card container) */}
         <div className="h-36 sm:h-40 relative overflow-hidden flex flex-col justify-end">
           {(profileBannerUrl || profileBannerColor) && (
@@ -244,15 +254,6 @@ export function ProfilePreviewCard({
                 maskImage: 'linear-gradient(to bottom, black 40%, transparent 100%)',
                 WebkitMaskImage: 'linear-gradient(to bottom, black 40%, transparent 100%)',
               }}
-            />
-          )}
-
-          {/* Animated Profile Effect Overlay */}
-          {profileEffect && profileEffect !== 'none' && profileEffect.startsWith('http') && (
-            <img
-              src={profileEffect}
-              alt="Profile Effect"
-              className="absolute inset-0 size-full object-cover opacity-80 mix-blend-screen pointer-events-none select-none z-10"
             />
           )}
 
@@ -284,12 +285,15 @@ export function ProfilePreviewCard({
             {/* Right: Avatar on the right overlapping banner */}
             <div className="relative shrink-0">
               {/* Avatar Decoration / Animated Frame Overlay */}
-              <AvatarDecorationRenderer decorationId={avatarDecoration} />
+              <AvatarDecorationRenderer
+                decorationId={avatarDecoration}
+                imageUrl={resolveCosmeticMediaUrl('avatarDecoration', avatarDecoration, customCosmeticUrls)}
+              />
               <div
                 className={cn(
                   'size-18 sm:size-20 rounded-full border-[3px] overflow-hidden bg-muted flex items-center justify-center text-3xl shadow-2xl transition-all relative',
                   !customPrimaryColor && 'border-card',
-                  getFrameClassName(profileFrame),
+                  getProfileFrameClassName(profileFrame, 'ring'),
                 )}
                 style={
                   customPrimaryColor ? { borderColor: customPrimaryColor } : undefined
@@ -304,20 +308,6 @@ export function ProfilePreviewCard({
                 ) : (
                   <div className="size-full flex items-center justify-center bg-sidebar-primary/20 text-sidebar-primary font-bold text-xl select-none">
                     {currentUserName ? currentUserName.slice(0, 2).toUpperCase() : 'U'}
-                  </div>
-                )}
-                {/* Visual Effect Overlay */}
-                {profileEffect && profileEffect !== 'none' && (
-                  <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-                    {profileEffect === 'teal_sparkles' && (
-                      <span className="text-xs animate-bounce">✨</span>
-                    )}
-                    {profileEffect === 'fireflies' && (
-                      <span className="text-xs animate-pulse">🌟</span>
-                    )}
-                    {profileEffect === 'aurora_glow' && (
-                      <div className="absolute inset-0 bg-sidebar-primary/20 backdrop-blur-[1px] animate-pulse" />
-                    )}
                   </div>
                 )}
               </div>
@@ -336,6 +326,21 @@ export function ProfilePreviewCard({
 
         {/* Card Body below banner */}
         <div className="px-4 py-3 space-y-3 relative">
+          {/* Equipped Nameplate Strip Preview */}
+          {nameplate && nameplate !== 'none' && (
+            <div className="relative h-9 rounded-xl border border-border/70 bg-card/60 overflow-hidden flex items-center px-2.5 gap-2">
+              <NameplateRenderer
+                nameplateId={nameplate}
+                imageUrl={resolveCosmeticMediaUrl('nameplate', nameplate, customCosmeticUrls)}
+              />
+              <span className="text-[11px] font-bold text-foreground relative z-10 truncate drop-shadow-xs">
+                {currentUserName}
+              </span>
+              <span className="ml-auto text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-background/70 text-foreground/80 border border-border/60 relative z-10">
+                {NAMEPLATES_LIST.find((n) => n.id === nameplate)?.name || t('Nameplate')}
+              </span>
+            </div>
+          )}
           {/* Status Cloud & Pronouns / Tag Row */}
           <div className="flex items-center justify-between gap-2 flex-wrap">
             {/* Pronouns & Tag */}

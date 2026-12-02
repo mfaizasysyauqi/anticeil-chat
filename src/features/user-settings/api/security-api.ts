@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import QRCode from 'qrcode';
 
 export interface SessionDevice {
   id: string;
@@ -25,6 +26,39 @@ export interface TwoFactorSetupData {
   secret: string;
   otpauthUrl: string;
   qrCodeUrl: string;
+}
+
+export interface AccountStandingIncident {
+  id: string;
+  colonyId: string;
+  colonyName: string;
+  reason: string;
+  createdAt: string;
+}
+
+export interface AccountStandingResponse {
+  level: 'all_good' | 'limited' | 'very_limited' | 'at_risk' | 'suspended';
+  accountStatus: string;
+  twoFactorEnabled: boolean;
+  activeBanCount: number;
+  incidents: AccountStandingIncident[];
+  checkedAt: string;
+}
+
+export interface FamilyConnection {
+  id: string;
+  targetUserId?: string | null;
+  name: string;
+  role: 'teen' | 'guardian';
+  pairedAt: string;
+  createdAt?: string;
+}
+
+export interface FamilyStateResponse {
+  connections: FamilyConnection[];
+  familyTabEnabled: boolean;
+  familyEmailsEnabled: boolean;
+  myInviteCode: string;
 }
 
 const SESSIONS_STORAGE_KEY = 'anticeil_user_sessions';
@@ -72,151 +106,100 @@ export function detectCurrentDevice(): Omit<SessionDevice, 'id' | 'createdAt'> {
     platform,
     browser,
     os,
-    ipAddress: '182.1.23.45',
-    location: 'Jakarta, Indonesia',
+    ipAddress: 'Deteksi Jaringan Server',
+    location: 'Deteksi Lokasi Server',
     lastActive: 'Aktif sekarang',
     isCurrent: true,
   };
 }
 
-const DEFAULT_SESSIONS: SessionDevice[] = [
-  {
-    id: 'sess_current',
-    ...detectCurrentDevice(),
-    createdAt: new Date().toISOString(),
-  },
-];
-
-function generateBackupCodesList(): string[] {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const codes: string[] = [];
-  for (let i = 0; i < 8; i++) {
-    let part1 = '';
-    let part2 = '';
-    for (let j = 0; j < 4; j++) part1 += chars[Math.floor(Math.random() * chars.length)];
-    for (let j = 0; j < 4; j++) part2 += chars[Math.floor(Math.random() * chars.length)];
-    codes.push(`${part1}-${part2}`);
-  }
-  return codes;
-}
-
 export const securityApi = {
   // ── Logged-in Devices & Sessions ──────────────────────────────────────
   getSessions: async (): Promise<SessionDevice[]> => {
-    // 1. Read from localStorage cache
-    let cached = DEFAULT_SESSIONS;
     try {
-      const stored = localStorage.getItem(SESSIONS_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) {
-          const legacyDummyIds = new Set(['sess_win_desktop', 'sess_android', 'sess_mac_safari']);
-          cached = parsed.filter((s: SessionDevice) => !legacyDummyIds.has(s.id));
-          if (cached.length === 0) cached = DEFAULT_SESSIONS;
-        }
-      } else {
-        localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(DEFAULT_SESSIONS));
-      }
-    } catch {}
-
-    // 2. Sync with backend API
-    try {
-      const remote = await api.get<SessionDevice[]>('/v1/users/me/sessions');
-      if (Array.isArray(remote) && remote.length > 0) {
+      const remote = await api.request<SessionDevice[]>('GET', '/v1/users/me/sessions');
+      if (Array.isArray(remote)) {
         try {
           localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(remote));
         } catch {}
         return remote;
       }
     } catch {}
-
-    return cached;
+    return [
+      {
+        id: 'sess_current',
+        ...detectCurrentDevice(),
+        createdAt: new Date().toISOString(),
+      },
+    ];
   },
 
   revokeSession: async (sessionId: string): Promise<boolean> => {
-    // 1. Update local cache
+    await api.request('DELETE', `/v1/users/me/sessions/${encodeURIComponent(sessionId)}`);
     try {
       const stored = localStorage.getItem(SESSIONS_STORAGE_KEY);
-      const list: SessionDevice[] = stored ? JSON.parse(stored) : DEFAULT_SESSIONS;
-      const updated = list.filter((s) => s.id !== sessionId);
-      localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(updated));
+      if (stored) {
+        const list: SessionDevice[] = JSON.parse(stored);
+        localStorage.setItem(
+          SESSIONS_STORAGE_KEY,
+          JSON.stringify(list.filter((s) => s.id !== sessionId)),
+        );
+      }
     } catch {}
-
-    // 2. Call backend DELETE endpoint
-    try {
-      await api.delete(`/v1/users/me/sessions/${sessionId}`);
-    } catch {}
-
     return true;
   },
 
   revokeAllOtherSessions: async (): Promise<boolean> => {
-    // 1. Update local cache to keep only the current session
+    await api.request('POST', '/v1/users/me/sessions/revoke-others', {});
     try {
       const stored = localStorage.getItem(SESSIONS_STORAGE_KEY);
-      const list: SessionDevice[] = stored ? JSON.parse(stored) : DEFAULT_SESSIONS;
-      const current = list.find((s) => s.isCurrent) || {
-        id: 'sess_current',
-        ...detectCurrentDevice(),
-        createdAt: new Date().toISOString(),
-      };
-      localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify([current]));
+      if (stored) {
+        const list: SessionDevice[] = JSON.parse(stored);
+        localStorage.setItem(
+          SESSIONS_STORAGE_KEY,
+          JSON.stringify(list.filter((s) => s.isCurrent)),
+        );
+      }
     } catch {}
-
-    // 2. Call backend endpoint
-    try {
-      await api.post('/v1/users/me/sessions/revoke-others', {});
-    } catch {}
-
     return true;
   },
 
   // ── 2FA Authenticator (Multi-Factor Authentication) ───────────────────
   getTwoFactorStatus: async (): Promise<TwoFactorStatus> => {
-    let cached: TwoFactorStatus = {
+    try {
+      const remote = await api.request<TwoFactorStatus>('GET', '/v1/users/me/2fa/status');
+      if (remote && typeof remote === 'object') {
+        try {
+          localStorage.setItem(TWO_FACTOR_STORAGE_KEY, JSON.stringify(remote));
+        } catch {}
+        return remote;
+      }
+    } catch {}
+
+    return {
       isEnabled: false,
       enabledAt: null,
       hasBackupCodes: false,
       backupCodesRemaining: 0,
     };
-    try {
-      const stored = localStorage.getItem(TWO_FACTOR_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        cached = {
-          isEnabled: Boolean(parsed.isEnabled),
-          enabledAt: parsed.enabledAt || null,
-          hasBackupCodes: Boolean(parsed.backupCodes?.length),
-          backupCodesRemaining: parsed.backupCodes?.length || 0,
-        };
-      }
-    } catch {}
-
-    try {
-      const remote = await api.get<TwoFactorStatus>('/v1/users/me/2fa/status');
-      if (remote && typeof remote === 'object') {
-        return remote;
-      }
-    } catch {}
-
-    return cached;
   },
 
   setupTwoFactor: async (userEmail: string = 'user@anticeil.com'): Promise<TwoFactorSetupData> => {
-    // Generate clean 16-char Base32 secret for Google Authenticator / Authy
-    const base32Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-    let secret = '';
-    for (let i = 0; i < 16; i++) {
-      secret += base32Chars[Math.floor(Math.random() * base32Chars.length)];
-    }
-
     const cleanEmail = userEmail.trim().replace(/\s+/g, '');
-    const otpauthUrl = `otpauth://totp/Anticeil:${cleanEmail}?secret=${secret}&issuer=Anticeil&algorithm=SHA1&digits=6&period=30`;
-    const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=4&data=${encodeURIComponent(otpauthUrl)}`;
+    const res = await api.request<{ secret: string; otpauthUrl: string }>(
+      'POST',
+      '/v1/users/me/2fa/setup',
+      { email: cleanEmail },
+    );
+    const qrCodeUrl = await QRCode.toDataURL(res.otpauthUrl, {
+      width: 200,
+      margin: 2,
+      errorCorrectionLevel: 'M',
+    });
 
     return {
-      secret,
-      otpauthUrl,
+      secret: res.secret,
+      otpauthUrl: res.otpauthUrl,
       qrCodeUrl,
     };
   },
@@ -225,29 +208,31 @@ export const securityApi = {
     secret: string,
     verificationCode: string,
   ): Promise<{ success: boolean; backupCodes: string[] }> => {
-    // Basic verification format check (6 digits)
     const cleanCode = verificationCode.replace(/\s+/g, '');
     if (!/^\d{6}$/.test(cleanCode)) {
       throw new Error('Kode verifikasi harus berupa 6 digit angka');
     }
 
-    const backupCodes = generateBackupCodesList();
-    const data = {
-      isEnabled: true,
+    const res = await api.request<{
+      success: boolean;
+      backupCodes: string[];
+      enabledAt?: string;
+    }>('POST', '/v1/users/me/2fa/enable', {
       secret,
-      enabledAt: new Date().toISOString(),
-      backupCodes,
-    };
+      code: cleanCode,
+    });
 
+    const backupCodes = Array.isArray(res?.backupCodes) ? res.backupCodes : [];
     try {
-      localStorage.setItem(TWO_FACTOR_STORAGE_KEY, JSON.stringify(data));
-    } catch {}
-
-    try {
-      await api.post('/v1/users/me/2fa/enable', {
-        secret,
-        code: cleanCode,
-      });
+      localStorage.setItem(
+        TWO_FACTOR_STORAGE_KEY,
+        JSON.stringify({
+          isEnabled: true,
+          enabledAt: res?.enabledAt || new Date().toISOString(),
+          hasBackupCodes: backupCodes.length > 0,
+          backupCodesRemaining: backupCodes.length,
+        }),
+      );
     } catch {}
 
     return {
@@ -257,48 +242,25 @@ export const securityApi = {
   },
 
   disableTwoFactor: async (_codeOrPassword?: string): Promise<boolean> => {
+    await api.request('POST', '/v1/users/me/2fa/disable', {});
     try {
       localStorage.removeItem(TWO_FACTOR_STORAGE_KEY);
     } catch {}
-
-    try {
-      await api.post('/v1/users/me/2fa/disable', {});
-    } catch {}
-
     return true;
   },
 
   getBackupCodes: async (): Promise<string[]> => {
-    try {
-      const stored = localStorage.getItem(TWO_FACTOR_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed.backupCodes) && parsed.backupCodes.length > 0) {
-          return parsed.backupCodes;
-        }
-      }
-    } catch {}
-
-    const newCodes = generateBackupCodesList();
-    return newCodes;
+    const res = await api.request<{ backupCodes?: string[] }>('GET', '/v1/users/me/2fa/backup-codes');
+    return Array.isArray(res?.backupCodes) ? res.backupCodes : [];
   },
 
   regenerateBackupCodes: async (): Promise<string[]> => {
-    const newCodes = generateBackupCodesList();
-    try {
-      const stored = localStorage.getItem(TWO_FACTOR_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        parsed.backupCodes = newCodes;
-        localStorage.setItem(TWO_FACTOR_STORAGE_KEY, JSON.stringify(parsed));
-      }
-    } catch {}
-
-    try {
-      await api.post('/v1/users/me/2fa/backup-codes/regenerate', {});
-    } catch {}
-
-    return newCodes;
+    const res = await api.request<{ success?: boolean; backupCodes?: string[] }>(
+      'POST',
+      '/v1/users/me/2fa/backup-codes/regenerate',
+      {},
+    );
+    return Array.isArray(res?.backupCodes) ? res.backupCodes : [];
   },
 
   // ── Password Management ───────────────────────────────────────────────
@@ -306,13 +268,7 @@ export const securityApi = {
     if (!params.newPassword || params.newPassword.length < 6) {
       throw new Error('Password baru minimal harus 6 karakter');
     }
-    try {
-      const res = await api.post<{ success: boolean }>('/v1/users/me/password', params);
-      return res || { success: true };
-    } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message || 'Gagal memperbarui password';
-      throw new Error(msg);
-    }
+    return api.request<{ success: boolean }>('POST', '/v1/users/me/password', params);
   },
 
   // ── Email Management ──────────────────────────────────────────────────
@@ -322,53 +278,109 @@ export const securityApi = {
       throw new Error('Format email tidak valid');
     }
 
+    const res = await api.request<{ email: string }>('PATCH', '/v1/users/me/email', {
+      email: cleaned,
+      password: params.password,
+    });
     try {
-      const res = await api.patch<{ email: string }>('/v1/users/me/email', {
-        email: cleaned,
-        password: params.password,
-      });
-      try {
-        const stored = localStorage.getItem('anticeil_current_user');
-        if (stored) {
-          const user = JSON.parse(stored);
-          user.email = res?.email || cleaned;
-          localStorage.setItem('anticeil_current_user', JSON.stringify(user));
-        }
-      } catch {}
-      return { email: res?.email || cleaned, success: true };
-    } catch (err: any) {
-      try {
-        const stored = localStorage.getItem('anticeil_current_user');
-        if (stored) {
-          const user = JSON.parse(stored);
-          user.email = cleaned;
-          localStorage.setItem('anticeil_current_user', JSON.stringify(user));
-          return { email: cleaned, success: true };
-        }
-      } catch {}
-      const msg = err?.response?.data?.message || err?.message || 'Gagal memperbarui email';
-      throw new Error(msg);
-    }
+      const stored = localStorage.getItem('anticeil_current_user');
+      if (stored) {
+        const user = JSON.parse(stored);
+        user.email = res?.email || cleaned;
+        localStorage.setItem('anticeil_current_user', JSON.stringify(user));
+      }
+    } catch {}
+    return { email: res?.email || cleaned, success: true };
   },
 
   // ── Account Disable & Permanent Deletion ───────────────────────────────
   disableAccount: async (): Promise<{ success: boolean }> => {
-    try {
-      const res = await api.post<{ success: boolean }>('/v1/users/me/disable', {});
-      return res || { success: true };
-    } catch {
-      return { success: true };
-    }
+    return api.request<{ success: boolean }>('POST', '/v1/users/me/disable', {});
   },
 
   deleteAccount: async (password?: string): Promise<{ success: boolean }> => {
+    return api.request<{ success: boolean }>(
+      'DELETE',
+      '/v1/users/me',
+      password ? { password } : undefined,
+    );
+  },
+
+  // ── Account Standing ──────────────────────────────────────────────────
+  getStanding: async (): Promise<AccountStandingResponse> => {
     try {
-      const res = await api.delete<{ success: boolean }>('/v1/users/me', {
-        data: password ? { password } : undefined,
-      } as any);
-      return res || { success: true };
-    } catch {
-      return { success: true };
+      const res = await api.request<AccountStandingResponse>('GET', '/v1/users/me/standing');
+      if (res && res.level) return res;
+    } catch {}
+    return {
+      level: 'all_good',
+      accountStatus: 'active',
+      twoFactorEnabled: false,
+      activeBanCount: 0,
+      incidents: [],
+      checkedAt: new Date().toISOString(),
+    };
+  },
+
+  // ── Family Center CRUD ────────────────────────────────────────────────
+  getFamilyState: async (): Promise<FamilyStateResponse> => {
+    try {
+      const res = await api.request<FamilyStateResponse>('GET', '/v1/users/me/family');
+      if (res && Array.isArray(res.connections)) {
+        try {
+          localStorage.setItem('anticeil_family_connections', JSON.stringify(res.connections));
+          localStorage.setItem('anticeil_family_tab_enabled', String(res.familyTabEnabled));
+          localStorage.setItem('anticeil_family_emails_enabled', String(res.familyEmailsEnabled));
+        } catch {}
+        return res;
+      }
+    } catch {}
+    return {
+      connections: [],
+      familyTabEnabled: true,
+      familyEmailsEnabled: true,
+      myInviteCode: '',
+    };
+  },
+
+  connectFamilyMember: async (payload: {
+    username?: string;
+    inviteCode?: string;
+    role?: 'teen' | 'guardian';
+  }): Promise<FamilyStateResponse> => {
+    const res = await api.request<FamilyStateResponse>('POST', '/v1/users/me/family/connect', payload);
+    if (res && Array.isArray(res.connections)) {
+      try {
+        localStorage.setItem('anticeil_family_connections', JSON.stringify(res.connections));
+      } catch {}
     }
+    return res;
+  },
+
+  updateFamilySettings: async (payload: {
+    familyTabEnabled?: boolean;
+    familyEmailsEnabled?: boolean;
+  }): Promise<FamilyStateResponse> => {
+    const res = await api.request<FamilyStateResponse>('PUT', '/v1/users/me/family/settings', payload);
+    if (res) {
+      try {
+        localStorage.setItem('anticeil_family_tab_enabled', String(res.familyTabEnabled));
+        localStorage.setItem('anticeil_family_emails_enabled', String(res.familyEmailsEnabled));
+      } catch {}
+    }
+    return res;
+  },
+
+  disconnectFamilyMember: async (connectionId: string): Promise<FamilyStateResponse> => {
+    const res = await api.request<FamilyStateResponse>(
+      'DELETE',
+      `/v1/users/me/family/connections/${encodeURIComponent(connectionId)}`,
+    );
+    if (res && Array.isArray(res.connections)) {
+      try {
+        localStorage.setItem('anticeil_family_connections', JSON.stringify(res.connections));
+      } catch {}
+    }
+    return res;
   },
 };

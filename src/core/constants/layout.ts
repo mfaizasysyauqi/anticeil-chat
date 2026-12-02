@@ -35,6 +35,11 @@ export const LAYOUT_SIZES = {
   USER_DOCK_HEIGHT_PX: 52,
   USER_DOCK_OVERLAY_WIDTH: 'w-[280px]',
   USER_DOCK_SCRIM_WIDTH: '298px',
+
+  // Popovers & Notification Count Pills
+  POPOVER_INBOX: 'w-[420px] sm:w-[480px] max-w-[95vw] h-[520px] max-h-[85vh]',
+  BADGE_COUNT_SM: 'min-w-[16px] h-4 px-1 text-[9px]',
+  BADGE_COUNT_MD: 'min-w-[18px] h-[18px] px-1 text-[10px]',
 } as const;
 
 /**

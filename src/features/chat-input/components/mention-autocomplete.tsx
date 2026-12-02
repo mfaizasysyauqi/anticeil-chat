@@ -190,7 +190,7 @@ export function MentionAutocomplete({
   return (
     <div
       ref={containerRef}
-      className="w-full mb-2 bg-[#111214] border border-white/10 shadow-2xl rounded-xl overflow-hidden max-h-72 overflow-y-auto custom-scrollbar p-1.5 z-50 select-none animate-in slide-in-from-bottom-2 duration-150"
+      className="w-full mb-2 bg-popover border border-border/80 shadow-2xl rounded-xl overflow-hidden max-h-72 overflow-y-auto custom-scrollbar p-1.5 z-50 select-none animate-in slide-in-from-bottom-2 duration-150"
     >
       {/* 1. Members Section */}
       {filteredMembers.length > 0 && (
@@ -212,8 +212,8 @@ export function MentionAutocomplete({
                   className={cn(
                     'flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors',
                     isSelected
-                      ? 'bg-[#35373c] text-white'
-                      : 'hover:bg-[#2b2d31] text-[#dbdee1]'
+                      ? 'bg-accent text-accent-foreground'
+                      : 'hover:bg-muted text-foreground'
                   )}
                 >
                   <div className="flex items-center gap-2.5 min-w-0 pr-2">
@@ -260,8 +260,8 @@ export function MentionAutocomplete({
                 className={cn(
                   'flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors gap-3',
                   isSelected
-                    ? 'bg-[#35373c] text-white'
-                    : 'hover:bg-[#2b2d31] text-[#dbdee1]'
+                    ? 'bg-accent text-accent-foreground'
+                    : 'hover:bg-muted text-foreground'
                 )}
               >
                 <span className="font-semibold text-sm shrink-0">
@@ -294,8 +294,8 @@ export function MentionAutocomplete({
                 className={cn(
                   'flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors gap-3',
                   isSelected
-                    ? 'bg-[#35373c] text-white'
-                    : 'hover:bg-[#2b2d31] text-[#dbdee1]'
+                    ? 'bg-accent text-accent-foreground'
+                    : 'hover:bg-muted text-foreground'
                 )}
               >
                 <span

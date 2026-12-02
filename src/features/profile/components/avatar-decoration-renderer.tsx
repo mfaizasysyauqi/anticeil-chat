@@ -3,24 +3,35 @@ import { cn } from '@/lib/utils';
 
 interface AvatarDecorationRendererProps {
   decorationId?: string | null;
+  imageUrl?: string | null;
   className?: string;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'custom';
 }
 
 export const AvatarDecorationRenderer: React.FC<AvatarDecorationRendererProps> = ({
   decorationId,
+  imageUrl,
   className,
 }) => {
-  if (!decorationId || decorationId === 'none') {
+  if ((!decorationId || decorationId === 'none') && !imageUrl) {
     return null;
   }
 
-  // If it's a direct image URL (from remote or upload)
-  if (decorationId.startsWith('http') || decorationId.startsWith('data:image')) {
+  const resolvedImg =
+    imageUrl ||
+    (decorationId &&
+    (decorationId.startsWith('http://') ||
+      decorationId.startsWith('https://') ||
+      decorationId.startsWith('data:image') ||
+      decorationId.startsWith('/'))
+      ? decorationId
+      : null);
+
+  if (resolvedImg) {
     return (
       <div className={cn('absolute -inset-[12%] size-[124%] pointer-events-none select-none z-30', className)}>
         <img
-          src={decorationId}
+          src={resolvedImg}
           alt="Avatar Decoration"
           className="size-full object-contain filter drop-shadow-[0_0_8px_rgba(0,0,0,0.8)]"
         />

@@ -613,7 +613,13 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
           </div>
           <button
             type="button"
-            onClick={() => toast.info(t('Belum ada game atau aplikasi eksternal yang diotorisasi.'))}
+            onClick={() => {
+              if (onNavigateSection) {
+                onNavigateSection('connected-authorized-apps');
+              } else {
+                toast.info(t('Buka tab Connected Apps > Authorized Apps untuk mengelola aplikasi Anda.'));
+              }
+            }}
             className="w-full p-3.5 rounded-xl border border-border bg-card/60 hover:bg-card hover:border-primary/40 flex items-center justify-between text-left transition-colors cursor-pointer group"
           >
             <div className="flex items-center gap-3">

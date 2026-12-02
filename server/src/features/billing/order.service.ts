@@ -1,5 +1,192 @@
 import type { FastifyRequest } from 'fastify';
 import { dbQuery, getDbUserProfile, getReqUserId, kvGet, kvSet } from '../../infrastructure/db';
+import { syncMediaPauseStates } from '../media/retention.service';
+
+export interface SubscriptionPlanMeta {
+  planId: 'free' | 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
+  planName: string;
+  monthlyPriceIdr: number;
+  yearlyPriceIdr: number;
+  boostSlots: number;
+  dewBonus: number;
+  perks: string[];
+}
+
+export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanMeta['planId'], SubscriptionPlanMeta> = {
+  free: {
+    planId: 'free',
+    planName: 'Anticeil Free Tier',
+    monthlyPriceIdr: 0,
+    yearlyPriceIdr: 0,
+    boostSlots: 0,
+    dewBonus: 0,
+    perks: [
+      'Akses chat standar',
+      'Upload file hingga 25MB',
+      'Voice chat 64kbps',
+      '20 Kredit AI Atlas / hari',
+    ],
+  },
+  nectar_basic: {
+    planId: 'nectar_basic',
+    planName: 'Pollen Tier',
+    monthlyPriceIdr: 29000,
+    yearlyPriceIdr: 290000,
+    boostSlots: 0,
+    dewBonus: 150,
+    perks: [
+      'Custom Emojis di semua colony',
+      'Upload file hingga 50MB',
+      'Streaming HD 720p 60fps',
+      '100 Kredit AI Atlas / hari & lencana Pollen eksklusif',
+    ],
+  },
+  nectar_boost: {
+    planId: 'nectar_boost',
+    planName: 'Nectar Tier',
+    monthlyPriceIdr: 85000,
+    yearlyPriceIdr: 850000,
+    boostSlots: 2,
+    dewBonus: 500,
+    perks: [
+      'Custom Emojis & Sticker global di semua colony',
+      'Upload file hingga 1GB',
+      'Streaming HD 4K 60fps',
+      '2x Colony Boost gratis tiap bulan & 500 Kredit AI Atlas / hari',
+    ],
+  },
+  royal_enterprise: {
+    planId: 'royal_enterprise',
+    planName: 'Royal Enterprise Tier',
+    monthlyPriceIdr: 499000,
+    yearlyPriceIdr: 4990000,
+    boostSlots: 10,
+    dewBonus: 2500,
+    perks: [
+      'SSO SAML / Google Workspace & OIDC Login',
+      'Corporate Domain Capture (JIT Auto-Provisioning)',
+      'Unlimited Cloud Storage & File Upload',
+      '10x Colony Boosts gratis tiap bulan & Atlas AI Unlimited',
+      'Dedicated Enterprise SLA & Audit Log 365 Hari',
+    ],
+  },
+};
+
+export function getSubscriptionPlanMeta(planId?: string): SubscriptionPlanMeta {
+  const normalized = String(planId || '').toLowerCase();
+  if (normalized === 'royal_enterprise' || normalized === 'royal') {
+    return SUBSCRIPTION_PLANS.royal_enterprise;
+  }
+  if (normalized === 'nectar_boost' || normalized === 'nectar' || normalized === 'nectar_1y') {
+    return SUBSCRIPTION_PLANS.nectar_boost;
+  }
+  if (normalized === 'nectar_basic' || normalized === 'pollen' || normalized === 'pollen_1m') {
+    return SUBSCRIPTION_PLANS.nectar_basic;
+  }
+  return SUBSCRIPTION_PLANS.free;
+}
+
+export function resolveBillingUserId(req: FastifyRequest): string {
+  const resolved = getReqUserId(req);
+  if (resolved && resolved !== 'default-user') return resolved;
+  const anyReq = req as any;
+  return anyReq.principal?.id || anyReq.user?.id || 'me';
+}
+
+let billingTablesReady: Promise<void> | null = null;
+let billingTablesRetryAfter = 0;
+
+export async function ensureBillingTables(): Promise<void> {
+  if (billingTablesReady) return billingTablesReady;
+  if (Date.now() < billingTablesRetryAfter) return;
+  billingTablesReady = (async () => {
+    try {
+      await dbQuery(`
+        CREATE TABLE IF NOT EXISTS anticeil_user_subscriptions (
+          user_id VARCHAR(128) PRIMARY KEY,
+          plan_id VARCHAR(64) NOT NULL DEFAULT 'free',
+          plan_name VARCHAR(128) NOT NULL DEFAULT 'Anticeil Free Tier',
+          status VARCHAR(32) NOT NULL DEFAULT 'none',
+          boost_slots INT DEFAULT 0,
+          billing_cycle VARCHAR(16) DEFAULT 'month',
+          cancel_at_period_end BOOLEAN DEFAULT FALSE,
+          canceled_at TIMESTAMP WITH TIME ZONE,
+          renews_at TIMESTAMP WITH TIME ZONE,
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+          updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+        );
+        ALTER TABLE anticeil_user_subscriptions ADD COLUMN IF NOT EXISTS billing_cycle VARCHAR(16) DEFAULT 'month';
+        ALTER TABLE anticeil_user_subscriptions ADD COLUMN IF NOT EXISTS cancel_at_period_end BOOLEAN DEFAULT FALSE;
+        ALTER TABLE anticeil_user_subscriptions ADD COLUMN IF NOT EXISTS canceled_at TIMESTAMP WITH TIME ZONE;
+
+        CREATE TABLE IF NOT EXISTS anticeil_subscription_credits (
+          id VARCHAR(128) PRIMARY KEY,
+          user_id VARCHAR(128) NOT NULL,
+          plan_id VARCHAR(64) NOT NULL,
+          plan_name VARCHAR(128) NOT NULL,
+          duration_days INT NOT NULL DEFAULT 30,
+          remaining_days INT NOT NULL DEFAULT 30,
+          source VARCHAR(64) NOT NULL DEFAULT 'gift',
+          source_code VARCHAR(128),
+          status VARCHAR(32) NOT NULL DEFAULT 'available',
+          redeemed_at TIMESTAMP WITH TIME ZONE,
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+          updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+        );
+
+        CREATE TABLE IF NOT EXISTS anticeil_payment_methods (
+          id VARCHAR(128) PRIMARY KEY,
+          user_id VARCHAR(128) NOT NULL,
+          name VARCHAR(128) NOT NULL,
+          type VARCHAR(32) NOT NULL DEFAULT 'e-wallet',
+          provider VARCHAR(64),
+          details VARCHAR(255) NOT NULL,
+          last4 VARCHAR(16),
+          is_default BOOLEAN NOT NULL DEFAULT FALSE,
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+          updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+        );
+
+        CREATE TABLE IF NOT EXISTS anticeil_billing_transactions (
+          id VARCHAR(128) PRIMARY KEY,
+          user_id VARCHAR(128) NOT NULL,
+          plan_id VARCHAR(64) NOT NULL,
+          description VARCHAR(255) NOT NULL,
+          amount INT NOT NULL,
+          currency VARCHAR(10) DEFAULT 'IDR',
+          status VARCHAR(32) NOT NULL DEFAULT 'pending',
+          payment_type VARCHAR(64),
+          gateway VARCHAR(32),
+          snap_token TEXT,
+          payment_url TEXT,
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+          updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+        );
+        ALTER TABLE anticeil_billing_transactions ADD COLUMN IF NOT EXISTS payment_url TEXT;
+        ALTER TABLE anticeil_billing_transactions ADD COLUMN IF NOT EXISTS gateway VARCHAR(32);
+
+        CREATE TABLE IF NOT EXISTS anticeil_gifts (
+          id VARCHAR(128) PRIMARY KEY,
+          sender_user_id VARCHAR(128) NOT NULL,
+          code VARCHAR(64) UNIQUE NOT NULL,
+          type VARCHAR(64) NOT NULL,
+          title VARCHAR(128) NOT NULL,
+          recipient_email VARCHAR(128),
+          recipient_user_id VARCHAR(128),
+          redeemed BOOLEAN DEFAULT FALSE,
+          redeemed_at TIMESTAMP WITH TIME ZONE,
+          order_id VARCHAR(128),
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+          updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+        );
+      `);
+    } catch {
+      billingTablesReady = null;
+      billingTablesRetryAfter = Date.now() + 30000;
+    }
+  })();
+  return billingTablesReady;
+}
 
 export const PLAN_DEW_REWARDS: Record<string, number> = {
   nectar_basic: 150,
@@ -7,6 +194,57 @@ export const PLAN_DEW_REWARDS: Record<string, number> = {
   nectar_1y: 1500,
   royal_enterprise: 2500,
 };
+
+export async function getEffectiveUserPlan(
+  userId?: string | null
+): Promise<SubscriptionPlanMeta['planId']> {
+  if (!userId || userId === 'me' || userId === 'default-user') return 'free';
+  let row: any = null;
+  try {
+    const rows = await dbQuery<any>(
+      'SELECT plan_id, status, renews_at FROM anticeil_user_subscriptions WHERE user_id = $1 LIMIT 1',
+      [userId]
+    );
+    row = rows[0] || null;
+  } catch {
+    row = await kvGet<any>(`user_subscription_${userId}`, null);
+  }
+  if (!row) return 'free';
+
+  const status = String(row.status || '').toLowerCase();
+  const renewsAt = row.renews_at ?? row.renewsAt;
+  const renewMs = renewsAt ? new Date(renewsAt).getTime() : NaN;
+  const stillEntitled =
+    status === 'active' ||
+    (status === 'canceled' && !Number.isNaN(renewMs) && renewMs > Date.now());
+  if (!stillEntitled) return 'free';
+
+  const meta = getSubscriptionPlanMeta(row.plan_id ?? row.planId);
+  return meta.planId;
+}
+
+export function getMaxMessageCharsForPlan(planId?: string): number {
+  const normalized = getSubscriptionPlanMeta(planId).planId;
+  return normalized === 'nectar_boost' || normalized === 'royal_enterprise' ? 4000 : 2000;
+}
+
+export function getMaxUploadBytesForPlan(planId?: string, colonyBoostTier = 0): number {
+  const normalized = getSubscriptionPlanMeta(planId).planId;
+  const boostLimit =
+    colonyBoostTier >= 3
+      ? 100 * 1024 * 1024
+      : colonyBoostTier >= 2
+      ? 50 * 1024 * 1024
+      : 0;
+  if (normalized === 'royal_enterprise') return Number.MAX_SAFE_INTEGER;
+  const personalLimit =
+    normalized === 'nectar_boost'
+      ? 1024 * 1024 * 1024
+      : normalized === 'nectar_basic'
+      ? 50 * 1024 * 1024
+      : 25 * 1024 * 1024;
+  return Math.max(personalLimit, boostLimit);
+}
 
 export interface BuiltinShopMeta {
   id: string;
@@ -61,6 +299,55 @@ export function isDewOnlyShopItem(item: any): boolean {
   return item.allowDew !== false && Number(item.priceDew ?? item.priceOrbs ?? 0) > 0;
 }
 
+export async function resolveShopItemById(itemId?: string | null): Promise<any | null> {
+  if (!itemId) return null;
+  const cleanId = String(itemId).trim();
+  const storedItems = await kvGet<any[]>('community_shop_items', []);
+  const foundStored = (Array.isArray(storedItems) ? storedItems : []).find((i) => i?.id === cleanId);
+  if (foundStored) return foundStored;
+  return BUILTIN_SHOP_CATALOG[cleanId] || null;
+}
+
+export async function creditShopItemPurchase(opts: {
+  targetUserId: string;
+  itemId?: string | null;
+  orderId: string;
+  gateway?: string;
+}): Promise<{ item: any | null; alreadyOwned?: boolean }> {
+  const { targetUserId, itemId, orderId, gateway } = opts;
+  if (!targetUserId || !itemId || targetUserId === 'me' || targetUserId === 'default-user' || targetUserId === 'anonymous') {
+    return { item: null };
+  }
+
+  const targetItem = await resolveShopItemById(itemId);
+  if (!targetItem) return { item: null };
+
+  const idempKey = `shop_credited_${orderId}`;
+  const existingCredit = await kvGet<{ item?: any } | null>(idempKey, null);
+  const invKey = `community_shop_inventory_${targetUserId}`;
+  const rawInv = await kvGet<any[]>(invKey, []);
+  const inventory = Array.isArray(rawInv) ? rawInv : [];
+  const existingOwned = inventory.find((i) => i?.id === targetItem.id);
+  if (existingOwned) {
+    return { item: existingOwned, alreadyOwned: true };
+  }
+  if (existingCredit?.item) {
+    const updated = [...inventory, existingCredit.item];
+    await kvSet(invKey, updated);
+    return { item: existingCredit.item };
+  }
+
+  const purchasedRecord = {
+    ...targetItem,
+    purchasedAt: new Date().toISOString(),
+    transactionId: orderId,
+    paymentGateway: gateway || 'midtrans',
+  };
+  await kvSet(invKey, [...inventory, purchasedRecord]);
+  await kvSet(idempKey, { item: purchasedRecord, creditedAt: purchasedRecord.purchasedAt });
+  return { item: purchasedRecord };
+}
+
 export async function creditSubscriptionDewBonus(
   targetUserId: string,
   planId: string,
@@ -105,14 +392,11 @@ export async function creditSubscriptionDewBonus(
 }
 
 export async function resolveOrderPricingAndMeta(req: FastifyRequest) {
-  const resolved = getReqUserId(req);
+  const currentUserId = resolveBillingUserId(req);
   const body = ((req as any).body || {}) as Record<string, any>;
-  const currentUserId =
-    resolved && resolved !== 'default-user'
-      ? resolved
-      : ((req as any).principal?.id || body.userId || 'me');
 
-  const { plan, isGift, giftType, type, count, isShop, itemId, itemName, price, amount, colonyId } = body;
+  const { plan, cycle, isGift, giftType, type, count, isShop, itemId, itemName, colonyId } = body;
+  const billingCycle: 'month' | 'year' = cycle === 'year' ? 'year' : 'month';
   const isGiftOrder = isGift === true || Boolean(giftType) || (typeof plan === 'string' && plan.startsWith('gift_'));
   const isBoostOrder = body.isBoost === true || type === 'colony_boost' || plan === 'colony_boost';
   const isShopOrder = Boolean(isShop || itemId);
@@ -145,26 +429,37 @@ export async function resolveOrderPricingAndMeta(req: FastifyRequest) {
       finalItemName = 'Hadiah Anticeil: Nectar VIP (1 Bulan)';
     }
   } else if (isBoostOrder) {
-    const boostCount = Number(count) || 1;
+    const boostCount = Math.max(1, Number(count) || 1);
     const unitPrice = boostCount >= 5 ? 30000 : boostCount >= 3 ? 33000 : 35000;
     planId = 'colony_boost';
     grossAmount = unitPrice * boostCount;
     finalItemName = `Anticeil: ${boostCount}x Colony Boost Slot`;
   } else if (isShopOrder) {
-    planId = `shop_${itemId || 'item'}`;
-    grossAmount = Number(price || amount) || 65000;
-    finalItemName = itemName || `Item Shop #${itemId}`;
+    const resolvedItem = await resolveShopItemById(itemId);
+    if (!resolvedItem) {
+      throw new Error('SHOP_ITEM_NOT_FOUND: Item Shop tidak ditemukan di database.');
+    }
+    if (isDewOnlyShopItem(resolvedItem)) {
+      throw new Error('DEW_ONLY_ITEM: Item Toko Dew eksklusif hanya dapat dibeli menggunakan saldo Dew.');
+    }
+    const authoritativePriceIdr = Math.round(Number(resolvedItem.priceIdr || 0));
+    if (!authoritativePriceIdr || authoritativePriceIdr <= 0) {
+      throw new Error('INVALID_SHOP_PRICE: Harga IDR item tidak valid.');
+    }
+    planId = `shop_${resolvedItem.id}`;
+    grossAmount = authoritativePriceIdr;
+    finalItemName = resolvedItem.name || itemName || `Item Shop #${resolvedItem.id}`;
   } else {
-    const planKey = String(plan || 'nectar_boost').toLowerCase();
-    const isRoyal = planKey === 'royal_enterprise' || planKey === 'royal';
-    const isPollen = planKey === 'nectar_basic' || planKey === 'pollen';
-    planId = isRoyal ? 'royal_enterprise' : isPollen ? 'nectar_basic' : 'nectar_boost';
-    grossAmount = isRoyal ? 499000 : isPollen ? 29000 : 85000;
-    finalItemName = isRoyal
-      ? 'Anticeil Royal Enterprise Monthly Subscription'
-      : isPollen
-      ? 'Anticeil Pollen Monthly Subscription'
-      : 'Anticeil Nectar VIP Monthly Subscription';
+    const planMeta = getSubscriptionPlanMeta(String(plan || 'nectar_boost'));
+    planId = planMeta.planId === 'free' ? 'nectar_boost' : planMeta.planId;
+    const resolvedMeta = SUBSCRIPTION_PLANS[planId as keyof typeof SUBSCRIPTION_PLANS];
+    grossAmount = billingCycle === 'year' ? resolvedMeta.yearlyPriceIdr : resolvedMeta.monthlyPriceIdr;
+    finalItemName =
+      planId === 'royal_enterprise'
+        ? `Anticeil Royal Enterprise ${billingCycle === 'year' ? 'Yearly' : 'Monthly'} Subscription`
+        : planId === 'nectar_basic'
+        ? `Anticeil Pollen ${billingCycle === 'year' ? 'Yearly' : 'Monthly'} Subscription`
+        : `Anticeil Nectar VIP ${billingCycle === 'year' ? 'Yearly' : 'Monthly'} Subscription`;
   }
 
   const orderId = isGiftOrder
@@ -182,15 +477,125 @@ export async function resolveOrderPricingAndMeta(req: FastifyRequest) {
     userEmail: profile?.email || 'anticeil.user@gmail.com',
     orderId,
     planId,
+    cycle: billingCycle,
     grossAmount,
     itemName: finalItemName,
     isGiftOrder,
     isBoostOrder,
     isShopOrder,
     itemId,
-    count: Number(count) || 1,
+    count: Math.max(1, Number(count) || 1),
     colonyId,
   };
+}
+
+export async function recordBillingTransaction(tx: {
+  id: string;
+  userId: string;
+  planId: string;
+  description: string;
+  amount: number;
+  currency?: string;
+  status?: string;
+  paymentType?: string | null;
+  gateway?: string | null;
+  snapToken?: string | null;
+  paymentUrl?: string | null;
+}): Promise<void> {
+  await ensureBillingTables();
+  const nowIso = new Date().toISOString();
+  try {
+    await dbQuery(
+      `INSERT INTO anticeil_billing_transactions
+        (id, user_id, plan_id, description, amount, currency, status, snap_token, payment_type, payment_url, gateway)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+       ON CONFLICT (id) DO UPDATE SET
+         snap_token = COALESCE($8, anticeil_billing_transactions.snap_token),
+         payment_type = COALESCE($9, anticeil_billing_transactions.payment_type),
+         payment_url = COALESCE($10, anticeil_billing_transactions.payment_url),
+         gateway = COALESCE($11, anticeil_billing_transactions.gateway),
+         updated_at = NOW()`,
+      [
+        tx.id,
+        tx.userId,
+        tx.planId,
+        tx.description,
+        Math.round(Number(tx.amount) || 0),
+        tx.currency || 'IDR',
+        tx.status || 'pending',
+        tx.snapToken || null,
+        tx.paymentType || null,
+        tx.paymentUrl || null,
+        tx.gateway || null,
+      ]
+    );
+    return;
+  } catch {}
+
+  const kvKey = `billing_transactions_${tx.userId}`;
+  const list = await kvGet<any[]>(kvKey, []);
+  const clean = Array.isArray(list) ? list.filter((item) => item?.id !== tx.id) : [];
+  await kvSet(kvKey, [
+    {
+      id: tx.id,
+      userId: tx.userId,
+      planId: tx.planId,
+      description: tx.description,
+      amount: Math.round(Number(tx.amount) || 0),
+      currency: tx.currency || 'IDR',
+      status: tx.status || 'pending',
+      paymentType: tx.paymentType || null,
+      gateway: tx.gateway || null,
+      snapToken: tx.snapToken || null,
+      paymentUrl: tx.paymentUrl || null,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    },
+    ...clean,
+  ]);
+}
+
+export async function updateBillingTransactionStatus(opts: {
+  orderId: string;
+  targetUserId?: string;
+  status: string;
+  paymentType?: string;
+  gateway?: string;
+}): Promise<void> {
+  await ensureBillingTables();
+  const nowIso = new Date().toISOString();
+  try {
+    await dbQuery(
+      `UPDATE anticeil_billing_transactions
+       SET status = $2,
+           payment_type = COALESCE($3, payment_type),
+           gateway = COALESCE($4, gateway),
+           updated_at = NOW()
+       WHERE id = $1`,
+      [opts.orderId, opts.status, opts.paymentType || null, opts.gateway || null]
+    );
+  } catch {}
+
+  if (opts.targetUserId) {
+    const kvKey = `billing_transactions_${opts.targetUserId}`;
+    const list = await kvGet<any[]>(kvKey, []);
+    if (Array.isArray(list) && list.some((item) => item?.id === opts.orderId)) {
+      await kvSet(
+        kvKey,
+        list.map((item) =>
+          item?.id === opts.orderId
+            ? {
+                ...item,
+                status: opts.status,
+                paymentType: opts.paymentType || item.paymentType,
+                gateway: opts.gateway || item.gateway,
+                updatedAt: nowIso,
+              }
+            : item
+        )
+      );
+    }
+  }
 }
 
 export async function fulfillBillingOrder(opts: {
@@ -199,20 +604,22 @@ export async function fulfillBillingOrder(opts: {
   targetUserId: string;
   itemDesc: string;
   paymentType?: string;
+  gateway?: string;
+  cycle?: 'month' | 'year';
   isGift?: boolean;
   isShop?: boolean;
   itemId?: string;
   isBoost?: boolean;
   count?: number;
 }) {
-  try {
-    await dbQuery(
-      `UPDATE anticeil_billing_transactions
-       SET status = 'settlement', payment_type = $2, updated_at = NOW()
-       WHERE id = $1`,
-      [opts.orderId, opts.paymentType || 'mayar']
-    );
-  } catch {}
+  await ensureBillingTables();
+  await updateBillingTransactionStatus({
+    orderId: opts.orderId,
+    targetUserId: opts.targetUserId,
+    status: 'settlement',
+    paymentType: opts.paymentType,
+    gateway: opts.gateway,
+  });
 
   if (opts.isGift) {
     try {
@@ -230,22 +637,55 @@ export async function fulfillBillingOrder(opts: {
           message: 'Hadiah berhasil diverifikasi!',
         };
       }
-    } catch {}
+    } catch {
+      const kvGifts = await kvGet<any[]>('billing_gifts', []);
+      const existingKv = (Array.isArray(kvGifts) ? kvGifts : []).find((g) => g?.orderId === opts.orderId);
+      if (existingKv) {
+        return {
+          success: true,
+          status: 'settlement',
+          isGift: true,
+          code: existingKv.code,
+          gift: existingKv,
+          message: 'Hadiah berhasil diverifikasi!',
+        };
+      }
+    }
 
-    const prefix = opts.planId === 'nectar_basic' ? 'POLLEN' : opts.planId === 'boost_1m' ? 'BOOST' : 'NECTAR';
+    const prefix =
+      opts.planId === 'royal_enterprise'
+        ? 'ROYAL'
+        : opts.planId === 'nectar_basic'
+        ? 'POLLEN'
+        : opts.planId === 'boost_1m'
+        ? 'BOOST'
+        : 'NECTAR';
     const rand1 = Math.random().toString(36).substring(2, 6).toUpperCase();
     const rand2 = Math.random().toString(36).substring(2, 6).toUpperCase();
     const code = `${prefix}-${rand1}-${rand2}`;
     const giftId = `gift-${Date.now()}-${rand1}`;
     const giftTitle =
       opts.itemDesc ||
-      (opts.planId === 'nectar_basic'
+      (opts.planId === 'royal_enterprise'
+        ? 'Hadiah Royal Enterprise (1 Bulan)'
+        : opts.planId === 'nectar_basic'
         ? 'Hadiah Pollen (1 Bulan)'
         : opts.planId === 'boost_1m'
         ? 'Hadiah 2x Colony Boost'
         : opts.planId === 'nectar_1y'
         ? 'Hadiah Nectar VIP (1 Tahun)'
         : 'Hadiah Nectar VIP (1 Bulan)');
+    const createdAt = new Date().toISOString();
+    const giftRecord = {
+      id: giftId,
+      senderUserId: opts.targetUserId,
+      code,
+      type: opts.planId,
+      title: giftTitle,
+      orderId: opts.orderId,
+      redeemed: false,
+      createdAt,
+    };
 
     try {
       await dbQuery(
@@ -253,68 +693,150 @@ export async function fulfillBillingOrder(opts: {
          VALUES ($1, $2, $3, $4, $5, $6, FALSE, NOW(), NOW())`,
         [giftId, opts.targetUserId, code, opts.planId, giftTitle, opts.orderId]
       );
-    } catch {}
+    } catch {
+      const kvGifts = await kvGet<any[]>('billing_gifts', []);
+      await kvSet('billing_gifts', [
+        giftRecord,
+        ...(Array.isArray(kvGifts) ? kvGifts.filter((g) => g?.id !== giftId) : []),
+      ]);
+    }
 
     return {
       success: true,
       status: 'settlement',
       isGift: true,
       code,
-      gift: {
-        id: giftId,
-        code,
-        type: opts.planId,
-        title: giftTitle,
-        redeemed: false,
-        createdAt: new Date().toISOString(),
-      },
+      gift: giftRecord,
       message: 'Hadiah berhasil dibeli! Kode voucher telah siap dibagikan.',
     };
   }
 
   if (opts.isShop) {
-    return { success: true, status: 'settlement', isShop: true, itemId: opts.itemId, message: 'Item berhasil dibeli!' };
-  }
-
-  if (opts.isBoost || opts.planId === 'colony_boost') {
+    const resolvedItemId =
+      opts.itemId ||
+      (typeof opts.planId === 'string' && opts.planId.startsWith('shop_')
+        ? opts.planId.slice('shop_'.length)
+        : undefined);
+    const shopGrant = await creditShopItemPurchase({
+      targetUserId: opts.targetUserId,
+      itemId: resolvedItemId,
+      orderId: opts.orderId,
+      gateway: opts.gateway,
+    });
     return {
       success: true,
       status: 'settlement',
-      message: `Berhasil menambahkan ${opts.count || 1} Colony Boost!`,
+      isShop: true,
+      itemId: resolvedItemId,
+      item: shopGrant.item || undefined,
+      message: shopGrant.item
+        ? `Pembelian ${shopGrant.item.name} berhasil diverifikasi!`
+        : 'Item berhasil dibeli!',
     };
   }
 
-  const planName =
-    opts.planId === 'royal_enterprise'
-      ? 'Royal Enterprise'
-      : opts.planId === 'nectar_boost'
-      ? 'Nectar Tier'
-      : 'Pollen Tier';
-  const boostSlots = opts.planId === 'royal_enterprise' ? 10 : opts.planId === 'nectar_boost' ? 2 : 0;
+  if (opts.isBoost || opts.planId === 'colony_boost') {
+    const qty = Math.max(1, Number(opts.count) || 1);
+    const boostIdempKey = `boost_credited_${opts.orderId}`;
+    const alreadyCredited = await kvGet<{ boostSlots?: number } | null>(boostIdempKey, null);
+    let boostSlots = alreadyCredited?.boostSlots;
+
+    if (!alreadyCredited) {
+      const subKey = `user_subscription_${opts.targetUserId}`;
+      const existingSub = await kvGet<any>(subKey, {
+        ...SUBSCRIPTION_PLANS.free,
+        status: 'none',
+      });
+      boostSlots = Number(existingSub?.boostSlots || 0) + qty;
+      try {
+        const rows = await dbQuery<{ boost_slots: number }>(
+          `INSERT INTO anticeil_user_subscriptions (user_id, plan_id, plan_name, status, boost_slots, updated_at)
+           VALUES ($1, 'free', 'Anticeil Free Tier', 'none', $2, NOW())
+           ON CONFLICT (user_id) DO UPDATE SET
+             boost_slots = COALESCE(anticeil_user_subscriptions.boost_slots, 0) + $2,
+             updated_at = NOW()
+           RETURNING boost_slots`,
+          [opts.targetUserId, qty]
+        );
+        if (rows[0] && typeof rows[0].boost_slots === 'number') {
+          boostSlots = Number(rows[0].boost_slots);
+        }
+      } catch {}
+      await kvSet(subKey, { ...existingSub, boostSlots });
+      await kvSet(boostIdempKey, { boostSlots, qty, creditedAt: new Date().toISOString() });
+    }
+
+    return {
+      success: true,
+      status: 'settlement',
+      boostSlots,
+      message: `Berhasil menambahkan ${qty} Colony Boost!`,
+    };
+  }
+
+  const planMeta = getSubscriptionPlanMeta(opts.planId);
+  const resolvedPlanId = planMeta.planId === 'free' ? 'nectar_boost' : planMeta.planId;
+  const resolvedMeta = SUBSCRIPTION_PLANS[resolvedPlanId];
+  const cycle: 'month' | 'year' =
+    opts.cycle === 'year' || opts.planId === 'nectar_1y' || String(opts.itemDesc || '').toLowerCase().includes('yearly')
+      ? 'year'
+      : 'month';
+
   const renewDate = new Date();
-  renewDate.setMonth(renewDate.getMonth() + 1);
+  if (cycle === 'year') {
+    renewDate.setFullYear(renewDate.getFullYear() + 1);
+  } else {
+    renewDate.setMonth(renewDate.getMonth() + 1);
+  }
+
+  const renewIso = renewDate.toISOString();
+  let boostSlots = resolvedMeta.boostSlots;
 
   try {
+    const existingRows = await dbQuery<{ boost_slots: number; plan_id: string }>(
+      'SELECT boost_slots, plan_id FROM anticeil_user_subscriptions WHERE user_id = $1 LIMIT 1',
+      [opts.targetUserId]
+    );
+    const prevSlots = Number(existingRows[0]?.boost_slots || 0);
+    boostSlots = Math.max(prevSlots, resolvedMeta.boostSlots);
     await dbQuery(
-      `INSERT INTO anticeil_user_subscriptions (user_id, plan_id, plan_name, status, boost_slots, renews_at, updated_at)
-       VALUES ($1, $2, $3, 'active', $4, $5, NOW())
+      `INSERT INTO anticeil_user_subscriptions (user_id, plan_id, plan_name, status, boost_slots, billing_cycle, cancel_at_period_end, canceled_at, renews_at, updated_at)
+       VALUES ($1, $2, $3, 'active', $4, $5, FALSE, NULL, $6, NOW())
        ON CONFLICT (user_id) DO UPDATE SET
          plan_id = $2,
          plan_name = $3,
          status = 'active',
          boost_slots = $4,
-         renews_at = $5,
+         billing_cycle = $5,
+         cancel_at_period_end = FALSE,
+         canceled_at = NULL,
+         renews_at = $6,
          updated_at = NOW()`,
-      [opts.targetUserId, opts.planId, planName, boostSlots, renewDate.toISOString()]
+      [opts.targetUserId, resolvedPlanId, resolvedMeta.planName, boostSlots, cycle, renewIso]
     );
-  } catch {}
+    await syncMediaPauseStates({ userId: opts.targetUserId });
+  } catch {
+    await kvSet(`user_subscription_${opts.targetUserId}`, {
+      planId: resolvedPlanId,
+      planName: resolvedMeta.planName,
+      status: 'active',
+      billingCycle: cycle,
+      cancelAtPeriodEnd: false,
+      boostSlots,
+      renewsAt: renewIso,
+      perks: resolvedMeta.perks,
+    });
+  }
 
-  const dewCredit = await creditSubscriptionDewBonus(opts.targetUserId, opts.planId, opts.orderId);
+  const dewCredit = await creditSubscriptionDewBonus(opts.targetUserId, resolvedPlanId, opts.orderId);
 
   return {
     success: true,
     status: 'settlement',
-    plan: opts.planId,
+    plan: resolvedPlanId,
+    planName: resolvedMeta.planName,
+    boostSlots,
+    renewsAt: renewIso,
     dewGranted: dewCredit.dewGranted,
     newBalance: dewCredit.newBalance,
     message:

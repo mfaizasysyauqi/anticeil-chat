@@ -1,22 +1,18 @@
+import { getEffectivePlanId, normalizePlanId } from '@/features/billing/lib/plan-entitlements';
+
 export const MAX_MESSAGE_CHARS_DEFAULT = 2000;
 export const MAX_MESSAGE_CHARS_NECTAR = 4000;
 export const MAX_MESSAGE_CHARS = MAX_MESSAGE_CHARS_DEFAULT;
 
 export function getMaxMessageChars(planId?: string): number {
-  return planId === 'nectar_boost' ? MAX_MESSAGE_CHARS_NECTAR : MAX_MESSAGE_CHARS_DEFAULT;
+  const normalized = normalizePlanId(planId);
+  return normalized === 'nectar_boost' || normalized === 'royal_enterprise'
+    ? MAX_MESSAGE_CHARS_NECTAR
+    : MAX_MESSAGE_CHARS_DEFAULT;
 }
 
 export function getCurrentMaxMessageChars(): number {
-  try {
-    const raw = localStorage.getItem('anticeil_user_subscription');
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed.status === 'active' && parsed.planId === 'nectar_boost') {
-        return MAX_MESSAGE_CHARS_NECTAR;
-      }
-    }
-  } catch {}
-  return MAX_MESSAGE_CHARS_DEFAULT;
+  return getMaxMessageChars(getEffectivePlanId());
 }
 
 // Rate limit settings:
@@ -78,10 +74,11 @@ export function recordTextMessage(): void {
  * Validates message length against max character limits.
  */
 export function validateTextMessage(text: string): { valid: boolean; error?: string } {
-  if (text.length > MAX_MESSAGE_CHARS) {
+  const limit = getCurrentMaxMessageChars();
+  if (text.length > limit) {
     return {
       valid: false,
-      error: `Pesan terlalu panjang (${text.length.toLocaleString('id-ID')} karakter). Maksimal ${MAX_MESSAGE_CHARS.toLocaleString('id-ID')} karakter.`,
+      error: `Pesan terlalu panjang (${text.length.toLocaleString('id-ID')} karakter). Maksimal ${limit.toLocaleString('id-ID')} karakter.`,
     };
   }
   return { valid: true };

@@ -1,23 +1,27 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Zap,
   Gem,
   ImagePlus,
   ChevronDown,
   Camera,
-  Check,
   Plus,
-  ExternalLink,
   LayoutGrid,
   Compass,
   Calendar,
   Hash,
   Volume2,
   PanelLeftClose,
+  Clock,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import {
+  SettingsPageHeader,
+  SettingsButton,
+  SettingsBadge,
+  SettingsCard,
+  SettingsInput,
+} from '@/components/ui/settings-ui';
 import { Switch } from '@/components/ui/switch';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { ColonyAvatar } from '@/features/colonies/components/colony-icon';
@@ -25,6 +29,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { colonyApi } from '@/chat/chat-api';
 import type { Colony } from '@/chat/chat-types';
+import type { ColonyBoostStatus } from '@/lib/colony';
 
 interface BoostTabProps {
   activeColony: Colony;
@@ -48,6 +53,23 @@ export function BoostTab({
   const [boostTier, setBoostTier] = useState<number>(
     activeColony.boostTier || 0,
   );
+  const [boostStatus, setBoostStatus] = useState<ColonyBoostStatus | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    colonyApi
+      .getBoostStatus(activeColony.id)
+      .then((res) => {
+        if (cancelled) return;
+        setBoostStatus(res as ColonyBoostStatus);
+        if (typeof res.boostsCount === 'number') setBoostsCount(res.boostsCount);
+        if (typeof res.boostTier === 'number') setBoostTier(res.boostTier);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [activeColony.id, activeColony.boostsCount, activeColony.boostTier]);
 
   // Settings states
   const [showBoostProgressBar, setShowBoostProgressBar] = useState<boolean>(
@@ -77,6 +99,10 @@ export function BoostTab({
       confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
       setBoostsCount(res.boostsCount);
       setBoostTier(res.boostTier);
+      colonyApi
+        .getBoostStatus(activeColony.id)
+        .then((status) => setBoostStatus(status as ColonyBoostStatus))
+        .catch(() => {});
       await onUpdateColony(activeColony.id, {
         boostsCount: res.boostsCount,
         boostTier: res.boostTier,
@@ -84,24 +110,26 @@ export function BoostTab({
       toast.success(
         t(`Colony berhasil di-boost! Sekarang di Tingkat ${res.boostTier} ⚡🎉`),
       );
-    } catch {
-      toast.error(t('Gagal melakukan boost colony.'));
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal melakukan boost colony.'));
     } finally {
       setIsBoostingServer(false);
     }
   };
 
   const handleSave = async () => {
-    await onUpdateColony(activeColony.id, {
-      showBoostProgressBar,
-      serverBannerUrl,
-      inviteBackgroundUrl,
-      customInviteVanity,
-      boostsCount,
-      boostTier,
-    });
-    toast.success(t('Pengaturan Boost Perks berhasil disimpan! ⚡'));
-    onClose?.();
+    try {
+      await onUpdateColony(activeColony.id, {
+        showBoostProgressBar,
+        serverBannerUrl,
+        inviteBackgroundUrl,
+        customInviteVanity,
+      });
+      toast.success(t('Pengaturan Boost Perks berhasil disimpan! ⚡'));
+      onClose?.();
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal menyimpan pengaturan Boost Perks.'));
+    }
   };
 
   return (
@@ -171,39 +199,91 @@ export function BoostTab({
         className="hidden"
       />
 
-      {/* Header with Quick Boost Simulator Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-foreground">
-            {t('Boost Perks')}
-          </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {t('Kelola fitur dan fasilitas eksklusif dari Colony Boosting.')}
-          </p>
-        </div>
+      <SettingsPageHeader
+        title={t('Boost Perks')}
+        description={t('Kelola fitur dan fasilitas eksklusif dari Colony Boosting.')}
+        actions={
+          <>
+            <SettingsBadge tone="primary" className="text-xs px-3 py-1 font-bold gap-1.5">
+              <Gem className="w-3.5 h-3.5" />
+              <span>
+                {t('Level')} {boostTier} • {boostsCount} {t('Boosts')}
+              </span>
+            </SettingsBadge>
 
-        <div className="flex items-center gap-3">
-          <Badge
-            variant="outline"
-            className="bg-purple-500/15 text-purple-400 border-purple-500/30 text-xs px-3 py-1 font-bold flex items-center gap-1.5"
-          >
-            <Gem className="w-3.5 h-3.5 text-purple-400" />
-            <span>
-              {t('Level')} {boostTier} • {boostsCount} {t('Boosts')}
-            </span>
-          </Badge>
+            <SettingsButton
+              variant="primary"
+              size="default"
+              disabled={isBoostingServer}
+              onClick={handleBoost}
+            >
+              <Zap className="w-3.5 h-3.5" />
+              <span>{isBoostingServer ? t('Memproses...') : t('Boost (+1)')}</span>
+            </SettingsButton>
+          </>
+        }
+      />
 
-          <Button
-            size="sm"
-            disabled={isBoostingServer}
-            onClick={handleBoost}
-            className="bg-gradient-to-r from-[#5865F2] via-[#8b5cf6] to-[#ec4899] hover:opacity-90 text-white font-bold text-xs h-9 px-4 rounded-lg cursor-pointer shadow-md shadow-purple-500/20"
-          >
-            <Zap className="w-3.5 h-3.5 mr-1" />
-            <span>{isBoostingServer ? t('Memproses...') : t('Boost (+1)')}</span>
-          </Button>
-        </div>
-      </div>
+      {boostStatus && boostStatus.schedule.length > 0 && (
+        <SettingsCard padding="md" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Clock className="w-4 h-4 text-primary shrink-0" />
+              <div>
+                <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
+                  {t('Jadwal Reset Bulanan per Boost & Level')}
+                </h3>
+                <p className="text-[11px] text-muted-foreground">
+                  {t('Setiap boost berlaku 1 bulan dari tanggal aktivasi. Ketika boost berakhir, level dihitung ulang dari sisa boost yang masih aktif.')}
+                </p>
+              </div>
+            </div>
+            {boostStatus.nextResetAt && (
+              <SettingsBadge tone="warning">
+                {t('Reset terdekat:')}{' '}
+                {new Date(boostStatus.nextResetAt).toLocaleDateString('id-ID', {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                })}
+              </SettingsBadge>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {boostStatus.schedule.map((item, idx) => (
+              <div
+                key={`${item.expiresAt}_${idx}`}
+                className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg border border-border text-xs"
+              >
+                <div className="min-w-0">
+                  <div className="font-semibold text-foreground">
+                    {item.boostCount}x Boost • {t('Tgl')} {item.billingDayOfMonth}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">
+                    {t('Mulai')}{' '}
+                    {new Date(item.startedAt).toLocaleDateString('id-ID', {
+                      day: 'numeric',
+                      month: 'short',
+                    })}{' '}
+                    → {t('Reset')}{' '}
+                    {new Date(item.expiresAt).toLocaleDateString('id-ID', {
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric',
+                    })}
+                  </div>
+                </div>
+                <SettingsBadge
+                  tone={item.isolatedTierIfExpired < boostTier ? 'warning' : 'default'}
+                >
+                  {t('Jika reset: Lv.')} {item.isolatedTierIfExpired}
+                </SettingsBadge>
+              </div>
+            ))}
+          </div>
+        </SettingsCard>
+      )}
 
       {/* SECTION 1: SHOW BOOST PROGRESS BAR WITH LIVE CHANNEL LIST MOCKUP */}
       <div className="flex flex-col lg:flex-row gap-8 items-start justify-between">
@@ -328,7 +408,7 @@ export function BoostTab({
 
                 <div className="space-y-1">
                   <div className="px-1.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground/70">
-                    TEXT CHANNELS (1)
+                    {t('TEXT CHANNELS')} (1)
                   </div>
                   <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-sidebar-accent text-foreground text-[11px] font-semibold">
                     <Hash className="w-3.5 h-3.5 text-primary shrink-0" />
@@ -338,7 +418,7 @@ export function BoostTab({
 
                 <div className="space-y-1">
                   <div className="px-1.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground/70">
-                    VOICE CHANNELS (1)
+                    {t('VOICE CHANNELS')} (1)
                   </div>
                   <div className="flex items-center gap-1.5 px-2 py-1 rounded-md text-muted-foreground text-[11px] font-medium">
                     <Volume2 className="w-3.5 h-3.5 shrink-0" />
@@ -351,7 +431,7 @@ export function BoostTab({
         </div>
       </div>
 
-      <div className="border-b border-border/50 my-6" />
+      <div className="border-b border-border/60 my-6" />
 
       {/* SECTION 2: COLONY INVITE BACKGROUND (LVL 1) */}
       <div className="flex flex-col lg:flex-row gap-8 items-start justify-between">
@@ -360,10 +440,10 @@ export function BoostTab({
             <h3 className="text-sm font-bold text-foreground">
               {t('Colony Invite Background')}
             </h3>
-            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-400 border border-purple-500/40">
+            <SettingsBadge tone="primary" className="font-extrabold">
               <Gem className="w-3 h-3" />
               LVL 1
-            </span>
+            </SettingsBadge>
           </div>
 
           <p className="text-xs text-muted-foreground leading-relaxed">
@@ -381,7 +461,7 @@ export function BoostTab({
                 e.preventDefault();
                 toast.info(t('Background undangan akan tampil saat tautan dibuka di browser.'));
               }}
-              className="text-blue-400 hover:underline font-semibold"
+              className="text-primary hover:underline font-semibold"
             >
               {t('Learn more')}
             </a>
@@ -389,23 +469,24 @@ export function BoostTab({
 
           <div className="pt-2">
             {boostTier >= 1 ? (
-              <Button
-                type="button"
+              <SettingsButton
+                variant="primary"
+                size="default"
                 onClick={() => inviteBackgroundInputRef.current?.click()}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-4 h-9 rounded-lg cursor-pointer"
               >
-                <Camera className="w-3.5 h-3.5 mr-1.5" />
+                <Camera className="w-3.5 h-3.5" />
                 {inviteBackgroundUrl ? t('Change Background') : t('Upload Background')}
-              </Button>
+              </SettingsButton>
             ) : (
-              <button
-                type="button"
+              <SettingsButton
+                variant="primary"
+                size="default"
                 onClick={handleBoost}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#5865F2] via-[#8b5cf6] to-[#ec4899] text-white text-xs font-bold shadow-lg shadow-purple-500/20 hover:opacity-95 transition-opacity cursor-pointer border border-white/20"
+                className="rounded-full px-5"
               >
-                <Gem className="w-4 h-4 text-white" />
+                <Gem className="w-4 h-4" />
                 <span>{t('Unlock with Boosting')}</span>
-              </button>
+              </SettingsButton>
             )}
           </div>
         </div>
@@ -421,7 +502,7 @@ export function BoostTab({
               }
             }}
             className={cn(
-              'aspect-video rounded-2xl bg-[#2b2d31]/80 border border-border/80 relative overflow-hidden flex items-center justify-center group cursor-pointer shadow-lg',
+              'aspect-video rounded-2xl bg-transparent border border-border relative overflow-hidden flex items-center justify-center group cursor-pointer hover:border-primary/60 transition-colors',
               inviteBackgroundUrl && 'bg-cover bg-center',
             )}
             style={
@@ -430,7 +511,7 @@ export function BoostTab({
                 : undefined
             }
           >
-            <div className="absolute top-3 right-3 p-1.5 rounded-lg bg-black/40 text-muted-foreground group-hover:text-white transition-colors">
+            <div className="absolute top-3 right-3 p-1.5 rounded-lg border border-border bg-background/80 text-muted-foreground group-hover:text-foreground transition-colors">
               <ImagePlus className="w-4 h-4" />
             </div>
             {!inviteBackgroundUrl && (
@@ -442,7 +523,7 @@ export function BoostTab({
         </div>
       </div>
 
-      <div className="border-b border-border/50 my-6" />
+      <div className="border-b border-border/60 my-6" />
 
       {/* SECTION 3: COLONY BANNER BACKGROUND (Static LVL 1, GIF LVL 2) */}
       <div className="flex flex-col lg:flex-row gap-8 items-start justify-between">
@@ -451,13 +532,13 @@ export function BoostTab({
             <h3 className="text-sm font-bold text-foreground">
               {t('Colony Banner Background')}
             </h3>
-            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-400 border border-purple-500/40">
+            <SettingsBadge tone="primary" className="font-extrabold">
               <Gem className="w-3 h-3" />
               LVL 1
-            </span>
-            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+            </SettingsBadge>
+            <SettingsBadge tone="warning" className="font-bold">
               GIF: LVL 2
-            </span>
+            </SettingsBadge>
           </div>
 
           <p className="text-xs text-muted-foreground leading-relaxed">
@@ -473,7 +554,7 @@ export function BoostTab({
                 e.preventDefault();
                 toast.info(t('Banner colony akan tampil di bagian atas daftar saluran.'));
               }}
-              className="text-blue-400 hover:underline font-semibold"
+              className="text-primary hover:underline font-semibold"
             >
               {t('Learn more.')}
             </a>
@@ -481,23 +562,24 @@ export function BoostTab({
 
           <div className="pt-2">
             {boostTier >= 1 ? (
-              <Button
-                type="button"
+              <SettingsButton
+                variant="primary"
+                size="default"
                 onClick={() => serverBannerInputRef.current?.click()}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-4 h-9 rounded-lg cursor-pointer"
               >
-                <Camera className="w-3.5 h-3.5 mr-1.5" />
+                <Camera className="w-3.5 h-3.5" />
                 {serverBannerUrl ? t('Change Background') : t('Upload Background')}
-              </Button>
+              </SettingsButton>
             ) : (
-              <button
-                type="button"
+              <SettingsButton
+                variant="primary"
+                size="default"
                 onClick={handleBoost}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#5865F2] via-[#8b5cf6] to-[#ec4899] text-white text-xs font-bold shadow-lg shadow-purple-500/20 hover:opacity-95 transition-opacity cursor-pointer border border-white/20"
+                className="rounded-full px-5"
               >
-                <Gem className="w-4 h-4 text-white" />
+                <Gem className="w-4 h-4" />
                 <span>{t('Unlock with Boosting')}</span>
-              </button>
+              </SettingsButton>
             )}
           </div>
         </div>
@@ -513,7 +595,7 @@ export function BoostTab({
               }
             }}
             className={cn(
-              'aspect-video rounded-2xl bg-[#2b2d31]/80 border border-border/80 relative overflow-hidden flex items-center justify-center group cursor-pointer shadow-lg',
+              'aspect-video rounded-2xl bg-transparent border border-border relative overflow-hidden flex items-center justify-center group cursor-pointer hover:border-primary/60 transition-colors',
               serverBannerUrl && 'bg-cover bg-center',
             )}
             style={
@@ -522,7 +604,7 @@ export function BoostTab({
                 : undefined
             }
           >
-            <div className="absolute top-3 right-3 p-1.5 rounded-lg bg-black/40 text-muted-foreground group-hover:text-white transition-colors">
+            <div className="absolute top-3 right-3 p-1.5 rounded-lg border border-border bg-background/80 text-muted-foreground group-hover:text-foreground transition-colors">
               <ImagePlus className="w-4 h-4" />
             </div>
             {!serverBannerUrl && (
@@ -534,7 +616,7 @@ export function BoostTab({
         </div>
       </div>
 
-      <div className="border-b border-border/50 my-6" />
+      <div className="border-b border-border/60 my-6" />
 
       {/* SECTION 4: CUSTOM INVITE LINK (LVL 3) */}
       <div className="space-y-3 max-w-xl">
@@ -542,10 +624,10 @@ export function BoostTab({
           <h3 className="text-sm font-bold text-foreground">
             {t('Custom Invite Link')}
           </h3>
-          <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-400 border border-purple-500/40">
+          <SettingsBadge tone="primary" className="font-extrabold">
             <Gem className="w-3 h-3" />
             LVL 3
-          </span>
+          </SettingsBadge>
         </div>
 
         <p className="text-xs text-muted-foreground leading-relaxed">
@@ -558,7 +640,7 @@ export function BoostTab({
               e.preventDefault();
               toast.info(t('Tautan undangan kustom vanity URL untuk colony tingkat 3.'));
             }}
-            className="text-blue-400 hover:underline font-semibold"
+            className="text-primary hover:underline font-semibold"
           >
             {t('Learn more.')}
           </a>
@@ -567,10 +649,10 @@ export function BoostTab({
         <div className="pt-2">
           {boostTier >= 3 ? (
             <div className="flex items-center gap-2 max-w-md">
-              <span className="text-xs text-muted-foreground font-mono">
+              <span className="text-xs text-muted-foreground font-mono shrink-0">
                 https://anticeil.com/invite/
               </span>
-              <input
+              <SettingsInput
                 type="text"
                 value={customInviteVanity}
                 onChange={(e) =>
@@ -579,38 +661,41 @@ export function BoostTab({
                   )
                 }
                 placeholder="nama-colony-kustom"
-                className="h-9 px-3 rounded-lg bg-[#1e1f22] border border-border/80 text-xs font-semibold text-foreground focus:outline-none focus:border-primary w-full"
+                className="font-semibold"
               />
             </div>
           ) : (
-            <button
-              type="button"
+            <SettingsButton
+              variant="primary"
+              size="default"
               onClick={handleBoost}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#5865F2] via-[#8b5cf6] to-[#ec4899] text-white text-xs font-bold shadow-lg shadow-purple-500/20 hover:opacity-95 transition-opacity cursor-pointer border border-white/20"
+              className="rounded-full px-5"
             >
-              <Gem className="w-4 h-4 text-white" />
+              <Gem className="w-4 h-4" />
               <span>{t('Unlock with Boosting')}</span>
-            </button>
+            </SettingsButton>
           )}
         </div>
       </div>
 
       {/* Footer Save & Cancel Buttons */}
-      <div className="pt-6 border-t border-border/50 flex items-center gap-3">
-        <Button
-          className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs px-5 h-9 rounded-lg font-semibold cursor-pointer"
+      <div className="pt-6 border-t border-border/60 flex items-center gap-3">
+        <SettingsButton
+          variant="primary"
+          size="default"
           onClick={handleSave}
+          className="px-5"
         >
           {t('Simpan Perubahan')}
-        </Button>
+        </SettingsButton>
         {onClose && (
-          <Button
+          <SettingsButton
             variant="outline"
+            size="default"
             onClick={onClose}
-            className="text-xs h-9 px-4 rounded-lg cursor-pointer"
           >
             {t('Batal')}
-          </Button>
+          </SettingsButton>
         )}
       </div>
     </div>

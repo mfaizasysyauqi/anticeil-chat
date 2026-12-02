@@ -338,9 +338,16 @@ export function ChatInputBar({
       }
     });
   };
+  const [, setSubscriptionTick] = useState(0);
+  useEffect(() => {
+    const bump = () => setSubscriptionTick((n) => n + 1);
+    window.addEventListener('anticeil_subscription_changed', bump);
+    return () => window.removeEventListener('anticeil_subscription_changed', bump);
+  }, []);
+
   const userPlan = getCurrentUserPlan();
   const maxMessageChars = getCurrentMaxMessageChars();
-  const isNectar = userPlan === 'nectar_boost';
+  const isNectar = userPlan === 'nectar_boost' || userPlan === 'royal_enterprise';
 
   const [isTooManyUploadsOpen, setIsTooManyUploadsOpen] = useState(false);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
@@ -389,6 +396,21 @@ export function ChatInputBar({
     setEditingAttachmentIdx(null);
   };
 
+  const getRetentionOptions = () => {
+    const isDmChannel = Boolean(
+      activeChannel?.category === 'DIRECT MESSAGES' ||
+        activeChannel?.id?.startsWith('dm-') ||
+        activeChannel?.id?.startsWith('gdm-'),
+    );
+    return {
+      scope: (isDmChannel || !activeColony?.id || activeColony.id === 'anticeil'
+        ? 'personal'
+        : 'colony') as 'personal' | 'colony',
+      colonyId: activeColony?.id,
+      channelId: activeChannel?.id,
+    };
+  };
+
   const handlePaste = (e: React.ClipboardEvent) => {
     const files = e.clipboardData?.files;
     if (files && files.length > 0) {
@@ -403,7 +425,8 @@ export function ChatInputBar({
             setStagedAttachment(newAtt);
           }
         },
-        () => setIsTooManyUploadsOpen(true)
+        () => setIsTooManyUploadsOpen(true),
+        { colonyBoostTier: activeColony?.boostTier || 0, retention: getRetentionOptions() }
       );
     }
   };
@@ -436,7 +459,8 @@ export function ChatInputBar({
             setStagedAttachment(newAtt);
           }
         },
-        () => setIsTooManyUploadsOpen(true)
+        () => setIsTooManyUploadsOpen(true),
+        { colonyBoostTier: activeColony?.boostTier || 0, retention: getRetentionOptions() }
       );
     }
   };
@@ -488,7 +512,7 @@ export function ChatInputBar({
     >
       {/* Discord Reply Banner */}
       {replyingTo && (
-        <div className="px-3 py-1.5 rounded-[12px] bg-[#111214] border border-white/10 shadow-lg flex items-center justify-between text-xs animate-in slide-in-from-bottom-1 select-none">
+        <div className="px-3 py-1.5 rounded-[12px] bg-popover border border-border/80 shadow-lg flex items-center justify-between text-xs animate-in slide-in-from-bottom-1 select-none">
           <div className="flex items-center gap-2 min-w-0 pr-2">
             <span className="text-muted-foreground shrink-0">
               Membalas <span className="font-semibold text-primary">@{(() => {
@@ -498,7 +522,7 @@ export function ChatInputBar({
                 return repUser || replyingTo.senderName;
               })()}</span>:
             </span>
-            <span className="truncate max-w-[280px] sm:max-w-[480px] md:max-w-[650px] pr-1.5 text-[#dbdee1]/90 inline-block">
+            <span className="truncate max-w-[280px] sm:max-w-[480px] md:max-w-[650px] pr-1.5 text-foreground/90 inline-block">
               {replyingTo.content ? (
                 <DecryptedMessageText
                   content={replyingTo.content}

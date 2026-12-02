@@ -6,7 +6,8 @@ import {
   recordTextMessage,
   validateTextMessage,
 } from '@/features/chat-input';
-import { isE2eeEnabled, encryptMessage, isEncryptedMessage, getDecryptedCachedText } from '@/lib/e2ee';
+import { isEncryptedMessage, getDecryptedCachedText } from '@/lib/e2ee';
+import { uploadMediaToR2 } from '@/lib/upload';
 import { colonyApi } from '../chat-api';
 import type {
   ColonyChannel,
@@ -25,7 +26,7 @@ import type {
 import { DIRECTORY_APPS } from '@/features/colony-settings/components/tabs/directory-apps-data';
 import { notificationsApi } from '@/features/notifications/api/notifications-api';
 import { giftsApi } from '@/features/billing/api/gifts-api';
-import { loadMidtransSnap, subscriptionsApi } from '@/features/billing/api/subscriptions-api';
+import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
 import { executeAtlasAgentCommand } from '@/features/atlas-agent/services/atlas-agent-service';
 import { getStoredAiConfig } from '@/features/atlas-agent/services/ai-storage';
 import type { AiSystemContext } from '@/features/atlas-agent/types';
@@ -160,10 +161,9 @@ export function useMessageActions({
       myRole = 'admin';
     }
 
-    const contentToSend =
-      trimmedContent && isE2eeEnabled()
-        ? await encryptMessage(trimmedContent, activeChannel.id)
-        : trimmedContent;
+    // Discord-style model: Text Channels, DMs, and Group DMs are not E2EE
+    // so server AutoMod, Trust & Safety reporting, bots, and search stay enabled.
+    const contentToSend = trimmedContent;
 
     const chosenAttachment = customAttachment || stagedAttachment;
     const finalAttachments = stagedAttachments && stagedAttachments.length > 0
@@ -755,7 +755,7 @@ export function useMessageActions({
       : 'Anticeil Pollen (1 Bulan)';
     const giftPrice = isRoyal ? 'IDR 499,000' : isNectar ? 'IDR 85,000' : 'IDR 29,000';
 
-    const proceedPostMessage = async (voucherCode?: string, gatewayName = 'Midtrans Sandbox') => {
+    const proceedPostMessage = async (voucherCode?: string, gatewayName = 'Anticeil Pay') => {
       const payload: Partial<ColonyMessage> = {
         channelId: activeChannel.id,
         senderId: currentUserId,
@@ -794,54 +794,21 @@ export function useMessageActions({
     };
 
     try {
-      const handledByMayar = await subscriptionsApi.runMayarCheckout(
-        { isGift: true, giftType: tier },
-        async (verifyRes) => {
-          await proceedPostMessage(verifyRes?.code, 'Mayar');
+      await subscriptionsApi.runGatewayCheckout({
+        mayarPayload: { isGift: true, giftType: tier },
+        createMidtransToken: () => giftsApi.createGiftToken(tier as any),
+        verifyMidtransPayment: (orderId) => giftsApi.verifyGiftPayment(orderId),
+        mayarOpenMessage: t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengirim hadiah.'),
+        verifyLoadingMessage: t('Memverifikasi pembayaran...'),
+        pendingMessage: t('Menunggu pembayaran diselesaikan...'),
+        errorMessage: t('Pembayaran gagal atau dibatalkan.'),
+        onVerified: async (verifyRes, gateway) => {
+          await proceedPostMessage(verifyRes?.code, gateway === 'Mayar' ? 'Mayar' : 'Anticeil Pay');
         },
-      );
-      if (handledByMayar) {
-        toast.info(t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengirim hadiah.'));
-        return;
-      }
-
-      toast.loading(t('Menghubungkan ke Midtrans Sandbox...'), { id: 'midtrans-gift-init' });
-      const tokenRes = await giftsApi.createGiftToken(tier as any);
-      toast.dismiss('midtrans-gift-init');
-
-      if (!tokenRes.snapToken) {
-        toast.error(t('Gagal mendapatkan token pembayaran Midtrans Sandbox'));
-        return;
-      }
-
-      await loadMidtransSnap(tokenRes.clientKey);
-
-      if ((window as any).snap) {
-        (window as any).snap.pay(tokenRes.snapToken, {
-          onSuccess: async () => {
-            toast.loading(t('Memverifikasi pembayaran Midtrans Sandbox...'), { id: 'midtrans-gift-verify' });
-            const verifyRes = await giftsApi.verifyGiftPayment(tokenRes.orderId);
-            toast.dismiss('midtrans-gift-verify');
-            await proceedPostMessage(verifyRes?.code);
-          },
-          onPending: async () => {
-            toast.info(t('Menunggu pembayaran Midtrans Sandbox diselesaikan...'));
-          },
-          onError: (err: any) => {
-            toast.error(t('Pembayaran Midtrans Sandbox gagal atau dibatalkan.'));
-            console.error('Midtrans gift error:', err);
-          },
-          onClose: () => {
-            toast.info(t('Jendela pembayaran Midtrans Sandbox ditutup.'));
-          },
-        });
-      } else {
-        await proceedPostMessage();
-      }
+      });
     } catch (err: any) {
-      toast.dismiss('midtrans-gift-init');
-      toast.error(err?.message || t('Gagal memproses pembayaran Midtrans'));
-      console.error('Failed to send gift via Midtrans', err);
+      toast.error(err?.message || t('Gagal memproses pembayaran'));
+      console.error('Failed to send gift checkout', err);
     }
   };
 
@@ -1018,19 +985,34 @@ export function useMessageActions({
       setIsAuthRequiredOpen(true);
       return;
     }
-    const reader = new FileReader();
-    reader.onloadend = async () => {
-      const dataUrl = reader.result as string;
-      const voiceAttachment = {
-        name: `Voice Note (${Math.round(durationSeconds)}s)`,
-        type: 'voice-note' as const,
-        url: dataUrl,
-        duration: durationSeconds,
-        size: `${Math.round(blob.size / 1024)} KB`,
-      };
-      await handleSendMessage('', voiceAttachment);
+    const isDmChannel = Boolean(
+      activeChannel?.category === 'DIRECT MESSAGES' ||
+        activeChannel?.id?.startsWith('dm-') ||
+        activeChannel?.id?.startsWith('gdm-'),
+    );
+    const retention = {
+      scope: (isDmChannel || !activeColony?.id || activeColony.id === 'anticeil'
+        ? 'personal'
+        : 'colony') as 'personal' | 'colony',
+      colonyId: activeColony?.id,
+      channelId: activeChannel?.id,
     };
-    reader.readAsDataURL(blob);
+    const ext = blob.type?.includes('ogg') ? 'ogg' : blob.type?.includes('mp4') ? 'm4a' : 'webm';
+    const remote = await uploadMediaToR2(blob, `voice_note_${Date.now()}.${ext}`, retention);
+    if (!remote.url) return;
+
+    const voiceAttachment = {
+      name: `Voice Note (${Math.round(durationSeconds)}s)`,
+      type: 'voice-note' as const,
+      url: remote.url,
+      ...(remote.s3Key ? { s3Key: remote.s3Key } : {}),
+      ...(remote.uploadedAt ? { uploadedAt: remote.uploadedAt } : {}),
+      ...(remote.retentionPaused !== undefined ? { retentionPaused: remote.retentionPaused } : {}),
+      ...(remote.expiresAt !== undefined ? { expiresAt: remote.expiresAt } : {}),
+      duration: durationSeconds,
+      size: `${Math.max(1, Math.round(blob.size / 1024))} KB`,
+    };
+    await handleSendMessage('', voiceAttachment);
   };
 
   return {

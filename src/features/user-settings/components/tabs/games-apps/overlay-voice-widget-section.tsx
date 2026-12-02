@@ -44,11 +44,11 @@ export function OverlayVoiceWidgetSection({
   const avatarUrl = currentUser?.imageUrl || currentUser?.avatar || null;
 
   return (
-    <div id="overlay-voice-widget" className="scroll-mt-6 space-y-4 pt-4">
-      {/* Voice Widget Sticky Live Preview Container */}
-      <div className="sticky top-0 z-20 bg-background/95 backdrop-blur-md pt-1 pb-3.5 -mx-3.5 sm:-mx-4 md:-mx-5 lg:-mx-6 px-3.5 sm:px-4 md:px-5 lg:px-6 border-b border-border/50 shadow-xs space-y-2.5">
+    <div id="overlay-voice-widget" className="scroll-mt-6 space-y-4 pt-6">
+      {/* Voice Widget Live Preview Container */}
+      <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-base sm:text-lg font-bold text-foreground">
+          <h2 className="text-xl font-bold text-foreground">
             {t('Voice Widget')}
           </h2>
           <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-muted/40 px-2 py-0.5 rounded">
@@ -57,13 +57,13 @@ export function OverlayVoiceWidgetSection({
         </div>
 
         {/* Voice Widget Interactive Live Preview Box */}
-        <div className="rounded-2xl border border-border/80 bg-[#1e1f22] p-4 sm:p-6 flex items-center justify-center relative min-h-[190px] sm:min-h-[220px] shadow-inner overflow-hidden">
-          <div className="w-full max-w-[260px] sm:w-64 rounded-2xl bg-[#111214]/90 backdrop-blur-md border border-white/10 p-3 sm:p-3.5 space-y-2 sm:space-y-2.5 shadow-2xl">
+        <div className="rounded-2xl border border-border/80 bg-card p-4 sm:p-6 flex items-center justify-center relative min-h-[190px] sm:min-h-[220px] shadow-inner overflow-hidden">
+          <div className="w-full max-w-[260px] sm:w-64 rounded-2xl bg-popover/90 backdrop-blur-md border border-border/80 p-3 sm:p-3.5 space-y-2 sm:space-y-2.5 shadow-2xl">
             {/* Participant 1: Current User (topmost participant) */}
             <div className="flex items-center gap-2.5">
               <div
                 className={cn(
-                  'rounded-full bg-[#2b2d31] flex items-center justify-center text-xs overflow-hidden shrink-0 border border-border/60',
+                  'rounded-full bg-muted flex items-center justify-center text-xs overflow-hidden shrink-0 border border-border/60',
                   overlayAvatarSize === 'Large' ? 'size-8' : 'size-6',
                 )}
               >
@@ -187,10 +187,10 @@ export function OverlayVoiceWidgetSection({
               toast.success(t(`Ukuran avatar diubah ke ${val}`));
             }}
           >
-            <SelectTrigger className="w-full sm:w-44 h-9 bg-[#1e1f22] border-border/80 text-xs">
+            <SelectTrigger className="w-full sm:w-44 h-9 bg-card border-border/80 text-xs">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="bg-[#1e1f22] border-border/80 text-foreground">
+            <SelectContent className="bg-popover border-border/80 text-popover-foreground">
               <SelectItem value="Large">{t('Large')}</SelectItem>
               <SelectItem value="Small">{t('Small')}</SelectItem>
             </SelectContent>
@@ -209,10 +209,10 @@ export function OverlayVoiceWidgetSection({
               toast.success(t(`Tampilan nama diubah ke ${val}`));
             }}
           >
-            <SelectTrigger className="w-full sm:w-44 h-9 bg-[#1e1f22] border-border/80 text-xs">
+            <SelectTrigger className="w-full sm:w-44 h-9 bg-card border-border/80 text-xs">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="bg-[#1e1f22] border-border/80 text-foreground">
+            <SelectContent className="bg-popover border-border/80 text-popover-foreground">
               <SelectItem value="Always">{t('Always')}</SelectItem>
               <SelectItem value="Only While Speaking">
                 {t('Only While Speaking')}
@@ -234,10 +234,10 @@ export function OverlayVoiceWidgetSection({
               toast.success(t(`Tampilan user diubah ke ${val}`));
             }}
           >
-            <SelectTrigger className="w-full sm:w-44 h-9 bg-[#1e1f22] border-border/80 text-xs">
+            <SelectTrigger className="w-full sm:w-44 h-9 bg-card border-border/80 text-xs">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="bg-[#1e1f22] border-border/80 text-foreground">
+            <SelectContent className="bg-popover border-border/80 text-popover-foreground">
               <SelectItem value="Always">{t('Always')}</SelectItem>
               <SelectItem value="Only While Speaking">
                 {t('Only While Speaking')}

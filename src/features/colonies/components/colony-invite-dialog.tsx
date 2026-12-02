@@ -25,6 +25,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { friendsApi } from '@/features/friends/api/friends-api';
+import { buildInviteUrl } from '../api/colonies-api';
 import type { Colony, ColonyMember } from '@/chat/chat-types';
 import type { FriendMember } from '@/features/friends/types';
 
@@ -196,9 +197,12 @@ export function ColonyInviteDialog({
   };
 
   const handleCopyLink = () => {
-    const code = currentServer?.inviteCode || currentServer?.id;
-    const url = `${typeof window !== 'undefined' ? window.location.origin : ''}/messages?invite=${code}`;
-    navigator.clipboard.writeText(url);
+    const code = currentServer?.inviteCode;
+    if (!code) {
+      toast.error(t('Kode undangan colony belum tersedia.'));
+      return;
+    }
+    navigator.clipboard.writeText(buildInviteUrl(code));
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
     toast.success(t('Tautan undangan berhasil disalin! 📋'));
@@ -375,7 +379,7 @@ export function ColonyInviteDialog({
             <div className="flex items-center gap-2">
               <Input
                 readOnly
-                value={`${typeof window !== 'undefined' ? window.location.origin : ''}/messages?invite=${currentServer?.inviteCode || currentServer?.id}`}
+                value={currentServer?.inviteCode ? buildInviteUrl(currentServer.inviteCode) : ''}
                 className="text-xs font-mono bg-muted/40 select-all h-8"
                 onClick={(e) => (e.target as HTMLInputElement).select()}
               />

@@ -136,7 +136,7 @@ export function AccessibilityTab({
   return (
     <div className="space-y-8 divide-y divide-border/50 pb-8">
       {/* Top Sticky Interactive Live Chat Message Preview Box */}
-      <div className="sticky top-0 z-20 bg-background -mt-3.5 sm:-mt-4 md:-mt-5 pt-3.5 sm:pt-4 md:pt-5 pb-3.5 -mx-3.5 sm:-mx-4 md:-mx-5 lg:-mx-6 px-3.5 sm:px-4 md:px-5 lg:px-6 border-b border-border/70 shadow-xs">
+      <div className="sticky top-0 z-20 bg-background pt-2.5 pb-3 -mx-3.5 sm:-mx-4 md:-mx-5 lg:-mx-6 px-3.5 sm:px-4 md:px-5 lg:px-6 border-b border-border/70 shadow-xs">
         <AccessibilityPreview
           enableHighContrast={enableHighContrast}
           saturationLevel={saturationLevel}

@@ -1,5 +1,13 @@
-import { Room, RoomEvent, Track, type RemoteParticipant } from 'livekit-client';
+import {
+  Room,
+  RoomEvent,
+  Track,
+  ExternalE2EEKeyProvider,
+  isE2EESupported,
+  type RemoteParticipant,
+} from 'livekit-client';
 import { api } from '@/lib/api';
+import { isVoiceE2eeEnabled } from '@/lib/e2ee';
 import type { CallParticipant } from '../types';
 
 export interface ConnectLiveKitOptions {
@@ -84,7 +92,13 @@ export function extractLivekitLocalStreams(room: Room): {
 }
 
 export async function connectLivekitRoom(options: ConnectLiveKitOptions): Promise<Room | null> {
-  const lk = await api.post<{ configured: boolean; url: string; token: string }>(
+  const lk = await api.post<{
+    configured: boolean;
+    url: string;
+    token: string;
+    e2eeKey?: string;
+    e2eeProtocol?: string;
+  }>(
     `/v1/colony/channels/${encodeURIComponent(options.channelId)}/livekit-token`,
     {
       userId: options.userId,
@@ -98,10 +112,38 @@ export async function connectLivekitRoom(options: ConnectLiveKitOptions): Promis
     return null;
   }
 
+  let keyProvider: ExternalE2EEKeyProvider | undefined;
+  let e2eeWorker: Worker | undefined;
+  const shouldEnableVoiceE2ee =
+    isVoiceE2eeEnabled() && typeof window !== 'undefined' && isE2EESupported();
+
+  if (shouldEnableVoiceE2ee) {
+    try {
+      keyProvider = new ExternalE2EEKeyProvider();
+      e2eeWorker = new Worker(
+        new URL('livekit-client/e2ee-worker', import.meta.url),
+        { type: 'module' },
+      );
+      await keyProvider.setKey(lk.e2eeKey || `dave_${options.channelId}`);
+    } catch (err) {
+      console.warn('[LiveKit E2EE] Fallback to standard DTLS-SRTP:', err);
+      e2eeWorker?.terminate();
+      keyProvider = undefined;
+      e2eeWorker = undefined;
+    }
+  }
+
   const room = new Room({
     adaptiveStream: true,
     dynacast: true,
+    ...(keyProvider && e2eeWorker
+      ? { e2ee: { keyProvider, worker: e2eeWorker } }
+      : {}),
   });
+
+  if (keyProvider && e2eeWorker) {
+    room.setE2EEEnabled(true).catch(() => {});
+  }
 
   const refresh = () => {
     if (options.isCancelled()) return;

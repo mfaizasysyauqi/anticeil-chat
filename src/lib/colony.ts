@@ -166,6 +166,36 @@ export interface ColonyInsights {
   peakHoursSummary: string;
 }
 
+export type ColonyBoostScheduleTranche = {
+  startedAt: string;
+  expiresAt: string;
+  billingDayOfMonth: number;
+  boostCount: number;
+  source: string;
+  projectedRemainingAfterThisReset: number;
+  projectedTierAfterThisReset: number;
+  isolatedRemainingIfExpired: number;
+  isolatedTierIfExpired: number;
+};
+
+export type ColonyBoostStatus = {
+  hubId: string;
+  boostsCount: number;
+  boostTier: number;
+  nextResetAt: string | null;
+  activeBoosts: Array<{
+    id: string;
+    hubId: string;
+    userId: string;
+    boostCount: number;
+    startedAt: string;
+    expiresAt: string;
+    status: string;
+    source: string;
+  }>;
+  schedule: ColonyBoostScheduleTranche[];
+};
+
 export type Colony = {
   id: ColonyId;
   name: string;
@@ -188,6 +218,7 @@ export type Colony = {
   emojis?: ColonyCustomEmoji[];
   boostsCount?: number;
   boostTier?: number;
+  nextBoostResetAt?: string | null;
   serverTag?: {
     name: string;
     badge: string;
@@ -227,6 +258,10 @@ export type Colony = {
   domainVerificationToken?: string;
   domainVerified?: boolean;
   ssoEnforced?: boolean;
+  integrations?: {
+    twitch?: { connected: boolean; accountName: string; connectedAt?: string };
+    youtube?: { connected: boolean; channelName: string; connectedAt?: string };
+  };
 };
 
 export const DEFAULT_COLONIES: Colony[] = [

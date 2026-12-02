@@ -86,6 +86,9 @@ export interface UserProfileWidgets {
   profileTheme?: string;
   avatarDecoration?: string;
   displayNameStyle?: string;
+  customCosmeticUrls?: Record<string, string>;
+  equippedBannerId?: string;
+  equippedAvatarId?: string;
 }
 
 export interface UserProfileData {
@@ -191,10 +194,16 @@ export const profileApi = {
         const myUid = getCurrentUserIdFromStorage();
         const styleVal = res.displayNameStyle || res.widgets?.displayNameStyle;
         if (myUid && styleVal) setUserDisplayNameStyle(myUid, styleVal);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('anticeil_profile_updated', { detail: res }));
+        }
         return res;
       }
     } catch {}
 
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('anticeil_profile_updated', { detail: updated }));
+    }
     return updated;
   },
 

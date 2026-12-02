@@ -15,13 +15,27 @@ import {
   Crown,
   Building2,
   ShieldCheck,
+  Copy,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
-import { subscriptionsApi, loadMidtransSnap, DEFAULT_MIDTRANS_CLIENT_KEY } from '@/features/billing/api/subscriptions-api';
+import {
+  subscriptionsApi,
+  type UserSubscription,
+} from '@/features/billing/api/subscriptions-api';
+import { giftsApi } from '@/features/billing/api/gifts-api';
+import { getEffectivePlanId } from '@/features/billing/lib/plan-entitlements';
 import { shopApi } from '@/features/shop/api/shop-api';
 import { SendGiftDialog } from '@/features/gifts';
 
@@ -34,10 +48,18 @@ export type NitroSubtabProps = NectarSubtabProps;
 export function NectarSubtab({ theme }: NectarSubtabProps) {
   const { t } = useTranslation();
   const [subscribing, setSubscribing] = useState<string | null>(null);
+  const [billingCycle, setBillingCycle] = useState<'month' | 'year'>('month');
+  const [currentSub, setCurrentSub] = useState<UserSubscription | null>(null);
   const [isGiftDialogOpen, setIsGiftDialogOpen] = useState(false);
+  const [isSalesDialogOpen, setIsSalesDialogOpen] = useState(false);
+  const [salesCompany, setSalesCompany] = useState('');
+  const [salesEmail, setSalesEmail] = useState('');
+  const [salesTeamSize, setSalesTeamSize] = useState('50-250 anggota');
+  const [salesNotes, setSalesNotes] = useState('');
   const [wishlistedPlanIds, setWishlistedPlanIds] = useState<Set<string>>(new Set());
   const [togglingPlanId, setTogglingPlanId] = useState<string | null>(null);
 
+  const activePlanId = getEffectivePlanId(currentSub);
   const isNectarWishlisted = wishlistedPlanIds.has('nectar_boost');
   const isTogglingWishlist = togglingPlanId === 'nectar_boost';
 
@@ -68,6 +90,17 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
 
   useEffect(() => {
     let active = true;
+    const loadSubscription = () => {
+      subscriptionsApi
+        .getSubscription()
+        .then((sub) => {
+          if (active) setCurrentSub(sub);
+        })
+        .catch(() => {});
+    };
+    loadSubscription();
+    window.addEventListener('anticeil_subscription_changed', loadSubscription);
+
     shopApi
       .getWishlist()
       .then((list) => {
@@ -78,6 +111,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
       .catch(() => {});
     return () => {
       active = false;
+      window.removeEventListener('anticeil_subscription_changed', loadSubscription);
     };
   }, []);
 
@@ -144,89 +178,97 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
 
   const handleSubscribe = async (plan: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise') => {
     setSubscribing(plan);
-    try {
-      const handledByMayar = await subscriptionsApi.runMayarCheckout(
-        { plan },
-        async (verify) => {
-          await subscriptionsApi.subscribe(plan);
-          if (verify?.newBalance) {
-            window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: verify.newBalance }));
-          } else {
-            shopApi.getBalance().then((b) => {
-              if (b) window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: b }));
-            }).catch(() => {});
-          }
-          const bonusDew = verify?.dewGranted || (plan === 'royal_enterprise' ? 2500 : plan === 'nectar_boost' ? 500 : 150);
-          confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-          toast.success(
-            plan === 'royal_enterprise'
-              ? t(`Selamat! Anda sekarang berlangganan Royal Enterprise (+${bonusDew} Bonus Dew)! 👑`)
-              : plan === 'nectar_boost'
-              ? t(`Selamat! Anda sekarang berlangganan Nectar VIP (+${bonusDew} Bonus Dew)! 🎉`)
-              : t(`Selamat! Anda sekarang berlangganan Pollen (+${bonusDew} Bonus Dew)! 🎉`)
-          );
-        },
-        () => setSubscribing(null),
+    const onSubscriptionPaid = async (bonusDew?: number) => {
+      const updated = await subscriptionsApi.getSubscription().catch(() => null);
+      if (updated) setCurrentSub(updated);
+      const resolvedDew =
+        bonusDew ??
+        (plan === 'royal_enterprise' ? 2500 : plan === 'nectar_boost' ? 500 : 150);
+      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+      toast.success(
+        plan === 'royal_enterprise'
+          ? t(`Selamat! Anda sekarang berlangganan Royal Enterprise (+${resolvedDew} Bonus Dew)! 👑`)
+          : plan === 'nectar_boost'
+          ? t(`Selamat! Anda sekarang berlangganan Nectar VIP (+${resolvedDew} Bonus Dew)! 🎉`)
+          : t(`Selamat! Anda sekarang berlangganan Pollen (+${resolvedDew} Bonus Dew)! 🎉`),
       );
-      if (handledByMayar) {
-        toast.info(t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengaktifkan paket.'));
-        return;
-      }
+    };
 
-      const res = await subscriptionsApi.createMidtransToken(plan);
-      if (!res || !res.snapToken) {
-        throw new Error('Gagal mendapatkan token pembayaran dari colony');
-      }
-
-      await loadMidtransSnap(res.clientKey || DEFAULT_MIDTRANS_CLIENT_KEY);
-
-      if (typeof window !== 'undefined' && (window as any).snap) {
-        (window as any).snap.pay(res.snapToken, {
-          onSuccess: async () => {
-            toast.loading(t('Memverifikasi pembayaran...'), { id: 'midtrans-verify' });
-            try {
-              await subscriptionsApi.verifyMidtransPayment(res.orderId);
-              await subscriptionsApi.subscribe(plan);
-              toast.dismiss('midtrans-verify');
-              confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-              toast.success(
-                plan === 'royal_enterprise'
-                  ? t('Selamat! Anda sekarang berlangganan Royal Enterprise! 👑')
-                  : plan === 'nectar_boost'
-                  ? t('Selamat! Anda sekarang berlangganan Nectar VIP! 🎉')
-                  : t('Selamat! Anda sekarang berlangganan Pollen! 🎉')
-              );
-            } catch {
-              toast.dismiss('midtrans-verify');
-              toast.success(t('Pembayaran berhasil diterima!'));
-            }
-          },
-          onPending: () => {
-            toast.info(t('Pembayaran pending. Silakan selesaikan pembayaran di QRIS atau Virtual Account Anda.'));
-          },
-          onError: () => {
-            toast.error(t('Pembayaran gagal atau dibatalkan.'));
-          },
-          onClose: () => {
-            setSubscribing(null);
-          },
-        });
-      } else if (res.redirectUrl) {
-        window.open(res.redirectUrl, '_blank');
-      } else {
-        // Fallback direct activation
-        await subscriptionsApi.subscribe(plan);
-        confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-        toast.success(
-          plan === 'royal_enterprise'
-            ? t('Selamat! Anda sekarang berlangganan Royal Enterprise! 👑')
-            : plan === 'nectar_boost'
-            ? t('Selamat! Anda sekarang berlangganan Nectar VIP! 🎉')
-            : t('Selamat! Anda sekarang berlangganan Pollen! 🎉')
-        );
-      }
+    try {
+      await subscriptionsApi.runGatewayCheckout<{
+        success?: boolean;
+        message?: string;
+        dewGranted?: number;
+        newBalance?: unknown;
+      }>({
+        mayarPayload: { plan, cycle: billingCycle },
+        createMidtransToken: () => subscriptionsApi.createMidtransToken(plan, billingCycle),
+        verifyMidtransPayment: (orderId) => subscriptionsApi.verifyMidtransPayment(orderId),
+        onVerified: async (verifyRes) => {
+          await onSubscriptionPaid(verifyRes?.dewGranted);
+          if (verifyRes?.newBalance) {
+            window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: verifyRes.newBalance }));
+          } else {
+            shopApi
+              .getBalance()
+              .then((b) => {
+                if (b) window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: b }));
+              })
+              .catch(() => {});
+          }
+        },
+        onDone: () => setSubscribing(null),
+        mayarOpenMessage: t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengaktifkan paket.'),
+        verifyLoadingMessage: t('Memverifikasi pembayaran...'),
+        pendingMessage: t('Pembayaran pending. Silakan selesaikan pembayaran di QRIS atau Virtual Account Anda.'),
+        errorMessage: t('Pembayaran gagal atau dibatalkan.'),
+        redirectMessage: t('Selesaikan pembayaran di tab baru, lalu cek status transaksi di tab Tagihan.'),
+      });
     } catch (err: any) {
-      toast.error(err?.message || t('Gagal mengaktifkan langganan'));
+      toast.error(err?.message || t('Gagal memproses langganan'));
+    } finally {
+      setSubscribing(null);
+    }
+  };
+
+  const handleGiftCheckout = async (
+    tier: 'pollen' | 'nectar' | 'royal' | 'nitro' | 'nitro_basic',
+  ) => {
+    const giftType =
+      tier === 'pollen' || tier === 'nitro_basic'
+        ? 'nectar_basic'
+        : tier === 'royal'
+        ? 'royal_enterprise'
+        : 'nectar_boost';
+    const subKey = `gift_${giftType}`;
+    setSubscribing(subKey);
+
+    const onGiftPaid = (code?: string) => {
+      confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      toast.success(
+        code
+          ? t(`Hadiah berhasil dibuat! Kode Voucher: ${code} (tersimpan di Gift Inventory) 🎁`)
+          : t('Hadiah berhasil dibuat dan tersimpan di Gift Inventory! 🎁'),
+      );
+    };
+
+    try {
+      await subscriptionsApi.runGatewayCheckout<{ success?: boolean; message?: string; code?: string }>({
+        mayarPayload: { isGift: true, giftType, cycle: billingCycle },
+        createMidtransToken: () => giftsApi.createGiftToken(giftType),
+        verifyMidtransPayment: (orderId) => giftsApi.verifyGiftPayment(orderId),
+        onVerified: (verifyRes) => {
+          onGiftPaid(verifyRes?.code);
+        },
+        onDone: () => setSubscribing(null),
+        mayarOpenMessage: t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk membuat voucher hadiah.'),
+        verifyLoadingMessage: t('Memverifikasi pembayaran hadiah...'),
+        pendingMessage: t('Pembayaran hadiah pending. Cek kembali setelah QRIS/VA terbayar.'),
+        errorMessage: t('Pembayaran hadiah dibatalkan atau gagal.'),
+        redirectMessage: t('Selesaikan pembayaran hadiah di tab baru, lalu lihat kode di tab Gift Inventory.'),
+      });
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal memproses pembelian hadiah'));
     } finally {
       setSubscribing(null);
     }
@@ -310,10 +352,66 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
         </div>
       </div>
 
-      {/* ── 2. THREE TIER CARDS (Identical & Consistent with Send Gift Modal) ── */}
+      {/* ── 2. BILLING CYCLE TOGGLE & THREE TIER CARDS ── */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-bold text-foreground">
+            {t('Pilih Paket Langganan')}
+          </h3>
+          {activePlanId !== 'free' && (
+            <p className="text-[11px] text-emerald-400 font-semibold mt-0.5">
+              {t('Paket aktif saat ini:')}{' '}
+              {activePlanId === 'royal_enterprise'
+                ? 'Royal Enterprise 👑'
+                : activePlanId === 'nectar_boost'
+                ? 'Nectar VIP 🚀'
+                : 'Pollen 🌼'}
+            </p>
+          )}
+        </div>
+        <div
+          className="inline-flex items-center rounded-xl bg-muted/60 border border-border p-1"
+          role="group"
+          aria-label={t('Siklus Tagihan')}
+        >
+          <button
+            type="button"
+            onClick={() => setBillingCycle('month')}
+            className={cn(
+              'px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer',
+              billingCycle === 'month'
+                ? 'bg-primary text-primary-foreground shadow-xs'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            {t('Bulanan')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setBillingCycle('year')}
+            className={cn(
+              'px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5',
+              billingCycle === 'year'
+                ? 'bg-primary text-primary-foreground shadow-xs'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            <span>{t('Tahunan')}</span>
+            <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400">
+              -17%
+            </span>
+          </button>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
         {/* TIER 1: POLLEN (BASIC) */}
         <div className="relative rounded-2xl bg-card border border-border/80 hover:border-yellow-500/50 p-4 sm:p-5 flex flex-col justify-between transition-all group shadow-xs hover:shadow-md">
+          {activePlanId === 'nectar_basic' && (
+            <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-emerald-500 text-[9px] font-black uppercase tracking-wider text-black shadow-md">
+              {t('PAKET AKTIF')}
+            </div>
+          )}
           <div className="space-y-4">
             <div className="flex items-start justify-between">
               <div>
@@ -324,10 +422,16 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                   </span>
                 </div>
                 <div className="mt-1">
-                  <span className="text-lg sm:text-xl font-black text-foreground">IDR 29,000</span>
-                  <span className="text-xs text-muted-foreground">/bulan</span>
+                  <span className="text-lg sm:text-xl font-black text-foreground">
+                    {billingCycle === 'year' ? 'IDR 290,000' : 'IDR 29,000'}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {billingCycle === 'year' ? '/tahun' : '/bulan'}
+                  </span>
                 </div>
-                <span className="text-[10px] text-muted-foreground block mt-0.5">IDR 290,000/tahun</span>
+                <span className="text-[10px] text-muted-foreground block mt-0.5">
+                  {billingCycle === 'year' ? 'Setara IDR 24,167/bulan' : 'IDR 290,000/tahun'}
+                </span>
               </div>
               <button
                 type="button"
@@ -394,17 +498,20 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               disabled={subscribing !== null}
               className="w-full bg-yellow-500 hover:bg-yellow-400 text-black font-bold text-xs h-9 rounded-xl shadow-xs transition-all cursor-pointer"
             >
-              {subscribing === 'nectar_basic' ? t('Mengaktifkan...') : t('Get Pollen')}
+              {subscribing === 'nectar_basic'
+                ? t('Mengaktifkan...')
+                : activePlanId === 'nectar_basic'
+                ? t('Perpanjang Pollen')
+                : t('Get Pollen')}
             </Button>
             <Button
               variant="outline"
               size="sm"
-              onClick={() =>
-                toast.info(t('Pilih penerima untuk Gift Pollen.'))
-              }
+              disabled={subscribing !== null}
+              onClick={() => handleGiftCheckout('pollen')}
               className="w-full text-xs font-semibold h-8 rounded-xl border-border text-muted-foreground hover:text-foreground cursor-pointer"
             >
-              {t('Gift Pollen')}
+              {subscribing === 'gift_nectar_basic' ? t('Memproses Gift...') : t('Gift Pollen')}
             </Button>
           </div>
         </div>
@@ -414,6 +521,11 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
           <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-gradient-to-r from-indigo-500 to-pink-500 text-[9px] font-black uppercase tracking-wider text-white shadow-md">
             POPULAR
           </div>
+          {activePlanId === 'nectar_boost' && (
+            <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-emerald-500 text-[9px] font-black uppercase tracking-wider text-black shadow-md">
+              {t('PAKET AKTIF')}
+            </div>
+          )}
 
           <div className="space-y-4">
             <div className="flex items-start justify-between pt-1">
@@ -422,11 +534,16 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                   <h3 className="text-base sm:text-lg font-black tracking-wide text-amber-400">NECTAR</h3>
                 </div>
                 <div className="mt-1">
-                  <span className="text-lg sm:text-xl font-black text-foreground">IDR 85,000</span>
-                  <span className="text-xs text-muted-foreground">/bulan</span>
+                  <span className="text-lg sm:text-xl font-black text-foreground">
+                    {billingCycle === 'year' ? 'IDR 850,000' : 'IDR 85,000'}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {billingCycle === 'year' ? '/tahun' : '/bulan'}
+                  </span>
                 </div>
                 <span className="text-[10px] text-muted-foreground block mt-0.5">
-                  IDR 850,000/tahun • <span className="text-amber-400 font-semibold">{t('Hemat 16% per tahun')}</span>
+                  {billingCycle === 'year' ? 'Setara IDR 70,833/bulan' : 'IDR 850,000/tahun'} •{' '}
+                  <span className="text-amber-400 font-semibold">{t('Hemat 17% per tahun')}</span>
                 </span>
               </div>
               <button
@@ -512,11 +629,16 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               disabled={subscribing !== null}
               className="w-full bg-gradient-to-r from-indigo-500 to-pink-500 hover:opacity-95 text-white font-bold text-xs h-9 rounded-xl shadow-md transition-all cursor-pointer"
             >
-              {subscribing === 'nectar_boost' ? t('Mengaktifkan...') : t('Get Nectar')}
+              {subscribing === 'nectar_boost'
+                ? t('Mengaktifkan...')
+                : activePlanId === 'nectar_boost'
+                ? t('Perpanjang Nectar VIP')
+                : t('Get Nectar')}
             </Button>
             <Button
               variant="outline"
               size="sm"
+              disabled={subscribing !== null}
               onClick={() => setIsGiftDialogOpen(true)}
               className="w-full text-xs font-semibold h-8 rounded-xl border-border text-muted-foreground hover:text-foreground cursor-pointer"
             >
@@ -531,6 +653,11 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             <span>👑</span>
             <span>ROYAL ENTERPRISE</span>
           </div>
+          {activePlanId === 'royal_enterprise' && (
+            <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-emerald-500 text-[9px] font-black uppercase tracking-wider text-black shadow-md">
+              {t('PAKET AKTIF')}
+            </div>
+          )}
 
           <div className="space-y-4">
             <div className="flex items-start justify-between pt-1">
@@ -539,10 +666,16 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                   <h3 className="text-base sm:text-lg font-black tracking-wide text-amber-400">ROYAL</h3>
                 </div>
                 <div className="mt-1">
-                  <span className="text-lg sm:text-xl font-black text-foreground">IDR 499,000</span>
-                  <span className="text-xs text-muted-foreground">/bulan</span>
+                  <span className="text-lg sm:text-xl font-black text-foreground">
+                    {billingCycle === 'year' ? 'IDR 4,990,000' : 'IDR 499,000'}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {billingCycle === 'year' ? '/tahun' : '/bulan'}
+                  </span>
                 </div>
-                <span className="text-[10px] text-amber-400/90 font-medium block mt-0.5">Sovereign Colony Tier</span>
+                <span className="text-[10px] text-amber-400/90 font-medium block mt-0.5">
+                  {billingCycle === 'year' ? 'Setara IDR 415,833/bulan • Sovereign Tier' : 'Sovereign Colony Tier'}
+                </span>
               </div>
               <button
                 type="button"
@@ -627,14 +760,16 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               disabled={subscribing !== null}
               className="w-full bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:opacity-95 text-black font-black text-xs h-9 rounded-xl shadow-md transition-all cursor-pointer"
             >
-              {subscribing === 'royal_enterprise' ? t('Mengaktifkan...') : t('Get Royal Enterprise 👑')}
+              {subscribing === 'royal_enterprise'
+                ? t('Mengaktifkan...')
+                : activePlanId === 'royal_enterprise'
+                ? t('Perpanjang Royal Enterprise 👑')
+                : t('Get Royal Enterprise 👑')}
             </Button>
             <Button
               variant="outline"
               size="sm"
-              onClick={() =>
-                toast.info(t('Hubungi sales kami untuk custom enterprise contract & invoice.'))
-              }
+              onClick={() => setIsSalesDialogOpen(true)}
               className="w-full text-xs font-semibold h-8 rounded-xl border-border text-amber-400 hover:text-amber-300 cursor-pointer"
             >
               {t('Contact Sales')}
@@ -740,15 +875,100 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
         onOpenChange={setIsGiftDialogOpen}
         onSendGift={(tier) => {
           setIsGiftDialogOpen(false);
-          const mappedPlan =
-            tier === 'pollen' || tier === 'nitro_basic'
-              ? 'nectar_basic'
-              : tier === 'royal'
-              ? 'royal_enterprise'
-              : 'nectar_boost';
-          handleSubscribe(mappedPlan);
+          void handleGiftCheckout(tier);
         }}
       />
+
+      <Dialog open={isSalesDialogOpen} onOpenChange={setIsSalesDialogOpen}>
+        <DialogContent size="md">
+          <DialogHeader className="text-left space-y-1">
+            <DialogTitle className="text-base font-bold flex items-center gap-2 text-amber-400">
+              <Building2 className="w-5 h-5" />
+              <span>{t('Royal Enterprise Custom Contract')}</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              {t('Untuk PO/Invoice perusahaan, MSA/SLA khusus, atau volume deployment lebih dari 1 Colony.')}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 pt-1">
+            <div className="space-y-1">
+              <label className="text-[11px] font-semibold text-foreground">{t('Nama Perusahaan / Organisasi')}</label>
+              <Input
+                value={salesCompany}
+                onChange={(e) => setSalesCompany(e.target.value)}
+                placeholder="PT Contoh Teknologi Nusantara"
+                className="h-9 text-xs"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold text-foreground">{t('Email Kantor')}</label>
+                <Input
+                  type="email"
+                  value={salesEmail}
+                  onChange={(e) => setSalesEmail(e.target.value)}
+                  placeholder="it@perusahaan.co.id"
+                  className="h-9 text-xs"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold text-foreground">{t('Estimasi Ukuran Tim')}</label>
+                <Input
+                  value={salesTeamSize}
+                  onChange={(e) => setSalesTeamSize(e.target.value)}
+                  placeholder="50-250 anggota"
+                  className="h-9 text-xs"
+                />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <label className="text-[11px] font-semibold text-foreground">{t('Kebutuhan Khusus (Opsional)')}</label>
+              <Input
+                value={salesNotes}
+                onChange={(e) => setSalesNotes(e.target.value)}
+                placeholder="SAML SSO, invoice PPN/Faktur Pajak, dedicated onboarding..."
+                className="h-9 text-xs"
+              />
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const summary = `Anticeil Royal Enterprise Inquiry\nPerusahaan: ${salesCompany || '-'}\nEmail: ${salesEmail || '-'}\nUkuran Tim: ${salesTeamSize}\nCatatan: ${salesNotes || '-'}`;
+                  navigator.clipboard.writeText(summary);
+                  toast.success(t('Ringkasan kebutuhan & alamat enterprise@anticeil.com disalin ke clipboard!'));
+                }}
+                className="h-8 text-xs gap-1.5 cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>{t('Salin Ringkasan')}</span>
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  if (!salesCompany.trim() || !salesEmail.includes('@')) {
+                    toast.error(t('Isi nama perusahaan dan email kantor yang valid.'));
+                    return;
+                  }
+                  const subject = encodeURIComponent(`[Royal Enterprise] ${salesCompany.trim()}`);
+                  const body = encodeURIComponent(
+                    `Halo Tim Enterprise Anticeil,\n\nKami tertarik menggunakan Anticeil Royal Enterprise:\n- Perusahaan: ${salesCompany.trim()}\n- Email: ${salesEmail.trim()}\n- Ukuran Tim: ${salesTeamSize}\n- Catatan: ${salesNotes || '-'}\n`,
+                  );
+                  window.open(`mailto:enterprise@anticeil.com?subject=${subject}&body=${body}`, '_blank');
+                  setIsSalesDialogOpen(false);
+                  toast.success(t('Draft email ke enterprise@anticeil.com telah disiapkan.'));
+                }}
+                className="h-8 text-xs font-bold bg-amber-500 hover:bg-amber-400 text-black cursor-pointer"
+              >
+                {t('Kirim ke Enterprise Sales')}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

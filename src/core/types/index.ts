@@ -223,7 +223,7 @@ export type ColonyMember = {
   platformRole?: string;
   projectRole?: string | null;
   isBooster?: boolean;
-  subscriptionPlan?: 'free' | 'nectar_basic' | 'nectar_boost';
+  subscriptionPlan?: 'free' | 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
   status: 'online' | 'idle' | 'offline';
   customStatus?: string;
   bio?: string;
@@ -245,12 +245,31 @@ export type ColonyAuditEntry = {
 export type ColonyInvite = {
   id: string;
   colonyId: string;
+  hubId?: string;
   code: string;
+  inviterId?: string | null;
   inviterName?: string;
+  channelId?: string | null;
   uses: number;
   maxUses?: number;
   expiresAt?: string | null;
   createdAt: string;
+};
+
+export type ColonyInvitePreview = {
+  valid: boolean;
+  code: string;
+  kind?: 'primary' | 'custom' | 'vanity';
+  colony?: Colony;
+  inviterName?: string;
+  uses?: number;
+  maxUses?: number;
+  expiresAt?: string | null;
+  isPaused?: boolean;
+  alreadyMember?: boolean;
+  isBanned?: boolean;
+  errorCode?: string | null;
+  message?: string | null;
 };
 
 export type ColonyBan = {

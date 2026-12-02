@@ -10,6 +10,7 @@ export interface AnticeilAvatarMannequinProps {
   statusDot?: boolean;
   statusColor?: string;
   decorationId?: string | null;
+  decorationImageUrl?: string | null;
   useGradientLogo?: boolean;
   alt?: string;
 }
@@ -54,6 +55,7 @@ export const AnticeilAvatarMannequin: React.FC<AnticeilAvatarMannequinProps> = (
   statusDot = false,
   statusColor = '#23a55a',
   decorationId,
+  decorationImageUrl,
   useGradientLogo = false,
   alt = 'Anticeil Mannequin',
 }) => {
@@ -67,8 +69,8 @@ export const AnticeilAvatarMannequin: React.FC<AnticeilAvatarMannequinProps> = (
         className
       )}
     >
-      {/* Inner avatar circular clipping with dark Discord/Anticeil surface */}
-      <div className="size-full rounded-full overflow-hidden bg-[#2b2d31] border border-black/40 flex items-center justify-center">
+      {/* Inner avatar circular clipping with themed surface */}
+      <div className="size-full rounded-full overflow-hidden bg-muted border border-border/60 flex items-center justify-center">
         {avatarUrl ? (
           <img src={avatarUrl} alt={alt} className="size-full object-cover" />
         ) : (
@@ -83,15 +85,15 @@ export const AnticeilAvatarMannequin: React.FC<AnticeilAvatarMannequinProps> = (
         <div
           style={{ backgroundColor: statusColor }}
           className={cn(
-            'absolute rounded-full border-[#111214] z-20 pointer-events-none',
+            'absolute rounded-full border-card z-20 pointer-events-none',
             config.dot
           )}
         />
       )}
 
       {/* Optional Overlaid Avatar Decoration */}
-      {decorationId && decorationId !== 'none' && (
-        <AvatarDecorationRenderer decorationId={decorationId} />
+      {((decorationId && decorationId !== 'none') || decorationImageUrl) && (
+        <AvatarDecorationRenderer decorationId={decorationId} imageUrl={decorationImageUrl} />
       )}
     </div>
   );

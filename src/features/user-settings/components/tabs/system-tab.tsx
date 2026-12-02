@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { FormDropdown } from '@/components/ui/form-dropdown';
+import { SURFACE_STYLES } from '@/lib/design-tokens';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
@@ -59,6 +60,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
         if (sys.startMinimized !== undefined) setStartMinimized(sys.startMinimized);
         if (sys.minimizeToTray !== undefined) setMinimizeToTray(sys.minimizeToTray);
         if (sys.enableHardwareAcceleration !== undefined) setEnableHardwareAcceleration(sys.enableHardwareAcceleration);
+        if (sys.systemHelperInstalled !== undefined) setIsSystemHelperInstalled(Boolean(sys.systemHelperInstalled));
         if (sys.customKeybinds) setCustomKeybinds(sys.customKeybinds);
       }
     });
@@ -85,29 +87,102 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
       system: partial as any,
     });
   };
+  const updateAndPersistKeybinds = (
+    updater: (prev: SystemSettings['customKeybinds']) => SystemSettings['customKeybinds'],
+  ) => {
+    setCustomKeybinds((prev) => {
+      const next = updater(prev);
+      persistSystem({ customKeybinds: next });
+      return next;
+    });
+  };
   const [recordingKeybindId, setRecordingKeybindId] = useState<string | null>(null);
 
-  // System Helper & Trace
-  const [isSystemHelperInstalled, setIsSystemHelperInstalled] = useState(false);
+  // System Helper & Real Diagnostics Trace
+  const [isSystemHelperInstalled, setIsSystemHelperInstalled] = useState(
+    Boolean(initial.systemHelperInstalled),
+  );
   const [isCapturingTrace, setIsCapturingTrace] = useState(false);
   const [traceProgress, setTraceProgress] = useState(0);
 
   const startPerformanceTrace = () => {
     setIsCapturingTrace(true);
-    setTraceProgress(0);
-    toast.info(t('Memulai perekaman performa trace selama 30 detik...'));
+    setTraceProgress(5);
+    toast.info(t('Mengumpulkan telemetri performa nyata & mengunduh laporan JSON...'));
 
-    let current = 0;
-    const interval = setInterval(() => {
-      current += 10;
-      setTraceProgress(current);
-      if (current >= 100) {
-        clearInterval(interval);
+    const frameDurations: number[] = [];
+    const startedAt = performance.now();
+    let lastFrame = startedAt;
+    let rafId = 0;
+
+    const sampleFrame = (now: number) => {
+      frameDurations.push(Number((now - lastFrame).toFixed(2)));
+      lastFrame = now;
+      const elapsed = now - startedAt;
+      const pct = Math.min(95, Math.max(5, Math.round((elapsed / 2500) * 100)));
+      setTraceProgress(pct);
+      if (elapsed < 2500) {
+        rafId = requestAnimationFrame(sampleFrame);
+      } else {
+        setTraceProgress(100);
+        const avgFrameMs = frameDurations.length
+          ? Number((frameDurations.reduce((a, b) => a + b, 0) / frameDurations.length).toFixed(2))
+          : 16.7;
+        const estimatedFps = avgFrameMs > 0 ? Math.round(1000 / avgFrameMs) : 60;
+        const perfMem = (performance as any).memory;
+        const navEntry = performance.getEntriesByType?.('navigation')?.[0] as any;
+        const report = {
+          capturedAt: new Date().toISOString(),
+          userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'unknown',
+          url: typeof window !== 'undefined' ? window.location.href : '',
+          fps: {
+            estimatedFps,
+            avgFrameMs,
+            maxFrameMs: frameDurations.length ? Math.max(...frameDurations) : 0,
+            samples: frameDurations.length,
+          },
+          memory: perfMem
+            ? {
+                usedJSHeapMB: Math.round(perfMem.usedJSHeapSize / (1024 * 1024)),
+                totalJSHeapMB: Math.round(perfMem.totalJSHeapSize / (1024 * 1024)),
+              }
+            : null,
+          navigation: navEntry
+            ? {
+                domInteractiveMs: Math.round(navEntry.domInteractive || 0),
+                loadEventEndMs: Math.round(navEntry.loadEventEnd || 0),
+              }
+            : null,
+          domNodes: typeof document !== 'undefined' ? document.querySelectorAll('*').length : 0,
+          systemSettings: {
+            autoStartApp,
+            startMinimized,
+            minimizeToTray,
+            enableHardwareAcceleration,
+            systemHelperInstalled: isSystemHelperInstalled,
+          },
+        };
+        try {
+          const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `anticeil-perf-trace-${Date.now()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        } catch {}
         setIsCapturingTrace(false);
         setTraceProgress(0);
-        toast.success(t('Performance trace berhasil direkam dan siap dilampirkan ke support tiket!'));
+        toast.success(
+          t(`Performance trace selesai (~${estimatedFps} FPS) dan diunduh sebagai file JSON!`),
+        );
       }
-    }, 300);
+    };
+
+    rafId = requestAnimationFrame(sampleFrame);
+    void rafId;
   };
 
 
@@ -229,7 +304,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                   size="sm"
                   onClick={() => {
                     const newId = `kb-${Date.now()}`;
-                    setCustomKeybinds((prev) => [
+                    updateAndPersistKeybinds((prev) => [
                       ...prev,
                       {
                         id: newId,
@@ -274,6 +349,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                   variant="outline"
                   onClick={() => {
                     setIsSystemHelperInstalled(true);
+                    persistSystem({ systemHelperInstalled: true });
                     toast.success(t('Anticeil System Helper berhasil dipasang!'));
                   }}
                   className="h-7 text-xs font-bold border-amber-400/40 text-amber-300 hover:bg-amber-400/20 shrink-0 cursor-pointer"
@@ -294,7 +370,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                   {customKeybinds.map((kb) => (
                     <div
                       key={kb.id}
-                      className="grid grid-cols-12 gap-3 items-center p-3 rounded-xl border border-border/70 bg-[#1e1f22]"
+                      className="grid grid-cols-12 gap-3 items-center p-3 rounded-xl border border-border/70 bg-card"
                     >
                       {/* Action selector */}
                       <div className="col-span-6">
@@ -302,7 +378,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                           size="sm"
                           value={kb.action}
                           onChange={(val) => {
-                            setCustomKeybinds((prev) =>
+                            updateAndPersistKeybinds((prev) =>
                               prev.map((k) => (k.id === kb.id ? { ...k, action: val } : k)),
                             );
                           }}
@@ -322,7 +398,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
 
                       {/* Keybind recorder */}
                       <div className="col-span-5 flex items-center gap-2">
-                        <div className="flex-1 px-3 py-2 rounded-lg bg-[#2b2d31] border border-border/80 text-xs font-mono font-semibold text-foreground truncate">
+                        <div className="flex-1 px-3 py-2 rounded-lg bg-muted border border-border/80 text-xs font-mono font-semibold text-foreground truncate">
                           {recordingKeybindId === kb.id ? (
                             <span className="text-primary animate-pulse">Tekan kombinasi tombol...</span>
                           ) : (
@@ -350,7 +426,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                                   keys.push(e.key.toUpperCase());
                                 }
                                 const combo = keys.join(' + ') || 'Ctrl + Shift + X';
-                                setCustomKeybinds((prev) =>
+                                updateAndPersistKeybinds((prev) =>
                                   prev.map((k) => (k.id === kb.id ? { ...k, keybind: combo } : k)),
                                 );
                                 setRecordingKeybindId(null);
@@ -374,7 +450,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                         <Switch
                           checked={kb.enabled}
                           onCheckedChange={(val) => {
-                            setCustomKeybinds((prev) =>
+                            updateAndPersistKeybinds((prev) =>
                               prev.map((k) => (k.id === kb.id ? { ...k, enabled: val } : k)),
                             );
                           }}
@@ -383,7 +459,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                           <button
                             type="button"
                             onClick={() => {
-                              setCustomKeybinds((prev) => prev.filter((k) => k.id !== kb.id));
+                              updateAndPersistKeybinds((prev) => prev.filter((k) => k.id !== kb.id));
                               toast.info(t('Pintasan tombol dihapus'));
                             }}
                             className="text-muted-foreground hover:text-rose-400 p-1 rounded transition-colors cursor-pointer"
@@ -405,23 +481,20 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
               </div>
 
               {/* Show Keyboard Shortcuts List */}
-              <div className="flex items-center justify-between p-3.5 rounded-xl border border-border/80 bg-[#1e1f22]">
+              <div className={cn('flex items-center justify-between p-3.5', SURFACE_STYLES.CARD_SETTING)}>
                 <span className="text-xs font-bold text-foreground">
                   {t('Show Keyboard Shortcuts List')}
                 </span>
-                <kbd className="px-2.5 py-1 text-[11px] font-mono font-bold bg-[#2b2d31] border border-border/80 rounded-md text-foreground">
+                <kbd className={cn(SURFACE_STYLES.KBD_KEY, 'px-2.5 py-1 text-[11px]')}>
                   CTRL /
                 </kbd>
               </div>
 
-              {/* Category 1: Messages */}
-              <div className="space-y-2">
-                <div className="text-xs font-bold text-foreground">{t('Messages')}</div>
-                <div className="text-[11px] text-muted-foreground">
-                  {t('These shortcuts work when focused on a message.')}
-                </div>
-                <div className="rounded-xl border border-border/70 bg-[#1e1f22] divide-y divide-border/50 overflow-hidden">
-                  {[
+              {[
+                {
+                  title: 'Messages',
+                  subtitle: 'These shortcuts work when focused on a message.',
+                  rows: [
                     { action: 'Edit Message', key: 'E' },
                     { action: 'Delete Message', key: 'BACKSPACE' },
                     { action: 'Pin Message', key: 'P' },
@@ -432,22 +505,11 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                     { action: 'Copy Text', key: 'CTRL C' },
                     { action: 'Mark Unread', key: 'ALT ENTER' },
                     { action: 'Focus text area', key: 'ESC' },
-                  ].map((row, i) => (
-                    <div key={i} className="p-3 flex items-center justify-between hover:bg-white/[0.02]">
-                      <span className="text-xs text-foreground font-medium">{row.action}</span>
-                      <kbd className="px-2 py-0.5 text-[10px] font-mono font-bold bg-[#2b2d31] border border-border/80 rounded text-foreground">
-                        {row.key}
-                      </kbd>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Category 2: Navigation */}
-              <div className="space-y-2 pt-2">
-                <div className="text-xs font-bold text-foreground">{t('Navigation')}</div>
-                <div className="rounded-xl border border-border/70 bg-[#1e1f22] divide-y divide-border/50 overflow-hidden">
-                  {[
+                  ],
+                },
+                {
+                  title: 'Navigation',
+                  rows: [
                     { action: 'Navigate between colonies', key: 'CTRL ALT ↑  /  ↓' },
                     { action: 'Navigate between channels', key: 'ALT ↑  /  ↓' },
                     { action: 'Navigate forward and backward in page history', key: 'ALT ←  /  →' },
@@ -457,45 +519,21 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                     { action: 'Toggle between last colony and DMs', key: 'CTRL ALT →' },
                     { action: 'Toggle QuickSwitcher', key: 'CTRL K' },
                     { action: 'Create or join a colony', key: 'CTRL SHIFT N' },
-                  ].map((row, i) => (
-                    <div key={i} className="p-3 flex items-center justify-between hover:bg-white/[0.02]">
-                      <span className="text-xs text-foreground font-medium">{row.action}</span>
-                      <kbd className="px-2 py-0.5 text-[10px] font-mono font-bold bg-[#2b2d31] border border-border/80 rounded text-foreground">
-                        {row.key}
-                      </kbd>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Category 3: Drag and Drop */}
-              <div className="space-y-2 pt-2">
-                <div className="text-xs font-bold text-foreground">{t('Drag and Drop')}</div>
-                <div className="text-[11px] text-muted-foreground">
-                  {t('These shortcuts work when focused on a draggable item')}
-                </div>
-                <div className="rounded-xl border border-border/70 bg-[#1e1f22] divide-y divide-border/50 overflow-hidden">
-                  {[
+                  ],
+                },
+                {
+                  title: 'Drag and Drop',
+                  subtitle: 'These shortcuts work when focused on a draggable item',
+                  rows: [
                     { action: 'Start Drag and Drop', key: 'CTRL D' },
                     { action: 'Move', key: '↑  /  ↓' },
                     { action: 'Drop item', key: 'SPACEBAR  /  ENTER' },
                     { action: 'Cancel', key: 'ESC' },
-                  ].map((row, i) => (
-                    <div key={i} className="p-3 flex items-center justify-between hover:bg-white/[0.02]">
-                      <span className="text-xs text-foreground font-medium">{row.action}</span>
-                      <kbd className="px-2 py-0.5 text-[10px] font-mono font-bold bg-[#2b2d31] border border-border/80 rounded text-foreground">
-                        {row.key}
-                      </kbd>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Category 4: Chat */}
-              <div className="space-y-2 pt-2">
-                <div className="text-xs font-bold text-foreground">{t('Chat')}</div>
-                <div className="rounded-xl border border-border/70 bg-[#1e1f22] divide-y divide-border/50 overflow-hidden">
-                  {[
+                  ],
+                },
+                {
+                  title: 'Chat',
+                  rows: [
                     { action: 'Mark colony read', key: 'SHIFT ESC' },
                     { action: 'Mark channel as read', key: 'ESC' },
                     { action: 'Create a private group', key: 'CTRL SHIFT T' },
@@ -513,58 +551,44 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                     { action: 'Record a voice message', key: 'ALT R' },
                     { action: 'Upload a file', key: 'CTRL SHIFT U' },
                     { action: 'Copy channel link', key: 'CTRL SHIFT L' },
-                  ].map((row, i) => (
-                    <div key={i} className="p-3 flex items-center justify-between hover:bg-white/[0.02]">
-                      <span className="text-xs text-foreground font-medium">{row.action}</span>
-                      <kbd className="px-2 py-0.5 text-[10px] font-mono font-bold bg-[#2b2d31] border border-border/80 rounded text-foreground">
-                        {row.key}
-                      </kbd>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Category 5: Voice and Video */}
-              <div className="space-y-2 pt-2">
-                <div className="text-xs font-bold text-foreground">{t('Voice and Video')}</div>
-                <div className="rounded-xl border border-border/70 bg-[#1e1f22] divide-y divide-border/50 overflow-hidden">
-                  {[
+                  ],
+                },
+                {
+                  title: 'Voice and Video',
+                  rows: [
                     { action: 'Toggle mute', key: 'CTRL SHIFT M' },
                     { action: 'Toggle deafen', key: 'CTRL SHIFT D' },
                     { action: 'Answer incoming call', key: 'CTRL ENTER' },
                     { action: 'Decline incoming call', key: 'ESC' },
                     { action: 'Start call in private message or group', key: "CTRL '" },
                     { action: 'Toggle soundboard', key: 'CTRL SHIFT B' },
-                  ].map((row, i) => (
-                    <div key={i} className="p-3 flex items-center justify-between hover:bg-white/[0.02]">
-                      <span className="text-xs text-foreground font-medium">{row.action}</span>
-                      <kbd className="px-2 py-0.5 text-[10px] font-mono font-bold bg-[#2b2d31] border border-border/80 rounded text-foreground">
-                        {row.key}
-                      </kbd>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Category 6: Miscellaneous */}
-              <div className="space-y-2 pt-2">
-                <div className="text-xs font-bold text-foreground">{t('Miscellaneous')}</div>
-                <div className="rounded-xl border border-border/70 bg-[#1e1f22] divide-y divide-border/50 overflow-hidden">
-                  {[
+                  ],
+                },
+                {
+                  title: 'Miscellaneous',
+                  rows: [
                     { action: 'Get help', key: 'CTRL SHIFT H' },
                     { action: 'Search', key: 'CTRL F' },
                     { action: 'Open context menu', key: 'SHIFT F10' },
-                    { action: 'Listen to Lofi Beats with Wumpus', key: 'CTRL ALT SHIFT W' },
-                  ].map((row, i) => (
-                    <div key={i} className="p-3 flex items-center justify-between hover:bg-white/[0.02]">
-                      <span className="text-xs text-foreground font-medium">{row.action}</span>
-                      <kbd className="px-2 py-0.5 text-[10px] font-mono font-bold bg-[#2b2d31] border border-border/80 rounded text-foreground">
-                        {row.key}
-                      </kbd>
-                    </div>
-                  ))}
+                    { action: 'Listen to Lofi Beats with Atlas', key: 'CTRL ALT SHIFT W' },
+                  ],
+                },
+              ].map((cat, idx) => (
+                <div key={cat.title} className={cn('space-y-2', idx > 0 && 'pt-2')}>
+                  <div className="text-xs font-bold text-foreground">{t(cat.title)}</div>
+                  {cat.subtitle && (
+                    <div className="text-[11px] text-muted-foreground">{t(cat.subtitle)}</div>
+                  )}
+                  <div className={cn(SURFACE_STYLES.CARD_SETTING, 'divide-y divide-border/50 overflow-hidden')}>
+                    {cat.rows.map((row, i) => (
+                      <div key={i} className="p-3 flex items-center justify-between hover:bg-muted/40">
+                        <span className="text-xs text-foreground font-medium">{t(row.action)}</span>
+                        <kbd className={SURFACE_STYLES.KBD_KEY}>{row.key}</kbd>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              ))}
             </div>
 
             {/* SUB-SECTION 4: SYSTEM HELPER (Screenshot 8) */}
@@ -573,7 +597,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                 <h2 className="text-xl font-bold text-foreground">{t('System Helper')}</h2>
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-border/70 bg-[#1e1f22]">
+              <div className={cn('flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4', SURFACE_STYLES.CARD_SETTING)}>
                 <div>
                   <div className="text-xs font-bold text-foreground">{t('Anticeil System Helper')}</div>
                   <div className="text-[11px] text-muted-foreground mt-0.5 max-w-lg leading-relaxed">
@@ -593,6 +617,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                   size="sm"
                   onClick={() => {
                     setIsSystemHelperInstalled(true);
+                    persistSystem({ systemHelperInstalled: true });
                     toast.success(t('Anticeil System Helper berhasil dipasang!'));
                   }}
                   className={cn(

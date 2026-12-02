@@ -26,8 +26,6 @@ import {
   AlertTriangle,
   Rocket,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   Dialog,
   DialogContent,
@@ -36,6 +34,18 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
+import {
+  SettingsBadge,
+  SettingsButton,
+  SettingsCard,
+  SettingsCheckbox,
+  SettingsEmptyState,
+  SettingsFormLabel,
+  SettingsListCard,
+  SettingsListRow,
+  SettingsPageHeader,
+  SettingsSearchInput,
+} from '@/components/ui/settings-ui';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -323,9 +333,9 @@ export function AppDirectoryTab({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row min-h-[680px] -m-4 md:-m-6 bg-[#111214] text-foreground">
+    <div className="flex flex-col lg:flex-row min-h-[680px] -m-4 md:-m-6 bg-transparent text-foreground">
       {/* ── Left Sidebar (Discover Nav) ── */}
-      <div className="w-full lg:w-60 shrink-0 bg-[#1e1f22] border-r border-border/60 p-4 flex flex-col justify-between">
+      <div className="w-full lg:w-60 shrink-0 bg-transparent border-b lg:border-b-0 lg:border-r border-border p-4 flex flex-col justify-between">
         <div className="space-y-4">
           <div className="flex items-center gap-2 px-2 py-1">
             <Compass className="w-5 h-5 text-primary" />
@@ -340,10 +350,10 @@ export function AppDirectoryTab({
               type="button"
               onClick={() => setActiveSidebarNav('apps')}
               className={cn(
-                'w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-left',
+                'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer text-left bg-transparent',
                 activeSidebarNav === 'apps'
-                  ? 'bg-primary text-primary-foreground font-bold shadow-xs'
-                  : 'text-muted-foreground hover:bg-card hover:text-foreground'
+                  ? 'border-primary text-primary font-bold'
+                  : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground'
               )}
             >
               <div className="flex items-center gap-3">
@@ -357,26 +367,21 @@ export function AppDirectoryTab({
               type="button"
               onClick={() => setActiveSidebarNav('installed')}
               className={cn(
-                'w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-left',
+                'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer text-left bg-transparent',
                 activeSidebarNav === 'installed'
-                  ? 'bg-primary text-primary-foreground font-bold shadow-xs'
-                  : 'text-muted-foreground hover:bg-card hover:text-foreground'
+                  ? 'border-primary text-primary font-bold'
+                  : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground'
               )}
             >
               <div className="flex items-center gap-3">
                 <Bot className="w-4 h-4 shrink-0" />
                 <span>{t('Installed Apps')}</span>
               </div>
-              <span
-                className={cn(
-                  'px-2 py-0.5 rounded-full text-[10px] font-bold',
-                  activeSidebarNav === 'installed'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-primary/20 text-primary'
-                )}
+              <SettingsBadge
+                tone={activeSidebarNav === 'installed' ? 'primary' : 'default'}
               >
                 {installedApps.length}
-              </span>
+              </SettingsBadge>
             </button>
 
             {/* Servers */}
@@ -387,10 +392,10 @@ export function AppDirectoryTab({
                 toast.info(t('Jelajahi colony komunitas publik di tab Colony Discovery!'));
               }}
               className={cn(
-                'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-left',
+                'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer text-left bg-transparent',
                 activeSidebarNav === 'servers'
-                  ? 'bg-primary text-primary-foreground font-bold shadow-xs'
-                  : 'text-muted-foreground hover:bg-card hover:text-foreground'
+                  ? 'border-primary text-primary font-bold'
+                  : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground'
               )}
             >
               <Compass className="w-4 h-4 shrink-0" />
@@ -402,10 +407,10 @@ export function AppDirectoryTab({
               type="button"
               onClick={() => setActiveSidebarNav('quests')}
               className={cn(
-                'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-left',
+                'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer text-left bg-transparent',
                 activeSidebarNav === 'quests'
-                  ? 'bg-primary text-primary-foreground font-bold shadow-xs'
-                  : 'text-muted-foreground hover:bg-card hover:text-foreground'
+                  ? 'border-primary text-primary font-bold'
+                  : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground'
               )}
             >
               <Sparkles className="w-4 h-4 shrink-0" />
@@ -416,7 +421,7 @@ export function AppDirectoryTab({
 
         {/* Back to Integrations shortcut */}
         {onNavigateSection && (
-          <div className="pt-4 border-t border-border/40">
+          <div className="pt-4 border-t border-border">
             <button
               type="button"
               onClick={() => onNavigateSection('integrations')}
@@ -429,21 +434,22 @@ export function AppDirectoryTab({
 
         {/* Shortcut to Aplikasi & Aktivitas */}
         {onNavigateToApps && (
-          <div className="pt-2 border-t border-border/40">
-            <button
-              type="button"
+          <div className="pt-2 border-t border-border">
+            <SettingsButton
+              variant="primary"
+              size="default"
               onClick={() => {
                 onClose?.();
                 onNavigateToApps();
               }}
-              className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold bg-primary/10 text-primary hover:bg-primary/20 border border-primary/25 transition-colors cursor-pointer text-left"
+              className="w-full justify-between px-3"
             >
               <div className="flex items-center gap-2">
                 <Rocket className="w-4 h-4 shrink-0" />
                 <span>{t('Buka Aplikasi & Aktivitas')}</span>
               </div>
               <ExternalLink className="w-3 h-3 shrink-0 opacity-70" />
-            </button>
+            </SettingsButton>
           </div>
         )}
       </div>
@@ -453,7 +459,7 @@ export function AppDirectoryTab({
         {activeSidebarNav === 'apps' ? (
           <>
             {/* Top Category Tabs & Search Bar */}
-            <div className="sticky top-0 z-10 bg-[#111214]/95 backdrop-blur-md border-b border-border/60 px-6 py-3.5 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-md border-b border-border px-6 py-3.5 flex flex-col md:flex-row items-center justify-between gap-4">
               {/* Category Tabs */}
               <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto scrollbar-none">
                 <Grid className="w-4 h-4 text-muted-foreground mr-1 shrink-0 hidden sm:block" />
@@ -463,10 +469,10 @@ export function AppDirectoryTab({
                     type="button"
                     onClick={() => setSelectedCategory(cat)}
                     className={cn(
-                      'px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0',
+                      'px-3 py-1 rounded-full text-xs font-semibold border whitespace-nowrap transition-colors cursor-pointer shrink-0 bg-transparent',
                       selectedCategory === cat
-                        ? 'bg-white text-black font-bold'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-card/80'
+                        ? 'border-primary text-primary font-bold'
+                        : 'border-border/70 text-muted-foreground hover:border-foreground/45 hover:text-foreground'
                     )}
                   >
                     {t(cat)}
@@ -475,36 +481,32 @@ export function AppDirectoryTab({
               </div>
 
               {/* Search bar */}
-              <div className="relative w-full md:w-64 shrink-0">
-                <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-                <Input
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={t('Search bots & apps...')}
-                  className="h-8 pl-8 text-xs bg-[#1e1f22] border-border/70 text-foreground placeholder:text-muted-foreground rounded-lg focus-visible:ring-1 focus-visible:ring-primary"
-                />
-              </div>
+              <SettingsSearchInput
+                value={searchQuery}
+                onValueChange={setSearchQuery}
+                placeholder={t('Search bots & apps...')}
+                containerClassName="w-full md:w-64 shrink-0"
+                className="h-8"
+              />
             </div>
 
             {/* Hero Banner */}
-            <div className="relative mx-6 mt-6 rounded-2xl overflow-hidden bg-gradient-to-r from-[#1e1b4b] via-[#1e293b] to-[#0f172a] border border-blue-900/30 p-8 shadow-2xl">
-              <div className="absolute right-0 top-0 w-96 h-full bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-600/20 via-indigo-500/10 to-transparent pointer-events-none" />
-
-              <div className="relative z-10 max-w-xl space-y-2">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 text-[10px] font-bold border border-blue-400/30">
+            <SettingsCard tone="primary" padding="lg" className="mx-6 mt-6">
+              <div className="max-w-xl space-y-2">
+                <SettingsBadge tone="primary" className="font-bold">
                   <Bot className="w-3 h-3" />
-                  <span>COLONY BOT ECOSYSTEM</span>
-                </div>
-                <h1 className="text-2xl md:text-3xl font-black tracking-tight text-white uppercase font-sans">
-                  FIND THINGS TO DO TOGETHER
+                  <span>{t('EKOSISTEM BOT COLONY')}</span>
+                </SettingsBadge>
+                <h1 className="text-2xl md:text-3xl font-black tracking-tight text-foreground uppercase font-sans">
+                  {t('FIND THINGS TO DO TOGETHER')}
                 </h1>
-                <p className="text-xs md:text-sm text-blue-200/80 leading-relaxed">
+                <p className="text-xs md:text-sm text-muted-foreground leading-relaxed">
                   {t(
                     'Bring the fun to your hangouts with apps for games, music, moderation, slash commands, and creative tools.'
                   )}
                 </p>
               </div>
-            </div>
+            </SettingsCard>
 
             {/* Apps Section: Promoted Games / Grid */}
             <div className="p-6 space-y-8">
@@ -523,8 +525,10 @@ export function AppDirectoryTab({
                   {filteredApps.map((app) => {
                     const installed = isAppInstalled(app.id);
                     return (
-                      <div
+                      <SettingsCard
                         key={app.id}
+                        interactive
+                        padding="none"
                         onClick={() => {
                           if (installed) {
                             handleOpenManageModal(app);
@@ -532,10 +536,10 @@ export function AppDirectoryTab({
                             setSelectedApp(app);
                           }
                         }}
-                        className="group flex flex-col rounded-xl overflow-hidden bg-[#1e1f22] border border-border/70 hover:border-border hover:shadow-xl transition-all cursor-pointer"
+                        className="group flex flex-col overflow-hidden"
                       >
                         {/* Banner Image / Gradient */}
-                        <div className="relative h-32 w-full overflow-hidden bg-muted/40">
+                        <div className="relative h-32 w-full overflow-hidden border-b border-border/60">
                           {app.bannerImage ? (
                             <img
                               src={app.bannerImage}
@@ -545,7 +549,7 @@ export function AppDirectoryTab({
                           ) : (
                             <div className={cn('w-full h-full bg-gradient-to-br', app.bannerGradient)} />
                           )}
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#1e1f22] via-transparent to-black/30" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
                         </div>
 
                         {/* App Content */}
@@ -554,7 +558,7 @@ export function AppDirectoryTab({
                             <div className="flex items-center gap-2">
                               <div
                                 className={cn(
-                                  'w-7 h-7 rounded-lg flex items-center justify-center text-sm shadow-xs shrink-0',
+                                  'w-7 h-7 rounded-lg flex items-center justify-center text-sm border border-border shrink-0',
                                   app.iconBg
                                 )}
                               >
@@ -576,15 +580,15 @@ export function AppDirectoryTab({
                           </div>
 
                           {/* Action status button */}
-                          <div className="pt-2 border-t border-border/40 flex items-center justify-between">
+                          <div className="pt-2 border-t border-border/60 flex items-center justify-between">
                             <span className="text-[10px] font-semibold text-muted-foreground">
                               {app.category}
                             </span>
                             {installed ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
+                              <SettingsBadge tone="success" className="rounded-md text-[11px]">
                                 <Check className="w-3 h-3" />
                                 {t('Installed')}
-                              </span>
+                              </SettingsBadge>
                             ) : (
                               <span className="text-[11px] font-semibold text-primary group-hover:underline flex items-center gap-0.5">
                                 {t('View App')}
@@ -593,7 +597,7 @@ export function AppDirectoryTab({
                             )}
                           </div>
                         </div>
-                      </div>
+                      </SettingsCard>
                     );
                   })}
                 </div>
@@ -603,61 +607,59 @@ export function AppDirectoryTab({
         ) : activeSidebarNav === 'installed' ? (
           /* ── Installed Apps View ── */
           <div className="p-6 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-5">
-              <div>
-                <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
-                  <Bot className="w-5 h-5 text-primary" />
-                  <span>{t('Installed Colony Apps & Bots')}</span>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-primary/20 text-primary font-bold">
-                    {installedApps.length}
-                  </span>
-                </h2>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {t('Kelola bot dan aplikasi yang aktif di colony ini, sesuaikan perizinan slash command, dan atur batasan saluran.')}
-                </p>
-              </div>
-
-              <Button
-                size="sm"
-                onClick={() => setActiveSidebarNav('apps')}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold gap-1.5 h-8 cursor-pointer shrink-0"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>{t('Add More Apps')}</span>
-              </Button>
-            </div>
-
-            {installedApps.length === 0 ? (
-              <div className="text-center py-16 bg-[#1e1f22]/50 rounded-2xl border border-dashed border-border/60 p-8 space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-card border border-border/80 flex items-center justify-center mx-auto text-muted-foreground">
-                  <Bot className="w-6 h-6" />
-                </div>
-                <h3 className="text-sm font-bold text-foreground">
-                  {t('Belum Ada Aplikasi Terpasang')}
-                </h3>
-                <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                  {t('Tingkatkan keseruan koloni Anda dengan menambahkan game, musik, atau auto-moderasi dari App Directory.')}
-                </p>
-                <Button
+            <SettingsPageHeader
+              className="border-b border-border pb-5"
+              icon={<Bot className="w-5 h-5 text-primary" />}
+              title={t('Installed Colony Apps & Bots')}
+              badge={
+                <SettingsBadge tone="primary" className="font-bold">
+                  {installedApps.length}
+                </SettingsBadge>
+              }
+              description={t(
+                'Kelola bot dan aplikasi yang aktif di colony ini, sesuaikan perizinan slash command, dan atur batasan saluran.'
+              )}
+              actions={
+                <SettingsButton
+                  variant="primary"
                   size="sm"
                   onClick={() => setActiveSidebarNav('apps')}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold mt-2 cursor-pointer"
                 >
-                  {t('Buka Direktori Aplikasi')}
-                </Button>
-              </div>
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>{t('Add More Apps')}</span>
+                </SettingsButton>
+              }
+            />
+
+            {installedApps.length === 0 ? (
+              <SettingsEmptyState
+                className="py-16"
+                icon={<Bot className="w-6 h-6" />}
+                title={t('Belum Ada Aplikasi Terpasang')}
+                description={t('Tingkatkan keseruan koloni Anda dengan menambahkan game, musik, atau auto-moderasi dari App Directory.')}
+                action={
+                  <SettingsButton
+                    variant="primary"
+                    size="sm"
+                    onClick={() => setActiveSidebarNav('apps')}
+                  >
+                    {t('Buka Direktori Aplikasi')}
+                  </SettingsButton>
+                }
+              />
             ) : (
               <div className="grid grid-cols-1 gap-4">
                 {installedApps.map((app) => {
                   const allowedChannelsCount = app.allowedChannels?.length || 0;
                   const isEnabled = app.enabled !== false;
                   return (
-                    <div
+                    <SettingsCard
                       key={app.id}
-                      className="rounded-xl border border-border/70 bg-[#1e1f22] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-border transition-colors shadow-xs"
+                      padding="md"
+                      className="flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-foreground/40"
                     >
                       <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                        <div className="w-12 h-12 rounded-xl bg-card border border-border/80 flex items-center justify-center text-2xl shrink-0 shadow-xs">
+                        <div className="w-12 h-12 rounded-xl bg-transparent border border-border flex items-center justify-center text-2xl shrink-0">
                           {app.icon || '🤖'}
                         </div>
                         <div className="min-w-0 space-y-1">
@@ -670,25 +672,18 @@ export function AppDirectoryTab({
                                 ✓
                               </span>
                             )}
-                            <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-muted/60 text-muted-foreground font-medium">
+                            <SettingsBadge tone="default" className="rounded-sm">
                               {app.category}
-                            </span>
-                            <span
-                              className={cn(
-                                'text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1',
-                                isEnabled
-                                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                                  : 'bg-muted text-muted-foreground'
-                              )}
-                            >
+                            </SettingsBadge>
+                            <SettingsBadge tone={isEnabled ? 'success' : 'default'}>
                               <span
                                 className={cn(
                                   'w-1.5 h-1.5 rounded-full',
-                                  isEnabled ? 'bg-emerald-400' : 'bg-muted-foreground'
+                                  isEnabled ? 'bg-success' : 'bg-muted-foreground'
                                 )}
                               />
                               {isEnabled ? t('Active') : t('Disabled')}
-                            </span>
+                            </SettingsBadge>
                           </div>
 
                           <p className="text-xs text-muted-foreground line-clamp-1 max-w-xl">
@@ -698,7 +693,7 @@ export function AppDirectoryTab({
                           {/* Slash Commands & Channel Scope pill */}
                           <div className="flex flex-wrap items-center gap-2 pt-1">
                             {app.slashCommands && app.slashCommands.length > 0 && (
-                              <div className="flex items-center gap-1 text-[11px] text-blue-400 font-mono">
+                              <div className="flex items-center gap-1 text-[11px] text-primary font-mono">
                                 <Terminal className="w-3 h-3 text-muted-foreground" />
                                 <span>{app.slashCommands[0]}</span>
                                 {app.slashCommands.length > 1 && (
@@ -725,27 +720,26 @@ export function AppDirectoryTab({
 
                       {/* Actions */}
                       <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
-                        <Button
+                        <SettingsButton
                           size="sm"
                           variant="outline"
                           onClick={() => handleOpenManageModal(app)}
-                          className="h-8 px-3 text-xs gap-1.5 cursor-pointer bg-card/60 hover:bg-card border-border/80"
                         >
                           <Sliders className="w-3.5 h-3.5" />
                           <span>{t('Manage & Permissions')}</span>
-                        </Button>
+                        </SettingsButton>
 
-                        <Button
-                          size="sm"
+                        <SettingsButton
+                          size="icon"
                           variant="ghost"
                           onClick={() => handleUninstallApp(app.id, app.name)}
-                          className="h-8 px-2.5 text-xs text-muted-foreground hover:text-red-400 gap-1 cursor-pointer"
+                          className="hover:text-destructive hover:border-destructive/60"
                           title="Hapus dari Colony"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                        </Button>
+                        </SettingsButton>
                       </div>
-                    </div>
+                    </SettingsCard>
                   );
                 })}
               </div>
@@ -757,9 +751,9 @@ export function AppDirectoryTab({
       {/* ── App Detail & Add to Server Modal ── */}
       <Dialog open={!!selectedApp} onOpenChange={(open) => !open && setSelectedApp(null)}>
         {selectedApp && (
-          <DialogContent size="md" className="p-0 overflow-hidden bg-card border-border text-foreground">
+          <DialogContent size="md" className="p-0 overflow-hidden bg-background border-border text-foreground">
             {/* Modal Banner */}
-            <div className="relative h-40 w-full overflow-hidden">
+            <div className="relative h-40 w-full overflow-hidden border-b border-border/60">
               {selectedApp.bannerImage ? (
                 <img
                   src={selectedApp.bannerImage}
@@ -769,7 +763,7 @@ export function AppDirectoryTab({
               ) : (
                 <div className={cn('w-full h-full bg-gradient-to-br', selectedApp.bannerGradient)} />
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
             </div>
 
             {/* Modal Header & Content */}
@@ -778,7 +772,7 @@ export function AppDirectoryTab({
                 <div className="flex items-center gap-3">
                   <div
                     className={cn(
-                      'w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shadow-xl ring-4 ring-[#1e1f22]',
+                      'w-16 h-16 rounded-2xl flex items-center justify-center text-3xl border border-border ring-4 ring-background',
                       selectedApp.iconBg
                     )}
                   >
@@ -802,15 +796,12 @@ export function AppDirectoryTab({
                 </div>
 
                 {/* Add to Server button */}
-                <Button
+                <SettingsButton
+                  variant={isAppInstalled(selectedApp.id) ? 'success' : 'primary'}
+                  size="default"
                   onClick={() => handleInstallApp(selectedApp)}
                   disabled={isInstalling || isAppInstalled(selectedApp.id)}
-                  className={cn(
-                    'text-xs font-semibold h-9 px-4 rounded-lg cursor-pointer shadow-md shrink-0',
-                    isAppInstalled(selectedApp.id)
-                      ? 'bg-emerald-600 hover:bg-emerald-600 text-white'
-                      : 'bg-primary hover:bg-primary/90 text-primary-foreground'
-                  )}
+                  className="px-4 shrink-0"
                 >
                   {isAppInstalled(selectedApp.id) ? (
                     <span className="flex items-center gap-1.5">
@@ -825,7 +816,7 @@ export function AppDirectoryTab({
                       {t('Add to Colony')}
                     </span>
                   )}
-                </Button>
+                </SettingsButton>
               </div>
 
               {/* Description */}
@@ -852,7 +843,7 @@ export function AppDirectoryTab({
                       key={cmd}
                       type="button"
                       onClick={() => copyToClipboard(cmd)}
-                      className="px-2.5 py-1 rounded-md bg-background/80 hover:bg-background border border-border/60 hover:border-primary/50 text-[11px] text-blue-400 font-mono transition-colors cursor-pointer flex items-center gap-1.5"
+                      className="px-2.5 py-1 rounded-md bg-transparent border border-border hover:border-primary/60 text-[11px] text-primary font-mono transition-colors cursor-pointer flex items-center gap-1.5"
                     >
                       <span>{cmd}</span>
                       <Copy className="w-3 h-3 text-muted-foreground/60" />
@@ -862,19 +853,16 @@ export function AppDirectoryTab({
               </div>
 
               {/* Permissions */}
-              <div className="space-y-2 pt-1 border-t border-border/40">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <div className="space-y-2 pt-1 border-t border-border">
+                <SettingsFormLabel className="gap-1.5">
                   <Shield className="w-3.5 h-3.5" />
                   <span>{t('Permissions Requested')}</span>
-                </div>
+                </SettingsFormLabel>
                 <div className="flex flex-wrap gap-1.5">
                   {selectedApp.permissions.map((perm) => (
-                    <span
-                      key={perm}
-                      className="px-2 py-0.5 rounded-md bg-muted/40 text-[10px] text-muted-foreground border border-border/40"
-                    >
+                    <SettingsBadge key={perm} tone="default" className="rounded-md">
                       {perm}
-                    </span>
+                    </SettingsBadge>
                   ))}
                 </div>
               </div>
@@ -886,11 +874,11 @@ export function AppDirectoryTab({
       {/* ── Manage Bot Permissions & Scope Modal ── */}
       <Dialog open={!!managingApp} onOpenChange={(open) => !open && setManagingApp(null)}>
         {managingApp && (
-          <DialogContent size="md" className="max-h-[88vh] overflow-y-auto p-0 bg-card border-border text-foreground custom-scrollbar">
-            <DialogHeader className="p-6 pb-4 border-b border-border/60">
+          <DialogContent size="md" className="max-h-[88vh] overflow-y-auto p-0 bg-background border-border text-foreground custom-scrollbar">
+            <DialogHeader className="p-6 pb-4 border-b border-border">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-card border border-border/80 flex items-center justify-center text-2xl shrink-0 shadow-xs">
+                  <div className="w-12 h-12 rounded-xl bg-transparent border border-border flex items-center justify-center text-2xl shrink-0">
                     {managingApp.icon || '🤖'}
                   </div>
                   <div>
@@ -909,11 +897,11 @@ export function AppDirectoryTab({
                 </div>
 
                 {/* Enable/Disable Master Toggle */}
-                <div className="flex items-center gap-2 bg-card px-3 py-1.5 rounded-lg border border-border/60 shrink-0">
+                <div className="flex items-center gap-2 bg-transparent px-3 py-1.5 rounded-lg border border-border shrink-0">
                   <Power
                     className={cn(
                       'w-3.5 h-3.5',
-                      editEnabled ? 'text-emerald-400' : 'text-muted-foreground'
+                      editEnabled ? 'text-success' : 'text-muted-foreground'
                     )}
                   />
                   <span className="text-xs font-semibold text-foreground">
@@ -929,10 +917,10 @@ export function AppDirectoryTab({
               {managingApp.slashCommands && managingApp.slashCommands.length > 0 && (
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                      <Terminal className="w-3.5 h-3.5 text-blue-400" />
+                    <SettingsFormLabel className="gap-1.5">
+                      <Terminal className="w-3.5 h-3.5 text-primary" />
                       <span>{t('Daftar Perintah Slash Command')}</span>
-                    </label>
+                    </SettingsFormLabel>
                     <span className="text-[11px] text-muted-foreground">
                       {t('Tersedia di obrolan via "/"')}
                     </span>
@@ -943,7 +931,7 @@ export function AppDirectoryTab({
                       <div
                         key={cmd}
                         onClick={() => copyToClipboard(cmd)}
-                        className="p-2 rounded-lg bg-card/80 border border-border/60 hover:border-primary/50 text-xs font-mono text-blue-400 flex items-center justify-between cursor-pointer transition-colors"
+                        className="p-2 rounded-lg bg-transparent border border-border hover:border-primary/60 text-xs font-mono text-primary flex items-center justify-between cursor-pointer transition-colors"
                       >
                         <span className="truncate">{cmd}</span>
                         <Copy className="w-3 h-3 text-muted-foreground/60 shrink-0 ml-1" />
@@ -955,18 +943,18 @@ export function AppDirectoryTab({
 
               {/* 2. Bot Permissions Checklist */}
               <div className="space-y-3">
-                <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                <SettingsFormLabel className="gap-1.5">
                   <Shield className="w-3.5 h-3.5 text-primary" />
                   <span>{t('Izin Bot & Hak Akses Colony')}</span>
-                </label>
+                </SettingsFormLabel>
 
-                <div className="rounded-xl border border-border/60 bg-card divide-y divide-border/40 overflow-hidden">
+                <SettingsListCard>
                   {AVAILABLE_PERMISSIONS.map((perm) => {
                     const isChecked = editPermissions.includes(perm.id);
                     return (
-                      <div
+                      <SettingsListRow
                         key={perm.id}
-                        className="p-3 flex items-center justify-between gap-3 hover:bg-white/[0.02] transition-colors"
+                        className="p-3 gap-3 hover:bg-foreground/[0.02]"
                       >
                         <div className="space-y-0.5">
                           <span className="text-xs font-bold text-foreground block">
@@ -986,19 +974,19 @@ export function AppDirectoryTab({
                             }
                           }}
                         />
-                      </div>
+                      </SettingsListRow>
                     );
                   })}
-                </div>
+                </SettingsListCard>
               </div>
 
               {/* 3. Channel Scope Restrictions */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                    <Hash className="w-3.5 h-3.5 text-amber-400" />
+                  <SettingsFormLabel className="gap-1.5">
+                    <Hash className="w-3.5 h-3.5 text-warning" />
                     <span>{t('Batasan Saluran (Channel Scope)')}</span>
-                  </label>
+                  </SettingsFormLabel>
 
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-muted-foreground">
@@ -1017,7 +1005,7 @@ export function AppDirectoryTab({
                 </div>
 
                 {!allChannelsAllowed && (
-                  <div className="rounded-xl border border-border/60 bg-card p-3 max-h-40 overflow-y-auto space-y-1.5 custom-scrollbar">
+                  <SettingsCard padding="sm" className="max-h-40 overflow-y-auto space-y-1.5 custom-scrollbar">
                     {channels.length === 0 ? (
                       <p className="text-xs text-muted-foreground py-2 text-center">
                         {t('Tidak ada saluran teks yang ditemukan.')}
@@ -1026,15 +1014,23 @@ export function AppDirectoryTab({
                       channels.map((ch) => {
                         const isSelected = editAllowedChannels.includes(ch.id);
                         return (
-                          <label
+                          <div
                             key={ch.id}
-                            className="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-white/[0.03] cursor-pointer text-xs"
+                            onClick={() => {
+                              if (isSelected) {
+                                setEditAllowedChannels((prev) =>
+                                  prev.filter((id) => id !== ch.id)
+                                );
+                              } else {
+                                setEditAllowedChannels((prev) => [...prev, ch.id]);
+                              }
+                            }}
+                            className="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-foreground/[0.03] cursor-pointer text-xs"
                           >
-                            <input
-                              type="checkbox"
+                            <SettingsCheckbox
                               checked={isSelected}
-                              onChange={(e) => {
-                                if (e.target.checked) {
+                              onCheckedChange={(checked) => {
+                                if (checked) {
                                   setEditAllowedChannels((prev) => [...prev, ch.id]);
                                 } else {
                                   setEditAllowedChannels((prev) =>
@@ -1042,50 +1038,48 @@ export function AppDirectoryTab({
                                   );
                                 }
                               }}
-                              className="rounded border-border text-primary focus:ring-primary"
                             />
                             <Hash className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                             <span className="text-foreground font-medium">{ch.name}</span>
-                          </label>
+                          </div>
                         );
                       })
                     )}
-                  </div>
+                  </SettingsCard>
                 )}
               </div>
             </div>
 
-            <DialogFooter className="p-4 bg-[#111214] border-t border-border/60 flex flex-row items-center justify-between">
+            <DialogFooter className="p-4 bg-transparent border-t border-border flex flex-row items-center justify-between">
               {/* Revoke / Uninstall Button */}
-              <Button
-                type="button"
-                variant="ghost"
+              <SettingsButton
+                variant="destructive"
+                size="default"
                 disabled={isRevoking}
                 onClick={() => handleUninstallApp(managingApp.id, managingApp.name)}
-                className="text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 gap-1.5 h-9 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>{isRevoking ? t('Mencabut...') : t('Cabut Bot dari Colony')}</span>
-              </Button>
+              </SettingsButton>
 
               <div className="flex items-center gap-2">
-                <Button
-                  type="button"
+                <SettingsButton
                   variant="outline"
+                  size="default"
                   onClick={() => setManagingApp(null)}
-                  className="text-xs h-9 cursor-pointer"
                 >
                   {t('Batal')}
-                </Button>
+                </SettingsButton>
 
-                <Button
-                  type="button"
+                <SettingsButton
+                  variant="primary"
+                  size="default"
                   disabled={isSavingPermissions}
                   onClick={handleSavePermissions}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold h-9 px-4 cursor-pointer shadow-md"
+                  className="px-4"
                 >
                   {isSavingPermissions ? t('Menyimpan...') : t('Simpan Perubahan')}
-                </Button>
+                </SettingsButton>
               </div>
             </DialogFooter>
           </DialogContent>

@@ -1,6 +1,19 @@
 "use strict";
+const crypto = require("crypto");
 const { getDbAdapter, sharedMemoryKv } = require("../../infrastructure/db");
-const { BUILTIN_SHOP_CATALOG, isDewOnlyShopItem } = require("../billing/order.service");
+const { BUILTIN_SHOP_CATALOG, isDewOnlyShopItem, getEffectiveUserPlan, getMaxMessageCharsForPlan } = require("../billing/order.service");
+const { runEnterpriseDomainCapture } = require("../auth/auth.service");
+const { registerMessageMediaAttachments, enrichMessagesWithRetention, syncMediaPauseStates } = require("../media/retention.service");
+const {
+    computeBoostTier,
+    addCalendarMonthsUTC,
+    ensureBoostLedgerSchema,
+    recordBoostGrant,
+    syncExpiredColonyBoosts,
+    maybeSyncExpiredBoostsThrottled,
+    getColonyBoostStatus,
+    evaluateBoostReset,
+} = require("./boost-reset.service");
 
 async function setupCommunityApi(app) {
     // Guard against duplicate routes and automatically mirror /v1/* <-> /api/v1/*
@@ -55,6 +68,7 @@ async function setupCommunityApi(app) {
     const memoryMessages = {};
     const members = [];
     const memoryHubs = [];
+    const memoryBoosters = {};
     const memoryHubMembers = {};
     const memoryRoles = {};
     const memoryInvites = {};
@@ -107,6 +121,255 @@ async function setupCommunityApi(app) {
         } catch (e) {
             return null;
         }
+    }
+
+    const RESERVED_INVITE_CODES = new Set(['anticeil', 'knnnljffm']);
+    const INVITE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+    function randomInviteCode(length = 8) {
+        const bytes = crypto.randomBytes(length);
+        let out = '';
+        for (let i = 0; i < length; i++) {
+            out += INVITE_ALPHABET[bytes[i] % INVITE_ALPHABET.length];
+        }
+        return out;
+    }
+
+    async function isInviteCodeTaken(ds, code, excludeHubId = null) {
+        const lower = String(code || '').trim().toLowerCase();
+        if (!lower || RESERVED_INVITE_CODES.has(lower)) return true;
+
+        if (memoryHubs.some(h =>
+            h && h.id !== 'anticeil' && h.id !== excludeHubId &&
+            (String(h.inviteCode || '').toLowerCase() === lower || String(h.customInviteVanity || '').toLowerCase() === lower)
+        )) {
+            return true;
+        }
+        for (const list of Object.values(memoryInvites)) {
+            if (Array.isArray(list) && list.some(i => String(i?.code || '').toLowerCase() === lower)) {
+                return true;
+            }
+        }
+        if (ds && dbReady) {
+            try {
+                const hubHit = await ds.query(
+                    `SELECT 1 FROM anticeil_community_hubs
+                     WHERE id != 'anticeil' AND ($2::text IS NULL OR id != $2)
+                       AND (LOWER(invite_code) = $1 OR LOWER(custom_invite_vanity) = $1)
+                     LIMIT 1`,
+                    [lower, excludeHubId]
+                );
+                if (hubHit && hubHit.length > 0) return true;
+                const invHit = await ds.query(
+                    'SELECT 1 FROM anticeil_community_invites WHERE LOWER(code) = $1 LIMIT 1',
+                    [lower]
+                );
+                if (invHit && invHit.length > 0) return true;
+            } catch {}
+        }
+        return false;
+    }
+
+    async function generateUniqueInviteCode(ds, takenExtra = null, length = 8) {
+        for (let attempt = 0; attempt < 32; attempt++) {
+            const candidate = randomInviteCode(length);
+            const lower = candidate.toLowerCase();
+            if (takenExtra && takenExtra.has(lower)) continue;
+            if (await isInviteCodeTaken(ds, candidate)) continue;
+            if (takenExtra) takenExtra.add(lower);
+            return candidate;
+        }
+        const fallback = `${randomInviteCode(6)}${Date.now().toString(36).slice(-2).toUpperCase()}`;
+        if (takenExtra) takenExtra.add(fallback.toLowerCase());
+        return fallback;
+    }
+
+    async function getColonyInvitePauseState(ds, hubId, hubRow = null) {
+        const key = `colony_security_pause_${hubId}`;
+        let pauseState = sharedMemoryKv.get(key) || null;
+        if (ds) {
+            try {
+                const rows = await ds.query('SELECT value FROM anticeil_key_value WHERE key = $1 LIMIT 1', [key]);
+                if (rows && rows[0]?.value != null) {
+                    pauseState = typeof rows[0].value === 'string' ? JSON.parse(rows[0].value) : rows[0].value;
+                }
+            } catch {}
+        }
+        if (pauseState?.isPaused) {
+            const expiresMs = pauseState.pausedUntil ? new Date(pauseState.pausedUntil).getTime() : NaN;
+            if (!pauseState.pausedUntil || Number.isNaN(expiresMs) || Date.now() < expiresMs) {
+                return {
+                    paused: true,
+                    reason: 'Tautan undangan colony sedang dijeda sementara oleh admin.',
+                };
+            }
+        }
+        let safetyRaw = hubRow?.safety_settings;
+        if (!safetyRaw && ds) {
+            try {
+                const sRows = await ds.query('SELECT safety_settings FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [hubId]);
+                safetyRaw = sRows?.[0]?.safety_settings;
+            } catch {}
+        }
+        if (safetyRaw) {
+            try {
+                const safety = typeof safetyRaw === 'string' ? JSON.parse(safetyRaw) : safetyRaw;
+                if (safety?.raidProtection?.autoPauseInvites) {
+                    return {
+                        paused: true,
+                        reason: 'Tautan undangan colony sedang dijeda karena proteksi Anti-Raid aktif.',
+                    };
+                }
+            } catch {}
+        }
+        return { paused: false, reason: null };
+    }
+
+    function syncMemoryHubBoosts(hubId, now = new Date()) {
+        if (!hubId) return null;
+        const grants = memoryBoosters[hubId] || [];
+        const evaluated = evaluateBoostReset(grants, now);
+        memoryBoosters[hubId] = evaluated.activeRecords;
+        const idx = memoryHubs.findIndex(h => h.id === hubId);
+        if (idx >= 0) {
+            const prevCount = Number(memoryHubs[idx].boostsCount || 0);
+            const prevTier = Number(memoryHubs[idx].boostTier || 0);
+            memoryHubs[idx].boostsCount = evaluated.activeBoostsCount;
+            memoryHubs[idx].boostTier = evaluated.activeBoostTier;
+            if ((prevCount !== evaluated.activeBoostsCount || prevTier !== evaluated.activeBoostTier) && app.io) {
+                app.io.emit('COMMUNITY_SERVER_BOOSTED', {
+                    id: hubId,
+                    boostsCount: evaluated.activeBoostsCount,
+                    boostTier: evaluated.activeBoostTier,
+                    previousTier: prevTier,
+                    reason: 'monthly_reset',
+                });
+            }
+        }
+        return evaluated;
+    }
+
+    async function resolveInviteTarget(ds, rawCode) {
+        const cleanCode = String(rawCode || '').trim();
+        const lower = cleanCode.toLowerCase();
+        if (!lower || RESERVED_INVITE_CODES.has(lower)) return null;
+
+        if (ds && dbReady) {
+            await maybeSyncExpiredBoostsThrottled({
+                io: app.io,
+                onTierChanged: (cid) => syncMediaPauseStates({ colonyId: cid }),
+            }).catch(() => {});
+            const invRows = await ds.query(
+                'SELECT * FROM anticeil_community_invites WHERE LOWER(code) = $1 LIMIT 1',
+                [lower]
+            );
+            if (invRows && invRows[0]) {
+                const inv = invRows[0];
+                const hRows = await ds.query(
+                    "SELECT * FROM anticeil_community_hubs WHERE id = $1 AND id != 'anticeil' LIMIT 1",
+                    [inv.hub_id]
+                );
+                if (hRows && hRows[0]) {
+                    return { kind: 'custom', invite: inv, hub: hRows[0] };
+                }
+            }
+            const hRows = await ds.query(
+                `SELECT * FROM anticeil_community_hubs
+                 WHERE id != 'anticeil'
+                   AND (LOWER(invite_code) = $1
+                        OR (COALESCE(boost_tier, 0) >= 3 AND LOWER(custom_invite_vanity) = $1))
+                 LIMIT 1`,
+                [lower]
+            );
+            if (hRows && hRows[0]) {
+                const h = hRows[0];
+                const isVanity = Boolean(
+                    Number(h.boost_tier || 0) >= 3 &&
+                    h.custom_invite_vanity &&
+                    String(h.custom_invite_vanity).toLowerCase() === lower &&
+                    String(h.invite_code || '').toLowerCase() !== lower
+                );
+                return { kind: isVanity ? 'vanity' : 'primary', invite: null, hub: h };
+            }
+            return null;
+        }
+
+        for (const [hubId, list] of Object.entries(memoryInvites)) {
+            if (!Array.isArray(list)) continue;
+            const foundInv = list.find(i => String(i?.code || '').toLowerCase() === lower);
+            if (foundInv) {
+                const memHub = memoryHubs.find(h => h.id === hubId && h.id !== 'anticeil');
+                if (memHub) return { kind: 'custom', invite: foundInv, hub: memHub };
+            }
+        }
+        const memHub = memoryHubs.find(
+            h => h.id !== 'anticeil' && (
+                String(h.inviteCode || '').toLowerCase() === lower ||
+                (Number(h.boostTier || 0) >= 3 && String(h.customInviteVanity || '').toLowerCase() === lower)
+            )
+        );
+        if (memHub) {
+            return { kind: 'primary', invite: null, hub: memHub };
+        }
+        return null;
+    }
+
+    function formatHubSummary(h, membersCount = 1, role = 'member') {
+        const parseJsonField = (val, fallback) => {
+            if (val === undefined || val === null) return fallback;
+            if (typeof val !== 'string') return val;
+            try { return JSON.parse(val); } catch { return fallback; }
+        };
+        const isPublic = h.is_public !== undefined ? h.is_public !== false : h.isPublic !== false;
+        const boostTier = Number(h.boost_tier ?? h.boostTier ?? 0);
+        const banner = h.server_banner_url ?? h.bannerUrl ?? h.serverBannerUrl ?? null;
+        return {
+            id: h.id,
+            name: h.name,
+            iconType: h.icon_type || h.iconType || 'code',
+            initials: h.initials || (h.name || 'SV').slice(0, 2).toUpperCase(),
+            description: h.description || '',
+            inviteCode: h.invite_code ?? h.inviteCode ?? null,
+            customInviteVanity: h.custom_invite_vanity ?? h.customInviteVanity ?? null,
+            color: h.color || 'bg-indigo-600',
+            iconUrl: h.icon_url ?? h.iconUrl ?? null,
+            serverBannerUrl: banner,
+            bannerUrl: banner,
+            inviteBackgroundUrl: h.invite_background_url ?? h.inviteBackgroundUrl ?? null,
+            showBoostProgressBar: h.show_boost_progress_bar !== undefined
+                ? Boolean(h.show_boost_progress_bar)
+                : Boolean(h.showBoostProgressBar),
+            ownerId: h.owner_id ?? h.ownerId ?? null,
+            isPublic,
+            visibility: h.visibility || (isPublic ? 'public' : 'private'),
+            tags: parseJsonField(h.tags, ['komunitas']),
+            emojis: parseJsonField(h.emojis, []),
+            stickers: parseJsonField(h.stickers, undefined),
+            sounds: parseJsonField(h.sounds, undefined),
+            boostsCount: Number(h.boosts_count ?? h.boostsCount ?? 0),
+            boostTier,
+            verified: boostTier >= 1 || (Array.isArray(h.tags) && h.tags.includes('verified')),
+            role,
+            membersCount,
+            onlineCount: membersCount,
+            engagementSettings: parseJsonField(h.engagement_settings ?? h.engagementSettings, undefined),
+            communitySettings: parseJsonField(h.community_settings ?? h.communitySettings, undefined),
+            onboarding: parseJsonField(h.onboarding, { enabled: false }),
+            safetySettings: parseJsonField(h.safety_settings ?? h.safetySettings, undefined),
+            serverTag: parseJsonField(h.server_tag ?? h.serverTag, undefined),
+            accessSettings: parseJsonField(h.access_settings ?? h.accessSettings, undefined),
+            installedApps: parseJsonField(h.installed_apps ?? h.installedApps, []),
+            templateSettings: parseJsonField(h.template_settings ?? h.templateSettings, undefined),
+            integrations: parseJsonField(h.integrations, undefined),
+            tier: h.tier || 'free',
+            ssoEnabled: Boolean(h.sso_enabled ?? h.ssoEnabled ?? false),
+            ssoProvider: h.sso_provider ?? h.ssoProvider ?? undefined,
+            allowedEmailDomains: parseJsonField(h.allowed_email_domains ?? h.allowedEmailDomains, undefined),
+            defaultChannelId: h.default_channel_id ?? h.defaultChannelId ?? undefined,
+            domainVerificationToken: h.domain_verification_token ?? h.domainVerificationToken ?? undefined,
+            domainVerified: Boolean(h.domain_verified ?? h.domainVerified ?? false),
+            ssoEnforced: Boolean(h.sso_enforced ?? h.ssoEnforced ?? false),
+        };
     }
 
     async function ensureTables() {
@@ -224,19 +487,43 @@ async function setupCommunityApi(app) {
                     ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS category_id VARCHAR(128);
                     ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS category_name VARCHAR(128);
                     ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS permission_overwrites TEXT DEFAULT '[]';
+                    ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS slowmode INT DEFAULT 0;
+                    ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS content_visibility VARCHAR(32) DEFAULT 'default';
+                    ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS is_announcement BOOLEAN DEFAULT FALSE;
+                    ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS default_auto_archive_duration INT DEFAULT 1440;
+                    ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS user_limit INT DEFAULT 0;
+                    ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS bitrate INT DEFAULT 64000;
+                    ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS avatar_url TEXT;
                     UPDATE anticeil_community_channels SET type = 'voice' WHERE (LOWER(name) LIKE '%voice%' OR id LIKE '%voice%') AND (type = 'text' OR type IS NULL);
                     UPDATE anticeil_community_channels SET type = 'forum' WHERE (LOWER(name) LIKE '%forum%' OR LOWER(name) LIKE '%diskusi%' OR id LIKE '%forum%') AND (type = 'text' OR type IS NULL);
                     UPDATE anticeil_community_channels SET type = 'kanban' WHERE (LOWER(name) LIKE '%kanban%' OR id LIKE '%kanban%') AND (type = 'text' OR type IS NULL);
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS tags TEXT DEFAULT '[]';
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS emojis TEXT DEFAULT '[]';
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS stickers TEXT;
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS sounds TEXT;
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS boosts_count INT DEFAULT 0;
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS boost_tier INT DEFAULT 0;
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS icon_url TEXT;
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS server_banner_url TEXT;
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS invite_background_url TEXT;
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS custom_invite_vanity VARCHAR(64);
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS show_boost_progress_bar BOOLEAN DEFAULT FALSE;
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS engagement_settings TEXT;
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS community_settings TEXT;
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS platform_id VARCHAR(128);
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS onboarding TEXT DEFAULT '{}';
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS safety_settings TEXT DEFAULT '{}';
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS server_tag TEXT DEFAULT '{}';
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS access_settings TEXT DEFAULT '{}';
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS integrations TEXT;
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS tier VARCHAR(32) DEFAULT 'free';
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS sso_enabled BOOLEAN DEFAULT FALSE;
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS sso_provider VARCHAR(64);
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS allowed_email_domains TEXT;
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS default_channel_id VARCHAR(128);
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS domain_verification_token VARCHAR(256);
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS domain_verified BOOLEAN DEFAULT FALSE;
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS sso_enforced BOOLEAN DEFAULT FALSE;
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS owner_id VARCHAR(128);
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS is_public BOOLEAN DEFAULT true;
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS visibility VARCHAR(32) DEFAULT 'public';
@@ -507,6 +794,12 @@ async function setupCommunityApi(app) {
                         id VARCHAR(128) PRIMARY KEY,
                         hub_id VARCHAR(128) NOT NULL,
                         user_id VARCHAR(128) NOT NULL,
+                        boost_count INT NOT NULL DEFAULT 1,
+                        started_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+                        expires_at TIMESTAMP WITH TIME ZONE,
+                        status VARCHAR(32) NOT NULL DEFAULT 'active',
+                        expired_at TIMESTAMP WITH TIME ZONE,
+                        source VARCHAR(32) NOT NULL DEFAULT 'manual',
                         created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
                     );
 
@@ -626,11 +919,70 @@ async function setupCommunityApi(app) {
                 if (count && count[0] && Number(count[0].c) === 0) {
                     await ds.query(`
                         INSERT INTO anticeil_community_hubs (id, name, description, icon_type, initials, invite_code, color, tags, emojis, boosts_count, boost_tier)
-                        VALUES ('anticeil', 'Pesan Langsung', 'Saluran pesan langsung untuk obrolan pribadi dengan rekan tim.', 'logo', 'DM', 'ANTICEIL', 'bg-indigo-600', '["komunitas","anticeil"]', '[{"id":"1","name":"rocket","char":"🚀"},{"id":"2","name":"fire","char":"🔥"}]', 0, 0)
+                        VALUES ('anticeil', 'Pesan Langsung', 'Saluran pesan langsung untuk obrolan pribadi dengan rekan tim.', 'logo', 'DM', NULL, 'bg-indigo-600', '["komunitas","anticeil"]', '[{"id":"1","name":"rocket","char":"🚀"},{"id":"2","name":"fire","char":"🔥"}]', 0, 0)
                         ON CONFLICT (id) DO NOTHING
                     `);
                 }
             } catch (seedErr) {}
+
+            // Clean up legacy hardcoded dummy invites and enforce globally unique invite codes
+            try {
+                await ds.query(`
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS custom_invite_vanity VARCHAR(64);
+                    ALTER TABLE anticeil_community_invites ADD COLUMN IF NOT EXISTS inviter_id VARCHAR(128);
+                    ALTER TABLE anticeil_community_invites ADD COLUMN IF NOT EXISTS channel_id VARCHAR(128);
+                    DELETE FROM anticeil_community_invites
+                     WHERE UPPER(code) IN ('ANTICEIL', 'KNNNLJFFM')
+                        OR id LIKE 'inv_default_%';
+                    UPDATE anticeil_community_hubs
+                       SET invite_code = NULL
+                     WHERE id = 'anticeil' AND UPPER(COALESCE(invite_code, '')) = 'ANTICEIL';
+                `);
+
+                const seenCodes = new Set(RESERVED_INVITE_CODES);
+                const existingInvRows = await ds.query('SELECT id, code FROM anticeil_community_invites ORDER BY created_at ASC, id ASC');
+                for (const inv of existingInvRows || []) {
+                    const lower = String(inv.code || '').trim().toLowerCase();
+                    if (!lower || seenCodes.has(lower)) {
+                        const freshCode = await generateUniqueInviteCode(ds, seenCodes);
+                        await ds.query('UPDATE anticeil_community_invites SET code = $1 WHERE id = $2', [freshCode, inv.id]);
+                    } else {
+                        seenCodes.add(lower);
+                    }
+                }
+
+                const existingHubRows = await ds.query(
+                    "SELECT id, invite_code, custom_invite_vanity FROM anticeil_community_hubs WHERE id != 'anticeil' ORDER BY created_at ASC, id ASC"
+                );
+                for (const h of existingHubRows || []) {
+                    const lower = String(h.invite_code || '').trim().toLowerCase();
+                    if (!lower || seenCodes.has(lower)) {
+                        const freshCode = await generateUniqueInviteCode(ds, seenCodes);
+                        await ds.query('UPDATE anticeil_community_hubs SET invite_code = $1 WHERE id = $2', [freshCode, h.id]);
+                    } else {
+                        seenCodes.add(lower);
+                    }
+                    const vanityLower = String(h.custom_invite_vanity || '').trim().toLowerCase();
+                    if (vanityLower && seenCodes.has(vanityLower)) {
+                        await ds.query('UPDATE anticeil_community_hubs SET custom_invite_vanity = NULL WHERE id = $1', [h.id]);
+                    } else if (vanityLower) {
+                        seenCodes.add(vanityLower);
+                    }
+                }
+
+                await ds.query(`
+                    CREATE UNIQUE INDEX IF NOT EXISTS idx_community_hubs_invite_code_uniq
+                        ON anticeil_community_hubs (LOWER(invite_code))
+                        WHERE invite_code IS NOT NULL AND id != 'anticeil';
+                    CREATE UNIQUE INDEX IF NOT EXISTS idx_community_hubs_vanity_uniq
+                        ON anticeil_community_hubs (LOWER(custom_invite_vanity))
+                        WHERE custom_invite_vanity IS NOT NULL AND TRIM(custom_invite_vanity) != '';
+                    CREATE UNIQUE INDEX IF NOT EXISTS idx_community_invites_code_uniq
+                        ON anticeil_community_invites (LOWER(code));
+                `);
+            } catch (inviteMigErr) {
+                app.log.warn({ err: inviteMigErr }, '[Community API] Invite uniqueness migration warning');
+            }
 
             // Ensure every server (hub) has default Voice and Forum channels if missing
             try {
@@ -663,6 +1015,12 @@ async function setupCommunityApi(app) {
                 await ds.query(`UPDATE anticeil_community_hubs SET platform_id = $1 WHERE platform_id IS NULL`, [defaultPlat]);
             } catch (cleanErr) {}
 
+            try {
+                await ensureBoostLedgerSchema();
+            } catch (boostSchemaErr) {
+                app.log.warn({ err: boostSchemaErr }, '[Community API] Boost ledger migration warning');
+            }
+
             dbReady = true;
         } catch (err) {
             app.log.warn({ err }, '[Community API] Database initialization warning, using in-memory');
@@ -672,6 +1030,48 @@ async function setupCommunityApi(app) {
     ensureTables().catch(() => {});
 
     // --- CHANNELS HANDLERS ---
+    function formatChannelRow(r, resolvedTypeOverride) {
+        const resolvedType = resolvedTypeOverride || ((r.type && r.type !== 'text') ? r.type : (
+            ((r.name || '') + ' ' + (r.id || '')).toLowerCase().includes('voice') ? 'voice' :
+            ((r.name || '') + ' ' + (r.id || '')).toLowerCase().includes('forum') || ((r.name || '') + ' ' + (r.id || '')).toLowerCase().includes('diskusi') ? 'forum' :
+            ((r.name || '') + ' ' + (r.id || '')).toLowerCase().includes('kanban') ? 'kanban' : (r.type || 'text')
+        ));
+        let overwrites = [];
+        if (r.permission_overwrites ?? r.permissionOverwrites) {
+            const rawOv = r.permission_overwrites ?? r.permissionOverwrites;
+            try {
+                overwrites = typeof rawOv === 'string' ? JSON.parse(rawOv) : rawOv;
+            } catch {}
+        }
+        const avatarVal = r.avatar_url ?? r.avatar ?? r.iconUrl ?? undefined;
+        return {
+            id: r.id,
+            name: r.name,
+            description: r.description || '',
+            category: r.category || 'CHANNELS',
+            hubId: r.hub_id || r.hubId || 'anticeil',
+            colonyId: r.hub_id || r.colonyId || 'anticeil',
+            categoryId: (r.category_id ?? r.categoryId) || undefined,
+            categoryName: (r.category_name ?? r.categoryName) || undefined,
+            type: resolvedType,
+            isPrivate: Boolean(r.is_private ?? r.isPrivate),
+            isDirectMessage: Boolean(r.is_direct_message ?? r.isDirectMessage),
+            dmUserId: (r.dm_user_id ?? r.dmUserId) || undefined,
+            slowmode: r.slowmode !== undefined && r.slowmode !== null ? Number(r.slowmode) : 0,
+            contentVisibility: (r.content_visibility ?? r.contentVisibility) || 'default',
+            isAnnouncement: Boolean(r.is_announcement ?? r.isAnnouncement) || resolvedType === 'announcement',
+            defaultAutoArchiveDuration: (r.default_auto_archive_duration ?? r.defaultAutoArchiveDuration) !== undefined && (r.default_auto_archive_duration ?? r.defaultAutoArchiveDuration) !== null
+                ? Number(r.default_auto_archive_duration ?? r.defaultAutoArchiveDuration)
+                : 1440,
+            userLimit: (r.user_limit ?? r.userLimit) !== undefined && (r.user_limit ?? r.userLimit) !== null
+                ? Number(r.user_limit ?? r.userLimit)
+                : undefined,
+            bitrate: (r.bitrate) !== undefined && (r.bitrate) !== null ? Number(r.bitrate) : undefined,
+            ...(avatarVal ? { avatar: avatarVal, iconUrl: avatarVal } : {}),
+            permissionOverwrites: Array.isArray(overwrites) ? overwrites : []
+        };
+    }
+
     const getChannelsHandler = async (req) => {
         await ensureTables();
         const ds = await getDb();
@@ -749,34 +1149,7 @@ async function setupCommunityApi(app) {
                     }
                 }
 
-                return (rows || []).map(r => {
-                    const resolvedType = (r.type && r.type !== 'text') ? r.type : (
-                        ((r.name || '') + ' ' + (r.id || '')).toLowerCase().includes('voice') ? 'voice' :
-                        ((r.name || '') + ' ' + (r.id || '')).toLowerCase().includes('forum') || ((r.name || '') + ' ' + (r.id || '')).toLowerCase().includes('diskusi') ? 'forum' :
-                        ((r.name || '') + ' ' + (r.id || '')).toLowerCase().includes('kanban') ? 'kanban' : (r.type || 'text')
-                    );
-                    let overwrites = [];
-                    if (r.permission_overwrites) {
-                        try {
-                            overwrites = typeof r.permission_overwrites === 'string' ? JSON.parse(r.permission_overwrites) : r.permission_overwrites;
-                        } catch {}
-                    }
-                    return {
-                        id: r.id,
-                        name: r.name,
-                        description: r.description || '',
-                        category: r.category || 'CHANNELS',
-                        hubId: r.hub_id || 'anticeil',
-                        colonyId: r.hub_id || 'anticeil',
-                        categoryId: r.category_id || undefined,
-                        categoryName: r.category_name || undefined,
-                        type: resolvedType,
-                        isPrivate: Boolean(r.is_private),
-                        isDirectMessage: Boolean(r.is_direct_message),
-                        dmUserId: r.dm_user_id || undefined,
-                        permissionOverwrites: Array.isArray(overwrites) ? overwrites : []
-                    };
-                });
+                return (rows || []).map(r => formatChannelRow(r));
             } catch (e) {}
         }
         let filtered = memoryChannels.filter(c => !hubId || c.hubId === hubId || c.colonyId === hubId);
@@ -890,14 +1263,19 @@ async function setupCommunityApi(app) {
             type,
             isPrivate: Boolean(isPrivate),
             isDirectMessage: false,
+            slowmode: typeof body.slowmode === 'number' ? body.slowmode : 0,
+            contentVisibility: body.contentVisibility || 'default',
+            isAnnouncement: Boolean(body.isAnnouncement || type === 'announcement'),
+            defaultAutoArchiveDuration: typeof body.defaultAutoArchiveDuration === 'number' ? body.defaultAutoArchiveDuration : 1440,
             ...(clampedUserLimit !== undefined ? { userLimit: clampedUserLimit } : {}),
+            ...(typeof body.bitrate === 'number' ? { bitrate: body.bitrate } : {}),
         };
 
         if (ds && dbReady) {
             try {
                 await ds.query(
-                    'INSERT INTO anticeil_community_channels (id, name, description, category, hub_id, is_direct_message, platform_id, type, is_private, category_id, category_name) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) ON CONFLICT (id) DO UPDATE SET name=$2, description=$3, type=$8, is_private=$9, category_id=$10, category_name=$11',
-                    [id, cleanName, description, category, targetHubId, false, platformId, type, Boolean(isPrivate), targetCategoryId, targetCategoryName]
+                    'INSERT INTO anticeil_community_channels (id, name, description, category, hub_id, is_direct_message, platform_id, type, is_private, category_id, category_name, slowmode, content_visibility, is_announcement, default_auto_archive_duration, user_limit, bitrate) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) ON CONFLICT (id) DO UPDATE SET name=$2, description=$3, type=$8, is_private=$9, category_id=$10, category_name=$11, slowmode=$12, content_visibility=$13, is_announcement=$14, default_auto_archive_duration=$15, user_limit=$16, bitrate=$17',
+                    [id, cleanName, description, category, targetHubId, false, platformId, type, Boolean(isPrivate), targetCategoryId, targetCategoryName, newChannel.slowmode, newChannel.contentVisibility, newChannel.isAnnouncement, newChannel.defaultAutoArchiveDuration, clampedUserLimit ?? 0, typeof body.bitrate === 'number' ? body.bitrate : 64000]
                 );
             } catch (e) {}
         }
@@ -911,35 +1289,77 @@ async function setupCommunityApi(app) {
     const updateChannelHandler = async (req, reply) => {
         await ensureTables();
         const { id } = req.params;
-        const { name, description, type, isPrivate, permissionOverwrites } = req.body || {};
+        const body = req.body || {};
+        const {
+            name,
+            description,
+            type,
+            isPrivate,
+            permissionOverwrites,
+            categoryId,
+            categoryName,
+            slowmode,
+            contentVisibility,
+            isAnnouncement,
+            defaultAutoArchiveDuration,
+            userLimit,
+            bitrate,
+            avatar,
+            iconUrl,
+        } = body;
         const jsonOverwrites = permissionOverwrites !== undefined ? JSON.stringify(permissionOverwrites) : null;
+        const hasAvatarUpdate = avatar !== undefined || iconUrl !== undefined;
+        const resolvedAvatar = hasAvatarUpdate ? (avatar ?? iconUrl ?? '') : null;
+        const categoryProvided = Object.prototype.hasOwnProperty.call(body, 'categoryId') || Object.prototype.hasOwnProperty.call(body, 'categoryName');
+        const resolvedUserLimit = userLimit !== undefined
+            ? (clampChannelUserLimit(type || 'voice', Number(userLimit)) ?? 0)
+            : null;
         const ds = await getDb();
         let updatedChannel = null;
         if (ds && dbReady) {
             try {
                 const platformId = await resolvePlatformId(req, ds);
                 const res = await ds.query(
-                    'UPDATE anticeil_community_channels SET name = COALESCE($1, name), description = COALESCE($2, description), type = COALESCE($3, type), is_private = COALESCE($4, is_private), permission_overwrites = COALESCE($5, permission_overwrites), updated_at = NOW() WHERE id = $6 AND (platform_id = $7 OR platform_id IS NULL) RETURNING *',
-                    [name, description, type, typeof isPrivate === 'boolean' ? isPrivate : null, jsonOverwrites, id, platformId]
+                    `UPDATE anticeil_community_channels SET
+                        name = COALESCE($1, name),
+                        description = COALESCE($2, description),
+                        type = COALESCE($3, type),
+                        is_private = COALESCE($4, is_private),
+                        permission_overwrites = COALESCE($5, permission_overwrites),
+                        category_id = CASE WHEN $8::boolean THEN $9 ELSE category_id END,
+                        category_name = CASE WHEN $8::boolean THEN $10 ELSE category_name END,
+                        slowmode = COALESCE($11, slowmode),
+                        content_visibility = COALESCE($12, content_visibility),
+                        is_announcement = COALESCE($13, is_announcement),
+                        default_auto_archive_duration = COALESCE($14, default_auto_archive_duration),
+                        user_limit = COALESCE($15, user_limit),
+                        bitrate = COALESCE($16, bitrate),
+                        avatar_url = CASE WHEN $17::boolean THEN NULLIF($18::text, '') ELSE avatar_url END,
+                        updated_at = NOW()
+                     WHERE id = $6 AND (platform_id = $7 OR platform_id IS NULL) RETURNING *`,
+                    [
+                        name ?? null,
+                        description !== undefined ? description : null,
+                        type ?? null,
+                        typeof isPrivate === 'boolean' ? isPrivate : null,
+                        jsonOverwrites,
+                        id,
+                        platformId,
+                        categoryProvided,
+                        categoryId || null,
+                        categoryName || null,
+                        typeof slowmode === 'number' ? slowmode : null,
+                        contentVisibility || null,
+                        typeof isAnnouncement === 'boolean' ? isAnnouncement : null,
+                        typeof defaultAutoArchiveDuration === 'number' ? defaultAutoArchiveDuration : null,
+                        resolvedUserLimit,
+                        typeof bitrate === 'number' ? bitrate : null,
+                        hasAvatarUpdate,
+                        resolvedAvatar,
+                    ]
                 );
                 if (res && res[0]) {
-                    let overwrites = [];
-                    if (res[0].permission_overwrites) {
-                        try {
-                            overwrites = typeof res[0].permission_overwrites === 'string' ? JSON.parse(res[0].permission_overwrites) : res[0].permission_overwrites;
-                        } catch {}
-                    }
-                    updatedChannel = {
-                        id: res[0].id,
-                        name: res[0].name,
-                        description: res[0].description,
-                        category: res[0].category,
-                        hubId: res[0].hub_id,
-                        type: res[0].type || 'text',
-                        isPrivate: Boolean(res[0].is_private),
-                        isDirectMessage: Boolean(res[0].is_direct_message),
-                        permissionOverwrites: Array.isArray(overwrites) ? overwrites : []
-                    };
+                    updatedChannel = formatChannelRow(res[0]);
                 }
             } catch (e) {}
         }
@@ -950,22 +1370,45 @@ async function setupCommunityApi(app) {
             if (type) memoryChannels[memIdx].type = type;
             if (isPrivate !== undefined) memoryChannels[memIdx].isPrivate = isPrivate;
             if (permissionOverwrites !== undefined) memoryChannels[memIdx].permissionOverwrites = permissionOverwrites;
+            if (categoryProvided) {
+                memoryChannels[memIdx].categoryId = categoryId || undefined;
+                memoryChannels[memIdx].categoryName = categoryName || undefined;
+            }
+            if (typeof slowmode === 'number') memoryChannels[memIdx].slowmode = slowmode;
+            if (contentVisibility) memoryChannels[memIdx].contentVisibility = contentVisibility;
+            if (typeof isAnnouncement === 'boolean') memoryChannels[memIdx].isAnnouncement = isAnnouncement;
+            if (typeof defaultAutoArchiveDuration === 'number') memoryChannels[memIdx].defaultAutoArchiveDuration = defaultAutoArchiveDuration;
+            if (resolvedUserLimit !== null) memoryChannels[memIdx].userLimit = resolvedUserLimit;
+            if (typeof bitrate === 'number') memoryChannels[memIdx].bitrate = bitrate;
+            if (hasAvatarUpdate) {
+                memoryChannels[memIdx].avatar = resolvedAvatar || undefined;
+                memoryChannels[memIdx].iconUrl = resolvedAvatar || undefined;
+            }
             if (!updatedChannel) {
-                updatedChannel = {
-                    id,
-                    name: memoryChannels[memIdx].name,
-                    description: memoryChannels[memIdx].description,
-                    category: memoryChannels[memIdx].category,
-                    hubId: memoryChannels[memIdx].hub_id,
-                    type: memoryChannels[memIdx].type || 'text',
-                    isPrivate: Boolean(memoryChannels[memIdx].isPrivate),
-                    isDirectMessage: Boolean(memoryChannels[memIdx].isDirectMessage),
-                    permissionOverwrites: memoryChannels[memIdx].permissionOverwrites || []
-                };
+                updatedChannel = formatChannelRow(memoryChannels[memIdx]);
             }
         }
         if (!updatedChannel) {
-            updatedChannel = { id, name: name || 'channel', description: description || '', category: 'CHANNELS', hubId: 'anticeil', type: type || 'text', isPrivate: Boolean(isPrivate), isDirectMessage: false, permissionOverwrites: permissionOverwrites || [] };
+            updatedChannel = formatChannelRow({
+                id,
+                name: name || 'channel',
+                description: description || '',
+                category: 'CHANNELS',
+                hub_id: 'anticeil',
+                type: type || 'text',
+                is_private: Boolean(isPrivate),
+                is_direct_message: false,
+                category_id: categoryId || undefined,
+                category_name: categoryName || undefined,
+                slowmode: typeof slowmode === 'number' ? slowmode : 0,
+                content_visibility: contentVisibility || 'default',
+                is_announcement: Boolean(isAnnouncement || type === 'announcement'),
+                default_auto_archive_duration: typeof defaultAutoArchiveDuration === 'number' ? defaultAutoArchiveDuration : 1440,
+                user_limit: resolvedUserLimit ?? undefined,
+                bitrate: typeof bitrate === 'number' ? bitrate : undefined,
+                avatar_url: resolvedAvatar || undefined,
+                permission_overwrites: permissionOverwrites || [],
+            });
         }
         if (app.io && updatedChannel) {
             app.io.emit('COMMUNITY_CHANNEL_UPDATED', updatedChannel);
@@ -1196,7 +1639,7 @@ async function setupCommunityApi(app) {
         if (ds && dbReady) {
             try {
                 const rows = await ds.query('SELECT * FROM anticeil_community_thread_messages WHERE thread_id = $1 ORDER BY created_at ASC', [threadId]);
-                return (rows || []).map(r => ({
+                const mapped = (rows || []).map(r => ({
                     id: r.id,
                     threadId: r.thread_id,
                     channelId: r.channel_id,
@@ -1209,6 +1652,7 @@ async function setupCommunityApi(app) {
                     reactions: typeof r.reactions === 'string' ? JSON.parse(r.reactions || '{}') : (r.reactions || {}),
                     createdAt: r.created_at
                 }));
+                return enrichMessagesWithRetention(mapped);
             } catch (e) {}
         }
         return [];
@@ -1233,15 +1677,31 @@ async function setupCommunityApi(app) {
             content: content || '',
             attachments,
             reactions: {},
-            replyTo: body.replyTo || null,
+            replyTo: (req.body && req.body.replyTo) || null,
             createdAt: now
         };
         const ds = await getDb();
+        let resolvedHubId = null;
+        if (ds && dbReady) {
+            try {
+                if (channelId) {
+                    const chRows = await ds.query('SELECT hub_id FROM anticeil_community_channels WHERE id = $1 LIMIT 1', [channelId]);
+                    if (chRows && chRows[0]) resolvedHubId = chRows[0].hub_id || null;
+                }
+            } catch (e) {}
+        }
+        msg.attachments = await registerMessageMediaAttachments({
+            channelId: channelId || '',
+            hubId: resolvedHubId,
+            messageId: id,
+            senderId,
+            attachments,
+        });
         if (ds && dbReady) {
             try {
                 await ds.query(
                     'INSERT INTO anticeil_community_thread_messages (id, thread_id, channel_id, sender_id, sender_name, sender_avatar, sender_role, content, attachments, reactions, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)',
-                    [id, threadId, channelId || '', senderId, senderName, senderAvatar, senderRole, msg.content, JSON.stringify(attachments), JSON.stringify({}), now]
+                    [id, threadId, channelId || '', senderId, senderName, senderAvatar, senderRole, msg.content, JSON.stringify(msg.attachments), JSON.stringify({}), now]
                 );
                 await ds.query(
                     'UPDATE anticeil_community_threads SET message_count = message_count + 1, last_message_at = $1, updated_at = $1 WHERE id = $2',
@@ -1320,7 +1780,7 @@ async function setupCommunityApi(app) {
                         [channelId]
                     );
                 }
-                return (rows || []).map(r => ({
+                const mapped = (rows || []).map(r => ({
                     id: r.id,
                     channelId: r.channel_id,
                     senderId: r.sender_id,
@@ -1337,6 +1797,7 @@ async function setupCommunityApi(app) {
                     pinnedBy: r.pinned_by || null,
                     replyTo: typeof r.reply_to === 'string' ? JSON.parse(r.reply_to || 'null') : (r.reply_to || null)
                 }));
+                return enrichMessagesWithRetention(mapped);
             } catch (e) {}
         }
         return memoryMessages[channelId] || [];
@@ -1352,8 +1813,14 @@ async function setupCommunityApi(app) {
         if (!body.content && (!body.attachments || body.attachments.length === 0)) {
             return reply.status(400).send({ message: 'Content or attachment is required' });
         }
-        if (body.content && typeof body.content === 'string' && body.content.length > 2000) {
-            return reply.status(400).send({ message: 'Pesan terlalu panjang. Maksimal 2.000 karakter.' });
+        if (body.content && typeof body.content === 'string') {
+            const callerId = getReqUserId(req);
+            const resolvedSenderId = callerId && callerId !== 'default-user' ? callerId : body.senderId;
+            const senderPlan = await getEffectiveUserPlan(resolvedSenderId);
+            const maxChars = getMaxMessageCharsForPlan(senderPlan);
+            if (body.content.length > maxChars) {
+                return reply.status(400).send({ message: `Pesan terlalu panjang. Maksimal ${maxChars.toLocaleString('id-ID')} karakter.` });
+            }
         }
         const clientKey = body.senderId || req.ip || 'anon';
         const now = Date.now();
@@ -1393,11 +1860,13 @@ async function setupCommunityApi(app) {
         }
 
         // AutoMod & Colony Safety Interceptor
+        let resolvedHubId = null;
         if (ds && dbReady) {
             try {
                 const chRows = await ds.query('SELECT hub_id FROM anticeil_community_channels WHERE id = $1 LIMIT 1', [channelId]);
                 if (chRows && chRows.length > 0) {
                     const targetHubId = chRows[0].hub_id;
+                    resolvedHubId = targetHubId || null;
                     const hubRows = await ds.query('SELECT safety_settings FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [targetHubId]);
                     if (hubRows && hubRows.length > 0 && hubRows[0].safety_settings) {
                         const safety = typeof hubRows[0].safety_settings === 'string' ? JSON.parse(hubRows[0].safety_settings) : hubRows[0].safety_settings;
@@ -1501,6 +1970,14 @@ async function setupCommunityApi(app) {
             reactions: {},
             replyTo: body.replyTo || null
         };
+
+        newMessage.attachments = await registerMessageMediaAttachments({
+            channelId,
+            hubId: resolvedHubId,
+            messageId: id,
+            senderId: newMessage.senderId,
+            attachments: newMessage.attachments,
+        });
 
         if (ds && dbReady) {
             try {
@@ -1999,6 +2476,54 @@ async function setupCommunityApi(app) {
         return { success: true, id: stickerId };
     };
 
+    const updateHubStickerHandler = async (req, reply) => {
+        await ensureTables();
+        const { hubId, stickerId } = req.params;
+        const { name, tags } = req.body || {};
+        const cleanName = name !== undefined ? String(name).trim().slice(0, 32) : undefined;
+        if (cleanName !== undefined && !cleanName) {
+            return reply.status(400).send({ message: 'Nama stiker tidak boleh kosong' });
+        }
+        const ds = await getDb();
+        if (ds && dbReady && stickerId) {
+            try {
+                await ds.query(
+                    `UPDATE anticeil_community_server_stickers
+                     SET name = COALESCE($1, name),
+                         tags = CASE WHEN $2::text IS NOT NULL THEN $2 ELSE tags END
+                     WHERE id = $3`,
+                    [cleanName ?? null, Array.isArray(tags) ? JSON.stringify(tags) : null, stickerId]
+                );
+            } catch (e) {}
+        }
+        const payload = { id: stickerId, hubId, ...(cleanName ? { name: cleanName } : {}), ...(Array.isArray(tags) ? { tags } : {}) };
+        if (app.io) app.io.emit('COMMUNITY_STICKER_UPDATED', payload);
+        return { success: true, ...payload };
+    };
+
+    const updateHubEmojiHandler = async (req, reply) => {
+        await ensureTables();
+        const { hubId, emojiId } = req.params;
+        const { name } = req.body || {};
+        const cleanName = String(name || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 32);
+        if (!cleanName) {
+            return reply.status(400).send({ message: 'Nama emoji tidak valid' });
+        }
+        const code = `:${cleanName}:`;
+        const ds = await getDb();
+        if (ds && dbReady && emojiId) {
+            try {
+                await ds.query(
+                    'UPDATE anticeil_community_server_emojis SET name = $1, code = $2 WHERE id = $3',
+                    [cleanName, code, emojiId]
+                );
+            } catch (e) {}
+        }
+        const payload = { id: emojiId, hubId, name: cleanName, code };
+        if (app.io) app.io.emit('COMMUNITY_EMOJI_UPDATED', payload);
+        return { success: true, ...payload };
+    };
+
     const deleteHubEmojiHandler = async (req) => {
         await ensureTables();
         const { emojiId } = req.params;
@@ -2052,6 +2577,7 @@ async function setupCommunityApi(app) {
         const { name, emoji = '🔊', volume = 1.0, url, soundType = 'synthesized' } = req.body || {};
         if (!name) return reply.status(400).send({ message: 'Nama suara wajib diisi' });
 
+        const ds = await getDb();
         const id = `snd_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         const soundItem = {
             id,
@@ -2076,6 +2602,39 @@ async function setupCommunityApi(app) {
         memorySounds[hubId].push(soundItem);
         if (app.io) app.io.emit('COMMUNITY_SOUND_CREATED', { hubId, sound: soundItem });
         return reply.status(201).send(soundItem);
+    };
+
+    const updateHubSoundHandler = async (req, reply) => {
+        await ensureTables();
+        const { hubId, soundId } = req.params;
+        const { name, emoji, volume } = req.body || {};
+        const cleanName = name !== undefined ? String(name).trim().slice(0, 32) : undefined;
+        if (cleanName !== undefined && !cleanName) {
+            return reply.status(400).send({ message: 'Nama suara tidak boleh kosong' });
+        }
+        const ds = await getDb();
+        if (ds && dbReady && soundId) {
+            try {
+                await ds.query(
+                    `UPDATE anticeil_community_server_sounds
+                     SET name = COALESCE($1, name),
+                         emoji = COALESCE($2, emoji),
+                         volume = COALESCE($3, volume)
+                     WHERE id = $4`,
+                    [cleanName ?? null, emoji ?? null, typeof volume === 'number' ? volume : null, soundId]
+                );
+            } catch (e) {}
+        }
+        if (memorySounds[hubId]) {
+            memorySounds[hubId] = memorySounds[hubId].map(s =>
+                s.id === soundId
+                    ? { ...s, ...(cleanName ? { name: cleanName } : {}), ...(emoji ? { emoji } : {}), ...(typeof volume === 'number' ? { volume } : {}) }
+                    : s
+            );
+        }
+        const payload = { id: soundId, hubId, ...(cleanName ? { name: cleanName } : {}), ...(emoji ? { emoji } : {}), ...(typeof volume === 'number' ? { volume } : {}) };
+        if (app.io) app.io.emit('COMMUNITY_SOUND_UPDATED', payload);
+        return reply.send({ success: true, ...payload });
     };
 
     const deleteHubSoundHandler = async (req) => {
@@ -2360,11 +2919,15 @@ async function setupCommunityApi(app) {
                 let boostersSet = new Set();
                 let subscriptionsMap = {};
                 try {
-                    const boosterRows = await ds.query('SELECT DISTINCT user_id FROM anticeil_community_boosters');
+                    const boosterRows = await ds.query(
+                        "SELECT DISTINCT user_id FROM anticeil_community_boosters WHERE COALESCE(status, 'active') = 'active' AND (expires_at IS NULL OR expires_at > NOW())"
+                    );
                     for (const b of boosterRows || []) {
                         if (b.user_id) boostersSet.add(b.user_id);
                     }
-                    const subRows = await ds.query("SELECT user_id, plan_id FROM anticeil_user_subscriptions WHERE status = 'active'");
+                    const subRows = await ds.query(
+                        "SELECT user_id, plan_id FROM anticeil_user_subscriptions WHERE status = 'active' OR (status = 'canceled' AND renews_at > NOW())"
+                    );
                     for (const s of subRows || []) {
                         if (s.user_id) subscriptionsMap[s.user_id] = s.plan_id;
                     }
@@ -2683,6 +3246,10 @@ async function setupCommunityApi(app) {
 
         if (ds && dbReady) {
             try {
+                await maybeSyncExpiredBoostsThrottled({
+                    io: app.io,
+                    onTierChanged: (cid) => syncMediaPauseStates({ colonyId: cid }),
+                }).catch(() => {});
                 let query = '';
                 let params = [];
                 const countSub = `(SELECT COUNT(DISTINCT mc.user_id)::int FROM anticeil_community_members mc WHERE mc.hub_id = h.id) as members_count`;
@@ -2712,32 +3279,8 @@ async function setupCommunityApi(app) {
                 if (rows && rows.length > 0) {
                     return rows.map(r => {
                         const realCount = Number(r.members_count || 0) > 0 ? Number(r.members_count) : (r.owner_id ? 1 : 0);
-                        return {
-                        id: r.id,
-                        name: r.name,
-                        iconType: r.icon_type || 'code',
-                        initials: r.initials || (r.name || 'SV').slice(0, 2).toUpperCase(),
-                        description: r.description || '',
-                        inviteCode: r.invite_code,
-                        color: r.color || 'bg-indigo-600',
-                        iconUrl: r.icon_url || null,
-                        serverBannerUrl: r.server_banner_url || null,
-                        role: r.user_role || (r.owner_id && userId && r.owner_id === userId ? 'owner' : (r.id === 'anticeil' ? 'owner' : 'member')),
-                        ownerId: r.owner_id || null,
-                        isPublic: r.is_public !== false,
-                        visibility: r.visibility || 'public',
-                        membersCount: realCount,
-                        onlineCount: realCount,
-                        tags: r.tags ? (typeof r.tags === 'string' ? JSON.parse(r.tags) : r.tags) : ['komunitas'],
-                        emojis: r.emojis ? (typeof r.emojis === 'string' ? JSON.parse(r.emojis) : r.emojis) : [],
-                        boostsCount: Number(r.boosts_count || 0),
-                        boostTier: Number(r.boost_tier || 0),
-                        onboarding: r.onboarding ? (typeof r.onboarding === 'string' ? JSON.parse(r.onboarding) : r.onboarding) : { enabled: false },
-                        safetySettings: r.safety_settings ? (typeof r.safety_settings === 'string' ? JSON.parse(r.safety_settings) : r.safety_settings) : undefined,
-                        serverTag: r.server_tag ? (typeof r.server_tag === 'string' ? JSON.parse(r.server_tag) : r.server_tag) : undefined,
-                        accessSettings: r.access_settings ? (typeof r.access_settings === 'string' ? JSON.parse(r.access_settings) : r.access_settings) : undefined,
-                        installedApps: r.installed_apps ? (typeof r.installed_apps === 'string' ? JSON.parse(r.installed_apps) : r.installed_apps) : []
-                        };
+                        const resolvedRole = r.user_role || (r.owner_id && userId && r.owner_id === userId ? 'owner' : (r.id === 'anticeil' ? 'owner' : 'member'));
+                        return formatHubSummary(r, realCount, resolvedRole);
                     });
                 }
             } catch (e) {
@@ -2745,6 +3288,7 @@ async function setupCommunityApi(app) {
             }
         }
         if (memoryHubs.length > 0) {
+            for (const h of memoryHubs) syncMemoryHubBoosts(h.id);
             if (isAll) return memoryHubs;
             if (userId && userId !== 'default-user') {
                 return memoryHubs.filter(h => h.id === 'anticeil' || h.ownerId === userId || (h.members && h.members.includes(userId)));
@@ -2774,6 +3318,10 @@ async function setupCommunityApi(app) {
 
         if (ds && dbReady) {
             try {
+                await maybeSyncExpiredBoostsThrottled({
+                    io: app.io,
+                    onTierChanged: (cid) => syncMediaPauseStates({ colonyId: cid }),
+                }).catch(() => {});
                 const rows = await ds.query(
                     `SELECT h.*, 
                         COUNT(DISTINCT m.user_id)::int as members_count
@@ -2795,6 +3343,7 @@ async function setupCommunityApi(app) {
                             initials: r.initials || (r.name || 'SV').slice(0, 2).toUpperCase(),
                             description: r.description || '',
                             inviteCode: r.invite_code,
+                            customInviteVanity: r.custom_invite_vanity || null,
                             color: r.color || 'bg-indigo-600',
                             iconUrl: r.icon_url || null,
                             serverBannerUrl: r.server_banner_url || null,
@@ -2997,7 +3546,7 @@ async function setupCommunityApi(app) {
                 // Create new hub
                 const newHubId = `hub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
                 const initials = (newServerName || 'SV').slice(0, 2).toUpperCase();
-                const inviteCode = Math.random().toString(36).slice(2, 8).toUpperCase();
+                const inviteCode = await generateUniqueInviteCode(ds);
 
                 await ds.query(
                     `INSERT INTO anticeil_community_hubs (id, name, description, icon_type, initials, invite_code, color, tags, emojis, boosts_count, boost_tier, platform_id)
@@ -3070,7 +3619,7 @@ async function setupCommunityApi(app) {
 
         const id = req.body?.id || `hub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         const initials = (name || 'SV').slice(0, 2).toUpperCase();
-        const inviteCode = Math.random().toString(36).slice(2, 8).toUpperCase();
+        const inviteCode = await generateUniqueInviteCode(ds);
         const userId = req.body?.ownerId || req.body?.userId || getReqUserId(req) || 'default-user';
         const isPublic = req.body?.isPublic !== undefined ? Boolean(req.body.isPublic) : (req.body?.visibility === 'public');
         const hub = {
@@ -3155,11 +3704,87 @@ async function setupCommunityApi(app) {
         const ds = await getDb();
         const { id } = req.params;
         const platformId = await resolvePlatformId(req, ds);
-        const { name, description, color, icon, iconUrl, serverBannerUrl, tags, emojis, boostsCount, boostTier, onboarding, safetySettings, serverTag, accessSettings, installedApps } = req.body || {};
+        const body = req.body || {};
+        const {
+            name, description, color, icon, iconUrl, serverBannerUrl, bannerUrl,
+            inviteBackgroundUrl, showBoostProgressBar, customInviteVanity, tags, emojis,
+            stickers, sounds, boostsCount, boostTier, onboarding, safetySettings,
+            serverTag, accessSettings, installedApps, engagementSettings, communitySettings,
+            integrations, isPublic, visibility, tier, ssoEnabled, ssoProvider,
+            allowedEmailDomains, defaultChannelId, domainVerificationToken, domainVerified, ssoEnforced,
+        } = body;
+
+        const hasBanner = serverBannerUrl !== undefined || bannerUrl !== undefined;
+        const effectiveBanner = hasBanner ? (serverBannerUrl !== undefined ? serverBannerUrl : bannerUrl) : undefined;
+        const derivedIsPublic = typeof isPublic === 'boolean'
+            ? isPublic
+            : (visibility === 'public' ? true : visibility === 'private' ? false : undefined);
+        const derivedVisibility = visibility !== undefined
+            ? visibility
+            : (typeof isPublic === 'boolean' ? (isPublic ? 'public' : 'private') : undefined);
+
+        if (tier === 'royal') {
+            const callerId = getReqUserId(req);
+            let currentHubTier = memoryHubs.find(h => h.id === id)?.tier || 'free';
+            if (ds && dbReady) {
+                try {
+                    const hr = await ds.query('SELECT tier FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [id]);
+                    if (hr[0]?.tier) currentHubTier = hr[0].tier;
+                } catch {}
+            }
+            if (currentHubTier !== 'royal') {
+                const callerPlan = await getEffectiveUserPlan(callerId);
+                let isPlatformAdmin = req.principal?.platformRole === 'ADMIN';
+                if (!isPlatformAdmin && ds && dbReady && callerId && callerId !== 'default-user') {
+                    try {
+                        const ur = await ds.query('SELECT "platformRole" FROM "user" WHERE id = $1 LIMIT 1', [callerId]);
+                        isPlatformAdmin = ur[0]?.platformRole === 'ADMIN';
+                    } catch {}
+                }
+                if (callerPlan !== 'royal_enterprise' && !isPlatformAdmin) {
+                    return reply.status(403).send({
+                        error: 'ROYAL_SUBSCRIPTION_REQUIRED',
+                        message: 'Mengaktifkan Tier Royal memerlukan langganan Royal Enterprise aktif.',
+                    });
+                }
+            }
+        }
+
+        let normalizedVanity;
+        if (customInviteVanity !== undefined) {
+            const cleaned = String(customInviteVanity || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+            if (cleaned) {
+                let effectiveTier = typeof boostTier === 'number' ? boostTier : (memoryHubs.find(h => h.id === id)?.boostTier || 0);
+                let effectivePlanTier = tier || memoryHubs.find(h => h.id === id)?.tier || 'free';
+                if (ds && dbReady) {
+                    try {
+                        const hr = await ds.query('SELECT boost_tier, tier FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [id]);
+                        if (hr[0]) {
+                            effectiveTier = typeof boostTier === 'number' ? boostTier : Number(hr[0].boost_tier || 0);
+                            effectivePlanTier = tier || hr[0].tier || 'free';
+                        }
+                    } catch {}
+                }
+                if (effectiveTier < 3 && effectivePlanTier !== 'royal') {
+                    return reply.status(403).send({
+                        error: 'VANITY_REQUIRES_BOOST_LV3',
+                        message: 'Custom Vanity URL (.gg/nama) terbuka pada Colony Boost Level 3 atau Royal Enterprise.',
+                    });
+                }
+                if (cleaned.length < 3 || cleaned.length > 32) {
+                    return reply.status(400).send({ error: 'INVALID_VANITY', message: 'Vanity invite harus 3-32 karakter huruf, angka, atau strip (-).' });
+                }
+                if (await isInviteCodeTaken(ds, cleaned, id)) {
+                    return reply.status(409).send({ error: 'INVITE_CODE_TAKEN', message: `Kode vanity "${cleaned}" sudah digunakan colony lain.` });
+                }
+            }
+            normalizedVanity = cleaned || null;
+        }
+
+        const toJsonParam = (v) => v !== undefined ? (typeof v === 'string' ? v : JSON.stringify(v)) : null;
 
         if (ds && dbReady) {
             try {
-                await ds.query('ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS server_banner_url TEXT').catch(() => {});
                 await ds.query(
                     `UPDATE anticeil_community_hubs SET
                         name = COALESCE($1, name),
@@ -3167,9 +3792,14 @@ async function setupCommunityApi(app) {
                         color = COALESCE($3, color),
                         icon_type = COALESCE($4, icon_type),
                         icon_url = COALESCE($5, icon_url),
-                        server_banner_url = CASE WHEN $17::boolean THEN $18 ELSE server_banner_url END,
+                        server_banner_url = CASE WHEN $17::boolean THEN $18::text ELSE server_banner_url END,
+                        custom_invite_vanity = CASE WHEN $19::boolean THEN $20::text ELSE custom_invite_vanity END,
+                        invite_background_url = CASE WHEN $21::boolean THEN $22::text ELSE invite_background_url END,
+                        show_boost_progress_bar = COALESCE($23, show_boost_progress_bar),
                         tags = CASE WHEN $6::text IS NOT NULL THEN $6 ELSE tags END,
                         emojis = CASE WHEN $7::text IS NOT NULL THEN $7 ELSE emojis END,
+                        stickers = CASE WHEN $24::text IS NOT NULL THEN $24 ELSE stickers END,
+                        sounds = CASE WHEN $25::text IS NOT NULL THEN $25 ELSE sounds END,
                         boosts_count = COALESCE($8, boosts_count),
                         boost_tier = COALESCE($9, boost_tier),
                         onboarding = CASE WHEN $10::text IS NOT NULL THEN $10 ELSE onboarding END,
@@ -3177,6 +3807,19 @@ async function setupCommunityApi(app) {
                         server_tag = CASE WHEN $12::text IS NOT NULL THEN $12 ELSE server_tag END,
                         access_settings = CASE WHEN $13::text IS NOT NULL THEN $13 ELSE access_settings END,
                         installed_apps = CASE WHEN $14::text IS NOT NULL THEN $14 ELSE installed_apps END,
+                        engagement_settings = CASE WHEN $26::text IS NOT NULL THEN $26 ELSE engagement_settings END,
+                        community_settings = CASE WHEN $27::text IS NOT NULL THEN $27 ELSE community_settings END,
+                        integrations = CASE WHEN $28::text IS NOT NULL THEN $28 ELSE integrations END,
+                        is_public = COALESCE($29, is_public),
+                        visibility = COALESCE($30, visibility),
+                        tier = COALESCE($31, tier),
+                        sso_enabled = COALESCE($32, sso_enabled),
+                        sso_provider = COALESCE($33, sso_provider),
+                        allowed_email_domains = CASE WHEN $34::text IS NOT NULL THEN $34 ELSE allowed_email_domains END,
+                        default_channel_id = CASE WHEN $35::boolean THEN $36::text ELSE default_channel_id END,
+                        domain_verification_token = COALESCE($37, domain_verification_token),
+                        domain_verified = COALESCE($38, domain_verified),
+                        sso_enforced = COALESCE($39, sso_enforced),
                         updated_at = NOW()
                      WHERE id = $15 AND (platform_id = $16 OR platform_id IS NULL)`,
                     [
@@ -3189,15 +3832,36 @@ async function setupCommunityApi(app) {
                         emojis ? JSON.stringify(emojis) : null,
                         typeof boostsCount === 'number' ? boostsCount : null,
                         typeof boostTier === 'number' ? boostTier : null,
-                        onboarding !== undefined ? (typeof onboarding === 'string' ? onboarding : JSON.stringify(onboarding)) : null,
-                        safetySettings !== undefined ? (typeof safetySettings === 'string' ? safetySettings : JSON.stringify(safetySettings)) : null,
-                        serverTag !== undefined ? (typeof serverTag === 'string' ? serverTag : JSON.stringify(serverTag)) : null,
-                        accessSettings !== undefined ? (typeof accessSettings === 'string' ? accessSettings : JSON.stringify(accessSettings)) : null,
-                        installedApps !== undefined ? (typeof installedApps === 'string' ? installedApps : JSON.stringify(installedApps)) : null,
+                        toJsonParam(onboarding),
+                        toJsonParam(safetySettings),
+                        toJsonParam(serverTag),
+                        toJsonParam(accessSettings),
+                        toJsonParam(installedApps),
                         id,
                         platformId,
-                        serverBannerUrl !== undefined,
-                        serverBannerUrl ? serverBannerUrl : null
+                        hasBanner,
+                        effectiveBanner ? effectiveBanner : null,
+                        customInviteVanity !== undefined,
+                        normalizedVanity ?? null,
+                        inviteBackgroundUrl !== undefined,
+                        inviteBackgroundUrl ? inviteBackgroundUrl : null,
+                        typeof showBoostProgressBar === 'boolean' ? showBoostProgressBar : null,
+                        toJsonParam(stickers),
+                        toJsonParam(sounds),
+                        toJsonParam(engagementSettings),
+                        toJsonParam(communitySettings),
+                        toJsonParam(integrations),
+                        derivedIsPublic !== undefined ? derivedIsPublic : null,
+                        derivedVisibility || null,
+                        tier || null,
+                        typeof ssoEnabled === 'boolean' ? ssoEnabled : null,
+                        ssoProvider || null,
+                        toJsonParam(allowedEmailDomains),
+                        defaultChannelId !== undefined,
+                        defaultChannelId || null,
+                        domainVerificationToken || null,
+                        typeof domainVerified === 'boolean' ? domainVerified : null,
+                        typeof ssoEnforced === 'boolean' ? ssoEnforced : null,
                     ]
                 );
             } catch (e) {}
@@ -3209,9 +3873,17 @@ async function setupCommunityApi(app) {
             if (description !== undefined) memoryHubs[idx].description = description;
             if (color) memoryHubs[idx].color = color;
             if (iconUrl !== undefined) memoryHubs[idx].iconUrl = iconUrl;
-            if (serverBannerUrl !== undefined) memoryHubs[idx].serverBannerUrl = serverBannerUrl || null;
+            if (hasBanner) {
+                memoryHubs[idx].serverBannerUrl = effectiveBanner || null;
+                memoryHubs[idx].bannerUrl = effectiveBanner || null;
+            }
+            if (inviteBackgroundUrl !== undefined) memoryHubs[idx].inviteBackgroundUrl = inviteBackgroundUrl || null;
+            if (typeof showBoostProgressBar === 'boolean') memoryHubs[idx].showBoostProgressBar = showBoostProgressBar;
+            if (customInviteVanity !== undefined) memoryHubs[idx].customInviteVanity = normalizedVanity ?? null;
             if (tags) memoryHubs[idx].tags = tags;
             if (emojis) memoryHubs[idx].emojis = emojis;
+            if (stickers) memoryHubs[idx].stickers = stickers;
+            if (sounds) memoryHubs[idx].sounds = sounds;
             if (typeof boostsCount === 'number') memoryHubs[idx].boostsCount = boostsCount;
             if (typeof boostTier === 'number') memoryHubs[idx].boostTier = boostTier;
             if (onboarding !== undefined) memoryHubs[idx].onboarding = onboarding;
@@ -3219,10 +3891,43 @@ async function setupCommunityApi(app) {
             if (serverTag !== undefined) memoryHubs[idx].serverTag = serverTag;
             if (accessSettings !== undefined) memoryHubs[idx].accessSettings = accessSettings;
             if (installedApps !== undefined) memoryHubs[idx].installedApps = installedApps;
+            if (engagementSettings !== undefined) memoryHubs[idx].engagementSettings = engagementSettings;
+            if (communitySettings !== undefined) memoryHubs[idx].communitySettings = communitySettings;
+            if (integrations !== undefined) memoryHubs[idx].integrations = integrations;
+            if (derivedIsPublic !== undefined) memoryHubs[idx].isPublic = derivedIsPublic;
+            if (derivedVisibility !== undefined) memoryHubs[idx].visibility = derivedVisibility;
+            if (tier !== undefined) memoryHubs[idx].tier = tier;
+            if (typeof ssoEnabled === 'boolean') memoryHubs[idx].ssoEnabled = ssoEnabled;
+            if (ssoProvider !== undefined) memoryHubs[idx].ssoProvider = ssoProvider;
+            if (allowedEmailDomains !== undefined) memoryHubs[idx].allowedEmailDomains = allowedEmailDomains;
+            if (defaultChannelId !== undefined) memoryHubs[idx].defaultChannelId = defaultChannelId;
+            if (domainVerificationToken !== undefined) memoryHubs[idx].domainVerificationToken = domainVerificationToken;
+            if (typeof domainVerified === 'boolean') memoryHubs[idx].domainVerified = domainVerified;
+            if (typeof ssoEnforced === 'boolean') memoryHubs[idx].ssoEnforced = ssoEnforced;
         }
 
-        await recordAuditLog(ds, id, 'HUB_UPDATED', req.principal?.name || 'Admin', name || id, { name, tags, emojis, onboarding, safetySettings, serverTag, accessSettings, installedApps });
-        const updated = (idx >= 0 ? memoryHubs[idx] : { id, name, description, color, tags, emojis, boostsCount, boostTier, onboarding, safetySettings, serverTag, accessSettings, installedApps });
+        await recordAuditLog(ds, id, 'HUB_UPDATED', req.principal?.name || 'Admin', name || id, { name, tags, emojis, onboarding, safetySettings, serverTag, accessSettings, installedApps, engagementSettings, communitySettings, customInviteVanity: normalizedVanity });
+        if (typeof boostTier === 'number' || typeof boostsCount === 'number') {
+            void syncMediaPauseStates({ colonyId: id });
+        }
+        let updated = null;
+        if (ds && dbReady) {
+            try {
+                const freshRows = await ds.query(
+                    `SELECT h.*, (SELECT COUNT(DISTINCT mc.user_id)::int FROM anticeil_community_members mc WHERE mc.hub_id = h.id) as members_count
+                     FROM anticeil_community_hubs h WHERE h.id = $1 LIMIT 1`,
+                    [id]
+                );
+                if (freshRows && freshRows[0]) {
+                    const r = freshRows[0];
+                    const realCount = Number(r.members_count || 0) > 0 ? Number(r.members_count) : (r.owner_id ? 1 : 0);
+                    updated = formatHubSummary(r, realCount, 'owner');
+                }
+            } catch {}
+        }
+        if (!updated) {
+            updated = idx >= 0 ? memoryHubs[idx] : formatHubSummary({ id, ...body, customInviteVanity: normalizedVanity, isPublic: derivedIsPublic, visibility: derivedVisibility }, 1, 'owner');
+        }
         if (app.io) app.io.emit('COMMUNITY_HUB_UPDATED', updated);
         return updated;
     };
@@ -3405,11 +4110,13 @@ async function setupCommunityApi(app) {
                 const rows = await ds.query('SELECT server_tag FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [targetHubId]);
                 if (rows && rows.length > 0 && rows[0].server_tag) {
                     const parsed = typeof rows[0].server_tag === 'string' ? JSON.parse(rows[0].server_tag) : rows[0].server_tag;
-                    return reply.send(parsed);
+                    if (parsed && parsed.name) return reply.send(parsed);
                 }
             } catch (e) {}
         }
-        return reply.send({ name: 'WUMP', badge: 'sword', color: '#14b8a6' });
+        const memHub = memoryHubs.find((h) => h.id === targetHubId);
+        if (memHub?.serverTag?.name) return reply.send(memHub.serverTag);
+        return reply.send({ name: 'ATLA', badge: 'sword', color: '#14b8a6' });
     };
 
     const updateHubTagHandler = async (req, reply) => {
@@ -3482,14 +4189,16 @@ async function setupCommunityApi(app) {
         const { id, hubId, colonyId } = req.params;
         const targetHubId = hubId || id || colonyId;
         const accessPayload = req.body || {};
+        const derivedPublic = accessPayload.joinMethod === 'discoverable';
+        const derivedVis = derivedPublic ? 'public' : 'private';
 
         if (ds && dbReady) {
             try {
                 await ds.query(
                     `UPDATE anticeil_community_hubs 
-                     SET access_settings = $1, updated_at = NOW() 
-                     WHERE id = $2`,
-                    [JSON.stringify(accessPayload), targetHubId]
+                     SET access_settings = $1, is_public = $2, visibility = $3, updated_at = NOW() 
+                     WHERE id = $4`,
+                    [JSON.stringify(accessPayload), derivedPublic, derivedVis, targetHubId]
                 );
             } catch (e) {}
         }
@@ -3497,14 +4206,16 @@ async function setupCommunityApi(app) {
         const idx = memoryHubs.findIndex(h => h.id === targetHubId);
         if (idx >= 0) {
             memoryHubs[idx].accessSettings = accessPayload;
+            memoryHubs[idx].isPublic = derivedPublic;
+            memoryHubs[idx].visibility = derivedVis;
         }
 
         await recordAuditLog(ds, targetHubId, 'ACCESS_SETTINGS_UPDATED', req.principal?.name || 'Admin', targetHubId, accessPayload);
         if (app.io) {
             app.io.emit('COMMUNITY_ACCESS_UPDATED', { hubId: targetHubId, accessSettings: accessPayload });
-            app.io.emit('COMMUNITY_HUB_UPDATED', { id: targetHubId, accessSettings: accessPayload });
+            app.io.emit('COMMUNITY_HUB_UPDATED', { id: targetHubId, accessSettings: accessPayload, isPublic: derivedPublic, visibility: derivedVis });
         }
-        return reply.send({ success: true, accessSettings: accessPayload });
+        return reply.send({ success: true, accessSettings: accessPayload, isPublic: derivedPublic, visibility: derivedVis });
     };
 
     const getHubApplicationsHandler = async (req, reply) => {
@@ -3990,25 +4701,40 @@ async function setupCommunityApi(app) {
                         ui."lastName",
                         ui.email,
                         ui."imageUrl" as avatar,
-                        u."platformRole"
+                        u."platformRole",
+                        p.avatar_url AS profile_avatar,
+                        p.widgets AS profile_widgets
                      FROM anticeil_community_members m
                      LEFT JOIN "user" u ON u.id = m.user_id
                      LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
+                     LEFT JOIN "anticeil_user_profiles" p ON (p.user_id = m.user_id OR p.user_id = u.id OR p.user_id = ui.id)
                      WHERE m.hub_id = $1
                      ORDER BY m.user_id, CASE WHEN m.role = 'owner' THEN 1 WHEN m.role = 'admin' THEN 2 ELSE 3 END ASC`,
                     [hubId]
                 );
                 return reply.send((rows || []).map(r => {
                     const name = `${r.firstName || ''} ${r.lastName || ''}`.trim() || r.email?.split('@')[0] || 'Pengguna Anticeil';
+                    let widgets = {};
+                    try {
+                        widgets = typeof r.profile_widgets === 'string' ? JSON.parse(r.profile_widgets) : (r.profile_widgets || {});
+                    } catch {}
+                    const resolvedAvatar =
+                        (r.profile_avatar && !String(r.profile_avatar).includes('logo.'))
+                            ? r.profile_avatar
+                            : (r.avatar || null);
                     return {
                         id: r.id,
                         name,
                         email: r.email || '',
-                        avatar: r.avatar || null,
+                        avatar: resolvedAvatar,
                         username: r.email?.split('@')[0]?.toLowerCase().replace(/[^a-z0-9_]/g, '') || null,
                         role: r.role || 'member',
                         roleLabel: r.roleLabel || (r.role === 'owner' ? 'Pemilik' : r.role === 'admin' ? 'Admin' : undefined),
                         platformRole: r.platformRole || undefined,
+                        displayNameStyle: widgets.displayNameStyle || 'default',
+                        avatarDecoration: widgets.avatarDecoration || 'none',
+                        nameplate: widgets.nameplate || 'none',
+                        customCosmeticUrls: widgets.customCosmeticUrls || undefined,
                         status: 'online',
                     };
                 }));
@@ -4024,71 +4750,154 @@ async function setupCommunityApi(app) {
         const ds = await getDb();
         const platformId = await resolvePlatformId(req, ds);
         const { colonyId, inviteCode, user: joinUser, userId: bodyUserId } = req.body || {};
-        const reqUserId = bodyUserId || joinUser?.id || getReqUserId(req);
+        const authUserId = getReqUserId(req);
+        const reqUserId = authUserId && authUserId !== 'default-user' ? authUserId : (bodyUserId || joinUser?.id);
         if (!reqUserId || reqUserId === 'default-user') {
-            return reply.status(401).send({ error: 'Unauthorized' });
+            return reply.status(401).send({ error: 'Unauthorized', message: 'Silakan login terlebih dahulu untuk bergabung ke colony.' });
         }
+
+        const rawInviteCode = typeof inviteCode === 'string' ? inviteCode.trim() : '';
 
         if (ds && dbReady) {
             try {
-                const cleanCode = typeof inviteCode === 'string' ? inviteCode.trim().toLowerCase() : '';
-                let targetRows = [];
-                if (colonyId) {
-                    targetRows = await ds.query('SELECT * FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [colonyId]);
-                }
-                if ((!targetRows || targetRows.length === 0) && cleanCode) {
-                    targetRows = await ds.query(
-                        'SELECT * FROM anticeil_community_hubs WHERE LOWER(invite_code) = $1 OR LOWER(id) = $1 LIMIT 1',
-                        [cleanCode]
-                    );
-                }
-                if ((!targetRows || targetRows.length === 0) && cleanCode) {
-                    const invRows = await ds.query(
-                        'SELECT hub_id FROM anticeil_community_invites WHERE LOWER(code) = $1 LIMIT 1',
-                        [cleanCode]
-                    );
-                    if (invRows && invRows.length > 0) {
-                        targetRows = await ds.query('SELECT * FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [invRows[0].hub_id]);
+                let h = null;
+                let matchedInvite = null;
+
+                if (rawInviteCode) {
+                    const resolved = await resolveInviteTarget(ds, rawInviteCode);
+                    if (!resolved) {
+                        return reply.status(404).send({
+                            error: 'INVITE_NOT_FOUND',
+                            message: 'Kode undangan tidak valid, sudah kedaluwarsa, atau telah dicabut.',
+                        });
                     }
-                }
-                if (!targetRows || targetRows.length === 0) {
-                    return reply.status(404).send({ error: 'Colony atau kode undangan tidak ditemukan' });
+                    h = resolved.hub;
+                    matchedInvite = resolved.invite;
+                } else if (colonyId) {
+                    const hubRows = await ds.query(
+                        "SELECT * FROM anticeil_community_hubs WHERE id = $1 AND id != 'anticeil' LIMIT 1",
+                        [colonyId]
+                    );
+                    h = hubRows?.[0] || null;
                 }
 
-                const h = targetRows[0];
-                const isOwner = h.owner_id && h.owner_id === reqUserId;
-                await ds.query(
-                    'INSERT INTO anticeil_community_members (id, hub_id, user_id, role, role_label, platform_id) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (id) DO NOTHING',
-                    [`${h.id}_${reqUserId}`, h.id, reqUserId, isOwner ? 'owner' : 'member', isOwner ? 'Pemilik' : null, platformId]
+                if (!h) {
+                    return reply.status(404).send({
+                        error: 'COLONY_NOT_FOUND',
+                        message: 'Colony atau kode undangan tidak ditemukan.',
+                    });
+                }
+
+                const banRows = await ds.query(
+                    'SELECT reason FROM anticeil_community_bans WHERE hub_id = $1 AND user_id = $2 LIMIT 1',
+                    [h.id, reqUserId]
                 );
-                const countRows = await ds.query('SELECT COUNT(*)::int as cnt FROM anticeil_community_members WHERE hub_id = $1', [h.id]);
-                const membersCount = countRows?.[0]?.cnt || 1;
+                if (banRows && banRows.length > 0) {
+                    return reply.status(403).send({
+                        error: 'USER_BANNED',
+                        message: 'Anda diblokir dari colony ini dan tidak dapat bergabung.',
+                    });
+                }
+
+                const existingMem = await ds.query(
+                    'SELECT role FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1',
+                    [h.id, reqUserId]
+                );
+                const isOwner = Boolean(h.owner_id && h.owner_id === reqUserId);
+                const isAlreadyMember = isOwner || Boolean(existingMem && existingMem.length > 0);
+
+                if (!isAlreadyMember) {
+                    const isPrivateHub = h.is_public === false || h.visibility === 'private';
+                    if (!rawInviteCode && isPrivateHub) {
+                        return reply.status(403).send({
+                            error: 'INVITE_REQUIRED',
+                            message: 'Colony ini bersifat privat dan memerlukan tautan atau kode undangan yang valid.',
+                        });
+                    }
+
+                    if (rawInviteCode) {
+                        const pauseState = await getColonyInvitePauseState(ds, h.id, h);
+                        if (pauseState.paused) {
+                            return reply.status(403).send({
+                                error: 'INVITES_PAUSED',
+                                message: pauseState.reason,
+                            });
+                        }
+
+                        if (matchedInvite) {
+                            const expMs = matchedInvite.expires_at ? new Date(matchedInvite.expires_at).getTime() : NaN;
+                            if (matchedInvite.expires_at && !Number.isNaN(expMs) && expMs <= Date.now()) {
+                                return reply.status(410).send({
+                                    error: 'INVITE_EXPIRED',
+                                    message: 'Tautan undangan ini sudah kedaluwarsa.',
+                                });
+                            }
+
+                            const incRows = await ds.query(
+                                `UPDATE anticeil_community_invites
+                                 SET uses = COALESCE(uses, 0) + 1
+                                 WHERE id = $1
+                                   AND (expires_at IS NULL OR expires_at > NOW())
+                                   AND (COALESCE(max_uses, 0) = 0 OR COALESCE(uses, 0) < max_uses)
+                                 RETURNING *`,
+                                [matchedInvite.id]
+                            );
+                            if (!incRows || incRows.length === 0) {
+                                const latestRows = await ds.query(
+                                    'SELECT expires_at FROM anticeil_community_invites WHERE id = $1 LIMIT 1',
+                                    [matchedInvite.id]
+                                );
+                                const latest = latestRows?.[0];
+                                const expiredNow = latest?.expires_at && new Date(latest.expires_at).getTime() <= Date.now();
+                                return reply.status(410).send({
+                                    error: expiredNow ? 'INVITE_EXPIRED' : 'INVITE_MAX_USES',
+                                    message: expiredNow
+                                        ? 'Tautan undangan ini sudah kedaluwarsa.'
+                                        : 'Batas pemakaian tautan undangan ini sudah habis.',
+                                });
+                            }
+                            if (app.io) {
+                                app.io.emit('COMMUNITY_INVITE_USED', {
+                                    hubId: h.id,
+                                    inviteId: matchedInvite.id,
+                                    uses: Number(incRows[0].uses || 0),
+                                });
+                            }
+                        }
+                    }
+
+                    await ds.query(
+                        'INSERT INTO anticeil_community_members (id, hub_id, user_id, role, role_label, platform_id) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (hub_id, user_id) DO NOTHING',
+                        [`${h.id}_${reqUserId}`, h.id, reqUserId, isOwner ? 'owner' : 'member', isOwner ? 'Pemilik' : 'Anggota', platformId]
+                    );
+
+                    const actorProfile = await getDbUserProfile(ds, reqUserId).catch(() => null);
+                    await recordAuditLog(
+                        ds,
+                        h.id,
+                        'MEMBER_JOIN_INVITE',
+                        actorProfile?.name || req.principal?.name || 'Anggota',
+                        rawInviteCode || h.name
+                    );
+                    if (app.io) {
+                        app.io.emit('COMMUNITY_MEMBER_JOINED', { hubId: h.id, userId: reqUserId });
+                    }
+                }
+
+                const countRows = await ds.query('SELECT COUNT(DISTINCT user_id)::int as cnt FROM anticeil_community_members WHERE hub_id = $1', [h.id]);
+                const membersCount = Math.max(Number(countRows?.[0]?.cnt || 0), 1);
+                const resolvedRole = isOwner ? 'owner' : (existingMem?.[0]?.role || 'member');
                 return reply.send({
                     success: true,
-                    colony: {
-                        id: h.id,
-                        name: h.name,
-                        iconType: h.icon_type || 'code',
-                        initials: h.initials || (h.name || 'SV').slice(0, 2).toUpperCase(),
-                        description: h.description || '',
-                        inviteCode: h.invite_code,
-                        color: h.color || 'bg-indigo-600',
-                        iconUrl: h.icon_url || null,
-                        serverBannerUrl: h.server_banner_url || null,
-                        ownerId: h.owner_id || null,
-                        isPublic: h.is_public !== false,
-                        visibility: h.visibility || 'public',
-                        role: isOwner ? 'owner' : 'member',
-                        membersCount,
-                        onlineCount: membersCount,
-                    },
+                    alreadyMember: isAlreadyMember,
+                    colony: formatHubSummary(h, membersCount, resolvedRole),
                 });
             } catch (e) {
                 console.error('[joinColonyHandler] Error:', e);
-                return reply.status(500).send({ error: 'Gagal bergabung ke colony' });
+                return reply.status(500).send({ error: 'JOIN_COLONY_ERROR', message: 'Gagal bergabung ke colony' });
             }
         }
-        return reply.status(404).send({ error: 'Colony tidak ditemukan' });
+        return reply.status(404).send({ error: 'COLONY_NOT_FOUND', message: 'Colony tidak ditemukan' });
     };
 
     const resetAllColoniesHandler = async (_req, reply) => {
@@ -4167,62 +4976,149 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const ds = await getDb();
         const { id } = req.params;
-        const currentUserId = req.principal?.id || (req.user && req.user.id) || 'me';
+        const resolvedUserId = getReqUserId(req);
+        const currentUserId =
+            resolvedUserId && resolvedUserId !== 'default-user'
+                ? resolvedUserId
+                : (req.principal?.id || (req.user && req.user.id) || 'me');
+        if (!currentUserId || currentUserId === 'me' || currentUserId === 'default-user') {
+            return reply.status(401).send({
+                success: false,
+                error: 'AUTH_REQUIRED',
+                message: 'Silakan login terlebih dahulu untuk melakukan Colony Boost.',
+            });
+        }
+        const now = new Date();
         let count = 1;
         let tier = 0;
         let remainingBoostSlots = 0;
+        let expiresAt = addCalendarMonthsUTC(now, 1).toISOString();
+        let nextResetAt = expiresAt;
+        let handledInDb = false;
 
         if (ds && dbReady) {
             try {
                 let hasUnlimited = false;
-                if (currentUserId !== 'me') {
-                    const subRows = await ds.query('SELECT plan_id, status, boost_slots FROM anticeil_user_subscriptions WHERE user_id = $1 LIMIT 1', [currentUserId]);
-                    if (subRows && subRows[0]) {
-                        remainingBoostSlots = Number(subRows[0].boost_slots) || 0;
-                    }
-                    if (remainingBoostSlots <= 0) {
-                        const userRows = await ds.query('SELECT "platformRole" FROM "user" WHERE id = $1 LIMIT 1', [currentUserId]);
-                        if (userRows && userRows[0] && userRows[0].platformRole === 'ADMIN') {
-                            hasUnlimited = true;
-                            remainingBoostSlots = 99;
-                        } else {
-                            return reply.status(403).send({
-                                success: false,
-                                error: 'NO_BOOST_SLOTS',
-                                message: 'Anda tidak memiliki slot Colony Boost. Berlangganan Nectar untuk mendapatkan 2 slot Colony Boost gratis!'
-                            });
-                        }
-                    }
-                } else {
-                    remainingBoostSlots = 2;
+                const subRows = await ds.query('SELECT plan_id, status, boost_slots FROM anticeil_user_subscriptions WHERE user_id = $1 LIMIT 1', [currentUserId]);
+                if (subRows && subRows[0]) {
+                    remainingBoostSlots = Number(subRows[0].boost_slots) || 0;
                 }
+                if (remainingBoostSlots <= 0) {
+                    const userRows = await ds.query('SELECT "platformRole" FROM "user" WHERE id = $1 LIMIT 1', [currentUserId]);
+                    if (userRows && userRows[0] && userRows[0].platformRole === 'ADMIN') {
+                        hasUnlimited = true;
+                        remainingBoostSlots = 99;
+                    } else {
+                        return reply.status(403).send({
+                            success: false,
+                            error: 'NO_BOOST_SLOTS',
+                            message: 'Anda tidak memiliki slot Colony Boost. Beli Slot Boost atau berlangganan Nectar/Royal terlebih dahulu!'
+                        });
+                    }
+                }
+
+                await syncExpiredColonyBoosts({
+                    hubId: id,
+                    now,
+                    io: app.io,
+                    onTierChanged: (cid) => syncMediaPauseStates({ colonyId: cid }),
+                }).catch(() => {});
 
                 const rows = await ds.query('SELECT boosts_count FROM anticeil_community_hubs WHERE id = $1', [id]);
                 if (rows && rows[0]) {
-                    count = Number(rows[0].boosts_count || 0) + 1;
-                    tier = count >= 14 ? 3 : count >= 7 ? 2 : count >= 2 ? 1 : 0;
-                    await ds.query('UPDATE anticeil_community_hubs SET boosts_count = $1, boost_tier = $2, updated_at = NOW() WHERE id = $3', [count, tier, id]);
+                    const grantResult = await recordBoostGrant({
+                        hubId: id,
+                        userId: currentUserId,
+                        count: 1,
+                        startedAt: now,
+                        expiresAt,
+                        source: hasUnlimited ? 'manual' : 'subscription',
+                    });
+                    count = grantResult.boostsCount;
+                    tier = grantResult.boostTier;
+                    expiresAt = grantResult.grantedRecord.expiresAt;
+                    nextResetAt = grantResult.nextResetAt;
+                    handledInDb = true;
 
-                    if (!hasUnlimited && currentUserId !== 'me') {
+                    if (!hasUnlimited) {
                         await ds.query('UPDATE anticeil_user_subscriptions SET boost_slots = GREATEST(0, boost_slots - 1), updated_at = NOW() WHERE user_id = $1', [currentUserId]);
                         remainingBoostSlots = Math.max(0, remainingBoostSlots - 1);
                     }
-
-                    const boosterId = `bst_${id}_${currentUserId}_${Date.now()}`;
-                    await ds.query('INSERT INTO anticeil_community_boosters (id, hub_id, user_id) VALUES ($1, $2, $3)', [boosterId, id, currentUserId]);
                 }
             } catch (e) {}
         }
 
-        const idx = memoryHubs.findIndex(h => h.id === id);
-        if (idx >= 0) {
-            memoryHubs[idx].boostsCount = count;
-            memoryHubs[idx].boostTier = tier;
+        if (!handledInDb) {
+            const subKey = `user_subscription_${currentUserId}`;
+            const kvSub = await kvGet(subKey, null);
+            const kvSlots = Number(kvSub?.boostSlots || 0);
+            const isAdmin = req.principal?.platformRole === 'ADMIN';
+            if (kvSlots <= 0 && !isAdmin) {
+                return reply.status(403).send({
+                    success: false,
+                    error: 'NO_BOOST_SLOTS',
+                    message: 'Anda tidak memiliki slot Colony Boost. Beli Slot Boost atau berlangganan Nectar/Royal terlebih dahulu!',
+                });
+            }
+            if (kvSlots > 0 && kvSub) {
+                remainingBoostSlots = kvSlots - 1;
+                await kvSet(subKey, { ...kvSub, boostSlots: remainingBoostSlots });
+            } else if (isAdmin) {
+                remainingBoostSlots = 99;
+            }
+            if (!Array.isArray(memoryBoosters[id])) memoryBoosters[id] = [];
+            memoryBoosters[id].push({
+                id: `bst_${id}_${currentUserId}_${Date.now()}`,
+                hubId: id,
+                userId: currentUserId,
+                boostCount: 1,
+                startedAt: now.toISOString(),
+                expiresAt,
+                status: 'active',
+                source: isAdmin ? 'manual' : 'subscription',
+            });
+            const evaluated = syncMemoryHubBoosts(id, now);
+            if (evaluated) {
+                count = evaluated.activeBoostsCount;
+                tier = evaluated.activeBoostTier;
+                nextResetAt = evaluated.nextResetAt;
+            }
+        } else {
+            const idx = memoryHubs.findIndex(h => h.id === id);
+            if (idx >= 0) {
+                memoryHubs[idx].boostsCount = count;
+                memoryHubs[idx].boostTier = tier;
+            }
         }
 
-        await recordAuditLog(ds, id, 'SERVER_BOOST', req.principal?.name || 'Admin', `Tingkat ${tier}`, { boostsCount: count });
-        if (app.io) app.io.emit('COMMUNITY_SERVER_BOOSTED', { id, boostsCount: count, boostTier: tier, userId: currentUserId });
-        return { success: true, boostsCount: count, boostTier: tier, remainingBoostSlots };
+        await recordAuditLog(ds, id, 'SERVER_BOOST', req.principal?.name || 'Admin', `Tingkat ${tier}`, { boostsCount: count, expiresAt });
+        void syncMediaPauseStates({ colonyId: id });
+        if (app.io) app.io.emit('COMMUNITY_SERVER_BOOSTED', { id, boostsCount: count, boostTier: tier, userId: currentUserId, nextResetAt });
+        return { success: true, boostsCount: count, boostTier: tier, remainingBoostSlots, expiresAt, nextResetAt };
+    };
+
+    const getHubBoostStatusHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const targetId = req.params?.id || req.params?.hubId || req.params?.colonyId;
+        if (!targetId) return reply.status(400).send({ message: 'Hub ID wajib diisi' });
+
+        if (ds && dbReady) {
+            try {
+                const status = await getColonyBoostStatus(targetId, { io: app.io });
+                return reply.send(status);
+            } catch (e) {}
+        }
+
+        const evaluated = syncMemoryHubBoosts(targetId);
+        return reply.send({
+            hubId: targetId,
+            boostsCount: evaluated?.activeBoostsCount || 0,
+            boostTier: evaluated?.activeBoostTier || 0,
+            nextResetAt: evaluated?.nextResetAt || null,
+            activeBoosts: evaluated?.activeRecords || [],
+            schedule: evaluated?.schedule || [],
+        });
     };
 
     const updateMemberRoleHandler = async (req, reply) => {
@@ -4431,68 +5327,195 @@ async function setupCommunityApi(app) {
         return { success: true, id: roleId };
     };
 
-    const getInvitesHandler = async (req) => {
+    const resolveInviteHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const rawCode = String(req.params?.code || '').trim();
+        if (!rawCode) {
+            return reply.status(400).send({ valid: false, errorCode: 'INVALID_CODE', message: 'Kode undangan wajib diisi.' });
+        }
+
+        try {
+            const target = await resolveInviteTarget(ds, rawCode);
+            if (!target || !target.hub) {
+                return reply.status(404).send({
+                    valid: false,
+                    errorCode: 'INVITE_NOT_FOUND',
+                    message: 'Kode undangan tidak ditemukan, kedaluwarsa, atau sudah dicabut.',
+                });
+            }
+
+            const { hub: h, invite, kind } = target;
+            const pauseState = await getColonyInvitePauseState(ds, h.id, h);
+            let membersCount = 1;
+            let alreadyMember = false;
+            let isBanned = false;
+            const reqUserId = getReqUserId(req);
+
+            if (ds && dbReady) {
+                const countRows = await ds.query(
+                    'SELECT COUNT(DISTINCT user_id)::int as cnt FROM anticeil_community_members WHERE hub_id = $1',
+                    [h.id]
+                );
+                membersCount = Math.max(Number(countRows?.[0]?.cnt || 0), 1);
+
+                if (reqUserId && reqUserId !== 'default-user') {
+                    const [memRows, banRows] = await Promise.all([
+                        ds.query('SELECT 1 FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1', [h.id, reqUserId]),
+                        ds.query('SELECT 1 FROM anticeil_community_bans WHERE hub_id = $1 AND user_id = $2 LIMIT 1', [h.id, reqUserId]),
+                    ]);
+                    alreadyMember = Boolean((h.owner_id && h.owner_id === reqUserId) || (memRows && memRows.length > 0));
+                    isBanned = Boolean(banRows && banRows.length > 0);
+                }
+            }
+
+            const expIso = invite?.expires_at || invite?.expiresAt || null;
+            const isExpired = Boolean(expIso && new Date(expIso).getTime() <= Date.now());
+            const maxUsesVal = Number(invite?.max_uses ?? invite?.maxUses ?? 0);
+            const usesVal = Number(invite?.uses ?? 0);
+            const isMaxed = Boolean(invite && maxUsesVal > 0 && usesVal >= maxUsesVal);
+
+            let errorCode = null;
+            let message = null;
+            if (isBanned) {
+                errorCode = 'USER_BANNED';
+                message = 'Anda diblokir dari colony ini.';
+            } else if (!alreadyMember && pauseState.paused) {
+                errorCode = 'INVITES_PAUSED';
+                message = pauseState.reason;
+            } else if (isExpired) {
+                errorCode = 'INVITE_EXPIRED';
+                message = 'Tautan undangan ini sudah kedaluwarsa.';
+            } else if (isMaxed) {
+                errorCode = 'INVITE_MAX_USES';
+                message = 'Batas pemakaian tautan undangan ini sudah habis.';
+            }
+
+            return reply.send({
+                valid: !errorCode,
+                code: invite?.code || (kind === 'vanity' ? h.custom_invite_vanity : h.invite_code) || rawCode,
+                kind,
+                colony: formatHubSummary(h, membersCount, alreadyMember ? 'member' : 'guest'),
+                inviterName: invite?.inviter_name || invite?.inviterName || `${h.name} (Colony Link)`,
+                uses: usesVal,
+                maxUses: maxUsesVal,
+                expiresAt: expIso,
+                isPaused: pauseState.paused,
+                alreadyMember,
+                isBanned,
+                errorCode,
+                message,
+            });
+        } catch (e) {
+            console.error('[resolveInviteHandler] Error:', e);
+            return reply.status(500).send({ valid: false, errorCode: 'INTERNAL_ERROR', message: 'Gagal memvalidasi kode undangan.' });
+        }
+    };
+
+    const getInvitesHandler = async (req, reply) => {
         await ensureTables();
         const ds = await getDb();
         const { hubId } = req.params;
+        if (!hubId || hubId === 'anticeil') {
+            return [];
+        }
         if (ds && dbReady) {
             try {
-                const rows = await ds.query('SELECT * FROM anticeil_community_invites WHERE hub_id = $1 ORDER BY created_at DESC', [hubId]);
-                if (rows && rows.length > 0) {
-                    return rows.map(r => ({
-                        id: r.id,
-                        hubId: r.hub_id,
-                        code: r.code,
-                        inviterName: r.inviter_name || 'Admin',
-                        uses: Number(r.uses || 0),
-                        maxUses: Number(r.max_uses || 0),
-                        expiresAt: r.expires_at || null,
-                        createdAt: r.created_at
-                    }));
-                }
-            } catch (e) {}
+                const rows = await ds.query(
+                    'SELECT * FROM anticeil_community_invites WHERE hub_id = $1 ORDER BY created_at DESC',
+                    [hubId]
+                );
+                return (rows || []).map(r => ({
+                    id: r.id,
+                    hubId: r.hub_id,
+                    colonyId: r.hub_id,
+                    code: r.code,
+                    inviterId: r.inviter_id || null,
+                    inviterName: r.inviter_name || 'Anggota',
+                    channelId: r.channel_id || null,
+                    uses: Number(r.uses || 0),
+                    maxUses: Number(r.max_uses || 0),
+                    expiresAt: r.expires_at || null,
+                    createdAt: r.created_at,
+                }));
+            } catch (e) {
+                console.error('[getInvitesHandler] Error:', e);
+                return reply.status(500).send({ error: 'Gagal memuat daftar undangan' });
+            }
         }
-        if (memoryInvites[hubId] && memoryInvites[hubId].length > 0) return memoryInvites[hubId];
-        return [{
-            id: `inv_default_${hubId}`,
-            hubId,
-            code: 'ANTICEIL',
-            inviterName: 'Sistem',
-            uses: 1,
-            maxUses: 0,
-            expiresAt: null,
-            createdAt: new Date().toISOString()
-        }];
+        return Array.isArray(memoryInvites[hubId]) ? memoryInvites[hubId] : [];
     };
 
     const createInviteHandler = async (req, reply) => {
         await ensureTables();
         const ds = await getDb();
         const { hubId } = req.params;
-        const { maxUses = 0, expiresAt = null } = req.body || {};
-        const code = Math.random().toString(36).slice(2, 8).toUpperCase();
-        const id = `inv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const userId = getReqUserId(req);
+        if (!userId || userId === 'default-user') {
+            return reply.status(401).send({ error: 'Unauthorized', message: 'Login diperlukan untuk membuat tautan undangan.' });
+        }
+        if (!hubId || hubId === 'anticeil') {
+            return reply.status(400).send({ error: 'INVALID_COLONY', message: 'Tidak dapat membuat kode undangan untuk ruang pesan langsung.' });
+        }
+
+        const { maxUses = 0, expiresAt = null, channelId = null } = req.body || {};
+
+        if (ds && dbReady) {
+            try {
+                const hubRows = await ds.query('SELECT id, owner_id FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [hubId]);
+                if (!hubRows || !hubRows[0]) {
+                    return reply.status(404).send({ error: 'COLONY_NOT_FOUND', message: 'Colony tidak ditemukan.' });
+                }
+                const isOwner = hubRows[0].owner_id === userId;
+                if (!isOwner) {
+                    const memRows = await ds.query(
+                        'SELECT 1 FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1',
+                        [hubId, userId]
+                    );
+                    if (!memRows || memRows.length === 0) {
+                        return reply.status(403).send({ error: 'FORBIDDEN', message: 'Hanya anggota colony yang dapat membuat tautan undangan.' });
+                    }
+                }
+            } catch (e) {
+                return reply.status(500).send({ error: 'Gagal memverifikasi keanggotaan colony.' });
+            }
+        }
+
+        const code = await generateUniqueInviteCode(ds);
+        const id = `inv_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+        const actorProfile = await getDbUserProfile(ds, userId).catch(() => null);
+        const inviterName = actorProfile?.name || req.principal?.name || 'Anggota';
         const newInvite = {
             id,
             hubId,
+            colonyId: hubId,
             code,
-            inviterName: req.principal?.name || 'Admin',
+            inviterId: userId,
+            inviterName,
+            channelId: channelId || null,
             uses: 0,
-            maxUses: Number(maxUses) || 0,
+            maxUses: Math.max(0, Number(maxUses) || 0),
             expiresAt: expiresAt || null,
-            createdAt: new Date().toISOString()
+            createdAt: new Date().toISOString(),
         };
+
         if (ds && dbReady) {
             try {
                 await ds.query(
-                    'INSERT INTO anticeil_community_invites (id, hub_id, code, inviter_name, max_uses, uses, expires_at, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
-                    [id, hubId, code, newInvite.inviterName, newInvite.maxUses, 0, newInvite.expiresAt, newInvite.createdAt]
+                    `INSERT INTO anticeil_community_invites
+                        (id, hub_id, code, inviter_id, inviter_name, channel_id, max_uses, uses, expires_at, created_at)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+                    [id, hubId, code, userId, inviterName, newInvite.channelId, newInvite.maxUses, 0, newInvite.expiresAt, newInvite.createdAt]
                 );
-            } catch (e) {}
+            } catch (e) {
+                console.error('[createInviteHandler] Error inserting invite:', e);
+                return reply.status(500).send({ error: 'INVITE_CREATE_FAILED', message: 'Gagal menyimpan tautan undangan ke database.' });
+            }
         }
         if (!memoryInvites[hubId]) memoryInvites[hubId] = [];
         memoryInvites[hubId].unshift(newInvite);
-        await recordAuditLog(ds, hubId, 'INVITE_CREATE', req.principal?.name || 'Admin', code);
+        await recordAuditLog(ds, hubId, 'INVITE_CREATE', inviterName, code, { maxUses: newInvite.maxUses, expiresAt: newInvite.expiresAt });
+        if (app.io) app.io.emit('COMMUNITY_INVITE_CREATED', newInvite);
         return reply.status(201).send(newInvite);
     };
 
@@ -4500,16 +5523,79 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const ds = await getDb();
         const { hubId, inviteId } = req.params;
+        const userId = getReqUserId(req);
+        if (!userId || userId === 'default-user') {
+            return reply.status(401).send({ error: 'Unauthorized', message: 'Login diperlukan untuk mencabut undangan.' });
+        }
+
+        let deletedCode = inviteId;
         if (ds && dbReady) {
             try {
-                await ds.query('DELETE FROM anticeil_community_invites WHERE hub_id = $1 AND (id = $2 OR code = $2)', [hubId, inviteId]);
-            } catch (e) {}
+                const deleted = await ds.query(
+                    'DELETE FROM anticeil_community_invites WHERE hub_id = $1 AND (id = $2 OR LOWER(code) = LOWER($2)) RETURNING id, code',
+                    [hubId, inviteId]
+                );
+                if (!deleted || deleted.length === 0) {
+                    return reply.status(404).send({ error: 'INVITE_NOT_FOUND', message: 'Tautan undangan tidak ditemukan.' });
+                }
+                deletedCode = deleted[0].code || inviteId;
+            } catch (e) {
+                console.error('[deleteInviteHandler] Error deleting invite:', e);
+                return reply.status(500).send({ error: 'INVITE_DELETE_FAILED', message: 'Gagal mencabut undangan.' });
+            }
         }
         if (memoryInvites[hubId]) {
-            memoryInvites[hubId] = memoryInvites[hubId].filter(i => i.id !== inviteId && i.code !== inviteId);
+            memoryInvites[hubId] = memoryInvites[hubId].filter(
+                i => i.id !== inviteId && String(i.code || '').toLowerCase() !== String(inviteId).toLowerCase()
+            );
         }
-        await recordAuditLog(ds, hubId, 'INVITE_REVOKE', req.principal?.name || 'Admin', inviteId);
-        return { success: true, id: inviteId };
+        const actorProfile = await getDbUserProfile(ds, userId).catch(() => null);
+        await recordAuditLog(ds, hubId, 'INVITE_REVOKE', actorProfile?.name || req.principal?.name || 'Admin', deletedCode);
+        if (app.io) app.io.emit('COMMUNITY_INVITE_DELETED', { hubId, inviteId });
+        return { success: true, id: inviteId, code: deletedCode };
+    };
+
+    const regeneratePrimaryInviteHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { hubId } = req.params;
+        const userId = getReqUserId(req);
+        if (!userId || userId === 'default-user') {
+            return reply.status(401).send({ error: 'Unauthorized', message: 'Login diperlukan.' });
+        }
+        if (!hubId || hubId === 'anticeil') {
+            return reply.status(400).send({ error: 'INVALID_COLONY', message: 'Colony utama tidak mendukung reset kode undangan.' });
+        }
+
+        if (ds && dbReady) {
+            const hubRows = await ds.query('SELECT id, owner_id FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [hubId]);
+            if (!hubRows || !hubRows[0]) {
+                return reply.status(404).send({ error: 'COLONY_NOT_FOUND', message: 'Colony tidak ditemukan.' });
+            }
+            const isOwner = hubRows[0].owner_id === userId;
+            if (!isOwner && hubRows[0].owner_id) {
+                const memRows = await ds.query(
+                    'SELECT role FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1',
+                    [hubId, userId]
+                );
+                const role = memRows?.[0]?.role;
+                if (role !== 'owner' && role !== 'admin') {
+                    return reply.status(403).send({ error: 'FORBIDDEN', message: 'Hanya Pemilik atau Admin colony yang dapat mengatur ulang kode undangan utama.' });
+                }
+            }
+        }
+
+        const newCode = await generateUniqueInviteCode(ds);
+        if (ds && dbReady) {
+            await ds.query('UPDATE anticeil_community_hubs SET invite_code = $1, updated_at = NOW() WHERE id = $2', [newCode, hubId]);
+        }
+        const idx = memoryHubs.findIndex(h => h.id === hubId);
+        if (idx >= 0) memoryHubs[idx].inviteCode = newCode;
+
+        const actorProfile = await getDbUserProfile(ds, userId).catch(() => null);
+        await recordAuditLog(ds, hubId, 'INVITE_PRIMARY_REGENERATED', actorProfile?.name || 'Admin', newCode);
+        if (app.io) app.io.emit('COMMUNITY_HUB_UPDATED', { id: hubId, inviteCode: newCode });
+        return { success: true, inviteCode: newCode };
     };
 
     const getBansHandler = async (req) => {
@@ -4594,29 +5680,28 @@ async function setupCommunityApi(app) {
         const { hubId } = req.params;
         if (ds && dbReady) {
             try {
-                const rows = await ds.query('SELECT * FROM anticeil_community_audit_log WHERE hub_id = $1 ORDER BY created_at DESC LIMIT 100', [hubId]);
-                if (rows && rows.length > 0) {
-                    return rows.map(r => ({
-                        id: r.id,
-                        hubId: r.hub_id,
-                        action: r.action,
-                        actorName: r.actor_name,
-                        targetName: r.target_name || '',
-                        details: r.details ? (typeof r.details === 'string' ? JSON.parse(r.details) : r.details) : {},
-                        createdAt: r.created_at
-                    }));
-                }
+                const hubRows = await ds.query('SELECT tier FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [hubId]);
+                const isRoyalHub = hubRows[0]?.tier === 'royal';
+                const retentionDays = isRoyalHub ? 365 : 90;
+                const rowLimit = isRoyalHub ? 500 : 150;
+                const rows = await ds.query(
+                    `SELECT * FROM anticeil_community_audit_log
+                     WHERE hub_id = $1 AND created_at >= NOW() - ($2 * INTERVAL '1 day')
+                     ORDER BY created_at DESC LIMIT $3`,
+                    [hubId, retentionDays, rowLimit]
+                );
+                return (rows || []).map(r => ({
+                    id: r.id,
+                    hubId: r.hub_id,
+                    action: r.action,
+                    actorName: r.actor_name,
+                    targetName: r.target_name || '',
+                    details: r.details ? (typeof r.details === 'string' ? JSON.parse(r.details) : r.details) : {},
+                    createdAt: r.created_at
+                }));
             } catch (e) {}
         }
-        return memoryAuditLog[hubId] || [{
-            id: `audit_init_${hubId}`,
-            hubId,
-            action: 'HUB_INITIALIZED',
-            actorName: 'Sistem Anticeil',
-            targetName: 'Server Komunitas',
-            details: { info: 'Server diaktifkan dengan modul lengkap' },
-            createdAt: new Date().toISOString()
-        }];
+        return memoryAuditLog[hubId] || [];
     };
 
     const getStatsHandler = async (req) => {
@@ -4879,6 +5964,8 @@ async function setupCommunityApi(app) {
                     email: u.email || '',
                     avatar: avatar,
                     displayNameStyle: widgets.displayNameStyle || 'default',
+                    avatarDecoration: widgets.avatarDecoration || 'none',
+                    nameplate: widgets.nameplate || 'none',
                 };
             }
         } catch (e) {}
@@ -5748,6 +6835,7 @@ async function setupCommunityApi(app) {
                         initials: r.initials || (r.name || 'SV').slice(0, 2).toUpperCase(),
                         description: r.description || '',
                         inviteCode: r.invite_code,
+                        customInviteVanity: r.custom_invite_vanity || null,
                         color: r.color || 'bg-indigo-600',
                         iconUrl: r.icon_url || null,
                         role: 'member'
@@ -6616,9 +7704,9 @@ async function setupCommunityApi(app) {
     function isGifAssetUrl(url) {
         if (!url || typeof url !== 'string') return false;
         const lower = url.trim().toLowerCase();
-        if (lower.startsWith('data:image/gif')) return true;
+        if (lower.startsWith('data:image/gif') || lower.startsWith('data:image/svg+xml')) return true;
         const clean = lower.split('?')[0].split('#')[0];
-        return clean.endsWith('.gif');
+        return clean.endsWith('.gif') || clean.endsWith('.svg');
     }
 
     function sanitizeShopItems(items) {
@@ -6832,7 +7920,33 @@ async function setupCommunityApi(app) {
 
     const topupShopBalanceHandler = async (req, reply) => {
         const userId = getReqUserId(req);
+        if (!userId || userId === 'default-user' || userId === 'anonymous') {
+            return reply.status(401).send({ success: false, message: 'Harap masuk terlebih dahulu.' });
+        }
+        const ds = await getDb();
+        let isAuthorizedAdmin = false;
+        if (ds && dbReady) {
+            try {
+                const rows = await ds.query(
+                    'SELECT u."platformRole", ui.email FROM "user" u LEFT JOIN "user_identity" ui ON u."identityId" = ui.id WHERE u.id = $1 LIMIT 1',
+                    [userId]
+                );
+                const role = String(rows?.[0]?.platformRole || '').toUpperCase();
+                const email = String(rows?.[0]?.email || '').toLowerCase();
+                if (role === 'ADMIN' || email === 'anticeil.official@gmail.com') {
+                    isAuthorizedAdmin = true;
+                }
+            } catch {}
+        }
+        if (!isAuthorizedAdmin) {
+            return reply.status(403).send({
+                success: false,
+                error: 'ADMIN_ONLY',
+                message: 'Dew diperoleh dari Misi atau bonus langganan Pollen/Nectar/Royal.',
+            });
+        }
         const { amount = 500 } = req.body || {};
+        const safeAmount = Math.max(1, Math.min(50000, Math.round(Number(amount) || 0)));
         const balanceKey = `community_shop_balance_${userId}`;
         const stored = await kvGet(balanceKey, { dew: 0, currencyCode: 'IDR' });
         let prevDew = typeof stored.dew === 'number' ? stored.dew : (typeof stored.orbs === 'number' ? stored.orbs : 0);
@@ -6840,7 +7954,7 @@ async function setupCommunityApi(app) {
             const claimed = await kvGet(`community_quests_claimed_${userId}`, []);
             if (!claimed || claimed.length === 0) prevDew = 0;
         }
-        const currentDew = prevDew + Number(amount);
+        const currentDew = prevDew + safeAmount;
         const newBalance = {
             dew: currentDew,
             orbs: currentDew,
@@ -6849,14 +7963,44 @@ async function setupCommunityApi(app) {
         await kvSet(balanceKey, newBalance);
         return reply.send({
             success: true,
-            message: `Berhasil menambahkan +${amount} Dew ke saldo Anda! 💧`,
+            message: `Berhasil menambahkan +${safeAmount} Dew ke saldo Anda! 💧`,
             balance: newBalance
         });
     };
 
+    const hasSettledShopOrder = async (userId, itemId, orderId) => {
+        const expectedPlanId = `shop_${itemId}`;
+        const ds = await getDb();
+        if (ds && dbReady) {
+            try {
+                const rows = await ds.query(
+                    `SELECT id, gateway, payment_type FROM anticeil_billing_transactions
+                     WHERE user_id = $1 AND status = 'settlement' AND (plan_id = $2 OR ($3 <> '' AND id = $3))
+                     LIMIT 1`,
+                    [userId, expectedPlanId, String(orderId || '')]
+                );
+                if (rows && rows[0]) return rows[0];
+            } catch {}
+        }
+        const kvTxs = await kvGet(`billing_transactions_${userId}`, []);
+        if (Array.isArray(kvTxs)) {
+            const matched = kvTxs.find(
+                (t) =>
+                    t &&
+                    t.status === 'settlement' &&
+                    (t.planId === expectedPlanId || (orderId && t.id === orderId))
+            );
+            if (matched) return matched;
+        }
+        return null;
+    };
+
     const purchaseShopItemHandler = async (req, reply) => {
         const userId = getReqUserId(req);
-        const { itemId, currency = 'dew' } = req.body || {};
+        if (!userId || userId === 'default-user' || userId === 'anonymous') {
+            return reply.status(401).send({ success: false, message: 'Harap masuk terlebih dahulu untuk membeli item Shop.' });
+        }
+        const { itemId, currency = 'dew', orderId } = req.body || {};
 
         const storedItems = await kvGet('community_shop_items', INITIAL_SHOP_ITEMS);
         const targetItem =
@@ -6883,9 +8027,34 @@ async function setupCommunityApi(app) {
         }
 
         const invKey = `community_shop_inventory_${userId}`;
-        const inventory = await kvGet(invKey, []);
-        if (inventory.some(i => i.id === itemId)) {
-            return reply.send({ success: true, message: 'Item sudah dimiliki di inventaris Anda.', item: targetItem, alreadyOwned: true });
+        const rawInv = await kvGet(invKey, []);
+        const inventory = Array.isArray(rawInv) ? rawInv : [];
+        const existingOwned = inventory.find(i => i.id === itemId);
+        if (existingOwned) {
+            return reply.send({ success: true, message: 'Item sudah dimiliki di inventaris Anda.', item: existingOwned, alreadyOwned: true });
+        }
+
+        if (normCurrency === 'idr') {
+            const settledTx = await hasSettledShopOrder(userId, targetItem.id, orderId);
+            if (!settledTx) {
+                return reply.status(402).send({
+                    success: false,
+                    error: 'PAYMENT_VERIFICATION_REQUIRED',
+                    message: 'Pembayaran IDR memerlukan transaksi Midtrans atau Mayar yang sudah terverifikasi lunas.',
+                });
+            }
+            const purchasedRecord = {
+                ...targetItem,
+                purchasedAt: new Date().toISOString(),
+                transactionId: settledTx.id || `tx_${Date.now()}`,
+                paymentGateway: settledTx.gateway || 'midtrans',
+            };
+            await kvSet(invKey, [...inventory, purchasedRecord]);
+            return reply.send({
+                success: true,
+                message: `Berhasil membeli ${targetItem.name}! 🎉`,
+                item: purchasedRecord,
+            });
         }
 
         const balanceKey = `community_shop_balance_${userId}`;
@@ -6896,25 +8065,26 @@ async function setupCommunityApi(app) {
             if (!claimed || claimed.length === 0) currentDew = 0;
         }
         const cost = Number(targetItem.priceDew || targetItem.priceOrbs || 0);
+        if (!cost || cost <= 0) {
+            return reply.status(400).send({ success: false, message: 'Harga Dew item tidak valid.' });
+        }
 
-        if ((normCurrency === 'dew' || normCurrency === 'orbs') && currentDew < cost) {
+        if (currentDew < cost) {
             return reply.send({ success: false, message: 'Saldo Dew Anda tidak mencukupi untuk item ini.' });
         }
 
-        const updatedDew = (normCurrency === 'dew' || normCurrency === 'orbs') ? currentDew - cost : currentDew;
+        const updatedDew = currentDew - cost;
         const newBalance = {
             dew: updatedDew,
             orbs: updatedDew,
             currencyCode: stored.currencyCode || 'IDR'
         };
-        if (normCurrency === 'dew' || normCurrency === 'orbs') {
-            await kvSet(balanceKey, newBalance);
-        }
+        await kvSet(balanceKey, newBalance);
 
         const purchasedRecord = {
             ...targetItem,
             purchasedAt: new Date().toISOString(),
-            transactionId: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
+            transactionId: `dew_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
         };
         const updatedInventory = [...inventory, purchasedRecord];
         await kvSet(invKey, updatedInventory);
@@ -6987,9 +8157,9 @@ async function setupCommunityApi(app) {
         } else {
             const rawStored = await kvGet('community_shop_items', INITIAL_SHOP_ITEMS);
             const storedItems = sanitizeShopItems(rawStored);
-            let target = storedItems.find(i => i.id === itemId);
-            if (!target && req.body && req.body.item) {
-                target = req.body.item;
+            let target = storedItems.find(i => i.id === itemId) || BUILTIN_SHOP_CATALOG?.[itemId];
+            if (!target && req.body && req.body.item && typeof req.body.item === 'object') {
+                target = { ...req.body.item, id: itemId };
             }
             if (!target && req.body && req.body.name) {
                 target = {
@@ -7002,6 +8172,9 @@ async function setupCommunityApi(app) {
                     priceIdr: Number(req.body.priceIdr) || 40000,
                     previewIcon: req.body.previewIcon || '✨'
                 };
+            }
+            if (!target && itemId) {
+                target = { id: itemId, name: itemId };
             }
             if (target) {
                 updatedWishlist = [...currentWishlist, target];
@@ -7031,17 +8204,160 @@ async function setupCommunityApi(app) {
 
     const equipShopItemHandler = async (req, reply) => {
         const userId = getReqUserId(req);
+        if (!userId || userId === 'default-user' || userId === 'anonymous') {
+            return reply.status(401).send({ success: false, message: 'Harap masuk terlebih dahulu untuk memasang item.' });
+        }
         const { itemId, slot } = req.body || {};
+        if (!itemId) {
+            return reply.status(400).send({ success: false, message: 'itemId wajib diisi.' });
+        }
 
-        const profileKey = `community_user_profile_${userId}`;
-        const currentProfile = await kvGet(profileKey, {});
-        const updatedProfile = {
-            ...currentProfile,
-            [slot]: itemId,
-            updatedAt: new Date().toISOString()
-        };
-        await kvSet(profileKey, updatedProfile);
-        return reply.send({ success: true, slot, itemId, profile: updatedProfile });
+        const invRaw = await kvGet(`community_shop_inventory_${userId}`, []);
+        const inventory = Array.isArray(invRaw) ? invRaw : [];
+        const ownedRecord = inventory.find((i) => i && i.id === itemId) || null;
+        const storedItems = await kvGet('community_shop_items', INITIAL_SHOP_ITEMS);
+        const catalogRecord =
+            (Array.isArray(storedItems) ? storedItems : []).find((i) => i && i.id === itemId) ||
+            BUILTIN_SHOP_CATALOG[String(itemId)] ||
+            null;
+        const resolvedItem = ownedRecord || catalogRecord;
+
+        const isResetNone = itemId === 'none' || itemId === 'default';
+        const isFreeCatalogItem =
+            resolvedItem &&
+            Number(resolvedItem.priceIdr || 0) === 0 &&
+            Number(resolvedItem.priceDew || resolvedItem.priceOrbs || 0) === 0;
+
+        let hasNectarPerk = false;
+        const ds = await getDb();
+        if (!ownedRecord && !isResetNone && resolvedItem && (resolvedItem.badge === 'Nectar' || resolvedItem.collection === 'Nectar Exclusive')) {
+            try {
+                const subRows = await dbQuery(
+                    `SELECT plan_id, status, renews_at FROM anticeil_user_subscriptions WHERE user_id = $1 LIMIT 1`,
+                    [userId]
+                );
+                const row = subRows?.[0];
+                const active =
+                    row &&
+                    (row.status === 'active' ||
+                        (row.status === 'canceled' && row.renews_at && new Date(row.renews_at).getTime() > Date.now()));
+                if (active && (row.plan_id === 'nectar_boost' || row.plan_id === 'royal_enterprise')) {
+                    hasNectarPerk = true;
+                }
+            } catch {}
+        }
+
+        if (!isResetNone && !ownedRecord && !isFreeCatalogItem && !hasNectarPerk) {
+            return reply.status(403).send({
+                success: false,
+                error: 'ITEM_NOT_OWNED',
+                message: 'Anda belum memiliki item ini. Silakan beli di Shop terlebih dahulu.',
+            });
+        }
+
+        const cat = String(resolvedItem?.category || slot || '').toLowerCase();
+        const mediaUrl =
+            resolvedItem?.gifUrl ||
+            resolvedItem?.bannerUrl ||
+            resolvedItem?.previewIcon ||
+            null;
+        const isMediaUrl = Boolean(
+            mediaUrl &&
+            typeof mediaUrl === 'string' &&
+            (mediaUrl.startsWith('http://') ||
+                mediaUrl.startsWith('https://') ||
+                mediaUrl.startsWith('/') ||
+                mediaUrl.startsWith('data:image'))
+        );
+
+        let existingWidgets = {};
+        if (ds && dbReady) {
+            try {
+                const exRows = await ds.query('SELECT widgets FROM anticeil_user_profiles WHERE user_id = $1 LIMIT 1', [userId]);
+                if (exRows?.[0]?.widgets) {
+                    existingWidgets = typeof exRows[0].widgets === 'string' ? JSON.parse(exRows[0].widgets) : exRows[0].widgets;
+                }
+            } catch {}
+        }
+        const customUrls = { ...(existingWidgets.customCosmeticUrls || {}) };
+        const patch = { widgets: { ...existingWidgets, customCosmeticUrls: customUrls } };
+        let resolvedSlot = slot || 'avatarDecoration';
+
+        if (cat === 'avatar_decoration' || slot === 'avatarDecoration') {
+            resolvedSlot = 'avatarDecoration';
+            patch.avatarDecoration = itemId;
+            if (isMediaUrl && mediaUrl) customUrls.avatarDecoration = mediaUrl;
+            else if (isResetNone) delete customUrls.avatarDecoration;
+        } else if (cat === 'nameplate' || slot === 'nameplate') {
+            resolvedSlot = 'nameplate';
+            patch.nameplate = itemId;
+            if (isMediaUrl && mediaUrl) customUrls.nameplate = mediaUrl;
+            else if (isResetNone) delete customUrls.nameplate;
+        } else if (cat === 'profile_effect' || slot === 'profileEffect') {
+            resolvedSlot = 'profileEffect';
+            patch.profileEffect = itemId;
+            if (isMediaUrl && mediaUrl) customUrls.profileEffect = mediaUrl;
+            else if (isResetNone) delete customUrls.profileEffect;
+        } else if (cat === 'profile_frame' || slot === 'profileFrame') {
+            resolvedSlot = 'profileFrame';
+            patch.profileFrame = itemId;
+            if (isMediaUrl && mediaUrl) customUrls.profileFrame = mediaUrl;
+            else if (isResetNone) delete customUrls.profileFrame;
+        } else if (cat === 'profile_banner' || slot === 'bannerUrl') {
+            resolvedSlot = 'bannerUrl';
+            if (isMediaUrl && mediaUrl) {
+                patch.bannerUrl = mediaUrl;
+                patch.widgets.equippedBannerId = itemId;
+            } else if (isResetNone) {
+                patch.bannerUrl = null;
+                delete patch.widgets.equippedBannerId;
+            }
+        } else if (cat === 'animated_avatar' || slot === 'avatarUrl') {
+            resolvedSlot = 'avatarUrl';
+            if (isMediaUrl && mediaUrl) {
+                patch.avatarUrl = mediaUrl;
+                patch.widgets.equippedAvatarId = itemId;
+            } else if (isResetNone) {
+                patch.avatarUrl = null;
+                delete patch.widgets.equippedAvatarId;
+            }
+        } else if (cat === 'bundle' || slot === 'bundle') {
+            resolvedSlot = 'bundle';
+            const bundleItems = Array.isArray(resolvedItem?.bundleItems) ? resolvedItem.bundleItems : [];
+            if (bundleItems.length > 0) {
+                for (const piece of bundleItems) {
+                    const pCat = String(piece?.category || '').toLowerCase();
+                    const pMedia = piece?.gifUrl || piece?.bannerUrl || piece?.previewIcon;
+                    if (pCat === 'avatar_decoration' && piece?.id) {
+                        patch.avatarDecoration = piece.id;
+                        if (pMedia) customUrls.avatarDecoration = pMedia;
+                    } else if (pCat === 'nameplate' && piece?.id) {
+                        patch.nameplate = piece.id;
+                        if (pMedia) customUrls.nameplate = pMedia;
+                    } else if (pCat === 'profile_effect' && piece?.id) {
+                        patch.profileEffect = piece.id;
+                        if (pMedia) customUrls.profileEffect = pMedia;
+                    } else if (pCat === 'profile_frame' && piece?.id) {
+                        patch.profileFrame = piece.id;
+                        if (pMedia) customUrls.profileFrame = pMedia;
+                    } else if (pCat === 'profile_banner' && pMedia) {
+                        patch.bannerUrl = pMedia;
+                    } else if (pCat === 'animated_avatar' && pMedia) {
+                        patch.avatarUrl = pMedia;
+                    }
+                }
+            } else if (isMediaUrl && mediaUrl) {
+                patch.avatarDecoration = itemId;
+                customUrls.avatarDecoration = mediaUrl;
+                patch.profileEffect = itemId;
+                customUrls.profileEffect = mediaUrl;
+            }
+        } else {
+            patch.theme = itemId;
+        }
+
+        const updatedProfile = await persistUserProfileToDbAndKv(ds, userId, patch);
+        return reply.send({ success: true, slot: resolvedSlot, itemId, profile: updatedProfile });
     };
 
     // --- COLONY CATEGORIES HANDLERS ---
@@ -7120,6 +8436,8 @@ async function setupCommunityApi(app) {
         'chess': '/images/apps/anticeil-chess-banner.svg',
         'whiteboard': '/images/apps/jamspace-whiteboard-banner.svg',
         'screenshare': '/images/apps/share-screen-banner.svg',
+        'atlas-interview': '/images/apps/atlas-interview-banner.svg',
+        'atlas-live-dub': '/images/apps/atlas-live-dub-banner.svg',
     };
     const normalizeActivityCatalogItem = (item, count) => {
         if (!item) return item;
@@ -7205,23 +8523,13 @@ async function setupCommunityApi(app) {
 
     // --- COLONY SSO AUTO-JOIN HANDLER ---
     const ssoAutoJoinHandler = async (req, reply) => {
-        const { email } = req.body || {};
+        const { email, user } = req.body || {};
+        const reqUserId = getReqUserId(req);
+        const userId = (reqUserId && reqUserId !== 'default-user' ? reqUserId : user?.id) || null;
         if (!email || !String(email).includes('@')) {
             return reply.send({ success: false, joinedColonies: [] });
         }
-        const domain = String(email).split('@')[1]?.toLowerCase().trim();
-        if (!domain) return reply.send({ success: false, joinedColonies: [] });
-        const colonies = await kvGet('community_colonies', []);
-        const joinedColonies = [];
-        for (const colony of (Array.isArray(colonies) ? colonies : [])) {
-            const ssoActive = colony.ssoEnabled !== false;
-            const allowedDomains = Array.isArray(colony.allowedEmailDomains)
-                ? colony.allowedEmailDomains.map(d => String(d).toLowerCase().trim().replace(/^@/, ''))
-                : [];
-            if (ssoActive && allowedDomains.includes(domain)) {
-                joinedColonies.push(colony);
-            }
-        }
+        const joinedColonies = await runEnterpriseDomainCapture(userId, String(email));
         return reply.send({ success: true, joinedColonies });
     };
 
@@ -7620,12 +8928,15 @@ async function setupCommunityApi(app) {
         // Hub Stickers, Emojis, & Sounds
         app.get(`${prefix}/hubs/:hubId/stickers`, getHubStickersHandler);
         app.post(`${prefix}/hubs/:hubId/stickers`, createHubStickerHandler);
+        app.put(`${prefix}/hubs/:hubId/stickers/:stickerId`, updateHubStickerHandler);
         app.delete(`${prefix}/hubs/:hubId/stickers/:stickerId`, deleteHubStickerHandler);
         app.get(`${prefix}/hubs/:hubId/emojis`, getHubEmojisHandler);
         app.post(`${prefix}/hubs/:hubId/emojis`, createHubEmojiHandler);
+        app.put(`${prefix}/hubs/:hubId/emojis/:emojiId`, updateHubEmojiHandler);
         app.delete(`${prefix}/hubs/:hubId/emojis/:emojiId`, deleteHubEmojiHandler);
         app.get(`${prefix}/hubs/:hubId/sounds`, getHubSoundsHandler);
         app.post(`${prefix}/hubs/:hubId/sounds`, createHubSoundHandler);
+        app.put(`${prefix}/hubs/:hubId/sounds/:soundId`, updateHubSoundHandler);
         app.delete(`${prefix}/hubs/:hubId/sounds/:soundId`, deleteHubSoundHandler);
         app.post(`${prefix}/hubs/:hubId/sounds/:soundId/play`, playHubSoundHandler);
         app.post(`${prefix}/hubs/:hubId/soundboard/play`, playHubSoundHandler);
@@ -7641,6 +8952,7 @@ async function setupCommunityApi(app) {
         app.delete(`${prefix}/hubs/:id`, deleteHubHandler);
         app.post(`${prefix}/hubs/:id/leave`, leaveHubHandler);
         app.post(`${prefix}/hubs/:id/boost`, boostHubHandler);
+        app.get(`${prefix}/hubs/:id/boosts/status`, getHubBoostStatusHandler);
 
         // Hub Members, Roles, Invites, Bans, Audit Log, Stats
         app.put(`${prefix}/hubs/:hubId/members/:userId/role`, updateMemberRoleHandler);
@@ -7649,8 +8961,10 @@ async function setupCommunityApi(app) {
         app.post(`${prefix}/hubs/:hubId/roles`, createRoleHandler);
         app.put(`${prefix}/hubs/:hubId/roles/:roleId`, updateRoleHandler);
         app.delete(`${prefix}/hubs/:hubId/roles/:roleId`, deleteRoleHandler);
+        app.get(`${prefix}/invites/:code`, resolveInviteHandler);
         app.get(`${prefix}/hubs/:hubId/invites`, getInvitesHandler);
         app.post(`${prefix}/hubs/:hubId/invites`, createInviteHandler);
+        app.post(`${prefix}/hubs/:hubId/invites/primary/regenerate`, regeneratePrimaryInviteHandler);
         app.delete(`${prefix}/hubs/:hubId/invites/:inviteId`, deleteInviteHandler);
         app.get(`${prefix}/hubs/:hubId/bans`, getBansHandler);
         app.post(`${prefix}/hubs/:hubId/bans`, createBanHandler);
@@ -7694,14 +9008,18 @@ async function setupCommunityApi(app) {
         app.delete(`${prefix}/colonies/:id`, deleteHubHandler);
         app.post(`${prefix}/colonies/:id/leave`, leaveHubHandler);
         app.post(`${prefix}/colonies/:id/boost`, boostHubHandler);
+        app.get(`${prefix}/colonies/:id/boosts/status`, getHubBoostStatusHandler);
         app.get(`${prefix}/colonies/:hubId/stickers`, getHubStickersHandler);
         app.post(`${prefix}/colonies/:hubId/stickers`, createHubStickerHandler);
+        app.put(`${prefix}/colonies/:hubId/stickers/:stickerId`, updateHubStickerHandler);
         app.delete(`${prefix}/colonies/:hubId/stickers/:stickerId`, deleteHubStickerHandler);
         app.get(`${prefix}/colonies/:hubId/emojis`, getHubEmojisHandler);
         app.post(`${prefix}/colonies/:hubId/emojis`, createHubEmojiHandler);
+        app.put(`${prefix}/colonies/:hubId/emojis/:emojiId`, updateHubEmojiHandler);
         app.delete(`${prefix}/colonies/:hubId/emojis/:emojiId`, deleteHubEmojiHandler);
         app.get(`${prefix}/colonies/:hubId/sounds`, getHubSoundsHandler);
         app.post(`${prefix}/colonies/:hubId/sounds`, createHubSoundHandler);
+        app.put(`${prefix}/colonies/:hubId/sounds/:soundId`, updateHubSoundHandler);
         app.delete(`${prefix}/colonies/:hubId/sounds/:soundId`, deleteHubSoundHandler);
         app.post(`${prefix}/colonies/:hubId/sounds/:soundId/play`, playHubSoundHandler);
         app.post(`${prefix}/colonies/:hubId/soundboard/play`, playHubSoundHandler);
@@ -7713,6 +9031,7 @@ async function setupCommunityApi(app) {
         app.delete(`${prefix}/colonies/:hubId/roles/:roleId`, deleteRoleHandler);
         app.get(`${prefix}/colonies/:hubId/invites`, getInvitesHandler);
         app.post(`${prefix}/colonies/:hubId/invites`, createInviteHandler);
+        app.post(`${prefix}/colonies/:hubId/invites/primary/regenerate`, regeneratePrimaryInviteHandler);
         app.delete(`${prefix}/colonies/:hubId/invites/:inviteId`, deleteInviteHandler);
         app.get(`${prefix}/colonies/:hubId/bans`, getBansHandler);
         app.post(`${prefix}/colonies/:hubId/bans`, createBanHandler);
@@ -7867,78 +9186,257 @@ async function setupCommunityApi(app) {
         app.get(`${prefix}/quests/claimed`, getClaimedQuestsHandler);
     }
 
-    // --- USER SESSIONS & 2FA HANDLERS ---
+    // --- USER SESSIONS & RFC 6238 TOTP 2FA HANDLERS ---
+    const decodeBase32Secret = (base32) => {
+        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+        const cleaned = String(base32 || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+        let bits = '';
+        for (const ch of cleaned) {
+            const val = alphabet.indexOf(ch);
+            if (val >= 0) bits += val.toString(2).padStart(5, '0');
+        }
+        const bytes = [];
+        for (let i = 0; i + 8 <= bits.length; i += 8) {
+            bytes.push(parseInt(bits.slice(i, i + 8), 2));
+        }
+        return Buffer.from(bytes);
+    };
+
+    const generateBase32Secret = (length = 16) => {
+        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+        const rnd = crypto.randomBytes(length);
+        let secret = '';
+        for (let i = 0; i < length; i++) {
+            secret += alphabet[rnd[i] % alphabet.length];
+        }
+        return secret;
+    };
+
+    const verifyTotpCode = (secret, rawCode, windowSteps = 1) => {
+        const code = String(rawCode || '').replace(/\s+/g, '');
+        if (!/^\d{6}$/.test(code) || !secret) return false;
+        const key = decodeBase32Secret(secret);
+        if (key.length < 4) return false;
+        const step = Math.floor(Date.now() / 30_000);
+        for (let offset = -windowSteps; offset <= windowSteps; offset++) {
+            const counter = Buffer.alloc(8);
+            counter.writeBigUInt64BE(BigInt(step + offset));
+            const digest = crypto.createHmac('sha1', key).update(counter).digest();
+            const dynOffset = digest[digest.length - 1] & 0x0f;
+            const binCode =
+                ((digest[dynOffset] & 0x7f) << 24) |
+                ((digest[dynOffset + 1] & 0xff) << 16) |
+                ((digest[dynOffset + 2] & 0xff) << 8) |
+                (digest[dynOffset + 3] & 0xff);
+            const expected = String(binCode % 1_000_000).padStart(6, '0');
+            if (crypto.timingSafeEqual(Buffer.from(code), Buffer.from(expected))) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    const generateSecureBackupCodes = (count = 8) => {
+        const charset = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        return Array.from({ length: count }, () => {
+            const bytes = crypto.randomBytes(8);
+            let a = '';
+            let b = '';
+            for (let i = 0; i < 4; i++) a += charset[bytes[i] % charset.length];
+            for (let i = 4; i < 8; i++) b += charset[bytes[i] % charset.length];
+            return `${a}-${b}`;
+        });
+    };
+
+    const parseClientSessionMeta = (req) => {
+        const ua = String(req.headers?.['user-agent'] || '');
+        const os = /Windows/i.test(ua)
+            ? 'Windows'
+            : /Macintosh|Mac OS/i.test(ua)
+            ? 'macOS'
+            : /iPhone|iPad/i.test(ua)
+            ? 'iOS'
+            : /Android/i.test(ua)
+            ? 'Android'
+            : /Linux/i.test(ua)
+            ? 'Linux'
+            : 'Web Client';
+        const browser = /Edg\//i.test(ua)
+            ? 'Microsoft Edge'
+            : /Firefox\//i.test(ua)
+            ? 'Firefox'
+            : /Safari\//i.test(ua) && !/Chrome\//i.test(ua)
+            ? 'Safari'
+            : /Chrome\//i.test(ua)
+            ? 'Chrome'
+            : 'Anticeil Client';
+        const forwarded = String(req.headers?.['x-forwarded-for'] || '').split(',')[0].trim();
+        const ipAddress = forwarded || req.ip || '127.0.0.1';
+        return {
+            deviceName: `${browser} on ${os}`,
+            deviceType: /iPhone|iPad|Android|Mobile/i.test(ua) ? 'mobile' : 'desktop',
+            platform: os.toLowerCase().includes('win') ? 'windows' : os.toLowerCase().includes('mac') ? 'macos' : os.toLowerCase().includes('ios') ? 'ios' : os.toLowerCase().includes('android') ? 'android' : os.toLowerCase().includes('linux') ? 'linux' : 'browser',
+            browser,
+            os,
+            ipAddress,
+        };
+    };
+
     const getUserSessionsHandler = async (req, reply) => {
-        const userId = req.principal?.id || (req.user && req.user.id) || 'me';
-        const sessions = await kvGet(`user_sessions_${userId}`, [
-            {
-                id: 'sess_current',
-                deviceName: 'Web Browser (Current)',
-                deviceType: 'desktop',
-                platform: 'web',
-                browser: (req.headers && req.headers['user-agent']) ? String(req.headers['user-agent']).slice(0, 40) : 'Browser',
-                os: 'Active Session',
-                ipAddress: req.ip || '127.0.0.1',
-                location: 'Indonesia',
-                lastActive: 'Aktif Sekarang',
-                isCurrent: true,
-                createdAt: new Date().toISOString(),
-            },
-        ]);
-        return reply.send(sessions);
+        const userId = getReqUserId(req);
+        if (!userId || userId === 'default-user' || userId === 'me') {
+            return reply.status(401).send({ message: 'Unauthorized' });
+        }
+        const key = `user_sessions_${userId}`;
+        const existing = await kvGet(key, []);
+        const list = Array.isArray(existing) ? [...existing] : [];
+        const meta = parseClientSessionMeta(req);
+        const nowIso = new Date().toISOString();
+        const currentIdx = list.findIndex((s) => s && s.isCurrent);
+        const currentEntry = {
+            id: currentIdx >= 0 ? list[currentIdx].id : `sess_${crypto.randomBytes(6).toString('hex')}`,
+            ...meta,
+            location: meta.ipAddress === '127.0.0.1' || meta.ipAddress === '::1' ? 'Local Network' : `IP ${meta.ipAddress}`,
+            lastActive: 'Aktif Sekarang',
+            isCurrent: true,
+            createdAt: currentIdx >= 0 ? list[currentIdx].createdAt : nowIso,
+            updatedAt: nowIso,
+        };
+        const updated = [currentEntry, ...list.filter((_, idx) => idx !== currentIdx).map((s) => ({ ...s, isCurrent: false }))];
+        await kvSet(key, updated);
+        return reply.send(updated);
     };
     const deleteUserSessionHandler = async (req, reply) => {
-        const userId = req.principal?.id || (req.user && req.user.id) || 'me';
+        const userId = getReqUserId(req);
+        if (!userId || userId === 'default-user' || userId === 'me') {
+            return reply.status(401).send({ message: 'Unauthorized' });
+        }
         const { id } = req.params || {};
         const key = `user_sessions_${userId}`;
         const current = await kvGet(key, []);
-        await kvSet(key, current.filter(s => s.id !== id));
+        const filtered = (Array.isArray(current) ? current : []).filter(s => s && s.id !== id);
+        await kvSet(key, filtered);
         return reply.send({ success: true });
     };
     const revokeOtherSessionsHandler = async (req, reply) => {
-        const userId = req.principal?.id || (req.user && req.user.id) || 'me';
+        const userId = getReqUserId(req);
+        if (!userId || userId === 'default-user' || userId === 'me') {
+            return reply.status(401).send({ message: 'Unauthorized' });
+        }
         const key = `user_sessions_${userId}`;
         const current = await kvGet(key, []);
-        await kvSet(key, current.filter(s => s.isCurrent));
+        await kvSet(key, (Array.isArray(current) ? current : []).filter(s => s && s.isCurrent));
         return reply.send({ success: true });
     };
     const getTwoFactorStatusHandler = async (req, reply) => {
-        const userId = req.principal?.id || (req.user && req.user.id) || 'me';
-        const status = await kvGet(`user_2fa_status_${userId}`, {
-            isEnabled: false,
-            enabledAt: null,
-            hasBackupCodes: false,
-            backupCodesRemaining: 0,
+        const userId = getReqUserId(req);
+        if (!userId || userId === 'default-user' || userId === 'me') {
+            return reply.send({ isEnabled: false, enabledAt: null, hasBackupCodes: false, backupCodesRemaining: 0 });
+        }
+        const raw = await kvGet(`user_2fa_status_${userId}`, null);
+        return reply.send({
+            isEnabled: Boolean(raw?.isEnabled),
+            enabledAt: raw?.enabledAt || null,
+            hasBackupCodes: Array.isArray(raw?.backupCodes) ? raw.backupCodes.length > 0 : Boolean(raw?.hasBackupCodes),
+            backupCodesRemaining: Array.isArray(raw?.backupCodes) ? raw.backupCodes.length : Number(raw?.backupCodesRemaining || 0),
         });
-        return reply.send(status);
+    };
+    const setupTwoFactorHandler = async (req, reply) => {
+        const userId = getReqUserId(req);
+        if (!userId || userId === 'default-user' || userId === 'me') {
+            return reply.status(401).send({ message: 'Silakan login terlebih dahulu untuk mengatur 2FA.' });
+        }
+        const body = req.body || {};
+        const email = String(body.email || req.principal?.email || 'user@anticeil.com').trim().replace(/\s+/g, '');
+        const secret = generateBase32Secret(16);
+        const existing = await kvGet(`user_2fa_status_${userId}`, {});
+        await kvSet(`user_2fa_status_${userId}`, {
+            ...(existing && typeof existing === 'object' ? existing : {}),
+            pendingSecret: secret,
+            pendingCreatedAt: new Date().toISOString(),
+        });
+        const otpauthUrl = `otpauth://totp/Anticeil:${encodeURIComponent(email)}?secret=${secret}&issuer=Anticeil&algorithm=SHA1&digits=6&period=30`;
+        return reply.send({ secret, otpauthUrl });
     };
     const enableTwoFactorHandler = async (req, reply) => {
-        const userId = req.principal?.id || (req.user && req.user.id) || 'me';
+        const userId = getReqUserId(req);
+        if (!userId || userId === 'default-user' || userId === 'me') {
+            return reply.status(401).send({ message: 'Unauthorized' });
+        }
+        const body = req.body || {};
+        const existing = await kvGet(`user_2fa_status_${userId}`, {});
+        const secret = String(body.secret || existing?.pendingSecret || '').trim().toUpperCase();
+        const code = String(body.code || '').replace(/\s+/g, '');
+        if (!secret) {
+            return reply.status(400).send({ error: 'TOTP_SECRET_MISSING', message: 'Sesi setup 2FA tidak ditemukan. Ulangi setup 2FA.' });
+        }
+        if (!verifyTotpCode(secret, code, 1)) {
+            return reply.status(400).send({ error: 'INVALID_TOTP_CODE', message: 'Kode TOTP 6 digit tidak valid atau sudah kedaluwarsa.' });
+        }
+        const backupCodes = generateSecureBackupCodes(8);
         const state = {
             isEnabled: true,
+            secret,
             enabledAt: new Date().toISOString(),
             hasBackupCodes: true,
-            backupCodesRemaining: 10,
+            backupCodesRemaining: backupCodes.length,
+            backupCodes,
         };
         await kvSet(`user_2fa_status_${userId}`, state);
-        return reply.send({ success: true, ...state });
+        return reply.send({
+            success: true,
+            isEnabled: true,
+            enabledAt: state.enabledAt,
+            hasBackupCodes: true,
+            backupCodesRemaining: backupCodes.length,
+            backupCodes,
+        });
     };
     const disableTwoFactorHandler = async (req, reply) => {
-        const userId = req.principal?.id || (req.user && req.user.id) || 'me';
+        const userId = getReqUserId(req);
+        if (!userId || userId === 'default-user' || userId === 'me') {
+            return reply.status(401).send({ message: 'Unauthorized' });
+        }
         const state = {
             isEnabled: false,
             enabledAt: null,
             hasBackupCodes: false,
             backupCodesRemaining: 0,
+            backupCodes: [],
         };
         await kvSet(`user_2fa_status_${userId}`, state);
-        return reply.send({ success: true, ...state });
+        return reply.send({ success: true, isEnabled: false, enabledAt: null, hasBackupCodes: false, backupCodesRemaining: 0 });
     };
-    const regenerateBackupCodesHandler = async (_req, reply) => {
-        const backupCodes = Array.from({ length: 10 }, () =>
-            Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase()
-        );
-        return reply.send({ success: true, backupCodes });
+    const getBackupCodesHandler = async (req, reply) => {
+        const userId = getReqUserId(req);
+        if (!userId || userId === 'default-user' || userId === 'me') {
+            return reply.status(401).send({ message: 'Unauthorized' });
+        }
+        const existing = await kvGet(`user_2fa_status_${userId}`, null);
+        if (!existing?.isEnabled) {
+            return reply.status(400).send({ error: 'TWO_FACTOR_NOT_ENABLED', message: '2FA belum aktif pada akun ini.' });
+        }
+        return reply.send({ backupCodes: Array.isArray(existing.backupCodes) ? existing.backupCodes : [] });
+    };
+    const regenerateBackupCodesHandler = async (req, reply) => {
+        const userId = getReqUserId(req);
+        if (!userId || userId === 'default-user' || userId === 'me') {
+            return reply.status(401).send({ message: 'Unauthorized' });
+        }
+        const existing = await kvGet(`user_2fa_status_${userId}`, null);
+        if (!existing?.isEnabled) {
+            return reply.status(400).send({ error: 'TWO_FACTOR_NOT_ENABLED', message: 'Aktifkan 2FA terlebih dahulu sebelum membuat kode cadangan.' });
+        }
+        const backupCodes = generateSecureBackupCodes(8);
+        const nextState = {
+            ...existing,
+            hasBackupCodes: true,
+            backupCodesRemaining: backupCodes.length,
+            backupCodesUpdatedAt: new Date().toISOString(),
+            backupCodes,
+        };
+        await kvSet(`user_2fa_status_${userId}`, nextState);
+        return reply.send({ success: true, backupCodes, backupCodesRemaining: backupCodes.length });
     };
 
     async function loadUserConnectors(userId) {
@@ -8144,119 +9642,92 @@ async function setupCommunityApi(app) {
         app.delete(`${dp}/v1/users/me/sessions/:id`, deleteUserSessionHandler);
         app.post(`${dp}/v1/users/me/sessions/revoke-others`, revokeOtherSessionsHandler);
         app.get(`${dp}/v1/users/me/2fa/status`, getTwoFactorStatusHandler);
+        app.post(`${dp}/v1/users/me/2fa/setup`, setupTwoFactorHandler);
         app.post(`${dp}/v1/users/me/2fa/enable`, enableTwoFactorHandler);
         app.post(`${dp}/v1/users/me/2fa/disable`, disableTwoFactorHandler);
+        app.get(`${dp}/v1/users/me/2fa/backup-codes`, getBackupCodesHandler);
         app.post(`${dp}/v1/users/me/2fa/backup-codes/regenerate`, regenerateBackupCodesHandler);
     }
 
     // --- USER PROFILE (Discord-style Edit Profile Customization) ---
-    const getUserProfileHandler = async (req, reply) => {
-        const ds = await getDb();
-        const authUserId = getReqUserId(req);
-        const requestedId = req.params?.userId;
-        const targetUserId = (requestedId && requestedId !== 'me') ? requestedId : authUserId;
-        if (ds && targetUserId) {
-            try {
-                let userAvatar = null;
-                const uProfile = await getDbUserProfile(ds, targetUserId);
-                if (uProfile && uProfile.avatar && !uProfile.avatar.includes('logo.')) {
-                    userAvatar = uProfile.avatar;
-                }
-                const rows = await ds.query('SELECT * FROM anticeil_user_profiles WHERE user_id = $1 LIMIT 1', [targetUserId]);
-                if (rows && rows.length > 0) {
-                    const r = rows[0];
-                    let widgets = typeof r.widgets === 'string' ? JSON.parse(r.widgets) : (r.widgets || {});
-                    if (widgets && typeof widgets === 'object') {
-                        // Purge any legacy dummy game data
-                        if (widgets.favoriteGame && (widgets.favoriteGame.title === 'Neverness to Everness' || widgets.favoriteGame.title === 'Valorant')) {
-                            delete widgets.favoriteGame;
-                        }
-                        if (Array.isArray(widgets.gamesILike)) {
-                            widgets.gamesILike = widgets.gamesILike.filter(g => g !== 'Minecraft' && g !== 'Valorant' && g !== 'Neverness to Everness');
-                        }
-                        if (widgets.activity && typeof widgets.activity.title === 'string' && widgets.activity.title.toLowerCase().includes('neverness')) {
-                            delete widgets.activity;
-                        }
-                        if (Array.isArray(widgets.wishlist)) {
-                            widgets.wishlist = widgets.wishlist.filter(w => !String(w.title || '').toLowerCase().includes('neverness'));
-                        }
-                    }
-                    const rawProfileAvatar = r.avatar_url;
-                    const finalAvatar = (rawProfileAvatar && !rawProfileAvatar.includes('logo.')) ? rawProfileAvatar : userAvatar;
-                    return reply.send({
-                        bio: r.bio !== null && r.bio !== undefined ? r.bio : '',
-                        pronouns: r.pronouns !== null && r.pronouns !== undefined ? r.pronouns : '',
-                        bannerColor: r.banner_color || '#5c4d44',
-                        bannerUrl: r.banner_url || null,
-                        avatarUrl: finalAvatar,
-                        statusThought: r.status_thought !== null && r.status_thought !== undefined ? r.status_thought : '',
-                        widgets: widgets,
-                        nameplate: widgets.nameplate || 'none',
-                        profileFrame: widgets.profileFrame || 'none',
-                        profileEffect: widgets.profileEffect || 'none',
-                        theme: widgets.profileTheme || widgets.theme || 'teal',
-                        displayNameStyle: widgets.displayNameStyle || 'default',
-                        createdAt: r.created_at || null
-                    });
-                }
-                if (userAvatar) {
-                    return reply.send({
-                        bio: '',
-                        pronouns: '',
-                        bannerColor: '#5c4d44',
-                        bannerUrl: null,
-                        avatarUrl: userAvatar,
-                        statusThought: '',
-                        widgets: { showActivity: true, showConnections: true },
-                        nameplate: 'none',
-                        profileFrame: 'none',
-                        profileEffect: 'none',
-                        theme: 'teal',
-                        displayNameStyle: 'default'
-                    });
-                }
-            } catch (e) {}
-        }
-        return reply.send({
-            bio: '',
-            pronouns: '',
-            bannerColor: '#5c4d44',
-            bannerUrl: null,
-            avatarUrl: null,
-            statusThought: '',
-            widgets: { showActivity: true, showConnections: true },
-            nameplate: 'none',
-            profileFrame: 'none',
-            profileEffect: 'none',
-            theme: 'teal',
-            displayNameStyle: 'default'
-        });
+    const buildNormalizedProfilePayload = (r, widgets, fallbackAvatar) => {
+        const rawProfileAvatar = r?.avatar_url;
+        const finalAvatar = (rawProfileAvatar && !String(rawProfileAvatar).includes('logo.'))
+            ? rawProfileAvatar
+            : fallbackAvatar || null;
+        return {
+            bio: r?.bio !== null && r?.bio !== undefined ? r.bio : '',
+            pronouns: r?.pronouns !== null && r?.pronouns !== undefined ? r.pronouns : '',
+            bannerColor: r?.banner_color || '#5c4d44',
+            bannerUrl: r?.banner_url || null,
+            avatarUrl: finalAvatar,
+            avatarDecoration: widgets?.avatarDecoration || 'none',
+            statusThought: r?.status_thought !== null && r?.status_thought !== undefined ? r.status_thought : '',
+            phoneNumber: widgets?.phoneNumber || '',
+            widgets: widgets || {},
+            nameplate: widgets?.nameplate || 'none',
+            profileFrame: widgets?.profileFrame || 'none',
+            profileEffect: widgets?.profileEffect || 'none',
+            theme: widgets?.profileTheme || widgets?.theme || 'teal',
+            displayNameStyle: widgets?.displayNameStyle || 'default',
+            createdAt: r?.created_at || null,
+        };
     };
 
-    const updateUserProfileHandler = async (req, reply) => {
-        const ds = await getDb();
-        const currentUserId = getReqUserId(req) || req.principal?.id || (req.user && req.user.id) || 'me';
-        const { bio, pronouns, bannerColor, bannerUrl, avatarUrl, statusThought, widgets, nameplate, profileFrame, profileEffect, theme, displayNameStyle } = req.body || {};
-        
+    const persistUserProfileToDbAndKv = async (ds, currentUserId, fields) => {
+        const {
+            bio, pronouns, bannerColor, bannerUrl, avatarUrl, statusThought,
+            phoneNumber, widgets, nameplate, profileFrame, profileEffect,
+            avatarDecoration, theme, displayNameStyle,
+        } = fields || {};
+
         const bannerProvided = bannerUrl !== undefined;
         const avatarProvided = avatarUrl !== undefined;
         const bioProvided = bio !== undefined;
         const pronounsProvided = pronouns !== undefined;
         const bannerColorProvided = bannerColor !== undefined;
         const statusThoughtProvided = statusThought !== undefined;
-        const widgetsProvided = widgets !== undefined;
+        const phoneProvided = phoneNumber !== undefined;
+        const styleProvided = Boolean(
+            nameplate !== undefined ||
+            profileFrame !== undefined ||
+            profileEffect !== undefined ||
+            avatarDecoration !== undefined ||
+            theme !== undefined ||
+            displayNameStyle !== undefined
+        );
 
-        const mergedWidgets = typeof widgets === 'object' && widgets !== null ? { ...widgets } : {};
-        if (nameplate) mergedWidgets.nameplate = nameplate;
-        if (profileFrame) mergedWidgets.profileFrame = profileFrame;
-        if (profileEffect) mergedWidgets.profileEffect = profileEffect;
-        if (theme) mergedWidgets.profileTheme = theme;
-        if (displayNameStyle) mergedWidgets.displayNameStyle = displayNameStyle;
+        let existingWidgets = {};
+        if (ds && (widgets === undefined || phoneProvided || styleProvided)) {
+            try {
+                const exRows = await ds.query('SELECT widgets FROM anticeil_user_profiles WHERE user_id = $1 LIMIT 1', [currentUserId]);
+                if (exRows?.[0]?.widgets) {
+                    existingWidgets = typeof exRows[0].widgets === 'string' ? JSON.parse(exRows[0].widgets) : exRows[0].widgets;
+                }
+            } catch {}
+        }
+        const kvOldProfile = await kvGet(`user_profile_kv_${currentUserId}`, null);
+        if (kvOldProfile?.widgets && Object.keys(existingWidgets).length === 0) {
+            existingWidgets = kvOldProfile.widgets;
+        }
+
+        const mergedWidgets = typeof widgets === 'object' && widgets !== null
+            ? { ...existingWidgets, ...widgets }
+            : { ...existingWidgets };
+        if (phoneProvided) mergedWidgets.phoneNumber = String(phoneNumber || '').trim();
+        if (nameplate !== undefined) mergedWidgets.nameplate = nameplate;
+        if (profileFrame !== undefined) mergedWidgets.profileFrame = profileFrame;
+        if (profileEffect !== undefined) mergedWidgets.profileEffect = profileEffect;
+        if (avatarDecoration !== undefined) mergedWidgets.avatarDecoration = avatarDecoration;
+        if (theme !== undefined) mergedWidgets.profileTheme = theme;
+        if (displayNameStyle !== undefined) mergedWidgets.displayNameStyle = displayNameStyle;
         if (Array.isArray(mergedWidgets.wishlist)) {
             await kvSet(`community_shop_wishlist_${currentUserId}`, mergedWidgets.wishlist);
         }
+        const widgetsProvided = widgets !== undefined || phoneProvided || styleProvided;
 
-        if (ds) {
+        let dbSaved = false;
+        if (ds && dbReady) {
             try {
                 await ds.query(`
                     INSERT INTO anticeil_user_profiles (user_id, bio, pronouns, banner_color, banner_url, avatar_url, status_thought, widgets, updated_at)
@@ -8287,6 +9758,7 @@ async function setupCommunityApi(app) {
                     statusThoughtProvided,
                     widgetsProvided
                 ]);
+                dbSaved = true;
 
                 if (avatarUrl && currentUserId !== 'me') {
                     try {
@@ -8299,6 +9771,90 @@ async function setupCommunityApi(app) {
                 }
             } catch (e) {}
         }
+
+        const base = (kvOldProfile && typeof kvOldProfile === 'object') ? kvOldProfile : {
+            bio: '', pronouns: '', bannerColor: '#5c4d44', bannerUrl: null, avatarUrl: null, statusThought: '', phoneNumber: '',
+            widgets: { showActivity: true, showConnections: true }, nameplate: 'none', profileFrame: 'none', profileEffect: 'none', avatarDecoration: 'none', theme: 'teal', displayNameStyle: 'default'
+        };
+        const updatedKvProfile = {
+            ...base,
+            ...(bioProvided ? { bio } : {}),
+            ...(pronounsProvided ? { pronouns } : {}),
+            ...(bannerColorProvided ? { bannerColor } : {}),
+            ...(bannerProvided ? { bannerUrl } : {}),
+            ...(avatarProvided ? { avatarUrl } : {}),
+            ...(statusThoughtProvided ? { statusThought } : {}),
+            widgets: mergedWidgets,
+            phoneNumber: mergedWidgets.phoneNumber || '',
+            nameplate: mergedWidgets.nameplate || 'none',
+            profileFrame: mergedWidgets.profileFrame || 'none',
+            profileEffect: mergedWidgets.profileEffect || 'none',
+            avatarDecoration: mergedWidgets.avatarDecoration || 'none',
+            theme: mergedWidgets.profileTheme || mergedWidgets.theme || 'teal',
+            displayNameStyle: mergedWidgets.displayNameStyle || 'default',
+        };
+        if (!dbSaved) {
+            await kvSet(`user_profile_kv_${currentUserId}`, updatedKvProfile);
+        }
+        return loadUserProfilePayload(ds, currentUserId);
+    };
+
+    const loadUserProfilePayload = async (ds, targetUserId) => {
+        if (ds && targetUserId) {
+            try {
+                let userAvatar = null;
+                const uProfile = await getDbUserProfile(ds, targetUserId);
+                if (uProfile && uProfile.avatar && !uProfile.avatar.includes('logo.')) {
+                    userAvatar = uProfile.avatar;
+                }
+                const rows = await ds.query('SELECT * FROM anticeil_user_profiles WHERE user_id = $1 LIMIT 1', [targetUserId]);
+                if (rows && rows.length > 0) {
+                    const r = rows[0];
+                    let widgets = typeof r.widgets === 'string' ? JSON.parse(r.widgets) : (r.widgets || {});
+                    if (widgets && typeof widgets === 'object') {
+                        if (widgets.favoriteGame && (widgets.favoriteGame.title === 'Neverness to Everness' || widgets.favoriteGame.title === 'Valorant')) {
+                            delete widgets.favoriteGame;
+                        }
+                        if (Array.isArray(widgets.gamesILike)) {
+                            widgets.gamesILike = widgets.gamesILike.filter(g => g !== 'Minecraft' && g !== 'Valorant' && g !== 'Neverness to Everness');
+                        }
+                        if (widgets.activity && typeof widgets.activity.title === 'string' && widgets.activity.title.toLowerCase().includes('neverness')) {
+                            delete widgets.activity;
+                        }
+                        if (Array.isArray(widgets.wishlist)) {
+                            widgets.wishlist = widgets.wishlist.filter(w => !String(w.title || '').toLowerCase().includes('neverness'));
+                        }
+                    }
+                    return buildNormalizedProfilePayload(r, widgets, userAvatar);
+                }
+                if (userAvatar) {
+                    return buildNormalizedProfilePayload({}, { showActivity: true, showConnections: true }, userAvatar);
+                }
+            } catch (e) {}
+        }
+        const kvProfile = targetUserId ? await kvGet(`user_profile_kv_${targetUserId}`, null) : null;
+        if (kvProfile && typeof kvProfile === 'object') {
+            return {
+                ...kvProfile,
+                avatarDecoration: kvProfile.avatarDecoration || kvProfile.widgets?.avatarDecoration || 'none',
+            };
+        }
+        return buildNormalizedProfilePayload({}, { showActivity: true, showConnections: true }, null);
+    };
+
+    const getUserProfileHandler = async (req, reply) => {
+        const ds = await getDb();
+        const authUserId = getReqUserId(req);
+        const requestedId = req.params?.userId;
+        const targetUserId = (requestedId && requestedId !== 'me') ? requestedId : authUserId;
+        return reply.send(await loadUserProfilePayload(ds, targetUserId));
+    };
+
+    const updateUserProfileHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const currentUserId = getReqUserId(req) || req.principal?.id || (req.user && req.user.id) || 'me';
+        await persistUserProfileToDbAndKv(ds, currentUserId, req.body || {});
         return getUserProfileHandler(req, reply);
     };
 
@@ -8344,48 +9900,109 @@ async function setupCommunityApi(app) {
             noiseSuppression: true,
             echoCancellation: true
         },
+        system: {
+            autoStartApp: true,
+            startMinimized: false,
+            minimizeToTray: true,
+            enableHardwareAcceleration: true,
+            systemHelperInstalled: false,
+            customKeybinds: []
+        },
+        activityPrivacy: {
+            shareMyActivity: true,
+            shareWhenOnline: true,
+            shareWhenStreaming: true,
+            shareServerScope: 'all',
+            allowFriendsJoinGame: true,
+            allowVoiceParticipantsJoinGame: true,
+            colonyPrivacyMap: {}
+        },
+        timeFormat: 'auto',
         language: 'id',
         developer: {
             developerMode: false
         }
     };
 
+    function mergeUserSettingsObject(baseObj, patchObj) {
+        const out = { ...baseObj };
+        if (!patchObj || typeof patchObj !== 'object') return out;
+        for (const [k, v] of Object.entries(patchObj)) {
+            if (
+                v !== null &&
+                typeof v === 'object' &&
+                !Array.isArray(v) &&
+                out[k] !== null &&
+                typeof out[k] === 'object' &&
+                !Array.isArray(out[k])
+            ) {
+                out[k] = { ...out[k], ...v };
+                for (const [nk, nv] of Object.entries(v)) {
+                    if (
+                        nv !== null &&
+                        typeof nv === 'object' &&
+                        !Array.isArray(nv) &&
+                        out[k][nk] !== null &&
+                        typeof out[k][nk] === 'object' &&
+                        !Array.isArray(out[k][nk])
+                    ) {
+                        out[k][nk] = { ...out[k][nk], ...nv };
+                    }
+                }
+            } else {
+                out[k] = v;
+            }
+        }
+        return out;
+    }
+
     const getUserSettingsHandler = async (req, reply) => {
+        await ensureTables();
         const ds = await getDb();
-        const currentUserId = req.principal?.id || (req.user && req.user.id) || 'me';
-        if (ds) {
+        const currentUserId = getReqUserId(req) || req.principal?.id || (req.user && req.user.id) || 'me';
+        if (ds && dbReady) {
             try {
                 const rows = await ds.query('SELECT settings FROM anticeil_user_settings WHERE user_id = $1 LIMIT 1', [currentUserId]);
                 if (rows && rows.length > 0 && rows[0].settings) {
                     const saved = typeof rows[0].settings === 'string' ? JSON.parse(rows[0].settings) : rows[0].settings;
-                    return reply.send({
-                        ...DEFAULT_USER_SETTINGS,
-                        ...saved,
-                        privacy: { ...DEFAULT_USER_SETTINGS.privacy, ...(saved.privacy || {}) },
-                        notifications: { ...DEFAULT_USER_SETTINGS.notifications, ...(saved.notifications || {}) },
-                        appearance: { ...DEFAULT_USER_SETTINGS.appearance, ...(saved.appearance || {}) },
-                        voiceVideo: { ...DEFAULT_USER_SETTINGS.voiceVideo, ...(saved.voiceVideo || {}) }
-                    });
+                    return reply.send(mergeUserSettingsObject(DEFAULT_USER_SETTINGS, saved));
                 }
             } catch (e) {}
+        }
+        const kvSaved = await kvGet(`user_settings_kv_${currentUserId}`, null);
+        if (kvSaved && typeof kvSaved === 'object') {
+            return reply.send(mergeUserSettingsObject(DEFAULT_USER_SETTINGS, kvSaved));
         }
         return reply.send(DEFAULT_USER_SETTINGS);
     };
 
     const updateUserSettingsHandler = async (req, reply) => {
+        await ensureTables();
         const ds = await getDb();
-        const currentUserId = req.principal?.id || (req.user && req.user.id) || 'me';
+        const currentUserId = getReqUserId(req) || req.principal?.id || (req.user && req.user.id) || 'me';
         const incomingSettings = req.body || {};
-        if (ds) {
+        let existing = {};
+        let dbSaved = false;
+        if (ds && dbReady) {
             try {
+                const rows = await ds.query('SELECT settings FROM anticeil_user_settings WHERE user_id = $1 LIMIT 1', [currentUserId]);
+                if (rows && rows[0] && rows[0].settings) {
+                    existing = typeof rows[0].settings === 'string' ? JSON.parse(rows[0].settings) : rows[0].settings;
+                }
+                const merged = mergeUserSettingsObject(existing, incomingSettings);
                 await ds.query(`
                     INSERT INTO anticeil_user_settings (user_id, settings, updated_at)
                     VALUES ($1, $2::jsonb, NOW())
                     ON CONFLICT (user_id) DO UPDATE SET
-                        settings = COALESCE(anticeil_user_settings.settings, '{}'::jsonb) || $2::jsonb,
+                        settings = $2::jsonb,
                         updated_at = NOW()
-                `, [currentUserId, JSON.stringify(incomingSettings)]);
+                `, [currentUserId, JSON.stringify(merged)]);
+                dbSaved = true;
             } catch (e) {}
+        }
+        if (!dbSaved) {
+            const kvExisting = await kvGet(`user_settings_kv_${currentUserId}`, {});
+            await kvSet(`user_settings_kv_${currentUserId}`, mergeUserSettingsObject(kvExisting, incomingSettings));
         }
         return getUserSettingsHandler(req, reply);
     };
@@ -8401,14 +10018,18 @@ async function setupCommunityApi(app) {
     app.put('/v1/colonies/:hubId/roles/:roleId', updateRoleHandler);
     app.delete('/v1/colonies/:hubId/roles/:roleId', deleteRoleHandler);
     app.put('/v1/colonies/:hubId/members/:userId/role', updateMemberRoleHandler);
+    app.get('/v1/colonies/:id/boosts/status', getHubBoostStatusHandler);
     app.get('/v1/colonies/:hubId/emojis', getHubEmojisHandler);
     app.post('/v1/colonies/:hubId/emojis', createHubEmojiHandler);
+    app.put('/v1/colonies/:hubId/emojis/:emojiId', updateHubEmojiHandler);
     app.delete('/v1/colonies/:hubId/emojis/:emojiId', deleteHubEmojiHandler);
     app.get('/v1/colonies/:hubId/stickers', getHubStickersHandler);
     app.post('/v1/colonies/:hubId/stickers', createHubStickerHandler);
+    app.put('/v1/colonies/:hubId/stickers/:stickerId', updateHubStickerHandler);
     app.delete('/v1/colonies/:hubId/stickers/:stickerId', deleteHubStickerHandler);
     app.get('/v1/colonies/:hubId/sounds', getHubSoundsHandler);
     app.post('/v1/colonies/:hubId/sounds', createHubSoundHandler);
+    app.put('/v1/colonies/:hubId/sounds/:soundId', updateHubSoundHandler);
     app.delete('/v1/colonies/:hubId/sounds/:soundId', deleteHubSoundHandler);
     app.post('/v1/colonies/:hubId/sounds/:soundId/play', playHubSoundHandler);
     app.post('/v1/colonies/:hubId/soundboard/play', playHubSoundHandler);
@@ -8433,6 +10054,9 @@ async function setupCommunityApi(app) {
     app.post('/v1/messages/:id/pin', togglePinHandler);
     app.get('/v1/colonies/discover', getDiscoverColoniesHandler);
     app.get('/v1/hubs/discover', getDiscoverColoniesHandler);
+    app.get('/v1/invites/:code', resolveInviteHandler);
+    app.get('/v1/colonies/invites/:code', resolveInviteHandler);
+    app.post('/v1/colonies/:hubId/invites/primary/regenerate', regeneratePrimaryInviteHandler);
     app.post('/v1/colonies/join', joinColonyHandler);
     app.post('/v1/colonies/reset-all', resetAllColoniesHandler);
     app.get('/v1/colonies/:hubId/members', getColonyMembersHandler);
@@ -8464,1095 +10088,6 @@ async function setupCommunityApi(app) {
     app.post('/v1/hubs/:hubId/applications', createHubApplicationHandler);
     app.post('/v1/hubs/:hubId/applications/:appId/approve', approveHubApplicationHandler);
     app.post('/v1/hubs/:hubId/applications/:appId/reject', rejectHubApplicationHandler);
-
-    // --- MIDTRANS BILLING & USER SUBSCRIPTION SYSTEM ---
-    const getSubscriptionHandler = async (req, reply) => {
-        const ds = await getDb();
-        const currentUserId = req.principal?.id || (req.user && req.user.id) || 'me';
-        if (ds) {
-            try {
-                const rows = await ds.query('SELECT * FROM anticeil_user_subscriptions WHERE user_id = $1 LIMIT 1', [currentUserId]);
-                if (rows && rows.length > 0) {
-                    const r = rows[0];
-                    return reply.send({
-                        planId: r.plan_id || 'free',
-                        planName: r.plan_name || 'Anticeil Free Tier',
-                        status: r.status || 'none',
-                        renewsAt: r.renews_at,
-                        boostSlots: Number(r.boost_slots) || 0,
-                        perks: r.plan_id === 'nectar_boost'
-                            ? ['Custom Emojis di semua colony', 'Upload file hingga 500MB', 'Streaming HD 1080p 60fps', '2x Colony Boost gratis tiap bulan']
-                            : r.plan_id === 'nectar_basic'
-                            ? ['Custom Emojis di semua colony', 'Upload file hingga 50MB', 'Streaming HD 720p 60fps', 'Akses lencana Pollen eksklusif']
-                            : ['Akses chat standar', 'Upload file hingga 25MB', 'Voice chat 64kbps']
-                    });
-                }
-            } catch (e) {}
-        }
-        return reply.send({
-            planId: 'free',
-            planName: 'Anticeil Free Tier',
-            status: 'none',
-            boostSlots: 0,
-            perks: ['Akses chat standar', 'Upload file hingga 25MB', 'Voice chat 64kbps']
-        });
-    };
-
-    const updateSubscriptionHandler = async (req, reply) => {
-        const ds = await getDb();
-        const currentUserId = req.principal?.id || (req.user && req.user.id) || 'me';
-        const { planId, status, boostSlots, renewsAt } = req.body || {};
-        const safePlanId = planId || 'free';
-        const safePlanName = safePlanId === 'nectar_boost' ? 'Nectar Tier' : safePlanId === 'nectar_basic' ? 'Pollen Tier' : 'Anticeil Free Tier';
-        const safeStatus = status || 'active';
-        const safeBoost = boostSlots !== undefined ? boostSlots : (safePlanId === 'nectar_boost' ? 2 : 0);
-        const renewDate = renewsAt || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-
-        if (ds) {
-            try {
-                await ds.query(`
-                    INSERT INTO anticeil_user_subscriptions (user_id, plan_id, plan_name, status, boost_slots, renews_at, updated_at)
-                    VALUES ($1, $2, $3, $4, $5, $6, NOW())
-                    ON CONFLICT (user_id) DO UPDATE SET
-                        plan_id = $2,
-                        plan_name = $3,
-                        status = $4,
-                        boost_slots = $5,
-                        renews_at = $6,
-                        updated_at = NOW()
-                `, [currentUserId, safePlanId, safePlanName, safeStatus, safeBoost, renewDate]);
-            } catch (e) {}
-        }
-
-        return reply.send({
-            planId: safePlanId,
-            planName: safePlanName,
-            status: safeStatus,
-            renewsAt: renewDate,
-            boostSlots: safeBoost,
-            perks: safePlanId === 'nectar_boost'
-                ? ['Custom Emojis di semua colony', 'Upload file hingga 500MB', 'Streaming HD 1080p 60fps', '2x Colony Boost gratis tiap bulan']
-                : safePlanId === 'nectar_basic'
-                ? ['Custom Emojis di semua colony', 'Upload file hingga 50MB', 'Streaming HD 720p 60fps', 'Akses lencana Pollen eksklusif']
-                : ['Akses chat standar', 'Upload file hingga 25MB', 'Voice chat 64kbps']
-        });
-    };
-
-    const cancelSubscriptionHandler = async (req, reply) => {
-        const ds = await getDb();
-        const currentUserId = req.principal?.id || (req.user && req.user.id) || 'me';
-        if (ds) {
-            try {
-                await ds.query(`
-                    UPDATE anticeil_user_subscriptions
-                    SET status = 'canceled', plan_id = 'free', plan_name = 'Anticeil Free Tier', boost_slots = 0, updated_at = NOW()
-                    WHERE user_id = $1
-                `, [currentUserId]);
-            } catch (e) {}
-        }
-        return reply.send({
-            planId: 'free',
-            planName: 'Anticeil Free Tier',
-            status: 'none',
-            boostSlots: 0,
-            perks: ['Akses chat standar', 'Upload file hingga 25MB', 'Voice chat 64kbps']
-        });
-    };
-
-    // ── Shared Order Resolver & Fulfillment (Midtrans & Mayar Production) ──
-    const resolveOrderPricingAndMeta = async (req, ds) => {
-        const currentUserId = (() => {
-            const resolved = getReqUserId(req);
-            return resolved && resolved !== 'default-user' ? resolved : (req.principal?.id || (req.user && req.user.id) || 'me');
-        })();
-        const body = req.body || {};
-        const { plan, isGift, giftType, type, count, isShop, itemId, itemName, price, amount, colonyId } = body;
-        const isGiftOrder = isGift === true || Boolean(giftType) || (typeof plan === 'string' && plan.startsWith('gift_'));
-        const isBoostOrder = body.isBoost === true || type === 'colony_boost' || plan === 'colony_boost';
-        const isShopOrder = Boolean(isShop || itemId);
-        let planId = 'nectar_boost';
-        let grossAmount = 85000;
-        let finalItemName = 'Anticeil Nectar VIP Monthly Subscription';
-
-        if (isGiftOrder) {
-            const giftKey = String(giftType || plan || '').toLowerCase();
-            if (giftKey === 'royal' || giftKey === 'royal_enterprise' || giftKey === 'gift_royal') {
-                planId = 'royal_enterprise';
-                grossAmount = 499000;
-                finalItemName = 'Hadiah Anticeil: Royal Enterprise (1 Bulan)';
-            } else if (giftKey === 'nectar_basic' || giftKey === 'pollen' || giftKey === 'pollen_1m' || giftKey === 'gift_pollen') {
-                planId = 'nectar_basic';
-                grossAmount = 29000;
-                finalItemName = 'Hadiah Anticeil: Pollen Tier (1 Bulan)';
-            } else if (giftKey === 'boost_1m' || giftKey === 'gift_boost') {
-                planId = 'boost_1m';
-                grossAmount = 65000;
-                finalItemName = 'Hadiah Anticeil: 2x Colony Boost (1 Bulan)';
-            } else if (giftKey === 'nectar_1y' || giftKey === 'gift_nectar_1y') {
-                planId = 'nectar_1y';
-                grossAmount = 850000;
-                finalItemName = 'Hadiah Anticeil: Nectar VIP (1 Tahun)';
-            } else {
-                planId = 'nectar_boost';
-                grossAmount = 85000;
-                finalItemName = 'Hadiah Anticeil: Nectar VIP (1 Bulan)';
-            }
-        } else if (isBoostOrder) {
-            const boostCount = Number(count) || 1;
-            const unitPrice = boostCount >= 5 ? 30000 : boostCount >= 3 ? 33000 : 35000;
-            planId = 'colony_boost';
-            grossAmount = unitPrice * boostCount;
-            finalItemName = `Anticeil: ${boostCount}x Colony Boost Slot`;
-        } else if (isShopOrder) {
-            planId = `shop_${itemId || 'item'}`;
-            grossAmount = Number(price || amount) || 65000;
-            finalItemName = itemName || `Item Shop #${itemId}`;
-        } else {
-            const planKey = String(plan || 'nectar_boost').toLowerCase();
-            const isRoyal = planKey === 'royal_enterprise' || planKey === 'royal';
-            const isPollen = planKey === 'nectar_basic' || planKey === 'pollen';
-            planId = isRoyal ? 'royal_enterprise' : isPollen ? 'nectar_basic' : 'nectar_boost';
-            grossAmount = isRoyal ? 499000 : isPollen ? 29000 : 85000;
-            finalItemName = isRoyal
-                ? 'Anticeil Royal Enterprise Monthly Subscription'
-                : isPollen
-                ? 'Anticeil Pollen Monthly Subscription'
-                : 'Anticeil Nectar VIP Monthly Subscription';
-        }
-
-        const orderId = isGiftOrder
-            ? `AC-GFT-${planId === 'royal_enterprise' ? 'ROY' : planId === 'nectar_basic' ? 'POL' : planId === 'boost_1m' ? 'BST' : planId === 'nectar_1y' ? 'YEA' : 'NEC'}-${Date.now()}`
-            : isBoostOrder
-            ? `AC-BST-${count || 1}-${Date.now()}`
-            : isShopOrder
-            ? `AC-SHP-${Date.now()}`
-            : `AC-SUB-${planId === 'royal_enterprise' ? 'ROY' : planId === 'nectar_basic' ? 'POL' : 'NEC'}-${Date.now()}`;
-
-        let userEmail = 'anticeil.user@gmail.com';
-        let userName = 'Anticeil User';
-        if (ds && currentUserId !== 'me') {
-            try {
-                const profile = await getDbUserProfile(ds, currentUserId);
-                if (profile) {
-                    if (profile.email) userEmail = profile.email;
-                    if (profile.name) userName = profile.name;
-                }
-            } catch (e) {}
-        }
-
-        return {
-            currentUserId,
-            userName,
-            userEmail,
-            orderId,
-            planId,
-            grossAmount,
-            itemName: finalItemName,
-            isGiftOrder,
-            isBoostOrder,
-            isShopOrder,
-            itemId,
-            count: Number(count) || 1,
-            colonyId,
-        };
-    };
-
-    const fulfillBillingOrder = async (ds, { orderId, planId, targetUserId, itemDesc, paymentType, isGift, isShop, itemId, isBoost, count }) => {
-        if (ds) {
-            try {
-                await ds.query(`
-                    UPDATE anticeil_billing_transactions
-                    SET status = 'settlement', payment_type = $2, updated_at = NOW()
-                    WHERE id = $1
-                `, [orderId, paymentType || 'mayar']);
-            } catch (e) {}
-        }
-
-        if (isGift) {
-            if (ds) {
-                try {
-                    const existingGifts = await ds.query('SELECT * FROM anticeil_gifts WHERE order_id = $1 LIMIT 1', [orderId]);
-                    if (existingGifts && existingGifts.length > 0) {
-                        const eg = existingGifts[0];
-                        return { success: true, status: 'settlement', isGift: true, code: eg.code, gift: eg, message: 'Hadiah berhasil diverifikasi!' };
-                    }
-                } catch (e) {}
-            }
-            const prefix = planId === 'nectar_basic' ? 'POLLEN' : planId === 'boost_1m' ? 'BOOST' : 'NECTAR';
-            const randPart1 = Math.random().toString(36).substring(2, 6).toUpperCase();
-            const randPart2 = Math.random().toString(36).substring(2, 6).toUpperCase();
-            const code = `${prefix}-${randPart1}-${randPart2}`;
-            const giftId = `gift-${Date.now()}-${randPart1}`;
-            const giftTitle = itemDesc || (planId === 'nectar_basic' ? 'Hadiah Pollen (1 Bulan)' : planId === 'boost_1m' ? 'Hadiah 2x Colony Boost' : planId === 'nectar_1y' ? 'Hadiah Nectar VIP (1 Tahun)' : 'Hadiah Nectar VIP (1 Bulan)');
-            if (ds) {
-                try {
-                    await ds.query(`
-                        INSERT INTO anticeil_gifts (id, sender_user_id, code, type, title, order_id, redeemed, created_at, updated_at)
-                        VALUES ($1, $2, $3, $4, $5, $6, FALSE, NOW(), NOW())
-                    `, [giftId, targetUserId, code, planId, giftTitle, orderId]);
-                } catch (e) {}
-            }
-            return {
-                success: true,
-                status: 'settlement',
-                isGift: true,
-                code,
-                gift: { id: giftId, code, type: planId, title: giftTitle, redeemed: false, createdAt: new Date().toISOString() },
-                message: 'Hadiah berhasil dibeli! Kode voucher telah siap dibagikan.',
-            };
-        }
-
-        if (isShop) {
-            return { success: true, status: 'settlement', isShop: true, itemId, message: 'Item berhasil dibeli!' };
-        }
-
-        if (isBoost || planId === 'colony_boost') {
-            return { success: true, status: 'settlement', message: `Berhasil menambahkan ${count || 1} Colony Boost!` };
-        }
-
-        const planName = planId === 'royal_enterprise' ? 'Royal Enterprise' : planId === 'nectar_boost' ? 'Nectar Tier' : 'Pollen Tier';
-        const boostSlots = planId === 'royal_enterprise' ? 10 : planId === 'nectar_boost' ? 2 : 0;
-        const renewDate = new Date();
-        renewDate.setMonth(renewDate.getMonth() + 1);
-        if (ds) {
-            try {
-                await ds.query(`
-                    INSERT INTO anticeil_user_subscriptions (user_id, plan_id, plan_name, status, boost_slots, renews_at, updated_at)
-                    VALUES ($1, $2, $3, 'active', $4, $5, NOW())
-                    ON CONFLICT (user_id) DO UPDATE SET
-                        plan_id = $2,
-                        plan_name = $3,
-                        status = 'active',
-                        boost_slots = $4,
-                        renews_at = $5,
-                        updated_at = NOW()
-                `, [targetUserId, planId, planName, boostSlots, renewDate.toISOString()]);
-            } catch (e) {}
-        }
-        return { success: true, status: 'settlement', plan: planId, message: 'Langganan berhasil diaktifkan!' };
-    };
-
-    const createMayarCheckoutHandler = async (req, reply) => {
-        const apiKey = (process.env.MAYAR_API_KEY || '').trim();
-        const baseUrl = (process.env.MAYAR_BASE_URL || 'https://api.mayar.id/hl/v1').replace(/\/+$/, '');
-        if (!apiKey) {
-            return reply.send({ configured: false, paymentUrl: '', orderId: '' });
-        }
-
-        const ds = await getDb();
-        const meta = await resolveOrderPricingAndMeta(req, ds);
-        const body = req.body || {};
-        const origin = (req.headers?.origin || process.env.AP_FRONTEND_URL || 'https://app.anticeil.com').replace(/\/+$/, '');
-        const redirectUrl = body.redirectUrl || `${origin}/?mayarOrder=${encodeURIComponent(meta.orderId)}`;
-        const expiredAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-
-        try {
-            const res = await fetch(`${baseUrl}/payment/create`, {
-                method: 'POST',
-                headers: {
-                    Authorization: `Bearer ${apiKey}`,
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    name: meta.userName,
-                    email: meta.userEmail,
-                    amount: Math.round(meta.grossAmount),
-                    mobile: '080000000000',
-                    redirectUrl,
-                    description: `${meta.itemName} (${meta.orderId})`,
-                    expiredAt,
-                }),
-            });
-            const json = await res.json();
-            const d = json?.data || json;
-            const paymentId = d?.id || d?.paymentLinkId;
-            const paymentUrl = d?.link || d?.paymentUrl;
-
-            if (!res.ok || !paymentId || !paymentUrl) {
-                return reply.send({
-                    configured: true,
-                    paymentUrl: '',
-                    orderId: meta.orderId,
-                    error: json?.messages || json?.message || 'Gagal membuat link pembayaran Mayar',
-                });
-            }
-
-            if (ds) {
-                try {
-                    await ds.query(`
-                        INSERT INTO anticeil_billing_transactions (id, user_id, plan_id, description, amount, currency, status, snap_token, payment_type)
-                        VALUES ($1, $2, $3, $4, $5, 'IDR', 'pending', $6, 'mayar')
-                        ON CONFLICT (id) DO UPDATE SET snap_token = $6, updated_at = NOW()
-                    `, [meta.orderId, meta.currentUserId, meta.planId, meta.itemName, meta.grossAmount, `mayar_${paymentId}`]);
-                } catch (e) {}
-            }
-            await kvSet(`mayar_order_${meta.orderId}`, { ...meta, paymentId: String(paymentId) });
-            await kvSet(`mayar_payment_${paymentId}`, { orderId: meta.orderId });
-
-            return reply.send({
-                configured: true,
-                paymentId: String(paymentId),
-                paymentUrl: String(paymentUrl),
-                orderId: meta.orderId,
-            });
-        } catch (err) {
-            return reply.send({
-                configured: true,
-                paymentUrl: '',
-                orderId: meta.orderId,
-                error: err?.message || 'Gagal menghubungi Mayar API',
-            });
-        }
-    };
-
-    const verifyMayarPaymentHandler = async (req, reply) => {
-        const apiKey = (process.env.MAYAR_API_KEY || '').trim();
-        const baseUrl = (process.env.MAYAR_BASE_URL || 'https://api.mayar.id/hl/v1').replace(/\/+$/, '');
-        const { orderId, paymentId } = req.body || {};
-        let resolvedOrderId = orderId;
-
-        if (!resolvedOrderId && paymentId) {
-            const map = await kvGet(`mayar_payment_${paymentId}`, null);
-            resolvedOrderId = map?.orderId;
-        }
-        if (!resolvedOrderId) {
-            return reply.status(400).send({ success: false, message: 'orderId atau paymentId wajib diisi' });
-        }
-
-        const ds = await getDb();
-        const cached = await kvGet(`mayar_order_${resolvedOrderId}`, null);
-        let resolvedPaymentId = paymentId || cached?.paymentId;
-        let planId = cached?.planId || 'nectar_boost';
-        let targetUserId = cached?.currentUserId || getReqUserId(req);
-        let itemDesc = cached?.itemName || '';
-
-        if (ds) {
-            try {
-                const txRows = await ds.query('SELECT user_id, plan_id, description, status, snap_token FROM anticeil_billing_transactions WHERE id = $1 LIMIT 1', [resolvedOrderId]);
-                if (txRows && txRows[0]) {
-                    if (!resolvedPaymentId && typeof txRows[0].snap_token === 'string' && txRows[0].snap_token.startsWith('mayar_')) {
-                        resolvedPaymentId = txRows[0].snap_token.replace(/^mayar_/, '');
-                    }
-                    if (txRows[0].user_id) targetUserId = txRows[0].user_id;
-                    if (txRows[0].plan_id) planId = txRows[0].plan_id;
-                    if (txRows[0].description) itemDesc = txRows[0].description;
-                    if (txRows[0].status === 'settlement') {
-                        return reply.send({ success: true, status: 'settlement', plan: planId, message: 'Pembayaran Mayar sudah terverifikasi!' });
-                    }
-                }
-            } catch (e) {}
-        }
-
-        if (!apiKey || !resolvedPaymentId) {
-            return reply.send({ success: false, status: 'pending', message: 'Pembayaran Mayar belum selesai' });
-        }
-
-        try {
-            const res = await fetch(`${baseUrl}/payment/${encodeURIComponent(resolvedPaymentId)}`, {
-                headers: { Authorization: `Bearer ${apiKey}` },
-            });
-            const json = await res.json();
-            const d = json?.data || json;
-            const status = String(d?.status || '').toLowerCase();
-            const isPaid = status === 'paid' || status === 'settled' || status === 'success';
-            if (!isPaid) {
-                return reply.send({ success: false, status: status || 'pending', message: 'Pembayaran Mayar belum selesai.' });
-            }
-
-            const result = await fulfillBillingOrder(ds, {
-                orderId: resolvedOrderId,
-                planId,
-                targetUserId,
-                itemDesc,
-                paymentType: 'mayar',
-                isGift: cached?.isGiftOrder || resolvedOrderId.includes('-GFT-'),
-                isShop: cached?.isShopOrder || resolvedOrderId.includes('-SHP-'),
-                itemId: cached?.itemId,
-                isBoost: cached?.isBoostOrder || resolvedOrderId.includes('-BST-'),
-                count: cached?.count || 1,
-            });
-            return reply.send(result);
-        } catch (err) {
-            return reply.send({ success: false, status: 'pending', message: err?.message || 'Gagal memverifikasi pembayaran Mayar' });
-        }
-    };
-
-    const handleMayarWebhookHandler = async (req, reply) => {
-        const expectedToken = (process.env.MAYAR_WEBHOOK_TOKEN || '').trim();
-        if (expectedToken) {
-            const incomingToken =
-                req.headers?.['x-callback-token'] ||
-                req.headers?.['x-mayar-token'] ||
-                (req.headers?.['authorization'] || '').replace(/^Bearer\s+/i, '');
-            if (incomingToken !== expectedToken) {
-                return reply.status(401).send({ ok: false, message: 'Invalid Mayar webhook token' });
-            }
-        }
-
-        const payload = req.body || {};
-        const event = String(payload?.event || '').toLowerCase();
-        const data = payload?.data || payload;
-        const status = String(data?.status || '').toLowerCase();
-        const isPaid = event === 'payment.received' || status === 'paid' || status === 'settled' || status === 'success';
-        if (!isPaid) return reply.send({ ok: true, ignored: true });
-
-        const paymentId = data?.productId || data?.paymentLinkId || data?.id;
-        let orderId;
-        if (paymentId) {
-            const map = await kvGet(`mayar_payment_${paymentId}`, null);
-            orderId = map?.orderId;
-        }
-        if (!orderId && typeof data?.productDescription === 'string') {
-            const m = data.productDescription.match(/AC-[A-Z0-9-]+|ATC-\d+-[A-Z0-9]+/);
-            if (m) orderId = m[0];
-        }
-        if (!orderId) return reply.send({ ok: true, matched: false });
-
-        const ds = await getDb();
-        const cached = await kvGet(`mayar_order_${orderId}`, null);
-        await fulfillBillingOrder(ds, {
-            orderId,
-            planId: cached?.planId || 'nectar_boost',
-            targetUserId: cached?.currentUserId || 'me',
-            itemDesc: cached?.itemName || '',
-            paymentType: 'mayar',
-            isGift: cached?.isGiftOrder || orderId.includes('-GFT-'),
-            isShop: cached?.isShopOrder || orderId.includes('-SHP-'),
-            itemId: cached?.itemId,
-            isBoost: cached?.isBoostOrder || orderId.includes('-BST-'),
-            count: cached?.count || 1,
-        });
-        return reply.send({ ok: true, matched: true, orderId });
-    };
-
-    const createMidtransTokenHandler = async (req, reply) => {
-        const ds = await getDb();
-        const currentUserId = req.principal?.id || (req.user && req.user.id) || 'me';
-        const { plan, isGift, giftType, type, count } = req.body || {};
-        const isGiftOrder = isGift === true || (typeof plan === 'string' && plan.startsWith('gift_'));
-        const isBoostOrder = type === 'colony_boost' || plan === 'colony_boost';
-        let planId = 'nectar_boost';
-        let grossAmount = 85000;
-        let itemName = 'Anticeil Nectar VIP Monthly Subscription';
-
-        if (isGiftOrder) {
-            const giftKey = (giftType || plan || '').toLowerCase();
-            if (giftKey === 'royal' || giftKey === 'royal_enterprise' || giftKey === 'gift_royal') {
-                planId = 'royal_enterprise';
-                grossAmount = 499000;
-                itemName = 'Hadiah Anticeil: Royal Enterprise (1 Bulan)';
-            } else if (giftKey === 'nectar_basic' || giftKey === 'pollen' || giftKey === 'pollen_1m' || giftKey === 'gift_pollen') {
-                planId = 'nectar_basic';
-                grossAmount = 29000;
-                itemName = 'Hadiah Anticeil: Pollen Tier (1 Bulan)';
-            } else if (giftKey === 'boost_1m' || giftKey === 'gift_boost') {
-                planId = 'boost_1m';
-                grossAmount = 65000;
-                itemName = 'Hadiah Anticeil: 2x Colony Boost (1 Bulan)';
-            } else if (giftKey === 'nectar_1y' || giftKey === 'gift_nectar_1y') {
-                planId = 'nectar_1y';
-                grossAmount = 850000;
-                itemName = 'Hadiah Anticeil: Nectar VIP (1 Tahun)';
-            } else {
-                planId = 'nectar_boost';
-                grossAmount = 85000;
-                itemName = 'Hadiah Anticeil: Nectar VIP (1 Bulan)';
-            }
-        } else if (isBoostOrder) {
-            const boostCount = Number(count) || 1;
-            const unitPrice = boostCount >= 5 ? 30000 : boostCount >= 3 ? 33000 : 35000;
-            planId = 'colony_boost';
-            grossAmount = unitPrice * boostCount;
-            itemName = `Anticeil: ${boostCount}x Colony Boost Slot`;
-        } else {
-            const planKey = (plan || 'nectar_boost').toLowerCase();
-            const isRoyal = planKey === 'royal_enterprise' || planKey === 'royal';
-            const isPollen = planKey === 'nectar_basic' || planKey === 'pollen';
-            planId = isRoyal ? 'royal_enterprise' : isPollen ? 'nectar_basic' : 'nectar_boost';
-            grossAmount = isRoyal ? 499000 : isPollen ? 29000 : 85000;
-            itemName = isRoyal
-                ? 'Anticeil Royal Enterprise Monthly Subscription'
-                : isPollen
-                ? 'Anticeil Pollen Monthly Subscription'
-                : 'Anticeil Nectar VIP Monthly Subscription';
-        }
-
-        const serverKey = process.env.AP_MIDTRANS_SERVER_KEY || '';
-        const clientKey = process.env.AP_MIDTRANS_CLIENT_KEY || 'Mid-client-yRBpRaqmL0lFDRLN';
-        const isProduction = process.env.AP_MIDTRANS_IS_PRODUCTION === 'true';
-        const auth = Buffer.from(`${serverKey}:`).toString('base64');
-
-        const orderId = isGiftOrder
-            ? `AC-GFT-${planId === 'royal_enterprise' ? 'ROY' : planId === 'nectar_basic' ? 'POL' : planId === 'boost_1m' ? 'BST' : planId === 'nectar_1y' ? 'YEA' : 'NEC'}-${Date.now()}`
-            : isBoostOrder
-            ? `AC-BST-${count || 1}-${Date.now()}`
-            : `AC-SUB-${planId === 'royal_enterprise' ? 'ROY' : planId === 'nectar_basic' ? 'POL' : 'NEC'}-${Date.now()}`;
-        let userEmail = 'anticeil.user@gmail.com';
-        let userName = 'Anticeil User';
-
-        if (ds && currentUserId !== 'me') {
-            try {
-                const profile = await getDbUserProfile(ds, currentUserId);
-                if (profile) {
-                    if (profile.email) userEmail = profile.email;
-                    if (profile.name) userName = profile.name;
-                }
-            } catch (e) {}
-        }
-
-        const snapPayload = {
-            transaction_details: { order_id: orderId, gross_amount: grossAmount },
-            customer_details: { first_name: userName, email: userEmail },
-            item_details: [{ id: planId, price: grossAmount, quantity: 1, name: itemName }],
-        };
-
-        const endpoint = isProduction
-            ? 'https://app.midtrans.com/snap/v1/transactions'
-            : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
-
-        try {
-            const res = await fetch(endpoint, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
-                    Authorization: `Basic ${auth}`,
-                },
-                body: JSON.stringify(snapPayload),
-            });
-            const data = await res.json();
-            if (data?.token) {
-                if (ds) {
-                    try {
-                        await ds.query(`
-                            INSERT INTO anticeil_billing_transactions (id, user_id, plan_id, description, amount, currency, status, snap_token)
-                            VALUES ($1, $2, $3, $4, $5, 'IDR', 'pending', $6)
-                            ON CONFLICT (id) DO UPDATE SET snap_token = $6, updated_at = NOW()
-                        `, [orderId, currentUserId, planId, itemName, grossAmount, data.token]);
-                    } catch (e) {}
-                }
-                return reply.send({
-                    snapToken: data.token,
-                    redirectUrl: data.redirect_url,
-                    orderId,
-                    clientKey
-                });
-            }
-            return reply.status(502).send({ error: data?.error_messages?.[0] || 'Gagal membuat token pembayaran Midtrans' });
-        } catch (err) {
-            return reply.status(500).send({ error: err.message });
-        }
-    };
-
-    const verifyMidtransPaymentHandler = async (req, reply) => {
-        const ds = await getDb();
-        const currentUserId = req.principal?.id || (req.user && req.user.id) || 'me';
-        const { orderId } = req.body || {};
-        if (!orderId) {
-            return reply.status(400).send({ success: false, message: 'orderId diperlukan' });
-        }
-
-        const serverKey = process.env.AP_MIDTRANS_SERVER_KEY || '';
-        const isProduction = process.env.AP_MIDTRANS_IS_PRODUCTION === 'true';
-        const auth = Buffer.from(`${serverKey}:`).toString('base64');
-
-        const endpoint = isProduction
-            ? `https://api.midtrans.com/v2/${orderId}/status`
-            : `https://api.sandbox.midtrans.com/v2/${orderId}/status`;
-
-        try {
-            const res = await fetch(endpoint, {
-                headers: {
-                    Accept: 'application/json',
-                    Authorization: `Basic ${auth}`,
-                },
-            });
-            const data = await res.json();
-            const txStatus = data?.transaction_status;
-            const fraudStatus = data?.fraud_status;
-
-            const isSuccess = txStatus === 'settlement' || (txStatus === 'capture' && fraudStatus === 'accept');
-
-            if (isSuccess) {
-                const isGift = orderId.includes('-GFT-');
-                let planId = orderId.includes('-ROY-') ? 'royal_enterprise' : orderId.includes('-POL-') ? 'nectar_basic' : orderId.includes('-BST-') ? 'boost_1m' : orderId.includes('-YEA-') ? 'nectar_1y' : 'nectar_boost';
-                let targetUserId = currentUserId;
-
-                if (ds) {
-                    try {
-                        const txRows = await ds.query('SELECT user_id, plan_id, description FROM anticeil_billing_transactions WHERE id = $1 LIMIT 1', [orderId]);
-                        let itemDesc = '';
-                        if (txRows && txRows.length > 0) {
-                            if (txRows[0].user_id) targetUserId = txRows[0].user_id;
-                            if (txRows[0].plan_id) planId = txRows[0].plan_id;
-                            if (txRows[0].description) itemDesc = txRows[0].description;
-                        }
-
-                        await ds.query(`
-                            UPDATE anticeil_billing_transactions
-                            SET status = 'settlement', payment_type = $2, updated_at = NOW()
-                            WHERE id = $1
-                        `, [orderId, data.payment_type || 'midtrans']);
-
-                        if (isGift) {
-                            // Check if gift already generated
-                            const existingGifts = await ds.query('SELECT * FROM anticeil_gifts WHERE order_id = $1 LIMIT 1', [orderId]);
-                            if (existingGifts && existingGifts.length > 0) {
-                                const eg = existingGifts[0];
-                                return reply.send({
-                                    success: true,
-                                    status: 'settlement',
-                                    isGift: true,
-                                    code: eg.code,
-                                    gift: eg,
-                                    message: 'Hadiah berhasil diverifikasi!'
-                                });
-                            }
-
-                            const prefix = planId === 'nectar_basic' ? 'POLLEN' : planId === 'boost_1m' ? 'BOOST' : 'NECTAR';
-                            const randPart1 = Math.random().toString(36).substring(2, 6).toUpperCase();
-                            const randPart2 = Math.random().toString(36).substring(2, 6).toUpperCase();
-                            const code = `${prefix}-${randPart1}-${randPart2}`;
-                            const giftId = `gift-${Date.now()}-${randPart1}`;
-                            const giftTitle = itemDesc || (planId === 'nectar_basic' ? 'Hadiah Pollen (1 Bulan)' : planId === 'boost_1m' ? 'Hadiah 2x Colony Boost' : planId === 'nectar_1y' ? 'Hadiah Nectar VIP (1 Tahun)' : 'Hadiah Nectar VIP (1 Bulan)');
-
-                            await ds.query(`
-                                INSERT INTO anticeil_gifts (id, sender_user_id, code, type, title, order_id, redeemed, created_at, updated_at)
-                                VALUES ($1, $2, $3, $4, $5, $6, FALSE, NOW(), NOW())
-                            `, [giftId, targetUserId, code, planId, giftTitle, orderId]);
-
-                            return reply.send({
-                                success: true,
-                                status: 'settlement',
-                                isGift: true,
-                                code,
-                                gift: {
-                                    id: giftId,
-                                    code,
-                                    type: planId,
-                                    title: giftTitle,
-                                    redeemed: false,
-                                    createdAt: new Date().toISOString()
-                                },
-                                message: 'Hadiah berhasil dibeli! Kode voucher telah siap dibagikan.'
-                            });
-                        }
-
-                        // Regular subscription activation
-                        const planName = planId === 'nectar_boost' ? 'Nectar Tier' : 'Pollen Tier';
-                        const boostSlots = planId === 'nectar_boost' ? 2 : 0;
-                        const renewDate = new Date();
-                        renewDate.setMonth(renewDate.getMonth() + 1);
-
-                        await ds.query(`
-                            INSERT INTO anticeil_user_subscriptions (user_id, plan_id, plan_name, status, boost_slots, renews_at, updated_at)
-                            VALUES ($1, $2, $3, 'active', $4, $5, NOW())
-                            ON CONFLICT (user_id) DO UPDATE SET
-                                plan_id = $2,
-                                plan_name = $3,
-                                status = 'active',
-                                boost_slots = $4,
-                                renews_at = $5,
-                                updated_at = NOW()
-                        `, [targetUserId, planId, planName, boostSlots, renewDate.toISOString()]);
-                    } catch (e) {}
-                }
-
-                return reply.send({
-                    success: true,
-                    status: 'settlement',
-                    plan: planId,
-                    message: 'Langganan berhasil diaktifkan!'
-                });
-            }
-
-            return reply.send({
-                success: false,
-                status: txStatus || 'unknown',
-                message: data?.status_message || 'Pembayaran belum diselesaikan'
-            });
-        } catch (err) {
-            return reply.status(500).send({ success: false, message: err.message });
-        }
-    };
-
-    const handleMidtransWebhookHandler = async (req, reply) => {
-        const body = req.body || {};
-        const orderId = body.order_id;
-        const txStatus = body.transaction_status;
-        const fraudStatus = body.fraud_status;
-
-        if (orderId && (txStatus === 'settlement' || (txStatus === 'capture' && fraudStatus === 'accept'))) {
-            const ds = await getDb();
-            if (ds) {
-                try {
-                    const isGift = orderId.includes('-GFT-');
-                    let planId = orderId.includes('-POL-') ? 'nectar_basic' : orderId.includes('-BST-') ? 'boost_1m' : orderId.includes('-YEA-') ? 'nectar_1y' : 'nectar_boost';
-                    let targetUserId = 'me';
-                    let itemDesc = '';
-
-                    const txRows = await ds.query('SELECT user_id, plan_id, description FROM anticeil_billing_transactions WHERE id = $1 LIMIT 1', [orderId]);
-                    if (txRows && txRows.length > 0) {
-                        if (txRows[0].user_id) targetUserId = txRows[0].user_id;
-                        if (txRows[0].plan_id) planId = txRows[0].plan_id;
-                        if (txRows[0].description) itemDesc = txRows[0].description;
-                    }
-
-                    await ds.query(`
-                        UPDATE anticeil_billing_transactions
-                        SET status = 'settlement', payment_type = $2, updated_at = NOW()
-                        WHERE id = $1
-                    `, [orderId, body.payment_type || 'midtrans']);
-
-                    if (isGift) {
-                        const existingGifts = await ds.query('SELECT * FROM anticeil_gifts WHERE order_id = $1 LIMIT 1', [orderId]);
-                        if (!existingGifts || existingGifts.length === 0) {
-                            const prefix = planId === 'nectar_basic' ? 'POLLEN' : planId === 'boost_1m' ? 'BOOST' : 'NECTAR';
-                            const randPart1 = Math.random().toString(36).substring(2, 6).toUpperCase();
-                            const randPart2 = Math.random().toString(36).substring(2, 6).toUpperCase();
-                            const code = `${prefix}-${randPart1}-${randPart2}`;
-                            const giftId = `gift-${Date.now()}-${randPart1}`;
-                            const giftTitle = itemDesc || (planId === 'nectar_basic' ? 'Hadiah Pollen (1 Bulan)' : planId === 'boost_1m' ? 'Hadiah 2x Colony Boost' : planId === 'nectar_1y' ? 'Hadiah Nectar VIP (1 Tahun)' : 'Hadiah Nectar VIP (1 Bulan)');
-
-                            await ds.query(`
-                                INSERT INTO anticeil_gifts (id, sender_user_id, code, type, title, order_id, redeemed, created_at, updated_at)
-                                VALUES ($1, $2, $3, $4, $5, $6, FALSE, NOW(), NOW())
-                            `, [giftId, targetUserId, code, planId, giftTitle, orderId]);
-                        }
-                    } else {
-                        const planName = planId === 'nectar_boost' ? 'Nectar Tier' : 'Pollen Tier';
-                        const boostSlots = planId === 'nectar_boost' ? 2 : 0;
-                        const renewDate = new Date();
-                        renewDate.setMonth(renewDate.getMonth() + 1);
-
-                        await ds.query(`
-                            INSERT INTO anticeil_user_subscriptions (user_id, plan_id, plan_name, status, boost_slots, renews_at, updated_at)
-                            VALUES ($1, $2, $3, 'active', $4, $5, NOW())
-                            ON CONFLICT (user_id) DO UPDATE SET
-                                plan_id = $2,
-                                plan_name = $3,
-                                status = 'active',
-                                boost_slots = $4,
-                                renews_at = $5,
-                                updated_at = NOW()
-                        `, [targetUserId, planId, planName, boostSlots, renewDate.toISOString()]);
-                    }
-                } catch (e) {}
-            }
-        }
-        return reply.send({ status: 'ok' });
-    };
-
-    const getTransactionsHandler = async (req, reply) => {
-        const ds = await getDb();
-        const currentUserId = req.principal?.id || (req.user && req.user.id) || 'me';
-        if (ds) {
-            try {
-                const rows = await ds.query(`
-                    SELECT id, description, amount, currency, status, payment_type as "paymentMethod", created_at as date
-                    FROM anticeil_billing_transactions
-                    WHERE user_id = $1
-                    ORDER BY created_at DESC
-                    LIMIT 20
-                `, [currentUserId]);
-                if (rows && rows.length > 0) {
-                    return reply.send(rows);
-                }
-            } catch (e) {}
-        }
-        return reply.send([]);
-    };
-
-    const getPaymentMethodsHandler = async (req, reply) => {
-        return reply.send([
-            {
-                id: 'pm-qris',
-                name: 'QRIS / GoPay / ShopeePay (Midtrans)',
-                type: 'e-wallet',
-                details: 'Instant QRIS, GoPay & E-Wallet Sandbox',
-                isDefault: true,
-                createdAt: new Date().toISOString(),
-            },
-            {
-                id: 'pm-va',
-                name: 'Virtual Account (BCA, BNI, Mandiri, BRI)',
-                type: 'bank_transfer',
-                details: 'Instant Bank Virtual Account',
-                isDefault: false,
-                createdAt: new Date().toISOString(),
-            }
-        ]);
-    };
-
-    const getGiftsHandler = async (req, reply) => {
-        const ds = await getDb();
-        const currentUserId = req.principal?.id || (req.user && req.user.id) || 'me';
-        let gifts = [];
-        let giftingCount = 0;
-        if (ds) {
-            try {
-                const rows = await ds.query(
-                    'SELECT * FROM anticeil_gifts WHERE sender_user_id = $1 OR recipient_user_id = $1 ORDER BY created_at DESC',
-                    [currentUserId]
-                );
-                if (rows) {
-                    gifts = rows.map(r => ({
-                        id: r.id,
-                        code: r.code,
-                        type: r.type,
-                        title: r.title,
-                        senderUserId: r.sender_user_id,
-                        recipientEmail: r.recipient_email,
-                        recipientUserId: r.recipient_user_id,
-                        redeemed: r.redeemed,
-                        redeemedAt: r.redeemed_at,
-                        orderId: r.order_id,
-                        createdAt: r.created_at
-                    }));
-                }
-                const countRes = await ds.query(
-                    'SELECT COUNT(*)::int as count FROM anticeil_gifts WHERE sender_user_id = $1',
-                    [currentUserId]
-                );
-                if (countRes && countRes.length > 0) {
-                    giftingCount = countRes[0].count || 0;
-                }
-            } catch (e) {}
-        }
-        return reply.send({ gifts, giftingCount });
-    };
-
-    const redeemGiftHandler = async (req, reply) => {
-        const ds = await getDb();
-        const currentUserId = req.principal?.id || (req.user && req.user.id) || 'me';
-        const { code } = req.body || {};
-        if (!code || !code.trim()) {
-            return reply.status(400).send({ success: false, message: 'Kode hadiah tidak boleh kosong' });
-        }
-        const cleanCode = code.trim().toUpperCase();
-
-        if (ds) {
-            try {
-                const rows = await ds.query('SELECT * FROM anticeil_gifts WHERE UPPER(code) = $1 LIMIT 1', [cleanCode]);
-                if (!rows || rows.length === 0) {
-                    return reply.status(404).send({ success: false, message: 'Kode hadiah tidak ditemukan atau tidak valid' });
-                }
-                const g = rows[0];
-                if (g.redeemed) {
-                    return reply.status(400).send({ success: false, message: 'Kode hadiah ini sudah pernah diklaim sebelumnya' });
-                }
-
-                await ds.query(
-                    'UPDATE anticeil_gifts SET redeemed = TRUE, redeemed_at = NOW(), recipient_user_id = $2, updated_at = NOW() WHERE id = $1',
-                    [g.id, currentUserId]
-                );
-
-                let planId = g.type === 'nectar_basic' ? 'nectar_basic' : 'nectar_boost';
-                let planName = planId === 'nectar_basic' ? 'Pollen Tier (Hadiah)' : 'Nectar VIP (Hadiah)';
-                let boostSlots = planId === 'nectar_basic' ? 0 : 2;
-                const renewDate = new Date();
-                if (g.type === 'nectar_1y') {
-                    renewDate.setFullYear(renewDate.getFullYear() + 1);
-                } else {
-                    renewDate.setMonth(renewDate.getMonth() + 1);
-                }
-
-                if (g.type === 'boost_1m') {
-                    await ds.query(`
-                        INSERT INTO anticeil_user_subscriptions (user_id, plan_id, plan_name, status, boost_slots, renews_at, updated_at)
-                        VALUES ($1, 'free', 'Anticeil Free Tier', 'active', 2, $2, NOW())
-                        ON CONFLICT (user_id) DO UPDATE SET
-                            boost_slots = anticeil_user_subscriptions.boost_slots + 2,
-                            updated_at = NOW()
-                    `, [currentUserId, renewDate.toISOString()]);
-                } else {
-                    await ds.query(`
-                        INSERT INTO anticeil_user_subscriptions (user_id, plan_id, plan_name, status, boost_slots, renews_at, updated_at)
-                        VALUES ($1, $2, $3, 'active', $4, $5, NOW())
-                        ON CONFLICT (user_id) DO UPDATE SET
-                            plan_id = $2,
-                            plan_name = $3,
-                            status = 'active',
-                            boost_slots = CASE WHEN $4 > 0 THEN anticeil_user_subscriptions.boost_slots + $4 ELSE anticeil_user_subscriptions.boost_slots END,
-                            renews_at = $5,
-                            updated_at = NOW()
-                    `, [currentUserId, planId, planName, boostSlots, renewDate.toISOString()]);
-                }
-
-                return reply.send({
-                    success: true,
-                    gift: {
-                        id: g.id,
-                        code: g.code,
-                        type: g.type,
-                        title: g.title,
-                        redeemed: true,
-                        redeemedAt: new Date().toISOString()
-                    },
-                    message: `Selamat! Hadiah "${g.title}" berhasil diklaim dan paket Anda aktif!`
-                });
-            } catch (e) {
-                return reply.status(500).send({ success: false, message: e.message });
-            }
-        }
-
-        return reply.status(500).send({ success: false, message: 'Database tidak tersedia' });
-    };
-
-    // --- REGISTER BILLING ENDPOINTS (Supports both /v1/billing/* and /api/v1/billing/*) ---
-    const billingPrefixes = ['/v1/billing', '/api/v1/billing'];
-    for (const bPrefix of billingPrefixes) {
-        app.get(`${bPrefix}/subscriptions`, getSubscriptionHandler);
-        app.post(`${bPrefix}/subscriptions`, updateSubscriptionHandler);
-        app.post(`${bPrefix}/subscriptions/cancel`, cancelSubscriptionHandler);
-        app.post(`${bPrefix}/midtrans-token`, createMidtransTokenHandler);
-        app.post(`${bPrefix}/midtrans-verify`, verifyMidtransPaymentHandler);
-        app.all(`${bPrefix}/midtrans-notification`, handleMidtransWebhookHandler);
-        app.all(`${bPrefix}/midtrans-webhook`, handleMidtransWebhookHandler);
-        app.post(`${bPrefix}/mayar-checkout`, createMayarCheckoutHandler);
-        app.post(`${bPrefix}/mayar-verify`, verifyMayarPaymentHandler);
-        app.all(`${bPrefix}/mayar-webhook`, handleMayarWebhookHandler);
-        app.get(`${bPrefix}/transactions`, getTransactionsHandler);
-        app.get(`${bPrefix}/payment-methods`, getPaymentMethodsHandler);
-        app.get(`${bPrefix}/gifts`, getGiftsHandler);
-        app.post(`${bPrefix}/gifts/redeem`, redeemGiftHandler);
-    }
-
-    // --- REGISTER GITHUB OAUTH & MCP CONNECTOR ENDPOINTS ---
-    const cryptoLib = require('crypto');
-    const getGitHubCfg = () => {
-        const clientId = (process.env.GITHUB_CLIENT_ID || '').trim();
-        const clientSecret = (process.env.GITHUB_CLIENT_SECRET || '').trim();
-        const frontendUrl = (process.env.AP_FRONTEND_URL || 'https://app.anticeil.com').replace(/\/+$/, '');
-        const callbackUrl = (process.env.GITHUB_CALLBACK_URL || '').trim() || `${frontendUrl}/api/v1/connectors/github/callback`;
-        return { clientId, clientSecret, callbackUrl, isConfigured: Boolean(clientId && clientSecret) };
-    };
-    const connectorPrefixes = ['/v1/connectors/github', '/api/v1/connectors/github'];
-    for (const cPrefix of connectorPrefixes) {
-        app.get(`${cPrefix}/status`, async (req) => {
-            const cfg = getGitHubCfg();
-            const userId = req.query?.userId || getReqUserId(req);
-            const conn = await kvGet(`github_connector_${userId}`, null);
-            return {
-                configured: cfg.isConfigured,
-                connected: Boolean(conn?.accessToken),
-                login: conn?.login || null,
-                name: conn?.name || null,
-                avatarUrl: conn?.avatarUrl || null,
-            };
-        });
-        app.get(`${cPrefix}/authorize`, async (req, reply) => {
-            const cfg = getGitHubCfg();
-            if (!cfg.isConfigured) {
-                return reply.status(400).send({ error: 'GITHUB_OAUTH_NOT_CONFIGURED', message: 'GITHUB_CLIENT_ID / SECRET belum dikonfigurasi.' });
-            }
-            const userId = req.query?.userId || getReqUserId(req);
-            const state = cryptoLib.randomBytes(16).toString('hex');
-            await kvSet(`github_oauth_state_${state}`, { userId, createdAt: Date.now() });
-            const params = new URLSearchParams({
-                client_id: cfg.clientId,
-                redirect_uri: cfg.callbackUrl,
-                scope: 'repo read:user user:email',
-                state,
-            });
-            return reply.redirect(`https://github.com/login/oauth/authorize?${params.toString()}`);
-        });
-        app.get(`${cPrefix}/callback`, async (req, reply) => {
-            const { code, state, error } = req.query || {};
-            if (error) {
-                return reply.type('text/html').send(`<html><body><script>window.opener?.postMessage({type:'ANTICEIL_GITHUB_ERROR',error:${JSON.stringify(String(error))}},'*');window.close();</script><p>OAuth dibatalkan: ${String(error)}</p></body></html>`);
-            }
-            const stateData = state ? await kvGet(`github_oauth_state_${state}`, {}) : {};
-            const userId = stateData?.userId || 'default-user';
-            if (state) await kvSet(`github_oauth_state_${state}`, null);
-            const cfg = getGitHubCfg();
-            if (!code || !cfg.isConfigured) {
-                return reply.status(400).type('text/html').send('<html><body><p>Kode OAuth atau konfigurasi GitHub tidak valid.</p></body></html>');
-            }
-            try {
-                const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
-                    method: 'POST',
-                    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ client_id: cfg.clientId, client_secret: cfg.clientSecret, code, redirect_uri: cfg.callbackUrl }),
-                });
-                const tokenJson = await tokenRes.json();
-                const accessToken = tokenJson?.access_token;
-                if (!accessToken) throw new Error(tokenJson?.error_description || 'Gagal memperoleh access token GitHub');
-                const userRes = await fetch('https://api.github.com/user', {
-                    headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/vnd.github+json' },
-                });
-                const ghUser = await userRes.json();
-                await kvSet(`github_connector_${userId}`, {
-                    accessToken,
-                    login: ghUser?.login,
-                    name: ghUser?.name || ghUser?.login,
-                    avatarUrl: ghUser?.avatar_url,
-                    connectedAt: new Date().toISOString(),
-                });
-                return reply.type('text/html').send(
-                    `<html><body style="font-family:sans-serif;background:#09090b;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><div style="text-align:center"><h3>GitHub Terhubung (@${String(ghUser?.login || '')})</h3><p>Jendela ini akan tertutup otomatis...</p></div><script>try{window.opener&&window.opener.postMessage({type:'ANTICEIL_GITHUB_CONNECTED',login:${JSON.stringify(ghUser?.login || '')}},'*');}catch(e){}setTimeout(()=>window.close(),400);</script></body></html>`
-                );
-            } catch (err) {
-                return reply.status(500).type('text/html').send(`<html><body><p>Gagal menghubungkan GitHub: ${String(err?.message || 'Error')}</p></body></html>`);
-            }
-        });
-        app.delete(cPrefix, async (req) => {
-            const userId = req.query?.userId || getReqUserId(req);
-            await kvSet(`github_connector_${userId}`, null);
-            return { success: true };
-        });
-        app.post(`${cPrefix}/mcp`, async (req, reply) => {
-            const userId = req.body?.userId || getReqUserId(req);
-            const conn = await kvGet(`github_connector_${userId}`, null);
-            if (!conn?.accessToken) {
-                return reply.status(401).send({ error: 'GITHUB_NOT_CONNECTED', message: 'Akun GitHub belum terhubung.' });
-            }
-            const { action = 'list_repos', owner, repo, path = '', query, title, body } = req.body || {};
-            const headers = {
-                Authorization: `Bearer ${conn.accessToken}`,
-                Accept: 'application/vnd.github+json',
-                'X-GitHub-Api-Version': '2022-11-28',
-            };
-            try {
-                if (action === 'list_repos') {
-                    const r = await fetch('https://api.github.com/user/repos?sort=updated&per_page=15', { headers });
-                    const list = await r.json();
-                    return { success: true, action, data: (Array.isArray(list) ? list : []).map(it => ({ fullName: it.full_name, private: it.private, description: it.description, url: it.html_url, defaultBranch: it.default_branch })) };
-                }
-                if (action === 'search_code') {
-                    const q = owner && repo ? `${query || ''} repo:${owner}/${repo}` : String(query || '');
-                    const r = await fetch(`https://api.github.com/search/code?q=${encodeURIComponent(q)}&per_page=10`, { headers });
-                    const d = await r.json();
-                    return { success: true, action, data: (d?.items || []).map(i => ({ name: i.name, path: i.path, repo: i.repository?.full_name, url: i.html_url })) };
-                }
-                if (!owner || !repo) return reply.status(400).send({ error: 'MISSING_REPO', message: 'Parameter owner dan repo wajib diisi.' });
-                if (action === 'get_file_contents') {
-                    const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, { headers });
-                    const d = await r.json();
-                    const decoded = d?.content && d?.encoding === 'base64' ? Buffer.from(d.content, 'base64').toString('utf8') : undefined;
-                    return { success: true, action, data: { name: d?.name, path: d?.path, content: decoded ?? d } };
-                }
-                if (action === 'list_issues') {
-                    const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/issues?state=open&per_page=15`, { headers });
-                    const list = await r.json();
-                    return { success: true, action, data: (Array.isArray(list) ? list : []).map(i => ({ number: i.number, title: i.title, state: i.state, url: i.html_url })) };
-                }
-                if (action === 'create_issue') {
-                    const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/issues`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ title: title || 'New Issue', body: body || '' }) });
-                    const d = await r.json();
-                    return { success: true, action, data: { number: d?.number, title: d?.title, url: d?.html_url } };
-                }
-                if (action === 'list_pull_requests') {
-                    const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/pulls?state=open&per_page=15`, { headers });
-                    const list = await r.json();
-                    return { success: true, action, data: (Array.isArray(list) ? list : []).map(p => ({ number: p.number, title: p.title, state: p.state, url: p.html_url })) };
-                }
-                return reply.status(400).send({ error: 'UNKNOWN_ACTION', message: `Action MCP GitHub tidak dikenal: ${action}` });
-            } catch (err) {
-                return reply.status(500).send({ error: 'GITHUB_MCP_ERROR', message: err?.message || 'Gagal menjalankan tool GitHub' });
-            }
-        });
-    }
 
     // --- AUTOMATIC BACKGROUND SCHEDULER FOR SCHEDULED MESSAGES ---
     const schedInterval = setInterval(async () => {
@@ -9599,7 +10134,7 @@ async function setupCommunityApi(app) {
                     createdAt: now,
                     attachments: [],
                     reactions: {},
-            replyTo: body.replyTo || null,
+                    replyTo: null,
                     isPinned: false,
                     pinnedAt: null,
                     pinnedBy: null

@@ -29,10 +29,16 @@ import {
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { ColonyAvatar } from '@/features/colonies/components/colony-icon';
 import { DisplayNameText } from './display-name-text';
+import { ProfileEffectOverlay } from './profile-cosmetic-overlay';
+import {
+  getProfileFrameClassName,
+  resolveCosmeticMediaUrl,
+} from '../data/profile-constants';
 import { profileApi, type UserProfileData } from '../api/profile-api';
 import { friendsApi } from '@/features/friends/api/friends-api';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
+import { cn } from '@/lib/utils';
 import type { ColonyMember, Colony } from '@/chat/chat-types';
 import dayjs from 'dayjs';
 
@@ -311,12 +317,25 @@ export function DmUserProfileSidebar({
       <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
         {/* Popup-Style Banner: Left Fullname & Username, Right Avatar */}
         <div
-          className="min-h-[128px] w-full bg-cover bg-center relative shrink-0 overflow-hidden transition-colors flex flex-col justify-end p-4 pb-5"
+          className={cn(
+            'min-h-[128px] w-full bg-cover bg-center relative shrink-0 overflow-hidden transition-colors flex flex-col justify-end p-4 pb-5',
+            getProfileFrameClassName(profileData?.profileFrame, 'border'),
+          )}
           style={{
             backgroundColor: profileData?.bannerUrl ? undefined : (profileData?.bannerColor || 'var(--card)'),
             backgroundImage: profileData?.bannerUrl ? `url(${profileData.bannerUrl})` : undefined,
           }}
         >
+          {profileData?.profileEffect && profileData.profileEffect !== 'none' && (
+            <ProfileEffectOverlay
+              effectId={profileData.profileEffect}
+              imageUrl={resolveCosmeticMediaUrl(
+                'profileEffect',
+                profileData.profileEffect,
+                profileData.widgets?.customCosmeticUrls,
+              )}
+            />
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-sidebar via-sidebar/70 via-40% to-black/15 pointer-events-none" />
 
           {/* Bottom Row: Name + Username on Left, Avatar on Right */}
@@ -358,6 +377,13 @@ export function DmUserProfileSidebar({
               <CommunityAvatar
                 name={displayName}
                 imageUrl={profileData?.avatarUrl || avatarUrl}
+                avatarDecoration={profileData?.avatarDecoration || profileData?.widgets?.avatarDecoration}
+                avatarDecorationUrl={resolveCosmeticMediaUrl(
+                  'avatarDecoration',
+                  profileData?.avatarDecoration || profileData?.widgets?.avatarDecoration,
+                  profileData?.widgets?.customCosmeticUrls,
+                )}
+                profileFrame={profileData?.profileFrame}
                 size={64}
                 showStatus
                 status={status === 'offline' ? 'offline' : 'online'}

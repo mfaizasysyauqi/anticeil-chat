@@ -20,6 +20,29 @@ function buildUrl(url: string, config?: any): string {
 }
 
 export const api = {
+  request: async <T = any>(
+    method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+    url: string,
+    data?: any,
+    config?: any,
+  ): Promise<T> => {
+    const token = localStorage.getItem('token') || localStorage.getItem('ap_token') || '';
+    const hasBody = method !== 'GET' && method !== 'DELETE';
+    const res = await fetch(buildUrl(url, config), {
+      method,
+      cache: 'no-store',
+      headers: {
+        ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      ...(hasBody ? { body: JSON.stringify(data !== undefined ? data : {}) } : {}),
+    });
+    const parsed = (await res.json().catch(() => ({}))) as any;
+    if (!res.ok) {
+      throw new Error(parsed?.message || parsed?.error || res.statusText || 'Permintaan gagal');
+    }
+    return parsed as T;
+  },
   get: async <T = any>(url: string, config?: any): Promise<T> => {
     try {
       const token = localStorage.getItem('token') || localStorage.getItem('ap_token') || '';

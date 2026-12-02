@@ -7,6 +7,7 @@ import { AvatarDecorationRenderer } from './avatar-decoration-renderer';
 import { SplitPaneDialog } from '@/components/ui/split-pane-dialog';
 import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
 import { shopApi, type ShopItem } from '@/features/shop/api/shop-api';
+import { hasNectarThemeAccess } from '@/features/billing/lib/plan-entitlements';
 
 interface ChangeAvatarDecorationDialogProps {
   open: boolean;
@@ -110,14 +111,22 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
           allowDew: true,
         }));
 
+  const hasNectarAccess = hasNectarThemeAccess();
+
   const isSelectedOwned =
     selectedDecoration === 'none' ||
     ownedDecorations.some((d) => d.id === selectedDecoration) ||
-    nectarDecorations.some((d) => d.id === selectedDecoration);
+    (hasNectarAccess && nectarDecorations.some((d) => d.id === selectedDecoration));
 
   const selectedDecData =
+    ownedDecorations.find((d) => d.id === selectedDecoration) ||
     shopDecorations.find((d) => d.id === selectedDecoration) ||
     AVATAR_DECORATIONS_LIST.find((d) => d.id === selectedDecoration);
+
+  const selectedDecImageUrl =
+    selectedDecData && ('gifUrl' in selectedDecData || 'previewIcon' in selectedDecData)
+      ? ((selectedDecData as any).gifUrl || (selectedDecData as any).previewIcon || null)
+      : null;
 
   const handleShopRedirect = () => {
     if (onOpenShop) {
@@ -149,6 +158,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
             size="xl"
             avatarUrl={avatarUrl}
             decorationId={selectedDecoration}
+            decorationImageUrl={selectedDecImageUrl}
           />
         </div>
 
@@ -159,6 +169,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
             size="lg"
             avatarUrl={avatarUrl}
             decorationId={selectedDecoration}
+            decorationImageUrl={selectedDecImageUrl}
           />
 
           {/* 32px */}
@@ -166,6 +177,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
             size="md"
             avatarUrl={avatarUrl}
             decorationId={selectedDecoration}
+            decorationImageUrl={selectedDecImageUrl}
           />
 
           {/* 24px */}
@@ -173,6 +185,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
             size="xs"
             avatarUrl={avatarUrl}
             decorationId={selectedDecoration}
+            decorationImageUrl={selectedDecImageUrl}
           />
 
           {/* 20px */}
@@ -181,6 +194,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
             className="size-5"
             avatarUrl={avatarUrl}
             decorationId={selectedDecoration}
+            decorationImageUrl={selectedDecImageUrl}
           />
         </div>
       </div>
@@ -295,6 +309,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
                     size="md"
                     avatarUrl={avatarUrl}
                     decorationId={owned.id}
+                    decorationImageUrl={owned.gifUrl || owned.previewIcon || null}
                   />
                 </div>
                 <span className="text-[10px] font-bold text-foreground truncate w-full text-center">

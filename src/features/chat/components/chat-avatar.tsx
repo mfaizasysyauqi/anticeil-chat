@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { getColonyInitials } from '@/features/colonies/components/colony-icon';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
+import { AvatarDecorationRenderer } from '@/features/profile/components/avatar-decoration-renderer';
+import { getProfileFrameClassName } from '@/features/profile/data/profile-constants';
 import {
   Tooltip,
   TooltipContent,
@@ -20,6 +22,9 @@ export interface ChatAvatarProps {
   tooltipText?: string;
   variant?: 'circle' | 'squircle';
   isActive?: boolean;
+  avatarDecoration?: string | null;
+  avatarDecorationUrl?: string | null;
+  profileFrame?: string | null;
 }
 
 // Generate consistent modern gradient background for names
@@ -61,6 +66,9 @@ export function ChatAvatar({
   tooltipText,
   variant,
   isActive = false,
+  avatarDecoration,
+  avatarDecorationUrl,
+  profileFrame,
 }: ChatAvatarProps) {
   const [imageError, setImageError] = useState(false);
   const initials = getInitials(name);
@@ -124,6 +132,7 @@ export function ChatAvatar({
           'w-full h-full aspect-square overflow-hidden flex items-center justify-center',
           hasImage ? 'bg-sidebar-accent' : isActive ? 'bg-transparent' : 'bg-sidebar-accent',
           roundedClass,
+          getProfileFrameClassName(profileFrame),
         )}
         style={{ width: `${size}px`, height: `${size}px`, minWidth: `${size}px`, minHeight: `${size}px` }}
       >
@@ -162,6 +171,9 @@ export function ChatAvatar({
           </div>
         )}
       </div>
+      {((avatarDecoration && avatarDecoration !== 'none') || avatarDecorationUrl) && (
+        <AvatarDecorationRenderer decorationId={avatarDecoration} imageUrl={avatarDecorationUrl} />
+      )}
       {statusIndicator}
     </div>
   );

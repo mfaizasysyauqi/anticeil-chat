@@ -106,9 +106,25 @@ export function ActivityStage({
         />
       )}
 
-      {activeAppId === 'atlas-interview' && <AtlasInterviewStage />}
+      {activeAppId === 'atlas-interview' && (
+        <AtlasInterviewStage
+          channel={channel}
+          socket={socket}
+          currentUser={currentUser}
+          currentUserName={currentUserName}
+          participants={participants}
+        />
+      )}
 
-      {activeAppId === 'atlas-live-dub' && <AtlasLiveDubStage />}
+      {activeAppId === 'atlas-live-dub' && (
+        <AtlasLiveDubStage
+          channel={channel}
+          socket={socket}
+          currentUser={currentUser}
+          currentUserName={currentUserName}
+          participants={participants}
+        />
+      )}
 
       {activeAppId !== 'watch-together' &&
         activeAppId !== 'youtube' &&

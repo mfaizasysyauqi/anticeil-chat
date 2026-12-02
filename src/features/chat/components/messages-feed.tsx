@@ -688,7 +688,7 @@ export function MessagesFeed({
             </div>
           ) : (
             <div className="mb-6 pt-4 pb-2">
-              <div className="w-16 h-16 rounded-full bg-zinc-800/80 dark:bg-[#2b2d31] border border-border/50 flex items-center justify-center text-foreground mb-4">
+              <div className="w-16 h-16 rounded-full bg-muted border border-border/50 flex items-center justify-center text-foreground mb-4">
                 {activeChannel.type === 'voice' ? (
                   <Volume2 className="w-8 h-8" />
                 ) : activeChannel.type === 'announcement' ? (
@@ -896,7 +896,7 @@ export function MessagesFeed({
 
       {/* Dialog Konfirmasi Hapus Riwayat DM */}
       <Dialog open={isClearDmDialogOpen} onOpenChange={setIsClearDmDialogOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold flex items-center gap-2 text-destructive">
               <Trash2 className="w-4 h-4" />

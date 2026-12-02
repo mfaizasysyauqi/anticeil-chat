@@ -18,6 +18,11 @@ import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { ColonyAvatar } from '@/features/colonies/components/colony-icon';
 import { DisplayNameText } from './display-name-text';
+import { ProfileEffectOverlay } from './profile-cosmetic-overlay';
+import {
+  getProfileFrameClassName,
+  resolveCosmeticMediaUrl,
+} from '../data/profile-constants';
 import { cn } from '@/lib/utils';
 import { TEXT_STYLES } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
@@ -25,6 +30,7 @@ import { toast } from 'sonner';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 import { profileApi, type UserProfileData } from '../api/profile-api';
+import { getEffectivePlanId, getPlanDisplayBadge } from '@/features/billing/lib/plan-entitlements';
 import type { Colony } from '@/chat/chat-types';
 
 export type UserPresenceStatus = 'online' | 'idle' | 'dnd' | 'offline';
@@ -158,8 +164,17 @@ export function UserProfileDialog({
         if (isMounted) setIsLoadingProfile(false);
       });
 
+    const handleProfileUpdated = (e: Event) => {
+      const detail = (e as CustomEvent<UserProfileData>).detail;
+      if (detail && isMounted) {
+        setProfileData(detail);
+      }
+    };
+    window.addEventListener('anticeil_profile_updated', handleProfileUpdated);
+
     return () => {
       isMounted = false;
+      window.removeEventListener('anticeil_profile_updated', handleProfileUpdated);
     };
   }, [isOpen, currentUser?.id]);
 
@@ -218,6 +233,10 @@ export function UserProfileDialog({
   const bannerColor = profileData?.bannerColor || '#5c4d44';
   const bannerUrl = profileData?.bannerUrl || null;
   const avatarUrl = profileData?.avatarUrl || currentUser?.imageUrl || currentUser?.avatar || null;
+  const avatarDecoration = profileData?.avatarDecoration || profileData?.widgets?.avatarDecoration || 'none';
+  const profileFrame = profileData?.profileFrame || profileData?.widgets?.profileFrame || 'none';
+  const profileEffect = profileData?.profileEffect || profileData?.widgets?.profileEffect || 'none';
+  const customUrls = profileData?.widgets?.customCosmeticUrls;
   const bio = profileData?.bio || '';
   const pronouns = profileData?.pronouns || '';
   const currentThought = profileData?.statusThought || '';
@@ -230,7 +249,13 @@ export function UserProfileDialog({
 
   // Badges (Real, Non-Dummy)
   const isOwner = currentUser?.role === 'owner' || currentUser?.role === 'ADMIN' || currentUser?.platformRole === 'ADMIN';
-  const isSubscriber = Boolean(currentUser?.isNectarSubscriber || profileData?.widgets?.displayNameStyle === 'sparkle');
+  const effectivePlanId = getEffectivePlanId();
+  const subscriptionBadge =
+    effectivePlanId !== 'free'
+      ? getPlanDisplayBadge(effectivePlanId)
+      : currentUser?.subscriptionPlan && currentUser.subscriptionPlan !== 'free'
+      ? getPlanDisplayBadge(currentUser.subscriptionPlan)
+      : null;
   const isEmailVerified = Boolean(currentUser?.emailVerified || currentUser?.email);
 
   const handleCopyUsername = () => {
@@ -272,11 +297,25 @@ export function UserProfileDialog({
         className={cn(
           'fixed bottom-[70px] left-2 right-2 sm:right-auto sm:left-3 md:left-4 z-50',
           'w-auto sm:w-[340px] max-w-[calc(100vw-1rem)] max-h-[min(620px,calc(100vh-84px))]',
-          'flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-[#111214] text-foreground shadow-2xl shadow-black/85 select-none outline-hidden ring-1 ring-white/10',
+          'flex flex-col overflow-hidden rounded-2xl bg-card text-foreground shadow-2xl shadow-black/50 select-none outline-hidden ring-1 ring-border/40',
+          profileFrame !== 'none' ? getProfileFrameClassName(profileFrame, 'border') : 'border border-border/80',
           'animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 duration-150',
           className
         )}
       >
+        {profileEffect !== 'none' && (
+          <ProfileEffectOverlay
+            effectId={profileEffect}
+            imageUrl={resolveCosmeticMediaUrl('profileEffect', profileEffect, customUrls)}
+          />
+        )}
+        {profileFrame !== 'none' && resolveCosmeticMediaUrl('profileFrame', profileFrame, customUrls) && (
+          <img
+            src={resolveCosmeticMediaUrl('profileFrame', profileFrame, customUrls)!}
+            alt="Profile Frame"
+            className="absolute inset-0 size-full object-cover pointer-events-none z-20"
+          />
+        )}
         {/* Scrollable Container */}
         <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col min-h-0">
           {/* 1. Header Banner */}
@@ -290,7 +329,7 @@ export function UserProfileDialog({
             }}
           >
             {/* Theme Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#111214] via-[#111214]/70 via-40% to-transparent pointer-events-none z-10" />
+            <div className="absolute inset-0 bg-gradient-to-t from-card via-card/75 via-40% to-transparent pointer-events-none z-10" />
 
             {/* Action Buttons on Banner */}
             <div className="flex items-center gap-1.5 absolute top-2.5 right-2.5 z-20">
@@ -329,17 +368,17 @@ export function UserProfileDialog({
             {/* Content Over Banner: Name & Username on Left, Avatar on Right */}
             <div className="relative z-20 px-3.5 pb-2.5 flex items-end justify-between gap-2.5">
               {/* Left: Name and Username */}
-              <div className="min-w-0 flex-1 drop-shadow-md">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
                   <DisplayNameText
                     as="h3"
                     name={currentUserName}
                     userId={currentUser?.id}
                     displayNameStyle={profileData?.displayNameStyle || profileData?.widgets?.displayNameStyle}
-                    className="text-base sm:text-lg font-black text-white leading-tight truncate tracking-tight drop-shadow-sm"
+                    className="text-base sm:text-lg font-black text-foreground leading-tight truncate tracking-tight"
                   />
                   {pronouns && (
-                    <span className="text-[11px] text-white/80 font-normal shrink-0">
+                    <span className="text-[11px] text-muted-foreground font-normal shrink-0">
                       ({pronouns})
                     </span>
                   )}
@@ -347,7 +386,7 @@ export function UserProfileDialog({
 
                 <div
                   onClick={handleCopyUsername}
-                  className="inline-flex items-center gap-1 text-[11px] text-white/85 font-mono hover:text-white cursor-pointer transition-colors group/copy mt-0.5"
+                  className="inline-flex items-center gap-1 text-[11px] text-muted-foreground font-mono hover:text-foreground cursor-pointer transition-colors group/copy mt-0.5"
                   title={t('Klik untuk menyalin username')}
                 >
                   <span>@{username}</span>
@@ -360,10 +399,13 @@ export function UserProfileDialog({
               </div>
 
               {/* Right: Avatar with Status Ring */}
-              <div className="relative rounded-full ring-3 ring-[#111214] bg-[#111214] shrink-0 shadow-xl">
+              <div className="relative rounded-full ring-3 ring-card bg-card shrink-0 shadow-xl">
                 <CommunityAvatar
                   name={currentUserName}
                   imageUrl={avatarUrl}
+                  avatarDecoration={avatarDecoration}
+                  avatarDecorationUrl={resolveCosmeticMediaUrl('avatarDecoration', avatarDecoration, customUrls)}
+                  profileFrame={profileFrame}
                   size={58}
                   showStatus
                   status={presence}
@@ -389,15 +431,15 @@ export function UserProfileDialog({
                 </Tooltip>
               )}
 
-              {isSubscriber && (
+              {subscriptionBadge && (
                 <Tooltip delayDuration={200}>
                   <TooltipTrigger asChild>
-                    <div className="p-1 rounded bg-purple-500/15 text-purple-400 hover:bg-purple-500/25 transition-colors cursor-pointer">
-                      <Crown className="w-4 h-4" />
+                    <div className="px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 hover:bg-purple-500/25 transition-colors cursor-pointer flex items-center gap-1 text-xs font-bold">
+                      <span>{subscriptionBadge.emoji}</span>
                     </div>
                   </TooltipTrigger>
                   <TooltipContent side="top" className="text-xs font-semibold">
-                    Langganan Nectar Aktif
+                    Langganan {subscriptionBadge.label} Aktif
                   </TooltipContent>
                 </Tooltip>
               )}

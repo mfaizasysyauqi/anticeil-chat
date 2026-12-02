@@ -34,6 +34,8 @@ import {
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
+import QRCode from 'qrcode';
+import { securityApi, type FamilyConnection } from '../../api/security-api';
 
 export interface FamilyMemberItem {
   id: string;
@@ -54,7 +56,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
   const { t } = useTranslation();
   const [activeSubTab, setActiveSubTab] = useState<'activity' | 'family' | 'settings'>('activity');
 
-  // Persistence for family members
+  // Persistence for family members (backed by PostgreSQL API + localStorage cache)
   const [connectedTeens, setConnectedTeens] = useState<FamilyMemberItem[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY_FAMILY);
@@ -63,6 +65,8 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
       return [];
     }
   });
+  const [myInviteCode, setMyInviteCode] = useState('');
+  const [qrCodeDataUrl, setQrCodeDataUrl] = useState('');
 
   // Settings state
   const [enableFamilyTab, setEnableFamilyTab] = useState(() => {
@@ -79,24 +83,62 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
   const [isCopiedCode, setIsCopiedCode] = useState(false);
 
   useEffect(() => {
+    let mounted = true;
+    securityApi.getFamilyState().then((res) => {
+      if (!mounted) return;
+      setConnectedTeens(
+        (res.connections || []).map((c: FamilyConnection) => ({
+          id: c.id,
+          name: c.name,
+          role: c.role === 'guardian' ? 'guardian' : 'teen',
+          pairedAt: c.pairedAt,
+        })),
+      );
+      setEnableFamilyTab(res.familyTabEnabled);
+      setReceiveSummaryEmails(res.familyEmailsEnabled);
+      if (res.myInviteCode) setMyInviteCode(res.myInviteCode);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!myInviteCode) {
+      setQrCodeDataUrl('');
+      return;
+    }
+    const qrPayload = `${window.location.origin}/ai?family_code=${encodeURIComponent(myInviteCode)}`;
+    QRCode.toDataURL(qrPayload, { width: 180, margin: 1.5, errorCorrectionLevel: 'M' })
+      .then(setQrCodeDataUrl)
+      .catch(() => setQrCodeDataUrl(''));
+  }, [myInviteCode]);
+
+  useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY_FAMILY, JSON.stringify(connectedTeens));
     } catch {}
   }, [connectedTeens]);
 
-  const handleToggleFamilyTab = (val: boolean) => {
+  const handleToggleFamilyTab = async (val: boolean) => {
     setEnableFamilyTab(val);
     localStorage.setItem(STORAGE_KEY_FAMILY_ENABLED, String(val));
+    try {
+      await securityApi.updateFamilySettings({ familyTabEnabled: val });
+    } catch {}
     toast.success(val ? t('Family Center diaktifkan') : t('Family Center dinonaktifkan'));
   };
 
-  const handleToggleEmails = (val: boolean) => {
+  const handleToggleEmails = async (val: boolean) => {
     setReceiveSummaryEmails(val);
     localStorage.setItem(STORAGE_KEY_FAMILY_EMAILS, String(val));
+    try {
+      await securityApi.updateFamilySettings({ familyEmailsEnabled: val });
+    } catch {}
     toast.success(val ? t('Email ringkasan aktivitas diaktifkan') : t('Email ringkasan aktivitas dinonaktifkan'));
   };
 
-  const handleConnectTeen = (e: React.FormEvent) => {
+  const handleConnectTeen = async (e: React.FormEvent) => {
     e.preventDefault();
     const clean = teenInput.trim();
     if (!clean) return;
@@ -104,25 +146,48 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
       toast.error(t('Batas maksimal 8 remaja terhubung telah tercapai.'));
       return;
     }
-    const newMember: FamilyMemberItem = {
-      id: `teen_${Date.now()}`,
-      name: clean.startsWith('@') ? clean : `@${clean}`,
-      role: 'teen',
-      pairedAt: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
-    };
-    setConnectedTeens((prev) => [...prev, newMember]);
-    setTeenInput('');
-    setShowConnectModal(false);
-    toast.success(t('Permintaan koneksi dikirim ke {{name}}!', { name: clean }));
+    try {
+      const isCode = /^ATC-/i.test(clean);
+      const res = await securityApi.connectFamilyMember({
+        ...(isCode ? { inviteCode: clean.toUpperCase() } : { username: clean }),
+        role: 'teen',
+      });
+      setConnectedTeens(
+        (res.connections || []).map((c) => ({
+          id: c.id,
+          name: c.name,
+          role: c.role === 'guardian' ? 'guardian' : 'teen',
+          pairedAt: c.pairedAt,
+        })),
+      );
+      setTeenInput('');
+      setShowConnectModal(false);
+      toast.success(t('Koneksi keluarga disimpan ke {{name}}!', { name: clean }));
+    } catch {
+      toast.error(t('Gagal menghubungkan akun keluarga.'));
+    }
   };
 
-  const handleDisconnectTeen = (id: string) => {
-    setConnectedTeens((prev) => prev.filter((t) => t.id !== id));
-    toast.success(t('Koneksi remaja berhasil diputuskan'));
+  const handleDisconnectTeen = async (id: string) => {
+    try {
+      const res = await securityApi.disconnectFamilyMember(id);
+      setConnectedTeens(
+        (res.connections || []).map((c) => ({
+          id: c.id,
+          name: c.name,
+          role: c.role === 'guardian' ? 'guardian' : 'teen',
+          pairedAt: c.pairedAt,
+        })),
+      );
+      toast.success(t('Koneksi remaja berhasil diputuskan'));
+    } catch {
+      setConnectedTeens((prev) => prev.filter((item) => item.id !== id));
+      toast.success(t('Koneksi remaja berhasil diputuskan'));
+    }
   };
 
   const handleCopyPairingCode = () => {
-    navigator.clipboard?.writeText('ATC-884920');
+    navigator.clipboard?.writeText(myInviteCode);
     setIsCopiedCode(true);
     toast.success(t('Kode pairing keluarga disalin ke clipboard!'));
     setTimeout(() => setIsCopiedCode(false), 2000);
@@ -623,7 +688,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
 
       {/* ── QR CODE PAIRING DIALOG ── */}
       <Dialog open={showQrModal} onOpenChange={setShowQrModal}>
-        <DialogContent size="sm" className="bg-card border-border text-foreground shadow-2xl p-6 text-center">
+        <DialogContent size="sm" className="text-center">
           <DialogHeader className="space-y-1">
             <DialogTitle className="text-base font-bold text-foreground">
               {t('QR Code Pairing Keluarga')}
@@ -634,17 +699,25 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
           </DialogHeader>
 
           <div className="flex flex-col items-center justify-center py-4 space-y-3">
-            <div className="size-44 bg-white p-3 rounded-2xl border-2 border-primary/40 shadow-inner flex flex-col items-center justify-center text-slate-900">
-              {/* QR Code SVG / Mockup */}
-              <QrCode className="size-36 text-slate-900 stroke-[1.8]" />
+            <div className="size-44 bg-white p-2 rounded-2xl border-2 border-primary/40 shadow-inner flex flex-col items-center justify-center text-slate-900 overflow-hidden">
+              {qrCodeDataUrl ? (
+                <img
+                  src={qrCodeDataUrl}
+                  alt={t('QR Code Pairing Keluarga')}
+                  className="size-full object-contain"
+                />
+              ) : (
+                <QrCode className="size-24 text-slate-400 stroke-[1.5]" />
+              )}
             </div>
 
             <div className="flex items-center gap-2 text-xs font-mono px-3 py-1.5 rounded-lg bg-muted border border-border">
-              <span className="font-bold text-foreground">ATC-884920</span>
+              <span className="font-bold text-foreground">{myInviteCode || t('Memuat kode...')}</span>
               <button
                 type="button"
+                disabled={!myInviteCode}
                 onClick={handleCopyPairingCode}
-                className="text-primary hover:text-primary/80 transition-colors ml-1 cursor-pointer"
+                className="text-primary hover:text-primary/80 transition-colors ml-1 cursor-pointer disabled:opacity-40"
               >
                 {isCopiedCode ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5" />}
               </button>
@@ -655,7 +728,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
 
       {/* ── CONNECT TEEN DIALOG ── */}
       <Dialog open={showConnectModal} onOpenChange={setShowConnectModal}>
-        <DialogContent size="md" className="bg-card border-border text-foreground shadow-2xl p-6">
+        <DialogContent size="md">
           <DialogHeader className="space-y-1">
             <DialogTitle className="text-base font-bold text-foreground">
               {t('Hubungkan Remaja')}

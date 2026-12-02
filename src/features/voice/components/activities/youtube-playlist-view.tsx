@@ -190,7 +190,7 @@ export const YouTubePlaylistView: React.FC<YouTubePlaylistViewProps> = ({
           <p className="text-xs font-semibold text-white truncate">
             {ytVideos.find((v) => v.id === activeVideoId)?.title || 'Now Playing'}
           </p>
-          <p className="text-[11px] text-[#949ba4] truncate">
+          <p className="text-[11px] text-muted-foreground truncate">
             {ytVideos.find((v) => v.id === activeVideoId)?.channel || 'YouTube'}
           </p>
           <div className="flex items-center gap-1.5 mt-1.5">
@@ -200,7 +200,7 @@ export const YouTubePlaylistView: React.FC<YouTubePlaylistViewProps> = ({
               size={18}
               showStatus={false}
             />
-            <span className="text-[11px] text-[#949ba4] truncate">{currentUserName}</span>
+            <span className="text-[11px] text-muted-foreground truncate">{currentUserName}</span>
           </div>
         </div>
       </div>

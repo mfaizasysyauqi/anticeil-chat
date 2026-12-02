@@ -1,6 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Trash2, Pencil, Check, X } from 'lucide-react';
+import {
+  SettingsPageHeader,
+  SettingsButton,
+  SettingsInput,
+  SettingsListCard,
+  SettingsListRow,
+} from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { Colony, CommunityCustomEmoji } from '@/chat/chat-types';
@@ -24,6 +30,11 @@ export function EmojisTab({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [editingEmojiId, setEditingEmojiId] = useState<string | null>(null);
+  const [editingEmojiName, setEditingEmojiName] = useState('');
+
+  const boostTier = activeColony.boostTier || 0;
+  const maxEmojiSlots = boostTier >= 3 ? 250 : boostTier === 2 ? 150 : boostTier === 1 ? 100 : 50;
 
   useEffect(() => {
     let isMounted = true;
@@ -52,9 +63,9 @@ export function EmojisTab({
   const handleFileUpload = (files: FileList | null) => {
     if (!files || files.length === 0) return;
 
-    const remainingSlots = 50 - serverEmojis.length;
+    const remainingSlots = maxEmojiSlots - serverEmojis.length;
     if (remainingSlots <= 0) {
-      toast.error(t('Batas maksimal 50 emoji telah tercapai.'));
+      toast.error(t(`Batas maksimal ${maxEmojiSlots} emoji telah tercapai.`));
       return;
     }
 
@@ -108,8 +119,8 @@ export function EmojisTab({
   };
 
   const handleAddPreset = async (name: string, char: string) => {
-    if (serverEmojis.length >= 50) {
-      toast.error(t('Batas maksimal 50 emoji telah tercapai.'));
+    if (serverEmojis.length >= maxEmojiSlots) {
+      toast.error(t(`Batas maksimal ${maxEmojiSlots} emoji telah tercapai.`));
       return;
     }
     try {
@@ -131,6 +142,24 @@ export function EmojisTab({
       toast.success(t(`Emoji :${name}: berhasil ditambahkan!`));
     } catch {
       toast.error(t('Gagal menambahkan preset emoji.'));
+    }
+  };
+
+  const handleRenameEmoji = async (em: CommunityCustomEmoji) => {
+    const clean = editingEmojiName.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 32);
+    if (!clean) {
+      toast.error(t('Nama emoji tidak valid'));
+      return;
+    }
+    try {
+      await colonyApi.updateServerEmoji(activeColony.id, em.id, { name: clean });
+      const next = serverEmojis.map((e) => (e.id === em.id ? { ...e, name: clean } : e));
+      setServerEmojis(next);
+      await onUpdateColony(activeColony.id, { emojis: next });
+      setEditingEmojiId(null);
+      toast.success(t(`Emoji diubah menjadi :${clean}:`));
+    } catch {
+      toast.error(t('Gagal mengubah nama emoji.'));
     }
   };
 
@@ -173,48 +202,41 @@ export function EmojisTab({
         className="hidden"
       />
 
-      {/* Header */}
-      <div className="space-y-4">
-        <div>
-          <h2 className="text-xl font-bold text-foreground">{t('Emoji')}</h2>
-          <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-            {t(
-              'Add up to 50 custom emoji that anyone can use in this colony. Animated GIF emoji may be used by members with Anticeil Nectar.',
-            )}
-          </p>
-        </div>
-
-        <div>
-          <Button
-            type="button"
-            variant="teal"
+      <SettingsPageHeader
+        title={t('Emoji')}
+        description={t(
+          `Add up to ${maxEmojiSlots} custom emoji that anyone can use in this colony. Animated GIF emoji may be used by members with Anticeil Nectar.`,
+        )}
+        actions={
+          <SettingsButton
+            variant="primary"
+            size="default"
             onClick={() => fileInputRef.current?.click()}
-            className="text-xs font-semibold px-4 h-9 rounded-lg cursor-pointer"
           >
             {t('Upload Emoji')}
-          </Button>
-        </div>
+          </SettingsButton>
+        }
+      />
 
-        <p className="text-[11px] text-muted-foreground leading-relaxed">
-          {t(
-            'If you want to upload multiple emojis or skip the editor, drag and drop the file(s) onto this page. The emojis will be named using the file name.',
-          )}
-        </p>
-      </div>
+      <p className="text-[11px] text-muted-foreground leading-relaxed">
+        {t(
+          'If you want to upload multiple emojis or skip the editor, drag and drop the file(s) onto this page. The emojis will be named using the file name.',
+        )}
+      </p>
 
-      <div className="border-b border-border/50 my-6" />
+      <div className="border-b border-border/60" />
 
       {/* Empty State or Emojis Table */}
       {serverEmojis.length === 0 ? (
         <div
           className={cn(
-            'py-16 px-4 rounded-2xl border border-dashed flex flex-col items-center justify-center text-center transition-colors',
+            'py-16 px-4 rounded-2xl border border-dashed bg-transparent flex flex-col items-center justify-center text-center transition-colors',
             isDragging
-              ? 'border-sidebar-primary bg-sidebar-primary/10'
-              : 'border-border/60 bg-card/50',
+              ? 'border-primary'
+              : 'border-border',
           )}
         >
-          <div className="size-14 rounded-2xl bg-secondary flex items-center justify-center text-2xl mb-3 shadow-md">
+          <div className="size-14 rounded-2xl border border-border bg-transparent flex items-center justify-center text-2xl mb-3">
             ✨
           </div>
           <h3 className="text-sm font-bold text-foreground">{t('No Emoji')}</h3>
@@ -238,7 +260,7 @@ export function EmojisTab({
                 key={p.name}
                 type="button"
                 onClick={() => handleAddPreset(p.name, p.char)}
-                className="px-2.5 py-1 rounded-lg bg-secondary hover:bg-secondary/80 text-xs flex items-center gap-1.5 cursor-pointer border border-border/50 transition-colors"
+                className="px-2.5 py-1 rounded-lg border border-border bg-transparent hover:border-primary/60 text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <span>{p.char}</span>
                 <span className="text-[10px] text-muted-foreground font-mono">
@@ -252,21 +274,22 @@ export function EmojisTab({
         <div className="space-y-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground font-semibold">
             <span>
-              {t('EMOJI')} ({serverEmojis.length}/50)
+              {t('EMOJI')} ({serverEmojis.length}/{maxEmojiSlots})
             </span>
             <span className="text-[11px] text-muted-foreground">
-              {50 - serverEmojis.length} {t('slots remaining')}
+              {Math.max(0, maxEmojiSlots - serverEmojis.length)} {t('slots remaining')}
             </span>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card overflow-hidden divide-y divide-border/60">
+          <SettingsListCard>
             {serverEmojis.map((em) => (
-              <div
+              <SettingsListRow
                 key={em.id}
-                className="flex items-center justify-between p-3 hover:bg-accent/40 transition-colors group"
+                interactive
+                className="p-3 group"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="size-9 rounded-lg bg-secondary flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+                  <div className="size-9 rounded-lg border border-border bg-transparent flex items-center justify-center shrink-0 overflow-hidden">
                     {em.url ? (
                       <img
                         src={em.url}
@@ -279,28 +302,73 @@ export function EmojisTab({
                   </div>
 
                   <div className="min-w-0">
-                    <span className="text-xs font-mono font-bold text-foreground">
-                      :{em.name}:
-                    </span>
-                    <div className="text-[10px] text-muted-foreground">
-                      {t('Uploaded by')} {activeColony.name || 'Member'}
-                    </div>
+                    {editingEmojiId === em.id ? (
+                      <div className="flex items-center gap-1.5">
+                        <SettingsInput
+                          value={editingEmojiName}
+                          onChange={(e) => setEditingEmojiName(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') void handleRenameEmoji(em);
+                            if (e.key === 'Escape') setEditingEmojiId(null);
+                          }}
+                          className="h-7 w-36 font-mono text-xs"
+                          autoFocus
+                        />
+                        <SettingsButton
+                          variant="outline"
+                          size="icon-sm"
+                          onClick={() => void handleRenameEmoji(em)}
+                          title={t('Simpan')}
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                        </SettingsButton>
+                        <SettingsButton
+                          variant="ghost"
+                          size="icon-sm"
+                          onClick={() => setEditingEmojiId(null)}
+                          title={t('Batal')}
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </SettingsButton>
+                      </div>
+                    ) : (
+                      <>
+                        <span className="text-xs font-mono font-bold text-foreground">
+                          :{em.name}:
+                        </span>
+                        <div className="text-[10px] text-muted-foreground">
+                          {t('Uploaded by')} {activeColony.name || 'Member'}
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
+                <div className="flex items-center gap-1 shrink-0">
+                  <SettingsButton
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={() => {
+                      setEditingEmojiId(em.id);
+                      setEditingEmojiName(em.name);
+                    }}
+                    title={t('Ubah Nama Emoji')}
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </SettingsButton>
+                  <SettingsButton
+                    variant="ghost"
+                    size="icon-sm"
                     onClick={() => handleDeleteEmoji(em)}
-                    className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                    className="hover:text-destructive hover:border-destructive/40"
                     title={t('Hapus Emoji')}
                   >
                     <Trash2 className="w-4 h-4" />
-                  </button>
+                  </SettingsButton>
                 </div>
-              </div>
+              </SettingsListRow>
             ))}
-          </div>
+          </SettingsListCard>
         </div>
       )}
     </div>

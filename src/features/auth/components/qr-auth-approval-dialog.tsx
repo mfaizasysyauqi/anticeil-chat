@@ -11,6 +11,7 @@ import { useTranslation } from '@/core/i18n';
 import { Laptop, ShieldCheck, XCircle, CheckCircle2 } from 'lucide-react';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { getSocket } from '@/providers/socket-provider';
+import { api } from '@/lib/api';
 import { toast } from 'sonner';
 
 export function QrAuthApprovalDialog() {
@@ -57,51 +58,52 @@ export function QrAuthApprovalDialog() {
     toast.info(t('Permintaan login desktop dibatalkan.'));
   };
 
-  const handleApprove = () => {
+  const handleApprove = async () => {
     if (!ticketId) return;
+    const storedToken = localStorage.getItem('token') || localStorage.getItem('ap_token');
+    if (!storedToken) {
+      toast.error(t('Anda harus login di perangkat ini terlebih dahulu sebelum menyetujui login QR.'));
+      return;
+    }
 
     setIsApproving(true);
-    const token = localStorage.getItem('token') || localStorage.getItem('ap_token') || `qr_auth_${Date.now()}`;
-    const user = currentUser || {
-      id: 'usr_' + Date.now(),
-      name: 'Pengguna Anticeil',
-      email: 'user@anticeil.com',
-    };
-
-    // 1. BroadcastChannel
     try {
-      const channel = new BroadcastChannel('anticeil_qr_auth');
-      channel.postMessage({ ticketId, token, user });
-      channel.close();
-    } catch {}
+      const res = await api.request<{
+        success: boolean;
+        ticketId: string;
+        token: string;
+        user: any;
+      }>('POST', '/v1/authn/qr/authorize', { ticketId });
 
-    // 2. localStorage event
-    try {
-      localStorage.setItem(`anticeil_qr_auth_${ticketId}`, JSON.stringify({ token, user }));
-    } catch {}
+      try {
+        const channel = new BroadcastChannel('anticeil_qr_auth');
+        channel.postMessage({ ticketId, token: res.token, user: res.user });
+        channel.close();
+      } catch {}
 
-    // 3. Socket.IO event if available
-    try {
-      const socket = getSocket();
-      if (socket && socket.connected) {
-        socket.emit('qr:authorize', { ticketId, token, user });
-        socket.emit(`qr:authorized:${ticketId}`, { ticketId, token, user });
-      }
-    } catch {}
+      try {
+        const socket = getSocket();
+        if (socket && socket.connected) {
+          socket.emit('qr:authorize', { ticketId, token: res.token, user: res.user });
+          socket.emit(`qr:authorized:${ticketId}`, { ticketId, token: res.token, user: res.user });
+        }
+      } catch {}
 
-    setTimeout(() => {
-      setIsApproving(false);
       setIsOpen(false);
       clearQueryParam();
       toast.success(t('Login desktop berhasil diotorisasi! 🎉'));
-    }, 600);
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal mengotorisasi login QR.'));
+    } finally {
+      setIsApproving(false);
+    }
   };
 
   if (!isOpen || !ticketId) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleDeny()}>
-      <DialogContent size="sm" className="bg-card border-border shadow-2xl p-6 text-center rounded-2xl select-none">
+      <DialogContent size="sm" className="text-center select-none">
         <DialogHeader className="space-y-1 flex flex-col items-center text-center">
           <div className="size-12 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center mb-1 text-primary shadow-xs">
             <Laptop className="size-6" />

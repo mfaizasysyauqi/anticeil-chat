@@ -716,7 +716,7 @@ export function AppDetailView({
       {/* ── Dialog Edit Detail Aplikasi ── */}
       {canEdit && (
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-          <DialogContent className="max-w-lg bg-card border-border shadow-2xl">
+          <DialogContent size="wide">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-foreground font-bold text-lg">
                 <Edit3 className="w-5 h-5 text-primary" />

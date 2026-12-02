@@ -1,6 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Volume2, Play, Pause, Trash2, Plus, Music } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Volume2, Play, Pause, Trash2, Pencil, Check, X } from 'lucide-react';
+import {
+  SettingsPageHeader,
+  SettingsButton,
+  SettingsInput,
+} from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { colonyApi } from '@/chat/chat-api';
@@ -89,6 +93,8 @@ export function SoundboardTab({
     activeColony.sounds || [],
   );
   const [playingSoundId, setPlayingSoundId] = useState<string | null>(null);
+  const [editingSoundId, setEditingSoundId] = useState<string | null>(null);
+  const [editingSoundName, setEditingSoundName] = useState('');
 
   // Load soundboard items from backend on mount
   useEffect(() => {
@@ -97,7 +103,7 @@ export function SoundboardTab({
       try {
         const res = await colonyApi.getServerSounds(activeColony.id);
         if (isMounted && Array.isArray(res) && res.length > 0) {
-          setSounds(res);
+          setSounds(res.filter((s) => !String(s.id).startsWith('def_')));
         }
       } catch {}
     };
@@ -138,31 +144,16 @@ export function SoundboardTab({
             soundType: 'audio',
             volume: 1.0,
           });
-          const newSound: ColonySound = created || {
-            id: `sound_${Date.now()}`,
-            name: cleanName,
-            emoji: '🔊',
-            url,
-            soundType: 'audio',
-            volume: 1.0,
-          };
-          const next = [...sounds, newSound];
+          if (!created) {
+            toast.error(t('Gagal mengunggah suara ke server.'));
+            return;
+          }
+          const next = [...sounds, created];
           setSounds(next);
           await onUpdateColony(activeColony.id, { sounds: next });
-          toast.success(t(`Suara "${newSound.name}" berhasil diunggah! 🎵`));
+          toast.success(t(`Suara "${created.name}" berhasil diunggah! 🎵`));
         } catch {
-          const fallback: ColonySound = {
-            id: `sound_${Date.now()}`,
-            name: cleanName,
-            emoji: '🔊',
-            url,
-            soundType: 'audio',
-            volume: 1.0,
-          };
-          const next = [...sounds, fallback];
-          setSounds(next);
-          await onUpdateColony(activeColony.id, { sounds: next });
-          toast.success(t(`Suara "${fallback.name}" berhasil diunggah! 🎵`));
+          toast.error(t('Gagal mengunggah suara ke server.'));
         }
       }
     };
@@ -200,14 +191,34 @@ export function SoundboardTab({
     } catch {}
   };
 
+  const handleRenameSound = async (snd: ColonySound) => {
+    const clean = editingSoundName.replace(/[^a-zA-Z0-9_ -]/g, '').trim().slice(0, 32);
+    if (!clean) {
+      toast.error(t('Nama suara tidak boleh kosong.'));
+      return;
+    }
+    try {
+      await colonyApi.updateServerSound(activeColony.id, snd.id, { name: clean });
+      const next = sounds.map((s) => (s.id === snd.id ? { ...s, name: clean } : s));
+      setSounds(next);
+      await onUpdateColony(activeColony.id, { sounds: next });
+      setEditingSoundId(null);
+      toast.success(t(`Suara diubah menjadi "${clean}".`));
+    } catch {
+      toast.error(t('Gagal mengubah nama suara.'));
+    }
+  };
+
   const handleDeleteSound = async (snd: ColonySound) => {
     try {
       await colonyApi.deleteServerSound(activeColony.id, snd.id);
-    } catch {}
-    const next = sounds.filter((s) => s.id !== snd.id);
-    setSounds(next);
-    await onUpdateColony(activeColony.id, { sounds: next });
-    toast.success(t(`Suara "${snd.name}" dihapus.`));
+      const next = sounds.filter((s) => s.id !== snd.id);
+      setSounds(next);
+      await onUpdateColony(activeColony.id, { sounds: next });
+      toast.success(t(`Suara "${snd.name}" dihapus.`));
+    } catch {
+      toast.error(t('Gagal menghapus suara.'));
+    }
   };
 
   const allSounds = [...defaultSounds, ...sounds];
@@ -226,32 +237,25 @@ export function SoundboardTab({
         className="hidden"
       />
 
-      {/* Header (Discord 1:1 Parity) */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-foreground">
-            {t('Soundboard')}
-          </h2>
-          <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-            {t(
-              'Upload custom sound reactions that anyone in this colony can use. Nectar members will be able to access these sounds in any colony on Anticeil.',
-            )}
-          </p>
-        </div>
-
-        {allSounds.length > 0 && (
-          <Button
-            size="sm"
-            variant="teal"
-            onClick={() => fileInputRef.current?.click()}
-            className="text-xs font-semibold px-4 h-9 rounded-lg cursor-pointer shrink-0"
-          >
-            {t('Upload Sound')}
-          </Button>
+      <SettingsPageHeader
+        title={t('Soundboard')}
+        description={t(
+          'Upload custom sound reactions that anyone in this colony can use. Nectar members will be able to access these sounds in any colony on Anticeil.',
         )}
-      </div>
+        actions={
+          allSounds.length > 0 && (
+            <SettingsButton
+              variant="primary"
+              size="default"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {t('Upload Sound')}
+            </SettingsButton>
+          )
+        }
+      />
 
-      <div className="border-b border-border/50 my-6" />
+      <div className="border-b border-border/60" />
 
       {/* Sounds Grid */}
       <div className="space-y-4">
@@ -273,47 +277,78 @@ export function SoundboardTab({
               <div
                 key={snd.id}
                 className={cn(
-                  'flex items-center justify-between p-3 rounded-xl border bg-[#1e1f22] transition-all group',
+                  'flex items-center justify-between p-3 rounded-xl border bg-transparent transition-colors group',
                   isPlaying
-                    ? 'border-teal-500 bg-[#2b2d31] shadow-md ring-1 ring-teal-500'
-                    : 'border-border/70 hover:border-border hover:bg-[#2b2d31]/60',
+                    ? 'border-primary ring-1 ring-primary/40'
+                    : 'border-border hover:border-foreground/45',
                 )}
               >
                 <div
                   onClick={() => handlePlay(snd)}
                   className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer"
                 >
-                  <div className="size-10 rounded-xl bg-[#111214] flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform">
+                  <div className="size-10 rounded-xl border border-border bg-transparent flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform">
                     {snd.emoji || '🔊'}
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <span className="text-xs font-bold text-foreground block truncate">
-                      {snd.name}
-                    </span>
-                    <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                      <Volume2 className="w-3 h-3" />
-                      {isPlaying ? (
-                        <span className="text-teal-400 font-semibold">
-                          {t('Playing...')}
+                    {editingSoundId === snd.id ? (
+                      <div
+                        className="flex items-center gap-1"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <SettingsInput
+                          value={editingSoundName}
+                          onChange={(e) => setEditingSoundName(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') void handleRenameSound(snd);
+                            if (e.key === 'Escape') setEditingSoundId(null);
+                          }}
+                          className="h-7 text-xs w-36"
+                          autoFocus
+                        />
+                        <SettingsButton
+                          variant="outline"
+                          size="icon-sm"
+                          onClick={() => void handleRenameSound(snd)}
+                          title={t('Simpan')}
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                        </SettingsButton>
+                        <SettingsButton
+                          variant="ghost"
+                          size="icon-sm"
+                          onClick={() => setEditingSoundId(null)}
+                          title={t('Batal')}
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </SettingsButton>
+                      </div>
+                    ) : (
+                      <>
+                        <span className="text-xs font-bold text-foreground block truncate">
+                          {snd.name}
                         </span>
-                      ) : (
-                        <span>{t('Click to play')}</span>
-                      )}
-                    </span>
+                        <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                          <Volume2 className="w-3 h-3" />
+                          {isPlaying ? (
+                            <span className="text-primary font-semibold">
+                              {t('Playing...')}
+                            </span>
+                          ) : (
+                            <span>{t('Click to play')}</span>
+                          )}
+                        </span>
+                      </>
+                    )}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0 pl-2">
-                  <button
-                    type="button"
+                  <SettingsButton
+                    variant={isPlaying ? 'primary' : 'outline'}
+                    size="icon"
                     onClick={() => handlePlay(snd)}
-                    className={cn(
-                      'p-2 rounded-lg transition-colors cursor-pointer',
-                      isPlaying
-                        ? 'bg-teal-600 text-white'
-                        : 'bg-[#2b2d31] text-muted-foreground hover:text-foreground hover:bg-[#35373c]',
-                    )}
                     title={t('Putar Suara')}
                   >
                     {isPlaying ? (
@@ -321,17 +356,31 @@ export function SoundboardTab({
                     ) : (
                       <Play className="w-3.5 h-3.5" />
                     )}
-                  </button>
+                  </SettingsButton>
 
                   {isCustom && (
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteSound(snd)}
-                      className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
-                      title={t('Hapus Suara')}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    <>
+                      <SettingsButton
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => {
+                          setEditingSoundId(snd.id);
+                          setEditingSoundName(snd.name);
+                        }}
+                        title={t('Ubah Nama Suara')}
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </SettingsButton>
+                      <SettingsButton
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleDeleteSound(snd)}
+                        className="hover:text-destructive hover:border-destructive/40"
+                        title={t('Hapus Suara')}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </SettingsButton>
+                    </>
                   )}
                 </div>
               </div>

@@ -7,9 +7,12 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import {
+  SettingsButton,
+  SettingsInput,
+  SettingsBadge,
+} from '@/components/ui/settings-ui';
 import { Switch } from '@/components/ui/switch';
-import { Input } from '@/components/ui/input';
 import {
   Dialog,
   DialogContent,
@@ -169,26 +172,25 @@ export function SafetyModals({
           </div>
 
           <DialogFooter className="gap-2">
-            <Button variant="ghost" size="sm" onClick={onCloseModal} className="text-xs">
+            <SettingsButton variant="ghost" onClick={onCloseModal}>
               {t('Batal')}
-            </Button>
-            <Button
-              size="sm"
+            </SettingsButton>
+            <SettingsButton
+              variant="primary"
               onClick={() => onSaveSettings('Raid Protection')}
               disabled={isSaving}
-              className="text-xs bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               {isSaving ? t('Menyimpan...') : t('Simpan')}
-            </Button>
+            </SettingsButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* ── MODAL 2: DM and Spam Protection ── */}
+      {/* MODAL 2: DM and Spam Protection */}
       <Dialog open={activeModal === 'dm'} onOpenChange={(open) => !open && onCloseModal()}>
         <DialogContent size="md" className="bg-background border-border text-foreground">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-emerald-400">
+            <DialogTitle className="flex items-center gap-2 text-base font-bold text-success">
               <MessageSquare className="w-4 h-4" />
               <span>{t('DM and Spam Protection')}</span>
             </DialogTitle>
@@ -275,26 +277,25 @@ export function SafetyModals({
           </div>
 
           <DialogFooter className="gap-2">
-            <Button variant="ghost" size="sm" onClick={onCloseModal} className="text-xs">
+            <SettingsButton variant="ghost" onClick={onCloseModal}>
               {t('Batal')}
-            </Button>
-            <Button
-              size="sm"
+            </SettingsButton>
+            <SettingsButton
+              variant="primary"
               onClick={() => onSaveSettings('DM and Spam Protection')}
               disabled={isSaving}
-              className="text-xs bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               {isSaving ? t('Menyimpan...') : t('Simpan')}
-            </Button>
+            </SettingsButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* ── MODAL 3: AutoMod ── */}
+      {/* MODAL 3: AutoMod */}
       <Dialog open={activeModal === 'automod'} onOpenChange={(open) => !open && onCloseModal()}>
         <DialogContent size="md" className="bg-background border-border text-foreground">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-teal-400">
+            <DialogTitle className="flex items-center gap-2 text-base font-bold text-primary">
               <Bot className="w-4 h-4" />
               <span>{t('AutoMod Rules')}</span>
             </DialogTitle>
@@ -370,7 +371,7 @@ export function SafetyModals({
                 {t('Custom Keyword Blocklist')}
               </span>
               <div className="flex items-center gap-2">
-                <Input
+                <SettingsInput
                   value={newKeywordInput}
                   onChange={(e) => setNewKeywordInput(e.target.value)}
                   onKeyDown={(e) => {
@@ -380,59 +381,57 @@ export function SafetyModals({
                     }
                   }}
                   placeholder={t('Tambahkan kata yang ingin diblokir...')}
-                  className="text-xs bg-muted border-border/70 h-8"
+                  className="h-8"
                 />
-                <Button
-                  type="button"
-                  size="sm"
+                <SettingsButton
+                  variant="primary"
                   onClick={onAddKeyword}
-                  className="h-8 px-3 text-xs bg-primary hover:bg-primary/90 text-primary-foreground"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                </Button>
+                </SettingsButton>
               </div>
 
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {autoMod.customBlocklist.map((kw) => (
-                  <span
+                  <SettingsBadge
                     key={kw}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-muted/60 text-[11px] text-foreground border border-border/60"
+                    tone="foreground"
+                    className="rounded-md px-2 py-0.5 text-[11px]"
                   >
                     <span>{kw}</span>
                     <button
                       type="button"
                       onClick={() => onRemoveKeyword(kw)}
-                      className="text-muted-foreground hover:text-red-400 p-0.5"
+                      className="text-muted-foreground hover:text-destructive p-0.5 cursor-pointer"
                     >
                       <Trash2 className="w-3 h-3" />
                     </button>
-                  </span>
+                  </SettingsBadge>
                 ))}
               </div>
             </div>
           </div>
 
           <DialogFooter className="gap-2">
-            <Button variant="ghost" size="sm" onClick={onCloseModal} className="text-xs">
+            <SettingsButton variant="ghost" onClick={onCloseModal}>
               {t('Batal')}
-            </Button>
-            <Button
-              size="sm"
+            </SettingsButton>
+            <SettingsButton
+              variant="primary"
               onClick={() => onSaveSettings('AutoMod')}
               disabled={isSaving}
-              className="text-xs bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               {isSaving ? t('Menyimpan...') : t('Simpan')}
-            </Button>
+            </SettingsButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* ── MODAL 4: Permissions ── */}
+      {/* MODAL 4: Permissions */}
       <Dialog open={activeModal === 'permissions'} onOpenChange={(open) => !open && onCloseModal()}>
         <DialogContent size="md" className="bg-background border-border text-foreground">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-rose-400">
+            <DialogTitle className="flex items-center gap-2 text-base font-bold text-destructive">
               <ShieldCheck className="w-4 h-4" />
               <span>{t('Permissions Security')}</span>
             </DialogTitle>
@@ -489,17 +488,16 @@ export function SafetyModals({
           </div>
 
           <DialogFooter className="gap-2">
-            <Button variant="ghost" size="sm" onClick={onCloseModal} className="text-xs">
+            <SettingsButton variant="ghost" onClick={onCloseModal}>
               {t('Batal')}
-            </Button>
-            <Button
-              size="sm"
+            </SettingsButton>
+            <SettingsButton
+              variant="primary"
               onClick={() => onSaveSettings('Permissions')}
               disabled={isSaving}
-              className="text-xs bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               {isSaving ? t('Menyimpan...') : t('Simpan')}
-            </Button>
+            </SettingsButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

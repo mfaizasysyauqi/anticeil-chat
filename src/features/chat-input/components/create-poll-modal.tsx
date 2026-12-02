@@ -21,6 +21,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Smile, Trash2, Plus, CalendarPlus, X, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { useTranslation } from '@/core/i18n';
 
 export interface PollAnswerDraft {
   id: number;
@@ -57,6 +58,7 @@ export function CreatePollModal({
   onSubmitPoll,
   onSchedulePoll,
 }: CreatePollModalProps) {
+  const { t } = useTranslation();
   const [question, setQuestion] = useState('');
   const [answers, setAnswers] = useState<PollAnswerDraft[]>([
     { id: 1, text: '', emoji: '' },
@@ -68,7 +70,7 @@ export function CreatePollModal({
 
   const handleAddAnswer = () => {
     if (answers.length >= 10) {
-      toast.error('Maksimal 10 opsi jajak pendapat');
+      toast.error(t('Maksimal 10 opsi jajak pendapat'));
       return;
     }
     setAnswers((prev) => [
@@ -79,7 +81,7 @@ export function CreatePollModal({
 
   const handleRemoveAnswer = (index: number) => {
     if (answers.length <= 2) {
-      toast.error('Minimal 2 opsi');
+      toast.error(t('Minimal 2 opsi'));
       return;
     }
     setAnswers((prev) => prev.filter((_, i) => i !== index));
@@ -118,11 +120,11 @@ export function CreatePollModal({
     if (e) e.preventDefault();
     const cleanQuestion = question.trim();
     if (!cleanQuestion) {
-      toast.error('Pertanyaan jajak pendapat wajib diisi');
+      toast.error(t('Pertanyaan jajak pendapat wajib diisi'));
       return;
     }
     if (filledAnswers.length < 2) {
-      toast.error('Harap isi minimal 2 opsi jawaban');
+      toast.error(t('Harap isi minimal 2 opsi jawaban'));
       return;
     }
 
@@ -150,7 +152,7 @@ export function CreatePollModal({
         {/* Modal Header */}
         <div className="px-5 pt-5 pb-3 flex items-center justify-between border-b border-border/40">
           <DialogTitle className="text-base font-bold text-foreground tracking-normal">
-            Create a Poll
+            {t('Create a Poll')}
           </DialogTitle>
           <button
             type="button"
@@ -165,13 +167,13 @@ export function CreatePollModal({
           {/* 1. Question Input */}
           <div className="space-y-1.5">
             <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              Question
+              {t('Question')}
             </label>
             <div className="relative">
               <textarea
                 value={question}
                 onChange={(e) => setQuestion(e.target.value.slice(0, 300))}
-                placeholder="What question do you want to ask?"
+                placeholder={t('What question do you want to ask?')}
                 rows={2}
                 className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/70 outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-none transition-all"
               />
@@ -184,7 +186,7 @@ export function CreatePollModal({
           {/* 2. Answers Section */}
           <div className="space-y-2">
             <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              Answers
+              {t('Answers')}
             </label>
 
             <div className="space-y-2 max-h-56 overflow-y-auto custom-scrollbar pr-1">
@@ -202,7 +204,7 @@ export function CreatePollModal({
                       <button
                         type="button"
                         className="w-6 h-6 rounded flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors shrink-0 cursor-pointer"
-                        title="Pilih emoji"
+                        title={t('Pilih Emoji')}
                       >
                         {ans.emoji ? (
                           <span className="text-base leading-none">{ans.emoji}</span>
@@ -217,7 +219,7 @@ export function CreatePollModal({
                       className="w-56 p-2 bg-popover border border-border text-popover-foreground rounded-xl shadow-xl z-50"
                     >
                       <div className="text-[10px] font-bold text-muted-foreground uppercase px-1 mb-1.5">
-                        Pilih Emoji
+                        {t('Pilih Emoji')}
                       </div>
                       <div className="grid grid-cols-6 gap-1">
                         {COMMON_EMOJIS.map((emoji) => (
@@ -237,7 +239,7 @@ export function CreatePollModal({
                           onClick={(e) => handleClearEmoji(i, e)}
                           className="mt-2 w-full text-center text-[11px] text-destructive hover:underline pt-1 border-t border-border cursor-pointer"
                         >
-                          Hapus Emoji
+                          {t('Hapus Emoji')}
                         </button>
                       )}
                     </PopoverContent>
@@ -248,7 +250,7 @@ export function CreatePollModal({
                     type="text"
                     value={ans.text}
                     onChange={(e) => handleTextChange(i, e.target.value)}
-                    placeholder="Type your answer"
+                    placeholder={t('Type your answer')}
                     maxLength={55}
                     className="flex-1 bg-transparent border-0 outline-none p-0 text-xs text-foreground placeholder:text-muted-foreground/70"
                   />
@@ -259,7 +261,7 @@ export function CreatePollModal({
                       type="button"
                       onClick={() => handleRemoveAnswer(i)}
                       className="p-1 text-muted-foreground hover:text-destructive hover:bg-muted rounded transition-colors cursor-pointer shrink-0"
-                      title="Hapus opsi"
+                      title={t('Hapus opsi')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -277,7 +279,7 @@ export function CreatePollModal({
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border hover:border-border/80 bg-background text-xs text-foreground font-medium hover:bg-muted/50 transition-all cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>Add another answer</span>
+                  <span>{t('Add another answer')}</span>
                 </button>
               </div>
             )}
@@ -286,14 +288,14 @@ export function CreatePollModal({
           {/* 3. Duration Selector */}
           <div className="space-y-1.5">
             <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              Duration
+              {t('Duration')}
             </label>
             <Select
               value={String(durationHours)}
               onValueChange={(val) => setDurationHours(Number(val))}
             >
               <SelectTrigger className="w-full bg-background border-border rounded-lg text-xs font-medium text-foreground h-9 focus:ring-1 focus:ring-primary">
-                <SelectValue placeholder="Select duration" />
+                <SelectValue placeholder={t('Select duration')} />
               </SelectTrigger>
               <SelectContent className="bg-popover border-border text-popover-foreground rounded-lg shadow-xl">
                 {DURATION_OPTIONS.map((opt) => (
@@ -303,7 +305,7 @@ export function CreatePollModal({
                     className="text-xs hover:bg-muted focus:bg-muted cursor-pointer"
                   >
                     <div className="flex items-center justify-between w-full">
-                      <span>{opt.label}</span>
+                      <span>{t(opt.label)}</span>
                     </div>
                   </SelectItem>
                 ))}
@@ -321,7 +323,7 @@ export function CreatePollModal({
                 className="data-[state=checked]:bg-primary data-[state=checked]:border-primary border-border"
               />
               <span className="text-xs font-medium text-foreground">
-                Allow Multiple Answers
+                {t('Allow Multiple Answers')}
               </span>
             </label>
 
@@ -331,7 +333,7 @@ export function CreatePollModal({
                 type="button"
                 onClick={onSchedulePoll}
                 className="w-8 h-8 rounded-md bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
-                title="Schedule Poll"
+                title={t('Jadwalkan Polling')}
               >
                 <CalendarPlus className="w-4 h-4" />
               </button>
@@ -346,7 +348,7 @@ export function CreatePollModal({
                     : 'bg-primary/50 text-primary-foreground/60 cursor-not-allowed'
                 )}
               >
-                Post
+                {t('Post')}
               </button>
             </div>
           </div>

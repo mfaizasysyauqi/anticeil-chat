@@ -19,6 +19,7 @@ import type {
   Colony,
   ColonyAuditEntry,
   ColonyInvite,
+  ColonyInvitePreview,
   ColonyBan,
   ColonyCustomRole,
   ColonyStats,
@@ -29,6 +30,72 @@ import type {
 import type { DiscordEmoji, DiscordSticker } from '@/chat/anticeil-media-data';
 import { membersApi } from '@/features/members/api/members-api';
 import { coloniesInvitesAssetsApi } from './colonies-invites-assets-api';
+
+const API_BASE_URL =
+  (import.meta.env.VITE_API_URL as string | undefined) ||
+  (typeof window !== 'undefined' ? window.location.origin : '');
+
+export class ApiRequestError extends Error {
+  status: number;
+  code?: string;
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+async function inviteRequest<T = any>(path: string, init: RequestInit = {}): Promise<T> {
+  const token =
+    typeof window !== 'undefined'
+      ? localStorage.getItem('token') || localStorage.getItem('ap_token') || ''
+      : '';
+  const hasBody = init.body !== undefined;
+  const res = await fetch(`${API_BASE_URL}/api${path}`, {
+    cache: 'no-store',
+    ...init,
+    headers: {
+      ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(init.headers || {}),
+    },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = data?.message || data?.error || res.statusText || 'Permintaan gagal';
+    throw new ApiRequestError(msg, res.status, data?.code || data?.errorCode || data?.error);
+  }
+  return data as T;
+}
+
+export function extractInviteCode(raw?: string | null): string | null {
+  const input = String(raw || '').trim();
+  if (!input) return null;
+  try {
+    if (/^https?:\/\//i.test(input) || input.startsWith('/')) {
+      const parsed = new URL(input, 'https://anticeil.com');
+      const queryInvite = parsed.searchParams.get('invite');
+      if (queryInvite) return queryInvite.trim();
+      const parts = parsed.pathname.split('/').filter(Boolean);
+      const invIdx = parts.findIndex((p) => p.toLowerCase() === 'invite');
+      if (invIdx >= 0 && parts[invIdx + 1]) {
+        return decodeURIComponent(parts[invIdx + 1]).trim();
+      }
+    }
+  } catch {}
+  if (input.includes('invite=')) {
+    return input.split('invite=')[1].split('&')[0].trim() || null;
+  }
+  if (input.includes('/')) {
+    return input.split('/').filter(Boolean).pop()?.trim() || null;
+  }
+  return input;
+}
+
+export function buildInviteUrl(code: string): string {
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://app.anticeil.com';
+  return `${origin}/invite/${encodeURIComponent(code)}`;
+}
 
 function getCurrentAuthUser() {
   try {
@@ -150,14 +217,21 @@ export const coloniesApi = {
     payload: Partial<Colony>,
   ): Promise<Colony> {
     try {
-      const res = await api.put<Colony>(`/v1/colony/colonies/${id}`, payload);
+      const res = await inviteRequest<Colony>(`/v1/colony/colonies/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      });
       if (res && res.id) {
         const stored = loadStoredColonies();
-        saveStoredColonies(stored.map((h) => (h.id === id ? res : h)));
+        saveStoredColonies(stored.map((h) => (h.id === id ? { ...h, ...res } : h)));
         this.recordAudit(id, 'HUB_UPDATED', 'Admin', payload.name || id, payload);
         return res;
       }
-    } catch {}
+    } catch (err) {
+      if (err instanceof ApiRequestError && err.status >= 400 && err.status < 500) {
+        throw err;
+      }
+    }
 
     const stored = loadStoredColonies();
     let target = stored.find((h) => h.id === id);
@@ -214,40 +288,76 @@ export const coloniesApi = {
     return { success: true, id };
   },
 
-  async boostColony(id: string): Promise<{ success: boolean; boostsCount: number; boostTier: number }> {
-    try {
-      const res = await api.post<{ success: boolean; boostsCount: number; boostTier: number }>(
-        `/v1/colony/colonies/${id}/boost`,
+  async boostColony(id: string): Promise<{
+    success: boolean;
+    boostsCount: number;
+    boostTier: number;
+    remainingBoostSlots?: number;
+    expiresAt?: string;
+    nextResetAt?: string | null;
+  }> {
+    const res = await api.request<{
+      success: boolean;
+      boostsCount: number;
+      boostTier: number;
+      remainingBoostSlots?: number;
+      expiresAt?: string;
+      nextResetAt?: string | null;
+    }>('POST', `/v1/colony/colonies/${id}/boost`, {});
+
+    if (res && typeof res.boostsCount === 'number') {
+      const stored = loadStoredColonies();
+      saveStoredColonies(
+        stored.map((h) =>
+          h.id === id
+            ? {
+                ...h,
+                boostsCount: res.boostsCount,
+                boostTier: res.boostTier,
+                ...(res.nextResetAt !== undefined ? { nextBoostResetAt: res.nextResetAt } : {}),
+              }
+            : h,
+        ),
       );
+      this.recordAudit(id, 'SERVER_BOOST', 'Admin', `Boost Tier ${res.boostTier}`, {
+        boostsCount: res.boostsCount,
+        expiresAt: res.expiresAt,
+      });
+    }
+    return res;
+  },
+
+  async getBoostStatus(id: string): Promise<{
+    hubId: string;
+    boostsCount: number;
+    boostTier: number;
+    nextResetAt: string | null;
+    schedule: Array<{
+      startedAt: string;
+      expiresAt: string;
+      billingDayOfMonth: number;
+      boostCount: number;
+      source: string;
+      projectedRemainingAfterThisReset: number;
+      projectedTierAfterThisReset: number;
+      isolatedRemainingIfExpired: number;
+      isolatedTierIfExpired: number;
+    }>;
+  }> {
+    try {
+      const res = await api.get<any>(`/v1/colony/colonies/${id}/boosts/status`);
       if (res && typeof res.boostsCount === 'number') {
-        const stored = loadStoredColonies();
-        saveStoredColonies(
-          stored.map((h) =>
-            h.id === id
-              ? { ...h, boostsCount: res.boostsCount, boostTier: res.boostTier }
-              : h,
-          ),
-        );
-        this.recordAudit(id, 'SERVER_BOOST', 'Admin', `Boost Tier ${res.boostTier}`, {
-          boostsCount: res.boostsCount,
-        });
         return res;
       }
     } catch {}
-
-    const stored = loadStoredColonies();
-    let count = 1;
-    let tier = 0;
-    const target = stored.find((h) => h.id === id);
-    if (target) {
-      count = (target.boostsCount || 0) + 1;
-      tier = count >= 14 ? 3 : count >= 7 ? 2 : count >= 2 ? 1 : 0;
-      target.boostsCount = count;
-      target.boostTier = tier;
-      saveStoredColonies(stored.map((h) => (h.id === id ? target : h)));
-    }
-    this.recordAudit(id, 'SERVER_BOOST', 'Admin', `Boost Tier ${tier}`, { boostsCount: count });
-    return { success: true, boostsCount: count, boostTier: tier };
+    const stored = loadStoredColonies().find((h) => h.id === id);
+    return {
+      hubId: id,
+      boostsCount: stored?.boostsCount || 0,
+      boostTier: stored?.boostTier || 0,
+      nextResetAt: stored?.nextBoostResetAt || null,
+      schedule: [],
+    };
   },
 
   // ── Member Actions: Role & Kick ──────────────────────────────────────
@@ -368,55 +478,95 @@ export const coloniesApi = {
   // ── Invites Management ────────────────────────────────────────────────
   async getInvites(colonyId: string): Promise<ColonyInvite[]> {
     try {
-      const res = await api.get<ColonyInvite[]>(`/v1/colony/colonies/${colonyId}/invites`);
-      if (Array.isArray(res) && res.length > 0) {
-        saveStoredInvites(colonyId, res);
-        return res;
+      const res = await inviteRequest<ColonyInvite[]>(`/v1/colony/colonies/${colonyId}/invites`);
+      if (Array.isArray(res)) {
+        const clean = res.filter(
+          (inv) => inv && !['ANTICEIL', 'KNNNLJFFM'].includes(String(inv.code || '').toUpperCase()),
+        );
+        saveStoredInvites(colonyId, clean);
+        return clean;
       }
     } catch {}
-    const stored = loadStoredInvites(colonyId);
-    if (stored.length > 0) return stored;
-    return [];
+    return loadStoredInvites(colonyId).filter(
+      (inv: any) => inv && !['ANTICEIL', 'KNNNLJFFM'].includes(String(inv.code || '').toUpperCase()),
+    );
   },
 
   async createInvite(
     colonyId: string,
-    payload: { maxUses?: number; expiresAt?: string | null },
+    payload: { maxUses?: number; expiresAt?: string | null; channelId?: string | null },
   ): Promise<ColonyInvite> {
-    const code = Math.random().toString(36).slice(2, 8).toUpperCase();
-    const newInvite: ColonyInvite = {
-      id: `inv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      colonyId,
-      code,
-      inviterName: 'Admin',
-      uses: 0,
-      maxUses: payload.maxUses || 0,
-      expiresAt: payload.expiresAt || null,
-      createdAt: new Date().toISOString(),
-    };
-    try {
-      const res = await api.post<ColonyInvite>(`/v1/colony/colonies/${colonyId}/invites`, newInvite);
-      if (res && res.id) {
-        const stored = loadStoredInvites(colonyId);
-        saveStoredInvites(colonyId, [res, ...stored]);
-        this.recordAudit(colonyId, 'INVITE_CREATE', 'Admin', res.code);
-        return res;
-      }
-    } catch {}
-    const stored = loadStoredInvites(colonyId);
-    saveStoredInvites(colonyId, [newInvite, ...stored]);
-    this.recordAudit(colonyId, 'INVITE_CREATE', 'Admin', newInvite.code);
-    return newInvite;
+    const res = await inviteRequest<ColonyInvite>(`/v1/colony/colonies/${colonyId}/invites`, {
+      method: 'POST',
+      body: JSON.stringify({
+        maxUses: payload.maxUses || 0,
+        expiresAt: payload.expiresAt || null,
+        channelId: payload.channelId || null,
+      }),
+    });
+    const stored = loadStoredInvites(colonyId).filter(
+      (i: any) => i.id !== res.id && i.code !== res.code,
+    );
+    saveStoredInvites(colonyId, [res, ...stored]);
+    this.recordAudit(colonyId, 'INVITE_CREATE', res.inviterName || 'Admin', res.code);
+    return res;
   },
 
   async revokeInvite(colonyId: string, inviteId: string): Promise<{ success: boolean; id: string }> {
-    try {
-      await api.delete(`/v1/colony/colonies/${colonyId}/invites/${inviteId}`);
-    } catch {}
+    await inviteRequest(`/v1/colony/colonies/${colonyId}/invites/${encodeURIComponent(inviteId)}`, {
+      method: 'DELETE',
+    });
     const stored = loadStoredInvites(colonyId);
-    saveStoredInvites(colonyId, stored.filter((i) => i.id !== inviteId && i.code !== inviteId));
+    saveStoredInvites(
+      colonyId,
+      stored.filter((i: any) => i.id !== inviteId && i.code !== inviteId),
+    );
     this.recordAudit(colonyId, 'INVITE_REVOKE', 'Admin', inviteId);
     return { success: true, id: inviteId };
+  },
+
+  async deleteInvite(colonyId: string, inviteId: string): Promise<{ success: boolean; id: string }> {
+    return this.revokeInvite(colonyId, inviteId);
+  },
+
+  async regeneratePrimaryInvite(colonyId: string): Promise<{ success: boolean; inviteCode: string }> {
+    const res = await inviteRequest<{ success: boolean; inviteCode: string }>(
+      `/v1/colony/colonies/${colonyId}/invites/primary/regenerate`,
+      { method: 'POST', body: JSON.stringify({}) },
+    );
+    if (res?.inviteCode) {
+      const stored = loadStoredColonies();
+      saveStoredColonies(
+        stored.map((c) => (c.id === colonyId ? { ...c, inviteCode: res.inviteCode } : c)),
+      );
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('anticeil_colonies_changed'));
+      }
+    }
+    return res;
+  },
+
+  async getPauseInvites(colonyId: string): Promise<{
+    isPaused: boolean;
+    pauseDuration: string;
+    pauseDMs: boolean;
+    pausedUntil?: string | null;
+  }> {
+    try {
+      return await inviteRequest(`/v1/colony/colonies/${colonyId}/pause-invites`);
+    } catch {
+      return { isPaused: false, pauseDuration: 'indefinite', pauseDMs: false, pausedUntil: null };
+    }
+  },
+
+  async setPauseInvites(
+    colonyId: string,
+    payload: { isPaused: boolean; pauseDuration?: string; pauseDMs?: boolean },
+  ): Promise<{ isPaused: boolean; pauseDuration: string; pauseDMs: boolean; pausedUntil?: string | null }> {
+    return inviteRequest(`/v1/colony/colonies/${colonyId}/pause-invites`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
   },
 
   // ── Bans Management ───────────────────────────────────────────────────
@@ -580,42 +730,20 @@ export const coloniesApi = {
     };
   },
 
-  async getInvite(
-    inviteCode: string,
-  ): Promise<{ id: string; name: string; description: string; membersCount: number; color?: string }> {
-    const cleanId = inviteCode.startsWith('hub_') ? inviteCode : `hub_${inviteCode}`;
-    const stored = loadStoredColonies();
-    const found = stored.find((h) => h.inviteCode === inviteCode || h.id === inviteCode || h.id === cleanId);
-    if (found) {
+  async getInvite(inviteCode: string): Promise<ColonyInvitePreview> {
+    const code = extractInviteCode(inviteCode) || inviteCode.trim();
+    try {
+      return await inviteRequest<ColonyInvitePreview>(
+        `/v1/colony/invites/${encodeURIComponent(code)}`,
+      );
+    } catch (err: any) {
       return {
-        id: found.id,
-        name: found.name,
-        description: found.description || '',
-        membersCount: found.membersCount || 1,
-        color: found.color,
+        valid: false,
+        code,
+        errorCode: err?.code || 'INVITE_NOT_FOUND',
+        message: err?.message || 'Kode undangan tidak ditemukan atau sudah dicabut.',
       };
     }
-    try {
-      const allHubs = await api.get<Colony[]>('/v1/colony/colonies');
-      if (Array.isArray(allHubs)) {
-        const foundInDb = allHubs.find((h) => h.inviteCode === inviteCode || h.id === inviteCode || h.id === cleanId);
-        if (foundInDb) {
-          return {
-            id: foundInDb.id,
-            name: foundInDb.name,
-            description: foundInDb.description || '',
-            membersCount: foundInDb.membersCount || 1,
-            color: foundInDb.color,
-          };
-        }
-      }
-    } catch {}
-    return {
-      id: cleanId,
-      name: `Server #${inviteCode.slice(0, 4)}`,
-      description: 'Undangan colony komunitas Anticeil',
-      membersCount: 2,
-    };
   },
 
   async getDiscoverColonies(params?: { q?: string; category?: string }): Promise<Colony[]> {
@@ -648,12 +776,15 @@ export const coloniesApi = {
     const inviteCode = typeof colonyOrId === 'object' ? colonyOrId.inviteCode : undefined;
     const user = getCurrentAuthUser();
 
-    const res = await api.post<{ success: boolean; colony: Colony }>('/v1/colony/colonies/join', {
-      colonyId,
-      inviteCode,
-      userId: user?.id,
-      email: user?.email,
-      user,
+    const res = await inviteRequest<{ success: boolean; colony: Colony }>('/v1/colony/colonies/join', {
+      method: 'POST',
+      body: JSON.stringify({
+        colonyId,
+        ...(inviteCode ? { inviteCode } : {}),
+        userId: user?.id,
+        email: user?.email,
+        user,
+      }),
     });
     if (res?.colony && res.colony.id) {
       const stored = loadStoredColonies();
@@ -677,13 +808,12 @@ export const coloniesApi = {
     const domain = email.split('@')[1]?.toLowerCase().trim();
     if (!domain) return [];
 
-    let joinedList: Colony[] = [];
-
     try {
-      const res = await api.post<{ success: boolean; joinedColonies: Colony[] }>('/v1/colony/sso/auto-join', {
-        email,
-        user,
-      });
+      const res = await api.request<{ success: boolean; joinedColonies: Colony[] }>(
+        'POST',
+        '/v1/colony/sso/auto-join',
+        { email, user },
+      );
       if (res?.success && Array.isArray(res.joinedColonies) && res.joinedColonies.length > 0) {
         const stored = loadStoredColonies();
         const joinedMap = new Map(res.joinedColonies.map((c) => [c.id, { ...c, role: 'member' as const }]));
@@ -694,92 +824,48 @@ export const coloniesApi = {
         }
         return res.joinedColonies;
       }
-    } catch {}
-
-    // Fallback client-side / offline evaluation
-    const stored = loadStoredColonies();
-    const matchedColonies = stored.filter((colony) => {
-      const isRoyal = colony.tier === 'royal';
-      const ssoActive = colony.ssoEnabled !== false;
-      const domains = (colony.allowedEmailDomains || []).map((d) => d.toLowerCase().trim().replace(/^@/, ''));
-      return (isRoyal || ssoActive) && domains.includes(domain);
-    });
-
-    if (matchedColonies.length > 0) {
-      const updated = stored.map((colony) => {
-        if (matchedColonies.some((m) => m.id === colony.id)) {
-          return {
-            ...colony,
-            role: colony.role || ('member' as const),
-            membersCount: (colony.membersCount || 1) + 1,
-          };
-        }
-        return colony;
-      });
-      saveStoredColonies(updated);
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('anticeil_colonies_changed'));
-      }
-      joinedList = matchedColonies;
+      return [];
+    } catch {
+      return [];
     }
-
-    return joinedList;
   },
 
   /**
    * Verify DNS TXT record for Royal Tier Colony domain capture
    */
   async verifyColonyDomain(colonyId: string, domain: string): Promise<{ success: boolean; domainVerified: boolean; token?: string }> {
-    try {
-      const res = await api.post<{ success: boolean; domainVerified: boolean; token?: string }>(
-        `/v1/colony/colonies/${colonyId}/verify-domain`,
-        { domain }
-      );
-      if (res?.success) {
-        const stored = loadStoredColonies();
-        const updated = stored.map((c) =>
-          c.id === colonyId
-            ? { ...c, domainVerified: true, domainVerificationToken: res.token || c.domainVerificationToken }
-            : c
-        );
-        saveStoredColonies(updated);
-        return res;
-      }
-    } catch {}
-
-    const token = `anticeil-verify=${Math.random().toString(36).slice(2, 10)}`;
-    const stored = loadStoredColonies();
-    const updated = stored.map((c) =>
-      c.id === colonyId
-        ? { ...c, domainVerified: true, domainVerificationToken: token }
-        : c
+    const res = await api.request<{ success: boolean; domainVerified: boolean; token?: string; message?: string; error?: string }>(
+      'POST',
+      `/v1/colony/colonies/${colonyId}/verify-domain`,
+      { domain },
     );
-    saveStoredColonies(updated);
-    return { success: true, domainVerified: true, token };
+    if (res?.success) {
+      const stored = loadStoredColonies();
+      const updated = stored.map((c) =>
+        c.id === colonyId
+          ? { ...c, domainVerified: true, domainVerificationToken: res.token || c.domainVerificationToken }
+          : c,
+      );
+      saveStoredColonies(updated);
+    }
+    return res;
   },
 
   async joinHub(inviteCode: string, targetColonyId?: string): Promise<Colony> {
-    const cleanId = inviteCode.startsWith('hub_') ? inviteCode : `hub_${inviteCode}`;
+    const normalizedCode = extractInviteCode(inviteCode) || inviteCode.trim();
     const user = getCurrentAuthUser();
-    const stored = loadStoredColonies();
-    const existing = stored.find(
-      (h) =>
-        (targetColonyId && h.id === targetColonyId) ||
-        h.inviteCode === inviteCode ||
-        h.id === inviteCode ||
-        h.id === cleanId,
-    );
-    if (existing) {
-      return existing;
-    }
-    const res = await api.post<{ success: boolean; colony: Colony }>('/v1/colony/colonies/join', {
-      colonyId: targetColonyId || cleanId,
-      inviteCode,
-      userId: user?.id,
-      email: user?.email,
-      user,
+    const res = await inviteRequest<{ success: boolean; colony: Colony }>('/v1/colony/colonies/join', {
+      method: 'POST',
+      body: JSON.stringify({
+        ...(targetColonyId ? { colonyId: targetColonyId } : {}),
+        inviteCode: normalizedCode,
+        userId: user?.id,
+        email: user?.email,
+        user,
+      }),
     });
     if (res?.colony && res.colony.id) {
+      const stored = loadStoredColonies();
       const joinedItem: Colony = { ...res.colony, role: res.colony.role || ('member' as const) };
       const next = [...stored.filter((h) => h.id !== joinedItem.id), joinedItem];
       saveStoredColonies(next);
@@ -900,12 +986,15 @@ export const coloniesApi = {
   // ── Server Emojis & Stickers ──────────────────────────────────────────
   getServerEmojis: coloniesInvitesAssetsApi.getServerEmojis,
   addServerEmoji: coloniesInvitesAssetsApi.addServerEmoji,
+  updateServerEmoji: coloniesInvitesAssetsApi.updateServerEmoji,
   deleteServerEmoji: coloniesInvitesAssetsApi.deleteServerEmoji,
   getServerStickers: coloniesInvitesAssetsApi.getServerStickers,
   addServerSticker: coloniesInvitesAssetsApi.addServerSticker,
+  updateServerSticker: coloniesInvitesAssetsApi.updateServerSticker,
   deleteServerSticker: coloniesInvitesAssetsApi.deleteServerSticker,
   getServerSounds: coloniesInvitesAssetsApi.getServerSounds,
   addServerSound: coloniesInvitesAssetsApi.addServerSound,
+  updateServerSound: coloniesInvitesAssetsApi.updateServerSound,
   deleteServerSound: coloniesInvitesAssetsApi.deleteServerSound,
   playServerSound: coloniesInvitesAssetsApi.playServerSound,
 
@@ -1018,7 +1107,7 @@ export const coloniesApi = {
       } catch {}
     }
     const colony = loadStoredColonies().find((c) => c.id === colonyId);
-    return colony?.serverTag || { name: 'WUMP', badge: 'sword', color: '#14b8a6' };
+    return colony?.serverTag?.name ? colony.serverTag : { name: 'ATLA', badge: 'sword', color: '#14b8a6' };
   },
 
   async updateColonyTag(colonyId: string, serverTag: Colony['serverTag']): Promise<Colony['serverTag']> {

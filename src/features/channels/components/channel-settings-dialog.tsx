@@ -1,20 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  Hash,
-  Volume2,
-  MessagesSquare,
-  Columns3,
-  Megaphone,
-  Podcast,
-  Trash2,
-  Shield,
-  UserPlus,
-  Webhook,
-  Copy,
-  Check,
-  AlertTriangle,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Trash2, Hash, Shield, Volume2, MessagesSquare, Columns3, Megaphone, Podcast, UserPlus, Webhook } from 'lucide-react';
 import { TwoPaneSettingsDialog, SettingsNavGroup } from '@/components/ui/two-pane-settings-dialog';
 import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
 import { useTranslation } from '@/core/i18n';

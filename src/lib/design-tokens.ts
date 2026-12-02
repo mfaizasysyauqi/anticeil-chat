@@ -76,6 +76,10 @@ export const BUTTON_STYLES = {
  * - Small: Confirmation & Delete modals (Delete Channel, Delete Colony, Alerts)
  */
 export const DIALOG_STYLES = {
+  MODAL_SMALL_SIZE: 'w-[calc(100vw-2rem)] sm:w-full sm:max-w-sm',
+  MODAL_MEDIUM_SIZE: 'w-[calc(100vw-1.5rem)] sm:w-full sm:max-w-md',
+  MODAL_WIDE_SIZE: 'w-[calc(100vw-1.5rem)] sm:w-full sm:max-w-lg',
+
   // Dialog Besar (Two-Pane / Large Viewport Settings)
   MODAL_LARGE:
     'p-0 w-full h-full sm:w-[96vw] sm:h-[94dvh] md:w-[94vw] md:h-[92vh] lg:w-[92vw] lg:max-w-6xl xl:w-[90vw] xl:max-w-7xl xl:h-[90vh] xl:max-h-[900px] overflow-hidden bg-background border-0 sm:border border-border flex flex-col md:flex-row rounded-none sm:rounded-2xl shadow-2xl gap-0 select-none',
@@ -131,4 +135,9 @@ export const SURFACE_STYLES = {
     
   // Responsive Card Grid (4 cols desktop, 2 cols tablet & mobile)
   CARD_GRID: 'grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3.5 md:gap-4',
+
+  // Settings Cards, Keycaps & Popovers (Theme-reactive surfaces, zero hardcoded dark hex)
+  CARD_SETTING: 'rounded-xl border border-border/80 bg-card text-foreground',
+  POPOVER_SURFACE: 'bg-popover text-popover-foreground border border-border shadow-2xl rounded-xl',
+  KBD_KEY: 'px-2 py-0.5 font-mono font-bold bg-muted border border-border rounded text-foreground',
 } as const;

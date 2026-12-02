@@ -4,7 +4,7 @@ import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
-import { isE2eeEnabled, setE2eeEnabled } from '@/lib/e2ee';
+import { isVoiceE2eeEnabled, setVoiceE2eeEnabled } from '@/lib/e2ee';
 import { toast } from 'sonner';
 import { userSettingsApi, PrivacySettings, DEFAULT_USER_SETTINGS } from '../../api/user-settings-api';
 import { profileApi } from '@/features/profile/api/profile-api';
@@ -16,7 +16,7 @@ export interface PrivacyTabProps {}
 export function PrivacyTab(_props: PrivacyTabProps) {
   const { t } = useTranslation();
   const [privacySettings, setPrivacySettings] = useState<PrivacySettings>(DEFAULT_USER_SETTINGS.privacy);
-  const [e2eeActive, setE2eeActive] = useState(() => isE2eeEnabled());
+  const [voiceE2eeActive, setVoiceE2eeActive] = useState(() => isVoiceE2eeEnabled());
   const [isExportingData, setIsExportingData] = useState(false);
 
   useEffect(() => {
@@ -89,14 +89,14 @@ export function PrivacyTab(_props: PrivacyTabProps) {
   };
 
   const handleToggleE2ee = (checked: boolean) => {
-    setE2eeActive(checked);
-    setE2eeEnabled(checked);
+    setVoiceE2eeActive(checked);
+    setVoiceE2eeEnabled(checked);
     if (checked) {
-      toast.success(t('E2EE Diaktifkan'), {
-        description: t('Pesan chat dan sesi percakapan kini dienkripsi end-to-end secara lokal.'),
+      toast.success(t('Voice & Video E2EE Diaktifkan'), {
+        description: t('Panggilan suara, video, dan screen share kini terlindungi dengan protokol DAVE E2EE.'),
       });
     } else {
-      toast.info(t('E2EE Dinonaktifkan'));
+      toast.info(t('Voice & Video E2EE Dinonaktifkan'));
     }
   };
 
@@ -257,14 +257,14 @@ export function PrivacyTab(_props: PrivacyTabProps) {
       {/* Divider */}
       <div className="border-t border-border/50" />
 
-      {/* ── 3. END-TO-END ENCRYPTION (E2EE) ── */}
+      {/* ── 3. VOICE & VIDEO END-TO-END ENCRYPTION (DAVE PROTOCOL) ── */}
       <div id="privacy-e2e" className="space-y-4 scroll-mt-4">
         <div>
           <h3 className="text-base font-bold text-foreground mb-1">
-            {t('End-to-End Encryption (E2EE)')}
+            {t('Voice End-to-end Encryption')}
           </h3>
           <p className="text-[11px] text-muted-foreground leading-relaxed">
-            {t('Enkripsi end-to-end memastikan pesan teks dan panggilan audio hanya dapat dibaca atau didengar oleh peserta, bukan oleh colony Anticeil.')}
+            {t('Seperti Discord, panggilan suara, video, dan Go Live menggunakan enkripsi E2EE penuh (DAVE Protocol), sedangkan pesan teks tidak memakai E2EE demi keamanan moderasi dan pencarian.')}
           </p>
         </div>
 
@@ -272,21 +272,55 @@ export function PrivacyTab(_props: PrivacyTabProps) {
           <div className="p-4 flex items-center justify-between gap-4">
             <div>
               <div className="text-xs font-semibold text-foreground">
-                {t('Aktifkan Pesan Terenkripsi (E2EE)')}
+                {t('Aktifkan Enkripsi Suara & Video (DAVE E2EE)')}
               </div>
               <div className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">
-                {t('Setiap pesan dienkripsi secara lokal di perangkat Anda menggunakan AES-256-GCM sebelum dikirim ke colony. Colony hanya menyimpan teks sandi acak.')}
+                {t('Mengamankan audio, video, dan screen share di DM, Group DM, serta Voice Channel dengan enkripsi ujung-ke-ujung dan kode verifikasi peserta.')}
               </div>
             </div>
-            <Switch checked={e2eeActive} onCheckedChange={handleToggleE2ee} />
+            <Switch checked={voiceE2eeActive} onCheckedChange={handleToggleE2ee} />
           </div>
 
-          <div className="p-4 space-y-2">
-            <div className="text-xs font-semibold text-foreground">
-              {t('Tentang Voice E2EE')}
+          <div className="p-4 space-y-2.5 text-[11px]">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <div className="font-semibold text-foreground">{t('Text Channel (Server)')}</div>
+                <div className="text-muted-foreground">
+                  {t('Dienkripsi dalam perjalanan (TLS) dan di server (at rest), dapat diakses oleh sistem AutoMod, moderasi colony, & bot.')}
+                </div>
+              </div>
+              <span className="shrink-0 font-mono text-[10px] px-2 py-0.5 rounded border border-border text-muted-foreground">
+                {t('Tanpa E2EE')}
+              </span>
             </div>
-            <div className="text-[11px] text-muted-foreground leading-relaxed">
-              {t('Saat diaktifkan, semua peserta panggilan dapat memverifikasi kode keamanan bersama. Ini memastikan tidak ada yang dapat menyadap percakapan, bahkan Anticeil sekalipun.')}
+
+            <div className="border-t border-border/50 pt-2.5 flex items-start justify-between gap-4">
+              <div>
+                <div className="font-semibold text-foreground">{t('Direct Message (DM) & Group DM (Teks)')}</div>
+                <div className="text-muted-foreground">
+                  {t('Disimpan di server tanpa E2EE untuk kebutuhan moderasi, pelaporan penyalahgunaan (Trust & Safety), pencarian riwayat pesan, dan sinkronisasi multi-perangkat.')}
+                </div>
+              </div>
+              <span className="shrink-0 font-mono text-[10px] px-2 py-0.5 rounded border border-border text-muted-foreground">
+                {t('Tanpa E2EE')}
+              </span>
+            </div>
+
+            <div className="border-t border-border/50 pt-2.5 flex items-start justify-between gap-4">
+              <div>
+                <div className="font-semibold text-foreground">{t('Voice & Video Call (DM, Group DM, & Voice Channel)')}</div>
+                <div className="text-muted-foreground">
+                  {t('Enkripsi E2EE penuh untuk audio, kamera, & Go Live stream dengan kode verifikasi keamanan antar peserta.')}
+                </div>
+              </div>
+              <span className={cn(
+                'shrink-0 font-mono text-[10px] px-2 py-0.5 rounded border',
+                voiceE2eeActive
+                  ? 'border-emerald-500/40 text-emerald-500'
+                  : 'border-border text-muted-foreground',
+              )}>
+                {voiceE2eeActive ? 'DAVE E2EE' : t('Nonaktif')}
+              </span>
             </div>
           </div>
         </div>

@@ -24,7 +24,7 @@ import { AccountStandingView } from './account/account-standing-view';
 import { AccountSecuritySection } from './account/account-security-section';
 import { AccountDevicesView } from './account/account-devices-view';
 import { AccountTwoFactorModal } from './account/account-two-factor-modal';
-import { securityApi } from '../../api/security-api';
+import { securityApi, type FamilyConnection } from '../../api/security-api';
 import { profileApi } from '@/features/profile/api/profile-api';
 
 export interface AccountTabProps {
@@ -123,12 +123,13 @@ export function AccountTab({
   const [editPhoneInput, setEditPhoneInput] = useState('');
   const [isSavingPhone, setIsSavingPhone] = useState(false);
 
-  // Family Center state
+  // Family Center state (backed by PostgreSQL API + localStorage cache)
   const [showFamilyCenterDialog, setShowFamilyCenterDialog] = useState(false);
   const [familyRole, setFamilyRole] = useState<'parent' | 'teen'>('parent');
   const [familyPairCodeInput, setFamilyPairCodeInput] = useState('');
   const [familyInviteUsername, setFamilyInviteUsername] = useState('');
-  const [familyConnections, setFamilyConnections] = useState<Array<{ name: string; role: string; pairedAt: string }>>(() => {
+  const [familyInviteCode, setFamilyInviteCode] = useState('ATC-884920');
+  const [familyConnections, setFamilyConnections] = useState<FamilyConnection[]>(() => {
     try {
       const stored = localStorage.getItem('anticeil_family_connections');
       return stored ? JSON.parse(stored) : [];
@@ -143,6 +144,11 @@ export function AccountTab({
       setEditUsernameInput(suggestedUsername);
       setEditEmailInput(currentUser?.email || '');
       loadSecurityData();
+
+      securityApi.getFamilyState().then((res) => {
+        if (Array.isArray(res.connections)) setFamilyConnections(res.connections);
+        if (res.myInviteCode) setFamilyInviteCode(res.myInviteCode);
+      }).catch(() => {});
 
       // Load phone from user profile
       profileApi.getProfile().then((prof) => {
@@ -491,7 +497,7 @@ export function AccountTab({
                               !editEmailInput.trim() ||
                               editEmailInput.trim() === currentUser?.email
                             }
-                            className="h-8 text-xs font-bold bg-[#5865F2] hover:bg-[#4752C4] text-white cursor-pointer"
+                            className="h-8 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer"
                           >
                             {isSavingEmail ? (
                               <>
@@ -555,7 +561,7 @@ export function AccountTab({
                             size="sm"
                             disabled={isSavingPhone}
                             onClick={handleSavePhone}
-                            className="h-8 text-xs font-bold bg-[#5865F2] hover:bg-[#4752C4] text-white cursor-pointer"
+                            className="h-8 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer"
                           >
                             {isSavingPhone ? (
                               <>
@@ -748,7 +754,7 @@ export function AccountTab({
 
             {/* Disable Account Confirmation Dialog */}
             <Dialog open={showDisableDialog} onOpenChange={setShowDisableDialog}>
-              <DialogContent size="sm" className="bg-card border-border text-foreground">
+              <DialogContent size="sm">
                 <DialogHeader>
                   <DialogTitle className="text-base font-bold text-foreground">
                     {t('Nonaktifkan Akun Anda?')}
@@ -857,7 +863,7 @@ export function AccountTab({
 
             {/* Family Center Setup Dialog */}
             <Dialog open={showFamilyCenterDialog} onOpenChange={setShowFamilyCenterDialog}>
-              <DialogContent size="md" className="bg-card border-border text-foreground shadow-2xl p-6">
+              <DialogContent size="md">
                 <DialogHeader className="space-y-2">
                   <div className="flex items-center gap-2.5">
                     <div className="size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
@@ -910,7 +916,7 @@ export function AccountTab({
                           {t('Kode Pairing Keluarga')}
                         </span>
                         <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-primary/10 text-primary font-bold">
-                          ATC-884920
+                          {familyInviteCode}
                         </span>
                       </div>
                       <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -921,7 +927,8 @@ export function AccountTab({
                         size="sm"
                         variant="secondary"
                         onClick={() => {
-                          navigator.clipboard.writeText('https://anticeil.com/family-pair?code=ATC-884920');
+                          const origin = typeof window !== 'undefined' ? window.location.origin : 'https://anticeil.com';
+                          navigator.clipboard.writeText(`${origin}/family-pair?code=${familyInviteCode}`);
                           toast.success(t('Tautan pairing keluarga disalin ke clipboard!'));
                         }}
                         className="w-full text-xs h-8 gap-2 font-semibold"
@@ -945,19 +952,22 @@ export function AccountTab({
                         />
                         <Button
                           size="sm"
-                          onClick={() => {
+                          onClick={async () => {
                             const clean = familyInviteUsername.trim();
                             if (!clean) {
                               toast.error(t('Masukkan username terlebih dahulu'));
                               return;
                             }
-                            const next = [...familyConnections, { name: clean, role: 'teen', pairedAt: new Date().toLocaleDateString() }];
-                            setFamilyConnections(next);
-                            localStorage.setItem('anticeil_family_connections', JSON.stringify(next));
-                            setFamilyInviteUsername('');
-                            toast.success(t(`Undangan Family Center dikirim ke ${clean}!`));
+                            try {
+                              const res = await securityApi.connectFamilyMember({ username: clean, role: 'teen' });
+                              setFamilyConnections(res.connections || []);
+                              setFamilyInviteUsername('');
+                              toast.success(t(`Undangan Family Center dikirim ke ${clean}!`));
+                            } catch {
+                              toast.error(t('Gagal menghubungkan anggota keluarga.'));
+                            }
                           }}
-                          className="h-8 text-xs font-bold bg-[#5865F2] hover:bg-[#4752C4] text-white shrink-0"
+                          className="h-8 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground shrink-0"
                         >
                           {t('Kirim')}
                         </Button>
@@ -972,7 +982,7 @@ export function AccountTab({
                         </span>
                         <div className="divide-y divide-border/50 border border-border/80 rounded-xl bg-card overflow-hidden">
                           {familyConnections.map((conn, idx) => (
-                            <div key={idx} className="p-2.5 flex items-center justify-between text-xs">
+                            <div key={conn.id || idx} className="p-2.5 flex items-center justify-between text-xs">
                               <div>
                                 <span className="font-semibold text-foreground">{conn.name}</span>
                                 <span className="text-[10px] text-muted-foreground ml-2">
@@ -982,11 +992,14 @@ export function AccountTab({
                               <Button
                                 size="sm"
                                 variant="ghost"
-                                onClick={() => {
-                                  const filtered = familyConnections.filter((_, i) => i !== idx);
-                                  setFamilyConnections(filtered);
-                                  localStorage.setItem('anticeil_family_connections', JSON.stringify(filtered));
-                                  toast.info(t(`Hubungan keluarga dengan ${conn.name} telah diputus.`));
+                                onClick={async () => {
+                                  try {
+                                    const res = await securityApi.disconnectFamilyMember(conn.id);
+                                    setFamilyConnections(res.connections || []);
+                                    toast.info(t(`Hubungan keluarga dengan ${conn.name} telah diputus.`));
+                                  } catch {
+                                    toast.error(t('Gagal memutuskan koneksi keluarga.'));
+                                  }
                                 }}
                                 className="h-6 text-[10px] text-destructive hover:bg-destructive/10 px-2 font-semibold"
                               >
@@ -1010,27 +1023,30 @@ export function AccountTab({
                       <Input
                         value={familyPairCodeInput}
                         onChange={(e) => setFamilyPairCodeInput(e.target.value.toUpperCase())}
-                        placeholder="e.g. ATC-884920"
+                        placeholder={`e.g. ${familyInviteCode}`}
                         className="h-9 text-xs font-mono tracking-wider bg-input border-border"
                       />
                     </div>
                     <Button
                       type="button"
                       disabled={!familyPairCodeInput.trim()}
-                      onClick={() => {
+                      onClick={async () => {
                         const code = familyPairCodeInput.trim();
                         if (code.length < 5) {
                           toast.error(t('Kode pairing tidak valid'));
                           return;
                         }
-                        const next = [...familyConnections, { name: 'Parent (' + code + ')', role: 'parent', pairedAt: new Date().toLocaleDateString() }];
-                        setFamilyConnections(next);
-                        localStorage.setItem('anticeil_family_connections', JSON.stringify(next));
-                        setFamilyPairCodeInput('');
-                        toast.success(t('Akun berhasil dihubungkan ke Family Center Orang Tua!'));
-                        setShowFamilyCenterDialog(false);
+                        try {
+                          const res = await securityApi.connectFamilyMember({ inviteCode: code, role: 'guardian' });
+                          setFamilyConnections(res.connections || []);
+                          setFamilyPairCodeInput('');
+                          toast.success(t('Akun berhasil dihubungkan ke Family Center Orang Tua!'));
+                          setShowFamilyCenterDialog(false);
+                        } catch {
+                          toast.error(t('Gagal menghubungkan kode pairing.'));
+                        }
                       }}
-                      className="w-full h-9 text-xs font-bold bg-[#5865F2] hover:bg-[#4752C4] text-white cursor-pointer"
+                      className="w-full h-9 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer"
                     >
                       {t('Hubungkan Sekarang')}
                     </Button>

@@ -2,27 +2,32 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Play, Pause, Mic } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useCachedMedia, type MediaAttachmentLike } from '@/lib/media-vault';
 
 interface VoiceNotePlayerProps {
   url: string;
+  attachment?: MediaAttachmentLike;
   duration?: number;
   name?: string;
   className?: string;
 }
 
-export function VoiceNotePlayer({ url, duration: initialDuration, name, className }: VoiceNotePlayerProps) {
+export function VoiceNotePlayer({ url, attachment, duration: initialDuration, name, className }: VoiceNotePlayerProps) {
+  const { displayUrl, isExpired } = useCachedMedia(attachment ?? { type: 'voice-note', url });
+  const resolvedUrl = displayUrl || (!isExpired ? url : '');
+  const hashSeed = attachment?.s3Key || url;
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(initialDuration || 0);
   const [playbackRate, setPlaybackRate] = useState(1);
 
-  // Generate a consistent pseudo waveform bar distribution based on the URL
+  // Generate a consistent pseudo waveform bar distribution based on the canonical URL/key
   const barCount = 28;
   const waveformHeights = React.useMemo(() => {
     let hash = 0;
-    for (let i = 0; i < url.length; i++) {
-      hash = (hash << 5) - hash + url.charCodeAt(i);
+    for (let i = 0; i < hashSeed.length; i++) {
+      hash = (hash << 5) - hash + hashSeed.charCodeAt(i);
       hash |= 0;
     }
     const heights: number[] = [];
@@ -31,7 +36,7 @@ export function VoiceNotePlayer({ url, duration: initialDuration, name, classNam
       heights.push(Math.max(20, Math.floor(val * 100)));
     }
     return heights;
-  }, [url]);
+  }, [hashSeed]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -100,6 +105,21 @@ export function VoiceNotePlayer({ url, duration: initialDuration, name, classNam
 
   const currentPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
 
+  if (isExpired && !resolvedUrl) {
+    return (
+      <div
+        className={cn(
+          'my-1.5 inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/40 border border-dashed border-border/60 text-xs text-muted-foreground select-none',
+          className,
+        )}
+      >
+        <Mic className="w-3.5 h-3.5 shrink-0 opacity-70" />
+        <span className="italic">Media telah kedaluwarsa</span>
+        {name && <span className="text-[11px] opacity-70 truncate max-w-[160px]">• {name}</span>}
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
@@ -107,7 +127,7 @@ export function VoiceNotePlayer({ url, duration: initialDuration, name, classNam
         className
       )}
     >
-      <audio ref={audioRef} src={url} preload="metadata" />
+      <audio ref={audioRef} src={resolvedUrl || undefined} preload="metadata" />
 
       {/* Play/Pause Button */}
       <Button

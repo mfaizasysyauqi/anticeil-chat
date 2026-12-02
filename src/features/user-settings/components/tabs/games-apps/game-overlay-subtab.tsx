@@ -77,7 +77,7 @@ export function GameOverlaySubtab({
         </div>
 
         {/* Card 1: Enable Overlay */}
-        <div className="flex items-center justify-between p-4 rounded-xl border border-border/80 bg-[#1e1f22] hover:border-border transition-colors">
+        <div className="flex items-center justify-between p-4 rounded-xl border border-border/80 bg-card hover:border-border transition-colors">
           <div className="space-y-1 pr-4">
             <div className="text-sm font-semibold text-foreground">
               {t('Enable Overlay')}
@@ -103,7 +103,7 @@ export function GameOverlaySubtab({
         </div>
 
         {/* Card 2: Enable Legacy Overlay */}
-        <div className="flex items-center justify-between p-4 rounded-xl border border-border/80 bg-[#1e1f22] hover:border-border transition-colors">
+        <div className="flex items-center justify-between p-4 rounded-xl border border-border/80 bg-card hover:border-border transition-colors">
           <div className="space-y-1 pr-4">
             <div className="text-sm font-semibold text-foreground">
               {t('Enable Legacy Overlay')}
@@ -129,7 +129,7 @@ export function GameOverlaySubtab({
         </div>
 
         {/* Card 3: Report a Problem */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 p-4 rounded-xl border border-border/80 bg-[#1e1f22] hover:border-border transition-colors">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 p-4 rounded-xl border border-border/80 bg-card hover:border-border transition-colors">
           <div className="space-y-1 pr-2 sm:pr-4">
             <div className="text-sm font-semibold text-foreground">
               {t('Report a Problem')}
@@ -192,7 +192,7 @@ export function GameOverlaySubtab({
                 </div>
               ) : (
                 <>
-                  <div className="px-3 py-1.5 rounded-lg bg-[#2b2d31] border border-border/70 text-xs font-mono font-bold text-foreground tracking-wider">
+                  <div className="px-3 py-1.5 rounded-lg bg-muted border border-border/70 text-xs font-mono font-bold text-foreground tracking-wider">
                     {overlay.overlayLockKeybind}
                   </div>
                   <Button
@@ -202,7 +202,7 @@ export function GameOverlaySubtab({
                       setTempOverlayKeybind(overlay.overlayLockKeybind);
                       setIsEditingOverlayKeybind(true);
                     }}
-                    className="h-8 px-3 text-xs bg-[#2b2d31] hover:bg-[#35373c] text-foreground font-semibold rounded-lg cursor-pointer"
+                    className="h-8 px-3 text-xs bg-muted hover:bg-accent text-foreground font-semibold rounded-lg cursor-pointer"
                   >
                     {t('Edit Keybind')}
                   </Button>
@@ -334,7 +334,7 @@ export function GameOverlaySubtab({
             size="sm"
             variant="ghost"
             onClick={handleResetOverlayWidgets}
-            className="bg-[#2b2d31] hover:bg-[#35373c] text-foreground text-xs px-5 h-9 rounded-lg font-semibold cursor-pointer"
+            className="bg-muted hover:bg-accent text-foreground text-xs px-5 h-9 rounded-lg font-semibold cursor-pointer"
           >
             {t('Reset')}
           </Button>

@@ -56,6 +56,7 @@ import {
   type ColonyInvitation,
 } from '@/lib/colony';
 import { chatApi, colonyApi } from '@/chat/chat-api';
+import { extractInviteCode } from '../api/colonies-api';
 import { ColonyIcon, ColonyAvatar } from './colony-icon';
 import type { RailFolder } from './mini-rail';
 import { ColonyCard } from './colony-card';
@@ -331,7 +332,7 @@ export function ColoniesView({
       );
       return;
     }
-    const code = inviteCodeInput.trim();
+    const code = extractInviteCode(inviteCodeInput) || inviteCodeInput.trim();
     if (!code) return;
     setIsJoiningByCode(true);
     try {
@@ -339,8 +340,8 @@ export function ColoniesView({
       toast.success(t('Berhasil bergabung dengan {{name}}! 🎉', { name: joined.name }));
       setInviteCodeInput('');
       handleSelectColony(joined.id);
-    } catch {
-      toast.error(t('Kode undangan tidak valid atau colony tidak ditemukan'));
+    } catch (err: any) {
+      toast.error(err?.message || t('Kode undangan tidak valid atau colony tidak ditemukan'));
     } finally {
       setIsJoiningByCode(false);
     }

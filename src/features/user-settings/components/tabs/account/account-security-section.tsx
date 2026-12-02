@@ -148,7 +148,7 @@ export function AccountSecuritySection({
                 type="submit"
                 size="sm"
                 disabled={isSavingPassword || !newPassword || newPassword !== confirmPassword}
-                className="h-8 text-xs font-bold bg-[#5865F2] hover:bg-[#4752C4] text-white cursor-pointer"
+                className="h-8 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer"
               >
                 {isSavingPassword ? (
                   <>

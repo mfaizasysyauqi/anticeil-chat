@@ -675,6 +675,23 @@ export function EditProfileDialog({
   const activeBannerUrl = profileBannerUrl;
   const activeBio = profileBioText;
 
+  const applyCosmeticWithUrl = (
+    slot: 'avatarDecoration' | 'nameplate' | 'profileEffect' | 'profileFrame',
+    newId: string,
+  ) => {
+    const matched = catalogItems.find((c) => c.id === newId);
+    const mediaUrl = matched?.gifUrl || (matched as any)?.bannerUrl || matched?.previewIcon || null;
+    setProfileWidgets((prev) => {
+      const nextCustom = { ...(prev.customCosmeticUrls || {}) };
+      if (newId === 'none' || !mediaUrl) {
+        delete nextCustom[slot];
+      } else {
+        nextCustom[slot] = mediaUrl;
+      }
+      return { ...prev, customCosmeticUrls: nextCustom };
+    });
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -895,7 +912,7 @@ export function EditProfileDialog({
                       <div className="relative size-16 sm:size-18 rounded-full flex items-center justify-center">
                         {effectiveDecoration && effectiveDecoration !== 'none' ? (
                           <>
-                            <div className="size-full rounded-full bg-[#2b2d31] border border-white/10 flex items-center justify-center overflow-hidden">
+                            <div className="size-full rounded-full bg-muted border border-border/50 flex items-center justify-center overflow-hidden">
                               <AnticeilAvatarMannequin
                                 size="md"
                                 statusDot={false}
@@ -906,7 +923,7 @@ export function EditProfileDialog({
                           </>
                         ) : (
                           <div className="relative size-full rounded-full flex items-center justify-center">
-                            <div className="size-full rounded-full bg-[#2b2d31] border border-white/10 flex items-center justify-center overflow-hidden">
+                            <div className="size-full rounded-full bg-muted border border-border/50 flex items-center justify-center overflow-hidden">
                               <AnticeilAvatarMannequin
                                 size="md"
                                 statusDot={false}
@@ -1261,6 +1278,7 @@ export function EditProfileDialog({
                 profileEffect={profileEffect}
                 profileTheme={profileTheme}
                 avatarDecoration={effectiveDecoration}
+                customCosmeticUrls={profileWidgets.customCosmeticUrls}
                 displayNameStyle={displayNameStyle}
                 connections={userConnections}
                 memberSince={
@@ -1428,7 +1446,24 @@ export function EditProfileDialog({
         {/* Quick Connect GitHub OAuth Dialog */}
         {isConnectModalOpen && (() => {
           const connectedGithub = userConnections.find((c) => c.platformId === 'github');
-          return (
+          const applyCosmeticWithUrl = (
+    slot: 'avatarDecoration' | 'nameplate' | 'profileEffect' | 'profileFrame',
+    newId: string,
+  ) => {
+    const matched = catalogItems.find((c) => c.id === newId);
+    const mediaUrl = matched?.gifUrl || (matched as any)?.bannerUrl || matched?.previewIcon || null;
+    setProfileWidgets((prev) => {
+      const nextCustom = { ...(prev.customCosmeticUrls || {}) };
+      if (newId === 'none' || !mediaUrl) {
+        delete nextCustom[slot];
+      } else {
+        nextCustom[slot] = mediaUrl;
+      }
+      return { ...prev, customCosmeticUrls: nextCustom };
+    });
+  };
+
+  return (
             <div className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
               <div className="bg-card border border-border/80 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl animate-in zoom-in-95">
                 <div className="flex items-center justify-between">
@@ -1602,7 +1637,10 @@ export function EditProfileDialog({
           open={isAvatarDecorationDialogOpen}
           onClose={() => setIsAvatarDecorationDialogOpen(false)}
           currentDecoration={profileAvatarDecoration}
-          onApply={(newDec) => setProfileAvatarDecoration(newDec)}
+          onApply={(newDec) => {
+            setProfileAvatarDecoration(newDec);
+            applyCosmeticWithUrl('avatarDecoration', newDec);
+          }}
           avatarUrl={activeAvatar}
           userName={activeName}
           onOpenShop={handleOpenShop}
@@ -1613,7 +1651,10 @@ export function EditProfileDialog({
           open={isNameplateDialogOpen}
           onClose={() => setIsNameplateDialogOpen(false)}
           currentNameplate={profileNameplate}
-          onApply={(newPlate) => setProfileNameplate(newPlate)}
+          onApply={(newPlate) => {
+            setProfileNameplate(newPlate);
+            applyCosmeticWithUrl('nameplate', newPlate);
+          }}
           avatarUrl={activeAvatar}
           userName={activeName}
           avatarDecoration={profileAvatarDecoration}
@@ -1626,7 +1667,10 @@ export function EditProfileDialog({
           open={isProfileEffectDialogOpen}
           onClose={() => setIsProfileEffectDialogOpen(false)}
           currentValue={profileEffect}
-          onApply={(newEffect) => setProfileEffect(newEffect)}
+          onApply={(newEffect) => {
+            setProfileEffect(newEffect);
+            applyCosmeticWithUrl('profileEffect', newEffect);
+          }}
           userName={activeName}
           userId={currentUser?.id}
           displayNameStyle={displayNameStyle}
@@ -1646,7 +1690,10 @@ export function EditProfileDialog({
           open={isProfileFrameDialogOpen}
           onClose={() => setIsProfileFrameDialogOpen(false)}
           currentValue={profileFrame}
-          onApply={(newFrame) => setProfileFrame(newFrame)}
+          onApply={(newFrame) => {
+            setProfileFrame(newFrame);
+            applyCosmeticWithUrl('profileFrame', newFrame);
+          }}
           userName={activeName}
           userId={currentUser?.id}
           displayNameStyle={displayNameStyle}

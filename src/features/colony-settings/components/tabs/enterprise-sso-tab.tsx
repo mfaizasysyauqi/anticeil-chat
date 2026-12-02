@@ -7,21 +7,30 @@ import {
   Plus,
   Trash2,
   ShieldCheck,
-  ExternalLink,
   Lock,
   Globe,
   Radio,
   Clock,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
-import { Badge } from '@/components/ui/badge';
-import { FormDropdown } from '@/components/ui/form-dropdown';
+import {
+  SettingsBadge,
+  SettingsButton,
+  SettingsCard,
+  SettingsChoiceCard,
+  SettingsEmptyState,
+  SettingsField,
+  SettingsFormDropdown,
+  SettingsFormLabel,
+  SettingsInput,
+  SettingsPageHeader,
+  SettingsToggleCard,
+} from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { Colony, ColonyChannel } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
+import { getEffectivePlanId } from '@/features/billing/lib/plan-entitlements';
 
 interface EnterpriseSsoTabProps {
   activeColony: Colony;
@@ -68,24 +77,47 @@ export function EnterpriseSsoTab({
 
   const textChannels = channels.filter((c) => !c.type || c.type === 'text');
 
+  const activateRoyalOnColony = async () => {
+    await onUpdateColony(activeColony.id, {
+      tier: 'royal',
+      ssoEnabled: true,
+      domainVerificationToken: verificationToken,
+    });
+    toast.success(
+      t('Selamat! Colony Anda telah berhasil di-upgrade ke Tier Royal 👑'),
+      {
+        description: t(
+          'Fitur Enterprise SSO dan Domain Capture kini telah aktif.'
+        ),
+      }
+    );
+  };
+
   const handleUpgradeToRoyal = async () => {
     setIsUpgrading(true);
     try {
-      await onUpdateColony(activeColony.id, {
-        tier: 'royal',
-        ssoEnabled: true,
-        domainVerificationToken: verificationToken,
+      const currentSub = await subscriptionsApi.getSubscription().catch(() => null);
+      if (getEffectivePlanId(currentSub) === 'royal_enterprise') {
+        await activateRoyalOnColony();
+        return;
+      }
+
+      await subscriptionsApi.runGatewayCheckout({
+        mayarPayload: { plan: 'royal_enterprise', colonyId: activeColony.id },
+        createMidtransToken: () => subscriptionsApi.createMidtransToken('royal_enterprise'),
+        verifyMidtransPayment: (orderId) => subscriptionsApi.verifyMidtransPayment(orderId),
+        mayarOpenMessage: t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran Royal Enterprise untuk mengaktifkan SSO.'),
+        verifyLoadingMessage: t('Memverifikasi pembayaran Royal Enterprise...'),
+        pendingMessage: t('Pembayaran pending. Selesaikan pembayaran di QRIS/VA lalu coba aktifkan kembali.'),
+        redirectMessage: t('Selesaikan pembayaran Royal Enterprise di tab baru, lalu cek status di menu Tagihan.'),
+        onDone: () => setIsUpgrading(false),
+        onVerified: async () => {
+          await subscriptionsApi.getSubscription().catch(() => null);
+          await activateRoyalOnColony();
+        },
       });
-      toast.success(
-        t('Selamat! Colony Anda telah berhasil di-upgrade ke Tier Royal 👑'),
-        {
-          description: t(
-            'Fitur Enterprise SSO dan Domain Capture kini telah aktif.'
-          ),
-        }
-      );
-    } catch {
-      toast.error(t('Gagal mengaktifkan Tier Royal.'));
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal mengaktifkan Tier Royal.'));
     } finally {
       setIsUpgrading(false);
     }
@@ -125,11 +157,16 @@ export function EnterpriseSsoTab({
   };
 
   const handleVerifyDns = async () => {
+    const primaryDomain = domains[0];
+    if (!primaryDomain) {
+      toast.error(t('Tambahkan minimal satu domain perusahaan sebelum memverifikasi DNS.'));
+      return;
+    }
     setIsVerifying(true);
     try {
       const res = await colonyApi.verifyColonyDomain(
         activeColony.id,
-        domains[0] || 'corporate.com'
+        primaryDomain
       );
       if (res.success) {
         setDomainVerified(true);
@@ -142,8 +179,8 @@ export function EnterpriseSsoTab({
           t('DNS Record berhasil diverifikasi! Domain terotentikasi secara sah 🛡️')
         );
       }
-    } catch {
-      toast.error(t('Gagal memverifikasi DNS domain.'));
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal memverifikasi DNS domain. Pastikan TXT record sudah terpasang.'));
     } finally {
       setIsVerifying(false);
     }
@@ -173,35 +210,31 @@ export function EnterpriseSsoTab({
   return (
     <div className="space-y-6 pb-12 w-full max-w-full min-w-0">
       {/* Header - Responsive across Mobile, Tablet, Desktop */}
-      <div className="space-y-1">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-amber-500 shrink-0" />
-            <span className="truncate">{t('Enterprise SSO & Domain Capture')}</span>
-          </h2>
-          {isRoyal && (
-            <Badge className="bg-amber-500/20 text-amber-400 border border-amber-500/30 gap-1 px-2.5 py-0.5 shrink-0 text-xs">
-              <Crown className="h-3 w-3 fill-amber-400" />
+      <SettingsPageHeader
+        icon={<Building2 className="h-5 w-5 text-warning" />}
+        title={<span className="truncate">{t('Enterprise SSO & Domain Capture')}</span>}
+        badge={
+          isRoyal ? (
+            <SettingsBadge tone="warning" className="px-2.5 py-0.5 text-xs">
+              <Crown className="h-3 w-3" />
               ROYAL TIER
-            </Badge>
-          )}
-        </div>
-        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-          {t(
-            'The SSO Wall & Domain Capture Pattern: Karyawan otomatis bergabung ke colony saat login dengan email perusahaan tanpa butuh link undangan.'
-          )}
-        </p>
-      </div>
+            </SettingsBadge>
+          ) : undefined
+        }
+        description={t(
+          'The SSO Wall & Domain Capture Pattern: Karyawan otomatis bergabung ke colony saat login dengan email perusahaan tanpa butuh link undangan.'
+        )}
+      />
 
       {/* Tier Royal Status / Upgrade Banner */}
       {!isRoyal ? (
-        <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-purple-500/5 to-background p-4 sm:p-6 space-y-4 shadow-lg relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-6 pointer-events-none opacity-10 hidden sm:block">
-            <Crown className="w-48 h-48 text-amber-500" />
+        <SettingsCard tone="warning" padding="lg" className="space-y-4 relative overflow-hidden">
+          <div className="absolute top-0 right-0 p-6 pointer-events-none opacity-[0.06] hidden sm:block">
+            <Crown className="w-48 h-48 text-warning" />
           </div>
 
           <div className="flex flex-col sm:flex-row items-start gap-3">
-            <div className="p-2.5 sm:p-3 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 shrink-0">
+            <div className="p-2.5 sm:p-3 rounded-xl border border-warning/40 text-warning bg-transparent shrink-0">
               <Crown className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
             <div className="min-w-0 flex-1">
@@ -218,26 +251,26 @@ export function EnterpriseSsoTab({
 
           {/* Perks Grid - 1 Col on Mobile, 2 Cols on Tablet & Desktop */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 pt-1">
-            <div className="flex items-center gap-2 text-xs text-foreground/90 bg-background/50 p-2.5 rounded-lg border border-border/50">
-              <CheckCircle2 className="h-4 w-4 text-amber-500 shrink-0" />
+            <div className="flex items-center gap-2 text-xs text-foreground/90 bg-transparent p-2.5 rounded-lg border border-border">
+              <CheckCircle2 className="h-4 w-4 text-warning shrink-0" />
               <span className="truncate">{t('Zero-friction JIT onboarding via email kantor')}</span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-foreground/90 bg-background/50 p-2.5 rounded-lg border border-border/50">
-              <CheckCircle2 className="h-4 w-4 text-amber-500 shrink-0" />
+            <div className="flex items-center gap-2 text-xs text-foreground/90 bg-transparent p-2.5 rounded-lg border border-border">
+              <CheckCircle2 className="h-4 w-4 text-warning shrink-0" />
               <span className="truncate">{t('Dukungan Google Workspace, Microsoft 365, & Okta')}</span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-foreground/90 bg-background/50 p-2.5 rounded-lg border border-border/50">
-              <CheckCircle2 className="h-4 w-4 text-amber-500 shrink-0" />
+            <div className="flex items-center gap-2 text-xs text-foreground/90 bg-transparent p-2.5 rounded-lg border border-border">
+              <CheckCircle2 className="h-4 w-4 text-warning shrink-0" />
               <span className="truncate">{t('Verifikasi kepemilikan domain via DNS TXT Record')}</span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-foreground/90 bg-background/50 p-2.5 rounded-lg border border-border/50">
-              <CheckCircle2 className="h-4 w-4 text-amber-500 shrink-0" />
+            <div className="flex items-center gap-2 text-xs text-foreground/90 bg-transparent p-2.5 rounded-lg border border-border">
+              <CheckCircle2 className="h-4 w-4 text-warning shrink-0" />
               <span className="truncate">{t('10x Colony Boosts gratis & unlimited cloud storage')}</span>
             </div>
           </div>
 
           {/* Pricing & CTA Action Row */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-amber-500/20">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-warning/30">
             <div>
               <span className="text-[11px] sm:text-xs text-muted-foreground">
                 {t('Investasi Enterprise')}
@@ -249,73 +282,68 @@ export function EnterpriseSsoTab({
                 </span>
               </div>
             </div>
-            <Button
-              type="button"
+            <SettingsButton
+              variant="warning"
+              size="default"
               onClick={handleUpgradeToRoyal}
               disabled={isUpgrading}
-              className="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-black font-bold text-xs h-10 px-5 rounded-xl shadow-md cursor-pointer active:scale-95 transition-transform"
+              className="w-full sm:w-auto px-5"
             >
               {isUpgrading
                 ? t('Mengaktifkan Tier Royal...')
                 : t('Upgrade ke Tier Royal Sekarang 👑')}
-            </Button>
+            </SettingsButton>
           </div>
-        </div>
+        </SettingsCard>
       ) : (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <SettingsCard
+          tone="warning"
+          padding="md"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
           <div className="flex items-start sm:items-center gap-3">
-            <div className="p-2 sm:p-2.5 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 shrink-0">
-              <Crown className="h-5 w-5 fill-amber-400" />
+            <div className="p-2 sm:p-2.5 rounded-xl border border-warning/40 text-warning bg-transparent shrink-0">
+              <Crown className="h-5 w-5" />
             </div>
             <div className="min-w-0">
               <div className="text-sm font-bold text-foreground flex items-center gap-1.5 flex-wrap">
                 <span>{t('Colony Aktif di Tier Royal 👑')}</span>
-                <Badge className="bg-emerald-500/20 text-emerald-400 text-[10px] border-emerald-500/30">
+                <SettingsBadge tone="success">
                   {t('Sovereign Enterprise')}
-                </Badge>
+                </SettingsBadge>
               </div>
               <div className="text-xs text-muted-foreground mt-0.5">
                 {t('Domain capture dan JIT employee auto-join diaktifkan untuk colony ini.')}
               </div>
             </div>
           </div>
-          <Button
-            type="button"
-            variant="outline"
+          <SettingsButton
+            variant="destructive"
             size="sm"
             onClick={() => onUpdateColony(activeColony.id, { tier: 'free' })}
-            className="w-full sm:w-auto text-xs text-muted-foreground hover:text-destructive h-8 shrink-0 cursor-pointer border-border/70"
+            className="w-full sm:w-auto shrink-0"
           >
             {t('Batalkan Tier Royal')}
-          </Button>
-        </div>
+          </SettingsButton>
+        </SettingsCard>
       )}
 
       {/* Main SSO Controls (Always available if Royal, or previewable) */}
       <div className={cn('space-y-6', !isRoyal && 'opacity-60 pointer-events-none')}>
         {/* Toggle SSO */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl bg-muted/30 border border-border">
-          <div className="space-y-0.5 flex-1 pr-0 sm:pr-4">
-            <div className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
-              <span>{t('Aktifkan SSO & Domain Auto-Join')}</span>
-            </div>
-            <div className="text-xs text-muted-foreground leading-relaxed">
-              {t(
-                'Saat diaktifkan, siapapun yang login dengan email domain yang terdaftar akan otomatis menjadi anggota Colony ini.'
-              )}
-            </div>
-          </div>
-          <div className="self-end sm:self-auto shrink-0">
-            <Switch checked={ssoEnabled} onCheckedChange={setSsoEnabled} />
-          </div>
-        </div>
+        <SettingsToggleCard
+          icon={<ShieldCheck className="h-4 w-4 text-primary" />}
+          title={t('Aktifkan SSO & Domain Auto-Join')}
+          description={t(
+            'Saat diaktifkan, siapapun yang login dengan email domain yang terdaftar akan otomatis menjadi anggota Colony ini.'
+          )}
+          checked={ssoEnabled}
+          onCheckedChange={setSsoEnabled}
+        />
 
         {/* Identity Provider Selection - 1 Col Mobile, 2 Col Tablet, 4 Col Desktop */}
         <div className="space-y-3">
-          <label className="text-xs font-semibold text-foreground uppercase tracking-wider block">
-            {t('Penyedia Identitas SSO (IdP)')}
-          </label>
+          <SettingsFormLabel>{t('Penyedia Identitas SSO (IdP)')}</SettingsFormLabel>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
             {[
               { id: 'google_workspace', label: 'Google Workspace', desc: 'Google OAuth & Directory' },
@@ -325,16 +353,11 @@ export function EnterpriseSsoTab({
             ].map((p) => {
               const active = ssoProvider === p.id;
               return (
-                <button
+                <SettingsChoiceCard
                   key={p.id}
-                  type="button"
+                  selected={active}
                   onClick={() => setSsoProvider(p.id as any)}
-                  className={cn(
-                    'p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between min-h-[4.5rem] sm:min-h-[5rem]',
-                    active
-                      ? 'border-primary bg-primary/10 shadow-xs'
-                      : 'border-border bg-background hover:border-border/80'
-                  )}
+                  className="p-3 flex flex-col justify-between min-h-[4.5rem] sm:min-h-[5rem]"
                 >
                   <div className="flex items-center justify-between w-full">
                     <span className="text-xs font-bold text-foreground truncate pr-2">{p.label}</span>
@@ -348,29 +371,27 @@ export function EnterpriseSsoTab({
                   <span className="text-[10px] text-muted-foreground mt-1 truncate block">
                     {p.desc}
                   </span>
-                </button>
+                </SettingsChoiceCard>
               );
             })}
           </div>
         </div>
 
         {/* Allowed Email Domains */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <label className="text-xs font-semibold text-foreground uppercase tracking-wider">
-              {t('Domain Email Perusahaan yang Diizinkan')}
-            </label>
+        <SettingsField
+          label={t('Domain Email Perusahaan yang Diizinkan')}
+          action={
             <span className="text-[11px] text-muted-foreground font-mono">
               {domains.length} {t('domain terdaftar')}
             </span>
-          </div>
-
+          }
+        >
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <div className="relative flex-1">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground select-none">
                 @
               </span>
-              <Input
+              <SettingsInput
                 type="text"
                 placeholder={t('perusahaan.com atau kantor.id...')}
                 value={newDomainInput}
@@ -381,17 +402,18 @@ export function EnterpriseSsoTab({
                     handleAddDomain();
                   }
                 }}
-                className="pl-7 h-9 text-xs rounded-xl bg-background"
+                className="pl-7"
               />
             </div>
-            <Button
-              type="button"
+            <SettingsButton
+              variant="primary"
+              size="default"
               onClick={handleAddDomain}
-              className="h-9 px-4 text-xs font-semibold rounded-xl gap-1.5 cursor-pointer w-full sm:w-auto shrink-0"
+              className="w-full sm:w-auto shrink-0"
             >
               <Plus className="h-3.5 w-3.5" />
               {t('Tambah Domain')}
-            </Button>
+            </SettingsButton>
           </div>
 
           {/* List of active domains */}
@@ -400,7 +422,7 @@ export function EnterpriseSsoTab({
               {domains.map((d) => (
                 <div
                   key={d}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/60 border border-border text-xs text-foreground font-medium max-w-full"
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-transparent border border-border text-xs text-foreground font-medium max-w-full"
                 >
                   <Globe className="h-3.5 w-3.5 text-primary shrink-0" />
                   <span className="truncate">@{d}</span>
@@ -417,18 +439,19 @@ export function EnterpriseSsoTab({
               ))}
             </div>
           ) : (
-            <div className="p-4 rounded-xl border border-dashed border-border text-center text-xs text-muted-foreground">
-              {t('Belum ada domain perusahaan yang didaftarkan. Tambahkan domain seperti "tokopedia.com".')}
-            </div>
+            <SettingsEmptyState
+              className="py-5"
+              description={t('Belum ada domain perusahaan yang didaftarkan. Tambahkan domain seperti "tokopedia.com".')}
+            />
           )}
-        </div>
+        </SettingsField>
 
         {/* DNS TXT Verification Section */}
-        <div className="space-y-3 p-3.5 sm:p-4 rounded-xl bg-muted/20 border border-border">
+        <SettingsCard padding="md" className="space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
             <div className="space-y-0.5">
               <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <Globe className="h-4 w-4 text-amber-500 shrink-0" />
+                <Globe className="h-4 w-4 text-warning shrink-0" />
                 <span>{t('Verifikasi Kepemilikan Domain (DNS TXT Record)')}</span>
               </div>
               <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -436,112 +459,99 @@ export function EnterpriseSsoTab({
               </p>
             </div>
             {domainVerified ? (
-              <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30 gap-1 text-[11px] self-start sm:self-auto shrink-0">
+              <SettingsBadge tone="success" className="text-[11px] self-start sm:self-auto">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 {t('Terverifikasi')}
-              </Badge>
+              </SettingsBadge>
             ) : (
-              <Badge
-                variant="outline"
-                className="text-amber-500 border-amber-500/30 gap-1 text-[11px] self-start sm:self-auto shrink-0"
-              >
+              <SettingsBadge tone="warning" className="text-[11px] self-start sm:self-auto">
                 <Clock className="h-3.5 w-3.5" />
                 {t('Menunggu Verifikasi')}
-              </Badge>
+              </SettingsBadge>
             )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 pt-1 text-xs">
-            <div className="p-2.5 rounded-lg bg-background border border-border">
+            <div className="p-2.5 rounded-lg bg-transparent border border-border">
               <span className="text-[10px] text-muted-foreground block">{t('Tipe Record')}</span>
               <span className="font-mono font-semibold text-foreground">TXT</span>
             </div>
-            <div className="p-2.5 rounded-lg bg-background border border-border">
+            <div className="p-2.5 rounded-lg bg-transparent border border-border">
               <span className="text-[10px] text-muted-foreground block">{t('Host / Name')}</span>
               <span className="font-mono font-semibold text-foreground">@ atau _anticeil</span>
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2.5 rounded-lg bg-background border border-border">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2.5 rounded-lg bg-transparent border border-border">
             <div className="flex-1 min-w-0">
               <span className="text-[10px] text-muted-foreground block">{t('Nilai TXT Record')}</span>
               <span className="font-mono text-xs text-foreground truncate block select-all">
                 {verificationToken}
               </span>
             </div>
-            <Button
-              type="button"
-              variant="secondary"
+            <SettingsButton
+              variant="outline"
               size="sm"
               onClick={handleCopyToken}
-              className="h-8 px-3 text-xs gap-1.5 shrink-0 w-full sm:w-auto cursor-pointer"
+              className="shrink-0 w-full sm:w-auto"
             >
               <Copy className="h-3.5 w-3.5" />
               {t('Salin')}
-            </Button>
+            </SettingsButton>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:justify-end pt-1">
-            <Button
-              type="button"
-              variant="outline"
+            <SettingsButton
+              variant={domainVerified ? 'success' : 'outline'}
               size="sm"
               disabled={isVerifying || domainVerified}
               onClick={handleVerifyDns}
-              className="text-xs h-8 gap-1.5 w-full sm:w-auto cursor-pointer"
+              className="w-full sm:w-auto"
             >
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+              <CheckCircle2 className="h-3.5 w-3.5" />
               {domainVerified
                 ? t('Domain Sudah Terverifikasi')
                 : isVerifying
                 ? t('Memeriksa DNS...')
                 : t('Verifikasi DNS Sekarang')}
-            </Button>
+            </SettingsButton>
           </div>
-        </div>
+        </SettingsCard>
 
         {/* Default Landing Channel */}
-        <div>
-          <FormDropdown
-            label={t('Saluran Onboarding Karyawan Pertama Kali')}
-            description={t('Karyawan yang baru pertama kali login akan langsung diarahkan ke saluran ini.')}
-            value={defaultChannelId}
-            onChange={(val) => setDefaultChannelId(val)}
-            options={textChannels.map((c) => ({
-              value: c.id,
-              label: `#${c.name}`,
-            }))}
-          />
-        </div>
+        <SettingsFormDropdown
+          label={t('Saluran Onboarding Karyawan Pertama Kali')}
+          description={t('Karyawan yang baru pertama kali login akan langsung diarahkan ke saluran ini.')}
+          value={defaultChannelId}
+          onChange={(val) => setDefaultChannelId(val)}
+          options={textChannels.map((c) => ({
+            value: c.id,
+            label: `#${c.name}`,
+          }))}
+        />
 
         {/* Enforce SSO Switch */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl bg-muted/30 border border-border">
-          <div className="space-y-0.5 flex-1 pr-0 sm:pr-4">
-            <div className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <Lock className="h-4 w-4 text-amber-500 shrink-0" />
-              <span>{t('Wajibkan Autentikasi SSO (Enforce SSO)')}</span>
-            </div>
-            <div className="text-xs text-muted-foreground leading-relaxed">
-              {t(
-                'Tolak akses bagi siapapun yang masuk tanpa email perusahaan yang terverifikasi. Link undangan publik akan dinonaktifkan.'
-              )}
-            </div>
-          </div>
-          <div className="self-end sm:self-auto shrink-0">
-            <Switch checked={ssoEnforced} onCheckedChange={setSsoEnforced} />
-          </div>
-        </div>
+        <SettingsToggleCard
+          icon={<Lock className="h-4 w-4 text-warning" />}
+          title={t('Wajibkan Autentikasi SSO (Enforce SSO)')}
+          description={t(
+            'Tolak akses bagi siapapun yang masuk tanpa email perusahaan yang terverifikasi. Link undangan publik akan dinonaktifkan.'
+          )}
+          checked={ssoEnforced}
+          onCheckedChange={setSsoEnforced}
+        />
 
         {/* Save button - Mobile full width, Desktop right aligned */}
         <div className="flex flex-col sm:flex-row items-center justify-end gap-2 pt-4 border-t border-border">
-          <Button
-            type="button"
+          <SettingsButton
+            variant="primary"
+            size="default"
             onClick={handleSaveSettings}
             disabled={isSaving}
-            className="w-full sm:w-auto h-10 px-6 text-xs font-semibold rounded-xl bg-primary text-primary-foreground shadow-md cursor-pointer active:scale-95 transition-transform"
+            className="w-full sm:w-auto px-6"
           >
             {isSaving ? t('Menyimpan...') : t('Simpan Perubahan Enterprise')}
-          </Button>
+          </SettingsButton>
         </div>
       </div>
     </div>

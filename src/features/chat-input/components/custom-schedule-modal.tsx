@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { CalendarPlus, Clock } from 'lucide-react';
 import { toast } from 'sonner';
 import dayjs from 'dayjs';
+import { useTranslation } from '@/core/i18n';
 
 export interface CustomScheduleModalProps {
   open: boolean;
@@ -27,6 +28,7 @@ export function CustomScheduleModal({
   currentText,
   onSchedule,
 }: CustomScheduleModalProps) {
+  const { t } = useTranslation();
   // Default to tomorrow 09:00
   const defaultDate = dayjs().add(1, 'day').hour(9).minute(0).second(0).format('YYYY-MM-DDTHH:mm');
   const [scheduledTime, setScheduledTime] = useState(defaultDate);
@@ -42,12 +44,12 @@ export function CustomScheduleModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!scheduledTime) {
-      toast.error('Pilih tanggal dan waktu pengiriman pesan');
+      toast.error(t('Pilih tanggal dan waktu pengiriman pesan'));
       return;
     }
     const chosenDate = new Date(scheduledTime);
     if (chosenDate.getTime() <= Date.now()) {
-      toast.error('Waktu terjadwal harus di masa depan');
+      toast.error(t('Waktu terjadwal harus di masa depan'));
       return;
     }
 
@@ -61,10 +63,10 @@ export function CustomScheduleModal({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
             <CalendarPlus className="w-5 h-5 text-primary" />
-            Jadwalkan Pesan (Schedule Message)
+            {t('Jadwalkan Pesan')}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Tentukan tanggal dan waktu spesifik. Jadwal akan tersinkronisasi otomatis ke Database Kalender.
+            {t('Tentukan tanggal dan waktu spesifik. Jadwal akan tersinkronisasi otomatis ke Database Kalender.')}
           </DialogDescription>
         </DialogHeader>
 
@@ -73,7 +75,7 @@ export function CustomScheduleModal({
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-primary" />
-                Tanggal & Waktu
+                {t('Tanggal & Waktu')}
               </label>
               <Input
                 type="datetime-local"
@@ -86,11 +88,11 @@ export function CustomScheduleModal({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Isi Pesan Terjadwal</label>
+              <label className="text-xs font-semibold text-foreground">{t('Isi Pesan Terjadwal')}</label>
               <textarea
                 value={messageText}
                 onChange={(e) => setMessageText(e.target.value)}
-                placeholder="Tulis pesan yang ingin dijadwalkan..."
+                placeholder={t('Tulis pesan yang ingin dijadwalkan...')}
                 rows={3}
                 className="w-full rounded-md bg-muted border border-border p-2.5 text-xs text-foreground placeholder:text-muted-foreground resize-none focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary/80"
                 required
@@ -105,13 +107,13 @@ export function CustomScheduleModal({
               onClick={() => onOpenChange(false)}
               className="text-xs cursor-pointer"
             >
-              Batal
+              {t('Batal')}
             </Button>
             <Button
               type="submit"
               className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold cursor-pointer shadow-xs"
             >
-              Jadwalkan Pesan
+              {t('Jadwalkan Pesan')}
             </Button>
           </DialogFooter>
         </form>

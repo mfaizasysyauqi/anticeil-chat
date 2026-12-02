@@ -2,30 +2,25 @@ import React, { useState, useEffect } from 'react';
 import {
   Webhook,
   Radio,
-  ExternalLink,
   Plus,
   Trash2,
   Copy,
   Check,
   Send,
-  Bot,
-  Sparkles,
-  Terminal,
+  Search,
+  Pencil,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/components/ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+  SettingsPageHeader,
+  SettingsButton,
+  SettingsCard,
+  SettingsListCard,
+  SettingsListRow,
+  SettingsBadge,
+  SettingsEmptyState,
+} from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
-import { webhooksApi, type ColonyWebhook } from '@/features/webhooks';
+import { webhooksApi, type ColonyWebhook, type FollowedChannelItem } from '@/features/webhooks/api/webhooks-api';
 import type { Colony, ColonyChannel, ColonyApp } from '@/chat/chat-types';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';
 import {
@@ -58,8 +53,10 @@ export function IntegrationsTab({
   const [webhooks, setWebhooks] = useState<ColonyWebhook[]>([]);
   const [isLoadingWebhooks, setIsLoadingWebhooks] = useState(false);
   const [isCreateWebhookOpen, setIsCreateWebhookOpen] = useState(false);
+  const [editingWebhook, setEditingWebhook] = useState<ColonyWebhook | null>(null);
   const [isSendingTest, setIsSendingTest] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
+  const [followedChannels, setFollowedChannels] = useState<FollowedChannelItem[]>([]);
 
   useEffect(() => {
     if (activeColony?.id) {
@@ -68,20 +65,39 @@ export function IntegrationsTab({
         .getColonyWebhooks(activeColony.id)
         .then(setWebhooks)
         .finally(() => setIsLoadingWebhooks(false));
+      webhooksApi
+        .getFollowedChannels(activeColony.id)
+        .then(setFollowedChannels)
+        .catch(() => {});
     }
   }, [activeColony?.id]);
 
   // Channels Followed Modal State
   const [isFollowedChannelsOpen, setIsFollowedChannelsOpen] = useState(false);
 
-  // Twitch & YouTube Integration Modals
+  // Twitch & YouTube Integration Modals (hydrated from PostgreSQL colony integrations)
   const [isTwitchModalOpen, setIsTwitchModalOpen] = useState(false);
-  const [isTwitchConnected, setIsTwitchConnected] = useState(false);
-  const [twitchAccount, setTwitchAccount] = useState('');
+  const [isTwitchConnected, setIsTwitchConnected] = useState(
+    Boolean(activeColony.integrations?.twitch?.connected),
+  );
+  const [twitchAccount, setTwitchAccount] = useState(
+    activeColony.integrations?.twitch?.accountName || '',
+  );
 
   const [isYoutubeModalOpen, setIsYoutubeModalOpen] = useState(false);
-  const [isYoutubeConnected, setIsYoutubeConnected] = useState(false);
-  const [youtubeChannel, setYoutubeChannel] = useState('');
+  const [isYoutubeConnected, setIsYoutubeConnected] = useState(
+    Boolean(activeColony.integrations?.youtube?.connected),
+  );
+  const [youtubeChannel, setYoutubeChannel] = useState(
+    activeColony.integrations?.youtube?.channelName || '',
+  );
+
+  useEffect(() => {
+    setIsTwitchConnected(Boolean(activeColony.integrations?.twitch?.connected));
+    setTwitchAccount(activeColony.integrations?.twitch?.accountName || '');
+    setIsYoutubeConnected(Boolean(activeColony.integrations?.youtube?.connected));
+    setYoutubeChannel(activeColony.integrations?.youtube?.channelName || '');
+  }, [activeColony.id, activeColony.integrations]);
 
   const installedApps: ColonyApp[] = activeColony.installedApps || [];
 
@@ -100,6 +116,25 @@ export function IntegrationsTab({
       }
     } catch {
       toast.error(t('Gagal membuat webhook'));
+    }
+  };
+
+  const handleUpdateWebhook = async (
+    webhookId: string,
+    updates: { name: string; channelId: string; avatarUrl?: string },
+  ) => {
+    try {
+      const updated = await webhooksApi.updateColonyWebhook(activeColony.id, webhookId, updates);
+      if (updated) {
+        setWebhooks((prev) =>
+          prev.map((w) => (w.id === webhookId ? { ...w, ...updates, ...updated } : w)),
+        );
+        toast.success(t(`Webhook "${updates.name}" berhasil diperbarui!`));
+      } else {
+        toast.error(t('Gagal memperbarui webhook'));
+      }
+    } catch {
+      toast.error(t('Gagal memperbarui webhook'));
     }
   };
 
@@ -159,30 +194,31 @@ export function IntegrationsTab({
 
   return (
     <div className="space-y-8 w-full pb-16">
-      {/* ── Header (Screenshot 1 Discord Parity) ── */}
-      <div>
-        <h2 className="text-xl font-bold text-foreground">{t('Integrations')}</h2>
-        <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-          {t('Customize your colony with integrations. Manage webhooks, followed channels, and apps, as well as Twitch and YouTube settings for creators.')}{' '}
-          <a
-            href="#"
-            onClick={(e) => {
-              e.preventDefault();
-              toast.info(t('Dokumentasi integrasi Anticeil'));
-            }}
-            className="text-sidebar-primary hover:underline font-semibold"
-          >
-            {t('Learn more about managing integrations.')}
-          </a>
-        </p>
-      </div>
+      <SettingsPageHeader
+        title={t('Integrations')}
+        description={
+          <>
+            {t('Customize your colony with integrations. Manage webhooks, followed channels, and apps, as well as Twitch and YouTube settings for creators.')}{' '}
+            <a
+              href="#"
+              onClick={(e) => {
+                e.preventDefault();
+                toast.info(t('Dokumentasi integrasi Anticeil'));
+              }}
+              className="text-primary hover:underline font-semibold"
+            >
+              {t('Learn more about managing integrations.')}
+            </a>
+          </>
+        }
+      />
 
-      {/* ── 4 Integration Action Cards (Screenshot 1) ── */}
+      {/* 4 Integration Action Cards */}
       <div className="space-y-3">
         {/* 1. Webhooks Card */}
-        <div className="p-4 rounded-xl border border-border/70 bg-card flex items-center justify-between gap-4 transition-colors shadow-xs">
+        <SettingsCard padding="md" className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-sidebar-primary/10 border border-sidebar-primary/20 flex items-center justify-center text-sidebar-primary shrink-0">
+            <div className="w-9 h-9 rounded-lg border border-primary/50 bg-transparent flex items-center justify-center text-primary shrink-0">
               <Webhook className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -195,29 +231,33 @@ export function IntegrationsTab({
             </div>
           </div>
 
-          <Button
-            size="sm"
-            variant="teal"
-            onClick={() => setIsCreateWebhookOpen(true)}
-            className="h-9 px-4 text-xs font-semibold rounded-xl cursor-pointer shrink-0 shadow-xs"
+          <SettingsButton
+            variant="primary"
+            size="default"
+            onClick={() => {
+              setEditingWebhook(null);
+              setIsCreateWebhookOpen(true);
+            }}
+            className="shrink-0"
           >
             {t('Create Webhook')}
-          </Button>
-        </div>
+          </SettingsButton>
+        </SettingsCard>
 
-        {/* Webhooks Expanded List if any created */}
+        {/* Webhooks Expanded List */}
         {webhooks.length > 0 && (
-          <div className="pl-4 space-y-2 border-l-2 border-border/60 ml-4">
+          <div className="pl-4 space-y-2 border-l border-border ml-4">
             {webhooks.map((wh) => (
-              <div
+              <SettingsCard
                 key={wh.id}
-                className="p-3.5 rounded-xl border border-border/60 bg-card/60 hover:bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors"
+                padding="sm"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   {wh.avatarUrl ? (
-                    <img src={wh.avatarUrl} alt={wh.name} className="size-8 rounded-lg object-cover border border-border/60" />
+                    <img src={wh.avatarUrl} alt={wh.name} className="size-8 rounded-lg object-cover border border-border" />
                   ) : (
-                    <div className="size-8 rounded-lg bg-sidebar-primary/15 border border-sidebar-primary/30 flex items-center justify-center text-sidebar-primary text-xs font-bold">
+                    <div className="size-8 rounded-lg border border-primary/50 bg-transparent flex items-center justify-center text-primary text-xs font-bold">
                       🪝
                     </div>
                   )}
@@ -232,74 +272,84 @@ export function IntegrationsTab({
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <Button
-                    size="sm"
-                    variant="tealGhost"
+                  <SettingsButton
+                    size="xs"
+                    variant="outline"
                     onClick={() => handleSendTestWebhook(wh)}
                     disabled={isSendingTest}
-                    className="h-7 text-xs gap-1 px-2.5 cursor-pointer"
                   >
                     <Send className="w-3 h-3" />
                     <span>{t('Test')}</span>
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="tealSecondary"
+                  </SettingsButton>
+                  <SettingsButton
+                    size="xs"
+                    variant={copiedUrl === wh.url ? 'success' : 'outline'}
                     onClick={() => handleCopyWebhookUrl(wh.url)}
-                    className="h-7 text-xs gap-1 px-2.5 cursor-pointer"
                   >
                     {copiedUrl === wh.url ? (
-                      <Check className="w-3 h-3 text-sidebar-primary" />
+                      <Check className="w-3 h-3" />
                     ) : (
                       <Copy className="w-3 h-3" />
                     )}
                     <span>{t('Copy URL')}</span>
-                  </Button>
-                  <Button
-                    size="sm"
+                  </SettingsButton>
+                  <SettingsButton
+                    size="xs"
+                    variant="outline"
+                    onClick={() => {
+                      setEditingWebhook(wh);
+                      setIsCreateWebhookOpen(true);
+                    }}
+                    title={t('Edit Webhook')}
+                  >
+                    <Pencil className="w-3 h-3" />
+                    <span>{t('Edit')}</span>
+                  </SettingsButton>
+                  <SettingsButton
+                    size="icon-sm"
                     variant="ghost"
                     onClick={() => handleDeleteWebhook(wh.id)}
-                    className="h-7 px-2 text-destructive hover:bg-destructive/10 cursor-pointer"
+                    className="hover:text-destructive hover:border-destructive/40"
                     title={t('Hapus Webhook')}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                  </Button>
+                  </SettingsButton>
                 </div>
-              </div>
+              </SettingsCard>
             ))}
           </div>
         )}
 
         {/* 2. Channels Followed Card */}
-        <div className="p-4 rounded-xl border border-border/70 bg-card flex items-center justify-between gap-4 transition-colors shadow-xs">
+        <SettingsCard padding="md" className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-card/80 border border-border/60 flex items-center justify-center text-muted-foreground shrink-0">
-              <Radio className="w-5 h-5 text-foreground/80" />
+            <div className="w-9 h-9 rounded-lg border border-border bg-transparent flex items-center justify-center text-muted-foreground shrink-0">
+              <Radio className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <h3 className="text-sm font-bold text-foreground">
                 {t('Channels Followed')}
               </h3>
               <p className="text-xs text-muted-foreground">
-                0 {t('channels')}
+                {followedChannels.length} {t('channels')}
               </p>
             </div>
           </div>
 
-          <Button
-            size="sm"
+          <SettingsButton
             variant="outline"
+            size="default"
             onClick={() => setIsFollowedChannelsOpen(true)}
-            className="h-9 px-4 text-xs font-semibold rounded-lg cursor-pointer shrink-0"
+            className="shrink-0"
           >
-            {t('Learn More')}
-          </Button>
-        </div>
+            {followedChannels.length > 0 ? t('Manage') : t('Follow Channel')}
+          </SettingsButton>
+        </SettingsCard>
 
         {/* 3. Twitch Card */}
-        <div className="p-4 rounded-xl border border-border/70 bg-card flex items-center justify-between gap-4 transition-colors shadow-xs">
+        <SettingsCard padding="md" className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-[#9146FF]/20 border border-[#9146FF]/40 flex items-center justify-center text-[#9146FF] shrink-0">
+            <div className="w-9 h-9 rounded-lg border border-[#9146FF]/60 bg-transparent flex items-center justify-center text-[#9146FF] shrink-0">
               <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
                 <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z" />
               </svg>
@@ -316,20 +366,20 @@ export function IntegrationsTab({
             </div>
           </div>
 
-          <Button
-            size="sm"
-            variant={isTwitchConnected ? 'teal' : 'tealSecondary'}
+          <SettingsButton
+            variant={isTwitchConnected ? 'primary' : 'outline'}
+            size="default"
             onClick={() => setIsTwitchModalOpen(true)}
-            className="h-9 px-4 text-xs font-semibold rounded-lg cursor-pointer shrink-0"
+            className="shrink-0"
           >
             {isTwitchConnected ? t('Manage Twitch') : t('Connect Twitch')}
-          </Button>
-        </div>
+          </SettingsButton>
+        </SettingsCard>
 
         {/* 4. YouTube Card */}
-        <div className="p-4 rounded-xl border border-border/70 bg-card flex items-center justify-between gap-4 transition-colors shadow-xs">
+        <SettingsCard padding="md" className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-red-600/20 border border-red-600/40 flex items-center justify-center text-red-500 shrink-0">
+            <div className="w-9 h-9 rounded-lg border border-destructive/60 bg-transparent flex items-center justify-center text-destructive shrink-0">
               <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
                 <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
               </svg>
@@ -346,57 +396,43 @@ export function IntegrationsTab({
             </div>
           </div>
 
-          <Button
-            size="sm"
-            variant={isYoutubeConnected ? 'teal' : 'tealSecondary'}
+          <SettingsButton
+            variant={isYoutubeConnected ? 'primary' : 'outline'}
+            size="default"
             onClick={() => setIsYoutubeModalOpen(true)}
-            className="h-9 px-4 text-xs font-semibold rounded-lg cursor-pointer shrink-0"
+            className="shrink-0"
           >
             {isYoutubeConnected ? t('Manage YouTube') : t('Connect YouTube')}
-          </Button>
-        </div>
+          </SettingsButton>
+        </SettingsCard>
       </div>
 
-      {/* ── SECTION 2: Bots and Apps (Screenshot 2 Discord Parity) ── */}
+      {/* SECTION 2: Bots and Apps */}
       <div className="space-y-4 pt-2">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-foreground">
             {t('Bots and Apps')}
           </h3>
           {installedApps.length > 0 && onNavigateSection && (
-            <Button
-              size="sm"
+            <SettingsButton
+              size="xs"
               variant="ghost"
               onClick={() => onNavigateSection('app-directory')}
-              className="text-xs text-primary hover:underline h-7 px-2 cursor-pointer gap-1"
+              className="text-primary hover:text-primary"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{t('Add Apps')}</span>
-            </Button>
+            </SettingsButton>
           )}
         </div>
 
-        {/* Empty State when no apps installed (Matching Screenshot 2) */}
         {installedApps.length === 0 ? (
-          <div className="rounded-xl border border-border/70 bg-card p-10 flex flex-col items-center justify-center text-center space-y-4">
-            {/* Discord Magnifying Glass & Floating Shapes Illustration */}
-            <div className="relative w-28 h-28 flex items-center justify-center">
-              <div className="absolute inset-0 bg-sidebar-primary/10 rounded-full blur-xl pointer-events-none" />
-              <svg className="w-24 h-24 drop-shadow-md" viewBox="0 0 120 120" fill="none">
-                <circle cx="52" cy="52" r="32" stroke="#0d9488" strokeWidth="5" fill="#18191c" />
-                <path d="M75 75L102 102" stroke="#0d9488" strokeWidth="6" strokeLinecap="round" />
-                {/* Floating app shape items inside lens */}
-                <polygon points="52,32 57,44 70,44 59,52 63,65 52,57 41,65 45,52 34,44 47,44" fill="#0d9488" opacity="0.9" />
-                <circle cx="40" cy="58" r="4.5" fill="#3BA55D" />
-                <rect x="58" y="52" width="8" height="8" rx="2" fill="#0d9488" />
-              </svg>
-            </div>
-
-            <div className="space-y-1 max-w-sm">
-              <h4 className="text-base font-bold text-foreground">
-                {t("You don't have any apps yet!")}
-              </h4>
-              <p className="text-xs text-muted-foreground leading-relaxed">
+          <SettingsEmptyState
+            dashed={false}
+            icon={<Search className="w-5 h-5 text-primary" />}
+            title={t("You don't have any apps yet!")}
+            description={
+              <>
                 {t('Visit the')}{' '}
                 <button
                   type="button"
@@ -407,24 +443,24 @@ export function IntegrationsTab({
                       toast.info(t('Buka tab App Directory di panel samping.'));
                     }
                   }}
-                  className="text-sidebar-primary hover:underline font-semibold cursor-pointer"
+                  className="text-primary hover:underline font-semibold cursor-pointer"
                 >
                   {t('App Directory')}
                 </button>{' '}
                 {t('to add apps to your colony')}
-              </p>
-            </div>
-          </div>
+              </>
+            }
+          />
         ) : (
-          /* Installed Apps List */
-          <div className="rounded-xl border border-border/70 bg-card divide-y divide-border/60 overflow-hidden">
+          <SettingsListCard>
             {installedApps.map((app) => (
-              <div
+              <SettingsListRow
                 key={app.id}
-                className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors"
+                interactive
+                className="flex-col sm:flex-row sm:items-center items-start"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-card border border-border/60 flex items-center justify-center text-lg shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-xl border border-border bg-transparent flex items-center justify-center text-lg shrink-0">
                     {app.icon || '🤖'}
                   </div>
                   <div className="min-w-0">
@@ -437,9 +473,9 @@ export function IntegrationsTab({
                           ✓
                         </span>
                       )}
-                      <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-muted/60 text-muted-foreground">
+                      <SettingsBadge className="rounded-sm py-0">
                         {app.category}
-                      </span>
+                      </SettingsBadge>
                     </div>
                     <p className="text-[11px] text-muted-foreground truncate max-w-md mt-0.5">
                       {app.description}
@@ -447,34 +483,40 @@ export function IntegrationsTab({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => handleRemoveApp(app.id, app.name)}
-                    className="h-8 px-2.5 text-xs text-muted-foreground hover:text-red-400 gap-1.5 cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>{t('Remove')}</span>
-                  </Button>
-                </div>
-              </div>
+                <SettingsButton
+                  size="xs"
+                  variant="destructive"
+                  onClick={() => handleRemoveApp(app.id, app.name)}
+                  className="shrink-0"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>{t('Remove')}</span>
+                </SettingsButton>
+              </SettingsListRow>
             ))}
-          </div>
+          </SettingsListCard>
         )}
       </div>
 
       <CreateWebhookDialog
         isOpen={isCreateWebhookOpen}
-        onOpenChange={setIsCreateWebhookOpen}
+        onOpenChange={(open) => {
+          setIsCreateWebhookOpen(open);
+          if (!open) setEditingWebhook(null);
+        }}
         channels={channels}
         onCreateWebhook={handleCreateWebhook}
+        initialWebhook={editingWebhook}
+        onUpdateWebhook={handleUpdateWebhook}
         t={t}
       />
 
       <FollowedChannelsDialog
         isOpen={isFollowedChannelsOpen}
         onOpenChange={setIsFollowedChannelsOpen}
+        colonyId={activeColony.id}
+        channels={channels}
+        onChanged={setFollowedChannels}
         t={t}
       />
 
@@ -482,14 +524,29 @@ export function IntegrationsTab({
         isOpen={isTwitchModalOpen}
         onOpenChange={setIsTwitchModalOpen}
         isConnected={isTwitchConnected}
-        onConnect={(acc) => {
+        initialAccount={twitchAccount}
+        onConnect={async (acc) => {
+          const nextIntegrations = {
+            ...(activeColony.integrations || {}),
+            twitch: { connected: true, accountName: acc, connectedAt: new Date().toISOString() },
+          };
           setTwitchAccount(acc);
           setIsTwitchConnected(true);
+          if (onUpdateColony) {
+            await onUpdateColony(activeColony.id, { integrations: nextIntegrations });
+          }
           toast.success(t(`Akun Twitch @${acc} berhasil terhubung! 🎮`));
         }}
-        onDisconnect={() => {
+        onDisconnect={async () => {
+          const nextIntegrations = {
+            ...(activeColony.integrations || {}),
+            twitch: { connected: false, accountName: '' },
+          };
           setTwitchAccount('');
           setIsTwitchConnected(false);
+          if (onUpdateColony) {
+            await onUpdateColony(activeColony.id, { integrations: nextIntegrations });
+          }
           toast.info(t('Integrasi Twitch diputuskan.'));
         }}
         t={t}
@@ -499,14 +556,29 @@ export function IntegrationsTab({
         isOpen={isYoutubeModalOpen}
         onOpenChange={setIsYoutubeModalOpen}
         isConnected={isYoutubeConnected}
-        onConnect={(ch) => {
+        initialChannel={youtubeChannel}
+        onConnect={async (ch) => {
+          const nextIntegrations = {
+            ...(activeColony.integrations || {}),
+            youtube: { connected: true, channelName: ch, connectedAt: new Date().toISOString() },
+          };
           setYoutubeChannel(ch);
           setIsYoutubeConnected(true);
+          if (onUpdateColony) {
+            await onUpdateColony(activeColony.id, { integrations: nextIntegrations });
+          }
           toast.success(t(`Channel YouTube ${ch} berhasil terhubung! 📺`));
         }}
-        onDisconnect={() => {
+        onDisconnect={async () => {
+          const nextIntegrations = {
+            ...(activeColony.integrations || {}),
+            youtube: { connected: false, channelName: '' },
+          };
           setYoutubeChannel('');
           setIsYoutubeConnected(false);
+          if (onUpdateColony) {
+            await onUpdateColony(activeColony.id, { integrations: nextIntegrations });
+          }
           toast.info(t('Integrasi YouTube diputuskan.'));
         }}
         t={t}

@@ -29,6 +29,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem(THEME_STORAGE_KEY, newTheme);
     } catch {}
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('anticeil_settings_draft_changed'));
+    }
   };
 
   const toggleTheme = () => {
@@ -169,11 +172,18 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     applyResolvedTheme();
 
+    window.addEventListener('anticeil_theme_refresh', applyResolvedTheme);
     if (theme === 'system' && typeof window !== 'undefined') {
       const mql = window.matchMedia('(prefers-color-scheme: dark)');
       mql.addEventListener('change', applyResolvedTheme);
-      return () => mql.removeEventListener('change', applyResolvedTheme);
+      return () => {
+        window.removeEventListener('anticeil_theme_refresh', applyResolvedTheme);
+        mql.removeEventListener('change', applyResolvedTheme);
+      };
     }
+    return () => {
+      window.removeEventListener('anticeil_theme_refresh', applyResolvedTheme);
+    };
   }, [theme]);
 
   const value = useMemo(() => ({ theme, setTheme, toggleTheme }), [theme]);

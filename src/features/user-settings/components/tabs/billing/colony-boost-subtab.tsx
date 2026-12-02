@@ -21,10 +21,9 @@ import confetti from 'canvas-confetti';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';
 import {
   subscriptionsApi,
-  loadMidtransSnap,
-  DEFAULT_MIDTRANS_CLIENT_KEY,
   type UserSubscription,
 } from '@/features/billing/api/subscriptions-api';
+import { getEffectivePlanId } from '@/features/billing/lib/plan-entitlements';
 import type { Colony } from '@/chat/chat-types';
 
 const BOOST_PACKS = [
@@ -75,7 +74,11 @@ export function ColonyBoostSubtab({
   const [isPurchasingBoost, setIsPurchasingBoost] = useState(false);
 
   useEffect(() => {
-    subscriptionsApi.getSubscription().then(setUserSub);
+    subscriptionsApi.getSubscription().then(setUserSub).catch(() => {});
+    const refreshSub = () => {
+      subscriptionsApi.getSubscription().then(setUserSub).catch(() => {});
+    };
+    window.addEventListener('anticeil_subscription_changed', refreshSub);
     coloniesApi.getColonies().then((cols) => {
       const realColonies = cols.filter(
         (c) =>
@@ -91,6 +94,9 @@ export function ColonyBoostSubtab({
       });
       setBoostedColonies(initial);
     });
+    return () => {
+      window.removeEventListener('anticeil_subscription_changed', refreshSub);
+    };
   }, []);
 
   const handleBoostColony = async (colony: Colony) => {
@@ -104,8 +110,26 @@ export function ColonyBoostSubtab({
       confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
       setBoostedColonies((prev) => ({
         ...prev,
-        [colony.id]: (prev[colony.id] || 0) + 1,
+        [colony.id]:
+          typeof res?.boostsCount === 'number'
+            ? res.boostsCount
+            : (prev[colony.id] || 0) + 1,
       }));
+      setColoniesList((prev) =>
+        prev.map((c) =>
+          c.id === colony.id
+            ? {
+                ...c,
+                boostsCount:
+                  typeof res?.boostsCount === 'number'
+                    ? res.boostsCount
+                    : (c.boostsCount || 0) + 1,
+                boostTier:
+                  typeof res?.boostTier === 'number' ? res.boostTier : c.boostTier,
+              }
+            : c,
+        ),
+      );
       setUserSub((prev) =>
         prev
           ? {
@@ -130,10 +154,15 @@ export function ColonyBoostSubtab({
   const handleBuyBoostCheckout = async (pack: (typeof BOOST_PACKS)[0], colonyId?: string) => {
     setIsPurchasingBoost(true);
     try {
-      const handledByMayar = await subscriptionsApi.runMayarCheckout(
-        { isBoost: true, count: pack.count, colonyId },
-        async () => {
-          await subscriptionsApi.purchaseBoostSlots(pack.count, colonyId);
+      await subscriptionsApi.runGatewayCheckout({
+        mayarPayload: { isBoost: true, count: pack.count, colonyId },
+        createMidtransToken: () => subscriptionsApi.createBoostToken(pack.count, colonyId),
+        verifyMidtransPayment: (orderId) => subscriptionsApi.verifyMidtransPayment(orderId),
+        mayarOpenMessage: t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengaktifkan Boost.'),
+        pendingMessage: t('Pembayaran sedang diproses (QRIS/GoPay/VA).'),
+        redirectMessage: t('Selesaikan pembayaran di tab baru, lalu cek status di tab Tagihan.'),
+        onDone: () => setIsPurchasingBoost(false),
+        onVerified: async () => {
           if (colonyId) {
             await coloniesApi.boostHub(colonyId);
             setBoostedColonies((prev) => ({
@@ -141,92 +170,13 @@ export function ColonyBoostSubtab({
               [colonyId]: (prev[colonyId] || 0) + 1,
             }));
           }
-          setUserSub((prev) =>
-            prev
-              ? { ...prev, boostSlots: prev.boostSlots + (colonyId ? pack.count - 1 : pack.count) }
-              : null,
-          );
+          const latestSub = await subscriptionsApi.getSubscription();
+          setUserSub(latestSub);
           confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
           toast.success(t(`Pembayaran berhasil! ${pack.name} telah aktif! 🎉`));
           setIsBuyBoostDialogOpen(false);
         },
-        () => setIsPurchasingBoost(false),
-      );
-      if (handledByMayar) {
-        toast.info(t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengaktifkan Boost.'));
-        return;
-      }
-
-      const res = await subscriptionsApi.createBoostToken(pack.count, colonyId);
-      if (!res || !res.snapToken) {
-        // Direct local purchase fallback
-        await subscriptionsApi.purchaseBoostSlots(pack.count, colonyId);
-        if (colonyId) {
-          await coloniesApi.boostHub(colonyId);
-          setBoostedColonies((prev) => ({
-            ...prev,
-            [colonyId]: (prev[colonyId] || 0) + 1,
-          }));
-        }
-        setUserSub((prev) =>
-          prev
-            ? { ...prev, boostSlots: prev.boostSlots + (colonyId ? pack.count - 1 : pack.count) }
-            : null,
-        );
-        confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-        toast.success(t(`Berhasil membeli ${pack.name}! 💎`));
-        setIsBuyBoostDialogOpen(false);
-        return;
-      }
-
-      await loadMidtransSnap(
-        res.clientKey || DEFAULT_MIDTRANS_CLIENT_KEY,
-      );
-
-      if (typeof window !== 'undefined' && (window as any).snap) {
-        (window as any).snap.pay(res.snapToken, {
-          onSuccess: async () => {
-            toast.loading(t('Memverifikasi pembayaran Midtrans...'), {
-              id: 'midtrans-boost-verify',
-            });
-            try {
-              await subscriptionsApi.verifyMidtransPayment(res.orderId);
-              await subscriptionsApi.purchaseBoostSlots(pack.count, colonyId);
-              if (colonyId) {
-                await coloniesApi.boostHub(colonyId);
-                setBoostedColonies((prev) => ({
-                  ...prev,
-                  [colonyId]: (prev[colonyId] || 0) + 1,
-                }));
-              }
-              setUserSub((prev) =>
-                prev
-                  ? { ...prev, boostSlots: prev.boostSlots + (colonyId ? pack.count - 1 : pack.count) }
-                  : null,
-              );
-              toast.dismiss('midtrans-boost-verify');
-              confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-              toast.success(t(`Pembayaran berhasil! ${pack.name} telah aktif! 🎉`));
-              setIsBuyBoostDialogOpen(false);
-            } catch {
-              toast.dismiss('midtrans-boost-verify');
-              toast.success(t('Pembayaran berhasil diterima!'));
-              setIsBuyBoostDialogOpen(false);
-            }
-          },
-          onPending: () => {
-            toast.info(t('Pembayaran pending di Midtrans (QRIS/GoPay/VA).'));
-          },
-          onError: () => {
-            toast.error(t('Pembayaran dibatalkan atau gagal.'));
-          },
-          onClose: () => {
-            setIsPurchasingBoost(false);
-          },
-        });
-      } else if (res.redirectUrl) {
-        window.open(res.redirectUrl, '_blank');
-      }
+      });
     } catch (err: any) {
       toast.error(err?.message || t('Gagal memproses pembayaran'));
     } finally {
@@ -275,8 +225,12 @@ export function ColonyBoostSubtab({
               <div>
                 <div className="text-xs font-bold text-foreground flex items-center gap-2">
                   <span>
-                    {userSub?.status === 'active' && userSub.planId === 'nectar_boost'
+                    {getEffectivePlanId(userSub) === 'royal_enterprise'
+                      ? t('Langganan Royal Enterprise Aktif')
+                      : getEffectivePlanId(userSub) === 'nectar_boost'
                       ? t('Langganan Nectar Aktif')
+                      : getEffectivePlanId(userSub) === 'nectar_basic'
+                      ? t('Langganan Pollen Aktif')
                       : t('Slot Colony Boost')}
                   </span>
                   <span className="text-[10px] font-black px-1.5 py-0.2 rounded-full bg-sky-500/20 text-sky-400">
@@ -286,7 +240,7 @@ export function ColonyBoostSubtab({
                 <div className="text-[11px] text-muted-foreground">
                   {(userSub?.boostSlots ?? 0) > 0
                     ? t('Anda dapat meningkatkan colony favorit Anda sekarang!')
-                    : t('Berlangganan Nectar untuk mendapatkan 2 slot boost gratis.')}
+                    : t('Berlangganan Nectar (2 slot) atau Royal Enterprise (10 slot), atau beli slot boost langsung.')}
                 </div>
               </div>
             </div>
@@ -398,7 +352,7 @@ export function ColonyBoostSubtab({
                   t('720p 60fps Go Live streams'),
                   t('Custom colony invite background'),
                   t('Animated colony icon display'),
-                  t('Retensi media colony 6 bulan sejak upload'),
+                  t('Media colony aman & timer hapus di-pause (+90 hari setelah berakhir)'),
                 ].map((item, idx) => (
                   <div
                     key={idx}
@@ -446,7 +400,6 @@ export function ColonyBoostSubtab({
                   t('Colony banner art display'),
                   t('50MB upload limit for all members'),
                   t('Custom role icons for members'),
-                  t('Retensi media colony 12 bulan sejak upload'),
                 ].map((item, idx) => (
                   <div
                     key={idx}
@@ -492,7 +445,6 @@ export function ColonyBoostSubtab({
                   t('Vanity invite URL (e.g. .gg/nama)'),
                   t('100MB file upload limit for members'),
                   t('Animated colony banner background'),
-                  t('Timer hapus media di-pause selama Level 3 aktif (+90 hari masa tenggang)'),
                 ].map((item, idx) => (
                   <div
                     key={idx}
@@ -527,58 +479,56 @@ export function ColonyBoostSubtab({
         </h3>
 
         <div className="rounded-2xl border border-border bg-card divide-y divide-border/60 overflow-hidden shadow-xs">
-          {(coloniesList.length > 0
-            ? coloniesList
-            : [
-                {
-                  id: 'c1',
-                  name: 'Anticeil Official',
-                  boostsCount: 0,
-                  boostTier: 1,
-                } as Colony,
-              ]
-          ).map((colony) => {
-            const userBoostCount = boostedColonies[colony.id] || 0;
-            return (
-              <div
-                key={colony.id}
-                className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-muted/20 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="size-11 rounded-2xl bg-muted/80 border border-border flex items-center justify-center text-sm font-bold text-foreground select-none shadow-2xs">
-                    {colony.initials || '🛡️'}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-foreground">
-                        {colony.name}
-                      </span>
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">
-                        Level {colony.boostTier || 1}
-                      </span>
-                    </div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5">
-                      {(colony.boostsCount || 0) + userBoostCount} {t('boosts total')} •{' '}
-                      <span className="text-foreground font-medium">
-                        {userBoostCount} {t('dari Anda')}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 self-end sm:self-center">
-                  <Button
-                    size="sm"
-                    onClick={() => handleBoostColony(colony)}
-                    className="bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs h-8 px-3 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
-                  >
-                    <Gem className="w-3.5 h-3.5 fill-current" />
-                    <span>{t('Boost Colony')}</span>
-                  </Button>
-                </div>
+          {coloniesList.length === 0 ? (
+            <div className="p-6 text-center space-y-1">
+              <div className="text-xs font-bold text-foreground">
+                {t('Belum ada Colony yang diikuti')}
               </div>
-            );
-          })}
+              <p className="text-[11px] text-muted-foreground">
+                {t('Buat atau gabung ke sebuah Colony terlebih dahulu untuk menerapkan Colony Boost.')}
+              </p>
+            </div>
+          ) : (
+            coloniesList.map((colony) => {
+              const userBoostCount = boostedColonies[colony.id] || 0;
+              return (
+                <div
+                  key={colony.id}
+                  className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-muted/20 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="size-11 rounded-2xl bg-muted/80 border border-border flex items-center justify-center text-sm font-bold text-foreground select-none shadow-2xs">
+                      {colony.initials || '🛡️'}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-foreground">
+                          {colony.name}
+                        </span>
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                          Level {colony.boostTier || 0}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-muted-foreground mt-0.5">
+                        {userBoostCount} {t('boosts aktif bulan ini')}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 self-end sm:self-center">
+                    <Button
+                      size="sm"
+                      onClick={() => handleBoostColony(colony)}
+                      className="bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs h-8 px-3 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
+                    >
+                      <Gem className="w-3.5 h-3.5 fill-current" />
+                      <span>{t('Boost Colony')}</span>
+                    </Button>
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
       </div>
 
@@ -703,7 +653,7 @@ export function ColonyBoostSubtab({
 
       {/* ── 7. BUY BOOST PACKS DIALOG (MIDTRANS SNAP) ── */}
       <Dialog open={isBuyBoostDialogOpen} onOpenChange={setIsBuyBoostDialogOpen}>
-        <DialogContent size="md" className="p-6 bg-card border-border rounded-2xl space-y-4">
+        <DialogContent size="md" className="space-y-4">
           <DialogHeader className="space-y-1 text-left">
             <div className="flex items-center gap-2 text-sky-400">
               <Gem className="w-5 h-5 fill-current" />
@@ -715,7 +665,7 @@ export function ColonyBoostSubtab({
             </div>
             <p className="text-xs text-muted-foreground">
               {t(
-                'Pembayaran instan dan aman via Midtrans Snap (QRIS, GoPay, ShopeePay, Virtual Account, & Kartu Kredit).',
+                'Pembayaran instan dan aman via QRIS, GoPay, ShopeePay, Virtual Account, & Kartu Kredit.',
               )}
             </p>
           </DialogHeader>

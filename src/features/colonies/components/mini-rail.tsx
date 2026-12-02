@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Plus, Users, Globe, UserPlus, Compass, LayoutGrid, Sparkles, PanelLeftOpen, Folder, FolderOpen, Pencil, Pin } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { CountBadge } from '@/components/ui/badge';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -816,11 +817,7 @@ export function MiniRail({
               )}
 
               {/* Discord-style bottom-right unread badge pill for friend */}
-              {friendUnread && (
-                <span className="absolute -bottom-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#da373c] text-white text-[10px] font-black rounded-full flex items-center justify-center border-2 border-sidebar z-20 shadow-md pointer-events-none leading-none tracking-tight animate-in zoom-in-75">
-                  {friendUnread}
-                </span>
-              )}
+              <CountBadge count={friendUnread} placement="corner" className="animate-in zoom-in-75" />
             </button>
           </TooltipTrigger>
           <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
@@ -907,11 +904,7 @@ export function MiniRail({
               {renderIcon(srv, isActive)}
 
               {/* Discord-style bottom-right unread badge pill for server */}
-              {serverUnread && (
-                <span className="absolute -bottom-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#da373c] text-white text-[10px] font-black rounded-full flex items-center justify-center border-2 border-sidebar z-20 shadow-md pointer-events-none leading-none tracking-tight animate-in zoom-in-75">
-                  {serverUnread}
-                </span>
-              )}
+              <CountBadge count={serverUnread} placement="corner" className="animate-in zoom-in-75" />
             </button>
           </TooltipTrigger>
           <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
@@ -1007,11 +1000,7 @@ export function MiniRail({
                 <LayoutGrid className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
 
                 {/* Discord-style bottom-right unread badge pill */}
-                {mainUnread && (
-                  <span className="absolute -bottom-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#da373c] text-white text-[10px] font-black rounded-full flex items-center justify-center border-2 border-sidebar z-20 shadow-md pointer-events-none leading-none tracking-tight animate-in zoom-in-75">
-                    {mainUnread}
-                  </span>
-                )}
+                <CountBadge count={mainUnread} placement="corner" className="animate-in zoom-in-75" />
               </button>
             </TooltipTrigger>
             <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
@@ -1080,18 +1069,10 @@ export function MiniRail({
                 )}
 
                 {/* Badge: total server unreads (when in server mode) or total DM unreads (when in friend mode) */}
-                {isFriendsMode
-                  ? friendModeBadge && (
-                      <span className="absolute -bottom-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#da373c] text-white text-[10px] font-black rounded-full flex items-center justify-center border-2 border-sidebar z-20 shadow-md pointer-events-none leading-none tracking-tight">
-                        {friendModeBadge}
-                      </span>
-                    )
-                  : serverModeBadge && (
-                      <span className="absolute -bottom-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#da373c] text-white text-[10px] font-black rounded-full flex items-center justify-center border-2 border-sidebar z-20 shadow-md pointer-events-none leading-none tracking-tight">
-                        {serverModeBadge}
-                      </span>
-                    )
-                }
+                <CountBadge
+                  count={isFriendsMode ? friendModeBadge : serverModeBadge}
+                  placement="corner"
+                />
               </button>
             </TooltipTrigger>
             <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
@@ -1220,14 +1201,10 @@ export function MiniRail({
                             )}
                           </div>
                         ) : (
-                          <Folder className="size-5 fill-[#5865F2] text-[#5865F2] transition-transform duration-200 group-hover:scale-110" />
+                          <Folder className="size-5 fill-primary text-primary transition-transform duration-200 group-hover:scale-110" />
                         )}
 
-                        {folderUnread && (
-                          <span className="absolute -bottom-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#da373c] text-white text-[10px] font-black rounded-full flex items-center justify-center border-2 border-sidebar z-20 shadow-md pointer-events-none leading-none tracking-tight animate-in zoom-in-75">
-                            {folderUnread}
-                          </span>
-                        )}
+                        <CountBadge count={folderUnread} placement="corner" className="animate-in zoom-in-75" />
                       </button>
                     </TooltipTrigger>
                     <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs max-w-[220px]">
@@ -1278,7 +1255,7 @@ export function MiniRail({
                       onContextMenu={(e) => handleDissolveFolder(folder.id, e)}
                       className="relative size-10 rounded-[14px] flex items-center justify-center cursor-pointer transition-all duration-200 hover:bg-sidebar-accent/80 text-primary"
                     >
-                      <FolderOpen className="size-5 fill-[#5865F2]/40 text-[#5865F2] transition-transform duration-200 hover:scale-110" />
+                      <FolderOpen className="size-5 fill-primary/40 text-primary transition-transform duration-200 hover:scale-110" />
                     </button>
                   </TooltipTrigger>
                   <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">

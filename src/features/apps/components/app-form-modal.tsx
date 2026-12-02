@@ -113,7 +113,7 @@ export function AppFormModal({
         if (!isOpen) onClose();
       }}
     >
-      <DialogContent className="max-w-lg bg-card border-border p-6 rounded-2xl shadow-2xl">
+      <DialogContent size="wide">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
             <Code2 className="w-5 h-5 text-primary" />

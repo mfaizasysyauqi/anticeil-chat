@@ -1,6 +1,9 @@
 import React from 'react';
-import { Search, Eye, Camera, MessageSquare, Volume2, Shield, Users } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import {
+  SettingsSearchInput,
+  SettingsButton,
+  SettingsCard,
+} from '@/components/ui/settings-ui';
 import { Switch } from '@/components/ui/switch';
 import type { CommunityCustomRole } from '@/chat/chat-types';
 
@@ -27,25 +30,21 @@ export function RolePermissionsSubtab({
           <div className="space-y-6">
             {/* Search & Clear Controls */}
             <div className="flex items-center justify-between gap-3">
-              <div className="relative flex-1">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  type="text"
-                  value={permissionsSearch}
-                  onChange={(e) => setPermissionsSearch(e.target.value)}
-                  placeholder={t('Search permissions')}
-                  className="w-full text-xs h-9 pl-9 pr-3 rounded-lg bg-[#1e1f22] border border-border/80 text-foreground focus:outline-none focus:border-teal-500"
-                />
-              </div>
+              <SettingsSearchInput
+                value={permissionsSearch}
+                onValueChange={setPermissionsSearch}
+                placeholder={t('Search permissions')}
+                containerClassName="flex-1"
+              />
 
-              <Button
+              <SettingsButton
                 variant="ghost"
-                size="sm"
+                size="default"
                 onClick={clearAllPermissions}
-                className="text-xs text-teal-400 hover:text-teal-300 h-9"
+                className="text-primary hover:text-primary"
               >
                 {t('Clear permissions')}
-              </Button>
+              </SettingsButton>
             </div>
 
             {/* Group 1: General Server Permissions */}
@@ -260,7 +259,7 @@ export function RolePermissionsSubtab({
             <div className="border-b border-border/50 my-4" />
 
             {/* Group 4: Advanced Administrator Permission */}
-            <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/30 space-y-2">
+            <SettingsCard tone="destructive" padding="md" className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-destructive">
                   {t('Administrator')}
@@ -275,7 +274,7 @@ export function RolePermissionsSubtab({
                   'Members with this permission will have every permission and will also bypass all channel specific permissions or restrictions. This is a dangerous permission to grant.',
                 )}
               </p>
-            </div>
+            </SettingsCard>
           </div>
   );
 }

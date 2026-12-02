@@ -174,7 +174,7 @@ export function FolderSectionHeader({
           }}
           className="flex items-center gap-1.5"
         >
-          <Folder className="w-4 h-4 text-[#5865F2] fill-[#5865F2]/25 shrink-0" />
+          <Folder className="w-4 h-4 text-primary fill-primary/25 shrink-0" />
           <Input
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -211,7 +211,7 @@ export function FolderSectionHeader({
             onClick={onToggleCollapse}
             className="flex items-center gap-2 text-left group cursor-pointer"
           >
-            <Folder className="w-4 h-4 text-[#5865F2] fill-[#5865F2]/25 shrink-0" />
+            <Folder className="w-4 h-4 text-primary fill-primary/25 shrink-0" />
             <span className="text-xs font-bold uppercase tracking-wider text-foreground group-hover:text-primary transition-colors">
               {folder.name || t('Folder')}
             </span>

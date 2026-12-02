@@ -479,7 +479,7 @@ export function CalendarView({
                               size="sm"
                               onClick={() => handleOpenEdit(ev)}
                               className="h-7 w-7 p-0 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-                              title="Edit Agenda"
+                              title={t('Edit Agenda')}
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </Button>
@@ -490,7 +490,7 @@ export function CalendarView({
                               size="sm"
                               onClick={() => handleDelete(ev.id, ev.title)}
                               className="h-7 w-7 p-0 text-xs text-rose-500 hover:text-rose-400 hover:border-rose-500/50 cursor-pointer"
-                              title="Hapus Agenda"
+                              title={t('Hapus Agenda')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </Button>
@@ -645,7 +645,7 @@ export function CalendarView({
                           size="sm"
                           onClick={() => handleOpenEdit(ev)}
                           className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-                          title="Edit Agenda"
+                          title={t('Edit Agenda')}
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </Button>
@@ -656,7 +656,7 @@ export function CalendarView({
                           size="sm"
                           onClick={() => handleDelete(ev.id, ev.title)}
                           className="h-8 px-2.5 text-xs text-rose-500 hover:text-rose-400 hover:border-rose-500/50 cursor-pointer"
-                          title="Hapus Agenda"
+                          title={t('Hapus Agenda')}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </Button>
@@ -682,22 +682,22 @@ export function CalendarView({
 
       {/* ── Dialog Edit Agenda ─────────────────────────── */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent size="md" className="p-6 bg-card border-border text-foreground">
-          <DialogTitle className="text-lg font-bold text-foreground">Edit Agenda</DialogTitle>
+        <DialogContent size="md">
+          <DialogTitle className="text-lg font-bold text-foreground">{t('Edit Agenda')}</DialogTitle>
           <form onSubmit={handleSaveEdit} className="space-y-4 mt-2">
             <div>
-              <label className="text-xs font-semibold text-muted-foreground block mb-1">Judul Agenda</label>
+              <label className="text-xs font-semibold text-muted-foreground block mb-1">{t('Judul Agenda')}</label>
               <Input
                 value={editTitle}
                 onChange={(e) => setEditTitle(e.target.value)}
-                placeholder="Contoh: Rapat Mingguan Developer"
+                placeholder={t('Contoh: Rapat Mingguan Developer')}
                 className="bg-muted/40 border-border"
                 required
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-muted-foreground block mb-1">Tipe Agenda</label>
+              <label className="text-xs font-semibold text-muted-foreground block mb-1">{t('Tipe Agenda')}</label>
               <Select value={editType} onValueChange={(val: any) => setEditType(val)}>
                 <SelectTrigger className="bg-muted/40 border-border text-xs">
                   <SelectValue />

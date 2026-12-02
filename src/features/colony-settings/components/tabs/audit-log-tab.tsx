@@ -17,7 +17,14 @@ import {
   Shield,
   Zap,
 } from 'lucide-react';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectItem, SelectValue } from '@/components/ui/select';
+import {
+  SettingsPageHeader,
+  SettingsCard,
+  SettingsEmptyState,
+  SettingsSelectTrigger,
+  SettingsSelectContent,
+} from '@/components/ui/settings-ui';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { getSocket } from '@/providers/socket-provider';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
@@ -219,109 +226,96 @@ export function AuditLogTab({
 
   return (
     <div className="space-y-6 w-full pb-16">
-      {/* ── Top Bar: Title & Filter Controls ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-foreground">{t('Audit Log')}</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {t('Catatan aktivitas administratif dan moderasi colony secara realtime.')}
-          </p>
-        </div>
-
-        {/* Filter dropdowns on right */}
-        <div className="flex items-center gap-3">
-          {/* Filter by User */}
-          <div className="flex flex-col gap-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              {t('Filter by User')}
-            </span>
-            <Select value={selectedUserFilter} onValueChange={setSelectedUserFilter}>
-              <SelectTrigger className="w-40 h-8 text-xs bg-secondary border-border/70 text-foreground focus:border-sidebar-primary">
-                <SelectValue placeholder={t('All Users')} />
-              </SelectTrigger>
-              <SelectContent className="bg-popover border-border">
-                <SelectItem value="all" className="text-xs">
-                  {t('All Users')}
-                </SelectItem>
-                {members.map((m) => (
-                  <SelectItem key={m.id} value={m.name} className="text-xs">
-                    {m.name}
+      <SettingsPageHeader
+        title={t('Audit Log')}
+        description={t('Catatan aktivitas administratif dan moderasi colony secara realtime.')}
+        actions={
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="flex flex-col gap-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                {t('Filter by User')}
+              </span>
+              <Select value={selectedUserFilter} onValueChange={setSelectedUserFilter}>
+                <SettingsSelectTrigger className="w-40 h-8">
+                  <SelectValue placeholder={t('All Users')} />
+                </SettingsSelectTrigger>
+                <SettingsSelectContent>
+                  <SelectItem value="all" className="text-xs">
+                    {t('All Users')}
                   </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+                  {members.map((m) => (
+                    <SelectItem key={m.id} value={m.name} className="text-xs">
+                      {m.name}
+                    </SelectItem>
+                  ))}
+                </SettingsSelectContent>
+              </Select>
+            </div>
 
-          {/* Filter by Action */}
-          <div className="flex flex-col gap-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              {t('Filter by Action')}
-            </span>
-            <Select value={selectedActionFilter} onValueChange={setSelectedActionFilter}>
-              <SelectTrigger className="w-44 h-8 text-xs bg-secondary border-border/70 text-foreground focus:border-sidebar-primary">
-                <SelectValue placeholder={t('All Actions')} />
-              </SelectTrigger>
-              <SelectContent className="bg-popover border-border">
-                <SelectItem value="all" className="text-xs">
-                  {t('All Actions')}
-                </SelectItem>
-                <SelectItem value="server" className="text-xs">
-                  {t('Colony Settings')}
-                </SelectItem>
-                <SelectItem value="roles" className="text-xs">
-                  {t('Roles & Permissions')}
-                </SelectItem>
-                <SelectItem value="moderation" className="text-xs">
-                  {t('Bans & Moderation')}
-                </SelectItem>
-                <SelectItem value="channels" className="text-xs">
-                  {t('Channels')}
-                </SelectItem>
-                <SelectItem value="expressions" className="text-xs">
-                  {t('Expressions & Sounds')}
-                </SelectItem>
-                <SelectItem value="invites" className="text-xs">
-                  {t('Invites')}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="flex flex-col gap-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                {t('Filter by Action')}
+              </span>
+              <Select value={selectedActionFilter} onValueChange={setSelectedActionFilter}>
+                <SettingsSelectTrigger className="w-44 h-8">
+                  <SelectValue placeholder={t('All Actions')} />
+                </SettingsSelectTrigger>
+                <SettingsSelectContent>
+                  <SelectItem value="all" className="text-xs">
+                    {t('All Actions')}
+                  </SelectItem>
+                  <SelectItem value="server" className="text-xs">
+                    {t('Colony Settings')}
+                  </SelectItem>
+                  <SelectItem value="roles" className="text-xs">
+                    {t('Roles & Permissions')}
+                  </SelectItem>
+                  <SelectItem value="moderation" className="text-xs">
+                    {t('Bans & Moderation')}
+                  </SelectItem>
+                  <SelectItem value="channels" className="text-xs">
+                    {t('Channels')}
+                  </SelectItem>
+                  <SelectItem value="expressions" className="text-xs">
+                    {t('Expressions & Sounds')}
+                  </SelectItem>
+                  <SelectItem value="invites" className="text-xs">
+                    {t('Invites')}
+                  </SelectItem>
+                </SettingsSelectContent>
+              </Select>
+            </div>
           </div>
-        </div>
-      </div>
+        }
+      />
 
-      {/* ── Entry Rows ── */}
+      {/* Entry Rows */}
       <div className="space-y-2">
         {allLogs.length === 0 ? (
-          <div className="rounded-2xl border border-border/70 bg-card p-12 text-center flex flex-col items-center justify-center space-y-3 shadow-xs">
-            <div className="w-12 h-12 rounded-2xl bg-muted/60 flex items-center justify-center text-muted-foreground border border-border/50">
-              <ScrollText className="w-6 h-6" />
-            </div>
-            <div className="space-y-1 max-w-sm">
-              <h4 className="text-sm font-bold text-foreground">
-                {t('Belum ada log aktivitas')}
-              </h4>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                {t('Setiap perubahan penting seperti pembaruan colony, peran anggota, saluran, dan tindakan moderasi akan dicatat di sini.')}
-              </p>
-            </div>
-          </div>
+          <SettingsEmptyState
+            icon={<ScrollText className="w-5 h-5" />}
+            title={t('Belum ada log aktivitas')}
+            description={t('Setiap perubahan penting seperti pembaruan colony, peran anggota, saluran, dan tindakan moderasi akan dicatat di sini.')}
+          />
         ) : filteredLogs.length === 0 ? (
-          <div className="rounded-xl border border-border/70 bg-card p-12 text-center text-xs text-muted-foreground">
-            {t('Tidak ada riwayat tindakan yang cocok dengan filter.')}
-          </div>
+          <SettingsEmptyState
+            dashed={false}
+            description={t('Tidak ada riwayat tindakan yang cocok dengan filter.')}
+          />
         ) : (
           filteredLogs.map((log) => {
             const isExpanded = expandedId === log.id;
             return (
-              <div
+              <SettingsCard
                 key={log.id}
+                padding="none"
+                interactive
                 onClick={() => setExpandedId(isExpanded ? null : log.id)}
-                className="rounded-xl border border-border/70 bg-card hover:border-sidebar-primary/40 transition-colors cursor-pointer overflow-hidden shadow-xs"
+                className="overflow-hidden"
               >
                 <div className="p-3.5 flex items-center justify-between gap-4">
-                  {/* Left: Action Icon + User Avatar + Action Text + Timestamp */}
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-7 h-7 rounded-lg bg-secondary border border-border/60 flex items-center justify-center shrink-0">
+                    <div className="w-7 h-7 rounded-lg border border-border bg-transparent flex items-center justify-center shrink-0">
                       {getActionIcon(log.actionType)}
                     </div>
 
@@ -347,22 +341,21 @@ export function AuditLogTab({
 
                   <div className="text-muted-foreground shrink-0 pl-2">
                     {isExpanded ? (
-                      <ChevronDown className="w-4 h-4 text-sidebar-primary" />
+                      <ChevronDown className="w-4 h-4 text-primary" />
                     ) : (
                       <ChevronRight className="w-4 h-4" />
                     )}
                   </div>
                 </div>
 
-                {/* Expanded Details Diff */}
                 {isExpanded && log.details && (
-                  <div className="px-4 pb-3.5 pt-2 border-t border-border/40 bg-secondary/30 text-xs font-mono space-y-1.5 animate-in fade-in-50">
+                  <div className="px-4 pb-3.5 pt-2.5 border-t border-border/60 bg-transparent text-xs font-mono space-y-1.5 animate-in fade-in-50">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
                       {t('Audit Entry Details')}:
                     </span>
                     {Object.entries(log.details).map(([k, v]) => (
                       <div key={k} className="flex items-start gap-2 text-[11px]">
-                        <span className="text-sidebar-primary shrink-0 font-semibold">{k}:</span>
+                        <span className="text-primary shrink-0 font-semibold">{k}:</span>
                         <span className="text-foreground/80 break-all font-sans">
                           {typeof v === 'object' ? JSON.stringify(v) : String(v)}
                         </span>
@@ -370,7 +363,7 @@ export function AuditLogTab({
                     ))}
                   </div>
                 )}
-              </div>
+              </SettingsCard>
             );
           })
         )}

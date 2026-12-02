@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { env } from '../../config/env';
-import { dbQuery, signPrincipalToken } from '../../infrastructure/db';
+import { dbQuery, kvGet, signPrincipalToken } from '../../infrastructure/db';
 
 const ID_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 
@@ -147,6 +147,93 @@ async function resolveUniqueUsername(email: string, preferred?: string): Promise
   return `u_${generateApId(8).toLowerCase()}`;
 }
 
+export async function runEnterpriseDomainCapture(
+  userId?: string | null,
+  email?: string | null
+): Promise<any[]> {
+  if (!email || !email.includes('@')) return [];
+  const domain = email.split('@')[1]?.toLowerCase().trim();
+  if (!domain) return [];
+
+  const joinedColonies: any[] = [];
+  const cleanUserId = userId && userId !== 'default-user' && userId !== 'me' ? userId : null;
+
+  try {
+    const hubs = await dbQuery<any>(
+      `SELECT id, name, description, tier, sso_enabled, allowed_email_domains, default_channel_id, domain_verified
+       FROM anticeil_community_hubs
+       WHERE tier = 'royal'
+         AND COALESCE(sso_enabled, TRUE) = TRUE
+         AND COALESCE(domain_verified, FALSE) = TRUE`
+    );
+    for (const h of hubs || []) {
+      let allowed: string[] = [];
+      try {
+        allowed = Array.isArray(h.allowed_email_domains)
+          ? h.allowed_email_domains
+          : typeof h.allowed_email_domains === 'string'
+          ? JSON.parse(h.allowed_email_domains || '[]')
+          : [];
+      } catch {
+        allowed = [];
+      }
+      const normalized = allowed.map((d) => String(d).toLowerCase().trim().replace(/^@/, ''));
+      if (!normalized.includes(domain)) continue;
+
+      if (cleanUserId) {
+        const existingMember = await dbQuery<any>(
+          'SELECT id FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1',
+          [h.id, cleanUserId]
+        );
+        if (existingMember.length === 0) {
+          await dbQuery(
+            `INSERT INTO anticeil_community_members (id, hub_id, user_id, role, joined_at)
+             VALUES ($1, $2, $3, 'member', NOW())
+             ON CONFLICT DO NOTHING`,
+            [`mem_sso_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, h.id, cleanUserId]
+          );
+          await dbQuery(
+            `INSERT INTO anticeil_community_audit_log (id, hub_id, action, actor_name, target_name, details)
+             VALUES ($1, $2, 'SSO_JIT_JOIN', $3, $4, $5)`,
+            [
+              `audit_sso_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              h.id,
+              email,
+              h.name || h.id,
+              JSON.stringify({ domain, method: 'domain_capture' }),
+            ]
+          ).catch(() => {});
+        }
+      }
+
+      joinedColonies.push({
+        id: h.id,
+        name: h.name,
+        description: h.description,
+        tier: h.tier,
+        ssoEnabled: Boolean(h.sso_enabled),
+        allowedEmailDomains: normalized,
+        defaultChannelId: h.default_channel_id || undefined,
+        domainVerified: Boolean(h.domain_verified),
+        role: 'member',
+      });
+    }
+    return joinedColonies;
+  } catch {}
+
+  const kvColonies = await kvGet<any[]>('community_colonies', []);
+  for (const colony of Array.isArray(kvColonies) ? kvColonies : []) {
+    if (colony?.tier !== 'royal' || colony?.ssoEnabled === false || !colony?.domainVerified) continue;
+    const allowed = Array.isArray(colony.allowedEmailDomains)
+      ? colony.allowedEmailDomains.map((d: any) => String(d).toLowerCase().trim().replace(/^@/, ''))
+      : [];
+    if (allowed.includes(domain)) {
+      joinedColonies.push({ ...colony, role: colony.role || 'member' });
+    }
+  }
+  return joinedColonies;
+}
+
 export async function provisionAndIssueSession(params: {
   email: string;
   firstName: string;
@@ -281,6 +368,8 @@ export async function provisionAndIssueSession(params: {
     platformId,
     identity.id,
   ]);
+
+  await runEnterpriseDomainCapture(user.id, identity.email).catch(() => []);
 
   let projRows = await dbQuery<{ id: string }>(
     'SELECT id FROM "project" WHERE "platformId" = $1 AND deleted IS NULL ORDER BY created ASC LIMIT 1',

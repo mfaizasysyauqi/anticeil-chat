@@ -10,6 +10,7 @@ import {
   DeleteColonyDialog,
   LeaveColonyDialog,
   ColonyInviteDialog,
+  InvitePreviewDialog,
   type useColonyModals,
 } from '@/features/colonies';
 import { ColonySettingsDialog } from '@/features/colony-settings';
@@ -435,6 +436,16 @@ export function ChatDialogsPortal({
         activeServer={activeColony}
         onInviteUsername={colonyModals.handleInviteByUsername}
         members={members}
+        t={t}
+      />
+
+      {/* Fullstack Invite Link Preview & Join Dialog */}
+      <InvitePreviewDialog
+        inviteCode={colonyModals.pendingInvitePreviewCode}
+        onClose={() => colonyModals.setPendingInvitePreviewCode(null)}
+        currentUser={currentUser}
+        isJoining={colonyModals.isJoiningColony}
+        onAcceptInvite={(code) => colonyModals.handleJoinColony(code)}
         t={t}
       />
 

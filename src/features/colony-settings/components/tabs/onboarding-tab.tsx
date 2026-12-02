@@ -10,15 +10,10 @@ import {
   Settings,
   Plus,
   Trash2,
-  CheckCircle2,
   Eye,
   HelpCircle,
   ShieldCheck,
-  ToggleLeft,
-  ToggleRight,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   Dialog,
   DialogContent,
@@ -27,6 +22,19 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
+import {
+  SettingsBadge,
+  SettingsButton,
+  SettingsCard,
+  SettingsCheckbox,
+  SettingsChoiceCard,
+  SettingsField,
+  SettingsInput,
+  SettingsListCard,
+  SettingsListRow,
+  SettingsTextarea,
+  SettingsToggleCard,
+} from '@/components/ui/settings-ui';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -183,22 +191,17 @@ export function OnboardingTab({
       <div className="flex flex-col items-center justify-center text-center space-y-4 pt-4">
         {/* Status Pill */}
         <div className="flex items-center gap-2">
-          <span
-            className={cn(
-              'px-3 py-1 rounded-full text-xs font-bold border transition-colors flex items-center gap-1.5',
-              enabled
-                ? 'bg-sidebar-primary/20 border-sidebar-primary/50 text-sidebar-primary'
-                : 'bg-muted border-border/70 text-muted-foreground'
-            )}
-          >
+          <SettingsBadge tone={enabled ? 'primary' : 'default'} className="px-3 py-1 text-xs">
             <span
               className={cn(
-                'size-2 rounded-full',
-                enabled ? 'bg-sidebar-primary animate-pulse' : 'bg-muted-foreground'
+                'size-2 rounded-full border',
+                enabled
+                  ? 'border-primary bg-primary animate-pulse'
+                  : 'border-muted-foreground/60 bg-transparent'
               )}
             />
             {enabled ? t('Onboarding Aktif') : t('Onboarding Belum Aktif')}
-          </span>
+          </SettingsBadge>
         </div>
 
         {/* Signpost SVG in Anticeil Teal tokens */}
@@ -252,30 +255,30 @@ export function OnboardingTab({
         </div>
 
         <div className="flex items-center gap-3 pt-1">
-          <Button
+          <SettingsButton
             size="sm"
-            variant="teal"
+            variant="primary"
             onClick={() => setIsBuilderOpen(true)}
-            className="font-semibold text-xs h-9 px-5 rounded-xl cursor-pointer shadow-md flex items-center gap-2"
+            className="h-9 px-5"
           >
             <Settings className="w-4 h-4" />
             <span>{t('Atur Konfigurasi')}</span>
-          </Button>
+          </SettingsButton>
 
-          <Button
+          <SettingsButton
             size="sm"
-            variant="tealOutline"
+            variant="outline"
             onClick={() => setIsPreviewOpen(true)}
-            className="text-xs h-9 px-4 rounded-xl cursor-pointer flex items-center gap-2"
+            className="h-9 px-4"
           >
             <Eye className="w-4 h-4" />
             <span>{t('Lihat Live Preview')}</span>
-          </Button>
+          </SettingsButton>
         </div>
       </div>
 
       {/* ── Testimonial Quote Card ── */}
-      <div className="relative p-6 rounded-2xl bg-card border border-border/70 shadow-sm max-w-2xl mx-auto space-y-4">
+      <SettingsCard padding="lg" className="relative max-w-2xl mx-auto space-y-4">
         <span className="text-4xl text-muted-foreground/30 font-serif leading-none block">
           “
         </span>
@@ -286,62 +289,62 @@ export function OnboardingTab({
           <span className="text-xs font-semibold text-muted-foreground">
             {TESTIMONIALS[currentTestimonialIdx].author}
           </span>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
+          <div className="flex items-center gap-1.5">
+            <SettingsButton
+              size="icon-sm"
+              variant="outline"
               onClick={() =>
                 setCurrentTestimonialIdx((prev) =>
                   prev === 0 ? TESTIMONIALS.length - 1 : prev - 1
                 )
               }
-              className="p-1 rounded-md bg-secondary hover:bg-secondary/80 text-secondary-foreground transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
+            </SettingsButton>
+            <SettingsButton
+              size="icon-sm"
+              variant="outline"
               onClick={() =>
                 setCurrentTestimonialIdx((prev) =>
                   prev === TESTIMONIALS.length - 1 ? 0 : prev + 1
                 )
               }
-              className="p-1 rounded-md bg-secondary hover:bg-secondary/80 text-secondary-foreground transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
-            </button>
+            </SettingsButton>
           </div>
         </div>
-      </div>
+      </SettingsCard>
 
       {/* ── 3 Feature Showcase Cards ── */}
       <div className="space-y-12 pt-4">
         {/* Feature 1: Questions & Roles */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           {/* Visual Mockup Card */}
-          <div className="p-5 rounded-2xl bg-card border border-border/70 shadow-lg space-y-3">
+          <SettingsCard padding="lg" className="space-y-3">
             <span className="text-xs font-bold text-foreground block">
               {questions[0]?.title || t('What do you want to do in this colony?')}
             </span>
             <div className="space-y-2">
-              <div className="flex items-center justify-between p-2.5 rounded-xl border border-sidebar-primary/60 bg-sidebar-primary/10 cursor-pointer">
+              <SettingsChoiceCard selected className="p-2.5 flex items-center justify-between">
                 <span className="text-xs text-foreground font-medium">
                   {questions[0]?.options?.[0]?.label || '📚 Diskusi dan belajar bersama rekan'}
                 </span>
-                <div className="w-4 h-4 rounded-full bg-sidebar-primary flex items-center justify-center text-sidebar-primary-foreground text-[10px]">
+                <span className="size-4 rounded-full border border-primary text-primary flex items-center justify-center text-[10px]">
                   ✓
-                </div>
-              </div>
-              <div className="flex items-center justify-between p-2.5 rounded-xl border border-border/60 bg-muted/20 cursor-pointer hover:bg-muted/40">
+                </span>
+              </SettingsChoiceCard>
+              <SettingsChoiceCard className="p-2.5 flex items-center justify-between">
                 <span className="text-xs text-foreground/80 font-medium">
                   {questions[0]?.options?.[1]?.label || '🎮 Main bareng dan ngobrol santai'}
                 </span>
-                <div className="w-4 h-4 rounded-full border border-muted-foreground/40" />
-              </div>
+                <span className="size-4 rounded-full border border-border" />
+              </SettingsChoiceCard>
             </div>
             <p className="text-[10px] text-muted-foreground pt-1">
               {t('Opsi ini otomatis membuka saluran terkait bagi anggota baru.')}
             </p>
-          </div>
+          </SettingsCard>
 
           {/* Copy description */}
           <div className="space-y-2">
@@ -371,7 +374,7 @@ export function OnboardingTab({
           </div>
 
           {/* Visual Mockup Card */}
-          <div className="p-5 rounded-2xl bg-card border border-border/70 shadow-lg space-y-3.5 order-1 md:order-2">
+          <SettingsCard padding="lg" className="space-y-3.5 order-1 md:order-2">
             <div className="flex items-start gap-3">
               <CommunityAvatar
                 name={activeColony.name}
@@ -382,25 +385,28 @@ export function OnboardingTab({
                 <span className="text-xs font-bold text-foreground block">
                   {activeColony.name} Admin 👑
                 </span>
-                <p className="text-xs text-foreground/90 leading-relaxed bg-muted p-3 rounded-xl border border-border/60">
+                <p className="text-xs text-foreground/90 leading-relaxed bg-transparent p-3 rounded-xl border border-border">
                   {welcomeMessage}
                 </p>
               </div>
             </div>
-          </div>
+          </SettingsCard>
         </div>
 
         {/* Feature 3: Choose starting channels */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           {/* Visual Mockup Card */}
-          <div className="p-5 rounded-2xl bg-card border border-border/70 shadow-lg space-y-2">
+          <SettingsCard padding="lg" className="space-y-2">
             {channels.slice(0, 4).map((c) => {
               const isChecked = startingChannels.includes(c.id);
               return (
                 <div
                   key={c.id}
                   onClick={() => toggleStartingChannel(c.id)}
-                  className="flex items-center justify-between p-2.5 rounded-xl border border-border/60 bg-muted hover:bg-muted/80 transition-colors cursor-pointer"
+                  className={cn(
+                    'flex items-center justify-between p-2.5 rounded-xl border bg-transparent transition-colors cursor-pointer',
+                    isChecked ? 'border-primary/60' : 'border-border hover:border-foreground/40'
+                  )}
                 >
                   <div className="flex items-center gap-2">
                     <Hash className="w-3.5 h-3.5 text-muted-foreground" />
@@ -408,20 +414,14 @@ export function OnboardingTab({
                       {c.name}
                     </span>
                   </div>
-                  <div
-                    className={cn(
-                      'w-4 h-4 rounded-md border flex items-center justify-center transition-colors',
-                      isChecked
-                        ? 'bg-sidebar-primary border-sidebar-primary text-sidebar-primary-foreground'
-                        : 'border-muted-foreground/40'
-                    )}
-                  >
-                    {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
-                  </div>
+                  <SettingsCheckbox
+                    checked={isChecked}
+                    onCheckedChange={() => toggleStartingChannel(c.id)}
+                  />
                 </div>
               );
             })}
-          </div>
+          </SettingsCard>
 
           {/* Copy description */}
           <div className="space-y-2">
@@ -439,10 +439,10 @@ export function OnboardingTab({
 
       {/* ── MODAL: Onboarding Setup Builder ── */}
       <Dialog open={isBuilderOpen} onOpenChange={setIsBuilderOpen}>
-        <DialogContent size="md" className="max-h-[85vh] flex flex-col p-0 overflow-hidden bg-card border-border text-foreground shadow-2xl">
-          <DialogHeader className="p-5 border-b border-border/60 shrink-0">
+        <DialogContent size="md" className="max-h-[85vh] flex flex-col p-0 overflow-hidden bg-background border-border text-foreground shadow-2xl">
+          <DialogHeader className="p-5 border-b border-border shrink-0">
             <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-              <Sparkles className="w-4 h-4 text-sidebar-primary" />
+              <Sparkles className="w-4 h-4 text-primary" />
               <span>{t('Konfigurasi Onboarding Colony')}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
@@ -452,78 +452,51 @@ export function OnboardingTab({
 
           <div className="flex-1 overflow-y-auto p-5 space-y-5 custom-scrollbar">
             {/* 1. Enable Toggle */}
-            <div className="flex items-center justify-between p-3 rounded-xl bg-secondary/40 border border-border/70">
-              <div className="space-y-0.5">
-                <span className="text-xs font-bold text-foreground block">
-                  {t('Aktifkan Onboarding Anggota')}
-                </span>
-                <span className="text-[11px] text-muted-foreground">
-                  {t('Tampilkan layar sambutan saat anggota baru bergabung.')}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setEnabled(!enabled)}
-                className="cursor-pointer"
-              >
-                {enabled ? (
-                  <ToggleRight className="w-8 h-8 text-sidebar-primary" />
-                ) : (
-                  <ToggleLeft className="w-8 h-8 text-muted-foreground" />
-                )}
-              </button>
-            </div>
+            <SettingsToggleCard
+              title={t('Aktifkan Onboarding Anggota')}
+              description={t('Tampilkan layar sambutan saat anggota baru bergabung.')}
+              checked={enabled}
+              onCheckedChange={setEnabled}
+            />
 
             {/* 2. Welcome Message */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-muted-foreground block">
-                {t('Pesan Sambutan Admin')}
-              </label>
-              <textarea
+            <SettingsField label={t('Pesan Sambutan Admin')}>
+              <SettingsTextarea
                 value={welcomeMessage}
                 onChange={(e) => setWelcomeMessage(e.target.value)}
                 rows={3}
                 placeholder={t('Tulis sambutan ramah untuk anggota baru...')}
-                className="w-full p-2.5 text-xs bg-muted/60 border border-border text-foreground resize-none rounded-xl focus:outline-none focus:ring-1 focus:ring-sidebar-primary"
               />
-            </div>
+            </SettingsField>
 
             {/* 3. Starting Channels */}
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-muted-foreground block">
-                {t('Saluran Pembuka Default (Centang untuk ditampilkan):')}
-              </label>
-              <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1 custom-scrollbar">
+            <SettingsField label={t('Saluran Pembuka Default (Centang untuk ditampilkan):')}>
+              <SettingsListCard className="max-h-36 overflow-y-auto custom-scrollbar">
                 {channels.map((c) => {
                   const isChecked = startingChannels.includes(c.id);
                   return (
-                    <div
+                    <SettingsListRow
                       key={c.id}
+                      interactive
                       onClick={() => toggleStartingChannel(c.id)}
-                      className="flex items-center justify-between p-2 rounded-lg border border-border/60 bg-muted/40 cursor-pointer hover:border-sidebar-primary/50 transition-colors"
+                      className="p-2.5"
                     >
                       <span className="text-xs text-foreground">#{c.name}</span>
-                      <div
-                        className={cn(
-                          'w-4 h-4 rounded-md border flex items-center justify-center transition-colors',
-                          isChecked
-                            ? 'bg-sidebar-primary border-sidebar-primary text-sidebar-primary-foreground'
-                            : 'border-muted-foreground/40'
-                        )}
-                      >
-                        {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
-                      </div>
-                    </div>
+                      <SettingsCheckbox
+                        checked={isChecked}
+                        onCheckedChange={() => toggleStartingChannel(c.id)}
+                      />
+                    </SettingsListRow>
                   );
                 })}
-              </div>
-            </div>
+              </SettingsListCard>
+            </SettingsField>
 
             {/* 4. Onboarding Questions */}
-            <div className="space-y-2.5 pt-2 border-t border-border/50">
+            <div className="space-y-2.5 pt-2 border-t border-border">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                  <HelpCircle className="w-3.5 h-3.5 text-sidebar-primary" />
+                  <HelpCircle className="w-3.5 h-3.5 text-primary" />
                   <span>{t('Pertanyaan Preferensi Anggota')}</span>
                 </label>
                 <span className="text-[10px] text-muted-foreground">
@@ -533,69 +506,66 @@ export function OnboardingTab({
 
               <div className="space-y-2">
                 {questions.map((q) => (
-                  <div
-                    key={q.id}
-                    className="p-3 rounded-xl border border-border/60 bg-muted/30 space-y-2"
-                  >
+                  <SettingsCard key={q.id} padding="sm" className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-foreground">
                         {q.title}
                       </span>
-                      <button
-                        type="button"
+                      <SettingsButton
+                        size="icon-sm"
+                        variant="ghost"
                         onClick={() => handleRemoveQuestion(q.id)}
-                        className="text-muted-foreground hover:text-destructive p-1 rounded-md"
+                        className="hover:text-destructive"
                         title={t('Hapus pertanyaan')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      </SettingsButton>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {q.options.map((opt) => (
-                        <span
-                          key={opt.id}
-                          className="px-2 py-0.5 rounded-md bg-secondary text-[11px] text-foreground border border-border/60"
-                        >
+                        <SettingsBadge key={opt.id} tone="foreground" className="text-[11px]">
                           {opt.label}
-                        </span>
+                        </SettingsBadge>
                       ))}
                     </div>
-                  </div>
+                  </SettingsCard>
                 ))}
 
                 <form onSubmit={handleAddQuestion} className="flex items-center gap-2 pt-1">
-                  <Input
+                  <SettingsInput
                     value={newQuestionTitle}
                     onChange={(e) => setNewQuestionTitle(e.target.value)}
                     placeholder={t('Tambah pertanyaan baru (e.g. Minat utama Anda?)...')}
-                    className="h-8 text-xs bg-muted/50 border-border"
+                    className="h-8"
                   />
-                  <Button
+                  <SettingsButton
                     type="submit"
                     size="sm"
-                    variant="teal"
-                    className="h-8 text-xs px-3 shrink-0"
+                    variant="primary"
+                    className="shrink-0"
                   >
-                    <Plus className="w-3.5 h-3.5 mr-1" />
+                    <Plus className="w-3.5 h-3.5" />
                     {t('Tambah')}
-                  </Button>
+                  </SettingsButton>
                 </form>
               </div>
             </div>
 
             {/* 5. Server Rules */}
-            <div className="space-y-2.5 pt-2 border-t border-border/50">
+            <div className="space-y-2.5 pt-2 border-t border-border">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-sidebar-primary" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-primary" />
                   <span>{t('Peraturan Komunitas Colony')}</span>
                 </label>
-                <label className="flex items-center gap-1.5 cursor-pointer text-[11px] text-muted-foreground">
-                  <input
-                    type="checkbox"
+                <label
+                  htmlFor="require-rules-checkbox"
+                  className="flex items-center gap-1.5 cursor-pointer text-[11px] text-muted-foreground"
+                >
+                  <SettingsCheckbox
+                    id="require-rules-checkbox"
                     checked={requireRulesAgreement}
-                    onChange={(e) => setRequireRulesAgreement(e.target.checked)}
-                    className="rounded text-sidebar-primary focus:ring-sidebar-ring"
+                    onCheckedChange={setRequireRulesAgreement}
                   />
                   <span>{t('Wajibkan persetujuan')}</span>
                 </label>
@@ -603,65 +573,64 @@ export function OnboardingTab({
 
               <div className="space-y-1.5">
                 {rules.map((rule, idx) => (
-                  <div
+                  <SettingsCard
                     key={idx}
-                    className="flex items-center justify-between p-2 rounded-lg border border-border/60 bg-muted/30 text-xs text-foreground"
+                    padding="none"
+                    className="flex items-center justify-between px-3 py-2 text-xs text-foreground"
                   >
                     <span className="truncate pr-2">
                       {idx + 1}. {rule}
                     </span>
-                    <button
-                      type="button"
+                    <SettingsButton
+                      size="icon-sm"
+                      variant="ghost"
                       onClick={() => handleRemoveRule(idx)}
-                      className="text-muted-foreground hover:text-destructive p-0.5 rounded"
+                      className="hover:text-destructive"
                       title={t('Hapus aturan')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                    </SettingsButton>
+                  </SettingsCard>
                 ))}
 
                 <form onSubmit={handleAddRule} className="flex items-center gap-2 pt-1">
-                  <Input
+                  <SettingsInput
                     value={newRuleInput}
                     onChange={(e) => setNewRuleInput(e.target.value)}
                     placeholder={t('Tambah butir peraturan colony baru...')}
-                    className="h-8 text-xs bg-muted/50 border-border"
+                    className="h-8"
                   />
-                  <Button
+                  <SettingsButton
                     type="submit"
                     size="sm"
-                    variant="teal"
-                    className="h-8 text-xs px-3 shrink-0"
+                    variant="primary"
+                    className="shrink-0"
                   >
-                    <Plus className="w-3.5 h-3.5 mr-1" />
+                    <Plus className="w-3.5 h-3.5" />
                     {t('Tambah')}
-                  </Button>
+                  </SettingsButton>
                 </form>
               </div>
             </div>
           </div>
 
-          <DialogFooter className="p-4 bg-muted/20 border-t border-border/60 gap-2">
-            <Button
-              type="button"
+          <DialogFooter className="p-4 bg-transparent border-t border-border gap-2">
+            <SettingsButton
               variant="ghost"
               size="sm"
               onClick={() => setIsBuilderOpen(false)}
-              className="text-xs"
             >
               {t('Batal')}
-            </Button>
-            <Button
-              type="button"
-              variant="teal"
+            </SettingsButton>
+            <SettingsButton
+              variant="primary"
               size="sm"
               onClick={() => handleSaveOnboarding()}
               disabled={isSaving}
-              className="text-xs font-semibold px-4"
+              className="px-4"
             >
               {isSaving ? t('Menyimpan...') : t('Simpan Konfigurasi')}
-            </Button>
+            </SettingsButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

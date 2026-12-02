@@ -16,7 +16,6 @@ import { Switch } from '@/components/ui/switch';
 import { FormDropdown } from '@/components/ui/select';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
-import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { ITEM_TYPE_OPTIONS } from '../data/shop-constants';
 import type { ShopItem } from '../api/shop-api';
@@ -54,16 +53,25 @@ export function ShopAddProductModal({
 
   const currentCategoryValue = (() => {
     const raw = String(newProductForm.category || '').toLowerCase();
-    if (raw.includes('avatar') || raw.includes('bingkai') || raw.includes('frame') || raw === 'avatar_decoration') {
+    if (raw === 'profile_frame' || (raw.includes('profile') && raw.includes('frame'))) {
+      return 'profile_frame';
+    }
+    if (raw === 'profile_banner' || raw.includes('banner')) {
+      return 'profile_banner';
+    }
+    if (raw === 'animated_avatar') {
+      return 'animated_avatar';
+    }
+    if (raw.includes('avatar') || raw.includes('decoration')) {
       return 'avatar_decoration';
     }
-    if (raw.includes('nameplate') || raw.includes('namecard') || raw === 'nameplate') {
+    if (raw.includes('nameplate') || raw.includes('namecard')) {
       return 'nameplate';
     }
-    if (raw.includes('effect') || raw.includes('overlay') || raw.includes('efek') || raw === 'profile_effect') {
+    if (raw.includes('effect') || raw.includes('overlay') || raw.includes('efek')) {
       return 'profile_effect';
     }
-    if (raw.includes('bundle') || raw.includes('bundel') || raw === 'bundle') {
+    if (raw.includes('bundle') || raw.includes('bundel')) {
       return 'bundle';
     }
     return 'avatar_decoration';
@@ -218,7 +226,7 @@ export function ShopAddProductModal({
                 {/* Circular Mannequin Avatar with Anticeil Logo */}
                 <div
                   onClick={() => productFileInputRef.current?.click()}
-                  className="relative size-24 sm:size-26 rounded-full bg-[#1e1f22] border-2 border-border/80 flex items-center justify-center shadow-2xl z-10 select-none cursor-pointer group/mannequin transition-transform hover:scale-105"
+                  className="relative size-24 sm:size-26 rounded-full bg-card border-2 border-border/80 flex items-center justify-center shadow-2xl z-10 select-none cursor-pointer group/mannequin transition-transform hover:scale-105"
                   title={t('Klik untuk upload / ganti file dekorasi avatar')}
                 >
                   {/* Anticeil Logo Silhouette (mirroring Discord Clyde mannequin) */}
@@ -292,7 +300,7 @@ export function ShopAddProductModal({
                 {/* Nameplate Strip Container (identical to Discord nameplate mannequin) */}
                 <div
                   onClick={() => productFileInputRef.current?.click()}
-                  className="relative w-full max-w-[340px] h-14 sm:h-15 rounded-2xl bg-[#111214] border border-border/80 flex items-center px-3.5 gap-3 overflow-hidden shadow-2xl z-10 select-none cursor-pointer group/nameplate transition-transform hover:scale-[1.02]"
+                  className="relative w-full max-w-[340px] h-14 sm:h-15 rounded-2xl bg-card border border-border/80 flex items-center px-3.5 gap-3 overflow-hidden shadow-2xl z-10 select-none cursor-pointer group/nameplate transition-transform hover:scale-[1.02]"
                   title={t('Klik untuk upload / ganti file animasi nameplate')}
                 >
                   {/* Background Graphic / Animation of the Nameplate */}
@@ -374,21 +382,21 @@ export function ShopAddProductModal({
                 {/* Profile Card Mockup Container (Identical to Discord Profile Effect Mannequin) */}
                 <div
                   onClick={() => productFileInputRef.current?.click()}
-                  className="relative w-full max-w-[280px] sm:max-w-[300px] rounded-2xl bg-[#1e1f22] border border-border/80 overflow-hidden shadow-2xl z-10 select-none cursor-pointer group/profileeffect transition-transform hover:scale-[1.02]"
+                  className="relative w-full max-w-[280px] sm:max-w-[300px] rounded-2xl bg-card border border-border/80 overflow-hidden shadow-2xl z-10 select-none cursor-pointer group/profileeffect transition-transform hover:scale-[1.02]"
                   title={t('Klik untuk upload / ganti file efek profil')}
                 >
                   {/* Top Banner area */}
-                  <div className="h-16 bg-[#111214] border-b border-white/5 relative" />
+                  <div className="h-16 bg-popover border-b border-border/40 relative" />
 
                   {/* Body area */}
                   <div className="p-3 pt-0 relative">
                     {/* Left Avatar Overlapping Banner */}
-                    <div className="relative -mt-6 size-14 sm:size-15 rounded-full bg-[#2b2d31] border-[3px] border-[#1e1f22] flex items-center justify-center shrink-0 z-10 shadow-lg">
+                    <div className="relative -mt-6 size-14 sm:size-15 rounded-full bg-muted border-[3px] border-card flex items-center justify-center shrink-0 z-10 shadow-lg">
                       <div className="size-7 sm:size-8 text-muted-foreground/60 flex items-center justify-center pointer-events-none">
                         <AnticeilLogo className="size-full fill-current" />
                       </div>
                       {/* Status Dot */}
-                      <div className="absolute bottom-0 right-0 size-3.5 rounded-full bg-[#23a55a] border-2 border-[#1e1f22]" />
+                      <div className="absolute bottom-0 right-0 size-3.5 rounded-full bg-emerald-500 border-2 border-card" />
                     </div>
 
                     {/* Discord Placeholder Lines for Name & Bio */}

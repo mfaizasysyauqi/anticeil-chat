@@ -62,4 +62,12 @@ export const env = {
       (process.env.GITHUB_CALLBACK_URL || '').trim() ||
       `${(process.env.CHAT_FRONTEND_URL || process.env.AP_FRONTEND_URL || 'https://chat.anticeil.com').replace(/\/+$/, '')}/api/v1/connectors/github/callback`,
   },
+  ai: {
+    groqApiKey: () => (process.env.GROQ_API_KEY || process.env.AP_GROQ_API_KEY || '').trim(),
+    openaiApiKey: () => (process.env.OPENAI_API_KEY || process.env.AP_OPENAI_API_KEY || '').trim(),
+    anthropicApiKey: () => (process.env.ANTHROPIC_API_KEY || process.env.AP_ANTHROPIC_API_KEY || '').trim(),
+    openrouterApiKey: () => (process.env.AP_OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || '').trim(),
+    openrouterModel: () => (process.env.AP_OPENROUTER_FAST_MODEL || process.env.AP_OPENROUTER_SMART_MODEL || 'openrouter/free').trim(),
+    elevenLabsApiKey: () => (process.env.ELEVENLABS_API_KEY || process.env.AP_ELEVENLABS_API_KEY || '').trim(),
+  },
 };

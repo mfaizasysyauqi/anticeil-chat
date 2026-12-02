@@ -376,18 +376,13 @@ export function QuestsView({
         setQuests((prev) => prev.map((q) => (q.id === quest.id ? res.quest! : q)));
         toast.success(res.message);
       } else {
-        // Local optimistic fallback
-        setQuests((prev) =>
-          prev.map((q) => (q.id === quest.id ? { ...q, status: 'in_progress' } : q))
-        );
-        toast.success(t('Quest diterima! Selesaikan misi untuk mendapatkan Dew. 🎯'));
+        toast.error(res?.message || t('Gagal menerima quest'));
       }
-    } catch {
-      toast.error(t('Gagal menerima quest'));
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal menerima quest'));
     }
   };
 
-  // Progress or simulate activity action
   const handleProgressQuest = async (quest: QuestItem) => {
     try {
       const res = await questsApi.updateProgress(quest.id, 1);
@@ -395,22 +390,14 @@ export function QuestsView({
         setQuests((prev) => prev.map((q) => (q.id === quest.id ? res.quest! : q)));
         toast.success(res.message);
       } else {
-        // Local fallback
-        const newProg = Math.min(quest.target, quest.progress + 1);
-        const newStatus = newProg >= quest.target ? 'completed' : 'in_progress';
-        setQuests((prev) =>
-          prev.map((q) => (q.id === quest.id ? { ...q, progress: newProg, status: newStatus } : q))
-        );
-        if (newStatus === 'completed') {
-          toast.success(t('Quest selesai! Klik tombol Klaim Dew untuk mengambil hadiah Anda. 🎉'));
-        }
+        toast.error(res?.message || t('Gagal memperbarui progres quest'));
       }
 
       if (quest.appId && onLaunchActivity) {
         onLaunchActivity(quest.appId);
       }
-    } catch {
-      toast.error(t('Gagal memperbarui quest'));
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal memperbarui quest'));
     }
   };
 

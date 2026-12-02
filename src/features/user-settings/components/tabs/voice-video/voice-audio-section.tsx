@@ -149,7 +149,7 @@ export function VoiceAudioSection({
           </Button>
 
           {/* Visual equalizer bars meter */}
-          <div className="flex-1 flex items-center gap-[3px] h-7 px-3 py-1 bg-[#1e1f22] rounded-lg border border-border/60 overflow-hidden">
+          <div className="flex-1 flex items-center gap-[3px] h-7 px-3 py-1 bg-card rounded-lg border border-border/60 overflow-hidden">
             {Array.from({ length: 48 }).map((_, i) => {
               const barThreshold = (i / 48) * 100;
               const isLit = isMicTesting && micVolumeLevel >= barThreshold;
@@ -272,7 +272,7 @@ export function VoiceAudioSection({
         </div>
 
         {/* Horizontal Sensitivity Meter */}
-        <div className="relative w-full h-3 bg-[#1e1f22] rounded-full overflow-hidden border border-border/60">
+        <div className="relative w-full h-3 bg-card rounded-full overflow-hidden border border-border/60">
           <div
             className="h-full bg-linear-to-r from-emerald-500 via-teal-400 to-primary transition-all duration-75"
             style={{

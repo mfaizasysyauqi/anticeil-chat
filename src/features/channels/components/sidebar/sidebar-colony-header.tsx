@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { toast } from 'sonner';
 import { getColonyInitials } from '@/features/colonies/components/colony-icon';
+import { buildInviteUrl } from '@/features/colonies/api/colonies-api';
 import type { Colony } from '@/chat/chat-types';
 import type { ColonySettingsSection } from '@/features/colony-settings';
 
@@ -177,9 +178,12 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
             {/* Invite & Settings */}
             <DropdownMenuItem
               onClick={() => {
-                const code = activeColony?.inviteCode || activeColony?.id;
-                const url = `${window.location.origin}/messages?invite=${code}`;
-                navigator.clipboard.writeText(url);
+                const code = activeColony?.inviteCode;
+                if (!code) {
+                  toast.error(t('Kode undangan colony belum tersedia.'));
+                  return;
+                }
+                navigator.clipboard.writeText(buildInviteUrl(code));
                 toast.success(t('Link undangan berhasil disalin! 📋'));
               }}
               className="cursor-pointer"

@@ -3,6 +3,7 @@ import { Slot } from 'radix-ui';
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';
+import { LAYOUT_SIZES } from '@/core/constants/layout';
 
 const badgeVariants = cva(
   'inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-1.5 py-px text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3',
@@ -52,4 +53,39 @@ function Badge({
   );
 }
 
-export { Badge, badgeVariants };
+export interface CountBadgeProps {
+  count?: number | string | null;
+  size?: 'sm' | 'md';
+  placement?: 'inline' | 'corner';
+  className?: string;
+}
+
+/**
+ * Reusable theme-aware unread/notification count pill badge.
+ * Uses semantic destructive theme tokens and LAYOUT_SIZES constants.
+ */
+function CountBadge({
+  count,
+  size = 'md',
+  placement = 'inline',
+  className,
+}: CountBadgeProps) {
+  if (count === null || count === undefined || count === '' || count === 0) {
+    return null;
+  }
+  return (
+    <span
+      className={cn(
+        'rounded-full bg-destructive text-destructive-foreground font-black flex items-center justify-center shrink-0 leading-none pointer-events-none select-none shadow-xs',
+        size === 'sm' ? LAYOUT_SIZES.BADGE_COUNT_SM : LAYOUT_SIZES.BADGE_COUNT_MD,
+        placement === 'corner' &&
+          'absolute -bottom-1 -right-1 border-2 border-sidebar z-20 shadow-md tracking-tight',
+        className,
+      )}
+    >
+      {count}
+    </span>
+  );
+}
+
+export { Badge, badgeVariants, CountBadge };

@@ -85,6 +85,14 @@ export const coloniesInvitesAssetsApi = {
     return null;
   },
 
+  async updateServerEmoji(colonyId: string, emojiId: string, payload: { name: string }): Promise<{ name: string; code: string } | null> {
+    try {
+      return await api.put<{ name: string; code: string }>(`/v1/colony/colonies/${colonyId}/emojis/${emojiId}`, payload);
+    } catch {
+      return null;
+    }
+  },
+
   async deleteServerEmoji(colonyId: string, emojiId: string): Promise<void> {
     try { await api.delete(`/v1/colony/colonies/${colonyId}/emojis/${emojiId}`); } catch {}
   },
@@ -109,6 +117,14 @@ export const coloniesInvitesAssetsApi = {
       if (res?.id) return { id: res.id, name: res.name, url: res.url, server: colonyId, tags: res.tags || [] };
     } catch {}
     return null;
+  },
+
+  async updateServerSticker(colonyId: string, stickerId: string, payload: { name?: string; tags?: string[] }): Promise<{ name?: string; tags?: string[] } | null> {
+    try {
+      return await api.put<{ name?: string; tags?: string[] }>(`/v1/colony/colonies/${colonyId}/stickers/${stickerId}`, payload);
+    } catch {
+      return null;
+    }
   },
 
   async deleteServerSticker(colonyId: string, stickerId: string): Promise<void> {
@@ -151,6 +167,18 @@ export const coloniesInvitesAssetsApi = {
       }
     } catch {}
     return null;
+  },
+
+  async updateServerSound(
+    colonyId: string,
+    soundId: string,
+    payload: { name?: string; emoji?: string; volume?: number },
+  ): Promise<ColonySound | null> {
+    try {
+      return await api.put<ColonySound>(`/v1/colony/colonies/${colonyId}/sounds/${soundId}`, payload);
+    } catch {
+      return null;
+    }
   },
 
   async deleteServerSound(colonyId: string, soundId: string): Promise<void> {

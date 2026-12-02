@@ -1,19 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { Gift, CheckCircle, Package, Copy, ExternalLink, Share2, Check, Sparkles, X } from 'lucide-react';
+import { Gift, CheckCircle, Package, Copy, ExternalLink, Share2, Check, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { MediumDialog } from '@/components/ui/medium-dialog';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
-import { giftsApi, loadMidtransSnap, DEFAULT_MIDTRANS_CLIENT_KEY, type GiftItem } from '@/features/billing/api/gifts-api';
+import { giftsApi, type GiftItem } from '@/features/billing/api/gifts-api';
+import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
 
 const GIFT_OPTIONS = [
   {
     id: 'nectar_basic',
     name: 'Pollen Pass (1 Bulan)',
     price: 'Rp 29.000',
-    description: 'Batas upload 50MB, badge Pollen 🌼 di profil & member list.',
+    description: 'Upload file hingga 50MB, Media DM aman (+90 hari), 100 Kredit AI Atlas/hari, +150 Bonus Dew, & badge Pollen 🌼.',
     icon: '🌼',
     badge: 'Starter Gift',
   },
@@ -21,15 +22,23 @@ const GIFT_OPTIONS = [
     id: 'nectar_boost',
     name: 'Nectar VIP Pass (1 Bulan)',
     price: 'Rp 85.000',
-    description: 'Batas pesan 4.000 karakter, 500MB upload, 2x Colony Boost, badge VIP 🍯.',
+    description: 'Upload file 1GB, Streaming 4K, 2x Colony Boost, Media DM aman, 500 Kredit AI & Model Pro, +500 Dew.',
     icon: '🍯',
     badge: 'Paling Populer',
   },
   {
+    id: 'royal_enterprise',
+    name: 'Royal Enterprise (1 Bulan)',
+    price: 'Rp 499.000',
+    description: 'Upload tanpa batas, 10x Colony Boost, AI Atlas Unlimited, SSO Domain, +2.500 Dew, & badge Sovereign Crown 👑.',
+    icon: '👑',
+    badge: 'Enterprise',
+  },
+  {
     id: 'boost_1m',
-    name: '2x Colony Boost Pass (1 Bulan)',
+    name: '2x Colony Boost Pack (1 Bulan)',
     price: 'Rp 65.000',
-    description: 'Langsung berikan 2 slot boost colony untuk koloni favorit penerima.',
+    description: 'Berikan 2 slot Colony Boost instan untuk membuka Boost Level 1 di koloni favorit penerima.',
     icon: '💎',
     badge: 'Colony Boost',
   },
@@ -37,11 +46,11 @@ const GIFT_OPTIONS = [
     id: 'nectar_1y',
     name: 'Nectar VIP Pass (1 Tahun)',
     price: 'Rp 850.000',
-    description: '12 bulan akses penuh Nectar VIP + hemat 16% + badge eksklusif.',
-    icon: '👑',
-    badge: 'Best Value',
+    description: '12 bulan akses penuh Nectar VIP (hemat 16%), upload 1GB, 2x Colony Boost/bln, AI Pro, & +1.500 Bonus Dew.',
+    icon: '🚀',
+    badge: 'Hemat 16%',
   },
-];
+] as const;
 
 export function GiftInventorySubtab() {
   const { t } = useTranslation();
@@ -100,57 +109,32 @@ export function GiftInventorySubtab() {
   };
 
   const handleBuyGiftMidtrans = async (
-    type: 'nectar_basic' | 'nectar_boost' | 'boost_1m' | 'nectar_1y',
+    type: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise' | 'boost_1m' | 'nectar_1y',
   ) => {
     setPurchasingType(type);
     try {
-      const tokenRes = await giftsApi.createGiftToken(type);
-      if (!tokenRes.snapToken) {
-        toast.error(t('Gagal mendapatkan token transaksi Midtrans'));
-        return;
-      }
-
-      const clientKey = tokenRes.clientKey || DEFAULT_MIDTRANS_CLIENT_KEY;
-      await loadMidtransSnap(clientKey);
-
-      if (window.snap) {
-        window.snap.pay(tokenRes.snapToken, {
-          onSuccess: async () => {
-            toast.loading(t('Memverifikasi pembelian hadiah...'));
-            const verifyRes = await giftsApi.verifyGiftPayment(tokenRes.orderId);
-            toast.dismiss();
-            if (verifyRes.success) {
-              toast.success(
-                t(`Hadiah berhasil dibeli! Kode voucher Anda: ${verifyRes.code || 'Tersedia di inventaris'}`),
-                { duration: 8000 },
-              );
-              setIsPurchaseGiftOpen(false);
-              await loadData();
-            } else {
-              toast.info(t('Pembayaran diterima, hadiah sedang diproses.'));
-            }
-          },
-          onPending: async () => {
-            toast.info(t('Menunggu penyelesaian pembayaran Midtrans...'));
-            await giftsApi.verifyGiftPayment(tokenRes.orderId);
-            await loadData();
-          },
-          onError: (err) => {
-            toast.error(t('Pembayaran dibatalkan atau terjadi kesalahan'));
-            console.error('Midtrans error:', err);
-          },
-          onClose: async () => {
-            await giftsApi.verifyGiftPayment(tokenRes.orderId);
-            await loadData();
-          },
-        });
-      } else {
-        // Fallback demo generation
-        const gift = await giftsApi.purchaseGift(type);
-        toast.success(t(`Hadiah demo dibuat! Kode: ${gift.code}`));
-        setIsPurchaseGiftOpen(false);
-        await loadData();
-      }
+      await subscriptionsApi.runGatewayCheckout({
+        mayarPayload: { isGift: true, giftType: type },
+        createMidtransToken: () => giftsApi.createGiftToken(type),
+        verifyMidtransPayment: (orderId) => giftsApi.verifyGiftPayment(orderId),
+        mayarOpenMessage: t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk membuat voucher hadiah.'),
+        verifyLoadingMessage: t('Memverifikasi pembelian hadiah...'),
+        pendingMessage: t('Menunggu penyelesaian pembayaran...'),
+        errorMessage: t('Pembayaran dibatalkan atau terjadi kesalahan'),
+        redirectMessage: t('Selesaikan pembayaran di tab baru, lalu cek status di tab Tagihan.'),
+        onDone: () => {
+          setPurchasingType(null);
+          void loadData();
+        },
+        onVerified: async (verifyRes) => {
+          toast.success(
+            t(`Hadiah berhasil dibeli! Kode voucher Anda: ${verifyRes?.code || 'Tersedia di inventaris'}`),
+            { duration: 8000 },
+          );
+          setIsPurchaseGiftOpen(false);
+          await loadData();
+        },
+      });
     } catch (err: any) {
       toast.error(err?.message || t('Gagal memproses pembelian hadiah'));
     } finally {
@@ -280,7 +264,7 @@ export function GiftInventorySubtab() {
               className="font-bold text-xs h-9 px-4 rounded-xl flex items-center gap-2 cursor-pointer shadow-xs shrink-0"
             >
               <Gift className="w-4 h-4" />
-              <span>{t('Send a Gift (Midtrans)')}</span>
+              <span>{t('Send a Gift')}</span>
             </Button>
           </div>
         </div>
@@ -382,79 +366,71 @@ export function GiftInventorySubtab() {
         )}
       </div>
 
-      {/* Modal: Purchase Gift via Midtrans Snap */}
-      <Dialog open={isPurchaseGiftOpen} onOpenChange={setIsPurchaseGiftOpen}>
-        <DialogContent
-          size="md"
-          showCloseButton={false}
-          className="p-0 overflow-hidden bg-card border border-border rounded-2xl shadow-2xl z-[80]"
-          overlayClassName="z-[80]"
-        >
-          <div className="p-5 border-b border-border/60 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="size-8 rounded-lg bg-sidebar-primary/20 border border-sidebar-primary/40 flex items-center justify-center text-sidebar-primary shrink-0">
-                <Gift className="w-4 h-4" />
+      {/* Modal: Purchase Gift (Template MediumDialog) */}
+      <MediumDialog
+        open={isPurchaseGiftOpen}
+        onOpenChange={setIsPurchaseGiftOpen}
+        title={t('Beli Hadiah Langganan')}
+        description={t('Pilih paket hadiah untuk teman Anda. Kode voucher otomatis dibuat setelah pembayaran.')}
+        icon={
+          <div className="size-8 rounded-lg bg-sidebar-primary/15 border border-sidebar-primary/30 flex items-center justify-center text-sidebar-primary shrink-0">
+            <Gift className="w-4 h-4" />
+          </div>
+        }
+        size="md"
+        className="sm:max-w-xl z-[80]"
+        overlayClassName="z-[80]"
+        bodyClassName="space-y-3"
+        footer={
+          <div className="w-full flex items-center justify-between gap-3 text-[11px] text-muted-foreground">
+            <span>🔒 {t('Didukung oleh QRIS, E-Wallet & Transfer Bank')}</span>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setIsPurchaseGiftOpen(false)}
+              className="h-8 px-3.5 text-xs font-semibold cursor-pointer shrink-0"
+            >
+              {t('Tutup')}
+            </Button>
+          </div>
+        }
+      >
+        {GIFT_OPTIONS.map((opt) => (
+          <div
+            key={opt.id}
+            className="p-3.5 sm:p-4 rounded-xl border border-border/80 bg-background hover:border-sidebar-primary/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+          >
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="size-11 rounded-xl bg-sidebar-primary/15 border border-sidebar-primary/30 flex items-center justify-center text-xl shrink-0">
+                {opt.icon}
               </div>
-              <div className="min-w-0">
-                <DialogTitle className="text-sm font-bold text-foreground truncate">
-                  {t('Beli Hadiah Langganan (Midtrans)')}
-                </DialogTitle>
-                <p className="text-[11px] text-muted-foreground line-clamp-1">
-                  {t('Pilih paket hadiah untuk teman Anda. Kode voucher otomatis dibuat setelah pembayaran.')}
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs font-bold text-foreground">{t(opt.name)}</span>
+                  <span className="text-[10px] bg-sidebar-primary/20 text-sidebar-primary font-semibold px-2 py-0.5 rounded-md whitespace-nowrap shrink-0">
+                    {t(opt.badge)}
+                  </span>
+                </div>
+                <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
+                  {t(opt.description)}
                 </p>
+                <div className="text-xs font-bold text-sidebar-primary mt-1.5">{opt.price}</div>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setIsPurchaseGiftOpen(false)}
-              className="size-8 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer shrink-0"
-              title={t('Tutup')}
-              aria-label={t('Tutup')}
+
+            <Button
+              size="sm"
+              variant="teal"
+              onClick={() => handleBuyGiftMidtrans(opt.id)}
+              disabled={purchasingType !== null}
+              className="h-8 text-xs font-bold px-3.5 shrink-0 cursor-pointer self-end sm:self-center"
             >
-              <X className="w-4 h-4 stroke-[2.2]" />
-            </button>
+              {purchasingType === opt.id ? t('Memproses...') : t('Beli Sekarang')}
+            </Button>
           </div>
-
-          <div className="p-5 space-y-3 max-h-[60vh] overflow-y-auto custom-scrollbar">
-            {GIFT_OPTIONS.map((opt) => (
-              <div
-                key={opt.id}
-                className="p-4 rounded-xl border border-border/80 bg-background hover:border-sidebar-primary/60 transition-colors flex items-center justify-between gap-4"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="size-11 rounded-xl bg-sidebar-primary/15 border border-sidebar-primary/30 flex items-center justify-center text-xl shrink-0">
-                    {opt.icon}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-foreground">{opt.name}</span>
-                      <span className="text-[10px] bg-sidebar-primary/20 text-sidebar-primary font-semibold px-1.5 py-0.5 rounded">
-                        {opt.badge}
-                      </span>
-                    </div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5">{opt.description}</div>
-                    <div className="text-xs font-bold text-sidebar-primary mt-1">{opt.price}</div>
-                  </div>
-                </div>
-
-                <Button
-                  size="sm"
-                  variant="teal"
-                  onClick={() => handleBuyGiftMidtrans(opt.id as any)}
-                  disabled={purchasingType !== null}
-                  className="h-8 text-xs font-bold px-3 shrink-0 cursor-pointer"
-                >
-                  {purchasingType === opt.id ? t('Memproses...') : t('Beli Sekarang')}
-                </Button>
-              </div>
-            ))}
-          </div>
-
-          <div className="p-4 border-t border-border/60 bg-muted/20 flex items-center justify-between text-[11px] text-muted-foreground">
-            <span>🔒 Didukung oleh Midtrans Sandbox QRIS & Bank Transfer</span>
-          </div>
-        </DialogContent>
-      </Dialog>
+        ))}
+      </MediumDialog>
     </div>
   );
 }

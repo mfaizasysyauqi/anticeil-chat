@@ -49,3 +49,56 @@ export const DISPLAY_NAME_STYLE_OPTIONS = [
   { id: 'gradient', label: 'Teal Gradient' },
   { id: 'mono', label: 'Terminal Mono' },
 ];
+
+const FRAME_RING_MAP: Record<string, string> = {
+  teal_ring: 'ring-4 ring-sidebar-primary ring-offset-2 ring-offset-card',
+  gold_bee: 'ring-4 ring-amber-400 ring-offset-2 ring-offset-card',
+  cyber_matrix: 'ring-4 ring-cyan-400 ring-offset-2 ring-offset-card animate-pulse',
+  sakura_blossom: 'ring-4 ring-pink-400 ring-offset-2 ring-offset-card',
+  dark_void: 'ring-4 ring-violet-600 ring-offset-2 ring-offset-card',
+};
+
+const FRAME_CARD_BORDER_MAP: Record<string, string> = {
+  teal_ring: 'border-2 border-cyan-400/90 shadow-[0_0_24px_rgba(34,211,238,0.4)]',
+  gold_bee: 'border-2 border-amber-400/90 shadow-[0_0_24px_rgba(251,191,36,0.35)]',
+  cyber_matrix: 'border-2 border-emerald-400/90 shadow-[0_0_24px_rgba(52,211,153,0.35)]',
+  sakura_blossom: 'border-2 border-pink-400/90 shadow-[0_0_24px_rgba(244,114,182,0.35)]',
+  dark_void: 'border-2 border-violet-500/90 shadow-[0_0_24px_rgba(139,92,246,0.35)]',
+};
+
+export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
+  teal_sparkles: 'bg-gradient-to-b from-cyan-500/25 via-teal-500/15 to-indigo-900/35',
+  fireflies: 'bg-gradient-to-b from-amber-500/25 via-yellow-500/15 to-orange-950/35',
+  aurora_glow: 'bg-gradient-to-b from-purple-500/25 via-pink-500/20 to-emerald-900/35',
+};
+
+export function isCosmeticMediaUrl(val?: string | null): boolean {
+  if (!val || typeof val !== 'string') return false;
+  return (
+    val.startsWith('http://') ||
+    val.startsWith('https://') ||
+    val.startsWith('data:image') ||
+    val.startsWith('/')
+  );
+}
+
+export function resolveCosmeticMediaUrl(
+  slot: 'avatarDecoration' | 'nameplate' | 'profileEffect' | 'profileFrame',
+  id?: string | null,
+  customUrls?: Record<string, string> | null,
+): string | null {
+  if (isCosmeticMediaUrl(id)) return id!;
+  const mapped = customUrls?.[slot];
+  return isCosmeticMediaUrl(mapped) ? mapped! : null;
+}
+
+export function getProfileFrameClassName(
+  frameId?: string | null,
+  variant: 'ring' | 'border' = 'ring',
+): string {
+  if (!frameId || frameId === 'none') return '';
+  if (variant === 'border') {
+    return FRAME_CARD_BORDER_MAP[frameId] || 'border-2 border-primary/80 shadow-[0_0_20px_rgba(59,130,246,0.3)]';
+  }
+  return FRAME_RING_MAP[frameId] || '';
+}

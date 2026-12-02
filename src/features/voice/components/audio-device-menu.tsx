@@ -192,7 +192,7 @@ export function AudioDeviceMenu({
                   </div>
                   <div className={cn(
                     "size-4 rounded-full border flex items-center justify-center shrink-0 ml-2 transition-all",
-                    currentDeviceId === 'default' ? "border-[#5865F2] bg-[#5865F2]" : "border-muted-foreground/40"
+                    currentDeviceId === 'default' ? "border-primary bg-primary" : "border-muted-foreground/40"
                   )}>
                     {currentDeviceId === 'default' && <div className="size-1.5 rounded-full bg-white" />}
                   </div>
@@ -228,7 +228,7 @@ export function AudioDeviceMenu({
                       </div>
                       <div className={cn(
                         "size-4 rounded-full border flex items-center justify-center shrink-0 ml-2 transition-all",
-                        isSelected ? "border-[#5865F2] bg-[#5865F2]" : "border-muted-foreground/40"
+                        isSelected ? "border-primary bg-primary" : "border-muted-foreground/40"
                       )}>
                         {isSelected && <div className="size-1.5 rounded-full bg-white" />}
                       </div>
@@ -281,7 +281,7 @@ export function AudioDeviceMenu({
                         </span>
                         <div className={cn(
                           "size-4 rounded-full border flex items-center justify-center shrink-0 ml-2 transition-all",
-                          isSelected ? "border-[#5865F2] bg-[#5865F2]" : "border-muted-foreground/40"
+                          isSelected ? "border-primary bg-primary" : "border-muted-foreground/40"
                         )}>
                           {isSelected && <div className="size-1.5 rounded-full bg-white" />}
                         </div>
@@ -304,7 +304,7 @@ export function AudioDeviceMenu({
               max="100"
               value={currentVolume}
               onChange={(e) => updateSetting(isInput ? 'inputVolume' : 'outputVolume', Number(e.target.value))}
-              className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-[#5865F2]"
+              className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
             />
           </div>
 

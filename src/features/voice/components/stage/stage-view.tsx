@@ -178,6 +178,28 @@ export function StageView({
   const [stageTopic, setStageTopic] = useState<string>(initialTopic);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const [isHandRaised, setIsHandRaised] = useState(false);
+  const [stageNotifMode, setStageNotifMode] = useState<'all' | 'mentions' | 'muted'>(() => {
+    try {
+      const saved = localStorage.getItem('anticeil_stage_notif_mode');
+      return saved === 'all' || saved === 'muted' ? saved : 'mentions';
+    } catch {
+      return 'mentions';
+    }
+  });
+  const [showOwnCamera, setShowOwnCamera] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('anticeil_stage_show_own_camera') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+  const [showMessagePreviews, setShowMessagePreviews] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('anticeil_stage_msg_previews') !== 'false';
+    } catch {
+      return true;
+    }
+  });
   const [userRole, setUserRole] = useState<'moderator' | 'speaker' | 'audience'>(
     isColonyAdminOrOwner ? 'moderator' : 'audience',
   );
@@ -729,7 +751,7 @@ export function StageView({
                       )}
                     >
                       {/* Video Stream or Avatar */}
-                      {speaker.isCameraOn && speaker.stream ? (
+                      {speaker.isCameraOn && speaker.stream && (!speaker.isLocal || showOwnCamera) ? (
                         <div className="absolute inset-0 rounded-2xl overflow-hidden">
                           {speaker.isLocal ? (
                             <LocalVideoView stream={speaker.stream} />
@@ -1080,33 +1102,83 @@ export function StageView({
                   </DropdownMenuItem>
 
                   <DropdownMenuItem
-                    onClick={() => toast.info(t('Pengaturan notifikasi: Only @mentions'))}
+                    onClick={() => {
+                      const nextMode =
+                        stageNotifMode === 'mentions'
+                          ? 'all'
+                          : stageNotifMode === 'all'
+                          ? 'muted'
+                          : 'mentions';
+                      setStageNotifMode(nextMode);
+                      try {
+                        localStorage.setItem('anticeil_stage_notif_mode', nextMode);
+                      } catch {}
+                      toast.success(
+                        t(
+                          nextMode === 'all'
+                            ? 'Notifikasi Stage: Semua Pesan'
+                            : nextMode === 'muted'
+                            ? 'Notifikasi Stage: Dibisukan'
+                            : 'Notifikasi Stage: Hanya @mentions',
+                        ),
+                      );
+                    }}
                     className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium cursor-pointer text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
                   >
                     <span>{t('Notification Settings')}</span>
-                    <span className="text-[10px] text-muted-foreground">{t('Only @mentions')}</span>
+                    <span className="text-[10px] text-muted-foreground">
+                      {stageNotifMode === 'all'
+                        ? t('All messages')
+                        : stageNotifMode === 'muted'
+                        ? t('Muted')
+                        : t('Only @mentions')}
+                    </span>
                   </DropdownMenuItem>
 
                   <DropdownMenuItem
-                    onClick={() => toast.success(t('Pilihan kamera diperbarui'))}
+                    onClick={() => {
+                      const next = !showOwnCamera;
+                      setShowOwnCamera(next);
+                      try {
+                        localStorage.setItem('anticeil_stage_show_own_camera', String(next));
+                      } catch {}
+                      toast.success(
+                        next ? t('Pratinjau kamera Anda ditampilkan') : t('Pratinjau kamera Anda disembunyikan'),
+                      );
+                    }}
                     className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium cursor-pointer text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
                   >
                     <span>{t('Show My Own Camera')}</span>
-                    <Check className="w-3.5 h-3.5 text-primary" />
+                    {showOwnCamera && <Check className="w-3.5 h-3.5 text-primary" />}
                   </DropdownMenuItem>
 
                   <DropdownMenuItem
-                    onClick={() => toast.success(t('Pratinjau pesan diaktifkan'))}
+                    onClick={() => {
+                      const next = !showMessagePreviews;
+                      setShowMessagePreviews(next);
+                      try {
+                        localStorage.setItem('anticeil_stage_msg_previews', String(next));
+                      } catch {}
+                      toast.success(
+                        next ? t('Pratinjau pesan diaktifkan') : t('Pratinjau pesan dinonaktifkan'),
+                      );
+                    }}
                     className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium cursor-pointer text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
                   >
                     <span>{t('Show New Message Previews')}</span>
-                    <Check className="w-3.5 h-3.5 text-primary" />
+                    {showMessagePreviews && <Check className="w-3.5 h-3.5 text-primary" />}
                   </DropdownMenuItem>
 
                   <DropdownMenuSeparator className="bg-border my-1" />
 
                   <DropdownMenuItem
-                    onClick={() => toast.info(t('Membuka pengaturan audio & video'))}
+                    onClick={() => {
+                      if (typeof window !== 'undefined') {
+                        window.dispatchEvent(
+                          new CustomEvent('anticeil_open_user_settings', { detail: { section: 'voice' } }),
+                        );
+                      }
+                    }}
                     className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
                   >
                     <Settings className="w-3.5 h-3.5 text-muted-foreground" />

@@ -6,6 +6,8 @@ export * from './components/change-avatar-decoration-dialog';
 export * from './components/avatar-decoration-renderer';
 export * from './components/change-nameplate-dialog';
 export * from './components/nameplate-renderer';
+export * from './components/profile-cosmetic-overlay';
 export * from './components/display-name-text';
 export * from './data/avatar-decorations';
 export * from './data/nameplates';
+export * from './data/profile-constants';

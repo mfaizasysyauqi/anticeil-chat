@@ -6,24 +6,26 @@ import {
   Plus,
   Trash2,
   ExternalLink,
-  ShieldCheck,
-  CheckCircle2,
   AlertCircle,
   HelpCircle,
   Clock,
   UserCheck,
-  UserX,
   Users,
   Check,
   X,
-  FileText,
-  Sparkles,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import {
+  SettingsPageHeader,
+  SettingsBadge,
+  SettingsChoiceCard,
+  SettingsCard,
+  SettingsInput,
+  SettingsButton,
+  SettingsEmptyState,
+  SettingsFilterGroup,
+} from '@/components/ui/settings-ui';
 import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
-import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
-import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -260,20 +262,17 @@ export function AccessTab({
 
   return (
     <div className="space-y-8 w-full pb-16">
-      {/* Header */}
-      <div>
-        <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
-          <span>{t('Access & Membership')}</span>
-          <Badge variant="outline" className="text-[11px] border-primary/30 text-primary font-mono font-medium">
+      <SettingsPageHeader
+        title={t('Access & Membership')}
+        badge={
+          <SettingsBadge tone="primary" className="text-[11px] font-mono">
             Gatekeeper
-          </Badge>
-        </h2>
-        <p className="text-xs text-muted-foreground mt-1">
-          {t('Atur metode verifikasi masuk, permohonan keanggotaan, dan kepatuhan aturan colony.')}
-        </p>
-      </div>
+          </SettingsBadge>
+        }
+        description={t('Atur metode verifikasi masuk, permohonan keanggotaan, dan kepatuhan aturan colony.')}
+      />
 
-      {/* SECTION 1: How can people join your server? */}
+      {/* SECTION 1: How can people join your colony? */}
       <div className="space-y-3">
         <div>
           <h3 className="text-sm font-semibold text-foreground">
@@ -289,133 +288,81 @@ export function AccessTab({
 
         {/* 3 Option Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {/* 1. Invite Only */}
-          <div
-            onClick={() => setJoinMethod('invite_only')}
-            className={cn(
-              'p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between group',
-              joinMethod === 'invite_only'
-                ? 'bg-primary/10 border-primary shadow-xs ring-1 ring-primary/40'
-                : 'bg-card border-border/70 hover:border-border hover:bg-muted/40'
-            )}
-          >
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="w-8 h-8 rounded-lg bg-background/80 flex items-center justify-center text-foreground border border-border/60">
-                  <Lock className="w-4 h-4 text-primary" />
+          {(
+            [
+              {
+                id: 'invite_only',
+                icon: <Lock className="w-4 h-4 text-primary" />,
+                title: t('Invite Only'),
+                desc: t('People can join your colony directly with an invite'),
+                badge: 0,
+              },
+              {
+                id: 'apply',
+                icon: <Mail className="w-4 h-4 text-primary" />,
+                title: t('Apply to Join'),
+                desc: t('People must submit an application and be approved to join'),
+                badge: pendingCount,
+              },
+              {
+                id: 'discoverable',
+                icon: <Globe className="w-4 h-4 text-primary" />,
+                title: t('Discoverable'),
+                desc: t('Anyone can join your colony directly through Colony Discovery'),
+                badge: 0,
+              },
+            ] as const
+          ).map((opt) => {
+            const isSelected = joinMethod === opt.id;
+            return (
+              <SettingsChoiceCard
+                key={opt.id}
+                selected={isSelected}
+                onClick={() => setJoinMethod(opt.id)}
+                className="p-4 flex flex-col justify-between relative"
+              >
+                {opt.badge > 0 && (
+                  <SettingsBadge
+                    tone="primary"
+                    className="absolute -top-2 right-2 bg-background text-[10px] font-bold"
+                  >
+                    {opt.badge}
+                  </SettingsBadge>
+                )}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="w-8 h-8 rounded-lg border border-border bg-transparent flex items-center justify-center">
+                      {opt.icon}
+                    </div>
+                    <div
+                      className={cn(
+                        'w-4 h-4 rounded-full border flex items-center justify-center transition-colors bg-transparent',
+                        isSelected ? 'border-primary' : 'border-border',
+                      )}
+                    >
+                      {isSelected && (
+                        <div className="w-2 h-2 rounded-full bg-primary" />
+                      )}
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-foreground">
+                      {opt.title}
+                    </h4>
+                    <p className="text-[11px] text-muted-foreground leading-relaxed mt-1">
+                      {opt.desc}
+                    </p>
+                  </div>
                 </div>
-                <div
-                  className={cn(
-                    'w-4 h-4 rounded-full border flex items-center justify-center transition-colors',
-                    joinMethod === 'invite_only'
-                      ? 'border-primary bg-primary'
-                      : 'border-muted-foreground/40'
-                  )}
-                >
-                  {joinMethod === 'invite_only' && (
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary-foreground" />
-                  )}
-                </div>
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-foreground">
-                  {t('Invite Only')}
-                </h4>
-                <p className="text-[11px] text-muted-foreground leading-relaxed mt-1">
-                  {t('People can join your colony directly with an invite')}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* 2. Apply to Join */}
-          <div
-            onClick={() => setJoinMethod('apply')}
-            className={cn(
-              'p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between group relative',
-              joinMethod === 'apply'
-                ? 'bg-primary/10 border-primary shadow-xs ring-1 ring-primary/40'
-                : 'bg-card border-border/70 hover:border-border hover:bg-muted/40'
-            )}
-          >
-            {pendingCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold shadow-xs">
-                {pendingCount}
-              </span>
-            )}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="w-8 h-8 rounded-lg bg-background/80 flex items-center justify-center text-foreground border border-border/60">
-                  <Mail className="w-4 h-4 text-primary" />
-                </div>
-                <div
-                  className={cn(
-                    'w-4 h-4 rounded-full border flex items-center justify-center transition-colors',
-                    joinMethod === 'apply'
-                      ? 'border-primary bg-primary'
-                      : 'border-muted-foreground/40'
-                  )}
-                >
-                  {joinMethod === 'apply' && (
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary-foreground" />
-                  )}
-                </div>
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-foreground">
-                  {t('Apply to Join')}
-                </h4>
-                <p className="text-[11px] text-muted-foreground leading-relaxed mt-1">
-                  {t('People must submit an application and be approved to join')}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* 3. Discoverable */}
-          <div
-            onClick={() => setJoinMethod('discoverable')}
-            className={cn(
-              'p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between group',
-              joinMethod === 'discoverable'
-                ? 'bg-primary/10 border-primary shadow-xs ring-1 ring-primary/40'
-                : 'bg-card border-border/70 hover:border-border hover:bg-muted/40'
-            )}
-          >
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="w-8 h-8 rounded-lg bg-background/80 flex items-center justify-center text-foreground border border-border/60">
-                  <Globe className="w-4 h-4 text-teal-400" />
-                </div>
-                <div
-                  className={cn(
-                    'w-4 h-4 rounded-full border flex items-center justify-center transition-colors',
-                    joinMethod === 'discoverable'
-                      ? 'border-primary bg-primary'
-                      : 'border-muted-foreground/40'
-                  )}
-                >
-                  {joinMethod === 'discoverable' && (
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary-foreground" />
-                  )}
-                </div>
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-foreground">
-                  {t('Discoverable')}
-                </h4>
-                <p className="text-[11px] text-muted-foreground leading-relaxed mt-1">
-                  {t('Anyone can join your colony directly through Colony Discovery')}
-                </p>
-              </div>
-            </div>
-          </div>
+              </SettingsChoiceCard>
+            );
+          })}
         </div>
       </div>
 
       <div className="border-t border-border/60" />
 
-      {/* SECTION 2: Membership Screening Questions (Visible if joinMethod === 'apply') */}
+      {/* SECTION 2: Membership Screening Questions */}
       {joinMethod === 'apply' && (
         <div className="space-y-4 animate-in fade-in-50">
           <div className="flex items-center justify-between">
@@ -430,9 +377,9 @@ export function AccessTab({
             </div>
           </div>
 
-          <div className="p-4 rounded-xl border border-border/70 bg-card/60 space-y-3">
+          <SettingsCard padding="md" className="space-y-3">
             <div className="flex items-center gap-2">
-              <Input
+              <SettingsInput
                 value={newQuestionInput}
                 onChange={(e) => setNewQuestionInput(e.target.value)}
                 onKeyDown={(e) => {
@@ -442,30 +389,30 @@ export function AccessTab({
                   }
                 }}
                 placeholder={t('Contoh: Mengapa kamu tertarik bergabung dengan kami?')}
-                className="text-xs bg-background/80 border-border/70 h-9"
               />
-              <Button
-                type="button"
-                size="sm"
+              <SettingsButton
+                variant="primary"
+                size="default"
                 onClick={handleAddQuestion}
                 disabled={!newQuestionInput.trim()}
-                className="h-9 px-3 gap-1.5 text-xs font-semibold shrink-0 cursor-pointer"
+                className="shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t('Tambah')}</span>
-              </Button>
+              </SettingsButton>
             </div>
 
             <div className="space-y-2 pt-2">
               {screeningQuestions.length === 0 ? (
-                <div className="py-5 text-center text-xs text-muted-foreground border border-dashed border-border/70 rounded-lg">
-                  {t('Belum ada pertanyaan seleksi. Tambahkan pertanyaan di atas.')}
-                </div>
+                <SettingsEmptyState
+                  className="py-5"
+                  description={t('Belum ada pertanyaan seleksi. Tambahkan pertanyaan di atas.')}
+                />
               ) : (
                 screeningQuestions.map((q, idx) => (
                   <div
                     key={q.id || idx}
-                    className="flex items-center justify-between gap-3 p-2.5 rounded-lg border border-border/60 bg-background/80 hover:border-border transition-colors group"
+                    className="flex items-center justify-between gap-3 p-2.5 rounded-lg border border-border bg-transparent hover:border-foreground/45 transition-colors group"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span className="text-xs font-bold text-muted-foreground font-mono shrink-0">
@@ -480,40 +427,41 @@ export function AccessTab({
                         type="button"
                         onClick={() => handleToggleQuestionRequired(q.id)}
                         className={cn(
-                          'text-[10px] px-2 py-0.5 rounded border transition-colors cursor-pointer',
+                          'text-[10px] px-2 py-0.5 rounded border bg-transparent transition-colors cursor-pointer',
                           q.required
-                            ? 'bg-primary/10 border-primary/40 text-primary font-semibold'
-                            : 'bg-muted/40 border-border text-muted-foreground'
+                            ? 'border-primary/60 text-primary font-semibold'
+                            : 'border-border text-muted-foreground hover:text-foreground',
                         )}
                       >
                         {q.required ? t('Wajib') : t('Opsional')}
                       </button>
-                      <button
-                        type="button"
+                      <SettingsButton
+                        variant="ghost"
+                        size="icon-sm"
                         onClick={() => handleRemoveQuestion(q.id)}
-                        className="text-muted-foreground hover:text-red-400 p-1 rounded-md hover:bg-red-500/10 transition-colors cursor-pointer"
+                        className="hover:text-destructive hover:border-destructive/40"
                         title={t('Hapus pertanyaan')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      </SettingsButton>
                     </div>
                   </div>
                 ))
               )}
             </div>
-          </div>
+          </SettingsCard>
 
           {/* Membership Applications Section */}
           <div className="space-y-3 pt-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="space-y-0.5">
                 <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
                   <Users className="w-4 h-4 text-primary" />
                   <span>{t('Permohonan Masuk Menunggu Persetujuan')}</span>
                   {pendingCount > 0 && (
-                    <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary border-primary/30">
+                    <SettingsBadge tone="primary">
                       {pendingCount} Pending
-                    </Badge>
+                    </SettingsBadge>
                   )}
                 </h4>
                 <p className="text-xs text-muted-foreground">
@@ -521,55 +469,45 @@ export function AccessTab({
                 </p>
               </div>
 
-              {/* Status Filter */}
-              <div className="flex items-center gap-1 bg-background/80 p-1 rounded-lg border border-border/70 text-xs">
-                {(['all', 'pending', 'approved', 'rejected'] as const).map((filter) => (
-                  <button
-                    key={filter}
-                    type="button"
-                    onClick={() => setAppFilter(filter)}
-                    className={cn(
-                      'px-2 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer capitalize',
-                      appFilter === filter
-                        ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
-                        : 'text-muted-foreground hover:text-foreground'
-                    )}
-                  >
-                    {filter === 'all' ? t('Semua') : filter}
-                  </button>
-                ))}
-              </div>
+              <SettingsFilterGroup
+                value={appFilter}
+                onChange={(val) => setAppFilter(val)}
+                options={[
+                  { value: 'all', label: t('Semua') },
+                  { value: 'pending', label: 'pending' },
+                  { value: 'approved', label: 'approved' },
+                  { value: 'rejected', label: 'rejected' },
+                ]}
+              />
             </div>
 
-            {/* List of Applications */}
             <div className="space-y-2.5">
               {isLoadingApps ? (
                 <div className="py-8 text-center text-xs text-muted-foreground">
                   {t('Memuat daftar permohonan...')}
                 </div>
               ) : filteredApplications.length === 0 ? (
-                <div className="py-8 text-center border border-dashed border-border/70 rounded-xl space-y-1">
-                  <UserCheck className="w-6 h-6 text-muted-foreground/60 mx-auto" />
-                  <p className="text-xs font-semibold text-foreground">
-                    {t('Tidak ada permohonan keanggotaan')}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground">
-                    {appFilter === 'pending'
+                <SettingsEmptyState
+                  icon={<UserCheck className="w-5 h-5" />}
+                  title={t('Tidak ada permohonan keanggotaan')}
+                  description={
+                    appFilter === 'pending'
                       ? t('Semua permohonan telah ditindaklanjuti.')
-                      : t('Belum ada pengguna yang mengajukan permohonan.')}
-                  </p>
-                </div>
+                      : t('Belum ada pengguna yang mengajukan permohonan.')
+                  }
+                />
               ) : (
                 filteredApplications.map((app) => (
-                  <div
+                  <SettingsCard
                     key={app.id}
-                    className="p-3.5 rounded-xl border border-border/70 bg-card/70 hover:border-border transition-colors space-y-3"
+                    padding="md"
+                    className="space-y-3 hover:border-foreground/45"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <Avatar className="w-8 h-8 border border-border shrink-0">
                           <AvatarImage src={app.userAvatar || undefined} />
-                          <AvatarFallback className="text-[11px] font-bold bg-primary/20 text-primary">
+                          <AvatarFallback className="text-[11px] font-bold bg-transparent border border-primary/50 text-primary">
                             {app.userName.substring(0, 2).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
@@ -593,49 +531,46 @@ export function AccessTab({
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
-                        <Badge
-                          variant="outline"
-                          className={cn(
-                            'text-[10px] capitalize font-medium',
-                            app.status === 'pending' && 'bg-primary/10 text-primary border-primary/30',
-                            app.status === 'approved' && 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
-                            app.status === 'rejected' && 'bg-red-500/10 text-red-400 border-red-500/30'
-                          )}
+                        <SettingsBadge
+                          tone={
+                            app.status === 'pending'
+                              ? 'primary'
+                              : app.status === 'approved'
+                                ? 'success'
+                                : 'destructive'
+                          }
+                          className="capitalize"
                         >
                           {app.status}
-                        </Badge>
+                        </SettingsBadge>
 
                         {app.status === 'pending' && (
                           <div className="flex items-center gap-1.5 ml-1">
-                            <Button
-                              type="button"
-                              size="sm"
+                            <SettingsButton
+                              size="xs"
+                              variant="primary"
                               onClick={() => handleApproveApplication(app.id)}
                               disabled={processingAppId === app.id}
-                              className="h-7 px-2.5 text-[11px] bg-primary hover:bg-primary/90 text-primary-foreground font-semibold gap-1 cursor-pointer"
                             >
                               <Check className="w-3 h-3" />
                               <span>{t('Setujui')}</span>
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
+                            </SettingsButton>
+                            <SettingsButton
+                              size="xs"
+                              variant="destructive"
                               onClick={() => handleRejectApplication(app.id)}
                               disabled={processingAppId === app.id}
-                              className="h-7 px-2 text-[11px] text-red-400 hover:text-red-300 hover:bg-red-500/10 border-red-500/30 gap-1 cursor-pointer"
                             >
                               <X className="w-3 h-3" />
                               <span>{t('Tolak')}</span>
-                            </Button>
+                            </SettingsButton>
                           </div>
                         )}
                       </div>
                     </div>
 
-                    {/* Answers Display */}
                     {app.answers && Object.keys(app.answers).length > 0 && (
-                      <div className="p-2.5 rounded-lg bg-background/80 border border-border/50 space-y-1.5 text-xs">
+                      <div className="p-2.5 rounded-lg bg-transparent border border-border/60 space-y-1.5 text-xs">
                         <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">
                           {t('Jawaban Seleksi:')}
                         </span>
@@ -644,14 +579,14 @@ export function AccessTab({
                             <p className="text-[11px] text-muted-foreground font-medium">
                               {key}:
                             </p>
-                            <p className="text-xs text-foreground pl-2 border-l border-primary/40 leading-relaxed">
+                            <p className="text-xs text-foreground pl-2 border-l border-primary/50 leading-relaxed">
                               {val}
                             </p>
                           </div>
                         ))}
                       </div>
                     )}
-                  </div>
+                  </SettingsCard>
                 ))
               )}
             </div>
@@ -661,7 +596,7 @@ export function AccessTab({
         </div>
       )}
 
-      {/* SECTION 3: Age-Restricted Server */}
+      {/* SECTION 3: Age-Restricted Colony */}
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-1 pr-4">
           <h3 className="text-sm font-semibold text-foreground">
@@ -683,7 +618,7 @@ export function AccessTab({
 
       <div className="border-t border-border/60" />
 
-      {/* SECTION 4: Server Rules */}
+      {/* SECTION 4: Colony Rules */}
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-1 pr-4">
@@ -702,10 +637,9 @@ export function AccessTab({
         </div>
 
         {rulesEnabled && (
-          <div className="space-y-4 p-4 rounded-xl border border-border/70 bg-card/60 animate-in fade-in-50">
-            {/* Input rule */}
+          <SettingsCard padding="md" className="space-y-4 animate-in fade-in-50">
             <div className="flex items-center gap-2">
-              <Input
+              <SettingsInput
                 value={newRuleInput}
                 onChange={(e) => setNewRuleInput(e.target.value)}
                 onKeyDown={(e) => {
@@ -715,21 +649,19 @@ export function AccessTab({
                   }
                 }}
                 placeholder={t('Enter a rule...')}
-                className="text-xs bg-background/80 border-border/70 h-9"
               />
-              <Button
-                type="button"
-                size="sm"
+              <SettingsButton
+                variant="primary"
+                size="default"
                 onClick={() => handleAddRule()}
                 disabled={!newRuleInput.trim()}
-                className="h-9 px-3 gap-1.5 text-xs font-semibold shrink-0 cursor-pointer"
+                className="shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t('Add a rule')}</span>
-              </Button>
+              </SettingsButton>
             </div>
 
-            {/* Quick example chips */}
             <div className="space-y-1.5">
               <span className="text-[11px] font-semibold text-muted-foreground">
                 {t('Example rules:')}
@@ -740,7 +672,7 @@ export function AccessTab({
                     key={example}
                     type="button"
                     onClick={() => handleAddRule(example)}
-                    className="text-[11px] px-2.5 py-1 rounded-md border border-border/60 bg-muted/30 hover:bg-muted/70 text-foreground transition-colors cursor-pointer"
+                    className="text-[11px] px-2.5 py-1 rounded-md border border-border bg-transparent hover:border-foreground/45 text-foreground transition-colors cursor-pointer"
                   >
                     + {example}
                   </button>
@@ -748,17 +680,17 @@ export function AccessTab({
               </div>
             </div>
 
-            {/* List of rules */}
             <div className="space-y-2 pt-2">
               {rules.length === 0 ? (
-                <div className="py-6 text-center text-xs text-muted-foreground border border-dashed border-border/70 rounded-lg">
-                  {t('Belum ada aturan yang ditambahkan. Tambahkan aturan pertama di atas.')}
-                </div>
+                <SettingsEmptyState
+                  className="py-6"
+                  description={t('Belum ada aturan yang ditambahkan. Tambahkan aturan pertama di atas.')}
+                />
               ) : (
                 rules.map((rule, idx) => (
                   <div
                     key={idx}
-                    className="flex items-start justify-between gap-3 p-2.5 rounded-lg border border-border/60 bg-background/80 hover:border-border transition-colors group"
+                    className="flex items-start justify-between gap-3 p-2.5 rounded-lg border border-border bg-transparent hover:border-foreground/45 transition-colors group"
                   >
                     <div className="flex items-start gap-2.5 min-w-0">
                       <span className="text-xs font-bold text-muted-foreground font-mono mt-0.5 shrink-0">
@@ -768,23 +700,23 @@ export function AccessTab({
                         {rule}
                       </span>
                     </div>
-                    <button
-                      type="button"
+                    <SettingsButton
+                      variant="ghost"
+                      size="icon-sm"
                       onClick={() => handleRemoveRule(idx)}
-                      className="text-muted-foreground hover:text-red-400 p-1 rounded-md hover:bg-red-500/10 transition-colors cursor-pointer shrink-0"
+                      className="hover:text-destructive hover:border-destructive/40 shrink-0"
                       title={t('Hapus aturan')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    </SettingsButton>
                   </div>
                 ))
               )}
             </div>
-          </div>
+          </SettingsCard>
         )}
       </div>
 
-      {/* Save bar when dirty */}
       <FloatingSaveBar
         open={isDirty}
         message={t('Careful — you have unsaved changes!')}

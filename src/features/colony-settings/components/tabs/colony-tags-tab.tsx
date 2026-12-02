@@ -1,20 +1,24 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
 import {
-  Shield,
   ChevronDown,
   ChevronUp,
   Info,
   Pipette,
   Gem,
-  CheckCircle2,
   Tag,
   Plus,
   X,
-  Sparkles,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import {
+  SettingsPageHeader,
+  SettingsBadge,
+  SettingsBanner,
+  SettingsButton,
+  SettingsField,
+  SettingsInput,
+  SettingsCard,
+} from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
 import type { Colony } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
@@ -52,7 +56,7 @@ export function ColonyTagsTab({
 
   // Initial tag state from activeColony
   const initialTag = activeColony.serverTag;
-  const [tagName, setTagName] = useState<string>(initialTag?.name || 'WUMP');
+  const [tagName, setTagName] = useState<string>(initialTag?.name || 'ATLA');
   const [selectedBadgeId, setSelectedBadgeId] = useState<string>(
     initialTag?.badge || 'sword',
   );
@@ -119,7 +123,7 @@ export function ColonyTagsTab({
     setIsSaving(true);
     try {
       const tagPayload = {
-        name: tagName.trim() || 'WUMP',
+        name: tagName.trim() || 'ATLA',
         badge: selectedBadgeId,
         color: selectedColor,
       };
@@ -151,69 +155,59 @@ export function ColonyTagsTab({
       <div className="w-full flex flex-col lg:flex-row gap-8 items-start justify-between">
         {/* LEFT COLUMN: CONTROLS */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
-          {/* Header */}
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl font-bold text-foreground">
-                {t('Colony Tag & Badges')}
-              </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
+          <SettingsPageHeader
+            title={t('Colony Tag & Badges')}
+            badge={
+              <SettingsBadge tone="primary" className="uppercase tracking-wider">
                 Identity
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              {t(
-                'Buat tag dan lencana unik yang dapat disematkan di samping nama anggota komunitas Anda dalam obrolan chat!'
-              )}
-            </p>
-          </div>
+              </SettingsBadge>
+            }
+            description={t(
+              'Buat tag dan lencana unik yang dapat disematkan di samping nama anggota komunitas Anda dalam obrolan chat!'
+            )}
+          />
 
-          {/* Info Notice */}
-          <div className="flex items-start gap-3 p-3.5 rounded-xl bg-primary/5 border border-primary/20 text-xs text-primary/90">
-            <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-            <div>
-              <span>
-                {t(
-                  'Tag dan lencana colony akan terlihat di samping profil anggota ketika mereka mengirim pesan di colony ini.'
-                )}{' '}
-              </span>
-              <button
-                type="button"
-                onClick={() => onNavigateSection?.('profile')}
-                className="text-primary hover:underline font-semibold cursor-pointer ml-1"
-              >
-                {t('Edit Profil Colony')}
-              </button>
-            </div>
-          </div>
+          <SettingsBanner tone="info" icon={<Info className="w-4 h-4" />}>
+            <span>
+              {t(
+                'Tag dan lencana colony akan terlihat di samping profil anggota ketika mereka mengirim pesan di colony ini.'
+              )}{' '}
+            </span>
+            <button
+              type="button"
+              onClick={() => onNavigateSection?.('profile')}
+              className="text-primary hover:underline font-semibold cursor-pointer ml-1"
+            >
+              {t('Edit Profil Colony')}
+            </button>
+          </SettingsBanner>
 
           {/* Unlock with Boosting Pill Button */}
           <div>
-            <button
-              type="button"
+            <SettingsButton
+              variant="primary"
+              size="default"
               onClick={() => {
                 onNavigateSection?.('boost');
                 toast.info(t('Colony Tag memerlukan Colony Boost Level 2.'));
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 text-slate-950 text-xs font-bold shadow-lg shadow-teal-500/20 hover:opacity-95 transition-opacity cursor-pointer border border-white/20"
+              className="rounded-full px-5"
             >
-              <Gem className="w-4 h-4 text-slate-950" />
+              <Gem className="w-4 h-4" />
               <span>{t('Unlocked via Colony Boost Level 2')}</span>
-            </button>
+            </SettingsButton>
           </div>
 
           {/* Choose Name Section */}
-          <div className="space-y-2">
-            <div className="flex items-baseline justify-between">
-              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {t('Nama Colony Tag')}
-              </label>
+          <SettingsField
+            label={t('Nama Colony Tag')}
+            action={
               <span className="text-[11px] text-muted-foreground">
                 {t('Maksimal 4 karakter huruf & angka.')}
               </span>
-            </div>
-
-            <div className="relative flex items-center bg-card border border-border/80 rounded-xl px-3.5 h-12 focus-within:border-primary transition-colors">
+            }
+          >
+            <div className="relative flex items-center bg-transparent border border-border rounded-lg px-3.5 h-11 focus-within:border-primary transition-colors">
               <div className="mr-3 flex items-center justify-center shrink-0">
                 {activeBadge.icon(selectedColor, 'w-5 h-5')}
               </div>
@@ -228,35 +222,23 @@ export function ColonyTagsTab({
                     .toUpperCase();
                   setTagName(cleaned);
                 }}
-                placeholder="WUMP"
+                placeholder="ATLA"
                 className="bg-transparent text-sm font-bold tracking-wider text-foreground placeholder:text-muted-foreground/40 focus:outline-none w-full uppercase"
               />
             </div>
-          </div>
+          </SettingsField>
 
-          {/* Notice Box */}
-          <div className="flex items-start gap-3 p-3.5 rounded-xl bg-card border border-border/60 text-xs text-muted-foreground leading-relaxed">
-            <Info className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
-            <div>
-              <span>
-                {t(
-                  'Mengubah Colony Tag akan secara otomatis memperbarui lencana pada semua anggota komunitas.'
-                )}
-              </span>
-            </div>
-          </div>
+          <SettingsBanner icon={<Info className="w-4 h-4 text-muted-foreground" />}>
+            {t(
+              'Mengubah Colony Tag akan secara otomatis memperbarui lencana pada semua anggota komunitas.'
+            )}
+          </SettingsBanner>
 
           {/* Choose Badge Section */}
-          <div className="space-y-3">
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
-                {t('Pilih Ikon Lencana (Badge)')}
-              </label>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {t('Pilih simbol visual yang mewakili identitas komunitas Anda.')}
-              </p>
-            </div>
-
+          <SettingsField
+            label={t('Pilih Ikon Lencana (Badge)')}
+            hint={t('Pilih simbol visual yang mewakili identitas komunitas Anda.')}
+          >
             <div className="grid grid-cols-5 gap-2.5">
               {visibleBadges.map((badge) => {
                 const isSelected = selectedBadgeId === badge.id;
@@ -266,16 +248,16 @@ export function ColonyTagsTab({
                     type="button"
                     onClick={() => setSelectedBadgeId(badge.id)}
                     className={cn(
-                      'h-14 rounded-xl flex items-center justify-center border transition-all cursor-pointer bg-card',
+                      'h-14 rounded-xl flex items-center justify-center border bg-transparent transition-all cursor-pointer',
                       isSelected
-                        ? 'border-primary ring-2 ring-primary/40 bg-primary/10 scale-105 shadow-md'
-                        : 'border-border/60 hover:border-border hover:bg-muted/70',
+                        ? 'border-primary ring-1 ring-primary/50 scale-105'
+                        : 'border-border hover:border-foreground/45',
                     )}
                     title={badge.name}
                   >
                     {badge.icon(
                       isSelected ? selectedColor : '#94a3b8',
-                      'w-6 h-6 transition-transform group-hover:scale-110',
+                      'w-6 h-6 transition-transform',
                     )}
                   </button>
                 );
@@ -285,7 +267,7 @@ export function ColonyTagsTab({
             <button
               type="button"
               onClick={() => setShowAllBadges((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 font-semibold pt-1 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-semibold pt-1 transition-colors cursor-pointer"
             >
               <span>{showAllBadges ? t('Tampilkan lebih sedikit') : t('Tampilkan semua lencana')}</span>
               {showAllBadges ? (
@@ -294,14 +276,10 @@ export function ColonyTagsTab({
                 <ChevronDown className="w-4 h-4" />
               )}
             </button>
-          </div>
+          </SettingsField>
 
           {/* Choose Color Section */}
-          <div className="space-y-3 pt-2">
-            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
-              {t('Pilih Warna Lencana & Tag')}
-            </label>
-
+          <SettingsField label={t('Pilih Warna Lencana & Tag')}>
             <div className="grid grid-cols-5 gap-2.5">
               {colorOptions.map((c) => {
                 const isSelected =
@@ -312,10 +290,10 @@ export function ColonyTagsTab({
                     type="button"
                     onClick={() => setSelectedColor(c.hex)}
                     className={cn(
-                      'h-12 rounded-xl flex items-center justify-center border transition-all cursor-pointer bg-card',
+                      'h-12 rounded-xl flex items-center justify-center border bg-transparent transition-all cursor-pointer',
                       isSelected
-                        ? 'border-white ring-2 ring-primary bg-primary/10 scale-105'
-                        : 'border-border/60 hover:border-border hover:bg-muted/70',
+                        ? 'border-primary ring-1 ring-primary/50 scale-105'
+                        : 'border-border hover:border-foreground/45',
                     )}
                     title={c.name}
                   >
@@ -329,100 +307,99 @@ export function ColonyTagsTab({
                 type="button"
                 onClick={() => colorPickerInputRef.current?.click()}
                 className={cn(
-                  'h-12 rounded-xl flex items-center justify-center border transition-all cursor-pointer bg-card',
+                  'h-12 rounded-xl flex items-center justify-center border bg-transparent transition-all cursor-pointer',
                   !colorOptions.some(
                     (c) => c.hex.toLowerCase() === selectedColor.toLowerCase(),
                   )
-                    ? 'border-white ring-2 ring-primary bg-primary/10'
-                    : 'border-border/60 hover:border-border hover:bg-muted/70',
+                    ? 'border-primary ring-1 ring-primary/50 scale-105'
+                    : 'border-border hover:border-foreground/45',
                 )}
                 title={t('Pilih Warna Kustom')}
               >
                 <Pipette className="w-4 h-4 text-muted-foreground hover:text-foreground" />
               </button>
             </div>
-          </div>
+          </SettingsField>
 
-          {/* Colony Category Tags (Discovery / Filter) */}
-          <div className="space-y-3 pt-2">
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
-                {t('Tag Kategori Colony')}
-              </label>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {t('Tag ini membantu pengguna menemukan colony Anda di menu Eksplorasi Komunitas.')}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <Tag className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-                <Input
-                  value={newTagInput}
-                  onChange={(e) => setNewTagInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      handleAddTag();
-                    }
-                  }}
-                  placeholder="contoh: gaming, ai, dev, musik..."
-                  className="pl-8 text-xs bg-card border-border/80 h-9 focus-visible:ring-primary/40"
-                />
-              </div>
-              <Button
-                type="button"
-                onClick={handleAddTag}
-                className="h-9 px-3 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
-              >
-                <Plus className="w-3.5 h-3.5 mr-1" />
-                {t('Tambah Tag')}
-              </Button>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {currentTags.map((tVal) => (
-                <span
-                  key={tVal}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20 text-xs font-semibold text-primary"
+          {/* Colony Category Tags */}
+          <SettingsField
+            label={t('Tag Kategori Colony')}
+            hint={t('Tag ini membantu pengguna menemukan colony Anda di menu Eksplorasi Komunitas.')}
+          >
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Tag className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <SettingsInput
+                    value={newTagInput}
+                    onChange={(e) => setNewTagInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddTag();
+                      }
+                    }}
+                    placeholder="contoh: gaming, ai, dev, musik..."
+                    className="pl-8"
+                  />
+                </div>
+                <SettingsButton
+                  variant="primary"
+                  size="default"
+                  onClick={handleAddTag}
                 >
-                  <span>#{tVal}</span>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveTag(tVal)}
-                    className="text-primary/70 hover:text-primary transition-colors cursor-pointer"
+                  <Plus className="w-3.5 h-3.5" />
+                  {t('Tambah Tag')}
+                </SettingsButton>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {currentTags.map((tVal) => (
+                  <SettingsBadge
+                    key={tVal}
+                    tone="primary"
+                    className="rounded-lg px-2.5 py-1 text-xs gap-1.5"
                   >
-                    <X className="w-3 h-3" />
-                  </button>
-                </span>
-              ))}
+                    <span>#{tVal}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveTag(tVal)}
+                      className="text-primary/70 hover:text-primary transition-colors cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </SettingsBadge>
+                ))}
+              </div>
             </div>
-          </div>
+          </SettingsField>
 
           {/* Action Buttons */}
           <div className="pt-4 flex items-center gap-3">
-            <Button
-              className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs px-5 h-9 rounded-lg font-semibold cursor-pointer shadow-xs"
+            <SettingsButton
+              variant="primary"
+              size="default"
               onClick={handleSave}
               disabled={isSaving}
+              className="px-5"
             >
               {isSaving ? t('Menyimpan...') : t('Simpan Perubahan')}
-            </Button>
+            </SettingsButton>
             {onClose && (
-              <Button
+              <SettingsButton
                 variant="outline"
+                size="default"
                 onClick={onClose}
-                className="text-xs h-9 px-4 rounded-lg cursor-pointer"
               >
                 {t('Batal')}
-              </Button>
+              </SettingsButton>
             )}
           </div>
         </div>
 
         {/* RIGHT COLUMN: LIVE CHAT PREVIEW */}
         <div className="w-full sm:w-80 shrink-0 sticky top-2">
-          <div className="rounded-2xl border border-border/80 bg-card shadow-2xl p-4 overflow-hidden">
+          <SettingsCard padding="md" className="rounded-2xl overflow-hidden">
             <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-3 px-1">
               {t('Pratinjau Obrolan Live')}
             </div>
@@ -430,12 +407,12 @@ export function ColonyTagsTab({
             <div className="space-y-4">
               {/* Message 1: Roka */}
               <div className="flex items-start gap-3">
-                <div className="size-9 rounded-full bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-xs font-bold text-rose-300 shrink-0">
+                <div className="size-9 rounded-full border border-destructive/50 bg-transparent flex items-center justify-center text-xs font-bold text-destructive shrink-0">
                   🐱
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-xs font-bold text-rose-300">Roka</span>
+                    <span className="text-xs font-bold text-destructive">Roka</span>
                     <span className="text-[10px] text-muted-foreground">14:20</span>
                   </div>
                   <div className="text-xs text-muted-foreground mt-0.5">
@@ -446,12 +423,12 @@ export function ColonyTagsTab({
 
               {/* Message 2: hongo */}
               <div className="flex items-start gap-3">
-                <div className="size-9 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-xs font-bold text-emerald-300 shrink-0">
+                <div className="size-9 rounded-full border border-success/50 bg-transparent flex items-center justify-center text-xs font-bold text-success shrink-0">
                   🐸
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-xs font-bold text-emerald-300">hongo</span>
+                    <span className="text-xs font-bold text-success">hongo</span>
                     <span className="text-[10px] text-muted-foreground">14:21</span>
                   </div>
                   <div className="text-xs text-muted-foreground mt-0.5">
@@ -461,9 +438,9 @@ export function ColonyTagsTab({
               </div>
 
               {/* Message 3: Lily (WITH SERVER TAG) */}
-              <div className="flex items-start gap-3 p-2 -mx-1.5 rounded-xl bg-primary/5 border border-primary/10">
+              <div className="flex items-start gap-3 p-2 -mx-1.5 rounded-xl border border-primary/40 bg-transparent">
                 <div className="relative shrink-0">
-                  <div className="size-9 rounded-full bg-primary/20 border-2 border-primary flex items-center justify-center text-xs font-bold text-primary shadow-md">
+                  <div className="size-9 rounded-full border-2 border-primary bg-transparent flex items-center justify-center text-xs font-bold text-primary">
                     🐰
                   </div>
                 </div>
@@ -472,7 +449,7 @@ export function ColonyTagsTab({
                     <span className="text-xs font-extrabold text-primary">Lily</span>
 
                     {/* LIVE SERVER TAG BADGE */}
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[5px] bg-background border border-border text-[10px] font-bold shadow-xs">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[5px] bg-transparent border border-border text-[10px] font-bold">
                       {activeBadge.icon(selectedColor, 'w-3.5 h-3.5')}
                       <span
                         className="tracking-wider uppercase font-black"
@@ -492,12 +469,12 @@ export function ColonyTagsTab({
 
               {/* Message 4: sharon */}
               <div className="flex items-start gap-3">
-                <div className="size-9 rounded-full bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-xs font-bold text-cyan-300 shrink-0">
+                <div className="size-9 rounded-full border border-border bg-transparent flex items-center justify-center text-xs font-bold text-foreground shrink-0">
                   🦊
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-xs font-bold text-cyan-300">sharon</span>
+                    <span className="text-xs font-bold text-foreground">sharon</span>
                     <span className="text-[10px] text-muted-foreground">14:22</span>
                   </div>
                   <div className="text-xs text-muted-foreground mt-0.5">
@@ -506,7 +483,7 @@ export function ColonyTagsTab({
                 </div>
               </div>
             </div>
-          </div>
+          </SettingsCard>
         </div>
       </div>
     </div>

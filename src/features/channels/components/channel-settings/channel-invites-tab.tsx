@@ -2,13 +2,30 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   Copy,
   Check,
-  Search,
   X,
   AlertTriangle,
-  Link as LinkIcon,
-  Plus,
+  Pause,
+  Play,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import {
+  SettingsPageHeader,
+  SettingsButton,
+  SettingsBanner,
+  SettingsTableContainer,
+  SettingsTable,
+  SettingsTableHeader,
+  SettingsTableBody,
+  SettingsTableRow,
+  SettingsTableHead,
+  SettingsTableCell,
+  SettingsTableEmpty,
+  SettingsInput,
+  SettingsSearchInput,
+  SettingsField,
+  SettingsSelectTrigger,
+  SettingsSelectContent,
+  SettingsCard,
+} from '@/components/ui/settings-ui';
 import {
   Dialog,
   DialogContent,
@@ -19,17 +36,14 @@ import {
 } from '@/components/ui/dialog';
 import {
   Select,
-  SelectContent,
   SelectItem,
-  SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
-import { api } from '@/lib/api';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { colonyApi } from '@/chat/chat-api';
+import { buildInviteUrl } from '@/features/colonies/api/colonies-api';
 import { useTranslation } from '@/core/i18n';
 import type { Colony, ColonyChannel, ColonyInvite, ColonyMember } from '@/chat/chat-types';
 
@@ -75,7 +89,7 @@ export function ChannelInvitesTab({
     if (invites.length > 0 && invites[0].code) {
       return invites[0].code;
     }
-    return activeColony?.inviteCode || 'KnnNLJfFm';
+    return activeColony?.inviteCode || '';
   }, [invites, activeColony?.inviteCode]);
 
   // Load Invites & Pause Status from Database
@@ -83,53 +97,53 @@ export function ChannelInvitesTab({
     let isMounted = true;
     colonyApi.getInvites(colonyId).then((res) => {
       if (isMounted) {
-        if (Array.isArray(res) && res.length > 0) {
-          setInvites(res);
-        } else {
-          // Provide default active channel/server invite if empty
-          const defaultInvite: ColonyInvite = {
-            id: `inv_default_${colonyId}`,
-            colonyId,
-            code: activeColony?.inviteCode || 'KnnNLJfFm',
-            inviterName: activeColony?.name || 'zmsta',
-            uses: 0,
-            maxUses: 0,
-            expiresAt: new Date(Date.now() + 30 * 86400000).toISOString(),
-            createdAt: new Date().toISOString(),
-          };
-          setInvites([defaultInvite]);
-        }
+        setInvites(Array.isArray(res) ? res : []);
       }
     });
 
-    api.get(`/v1/colony/colonies/${colonyId}/pause-invites`).then((res: any) => {
+    colonyApi.getPauseInvites(colonyId).then((res) => {
       if (isMounted && res) {
         setIsPaused(Boolean(res.isPaused));
         setSecurityPauseInvites(Boolean(res.isPaused));
         if (res.pauseDuration) setPauseDuration(res.pauseDuration);
         if (res.pauseDMs !== undefined) setSecurityPauseDMs(Boolean(res.pauseDMs));
       }
-    }).catch(() => {});
+    });
 
     return () => {
       isMounted = false;
     };
-  }, [colonyId, activeColony?.inviteCode, activeColony?.name]);
+  }, [colonyId]);
 
   // Copy helper
   const handleCopyInvite = (code: string) => {
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://anticeil.com';
-    const url = `${origin}/invite/${code}`;
-    navigator.clipboard.writeText(url);
+    if (!code) return;
+    navigator.clipboard.writeText(buildInviteUrl(code));
     setCopiedCode(code);
     toast.success(t('Tautan undangan berhasil disalin! 📋'));
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
-  const handleCopyActiveInviteUrl = () => {
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://anticeil.com';
-    const url = `${origin}/invite/${primaryCode}`;
-    navigator.clipboard.writeText(url);
+  const handleCopyActiveInviteUrl = async () => {
+    let codeToCopy = primaryCode;
+    if (!codeToCopy) {
+      try {
+        const created = await colonyApi.createInvite(colonyId, {
+          maxUses: customMaxUses,
+          expiresAt:
+            customExpiry === 'never'
+              ? null
+              : new Date(Date.now() + 7 * 86400000).toISOString(),
+          channelId: channel.id,
+        });
+        setInvites((prev) => [created, ...prev]);
+        codeToCopy = created.code;
+      } catch (err: any) {
+        toast.error(err?.message || t('Gagal membuat tautan undangan.'));
+        return;
+      }
+    }
+    navigator.clipboard.writeText(buildInviteUrl(codeToCopy));
     setIsCopiedActiveInvite(true);
     toast.success(t('Tautan undangan berhasil disalin! 📋'));
     setTimeout(() => setIsCopiedActiveInvite(false), 2000);
@@ -141,34 +155,44 @@ export function ChannelInvitesTab({
       await colonyApi.revokeInvite(colonyId, inviteId);
       setInvites((prev) => prev.filter((i) => i.id !== inviteId));
       toast.success(t('Undangan berhasil dibatalkan.'));
-    } catch {
-      setInvites((prev) => prev.filter((i) => i.id !== inviteId));
-      toast.success(t('Undangan berhasil dibatalkan.'));
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal mencabut tautan undangan.'));
     }
   };
 
   // Security actions save (persisted to PostgreSQL)
   const handleSaveSecurityActions = async () => {
-    setIsPaused(securityPauseInvites);
-    setIsSecurityModalOpen(false);
     try {
-      await api.post(`/v1/colony/colonies/${colonyId}/pause-invites`, {
+      const updated = await colonyApi.setPauseInvites(colonyId, {
         isPaused: securityPauseInvites,
         pauseDuration,
         pauseDMs: securityPauseDMs,
       });
-    } catch {}
-    if (securityPauseInvites) {
-      toast.info(t(`Semua tautan undangan dijeda selama ${pauseDuration}.`));
-    } else {
-      toast.success(t('Undangan colony aktif kembali.'));
+      setIsPaused(Boolean(updated.isPaused));
+      setIsSecurityModalOpen(false);
+      if (updated.isPaused) {
+        toast.info(t(`Semua tautan undangan dijeda selama ${pauseDuration}.`));
+      } else {
+        toast.success(t('Undangan colony aktif kembali.'));
+      }
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal menyimpan status jeda undangan.'));
     }
   };
 
-  // Invite single friend from modal
-  const handleInviteFriend = (memberId: string, memberName: string) => {
-    setInvitedUserIds((prev) => new Set([...prev, memberId]));
-    toast.success(t(`Undangan berhasil dikirim ke ${memberName}! 🚀`));
+  // Invite single friend via backend server invitations table
+  const handleInviteFriend = async (memberId: string, memberName: string) => {
+    try {
+      const res = await colonyApi.inviteUserToServer(colonyId, memberId);
+      if (res.success || res.alreadyMember || res.alreadyInvited) {
+        setInvitedUserIds((prev) => new Set([...prev, memberId]));
+        toast.success(res.message || t(`Undangan berhasil dikirim ke ${memberName}! 🚀`));
+      } else {
+        toast.error(res.message || t('Gagal mengirim undangan.'));
+      }
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal mengirim undangan.'));
+    }
   };
 
   // Generate new invite link with custom expiration
@@ -190,26 +214,14 @@ export function ChannelInvitesTab({
       const created = await colonyApi.createInvite(colonyId, {
         maxUses: customMaxUses,
         expiresAt,
+        channelId: channel.id,
       });
-      if (created) {
-        setInvites((prev) => [created, ...prev]);
-        toast.success(t('Tautan undangan baru berhasil dibuat! 🎉'));
-      }
-    } catch {
-      const fallback: ColonyInvite = {
-        id: `inv_${Date.now()}`,
-        colonyId,
-        code: Math.random().toString(36).slice(2, 9),
-        inviterName: 'You',
-        uses: 0,
-        maxUses: customMaxUses,
-        expiresAt,
-        createdAt: new Date().toISOString(),
-      };
-      setInvites((prev) => [fallback, ...prev]);
-      toast.success(t('Tautan undangan baru dibuat! 🎉'));
+      setInvites((prev) => [created, ...prev.filter((i) => i.id !== created.id)]);
+      setIsEditLinkOpen(false);
+      toast.success(t('Tautan undangan baru berhasil dibuat! 🎉'));
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal membuat tautan undangan baru.'));
     }
-    setIsEditLinkOpen(false);
   };
 
   // Format remaining time in countdown style e.g. "29:23:59:43" or "29 days"
@@ -255,83 +267,75 @@ export function ChannelInvitesTab({
       ? '6 hours'
       : '7 days';
 
-  const originUrl = typeof window !== 'undefined' ? window.location.origin : 'https://anticeil.com';
-  const activeInviteUrl = `${originUrl}/invite/${primaryCode}`;
+  const activeInviteUrl = primaryCode ? buildInviteUrl(primaryCode) : '';
 
   return (
     <div className="w-full space-y-6">
-      {/* ── Title & Subtitle ────────────────────────────────────────────── */}
-      <div>
-        <h2 className="text-xl font-bold text-foreground tracking-tight">{t('Invites')}</h2>
-        <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-          {t("Here's a list of all active invite links. You can revoke any one or")}{' '}
-          <button
-            type="button"
-            onClick={() => setIsInviteFriendsOpen(true)}
-            className="text-primary hover:underline font-semibold cursor-pointer"
-          >
-            {t('create one.')}
-          </button>
-        </p>
-      </div>
+      <SettingsPageHeader
+        title={t('Invites')}
+        description={
+          <>
+            {t("Here's a list of all active invite links. You can revoke any one or")}{' '}
+            <button
+              type="button"
+              onClick={() => setIsInviteFriendsOpen(true)}
+              className="text-primary hover:underline font-semibold cursor-pointer"
+            >
+              {t('create one.')}
+            </button>
+          </>
+        }
+        actions={
+          <>
+            <SettingsButton
+              variant={isPaused ? 'warning' : 'destructive'}
+              onClick={() => {
+                setSecurityPauseInvites(isPaused);
+                setIsSecurityModalOpen(true);
+              }}
+            >
+              {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+              <span>{isPaused ? t(`Invites Paused (${pauseDuration})`) : t('Pause Invites')}</span>
+            </SettingsButton>
 
-      {/* ── Pause Invites Action Button ─────────────────────────────────── */}
-      <div className="pt-0.5">
-        <button
-          type="button"
-          onClick={() => {
-            setSecurityPauseInvites(isPaused);
-            setIsSecurityModalOpen(true);
-          }}
-          className={cn(
-            'px-4 py-2 rounded-md text-xs font-semibold text-white transition-all cursor-pointer shadow-xs active:scale-98',
-            isPaused
-              ? 'bg-amber-600 hover:bg-amber-700'
-              : 'bg-[#da373c] hover:bg-[#a12828]',
-          )}
-        >
-          {isPaused ? t(`Invites Paused (${pauseDuration})`) : t('Pause Invites')}
-        </button>
-      </div>
+            <SettingsButton
+              variant="primary"
+              onClick={() => setIsInviteFriendsOpen(true)}
+            >
+              {t('Create Invite Link')}
+            </SettingsButton>
+          </>
+        }
+      />
 
       {isPaused && (
-        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0 text-amber-400" />
-          <span>{t('Undangan colony sedang dijeda. Pengguna baru tidak dapat bergabung menggunakan tautan undangan.')}</span>
-        </div>
+        <SettingsBanner tone="warning" icon={<AlertTriangle className="w-4 h-4" />}>
+          {t('Undangan colony sedang dijeda. Pengguna baru tidak dapat bergabung menggunakan tautan undangan.')}
+        </SettingsBanner>
       )}
 
-      {/* ── Thin Divider (Discord Style) ────────────────────────────────── */}
-      <div className="border-t border-border/60" />
-
-      {/* ── Invites Table ──────────────────────────────────────────────── */}
-      <div className="w-full overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead>
-            <tr className="text-[11px] font-bold text-muted-foreground border-b border-border/40 select-none">
-              <th className="py-2.5 px-3 font-semibold">{t('INVITER')}</th>
-              <th className="py-2.5 px-3 font-semibold">{t('INVITE CODE')}</th>
-              <th className="py-2.5 px-3 font-semibold">{t('USES')}</th>
-              <th className="py-2.5 px-3 font-semibold">{t('EXPIRES')}</th>
-              <th className="py-2.5 px-3 font-semibold">{t('ROLES')}</th>
-              <th className="py-2.5 px-3 text-right w-10"></th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/30">
+      {/* Invites Table */}
+      <SettingsTableContainer>
+        <SettingsTable>
+          <SettingsTableHeader>
+            <SettingsTableRow className="hover:bg-transparent">
+              <SettingsTableHead>{t('INVITER')}</SettingsTableHead>
+              <SettingsTableHead>{t('INVITE CODE')}</SettingsTableHead>
+              <SettingsTableHead>{t('USES')}</SettingsTableHead>
+              <SettingsTableHead>{t('EXPIRES')}</SettingsTableHead>
+              <SettingsTableHead>{t('ROLES')}</SettingsTableHead>
+              <SettingsTableHead className="text-right w-12" />
+            </SettingsTableRow>
+          </SettingsTableHeader>
+          <SettingsTableBody>
             {invites.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="py-8 text-center text-xs text-muted-foreground">
-                  {t('Belum ada tautan undangan aktif. Klik "create one." di atas untuk membuat tautan baru.')}
-                </td>
-              </tr>
+              <SettingsTableEmpty colSpan={6}>
+                {t('Belum ada tautan undangan aktif. Klik "create one." di atas untuk membuat tautan baru.')}
+              </SettingsTableEmpty>
             ) : (
               invites.map((inv) => (
-                <tr
-                  key={inv.id}
-                  className="group hover:bg-white/[0.02] transition-colors"
-                >
-                  {/* Inviter */}
-                  <td className="py-3 px-3">
+                <SettingsTableRow key={inv.id} className="group">
+                  <SettingsTableCell>
                     <div className="flex items-center gap-2.5 min-w-0">
                       <CommunityAvatar
                         name={inv.inviterName || 'User'}
@@ -342,10 +346,9 @@ export function ChannelInvitesTab({
                         {inv.inviterName || 'User'}
                       </span>
                     </div>
-                  </td>
+                  </SettingsTableCell>
 
-                  {/* Invite Code */}
-                  <td className="py-3 px-3">
+                  <SettingsTableCell>
                     <button
                       type="button"
                       onClick={() => handleCopyInvite(inv.code)}
@@ -354,49 +357,46 @@ export function ChannelInvitesTab({
                     >
                       <span className="font-medium">{inv.code}</span>
                       {copiedCode === inv.code ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        <Check className="w-3.5 h-3.5 text-success" />
                       ) : (
                         <Copy className="w-3 h-3 opacity-0 group-hover/code:opacity-100 text-muted-foreground transition-opacity" />
                       )}
                     </button>
-                  </td>
+                  </SettingsTableCell>
 
-                  {/* Uses */}
-                  <td className="py-3 px-3 text-muted-foreground font-mono">
-                    {inv.uses}
-                  </td>
+                  <SettingsTableCell className="text-muted-foreground font-mono">
+                    {inv.uses} / {(inv.maxUses && inv.maxUses > 0) ? inv.maxUses : '∞'}
+                  </SettingsTableCell>
 
-                  {/* Expires */}
-                  <td className="py-3 px-3 text-muted-foreground font-mono">
+                  <SettingsTableCell className="text-muted-foreground font-mono">
                     {formatRemainingTime(inv.expiresAt)}
-                  </td>
+                  </SettingsTableCell>
 
-                  {/* Roles */}
-                  <td className="py-3 px-3 text-muted-foreground">
+                  <SettingsTableCell className="text-muted-foreground">
                     <span className="text-xs text-muted-foreground">@everyone</span>
-                  </td>
+                  </SettingsTableCell>
 
-                  {/* Revoke Action */}
-                  <td className="py-3 px-3 text-right">
-                    <button
-                      type="button"
+                  <SettingsTableCell className="text-right">
+                    <SettingsButton
+                      variant="ghost"
+                      size="icon-sm"
                       onClick={() => handleRevoke(inv.id)}
-                      className="p-1 rounded text-muted-foreground hover:text-destructive hover:bg-destructive/15 transition-all opacity-0 group-hover:opacity-100 cursor-pointer"
+                      className="hover:text-destructive hover:border-destructive/40 opacity-70 group-hover:opacity-100"
                       title={t('Batalkan Undangan (Revoke)')}
                     >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </td>
-                </tr>
+                      <X className="w-3.5 h-3.5" />
+                    </SettingsButton>
+                  </SettingsTableCell>
+                </SettingsTableRow>
               ))
             )}
-          </tbody>
-        </table>
-      </div>
+          </SettingsTableBody>
+        </SettingsTable>
+      </SettingsTableContainer>
 
-      {/* ── Security Actions Modal (Image 4, 5, 6) ─────────────────────────── */}
+      {/* Security Actions Modal */}
       <Dialog open={isSecurityModalOpen} onOpenChange={setIsSecurityModalOpen}>
-        <DialogContent size="md" className="bg-card text-foreground border-border p-5 rounded-2xl shadow-2xl">
+        <DialogContent size="md" className="bg-background text-foreground border border-border p-5 rounded-2xl">
           <DialogHeader className="space-y-1">
             <DialogTitle className="text-base font-bold text-foreground">
               {t('Security Actions')}
@@ -404,25 +404,23 @@ export function ChannelInvitesTab({
           </DialogHeader>
 
           <div className="space-y-3.5 py-2">
-            {/* Duration Select */}
-            <div className="space-y-1.5">
+            <SettingsField label={t('Duration')}>
               <Select value={pauseDuration} onValueChange={setPauseDuration}>
-                <SelectTrigger className="w-full bg-background border-border/60 text-xs font-semibold h-10 rounded-lg">
+                <SettingsSelectTrigger className="w-full h-9">
                   <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="bg-popover border-border text-foreground">
+                </SettingsSelectTrigger>
+                <SettingsSelectContent>
                   <SelectItem value="1 hour">1 hour</SelectItem>
                   <SelectItem value="2 hours">2 hours</SelectItem>
                   <SelectItem value="4 hours">4 hours</SelectItem>
                   <SelectItem value="6 hours">6 hours</SelectItem>
                   <SelectItem value="12 hours">12 hours</SelectItem>
                   <SelectItem value="24 hours">24 hours</SelectItem>
-                </SelectContent>
+                </SettingsSelectContent>
               </Select>
-            </div>
+            </SettingsField>
 
-            {/* Toggle 1: Pause Invites */}
-            <div className="p-3.5 rounded-xl bg-muted/50 border border-border/40 flex items-start justify-between gap-3">
+            <SettingsCard padding="sm" className="flex items-start justify-between gap-3">
               <div className="space-y-1 flex-1">
                 <div className="text-xs font-bold text-foreground">{t('Pause Invites')}</div>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -434,10 +432,9 @@ export function ChannelInvitesTab({
                 onCheckedChange={setSecurityPauseInvites}
                 className="shrink-0 cursor-pointer"
               />
-            </div>
+            </SettingsCard>
 
-            {/* Toggle 2: Pause DMs */}
-            <div className="p-3.5 rounded-xl bg-muted/50 border border-border/40 flex items-start justify-between gap-3">
+            <SettingsCard padding="sm" className="flex items-start justify-between gap-3">
               <div className="space-y-1 flex-1">
                 <div className="text-xs font-bold text-foreground">{t('Pause DMs')}</div>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -449,32 +446,29 @@ export function ChannelInvitesTab({
                 onCheckedChange={setSecurityPauseDMs}
                 className="shrink-0 cursor-pointer"
               />
-            </div>
+            </SettingsCard>
           </div>
 
           <DialogFooter className="flex items-center justify-end gap-2 pt-2">
-            <Button
-              type="button"
+            <SettingsButton
               variant="ghost"
               onClick={() => setIsSecurityModalOpen(false)}
-              className="text-xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
             >
               {t('Cancel')}
-            </Button>
-            <Button
-              type="button"
+            </SettingsButton>
+            <SettingsButton
+              variant="primary"
               onClick={handleSaveSecurityActions}
-              className="text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground px-5 rounded-lg shadow-xs cursor-pointer"
             >
               {t('Save')}
-            </Button>
+            </SettingsButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* ── Invite Friends Modal (Image 2) ─────────────────────────────────── */}
+      {/* Invite Friends Modal */}
       <Dialog open={isInviteFriendsOpen} onOpenChange={setIsInviteFriendsOpen}>
-        <DialogContent size="md" className="bg-card text-foreground border-border p-5 rounded-2xl shadow-2xl space-y-3.5">
+        <DialogContent size="md" className="bg-background text-foreground border border-border p-5 rounded-2xl space-y-3.5">
           <DialogHeader className="space-y-1">
             <DialogTitle className="text-base font-bold text-foreground">
               {t(`Invite friends to ${serverName}'s server`)}
@@ -484,28 +478,12 @@ export function ChannelInvitesTab({
             </DialogDescription>
           </DialogHeader>
 
-          {/* Search Bar */}
-          <div className="relative flex items-center">
-            <Search className="w-4 h-4 text-muted-foreground absolute left-3 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t('Search for friends')}
-              className="w-full bg-background border border-border/60 rounded-lg pl-9 pr-8 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors font-medium"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 text-muted-foreground hover:text-foreground p-0.5 cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
+          <SettingsSearchInput
+            value={searchQuery}
+            onValueChange={setSearchQuery}
+            placeholder={t('Search for friends')}
+          />
 
-          {/* Scrollable Members / Friends List */}
           <div className="max-h-60 overflow-y-auto space-y-1 custom-scrollbar pr-1">
             {filteredMembers.length === 0 ? (
               <div className="py-6 text-center text-xs text-muted-foreground">
@@ -517,7 +495,7 @@ export function ChannelInvitesTab({
                 return (
                   <div
                     key={member.id}
-                    className="flex items-center justify-between p-2 rounded-xl hover:bg-white/[0.04] transition-colors"
+                    className="flex items-center justify-between p-2 rounded-xl border border-transparent hover:border-border/70 transition-colors"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <CommunityAvatar
@@ -537,45 +515,40 @@ export function ChannelInvitesTab({
                       </div>
                     </div>
 
-                    <Button
-                      size="sm"
-                      variant="outline"
+                    <SettingsButton
+                      size="xs"
+                      variant={isInvited ? 'success' : 'outline'}
                       onClick={() => handleInviteFriend(member.id, member.name || 'Teman')}
                       disabled={isInvited}
-                      className={cn(
-                        'h-7 px-3 text-xs font-semibold rounded-md transition-colors cursor-pointer shrink-0',
-                        isInvited
-                          ? 'border-emerald-500/50 text-emerald-400 bg-emerald-500/10 cursor-default'
-                          : 'border-border hover:bg-muted text-foreground',
-                      )}
+                      className="shrink-0"
                     >
                       {isInvited ? t('Sent') : t('Invite')}
-                    </Button>
+                    </SettingsButton>
                   </div>
                 );
               })
             )}
           </div>
 
-          {/* Bottom Server Invite Link Card */}
-          <div className="pt-2 border-t border-border/50 space-y-2">
+          <div className="pt-2 border-t border-border/60 space-y-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
               {t('Or, send a colony invite link to a friend')}
             </span>
             <div className="flex items-center gap-2">
-              <input
+              <SettingsInput
                 type="text"
                 readOnly
                 value={activeInviteUrl}
-                className="flex-1 bg-background border border-border/60 rounded-lg px-3 py-2 text-xs font-mono text-foreground focus:outline-none select-all"
+                className="flex-1 font-mono select-all"
               />
-              <Button
+              <SettingsButton
+                variant={isCopiedActiveInvite ? 'success' : 'primary'}
                 size="sm"
                 onClick={handleCopyActiveInviteUrl}
-                className="h-8 px-4 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg shadow-xs cursor-pointer shrink-0"
+                className="shrink-0"
               >
                 {isCopiedActiveInvite ? t('Copied') : t('Copy')}
-              </Button>
+              </SettingsButton>
             </div>
 
             <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-0.5">
@@ -589,33 +562,30 @@ export function ChannelInvitesTab({
               </button>
             </div>
 
-            {/* Edit Invite Link Options */}
             {isEditLinkOpen && (
-              <div className="p-3 rounded-xl bg-background border border-border/60 space-y-3 animate-in fade-in-50 duration-150">
+              <SettingsCard padding="sm" className="space-y-3 animate-in fade-in-50 duration-150">
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-muted-foreground uppercase">{t('Expire After')}</label>
+                  <SettingsField label={t('Expire After')}>
                     <Select value={customExpiry} onValueChange={setCustomExpiry}>
-                      <SelectTrigger className="h-8 text-xs bg-muted">
+                      <SettingsSelectTrigger className="h-8">
                         <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-popover">
+                      </SettingsSelectTrigger>
+                      <SettingsSelectContent>
                         <SelectItem value="30m">30 minutes</SelectItem>
                         <SelectItem value="1h">1 hour</SelectItem>
                         <SelectItem value="6h">6 hours</SelectItem>
                         <SelectItem value="1d">1 day</SelectItem>
                         <SelectItem value="7d">7 days</SelectItem>
                         <SelectItem value="never">Never</SelectItem>
-                      </SelectContent>
+                      </SettingsSelectContent>
                     </Select>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-muted-foreground uppercase">{t('Max Number of Uses')}</label>
+                  </SettingsField>
+                  <SettingsField label={t('Max Number of Uses')}>
                     <Select value={String(customMaxUses)} onValueChange={(val) => setCustomMaxUses(Number(val))}>
-                      <SelectTrigger className="h-8 text-xs bg-muted">
+                      <SettingsSelectTrigger className="h-8">
                         <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-popover">
+                      </SettingsSelectTrigger>
+                      <SettingsSelectContent>
                         <SelectItem value="0">No limit</SelectItem>
                         <SelectItem value="1">1 use</SelectItem>
                         <SelectItem value="5">5 uses</SelectItem>
@@ -623,20 +593,20 @@ export function ChannelInvitesTab({
                         <SelectItem value="25">25 uses</SelectItem>
                         <SelectItem value="50">50 uses</SelectItem>
                         <SelectItem value="100">100 uses</SelectItem>
-                      </SelectContent>
+                      </SettingsSelectContent>
                     </Select>
-                  </div>
+                  </SettingsField>
                 </div>
                 <div className="flex justify-end">
-                  <Button
-                    size="sm"
+                  <SettingsButton
+                    size="xs"
+                    variant="primary"
                     onClick={handleGenerateNewInvite}
-                    className="h-7 px-3 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer"
                   >
                     {t('Generate a New Link')}
-                  </Button>
+                  </SettingsButton>
                 </div>
-              </div>
+              </SettingsCard>
             )}
           </div>
         </DialogContent>

@@ -48,7 +48,7 @@ export function FriendItem({
   return (
     <div
       onClick={() => onStartDM(member)}
-      className="flex items-center justify-between p-2.5 rounded-lg hover:bg-[#111214] border-t border-white/[0.04] transition-colors group cursor-pointer"
+      className="flex items-center justify-between p-2.5 rounded-lg hover:bg-muted/60 border-t border-border/40 transition-colors group cursor-pointer"
     >
       <div className="flex items-center gap-3 min-w-0">
         <CommunityAvatar

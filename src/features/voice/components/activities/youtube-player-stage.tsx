@@ -273,7 +273,7 @@ export function YouTubePlayerStage({
               }}
             />
 
-            <div className="relative w-72 sm:w-80 rounded-2xl bg-[#1e1f22]/95 backdrop-blur-2xl border border-white/10 shadow-2xl p-3 z-50 text-white select-none overflow-hidden animate-in zoom-in-95 duration-150">
+            <div className="relative w-72 sm:w-80 rounded-2xl bg-zinc-950/95 backdrop-blur-2xl border border-white/10 shadow-2xl p-3 z-50 text-white select-none overflow-hidden animate-in zoom-in-95 duration-150">
               {/* MAIN MENU: NO SCROLLBAR (kalo gaperlu ada scrollbar hapus) */}
               {activeSettingsTab === 'main' && (
                 <div className="space-y-1 overflow-hidden">

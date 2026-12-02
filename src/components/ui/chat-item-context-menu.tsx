@@ -81,7 +81,7 @@ export function ChatItemContextMenu({
           type="button"
           onClick={(e) => e.stopPropagation()}
           className={cn(
-            'size-9 rounded-full bg-[#111214] hover:bg-[#1e1f22] hover:text-foreground text-muted-foreground flex items-center justify-center transition-colors cursor-pointer',
+            'size-9 rounded-full bg-card hover:bg-muted hover:text-foreground text-muted-foreground border border-border/50 flex items-center justify-center transition-colors cursor-pointer',
             triggerClassName,
           )}
           title={t('Lainnya')}

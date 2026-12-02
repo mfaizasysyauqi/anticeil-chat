@@ -79,142 +79,87 @@ export const questsApi = {
   async createQuest(data: Partial<QuestItem>): Promise<{ success: boolean; message: string; quest?: QuestItem }> {
     const newQuestId = data.id || `quest_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     removeDeletedQuestId(newQuestId);
-
-    const payload = { ...data, id: newQuestId };
-
-    try {
-      const res = await api.post('/v1/community/quests', payload);
-      if (res?.success && res.quest) {
-        const current = await this.getQuests();
-        const updated = [res.quest, ...current.filter((q) => q.id !== res.quest!.id)];
-        localStorage.setItem('anticeil_community_quests', JSON.stringify(updated));
-        return res;
-      }
-    } catch {}
-
-    // Fallback if offline
-    const current = await this.getQuests();
-    const newQuest: QuestItem = {
-      id: newQuestId,
-      title: data.title || 'Quest Baru',
-      subtitle: data.subtitle || '',
-      category: data.category || 'activity',
-      promoter: data.promoter || 'Komunitas Anticeil',
-      coverUrl: data.coverUrl || 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=800&auto=format&fit=crop&q=80',
-      badge: data.badge || 'Baru',
-      rewardDew: Number(data.rewardDew) || 100,
-      rewardIcon: '💧',
-      target: Number(data.target) || 1,
-      unit: data.unit || 'kali',
-      actionLabel: data.actionLabel || 'Mulai',
-      appId: data.appId || '',
-      endsAt: data.endsAt || '2026-12-31T23:59:59Z',
-      status: 'available',
-      progress: 0,
-    };
-    const updated = [newQuest, ...current.filter((q) => q.id !== newQuest.id)];
-    localStorage.setItem('anticeil_community_quests', JSON.stringify(updated));
-    return { success: true, message: 'Quest berhasil ditambahkan', quest: newQuest };
+    const res = await api.request<{ success: boolean; message: string; quest?: QuestItem }>(
+      'POST',
+      '/v1/community/quests',
+      { ...data, id: newQuestId },
+    );
+    if (res?.quest) {
+      const current = await this.getQuests().catch(() => []);
+      localStorage.setItem(
+        'anticeil_community_quests',
+        JSON.stringify([res.quest, ...current.filter((q) => q.id !== res.quest!.id)]),
+      );
+    }
+    return res;
   },
 
   async updateQuest(questId: string, data: Partial<QuestItem>): Promise<{ success: boolean; message: string; quest?: QuestItem }> {
-    try {
-      const res = await api.put(`/v1/community/quests/${questId}`, data);
-      if (res?.success && res.quest) {
-        const current = await this.getQuests();
-        const updated = current.map((q) => (q.id === questId ? res.quest! : q));
-        localStorage.setItem('anticeil_community_quests', JSON.stringify(updated));
-        return res;
-      }
-    } catch {}
-
-    const current = await this.getQuests();
-    const updated = current.map((q) => (q.id === questId ? { ...q, ...data } : q));
-    localStorage.setItem('anticeil_community_quests', JSON.stringify(updated));
-    const target = updated.find((q) => q.id === questId);
-    return { success: true, message: 'Quest berhasil diperbarui', quest: target };
+    const res = await api.request<{ success: boolean; message: string; quest?: QuestItem }>(
+      'PUT',
+      `/v1/community/quests/${encodeURIComponent(questId)}`,
+      data,
+    );
+    if (res?.quest) {
+      const current = await this.getQuests().catch(() => []);
+      localStorage.setItem(
+        'anticeil_community_quests',
+        JSON.stringify(current.map((q) => (q.id === questId ? res.quest! : q))),
+      );
+    }
+    return res;
   },
 
   async deleteQuest(questId: string): Promise<{ success: boolean; message: string }> {
     addDeletedQuestId(questId);
-
-    // Immediately remove from localStorage cache
-    const stored = localStorage.getItem('anticeil_community_quests');
-    if (stored) {
-      try {
+    const res = await api.request<{ success: boolean; message: string }>(
+      'DELETE',
+      `/v1/community/quests/${encodeURIComponent(questId)}`,
+    );
+    try {
+      const stored = localStorage.getItem('anticeil_community_quests');
+      if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed)) {
-          const filtered = parsed.filter((q: QuestItem) => q.id !== questId);
-          localStorage.setItem('anticeil_community_quests', JSON.stringify(filtered));
+          localStorage.setItem(
+            'anticeil_community_quests',
+            JSON.stringify(parsed.filter((q: QuestItem) => q.id !== questId)),
+          );
         }
-      } catch {}
-    }
-
-    try {
-      const res = await api.delete(`/v1/community/quests/${questId}`);
-      if (res?.success) return res;
+      }
     } catch {}
-
-    return { success: true, message: 'Quest berhasil dihapus' };
+    return res;
   },
 
   async acceptQuest(questId: string): Promise<{ success: boolean; message: string; quest?: QuestItem }> {
-    try {
-      const res = await api.post('/v1/community/quests/accept', { questId });
-      if (res?.success) return res;
-    } catch {}
-    const current = await this.getQuests();
-    const updated = current.map((q) => (q.id === questId ? { ...q, status: 'in_progress' as const } : q));
-    localStorage.setItem('anticeil_community_quests', JSON.stringify(updated));
-    const target = updated.find((q) => q.id === questId);
-    return { success: true, message: 'Quest diterima!', quest: target };
+    return api.request<{ success: boolean; message: string; quest?: QuestItem }>(
+      'POST',
+      '/v1/community/quests/accept',
+      { questId },
+    );
   },
 
   async updateProgress(questId: string, amount: number = 1): Promise<{ success: boolean; message: string; quest?: QuestItem }> {
-    try {
-      const res = await api.post('/v1/community/quests/progress', { questId, amount });
-      if (res?.success) return res;
-    } catch {}
-    const current = await this.getQuests();
-    const updated = current.map((q) => {
-      if (q.id !== questId) return q;
-      const newProg = Math.min((q.progress || 0) + amount, q.target || 1);
-      const isCompleted = newProg >= (q.target || 1);
-      return { ...q, progress: newProg, status: isCompleted ? ('completed' as const) : ('in_progress' as const) };
-    });
-    localStorage.setItem('anticeil_community_quests', JSON.stringify(updated));
-    const target = updated.find((q) => q.id === questId);
-    return { success: true, message: 'Progress quest diperbarui', quest: target };
+    return api.request<{ success: boolean; message: string; quest?: QuestItem }>(
+      'POST',
+      '/v1/community/quests/progress',
+      { questId, amount },
+    );
   },
 
   async claimQuest(questId: string): Promise<{ success: boolean; message: string; rewardDew?: number; newBalance?: any; quest?: QuestItem }> {
-    try {
-      const res = await api.post('/v1/community/quests/claim', { questId });
-      if (res?.success) return res;
-    } catch {}
-    const current = await this.getQuests();
-    const quest = current.find((q) => q.id === questId);
-    const updated = current.map((q) => (q.id === questId ? { ...q, status: 'claimed' as const } : q));
-    localStorage.setItem('anticeil_community_quests', JSON.stringify(updated));
-    if (quest) {
-      const claimed = await this.getClaimedQuests();
-      localStorage.setItem('anticeil_claimed_quests', JSON.stringify([...claimed.filter((c) => c.id !== questId), quest]));
-    }
-    return { success: true, message: 'Hadiah quest berhasil diklaim!', rewardDew: quest?.rewardDew || 100 };
+    return api.request<{ success: boolean; message: string; rewardDew?: number; newBalance?: any; quest?: QuestItem }>(
+      'POST',
+      '/v1/community/quests/claim',
+      { questId },
+    );
   },
 
   async getClaimedQuests(): Promise<QuestItem[]> {
     try {
-      const res = await api.get<any>('/v1/community/quests/claimed');
+      const res = await api.request<QuestItem[]>('GET', '/v1/community/quests/claimed');
       if (Array.isArray(res)) return res;
     } catch {}
-    const stored = localStorage.getItem('anticeil_claimed_quests');
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) return parsed;
-      } catch {}
-    }
     return [];
   },
 };

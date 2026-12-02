@@ -48,76 +48,49 @@ export interface AuthorizedAppDetail {
 }
 
 const GAMES_STORAGE_KEY = 'anticeil_registered_games';
-const CONNS_STORAGE_KEY = 'anticeil_user_connectors';
-const APPS_STORAGE_KEY = 'anticeil_authorized_apps';
-
-const DEFAULT_GAMES: RegisteredGame[] = [];
-const DEFAULT_CONNECTIONS: UserConnectionItem[] = [];
-const DEFAULT_APPS: AuthorizedAppDetail[] = [];
 
 export const gamesAppsApi = {
   // Games
   getRegisteredGames: async (): Promise<RegisteredGame[]> => {
     try {
-      const data = await api.get<RegisteredGame[]>('/v1/community/games');
-      if (Array.isArray(data) && data.length > 0) {
+      const data = await api.request<RegisteredGame[]>('GET', '/v1/community/games');
+      if (Array.isArray(data)) {
         localStorage.setItem(GAMES_STORAGE_KEY, JSON.stringify(data));
         return data;
       }
     } catch {}
-
-    try {
-      const stored = localStorage.getItem(GAMES_STORAGE_KEY);
-      if (stored) return JSON.parse(stored);
-    } catch {}
-
-    return DEFAULT_GAMES;
+    return [];
   },
 
   addGame: async (name: string, icon = '🎮', verified = false): Promise<RegisteredGame> => {
-    const newGame: RegisteredGame = {
+    const created = await api.request<RegisteredGame>('POST', '/v1/community/games', {
       id: `game_${Date.now()}`,
       name,
       verified,
       lastPlayed: 'Baru saja',
       enabled: true,
       icon,
-    };
-
-    try {
-      await api.post('/v1/community/games', newGame);
-    } catch {}
-
-    const current = await gamesAppsApi.getRegisteredGames();
-    const updated = [newGame, ...current];
-    localStorage.setItem(GAMES_STORAGE_KEY, JSON.stringify(updated));
-    return newGame;
+    });
+    const current = await gamesAppsApi.getRegisteredGames().catch(() => []);
+    localStorage.setItem(
+      GAMES_STORAGE_KEY,
+      JSON.stringify([created, ...current.filter((g) => g.id !== created.id)]),
+    );
+    return created;
   },
 
   toggleGameOverlay: async (id: string, enabled: boolean): Promise<void> => {
-    try {
-      await api.put(`/v1/community/games/${id}`, { enabled });
-    } catch {}
-
-    const current = await gamesAppsApi.getRegisteredGames();
-    const updated = current.map((g) => (g.id === id ? { ...g, enabled } : g));
-    localStorage.setItem(GAMES_STORAGE_KEY, JSON.stringify(updated));
+    await api.request('PUT', `/v1/community/games/${encodeURIComponent(id)}`, { enabled });
   },
 
   removeGame: async (id: string): Promise<void> => {
-    try {
-      await api.delete(`/v1/community/games/${id}`);
-    } catch {}
-
-    const current = await gamesAppsApi.getRegisteredGames();
-    const updated = current.filter((g) => g.id !== id);
-    localStorage.setItem(GAMES_STORAGE_KEY, JSON.stringify(updated));
+    await api.request('DELETE', `/v1/community/games/${encodeURIComponent(id)}`);
   },
 
   // Connectors (Fullstack DB CRUD + Real Verification)
   getUserConnections: async (): Promise<UserConnectionItem[]> => {
     try {
-      const data = await api.get<UserConnectionItem[]>('/v1/community/connectors');
+      const data = await api.request<UserConnectionItem[]>('GET', '/v1/community/connectors');
       return Array.isArray(data) ? data : [];
     } catch {
       return [];
@@ -125,25 +98,25 @@ export const gamesAppsApi = {
   },
 
   addConnection: async (conn: Omit<UserConnectionItem, 'id'>): Promise<UserConnectionItem> => {
-    return api.post<UserConnectionItem>('/v1/community/connectors', conn);
+    return api.request<UserConnectionItem>('POST', '/v1/community/connectors', conn);
   },
 
   toggleConnectionField: async (
     id: string,
     field: 'displayOnProfile' | 'displayStatus',
-    value: boolean
+    value: boolean,
   ): Promise<void> => {
-    await api.put(`/v1/community/connectors/${id}`, { [field]: value });
+    await api.request('PUT', `/v1/community/connectors/${encodeURIComponent(id)}`, { [field]: value });
   },
 
   removeConnection: async (id: string): Promise<void> => {
-    await api.delete(`/v1/community/connectors/${id}`);
+    await api.request('DELETE', `/v1/community/connectors/${encodeURIComponent(id)}`);
   },
 
   // Live Activity Presence (Fullstack DB)
   getActiveActivity: async (): Promise<LiveActivityPresence | null> => {
     try {
-      return await api.get<LiveActivityPresence | null>('/v1/community/activity');
+      return await api.request<LiveActivityPresence | null>('GET', '/v1/community/activity');
     } catch {
       return null;
     }
@@ -151,35 +124,21 @@ export const gamesAppsApi = {
 
   setActiveActivity: async (activity: Omit<LiveActivityPresence, 'startedAt'> | null): Promise<void> => {
     try {
-      await api.put('/v1/community/activity', activity || {});
+      await api.request('PUT', '/v1/community/activity', activity || {});
     } catch {}
   },
 
-  // Authorized Apps
+  // Authorized OAuth Apps (Per-User Scoped, separate from App Directory catalog)
   getAuthorizedApps: async (): Promise<AuthorizedAppDetail[]> => {
     try {
-      const data = await api.get<AuthorizedAppDetail[]>('/v1/community/apps');
-      if (Array.isArray(data) && data.length > 0) {
-        localStorage.setItem(APPS_STORAGE_KEY, JSON.stringify(data));
-        return data;
-      }
-    } catch {}
-
-    try {
-      const stored = localStorage.getItem(APPS_STORAGE_KEY);
-      if (stored) return JSON.parse(stored);
-    } catch {}
-
-    return DEFAULT_APPS;
+      const data = await api.request<AuthorizedAppDetail[]>('GET', '/v1/users/me/authorized-apps');
+      return Array.isArray(data) ? data : [];
+    } catch {
+      return [];
+    }
   },
 
   deauthorizeApp: async (id: string): Promise<void> => {
-    try {
-      await api.delete(`/v1/community/apps/${id}`);
-    } catch {}
-
-    const current = await gamesAppsApi.getAuthorizedApps();
-    const updated = current.filter((a) => a.id !== id);
-    localStorage.setItem(APPS_STORAGE_KEY, JSON.stringify(updated));
+    await api.request('DELETE', `/v1/users/me/authorized-apps/${encodeURIComponent(id)}`);
   },
 };

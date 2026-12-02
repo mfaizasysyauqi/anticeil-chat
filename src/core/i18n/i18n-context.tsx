@@ -35,6 +35,9 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem(LOCALE_STORAGE_KEY, newLocale);
     } catch {}
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('anticeil_settings_draft_changed'));
+    }
   }, []);
 
   const t = useCallback(

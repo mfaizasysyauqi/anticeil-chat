@@ -54,7 +54,7 @@ export const appsApi = {
     try {
       const res = await api.get<any[]>('/v1/community/activities/catalog');
       if (Array.isArray(res) && res.length > 0) {
-        return res.map((item) => {
+        const mapped = res.map((item) => {
           const defaultApp = ANTICEIL_APPS.find((d) => d.id === item.id);
           const resolvedIcon = resolveAppIcon(item.id, item.iconName);
 
@@ -74,13 +74,16 @@ export const appsApi = {
             description: item.description || defaultApp?.description || '',
             accentColor: item.accentColor || defaultApp?.accentColor || '#6366f1',
             buttonClass: item.buttonClass || defaultApp?.buttonClass,
-            serverCount: item.serverCount || defaultApp?.serverCount || 'In 48 colonies',
+            serverCount: item.serverCount || defaultApp?.serverCount || '0 Colony',
             supportedLanguages: item.supportedLanguages || defaultApp?.supportedLanguages || ['Bahasa Indonesia', 'English (US)'],
             screenshots: item.screenshots || defaultApp?.screenshots || [],
             overviewLong: item.overviewLong || defaultApp?.overviewLong || item.description || defaultApp?.description,
             howToPlay: item.howToPlay || defaultApp?.howToPlay || '',
           };
         });
+        const existingIds = new Set(mapped.map((m) => m.id));
+        const missingBuiltins = ANTICEIL_APPS.filter((a) => !existingIds.has(a.id));
+        return [...mapped, ...missingBuiltins];
       }
     } catch (err) {
       console.warn('[appsApi.getApps] Fallback to default catalog:', err);

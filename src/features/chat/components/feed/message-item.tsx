@@ -17,6 +17,7 @@ import {
   Bot,
   EyeOff,
   Pencil,
+  Download,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -38,8 +39,9 @@ import { renderFormattedMessage, DecryptedMessageText } from '../../utils/format
 import { VoiceNotePlayer } from './voice-note-player';
 import { DiscordPollCard } from './discord-poll-card';
 import { colonyApi } from '@/chat/chat-api';
+import { useCachedMedia } from '@/lib/media-vault';
 import { YouTubeIcon } from '@/features/voice/data/voice-activities';
-import type { ColonyChannel, ColonyMessage, ColonyRole, DiscordPollData } from '@/chat/chat-types';
+import type { ColonyAttachment, ColonyChannel, ColonyMessage, ColonyRole, DiscordPollData } from '@/chat/chat-types';
 
 export interface MessageItemProps {
   msg: ColonyMessage;
@@ -130,7 +132,7 @@ function getAppVisualInfo(appId?: string, fallbackIdentifier?: string): AppVisua
   return {
     name: 'App Activity',
     bg: 'bg-primary',
-    gradient: 'from-[#2b2d31] via-[#1e1f22] to-[#111214] border-border/80',
+    gradient: 'from-muted via-card to-popover border-border/80',
     type: 'default',
   };
 }
@@ -182,6 +184,116 @@ function renderAppIcon(type: AppVisualInfo['type'], size: 'xs' | 'sm' | 'md' | '
     );
   }
   return <Gamepad2 className={cn(iconClass, 'text-white')} />;
+}
+
+function ChatAttachmentMedia({
+  att,
+  t,
+}: {
+  att: ColonyAttachment;
+  t: (key: string) => string;
+}) {
+  const { displayUrl, isLocalCached, isExpired, isDownloading, downloadNow } = useCachedMedia(att);
+
+  const renderExpiredBadge = () => (
+    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/40 border border-dashed border-border/60 text-xs text-muted-foreground select-none">
+      <Paperclip className="w-3.5 h-3.5 shrink-0 opacity-70" />
+      <span className="italic">{t('Media telah kedaluwarsa')}</span>
+      {att.name && (
+        <span className="text-[11px] opacity-70 truncate max-w-[180px]">
+          • {att.name}
+        </span>
+      )}
+    </div>
+  );
+
+  if (att.type === 'audio' || att.type === 'voice-note') {
+    return (
+      <VoiceNotePlayer
+        attachment={att}
+        url={att.url}
+        name={att.name}
+        duration={att.duration}
+      />
+    );
+  }
+
+  if (isExpired) {
+    return renderExpiredBadge();
+  }
+
+  if (att.type === 'image') {
+    if (!displayUrl) {
+      return isDownloading ? (
+        <div className="w-52 h-36 rounded-md border border-border/60 bg-muted/40 animate-pulse" />
+      ) : (
+        renderExpiredBadge()
+      );
+    }
+    return (
+      <img
+        src={displayUrl}
+        alt={att.name}
+        className="max-h-60 rounded-md border border-border/60 object-cover"
+      />
+    );
+  }
+
+  if (att.type === 'video') {
+    if (!displayUrl) {
+      return isDownloading ? (
+        <div className="w-64 h-40 rounded-md border border-border/60 bg-muted/40 animate-pulse" />
+      ) : (
+        renderExpiredBadge()
+      );
+    }
+    return (
+      <video
+        src={displayUrl}
+        controls
+        preload="metadata"
+        className="max-h-72 max-w-md rounded-md border border-border/60"
+      />
+    );
+  }
+
+  const handleDownloadFile = async () => {
+    const targetUrl = displayUrl || (await downloadNow());
+    if (!targetUrl) {
+      toast.error(t('Media telah kedaluwarsa'));
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = targetUrl;
+    a.download = att.name || 'file';
+    a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={() => void handleDownloadFile()}
+      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/60 hover:bg-muted/80 border border-border/40 text-xs transition-colors cursor-pointer"
+      title={isLocalCached ? t('Tersimpan di perangkat') : t('Unduh & simpan lokal')}
+    >
+      <Paperclip className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+      <span className="truncate max-w-[220px]">{att.name}</span>
+      {att.size && <span className="text-[10px] text-muted-foreground shrink-0">({att.size})</span>}
+      <Download
+        className={cn(
+          'w-3.5 h-3.5 shrink-0',
+          isDownloading
+            ? 'animate-bounce text-primary'
+            : isLocalCached
+            ? 'text-emerald-500'
+            : 'text-muted-foreground',
+        )}
+      />
+    </button>
+  );
 }
 
 export function MessageItem({
@@ -535,7 +647,7 @@ export function MessageItem({
                                 >
                                   {/* Invitation Header Label */}
                                   <span className="text-[11px] font-bold text-white/75 tracking-wider uppercase block mb-3.5">
-                                    App Invitation
+                                    {t('App Invitation')}
                                   </span>
 
                                   {/* Main App Info Row */}
@@ -565,7 +677,7 @@ export function MessageItem({
                                         </div>
                                       ) : (
                                         <p className="text-xs text-white/70 mt-1 truncate font-medium">
-                                          App ended. Start a new one?
+                                          {t('App ended. Start a new one?')}
                                         </p>
                                       )}
                                     </div>
@@ -643,7 +755,7 @@ export function MessageItem({
                                     alt={att.name}
                                     className="max-h-72 w-full object-cover rounded-t-xl"
                                   />
-                                  <div className="px-2.5 py-1 bg-[#111214] flex items-center justify-between text-[10px] text-[#949ba4]">
+                                  <div className="px-2.5 py-1 bg-popover flex items-center justify-between text-[10px] text-muted-foreground">
                                     <span className="font-bold tracking-wider text-primary uppercase">GIF via Klipy</span>
                                     <span className="truncate max-w-[200px]">{att.name}</span>
                                   </div>
@@ -659,7 +771,7 @@ export function MessageItem({
                                   "my-2 max-w-sm rounded-2xl shadow-2xl p-4 relative overflow-hidden border",
                                   isRoyalGift
                                     ? "border-amber-500/50 bg-gradient-to-b from-[#2a1705] to-[#120a02]"
-                                    : "border-primary/40 bg-gradient-to-b from-[#202225] to-[#18191c]"
+                                    : "border-primary/40 bg-gradient-to-b from-card to-popover"
                                 )}>
                                   <div className="flex items-center gap-3">
                                     <div className={cn(
@@ -675,24 +787,24 @@ export function MessageItem({
                                         "text-[10px] font-black tracking-wider uppercase block",
                                         isRoyalGift ? "text-amber-400" : "text-[#eb459e]"
                                       )}>
-                                        {isRoyalGift ? 'ROYAL ENTERPRISE GIFT!' : 'A WILD GIFT APPEARS!'}
+                                        {t(isRoyalGift ? 'ROYAL ENTERPRISE GIFT!' : 'A WILD GIFT APPEARS!')}
                                       </span>
-                                      <h4 className="text-xs font-black text-white italic tracking-wide">
+                                      <h4 className="text-xs font-black text-foreground italic tracking-wide">
                                         {att.name || (isRoyalGift ? 'Anticeil Royal Enterprise Gift' : 'Anticeil Nectar Gift')}
                                       </h4>
-                                      <p className="text-[10px] text-[#949ba4] truncate">
-                                        {att.giftData?.price || (isRoyalGift ? 'IDR 499,000' : isNectarGift ? 'IDR 85,000' : 'IDR 29,000')} • Hadiah Komunitas
+                                      <p className="text-[10px] text-muted-foreground truncate">
+                                        {att.giftData?.price || (isRoyalGift ? 'IDR 499,000' : isNectarGift ? 'IDR 85,000' : 'IDR 29,000')} • {t('Hadiah Komunitas')}
                                       </p>
                                     </div>
                                   </div>
-                                  <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                                  <div className="mt-3 pt-2.5 border-t border-border/60 flex items-center justify-between">
                                     {isClaimed ? (
                                       <span className="text-[11px] text-emerald-400 font-bold flex items-center gap-1">
-                                        <Check className="w-3.5 h-3.5" /> Telah Diklaim
+                                        <Check className="w-3.5 h-3.5" /> {t('Telah Diklaim')}
                                       </span>
                                     ) : (
-                                      <span className="text-[10px] text-[#949ba4] flex items-center gap-1">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Siap diklaim
+                                      <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> {t('Siap diklaim')}
                                       </span>
                                     )}
                                     <button
@@ -701,89 +813,26 @@ export function MessageItem({
                                       onClick={async () => {
                                         setClaimedGifts((prev) => ({ ...prev, [msg.id]: true }));
                                         confetti({ particleCount: 90, spread: 70, origin: { y: 0.7 } });
-                                        toast.success(`🎉 Hadiah ${isRoyalGift ? 'Royal Enterprise 👑' : 'Nectar / Pollen'} berhasil diklaim ke akun Anda!`);
+                                        toast.success(`🎉 ${t('Hadiah berhasil diklaim ke akun Anda!')}`);
                                         await colonyApi.claimGift(msg.id, currentUser?.firstName || currentUser?.name || 'User');
                                       }}
                                       className={cn(
                                         "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer",
                                         isClaimed
-                                          ? "bg-white/10 text-[#949ba4] cursor-not-allowed"
+                                          ? "bg-muted text-muted-foreground cursor-not-allowed"
                                           : isRoyalGift
                                           ? "bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black font-black"
                                           : "bg-[#248046] hover:bg-[#1a6334] text-white hover:shadow-emerald-900/30"
                                       )}
                                     >
-                                      {isClaimed ? 'Diklaim' : 'Klaim Hadiah'}
+                                      {isClaimed ? t('Diklaim') : t('Klaim Hadiah')}
                                     </button>
                                   </div>
                                 </div>
                               );
                             }
-                            if (
-                              att.expired ||
-                              (!att.url &&
-                                (att.type === 'image' ||
-                                  att.type === 'video' ||
-                                  att.type === 'audio' ||
-                                  att.type === 'voice-note' ||
-                                  att.type === 'file'))
-                            ) {
-                              return (
-                                <div
-                                  key={attIdx}
-                                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/40 border border-dashed border-border/60 text-xs text-muted-foreground select-none"
-                                >
-                                  <Paperclip className="w-3.5 h-3.5 shrink-0 opacity-70" />
-                                  <span className="italic">{t('Media telah kedaluwarsa')}</span>
-                                  {att.name && (
-                                    <span className="text-[11px] opacity-70 truncate max-w-[180px]">
-                                      • {att.name}
-                                    </span>
-                                  )}
-                                </div>
-                              );
-                            }
-                            if (att.type === 'image') {
-                              return (
-                                <img
-                                  key={attIdx}
-                                  src={att.url}
-                                  alt={att.name}
-                                  className="max-h-60 rounded-md border border-border/60 object-cover"
-                                />
-                              );
-                            }
-                            if (att.type === 'video') {
-                              return (
-                                <video
-                                  key={attIdx}
-                                  src={att.url}
-                                  controls
-                                  className="max-h-72 max-w-md rounded-md border border-border/60"
-                                />
-                              );
-                            }
-                            if (att.type === 'audio' || att.type === 'voice-note') {
-                              return (
-                                <VoiceNotePlayer
-                                  key={attIdx}
-                                  url={att.url}
-                                  name={att.name}
-                                  duration={att.duration}
-                                />
-                              );
-                            }
-                        return (
-                          <div
-                            key={attIdx}
-                            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/60 border border-border/40 text-xs"
-                          >
-                            <Paperclip className="w-3.5 h-3.5 text-muted-foreground" />
-                            <span className="truncate">{att.name}</span>
-                            {att.size && <span className="text-[10px] text-muted-foreground">({att.size})</span>}
-                          </div>
-                        );
-                      })}
+                            return <ChatAttachmentMedia key={attIdx} att={att} t={t} />;
+                          })}
                     </div>
                   )}
 

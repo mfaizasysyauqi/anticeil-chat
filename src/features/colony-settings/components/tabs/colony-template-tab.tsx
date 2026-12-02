@@ -5,18 +5,19 @@ import {
   Check,
   RefreshCw,
   Trash2,
-  ExternalLink,
   Hash,
   Volume2,
-  KeyRound,
-  Sparkles,
   LayoutGrid,
-  MessagesSquare,
-  ShieldCheck,
-  Plus,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import {
+  SettingsPageHeader,
+  SettingsCard,
+  SettingsField,
+  SettingsInput,
+  SettingsTextarea,
+  SettingsButton,
+  SettingsBadge,
+} from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { Colony, ColonyChannel } from '@/chat/chat-types';
@@ -108,68 +109,49 @@ export function ColonyTemplateTab({
 
   return (
     <div className="space-y-6 w-full pb-20 text-foreground">
-      {/* Header */}
-      <div className="space-y-1">
-        <div className="flex items-center gap-2">
-          <Layers className="w-5 h-5 text-sidebar-primary" />
-          <h2 className="text-xl font-bold text-foreground">
-            {t('Colony Template & Blueprint')}
-          </h2>
-        </div>
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          {t(
-            'Templat colony memungkinkan siapapun membuat colony persis seperti ini! Perubahan baru tidak akan mengubah tautan templat Anda sampai Anda melakukan sinkronisasi manual.'
-          )}
-        </p>
-      </div>
+      <SettingsPageHeader
+        icon={<Layers className="w-5 h-5 text-primary" />}
+        title={t('Colony Template & Blueprint')}
+        description={t(
+          'Templat colony memungkinkan siapapun membuat colony persis seperti ini! Perubahan baru tidak akan mengubah tautan templat Anda sampai Anda melakukan sinkronisasi manual.'
+        )}
+      />
 
       {/* Main Configuration Card */}
-      <div className="rounded-2xl border border-border/80 bg-card p-5 space-y-5 shadow-xl">
-        {/* Template Title */}
-        <div className="space-y-1.5">
-          <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-            {t('Judul Templat')}
-          </label>
-          <Input
+      <SettingsCard padding="lg" className="space-y-5">
+        <SettingsField label={t('Judul Templat')}>
+          <SettingsInput
             value={templateName}
             onChange={(e) => setTemplateName(e.target.value)}
-            className="text-xs bg-muted/40 border-border h-9 rounded-xl focus:border-sidebar-primary"
             placeholder={t('Contoh: Gaming Hub Starter Pack')}
           />
-        </div>
+        </SettingsField>
 
-        {/* Template Description */}
-        <div className="space-y-1.5">
-          <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-            {t('Deskripsi Templat')}
-          </label>
-          <textarea
+        <SettingsField label={t('Deskripsi Templat')}>
+          <SettingsTextarea
             value={templateDescription}
             onChange={(e) => setTemplateDescription(e.target.value)}
             rows={2}
-            className="w-full p-2.5 text-xs bg-muted/40 border border-border text-foreground resize-none rounded-xl focus:outline-none focus:border-sidebar-primary"
             placeholder={t('Jelaskan tujuan dan fitur utama templat colony ini...')}
           />
-        </div>
+        </SettingsField>
 
-        {/* Template Link Bar */}
-        <div className="space-y-1.5 pt-1">
-          <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-            {t('Tautan Templat Publik')}
-          </label>
+        <SettingsField label={t('Tautan Templat Publik')}>
           <div className="flex items-center gap-2">
-            <div className="flex-1 h-9 px-3.5 rounded-xl bg-muted/40 border border-border flex items-center font-mono text-xs text-foreground truncate select-all">
-              {templateUrl}
-            </div>
-            <Button
-              type="button"
-              variant="teal"
+            <SettingsInput
+              readOnly
+              value={templateUrl}
+              className="flex-1 font-mono select-all"
+            />
+            <SettingsButton
+              variant={isCopied ? 'success' : 'primary'}
+              size="default"
               onClick={handleCopyLink}
-              className="h-9 px-4 text-xs font-bold rounded-xl cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
+              className="shrink-0"
             >
               {isCopied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 stroke-[3]" />
+                  <Check className="w-3.5 h-3.5" />
                   <span>{t('Tersalin!')}</span>
                 </>
               ) : (
@@ -178,7 +160,7 @@ export function ColonyTemplateTab({
                   <span>{t('Salin Tautan')}</span>
                 </>
               )}
-            </Button>
+            </SettingsButton>
           </div>
           {activeColony.templateSettings?.lastSyncedAt && (
             <p className="text-[10px] text-muted-foreground italic pt-0.5">
@@ -186,48 +168,45 @@ export function ColonyTemplateTab({
               {new Date(activeColony.templateSettings.lastSyncedAt).toLocaleString('id-ID')}
             </p>
           )}
-        </div>
+        </SettingsField>
 
-        {/* Action Buttons */}
         <div className="flex items-center justify-between pt-3 border-t border-border/60">
-          <Button
-            type="button"
-            variant="ghost"
+          <SettingsButton
+            variant="destructive"
+            size="sm"
             onClick={handleDeleteTemplate}
             disabled={isDeleting}
-            className="h-8 px-3 text-xs text-muted-foreground hover:text-destructive gap-1.5 cursor-pointer rounded-xl"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>{isDeleting ? t('Menghapus...') : t('Hapus Templat')}</span>
-          </Button>
+          </SettingsButton>
 
-          <Button
-            type="button"
-            variant="teal"
+          <SettingsButton
+            variant="primary"
+            size="sm"
             onClick={handleSyncTemplate}
             disabled={isSyncing}
-            className="h-8 px-4 text-xs font-bold rounded-xl cursor-pointer gap-1.5 shadow-xs"
           >
             <RefreshCw className={cn('w-3.5 h-3.5', isSyncing && 'animate-spin')} />
             <span>{isSyncing ? t('Menyinkronkan...') : t('Sinkronkan Templat')}</span>
-          </Button>
+          </SettingsButton>
         </div>
-      </div>
+      </SettingsCard>
 
       {/* Snapshot Preview Card */}
-      <div className="p-5 rounded-2xl border border-border/80 bg-card space-y-4 shadow-sm">
+      <SettingsCard padding="lg" className="space-y-4">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
+          <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
             {t('Komposisi Blueprint Colony')}
           </span>
-          <span className="text-[10px] text-sidebar-primary font-bold bg-sidebar-primary/10 px-2 py-0.5 rounded-full border border-sidebar-primary/20">
+          <SettingsBadge tone="primary">
             {channels.length} {t('Saluran')}
-          </span>
+          </SettingsBadge>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="p-3.5 rounded-xl bg-secondary/40 border border-border/60 flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-sidebar-primary/15 text-sidebar-primary">
+          <SettingsCard padding="sm" className="flex items-center gap-3">
+            <div className="p-2 rounded-lg border border-primary/50 text-primary bg-transparent">
               <Hash className="w-4 h-4" />
             </div>
             <div>
@@ -236,10 +215,10 @@ export function ColonyTemplateTab({
               </span>
               <span className="text-[10px] text-muted-foreground">{t('Saluran Teks')}</span>
             </div>
-          </div>
+          </SettingsCard>
 
-          <div className="p-3.5 rounded-xl bg-secondary/40 border border-border/60 flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-emerald-500/15 text-emerald-400">
+          <SettingsCard padding="sm" className="flex items-center gap-3">
+            <div className="p-2 rounded-lg border border-success/50 text-success bg-transparent">
               <Volume2 className="w-4 h-4" />
             </div>
             <div>
@@ -248,10 +227,10 @@ export function ColonyTemplateTab({
               </span>
               <span className="text-[10px] text-muted-foreground">{t('Saluran Suara')}</span>
             </div>
-          </div>
+          </SettingsCard>
 
-          <div className="p-3.5 rounded-xl bg-secondary/40 border border-border/60 flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-cyan-500/15 text-cyan-400">
+          <SettingsCard padding="sm" className="flex items-center gap-3">
+            <div className="p-2 rounded-lg border border-border text-foreground bg-transparent">
               <LayoutGrid className="w-4 h-4" />
             </div>
             <div>
@@ -260,10 +239,9 @@ export function ColonyTemplateTab({
               </span>
               <span className="text-[10px] text-muted-foreground">{t('Forum & Kanban')}</span>
             </div>
-          </div>
+          </SettingsCard>
         </div>
 
-        {/* Channel Previews List */}
         <div className="pt-2 space-y-1.5">
           <span className="text-[11px] font-semibold text-muted-foreground block">
             {t('Pratinjau Saluran yang Tersemat dalam Templat:')}
@@ -272,7 +250,7 @@ export function ColonyTemplateTab({
             {channels.map((ch) => (
               <div
                 key={ch.id}
-                className="flex items-center justify-between p-2 rounded-lg bg-secondary/20 border border-border/40 text-xs text-foreground"
+                className="flex items-center justify-between p-2 rounded-lg border border-border/60 bg-transparent text-xs text-foreground"
               >
                 <div className="flex items-center gap-2 truncate">
                   {ch.type === 'voice' ? (
@@ -291,7 +269,7 @@ export function ColonyTemplateTab({
             ))}
           </div>
         </div>
-      </div>
+      </SettingsCard>
     </div>
   );
 }

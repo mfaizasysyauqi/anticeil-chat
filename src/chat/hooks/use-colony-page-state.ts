@@ -201,6 +201,7 @@ export function useColonyPageState(): ChatPageContentProps {
     setIsActivityOpen,
     setMessagesMap,
     handleJoinColony: colonyModals.handleJoinColony,
+    onOpenInvitePreview: (code) => colonyModals.setPendingInvitePreviewCode(code),
     setPinnedMessages: () => {},
     setChannelNotification: () => {},
     setChannelThreads: () => {},
@@ -417,13 +418,29 @@ export function useColonyPageState(): ChatPageContentProps {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
+    const isDmChannel = Boolean(
+      activeChannel?.category === 'DIRECT MESSAGES' ||
+        activeChannel?.id?.startsWith('dm-') ||
+        activeChannel?.id?.startsWith('gdm-'),
+    );
     processFilesBatch(
       e.target.files,
       stagedAttachments.length,
       (newAtt) => setStagedAttachments((prev) => [...prev, newAtt as ColonyAttachment]),
       () => {
         window.dispatchEvent(new CustomEvent('anticeil_too_many_uploads'));
-      }
+      },
+      {
+        colonyBoostTier: activeColony?.boostTier || 0,
+        retention: {
+          scope:
+            isDmChannel || !activeColony?.id || activeColony.id === 'anticeil'
+              ? 'personal'
+              : 'colony',
+          colonyId: activeColony?.id,
+          channelId: activeChannel?.id,
+        },
+      },
     );
     e.target.value = '';
   };

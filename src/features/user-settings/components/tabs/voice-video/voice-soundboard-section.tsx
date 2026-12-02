@@ -123,7 +123,7 @@ export const VoiceSoundboardSection: React.FC<VoiceSoundboardSectionProps> = ({
             </label>
             <div
               onClick={() => setIsChoosingEntranceSound(!isChoosingEntranceSound)}
-              className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-[#1e1f22] border border-border/80 hover:border-border text-foreground cursor-pointer transition-colors"
+              className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-card border border-border/80 hover:border-border text-foreground cursor-pointer transition-colors"
             >
               <div className="flex items-center gap-2 text-xs font-semibold">
                 <span>🔊</span>

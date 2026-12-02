@@ -277,7 +277,7 @@ export function FriendsView({
                         <div
                           key={dm.id}
                           onClick={() => onSelectDmChannel?.(dm.id)}
-                          className="flex items-center justify-between p-2.5 rounded-lg hover:bg-[#111214] border-t border-white/[0.04] transition-colors group cursor-pointer"
+                          className="flex items-center justify-between p-2.5 rounded-lg hover:bg-muted/60 border-t border-border/40 transition-colors group cursor-pointer"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <CommunityAvatar
@@ -296,7 +296,7 @@ export function FriendsView({
                               </span>
                             </div>
                           </div>
-                          <span className="size-9 rounded-full bg-[#111214] group-hover:bg-[#1e1f22] text-muted-foreground group-hover:text-foreground flex items-center justify-center transition-colors shrink-0">
+                          <span className="size-9 rounded-full bg-muted group-hover:bg-card text-muted-foreground group-hover:text-foreground flex items-center justify-center transition-colors shrink-0">
                             <MessageSquare className="w-4 h-4" />
                           </span>
                         </div>

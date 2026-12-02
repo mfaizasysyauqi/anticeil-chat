@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { parseJwt } from '@/lib/utils';
-import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { colonyApi, extractInviteCode } from '@/features/colonies/api/colonies-api';
 
 export const isDevLoginEnabled =
   import.meta.env.VITE_ENABLE_DEV_LOGIN === 'true' ||
@@ -58,9 +58,10 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
     const params = new URLSearchParams(window.location.search);
     const urlToken = params.get('token');
     const urlCode = params.get('code');
+    const urlInvite = extractInviteCode(window.location.href);
     const existingToken = urlToken || localStorage.getItem('token') || localStorage.getItem('ap_token');
     const existingUser = localStorage.getItem('anticeil_current_user');
-    return !existingToken && !existingUser && !urlCode;
+    return !existingToken && !existingUser && !urlCode && !urlInvite;
   });
 
   const [authFeatureInfo, setAuthFeatureInfo] = useState<{ title?: string; desc?: string }>(() => ({
@@ -242,59 +243,19 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
     setIsAuthRequiredOpen(true);
   };
 
-  const handleSsoLogin = async (corporateEmail: string, displayName?: string, idpProvider?: string) => {
+  const handleSsoLogin = async (corporateEmail: string, _displayName?: string, idpProvider?: string) => {
     const cleanEmail = (corporateEmail || '').trim().toLowerCase();
     if (!cleanEmail || !cleanEmail.includes('@') || !cleanEmail.includes('.')) {
       toast.error(t('Format email perusahaan tidak valid. Contoh: user@perusahaan.com'));
-      return;
+      return null;
     }
 
-    const username = cleanEmail.split('@')[0];
-    const domain = cleanEmail.split('@')[1];
-    const defaultName = displayName || (username.charAt(0).toUpperCase() + username.slice(1));
-
-    const ssoUser = {
-      id: `usr_sso_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-      email: cleanEmail,
-      name: defaultName,
-      firstName: defaultName,
-      lastName: `(${domain})`,
-      username,
-      avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(defaultName)}`,
-      imageUrl: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(defaultName)}`,
-      role: 'EMPLOYEE',
-      isSsoUser: true,
-      corporateDomain: domain,
-      ssoProvider: idpProvider || 'Corporate SSO',
-    };
-
-    const ssoToken = `sso_jwt_${ssoUser.id}`;
-    localStorage.setItem('token', ssoToken);
-    localStorage.setItem('ap_token', ssoToken);
-    localStorage.setItem('anticeil_current_user', JSON.stringify(ssoUser));
-    setCurrentUser(ssoUser);
-    setIsAuthRequiredOpen(false);
-    window.dispatchEvent(new Event('storage'));
-
-    // Trigger JIT Domain Capture Auto-Join
-    try {
-      const joinedColonies = await colonyApi.checkAndAutoJoinSSO(cleanEmail, ssoUser);
-      if (joinedColonies.length > 0) {
-        const names = joinedColonies.map((c) => c.name).join(', ');
-        toast.success(
-          t('Login SSO Berhasil! Anda otomatis tergabung ke Colony: {{colonies}} 👑', {
-            colonies: names,
-          }),
-          { duration: 5000 }
-        );
-      } else {
-        toast.success(t('Masuk berhasil sebagai {{email}} via SSO Perusahaan 🏢', { email: cleanEmail }));
-      }
-    } catch {
-      toast.success(t('Masuk berhasil sebagai {{email}} via SSO Perusahaan 🏢', { email: cleanEmail }));
+    if (idpProvider && /okta/i.test(idpProvider)) {
+      await handleOktaSignIn();
+      return null;
     }
-
-    return ssoUser;
+    await handleMicrosoftSignIn();
+    return null;
   };
 
   const handleGoogleSignIn = async () => {
@@ -453,8 +414,14 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
 
     const guestParam = params.get('guest');
     const guestNameParam = params.get('guest_name');
-    const inviteParam = params.get('invite');
+    const inviteParam = params.get('invite') || extractInviteCode(window.location.href);
     const activityParam = params.get('activity');
+
+    if (inviteParam) {
+      try {
+        sessionStorage.setItem('anticeil_pending_invite', inviteParam);
+      } catch {}
+    }
 
     // Guest mode disabled: require real authentication via Google / Microsoft / Okta
     if (guestParam || guestNameParam) {
@@ -482,9 +449,9 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
     }
 
     const storedToken = localStorage.getItem('token') || localStorage.getItem('ap_token');
-    if (!storedToken && (inviteParam || activityParam)) {
+    if (!storedToken && activityParam && !inviteParam) {
       setAuthFeatureInfo({
-        title: activityParam ? t('Gabung Aktivitas & Panggilan Anticeil') : t('Gabung Colony & Komunitas'),
+        title: t('Gabung Aktivitas & Panggilan Anticeil'),
         desc: t('Masuk dengan akun Google, Microsoft, atau Okta untuk langsung bergabung ke aktivitas bersama kawan.'),
       });
       setIsAuthRequiredOpen(true);
@@ -496,22 +463,13 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
         setCurrentUser(null);
         return;
       }
-      if (token.startsWith('guest_jwt_')) {
-        // Disallow persistent guest session: force real login
+      if (token.startsWith('guest_jwt_') || token.startsWith('mock_jwt_') || token.startsWith('sso_jwt_')) {
+        // Disallow unverified client-fabricated tokens: force real OAuth/QR login
         localStorage.removeItem('token');
         localStorage.removeItem('ap_token');
         localStorage.removeItem('anticeil_current_user');
         setCurrentUser(null);
         setIsAuthRequiredOpen(true);
-        return;
-      }
-      if (token.startsWith('mock_jwt_')) {
-        const stored = localStorage.getItem('anticeil_current_user');
-        if (stored) {
-          try {
-            setCurrentUser(JSON.parse(stored));
-          } catch {}
-        }
         return;
       }
       const payload = parseJwt(token);

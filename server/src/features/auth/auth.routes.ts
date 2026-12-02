@@ -1,11 +1,20 @@
 import bcrypt from 'bcryptjs';
 import type { FastifyPluginAsync } from 'fastify';
 import { env } from '../../config/env';
-import { dbQuery } from '../../infrastructure/db';
+import {
+  dbQuery,
+  decodePrincipalFromHeader,
+  getDbUserProfile,
+  getReqUserId,
+  kvGet,
+  kvSet,
+  signPrincipalToken,
+} from '../../infrastructure/db';
 import {
   ensureCoreAuthTables,
   exchangeGithubCode,
   exchangeGoogleCode,
+  generateApId,
   provisionAndIssueSession,
 } from './auth.service';
 
@@ -121,6 +130,109 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
         passwordHash,
       });
       return reply.send(session);
+    });
+
+    app.post(`${prefix}/qr/ticket`, async () => {
+      const ticketId = `atc_qr_${generateApId(18)}`;
+      const expiresAt = new Date(Date.now() + 120_000).toISOString();
+      await kvSet(`qr_auth_ticket_${ticketId}`, {
+        ticketId,
+        status: 'pending',
+        expiresAt,
+        createdAt: new Date().toISOString(),
+      });
+      return { ticketId, expiresAt, ttlSeconds: 120 };
+    });
+
+    app.get(`${prefix}/qr/ticket/:ticketId`, async (req, reply) => {
+      const { ticketId } = req.params as { ticketId: string };
+      const ticket = await kvGet<any>(`qr_auth_ticket_${ticketId}`, null);
+      if (!ticket) {
+        return reply.status(404).send({ status: 'not_found', message: 'Tiket QR tidak ditemukan' });
+      }
+      if (ticket.status === 'authorized' && ticket.token && ticket.user) {
+        return { status: 'authorized', token: ticket.token, user: ticket.user };
+      }
+      const expMs = new Date(ticket.expiresAt || 0).getTime();
+      if (!Number.isNaN(expMs) && Date.now() > expMs) {
+        return { status: 'expired' };
+      }
+      return { status: ticket.status || 'pending', expiresAt: ticket.expiresAt };
+    });
+
+    app.post(`${prefix}/qr/authorize`, async (req, reply) => {
+      const userId = getReqUserId(req);
+      const principal = decodePrincipalFromHeader(req);
+      if (!userId || userId === 'default-user') {
+        return reply.status(401).send({ message: 'Silakan login terlebih dahulu di perangkat ini untuk mengotorisasi QR.' });
+      }
+      const { ticketId } = ((req as any).body || {}) as { ticketId?: string };
+      if (!ticketId) {
+        return reply.status(400).send({ message: 'ticketId wajib diisi' });
+      }
+      const key = `qr_auth_ticket_${ticketId}`;
+      const ticket = await kvGet<any>(key, null);
+      if (!ticket) {
+        return reply.status(404).send({ message: 'Tiket QR tidak valid atau tidak ditemukan' });
+      }
+      const expMs = new Date(ticket.expiresAt || 0).getTime();
+      if (!Number.isNaN(expMs) && Date.now() > expMs) {
+        return reply.status(410).send({ message: 'Kode QR sudah kedaluwarsa. Muat ulang kode QR di desktop.' });
+      }
+
+      const profile = (await getDbUserProfile(userId)) as Record<string, any> | null;
+      let issuedToken = '';
+      let issuedUser: any = null;
+
+      if (profile?.email) {
+        const session = await provisionAndIssueSession({
+          email: profile.email,
+          firstName: profile.firstName || profile.name || profile.username || 'User',
+          lastName: profile.lastName || '',
+          imageUrl: profile.imageUrl || null,
+          provider: 'QR_AUTH',
+        });
+        issuedToken = session.token;
+        issuedUser = session;
+      } else {
+        const displayName =
+          String(principal?.name || principal?.firstName || principal?.email?.split('@')[0] || 'Pengguna Anticeil');
+        issuedToken = signPrincipalToken({
+          id: userId,
+          type: principal?.type || 'USER',
+          email: principal?.email || `${userId}@anticeil.local`,
+          name: displayName,
+          platform: principal?.platform,
+        });
+        issuedUser = {
+          id: userId,
+          email: principal?.email || `${userId}@anticeil.local`,
+          firstName: principal?.firstName || displayName,
+          lastName: principal?.lastName || '',
+          name: displayName,
+          imageUrl: principal?.imageUrl || null,
+          token: issuedToken,
+        };
+      }
+
+      const authorizedRecord = {
+        ...ticket,
+        status: 'authorized',
+        authorizedBy: userId,
+        authorizedAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + 15_000).toISOString(),
+        token: issuedToken,
+        user: issuedUser,
+      };
+      await kvSet(key, authorizedRecord);
+
+      const io = (app as any).io;
+      if (io && typeof io.emit === 'function') {
+        io.emit(`qr:authorized:${ticketId}`, { ticketId, token: issuedToken, user: issuedUser });
+        io.emit('qr:login_authorized', { ticketId, token: issuedToken, user: issuedUser });
+      }
+
+      return { success: true, ticketId, token: issuedToken, user: issuedUser };
     });
   }
 };

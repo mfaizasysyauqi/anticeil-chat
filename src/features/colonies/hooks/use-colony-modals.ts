@@ -2,6 +2,7 @@ import { getColonyInitials } from '../components/colony-icon';
 import { useState } from 'react';
 import type { Colony, ColonyChannel, ColonyMember } from '@/chat/chat-types';
 import { colonyApi } from '@/chat/chat-api';
+import { extractInviteCode } from '../api/colonies-api';
 import { saveStoredColonies } from '@/chat/chat-defaults';
 import type { ColonySettingsSection } from '@/features/colony-settings';
 import { toast } from 'sonner';
@@ -45,6 +46,7 @@ export function useColonyModals({
   const [newHubIsPublic, setNewHubIsPublic] = useState(true);
   const [joinInviteCode, setJoinInviteCode] = useState('');
   const [isJoiningColony, setIsJoiningColony] = useState(false);
+  const [pendingInvitePreviewCode, setPendingInvitePreviewCode] = useState<string | null>(null);
 
   // Edit Server Modal
   const [colonyToEdit, setColonyToEdit] = useState<Colony | null>(null);
@@ -169,13 +171,9 @@ export function useColonyModals({
       return;
     }
 
-    let code = rawCode;
-    if (rawCode.includes('invite=')) {
-      code = rawCode.split('invite=')[1].split('&')[0];
-    } else if (rawCode.includes('template=')) {
+    let code = extractInviteCode(rawCode) || rawCode;
+    if (rawCode.includes('template=')) {
       code = rawCode.split('template=')[1].split('&')[0];
-    } else if (rawCode.includes('/')) {
-      code = rawCode.split('/').pop() || rawCode;
     }
 
     try {
@@ -202,10 +200,8 @@ export function useColonyModals({
         toast.success(t('Berhasil membuat colony baru dari blueprint template!'));
         return;
       }
-      const pathParts = window.location.pathname.split('/').filter(Boolean);
-      const pathColonyId = pathParts[0] === 'channels' && pathParts[1] && pathParts[1] !== '@me' ? pathParts[1] : null;
-      const targetColonyId = pathColonyId || new URLSearchParams(window.location.search).get('hub') || new URLSearchParams(window.location.search).get('colony');
-      const joinedHub = await colonyApi.joinHub(code, targetColonyId || undefined);
+
+      const joinedHub = await colonyApi.joinHub(code);
       setColonies((prev) => {
         const next = [...prev.filter((h) => h.id !== joinedHub.id), joinedHub];
         saveStoredColonies(next);
@@ -213,6 +209,7 @@ export function useColonyModals({
       });
       setActiveColonyId(joinedHub.id);
 
+      let targetChannelId: string | null = null;
       const colonyChannels = await colonyApi.getChannels(joinedHub.id);
       if (colonyChannels && colonyChannels.length > 0) {
         setChannels((prev) => [...prev.filter((c) => c.colonyId !== joinedHub.id), ...colonyChannels]);
@@ -229,31 +226,34 @@ export function useColonyModals({
         if (!matchedChannel && targetActivityParam) {
           matchedChannel = colonyChannels.find((c) => c.type === 'voice');
         }
-        if (matchedChannel) {
-          setActiveChannelId(matchedChannel.id);
-          if (matchedChannel.type === 'voice') {
-            setActiveCallChannelId?.(matchedChannel.id);
-            setIsCallPiP?.(false);
-          }
-        } else {
-          setActiveChannelId(colonyChannels[0].id);
+        const chosenChannel = matchedChannel || colonyChannels[0];
+        targetChannelId = chosenChannel.id;
+        setActiveChannelId(chosenChannel.id);
+        if (chosenChannel.type === 'voice') {
+          setActiveCallChannelId?.(chosenChannel.id);
+          setIsCallPiP?.(false);
         }
       }
 
       setIsCreateHubOpen(false);
+      setPendingInvitePreviewCode(null);
       setJoinInviteCode('');
+      try {
+        sessionStorage.removeItem('anticeil_pending_invite');
+        sessionStorage.removeItem('anticeil_auto_join_invite');
+      } catch {}
       toast.success(t(`Berhasil bergabung ke server ${joinedHub.name}! 🎉`));
 
       const url = new URL(window.location.href);
-      if (url.searchParams.has('invite')) {
+      if (url.pathname.toLowerCase().startsWith('/invite') || url.searchParams.has('invite')) {
         url.searchParams.delete('invite');
-        if (!url.searchParams.has('hub')) {
-          url.searchParams.set('hub', joinedHub.id);
-        }
-        window.history.replaceState({}, '', url.pathname + (url.search ? url.search : ''));
+        url.searchParams.delete('hub');
+        url.searchParams.delete('colony');
+        const nextPath = `/channels/${joinedHub.id}${targetChannelId ? `/${targetChannelId}` : ''}`;
+        window.history.replaceState({}, '', nextPath + (url.search ? url.search : ''));
       }
-    } catch {
-      toast.error(t('Kode undangan tidak valid atau colony tidak ditemukan.'));
+    } catch (err: any) {
+      toast.error(err?.message || t('Kode undangan tidak valid atau colony tidak ditemukan.'));
     } finally {
       setIsJoiningColony(false);
     }
@@ -433,6 +433,8 @@ export function useColonyModals({
     joinInviteCode,
     setJoinInviteCode,
     isJoiningColony,
+    pendingInvitePreviewCode,
+    setPendingInvitePreviewCode,
     handleCreateHubSubmit,
     handleJoinColony,
 

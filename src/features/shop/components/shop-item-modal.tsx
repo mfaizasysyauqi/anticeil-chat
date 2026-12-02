@@ -22,6 +22,8 @@ import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { NameplateRenderer } from '@/features/profile/components/nameplate-renderer';
+import { ProfileEffectOverlay } from '@/features/profile/components/profile-cosmetic-overlay';
+import { getProfileFrameClassName } from '@/features/profile/data/profile-constants';
 import { profileApi, type UserProfileData } from '@/features/profile/api/profile-api';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
@@ -112,9 +114,15 @@ export function ShopItemModal({
             size="xl"
             avatarUrl={currentUser?.avatar}
             decorationId={item.id}
+            decorationImageUrl={item.gifUrl || item.previewIcon}
+          />
+        ) : item.category === 'animated_avatar' ? (
+          <AnticeilAvatarMannequin
+            size="xl"
+            avatarUrl={item.gifUrl || item.previewIcon || currentUser?.avatar}
           />
         ) : item.category === 'nameplate' ? (
-          <div className="relative w-full max-w-[340px] h-14 sm:h-15 rounded-2xl bg-[#111214] border border-border/80 flex items-center px-3.5 gap-3 overflow-hidden shadow-2xl z-10 select-none">
+          <div className="relative w-full max-w-[340px] h-14 sm:h-15 rounded-2xl bg-card border border-border/80 flex items-center px-3.5 gap-3 overflow-hidden shadow-2xl z-10 select-none">
             {item.gifUrl || item.previewIcon ? (
               <img
                 src={item.gifUrl || item.previewIcon}
@@ -154,25 +162,8 @@ export function ShopItemModal({
             const mediaSrc = item.gifUrl || item.previewIcon;
             const frameClass =
               item.category === 'profile_frame'
-                ? item.id === 'teal_ring'
-                  ? 'border-2 border-cyan-400/90 shadow-[0_0_24px_rgba(34,211,238,0.4)]'
-                  : item.id === 'gold_bee'
-                  ? 'border-2 border-amber-400/90 shadow-[0_0_24px_rgba(251,191,36,0.35)]'
-                  : item.id === 'cyber_matrix'
-                  ? 'border-2 border-emerald-400/90 shadow-[0_0_24px_rgba(52,211,153,0.35)]'
-                  : item.id === 'sakura_blossom'
-                  ? 'border-2 border-pink-400/90 shadow-[0_0_24px_rgba(244,114,182,0.35)]'
-                  : 'border-2 border-primary/80 shadow-[0_0_20px_rgba(59,130,246,0.3)]'
+                ? getProfileFrameClassName(item.id, 'border')
                 : 'border border-border/80 shadow-2xl';
-            const effectBg = isEffect
-              ? item.id === 'teal_sparkles'
-                ? 'bg-gradient-to-b from-cyan-500/25 via-teal-500/15 to-indigo-900/35'
-                : item.id === 'fireflies'
-                ? 'bg-gradient-to-b from-amber-500/25 via-yellow-500/15 to-orange-950/35'
-                : item.id === 'aurora_glow'
-                ? 'bg-gradient-to-b from-purple-500/25 via-pink-500/20 to-emerald-900/35'
-                : ''
-              : '';
             const resolvedAvatar =
               profileData?.avatarUrl || currentUser?.imageUrl || currentUser?.avatar || null;
             const resolvedName = currentUser?.name || 'Anticeil Official';
@@ -205,7 +196,7 @@ export function ShopItemModal({
             return (
               <div
                 className={cn(
-                  'relative w-full max-w-[290px] sm:max-w-[310px] rounded-2xl bg-[#111214] overflow-hidden z-10 select-none',
+                  'relative w-full max-w-[290px] sm:max-w-[310px] rounded-2xl bg-card overflow-hidden z-10 select-none',
                   frameClass,
                 )}
               >
@@ -217,11 +208,11 @@ export function ShopItemModal({
                     backgroundImage: bannerUrl ? `url(${bannerUrl})` : undefined,
                   }}
                 >
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#111214] via-[#111214]/70 via-40% to-transparent pointer-events-none z-10" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-card via-card/75 via-40% to-transparent pointer-events-none z-10" />
 
                   <div className="relative z-20 px-3 pb-2 flex items-end justify-between gap-2">
                     {/* Left: Display Name & @username */}
-                    <div className="min-w-0 flex-1 drop-shadow-md">
+                    <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1">
                         <DisplayNameText
                           as="h3"
@@ -231,21 +222,21 @@ export function ShopItemModal({
                             profileData?.displayNameStyle ||
                             profileData?.widgets?.displayNameStyle
                           }
-                          className="text-sm font-black text-white leading-tight truncate tracking-tight drop-shadow-sm"
+                          className="text-sm font-black text-foreground leading-tight truncate tracking-tight"
                         />
                         {pronouns && (
-                          <span className="text-[10px] text-white/80 font-normal shrink-0">
+                          <span className="text-[10px] text-muted-foreground font-normal shrink-0">
                             ({pronouns})
                           </span>
                         )}
                       </div>
-                      <div className="text-[10px] text-white/85 font-mono truncate mt-0.5">
+                      <div className="text-[10px] text-muted-foreground font-mono truncate mt-0.5">
                         @{resolvedHandle}
                       </div>
                     </div>
 
                     {/* Right: Circle Avatar inside banner bottom-right */}
-                    <div className="relative rounded-full ring-3 ring-[#111214] bg-[#111214] shrink-0 shadow-xl">
+                    <div className="relative rounded-full ring-3 ring-card bg-card shrink-0 shadow-xl">
                       <CommunityAvatar
                         name={resolvedName}
                         imageUrl={resolvedAvatar}
@@ -317,38 +308,9 @@ export function ShopItemModal({
                   </div>
                 </div>
 
-                {/* Full-card Profile Effect Ambient / Media Overlay */}
+                {/* Full-card Profile Effect Ambient / Media Overlay (DRY Shared Component) */}
                 {isEffect && (
-                  <div className={cn('absolute inset-0 pointer-events-none z-20', effectBg)}>
-                    {!mediaSrc && item.id === 'teal_sparkles' && (
-                      <>
-                        <span className="absolute top-3 left-5 size-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_#22d3ee] animate-pulse" />
-                        <span className="absolute top-10 right-16 size-2 rounded-full bg-teal-300 shadow-[0_0_10px_#5eead4] animate-ping" />
-                        <span className="absolute top-1/2 left-1/3 size-1.5 rounded-full bg-cyan-200 shadow-[0_0_8px_#67e8f9] animate-pulse" />
-                        <span className="absolute bottom-8 left-10 size-1.5 rounded-full bg-teal-300 shadow-[0_0_8px_#2dd4bf] animate-pulse" />
-                        <span className="absolute bottom-4 right-8 size-2 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee] animate-pulse" />
-                      </>
-                    )}
-                    {!mediaSrc && item.id === 'fireflies' && (
-                      <>
-                        <span className="absolute top-4 left-8 size-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d] animate-pulse" />
-                        <span className="absolute top-12 right-12 size-1.5 rounded-full bg-yellow-300 shadow-[0_0_8px_#fde047] animate-ping" />
-                        <span className="absolute top-1/2 left-1/2 size-2 rounded-full bg-amber-200 shadow-[0_0_10px_#fbbf24] animate-pulse" />
-                        <span className="absolute bottom-7 left-12 size-1.5 rounded-full bg-yellow-400 shadow-[0_0_8px_#facc15] animate-pulse" />
-                        <span className="absolute bottom-3 right-10 size-2 rounded-full bg-amber-300 shadow-[0_0_10px_#f59e0b] animate-pulse" />
-                      </>
-                    )}
-                    {!mediaSrc && item.id === 'aurora_glow' && (
-                      <div className="absolute inset-0 bg-gradient-to-tr from-emerald-500/20 via-purple-500/25 to-fuchsia-500/25 animate-pulse" />
-                    )}
-                    {mediaSrc && (
-                      <img
-                        src={mediaSrc}
-                        alt={item.name}
-                        className="absolute inset-0 size-full object-cover mix-blend-screen drop-shadow-[0_0_16px_rgba(0,0,0,0.8)] animate-in fade-in duration-300"
-                      />
-                    )}
-                  </div>
+                  <ProfileEffectOverlay effectId={item.id} imageUrl={mediaSrc} />
                 )}
 
                 {/* Custom Frame Media Overlay */}
@@ -373,7 +335,7 @@ export function ShopItemModal({
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-card/45 via-transparent to-transparent" />
             <div className="absolute bottom-3 left-4 flex items-center gap-2.5 z-10">
-              <div className="size-8 rounded-full bg-[#1e1f22] border border-white/40 backdrop-blur-xs flex items-center justify-center p-1.5 text-white shrink-0">
+              <div className="size-8 rounded-full bg-card border border-border/60 backdrop-blur-xs flex items-center justify-center p-1.5 text-foreground shrink-0">
                 <AnticeilLogo className="size-full fill-current" />
               </div>
               <div className="space-y-0.5">

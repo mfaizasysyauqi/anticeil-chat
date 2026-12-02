@@ -4,19 +4,21 @@ import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
+import { LAYOUT_DIALOG_SPACING, DIALOG_STYLES } from '@/lib/layout-constants';
 
-export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'two-pane';
+export type DialogSize = 'sm' | 'md' | 'wide' | 'lg' | 'xl' | 'two-pane';
 
 /**
  * 3-Tier Standard Dialog Sizes:
  * - 'sm': Dialog Kecil (Confirmations, Delete dialogs, Alerts, Mini Prompts)
  * - 'md': Dialog Sedang (Colony Komunitas, Forms, Feature dialogs - all dialogs smaller than Dialog Besar)
+ * - 'wide': Dialog Sedang-Lebar (Detail & Form dialogs requiring max-w-lg)
  * - 'lg' / 'two-pane': Dialog Besar (User Settings, Edit Profile, Colony Settings, Channel Settings)
  */
 export const dialogSizeClasses: Record<DialogSize, string> = {
-  sm: 'w-[calc(100vw-2rem)] sm:w-full sm:max-w-sm',
-  md: 'w-[calc(100vw-1.5rem)] sm:w-full sm:max-w-md',
+  sm: DIALOG_STYLES.MODAL_SMALL_SIZE,
+  md: DIALOG_STYLES.MODAL_MEDIUM_SIZE,
+  wide: DIALOG_STYLES.MODAL_WIDE_SIZE,
   lg: cn(LAYOUT_DIALOG_SPACING.LARGE_CONTAINER, 'p-0'),
   xl: cn(LAYOUT_DIALOG_SPACING.LARGE_CONTAINER, 'p-0'),
   'two-pane': cn(LAYOUT_DIALOG_SPACING.TWO_PANE_CONTAINER, 'p-0'),

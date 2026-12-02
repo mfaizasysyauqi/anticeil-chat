@@ -37,6 +37,7 @@ export interface MediumDialogProps {
   size?: DialogSize;
   className?: string;
   bodyClassName?: string;
+  overlayClassName?: string;
 }
 
 export function MediumDialog({
@@ -57,6 +58,7 @@ export function MediumDialog({
   size = 'md',
   className,
   bodyClassName,
+  overlayClassName,
 }: MediumDialogProps) {
   const { t } = useTranslation();
 
@@ -108,6 +110,7 @@ export function MediumDialog({
       <DialogContent
         size={size}
         showCloseButton={false}
+        overlayClassName={overlayClassName}
         className={cn('bg-card border-border text-foreground p-0 sm:p-0 flex flex-col overflow-hidden max-h-[85vh]', className)}
       >
         {/* Header: Title and Button X in 1 unified flex row with slim padding */}

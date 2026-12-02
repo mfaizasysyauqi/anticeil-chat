@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
 import { uploadMediaToR2 } from '@/lib/upload';
 import { api } from '@/lib/api';
-import { loadMidtransSnap, subscriptionsApi } from '@/features/billing/api/subscriptions-api';
+import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
 import { shopApi, type ShopItem, type ShopCollection, type ShopBalance } from '../api/shop-api';
 import { COLOR_OPTIONS, THEME_OPTIONS, APP_SHOPS_ITEMS, mapAppsToShopItems, type AppShopEntry } from '../data/shop-constants';
 import { appsApi } from '@/features/apps/api/apps-api';
@@ -499,57 +499,59 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
     setIsPurchasing(true);
     try {
       if (currency === 'idr') {
-        const handledByMayar = await subscriptionsApi.runMayarCheckout(
-          { isShop: true, itemId: item.id, itemName: item.name, price: item.priceIdr, allowDew: false },
-          async () => {
-            const res = await shopApi.purchaseItem(item.id, 'idr');
-            if (res.success) {
-              toast.success(res.message || t('Pembelian IDR via Mayar berhasil! 🎉'));
-              if (res.item) {
-                setInventory((prev) => [...prev.filter((i) => i.id !== res.item!.id), res.item!]);
-              }
-              setActiveModalItem(null);
-            }
-          },
-          () => setIsPurchasing(false),
-        );
-        if (handledByMayar) {
-          toast.info(t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengklaim item.'));
-          return;
-        }
-
-        toast.loading(t('Menghubungkan ke Midtrans Sandbox...'), { id: 'midtrans-shop-init' });
-        const tokenRes = await api.post<{ snapToken: string; orderId: string; clientKey?: string }>(
-          '/v1/billing/midtrans-token',
-          { isShop: true, itemId: item.id, itemName: item.name, price: item.priceIdr },
-        );
-        toast.dismiss('midtrans-shop-init');
-
-        if (tokenRes?.snapToken) {
-          await loadMidtransSnap(tokenRes.clientKey);
-          if ((window as any).snap) {
-            (window as any).snap.pay(tokenRes.snapToken, {
-              onSuccess: async () => {
-                toast.loading(t('Memverifikasi transaksi Midtrans Sandbox...'), { id: 'midtrans-shop-verify' });
-                await api.post('/v1/billing/midtrans-verify', { orderId: tokenRes.orderId });
-                toast.dismiss('midtrans-shop-verify');
-                const res = await shopApi.purchaseItem(item.id, 'idr');
-                if (res.success) {
-                  toast.success(res.message || t('Pembelian IDR via Midtrans Sandbox berhasil! 🎉'));
-                  if (res.item) {
-                    setInventory((prev) => [...prev.filter((i) => i.id !== res.item!.id), res.item!]);
-                  }
-                  setActiveModalItem(null);
-                }
-              },
-              onError: (err: any) => {
-                toast.error(t('Pembayaran Midtrans dibatalkan atau terjadi kesalahan'));
-                console.error(err);
-              },
-            });
+        const onShopPaid = async (verifyRes: any, gatewayLabel?: string) => {
+          const verifiedItem = verifyRes?.item as ShopItem | undefined;
+          if (verifiedItem?.id) {
+            setInventory((prev) => [...prev.filter((i) => i.id !== verifiedItem.id), verifiedItem]);
+            toast.success(
+              verifyRes?.message || t(`Pembelian ${gatewayLabel ? `via ${gatewayLabel} ` : ''}berhasil! 🎉`),
+            );
+            setActiveModalItem(null);
             return;
           }
-        }
+          const refreshedInv = await shopApi.getInventory();
+          if (Array.isArray(refreshedInv) && refreshedInv.some((i) => i.id === item.id)) {
+            setInventory(refreshedInv);
+            toast.success(t(`Pembelian ${gatewayLabel ? `via ${gatewayLabel} ` : ''}berhasil! 🎉`));
+            setActiveModalItem(null);
+            return;
+          }
+          const res = await shopApi.purchaseItem(item.id, 'idr', verifyRes?.orderId);
+          if (res.success) {
+            toast.success(
+              res.message || t(`Pembelian ${gatewayLabel ? `via ${gatewayLabel} ` : ''}berhasil! 🎉`),
+            );
+            if (res.item) {
+              setInventory((prev) => [...prev.filter((i) => i.id !== res.item!.id), res.item!]);
+            }
+            setActiveModalItem(null);
+          } else {
+            toast.error(res.message || t('Pembayaran belum terverifikasi lunas.'));
+          }
+        };
+        await subscriptionsApi.runGatewayCheckout({
+          mayarPayload: { isShop: true, itemId: item.id, itemName: item.name, price: item.priceIdr, allowDew: false },
+          createMidtransToken: () =>
+            api.request<{ snapToken: string; redirectUrl?: string; orderId: string; clientKey?: string }>(
+              'POST',
+              '/v1/billing/midtrans-token',
+              { isShop: true, itemId: item.id, itemName: item.name, price: item.priceIdr },
+            ),
+          verifyMidtransPayment: (orderId) =>
+            api.request<{ success?: boolean; message?: string; item?: ShopItem; orderId?: string }>(
+              'POST',
+              '/v1/billing/midtrans-verify',
+              { orderId },
+            ),
+          mayarOpenMessage: t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengklaim item.'),
+          verifyLoadingMessage: t('Memverifikasi transaksi...'),
+          errorMessage: t('Pembayaran dibatalkan atau terjadi kesalahan'),
+          onDone: () => setIsPurchasing(false),
+          onVerified: async (verifyRes, gateway) => {
+            await onShopPaid(verifyRes, gateway === 'Mayar' ? 'Mayar' : 'Midtrans');
+          },
+        });
+        return;
       }
 
       const res = await shopApi.purchaseItem(item.id, currency);
@@ -584,20 +586,28 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
     }
     setIsEquipping(true);
     try {
-      const slot =
-        item.category === 'avatar_decoration'
-          ? 'avatarDecoration'
-          : item.category === 'profile_effect'
-          ? 'profileEffect'
-          : item.category === 'nameplate'
-          ? 'nameplate'
-          : 'profileTheme';
+      const slotMap: Record<string, string> = {
+        avatar_decoration: 'avatarDecoration',
+        profile_effect: 'profileEffect',
+        profile_frame: 'profileFrame',
+        nameplate: 'nameplate',
+        profile_banner: 'bannerUrl',
+        animated_avatar: 'avatarUrl',
+        bundle: 'bundle',
+      };
+      const slot = slotMap[item.category] || 'profileTheme';
       const res = await shopApi.equipItem(item.id, slot);
       if (res.success) {
+        if (res.profile && typeof window !== 'undefined') {
+          try {
+            localStorage.setItem('anticeil_user_profile', JSON.stringify(res.profile));
+          } catch {}
+          window.dispatchEvent(new CustomEvent('anticeil_profile_updated', { detail: res.profile }));
+        }
         toast.success(t('Item berhasil dipasang ke profil Anda! ✨'));
         setActiveModalItem(null);
       } else {
-        toast.error(t('Gagal memasang item'));
+        toast.error((res as any).message || t('Gagal memasang item'));
       }
     } catch {
       toast.error(t('Gagal memasang item'));

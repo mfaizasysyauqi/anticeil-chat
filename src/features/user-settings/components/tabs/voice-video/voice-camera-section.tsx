@@ -247,7 +247,7 @@ export function VoiceCameraSection({
                   isSelected
                     ? 'border-primary ring-2 ring-primary/40 shadow-md'
                     : 'border-border/60 hover:border-border hover:shadow-xs',
-                  bg.grad ? `bg-linear-to-br ${bg.grad}` : 'bg-[#1e1f22]',
+                  bg.grad ? `bg-linear-to-br ${bg.grad}` : 'bg-card',
                 )}
               >
                 {bg.isNew && (

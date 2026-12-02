@@ -1,15 +1,27 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  Plus,
   Copy,
   Trash2,
   Pause,
   Play,
   Check,
-  ExternalLink,
+  RefreshCw,
+  Loader2,
+  AlertTriangle,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { FormDropdown } from '@/components/ui/form-dropdown';
+import {
+  SettingsPageHeader,
+  SettingsButton,
+  SettingsBanner,
+  SettingsTableContainer,
+  SettingsTable,
+  SettingsTableHeader,
+  SettingsTableBody,
+  SettingsTableRow,
+  SettingsTableHead,
+  SettingsTableCell,
+  SettingsFormDropdown,
+} from '@/components/ui/settings-ui';
 import {
   Dialog,
   DialogContent,
@@ -19,9 +31,9 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { colonyApi } from '@/chat/chat-api';
+import { buildInviteUrl } from '@/features/colonies/api/colonies-api';
 import type { Colony, CommunityInvite } from '@/chat/chat-types';
 
 interface InvitesTabProps {
@@ -38,13 +50,68 @@ export function InvitesTab({
   t,
 }: InvitesTabProps) {
   const [isPaused, setIsPaused] = useState(false);
+  const [isTogglingPause, setIsTogglingPause] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [isRegenerating, setIsRegenerating] = useState(false);
+  const [primaryCodeOverride, setPrimaryCodeOverride] = useState<{ colonyId: string; code: string } | null>(null);
   const [inviteExpiry, setInviteExpiry] = useState<'7d' | '1d' | '30d' | 'never'>('7d');
   const [maxUses, setMaxUses] = useState(0);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
-  // Default invite code
-  const primaryInviteCode = activeColony.inviteCode || activeColony.id;
+  useEffect(() => {
+    let mounted = true;
+    colonyApi.getPauseInvites(activeColony.id).then((res) => {
+      if (mounted && res) {
+        setIsPaused(Boolean(res.isPaused));
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [activeColony.id]);
+
+  // Unique primary invite code persisted on colony row in database
+  const primaryInviteCode =
+    (primaryCodeOverride?.colonyId === activeColony.id ? primaryCodeOverride.code : null) ||
+    activeColony.inviteCode ||
+    '';
+
+  const handleTogglePause = async () => {
+    const nextPaused = !isPaused;
+    setIsTogglingPause(true);
+    try {
+      const updated = await colonyApi.setPauseInvites(activeColony.id, {
+        isPaused: nextPaused,
+        pauseDuration: 'indefinite',
+      });
+      setIsPaused(Boolean(updated.isPaused));
+      toast.info(
+        updated.isPaused
+          ? t('Semua tautan undangan colony dijeda.')
+          : t('Undangan colony telah diaktifkan kembali.'),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal mengubah status jeda undangan.'));
+    } finally {
+      setIsTogglingPause(false);
+    }
+  };
+
+  const handleRegeneratePrimary = async () => {
+    setIsRegenerating(true);
+    try {
+      const res = await colonyApi.regeneratePrimaryInvite(activeColony.id);
+      if (res?.inviteCode) {
+        setPrimaryCodeOverride({ colonyId: activeColony.id, code: res.inviteCode });
+        toast.success(t('Kode undangan utama colony diperbarui! 🔄'));
+      }
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal memperbarui kode undangan utama.'));
+    } finally {
+      setIsRegenerating(false);
+    }
+  };
 
   const handleCreateInvite = async () => {
     const expiresAt =
@@ -56,38 +123,25 @@ export function InvitesTab({
         ? new Date(Date.now() + 30 * 86400000).toISOString()
         : new Date(Date.now() + 7 * 86400000).toISOString();
 
+    setIsCreating(true);
     try {
-      const created = await (colonyApi as any).createInvite?.(activeColony.id, {
+      const created = await colonyApi.createInvite(activeColony.id, {
         maxUses,
         expiresAt,
       });
-      if (created) {
-        setServerInvites((prev) => [...prev, created]);
-      } else {
-        throw new Error('Fallback');
-      }
+      setServerInvites((prev) => [created, ...prev.filter((i) => i.id !== created.id)]);
       setIsModalOpen(false);
       toast.success(t('Tautan undangan baru berhasil dibuat! 🎉'));
-    } catch {
-      const fallback: CommunityInvite = {
-        id: `inv_${Date.now()}`,
-        colonyId: activeColony.id,
-        code: `inv-${Math.random().toString(36).substring(2, 7)}`,
-        inviterName: 'You',
-        uses: 0,
-        maxUses: maxUses || 0,
-        expiresAt,
-        createdAt: new Date().toISOString(),
-      };
-      setServerInvites((prev) => [...prev, fallback]);
-      setIsModalOpen(false);
-      toast.success(t('Tautan undangan baru dibuat! 🎉'));
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal membuat tautan undangan baru.'));
+    } finally {
+      setIsCreating(false);
     }
   };
 
   const handleCopy = (code: string) => {
-    const url = `${window.location.origin}/invite/${code}`;
-    navigator.clipboard.writeText(url);
+    if (!code) return;
+    navigator.clipboard.writeText(buildInviteUrl(code));
     setCopiedCode(code);
     toast.success(t('Tautan undangan berhasil disalin! 📋'));
     setTimeout(() => setCopiedCode(null), 2000);
@@ -95,185 +149,174 @@ export function InvitesTab({
 
   return (
     <div className="w-full space-y-6">
-      {/* Header (Discord 1:1 Parity) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-foreground">
-            {t('Invites')}
-          </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {t('Create an invite link anyone can use to join, or invite friends directly.')}
-          </p>
-        </div>
+      <SettingsPageHeader
+        title={t('Invites')}
+        description={t('Create an invite link anyone can use to join, or invite friends directly.')}
+        actions={
+          <>
+            <SettingsButton
+              variant={isPaused ? 'warning' : 'destructive'}
+              disabled={isTogglingPause}
+              onClick={handleTogglePause}
+            >
+              {isPaused ? (
+                <Play className="w-3.5 h-3.5" />
+              ) : (
+                <Pause className="w-3.5 h-3.5" />
+              )}
+              <span>{isPaused ? t('Resume Invites') : t('Pause Invites')}</span>
+            </SettingsButton>
 
-        <div className="flex items-center gap-2.5">
-          <Button
-            size="sm"
-            onClick={() => {
-              setIsPaused((prev) => !prev);
-              toast.info(
-                isPaused
-                  ? t('Undangan colony telah diaktifkan kembali.')
-                  : t('Semua tautan undangan colony dijeda.'),
-              );
-            }}
-            className={cn(
-              'h-9 px-3.5 text-xs font-semibold border transition-colors cursor-pointer',
-              isPaused
-                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30'
-                : 'bg-[#1e1f22] text-foreground border-border/70 hover:bg-[#2b2d31]',
-            )}
-          >
-            {isPaused ? (
-              <Play className="w-3.5 h-3.5 mr-1 text-emerald-400" />
-            ) : (
-              <Pause className="w-3.5 h-3.5 mr-1" />
-            )}
-            <span>{isPaused ? t('Resume Invites') : t('Pause Invites')}</span>
-          </Button>
-
-          <Button
-            size="sm"
-            onClick={() => setIsModalOpen(true)}
-            className="h-9 px-4 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg cursor-pointer shadow-md"
-          >
-            {t('Create Invite Link')}
-          </Button>
-        </div>
-      </div>
+            <SettingsButton
+              variant="primary"
+              onClick={() => setIsModalOpen(true)}
+            >
+              {t('Create Invite Link')}
+            </SettingsButton>
+          </>
+        }
+      />
 
       {isPaused && (
-        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
-          <span>⚠️</span>
-          <span>{t('Undangan colony sedang dijeda. Pengguna baru tidak dapat bergabung menggunakan tautan undangan.')}</span>
-        </div>
+        <SettingsBanner tone="warning" icon={<AlertTriangle className="w-4 h-4" />}>
+          {t('Undangan colony sedang dijeda. Pengguna baru tidak dapat bergabung menggunakan tautan undangan.')}
+        </SettingsBanner>
       )}
 
       {/* Invites Table */}
-      <div className="rounded-xl border border-border bg-card overflow-hidden shadow-xl">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-muted-foreground">
-            <thead className="bg-muted/50 text-[11px] font-bold uppercase tracking-wider text-muted-foreground border-b border-border/60">
-              <tr>
-                <th className="py-3 px-4">{t('INVITER')}</th>
-                <th className="py-3 px-4">{t('INVITE CODE')}</th>
-                <th className="py-3 px-4">{t('EXPIRES IN')}</th>
-                <th className="py-3 px-4">{t('USES')}</th>
-                <th className="py-3 px-4 text-right">{t('ACTIONS')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/50">
-              {/* Primary Server Invite Row */}
-              <tr className="hover:bg-white/[0.02] transition-colors">
-                <td className="py-3 px-4">
+      <SettingsTableContainer>
+        <SettingsTable>
+          <SettingsTableHeader>
+            <SettingsTableRow className="hover:bg-transparent">
+              <SettingsTableHead>{t('INVITER')}</SettingsTableHead>
+              <SettingsTableHead>{t('INVITE CODE')}</SettingsTableHead>
+              <SettingsTableHead>{t('EXPIRES IN')}</SettingsTableHead>
+              <SettingsTableHead>{t('USES')}</SettingsTableHead>
+              <SettingsTableHead className="text-right">{t('ACTIONS')}</SettingsTableHead>
+            </SettingsTableRow>
+          </SettingsTableHeader>
+          <SettingsTableBody>
+            {/* Primary Colony Invite Row */}
+            <SettingsTableRow>
+              <SettingsTableCell>
+                <div className="flex items-center gap-2.5">
+                  <div className="size-7 rounded-full border border-primary/60 bg-transparent text-primary flex items-center justify-center text-xs font-bold">
+                    ⭐
+                  </div>
+                  <span className="font-bold text-foreground text-xs">
+                    {activeColony.name} ({t('Colony Link')})
+                  </span>
+                </div>
+              </SettingsTableCell>
+              <SettingsTableCell className="font-mono font-bold text-foreground">
+                {primaryInviteCode || t('Belum tersedia')}
+              </SettingsTableCell>
+              <SettingsTableCell className="text-muted-foreground">
+                {t('Never')}
+              </SettingsTableCell>
+              <SettingsTableCell className="text-muted-foreground">
+                ∞ {t('uses')}
+              </SettingsTableCell>
+              <SettingsTableCell className="text-right">
+                <div className="flex items-center justify-end gap-1">
+                  {primaryInviteCode && (
+                    <SettingsButton
+                      size="xs"
+                      variant="ghost"
+                      onClick={() => handleCopy(primaryInviteCode)}
+                    >
+                      {copiedCode === primaryInviteCode ? (
+                        <Check className="w-3.5 h-3.5 text-success" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                      {copiedCode === primaryInviteCode ? t('Copied') : t('Copy')}
+                    </SettingsButton>
+                  )}
+                  <SettingsButton
+                    size="icon-sm"
+                    variant="ghost"
+                    disabled={isRegenerating}
+                    onClick={handleRegeneratePrimary}
+                    title={t('Acak ulang kode undangan utama')}
+                  >
+                    {isRegenerating ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <RefreshCw className="w-3.5 h-3.5" />
+                    )}
+                  </SettingsButton>
+                </div>
+              </SettingsTableCell>
+            </SettingsTableRow>
+
+            {/* Custom Created Invites */}
+            {serverInvites.map((inv) => (
+              <SettingsTableRow key={inv.id}>
+                <SettingsTableCell>
                   <div className="flex items-center gap-2.5">
-                    <div className="size-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">
-                      ⭐
-                    </div>
-                    <span className="font-bold text-foreground text-xs">
-                      {activeColony.name} ({t('Colony Link')})
+                    <CommunityAvatar
+                      name={inv.inviterName || 'Member'}
+                      size={28}
+                    />
+                    <span className="font-semibold text-foreground text-xs">
+                      {inv.inviterName || 'You'}
                     </span>
                   </div>
-                </td>
-                <td className="py-3 px-4 font-mono font-bold text-foreground">
-                  {primaryInviteCode}
-                </td>
-                <td className="py-3 px-4 text-muted-foreground">
-                  {t('Never')}
-                </td>
-                <td className="py-3 px-4 text-muted-foreground">
-                  ∞ {t('uses')}
-                </td>
-                <td className="py-3 px-4 text-right">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => handleCopy(primaryInviteCode)}
-                    className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground"
-                  >
-                    {copiedCode === primaryInviteCode ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-400 mr-1" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5 mr-1" />
-                    )}
-                    {copiedCode === primaryInviteCode ? t('Copied') : t('Copy')}
-                  </Button>
-                </td>
-              </tr>
-
-              {/* Custom Created Invites */}
-              {serverInvites.map((inv) => (
-                <tr
-                  key={inv.id}
-                  className="hover:bg-white/[0.02] transition-colors"
-                >
-                  <td className="py-3 px-4">
-                    <div className="flex items-center gap-2.5">
-                      <CommunityAvatar
-                        name={inv.inviterName || 'Member'}
-                        size={28}
-                      />
-                      <span className="font-semibold text-foreground text-xs">
-                        {inv.inviterName || 'You'}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="py-3 px-4 font-mono text-foreground">
-                    {inv.code}
-                  </td>
-                  <td className="py-3 px-4 text-muted-foreground">
-                    {inv.expiresAt
-                      ? new Date(inv.expiresAt).toLocaleDateString()
-                      : t('Never')}
-                  </td>
-                  <td className="py-3 px-4 text-muted-foreground">
-                    {inv.uses} / {(inv.maxUses && inv.maxUses > 0) ? inv.maxUses : '∞'} {t('uses')}
-                  </td>
-                  <td className="py-3 px-4 text-right">
-                    <div className="flex items-center justify-end gap-1">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleCopy(inv.code)}
-                        className="h-8 px-2 text-xs"
-                      >
-                        {copiedCode === inv.code ? (
-                          <Check className="w-3.5 h-3.5 text-emerald-400" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5" />
-                        )}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={async () => {
-                          try {
-                            await (colonyApi as any).deleteInvite?.(
-                              activeColony.id,
-                              inv.id,
-                            );
-                          } catch {}
+                </SettingsTableCell>
+                <SettingsTableCell className="font-mono text-foreground">
+                  {inv.code}
+                </SettingsTableCell>
+                <SettingsTableCell className="text-muted-foreground">
+                  {inv.expiresAt
+                    ? new Date(inv.expiresAt).toLocaleDateString()
+                    : t('Never')}
+                </SettingsTableCell>
+                <SettingsTableCell className="text-muted-foreground">
+                  {inv.uses} / {(inv.maxUses && inv.maxUses > 0) ? inv.maxUses : '∞'} {t('uses')}
+                </SettingsTableCell>
+                <SettingsTableCell className="text-right">
+                  <div className="flex items-center justify-end gap-1">
+                    <SettingsButton
+                      size="icon-sm"
+                      variant="ghost"
+                      onClick={() => handleCopy(inv.code)}
+                    >
+                      {copiedCode === inv.code ? (
+                        <Check className="w-3.5 h-3.5 text-success" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                    </SettingsButton>
+                    <SettingsButton
+                      size="icon-sm"
+                      variant="ghost"
+                      onClick={async () => {
+                        try {
+                          await colonyApi.revokeInvite(activeColony.id, inv.id);
                           setServerInvites((prev) =>
                             prev.filter((i) => i.id !== inv.id),
                           );
                           toast.success(t('Tautan undangan telah dicabut.'));
-                        }}
-                        className="h-8 px-2 text-muted-foreground hover:text-destructive"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                        } catch (err: any) {
+                          toast.error(err?.message || t('Gagal mencabut tautan undangan.'));
+                        }
+                      }}
+                      className="hover:text-destructive hover:border-destructive/40"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </SettingsButton>
+                  </div>
+                </SettingsTableCell>
+              </SettingsTableRow>
+            ))}
+          </SettingsTableBody>
+        </SettingsTable>
+      </SettingsTableContainer>
 
       {/* Create Invite Modal */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent size="md" className="bg-card border-border text-foreground">
+        <DialogContent size="md" className="bg-background border border-border text-foreground">
           <DialogHeader>
             <DialogTitle className="text-foreground">
               {t('Create Invite Link')}
@@ -284,52 +327,48 @@ export function InvitesTab({
           </DialogHeader>
 
           <div className="space-y-4 py-2">
-            <div>
-              <FormDropdown
-                label={t('Expire After')}
-                value={inviteExpiry}
-                onChange={(val) => setInviteExpiry(val as any)}
-                options={[
-                  { value: '1d', label: t('24 Hours') },
-                  { value: '7d', label: t('7 Days') },
-                  { value: '30d', label: t('30 Days') },
-                  { value: 'never', label: t('Never') },
-                ]}
-              />
-            </div>
+            <SettingsFormDropdown
+              label={t('Expire After')}
+              value={inviteExpiry}
+              onChange={(val) => setInviteExpiry(val as any)}
+              options={[
+                { value: '1d', label: t('24 Hours') },
+                { value: '7d', label: t('7 Days') },
+                { value: '30d', label: t('30 Days') },
+                { value: 'never', label: t('Never') },
+              ]}
+            />
 
-            <div>
-              <FormDropdown
-                label={t('Max Number of Uses')}
-                value={String(maxUses)}
-                onChange={(val) => setMaxUses(Number(val))}
-                options={[
-                  { value: '0', label: t('No limit') },
-                  { value: '1', label: t('1 use') },
-                  { value: '5', label: t('5 uses') },
-                  { value: '10', label: t('10 uses') },
-                  { value: '25', label: t('25 uses') },
-                  { value: '50', label: t('50 uses') },
-                  { value: '100', label: t('100 uses') },
-                ]}
-              />
-            </div>
+            <SettingsFormDropdown
+              label={t('Max Number of Uses')}
+              value={String(maxUses)}
+              onChange={(val) => setMaxUses(Number(val))}
+              options={[
+                { value: '0', label: t('No limit') },
+                { value: '1', label: t('1 use') },
+                { value: '5', label: t('5 uses') },
+                { value: '10', label: t('10 uses') },
+                { value: '25', label: t('25 uses') },
+                { value: '50', label: t('50 uses') },
+                { value: '100', label: t('100 uses') },
+              ]}
+            />
           </div>
 
           <DialogFooter className="mt-4 gap-2">
-            <Button
+            <SettingsButton
               variant="outline"
               onClick={() => setIsModalOpen(false)}
-              className="text-xs"
             >
               {t('Cancel')}
-            </Button>
-            <Button
+            </SettingsButton>
+            <SettingsButton
+              variant="primary"
+              disabled={isCreating}
               onClick={handleCreateInvite}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold"
             >
-              {t('Generate Link')}
-            </Button>
+              {isCreating ? t('Membuat...') : t('Generate Link')}
+            </SettingsButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -22,6 +22,7 @@ import {
   PinOff,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { CountBadge } from '@/components/ui/badge';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import {
   DropdownMenu,
@@ -237,11 +238,7 @@ export function HomeChannelsSidebar({
               )}
             />
             <span className="flex-1 font-medium">{t('Colony')}</span>
-            {coloniesBadge && (
-              <span className="min-w-[18px] h-[18px] px-1 bg-[#da373c] text-white text-[10px] font-black rounded-full flex items-center justify-center shrink-0 ml-auto leading-none shadow-xs">
-                {coloniesBadge}
-              </span>
-            )}
+            <CountBadge count={coloniesBadge} className="ml-auto" />
           </button>
 
           {/* 3. Kalender & Tugas Saya (Jadwal operasional & tugas lintas app) */}
@@ -319,11 +316,7 @@ export function HomeChannelsSidebar({
               )}
             />
             <span className="flex-1 font-medium">{t('Teman')}</span>
-            {friendReqBadge && (
-              <span className="min-w-[18px] h-[18px] px-1 bg-[#da373c] text-white text-[10px] font-black rounded-full flex items-center justify-center shrink-0 ml-auto leading-none shadow-xs">
-                {friendReqBadge}
-              </span>
-            )}
+            <CountBadge count={friendReqBadge} className="ml-auto" />
           </button>
 
           {/* 7. Permintaan Pesan & Panggilan */}
@@ -349,11 +342,7 @@ export function HomeChannelsSidebar({
               )}
             />
             <span className="flex-1 font-medium">{t('Permintaan Pesan')}</span>
-            {msgReqBadge && (
-              <span className="min-w-[18px] h-[18px] px-1 bg-[#da373c] text-white text-[10px] font-black rounded-full flex items-center justify-center shrink-0 ml-auto leading-none shadow-xs">
-                {msgReqBadge}
-              </span>
-            )}
+            <CountBadge count={msgReqBadge} className="ml-auto" />
           </button>
 
           {/* 7. Shop */}
@@ -688,12 +677,7 @@ export function HomeChannelsSidebar({
                     ) : null}
                     {(() => {
                       const dmUnread = formatSidebarBadge(unreadCounts?.[dm.id] ?? unreadCounts?.[`dm-${member?.id || otherUserId}`]);
-                      if (!dmUnread) return null;
-                      return (
-                        <span className="min-w-[18px] h-[18px] px-1 bg-[#da373c] text-white text-[10px] font-black rounded-full flex items-center justify-center shrink-0 leading-none shadow-xs">
-                          {dmUnread}
-                        </span>
-                      );
+                      return <CountBadge count={dmUnread} />;
                     })()}
                     {(() => {
                       const pinTargetId = isGroup ? dm.id : (member?.id || otherUserId);
@@ -842,7 +826,7 @@ export function HomeChannelsSidebar({
       </div>
 
       <Dialog open={Boolean(clearTargetDm)} onOpenChange={(open) => !open && setClearTargetDm(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold flex items-center gap-2 text-destructive">
               <Trash2 className="w-4 h-4" />

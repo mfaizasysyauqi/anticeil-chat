@@ -1,16 +1,21 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Search,
   Ban,
   ShieldAlert,
   Plus,
-  UserX,
-  X,
-  Check,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { FormDropdown } from '@/components/ui/form-dropdown';
+import {
+  SettingsPageHeader,
+  SettingsButton,
+  SettingsSearchInput,
+  SettingsListCard,
+  SettingsListRow,
+  SettingsEmptyState,
+  SettingsCard,
+  SettingsField,
+  SettingsInput,
+  SettingsFormDropdown,
+} from '@/components/ui/settings-ui';
 import {
   Dialog,
   DialogContent,
@@ -18,7 +23,6 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { CommunityAvatar } from '@/chat/chat-avatar';
 import { toast } from 'sonner';
 import { getSocket } from '@/providers/socket-provider';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
@@ -166,181 +170,104 @@ export function BansTab({
 
   return (
     <div className="space-y-6 w-full pb-16">
-      {/* ── Header ── */}
-      <div className="space-y-1">
-        <h2 className="text-xl font-bold text-foreground">
-          {t('Colony Ban List')}
-        </h2>
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          {t(
-            'Bans by default are by account and IP. Ban circumvention can be reinforced with phone verification in'
-          )}{' '}
-          <button
-            type="button"
-            onClick={() => onNavigateSection?.('safety-setup')}
-            className="text-sidebar-primary hover:underline font-semibold cursor-pointer"
-          >
-            {t('Safety Setup')}
-          </button>
-          .
-        </p>
-      </div>
-
-      {/* ── Search Bar & Ban Button ── */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 max-w-md flex-1">
-          <div className="relative flex-1">
-            <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-            <Input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t('Search Bans by User Id or Username')}
-              className="h-9 pl-9 text-xs bg-secondary border-border/70 text-foreground placeholder:text-muted-foreground rounded-lg focus-visible:ring-1 focus-visible:ring-sidebar-primary"
-            />
-          </div>
-          {searchQuery && (
-            <Button
+      <SettingsPageHeader
+        title={t('Colony Ban List')}
+        description={
+          <>
+            {t(
+              'Bans by default are by account and IP. Ban circumvention can be reinforced with phone verification in'
+            )}{' '}
+            <button
               type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setSearchQuery('')}
-              className="h-9 px-2 text-xs text-muted-foreground"
+              onClick={() => onNavigateSection?.('safety-setup')}
+              className="text-primary hover:underline font-semibold cursor-pointer"
             >
-              <X className="w-4 h-4" />
-            </Button>
-          )}
-        </div>
+              {t('Safety Setup')}
+            </button>
+            .
+          </>
+        }
+      />
 
-        <Button
-          type="button"
-          variant="teal"
+      {/* Search Bar & Ban Button */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <SettingsSearchInput
+          value={searchQuery}
+          onValueChange={setSearchQuery}
+          placeholder={t('Search Bans by User Id or Username')}
+          containerClassName="max-w-md flex-1"
+        />
+
+        <SettingsButton
+          variant="primary"
+          size="default"
           onClick={() => setIsBanDialogOpen(true)}
-          className="h-9 px-4 text-xs font-semibold rounded-lg cursor-pointer shrink-0 flex items-center gap-1.5"
+          className="shrink-0"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>{t('Blokir Anggota')}</span>
-        </Button>
+        </SettingsButton>
       </div>
 
-      {/* ── Main Container (Empty state or List) ── */}
-      <div className="rounded-xl border border-border/70 bg-card overflow-hidden shadow-xl min-h-[380px] flex flex-col justify-center">
-        {filteredBans.length === 0 ? (
-          /* Empty State */
-          <div className="p-12 md:p-16 flex flex-col items-center justify-center text-center space-y-4">
-            <div className="relative w-32 h-32 flex items-center justify-center">
-              <div className="absolute inset-0 bg-sidebar-primary/5 rounded-full blur-2xl pointer-events-none" />
-              <svg className="w-28 h-28 drop-shadow-lg" viewBox="0 0 120 120" fill="none">
-                <path d="M25 45L12 40" stroke="#4e5058" strokeWidth="2.5" strokeLinecap="round" />
-                <path d="M30 65L15 68" stroke="#4e5058" strokeWidth="2.5" strokeLinecap="round" />
-                <path d="M85 20L95 10" stroke="#4e5058" strokeWidth="2.5" strokeLinecap="round" />
-
-                <path
-                  d="M20 75C20 65 35 60 45 62C55 58 75 60 85 70C95 72 105 80 100 90C95 98 75 100 60 98C45 100 25 95 20 85Z"
-                  fill="#18191c"
-                  opacity="0.85"
-                />
-
-                <rect
-                  x="30"
-                  y="75"
-                  width="10"
-                  height="40"
-                  rx="3"
-                  transform="rotate(-45 30 75)"
-                  fill="#4e5058"
-                />
-                <rect
-                  x="33"
-                  y="78"
-                  width="4"
-                  height="34"
-                  rx="1.5"
-                  transform="rotate(-45 33 78)"
-                  fill="#35373c"
-                />
-
-                <rect
-                  x="58"
-                  y="26"
-                  width="44"
-                  height="26"
-                  rx="6"
-                  transform="rotate(-45 58 26)"
-                  fill="#5c5f66"
-                />
-                <rect
-                  x="64"
-                  y="32"
-                  width="32"
-                  height="14"
-                  rx="3"
-                  transform="rotate(-45 64 32)"
-                  fill="#80848e"
-                />
-                <circle cx="68" cy="46" r="1.8" fill="#2b2d31" />
-                <circle cx="82" cy="32" r="1.8" fill="#2b2d31" />
-              </svg>
-            </div>
-
-            <div className="space-y-1.5 max-w-sm">
-              <h3 className="text-base font-bold text-foreground">
-                {searchQuery ? t('No Bans Found') : t('No Bans')}
-              </h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                {searchQuery
-                  ? t(`Tidak ada pengguna diblokir yang cocok dengan "${searchQuery}".`)
-                  : t("You haven't banned anybody... but if and when you must, do not hesitate!")}
-              </p>
-            </div>
-          </div>
-        ) : (
-          /* Banned Members List */
-          <div className="divide-y divide-border/60">
-            {filteredBans.map((ban) => (
-              <div
-                key={ban.id}
-                className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors"
-              >
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-10 h-10 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center shrink-0">
-                    <Ban className="w-4 h-4 text-red-500" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-foreground truncate">
-                        {ban.userName}
-                      </span>
-                      <span className="text-[10px] text-muted-foreground font-mono">
-                        ID: {ban.userId}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-muted-foreground truncate mt-0.5">
-                      <span className="font-semibold text-foreground/80">
-                        {t('Reason')}:
-                      </span>{' '}
-                      {ban.reason || t('Melanggar aturan komunitas')}
-                      {ban.bannedByName && ` • ${t('oleh')} ${ban.bannedByName}`}
-                    </p>
-                  </div>
+      {/* Main Container (Empty state or List) */}
+      {filteredBans.length === 0 ? (
+        <SettingsEmptyState
+          icon={<Ban className="w-5 h-5" />}
+          title={searchQuery ? t('No Bans Found') : t('No Bans')}
+          description={
+            searchQuery
+              ? t(`Tidak ada pengguna diblokir yang cocok dengan "${searchQuery}".`)
+              : t("You haven't banned anybody... but if and when you must, do not hesitate!")
+          }
+          className="min-h-[320px] flex flex-col items-center justify-center"
+        />
+      ) : (
+        <SettingsListCard>
+          {filteredBans.map((ban) => (
+            <SettingsListRow
+              key={ban.id}
+              interactive
+              className="flex-col sm:flex-row sm:items-center items-start"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-10 h-10 rounded-full border border-destructive/50 bg-transparent flex items-center justify-center shrink-0 text-destructive">
+                  <Ban className="w-4 h-4" />
                 </div>
-
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => handleRevokeBan(ban)}
-                  className="h-8 px-3.5 text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 border-red-500/30 rounded-lg cursor-pointer shrink-0"
-                >
-                  {t('Revoke Ban')}
-                </Button>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-foreground truncate">
+                      {ban.userName}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground font-mono">
+                      ID: {ban.userId}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground truncate mt-0.5">
+                    <span className="font-semibold text-foreground/80">
+                      {t('Reason')}:
+                    </span>{' '}
+                    {ban.reason || t('Melanggar aturan komunitas')}
+                    {ban.bannedByName && ` • ${t('oleh')} ${ban.bannedByName}`}
+                  </p>
+                </div>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
 
-      {/* ── Ban Member Dialog ── */}
+              <SettingsButton
+                size="sm"
+                variant="destructive"
+                onClick={() => handleRevokeBan(ban)}
+                className="shrink-0"
+              >
+                {t('Revoke Ban')}
+              </SettingsButton>
+            </SettingsListRow>
+          ))}
+        </SettingsListCard>
+      )}
+
+      {/* Ban Member Dialog */}
       <Dialog open={isBanDialogOpen} onOpenChange={setIsBanDialogOpen}>
-        <DialogContent size="md" className="bg-card border border-border/80 text-foreground">
+        <DialogContent size="md" className="bg-background border border-border text-foreground">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
               <ShieldAlert className="w-4 h-4 text-destructive" />
@@ -352,53 +279,45 @@ export function BansTab({
           </DialogHeader>
 
           <form onSubmit={handleCreateBan} className="space-y-4 pt-2">
-            <div>
-              <FormDropdown
-                label={t('Pilih Anggota')}
-                value={selectedMemberId}
-                onChange={(val) => setSelectedMemberId(val)}
-                placeholder={t('-- Pilih anggota colony --')}
-                options={[
-                  { value: '', label: t('-- Pilih anggota colony --') },
-                  ...members.map((m) => ({
-                    value: m.id,
-                    label: `${m.name} (${m.id})`,
-                  })),
-                  { value: 'custom', label: t('+ Masukkan ID kustom') },
-                ]}
-              />
-            </div>
+            <SettingsFormDropdown
+              label={t('Pilih Anggota')}
+              value={selectedMemberId}
+              onChange={(val) => setSelectedMemberId(val)}
+              placeholder={t('-- Pilih anggota colony --')}
+              options={[
+                { value: '', label: t('-- Pilih anggota colony --') },
+                ...members.map((m) => ({
+                  value: m.id,
+                  label: `${m.name} (${m.id})`,
+                })),
+                { value: 'custom', label: t('+ Masukkan ID kustom') },
+              ]}
+            />
 
             {selectedMemberId === 'custom' && (
-              <div className="space-y-3 p-3 rounded-lg bg-secondary/50 border border-border/60">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-muted-foreground">
-                    {t('User ID')}
-                  </label>
-                  <Input
+              <SettingsCard padding="sm" className="space-y-3">
+                <SettingsField label={t('User ID')}>
+                  <SettingsInput
                     value={customUserId}
                     onChange={(e) => setCustomUserId(e.target.value)}
                     placeholder="e.g. user_12345"
-                    className="h-8 text-xs bg-secondary border-border/70 text-foreground"
+                    className="h-8"
                     required
                   />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-muted-foreground">
-                    {t('Username')}
-                  </label>
-                  <Input
+                </SettingsField>
+                <SettingsField label={t('Username')}>
+                  <SettingsInput
                     value={customUserName}
                     onChange={(e) => setCustomUserName(e.target.value)}
                     placeholder="e.g. toxic_user"
-                    className="h-8 text-xs bg-secondary border-border/70 text-foreground"
+                    className="h-8"
                   />
-                </div>
-              </div>
+                </SettingsField>
+              </SettingsCard>
             )}
 
             <div className="space-y-2">
-              <FormDropdown
+              <SettingsFormDropdown
                 label={t('Alasan Pemblokiran')}
                 value={banReason}
                 onChange={(val) => setBanReason(val)}
@@ -407,33 +326,28 @@ export function BansTab({
                   label: r,
                 }))}
               />
-              <Input
+              <SettingsInput
                 value={banReason}
                 onChange={(e) => setBanReason(e.target.value)}
                 placeholder={t('Alasan spesifik...')}
-                className="h-8 text-xs bg-secondary border-border/70 text-foreground"
+                className="h-8"
               />
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-border/60">
-              <Button
-                type="button"
+              <SettingsButton
                 variant="ghost"
-                size="sm"
                 onClick={() => setIsBanDialogOpen(false)}
-                className="text-xs"
               >
                 {t('Batal')}
-              </Button>
-              <Button
+              </SettingsButton>
+              <SettingsButton
                 type="submit"
                 variant="destructive"
-                size="sm"
                 disabled={isSubmitting}
-                className="text-xs font-semibold"
               >
                 {isSubmitting ? t('Memblokir...') : t('Konfirmasi Blokir')}
-              </Button>
+              </SettingsButton>
             </div>
           </form>
         </DialogContent>

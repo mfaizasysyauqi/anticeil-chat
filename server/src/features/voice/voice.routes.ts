@@ -1,8 +1,12 @@
+import crypto from 'crypto';
 import type { FastifyPluginAsync } from 'fastify';
+import { env } from '../../config/env';
 import { getReqUserId } from '../../infrastructure/db';
+import { atlasVoiceRoutes } from './atlas-voice.routes';
 import { livekitService } from './livekit.service';
 
 export const voiceRoutes: FastifyPluginAsync = async (app) => {
+  await app.register(atlasVoiceRoutes);
   const prefixes = ['/v1/colony', '/v1/community', '/api/v1/colony', '/api/v1/community'];
 
   for (const prefix of prefixes) {
@@ -29,11 +33,18 @@ export const voiceRoutes: FastifyPluginAsync = async (app) => {
         canPublish: !isStageAudience,
       });
 
+      const e2eeKey = crypto
+        .createHmac('sha256', env.jwtSecret())
+        .update(`dave_room_${roomName}`)
+        .digest('base64url');
+
       return reply.send({
         configured: true,
         url: livekitService.getPublicUrl(),
         token,
         roomName,
+        e2eeProtocol: 'DAVE-AES-GCM',
+        e2eeKey,
       });
     });
   }

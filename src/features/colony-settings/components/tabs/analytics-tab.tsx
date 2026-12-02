@@ -12,9 +12,15 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { FormDropdown } from '@/components/ui/form-dropdown';
+import {
+  SettingsButton,
+  SettingsCard,
+  SettingsFormDropdown,
+  SettingsListCard,
+  SettingsListRow,
+  SettingsPageHeader,
+  SettingsSectionTitle,
+} from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
 import { ColonyWidgetSection } from './analytics/colony-widget-section';
 import { colonyApi } from '@/chat/chat-api';
@@ -111,8 +117,12 @@ export function AnalyticsTab({
   );
 
   // Widget URLs
-  const widgetIframeSnippet = `<iframe src="https://dev-chat.anticeil.com/widget?id=${activeColony.id}&theme=dark" width="350" height="500" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>`;
-  const widgetApiUrl = `https://dev-chat.anticeil.com/api/guilds/${activeColony.id}/widget.json`;
+  const appOrigin =
+    typeof window !== 'undefined' && window.location?.origin
+      ? window.location.origin
+      : 'https://dev-chat.anticeil.com';
+  const widgetIframeSnippet = `<iframe src="${appOrigin}/widget?id=${activeColony.id}&theme=dark" width="350" height="500" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>`;
+  const widgetApiUrl = `${appOrigin}/api/guilds/${activeColony.id}/widget.json`;
 
   const handleSave = async () => {
     if (onUpdateColony) {
@@ -138,29 +148,20 @@ export function AnalyticsTab({
   return (
     <div className="w-full space-y-6">
       {/* Header */}
-      <div>
-        <h2 className="text-xl font-bold text-foreground">
-          {t('Engagement')}
-        </h2>
-        <p className="text-xs text-muted-foreground mt-1">
-          {t('Manage settings that help keep your colony active.')}
-        </p>
-      </div>
+      <SettingsPageHeader
+        title={t('Engagement')}
+        description={t('Manage settings that help keep your colony active.')}
+      />
 
       {/* SECTION 1: SYSTEM MESSAGES */}
       <div className="space-y-4">
-        <div>
-          <h3 className="text-sm font-bold text-foreground">
-            {t('System Messages')}
-          </h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {t('Configure system event messages sent to your colony.')}
-          </p>
-        </div>
+        <SettingsSectionTitle
+          title={t('System Messages')}
+          description={t('Configure system event messages sent to your colony.')}
+        />
 
-        <div className="space-y-3.5">
-          {/* Switch 1 */}
-          <div className="flex items-center justify-between gap-4">
+        <SettingsListCard>
+          <SettingsListRow className="py-3">
             <span className="text-xs text-foreground font-medium">
               {t('Send a random welcome message when someone joins this colony.')}
             </span>
@@ -168,10 +169,9 @@ export function AnalyticsTab({
               checked={sendWelcomeMessage}
               onCheckedChange={setSendWelcomeMessage}
             />
-          </div>
+          </SettingsListRow>
 
-          {/* Switch 2 */}
-          <div className="flex items-center justify-between gap-4">
+          <SettingsListRow className="py-3">
             <span className="text-xs text-foreground font-medium">
               {t('Prompt members to reply to welcome messages with a sticker.')}
             </span>
@@ -179,10 +179,9 @@ export function AnalyticsTab({
               checked={replyWelcomeSticker}
               onCheckedChange={setReplyWelcomeSticker}
             />
-          </div>
+          </SettingsListRow>
 
-          {/* Switch 3 */}
-          <div className="flex items-center justify-between gap-4">
+          <SettingsListRow className="py-3">
             <span className="text-xs text-foreground font-medium">
               {t('Send a message when someone boosts this colony.')}
             </span>
@@ -190,10 +189,9 @@ export function AnalyticsTab({
               checked={sendBoostMessage}
               onCheckedChange={setSendBoostMessage}
             />
-          </div>
+          </SettingsListRow>
 
-          {/* Switch 4 */}
-          <div className="flex items-center justify-between gap-4">
+          <SettingsListRow className="py-3">
             <span className="text-xs text-foreground font-medium">
               {t('Send helpful tips for colony setup.')}
             </span>
@@ -201,12 +199,12 @@ export function AnalyticsTab({
               checked={sendSetupTips}
               onCheckedChange={setSendSetupTips}
             />
-          </div>
-        </div>
+          </SettingsListRow>
+        </SettingsListCard>
 
         {/* System Messages Channel Dropdown */}
-        <div className="pt-2">
-          <FormDropdown
+        <div className="pt-1">
+          <SettingsFormDropdown
             label={t('System Messages Channel')}
             description={t('This is the channel we send system event messages to.')}
             value={systemChannelId}
@@ -223,22 +221,18 @@ export function AnalyticsTab({
         </div>
       </div>
 
-      <div className="border-b border-border/50 my-6" />
+      <div className="border-b border-border/60 my-6" />
 
       {/* SECTION 2: ACTIVITY FEED SETTINGS */}
       <div className="space-y-3">
-        <div>
-          <h3 className="text-sm font-bold text-foreground">
-            {t('Activity Feed Settings')}
-          </h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {t(
-              'Shows a feed of activity from games and connected apps in this colony.',
-            )}
-          </p>
-        </div>
+        <SettingsSectionTitle
+          title={t('Activity Feed Settings')}
+          description={t(
+            'Shows a feed of activity from games and connected apps in this colony.',
+          )}
+        />
 
-        <div className="flex items-center justify-between gap-4">
+        <SettingsCard padding="md" className="flex items-center justify-between gap-4">
           <span className="text-xs text-foreground font-medium">
             {t('Display Activity Feed in this colony')}
           </span>
@@ -246,30 +240,26 @@ export function AnalyticsTab({
             checked={activityFeedEnabled}
             onCheckedChange={setActivityFeedEnabled}
           />
-        </div>
+        </SettingsCard>
       </div>
 
-      <div className="border-b border-border/50 my-6" />
+      <div className="border-b border-border/60 my-6" />
 
       {/* SECTION 3: DEFAULT NOTIFICATION SETTINGS */}
       <div className="space-y-3">
-        <div>
-          <h3 className="text-sm font-bold text-foreground">
-            {t('Default Notification Settings')}
-          </h3>
-          <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-            {t(
-              'This will determine whether members who have not explicitly set their notification settings receive a notification for every message sent in this colony or not.',
-            )}
-          </p>
-        </div>
+        <SettingsSectionTitle
+          title={t('Default Notification Settings')}
+          description={t(
+            'This will determine whether members who have not explicitly set their notification settings receive a notification for every message sent in this colony or not.',
+          )}
+        />
 
-        <div className="space-y-3 pt-1">
+        <SettingsCard padding="md" className="space-y-3">
           {/* Option 1: All Messages */}
           <label className="flex items-center gap-3 cursor-pointer group">
             <div
               onClick={() => setDefaultNotifications('all')}
-              className="size-4 rounded-full border border-muted-foreground flex items-center justify-center group-hover:border-foreground"
+              className="size-4 rounded-full border border-border flex items-center justify-center group-hover:border-foreground"
             >
               {defaultNotifications === 'all' && (
                 <div className="size-2 rounded-full bg-primary" />
@@ -288,7 +278,7 @@ export function AnalyticsTab({
             <label className="flex items-center gap-3 cursor-pointer group">
               <div
                 onClick={() => setDefaultNotifications('mentions')}
-                className="size-4 rounded-full border border-muted-foreground flex items-center justify-center group-hover:border-foreground"
+                className="size-4 rounded-full border border-border flex items-center justify-center group-hover:border-foreground"
               >
                 {defaultNotifications === 'mentions' && (
                   <div className="size-2 rounded-full bg-primary" />
@@ -307,45 +297,41 @@ export function AnalyticsTab({
               )}
             </p>
           </div>
-        </div>
+        </SettingsCard>
       </div>
 
-      <div className="border-b border-border/50 my-6" />
+      <div className="border-b border-border/60 my-6" />
 
       {/* SECTION 4: INACTIVE CHANNEL & INACTIVE TIMEOUT */}
       <div className="space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Inactive Channel */}
-          <div>
-            <FormDropdown
-              label={t('Inactive Channel')}
-              value={afkChannelId}
-              onChange={(val) => setAfkChannelId(val)}
-              options={[
-                { value: 'none', label: t('No Inactive Channel') },
-                ...voiceChannels.map((vc) => ({
-                  value: vc.id,
-                  label: `🔊 ${vc.name}`,
-                })),
-              ]}
-            />
-          </div>
+          <SettingsFormDropdown
+            label={t('Inactive Channel')}
+            value={afkChannelId}
+            onChange={(val) => setAfkChannelId(val)}
+            options={[
+              { value: 'none', label: t('No Inactive Channel') },
+              ...voiceChannels.map((vc) => ({
+                value: vc.id,
+                label: `🔊 ${vc.name}`,
+              })),
+            ]}
+          />
 
           {/* Inactive Timeout */}
-          <div>
-            <FormDropdown
-              label={t('Inactive Timeout')}
-              value={String(afkTimeout)}
-              onChange={(val) => setAfkTimeout(Number(val))}
-              options={[
-                { value: '60', label: t('1 minute') },
-                { value: '300', label: t('5 minutes') },
-                { value: '900', label: t('15 minutes') },
-                { value: '1800', label: t('30 minutes') },
-                { value: '3600', label: t('1 hour') },
-              ]}
-            />
-          </div>
+          <SettingsFormDropdown
+            label={t('Inactive Timeout')}
+            value={String(afkTimeout)}
+            onChange={(val) => setAfkTimeout(Number(val))}
+            options={[
+              { value: '60', label: t('1 minute') },
+              { value: '300', label: t('5 minutes') },
+              { value: '900', label: t('15 minutes') },
+              { value: '1800', label: t('30 minutes') },
+              { value: '3600', label: t('1 hour') },
+            ]}
+          />
         </div>
 
         <p className="text-xs text-muted-foreground leading-relaxed pt-1">
@@ -372,12 +358,10 @@ export function AnalyticsTab({
       {/* SECTION 6: ANALYTICS OVERVIEW CARDS */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-foreground">
-            {t('Overview & Community Health')}
-          </h3>
-          <Button
+          <SettingsSectionTitle title={t('Overview & Community Health')} />
+          <SettingsButton
             variant="ghost"
-            size="sm"
+            size="xs"
             onClick={async () => {
               const stats = await colonyApi.getHubStats(activeColony.id);
               setServerStats(stats);
@@ -385,12 +369,12 @@ export function AnalyticsTab({
             }}
             className="text-xs h-7 text-muted-foreground hover:text-foreground"
           >
-            <RefreshCw className="w-3 h-3 mr-1" /> {t('Segarkan')}
-          </Button>
+            <RefreshCw className="w-3 h-3" /> {t('Segarkan')}
+          </SettingsButton>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <Card className="p-3 bg-[#1e1f22] border-border/70">
+          <SettingsCard padding="sm">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-semibold text-muted-foreground">
                 {t('Pesan')}
@@ -400,62 +384,65 @@ export function AnalyticsTab({
             <p className="text-lg font-bold text-foreground mt-1">
               {serverStats?.totalMessages ?? 0}
             </p>
-          </Card>
+          </SettingsCard>
 
-          <Card className="p-3 bg-[#1e1f22] border-border/70">
+          <SettingsCard padding="sm">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-semibold text-muted-foreground">
                 {t('Saluran')}
               </span>
-              <Hash className="w-3.5 h-3.5 text-emerald-500" />
+              <Hash className="w-3.5 h-3.5 text-success" />
             </div>
             <p className="text-lg font-bold text-foreground mt-1">
               {serverStats?.totalChannels ?? colonyChannels.length}
             </p>
-          </Card>
+          </SettingsCard>
 
-          <Card className="p-3 bg-[#1e1f22] border-border/70">
+          <SettingsCard padding="sm">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-semibold text-muted-foreground">
                 {t('Anggota')}
               </span>
-              <Users className="w-3.5 h-3.5 text-purple-500" />
+              <Users className="w-3.5 h-3.5 text-primary" />
             </div>
             <p className="text-lg font-bold text-foreground mt-1">
               {serverStats?.totalMembers ?? members.length}
             </p>
-          </Card>
+          </SettingsCard>
 
-          <Card className="p-3 bg-[#1e1f22] border-border/70">
+          <SettingsCard padding="sm">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-semibold text-muted-foreground">
                 {t('Bot Webhook')}
               </span>
-              <Bot className="w-3.5 h-3.5 text-blue-500" />
+              <Bot className="w-3.5 h-3.5 text-primary" />
             </div>
             <p className="text-lg font-bold text-foreground mt-1">
               {serverStats?.totalBots ?? serverStats?.botMessages ?? 0}
             </p>
-          </Card>
+          </SettingsCard>
         </div>
       </div>
 
       {/* Action Footer Buttons */}
       <div className="pt-4 flex items-center gap-3">
-        <Button
-          className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs px-5 h-9 rounded-lg font-semibold cursor-pointer"
+        <SettingsButton
+          variant="primary"
+          size="default"
+          className="px-5"
           onClick={handleSave}
         >
           {t('Simpan Perubahan')}
-        </Button>
+        </SettingsButton>
         {onClose && (
-          <Button
+          <SettingsButton
             variant="outline"
+            size="default"
             onClick={onClose}
-            className="text-xs h-9 px-4 rounded-lg cursor-pointer"
+            className="px-4"
           >
             {t('Batal')}
-          </Button>
+          </SettingsButton>
         )}
       </div>
     </div>

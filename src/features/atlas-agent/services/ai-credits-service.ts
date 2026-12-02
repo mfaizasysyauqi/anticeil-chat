@@ -8,6 +8,8 @@
  * - Royal Enterprise (royal_enterprise): Unlimited (Fair Use)
  */
 
+import { getEffectivePlanId } from '@/features/billing/lib/plan-entitlements';
+
 export interface PlanCreditsConfig {
   dailyCredits: number;
   name: string;
@@ -69,17 +71,8 @@ export function getAiCreditsStatus(): AiCreditsStatus {
     };
   }
 
-  // 1. Resolve user plan
-  let planId = 'free';
-  try {
-    const rawSub = localStorage.getItem('anticeil_user_subscription');
-    if (rawSub) {
-      const parsed = JSON.parse(rawSub);
-      if (parsed.status === 'active' && parsed.planId) {
-        planId = parsed.planId;
-      }
-    }
-  } catch {}
+  // 1. Resolve user plan (respects active & grace-period subscriptions)
+  const planId = getEffectivePlanId();
 
   const config = PLAN_CREDITS_CONFIG[planId] || PLAN_CREDITS_CONFIG.free;
   const isUnlimited = !isFinite(config.dailyCredits);

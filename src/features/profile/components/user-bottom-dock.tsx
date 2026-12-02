@@ -24,6 +24,8 @@ import { useTranslation } from '@/core/i18n';
 import { AudioDeviceMenu } from '@/features/voice';
 import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
 import { UserProfileDialog, type UserPresenceStatus } from './user-profile-dialog';
+import { profileApi, type UserProfileData } from '../api/profile-api';
+import { resolveCosmeticMediaUrl } from '../data/profile-constants';
 
 function getAppBrand(appId: string | null | undefined) {
   if (!appId) return null;
@@ -183,6 +185,7 @@ export function UserBottomDock({
   const { t } = useTranslation();
 
   const [isProfileDialogOpen, setIsProfileDialogOpen] = useState(false);
+  const [userProfile, setUserProfile] = useState<UserProfileData | null>(null);
   const [presence, setPresence] = useState<UserPresenceStatus>(() => {
     try {
       return (localStorage.getItem('anticeil_user_presence') as UserPresenceStatus) || 'online';
@@ -192,15 +195,36 @@ export function UserBottomDock({
   });
 
   useEffect(() => {
+    if (!currentUser?.id) {
+      setUserProfile(null);
+      return;
+    }
+    let mounted = true;
+    profileApi
+      .getProfile(currentUser.id)
+      .then((data) => {
+        if (mounted && data) setUserProfile(data);
+      })
+      .catch(() => {});
+
+    const handleProfileUpdated = (e: Event) => {
+      const detail = (e as CustomEvent<UserProfileData>).detail;
+      if (detail && mounted) {
+        setUserProfile(detail);
+      }
+    };
     const handlePresenceChange = (e: Event) => {
       const detail = (e as CustomEvent<UserPresenceStatus>).detail;
       if (detail) setPresence(detail);
     };
+    window.addEventListener('anticeil_profile_updated', handleProfileUpdated);
     window.addEventListener('anticeil_presence_change', handlePresenceChange);
     return () => {
+      mounted = false;
+      window.removeEventListener('anticeil_profile_updated', handleProfileUpdated);
       window.removeEventListener('anticeil_presence_change', handlePresenceChange);
     };
-  }, []);
+  }, [currentUser?.id]);
 
   return (
     <div
@@ -351,7 +375,14 @@ export function UserBottomDock({
           >
             <CommunityAvatar
               name={currentUserName}
-              imageUrl={currentUser?.imageUrl || currentUser?.avatar}
+              imageUrl={userProfile?.avatarUrl || currentUser?.imageUrl || currentUser?.avatar}
+              avatarDecoration={userProfile?.avatarDecoration || userProfile?.widgets?.avatarDecoration}
+              avatarDecorationUrl={resolveCosmeticMediaUrl(
+                'avatarDecoration',
+                userProfile?.avatarDecoration || userProfile?.widgets?.avatarDecoration,
+                userProfile?.widgets?.customCosmeticUrls,
+              )}
+              profileFrame={userProfile?.profileFrame || userProfile?.widgets?.profileFrame}
               size={32}
               status={presence}
               showStatus

@@ -81,9 +81,14 @@ export function useChatSubsystems({
       const section = e?.detail?.section || 'nitro';
       handleOpenUserSettings(section);
     };
+    const handleCloseSettingsEvent = () => {
+      setIsUserSettingsOpen(false);
+    };
     window.addEventListener('anticeil_open_user_settings', handleOpenSettingsEvent);
+    window.addEventListener('anticeil_close_user_settings', handleCloseSettingsEvent);
     return () => {
       window.removeEventListener('anticeil_open_user_settings', handleOpenSettingsEvent);
+      window.removeEventListener('anticeil_close_user_settings', handleCloseSettingsEvent);
     };
   }, []);
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);

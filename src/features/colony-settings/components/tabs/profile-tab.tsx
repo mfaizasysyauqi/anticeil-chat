@@ -3,9 +3,13 @@ import { Camera, Smile, CheckCircle2, ImagePlus, Trash2, Loader2 } from 'lucide-
 import { uploadMediaToR2 } from '@/lib/upload';
 import { cn } from '@/lib/utils';
 import { ColonyCard } from '@/features/colonies/components/colony-card';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import {
+  SettingsPageHeader,
+  SettingsField,
+  SettingsInput,
+  SettingsTextarea,
+  SettingsButton,
+} from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
 import type { Colony, ColonyMember } from '@/chat/chat-types';
 
@@ -176,153 +180,135 @@ export function ProfileTab({
         {/* LEFT COLUMN: EDIT FORM */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* Header */}
-          <div>
-            <h2 className="text-xl font-bold text-foreground">
-              {t('Colony Profile')}
-            </h2>
-            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-              {t(
-                'Customize how your colony appears in invite links and, if enabled, in Colony Discovery and Announcement Channel messages',
-              )}
-            </p>
-          </div>
+          <SettingsPageHeader
+            title={t('Colony Profile')}
+            description={t(
+              'Customize how your colony appears in invite links and, if enabled, in Colony Discovery and Announcement Channel messages',
+            )}
+          />
 
           {/* Name Field */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              {t('Name')}
-            </label>
-            <Input
+          <SettingsField label={t('Name')}>
+            <SettingsInput
               value={serverSettingsEditName}
               onChange={(e) => setServerSettingsEditName(e.target.value)}
               placeholder="e.g. zmsta's colony"
-              className="h-10 text-sm bg-muted/40 border-border/80 text-foreground"
+              className="h-10 text-sm"
             />
-          </div>
+          </SettingsField>
 
           {/* Icon Field */}
-          <div className="space-y-2">
-            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              {t('Icon')}
-            </label>
-            <div className="text-xs text-muted-foreground">
-              {t('We recommend an image of at least 512x512.')}
+          <SettingsField
+            label={t('Icon')}
+            hint={t('We recommend an image of at least 512x512.')}
+          >
+            <div>
+              <SettingsButton
+                variant="primary"
+                size="default"
+                onClick={() => serverIconFileInputRef.current?.click()}
+              >
+                {t('Change Colony Icon')}
+              </SettingsButton>
             </div>
-            <Button
-              type="button"
-              onClick={() => serverIconFileInputRef.current?.click()}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-4 h-9 rounded-lg cursor-pointer"
-            >
-              {t('Change Colony Icon')}
-            </Button>
-          </div>
+          </SettingsField>
 
-          <div className="border-b border-border/50 my-6" />
+          <div className="border-b border-border/60" />
 
           {/* Banner Field (Upload Image + 10 Swatches) */}
-          <div className="space-y-3">
-            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
-              {t('Banner')}
-            </label>
-            <div className="text-xs text-muted-foreground">
-              {t('Unggah gambar banner (disarankan 960x540 / rasio 16:9) untuk kartu colony & invite. Gambar statis gratis • Animasi GIF membutuhkan Boost Level 2.')}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                onClick={() => serverBannerFileInputRef.current?.click()}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-4 h-9 rounded-lg cursor-pointer gap-1.5"
-              >
-                <ImagePlus className="w-3.5 h-3.5" />
-                {bannerUrl ? t('Ganti Gambar Banner') : t('Unggah Gambar Banner')}
-              </Button>
-              {bannerUrl && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    setPendingBannerFile(null);
-                    setBannerUrl('');
-                  }}
-                  className="text-xs font-semibold px-3 h-9 rounded-lg cursor-pointer gap-1.5 text-destructive hover:text-destructive"
+          <SettingsField
+            label={t('Banner')}
+            hint={t('Unggah gambar banner (disarankan 960x540 / rasio 16:9) untuk kartu colony & invite. Gambar statis gratis • Animasi GIF membutuhkan Boost Level 2.')}
+          >
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <SettingsButton
+                  variant="primary"
+                  size="default"
+                  onClick={() => serverBannerFileInputRef.current?.click()}
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  {t('Hapus Banner')}
-                </Button>
-              )}
-              <label className="flex items-center gap-2 h-9 px-2.5 rounded-lg border border-border/60 bg-background/60 cursor-pointer hover:border-border transition-colors">
-                <input
-                  type="color"
-                  value={resolvedBannerHex}
-                  onChange={(e) => {
-                    setSelectedGradientId('custom');
-                    setServerSettingsEditColor(e.target.value);
-                  }}
-                  aria-label={t('Pilih Warna Banner Kustom')}
-                  className="w-6 h-6 rounded border-0 bg-transparent p-0 cursor-pointer"
-                />
-                <input
-                  type="text"
-                  value={selectedGradientId === 'custom' ? serverSettingsEditColor : resolvedBannerHex}
-                  onChange={(e) => {
-                    setSelectedGradientId('custom');
-                    setServerSettingsEditColor(e.target.value);
-                  }}
-                  placeholder="#5c4d44"
-                  maxLength={9}
-                  className="w-20 bg-transparent text-xs font-mono text-foreground focus:outline-none"
-                />
-              </label>
-            </div>
-            <div className="grid grid-cols-5 gap-2.5">
-              {bannerGradients.map((b) => {
-                const isSelected = selectedGradientId === b.id;
-                return (
-                  <button
-                    key={b.id}
-                    type="button"
+                  <ImagePlus className="w-3.5 h-3.5" />
+                  {bannerUrl ? t('Ganti Gambar Banner') : t('Unggah Gambar Banner')}
+                </SettingsButton>
+                {bannerUrl && (
+                  <SettingsButton
+                    variant="destructive"
+                    size="default"
                     onClick={() => {
-                      setSelectedGradientId(b.id);
-                      setServerSettingsEditColor(b.cls);
+                      setPendingBannerFile(null);
+                      setBannerUrl('');
                     }}
-                    className={cn(
-                      'h-12 rounded-xl transition-all relative overflow-hidden border cursor-pointer group shadow-sm bg-gradient-to-br',
-                      b.cls,
-                      isSelected
-                        ? 'border-white ring-2 ring-primary scale-105'
-                        : 'border-white/10 hover:border-white/40 hover:scale-105',
-                    )}
-                    title={b.name}
                   >
-                    {isSelected && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-                        <CheckCircle2 className="w-4 h-4 text-white drop-shadow" />
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Traits Field (Up to 5) */}
-          <div className="space-y-2.5">
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {t('Traits')}
-              </label>
-              <div className="text-xs text-muted-foreground mt-0.5">
-                {t(
-                  "Add up to 5 traits to show off your colony's interests and personality.",
+                    <Trash2 className="w-3.5 h-3.5" />
+                    {t('Hapus Banner')}
+                  </SettingsButton>
                 )}
+                <label className="flex items-center gap-2 h-9 px-2.5 rounded-lg border border-border bg-transparent cursor-pointer hover:border-foreground/45 transition-colors">
+                  <input
+                    type="color"
+                    value={resolvedBannerHex}
+                    onChange={(e) => {
+                      setSelectedGradientId('custom');
+                      setServerSettingsEditColor(e.target.value);
+                    }}
+                    aria-label={t('Pilih Warna Banner Kustom')}
+                    className="w-6 h-6 rounded border-0 bg-transparent p-0 cursor-pointer"
+                  />
+                  <input
+                    type="text"
+                    value={selectedGradientId === 'custom' ? serverSettingsEditColor : resolvedBannerHex}
+                    onChange={(e) => {
+                      setSelectedGradientId('custom');
+                      setServerSettingsEditColor(e.target.value);
+                    }}
+                    placeholder="#5c4d44"
+                    maxLength={9}
+                    className="w-20 bg-transparent text-xs font-mono text-foreground focus:outline-none"
+                  />
+                </label>
+              </div>
+              <div className="grid grid-cols-5 gap-2.5">
+                {bannerGradients.map((b) => {
+                  const isSelected = selectedGradientId === b.id;
+                  return (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedGradientId(b.id);
+                        setServerSettingsEditColor(b.cls);
+                      }}
+                      className={cn(
+                        'h-12 rounded-xl transition-all relative overflow-hidden border cursor-pointer group bg-gradient-to-br',
+                        b.cls,
+                        isSelected
+                          ? 'border-primary ring-2 ring-primary/60 scale-105'
+                          : 'border-border/50 hover:border-foreground/50 hover:scale-105',
+                      )}
+                      title={b.name}
+                    >
+                      {isSelected && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/25">
+                          <CheckCircle2 className="w-4 h-4 text-white drop-shadow" />
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
+          </SettingsField>
 
+          {/* Traits Field (Up to 5) */}
+          <SettingsField
+            label={t('Traits')}
+            hint={t("Add up to 5 traits to show off your colony's interests and personality.")}
+          >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {[0, 1, 2, 3, 4].map((idx) => (
                 <div
                   key={idx}
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl border border-border bg-card focus-within:border-primary transition-colors"
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-transparent focus-within:border-primary transition-colors"
                 >
                   <Smile className="w-4 h-4 text-muted-foreground shrink-0" />
                   <input
@@ -339,32 +325,31 @@ export function ProfileTab({
                 </div>
               ))}
             </div>
-          </div>
+          </SettingsField>
 
-          <div className="border-b border-border/50 my-6" />
+          <div className="border-b border-border/60" />
 
           {/* Description Field */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              {t('Description')}
-            </label>
-            <div className="text-xs text-muted-foreground mb-1.5">
-              {t('How did your colony get started? Why should people join?')}
-            </div>
-            <textarea
+          <SettingsField
+            label={t('Description')}
+            hint={t('How did your colony get started? Why should people join?')}
+          >
+            <SettingsTextarea
               value={serverSettingsEditDesc}
               onChange={(e) => setServerSettingsEditDesc(e.target.value)}
               placeholder={t('Tell the world a bit about this colony.')}
               rows={3}
-              className="w-full text-xs text-foreground bg-card border border-border rounded-xl p-3 focus:outline-none focus:border-primary min-h-[90px] resize-none leading-relaxed"
+              className="min-h-[90px] leading-relaxed"
             />
-          </div>
+          </SettingsField>
 
           {/* Footer Save & Cancel Buttons */}
           <div className="pt-4 flex items-center gap-3">
-            <Button
+            <SettingsButton
+              variant="primary"
+              size="default"
               disabled={isSaving}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs px-5 h-9 rounded-lg font-semibold cursor-pointer gap-1.5"
+              className="px-5"
               onClick={async () => {
                 setIsSaving(true);
                 try {
@@ -395,18 +380,18 @@ export function ProfileTab({
             >
               {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {isSaving ? t('Menyimpan...') : t('Simpan Perubahan')}
-            </Button>
-            <Button
+            </SettingsButton>
+            <SettingsButton
               variant="outline"
+              size="default"
               disabled={isSaving}
               onClick={() => {
                 setPendingBannerFile(null);
                 onClose();
               }}
-              className="text-xs h-9 px-4 rounded-lg cursor-pointer"
             >
               {t('Batal')}
-            </Button>
+            </SettingsButton>
           </div>
         </div>
 

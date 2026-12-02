@@ -464,17 +464,17 @@ export function AssignmentsView({
 
       {/* ── Edit Task Dialog ─────────────────────────────────────── */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="max-w-md bg-card border-border text-foreground">
+        <DialogContent size="md">
           <DialogHeader>
-            <DialogTitle className="text-base font-bold">Edit Tugas</DialogTitle>
+            <DialogTitle className="text-base font-bold">{t('Edit Tugas')}</DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              Perbarui detail tugas papan Kanban ini.
+              {t('Perbarui detail tugas papan Kanban ini.')}
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleSaveEdit} className="space-y-3.5 pt-1">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground/80">Judul Tugas</label>
+              <label className="text-xs font-semibold text-foreground/80">{t('Judul Tugas')}</label>
               <Input
                 value={editTitle}
                 onChange={(e) => setEditTitle(e.target.value)}

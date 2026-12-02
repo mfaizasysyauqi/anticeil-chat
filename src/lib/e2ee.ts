@@ -1,7 +1,12 @@
 /**
- * End-to-End Encryption (E2EE) Module for Anticeil
- * Uses Web Crypto API (AES-256-GCM + PBKDF2) native hardware-accelerated encryption.
- * Zero external dependencies.
+ * Voice & Video End-to-End Encryption (DAVE-style E2EE) + Legacy Text Decryptor for Anticeil
+ *
+ * Architecture matching Discord:
+ * - Text Channels (Server): NO E2EE (TLS in-transit & server at-rest) so AutoMod, bots, and search work.
+ * - Direct Messages & Group DMs (Text): NO E2EE for Trust & Safety moderation, reporting, search, and multi-device sync.
+ * - Voice & Video Calls (DM, Group DM, Voice Channel, Screen Share): Full E2EE (DAVE / WebRTC frame encryption).
+ *
+ * Legacy decryptMessage / getDecryptedCachedText are preserved read-only so older `enc:v1:` history still renders cleanly.
  */
 
 const PREFIX = 'enc:v1:';
@@ -25,18 +30,63 @@ export function cacheDecryptedText(content: string, plaintext: string): void {
   }
 }
 
-// Storage key for user E2EE preference
-export const E2EE_STORAGE_KEY = 'anticeil_e2ee_enabled';
+// Storage key for Voice & Video E2EE preference (DAVE Protocol parity)
+export const VOICE_E2EE_STORAGE_KEY = 'anticeil_voice_e2ee_enabled';
+/** @deprecated Alias kept for backwards compatibility; now controls Voice & Video E2EE only (never text messages). */
+export const E2EE_STORAGE_KEY = VOICE_E2EE_STORAGE_KEY;
 
-export function isE2eeEnabled(): boolean {
+export function isVoiceE2eeEnabled(): boolean {
   if (typeof window === 'undefined') return true;
-  // Default to true (always active out-of-the-box like modern messaging apps)
-  return localStorage.getItem(E2EE_STORAGE_KEY) !== 'false';
+  // Voice & Video E2EE enabled out-of-the-box like Discord DAVE
+  return localStorage.getItem(VOICE_E2EE_STORAGE_KEY) !== 'false';
 }
 
-export function setE2eeEnabled(enabled: boolean): void {
+export function setVoiceE2eeEnabled(enabled: boolean): void {
   if (typeof window === 'undefined') return;
-  localStorage.setItem(E2EE_STORAGE_KEY, enabled ? 'true' : 'false');
+  localStorage.setItem(VOICE_E2EE_STORAGE_KEY, enabled ? 'true' : 'false');
+}
+
+/**
+ * Text channels, DMs, and Group DMs do not use E2EE so AutoMod, bots, reporting, and search stay active.
+ */
+export function isTextE2eeEnabled(): boolean {
+  return false;
+}
+
+/** @deprecated Checks Voice & Video E2EE preference. Text messaging never encrypts with E2EE. */
+export const isE2eeEnabled = isVoiceE2eeEnabled;
+/** @deprecated Sets Voice & Video E2EE preference. */
+export const setE2eeEnabled = setVoiceE2eeEnabled;
+
+/**
+ * Derives a grouped Discord-style numeric Voice Verification Code (Safety Number)
+ * from the active channel/room ID and participant IDs using SHA-256.
+ */
+export async function deriveVoiceVerificationCode(
+  channelId: string,
+  participantIds: string[] = [],
+): Promise<string> {
+  const sortedIds = Array.from(new Set(participantIds.filter(Boolean))).sort().join('|');
+  const seed = `anticeil-dave-v1:${channelId}:${sortedIds || 'solo'}`;
+  if (typeof crypto !== 'undefined' && crypto.subtle) {
+    try {
+      const encoded = new TextEncoder().encode(seed);
+      const hashBuf = await crypto.subtle.digest('SHA-256', encoded);
+      const bytes = new Uint8Array(hashBuf);
+      const groups: string[] = [];
+      for (let i = 0; i < 30; i += 5) {
+        const val =
+          ((bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2]) % 100000;
+        groups.push(String(val).padStart(5, '0'));
+      }
+      return groups.join(' ');
+    } catch {}
+  }
+  let acc = 0;
+  for (let i = 0; i < seed.length; i++) {
+    acc = (acc * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  return `${String(acc % 100000).padStart(5, '0')} ${String((acc * 7) % 100000).padStart(5, '0')} ${String((acc * 13) % 100000).padStart(5, '0')}`;
 }
 
 /**

@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
 import { Copy, Check } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
-import { Button } from '@/components/ui/button';
+import {
+  SettingsButton,
+  SettingsCard,
+  SettingsField,
+  SettingsInput,
+  SettingsTextarea,
+} from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
 
 interface ColonyWidgetSectionProps {
@@ -58,22 +64,19 @@ export function ColonyWidgetSection({
 
       {/* Expanded Widget Details when Enabled */}
       {widgetEnabled && (
-        <div className="mt-4 p-4 rounded-xl bg-[#1e1f22] border border-border/80 space-y-4">
+        <SettingsCard padding="md" className="mt-4 space-y-4">
           {/* Server ID */}
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              {t('Colony ID')}
-            </label>
+          <SettingsField label={t('Colony ID')}>
             <div className="flex items-center gap-2">
-              <input
+              <SettingsInput
                 type="text"
                 readOnly
                 value={activeColonyId}
-                className="w-full text-xs bg-[#111214] border border-border/60 rounded-lg px-3 py-2 text-foreground font-mono"
+                className="font-mono"
               />
-              <Button
+              <SettingsButton
                 size="sm"
-                variant="outline"
+                variant={hasCopiedId ? 'success' : 'outline'}
                 onClick={() => {
                   navigator.clipboard.writeText(activeColonyId);
                   setHasCopiedId(true);
@@ -83,30 +86,27 @@ export function ColonyWidgetSection({
                 className="h-9 px-3 shrink-0"
               >
                 {hasCopiedId ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-500 mr-1" />
+                  <Check className="w-3.5 h-3.5" />
                 ) : (
-                  <Copy className="w-3.5 h-3.5 mr-1" />
+                  <Copy className="w-3.5 h-3.5" />
                 )}
                 {hasCopiedId ? t('Disalin') : t('Salin')}
-              </Button>
+              </SettingsButton>
             </div>
-          </div>
+          </SettingsField>
 
           {/* JSON API */}
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              {t('JSON API')}
-            </label>
+          <SettingsField label={t('JSON API')}>
             <div className="flex items-center gap-2">
-              <input
+              <SettingsInput
                 type="text"
                 readOnly
                 value={widgetApiUrl}
-                className="w-full text-xs bg-[#111214] border border-border/60 rounded-lg px-3 py-2 text-foreground font-mono truncate"
+                className="font-mono truncate"
               />
-              <Button
+              <SettingsButton
                 size="sm"
-                variant="outline"
+                variant={hasCopiedApi ? 'success' : 'outline'}
                 onClick={() => {
                   navigator.clipboard.writeText(widgetApiUrl);
                   setHasCopiedApi(true);
@@ -116,48 +116,45 @@ export function ColonyWidgetSection({
                 className="h-9 px-3 shrink-0"
               >
                 {hasCopiedApi ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-500 mr-1" />
+                  <Check className="w-3.5 h-3.5" />
                 ) : (
-                  <Copy className="w-3.5 h-3.5 mr-1" />
+                  <Copy className="w-3.5 h-3.5" />
                 )}
                 {hasCopiedApi ? t('Disalin') : t('Salin')}
-              </Button>
+              </SettingsButton>
             </div>
-          </div>
+          </SettingsField>
 
           {/* Premade HTML Snippet */}
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              {t('Premade Widget Code')}
-            </label>
+          <SettingsField label={t('Premade Widget Code')}>
             <div className="relative">
-              <textarea
+              <SettingsTextarea
                 readOnly
                 value={widgetIframeSnippet}
                 rows={3}
-                className="w-full text-xs bg-[#111214] border border-border/60 rounded-lg p-2.5 text-muted-foreground font-mono resize-none focus:outline-none"
+                className="text-muted-foreground font-mono pb-10"
               />
-              <Button
-                size="sm"
-                variant="outline"
+              <SettingsButton
+                size="xs"
+                variant={hasCopiedWidget ? 'success' : 'outline'}
                 onClick={() => {
                   navigator.clipboard.writeText(widgetIframeSnippet);
                   setHasCopiedWidget(true);
                   toast.success(t('Kode embed widget berhasil disalin!'));
                   setTimeout(() => setHasCopiedWidget(false), 2000);
                 }}
-                className="absolute right-2.5 bottom-2.5 h-7 text-xs px-2.5 bg-[#1e1f22]"
+                className="absolute right-2.5 bottom-2.5 bg-background"
               >
                 {hasCopiedWidget ? (
-                  <Check className="w-3 h-3 text-emerald-500 mr-1" />
+                  <Check className="w-3 h-3" />
                 ) : (
-                  <Copy className="w-3 h-3 mr-1" />
+                  <Copy className="w-3 h-3" />
                 )}
                 {hasCopiedWidget ? t('Disalin') : t('Salin Iframe')}
-              </Button>
+              </SettingsButton>
             </div>
-          </div>
-        </div>
+          </SettingsField>
+        </SettingsCard>
       )}
     </div>
   );

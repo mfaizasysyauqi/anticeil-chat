@@ -160,7 +160,7 @@ export function ShopItemCard({
             )}
           </div>
           <span className="absolute bottom-2 left-2 text-[8px] font-bold text-muted-foreground/60 tracking-wider">
-            ANIMATED AVATAR
+            {t('ANIMATED AVATAR')}
           </span>
         </div>
       );
@@ -250,7 +250,7 @@ export function ShopItemCard({
             </div>
           </div>
           <span className="absolute bottom-2 left-2 text-[8px] font-bold text-muted-foreground/60 tracking-wider">
-            PROFILE FRAME
+            {t('PROFILE FRAME')}
           </span>
         </div>
       );

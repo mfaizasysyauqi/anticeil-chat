@@ -1,31 +1,28 @@
 import { toast } from 'sonner';
-import { uploadMediaToR2 } from '@/lib/upload';
+import { uploadMediaToR2, type UploadRetentionOptions } from '@/lib/upload';
+import { saveMediaToVault } from '@/lib/media-vault';
+import {
+  FREE_TIER_LIMIT,
+  POLLEN_TIER_LIMIT,
+  NECTAR_TIER_LIMIT,
+  ROYAL_TIER_LIMIT,
+  BOOST_LV3_LIMIT,
+  getEffectivePlanId,
+  getEffectiveUploadLimitBytes,
+  type SubscriptionPlanId,
+} from '@/features/billing/lib/plan-entitlements';
 
-// ─── Tier-based file size limits ───
-export const FREE_TIER_LIMIT = 25 * 1024 * 1024;    // 25 MB
-export const POLLEN_TIER_LIMIT = 50 * 1024 * 1024;  // 50 MB
-export const NECTAR_TIER_LIMIT = 500 * 1024 * 1024; // 500 MB
+export { FREE_TIER_LIMIT, POLLEN_TIER_LIMIT, NECTAR_TIER_LIMIT, ROYAL_TIER_LIMIT, BOOST_LV3_LIMIT };
 
 // Legacy export for backward compat
 export const MAX_FILE_SIZE_BYTES = FREE_TIER_LIMIT;
 
-export function getCurrentUserPlan(): 'free' | 'nectar_basic' | 'nectar_boost' {
-  try {
-    const raw = localStorage.getItem('anticeil_user_subscription');
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed.status === 'active' && parsed.planId) {
-        return parsed.planId;
-      }
-    }
-  } catch {}
-  return 'free';
+export function getCurrentUserPlan(): SubscriptionPlanId {
+  return getEffectivePlanId();
 }
 
-export function getUploadLimitForPlan(plan: 'free' | 'nectar_basic' | 'nectar_boost' | string): number {
-  if (plan === 'nectar_boost') return NECTAR_TIER_LIMIT;
-  if (plan === 'nectar_basic') return POLLEN_TIER_LIMIT;
-  return FREE_TIER_LIMIT;
+export function getUploadLimitForPlan(plan: SubscriptionPlanId | string, colonyBoostTier = 0): number {
+  return getEffectiveUploadLimitBytes(plan, colonyBoostTier);
 }
 
 // ─── Client-side upload rate limiter (sliding window) ───
@@ -89,14 +86,25 @@ export interface ProcessedAttachment {
   url: string;
   name: string;
   size: string;
+  s3Key?: string;
+  uploadedAt?: string;
+  retentionPaused?: boolean;
+  expiresAt?: string | null;
   isSpoiler?: boolean;
+}
+
+export interface ProcessFileOptions {
+  onUpgradeClick?: () => void;
+  userPlan?: SubscriptionPlanId;
+  colonyBoostTier?: number;
+  retention?: UploadRetentionOptions;
 }
 
 export const MAX_UPLOAD_FILES_LIMIT = 10;
 
 export async function processFileObject(
   file: File,
-  options?: { onUpgradeClick?: () => void; userPlan?: 'free' | 'nectar_basic' | 'nectar_boost' },
+  options?: ProcessFileOptions,
 ): Promise<ProcessedAttachment | null> {
   // 1. Allowed file type check
   if (!isAllowedFile(file)) {
@@ -104,16 +112,17 @@ export async function processFileObject(
     return null;
   }
 
-  // 2. Dynamic Tier-based file size check
+  // 2. Dynamic Tier-based file size check (personal plan + colony boost tier)
   const category = categorizeFile(file);
   const currentPlan = options?.userPlan || getCurrentUserPlan();
-  const maxLimit = getUploadLimitForPlan(currentPlan);
+  const colonyBoostTier = options?.colonyBoostTier ?? 0;
+  const maxLimit = getUploadLimitForPlan(currentPlan, colonyBoostTier);
 
   if (file.size > maxLimit) {
-    if (currentPlan === 'free' && file.size <= NECTAR_TIER_LIMIT) {
-      const suggestedTier = file.size <= POLLEN_TIER_LIMIT ? 'Pollen (50MB)' : 'Nectar VIP (500MB)';
+    if (maxLimit < POLLEN_TIER_LIMIT && file.size <= NECTAR_TIER_LIMIT) {
+      const suggestedTier = file.size <= POLLEN_TIER_LIMIT ? 'Pollen (50MB)' : 'Nectar VIP (1GB)';
       toast.error(
-        `File "${file.name}" (${formatSize(file.size)}) melebihi batas 25MB Free Tier. Tingkatkan ke ${suggestedTier} untuk batas upload lebih besar!`,
+        `File "${file.name}" (${formatSize(file.size)}) melebihi batas ${formatSize(maxLimit)}. Tingkatkan ke ${suggestedTier} untuk batas upload lebih besar!`,
         {
           duration: 6000,
           action: options?.onUpgradeClick
@@ -126,7 +135,7 @@ export async function processFileObject(
       );
     } else if (currentPlan === 'nectar_basic' && file.size <= NECTAR_TIER_LIMIT) {
       toast.error(
-        `File "${file.name}" (${formatSize(file.size)}) melebihi batas 50MB Pollen Tier. Tingkatkan ke Nectar VIP untuk upload hingga 500MB!`,
+        `File "${file.name}" (${formatSize(file.size)}) melebihi batas ${formatSize(maxLimit)}. Tingkatkan ke Nectar VIP untuk upload hingga 1GB!`,
         {
           duration: 6000,
           action: options?.onUpgradeClick
@@ -145,34 +154,21 @@ export async function processFileObject(
 
   recordUpload();
 
-  return new Promise<ProcessedAttachment>((resolve) => {
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const localDataUrl = reader.result as string;
-      const att: ProcessedAttachment = {
-        type: category,
-        url: localDataUrl,
-        name: file.name,
-        size: formatSize(file.size),
-      };
+  const remote = await uploadMediaToR2(file, file.name, options?.retention);
+  if (remote.isRemote && (remote.s3Key || remote.url)) {
+    void saveMediaToVault({ s3Key: remote.s3Key, url: remote.url }, file, file.type);
+  }
 
-      // Upload to Cloudflare R2 in background
-      uploadMediaToR2(file).then((remote) => {
-        if (remote.isRemote && remote.url) {
-          att.url = remote.url;
-        }
-      });
-
-      resolve(att);
-    };
-    reader.onerror = () => resolve({
-      type: category,
-      url: '',
-      name: file.name,
-      size: formatSize(file.size),
-    });
-    reader.readAsDataURL(file);
-  });
+  return {
+    type: category,
+    url: remote.url,
+    name: file.name,
+    size: formatSize(file.size),
+    ...(remote.s3Key ? { s3Key: remote.s3Key } : {}),
+    ...(remote.uploadedAt ? { uploadedAt: remote.uploadedAt } : {}),
+    ...(remote.retentionPaused !== undefined ? { retentionPaused: remote.retentionPaused } : {}),
+    ...(remote.expiresAt !== undefined ? { expiresAt: remote.expiresAt } : {}),
+  };
 }
 
 export async function processFilesBatch(
@@ -180,7 +176,7 @@ export async function processFilesBatch(
   currentCount: number,
   onAddAttachment: (attachment: ProcessedAttachment) => void,
   onLimitExceeded: () => void,
-  options?: { onUpgradeClick?: () => void; userPlan?: 'free' | 'nectar_basic' | 'nectar_boost' },
+  options?: ProcessFileOptions,
 ) {
   const fileArray = Array.from(files);
   if (fileArray.length === 0) return;
@@ -201,7 +197,7 @@ export async function processFilesBatch(
 export function processFileInput(
   e: React.ChangeEvent<HTMLInputElement>,
   onSuccess: (attachment: ProcessedAttachment) => void,
-  options?: { onUpgradeClick?: () => void; userPlan?: 'free' | 'nectar_basic' | 'nectar_boost' },
+  options?: ProcessFileOptions,
 ) {
   const files = e.target.files;
   if (!files || files.length === 0) return;

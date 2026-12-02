@@ -4,117 +4,94 @@ export interface PaymentMethodItem {
   id: string;
   name: string;
   type: 'e-wallet' | 'card' | 'bank_transfer';
+  provider?: string | null;
   details: string;
+  last4?: string | null;
   isDefault: boolean;
   createdAt: string;
 }
 
+export interface CreatePaymentMethodPayload {
+  type: 'e-wallet' | 'card' | 'bank_transfer';
+  provider: string;
+  accountNumber: string;
+  name?: string;
+  isDefault?: boolean;
+}
+
 export interface TransactionItem {
   id: string;
+  planId?: string;
   description: string;
   amount: number;
   currency: string;
-  status: 'settlement' | 'pending' | 'failed';
+  status: 'settlement' | 'pending' | 'failed' | 'canceled';
   date: string;
+  updatedAt?: string;
   paymentMethod: string;
+  rawPaymentType?: string | null;
+  gateway?: string;
+  category?: 'subscription' | 'boost' | 'gift' | 'shop' | string;
+  paymentUrl?: string | null;
+  snapToken?: string | null;
+  invoiceNumber?: string;
+  customerName?: string;
+  customerEmail?: string | null;
 }
 
-const PM_STORAGE_KEY = 'anticeil_payment_methods';
-const TX_STORAGE_KEY = 'anticeil_billing_transactions';
-
-const DEFAULT_PAYMENT_METHODS: PaymentMethodItem[] = [];
-const DEFAULT_TRANSACTIONS: TransactionItem[] = [];
+export interface VerifyTransactionResponse {
+  success: boolean;
+  status: string;
+  plan?: string;
+  code?: string;
+  boostSlots?: number;
+  dewGranted?: number;
+  newBalance?: {
+    dew: number;
+    orbs?: number;
+    currencyCode?: string;
+  };
+  message?: string;
+}
 
 export const billingApi = {
   getPaymentMethods: async (): Promise<PaymentMethodItem[]> => {
-    try {
-      const data = await api.get<PaymentMethodItem[]>('/v1/billing/payment-methods');
-      if (Array.isArray(data)) {
-        const clean = data.filter((p) => p && p.id !== 'pm-qris');
-        localStorage.setItem(PM_STORAGE_KEY, JSON.stringify(clean));
-        return clean;
-      }
-    } catch {}
-
-    try {
-      const stored = localStorage.getItem(PM_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) {
-          return parsed.filter((p) => p && p.id !== 'pm-qris');
-        }
-      }
-    } catch {}
-
-    return DEFAULT_PAYMENT_METHODS;
+    const data = await api.request<PaymentMethodItem[]>('GET', '/v1/billing/payment-methods');
+    return Array.isArray(data) ? data : [];
   },
 
-  addPaymentMethod: async (
-    method: Omit<PaymentMethodItem, 'id' | 'createdAt'>
+  addPaymentMethod: async (method: CreatePaymentMethodPayload): Promise<PaymentMethodItem> => {
+    return api.request<PaymentMethodItem>('POST', '/v1/billing/payment-methods', method);
+  },
+
+  updatePaymentMethod: async (
+    id: string,
+    updates: Partial<Pick<PaymentMethodItem, 'name' | 'details' | 'isDefault'>>,
   ): Promise<PaymentMethodItem> => {
-    const newPm: PaymentMethodItem = {
-      ...method,
-      id: `pm_${Date.now()}`,
-      createdAt: new Date().toISOString(),
-    };
-
-    try {
-      await api.post('/v1/billing/payment-methods', newPm);
-    } catch {}
-
-    const current = await billingApi.getPaymentMethods();
-    const updated = [newPm, ...current];
-    localStorage.setItem(PM_STORAGE_KEY, JSON.stringify(updated));
-    return newPm;
+    return api.request<PaymentMethodItem>('PATCH', `/v1/billing/payment-methods/${id}`, updates);
   },
 
   deletePaymentMethod: async (id: string): Promise<void> => {
-    try {
-      await api.delete(`/v1/billing/payment-methods/${id}`);
-    } catch {}
-
-    const current = await billingApi.getPaymentMethods();
-    const updated = current.filter((pm) => pm.id !== id);
-    localStorage.setItem(PM_STORAGE_KEY, JSON.stringify(updated));
+    await api.request('DELETE', `/v1/billing/payment-methods/${id}`);
   },
 
-  getTransactions: async (): Promise<TransactionItem[]> => {
-    try {
-      const data = await api.get<TransactionItem[]>('/v1/billing/transactions');
-      if (Array.isArray(data)) {
-        const clean = data.filter((t) => t && t.id !== 'trx_init_01');
-        localStorage.setItem(TX_STORAGE_KEY, JSON.stringify(clean));
-        return clean;
-      }
-    } catch {}
-
-    try {
-      const stored = localStorage.getItem(TX_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) {
-          return parsed.filter((t) => t && t.id !== 'trx_init_01');
-        }
-      }
-    } catch {}
-
-    return DEFAULT_TRANSACTIONS;
+  getTransactions: async (params?: {
+    category?: 'all' | 'subscription' | 'boost' | 'gift';
+    search?: string;
+  }): Promise<TransactionItem[]> => {
+    const data = await api.request<TransactionItem[]>('GET', '/v1/billing/transactions', undefined, {
+      params,
+    });
+    return Array.isArray(data) ? data : [];
   },
 
-  createTransaction: async (tx: Omit<TransactionItem, 'id' | 'date'>): Promise<TransactionItem> => {
-    const newTx: TransactionItem = {
-      ...tx,
-      id: `trx_${Date.now()}`,
-      date: new Date().toISOString(),
-    };
+  verifyTransaction: async (id: string): Promise<VerifyTransactionResponse> => {
+    return api.request<VerifyTransactionResponse>('POST', `/v1/billing/transactions/${id}/verify`, {});
+  },
 
-    try {
-      await api.post('/v1/billing/transactions', newTx);
-    } catch {}
-
-    const current = await billingApi.getTransactions();
-    const updated = [newTx, ...current];
-    localStorage.setItem(TX_STORAGE_KEY, JSON.stringify(updated));
-    return newTx;
+  cancelTransaction: async (
+    id: string,
+  ): Promise<{ success: boolean; id: string; status: string; message?: string }> => {
+    return api.request('POST', `/v1/billing/transactions/${id}/cancel`, {});
   },
 };

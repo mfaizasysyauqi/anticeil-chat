@@ -3,6 +3,7 @@ import { Languages, Check, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
+import { userSettingsApi } from '../../api/user-settings-api';
 
 export interface LanguageTabProps {
   locale?: string;
@@ -31,10 +32,18 @@ export function LanguageTab({
   });
   const [isLanguageDropdownOpen, setIsLanguageDropdownOpen] = useState(false);
 
-  // Sync code when locale changes
+  // Sync code & backend preferences
   React.useEffect(() => {
     setSelectedLanguageCode(locale === 'id' ? 'id-ID' : 'en-US');
   }, [locale]);
+
+  React.useEffect(() => {
+    userSettingsApi.getSettings().then((s) => {
+      if (s?.timeFormat) {
+        setTimeFormat(s.timeFormat);
+      }
+    });
+  }, []);
 
   const languagesList = useMemo(
     () => [
@@ -62,7 +71,7 @@ export function LanguageTab({
       <div className="relative">
         <div
           onClick={() => setIsLanguageDropdownOpen(!isLanguageDropdownOpen)}
-          className="flex items-center justify-between p-3.5 rounded-xl border border-border/80 bg-[#1e1f22] hover:border-border text-foreground cursor-pointer transition-colors"
+          className="flex items-center justify-between p-3.5 rounded-xl border border-border/80 bg-card hover:border-border text-foreground cursor-pointer transition-colors"
         >
           <div className="flex items-center gap-3">
             <span className="text-xl leading-none">{currentLanguage.flag}</span>
@@ -81,7 +90,7 @@ export function LanguageTab({
 
         {/* Language Selection List Dropdown */}
         {isLanguageDropdownOpen && (
-          <div className="absolute z-50 left-0 right-0 mt-2 p-2 rounded-2xl border border-border/80 bg-[#1e1f22] shadow-2xl space-y-1 animate-in fade-in zoom-in-95 duration-150">
+          <div className="absolute z-50 left-0 right-0 mt-2 p-2 rounded-2xl border border-border/80 bg-popover shadow-2xl space-y-1 animate-in fade-in zoom-in-95 duration-150">
             {languagesList.map((lang) => {
               const isSelected = selectedLanguageCode === lang.code;
               return (
@@ -91,6 +100,7 @@ export function LanguageTab({
                   onClick={() => {
                     setSelectedLanguageCode(lang.code);
                     setLocale(lang.locale);
+                    userSettingsApi.updateSettings({ language: lang.locale });
                     setIsLanguageDropdownOpen(false);
                     toast.success(
                       t('Bahasa diubah ke {{name}}', { name: lang.name })
@@ -141,10 +151,15 @@ export function LanguageTab({
               <div
                 key={tf.id}
                 onClick={() => {
-                  setTimeFormat(tf.id as any);
+                  const fmt = tf.id as 'auto' | '12h' | '24h';
+                  setTimeFormat(fmt);
                   try {
-                    localStorage.setItem('anticeil_time_format', tf.id);
+                    localStorage.setItem('anticeil_time_format', fmt);
                   } catch {}
+                  userSettingsApi.updateSettings({ timeFormat: fmt });
+                  if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new CustomEvent('anticeil_settings_draft_changed'));
+                  }
                   toast.success(
                     t('Format waktu diubah ke {{title}}', { title: tf.title })
                   );

@@ -249,56 +249,19 @@ export function ShopView({
                 </TopBarTabButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-52 bg-card/95 backdrop-blur-md border-border text-foreground z-[160] p-1.5 space-y-0.5 shadow-2xl">
-                <DropdownMenuItem
-                  onClick={() => {
-                    setActiveTab('browse');
-                    setBrowseCategory('avatar_decoration');
-                    setSelectedTypes(['avatar_decoration']);
-                  }}
-                  className="text-xs cursor-pointer py-1.5 px-2.5 font-medium rounded-md hover:bg-muted"
-                >
-                  {t('Avatar Decorations')}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => {
-                    setActiveTab('browse');
-                    setBrowseCategory('nameplate');
-                    setSelectedTypes(['nameplate']);
-                  }}
-                  className="text-xs cursor-pointer py-1.5 px-2.5 font-medium rounded-md hover:bg-muted"
-                >
-                  {t('Nameplates')}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => {
-                    setActiveTab('browse');
-                    setBrowseCategory('profile_effect');
-                    setSelectedTypes(['profile_effect']);
-                  }}
-                  className="text-xs cursor-pointer py-1.5 px-2.5 font-medium rounded-md hover:bg-muted"
-                >
-                  {t('Profile Effects')}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => {
-                    setActiveTab('browse');
-                    setBrowseCategory('profile_frame');
-                    setSelectedTypes(['profile_frame']);
-                  }}
-                  className="text-xs cursor-pointer py-1.5 px-2.5 font-medium rounded-md hover:bg-muted"
-                >
-                  {t('Profile Frames')}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => {
-                    setActiveTab('browse');
-                    setBrowseCategory('bundle');
-                    setSelectedTypes(['bundle']);
-                  }}
-                  className="text-xs cursor-pointer py-1.5 px-2.5 font-medium rounded-md hover:bg-muted"
-                >
-                  {t('Bundles')}
-                </DropdownMenuItem>
+                {ITEM_TYPE_OPTIONS.map((opt) => (
+                  <DropdownMenuItem
+                    key={opt.id}
+                    onClick={() => {
+                      setActiveTab('browse');
+                      setBrowseCategory(opt.id);
+                      setSelectedTypes([opt.id]);
+                    }}
+                    className="text-xs cursor-pointer py-1.5 px-2.5 font-medium rounded-md hover:bg-muted"
+                  >
+                    {t(opt.label)}
+                  </DropdownMenuItem>
+                ))}
                 <DropdownMenuSeparator className="bg-border/60 my-1" />
                 <DropdownMenuItem
                   onClick={() => {
@@ -431,61 +394,20 @@ export function ShopView({
                     </button>
                     {expandedMoreSubmenu === 'browse' && (
                       <div className="pl-2 pr-1 py-1 space-y-0.5 border-l-2 border-primary/30 ml-2 my-0.5">
-                        <DropdownMenuItem
-                          onClick={() => {
-                            setActiveTab('browse');
-                            setBrowseCategory('avatar_decoration');
-                            setSelectedTypes(['avatar_decoration']);
-                            setIsMoreOpen(false);
-                          }}
-                          className="text-xs cursor-pointer py-1.5 px-2.5 font-medium rounded-md hover:bg-muted"
-                        >
-                          {t('Avatar Decorations')}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => {
-                            setActiveTab('browse');
-                            setBrowseCategory('nameplate');
-                            setSelectedTypes(['nameplate']);
-                            setIsMoreOpen(false);
-                          }}
-                          className="text-xs cursor-pointer py-1.5 px-2.5 font-medium rounded-md hover:bg-muted"
-                        >
-                          {t('Nameplates')}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => {
-                            setActiveTab('browse');
-                            setBrowseCategory('profile_effect');
-                            setSelectedTypes(['profile_effect']);
-                            setIsMoreOpen(false);
-                          }}
-                          className="text-xs cursor-pointer py-1.5 px-2.5 font-medium rounded-md hover:bg-muted"
-                        >
-                          {t('Profile Effects')}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => {
-                            setActiveTab('browse');
-                            setBrowseCategory('profile_frame');
-                            setSelectedTypes(['profile_frame']);
-                            setIsMoreOpen(false);
-                          }}
-                          className="text-xs cursor-pointer py-1.5 px-2.5 font-medium rounded-md hover:bg-muted"
-                        >
-                          {t('Profile Frames')}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => {
-                            setActiveTab('browse');
-                            setBrowseCategory('bundle');
-                            setSelectedTypes(['bundle']);
-                            setIsMoreOpen(false);
-                          }}
-                          className="text-xs cursor-pointer py-1.5 px-2.5 font-medium rounded-md hover:bg-muted"
-                        >
-                          {t('Bundles')}
-                        </DropdownMenuItem>
+                        {ITEM_TYPE_OPTIONS.map((opt) => (
+                          <DropdownMenuItem
+                            key={opt.id}
+                            onClick={() => {
+                              setActiveTab('browse');
+                              setBrowseCategory(opt.id);
+                              setSelectedTypes([opt.id]);
+                              setIsMoreOpen(false);
+                            }}
+                            className="text-xs cursor-pointer py-1.5 px-2.5 font-medium rounded-md hover:bg-muted"
+                          >
+                            {t(opt.label)}
+                          </DropdownMenuItem>
+                        ))}
                         <DropdownMenuSeparator className="bg-border/60 my-1" />
                         <DropdownMenuItem
                           onClick={() => {
@@ -773,17 +695,10 @@ export function ShopView({
                     : activeTab === 'app_shops' && selectedApp
                     ? `${selectedApp} Shop`
                     : activeTab === 'browse' && browseCategory
-                    ? browseCategory === 'avatar_decoration'
-                      ? t('Avatar Decorations')
-                      : browseCategory === 'nameplate'
-                      ? t('Nameplates')
-                      : browseCategory === 'profile_effect'
-                      ? t('Profile Effects')
-                      : browseCategory === 'profile_frame'
-                      ? t('Profile Frames')
-                      : browseCategory === 'bundle'
-                      ? t('Bundles')
-                      : t('Browse Katalog')
+                    ? t(
+                        ITEM_TYPE_OPTIONS.find((opt) => opt.id === browseCategory)?.label ||
+                          'Browse Katalog',
+                      )
                     : t('Semua Item Shop')}
                 </h3>
                 <span className="text-[11px] font-semibold text-muted-foreground">

@@ -10,8 +10,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { SettingsButton, SettingsField, SettingsInput } from '@/components/ui/settings-ui';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
@@ -394,6 +393,7 @@ export function ColonySettingsDialog({
                   setServerRoles={setServerRoles}
                   members={members}
                   onUpdateMembers={onUpdateMembers}
+                  onNavigateSection={handleNavigateSection}
                   t={t}
                 />
               )}
@@ -530,7 +530,7 @@ export function ColonySettingsDialog({
       <Dialog open={isBanningUser} onOpenChange={setIsBanningUser}>
         <DialogContent size="md">
           <DialogHeader>
-            <DialogTitle className="text-red-500 flex items-center gap-2">
+            <DialogTitle className="text-destructive flex items-center gap-2">
               <Ban className="w-5 h-5" />
               {t('Blokir Anggota dari Colony')}
             </DialogTitle>
@@ -542,18 +542,18 @@ export function ColonySettingsDialog({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-3 py-3">
-            <label className="text-xs font-semibold text-muted-foreground">{t('Alasan Pemblokiran')}</label>
-            <Input
-              value={banReasonInput}
-              onChange={(e) => setBanReasonInput(e.target.value)}
-              placeholder="cth: Melanggar aturan komunitas / spam..."
-              className="text-xs"
-            />
+          <div className="py-3">
+            <SettingsField label={t('Alasan Pemblokiran')}>
+              <SettingsInput
+                value={banReasonInput}
+                onChange={(e) => setBanReasonInput(e.target.value)}
+                placeholder="cth: Melanggar aturan komunitas / spam..."
+              />
+            </SettingsField>
           </div>
 
           <DialogFooter>
-            <Button
+            <SettingsButton
               variant="outline"
               size="sm"
               onClick={() => {
@@ -562,8 +562,8 @@ export function ColonySettingsDialog({
               }}
             >
               {t('Batal')}
-            </Button>
-            <Button
+            </SettingsButton>
+            <SettingsButton
               variant="destructive"
               size="sm"
               onClick={async () => {
@@ -582,7 +582,7 @@ export function ColonySettingsDialog({
               }}
             >
               {t('Blokir & Keluarkan')}
-            </Button>
+            </SettingsButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

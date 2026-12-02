@@ -1,24 +1,32 @@
+import { toast } from 'sonner';
 import { api } from '@/lib/api';
-import { billingApi } from './billing-api';
+import { syncSubscriptionCache } from '../lib/plan-entitlements';
+
+export interface SubscriptionCredit {
+  id: string;
+  planId: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise' | string;
+  planName: string;
+  durationDays: number;
+  remainingDays: number;
+  source: string;
+  sourceCode?: string | null;
+  status: 'available' | 'consumed' | 'expired';
+  redeemedAt?: string | null;
+  createdAt: string;
+}
 
 export interface UserSubscription {
   planId: 'free' | 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
   planName: string;
   status: 'active' | 'canceled' | 'past_due' | 'none';
   renewsAt?: string;
+  billingCycle?: 'month' | 'year';
+  cancelAtPeriodEnd?: boolean;
+  canceledAt?: string | null;
   boostSlots: number;
   perks: string[];
+  credits?: SubscriptionCredit[];
 }
-
-const SUBSCRIPTION_STORAGE_KEY = 'anticeil_user_subscription';
-
-const DEFAULT_SUBSCRIPTION: UserSubscription = {
-  planId: 'free',
-  planName: 'Anticeil Free Tier',
-  status: 'none',
-  boostSlots: 0,
-  perks: ['Akses chat standar', 'Upload file hingga 25MB', 'Voice chat 64kbps'],
-};
 
 export interface MidtransTokenResponse {
   snapToken: string;
@@ -33,6 +41,7 @@ export interface MidtransVerifyResponse {
   plan?: string;
   code?: string;
   gift?: any;
+  boostSlots?: number;
   dewGranted?: number;
   newBalance?: {
     dew: number;
@@ -84,23 +93,21 @@ export const loadMidtransSnap = (clientKey?: string, isProduction?: boolean): Pr
 };
 
 export const subscriptionsApi = {
-  createMayarCheckout: async (
-    payload: {
-      plan?: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
-      cycle?: 'month' | 'year';
-      isGift?: boolean;
-      giftType?: string;
-      isBoost?: boolean;
-      count?: number;
-      colonyId?: string;
-      isShop?: boolean;
-      itemId?: string;
-      itemName?: string;
-      price?: number;
-      allowDew?: boolean;
-    }
-  ): Promise<MayarCheckoutResponse> => {
-    const res = await api.post<MayarCheckoutResponse>('/v1/billing/mayar-checkout', {
+  createMayarCheckout: async (payload: {
+    plan?: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
+    cycle?: 'month' | 'year';
+    isGift?: boolean;
+    giftType?: string;
+    isBoost?: boolean;
+    count?: number;
+    colonyId?: string;
+    isShop?: boolean;
+    itemId?: string;
+    itemName?: string;
+    price?: number;
+    allowDew?: boolean;
+  }): Promise<MayarCheckoutResponse> => {
+    const res = await api.request<MayarCheckoutResponse>('POST', '/v1/billing/mayar-checkout', {
       cycle: 'month',
       redirectUrl: window.location.href,
       ...payload,
@@ -116,9 +123,9 @@ export const subscriptionsApi = {
 
   verifyMayarPayment: async (
     orderId: string,
-    paymentId?: string
+    paymentId?: string,
   ): Promise<MidtransVerifyResponse> => {
-    return api.post<MidtransVerifyResponse>('/v1/billing/mayar-verify', {
+    return api.request<MidtransVerifyResponse>('POST', '/v1/billing/mayar-verify', {
       orderId,
       paymentId,
     });
@@ -140,7 +147,7 @@ export const subscriptionsApi = {
       allowDew?: boolean;
     },
     onPaid: (verify: MidtransVerifyResponse) => Promise<void> | void,
-    onDone?: () => void
+    onDone?: () => void,
   ): Promise<boolean> => {
     const mayar = await subscriptionsApi.createMayarCheckout(payload);
     if (!mayar.configured) return false;
@@ -167,9 +174,13 @@ export const subscriptionsApi = {
         }
       } catch {}
     };
-    const onFocus = () => { void checkMayar(); };
+    const onFocus = () => {
+      void checkMayar();
+    };
     window.addEventListener('focus', onFocus);
-    const timer = window.setInterval(() => { void checkMayar(); }, 5000);
+    const timer = window.setInterval(() => {
+      void checkMayar();
+    }, 5000);
     window.setTimeout(() => {
       if (!settled) cleanup();
     }, 5 * 60 * 1000);
@@ -178,25 +189,26 @@ export const subscriptionsApi = {
   },
 
   createMidtransToken: async (
-    planId: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise'
+    planId: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise',
+    cycle: 'month' | 'year' = 'month',
   ): Promise<MidtransTokenResponse> => {
-    const res = await api.post<MidtransTokenResponse>('/v1/billing/midtrans-token', {
+    const res = await api.request<MidtransTokenResponse>('POST', '/v1/billing/midtrans-token', {
       plan: planId,
-      cycle: 'month',
+      cycle,
     });
     return {
       snapToken: res?.snapToken || '',
       redirectUrl: res?.redirectUrl,
-      orderId: res?.orderId || `AC-SUB-${Date.now()}`,
+      orderId: res?.orderId || '',
       clientKey: res?.clientKey || DEFAULT_MIDTRANS_CLIENT_KEY,
     };
   },
 
   createBoostToken: async (
     count: number,
-    colonyId?: string
+    colonyId?: string,
   ): Promise<MidtransTokenResponse> => {
-    const res = await api.post<MidtransTokenResponse>('/v1/billing/midtrans-token', {
+    const res = await api.request<MidtransTokenResponse>('POST', '/v1/billing/midtrans-token', {
       type: 'colony_boost',
       count,
       colonyId,
@@ -204,122 +216,166 @@ export const subscriptionsApi = {
     return {
       snapToken: res?.snapToken || '',
       redirectUrl: res?.redirectUrl,
-      orderId: res?.orderId || `AC-BST-${Date.now()}`,
+      orderId: res?.orderId || '',
       clientKey: res?.clientKey || DEFAULT_MIDTRANS_CLIENT_KEY,
     };
   },
 
-  purchaseBoostSlots: async (
-    count: number,
-    colonyId?: string
-  ): Promise<{ success: boolean; boostSlots: number }> => {
-    const currentSub = await subscriptionsApi.getSubscription();
-    const updatedSub: UserSubscription = {
-      ...currentSub,
-      boostSlots: (currentSub.boostSlots || 0) + count,
-    };
-    try {
-      await api.post('/v1/billing/boosts', { count, colonyId });
-    } catch {}
-
-    localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, JSON.stringify(updatedSub));
-
-    const unitPrice = count >= 5 ? 30000 : count >= 3 ? 33000 : 35000;
-    const totalAmount = unitPrice * count;
-
-    await billingApi.createTransaction({
-      description: `Pembelian ${count}x Colony Boost Slot`,
-      amount: totalAmount,
-      currency: 'IDR',
-      status: 'settlement',
-      paymentMethod: 'Midtrans QRIS / GoPay',
-    }).catch(() => {});
-
-    return { success: true, boostSlots: updatedSub.boostSlots };
-  },
-
   verifyMidtransPayment: async (orderId: string): Promise<MidtransVerifyResponse> => {
-    return api.post<MidtransVerifyResponse>('/v1/billing/midtrans-verify', {
+    return api.request<MidtransVerifyResponse>('POST', '/v1/billing/midtrans-verify', {
       orderId,
     });
   },
 
   getSubscription: async (): Promise<UserSubscription> => {
-    try {
-      const data = await api.get<UserSubscription>('/v1/billing/subscriptions');
-      if (data && data.planId) {
-        localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, JSON.stringify(data));
-        return data;
+    const sub = await api.request<UserSubscription>('GET', '/v1/billing/subscriptions');
+    syncSubscriptionCache(sub);
+    return sub;
+  },
+
+  cancelSubscription: async (immediate = false): Promise<UserSubscription> => {
+    const sub = await api.request<UserSubscription>('POST', '/v1/billing/subscriptions/cancel', { immediate });
+    syncSubscriptionCache(sub);
+    return sub;
+  },
+
+  resumeSubscription: async (): Promise<UserSubscription> => {
+    const sub = await api.request<UserSubscription>('POST', '/v1/billing/subscriptions/resume', {});
+    syncSubscriptionCache(sub);
+    return sub;
+  },
+
+  getCredits: async (): Promise<{ credits: SubscriptionCredit[]; availableCount: number }> => {
+    return api.request<{ credits: SubscriptionCredit[]; availableCount: number }>('GET', '/v1/billing/credits');
+  },
+
+  applyCredit: async (
+    creditId: string,
+  ): Promise<{
+    success: boolean;
+    subscription: UserSubscription;
+    credit: SubscriptionCredit;
+    credits: SubscriptionCredit[];
+    dewGranted?: number;
+    newBalance?: { dew: number; orbs?: number; currencyCode?: string };
+    message: string;
+  }> => {
+    const res = await api.request<{
+      success: boolean;
+      subscription: UserSubscription;
+      credit: SubscriptionCredit;
+      credits: SubscriptionCredit[];
+      dewGranted?: number;
+      newBalance?: { dew: number; orbs?: number; currencyCode?: string };
+      message: string;
+    }>('POST', `/v1/billing/credits/${creditId}/apply`, {});
+    if (res?.subscription) {
+      syncSubscriptionCache(res.subscription);
+    }
+    return res;
+  },
+
+  /**
+   * Unified Mayar -> Midtrans Snap payment runner to keep all checkout flows 100% DRY.
+   */
+  runGatewayCheckout: async <TVerify extends { success?: boolean; message?: string } = MidtransVerifyResponse>(opts: {
+    mayarPayload: {
+      plan?: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
+      cycle?: 'month' | 'year';
+      isGift?: boolean;
+      giftType?: string;
+      isBoost?: boolean;
+      count?: number;
+      colonyId?: string;
+      isShop?: boolean;
+      itemId?: string;
+      itemName?: string;
+      price?: number;
+      allowDew?: boolean;
+    };
+    createMidtransToken: () => Promise<{
+      snapToken: string;
+      redirectUrl?: string;
+      orderId: string;
+      clientKey?: string;
+    }>;
+    verifyMidtransPayment: (orderId: string) => Promise<TVerify>;
+    onVerified: (verifyRes: TVerify | undefined, gateway: 'Mayar' | 'Midtrans') => Promise<void> | void;
+    onDone?: () => void;
+    mayarOpenMessage?: string;
+    verifyLoadingMessage?: string;
+    pendingMessage?: string;
+    errorMessage?: string;
+    redirectMessage?: string;
+  }): Promise<void> => {
+    const handledByMayar = await subscriptionsApi.runMayarCheckout(
+      opts.mayarPayload,
+      async (verifyRes) => {
+        await opts.onVerified(verifyRes as unknown as TVerify, 'Mayar');
+      },
+      opts.onDone,
+    );
+    if (handledByMayar) {
+      toast.info(
+        opts.mayarOpenMessage ||
+          'Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengaktifkan pembelian.',
+      );
+      return;
+    }
+
+    const tokenRes = await opts.createMidtransToken();
+    if (!tokenRes?.snapToken) {
+      if (tokenRes?.redirectUrl) {
+        window.open(tokenRes.redirectUrl, '_blank', 'noopener,noreferrer');
+        toast.info(
+          opts.redirectMessage ||
+            'Selesaikan pembayaran di tab baru, lalu cek status transaksi di tab Tagihan.',
+        );
+        return;
       }
-    } catch {}
+      throw new Error('Gagal mendapatkan token pembayaran dari gateway.');
+    }
 
-    try {
-      const stored = localStorage.getItem(SUBSCRIPTION_STORAGE_KEY);
-      if (stored) return JSON.parse(stored);
-    } catch {}
+    await loadMidtransSnap(tokenRes.clientKey || DEFAULT_MIDTRANS_CLIENT_KEY);
 
-    return DEFAULT_SUBSCRIPTION;
-  },
-
-  subscribe: async (planId: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise'): Promise<UserSubscription> => {
-    const renewDate = new Date();
-    renewDate.setMonth(renewDate.getMonth() + 1);
-
-    const isRoyal = planId === 'royal_enterprise';
-    const isNectar = planId === 'nectar_boost';
-
-    const newSub: UserSubscription = {
-      planId,
-      planName: isRoyal ? 'Royal Enterprise Tier' : isNectar ? 'Nectar Tier' : 'Pollen Tier',
-      status: 'active',
-      renewsAt: renewDate.toISOString(),
-      boostSlots: isRoyal ? 10 : isNectar ? 2 : 0,
-      perks: isRoyal
-        ? [
-            'SSO SAML / Google Workspace & OIDC Login',
-            'Corporate Domain Capture (JIT Auto-Provisioning)',
-            'Unlimited Cloud Storage & File Upload',
-            '10x Colony Boosts gratis tiap bulan',
-            'Dedicated Enterprise SLA & Audit Log 365 Hari',
-          ]
-        : [
-            'Custom Emojis di semua colony',
-            'Upload file hingga 500MB',
-            'Streaming HD 1080p 60fps',
-            isNectar ? '2x Colony Boost gratis tiap bulan' : 'Akses lencana Pollen eksklusif',
-          ],
-    };
-
-    try {
-      await api.post('/v1/billing/subscriptions', newSub);
-    } catch {}
-
-    billingApi.createTransaction({
-      description: isRoyal
-        ? 'Langganan Royal Enterprise Tier (Bulanan)'
-        : isNectar
-        ? 'Langganan Nectar Tier (Bulanan)'
-        : 'Langganan Pollen Tier (Bulanan)',
-      amount: isRoyal ? 499000 : isNectar ? 85000 : 29000,
-      currency: 'IDR',
-      status: 'settlement',
-      paymentMethod: 'Midtrans QRIS / GoPay',
-    }).catch(() => {});
-
-    localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, JSON.stringify(newSub));
-    return newSub;
-  },
-
-  cancelSubscription: async (): Promise<UserSubscription> => {
-    try {
-      await api.post('/v1/billing/subscriptions/cancel', {});
-    } catch {}
-
-    const canceledSub: UserSubscription = {
-      ...DEFAULT_SUBSCRIPTION,
-      status: 'none',
-    };
-    localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, JSON.stringify(canceledSub));
-    return canceledSub;
+    if (typeof window !== 'undefined' && (window as any).snap) {
+      (window as any).snap.pay(tokenRes.snapToken, {
+        onSuccess: async () => {
+          const toastId = `midtrans-verify-${tokenRes.orderId}`;
+          toast.loading(opts.verifyLoadingMessage || 'Memverifikasi pembayaran...', { id: toastId });
+          try {
+            const verifyRes = await opts.verifyMidtransPayment(tokenRes.orderId);
+            if (!verifyRes?.success) {
+              throw new Error(verifyRes?.message || 'Pembayaran belum terverifikasi.');
+            }
+            toast.dismiss(toastId);
+            await opts.onVerified(verifyRes, 'Midtrans');
+          } catch (err: any) {
+            toast.dismiss(toastId);
+            toast.error(err?.message || 'Gagal memverifikasi pembayaran Midtrans');
+          }
+        },
+        onPending: () => {
+          toast.info(
+            opts.pendingMessage ||
+              'Pembayaran pending. Silakan selesaikan pembayaran di QRIS atau Virtual Account Anda.',
+          );
+        },
+        onError: () => {
+          toast.error(opts.errorMessage || 'Pembayaran gagal atau dibatalkan.');
+        },
+        onClose: () => {
+          opts.onDone?.();
+        },
+      });
+    } else if (tokenRes.redirectUrl) {
+      window.open(tokenRes.redirectUrl, '_blank', 'noopener,noreferrer');
+      toast.info(
+        opts.redirectMessage ||
+          'Selesaikan pembayaran di tab baru, lalu cek status transaksi di tab Tagihan.',
+      );
+    } else {
+      throw new Error('Gateway pembayaran tidak dapat dimuat di browser ini.');
+    }
   },
 };

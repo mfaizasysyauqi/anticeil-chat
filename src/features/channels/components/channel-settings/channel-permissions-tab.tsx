@@ -9,15 +9,19 @@ import {
   Slash,
   Users,
   Lock,
-  ChevronDown,
-  Search,
-  AlertTriangle,
   HelpCircle,
+  ChevronDown,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import {
+  SettingsPageHeader,
+  SettingsButton,
+  SettingsToggleCard,
+  SettingsCard,
+  SettingsListCard,
+  SettingsSearchInput,
+  SettingsBadge,
+} from '@/components/ui/settings-ui';
 import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
 import {
   Dialog,
   DialogContent,
@@ -596,33 +600,18 @@ export function ChannelPermissionsTab({
 
   return (
     <div className="space-y-6">
-      {/* Title & Description */}
-      <div className="space-y-1">
-        <h2 className="text-xl font-bold text-foreground tracking-tight">
-          {t('Channel Permissions')}
-        </h2>
-        <p className="text-xs text-muted-foreground">
-          {t('Use permissions to customize who can do what in this channel.')}
-        </p>
-      </div>
+      <SettingsPageHeader
+        title={t('Channel Permissions')}
+        description={t('Use permissions to customize who can do what in this channel.')}
+      />
 
-      {/* Private Channel Card (Discord 1:1) */}
-      <div className="rounded-xl bg-card border border-border/70 p-4 flex items-center justify-between shadow-xs">
-        <div className="space-y-1 pr-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <Lock className="w-4 h-4 text-muted-foreground shrink-0" />
-            <span>{t('Private Channel')}</span>
-          </div>
-          <p className="text-xs text-muted-foreground leading-normal">
-            {t('By making a channel private, only select members and roles will be able to view this channel.')}
-          </p>
-        </div>
-        <Switch
-          checked={isPrivate}
-          onCheckedChange={handleTogglePrivate}
-          className="data-[state=checked]:bg-primary"
-        />
-      </div>
+      <SettingsToggleCard
+        icon={<Lock className="w-4 h-4" />}
+        title={t('Private Channel')}
+        description={t('By making a channel private, only select members and roles will be able to view this channel.')}
+        checked={isPrivate}
+        onCheckedChange={handleTogglePrivate}
+      />
 
       {/* Advanced Permissions Section Header */}
       <div className="pt-2">
@@ -643,35 +632,34 @@ export function ChannelPermissionsTab({
 
       {/* Advanced Permissions Body */}
       {isAdvancedOpen && (
-        <div className="flex flex-col md:flex-row gap-6 border border-border/70 rounded-2xl bg-card/50 overflow-hidden min-h-[500px]">
+        <div className="flex flex-col md:flex-row border border-border rounded-2xl bg-transparent overflow-hidden min-h-[500px]">
           {/* Left Column: Roles / Members */}
-          <div className="w-full md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-border/70 p-3 flex flex-col justify-between bg-secondary/15">
+          <div className="w-full md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-border p-3 flex flex-col justify-between bg-transparent">
             <div className="space-y-2">
               <div className="flex items-center justify-between px-2 pt-1 pb-1">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Roles/Members')}
                 </span>
-                <button
-                  type="button"
+                <SettingsButton
+                  variant="outline"
+                  size="icon-sm"
                   onClick={() => setIsAddTargetOpen(true)}
-                  className="w-5 h-5 rounded-full border border-border/80 hover:border-foreground/80 text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer transition-colors"
+                  className="size-6 rounded-full"
                   title={t('Add Role or Member')}
                 >
                   <Plus className="w-3.5 h-3.5" />
-                </button>
+                </SettingsButton>
               </div>
 
-              {/* Roles / Members List */}
               <div className="space-y-1">
-                {/* Default @everyone item */}
                 <button
                   type="button"
                   onClick={() => setSelectedTargetId('@everyone')}
                   className={cn(
-                    'w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer text-left',
+                    'w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs border transition-colors cursor-pointer text-left',
                     selectedTargetId === '@everyone'
-                      ? 'bg-secondary text-foreground font-bold border border-border/60 shadow-xs'
-                      : 'hover:bg-accent/40 text-muted-foreground hover:text-foreground',
+                      ? 'border-primary text-primary font-bold bg-transparent'
+                      : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border/70 font-semibold',
                   )}
                 >
                   <div className="flex items-center gap-2 truncate">
@@ -680,20 +668,20 @@ export function ChannelPermissionsTab({
                   </div>
                 </button>
 
-                {/* Custom Overwrites */}
                 {overwrites
                   .filter((o) => o.id !== '@everyone')
                   .map((ow) => {
                     const isMember = ow.type === 'member';
+                    const isSelected = selectedTargetId === ow.id;
                     return (
                       <div
                         key={ow.id}
                         onClick={() => setSelectedTargetId(ow.id)}
                         className={cn(
-                          'w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer text-left group',
-                          selectedTargetId === ow.id
-                            ? 'bg-secondary text-foreground font-bold border border-border/60 shadow-xs'
-                            : 'hover:bg-accent/40 text-muted-foreground hover:text-foreground',
+                          'w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs border transition-colors cursor-pointer text-left group',
+                          isSelected
+                            ? 'border-primary text-primary font-bold bg-transparent'
+                            : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border/70 font-semibold',
                         )}
                       >
                         <div className="flex items-center gap-2 truncate">
@@ -721,12 +709,11 @@ export function ChannelPermissionsTab({
               </div>
             </div>
 
-            {/* Bottom Link (Discord 1:1) */}
             <div className="pt-4 px-2">
               <button
                 type="button"
                 onClick={() => setIsHelpOpen(true)}
-                className="text-xs text-sky-400 hover:text-sky-300 hover:underline cursor-pointer transition-colors text-left font-medium"
+                className="text-xs text-primary hover:underline cursor-pointer transition-colors text-left font-medium"
               >
                 {t('Need help with permissions?')}
               </button>
@@ -735,25 +722,11 @@ export function ChannelPermissionsTab({
 
           {/* Right Column: Search + Categories + Permissions */}
           <div className="flex-1 p-5 md:p-6 space-y-6 overflow-y-auto custom-scrollbar">
-            {/* Search permissions bar */}
-            <div className="relative">
-              <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t('Search permissions')}
-                className="pl-9 pr-8 bg-background border-border/70 text-xs h-9 rounded-lg text-foreground placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-[#5865F2]"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-0.5 cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
+            <SettingsSearchInput
+              value={searchQuery}
+              onValueChange={setSearchQuery}
+              placeholder={t('Search permissions')}
+            />
 
             {/* Target Header Info */}
             <div className="flex items-center justify-between pb-2 border-b border-border/60">
@@ -761,20 +734,19 @@ export function ChannelPermissionsTab({
                 <span className="text-xs text-muted-foreground">
                   {t('Mengatur izin untuk')}:
                 </span>
-                <span className="text-xs font-bold text-foreground px-2 py-0.5 rounded bg-muted/60 border border-border/60">
+                <SettingsBadge tone="foreground">
                   {activeOverwrite.name || selectedTargetId}
-                </span>
+                </SettingsBadge>
               </div>
               {selectedTargetId !== '@everyone' && (
-                <Button
-                  size="sm"
-                  variant="ghost"
+                <SettingsButton
+                  size="xs"
+                  variant="destructive"
                   onClick={() => handleDeleteOverwrite(selectedTargetId)}
-                  className="h-7 text-xs text-destructive hover:bg-destructive/10 cursor-pointer"
                 >
-                  <Trash2 className="w-3 h-3 mr-1" />
+                  <Trash2 className="w-3 h-3" />
                   {t('Hapus Izin Kustom')}
-                </Button>
+                </SettingsButton>
               )}
             </div>
 
@@ -786,10 +758,10 @@ export function ChannelPermissionsTab({
             ) : (
               filteredCategories.map((category) => (
                 <div key={category.title} className="space-y-3">
-                  <h3 className="text-sm font-bold text-foreground">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     {category.title}
                   </h3>
-                  <div className="divide-y divide-border/40 border border-border/60 rounded-xl bg-background/50 overflow-hidden">
+                  <SettingsListCard>
                     {category.permissions.map((perm) => (
                       <PermissionRow
                         key={perm.key}
@@ -798,7 +770,7 @@ export function ChannelPermissionsTab({
                         onChange={(s) => handleSetPermission(perm.key, s)}
                       />
                     ))}
-                  </div>
+                  </SettingsListCard>
                 </div>
               ))
             )}
@@ -806,7 +778,7 @@ export function ChannelPermissionsTab({
         </div>
       )}
 
-      {/* Floating Save Changes Bar (Discord 1:1) */}
+      {/* Floating Save Changes Bar */}
       <FloatingSaveBar
         open={hasChanges}
         onReset={handleResetPermissions}
@@ -816,7 +788,7 @@ export function ChannelPermissionsTab({
 
       {/* Add Target Modal (Roles / Members) */}
       <Dialog open={isAddTargetOpen} onOpenChange={setIsAddTargetOpen}>
-        <DialogContent size="md" className="bg-card border border-border/80 text-foreground">
+        <DialogContent size="md" className="bg-background border border-border text-foreground">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-foreground">
               {t('Tambahkan Peran atau Anggota')}
@@ -827,7 +799,6 @@ export function ChannelPermissionsTab({
           </DialogHeader>
 
           <div className="space-y-4 pt-2">
-            {/* Roles Section */}
             <div className="space-y-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 {t('Peran Colony')}
@@ -838,7 +809,7 @@ export function ChannelPermissionsTab({
                     key={role.id}
                     type="button"
                     onClick={() => handleAddOverwrite(role.id, 'role', role.name)}
-                    className="w-full flex items-center justify-between p-2 rounded-lg text-xs font-semibold hover:bg-secondary cursor-pointer transition-colors"
+                    className="w-full flex items-center justify-between p-2 rounded-lg border border-transparent hover:border-border text-xs font-semibold cursor-pointer transition-colors"
                   >
                     <div className="flex items-center gap-2">
                       <span
@@ -855,7 +826,6 @@ export function ChannelPermissionsTab({
               </div>
             </div>
 
-            {/* Members Section */}
             {members.length > 0 && (
               <div className="space-y-2 pt-2 border-t border-border/60">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -867,7 +837,7 @@ export function ChannelPermissionsTab({
                       key={member.id}
                       type="button"
                       onClick={() => handleAddOverwrite(member.id, 'member', member.name)}
-                      className="w-full flex items-center justify-between p-2 rounded-lg text-xs font-semibold hover:bg-secondary cursor-pointer transition-colors"
+                      className="w-full flex items-center justify-between p-2 rounded-lg border border-transparent hover:border-border text-xs font-semibold cursor-pointer transition-colors"
                     >
                       <div className="flex items-center gap-2">
                         <User className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
@@ -887,7 +857,7 @@ export function ChannelPermissionsTab({
 
       {/* Permissions Help Modal */}
       <Dialog open={isHelpOpen} onOpenChange={setIsHelpOpen}>
-        <DialogContent size="md" className="bg-card border border-border/80 text-foreground">
+        <DialogContent size="md" className="bg-background border border-border text-foreground">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
               <HelpCircle className="w-5 h-5 text-primary" />
@@ -900,7 +870,7 @@ export function ChannelPermissionsTab({
             </p>
             <ol className="list-decimal pl-5 space-y-2 text-foreground font-medium">
               <li>
-                <span className="font-bold text-[#da373c]">Tolak (Deny / ✕)</span>:{' '}
+                <span className="font-bold text-destructive">Tolak (Deny / ✕)</span>:{' '}
                 <span className="text-muted-foreground font-normal">
                   Secara eksplisit menolak hak akses bagi peran atau anggota ini di channel ini.
                 </span>
@@ -912,15 +882,15 @@ export function ChannelPermissionsTab({
                 </span>
               </li>
               <li>
-                <span className="font-bold text-[#23a55a]">Izinkan (Allow / ✓)</span>:{' '}
+                <span className="font-bold text-success">Izinkan (Allow / ✓)</span>:{' '}
                 <span className="text-muted-foreground font-normal">
                   Memberikan izin langsung di channel ini, mengabaikan batasan server umum.
                 </span>
               </li>
             </ol>
-            <div className="p-3 rounded-lg bg-secondary/50 border border-border/60 text-[11px] text-muted-foreground mt-2">
+            <SettingsCard padding="sm" className="text-[11px] text-muted-foreground mt-2">
               Izin pada tingkat anggota memiliki prioritas tertinggi, diikuti oleh peran kustom, dan terakhir @everyone.
-            </div>
+            </SettingsCard>
           </div>
         </DialogContent>
       </Dialog>
@@ -928,7 +898,7 @@ export function ChannelPermissionsTab({
   );
 }
 
-// ── 3-Way Segmented Discord Control Row ──
+// ── 3-Way Segmented Minimalist Bordered Control Row ──
 interface PermissionRowProps {
   perm: PermissionDefinition;
   state: 'allow' | 'deny' | 'inherit';
@@ -938,7 +908,7 @@ interface PermissionRowProps {
 function PermissionRow({ perm, state, onChange }: PermissionRowProps) {
   const { t } = useTranslation();
   return (
-    <div className="flex items-center justify-between p-3.5 gap-4 hover:bg-accent/20 transition-colors">
+    <div className="flex items-center justify-between p-3.5 gap-4 hover:bg-foreground/[0.02] transition-colors">
       <div className="min-w-0 pr-2">
         <span className="text-xs font-bold text-foreground block">
           {t(perm.name)}
@@ -948,47 +918,43 @@ function PermissionRow({ perm, state, onChange }: PermissionRowProps) {
         </p>
       </div>
 
-      {/* Discord 3-Way Segmented Control: ✕ (Deny) | / (Inherit) | ✓ (Allow) */}
-      <div className="flex items-center bg-[#2b2d31] p-0.5 rounded-md border border-white/5 shrink-0 shadow-xs">
-        {/* Deny Button (Red) */}
+      <div className="flex items-center bg-transparent p-0.5 rounded-lg border border-border shrink-0 gap-0.5">
         <button
           type="button"
           onClick={() => onChange('deny')}
           className={cn(
-            'h-7 w-8 rounded flex items-center justify-center transition-all cursor-pointer',
+            'h-7 w-8 rounded-md border flex items-center justify-center transition-colors cursor-pointer',
             state === 'deny'
-              ? 'bg-[#da373c] text-white shadow-xs font-bold'
-              : 'text-[#949ba4] hover:text-[#da373c] hover:bg-[#da373c]/15',
+              ? 'border-destructive text-destructive bg-transparent font-bold'
+              : 'border-transparent text-muted-foreground hover:text-destructive hover:border-destructive/40',
           )}
           title={t('Tolak')}
         >
           <X className="w-3.5 h-3.5 stroke-[2.5]" />
         </button>
 
-        {/* Inherit Button (Neutral Gray) */}
         <button
           type="button"
           onClick={() => onChange('inherit')}
           className={cn(
-            'h-7 w-8 rounded flex items-center justify-center transition-all cursor-pointer',
+            'h-7 w-8 rounded-md border flex items-center justify-center transition-colors cursor-pointer',
             state === 'inherit'
-              ? 'bg-[#4e5058] text-white shadow-xs font-bold'
-              : 'text-[#949ba4] hover:text-white hover:bg-white/5',
+              ? 'border-foreground/60 text-foreground bg-transparent font-bold'
+              : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border/70',
           )}
           title={t('Netral')}
         >
           <Slash className="w-3 h-3 stroke-[2.5]" />
         </button>
 
-        {/* Allow Button (Green) */}
         <button
           type="button"
           onClick={() => onChange('allow')}
           className={cn(
-            'h-7 w-8 rounded flex items-center justify-center transition-all cursor-pointer',
+            'h-7 w-8 rounded-md border flex items-center justify-center transition-colors cursor-pointer',
             state === 'allow'
-              ? 'bg-[#23a55a] text-white shadow-xs font-bold'
-              : 'text-[#949ba4] hover:text-[#23a55a] hover:bg-[#23a55a]/15',
+              ? 'border-success text-success bg-transparent font-bold'
+              : 'border-transparent text-muted-foreground hover:text-success hover:border-success/40',
           )}
           title={t('Izinkan')}
         >

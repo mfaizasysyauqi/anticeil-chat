@@ -179,9 +179,9 @@ export const shopApi = {
     return this.topupDew(amount);
   },
 
-  async purchaseItem(itemId: string, currency: 'dew' | 'idr' | 'orbs' = 'dew'): Promise<{ success: boolean; message: string; item?: ShopItem; newBalance?: ShopBalance }> {
+  async purchaseItem(itemId: string, currency: 'dew' | 'idr' | 'orbs' = 'dew', orderId?: string): Promise<{ success: boolean; message: string; item?: ShopItem; newBalance?: ShopBalance }> {
     try {
-      return await api.post('/v1/community/shop/purchase', { itemId, currency });
+      return await api.post('/v1/community/shop/purchase', { itemId, currency, orderId });
     } catch (err: any) {
       return { success: false, message: err?.message || 'Gagal membeli item' };
     }

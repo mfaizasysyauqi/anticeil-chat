@@ -62,12 +62,23 @@ export interface SystemSettings {
   startMinimized: boolean;
   minimizeToTray: boolean;
   enableHardwareAcceleration: boolean;
+  systemHelperInstalled?: boolean;
   customKeybinds: Array<{
     id: string;
     action: string;
     keybind: string;
     enabled: boolean;
   }>;
+}
+
+export interface ActivityPrivacySettings {
+  shareMyActivity: boolean;
+  shareWhenOnline: boolean;
+  shareWhenStreaming: boolean;
+  shareServerScope: 'all' | 'small' | 'none';
+  allowFriendsJoinGame: boolean;
+  allowVoiceParticipantsJoinGame: boolean;
+  colonyPrivacyMap: Record<string, boolean>;
 }
 
 export interface NotificationSettings {
@@ -83,6 +94,12 @@ export interface NotificationSettings {
   notifyReactions: 'all' | 'my-messages' | 'never';
 }
 
+export interface CustomThemePreference {
+  appearance: 'dark' | 'light';
+  colors: string[];
+  intensity: number;
+}
+
 export interface AppearanceSettings {
   theme: 'dark' | 'light' | 'system';
   accentColor: string;
@@ -91,6 +108,7 @@ export interface AppearanceSettings {
   sameAsDeviceTheme?: boolean;
   selectedDefaultTheme?: string;
   selectedColorTheme?: string;
+  customTheme?: CustomThemePreference;
   syncThemeDevices?: boolean;
   applyThemeToProfiles?: boolean;
   selectedAppIcon?: string;
@@ -156,6 +174,8 @@ export interface UserSettings {
   appearance: AppearanceSettings;
   voiceVideo: VoiceVideoSettings;
   overlay: OverlaySettings;
+  activityPrivacy?: ActivityPrivacySettings;
+  timeFormat?: 'auto' | '12h' | '24h';
   language: string;
   developer: {
     developerMode: boolean;
@@ -220,6 +240,7 @@ export const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
   startMinimized: false,
   minimizeToTray: true,
   enableHardwareAcceleration: true,
+  systemHelperInstalled: false,
   customKeybinds: [
     {
       id: 'kb-1',
@@ -228,6 +249,16 @@ export const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
       enabled: true,
     },
   ],
+};
+
+export const DEFAULT_ACTIVITY_PRIVACY_SETTINGS: ActivityPrivacySettings = {
+  shareMyActivity: true,
+  shareWhenOnline: true,
+  shareWhenStreaming: true,
+  shareServerScope: 'all',
+  allowFriendsJoinGame: true,
+  allowVoiceParticipantsJoinGame: true,
+  colonyPrivacyMap: {},
 };
 
 const SETTINGS_STORAGE_KEY = 'anticeil_user_settings';
@@ -266,7 +297,7 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
     messageDisplay: 'cozy',
     sameAsDeviceTheme: false,
     selectedDefaultTheme: 'navy',
-    selectedColorTheme: 'custom',
+    selectedColorTheme: 'default_dark',
     syncThemeDevices: true,
     applyThemeToProfiles: false,
     selectedAppIcon: 'default',
@@ -320,60 +351,245 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
     overlayNotifGameActivity: true,
     overlayNotifNowPlaying: true,
   },
+  activityPrivacy: DEFAULT_ACTIVITY_PRIVACY_SETTINGS,
+  timeFormat: 'auto',
   language: 'id',
   developer: {
     developerMode: false,
   },
 };
 
-export const userSettingsApi = {
-  getSettings: async (): Promise<UserSettings> => {
-    // 1. Try local storage cache for instant rendering
-    let cached = DEFAULT_USER_SETTINGS;
-    try {
-      const stored = localStorage.getItem(SETTINGS_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        cached = {
-          ...DEFAULT_USER_SETTINGS,
-          ...parsed,
-          privacy: { ...DEFAULT_USER_SETTINGS.privacy, ...(parsed.privacy || {}) },
-          permissions: { ...DEFAULT_USER_SETTINGS.permissions, ...(parsed.permissions || {}) },
-          accessibility: { ...DEFAULT_USER_SETTINGS.accessibility, ...(parsed.accessibility || {}) },
-          system: { ...DEFAULT_USER_SETTINGS.system, ...(parsed.system || {}) },
-          notifications: { ...DEFAULT_USER_SETTINGS.notifications, ...(parsed.notifications || {}) },
-          appearance: { ...DEFAULT_USER_SETTINGS.appearance, ...(parsed.appearance || {}) },
-          voiceVideo: { ...DEFAULT_USER_SETTINGS.voiceVideo, ...(parsed.voiceVideo || {}) },
-          overlay: { ...DEFAULT_USER_SETTINGS.overlay, ...(parsed.overlay || {}) },
-          developer: { ...DEFAULT_USER_SETTINGS.developer, ...(parsed.developer || {}) },
-        };
-        if (cached.appearance?.selectedAppIcon === 'blurple') {
-          cached.appearance.selectedAppIcon = 'default';
-        }
-      }
-    } catch {}
+const NESTED_SETTING_SECTIONS = [
+  'privacy',
+  'permissions',
+  'accessibility',
+  'system',
+  'notifications',
+  'appearance',
+  'voiceVideo',
+  'overlay',
+  'activityPrivacy',
+  'developer',
+] as const;
 
-    // 2. Fetch fresh from backend
+const EXTRA_DRAFT_KEYS = {
+  colorTheme: 'anticeil_color_theme',
+  customThemeConfig: 'anticeil_custom_theme_config',
+  appIcon: 'anticeil_app_icon',
+  themeMode: 'anticeil_theme',
+  locale: 'anticeil_locale',
+  timeFormat: 'anticeil_time_format',
+  voiceSettings: 'anticeil_voice_settings_v1',
+} as const;
+
+export interface SettingsDraftSnapshot {
+  settingsJson: string;
+  colorTheme: string | null;
+  customThemeConfig: string | null;
+  appIcon: string | null;
+  themeMode: string | null;
+  locale: string | null;
+  timeFormat: string | null;
+  voiceSettings: string | null;
+}
+
+function mergeUserSettings(
+  base: Partial<UserSettings>,
+  patch: Partial<UserSettings>,
+): UserSettings {
+  const merged: any = {
+    ...DEFAULT_USER_SETTINGS,
+    ...base,
+    ...patch,
+  };
+  for (const section of NESTED_SETTING_SECTIONS) {
+    merged[section] = {
+      ...(DEFAULT_USER_SETTINGS as any)[section],
+      ...((base as any)[section] || {}),
+      ...((patch as any)[section] || {}),
+    };
+  }
+  if (merged.appearance?.selectedAppIcon === 'blurple') {
+    merged.appearance.selectedAppIcon = 'default';
+  }
+  return merged as UserSettings;
+}
+
+function mergePartialSettingsPatch(
+  acc: Partial<UserSettings>,
+  updates: Partial<UserSettings>,
+): Partial<UserSettings> {
+  const next: any = { ...acc, ...updates };
+  for (const section of NESTED_SETTING_SECTIONS) {
+    if ((acc as any)[section] || (updates as any)[section]) {
+      next[section] = {
+        ...((acc as any)[section] || {}),
+        ...((updates as any)[section] || {}),
+      };
+    }
+  }
+  return next;
+}
+
+function readCachedUserSettings(): UserSettings {
+  try {
+    const stored = localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (stored) {
+      return mergeUserSettings(JSON.parse(stored), {});
+    }
+  } catch {}
+  return mergeUserSettings({}, {});
+}
+
+function safeGetStorage(key: string): string | null {
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
+  } catch {
+    return null;
+  }
+}
+
+function safeSetOrRemoveStorage(key: string, value: string | null): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    if (value === null) {
+      localStorage.removeItem(key);
+    } else {
+      localStorage.setItem(key, value);
+    }
+  } catch {}
+}
+
+let draftSessionActive = false;
+let draftUserEdited = false;
+let draftBaseline: SettingsDraftSnapshot | null = null;
+let pendingDraftUpdates: Partial<UserSettings> = {};
+
+function captureDraftSnapshot(): SettingsDraftSnapshot {
+  return {
+    settingsJson: JSON.stringify(readCachedUserSettings()),
+    colorTheme: safeGetStorage(EXTRA_DRAFT_KEYS.colorTheme) || 'default_dark',
+    customThemeConfig: safeGetStorage(EXTRA_DRAFT_KEYS.customThemeConfig),
+    appIcon: safeGetStorage(EXTRA_DRAFT_KEYS.appIcon) || 'default',
+    themeMode: safeGetStorage(EXTRA_DRAFT_KEYS.themeMode) || 'dark',
+    locale: safeGetStorage(EXTRA_DRAFT_KEYS.locale) || 'id',
+    timeFormat: safeGetStorage(EXTRA_DRAFT_KEYS.timeFormat) || 'auto',
+    voiceSettings: safeGetStorage(EXTRA_DRAFT_KEYS.voiceSettings),
+  };
+}
+
+function emitDraftChanged(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('anticeil_settings_draft_changed'));
+  }
+}
+
+export const userSettingsApi = {
+  beginDraftSession: () => {
+    draftSessionActive = true;
+    draftUserEdited = false;
+    pendingDraftUpdates = {};
+    draftBaseline = captureDraftSnapshot();
+    emitDraftChanged();
+  },
+
+  endDraftSession: () => {
+    draftSessionActive = false;
+    draftUserEdited = false;
+    pendingDraftUpdates = {};
+    draftBaseline = null;
+  },
+
+  isDraftDirty: (): boolean => {
+    if (!draftSessionActive || !draftBaseline) return false;
+    const current = captureDraftSnapshot();
+    return (
+      current.settingsJson !== draftBaseline.settingsJson ||
+      current.colorTheme !== draftBaseline.colorTheme ||
+      current.customThemeConfig !== draftBaseline.customThemeConfig ||
+      current.appIcon !== draftBaseline.appIcon ||
+      current.themeMode !== draftBaseline.themeMode ||
+      current.locale !== draftBaseline.locale ||
+      current.timeFormat !== draftBaseline.timeFormat ||
+      current.voiceSettings !== draftBaseline.voiceSettings
+    );
+  },
+
+  commitDraftSession: async (): Promise<UserSettings> => {
+    const patch = pendingDraftUpdates;
+    const current = readCachedUserSettings();
+    let finalSettings = current;
+
+    if (Object.keys(patch).length > 0) {
+      try {
+        const res = await api.put<UserSettings>('/v1/users/me/settings', patch);
+        if (res && typeof res === 'object') {
+          finalSettings = mergeUserSettings(current, res);
+          safeSetOrRemoveStorage(SETTINGS_STORAGE_KEY, JSON.stringify(finalSettings));
+        }
+      } catch {}
+    }
+
+    pendingDraftUpdates = {};
+    draftUserEdited = false;
+    draftBaseline = captureDraftSnapshot();
+    emitDraftChanged();
+    return finalSettings;
+  },
+
+  revertDraftSession: (): SettingsDraftSnapshot | null => {
+    if (!draftBaseline) return null;
+    const snap = draftBaseline;
+    safeSetOrRemoveStorage(SETTINGS_STORAGE_KEY, snap.settingsJson);
+    safeSetOrRemoveStorage(EXTRA_DRAFT_KEYS.colorTheme, snap.colorTheme);
+    safeSetOrRemoveStorage(EXTRA_DRAFT_KEYS.customThemeConfig, snap.customThemeConfig);
+    safeSetOrRemoveStorage(EXTRA_DRAFT_KEYS.appIcon, snap.appIcon);
+    safeSetOrRemoveStorage(EXTRA_DRAFT_KEYS.themeMode, snap.themeMode);
+    safeSetOrRemoveStorage(EXTRA_DRAFT_KEYS.locale, snap.locale);
+    safeSetOrRemoveStorage(EXTRA_DRAFT_KEYS.timeFormat, snap.timeFormat);
+    safeSetOrRemoveStorage(EXTRA_DRAFT_KEYS.voiceSettings, snap.voiceSettings);
+
+    pendingDraftUpdates = {};
+    draftUserEdited = false;
+    emitDraftChanged();
+    return snap;
+  },
+
+  getSettings: async (): Promise<UserSettings> => {
+    const cached = readCachedUserSettings();
+
+    // While user has unsaved edits in the modal, keep their draft intact
+    if (draftSessionActive && draftUserEdited) {
+      return cached;
+    }
+
+    // Fetch fresh from backend
     try {
       const remote = await api.get<UserSettings>('/v1/users/me/settings');
-      if (remote && typeof remote === 'object') {
-        const merged: UserSettings = {
-          ...DEFAULT_USER_SETTINGS,
-          ...cached,
-          ...remote,
-          privacy: { ...DEFAULT_USER_SETTINGS.privacy, ...cached.privacy, ...(remote.privacy || {}) },
-          permissions: { ...DEFAULT_USER_SETTINGS.permissions, ...cached.permissions, ...(remote.permissions || {}) },
-          accessibility: { ...DEFAULT_USER_SETTINGS.accessibility, ...cached.accessibility, ...(remote.accessibility || {}) },
-          system: { ...DEFAULT_USER_SETTINGS.system, ...cached.system, ...(remote.system || {}) },
-          notifications: { ...DEFAULT_USER_SETTINGS.notifications, ...cached.notifications, ...(remote.notifications || {}) },
-          appearance: { ...DEFAULT_USER_SETTINGS.appearance, ...cached.appearance, ...(remote.appearance || {}) },
-          voiceVideo: { ...DEFAULT_USER_SETTINGS.voiceVideo, ...cached.voiceVideo, ...(remote.voiceVideo || {}) },
-          overlay: { ...DEFAULT_USER_SETTINGS.overlay, ...cached.overlay, ...(remote.overlay || {}) },
-          developer: { ...DEFAULT_USER_SETTINGS.developer, ...cached.developer, ...(remote.developer || {}) },
-        };
-        try {
-          localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(merged));
-        } catch {}
+      if (remote && typeof remote === 'object' && !(draftSessionActive && draftUserEdited)) {
+        const merged = mergeUserSettings(cached, remote);
+        safeSetOrRemoveStorage(SETTINGS_STORAGE_KEY, JSON.stringify(merged));
+        if (merged.timeFormat) {
+          safeSetOrRemoveStorage(EXTRA_DRAFT_KEYS.timeFormat, merged.timeFormat);
+        }
+        if (merged.appearance?.selectedAppIcon) {
+          safeSetOrRemoveStorage(EXTRA_DRAFT_KEYS.appIcon, merged.appearance.selectedAppIcon);
+        }
+        if (merged.appearance?.selectedColorTheme) {
+          safeSetOrRemoveStorage(EXTRA_DRAFT_KEYS.colorTheme, merged.appearance.selectedColorTheme);
+        }
+        if (merged.appearance?.customTheme) {
+          safeSetOrRemoveStorage(
+            EXTRA_DRAFT_KEYS.customThemeConfig,
+            JSON.stringify(merged.appearance.customTheme),
+          );
+        }
+        if (draftSessionActive && !draftUserEdited && draftBaseline) {
+          draftBaseline = {
+            ...draftBaseline,
+            settingsJson: JSON.stringify(merged),
+          };
+        }
         return merged;
       }
     } catch {}
@@ -382,69 +598,23 @@ export const userSettingsApi = {
   },
 
   updateSettings: async (updates: Partial<UserSettings>): Promise<UserSettings> => {
-    // Update local cache immediately
-    let current = DEFAULT_USER_SETTINGS;
-    try {
-      const stored = localStorage.getItem(SETTINGS_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        current = {
-          ...DEFAULT_USER_SETTINGS,
-          ...parsed,
-          privacy: { ...DEFAULT_USER_SETTINGS.privacy, ...(parsed.privacy || {}) },
-          permissions: { ...DEFAULT_USER_SETTINGS.permissions, ...(parsed.permissions || {}) },
-          accessibility: { ...DEFAULT_USER_SETTINGS.accessibility, ...(parsed.accessibility || {}) },
-          system: { ...DEFAULT_USER_SETTINGS.system, ...(parsed.system || {}) },
-          notifications: { ...DEFAULT_USER_SETTINGS.notifications, ...(parsed.notifications || {}) },
-          appearance: { ...DEFAULT_USER_SETTINGS.appearance, ...(parsed.appearance || {}) },
-          voiceVideo: { ...DEFAULT_USER_SETTINGS.voiceVideo, ...(parsed.voiceVideo || {}) },
-          overlay: { ...DEFAULT_USER_SETTINGS.overlay, ...(parsed.overlay || {}) },
-          developer: { ...DEFAULT_USER_SETTINGS.developer, ...(parsed.developer || {}) },
-        };
-        if (current.appearance?.selectedAppIcon === 'blurple') {
-          current.appearance.selectedAppIcon = 'default';
-        }
-      }
-    } catch {}
+    const current = readCachedUserSettings();
+    const updated = mergeUserSettings(current, updates);
+    safeSetOrRemoveStorage(SETTINGS_STORAGE_KEY, JSON.stringify(updated));
 
-    const updated: UserSettings = {
-      ...current,
-      ...updates,
-      privacy: { ...current.privacy, ...(updates.privacy || {}) },
-      permissions: { ...current.permissions, ...(updates.permissions || {}) },
-      accessibility: { ...current.accessibility, ...(updates.accessibility || {}) },
-      system: { ...current.system, ...(updates.system || {}) },
-      notifications: { ...current.notifications, ...(updates.notifications || {}) },
-      appearance: { ...current.appearance, ...(updates.appearance || {}) },
-      voiceVideo: { ...current.voiceVideo, ...(updates.voiceVideo || {}) },
-      overlay: { ...current.overlay, ...(updates.overlay || {}) },
-      developer: { ...current.developer, ...(updates.developer || {}) },
-    };
+    if (draftSessionActive) {
+      pendingDraftUpdates = mergePartialSettingsPatch(pendingDraftUpdates, updates);
+      draftUserEdited = true;
+      emitDraftChanged();
+      return updated;
+    }
 
-    try {
-      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(updated));
-    } catch {}
-
-    // Persist to backend
+    // Persist to backend immediately when outside User Settings draft session
     try {
       const res = await api.put<UserSettings>('/v1/users/me/settings', updates);
       if (res && typeof res === 'object') {
-        const finalMerged: UserSettings = {
-          ...updated,
-          ...res,
-          privacy: { ...updated.privacy, ...(res.privacy || {}) },
-          permissions: { ...updated.permissions, ...(res.permissions || {}) },
-          accessibility: { ...updated.accessibility, ...(res.accessibility || {}) },
-          system: { ...updated.system, ...(res.system || {}) },
-          notifications: { ...updated.notifications, ...(res.notifications || {}) },
-          appearance: { ...updated.appearance, ...(res.appearance || {}) },
-          voiceVideo: { ...updated.voiceVideo, ...(res.voiceVideo || {}) },
-          overlay: { ...updated.overlay, ...(res.overlay || {}) },
-          developer: { ...updated.developer, ...(res.developer || {}) },
-        };
-        try {
-          localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(finalMerged));
-        } catch {}
+        const finalMerged = mergeUserSettings(updated, res);
+        safeSetOrRemoveStorage(SETTINGS_STORAGE_KEY, JSON.stringify(finalMerged));
         return finalMerged;
       }
     } catch {}

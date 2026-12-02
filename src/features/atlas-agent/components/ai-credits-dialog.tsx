@@ -36,7 +36,7 @@ export function AiCreditsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg p-0 overflow-hidden border border-border/80 bg-card rounded-2xl shadow-2xl">
+      <DialogContent size="wide" className="p-0 overflow-hidden">
         {/* Header with decorative glow */}
         <div className="relative p-6 pb-4 bg-gradient-to-b from-primary/15 via-background to-background border-b border-border/40">
           <div className="size-11 rounded-2xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary mb-3 shadow-inner">

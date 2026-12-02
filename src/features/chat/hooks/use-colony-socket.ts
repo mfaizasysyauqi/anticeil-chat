@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { type ColonyMessage, type ColonyChannel, type Colony, resolveChannelType } from '@/chat/chat-types';
 import { saveStoredChannels, saveStoredMessages, loadStoredMessages, saveStoredDmChannels, saveStoredColonies, setClosedDmId, clearFriendCache } from '@/chat/chat-defaults';
 import { showMessageNotification } from '@/lib/native-notifications';
+import { autoDownloadChannelMedia, getCanonicalMediaKey, markMediaKeyExpired } from '@/lib/media-vault';
 
 export interface UseColonySocketOptions {
   socket: any;
@@ -42,6 +43,9 @@ export function useColonySocket({
 
     const handleIncomingMessage = (newMsg: ColonyMessage) => {
       if (!newMsg?.channelId) return;
+      if (newMsg.attachments && newMsg.attachments.length > 0) {
+        autoDownloadChannelMedia([newMsg]);
+      }
       setMessagesMap((prev) => {
         const keysToUpdate = new Set<string>([newMsg.channelId]);
 
@@ -376,8 +380,89 @@ export function useColonySocket({
       }
     };
 
+    const handleServerBoosted = (payload: {
+      id?: string;
+      boostsCount?: number;
+      boostTier?: number;
+    }) => {
+      if (!payload?.id || !setColonies) return;
+      setColonies((prev) => {
+        const idx = prev.findIndex((c) => c.id === payload.id);
+        if (idx < 0) return prev;
+        const next = prev.map((c) =>
+          c.id === payload.id
+            ? {
+                ...c,
+                boostsCount:
+                  typeof payload.boostsCount === 'number'
+                    ? payload.boostsCount
+                    : c.boostsCount,
+                boostTier:
+                  typeof payload.boostTier === 'number'
+                    ? payload.boostTier
+                    : c.boostTier,
+              }
+            : c,
+        );
+        try {
+          saveStoredColonies(next);
+        } catch {}
+        return next;
+      });
+    };
+
+    const handleMediaExpired = (payload: { s3Key?: string; channelId?: string; messageId?: string; expiredAt?: string }) => {
+      if (!payload?.s3Key) return;
+      const targetKey = getCanonicalMediaKey({ s3Key: payload.s3Key });
+      if (targetKey) {
+        markMediaKeyExpired(targetKey);
+      }
+      setMessagesMap((prev) => {
+        let changed = false;
+        const next: Record<string, ColonyMessage[]> = {};
+        for (const [chKey, list] of Object.entries(prev)) {
+          if (payload.channelId && chKey !== payload.channelId && !chKey.startsWith('dm-')) {
+            next[chKey] = list;
+            continue;
+          }
+          let listChanged = false;
+          const nextList = list.map((m) => {
+            if (payload.messageId && m.id !== payload.messageId) return m;
+            if (!m.attachments || m.attachments.length === 0) return m;
+            let attChanged = false;
+            const nextAtts = m.attachments.map((att) => {
+              const attKey = getCanonicalMediaKey(att);
+              if (attKey && attKey === targetKey && !att.expired) {
+                attChanged = true;
+                return { ...att, expired: true, expiredAt: payload.expiredAt || new Date().toISOString() };
+              }
+              return att;
+            });
+            if (attChanged) {
+              listChanged = true;
+              return { ...m, attachments: nextAtts };
+            }
+            return m;
+          });
+          if (listChanged) {
+            changed = true;
+            next[chKey] = nextList;
+          } else {
+            next[chKey] = list;
+          }
+        }
+        if (!changed) return prev;
+        try {
+          saveStoredMessages(next);
+        } catch {}
+        return next;
+      });
+    };
+
     socket.on('COMMUNITY_CALL_STATE', handleCallState);
     socket.on('COMMUNITY_CHAT_MESSAGE', handleIncomingMessage);
+    socket.on('COMMUNITY_SERVER_BOOSTED', handleServerBoosted);
+    socket.on('COMMUNITY_MEDIA_EXPIRED', handleMediaExpired);
     socket.on('COMMUNITY_MESSAGE_DELETED', handleMessageDeleted);
     socket.on('COMMUNITY_REACTION_UPDATED', handleReactionUpdated);
     socket.on('COMMUNITY_CHANNEL_CREATED', handleChannelCreated);
@@ -396,6 +481,8 @@ export function useColonySocket({
     return () => {
       socket.off('COMMUNITY_CALL_STATE', handleCallState);
       socket.off('COMMUNITY_CHAT_MESSAGE', handleIncomingMessage);
+      socket.off('COMMUNITY_SERVER_BOOSTED', handleServerBoosted);
+      socket.off('COMMUNITY_MEDIA_EXPIRED', handleMediaExpired);
       socket.off('COMMUNITY_MESSAGE_DELETED', handleMessageDeleted);
       socket.off('COMMUNITY_REACTION_UPDATED', handleReactionUpdated);
       socket.off('COMMUNITY_CHANNEL_CREATED', handleChannelCreated);

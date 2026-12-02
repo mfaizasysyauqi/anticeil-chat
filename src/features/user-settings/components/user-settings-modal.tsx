@@ -1,4 +1,7 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { toast } from 'sonner';
+import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
+import { userSettingsApi } from '../api/user-settings-api';
 import {
   User,
   Mic,
@@ -70,6 +73,121 @@ export function UserSettingsModal({
   const { t, locale, setLocale } = useTranslation();
   const [activeSection, setActiveSection] = useState<SettingsSection>(
     (initialSection as SettingsSection) || 'account',
+  );
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [isSavingChanges, setIsSavingChanges] = useState(false);
+  const [draftResetVersion, setDraftResetVersion] = useState(0);
+  const closingForPreviewRef = useRef(false);
+
+  const applyBaselineLiveEffects = useCallback(
+    (snap: ReturnType<typeof userSettingsApi.revertDraftSession>) => {
+      if (!snap) return;
+      const targetTheme =
+        snap.themeMode === 'light' ||
+        snap.themeMode === 'midnight' ||
+        snap.themeMode === 'darker' ||
+        snap.themeMode === 'dark' ||
+        snap.themeMode === 'system'
+          ? snap.themeMode
+          : 'dark';
+      setTheme(targetTheme);
+      setLocale(snap.locale === 'en' ? 'en' : 'id');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_theme_refresh'));
+        window.dispatchEvent(
+          new CustomEvent('anticeil_app_icon_changed', {
+            detail: { icon: snap.appIcon || 'default' },
+          }),
+        );
+        if (snap.voiceSettings) {
+          try {
+            window.dispatchEvent(
+              new CustomEvent('anticeil_voice_settings_changed', {
+                detail: JSON.parse(snap.voiceSettings),
+              }),
+            );
+          } catch {}
+        }
+      }
+    },
+    [setTheme, setLocale],
+  );
+
+  const handleResetSettings = useCallback(
+    (silent = false) => {
+      const snap = userSettingsApi.revertDraftSession();
+      applyBaselineLiveEffects(snap);
+      setHasUnsavedChanges(false);
+      setDraftResetVersion((v) => v + 1);
+      if (!silent) {
+        toast.info(t('Perubahan pengaturan dibatalkan.'));
+      }
+    },
+    [applyBaselineLiveEffects, t],
+  );
+
+  const handleSaveSettings = useCallback(async () => {
+    setIsSavingChanges(true);
+    try {
+      await userSettingsApi.commitDraftSession();
+      setHasUnsavedChanges(false);
+      toast.success(t('Perubahan pengaturan berhasil disimpan!'));
+    } catch {
+      toast.error(t('Gagal menyimpan pengaturan.'));
+    } finally {
+      setIsSavingChanges(false);
+    }
+  }, [t]);
+
+  useEffect(() => {
+    const markPreviewClose = () => {
+      closingForPreviewRef.current = true;
+    };
+    window.addEventListener('anticeil_enter_appearance_preview', markPreviewClose);
+    return () => {
+      window.removeEventListener('anticeil_enter_appearance_preview', markPreviewClose);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (open && currentUser) {
+      closingForPreviewRef.current = false;
+      userSettingsApi.beginDraftSession();
+      setHasUnsavedChanges(false);
+    } else if (!open) {
+      if (!closingForPreviewRef.current && userSettingsApi.isDraftDirty()) {
+        const snap = userSettingsApi.revertDraftSession();
+        applyBaselineLiveEffects(snap);
+      }
+      userSettingsApi.endDraftSession();
+      setHasUnsavedChanges(false);
+    }
+  }, [open, currentUser, applyBaselineLiveEffects]);
+
+  useEffect(() => {
+    if (!open) return;
+    const syncDirty = () => {
+      setHasUnsavedChanges(userSettingsApi.isDraftDirty());
+    };
+    window.addEventListener('anticeil_settings_draft_changed', syncDirty);
+    window.addEventListener('anticeil_voice_settings_changed', syncDirty);
+    return () => {
+      window.removeEventListener('anticeil_settings_draft_changed', syncDirty);
+      window.removeEventListener('anticeil_voice_settings_changed', syncDirty);
+    };
+  }, [open]);
+
+  const handleDialogOpenChange = useCallback(
+    (nextOpen: boolean) => {
+      if (!nextOpen && !closingForPreviewRef.current && userSettingsApi.isDraftDirty()) {
+        handleResetSettings(true);
+      }
+      if (!nextOpen) {
+        userSettingsApi.endDraftSession();
+      }
+      onOpenChange(nextOpen);
+    },
+    [handleResetSettings, onOpenChange],
   );
 
   useEffect(() => {
@@ -149,7 +267,7 @@ export function UserSettingsModal({
         items: [
           {
             id: 'nitro',
-            label: 'Nectar & Pollen',
+            label: 'Nectar',
             icon: <Zap className="w-4 h-4 text-amber-400" />,
             badge: (
               <span className="text-[9px] font-black uppercase tracking-wider bg-linear-to-r from-amber-500 to-rose-500 text-white px-1.5 py-0.5 rounded-full shadow-xs">
@@ -315,10 +433,17 @@ export function UserSettingsModal({
   return (
     <TwoPaneSettingsDialog
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleDialogOpenChange}
       title={t('User Settings')}
       groups={filteredGroups}
       activeSection={activeSection}
+      contentClassName={
+        currentUser &&
+        (activeSection === 'accessibility' ||
+          activeSection.startsWith('accessibility-'))
+          ? 'pt-0!'
+          : undefined
+      }
       onSectionChange={(id) => {
         if (!currentUser) {
           onOpenChange(false);
@@ -446,7 +571,7 @@ export function UserSettingsModal({
             </Button>
           </div>
         ) : (
-          <>
+          <React.Fragment key={draftResetVersion}>
         {(activeSection === 'account-family' || activeSection === 'family') && (
           <FamilyCenterTab onBack={() => setActiveSection('account')} />
         )}
@@ -469,7 +594,11 @@ export function UserSettingsModal({
 
         {(activeSection === 'privacy' || activeSection.startsWith('privacy-')) && <PrivacyTab />}
 
-        {(activeSection === 'permissions' || activeSection.startsWith('permissions-')) && <PermissionsTab />}
+        {(activeSection === 'permissions' || activeSection.startsWith('permissions-')) && (
+          <PermissionsTab
+            onNavigateSection={(id) => setActiveSection(id as SettingsSection)}
+          />
+        )}
 
         {(activeSection === 'notifications' || activeSection.startsWith('notifications-')) && <NotificationsTab />}
 
@@ -499,7 +628,11 @@ export function UserSettingsModal({
         )}
 
         {(activeSection === 'appearance' || activeSection.startsWith('appearance-')) && (
-          <AppearanceTab theme={theme} setTheme={setTheme} />
+          <AppearanceTab
+            theme={theme}
+            setTheme={setTheme}
+            onNavigateSection={(id) => setActiveSection(id as SettingsSection)}
+          />
         )}
 
         {(activeSection === 'accessibility' || activeSection.startsWith('accessibility-')) && (
@@ -532,9 +665,20 @@ export function UserSettingsModal({
         )}
 
         {activeSection === 'developer' && <DeveloperTab />}
-          </>
+          </React.Fragment>
         )}
       </div>
+
+      <FloatingSaveBar
+        open={hasUnsavedChanges}
+        message={t('Perubahan akan langsung disimpan ke pengaturan akun Anda.')}
+        shortMessage={t('Simpan perubahan?')}
+        resetLabel={t('Batal')}
+        onReset={() => handleResetSettings(false)}
+        onSave={() => void handleSaveSettings()}
+        isSaving={isSavingChanges}
+        saveVariant="teal"
+      />
     </TwoPaneSettingsDialog>
   );
 }

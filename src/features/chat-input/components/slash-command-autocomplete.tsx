@@ -3,6 +3,7 @@ import { Terminal, Bot, Sparkles, ChevronRight, Hash } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Colony, ColonyApp } from '@/chat/chat-types';
 import { DIRECTORY_APPS } from '@/features/colony-settings/components/tabs/directory-apps-data';
+import { useTranslation } from '@/core/i18n';
 
 export interface SlashCommandOption {
   botId: string;
@@ -28,6 +29,7 @@ export function SlashCommandAutocomplete({
   isOpen,
   selectedIndex,
 }: SlashCommandAutocompleteProps) {
+  const { t } = useTranslation();
   const installedApps: ColonyApp[] = useMemo(() => {
     return activeColony?.installedApps || [];
   }, [activeColony?.installedApps]);
@@ -89,17 +91,17 @@ export function SlashCommandAutocomplete({
   if (!isOpen || filteredCommands.length === 0) return null;
 
   return (
-    <div className="w-full mb-2 bg-[#111214] border border-border/80 shadow-2xl rounded-xl overflow-hidden animate-in slide-in-from-bottom-2 duration-150 z-40 select-none">
+    <div className="w-full mb-2 bg-popover border border-border/80 shadow-2xl rounded-xl overflow-hidden animate-in slide-in-from-bottom-2 duration-150 z-40 select-none">
       {/* Header */}
-      <div className="px-3.5 py-2 border-b border-border/60 bg-[#1e1f22]/70 flex items-center justify-between text-xs font-bold text-muted-foreground">
+      <div className="px-3.5 py-2 border-b border-border/60 bg-card/70 flex items-center justify-between text-xs font-bold text-muted-foreground">
         <div className="flex items-center gap-2">
           <Terminal className="w-3.5 h-3.5 text-primary" />
           <span className="uppercase tracking-wider text-[11px]">
-            Perintah Slash Command ({filteredCommands.length})
+            {t('Daftar Perintah Slash Command')} ({filteredCommands.length})
           </span>
         </div>
         <span className="text-[10px] text-muted-foreground/80 font-normal">
-          Gunakan <kbd className="px-1 py-0.5 rounded bg-muted/60 text-[10px] font-mono">↑</kbd> <kbd className="px-1 py-0.5 rounded bg-muted/60 text-[10px] font-mono">↓</kbd> dan <kbd className="px-1 py-0.5 rounded bg-muted/60 text-[10px] font-mono">Tab</kbd> / <kbd className="px-1 py-0.5 rounded bg-muted/60 text-[10px] font-mono">Enter</kbd>
+          {t('Gunakan')} <kbd className="px-1 py-0.5 rounded bg-muted/60 text-[10px] font-mono">↑</kbd> <kbd className="px-1 py-0.5 rounded bg-muted/60 text-[10px] font-mono">↓</kbd> {t('dan')} <kbd className="px-1 py-0.5 rounded bg-muted/60 text-[10px] font-mono">Tab</kbd> / <kbd className="px-1 py-0.5 rounded bg-muted/60 text-[10px] font-mono">Enter</kbd>
         </span>
       </div>
 

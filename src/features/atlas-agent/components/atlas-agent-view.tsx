@@ -1058,7 +1058,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     {activeArtifact && (
       <div
         className={cn(
-          'relative flex flex-col min-h-0 min-w-0 overflow-hidden bg-[#111214] border-l border-border/80 animate-in slide-in-from-right-4 duration-200',
+          'relative flex flex-col min-h-0 min-w-0 overflow-hidden bg-card border-l border-border/80 animate-in slide-in-from-right-4 duration-200',
           'w-full',
           artifactWidth ? 'md:w-auto shrink-0' : 'md:basis-1/2 md:w-1/2 md:flex-1',
           !isResizingArtifact && 'transition-all duration-150'

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Palette, Sun, Moon, Sparkles, Check, ChevronDown, Radio, Info, Eye, Zap, SlidersHorizontal, ChevronRight, Lock
+  Palette, SlidersHorizontal, ChevronRight, Zap
 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
@@ -10,21 +10,18 @@ import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { StreamerModeSection } from './appearance/streamer-mode-section';
 import { ChatBoxAppearanceSection } from './appearance/chat-box-appearance-section';
+import { ColorThemeSwatchGrid } from '../appearance/color-theme-swatch-grid';
+import { AppIconSwatchGrid } from '../appearance/app-icon-swatch-grid';
 import { userSettingsApi, AppearanceSettings, DEFAULT_USER_SETTINGS } from '../../api/user-settings-api';
 import {
   COLOR_THEME_LIST,
-  getColorThemeConfig,
+  CUSTOM_THEME_ID,
+  buildCustomGradient,
   applyColorTheme,
-  revertColorTheme,
   getSavedColorTheme,
+  getSavedCustomColorTheme,
 } from '../../utils/color-theme-definitions';
-import {
-  APP_ICON_LIST,
-  getAppIconConfig,
-  AnticeilAppIcon,
-} from '../../utils/app-icon-definitions';
-import { DiscordPreviewPanel } from '../appearance/discord-preview-panel';
-import { getAiCreditsStatus } from '@/features/atlas-agent/services/ai-credits-service';
+import { APP_ICON_LIST } from '../../utils/app-icon-definitions';
 
 export interface AppearanceTabProps {
   theme: any;
@@ -74,20 +71,44 @@ export function AppearanceTab({
     return 'default';
   });
 
-  // Discord-style Floating Preview Panel state
-  const [previewMode, setPreviewMode] = useState<'theme' | 'icon' | null>(null);
-  const [previewItemId, setPreviewItemId] = useState<string>('');
+  const [customThemeGradient, setCustomThemeGradient] = useState<string>(() =>
+    buildCustomGradient(getSavedCustomColorTheme().colors),
+  );
 
-  const creditsStatus = getAiCreditsStatus();
-  const currentPlan = creditsStatus.planId; // 'free' | 'nectar_basic' | 'nectar_boost' | 'royal_enterprise'
-
-  const canUseTier = (tier: 'free' | 'pollen' | 'nectar' | 'royal') => {
-    if (tier === 'free') return true;
-    if (currentPlan === 'royal_enterprise') return true;
-    if (currentPlan === 'nectar_boost') return tier === 'pollen' || tier === 'nectar';
-    if (currentPlan === 'nectar_basic') return tier === 'pollen';
-    return false;
+  const enterPagePreview = (mode: 'theme' | 'custom_theme' | 'icon', itemId: string) => {
+    window.dispatchEvent(
+      new CustomEvent('anticeil_enter_appearance_preview', {
+        detail: {
+          mode,
+          itemId,
+          savedAppIcon: selectedAppIcon,
+        },
+      }),
+    );
+    window.dispatchEvent(new CustomEvent('anticeil_close_user_settings'));
   };
+
+  useEffect(() => {
+    const handleColorThemeApplied = (e: Event) => {
+      const detail = (e as CustomEvent).detail || {};
+      if (!detail.isPreview && detail.themeId) {
+        setSelectedColorTheme(String(detail.themeId));
+        setCustomThemeGradient(buildCustomGradient(getSavedCustomColorTheme().colors));
+      }
+    };
+    const handleAppIconChanged = (e: Event) => {
+      const detail = (e as CustomEvent).detail || {};
+      if (detail.icon) {
+        setSelectedAppIcon(String(detail.icon));
+      }
+    };
+    window.addEventListener('anticeil_color_theme_applied', handleColorThemeApplied);
+    window.addEventListener('anticeil_app_icon_changed', handleAppIconChanged);
+    return () => {
+      window.removeEventListener('anticeil_color_theme_applied', handleColorThemeApplied);
+      window.removeEventListener('anticeil_app_icon_changed', handleAppIconChanged);
+    };
+  }, []);
 
   // Messages appearance states
   const [showMediaFromLinks, setShowMediaFromLinks] = useState(initial.showMediaFromLinks ?? true);
@@ -215,8 +236,9 @@ export function AppearanceTab({
                         onClick={() => {
                           setSelectedDefaultTheme(item.id);
                           setSelectedColorTheme('default_dark');
-                          applyColorTheme('default_dark', true);
+                          applyColorTheme('default_dark', false);
                           setTheme(item.themeVal as any);
+                          window.dispatchEvent(new CustomEvent('anticeil_theme_refresh'));
                           persistAppearance({
                             selectedDefaultTheme: item.id,
                             selectedColorTheme: 'default_dark',
@@ -228,8 +250,8 @@ export function AppearanceTab({
                           'relative size-12 rounded-xl border-2 transition-all flex items-center justify-center cursor-pointer shadow-xs',
                           item.bg,
                           isSelected
-                            ? 'border-primary ring-2 ring-primary/40 scale-105'
-                            : 'border-border/60 hover:scale-105',
+                            ? 'z-20 border-primary ring-2 ring-primary/40 scale-105'
+                            : 'border-border/60 hover:z-10 hover:scale-105',
                         )}
                         title={item.label}
                       >
@@ -237,7 +259,7 @@ export function AppearanceTab({
                           <span className="text-sm font-bold text-muted-foreground">{item.icon}</span>
                         ) : null}
                         {isSelected && (
-                          <span className="absolute -top-1.5 -right-1.5 size-4 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[10px] font-bold shadow-xs">
+                          <span className="absolute -top-1.5 -right-1.5 size-4 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[10px] font-bold shadow-md ring-2 ring-background z-30 pointer-events-none">
                             ✓
                           </span>
                         )}
@@ -247,11 +269,11 @@ export function AppearanceTab({
                 </div>
               </div>
 
-              {/* Promo Card: Make your Discord look *juuusst* right */}
-              <div className="relative overflow-hidden rounded-2xl border border-purple-500/30 bg-linear-to-r from-purple-950/40 via-card to-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+              {/* Promo Card: Make your Anticeil look *juuusst* right */}
+              <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-linear-to-r from-primary/15 via-card to-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
                 <div className="flex items-center gap-3.5">
-                  <div className="size-12 rounded-xl bg-linear-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white text-xl shadow-md shrink-0">
-                    🎨
+                  <div className="size-12 rounded-xl bg-linear-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-md shrink-0">
+                    <Palette className="size-6" />
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5">
@@ -265,10 +287,7 @@ export function AppearanceTab({
                 <Button
                   type="button"
                   size="sm"
-                  onClick={() => {
-                    onNavigateSection?.('nitro');
-                    toast.info(t('Tema kustom tersedia dengan Nectar & Pollen!'));
-                  }}
+                  onClick={() => enterPagePreview('custom_theme', CUSTOM_THEME_ID)}
                   className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold px-4 h-8 rounded-md shrink-0 cursor-pointer shadow-xs"
                 >
                   {t('Try It out')}
@@ -277,15 +296,22 @@ export function AppearanceTab({
 
               {/* Color Themes */}
               <div className="space-y-3 pt-1">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
                       <span>{t('Color Themes')}</span>
-                      <Eye className="w-3.5 h-3.5 text-muted-foreground" />
+                      <Zap className="w-3.5 h-3.5 text-primary" />
                     </div>
                     <div className="text-[11px] text-muted-foreground mt-0.5">
                       {t('Unlock more themes with')}{' '}
-                      <span className="text-primary font-semibold">Nectar</span>.
+                      <button
+                        type="button"
+                        onClick={() => onNavigateSection?.('nitro')}
+                        className="text-primary font-semibold hover:underline cursor-pointer"
+                      >
+                        Nectar
+                      </button>
+                      .
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -294,9 +320,8 @@ export function AppearanceTab({
                       variant="outline"
                       size="sm"
                       onClick={() => {
-                        setPreviewMode('theme');
-                        setPreviewItemId(selectedColorTheme);
                         applyColorTheme(selectedColorTheme, true);
+                        enterPagePreview('theme', selectedColorTheme);
                       }}
                       className="h-8 text-xs font-semibold px-3 border-border/80 text-foreground cursor-pointer"
                     >
@@ -316,54 +341,27 @@ export function AppearanceTab({
                   </div>
                 </div>
 
-                {/* Swatches Grid */}
-                <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2.5 p-3.5 rounded-2xl border border-border/70 bg-[#1e1f22]">
-                  {COLOR_THEME_LIST.map((sw) => {
-                    const isSelected = selectedColorTheme === sw.id;
-                    const isUnlocked = canUseTier(sw.tier);
-
-                    return (
-                      <button
-                        key={sw.id}
-                        type="button"
-                        onClick={() => {
-                          if (isUnlocked) {
-                            setSelectedColorTheme(sw.id);
-                            applyColorTheme(sw.id, false);
-                            persistAppearance({ selectedColorTheme: sw.id });
-                            toast.success(t(`Tema warna diubah ke ${sw.name}`));
-                          } else {
-                            setPreviewMode('theme');
-                            setPreviewItemId(sw.id);
-                            applyColorTheme(sw.id, true);
-                            toast.info(t(`Melihat pratinjau tema ${sw.name}`));
-                          }
-                        }}
-                        className={cn(
-                          'relative aspect-square rounded-2xl border-2 transition-all cursor-pointer shadow-sm group overflow-hidden',
-                          isSelected
-                            ? 'border-primary ring-2 ring-primary/50 scale-105 shadow-md'
-                            : 'border-white/10 hover:border-white/40 hover:scale-105',
-                        )}
-                        style={{ background: sw.gradient }}
-                        title={`${sw.name} (${sw.tier.toUpperCase()})`}
-                      >
-                        {/* Lock badge if locked */}
-                        {!isUnlocked && (
-                          <div className="absolute top-1 left-1 size-4 rounded-full bg-black/60 backdrop-blur-xs flex items-center justify-center text-white/80">
-                            <Lock className="size-2.5" />
-                          </div>
-                        )}
-
-                        {/* Selected checkmark */}
-                        {isSelected && (
-                          <span className="absolute -top-1 -right-1 size-4 rounded-full bg-primary text-white flex items-center justify-center text-[10px] font-bold shadow-md">
-                            ✓
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
+                {/* Palette + Swatches Grid (Shared DRY Component) */}
+                <div className="p-3.5 rounded-2xl border border-border/70 bg-muted/40">
+                  <ColorThemeSwatchGrid
+                    themes={COLOR_THEME_LIST}
+                    selectedThemeId={selectedColorTheme}
+                    customGradient={customThemeGradient}
+                    showTierLocks
+                    onOpenCustomTheme={() => enterPagePreview('custom_theme', CUSTOM_THEME_ID)}
+                    onSelectPreset={(sw, isUnlocked) => {
+                      if (isUnlocked) {
+                        setSelectedColorTheme(sw.id);
+                        applyColorTheme(sw.id, false);
+                        persistAppearance({ selectedColorTheme: sw.id });
+                        toast.success(t(`Tema warna diubah ke ${sw.name}`));
+                      } else {
+                        applyColorTheme(sw.id, true);
+                        enterPagePreview('theme', sw.id);
+                        toast.info(t(`Melihat pratinjau tema ${sw.name}`));
+                      }
+                    }}
+                  />
                 </div>
               </div>
 
@@ -430,13 +428,12 @@ export function AppearanceTab({
                     variant="outline"
                     size="sm"
                     onClick={() => {
-                      setPreviewMode('icon');
-                      setPreviewItemId(selectedAppIcon);
                       window.dispatchEvent(
                         new CustomEvent('anticeil_app_icon_preview', {
                           detail: { icon: selectedAppIcon },
                         }),
                       );
+                      enterPagePreview('icon', selectedAppIcon);
                     }}
                     className="h-8 text-xs font-semibold px-3 border-border/80 text-foreground cursor-pointer"
                   >
@@ -454,71 +451,35 @@ export function AppearanceTab({
                 </div>
               </div>
 
-              {/* Grid of Styled Anticeil App Icons */}
-              <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3">
-                {APP_ICON_LIST.map((ic) => {
-                  const isSelected = selectedAppIcon === ic.id;
-                  const isUnlocked = canUseTier(ic.tier);
-
-                  return (
-                    <button
-                      key={ic.id}
-                      type="button"
-                      onClick={() => {
-                        if (isUnlocked) {
-                          setSelectedAppIcon(ic.id);
-                          try {
-                            localStorage.setItem('anticeil_app_icon', ic.id);
-                          } catch {}
-                          persistAppearance({ selectedAppIcon: ic.id });
-                          window.dispatchEvent(
-                            new CustomEvent('anticeil_app_icon_changed', {
-                              detail: { icon: ic.id },
-                            }),
-                          );
-                          toast.success(t(`App Icon diubah ke ${ic.name}`));
-                        } else {
-                          setPreviewMode('icon');
-                          setPreviewItemId(ic.id);
-                          window.dispatchEvent(
-                            new CustomEvent('anticeil_app_icon_preview', {
-                              detail: { icon: ic.id },
-                            }),
-                          );
-                          toast.info(t(`Melihat pratinjau icon ${ic.name}`));
-                        }
-                      }}
-                      className={cn(
-                        'relative aspect-square rounded-2xl border-2 flex items-center justify-center transition-all cursor-pointer shadow-xs overflow-hidden group',
-                        isSelected
-                          ? 'border-primary ring-2 ring-primary/40 scale-105'
-                          : 'border-border/60 hover:scale-105',
-                      )}
-                      title={`${ic.name} (${ic.tier.toUpperCase()})`}
-                    >
-                      <AnticeilAppIcon
-                        iconId={ic.id}
-                        className="w-full h-full"
-                        rounded="rounded-2xl"
-                      />
-
-                      {/* Lock badge if locked */}
-                      {!isUnlocked && (
-                        <div className="absolute top-1 left-1 size-4 rounded-full bg-black/60 backdrop-blur-xs flex items-center justify-center text-white/80 z-20">
-                          <Lock className="size-2.5" />
-                        </div>
-                      )}
-
-                      {/* Selected checkmark */}
-                      {isSelected && (
-                        <span className="absolute -top-1 -right-1 size-4 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[10px] font-bold shadow-xs z-20">
-                          ✓
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+              {/* Grid of Styled Anticeil App Icons (DRY Shared Component) */}
+              <AppIconSwatchGrid
+                icons={APP_ICON_LIST}
+                selectedIconId={selectedAppIcon}
+                showTierLocks
+                onSelectIcon={(ic, isUnlocked) => {
+                  if (isUnlocked) {
+                    setSelectedAppIcon(ic.id);
+                    try {
+                      localStorage.setItem('anticeil_app_icon', ic.id);
+                    } catch {}
+                    persistAppearance({ selectedAppIcon: ic.id });
+                    window.dispatchEvent(
+                      new CustomEvent('anticeil_app_icon_changed', {
+                        detail: { icon: ic.id },
+                      }),
+                    );
+                    toast.success(t(`App Icon diubah ke ${ic.name}`));
+                  } else {
+                    window.dispatchEvent(
+                      new CustomEvent('anticeil_app_icon_preview', {
+                        detail: { icon: ic.id },
+                      }),
+                    );
+                    enterPagePreview('icon', ic.id);
+                    toast.info(t(`Melihat pratinjau icon ${ic.name}`));
+                  }
+                }}
+              />
             </div>
 
             {/* SUB-SECTION 3: MESSAGES */}
@@ -737,56 +698,6 @@ export function AppearanceTab({
               streamerHideWindowCapture={streamerHideWindowCapture}
               setStreamerHideWindowCapture={setStreamerHideWindowCapture}
             />
-
-            {/* Discord-style Floating Preview Panel */}
-            {previewMode && (
-              <DiscordPreviewPanel
-                mode={previewMode}
-                currentPreviewId={previewItemId}
-                onSelectPreview={(id) => {
-                  setPreviewItemId(id);
-                  if (previewMode === 'theme') {
-                    applyColorTheme(id, true);
-                  } else {
-                    window.dispatchEvent(
-                      new CustomEvent('anticeil_app_icon_preview', {
-                        detail: { icon: id },
-                      }),
-                    );
-                  }
-                }}
-                onExitPreview={() => {
-                  if (previewMode === 'theme') {
-                    revertColorTheme();
-                  } else {
-                    window.dispatchEvent(
-                      new CustomEvent('anticeil_app_icon_changed', {
-                        detail: { icon: selectedAppIcon },
-                      }),
-                    );
-                  }
-                  setPreviewMode(null);
-                }}
-                onUnlockNectar={() => {
-                  if (previewMode === 'theme') {
-                    revertColorTheme();
-                  } else {
-                    window.dispatchEvent(
-                      new CustomEvent('anticeil_app_icon_changed', {
-                        detail: { icon: selectedAppIcon },
-                      }),
-                    );
-                  }
-                  setPreviewMode(null);
-                  onNavigateSection?.('nitro');
-                  window.dispatchEvent(
-                    new CustomEvent('anticeil_open_user_settings', {
-                      detail: { section: 'nitro' },
-                    }),
-                  );
-                }}
-              />
-            )}
           </div>
   );
 }

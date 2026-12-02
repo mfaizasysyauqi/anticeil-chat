@@ -3,6 +3,14 @@ import fs from 'fs';
 import path from 'path';
 import type { FastifyPluginAsync } from 'fastify';
 import { env } from '../../config/env';
+import { dbQuery, getReqUserId } from '../../infrastructure/db';
+import { getEffectiveUserPlan, getMaxUploadBytesForPlan } from '../billing/order.service';
+import {
+  getActivePauseMaps,
+  getMediaRetentionInfo,
+  MEDIA_RETENTION_SECONDS,
+  registerMediaRetention,
+} from './retention.service';
 
 const MIME_MAP: Record<string, string> = {
   jpg: 'image/jpeg',
@@ -16,10 +24,11 @@ const MIME_MAP: Record<string, string> = {
   mp3: 'audio/mpeg',
   wav: 'audio/wav',
   ogg: 'audio/ogg',
+  m4a: 'audio/mp4',
   pdf: 'application/pdf',
 };
 
-function isS3Configured(): boolean {
+export function isS3Configured(): boolean {
   return Boolean(
     env.s3.endpoint() && env.s3.bucket() && env.s3.accessKeyId() && env.s3.secretAccessKey()
   );
@@ -33,8 +42,8 @@ function sha256Hex(data: Buffer | string): string {
   return crypto.createHash('sha256').update(data).digest('hex');
 }
 
-async function signAndSendS3(
-  method: 'GET' | 'PUT',
+export async function signAndSendS3(
+  method: 'GET' | 'PUT' | 'DELETE',
   s3Key: string,
   body?: Buffer,
   contentType?: string
@@ -80,7 +89,7 @@ async function signAndSendS3(
   });
 }
 
-function getMediaCachePath(s3Key: string): string | null {
+export function getMediaCachePath(s3Key: string): string | null {
   const mediaDir = path.resolve(process.cwd(), 'cache', 'media');
   if (!fs.existsSync(mediaDir)) fs.mkdirSync(mediaDir, { recursive: true });
   const safeName = s3Key.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^\.+/, '');
@@ -90,15 +99,79 @@ function getMediaCachePath(s3Key: string): string | null {
   return resolved;
 }
 
+export function extractS3KeyFromMediaRef(urlOrKey?: string | null): string | null {
+  const raw = String(urlOrKey || '').trim();
+  if (!raw || raw.startsWith('data:') || raw.startsWith('blob:')) return null;
+  if (!raw.includes('://') && !raw.startsWith('/')) {
+    return raw;
+  }
+  try {
+    const u = new URL(raw, 'https://anticeil.com');
+    const marker = '/community/media/';
+    const idx = u.pathname.indexOf(marker);
+    if (idx >= 0) {
+      return decodeURIComponent(u.pathname.slice(idx + marker.length));
+    }
+    const cdn = env.s3.publicUrl();
+    if (cdn && raw.startsWith(cdn)) {
+      return raw.slice(cdn.length).replace(/^\/+/, '');
+    }
+  } catch {}
+  return null;
+}
+
+export async function deleteStoredMediaObject(s3Key: string): Promise<void> {
+  if (!s3Key) return;
+  if (isS3Configured()) {
+    try {
+      const res = await signAndSendS3('DELETE', s3Key);
+      if (!res.ok && res.status !== 404) {
+        throw new Error(`R2 DELETE failed with status ${res.status}`);
+      }
+    } catch (err) {
+      throw err;
+    }
+  }
+  const localPath = getMediaCachePath(s3Key);
+  if (localPath && fs.existsSync(localPath)) {
+    try {
+      fs.unlinkSync(localPath);
+    } catch {}
+  }
+}
+
 export const uploadRoutes: FastifyPluginAsync = async (app) => {
-  const prefixes = ['/v1/community', '/api/v1/community'];
+  const prefixes = ['/v1/community', '/api/v1/community', '/v1/colony', '/api/v1/colony'];
 
   for (const prefix of prefixes) {
+    app.get(`${prefix}/media/retention-status`, async (req) => {
+      const userId = getReqUserId(req);
+      const colonyId = String((req.query as any)?.colonyId || '').trim();
+      const { activePersonalUsers, boostedColonies } = await getActivePauseMaps();
+      return {
+        graceDays: Math.round(MEDIA_RETENTION_SECONDS / 86400),
+        personalPaused: Boolean(userId && userId !== 'default-user' && activePersonalUsers.has(userId)),
+        colonyPaused: Boolean(colonyId && boostedColonies.has(colonyId)),
+      };
+    });
+
     app.post(`${prefix}/upload`, async (req, reply) => {
-      const { filename, mimeType, base64 } = ((req as any).body || {}) as {
+      const {
+        filename,
+        mimeType,
+        base64,
+        scope,
+        colonyId,
+        channelId,
+        messageId,
+      } = ((req as any).body || {}) as {
         filename?: string;
         mimeType?: string;
         base64?: string;
+        scope?: 'personal' | 'colony' | 'asset';
+        colonyId?: string;
+        channelId?: string;
+        messageId?: string;
       };
       if (!filename || !base64) {
         return reply.status(400).send({ error: 'filename dan base64 wajib diisi' });
@@ -106,6 +179,29 @@ export const uploadRoutes: FastifyPluginAsync = async (app) => {
 
       const pureBase64 = base64.includes(',') ? base64.split(',')[1] : base64;
       const buffer = Buffer.from(pureBase64, 'base64');
+
+      const authUserId = getReqUserId(req);
+      const effectivePlan = await getEffectiveUserPlan(authUserId);
+      let colonyBoostTier = 0;
+      if (colonyId && colonyId !== 'anticeil') {
+        try {
+          const hubRows = await dbQuery<{ boost_tier: number }>(
+            'SELECT boost_tier FROM anticeil_community_hubs WHERE id = $1 LIMIT 1',
+            [colonyId]
+          );
+          colonyBoostTier = Number(hubRows[0]?.boost_tier || 0);
+        } catch {}
+      }
+      const maxAllowedBytes = getMaxUploadBytesForPlan(effectivePlan, colonyBoostTier);
+      if (buffer.length > maxAllowedBytes) {
+        const limitMb = Math.round(maxAllowedBytes / (1024 * 1024));
+        return reply.status(413).send({
+          error: 'FILE_TOO_LARGE',
+          maxBytes: maxAllowedBytes,
+          message: `Ukuran file melebihi batas paket Anda (${limitMb}MB). Upgrade ke Nectar/Royal atau Boost Colony untuk batas lebih besar.`,
+        });
+      }
+
       const cleanName = filename.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^\.+/, '') || 'file.bin';
       const baseKey = `community/media/${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${cleanName}`;
       const prefixDir = env.s3.keyPrefix();
@@ -142,7 +238,38 @@ export const uploadRoutes: FastifyPluginAsync = async (app) => {
         url = `${reqOrigin}/api/v1/community/media/${encodeURIComponent(s3Key)}`;
       }
 
-      return { url, s3Key, filename, size: buffer.length };
+      let retentionMeta: { retentionPaused?: boolean; expiresAt?: string | null } = {};
+      if (scope === 'personal' || scope === 'colony') {
+        const resolvedScope =
+          scope === 'colony' && colonyId && colonyId !== 'anticeil' ? 'colony' : 'personal';
+        try {
+          const rec = await registerMediaRetention({
+            s3Key,
+            scope: resolvedScope,
+            ownerId: authUserId && authUserId !== 'default-user' ? authUserId : null,
+            colonyId: resolvedScope === 'colony' ? colonyId || null : null,
+            channelId: channelId || null,
+            messageId: messageId || null,
+            mimeType: mimeType || null,
+            sizeBytes: buffer.length,
+          });
+          if (rec) {
+            retentionMeta = {
+              retentionPaused: rec.retentionPaused,
+              expiresAt: rec.expiresAt,
+            };
+          }
+        } catch {}
+      }
+
+      return {
+        url,
+        s3Key,
+        filename,
+        size: buffer.length,
+        uploadedAt: new Date().toISOString(),
+        ...retentionMeta,
+      };
     });
 
     app.get(`${prefix}/media/:s3Key`, async (req, reply) => {
@@ -160,6 +287,18 @@ export const uploadRoutes: FastifyPluginAsync = async (app) => {
       ) {
         return reply.status(400).send({ error: 'Invalid media key' });
       }
+
+      // Check if marked expired/deleted in retention ledger
+      try {
+        const retentionInfo = await getMediaRetentionInfo(decodedKey);
+        if (retentionInfo?.deletedAt) {
+          return reply.status(410).send({
+            error: 'MEDIA_EXPIRED',
+            message: 'Media telah kedaluwarsa dan dihapus dari server setelah masa retensi 3 bulan berakhir.',
+            expiredAt: retentionInfo.expiredAt || retentionInfo.deletedAt,
+          });
+        }
+      } catch {}
 
       let fileBuffer: Buffer | null = null;
 

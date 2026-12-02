@@ -9,6 +9,7 @@ import { useCallMediaToggles } from './use-call-media-toggles';
 import { useCallActivitySync } from './use-call-activity-sync';
 import { DISCORD_APPS, DiscordAppDefinition } from '../data/voice-activities';
 import { loadVoiceSettings } from './use-voice-settings';
+import { isVoiceE2eeEnabled, deriveVoiceVerificationCode } from '@/lib/e2ee';
 import { channelWatchStateCache, clearChannelWatchCache } from '../components/activities/hooks/use-youtube-player';
 import type { CallParticipant } from '../types';
 import type { ColonyChannel, Colony } from '@/chat/chat-types';
@@ -755,6 +756,26 @@ export function useCallWebRTC({
   });
 
   const totalInCall = participants.length + 1;
+  const isVoiceE2eeActive = isVoiceE2eeEnabled();
+  const [voiceVerificationCode, setVoiceVerificationCode] = useState('');
+
+  useEffect(() => {
+    if (!isCallActive || !isVoiceE2eeActive) {
+      setVoiceVerificationCode('');
+      return;
+    }
+    let cancelled = false;
+    const participantKeys = [
+      currentUserId,
+      ...participants.map((p) => p.userId || p.socketId),
+    ];
+    void deriveVoiceVerificationCode(channel.id, participantKeys).then((code) => {
+      if (!cancelled) setVoiceVerificationCode(code);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isCallActive, isVoiceE2eeActive, channel.id, currentUserId, participants]);
 
   return {
     localStream,
@@ -766,6 +787,8 @@ export function useCallWebRTC({
     participants,
     currentUserName,
     totalInCall,
+    isVoiceE2eeActive,
+    voiceVerificationCode,
     activeAppId,
     currentActiveApp,
     isAnyoneScreenSharing,

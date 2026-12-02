@@ -118,7 +118,7 @@ export function ScreenShareView({
 
             <div className="flex items-center justify-center gap-2 text-[10px] text-zinc-500 pt-1">
               <ShieldCheck className="size-3.5 text-primary" />
-              <span>Transmisi WebRTC terenkripsi end-to-end tanpa rekaman colony</span>
+              <span>Transmisi Go Live / Screen Share terenkripsi E2EE (DAVE Protocol) tanpa rekaman colony</span>
             </div>
           </div>
         </div>

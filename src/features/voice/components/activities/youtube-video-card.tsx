@@ -39,7 +39,7 @@ export const YouTubeVideoCard: React.FC<YouTubeVideoCardProps> = ({
 
         {isQueuedOrPlaying ? (
           <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-            <div className="w-9 h-9 rounded-full bg-[#23a55a] flex items-center justify-center text-white shadow-xl">
+            <div className="w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center text-white shadow-xl">
               <Check className="w-5 h-5 stroke-[3]" />
             </div>
           </div>

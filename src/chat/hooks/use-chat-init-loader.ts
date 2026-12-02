@@ -1,5 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { colonyApi } from '../chat-api';
+import { subscriptionsApi } from '@/features/billing';
+import { extractInviteCode } from '@/features/colonies/api/colonies-api';
+import { autoDownloadChannelMedia } from '@/lib/media-vault';
 import { friendsApi } from '@/features/friends';
 import {
   DEFAULT_COLONIES,
@@ -64,6 +67,7 @@ export interface UseChatInitLoaderProps {
     React.SetStateAction<Record<string, ColonyThread[]>>
   >;
   handleJoinColony: (inviteCode: string) => void;
+  onOpenInvitePreview?: (inviteCode: string) => void;
 }
 
 export function useChatInitLoader({
@@ -88,6 +92,7 @@ export function useChatInitLoader({
   setChannelThreads,
   setThreadsMap,
   handleJoinColony,
+  onOpenInvitePreview,
 }: UseChatInitLoaderProps) {
   const initialTargetChannelRef = useRef<string | null>(null);
   if (initialTargetChannelRef.current === null && typeof window !== 'undefined') {
@@ -126,6 +131,7 @@ export function useChatInitLoader({
             colonyApi.getMembers(currentProjectId || undefined),
             colonyApi.getColonies(effectiveUser?.id),
             friendsApi.getFriends().catch(() => []),
+            subscriptionsApi.getSubscription().catch(() => null),
           ]);
         if (mounted) {
           if (Array.isArray(channelsRes)) {
@@ -317,16 +323,29 @@ export function useChatInitLoader({
     };
     loadData();
 
-    // Check if user came from an invite link: /messages?invite=xyz
+    // Check if user came from an invite link: /invite/:code or /messages?invite=xyz
     const params = new URLSearchParams(window.location.search);
-    const inviteParam = params.get('invite');
+    const inviteParam =
+      params.get('invite') ||
+      extractInviteCode(window.location.href) ||
+      (() => {
+        try {
+          return sessionStorage.getItem('anticeil_pending_invite');
+        } catch {
+          return null;
+        }
+      })();
     const activityParam = params.get('activity');
     if (activityParam) {
       setSelectedActivityAppId(activityParam);
       setIsActivityOpen(true);
     }
     if (inviteParam) {
-      handleJoinColony(inviteParam);
+      if (onOpenInvitePreview) {
+        onOpenInvitePreview(inviteParam);
+      } else if (authenticationSession.getToken()) {
+        handleJoinColony(inviteParam);
+      }
     }
 
     return () => {
@@ -352,6 +371,17 @@ export function useChatInitLoader({
         });
       }
     });
+    try {
+      const shouldAutoJoin = sessionStorage.getItem('anticeil_auto_join_invite') === '1';
+      const pendingCode =
+        sessionStorage.getItem('anticeil_pending_invite') ||
+        extractInviteCode(window.location.href);
+      if (shouldAutoJoin && pendingCode) {
+        sessionStorage.removeItem('anticeil_auto_join_invite');
+        sessionStorage.removeItem('anticeil_pending_invite');
+        handleJoinColony(pendingCode);
+      }
+    } catch {}
     return () => {
       mounted = false;
     };
@@ -375,6 +405,7 @@ export function useChatInitLoader({
               ...prev,
               [activeChannelId]: msgs,
             }));
+            autoDownloadChannelMedia(msgs);
           }
           if (pins) {
             setPinnedMessages(pins);

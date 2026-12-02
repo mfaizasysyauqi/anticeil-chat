@@ -8,13 +8,14 @@ import { communityRoutes } from './features/community/community.routes';
 import { communityExtrasRoutes } from './features/community/community-extras.routes';
 import { connectorsRoutes } from './features/connectors/connectors.routes';
 import { uploadRoutes } from './features/media/upload.routes';
+import { startMediaRetentionScheduler } from './features/media/retention.service';
 import { usersRoutes } from './features/users/users.routes';
 import { voiceRoutes } from './features/voice/voice.routes';
 
 export async function buildApp() {
   const app = Fastify({
     logger: true,
-    bodyLimit: 25 * 1024 * 1024,
+    bodyLimit: 150 * 1024 * 1024,
   });
 
   // Tolerate empty bodies with Content-Type: application/json (common on POST/DELETE actions)
@@ -74,6 +75,8 @@ export async function buildApp() {
   // Complete Colony, Community, Call Engine, Shop, Quests, Atlas Agent & User Profile/Settings routes
   await app.register(communityExtrasRoutes);
   await app.register(communityRoutes);
+
+  startMediaRetentionScheduler(app);
 
   return app;
 }

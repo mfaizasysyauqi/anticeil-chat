@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Gamepad2,
   Users,
@@ -14,6 +14,11 @@ import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { loadStoredColonies } from '@/lib/colony';
 import { ActivityColonyListSection } from './activity-colony-list-section';
+import {
+  userSettingsApi,
+  DEFAULT_ACTIVITY_PRIVACY_SETTINGS,
+  type ActivityPrivacySettings,
+} from '../../../api/user-settings-api';
 
 export interface ActivityColonyItem {
   id: string;
@@ -35,15 +40,29 @@ export interface ActivityPrivacySubtabProps {
 const STORAGE_KEY_MAP = 'anticeil_activity_colony_privacy_map';
 const STORAGE_KEY_SCOPE = 'anticeil_activity_colony_privacy_scope';
 
+function loadInitialActivityPrivacy(): ActivityPrivacySettings {
+  try {
+    const raw = localStorage.getItem('anticeil_user_settings');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed.activityPrivacy) {
+        return { ...DEFAULT_ACTIVITY_PRIVACY_SETTINGS, ...parsed.activityPrivacy };
+      }
+    }
+  } catch {}
+  return DEFAULT_ACTIVITY_PRIVACY_SETTINGS;
+}
+
 export function ActivityPrivacySubtab({
   onNavigateSection,
   colonies = [],
 }: ActivityPrivacySubtabProps) {
   const { t } = useTranslation();
+  const [initial] = useState<ActivityPrivacySettings>(loadInitialActivityPrivacy);
 
-  const [shareMyActivity, setShareMyActivity] = useState(true);
-  const [shareWhenOnline, setShareWhenOnline] = useState(true);
-  const [shareWhenStreaming, setShareWhenStreaming] = useState(true);
+  const [shareMyActivity, setShareMyActivity] = useState(initial.shareMyActivity);
+  const [shareWhenOnline, setShareWhenOnline] = useState(initial.shareWhenOnline);
+  const [shareWhenStreaming, setShareWhenStreaming] = useState(initial.shareWhenStreaming);
   const [shareServerScope, setShareServerScope] = useState<
     'all' | 'small' | 'none'
   >(() => {
@@ -51,7 +70,7 @@ export function ActivityPrivacySubtab({
       const stored = localStorage.getItem(STORAGE_KEY_SCOPE);
       if (stored === 'all' || stored === 'small' || stored === 'none') return stored;
     } catch {}
-    return 'all';
+    return initial.shareServerScope || 'all';
   });
 
   const [activityServerSearch, setActivityServerSearch] = useState('');
@@ -60,11 +79,11 @@ export function ActivityPrivacySubtab({
   >('order');
   const [showMoreActivityServers, setShowMoreActivityServers] = useState(false);
 
-  const [allowFriendsJoinGame, setAllowFriendsJoinGame] = useState(true);
+  const [allowFriendsJoinGame, setAllowFriendsJoinGame] = useState(initial.allowFriendsJoinGame);
   const [
     allowVoiceParticipantsJoinGame,
     setAllowVoiceParticipantsJoinGame,
-  ] = useState(true);
+  ] = useState(initial.allowVoiceParticipantsJoinGame);
 
   // Real colonies mapped from props or local storage
   const initialActivityServers: ActivityServerItem[] = useMemo(() => {
@@ -93,8 +112,45 @@ export function ActivityPrivacySubtab({
       const stored = localStorage.getItem(STORAGE_KEY_MAP);
       if (stored) return JSON.parse(stored);
     } catch {}
-    return {};
+    return initial.colonyPrivacyMap || {};
   });
+
+  useEffect(() => {
+    let mounted = true;
+    userSettingsApi.getSettings().then((s) => {
+      if (!mounted || !s?.activityPrivacy) return;
+      const ap = s.activityPrivacy;
+      if (ap.shareMyActivity !== undefined) setShareMyActivity(ap.shareMyActivity);
+      if (ap.shareWhenOnline !== undefined) setShareWhenOnline(ap.shareWhenOnline);
+      if (ap.shareWhenStreaming !== undefined) setShareWhenStreaming(ap.shareWhenStreaming);
+      if (ap.shareServerScope) setShareServerScope(ap.shareServerScope);
+      if (ap.allowFriendsJoinGame !== undefined) setAllowFriendsJoinGame(ap.allowFriendsJoinGame);
+      if (ap.allowVoiceParticipantsJoinGame !== undefined) {
+        setAllowVoiceParticipantsJoinGame(ap.allowVoiceParticipantsJoinGame);
+      }
+      if (ap.colonyPrivacyMap && Object.keys(ap.colonyPrivacyMap).length > 0) {
+        setServerActivityEnabledMap(ap.colonyPrivacyMap);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const persistActivityPrivacy = (partial: Partial<ActivityPrivacySettings>) => {
+    userSettingsApi.updateSettings({
+      activityPrivacy: {
+        shareMyActivity,
+        shareWhenOnline,
+        shareWhenStreaming,
+        shareServerScope,
+        allowFriendsJoinGame,
+        allowVoiceParticipantsJoinGame,
+        colonyPrivacyMap: serverActivityEnabledMap,
+        ...partial,
+      },
+    });
+  };
 
   const handleUpdateServerActivityMap = (
     updater: React.SetStateAction<Record<string, boolean>>
@@ -104,6 +160,7 @@ export function ActivityPrivacySubtab({
       try {
         localStorage.setItem(STORAGE_KEY_MAP, JSON.stringify(next));
       } catch {}
+      persistActivityPrivacy({ colonyPrivacyMap: next });
       return next;
     });
   };
@@ -113,6 +170,7 @@ export function ActivityPrivacySubtab({
     try {
       localStorage.setItem(STORAGE_KEY_SCOPE, scope);
     } catch {}
+    persistActivityPrivacy({ shareServerScope: scope });
   };
 
   const isAnyServerActivityOn = useMemo(() => {
@@ -189,6 +247,7 @@ export function ActivityPrivacySubtab({
               checked={shareMyActivity}
               onCheckedChange={(checked) => {
                 setShareMyActivity(checked);
+                persistActivityPrivacy({ shareMyActivity: checked });
                 toast.success(
                   checked
                     ? t('Aktivitas akan dibagikan')
@@ -213,6 +272,7 @@ export function ActivityPrivacySubtab({
               checked={shareWhenOnline}
               onCheckedChange={(checked) => {
                 setShareWhenOnline(checked);
+                persistActivityPrivacy({ shareWhenOnline: checked });
                 toast.success(
                   checked
                     ? t('Notifikasi online aktif')
@@ -237,6 +297,7 @@ export function ActivityPrivacySubtab({
               checked={shareWhenStreaming}
               onCheckedChange={(checked) => {
                 setShareWhenStreaming(checked);
+                persistActivityPrivacy({ shareWhenStreaming: checked });
                 toast.success(
                   checked
                     ? t('Notifikasi streaming aktif')
@@ -254,7 +315,7 @@ export function ActivityPrivacySubtab({
           </div>
           <div
             onClick={() => onNavigateSection?.('registered_games')}
-            className="flex items-center justify-between p-3.5 rounded-xl border border-border/80 bg-[#1e1f22] hover:bg-[#2b2d31] transition-colors cursor-pointer group"
+            className="flex items-center justify-between p-3.5 rounded-xl border border-border/80 bg-card hover:bg-muted transition-colors cursor-pointer group"
           >
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-lg bg-black/30 flex items-center justify-center text-muted-foreground group-hover:text-foreground">
@@ -332,6 +393,7 @@ export function ActivityPrivacySubtab({
               checked={allowFriendsJoinGame}
               onCheckedChange={(checked) => {
                 setAllowFriendsJoinGame(checked);
+                persistActivityPrivacy({ allowFriendsJoinGame: checked });
                 toast.success(
                   checked
                     ? t('Teman dapat bergabung ke game tanpa request')
@@ -356,6 +418,7 @@ export function ActivityPrivacySubtab({
               checked={allowVoiceParticipantsJoinGame}
               onCheckedChange={(checked) => {
                 setAllowVoiceParticipantsJoinGame(checked);
+                persistActivityPrivacy({ allowVoiceParticipantsJoinGame: checked });
                 toast.success(
                   checked
                     ? t('Peserta voice channel dapat bergabung ke game')

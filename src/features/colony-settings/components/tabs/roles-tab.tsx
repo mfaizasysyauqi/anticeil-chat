@@ -3,25 +3,20 @@ import { COLONY_LIMITS } from '@/core/types';
 import {
   Plus,
   ArrowLeft,
-  Search,
-  Lock,
-  Gem,
-  MoreVertical,
-  Check,
   Trash2,
   Users,
-  Shield,
-  Eye,
-  Camera,
-  MessageSquare,
-  Volume2,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
+import {
+  SettingsPageHeader,
+  SettingsButton,
+  SettingsCard,
+  SettingsListCard,
+  SettingsListRow,
+  SettingsBadge,
+} from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { colonyApi } from '@/chat/chat-api';
-import { CommunityAvatar } from '@/chat/chat-avatar';
 import type {
   Colony,
   CommunityCustomRole,
@@ -40,6 +35,7 @@ interface RolesTabProps {
   setServerRoles: React.Dispatch<React.SetStateAction<CommunityCustomRole[]>>;
   members: ColonyMember[];
   onUpdateMembers?: (updater: (prev: ColonyMember[]) => ColonyMember[]) => void;
+  onNavigateSection?: (section: string) => void;
   t: (key: string) => string;
 }
 
@@ -49,6 +45,7 @@ export function RolesTab({
   setServerRoles,
   members,
   onUpdateMembers,
+  onNavigateSection,
   t,
 }: RolesTabProps) {
   // If activeRoleId is null, show main "Organize your members" screen
@@ -251,55 +248,56 @@ export function RolesTab({
   ];
 
   // ==========================================
-  // VIEW 1: MAIN OVERVIEW (Discord 1:1 Parity)
+  // VIEW 1: MAIN OVERVIEW
   // ==========================================
   if (!activeRole) {
     return (
       <div className="w-full space-y-6">
-        <div>
-          <h2 className="text-xl font-bold text-foreground">{t('Roles')}</h2>
-        </div>
+        <SettingsPageHeader title={t('Roles')} />
 
         {/* Center Hero Illustration Card */}
-        <div className="py-10 px-4 rounded-2xl bg-[#1e1f22]/60 border border-border/80 flex flex-col items-center justify-center text-center space-y-4 shadow-sm">
+        <SettingsCard
+          padding="lg"
+          className="py-10 flex flex-col items-center justify-center text-center space-y-4"
+        >
           {/* Mockup Member Cards with Roles */}
           <div className="flex -space-x-4 mb-2">
-            <div className="w-36 p-3 rounded-2xl bg-[#2b2d31] border border-border shadow-xl transform -rotate-6 space-y-2">
+            <SettingsCard padding="sm" className="w-36 transform -rotate-6 space-y-2 bg-background">
               <div className="flex items-center gap-2">
-                <div className="size-7 rounded-full bg-blue-500/20 text-blue-300 flex items-center justify-center text-xs font-bold">
+                <div className="size-7 rounded-full border border-primary/60 text-primary flex items-center justify-center text-xs font-bold">
                   🧑
                 </div>
                 <span className="text-[11px] font-bold text-foreground">Moatmon</span>
               </div>
               <div className="flex flex-wrap gap-1">
-                <span className="text-[8px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400">
+                <SettingsBadge tone="success" className="text-[8px] px-1.5 py-0">
                   LFG
-                </span>
-                <span className="text-[8px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400">
+                </SettingsBadge>
+                <SettingsBadge tone="warning" className="text-[8px] px-1.5 py-0">
                   Moderator
-                </span>
-                <span className="text-[8px] font-bold px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400">
+                </SettingsBadge>
+                <SettingsBadge tone="primary" className="text-[8px] px-1.5 py-0">
                   VIP
-                </span>
+                </SettingsBadge>
               </div>
-            </div>
+            </SettingsCard>
 
-            <div className="w-36 p-3 rounded-2xl bg-[#2b2d31] border border-border shadow-2xl transform rotate-3 space-y-2 z-10">
+            <SettingsCard padding="sm" className="w-36 transform rotate-3 space-y-2 z-10 bg-background">
               <div className="flex items-center gap-2">
-                <div className="size-7 rounded-full bg-purple-500/20 text-purple-300 flex items-center justify-center text-xs font-bold">
+                <div className="size-7 rounded-full border border-border text-foreground flex items-center justify-center text-xs font-bold">
                   👩
                 </div>
                 <span className="text-[11px] font-bold text-foreground">Val</span>
               </div>
               <div className="flex flex-wrap gap-1">
-                <span className="text-[8px] font-bold px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-400">
+                <SettingsBadge tone="destructive" className="text-[8px] px-1.5 py-0">
                   Diamond
-                </span>
-                <span className="text-[8px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400">
+                </SettingsBadge>
+                <SettingsBadge tone="primary" className="text-[8px] px-1.5 py-0">
                   OG
-                </span>
+                </SettingsBadge>
               </div>
-            </div>
+            </SettingsCard>
           </div>
 
           <h3 className="text-base font-extrabold text-foreground">
@@ -309,27 +307,30 @@ export function RolesTab({
             {t('Use roles to group your colony members and assign permissions.')}
           </p>
 
-          <Button
-            variant="teal"
+          <SettingsButton
+            variant="primary"
+            size="default"
             onClick={handleCreateNewRole}
-            className="text-xs font-semibold px-5 h-9 rounded-lg cursor-pointer shadow-md"
+            className="px-5"
           >
             {t('Create Role')}
-          </Button>
-        </div>
+          </SettingsButton>
+        </SettingsCard>
 
         {/* Default Permissions Card */}
-        <div
+        <SettingsCard
+          interactive
+          padding="md"
           onClick={() => {
             setActiveRoleId('everyone');
             setRoleName('@everyone');
             setRoleColor('#94a3b8');
             setRoleEditorTab('permissions');
           }}
-          className="flex items-center justify-between p-4 rounded-xl border border-border/80 bg-[#1e1f22] hover:bg-[#2b2d31]/80 transition-colors cursor-pointer group shadow-sm"
+          className="flex items-center justify-between group"
         >
           <div className="flex items-center gap-3.5">
-            <div className="size-9 rounded-xl bg-[#2b2d31] flex items-center justify-center text-muted-foreground group-hover:text-foreground">
+            <div className="size-9 rounded-xl border border-border bg-transparent flex items-center justify-center text-muted-foreground group-hover:text-foreground transition-colors">
               <Users className="w-4 h-4" />
             </div>
             <div>
@@ -344,24 +345,25 @@ export function RolesTab({
           <span className="text-muted-foreground text-sm font-bold group-hover:text-foreground">
             &gt;
           </span>
-        </div>
+        </SettingsCard>
 
         {/* Custom Roles List */}
         {serverRoles.length > 0 && (
           <div className="space-y-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
               {t('Peran Khusus')} ({serverRoles.length})
             </span>
-            <div className="rounded-xl border border-border/80 bg-[#1e1f22] divide-y divide-border/60 overflow-hidden">
+            <SettingsListCard>
               {serverRoles.map((role) => (
-                <div
+                <SettingsListRow
                   key={role.id}
+                  interactive
                   onClick={() => handleSelectRole(role)}
-                  className="flex items-center justify-between p-3.5 hover:bg-[#2b2d31]/80 transition-colors cursor-pointer group"
+                  className="p-3.5 group"
                 >
                   <div className="flex items-center gap-3">
                     <span
-                      className="size-3.5 rounded-full shrink-0 shadow-sm"
+                      className="size-3.5 rounded-full shrink-0 border border-border/40"
                       style={{ backgroundColor: role.color || '#94a3b8' }}
                     />
                     <span className="text-xs font-bold text-foreground">
@@ -375,9 +377,9 @@ export function RolesTab({
                     </span>
                     <span className="text-xs font-bold">&gt;</span>
                   </div>
-                </div>
+                </SettingsListRow>
               ))}
-            </div>
+            </SettingsListCard>
           </div>
         )}
       </div>
@@ -385,7 +387,7 @@ export function RolesTab({
   }
 
   // ==========================================
-  // VIEW 2: ROLE EDITOR (Discord 1:1 Parity)
+  // VIEW 2: ROLE EDITOR
   // ==========================================
   return (
     <div className="w-full flex flex-col md:flex-row gap-6 items-start">
@@ -401,14 +403,14 @@ export function RolesTab({
             <span>{t('Back')}</span>
           </button>
 
-          <button
-            type="button"
+          <SettingsButton
+            variant="outline"
+            size="icon-sm"
             onClick={handleCreateNewRole}
-            className="p-1 rounded bg-[#2b2d31] hover:bg-[#35373c] text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             title={t('Buat Peran')}
           >
             <Plus className="w-3.5 h-3.5" />
-          </button>
+          </SettingsButton>
         </div>
 
         {/* Roles list */}
@@ -421,10 +423,10 @@ export function RolesTab({
                 type="button"
                 onClick={() => handleSelectRole(r)}
                 className={cn(
-                  'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors text-left cursor-pointer',
+                  'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors text-left cursor-pointer',
                   isSelected
-                    ? 'bg-[#2b2d31] text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-[#2b2d31]/50',
+                    ? 'border-primary text-primary font-bold bg-transparent'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border/60',
                 )}
               >
                 <span
@@ -436,113 +438,79 @@ export function RolesTab({
             );
           })}
 
-          {/* @everyone row */}
-          <button
-            type="button"
-            onClick={() => {
-              setActiveRoleId('everyone');
-              setRoleName('@everyone');
-              setRoleColor('#94a3b8');
-              setRoleEditorTab('permissions');
-            }}
-            className={cn(
-              'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors text-left cursor-pointer mt-2 pt-2 border-t border-border/50',
-              activeRole?.id === 'everyone'
-                ? 'bg-[#2b2d31] text-foreground'
-                : 'text-muted-foreground hover:text-foreground hover:bg-[#2b2d31]/50',
-            )}
-          >
-            <span className="size-2.5 rounded-full bg-muted-foreground/60 shrink-0" />
-            <span className="truncate">@everyone</span>
-          </button>
+          <div className="pt-2 mt-2 border-t border-border/60">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveRoleId('everyone');
+                setRoleName('@everyone');
+                setRoleColor('#94a3b8');
+                setRoleEditorTab('permissions');
+              }}
+              className={cn(
+                'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors text-left cursor-pointer',
+                activeRole?.id === 'everyone'
+                  ? 'border-primary text-primary font-bold bg-transparent'
+                  : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border/60',
+              )}
+            >
+              <span className="size-2.5 rounded-full bg-muted-foreground/60 shrink-0" />
+              <span className="truncate">@everyone</span>
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Main Right Editor Pane */}
       <div className="flex-1 min-w-0 space-y-6">
-        {/* Editor Top Header */}
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-foreground truncate">
             {t('Edit Role')} — {activeRole.name}
           </h2>
 
           {activeRole.id !== 'everyone' && (
-            <button
-              type="button"
+            <SettingsButton
+              variant="ghost"
+              size="icon-sm"
               onClick={() => handleDeleteRole(activeRole.id)}
-              className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+              className="hover:text-destructive hover:border-destructive/40"
               title={t('Hapus Peran')}
             >
               <Trash2 className="w-4 h-4" />
-            </button>
+            </SettingsButton>
           )}
         </div>
 
         {/* 4 Tabs Bar */}
         <div className="flex items-center gap-6 border-b border-border/60 text-xs font-semibold">
-          <button
-            type="button"
-            onClick={() => setRoleEditorTab('display')}
-            className={cn(
-              'pb-2.5 transition-colors cursor-pointer relative',
-              roleEditorTab === 'display'
-                ? 'text-foreground'
-                : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            <span>{t('Display')}</span>
-            {roleEditorTab === 'display' && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-teal-500" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setRoleEditorTab('permissions')}
-            className={cn(
-              'pb-2.5 transition-colors cursor-pointer relative',
-              roleEditorTab === 'permissions'
-                ? 'text-foreground'
-                : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            <span>{t('Permissions')}</span>
-            {roleEditorTab === 'permissions' && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-teal-500" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setRoleEditorTab('links')}
-            className={cn(
-              'pb-2.5 transition-colors cursor-pointer relative',
-              roleEditorTab === 'links'
-                ? 'text-foreground'
-                : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            <span>{t('Links')}</span>
-            {roleEditorTab === 'links' && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-teal-500" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setRoleEditorTab('members')}
-            className={cn(
-              'pb-2.5 transition-colors cursor-pointer relative',
-              roleEditorTab === 'members'
-                ? 'text-foreground'
-                : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            <span>{t('Manage Members')} ({roleMembers.length})</span>
-            {roleEditorTab === 'members' && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-teal-500" />
-            )}
-          </button>
+          {(
+            [
+              { id: 'display', label: t('Display') },
+              { id: 'permissions', label: t('Permissions') },
+              { id: 'links', label: t('Links') },
+              { id: 'members', label: `${t('Manage Members')} (${roleMembers.length})` },
+            ] as const
+          ).map((tab) => {
+            const isTabActive = roleEditorTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setRoleEditorTab(tab.id)}
+                className={cn(
+                  'pb-2.5 transition-colors cursor-pointer relative',
+                  isTabActive
+                    ? 'text-primary font-bold'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                <span>{tab.label}</span>
+                {isTabActive && (
+                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {/* TAB 1: DISPLAY */}
@@ -561,6 +529,9 @@ export function RolesTab({
             mentionable={mentionable}
             setMentionable={setMentionable}
             activeRole={activeRole}
+            onUnlockWithBoosting={
+              onNavigateSection ? () => onNavigateSection('boost') : undefined
+            }
             t={t}
           />
         )}
@@ -604,22 +575,22 @@ export function RolesTab({
         )}
 
         {/* Footer Actions */}
-        <div className="pt-4 border-t border-border/50 flex items-center gap-3">
-          <Button
-            variant="teal"
+        <div className="pt-4 border-t border-border/60 flex items-center gap-3">
+          <SettingsButton
+            variant="primary"
+            size="default"
             disabled={isSaving}
             onClick={handleSaveRole}
-            className="text-xs px-5 h-9 rounded-lg font-semibold cursor-pointer"
           >
             {isSaving ? t('Menyimpan...') : t('Simpan Perubahan')}
-          </Button>
-          <Button
+          </SettingsButton>
+          <SettingsButton
             variant="outline"
+            size="default"
             onClick={() => setActiveRoleId(null)}
-            className="text-xs h-9 px-4 rounded-lg cursor-pointer"
           >
             {t('Batal')}
-          </Button>
+          </SettingsButton>
         </div>
       </div>
     </div>

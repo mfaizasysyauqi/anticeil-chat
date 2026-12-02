@@ -287,6 +287,10 @@ export function useUrlSync({
       const currentPath = window.location.pathname;
       const url = new URL(window.location.href);
 
+      if (currentPath.toLowerCase().startsWith('/invite') || url.searchParams.has('invite')) {
+        return;
+      }
+
       if (selectedActivityAppId) {
         url.searchParams.set('activity', selectedActivityAppId);
       } else {

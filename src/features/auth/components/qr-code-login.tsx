@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/core/i18n';
 import { getSocket } from '@/providers/socket-provider';
+import { api } from '@/lib/api';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { toast } from 'sonner';
 
@@ -29,15 +30,24 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [timeLeft, setTimeLeft] = useState<number>(120);
   const [status, setStatus] = useState<'waiting' | 'scanned' | 'authorizing' | 'success' | 'expired'>('waiting');
-  const [isSimulating, setIsSimulating] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   const timerRef = useRef<any>(null);
 
-  // Generate new session ticket
-  const generateNewTicket = useCallback(() => {
-    const newId =
-      typeof crypto !== 'undefined' && crypto.randomUUID
-        ? crypto.randomUUID()
-        : 'atc_qr_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
+  // Generate new backend-persisted QR login ticket
+  const generateNewTicket = useCallback(async () => {
+    setIsGenerating(true);
+    let newId = '';
+    try {
+      const res = await api.request<{ ticketId: string }>('POST', '/v1/authn/qr/ticket', {});
+      newId = res?.ticketId || '';
+    } catch {}
+    if (!newId) {
+      newId =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : 'atc_qr_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
+    }
+    setIsGenerating(false);
 
     setTicketId(newId);
     setTimeLeft(120);
@@ -72,7 +82,7 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
 
   // Initial generation
   useEffect(() => {
-    generateNewTicket();
+    void generateNewTicket();
   }, [generateNewTicket]);
 
   // Countdown timer
@@ -95,23 +105,42 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
     };
   }, [ticketId, status]);
 
-  // Real-time listener: BroadcastChannel, localStorage, and Socket.IO
+  // Real-time listener: Backend polling, BroadcastChannel, and Socket.IO
   useEffect(() => {
-    if (!ticketId || status === 'success') return;
+    if (!ticketId || status === 'success' || status === 'expired') return;
 
+    let completed = false;
     const handleSuccessfulAuth = (user: any, token: string) => {
+      if (completed) return;
+      completed = true;
       setStatus('success');
       toast.success(
         t('Login berhasil via QR Code! Selamat datang kembali, {{name}} 🎉', {
-          name: user.name || user.email || 'Pengguna Anticeil',
+          name: user?.name || user?.firstName || user?.email || 'Pengguna Anticeil',
         })
       );
       setTimeout(() => {
         onLoginSuccess(user, token);
-      }, 600);
+      }, 450);
     };
 
-    // 1. BroadcastChannel (between tabs or windows on same machine)
+    const pollInterval = window.setInterval(async () => {
+      if (completed) return;
+      try {
+        const res = await api.request<{
+          status: string;
+          token?: string;
+          user?: any;
+        }>('GET', `/v1/authn/qr/ticket/${encodeURIComponent(ticketId)}`);
+        if (res?.status === 'authorized' && res.token && res.user) {
+          handleSuccessfulAuth(res.user, res.token);
+        } else if (res?.status === 'expired') {
+          setStatus('expired');
+        }
+      } catch {}
+    }, 2500);
+
+    // BroadcastChannel (between tabs or windows on same device)
     let channel: BroadcastChannel | null = null;
     try {
       channel = new BroadcastChannel('anticeil_qr_auth');
@@ -123,20 +152,7 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
       };
     } catch {}
 
-    // 2. Storage event
-    const handleStorage = (e: StorageEvent) => {
-      if (e.key === `anticeil_qr_auth_${ticketId}` && e.newValue) {
-        try {
-          const data = JSON.parse(e.newValue);
-          if (data?.token) {
-            handleSuccessfulAuth(data.user, data.token);
-          }
-        } catch {}
-      }
-    };
-    window.addEventListener('storage', handleStorage);
-
-    // 3. Socket.IO event
+    // Socket.IO push
     const socket = getSocket();
     const handleSocketAuth = (data: any) => {
       if ((data?.ticketId === ticketId || data?.ticket === ticketId) && data?.token) {
@@ -150,8 +166,8 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
     }
 
     return () => {
+      window.clearInterval(pollInterval);
       if (channel) channel.close();
-      window.removeEventListener('storage', handleStorage);
       if (socket) {
         socket.off(`qr:authorized:${ticketId}`, handleSocketAuth);
         socket.off('qr:login_authorized', handleSocketAuth);
@@ -159,50 +175,11 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
     };
   }, [ticketId, status, onLoginSuccess, t]);
 
-  // Demo Mobile Scan Simulator
-  const handleSimulateMobileScan = () => {
-    if (status === 'expired' || isSimulating) return;
-
-    setIsSimulating(true);
-    setStatus('scanned');
-
-    setTimeout(() => {
-      setStatus('authorizing');
-
-      setTimeout(() => {
-        const storedUser = localStorage.getItem('anticeil_current_user');
-        let authUser: any = null;
-        if (storedUser) {
-          try {
-            authUser = JSON.parse(storedUser);
-          } catch {}
-        }
-        if (!authUser) {
-          setIsSimulating(false);
-          setStatus('waiting');
-          toast.error(t('Silakan pindai QR menggunakan akun Anticeil yang sudah login di perangkat seluler.'));
-          return;
-        }
-
-        const token = `qr_jwt_${authUser.id}_${Date.now()}`;
-
-        // Broadcast to trigger handshake
-        try {
-          const channel = new BroadcastChannel('anticeil_qr_auth');
-          channel.postMessage({ ticketId, token, user: authUser });
-          channel.close();
-        } catch {}
-
-        localStorage.setItem(`anticeil_qr_auth_${ticketId}`, JSON.stringify({ token, user: authUser }));
-
-        setStatus('success');
-        setIsSimulating(false);
-        toast.success(t('Login berhasil via QR Code!'));
-        setTimeout(() => {
-          onLoginSuccess(authUser, token);
-        }, 500);
-      }, 1000);
-    }, 900);
+  const handleCopyAuthLink = () => {
+    if (!ticketId) return;
+    const authUrl = `${window.location.origin}/ai?qr_ticket=${encodeURIComponent(ticketId)}`;
+    navigator.clipboard.writeText(authUrl);
+    toast.success(t('Tautan otorisasi QR disalin! Buka di perangkat/tab yang sudah login.'));
   };
 
   const minutes = Math.floor(timeLeft / 60);
@@ -348,18 +325,18 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
         </div>
       </div>
 
-      {/* Simulator Button for Instant Local Testing & Feedback */}
+      {/* Copy pairing link for authorizing on an already logged-in device/tab */}
       <div className="w-full pt-1 flex flex-col items-center gap-2">
         <Button
           type="button"
           size="sm"
           variant="outline"
-          disabled={status === 'expired' || status === 'success' || isSimulating}
-          onClick={handleSimulateMobileScan}
+          disabled={!ticketId || status === 'expired' || status === 'success' || isGenerating}
+          onClick={handleCopyAuthLink}
           className="w-full h-8 text-[11px] font-semibold border-primary/30 hover:border-primary hover:bg-primary/10 text-primary transition-all cursor-pointer flex items-center justify-center gap-1.5"
         >
-          <Sparkles className="size-3.5 text-amber-400" />
-          <span>{isSimulating ? t('Memproses Otorisasi Mobile...') : t('Simulasikan Otorisasi Mobile (Demo)')}</span>
+          <ExternalLink className="size-3.5" />
+          <span>{t('Salin Tautan Otorisasi Perangkat')}</span>
         </Button>
 
         {onSwitchToSso && (

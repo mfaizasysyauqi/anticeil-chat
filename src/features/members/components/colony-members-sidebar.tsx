@@ -7,6 +7,8 @@ import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { cn } from '@/lib/utils';
 import { RoleBadge } from './role-badge';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { NameplateRenderer } from '@/features/profile/components/nameplate-renderer';
+import { resolveCosmeticMediaUrl } from '@/features/profile/data/profile-constants';
 
 export interface ColonyMembersSidebarProps {
   colonyId?: string;
@@ -131,20 +133,38 @@ export function ColonyMembersSidebar({
                   <span>{matchedMembers.length}</span>
                 </div>
                 <div className="space-y-0.5">
-                  {matchedMembers.map((member) => (
+                  {matchedMembers.map((member) => {
+                    const anyMember = member as any;
+                    const memberNameplate = anyMember.nameplate;
+                    const memberCustomUrls = anyMember.customCosmeticUrls;
+                    const hasNameplate = Boolean(memberNameplate && memberNameplate !== 'none');
+                    return (
                     <button
                       key={member.id}
                       onClick={() => onStartDM(member)}
-                      className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-md text-left transition-colors hover:bg-sidebar-accent group cursor-pointer"
+                      className="w-full relative overflow-hidden flex items-center gap-2.5 px-2 py-1.5 rounded-md text-left transition-colors hover:bg-sidebar-accent group cursor-pointer"
                     >
+                      {hasNameplate && (
+                        <NameplateRenderer
+                          nameplateId={memberNameplate}
+                          imageUrl={resolveCosmeticMediaUrl('nameplate', memberNameplate, memberCustomUrls)}
+                        />
+                      )}
                       <CommunityAvatar
                         name={member.name}
                         imageUrl={member.avatar}
+                        avatarDecoration={anyMember.avatarDecoration}
+                        avatarDecorationUrl={resolveCosmeticMediaUrl(
+                          'avatarDecoration',
+                          anyMember.avatarDecoration,
+                          memberCustomUrls,
+                        )}
                         size={28}
                         status={member.status}
                         showStatus
+                        className="z-10"
                       />
-                      <div className="flex flex-col min-w-0 flex-1">
+                      <div className="flex flex-col min-w-0 flex-1 relative z-10">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <DisplayNameText
                             name={member.name}
@@ -166,6 +186,11 @@ export function ColonyMembersSidebar({
                           {member.isBooster && (
                             <span title={t('Colony Booster 💎')} className="text-pink-500 shrink-0 text-xs">
                               💎
+                            </span>
+                          )}
+                          {member.subscriptionPlan === 'royal_enterprise' && (
+                            <span title={t('Royal Enterprise 👑')} className="text-amber-300 shrink-0 text-xs">
+                              👑
                             </span>
                           )}
                           {member.subscriptionPlan === 'nectar_boost' && (
@@ -191,7 +216,8 @@ export function ColonyMembersSidebar({
                         )}
                       </div>
                     </button>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             );

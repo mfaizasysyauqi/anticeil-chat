@@ -5,8 +5,15 @@ import { cn } from '@/lib/utils';
 import { SplitPaneDialog } from '@/components/ui/split-pane-dialog';
 import { AvatarDecorationRenderer } from './avatar-decoration-renderer';
 import { DisplayNameText } from './display-name-text';
+import { ProfileEffectOverlay } from './profile-cosmetic-overlay';
 import { shopApi, type ShopItem } from '@/features/shop/api/shop-api';
-import { EFFECT_OPTIONS, FRAME_OPTIONS } from '../data/profile-constants';
+import { hasNectarThemeAccess } from '@/features/billing/lib/plan-entitlements';
+import {
+  EFFECT_OPTIONS,
+  FRAME_OPTIONS,
+  PROFILE_EFFECT_BG_MAP,
+  getProfileFrameClassName,
+} from '../data/profile-constants';
 
 export interface ChangeProfileCosmeticDialogProps {
   mode: 'effect' | 'frame';
@@ -29,20 +36,6 @@ export interface ChangeProfileCosmeticDialogProps {
   profileFrame?: string;
   onOpenShop?: (category?: string) => void;
 }
-
-const EFFECT_VISUALS: Record<string, string> = {
-  teal_sparkles: 'bg-gradient-to-br from-cyan-500/30 via-teal-600/20 to-indigo-900/40',
-  fireflies: 'bg-gradient-to-br from-amber-500/30 via-yellow-600/20 to-orange-950/40',
-  aurora_glow: 'bg-gradient-to-br from-purple-500/30 via-pink-500/20 to-emerald-900/40',
-};
-
-const FRAME_VISUALS: Record<string, string> = {
-  teal_ring: 'border-cyan-400/70',
-  gold_bee: 'border-amber-400/70',
-  cyber_matrix: 'border-emerald-400/70',
-  sakura_blossom: 'border-pink-400/70',
-  dark_void: 'border-zinc-500/70',
-};
 
 export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogProps> = ({
   mode,
@@ -135,12 +128,32 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
     onClose();
   };
 
+  const hasNectarAccess = hasNectarThemeAccess();
+  const isSelectedOwned =
+    selectedId === 'none' ||
+    ownedItems.some((o) => o.id === selectedId) ||
+    (hasNectarAccess && nectarItems.some((n) => n.id === selectedId));
+
+  const selectedItemData =
+    ownedItems.find((o) => o.id === selectedId) ||
+    shopItems.find((s) => s.id === selectedId);
+  const selectedMediaUrl = selectedItemData?.gifUrl || selectedItemData?.previewIcon || null;
+
+  const handleApply = () => {
+    if (!isSelectedOwned && selectedId !== 'none') {
+      handleShopRedirect();
+      return;
+    }
+    onApply(selectedId);
+    onClose();
+  };
+
   const renderTile = (item: ShopItem, badgeType?: 'nectar' | 'lock') => {
     const isSelected = selectedId === item.id;
     const bgVisual = isEffect
-      ? EFFECT_VISUALS[item.id] || 'bg-gradient-to-br from-primary/20 to-card'
+      ? PROFILE_EFFECT_BG_MAP[item.id] || 'bg-gradient-to-br from-primary/20 to-card'
       : 'bg-muted/30';
-    const frameBorder = !isEffect ? FRAME_VISUALS[item.id] || 'border-border' : 'border-border/70';
+    const frameBorder = !isEffect ? getProfileFrameClassName(item.id, 'border') || 'border-border' : 'border-border/70';
 
     return (
       <button
@@ -189,19 +202,15 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
       onClose={onClose}
       title={isEffect ? t('Change Profile Effect') : t('Change Profile Frame')}
       cancelLabel={t('Batal')}
-      applyLabel={t('Apply')}
-      onApply={() => {
-        onApply(selectedId);
-        onClose();
-      }}
+      applyLabel={isSelectedOwned ? t('Apply') : t('Lihat di Shop')}
+      onApply={handleApply}
       preview={
         (() => {
           const activeEffect = isEffect ? selectedId : profileEffect;
           const activeFrame = isEffect ? profileFrame : selectedId;
-          const effectBg = activeEffect && activeEffect !== 'none' ? EFFECT_VISUALS[activeEffect] : '';
           const frameCls =
             activeFrame && activeFrame !== 'none'
-              ? cn('border-2', FRAME_VISUALS[activeFrame] || 'border-primary')
+              ? getProfileFrameClassName(activeFrame, 'border')
               : 'border border-border';
 
           return (
@@ -212,8 +221,18 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
                   frameCls,
                 )}
               >
-                {effectBg && (
-                  <div className={cn('absolute inset-0 pointer-events-none opacity-60 z-10', effectBg)} />
+                {activeEffect && activeEffect !== 'none' && (
+                  <ProfileEffectOverlay
+                    effectId={activeEffect}
+                    imageUrl={isEffect ? selectedMediaUrl : null}
+                  />
+                )}
+                {!isEffect && selectedMediaUrl && (
+                  <img
+                    src={selectedMediaUrl}
+                    alt={selectedItemData?.name || 'Frame'}
+                    className="absolute inset-0 size-full object-cover pointer-events-none z-20"
+                  />
                 )}
                 {/* Banner */}
                 <div

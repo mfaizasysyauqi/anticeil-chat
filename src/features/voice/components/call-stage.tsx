@@ -9,8 +9,12 @@ import {
   Languages,
   Minus,
   X,
+  ShieldCheck,
+  ShieldOff,
+  Copy,
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { ColonyChannel, Colony } from '@/chat/chat-types';
 import { cn } from '@/lib/utils';
@@ -30,6 +34,7 @@ import { AtlasInterviewStage } from './activities/atlas-interview-stage';
 import { AtlasLiveDubStage } from './activities/atlas-live-dub-stage';
 import { MagneticFloatingCollapseButton } from '@/components/ui/magnetic-floating-collapse-button';
 import { ActivityAppBar, YouTubeBadgeIcon } from '@/features/apps/components/activity-app-bar';
+import { useTranslation } from '@/core/i18n/i18n-context';
 import { gamesAppsApi } from '@/features/user-settings/api/games-apps-api';
 
 export { YouTubeBadgeIcon };
@@ -79,6 +84,7 @@ export function CallStage({
   onNavigateToBilling,
   onOpenMobileChannels,
 }: CommunityCallStageProps) {
+  const { t } = useTranslation();
   // Invite Modal state
   const [isInviteVoiceOpen, setIsInviteVoiceOpen] = useState(false);
   const [copiedVoiceCallLink, setCopiedVoiceCallLink] = useState(false);
@@ -109,6 +115,8 @@ export function CallStage({
     participants,
     currentUserName,
     totalInCall,
+    isVoiceE2eeActive,
+    voiceVerificationCode,
     activeAppId,
     currentActiveApp,
     isAnyoneScreenSharing,
@@ -283,6 +291,71 @@ export function CallStage({
             <span className="text-sm font-bold text-foreground truncate max-w-[140px] sm:max-w-[200px]">
               {channel.name}
             </span>
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  className={cn(
+                    'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border transition-colors cursor-pointer shrink-0',
+                    isVoiceE2eeActive
+                      ? 'border-emerald-500/40 text-emerald-500 bg-transparent hover:border-emerald-500/70'
+                      : 'border-border text-muted-foreground bg-transparent hover:border-foreground/40',
+                  )}
+                  title={
+                    isVoiceE2eeActive
+                      ? t('Voice & Video End-to-End Encrypted (DAVE Protocol)')
+                      : t('Voice E2EE Dinonaktifkan')
+                  }
+                >
+                  {isVoiceE2eeActive ? (
+                    <ShieldCheck className="w-3 h-3 shrink-0" />
+                  ) : (
+                    <ShieldOff className="w-3 h-3 shrink-0" />
+                  )}
+                  <span className="hidden sm:inline">E2EE</span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-72 p-3.5 space-y-2.5 text-xs">
+                <div className="flex items-center gap-2 font-bold text-foreground">
+                  {isVoiceE2eeActive ? (
+                    <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+                  ) : (
+                    <ShieldOff className="w-4 h-4 text-muted-foreground shrink-0" />
+                  )}
+                  <span>
+                    {isVoiceE2eeActive
+                      ? t('Voice & Video E2EE Aktif (DAVE)')
+                      : t('Voice E2EE Nonaktif')}
+                  </span>
+                </div>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  {isVoiceE2eeActive
+                    ? t('Audio, video, dan screen share terenkripsi ujung-ke-ujung. Pesan teks tetap tidak memakai E2EE agar sistem moderasi dan bot tetap berjalan.')
+                    : t('Aktifkan Voice End-to-end Encryption di Data & Privasi untuk mengenkripsi panggilan suara & video.')}
+                </p>
+                {isVoiceE2eeActive && voiceVerificationCode && (
+                  <div className="p-2.5 rounded-lg border border-border bg-muted/30 space-y-1.5">
+                    <div className="flex items-center justify-between text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                      <span>Kode Verifikasi Panggilan</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(voiceVerificationCode);
+                          toast.success('Kode verifikasi suara disalin!');
+                        }}
+                        className="inline-flex items-center gap-1 text-primary hover:underline cursor-pointer"
+                      >
+                        <Copy className="w-2.5 h-2.5" />
+                        Salin
+                      </button>
+                    </div>
+                    <div className="font-mono text-[11px] font-bold text-foreground tracking-wider break-words">
+                      {voiceVerificationCode}
+                    </div>
+                  </div>
+                )}
+              </PopoverContent>
+            </Popover>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
@@ -327,21 +400,21 @@ export function CallStage({
                       } else if (onToggleActivity) {
                         onToggleActivity();
                       } else {
-                        toast.info('Obrolan teks suara');
+                        toast.info(t('Obrolan teks suara'));
                       }
                     }}
                     className={cn(
                       'p-1.5 rounded-lg transition-colors cursor-pointer',
                       isChatOpen
                         ? 'bg-white/20 text-white'
-                        : 'text-[#949ba4] hover:text-white hover:bg-white/10',
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/60',
                     )}
                   >
                     <MessageSquare className="w-4 h-4" />
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" className="text-xs font-semibold">
-                  {isChatOpen ? 'Sembunyikan Obrolan' : 'Buka Obrolan Suara'}
+                  {isChatOpen ? t('Sembunyikan Obrolan') : t('Buka Obrolan Suara')}
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -497,8 +570,8 @@ export function CallStage({
           }
           tooltipText={
             floatingAiApp === 'atlas-interview'
-              ? 'Atlas Interview (Klik untuk buka/minimize, drag ke tepi layar)'
-              : 'Atlas Live Dub (Klik untuk buka/minimize, drag ke tepi layar)'
+              ? t('Atlas Interview (Klik untuk buka/minimize, drag ke tepi layar)')
+              : t('Atlas Live Dub (Klik untuk buka/minimize, drag ke tepi layar)')
           }
           className={cn(
             floatingAiApp === 'atlas-interview'
@@ -508,15 +581,20 @@ export function CallStage({
         />
       )}
 
-      {/* Floating AI Pop-up Window (Non-blocking overlay) */}
-      {channel.type === 'voice' && !isTheaterMode && floatingAiApp !== null && isFloatingPopupOpen && (
-        <div className="fixed md:absolute bottom-32 right-4 z-40 w-[440px] max-w-[calc(100vw-2rem)] h-[min(560px,calc(100vh-12rem))] rounded-2xl border border-border bg-background shadow-2xl overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-3 duration-150">
+      {/* Floating AI Pop-up Window (Kept mounted while minimized so recordings & socket sync persist) */}
+      {channel.type === 'voice' && !isTheaterMode && floatingAiApp !== null && (
+        <div
+          className={cn(
+            'fixed md:absolute bottom-32 right-4 z-40 w-[440px] max-w-[calc(100vw-2rem)] h-[min(560px,calc(100vh-12rem))] rounded-2xl border border-border bg-background shadow-2xl overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-3 duration-150',
+            !isFloatingPopupOpen && 'hidden',
+          )}
+        >
           <div className="absolute top-2.5 right-2.5 z-50 flex items-center gap-1">
             <button
               type="button"
               onClick={() => setIsFloatingPopupOpen(false)}
               className="w-7 h-7 rounded-lg bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer transition-colors"
-              title="Minimize ke Floating Button"
+              title={t('Minimize ke Floating Button')}
             >
               <Minus className="w-4 h-4" />
             </button>
@@ -527,14 +605,30 @@ export function CallStage({
                 setIsFloatingPopupOpen(false);
               }}
               className="w-7 h-7 rounded-lg bg-muted/80 hover:bg-destructive/20 text-muted-foreground hover:text-destructive flex items-center justify-center cursor-pointer transition-colors"
-              title="Tutup Aplikasi"
+              title={t('Tutup Aplikasi')}
             >
               <X className="w-4 h-4" />
             </button>
           </div>
           <div className="flex-1 min-h-0 w-full overflow-hidden">
-            {floatingAiApp === 'atlas-interview' && <AtlasInterviewStage />}
-            {floatingAiApp === 'atlas-live-dub' && <AtlasLiveDubStage />}
+            {floatingAiApp === 'atlas-interview' && (
+              <AtlasInterviewStage
+                channel={channel}
+                socket={socket}
+                currentUser={currentUser}
+                currentUserName={currentUserName}
+                participants={participants}
+              />
+            )}
+            {floatingAiApp === 'atlas-live-dub' && (
+              <AtlasLiveDubStage
+                channel={channel}
+                socket={socket}
+                currentUser={currentUser}
+                currentUserName={currentUserName}
+                participants={participants}
+              />
+            )}
           </div>
         </div>
       )}
