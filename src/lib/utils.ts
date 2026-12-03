@@ -5,6 +5,11 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+export function formatUsername(username?: string | null): string {
+  const clean = String(username || '').trim().replace(/^@+/, '');
+  return clean ? `@${clean}` : '';
+}
+
 export const GAP_SIZE_FOR_STEP_SETTINGS = 'gap-3';
 export const DASHBOARD_CONTENT_PADDING_X = 'px-4';
 

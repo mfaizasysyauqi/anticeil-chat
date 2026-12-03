@@ -21,6 +21,7 @@ export function useAtlasAgent() {
   });
 
   const [isGroqSettingsOpen, setIsGroqSettingsOpen] = useState(false);
+  const [manageModalSection, setManageModalSection] = useState<'connectors' | 'skills' | null>(null);
 
   const [projects, setProjects] = useState<AtlasProject[]>(() => {
     try {
@@ -235,6 +236,8 @@ export function useAtlasAgent() {
     handleTogglePinSession,
     isGroqSettingsOpen,
     setIsGroqSettingsOpen,
+    manageModalSection,
+    setManageModalSection,
     projects,
     activeProjectId,
     setActiveProjectId,

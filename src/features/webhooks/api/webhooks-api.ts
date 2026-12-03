@@ -1,5 +1,9 @@
 import { api } from '@/lib/api';
 
+const API_BASE_URL =
+  (import.meta.env.VITE_API_URL as string | undefined) ||
+  (typeof window !== 'undefined' ? window.location.origin : '');
+
 export interface ColonyWebhook {
   id: string;
   colonyId: string;
@@ -11,7 +15,11 @@ export interface ColonyWebhook {
   avatarUrl?: string | null;
   token: string;
   url: string;
+  enabled?: boolean;
+  deliveryCount?: number;
+  lastUsedAt?: string | null;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface FollowedChannelItem {
@@ -23,6 +31,9 @@ export interface FollowedChannelItem {
   sourceChannelName: string;
   sourceColonyId: string;
   sourceColonyName: string;
+  enabled?: boolean;
+  deliveryCount?: number;
+  lastDeliveredAt?: string | null;
   createdAt: string;
 }
 
@@ -61,7 +72,7 @@ export const webhooksApi = {
     payload: { name: string; channelId: string; avatarUrl?: string },
   ): Promise<ColonyWebhook | null> => {
     try {
-      return await api.post<ColonyWebhook>(`/v1/colonies/${colonyId}/webhooks`, payload);
+      return await api.request<ColonyWebhook>('POST', `/v1/colonies/${colonyId}/webhooks`, payload);
     } catch {
       return null;
     }
@@ -73,7 +84,22 @@ export const webhooksApi = {
     payload: Partial<ColonyWebhook>,
   ): Promise<ColonyWebhook | null> => {
     try {
-      return await api.put<ColonyWebhook>(`/v1/colonies/${colonyId}/webhooks/${webhookId}`, payload);
+      return await api.request<ColonyWebhook>('PUT', `/v1/colonies/${colonyId}/webhooks/${webhookId}`, payload);
+    } catch {
+      return null;
+    }
+  },
+
+  regenerateWebhookToken: async (
+    colonyId: string,
+    webhookId: string,
+  ): Promise<ColonyWebhook | null> => {
+    try {
+      return await api.request<ColonyWebhook>(
+        'POST',
+        `/v1/colonies/${colonyId}/webhooks/${webhookId}/regenerate-token`,
+        {},
+      );
     } catch {
       return null;
     }
@@ -81,22 +107,21 @@ export const webhooksApi = {
 
   deleteColonyWebhook: async (colonyId: string, webhookId: string): Promise<boolean> => {
     try {
-      await api.delete(`/v1/colonies/${colonyId}/webhooks/${webhookId}`);
+      await api.request('DELETE', `/v1/colonies/${colonyId}/webhooks/${webhookId}`);
       return true;
     } catch {
       return false;
     }
   },
 
-  sendTestWebhook: async (
+  sendWebhookPayload: async (
     webhookUrl: string,
-    payload: { content: string; username?: string; avatar_url?: string },
-  ): Promise<boolean> => {
+    payload: { content?: string; username?: string; avatar_url?: string; embeds?: any[] },
+  ): Promise<{ ok: boolean; error?: string }> => {
     try {
-      // If it's a relative URL, prepend origin or api prefix
       const targetUrl = webhookUrl.startsWith('http')
         ? webhookUrl
-        : `${typeof window !== 'undefined' ? window.location.origin : ''}${webhookUrl}`;
+        : `${API_BASE_URL}${webhookUrl}`;
 
       const res = await fetch(targetUrl, {
         method: 'POST',
@@ -105,10 +130,22 @@ export const webhooksApi = {
         },
         body: JSON.stringify(payload),
       });
-      return res.ok;
-    } catch {
-      return false;
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        return { ok: false, error: data?.message || data?.error || res.statusText };
+      }
+      return { ok: true };
+    } catch (e: any) {
+      return { ok: false, error: e?.message || 'Gagal menghubungi URL webhook.' };
     }
+  },
+
+  sendTestWebhook: async (
+    webhookUrl: string,
+    payload: { content?: string; username?: string; avatar_url?: string; embeds?: any[] },
+  ): Promise<boolean> => {
+    const res = await webhooksApi.sendWebhookPayload(webhookUrl, payload);
+    return res.ok;
   },
 
   // ── Followed Channels CRUD ──────────────────────────────────────────────
@@ -141,7 +178,7 @@ export const webhooksApi = {
     targetChannelName?: string;
   }): Promise<FollowedChannelItem | null> => {
     try {
-      return await api.post<FollowedChannelItem>(`/v1/channels/${payload.sourceChannelId}/follow`, payload);
+      return await api.request<FollowedChannelItem>('POST', `/v1/channels/${payload.sourceChannelId}/follow`, payload);
     } catch {
       return null;
     }
@@ -150,18 +187,37 @@ export const webhooksApi = {
   updateFollowedChannel: async (
     colonyId: string,
     followId: string,
-    payload: { targetChannelId: string; targetChannelName?: string },
+    payload: { targetChannelId?: string; targetChannelName?: string; enabled?: boolean },
   ): Promise<FollowedChannelItem | null> => {
     try {
-      return await api.put<FollowedChannelItem>(`/v1/colonies/${colonyId}/followed-channels/${followId}`, payload);
+      return await api.request<FollowedChannelItem>(
+        'PUT',
+        `/v1/colonies/${colonyId}/followed-channels/${followId}`,
+        payload,
+      );
     } catch {
       return null;
     }
   },
 
+  testFollowedChannel: async (
+    colonyId: string,
+    followId: string,
+  ): Promise<{ ok: boolean; error?: string; follow?: FollowedChannelItem }> => {
+    try {
+      return await api.request<{ ok: boolean; error?: string; follow?: FollowedChannelItem }>(
+        'POST',
+        `/v1/colonies/${colonyId}/followed-channels/${followId}/test`,
+        {},
+      );
+    } catch (e: any) {
+      return { ok: false, error: e?.message || 'Gagal menguji cross-post saluran.' };
+    }
+  },
+
   unfollowChannel: async (colonyId: string, followId: string): Promise<boolean> => {
     try {
-      await api.delete(`/v1/colonies/${colonyId}/followed-channels/${followId}`);
+      await api.request('DELETE', `/v1/colonies/${colonyId}/followed-channels/${followId}`);
       return true;
     } catch {
       return false;

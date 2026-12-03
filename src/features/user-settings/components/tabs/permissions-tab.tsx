@@ -1,11 +1,15 @@
-import React, { useState, useEffect } from 'react';
-import { ShieldAlert, Check, ExternalLink, Globe, ChevronDown, ChevronRight, Gamepad2, Link2, Eye, EyeOff, Ban, Palette } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { ShieldAlert, Check, ExternalLink, Globe, ChevronRight, Gamepad2, Link2, Eye, EyeOff, Ban, Palette, Lock, RotateCcw } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { SmallDialog } from '@/components/ui/small-dialog';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
-import { toast } from 'sonner';
 import { userSettingsApi, PermissionsSettings, DEFAULT_PERMISSIONS_SETTINGS } from '../../api/user-settings-api';
+import { securityApi, type ActiveTeenRestrictions } from '../../api/security-api';
+import { coloniesApi } from '@/features/colonies/api/colonies-api';
+import type { Colony } from '@/chat/chat-types';
 
 export interface PermissionsTabProps {
   onNavigateSection?: (section: string) => void;
@@ -52,12 +56,18 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
   const [showPersonalizedFriendRequests, setShowPersonalizedFriendRequests] = useState(initial.showPersonalizedFriendRequests);
   const [allowGameDmsAndInvites, setAllowGameDmsAndInvites] = useState(initial.allowGameDmsAndInvites);
   const [gameDmsVisibility, setGameDmsVisibility] = useState<'all' | 'game-players' | 'none'>(initial.gameDmsVisibility);
+  const [colonyDmOverrides, setColonyDmOverrides] = useState<Record<string, boolean>>(initial.colonyDmOverrides || {});
+  const [joinedColonies, setJoinedColonies] = useState<Colony[]>([]);
+  const [selectedColonyScope, setSelectedColonyScope] = useState<string>('all');
+  const [infoModalType, setInfoModalType] = useState<'content-filter' | 'message-requests' | null>(null);
+  const [familyRestrictions, setFamilyRestrictions] = useState<ActiveTeenRestrictions | null>(null);
 
-  useEffect(() => {
+  const loadPermissionsAndSafeguards = useCallback(() => {
     userSettingsApi.getSettings().then((s) => {
       if (s?.permissions) {
         const p = s.permissions;
         if (p.allowDmsFromServerMembers !== undefined) setAllowDmsFromServerMembers(p.allowDmsFromServerMembers);
+        if (p.colonyDmOverrides) setColonyDmOverrides(p.colonyDmOverrides);
         if (p.allowFriendRequestsFrom) setAllowFriendRequestsFrom(p.allowFriendRequestsFrom);
         if (p.contentFilterTab) setContentFilterTab(p.contentFilterTab);
         if (p.contentFilterSettings) setContentFilterSettings(p.contentFilterSettings);
@@ -70,7 +80,46 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
         if (p.gameDmsVisibility) setGameDmsVisibility(p.gameDmsVisibility);
       }
     });
+    securityApi
+      .getFamilyState()
+      .then((fam) => setFamilyRestrictions(fam.activeRestrictions || null))
+      .catch(() => {});
+    coloniesApi
+      .getColonies()
+      .then((list) => {
+        if (Array.isArray(list)) {
+          setJoinedColonies(list.filter((c) => c.id && c.id !== 'anticeil'));
+        }
+      })
+      .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    loadPermissionsAndSafeguards();
+    window.addEventListener('anticeil_family_updated', loadPermissionsAndSafeguards);
+    return () => window.removeEventListener('anticeil_family_updated', loadPermissionsAndSafeguards);
+  }, [loadPermissionsAndSafeguards]);
+
+  const sg = familyRestrictions?.isSupervised ? familyRestrictions.enforcedSafeguards : null;
+  const isMatureSoftLocked = Boolean(sg?.lockSensitiveFilters || sg?.blockMatureMedia);
+  const isMatureHardBlocked = Boolean(sg?.blockMatureMedia);
+  const isGraphicSoftLocked = Boolean(sg?.lockSensitiveFilters || sg?.blockGraphicMedia);
+  const isGraphicHardBlocked = Boolean(sg?.blockGraphicMedia);
+  const isCurrentFilterSoftLocked = contentFilterTab === 'mature' ? isMatureSoftLocked : isGraphicSoftLocked;
+  const isCurrentFilterHardBlocked = contentFilterTab === 'mature' ? isMatureHardBlocked : isGraphicHardBlocked;
+  const isAgeRestrictedLocked = Boolean(sg?.blockAgeRestrictedCommands);
+  const isDmsLocked = Boolean(sg?.restrictDmsToFriendsOnly);
+  const isFriendReqLocked = Boolean(sg?.restrictFriendRequests);
+  const hasAnyGuardianLock =
+    isMatureSoftLocked || isGraphicSoftLocked || isAgeRestrictedLocked || isDmsLocked || isFriendReqLocked;
+
+  const renderGuardianLockBadge = (locked: boolean) =>
+    locked ? (
+      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-[10px] font-semibold shrink-0">
+        <Lock className="w-2.5 h-2.5" />
+        {t('Dikunci Wali')}
+      </span>
+    ) : null;
 
   const persistPermissions = (partial: Partial<PermissionsSettings>) => {
     userSettingsApi.updateSettings({
@@ -79,7 +128,31 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
   };
 
   return (
-    <div className="space-y-8 pb-8">
+    <div className="space-y-8">
+      {hasAnyGuardianLock && (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <Lock className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <div className="text-xs font-bold text-foreground">
+                {t('Beberapa pengaturan dilindungi oleh Kontrol Wali Family Center')}
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                {t('Wali terhubung Anda mengaktifkan pembatasan keamanan akun. Opsi bertanda terkunci tidak dapat dilemahkan.')}
+              </p>
+            </div>
+          </div>
+          {onNavigateSection && (
+            <button
+              type="button"
+              onClick={() => onNavigateSection('account-family')}
+              className="text-xs font-semibold text-amber-400 hover:underline shrink-0 text-left sm:text-right cursor-pointer"
+            >
+              {t('Lihat Family Center')} →
+            </button>
+          )}
+        </div>
+      )}
       {/* ── 1. CONTENT FILTERS ── */}
       <div id="permissions-content-filters" className="space-y-4 scroll-mt-4">
         <div>
@@ -94,7 +167,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
               {t("Choose how you want to see image-based media detected by Anticeil's sensitive content filters.")}{' '}
               <button
                 type="button"
-                onClick={() => toast.info(t('Filter mendeteksi media berorientasi dewasa atau kekerasan dan dapat memburamkan atau memblokirnya.'))}
+                onClick={() => setInfoModalType('content-filter')}
                 className="text-primary hover:underline font-medium inline cursor-pointer"
               >
                 {t('Learn more')}
@@ -160,19 +233,31 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
                 label: t('Messages in colony channels'),
               },
             ].map((target) => {
-              const currentVal = contentFilterSettings[contentFilterTab][target.key];
+              const rawVal = contentFilterSettings[contentFilterTab][target.key];
+              const currentVal = isCurrentFilterHardBlocked
+                ? 'block'
+                : isCurrentFilterSoftLocked && rawVal === 'show'
+                  ? 'blur'
+                  : rawVal;
               return (
                 <div
                   key={target.key}
                   className="flex items-center justify-between gap-4 py-1"
                 >
-                  <span className="text-xs font-medium text-foreground">
-                    {target.label}
+                  <span className="text-xs font-medium text-foreground flex items-center gap-2 flex-wrap">
+                    <span>{target.label}</span>
+                    {renderGuardianLockBadge(isCurrentFilterSoftLocked)}
                   </span>
                   <div className="w-32 shrink-0">
                     <Select
                       value={currentVal}
+                      disabled={isCurrentFilterHardBlocked}
                       onValueChange={(val: any) => {
+                        if (isCurrentFilterHardBlocked) return;
+                        if (isCurrentFilterSoftLocked && val === 'show') {
+                          toast.error(t('Wali Family Center mengunci filter ini minimal pada Blur.'));
+                          return;
+                        }
                         setContentFilterSettings((prev) => {
                           const updated = {
                             ...prev,
@@ -190,7 +275,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="show">
+                        <SelectItem value="show" disabled={isCurrentFilterSoftLocked}>
                           <span className="flex items-center gap-1.5">
                             <Eye className="w-3.5 h-3.5 text-muted-foreground" />
                             <span>{t('Show')}</span>
@@ -228,16 +313,19 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
         <div className="rounded-xl border border-border bg-card divide-y divide-border/60 overflow-hidden shadow-xs">
           <div className="p-4 flex items-center justify-between gap-4">
             <div className="space-y-0.5">
-              <div className="text-xs font-semibold text-foreground">
-                {t('Allow access to age-restricted commands from apps in DMs')}
+              <div className="text-xs font-semibold text-foreground flex items-center gap-2 flex-wrap">
+                <span>{t('Allow access to age-restricted commands from apps in DMs')}</span>
+                {renderGuardianLockBadge(isAgeRestrictedLocked)}
               </div>
               <div className="text-[11px] text-muted-foreground leading-relaxed">
                 {t('Allows people 18+ to access commands marked as age-restricted in DMs. Applies to all apps.')}
               </div>
             </div>
             <Switch
-              checked={allowAgeRestrictedCommands}
+              checked={isAgeRestrictedLocked ? false : allowAgeRestrictedCommands}
+              disabled={isAgeRestrictedLocked}
               onCheckedChange={(val) => {
+                if (isAgeRestrictedLocked) return;
                 setAllowAgeRestrictedCommands(val);
                 persistPermissions({ allowAgeRestrictedCommands: val });
               }}
@@ -246,16 +334,19 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
 
           <div className="p-4 flex items-center justify-between gap-4">
             <div className="space-y-0.5">
-              <div className="text-xs font-semibold text-foreground">
-                {t('Allow access to age-restricted colonies on iOS')}
+              <div className="text-xs font-semibold text-foreground flex items-center gap-2 flex-wrap">
+                <span>{t('Allow access to age-restricted colonies on iOS')}</span>
+                {renderGuardianLockBadge(isAgeRestrictedLocked)}
               </div>
               <div className="text-[11px] text-muted-foreground leading-relaxed">
                 {t('Access age-restricted colonies (18+) on iOS devices, after joining them on desktop.')}
               </div>
             </div>
             <Switch
-              checked={allowAgeRestrictedIos}
+              checked={isAgeRestrictedLocked ? false : allowAgeRestrictedIos}
+              disabled={isAgeRestrictedLocked}
               onCheckedChange={(val) => {
+                if (isAgeRestrictedLocked) return;
                 setAllowAgeRestrictedIos(val);
                 persistPermissions({ allowAgeRestrictedIos: val });
               }}
@@ -325,33 +416,41 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
               label: t("Don't filter spam"),
             },
           ].map((opt) => {
-            const isSelected = spamFilterOption === opt.id;
+            const effectiveSpamOption = isDmsLocked ? 'non-friends' : spamFilterOption;
+            const isSelected = effectiveSpamOption === opt.id;
+            const isDisabledOption = isDmsLocked && opt.id !== 'non-friends';
             return (
               <button
                 key={opt.id}
                 type="button"
+                disabled={isDisabledOption}
                 onClick={() => {
+                  if (isDisabledOption) return;
                   setSpamFilterOption(opt.id);
                   persistPermissions({ spamFilterOption: opt.id });
                 }}
                 className={cn(
-                  'w-full p-4 flex items-center gap-3 text-left transition-colors cursor-pointer',
-                  isSelected ? 'bg-primary/5' : 'hover:bg-muted/40'
+                  'w-full p-4 flex items-center justify-between gap-3 text-left transition-colors',
+                  isDisabledOption ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
+                  isSelected ? 'bg-primary/5' : !isDisabledOption ? 'hover:bg-muted/40' : ''
                 )}
               >
-                <div
-                  className={cn(
-                    'w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-all',
-                    isSelected
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : 'border-muted-foreground/40'
-                  )}
-                >
-                  {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-background" />}
+                <div className="flex items-center gap-3">
+                  <div
+                    className={cn(
+                      'w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-all',
+                      isSelected
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-muted-foreground/40'
+                    )}
+                  >
+                    {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-background" />}
+                  </div>
+                  <span className={cn('text-xs', isSelected ? 'font-bold text-foreground' : 'text-foreground/90 font-medium')}>
+                    {opt.label}
+                  </span>
                 </div>
-                <span className={cn('text-xs', isSelected ? 'font-bold text-foreground' : 'text-foreground/90 font-medium')}>
-                  {opt.label}
-                </span>
+                {opt.id === 'non-friends' && renderGuardianLockBadge(isDmsLocked)}
               </button>
             );
           })}
@@ -368,36 +467,105 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
             {t('Direct Message (DM) Permissions')}
           </h2>
 
-          {/* Colony / Server Scope Selector */}
-          <button
-            type="button"
-            onClick={() => toast.info(t('Pengaturan ini berlaku secara global untuk seluruh colony Anda.'))}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border text-xs font-semibold text-foreground hover:bg-muted/50 transition-colors cursor-pointer w-fit"
-          >
-            <Globe className="w-3.5 h-3.5 text-primary" />
-            <span>{t('All colonies / colonies')}</span>
-            <ChevronDown className="w-3.5 h-3.5 text-muted-foreground ml-1" />
-          </button>
+          {/* Real Colony / Server Scope Selector */}
+          <Select value={selectedColonyScope} onValueChange={setSelectedColonyScope}>
+            <SelectTrigger className="w-fit min-w-[200px] h-8 text-xs font-semibold bg-card border-border gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Globe className="w-3.5 h-3.5 text-primary shrink-0" />
+                <SelectValue placeholder={t('All colonies / colonies')} />
+              </div>
+            </SelectTrigger>
+            <SelectContent align="end" className="w-64">
+              <SelectItem value="all" className="text-xs font-semibold">
+                {t('Semua Colony (Default)')}
+              </SelectItem>
+              {joinedColonies.map((col) => {
+                const hasOverride = colonyDmOverrides[col.id] !== undefined;
+                const effectiveAllowed = colonyDmOverrides[col.id] ?? allowDmsFromServerMembers;
+                return (
+                  <SelectItem key={col.id} value={col.id} className="text-xs">
+                    <span className="flex items-center justify-between gap-2 w-full">
+                      <span className="truncate max-w-[140px]">{col.name}</span>
+                      {hasOverride && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/15 text-primary font-semibold">
+                          {effectiveAllowed ? t('Aktif') : t('Diblokir')}
+                        </span>
+                      )}
+                    </span>
+                  </SelectItem>
+                );
+              })}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="rounded-xl border border-border bg-card divide-y divide-border/60 overflow-hidden shadow-xs">
-          <div className="p-4 flex items-center justify-between gap-4">
-            <div className="space-y-0.5">
-              <div className="text-xs font-semibold text-foreground">
-                {t('Direct Messages')}
+          {(() => {
+            const selectedColony =
+              selectedColonyScope !== 'all'
+                ? joinedColonies.find((c) => c.id === selectedColonyScope) || null
+                : null;
+            const hasPerColonyOverride =
+              selectedColony !== null && colonyDmOverrides[selectedColony.id] !== undefined;
+            const currentDmChecked = isDmsLocked
+              ? false
+              : selectedColony
+                ? (colonyDmOverrides[selectedColony.id] ?? allowDmsFromServerMembers)
+                : allowDmsFromServerMembers;
+
+            return (
+              <div className="p-4 flex items-center justify-between gap-4">
+                <div className="space-y-0.5 min-w-0">
+                  <div className="text-xs font-semibold text-foreground flex items-center gap-2 flex-wrap">
+                    <span>
+                      {selectedColony
+                        ? `${t('Direct Messages')} • ${selectedColony.name}`
+                        : t('Direct Messages')}
+                    </span>
+                    {hasPerColonyOverride && !isDmsLocked && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = { ...colonyDmOverrides };
+                          delete next[selectedColony.id];
+                          setColonyDmOverrides(next);
+                          persistPermissions({ colonyDmOverrides: next });
+                        }}
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted hover:bg-muted/80 text-[10px] font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                        title={t('Kembalikan ke pengaturan default global')}
+                      >
+                        <RotateCcw className="w-2.5 h-2.5" />
+                        <span>{t('Reset ke default')}</span>
+                      </button>
+                    )}
+                    {renderGuardianLockBadge(isDmsLocked)}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground leading-relaxed">
+                    {selectedColony
+                      ? t('Izinkan anggota colony {{name}} mengirimi Anda pesan langsung (DM).', {
+                          name: selectedColony.name,
+                        })
+                      : t('Allow DMs from other colony members')}
+                  </div>
+                </div>
+                <Switch
+                  checked={currentDmChecked}
+                  disabled={isDmsLocked}
+                  onCheckedChange={(val) => {
+                    if (isDmsLocked) return;
+                    if (selectedColony) {
+                      const next = { ...colonyDmOverrides, [selectedColony.id]: val };
+                      setColonyDmOverrides(next);
+                      persistPermissions({ colonyDmOverrides: next });
+                    } else {
+                      setAllowDmsFromServerMembers(val);
+                      persistPermissions({ allowDmsFromServerMembers: val });
+                    }
+                  }}
+                />
               </div>
-              <div className="text-[11px] text-muted-foreground leading-relaxed">
-                {t('Allow DMs from other colony members')}
-              </div>
-            </div>
-            <Switch
-              checked={allowDmsFromServerMembers}
-              onCheckedChange={(val) => {
-                setAllowDmsFromServerMembers(val);
-                persistPermissions({ allowDmsFromServerMembers: val });
-              }}
-            />
-          </div>
+            );
+          })()}
 
           <div className="p-4 flex items-center justify-between gap-4">
             <div className="space-y-0.5">
@@ -408,7 +576,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
                 {t('Filter messages from colony members you may not know.')}{' '}
                 <button
                   type="button"
-                  onClick={() => toast.info(t('Pesan dari pengguna di luar daftar teman akan masuk ke Permintaan Pesan terlebih dahulu.'))}
+                  onClick={() => setInfoModalType('message-requests')}
                   className="text-primary hover:underline font-medium inline cursor-pointer"
                 >
                   {t('Learn more')}
@@ -462,11 +630,14 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
                 label: t('Colony members'),
                 desc: t('Colony members can only send you friend requests from colonies where you also allow Direct Messages.'),
               },
-            ].map((item) => (
+            ].map((item) => {
+              const lockedEveryone = item.key === 'everyone' && isFriendReqLocked;
+              return (
               <div key={item.key} className="p-4 flex items-center justify-between gap-4">
                 <div className="space-y-0.5">
-                  <div className="text-xs font-semibold text-foreground">
-                    {item.label}
+                  <div className="text-xs font-semibold text-foreground flex items-center gap-2 flex-wrap">
+                    <span>{item.label}</span>
+                    {renderGuardianLockBadge(lockedEveryone)}
                   </div>
                   {item.desc && (
                     <div className="text-[11px] text-muted-foreground leading-relaxed">
@@ -475,8 +646,10 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
                   )}
                 </div>
                 <Switch
-                  checked={(allowFriendRequestsFrom as any)[item.key]}
+                  checked={lockedEveryone ? false : (allowFriendRequestsFrom as any)[item.key]}
+                  disabled={lockedEveryone}
                   onCheckedChange={(val) => {
+                    if (lockedEveryone) return;
                     setAllowFriendRequestsFrom((prev) => {
                       const updated = { ...prev, [item.key]: val };
                       persistPermissions({ allowFriendRequestsFrom: updated });
@@ -485,7 +658,8 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
                   }}
                 />
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -616,8 +790,8 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
             onClick={() => {
               if (onNavigateSection) {
                 onNavigateSection('connected-authorized-apps');
-              } else {
-                toast.info(t('Buka tab Connected Apps > Authorized Apps untuk mengelola aplikasi Anda.'));
+              } else if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('anticeil_open_user_settings', { detail: { section: 'connected-authorized-apps' } }));
               }
             }}
             className="w-full p-3.5 rounded-xl border border-border bg-card/60 hover:bg-card hover:border-primary/40 flex items-center justify-between text-left transition-colors cursor-pointer group"
@@ -639,6 +813,42 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
           </button>
         </div>
       </div>
+
+      {/* Info Modal replacing placeholder Learn More toasts */}
+      <SmallDialog
+        open={infoModalType !== null}
+        onOpenChange={(open) => !open && setInfoModalType(null)}
+        variant="default"
+        icon={<ShieldAlert className="w-4 h-4 text-primary shrink-0" />}
+        title={
+          infoModalType === 'content-filter'
+            ? t('Tentang Filter Konten Sensitif Anticeil')
+            : t('Tentang Permintaan Pesan & Perlindungan DM')
+        }
+        description={
+          infoModalType === 'content-filter'
+            ? t('Filter Konten Sensitif secara aktif menilai gambar & video yang terdeteksi mengandung konten dewasa eksplisit atau grafis di setiap percakapan.')
+            : t('Permintaan Pesan menahan DM pertama dari pengguna non-teman sebelum masuk ke daftar obrolan utama Anda.')
+        }
+        hideCancel
+        confirmLabel={t('Mengerti')}
+        onConfirm={() => setInfoModalType(null)}
+      >
+        {infoModalType === 'content-filter' ? (
+          <ul className="space-y-1.5 text-[11px] text-muted-foreground list-disc pl-4">
+            <li>{t('Tampilkan: Media langsung terlihat seperti obrolan biasa.')}</li>
+            <li>{t('Blur: Media diburamkan dengan tombol konfirmasi klik sebelum terlihat.')}</li>
+            <li>{t('Blokir: Media disembunyikan sepenuhnya dan tidak dimuat ke layar Anda.')}</li>
+            <li>{t('Jika akun terhubung dengan Family Center, pengaturan minimum dikunci oleh Wali.')}</li>
+          </ul>
+        ) : (
+          <ul className="space-y-1.5 text-[11px] text-muted-foreground list-disc pl-4">
+            <li>{t('Saat aktif, pesan pertama dari anggota colony bukan teman akan masuk ke tab Permintaan Pesan.')}</li>
+            <li>{t('Pesan mencurigakan/spam otomatis disaring ke folder Spam sesuai pengaturan Filter Spam Anda.')}</li>
+            <li>{t('Anda juga dapat mengatur izin DM secara terpisah untuk masing-masing colony di pemilih di atas.')}</li>
+          </ul>
+        )}
+      </SmallDialog>
     </div>
   );
 }

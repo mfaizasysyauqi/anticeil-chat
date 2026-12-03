@@ -1,31 +1,85 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { Users, Plus } from 'lucide-react';
+import { Users, Plus, Activity } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CommunityAvatar } from '@/chat/chat-avatar';
-import { ColonyMember, CommunityCustomRole } from '@/chat/chat-types';
+import { Colony, ColonyMember, CommunityCustomRole } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
-import { cn } from '@/lib/utils';
+import { cn, formatUsername } from '@/lib/utils';
 import { RoleBadge } from './role-badge';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { NameplateRenderer } from '@/features/profile/components/nameplate-renderer';
-import { resolveCosmeticMediaUrl } from '@/features/profile/data/profile-constants';
+import {
+  resolveCosmeticMediaUrl,
+  openUserProfilePopup,
+} from '@/features/profile/data/profile-constants';
 
 export interface ColonyMembersSidebarProps {
   colonyId?: string;
+  activeColony?: Colony | null;
   displayMembers: ColonyMember[];
   onInviteClick: () => void;
-  onStartDM: (member: ColonyMember) => void;
+  onStartDM?: (member: ColonyMember) => void;
   t: (key: string) => string;
 }
 
 export function ColonyMembersSidebar({
   colonyId,
+  activeColony,
   displayMembers,
   onInviteClick,
-  onStartDM,
+  onStartDM: _onStartDM,
   t,
 }: ColonyMembersSidebarProps) {
   const [roles, setRoles] = useState<CommunityCustomRole[]>([]);
+  const [activityFeedEnabled, setActivityFeedEnabled] = useState(
+    activeColony?.engagementSettings?.activityFeedEnabled !== false,
+  );
+  const [activityFeedItems, setActivityFeedItems] = useState<
+    Array<{
+      userId: string;
+      userName: string;
+      userAvatar?: string | null;
+      appId?: string | null;
+      title: string;
+      subtitle?: string;
+      icon?: string;
+      type?: string;
+      startedAt?: string | null;
+    }>
+  >([]);
+
+  useEffect(() => {
+    setActivityFeedEnabled(activeColony?.engagementSettings?.activityFeedEnabled !== false);
+  }, [activeColony?.id, activeColony?.engagementSettings?.activityFeedEnabled]);
+
+  useEffect(() => {
+    if (!colonyId || colonyId === 'anticeil' || activeColony?.engagementSettings?.activityFeedEnabled === false) {
+      setActivityFeedItems([]);
+      return;
+    }
+    let mounted = true;
+    const loadFeed = () => {
+      colonyApi
+        .getColonyActivityFeed(colonyId)
+        .then((res) => {
+          if (!mounted) return;
+          setActivityFeedEnabled(res.enabled);
+          setActivityFeedItems(res.enabled ? res.items : []);
+        })
+        .catch(() => {});
+    };
+    loadFeed();
+    const onRefresh = () => loadFeed();
+    window.addEventListener('anticeil_peer_presence_changed', onRefresh);
+    window.addEventListener('anticeil_colony_hub_updated', onRefresh);
+    window.addEventListener('anticeil_user_settings_updated', onRefresh);
+    return () => {
+      mounted = false;
+      window.removeEventListener('anticeil_peer_presence_changed', onRefresh);
+      window.removeEventListener('anticeil_colony_hub_updated', onRefresh);
+      window.removeEventListener('anticeil_user_settings_updated', onRefresh);
+    };
+  }, [colonyId, activeColony?.engagementSettings?.activityFeedEnabled]);
 
   useEffect(() => {
     if (!colonyId || colonyId === 'anticeil') {
@@ -116,6 +170,38 @@ export function ColonyMembersSidebar({
 
       {/* Members List: SCROLLABLE DAFTAR ANGGOTA */}
       <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2 custom-scrollbar">
+        {colonyId && colonyId !== 'anticeil' && activityFeedEnabled && activityFeedItems.length > 0 && (
+          <div className="mb-4 px-1">
+            <div className="px-1 mb-1.5 text-[10px] font-bold text-primary uppercase tracking-wider flex items-center justify-between">
+              <span className="flex items-center gap-1">
+                <Activity className="w-3 h-3" />
+                {t('Aktivitas Terkini')}
+              </span>
+              <span>{activityFeedItems.length}</span>
+            </div>
+            <div className="space-y-1.5">
+              {activityFeedItems.slice(0, 4).map((item) => (
+                <div
+                  key={`${item.userId}-${item.appId || item.title}`}
+                  className="p-2 rounded-lg border border-border/60 bg-card/70 flex items-center gap-2 text-xs"
+                >
+                  <div className="w-7 h-7 rounded-md bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0 text-sm">
+                    {item.icon || '🎮'}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[11px] font-semibold text-foreground truncate">
+                      {item.userName}
+                    </div>
+                    <div className="text-[10px] text-muted-foreground truncate">
+                      {item.title}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {displayMembers.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center p-4 text-center py-8">
             <Users className="w-8 h-8 text-muted-foreground/30 mb-2" />
@@ -141,7 +227,14 @@ export function ColonyMembersSidebar({
                     return (
                     <button
                       key={member.id}
-                      onClick={() => onStartDM(member)}
+                      onClick={() =>
+                        openUserProfilePopup({
+                          userId: member.id,
+                          member,
+                          anchor: 'top-right',
+                          source: 'member-list',
+                        })
+                      }
                       className="w-full relative overflow-hidden flex items-center gap-2.5 px-2 py-1.5 rounded-md text-left transition-colors hover:bg-sidebar-accent group cursor-pointer"
                     >
                       {hasNameplate && (
@@ -206,7 +299,7 @@ export function ColonyMembersSidebar({
                         </div>
                         {member.username && (
                           <span className="text-[10px] text-muted-foreground/60 truncate font-mono leading-none mt-0.5">
-                            @{member.username}
+                            {formatUsername(member.username)}
                           </span>
                         )}
                         {member.customStatus && (

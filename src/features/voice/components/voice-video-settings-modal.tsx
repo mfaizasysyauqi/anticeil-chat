@@ -43,6 +43,11 @@ export function VoiceVideoSettingsModal({
 
   const [activeTab, setActiveTab] = useState<'voice' | 'camera' | 'advanced'>('voice');
 
+  const scrollToSection = (tab: 'voice' | 'camera' | 'advanced') => {
+    setActiveTab(tab);
+    document.getElementById(`quick-vv-${tab}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="two-pane" showCloseButton={false} className={cn('overflow-hidden text-foreground flex flex-col md:flex-row', LAYOUT_DIALOG_SPACING.TWO_PANE_CONTAINER)}>
@@ -55,7 +60,7 @@ export function VoiceVideoSettingsModal({
             <div className="space-y-1">
               <button
                 type="button"
-                onClick={() => setActiveTab('voice')}
+                onClick={() => scrollToSection('voice')}
                 className={cn(
                   "w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-left",
                   activeTab === 'voice' ? "bg-accent text-foreground font-bold shadow-xs" : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -66,7 +71,7 @@ export function VoiceVideoSettingsModal({
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab('camera')}
+                onClick={() => scrollToSection('camera')}
                 className={cn(
                   "w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-left",
                   activeTab === 'camera' ? "bg-accent text-foreground font-bold shadow-xs" : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -77,7 +82,7 @@ export function VoiceVideoSettingsModal({
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab('advanced')}
+                onClick={() => scrollToSection('advanced')}
                 className={cn(
                   "w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-left",
                   activeTab === 'advanced' ? "bg-accent text-foreground font-bold shadow-xs" : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -98,7 +103,7 @@ export function VoiceVideoSettingsModal({
 
         {/* Right Settings Content */}
         <div className={cn('flex-1 overflow-y-auto h-full max-md:scrollbar-none custom-scrollbar space-y-6', LAYOUT_DIALOG_SPACING.PANE_HORIZONTAL, LAYOUT_DIALOG_SPACING.PANE_VERTICAL)}>
-          <DialogHeader className="p-0 text-left border-b border-border pb-3">
+          <DialogHeader id="quick-vv-voice" className="p-0 text-left border-b border-border pb-3">
             <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
               <Mic className="w-5 h-5 text-primary" />
               <span>{t('Voice Settings')}</span>
@@ -114,11 +119,13 @@ export function VoiceVideoSettingsModal({
                 value={settings.inputDeviceId}
                 onChange={(val) => updateSetting('inputDeviceId', val)}
                 options={[
-                  { value: 'default', label: t('Windows Default (Realtek Audio)') },
-                  ...audioInputDevices.map((d, i) => ({
-                    value: d.deviceId,
-                    label: d.label || `${t('Microphone')} ${i + 1}`,
-                  })),
+                  { value: 'default', label: t('Default Microphone (System)') },
+                  ...audioInputDevices
+                    .filter((d) => d.deviceId && d.deviceId !== 'default')
+                    .map((d, i) => ({
+                      value: d.deviceId,
+                      label: d.label || `${t('Microphone')} ${i + 1}`,
+                    })),
                 ]}
               />
 
@@ -142,15 +149,17 @@ export function VoiceVideoSettingsModal({
             {/* Output Device (Speaker) */}
             <div className="space-y-2">
               <FormDropdown
-                label={t('Speaker')}
+                label={t('Output Speaker')}
                 value={settings.outputDeviceId}
                 onChange={(val) => updateSetting('outputDeviceId', val)}
                 options={[
-                  { value: 'default', label: t('Windows Default (Realtek Audio)') },
-                  ...audioOutputDevices.map((d, i) => ({
-                    value: d.deviceId,
-                    label: d.label || `${t('Speaker')} ${i + 1}`,
-                  })),
+                  { value: 'default', label: t('Default Speaker (System)') },
+                  ...audioOutputDevices
+                    .filter((d) => d.deviceId && d.deviceId !== 'default')
+                    .map((d, i) => ({
+                      value: d.deviceId,
+                      label: d.label || `${t('Output Speaker')} ${i + 1}`,
+                    })),
                 ]}
               />
 
@@ -298,7 +307,7 @@ export function VoiceVideoSettingsModal({
           </div>
 
           {/* Advanced Toggles */}
-          <div className="space-y-4 pt-2 border-t border-border">
+          <div id="quick-vv-advanced" className="space-y-4 pt-2 border-t border-border">
             {/* Noise suppression dropdown */}
             <div className="flex items-center justify-between">
               <div>
@@ -353,17 +362,19 @@ export function VoiceVideoSettingsModal({
             </div>
 
             {/* Camera Preview Section */}
-            <div className="pt-3 border-t border-border">
+            <div id="quick-vv-camera" className="pt-3 border-t border-border">
               <FormDropdown
                 label={t('Camera')}
                 value={settings.cameraDeviceId}
                 onChange={(val) => updateSetting('cameraDeviceId', val)}
                 options={[
-                  { value: 'default', label: t('Default Web Camera') },
-                  ...videoInputDevices.map((d, i) => ({
-                    value: d.deviceId,
-                    label: d.label || `${t('Camera')} ${i + 1}`,
-                  })),
+                  { value: 'default', label: t('Default Camera (System)') },
+                  ...videoInputDevices
+                    .filter((d) => d.deviceId && d.deviceId !== 'default')
+                    .map((d, i) => ({
+                      value: d.deviceId,
+                      label: d.label || `${t('Camera')} ${i + 1}`,
+                    })),
                 ]}
               />
             </div>

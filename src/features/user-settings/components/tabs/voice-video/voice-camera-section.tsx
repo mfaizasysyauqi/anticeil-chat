@@ -1,58 +1,51 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FormDropdown } from '@/components/ui/form-dropdown';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
+import type { VoiceSettingsState } from '@/features/voice/hooks/use-voice-settings';
+import {
+  acquireCameraStream,
+  createVideoBackgroundStream,
+  VIDEO_BACKGROUND_PRESETS,
+  type VideoBackgroundHandle,
+} from '@/features/voice/utils/voice-media-pipeline';
 
 export interface VoiceCameraSectionProps {
-  settings: any;
-  updateSetting: (key: any, val: any) => void;
+  settings: VoiceSettingsState;
+  updateSetting: <K extends keyof VoiceSettingsState>(key: K, val: VoiceSettingsState[K]) => void;
+  updateSettings?: (patch: Partial<VoiceSettingsState>) => void;
   videoInputDevices: MediaDeviceInfo[];
+  resetSignal?: number;
 }
 
 export function VoiceCameraSection({
   settings,
   updateSetting,
+  updateSettings,
   videoInputDevices,
+  resetSignal = 0,
 }: VoiceCameraSectionProps) {
   const { t } = useTranslation();
   const [isCameraTesting, setIsCameraTesting] = useState(false);
   const cameraVideoRef = useRef<HTMLVideoElement | null>(null);
-  const cameraStreamRef = useRef<MediaStream | null>(null);
-  const [selectedVideoBackground, setSelectedVideoBackground] =
-    useState('none');
+  const rawStreamRef = useRef<MediaStream | null>(null);
+  const bgProcessorRef = useRef<VideoBackgroundHandle | null>(null);
+  const customFileInputRef = useRef<HTMLInputElement | null>(null);
+  const mountedRef = useRef(true);
 
-  const startCameraTest = async () => {
-    try {
-      if (cameraStreamRef.current) {
-        cameraStreamRef.current.getTracks().forEach((track) => track.stop());
-      }
-      const constraints: MediaStreamConstraints = {
-        video:
-          settings.cameraDeviceId && settings.cameraDeviceId !== 'default'
-            ? { deviceId: { exact: settings.cameraDeviceId } }
-            : true,
-      };
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
-      cameraStreamRef.current = stream;
-      if (cameraVideoRef.current) {
-        cameraVideoRef.current.srcObject = stream;
-        cameraVideoRef.current.play().catch(() => {});
-      }
-      setIsCameraTesting(true);
-    } catch {
-      toast.error(t('Kamera tidak ditemukan atau izin akses ditolak'));
-      setIsCameraTesting(false);
-    }
-  };
+  const selectedVideoBackground = settings?.videoBackground || 'none';
 
   const stopCameraTest = () => {
-    if (cameraStreamRef.current) {
-      cameraStreamRef.current.getTracks().forEach((track) => track.stop());
-      cameraStreamRef.current = null;
+    if (bgProcessorRef.current) {
+      bgProcessorRef.current.cleanup();
+      bgProcessorRef.current = null;
+    }
+    if (rawStreamRef.current) {
+      rawStreamRef.current.getTracks().forEach((track) => track.stop());
+      rawStreamRef.current = null;
     }
     if (cameraVideoRef.current) {
       cameraVideoRef.current.srcObject = null;
@@ -60,13 +53,115 @@ export function VoiceCameraSection({
     setIsCameraTesting(false);
   };
 
-  useEffect(() => {
-    return () => {
-      if (cameraStreamRef.current) {
-        cameraStreamRef.current.getTracks().forEach((track) => track.stop());
+  const startCameraTest = async () => {
+    try {
+      stopCameraTest();
+      const raw = await acquireCameraStream(settings);
+      if (!mountedRef.current) {
+        raw.getTracks().forEach((tr) => tr.stop());
+        return;
       }
+      rawStreamRef.current = raw;
+
+      const processed = createVideoBackgroundStream(
+        raw,
+        selectedVideoBackground,
+        settings.customVideoBackgroundUrl,
+      );
+      bgProcessorRef.current = processed;
+
+      setIsCameraTesting(true);
+      requestAnimationFrame(() => {
+        if (cameraVideoRef.current) {
+          cameraVideoRef.current.srcObject = processed.stream;
+          cameraVideoRef.current.play().catch(() => {});
+        }
+      });
+    } catch {
+      toast.error(t('Kamera tidak ditemukan atau izin akses ditolak'));
+      setIsCameraTesting(false);
+    }
+  };
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      stopCameraTest();
     };
   }, []);
+
+  useEffect(() => {
+    if (resetSignal > 0) {
+      stopCameraTest();
+    }
+  }, [resetSignal]);
+
+  // Live update background filter when testing
+  useEffect(() => {
+    if (isCameraTesting && bgProcessorRef.current) {
+      bgProcessorRef.current.updateBackground(
+        selectedVideoBackground,
+        settings.customVideoBackgroundUrl,
+      );
+    }
+  }, [isCameraTesting, selectedVideoBackground, settings.customVideoBackgroundUrl]);
+
+  // Restart preview when switching active camera device while testing
+  useEffect(() => {
+    if (isCameraTesting) {
+      void startCameraTest();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settings.cameraDeviceId]);
+
+  const cameraOptions = React.useMemo(() => {
+    const filtered = videoInputDevices.filter(
+      (d) => d.deviceId && d.deviceId !== 'default',
+    );
+    return [
+      { value: 'default', label: `📷 ${t('Default Camera (System)')}` },
+      ...filtered.map((d, idx) => ({
+        value: d.deviceId,
+        label: `📷 ${d.label || `${t('Camera')} ${idx + 1} (${d.deviceId.slice(0, 5)})`}`,
+      })),
+    ];
+  }, [videoInputDevices, t]);
+
+  const handleCustomBgUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const src = reader.result as string;
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 1280;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        if (updateSettings) {
+          updateSettings({
+            videoBackground: 'custom',
+            customVideoBackgroundUrl: dataUrl,
+          });
+        } else {
+          updateSetting('customVideoBackgroundUrl', dataUrl);
+          updateSetting('videoBackground', 'custom');
+        }
+        toast.success(
+          t('Video background set to {{label}}', { label: t('Custom') }),
+        );
+      };
+      img.src = src;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
 
   return (
     <div id="voice-camera" className="scroll-mt-6 space-y-6 pt-6">
@@ -98,11 +193,11 @@ export function VoiceCameraSection({
               autoPlay
               playsInline
               muted
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover -scale-x-100"
             />
             <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-semibold text-white flex items-center gap-1.5 border border-white/10">
               <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Camera Active Preview</span>
+              <span>{t('Camera Active Preview')}</span>
             </div>
           </div>
         )}
@@ -130,129 +225,91 @@ export function VoiceCameraSection({
           label={t('Camera')}
           value={settings.cameraDeviceId}
           onChange={(val) => updateSetting('cameraDeviceId', val)}
-          options={
-            videoInputDevices.length > 0
-              ? videoInputDevices.map((d) => ({
-                  value: d.deviceId,
-                  label: `📷 ${d.label || `Camera (${d.deviceId.slice(0, 5)})`}`,
-                }))
-              : [
-                  {
-                    value: 'default',
-                    label: '📷 HD User Facing (Integrated Webcam)',
-                  },
-                ]
-          }
+          options={cameraOptions}
         />
         <p className="text-[11px] text-muted-foreground mt-1">
           {t('Looking for more camera options? Check out your')}{' '}
-          <span
-            onClick={() =>
-              toast.info(
-                t(
-                  'Buka Windows Settings > Bluetooth & Devices > Cameras untuk konfigurasi perangkat lanjutan.',
-                ),
-              )
-            }
+          <a
+            href="https://docs.anticeil.com/docs/features/voice"
+            target="_blank"
+            rel="noopener noreferrer"
             className="text-primary hover:underline cursor-pointer font-medium"
           >
             {t('system camera settings')}
-          </span>
+          </a>
           .
         </p>
       </div>
 
       {/* Video Background Picker Grid */}
       <div className="space-y-3 pt-2">
-        <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
-          {t('Video Background')}
-        </label>
+        <div className="flex items-center justify-between">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
+            {t('Video Background')}
+          </label>
+          <input
+            ref={customFileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleCustomBgUpload}
+          />
+          {selectedVideoBackground === 'custom' && (
+            <button
+              type="button"
+              onClick={() => customFileInputRef.current?.click()}
+              className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+            >
+              {t('Upload Custom Background')}
+            </button>
+          )}
+        </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {[
-            { id: 'none', label: 'None', type: 'icon', icon: '⊘' },
-            {
-              id: 'blur',
-              label: 'Blur',
-              type: 'gradient',
-              grad: 'from-zinc-700 via-zinc-800 to-zinc-900',
-              icon: '👤',
-            },
-            {
-              id: 'custom',
-              label: 'Custom',
-              type: 'gradient',
-              grad: 'from-purple-800 via-indigo-900 to-purple-950',
-              icon: '🖼️+',
-            },
-            {
-              id: 'lilac-nebula',
-              label: 'Lilac Planet',
-              isVideo: true,
-              grad: 'from-violet-900 via-purple-700 to-indigo-800',
-            },
-            {
-              id: 'cosmic-world',
-              label: 'Cosmic World',
-              isNew: true,
-              isVideo: true,
-              grad: 'from-indigo-950 via-purple-900 to-pink-900',
-            },
-            {
-              id: 'hacker-terminal',
-              label: 'Hacker Grid',
-              isVideo: true,
-              grad: 'from-emerald-950 via-green-900 to-teal-950',
-            },
-            {
-              id: 'lofi-room',
-              label: 'Lofi Room',
-              isVideo: true,
-              grad: 'from-blue-950 via-indigo-950 to-slate-900',
-            },
-            {
-              id: 'neon-cityscape',
-              label: 'Neon Skyline',
-              isVideo: true,
-              grad: 'from-purple-950 via-fuchsia-900 to-indigo-950',
-            },
-            {
-              id: 'sunny-cafe',
-              label: 'Sunny Cafe',
-              grad: 'from-amber-700 via-orange-800 to-yellow-900',
-            },
-            {
-              id: 'tropical-beach',
-              label: 'Tropical Beach',
-              grad: 'from-cyan-800 via-teal-700 to-blue-900',
-            },
-            {
-              id: 'synthwave',
-              label: 'Retro Wave',
-              grad: 'from-pink-900 via-purple-900 to-indigo-950',
-            },
-          ].map((bg) => {
+          {VIDEO_BACKGROUND_PRESETS.map((bg) => {
             const isSelected = selectedVideoBackground === bg.id;
+            const bgLabel = t(bg.labelKey);
+            const hasCustomImg = bg.id === 'custom' && Boolean(settings.customVideoBackgroundUrl);
             return (
               <button
                 key={bg.id}
                 type="button"
                 onClick={() => {
-                  setSelectedVideoBackground(bg.id);
+                  if (bg.id === 'custom') {
+                    if (settings.customVideoBackgroundUrl) {
+                      updateSetting('videoBackground', 'custom');
+                      toast.success(
+                        t('Video background set to {{label}}', { label: bgLabel }),
+                      );
+                    } else {
+                      customFileInputRef.current?.click();
+                    }
+                    return;
+                  }
+                  updateSetting('videoBackground', bg.id);
                   toast.success(
-                    t(`Latar belakang video diatur ke ${bg.label}`),
+                    t('Video background set to {{label}}', { label: bgLabel }),
                   );
                 }}
+                style={
+                  hasCustomImg
+                    ? {
+                        backgroundImage: `url(${settings.customVideoBackgroundUrl})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                      }
+                    : undefined
+                }
                 className={cn(
                   'relative aspect-video rounded-xl overflow-hidden border-2 transition-all p-2 flex flex-col justify-end cursor-pointer group',
                   isSelected
                     ? 'border-primary ring-2 ring-primary/40 shadow-md'
                     : 'border-border/60 hover:border-border hover:shadow-xs',
-                  bg.grad ? `bg-linear-to-br ${bg.grad}` : 'bg-card',
+                  !hasCustomImg && (bg.grad ? `bg-linear-to-br ${bg.grad}` : 'bg-card'),
                 )}
               >
                 {bg.isNew && (
                   <span className="absolute top-2 left-2 bg-primary text-primary-foreground text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
-                    NEW
+                    {t('NEW')}
                   </span>
                 )}
                 {bg.isVideo && (
@@ -260,13 +317,13 @@ export function VoiceCameraSection({
                     ▶
                   </span>
                 )}
-                {bg.icon && (
+                {bg.icon && !hasCustomImg && (
                   <div className="absolute inset-0 flex items-center justify-center text-xl font-bold text-muted-foreground/80 group-hover:scale-110 transition-transform">
                     {bg.icon}
                   </div>
                 )}
                 <span className="relative z-10 text-[11px] font-bold text-white drop-shadow-md text-left">
-                  {bg.label}
+                  {bgLabel}
                 </span>
               </button>
             );

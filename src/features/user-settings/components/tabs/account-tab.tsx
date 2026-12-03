@@ -3,7 +3,7 @@ import {
   User, Check, ChevronLeft, ShieldCheck, ShieldAlert,
   Smartphone, Key, Ban, ExternalLink, Pencil, Search,
   Lock, Trash2, Globe, Clock, Shield, ChevronRight, Laptop, Info, X, UserCheck, CheckCircle2, Users,
-  Loader2, AlertTriangle, QrCode, Copy
+  Loader2, AlertTriangle, RotateCcw
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,15 +17,33 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { CommunityAvatar } from '@/chat/chat-avatar';
-import { cn } from '@/lib/utils';
+import { cn, formatUsername } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { AccountStandingView } from './account/account-standing-view';
 import { AccountSecuritySection } from './account/account-security-section';
 import { AccountDevicesView } from './account/account-devices-view';
 import { AccountTwoFactorModal } from './account/account-two-factor-modal';
-import { securityApi, type FamilyConnection } from '../../api/security-api';
+import { securityApi, type AccountStandingResponse, type FamilyConnection } from '../../api/security-api';
+import { userSettingsApi } from '../../api/user-settings-api';
 import { profileApi } from '@/features/profile/api/profile-api';
+
+function formatCooldownLabel(endIso?: string | null): string {
+  if (!endIso) return '';
+  const endMs = new Date(endIso).getTime();
+  const diff = endMs - Date.now();
+  if (!Number.isFinite(diff) || diff <= 0) return '';
+  const totalHours = Math.ceil(diff / (60 * 60 * 1000));
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  const dateStr = new Date(endMs).toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+  const remStr = days > 0 ? (hours > 0 ? `${days} hari ${hours} jam` : `${days} hari`) : `${hours} jam`;
+  return `${remStr} (hingga ${dateStr})`;
+}
 
 export interface AccountTabProps {
   currentUser: any;
@@ -122,13 +140,15 @@ export function AccountTab({
   const [editEmailInput, setEditEmailInput] = useState(currentUser?.email || '');
   const [editPhoneInput, setEditPhoneInput] = useState('');
   const [isSavingPhone, setIsSavingPhone] = useState(false);
+  const [identityStatus, setIdentityStatus] = useState<Record<string, any> | null>(null);
+  const [standing, setStanding] = useState<AccountStandingResponse | null>(null);
+  const [usernameAvail, setUsernameAvail] = useState<{
+    status: string;
+    message: string;
+    checking?: boolean;
+  } | null>(null);
 
-  // Family Center state (backed by PostgreSQL API + localStorage cache)
-  const [showFamilyCenterDialog, setShowFamilyCenterDialog] = useState(false);
-  const [familyRole, setFamilyRole] = useState<'parent' | 'teen'>('parent');
-  const [familyPairCodeInput, setFamilyPairCodeInput] = useState('');
-  const [familyInviteUsername, setFamilyInviteUsername] = useState('');
-  const [familyInviteCode, setFamilyInviteCode] = useState('ATC-884920');
+  // Family Center summary count (full UI & controls live in FamilyCenterTab)
   const [familyConnections, setFamilyConnections] = useState<FamilyConnection[]>(() => {
     try {
       const stored = localStorage.getItem('anticeil_family_connections');
@@ -139,15 +159,34 @@ export function AccountTab({
   });
 
   useEffect(() => {
+    const syncFamily = () => {
+      securityApi.getFamilyState().then((res) => {
+        if (Array.isArray(res.connections)) setFamilyConnections(res.connections);
+      }).catch(() => {});
+    };
+    const syncIdentity = () => {
+      securityApi.getIdentityStatus().then((res) => {
+        if (res) setIdentityStatus(res);
+      }).catch(() => {});
+    };
+    const onIdentityEvent = (e: any) => {
+      if (e?.detail) setIdentityStatus(e.detail);
+      else syncIdentity();
+    };
+    window.addEventListener('anticeil_family_updated', syncFamily);
+    window.addEventListener('anticeil_user_identity_updated', onIdentityEvent);
     if (open) {
       setEditDisplayNameInput(currentUserName);
       setEditUsernameInput(suggestedUsername);
       setEditEmailInput(currentUser?.email || '');
       loadSecurityData();
-
-      securityApi.getFamilyState().then((res) => {
-        if (Array.isArray(res.connections)) setFamilyConnections(res.connections);
-        if (res.myInviteCode) setFamilyInviteCode(res.myInviteCode);
+      syncFamily();
+      syncIdentity();
+      securityApi.getStanding().then(setStanding).catch(() => {});
+      userSettingsApi.getSettings().then((s) => {
+        if (s?.isAgeNoticeDismissed !== undefined) {
+          setIsAgeNoticeDismissed(Boolean(s.isAgeNoticeDismissed));
+        }
       }).catch(() => {});
 
       // Load phone from user profile
@@ -161,28 +200,82 @@ export function AccountTab({
         }
       }).catch(() => {});
     }
+    return () => {
+      window.removeEventListener('anticeil_family_updated', syncFamily);
+      window.removeEventListener('anticeil_user_identity_updated', onIdentityEvent);
+    };
   }, [open, currentUserName, suggestedUsername, currentUser?.email, currentUser?.phoneNumber, loadSecurityData]);
 
-  const usernameLastChangedAt = currentUser?.usernameLastChangedAt;
-  const usernameCooldownEnd = usernameLastChangedAt
-    ? new Date(new Date(usernameLastChangedAt).getTime() + 14 * 24 * 60 * 60 * 1000)
-    : null;
+  const effectiveIdentity = identityStatus || currentUser || {};
+
+  const usernameLastChangedAt = effectiveIdentity?.usernameLastChangedAt;
+  const usernameCooldownEndIso =
+    effectiveIdentity?.usernameCooldownEndsAt ||
+    (usernameLastChangedAt
+      ? new Date(new Date(usernameLastChangedAt).getTime() + 14 * 24 * 60 * 60 * 1000).toISOString()
+      : null);
   const isUsernameCooldownActive = Boolean(
-    usernameCooldownEnd && usernameCooldownEnd.getTime() > Date.now(),
+    usernameCooldownEndIso && new Date(usernameCooldownEndIso).getTime() > Date.now(),
   );
+  const previousUsername: string | null = effectiveIdentity?.previousUsername || null;
+  const canRevertUsername = Boolean(effectiveIdentity?.canRevertUsername && previousUsername);
+  const heldUsernames: Array<{ username: string; heldUntil: string; canRevert?: boolean }> = Array.isArray(
+    effectiveIdentity?.heldUsernames,
+  )
+    ? effectiveIdentity.heldUsernames
+    : [];
+
+  const displayNameLastChangedAt = effectiveIdentity?.displayNameLastChangedAt;
+  const displayNameCooldownEndIso =
+    effectiveIdentity?.displayNameCooldownEndsAt ||
+    (displayNameLastChangedAt
+      ? new Date(new Date(displayNameLastChangedAt).getTime() + 14 * 24 * 60 * 60 * 1000).toISOString()
+      : null);
+  const isDisplayNameCooldownActive = Boolean(
+    displayNameCooldownEndIso && new Date(displayNameCooldownEndIso).getTime() > Date.now(),
+  );
+  const previousDisplayName: string | null = effectiveIdentity?.previousDisplayName || null;
+  const canRevertDisplayName = Boolean(effectiveIdentity?.canRevertDisplayName && previousDisplayName);
+
+  useEffect(() => {
+    if (!isEditingUsername) {
+      setUsernameAvail(null);
+      return;
+    }
+    const clean = editUsernameInput.trim().toLowerCase().replace(/^@+/, '');
+    const currentClean = String(effectiveIdentity?.username || suggestedUsername || '').toLowerCase();
+    if (!clean || clean === currentClean) {
+      setUsernameAvail(null);
+      return;
+    }
+    setUsernameAvail({ status: 'checking', message: t('Memeriksa ketersediaan...'), checking: true });
+    const timer = window.setTimeout(() => {
+      securityApi
+        .checkUsernameAvailability(clean)
+        .then((res) => setUsernameAvail(res))
+        .catch(() => setUsernameAvail(null));
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [isEditingUsername, editUsernameInput, effectiveIdentity?.username, suggestedUsername, t]);
 
   const handleDisplayNameSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editDisplayNameInput.trim() || editDisplayNameInput.trim() === currentUserName) return;
-    await onSaveDisplayName(editDisplayNameInput.trim());
-    setIsEditingDisplayName(false);
+    const clean = editDisplayNameInput.trim();
+    if (!clean || clean === currentUserName) return;
+    try {
+      await onSaveDisplayName(clean);
+      setIsEditingDisplayName(false);
+    } catch {}
   };
 
   const handleUsernameSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editUsernameInput.trim() || editUsernameInput.trim() === currentUser?.username) return;
-    await onSaveUsername(editUsernameInput.trim());
-    setIsEditingUsername(false);
+    const clean = editUsernameInput.trim().replace(/^@+/, '').toLowerCase();
+    if (!clean || clean === effectiveIdentity?.username) return;
+    try {
+      await onSaveUsername(clean);
+      setIsEditingUsername(false);
+    } catch {}
   };
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
@@ -303,20 +396,51 @@ export function AccountTab({
                   <div className="rounded-xl border border-border bg-card divide-y divide-border/60 overflow-hidden shadow-xs">
                     {/* Display Name row */}
                     <div className="p-4 flex items-center justify-between gap-4">
-                      <div>
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                          {t('Display Name')}
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2 flex-wrap">
+                          <span>{t('Display Name')}</span>
+                          {isDisplayNameCooldownActive && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-[10px] font-semibold normal-case">
+                              <Clock className="w-2.5 h-2.5" />
+                              {t('Masa tunggu 14 hari')}
+                            </span>
+                          )}
                         </div>
-                        <div className="text-xs font-semibold text-foreground mt-0.5">
+                        <div className="text-xs font-semibold text-foreground">
                           {currentUserName}
                         </div>
+                        {isDisplayNameCooldownActive && (
+                          <div className="text-[11px] text-muted-foreground flex items-center gap-2 flex-wrap">
+                            <span>
+                              {t('Dapat diubah ke nama baru dalam {{remaining}}.', {
+                                remaining: formatCooldownLabel(displayNameCooldownEndIso),
+                              })}
+                            </span>
+                            {canRevertDisplayName && previousDisplayName && (
+                              <button
+                                type="button"
+                                disabled={isSavingDisplayName}
+                                onClick={async () => {
+                                  try {
+                                    await onSaveDisplayName(previousDisplayName);
+                                    setIsEditingDisplayName(false);
+                                  } catch {}
+                                }}
+                                className="inline-flex items-center gap-1 text-primary hover:underline font-semibold cursor-pointer"
+                              >
+                                <RotateCcw className="w-3 h-3" />
+                                <span>{t('Kembalikan ke "{{name}}"', { name: previousDisplayName })}</span>
+                              </button>
+                            )}
+                          </div>
+                        )}
                       </div>
                       <Button
                         type="button"
                         size="sm"
                         variant="secondary"
                         onClick={() => setIsEditingDisplayName(!isEditingDisplayName)}
-                        className="h-8 text-xs font-semibold px-3.5 cursor-pointer"
+                        className="h-8 text-xs font-semibold px-3.5 cursor-pointer shrink-0"
                       >
                         {isEditingDisplayName ? t('Batal') : t('Edit')}
                       </Button>
@@ -328,50 +452,116 @@ export function AccountTab({
                           value={editDisplayNameInput}
                           onChange={(e) => setEditDisplayNameInput(e.target.value)}
                           placeholder={t('Nama Lengkap')}
+                          disabled={isDisplayNameCooldownActive && !canRevertDisplayName}
+                          maxLength={64}
                           className="text-xs h-9 bg-input border-border text-foreground"
                           autoFocus
                         />
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => setIsEditingDisplayName(false)}
-                            className="h-8 text-xs font-semibold"
-                          >
-                            {t('Batal')}
-                          </Button>
-                          <Button
-                            type="submit"
-                            size="sm"
-                            disabled={
-                              isSavingDisplayName ||
-                              !editDisplayNameInput.trim() ||
-                              editDisplayNameInput.trim() === currentUserName
-                            }
-                            className="h-8 text-xs font-bold bg-sidebar-primary hover:bg-sidebar-primary/90 text-sidebar-primary-foreground"
-                          >
-                            {isSavingDisplayName ? t('Menyimpan...') : t('Simpan')}
-                          </Button>
+                        {isDisplayNameCooldownActive && (
+                          <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-300 leading-relaxed">
+                            {canRevertDisplayName && previousDisplayName
+                              ? t(
+                                  'Nama tampilan baru saja diubah. Selama 14 hari ke depan Anda hanya dapat mengembalikannya ke "{{name}}" (setelah dikembalikan, tunggu 14 hari dari perubahan terakhir).',
+                                  { name: previousDisplayName },
+                                )
+                              : t(
+                                  'Masa tunggu 14 hari Nama Tampilan aktif. Anda dapat mengubahnya lagi dalam {{remaining}}.',
+                                  { remaining: formatCooldownLabel(displayNameCooldownEndIso) },
+                                )}
+                          </div>
+                        )}
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span className="text-[10px] text-muted-foreground">
+                            {t('Nama Tampilan mengikuti cooldown 14 hari sendiri (terpisah dari Username).')}
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => setIsEditingDisplayName(false)}
+                              className="h-8 text-xs font-semibold"
+                            >
+                              {t('Batal')}
+                            </Button>
+                            <Button
+                              type="submit"
+                              size="sm"
+                              disabled={
+                                isSavingDisplayName ||
+                                !editDisplayNameInput.trim() ||
+                                editDisplayNameInput.trim() === currentUserName ||
+                                (isDisplayNameCooldownActive &&
+                                  (!canRevertDisplayName ||
+                                    editDisplayNameInput.trim() !== previousDisplayName))
+                              }
+                              className="h-8 text-xs font-bold bg-sidebar-primary hover:bg-sidebar-primary/90 text-sidebar-primary-foreground"
+                            >
+                              {isSavingDisplayName ? t('Menyimpan...') : t('Simpan')}
+                            </Button>
+                          </div>
                         </div>
                       </form>
                     )}
                     {/* Username row */}
                     <div className="p-4 flex items-center justify-between gap-4">
-                      <div>
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                          {t('Username')}
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2 flex-wrap">
+                          <span>{t('Username')}</span>
+                          {isUsernameCooldownActive && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-[10px] font-semibold normal-case">
+                              <Clock className="w-2.5 h-2.5" />
+                              {t('Masa tunggu 14 hari')}
+                            </span>
+                          )}
                         </div>
-                        <div className="text-xs font-mono font-semibold text-foreground mt-0.5">
-                          {currentUser?.username ? `@${currentUser.username}` : `@${suggestedUsername}`}
+                        <div className="text-xs font-mono font-semibold text-foreground">
+                          {formatUsername(effectiveIdentity?.username || suggestedUsername)}
                         </div>
+                        {(isUsernameCooldownActive || heldUsernames.length > 0) && (
+                          <div className="text-[11px] text-muted-foreground space-y-1 pt-0.5">
+                            {isUsernameCooldownActive && (
+                              <div>
+                                {t('Ganti ke username baru tersedia dalam {{remaining}}.', {
+                                  remaining: formatCooldownLabel(usernameCooldownEndIso),
+                                })}
+                              </div>
+                            )}
+                            {heldUsernames.length > 0 && (
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span>
+                                  {t('Ditahan 14 hari (aman dari orang lain):')}{' '}
+                                  <span className="font-mono text-foreground">
+                                    {heldUsernames.map((h) => formatUsername(h.username)).join(', ')}
+                                  </span>
+                                </span>
+                                {canRevertUsername && previousUsername && (
+                                  <button
+                                    type="button"
+                                    disabled={isSavingUsername}
+                                    onClick={async () => {
+                                      try {
+                                        await onSaveUsername(previousUsername);
+                                        setIsEditingUsername(false);
+                                      } catch {}
+                                    }}
+                                    className="inline-flex items-center gap-1 text-primary hover:underline font-semibold cursor-pointer"
+                                  >
+                                    <RotateCcw className="w-3 h-3" />
+                                    <span>{t('Kembalikan ke {{handle}}', { handle: formatUsername(previousUsername) })}</span>
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
                       <Button
                         type="button"
                         size="sm"
                         variant="secondary"
                         onClick={() => setIsEditingUsername(!isEditingUsername)}
-                        className="h-8 text-xs font-semibold px-3.5 cursor-pointer"
+                        className="h-8 text-xs font-semibold px-3.5 cursor-pointer shrink-0"
                       >
                         {isEditingUsername ? t('Batal') : t('Edit')}
                       </Button>
@@ -389,27 +579,63 @@ export function AccountTab({
                               )
                             }
                             placeholder="username_anda"
-                            disabled={isUsernameCooldownActive}
+                            disabled={isUsernameCooldownActive && !canRevertUsername}
                             maxLength={32}
                             className="pl-7 text-xs font-mono h-9 bg-input border-border text-foreground"
                             autoFocus
                           />
                         </div>
-                        <div className="flex items-center justify-between">
+                        {usernameAvail && (
+                          <div
+                            className={cn(
+                              'text-[11px] font-medium flex items-center gap-1.5',
+                              usernameAvail.status === 'available' || usernameAvail.status === 'revert_available'
+                                ? 'text-emerald-400'
+                                : usernameAvail.status === 'checking'
+                                  ? 'text-muted-foreground'
+                                  : 'text-rose-400',
+                            )}
+                          >
+                            {usernameAvail.checking && <Loader2 className="w-3 h-3 animate-spin" />}
+                            <span>{usernameAvail.message}</span>
+                          </div>
+                        )}
+                        {isUsernameCooldownActive && (
+                          <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-300 leading-relaxed">
+                            {canRevertUsername && previousUsername
+                              ? t(
+                                  'Username baru dapat dibuat setelah {{remaining}}. Selama periode penahanan 14 hari, Anda hanya dapat langsung mengembalikan ke {{handle}} (setelah dikembalikan, tunggu 14 hari dari perubahan terakhir).',
+                                  {
+                                    remaining: formatCooldownLabel(usernameCooldownEndIso),
+                                    handle: formatUsername(previousUsername),
+                                  },
+                                )
+                              : t(
+                                  'Masa tunggu 14 hari Username sedang aktif. Anda dapat mengganti username lagi dalam {{remaining}}.',
+                                  { remaining: formatCooldownLabel(usernameCooldownEndIso) },
+                                )}
+                          </div>
+                        )}
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
                           <span className="text-[10px] text-muted-foreground">
-                            {t('3-32 karakter: huruf kecil, angka, underscore (_).')}
+                            {t('3-32 karakter (a-z, 0-9, _). Username lama ditahan 14 hari sebelum dilepas ke publik.')}
                           </span>
                           <Button
                             type="submit"
                             size="sm"
                             disabled={
-                              isUsernameCooldownActive ||
                               isSavingUsername ||
                               !editUsernameInput.trim() ||
-                              editUsernameInput.trim() === currentUser?.username
+                              editUsernameInput.trim() === (effectiveIdentity?.username || suggestedUsername) ||
+                              (isUsernameCooldownActive &&
+                                (!canRevertUsername || editUsernameInput.trim() !== previousUsername)) ||
+                              usernameAvail?.status === 'taken' ||
+                              usernameAvail?.status === 'held' ||
+                              usernameAvail?.status === 'held_locked' ||
+                              usernameAvail?.status === 'invalid'
                             }
                             variant="teal"
-                            className="h-8 text-xs font-bold"
+                            className="h-8 text-xs font-bold shrink-0"
                           >
                             {isSavingUsername ? t('Menyimpan...') : t('Simpan')}
                           </Button>
@@ -613,7 +839,10 @@ export function AccountTab({
                       </div>
                       <button
                         type="button"
-                        onClick={() => setIsAgeNoticeDismissed(true)}
+                        onClick={() => {
+                          setIsAgeNoticeDismissed(true);
+                          userSettingsApi.updateSettings({ isAgeNoticeDismissed: true }).catch(() => {});
+                        }}
                         className="text-blue-400/70 hover:text-blue-300 p-0.5 cursor-pointer shrink-0"
                       >
                         <X className="w-4 h-4" />
@@ -631,14 +860,16 @@ export function AccountTab({
                             {t('Age Group')}
                           </div>
                           <div className="text-[11px] text-muted-foreground">
-                            {t(
-                              "You're in the adult age group (18+) and have access to age-restricted content, spaces, and settings.",
-                            )}
+                            {effectiveIdentity?.ageGroup === 'teen'
+                              ? t('Akun Anda berada di kategori remaja (<18) dengan perlindungan keamanan Family Center.')
+                              : t(
+                                  "You're in the adult age group (18+) and have access to age-restricted content, spaces, and settings.",
+                                )}
                           </div>
                         </div>
                       </div>
                       <span className="text-xs font-semibold text-foreground px-2.5 py-1 bg-muted rounded-md shrink-0">
-                        Adult
+                        {effectiveIdentity?.ageGroup === 'teen' ? t('Teen (<18)') : t('Adult')}
                       </span>
                     </div>
 
@@ -648,7 +879,16 @@ export function AccountTab({
                       className="p-4 flex items-center justify-between hover:bg-muted/30 transition-colors cursor-pointer group"
                     >
                       <div className="flex items-center gap-3">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                        <CheckCircle2
+                          className={cn(
+                            'w-4 h-4',
+                            !standing || standing.level === 'all_good'
+                              ? 'text-emerald-500'
+                              : standing.level === 'limited'
+                              ? 'text-amber-500'
+                              : 'text-rose-500',
+                          )}
+                        />
                         <div>
                           <div className="text-xs font-semibold text-foreground">
                             {t('Account Standing')}
@@ -660,8 +900,27 @@ export function AccountTab({
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1 text-xs font-semibold text-emerald-500 group-hover:text-emerald-400 shrink-0">
-                        <span>{t('All good')}</span>
+                      <div
+                        className={cn(
+                          'flex items-center gap-1 text-xs font-semibold shrink-0',
+                          !standing || standing.level === 'all_good'
+                            ? 'text-emerald-500 group-hover:text-emerald-400'
+                            : standing.level === 'limited'
+                            ? 'text-amber-500 group-hover:text-amber-400'
+                            : 'text-rose-500 group-hover:text-rose-400',
+                        )}
+                      >
+                        <span>
+                          {standing?.level === 'suspended'
+                            ? t('Suspended')
+                            : standing?.level === 'at_risk'
+                            ? t('At Risk')
+                            : standing?.level === 'very_limited'
+                            ? t('Very Limited')
+                            : standing?.level === 'limited'
+                            ? t('Limited')
+                            : t('All good')}
+                        </span>
                         <ChevronRight className="w-4 h-4" />
                       </div>
                     </div>
@@ -858,200 +1117,6 @@ export function AccountTab({
                     )}
                   </Button>
                 </DialogFooter>
-              </DialogContent>
-            </Dialog>
-
-            {/* Family Center Setup Dialog */}
-            <Dialog open={showFamilyCenterDialog} onOpenChange={setShowFamilyCenterDialog}>
-              <DialogContent size="md">
-                <DialogHeader className="space-y-2">
-                  <div className="flex items-center gap-2.5">
-                    <div className="size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                      <Users className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <DialogTitle className="text-base font-bold text-foreground">
-                        {t('Family Center')}
-                      </DialogTitle>
-                      <DialogDescription className="text-xs text-muted-foreground">
-                        {t('Pusat kontrol & keamanan keluarga untuk menghubungkan orang tua dan remaja.')}
-                      </DialogDescription>
-                    </div>
-                  </div>
-                </DialogHeader>
-
-                {/* Role Switcher */}
-                <div className="grid grid-cols-2 gap-1.5 p-1 bg-muted/40 rounded-lg text-xs font-semibold mt-1">
-                  <button
-                    type="button"
-                    onClick={() => setFamilyRole('parent')}
-                    className={cn(
-                      'py-1.5 rounded-md transition-colors cursor-pointer text-center',
-                      familyRole === 'parent'
-                        ? 'bg-card text-foreground shadow-xs'
-                        : 'text-muted-foreground hover:text-foreground',
-                    )}
-                  >
-                    {t('Saya Orang Tua')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFamilyRole('teen')}
-                    className={cn(
-                      'py-1.5 rounded-md transition-colors cursor-pointer text-center',
-                      familyRole === 'teen'
-                        ? 'bg-card text-foreground shadow-xs'
-                        : 'text-muted-foreground hover:text-foreground',
-                    )}
-                  >
-                    {t('Saya Remaja')}
-                  </button>
-                </div>
-
-                {familyRole === 'parent' ? (
-                  <div className="space-y-4 pt-2">
-                    <div className="p-3.5 rounded-xl border border-border/80 bg-muted/20 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-foreground">
-                          {t('Kode Pairing Keluarga')}
-                        </span>
-                        <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-primary/10 text-primary font-bold">
-                          {familyInviteCode}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-muted-foreground leading-relaxed">
-                        {t('Minta anak remaja Anda untuk memasukkan kode ini di akun Anticeil mereka, atau bagikan tautan cepat.')}
-                      </p>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => {
-                          const origin = typeof window !== 'undefined' ? window.location.origin : 'https://anticeil.com';
-                          navigator.clipboard.writeText(`${origin}/family-pair?code=${familyInviteCode}`);
-                          toast.success(t('Tautan pairing keluarga disalin ke clipboard!'));
-                        }}
-                        className="w-full text-xs h-8 gap-2 font-semibold"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                        {t('Salin Tautan Pairing')}
-                      </Button>
-                    </div>
-
-                    {/* Invite by Username */}
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-foreground">
-                        {t('Undang via Username Remaja')}
-                      </label>
-                      <div className="flex gap-2">
-                        <Input
-                          value={familyInviteUsername}
-                          onChange={(e) => setFamilyInviteUsername(e.target.value)}
-                          placeholder="@username_anak"
-                          className="h-8 text-xs bg-input border-border"
-                        />
-                        <Button
-                          size="sm"
-                          onClick={async () => {
-                            const clean = familyInviteUsername.trim();
-                            if (!clean) {
-                              toast.error(t('Masukkan username terlebih dahulu'));
-                              return;
-                            }
-                            try {
-                              const res = await securityApi.connectFamilyMember({ username: clean, role: 'teen' });
-                              setFamilyConnections(res.connections || []);
-                              setFamilyInviteUsername('');
-                              toast.success(t(`Undangan Family Center dikirim ke ${clean}!`));
-                            } catch {
-                              toast.error(t('Gagal menghubungkan anggota keluarga.'));
-                            }
-                          }}
-                          className="h-8 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground shrink-0"
-                        >
-                          {t('Kirim')}
-                        </Button>
-                      </div>
-                    </div>
-
-                    {/* Connected accounts list */}
-                    {familyConnections.length > 0 && (
-                      <div className="space-y-2 pt-1">
-                        <span className="text-xs font-semibold text-foreground">
-                          {t('Anggota Keluarga Terhubung')}
-                        </span>
-                        <div className="divide-y divide-border/50 border border-border/80 rounded-xl bg-card overflow-hidden">
-                          {familyConnections.map((conn, idx) => (
-                            <div key={conn.id || idx} className="p-2.5 flex items-center justify-between text-xs">
-                              <div>
-                                <span className="font-semibold text-foreground">{conn.name}</span>
-                                <span className="text-[10px] text-muted-foreground ml-2">
-                                  {conn.role === 'teen' ? t('Remaja') : t('Orang Tua')} • {conn.pairedAt}
-                                </span>
-                              </div>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={async () => {
-                                  try {
-                                    const res = await securityApi.disconnectFamilyMember(conn.id);
-                                    setFamilyConnections(res.connections || []);
-                                    toast.info(t(`Hubungan keluarga dengan ${conn.name} telah diputus.`));
-                                  } catch {
-                                    toast.error(t('Gagal memutuskan koneksi keluarga.'));
-                                  }
-                                }}
-                                className="h-6 text-[10px] text-destructive hover:bg-destructive/10 px-2 font-semibold"
-                              >
-                                {t('Putus')}
-                              </Button>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="space-y-4 pt-2">
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      {t('Menghubungkan akun ke orang tua Anda memungkinkan mereka melihat ringkasan aktivitas dan colony yang Anda ikuti. Orang tua Anda tidak dapat membaca pesan pribadi atau mendengarkan panggilan suara Anda.')}
-                    </p>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-foreground">
-                        {t('Masukkan Kode Pairing dari Orang Tua')}
-                      </label>
-                      <Input
-                        value={familyPairCodeInput}
-                        onChange={(e) => setFamilyPairCodeInput(e.target.value.toUpperCase())}
-                        placeholder={`e.g. ${familyInviteCode}`}
-                        className="h-9 text-xs font-mono tracking-wider bg-input border-border"
-                      />
-                    </div>
-                    <Button
-                      type="button"
-                      disabled={!familyPairCodeInput.trim()}
-                      onClick={async () => {
-                        const code = familyPairCodeInput.trim();
-                        if (code.length < 5) {
-                          toast.error(t('Kode pairing tidak valid'));
-                          return;
-                        }
-                        try {
-                          const res = await securityApi.connectFamilyMember({ inviteCode: code, role: 'guardian' });
-                          setFamilyConnections(res.connections || []);
-                          setFamilyPairCodeInput('');
-                          toast.success(t('Akun berhasil dihubungkan ke Family Center Orang Tua!'));
-                          setShowFamilyCenterDialog(false);
-                        } catch {
-                          toast.error(t('Gagal menghubungkan kode pairing.'));
-                        }
-                      }}
-                      className="w-full h-9 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer"
-                    >
-                      {t('Hubungkan Sekarang')}
-                    </Button>
-                  </div>
-                )}
               </DialogContent>
             </Dialog>
 

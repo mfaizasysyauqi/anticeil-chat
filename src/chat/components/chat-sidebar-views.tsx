@@ -1,7 +1,7 @@
 import React from 'react';
 import { MiniRail } from '@/features/colonies';
 import { ChannelsSidebar, GroupDmMembersSidebar } from '@/features/channels';
-import { UserBottomDock, DmUserProfileSidebar } from '@/features/profile';
+import { UserBottomDock } from '@/features/profile';
 import { FriendsView } from '@/features/friends';
 import { ColonyMembersSidebar } from '@/features/members';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
@@ -631,16 +631,16 @@ export interface MembersSidebarContentWrapperProps {
 }
 
 export const MembersSidebarContentWrapper: React.FC<MembersSidebarContentWrapperProps> = ({
-  isDmMode,
-  activeDmUserId,
-  activeDmMember,
+  isDmMode: _isDmMode,
+  activeDmUserId: _activeDmUserId,
+  activeDmMember: _activeDmMember,
   currentUser,
-  colonies,
+  colonies: _colonies,
   friends,
   activeChannel,
   displayMembers,
-  handleCreateCallLog,
-  setActiveColonyId,
+  handleCreateCallLog: _handleCreateCallLog,
+  setActiveColonyId: _setActiveColonyId,
   setIsMobileMembersOpen,
   setShowMemberList,
   setIsInviteOpen,
@@ -667,43 +667,10 @@ export const MembersSidebarContentWrapper: React.FC<MembersSidebarContentWrapper
     );
   }
 
-  if (isDmMode && activeDmUserId) {
-    return (
-      <DmUserProfileSidebar
-        userId={activeDmUserId}
-        member={activeDmMember}
-        currentUser={currentUser}
-        colonies={colonies}
-        friends={friends}
-        onStartCall={(callType) => {
-          if (activeDmUserId) {
-            handleCreateCallLog({
-              peerId: activeDmUserId,
-              peerName: activeDmMember?.name || activeChannel?.name || 'Direct Message',
-              peerAvatar: activeDmMember?.avatar || null,
-              type: 'outgoing',
-              isVideo: callType === 'video',
-              channelId: activeChannel?.id,
-              duration: 'Ongoing',
-            });
-          }
-        }}
-        onSelectColony={(colonyId) => {
-          setActiveColonyId(colonyId);
-          setIsMobileMembersOpen(false);
-        }}
-        onClose={() => {
-          setShowMemberList(false);
-          setIsMobileMembersOpen(false);
-        }}
-        t={t}
-      />
-    );
-  }
-
   return (
     <ColonyMembersSidebar
       colonyId={activeChannel?.colonyId}
+      activeColony={_colonies.find((c) => c.id === activeChannel?.colonyId) || null}
       displayMembers={displayMembers}
       onInviteClick={() => setIsInviteOpen(true)}
       onStartDM={handleStartDM}

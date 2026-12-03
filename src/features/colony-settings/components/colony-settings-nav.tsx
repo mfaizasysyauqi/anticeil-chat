@@ -17,7 +17,6 @@ import {
   ShieldCheck,
   ShieldAlert,
   Compass,
-  ExternalLink,
   LineChart,
   Layers,
   Sparkles,
@@ -96,7 +95,6 @@ export function buildColonyNavGroups({
       id: 'app-directory',
       label: t('App Directory'),
       icon: <Compass className="h-4 w-4 shrink-0" />,
-      badge: <ExternalLink className="h-3.5 w-3.5 shrink-0 ml-auto opacity-70" />,
     },
   ];
 

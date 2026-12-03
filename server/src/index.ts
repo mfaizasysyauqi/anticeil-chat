@@ -6,10 +6,13 @@ import { authRoutes } from './features/auth/auth.routes';
 import { billingRoutes } from './features/billing/billing.routes';
 import { communityRoutes } from './features/community/community.routes';
 import { communityExtrasRoutes } from './features/community/community-extras.routes';
+import { familyRoutes } from './features/family/family.routes';
 import { connectorsRoutes } from './features/connectors/connectors.routes';
 import { uploadRoutes } from './features/media/upload.routes';
 import { startMediaRetentionScheduler } from './features/media/retention.service';
 import { usersRoutes } from './features/users/users.routes';
+import { badgesRoutes } from './features/badges/badges.routes';
+import { overlayRoutes } from './features/overlay/overlay.routes';
 import { voiceRoutes } from './features/voice/voice.routes';
 
 export async function buildApp() {
@@ -70,9 +73,12 @@ export async function buildApp() {
   await app.register(connectorsRoutes);
   await app.register(authRoutes);
   await app.register(usersRoutes);
+  await app.register(badgesRoutes);
+  await app.register(overlayRoutes);
   await app.register(uploadRoutes);
 
   // Complete Colony, Community, Call Engine, Shop, Quests, Atlas Agent & User Profile/Settings routes
+  await app.register(familyRoutes);
   await app.register(communityExtrasRoutes);
   await app.register(communityRoutes);
 

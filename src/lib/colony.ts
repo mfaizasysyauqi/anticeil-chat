@@ -244,6 +244,7 @@ export type Colony = {
   customInviteVanity?: string;
   stickers?: ColonySticker[];
   sounds?: ColonySound[];
+  ageRestricted?: boolean;
   accessSettings?: ColonyAccessSettings;
   installedApps?: ColonyApp[];
   safetySettings?: ColonySafetySettings;
@@ -259,10 +260,32 @@ export type Colony = {
   domainVerified?: boolean;
   ssoEnforced?: boolean;
   integrations?: {
-    twitch?: { connected: boolean; accountName: string; connectedAt?: string };
-    youtube?: { connected: boolean; channelName: string; connectedAt?: string };
+    twitch?: ColonyCreatorIntegration;
+    youtube?: ColonyCreatorIntegration;
   };
 };
+
+export interface ColonyCreatorIntegration {
+  connected: boolean;
+  accountName?: string;
+  channelName?: string;
+  channelUrl?: string;
+  displayTitle?: string;
+  avatarUrl?: string | null;
+  verifiedOnline?: boolean;
+  roleId?: string;
+  roleName?: string;
+  gracePeriodDays?: number;
+  autoAssignRole?: boolean;
+  syncEmotes?: boolean;
+  syncedEmotesCount?: number;
+  notificationChannelId?: string;
+  liveAnnouncementsEnabled?: boolean;
+  syncedMembersCount?: number;
+  lastSyncedAt?: string;
+  connectedAt?: string;
+  updatedAt?: string;
+}
 
 export const DEFAULT_COLONIES: Colony[] = [
   {

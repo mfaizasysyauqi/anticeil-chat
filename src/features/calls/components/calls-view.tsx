@@ -14,6 +14,7 @@ import {
   User,
   Calendar,
   X,
+  Trash2,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
@@ -46,6 +47,7 @@ export interface CallsViewProps {
   friends: FriendMember[];
   colonies?: Colony[];
   onStartCall: (friend: FriendMember, isVideo?: boolean) => void;
+  onDeleteCall?: (id: string) => void;
   onOpenSidebar: () => void;
   horizontalPadding?: string;
   verticalPadding?: string;
@@ -58,6 +60,7 @@ export function CallsView({
   friends,
   colonies = [],
   onStartCall,
+  onDeleteCall,
   onOpenSidebar,
   horizontalPadding = CHANNEL_HORIZONTAL_PADDING,
   verticalPadding = CHANNEL_VERTICAL_PADDING,
@@ -525,6 +528,17 @@ export function CallsView({
                               <PhoneCall className="w-3.5 h-3.5" />
                               <span className="hidden sm:inline">Panggil Balik</span>
                             </Button>
+                            {onDeleteCall && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => onDeleteCall(call.id)}
+                                className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
+                                title="Hapus riwayat panggilan"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </Button>
+                            )}
                           </div>
                         </div>
                       );

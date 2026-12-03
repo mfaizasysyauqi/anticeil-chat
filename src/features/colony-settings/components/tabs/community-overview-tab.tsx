@@ -98,7 +98,7 @@ export function CommunityOverviewTab({
 
   if (!comm.enabled) {
     return (
-      <div className="space-y-6 pb-8">
+      <div className="space-y-6">
         <SettingsCard tone="primary" padding="lg" className="space-y-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl border border-primary/50 bg-transparent flex items-center justify-center text-primary shrink-0">
@@ -183,7 +183,7 @@ export function CommunityOverviewTab({
   };
 
   return (
-    <div className="space-y-8 w-full pb-20">
+    <div className="space-y-8 w-full">
       <SettingsPageHeader title={t('Community Settings')} />
 
       {/* Banner Card */}

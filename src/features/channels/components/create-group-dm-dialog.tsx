@@ -4,7 +4,7 @@ import { MediumDialog } from '@/components/ui/medium-dialog';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { CommunityAvatar } from '@/chat/chat-avatar';
-import { cn } from '@/lib/utils';
+import { cn, formatUsername } from '@/lib/utils';
 import { friendsApi } from '@/features/friends/api/friends-api';
 
 export interface CreateGroupDmDialogProps {
@@ -308,7 +308,7 @@ export function CreateGroupDmDialog({
                       {friend.name}
                     </span>
                     <span className="text-[11px] text-muted-foreground truncate">
-                      {friend.username ? `@${friend.username}` : 'Teman'}
+                      {friend.username ? formatUsername(friend.username) : 'Teman'}
                     </span>
                   </div>
                 </div>

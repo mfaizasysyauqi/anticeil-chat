@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ChevronDown,
@@ -16,9 +16,25 @@ import {
   PanelLeftClose,
   Trash2,
   LogOut,
+  Shield,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { SmartGifImage } from '@/components/ui/smart-gif-image';
+import { Switch } from '@/components/ui/switch';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
+import { isAnimatedGifUrl } from '@/lib/upload';
+import {
+  userSettingsApi,
+  DEFAULT_ACTIVITY_PRIVACY_SETTINGS,
+  DEFAULT_PERMISSIONS_SETTINGS,
+} from '@/features/user-settings/api/user-settings-api';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -60,6 +76,45 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
   t,
 }) => {
   const serverIconQuickInputRef = useRef<HTMLInputElement>(null);
+  const [isColonyPrivacyOpen, setIsColonyPrivacyOpen] = useState(false);
+  const [allowColonyActivityShare, setAllowColonyActivityShare] = useState(true);
+  const [allowColonyActivityJoin, setAllowColonyActivityJoin] = useState(true);
+  const [allowColonyDms, setAllowColonyDms] = useState(true);
+
+  useEffect(() => {
+    if (!isColonyPrivacyOpen || !activeColony?.id) return;
+    const syncFromSettings = (settings: any) => {
+      const ap = {
+        ...DEFAULT_ACTIVITY_PRIVACY_SETTINGS,
+        ...(settings?.activityPrivacy || {}),
+      };
+      const perms = {
+        ...DEFAULT_PERMISSIONS_SETTINGS,
+        ...(settings?.permissions || {}),
+      };
+      const cid = activeColony.id;
+      const shareOverride = ap.colonyPrivacyMap?.[cid];
+      const defaultShare =
+        ap.shareServerScope === 'none'
+          ? false
+          : ap.shareServerScope === 'small'
+            ? (activeColony.membersCount || 1) <= 200
+            : true;
+      setAllowColonyActivityShare(shareOverride !== undefined ? shareOverride : defaultShare);
+
+      const joinOverride = ap.activityJoinOverrides?.[cid];
+      const isCommunityColony =
+        activeColony.isPublic !== false && activeColony.visibility !== 'private';
+      const defaultJoin =
+        ap.allowFriendsJoinGame || (!isCommunityColony && ap.allowVoiceParticipantsJoinGame);
+      setAllowColonyActivityJoin(joinOverride !== undefined ? joinOverride : Boolean(defaultJoin));
+
+      const dmOverride = perms.colonyDmOverrides?.[cid];
+      setAllowColonyDms(dmOverride !== undefined ? dmOverride : perms.allowDmsFromServerMembers);
+    };
+    syncFromSettings(userSettingsApi.getCachedSettings());
+    userSettingsApi.getSettings().then(syncFromSettings).catch(() => {});
+  }, [isColonyPrivacyOpen, activeColony?.id, activeColony?.membersCount, activeColony?.isPublic, activeColony?.visibility]);
 
   const isOwner = Boolean(
     activeColony?.role === 'owner' ||
@@ -70,11 +125,7 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
   const isAdmin = Boolean(isOwner || activeColony?.role === 'admin' || currentUser?.role === 'admin');
   const isOwnerOrAdmin = isOwner || isAdmin;
 
-  const isAnimatedSidebarBanner = Boolean(
-    activeColony?.serverBannerUrl &&
-      (activeColony.serverBannerUrl.toLowerCase().startsWith('data:image/gif') ||
-        activeColony.serverBannerUrl.toLowerCase().split('?')[0].endsWith('.gif')),
-  );
+  const isAnimatedSidebarBanner = isAnimatedGifUrl(activeColony?.serverBannerUrl);
   const hasBanner = Boolean(
     activeColony?.serverBannerUrl &&
       (activeColony?.boostTier || 0) >= (isAnimatedSidebarBanner ? 2 : 1),
@@ -90,9 +141,10 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
     >
       {hasBanner && activeColony?.serverBannerUrl && (
         <>
-          <img
+          <SmartGifImage
             src={activeColony.serverBannerUrl}
             alt={activeColony.name || 'Colony Banner'}
+            showGifBadge={false}
             className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/20 to-black/35 pointer-events-none" />
@@ -237,6 +289,14 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
             >
               <Edit2 className="w-4 h-4 mr-2" /> {t('Edit Profil Colony')}
             </DropdownMenuItem>
+            {activeColony && activeColony.id !== 'anticeil' && (
+              <DropdownMenuItem
+                onClick={() => setIsColonyPrivacyOpen(true)}
+                className="cursor-pointer"
+              >
+                <Shield className="w-4 h-4 mr-2" /> {t('Pengaturan Privasi')}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem asChild>
               <Link to="/templates" className="flex items-center">
                 <ExternalLink className="w-4 h-4 mr-2" /> {t('Jelajahi Marketplace')}
@@ -288,6 +348,98 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
             {t('Tutup Sidebar')} <kbd className="ml-1 text-[10px] text-muted-foreground font-mono">Ctrl+B</kbd>
           </TooltipContent>
         </Tooltip>
+      )}
+
+      {activeColony && (
+        <Dialog open={isColonyPrivacyOpen} onOpenChange={setIsColonyPrivacyOpen}>
+          <DialogContent size="md" className="bg-background border-border">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-base">
+                <Shield className="w-4 h-4 text-primary" />
+                <span>{t('Pengaturan Privasi Colony')} — {activeColony.name}</span>
+              </DialogTitle>
+              <DialogDescription className="text-xs">
+                {t('Kelola privasi aktivitas, izin bergabung ke game, dan pesan langsung khusus untuk colony ini.')}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-3 pt-2">
+              <div className="flex items-center justify-between gap-4 p-3 rounded-xl border border-border bg-card">
+                <div className="space-y-0.5">
+                  <div className="text-xs font-semibold text-foreground">
+                    {t('Bagikan aktivitas saya di colony ini')}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">
+                    {t('Izinkan status aktivitas game dan streaming Anda terlihat oleh anggota colony ini.')}
+                  </div>
+                </div>
+                <Switch
+                  checked={allowColonyActivityShare}
+                  onCheckedChange={(checked) => {
+                    setAllowColonyActivityShare(checked);
+                    void userSettingsApi.updateSettings({
+                      activityPrivacy: { colonyPrivacyMap: { [activeColony.id]: checked } } as any,
+                    });
+                    toast.success(
+                      checked
+                        ? t('Aktivitas dibagikan ke {{name}}', { name: activeColony.name })
+                        : t('Aktivitas tidak dibagikan ke {{name}}', { name: activeColony.name }),
+                    );
+                  }}
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-4 p-3 rounded-xl border border-border bg-card">
+                <div className="space-y-0.5">
+                  <div className="text-xs font-semibold text-foreground">
+                    {t('Izinkan Gabung Aktivitas di colony ini')}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">
+                    {t('Aktifkan atau matikan bergabung langsung ke aktivitas game dari saluran suara colony ini.')}
+                  </div>
+                </div>
+                <Switch
+                  checked={allowColonyActivityJoin}
+                  onCheckedChange={(checked) => {
+                    setAllowColonyActivityJoin(checked);
+                    void userSettingsApi.updateSettings({
+                      activityPrivacy: { activityJoinOverrides: { [activeColony.id]: checked } } as any,
+                    });
+                    toast.success(
+                      checked
+                        ? t('Gabung Aktivitas diaktifkan untuk colony ini')
+                        : t('Gabung Aktivitas dinonaktifkan untuk colony ini'),
+                    );
+                  }}
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-4 p-3 rounded-xl border border-border bg-card">
+                <div className="space-y-0.5">
+                  <div className="text-xs font-semibold text-foreground">
+                    {t('Izinkan DM dari anggota colony ini')}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">
+                    {t('Izinkan pesan langsung masuk dari anggota lain di colony ini.')}
+                  </div>
+                </div>
+                <Switch
+                  checked={allowColonyDms}
+                  onCheckedChange={(checked) => {
+                    setAllowColonyDms(checked);
+                    void userSettingsApi.updateSettings({
+                      permissions: { colonyDmOverrides: { [activeColony.id]: checked } } as any,
+                    });
+                    toast.success(
+                      checked
+                        ? t('Pesan langsung dari anggota colony ini diizinkan')
+                        : t('Pesan langsung dari anggota colony ini dibatasi'),
+                    );
+                  }}
+                />
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );

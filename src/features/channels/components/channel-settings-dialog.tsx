@@ -326,7 +326,7 @@ export function ChannelSettingsDialog({
         />
       }
     >
-      <div className="w-full space-y-6 pb-6">
+      <div className="w-full space-y-6">
         {activeTab === 'overview' && (
           <ChannelOverviewTab
             channel={channel}

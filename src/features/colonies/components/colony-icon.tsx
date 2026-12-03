@@ -116,13 +116,7 @@ export function ColonyAvatar({ hub, size = 'md', isActive = false, className }: 
       <ColonyIcon
         hub={hub}
         isActive={isActive}
-        className={
-          size === 'xs'
-            ? 'rounded-[5px] text-[9px]'
-            : size === 'sm'
-            ? 'rounded-[10px]'
-            : undefined
-        }
+        className={size === 'xs' ? 'rounded-none text-[9px]' : 'rounded-none'}
       />
     </div>
   );

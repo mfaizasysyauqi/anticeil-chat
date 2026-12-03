@@ -14,7 +14,7 @@ import {
   X,
   Users,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, formatUsername } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { messagesApi } from '@/features/chat/api/messages-api';
@@ -90,7 +90,7 @@ export function ShareProfileDialog({
         items.push({
           id: dm.id,
           name: dm.name,
-          subtitle: `@${dm.name.toLowerCase().replace(/\s+/g, '_')}`,
+          subtitle: formatUsername((dm as any).username || dm.name.toLowerCase().replace(/\s+/g, '_')),
           type: 'dm',
           avatar: dm.dmIcon || (dm as any).avatar || null,
         });
@@ -108,7 +108,7 @@ export function ShareProfileDialog({
               items.push({
                 id: f.id,
                 name: f.name,
-                subtitle: f.username ? `@${f.username}` : (f.email ? f.email.split('@')[0] : t('Teman')),
+                subtitle: formatUsername(f.username || f.email?.split('@')[0]) || t('Teman'),
                 type: 'dm',
                 avatar: f.avatar || null,
               });
@@ -153,7 +153,7 @@ export function ShareProfileDialog({
     try {
       const origin = typeof window !== 'undefined' ? window.location.origin : 'https://dev-chat.anticeil.com';
       const profileLink = `${origin}/users/${profileUser.id || 'me'}`;
-      const headerText = `🔗 **Profil ${profileUser.name}**${profileUser.username ? ` (@${profileUser.username})` : ''}`;
+      const headerText = `🔗 **Profil ${profileUser.name}**${profileUser.username ? ` (${formatUsername(profileUser.username)})` : ''}`;
       const finalContent = optionalMessage.trim()
         ? `${optionalMessage.trim()}\n\n${headerText}\n${profileLink}`
         : `${headerText}\n${profileLink}`;

@@ -416,10 +416,19 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
     const guestNameParam = params.get('guest_name');
     const inviteParam = params.get('invite') || extractInviteCode(window.location.href);
     const activityParam = params.get('activity');
+    const familyCodeParam =
+      params.get('family_code') ||
+      (window.location.pathname.toLowerCase().startsWith('/family-pair') ? params.get('code') : null);
 
     if (inviteParam) {
       try {
         sessionStorage.setItem('anticeil_pending_invite', inviteParam);
+      } catch {}
+    }
+
+    if (familyCodeParam && familyCodeParam.trim()) {
+      try {
+        sessionStorage.setItem('anticeil_pending_family_code', familyCodeParam.trim().toUpperCase());
       } catch {}
     }
 
@@ -449,7 +458,13 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
     }
 
     const storedToken = localStorage.getItem('token') || localStorage.getItem('ap_token');
-    if (!storedToken && activityParam && !inviteParam) {
+    if (!storedToken && familyCodeParam && !inviteParam) {
+      setAuthFeatureInfo({
+        title: t('Hubungkan Family Center Anticeil'),
+        desc: t('Masuk ke akun Anticeil Anda untuk melanjutkan proses pairing Family Center.'),
+      });
+      setIsAuthRequiredOpen(true);
+    } else if (!storedToken && activityParam && !inviteParam) {
       setAuthFeatureInfo({
         title: t('Gabung Aktivitas & Panggilan Anticeil'),
         desc: t('Masuk dengan akun Google, Microsoft, atau Okta untuk langsung bergabung ke aktivitas bersama kawan.'),
@@ -496,6 +511,7 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
             ...payload,
             ...user,
             name:
+              user.displayName ||
               profile?.displayName ||
               `${user.firstName || payload.firstName || ''} ${user.lastName || payload.lastName || ''}`.trim() ||
               user.username ||
@@ -609,6 +625,31 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
     } else {
       fetchLiveUser();
     }
+  }, []);
+
+  useEffect(() => {
+    const handleIdentityUpdated = (e: any) => {
+      const detail = e?.detail;
+      if (!detail || typeof detail !== 'object') return;
+      setCurrentUser((prev: any) => {
+        if (!prev) return prev;
+        const nextName =
+          detail.displayName ||
+          `${detail.firstName ?? prev.firstName ?? ''} ${detail.lastName ?? prev.lastName ?? ''}`.trim() ||
+          prev.name;
+        const merged = {
+          ...prev,
+          ...detail,
+          name: nextName,
+        };
+        try {
+          localStorage.setItem('anticeil_current_user', JSON.stringify(merged));
+        } catch {}
+        return merged;
+      });
+    };
+    window.addEventListener('anticeil_user_identity_updated', handleIdentityUpdated);
+    return () => window.removeEventListener('anticeil_user_identity_updated', handleIdentityUpdated);
   }, []);
 
   return {

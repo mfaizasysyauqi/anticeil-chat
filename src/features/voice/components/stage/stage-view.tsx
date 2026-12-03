@@ -438,6 +438,21 @@ export function StageView({
     toast.success(isMusicPlaying ? t('Musik latar dihentikan') : t('Musik latar dimainkan 🎵'));
   };
 
+  const handlePromoteAudienceMember = (targetUserId: string, targetName: string) => {
+    setSpeakerUserIds((prev) => new Set([...prev, targetUserId]));
+    setRaisedHandUserIds((prev) => {
+      const next = new Set(prev);
+      next.delete(targetUserId);
+      return next;
+    });
+    socket?.emit('COMMUNITY_STAGE_EVENT', {
+      channelId: channel.id,
+      action: 'STAGE_SPEAKER_PROMOTE',
+      userId: targetUserId,
+    });
+    toast.success(t('{{name}} diundang ke panggung sebagai pembicara', { name: targetName }));
+  };
+
   // Start Stage Action (Persisted to Database & Emitted via Socket)
   const handleStartStage = async () => {
     if (!newTopicInput.trim()) {
@@ -453,6 +468,7 @@ export function StageView({
     try {
       await api.post(`/v1/colony/channels/${channel.id}/stage/start`, {
         topic: finalTopic,
+        notifyEveryone,
       });
     } catch {}
 
@@ -461,6 +477,7 @@ export function StageView({
       action: 'STAGE_START',
       topic: finalTopic,
       startedBy: currentUser?.id,
+      notifyEveryone,
     });
 
     toast.success(t('Stage berhasil dimulai! 🎙️'));
@@ -804,28 +821,45 @@ export function StageView({
 
                 {audience.length > 0 ? (
                   <div className="flex flex-wrap gap-4 items-center">
-                    {audience.map((member) => (
-                      <div
-                        key={member.id}
-                        className="flex flex-col items-center space-y-1.5 group cursor-pointer"
-                      >
-                        <div className="relative">
-                          <CommunityAvatar
-                            name={member.name}
-                            imageUrl={member.avatar}
-                            size={44}
-                          />
-                          {member.isHandRaised && (
-                            <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-amber-500 text-black flex items-center justify-center shadow text-xs">
-                              ✋
-                            </div>
+                    {audience.map((member) => {
+                      const canPromote = isColonyAdminOrOwner || userRole === 'moderator';
+                      return (
+                        <div
+                          key={member.id}
+                          onClick={() => {
+                            if (canPromote && member.id !== currentUser?.id) {
+                              handlePromoteAudienceMember(member.id, member.name);
+                            }
+                          }}
+                          title={canPromote && member.id !== currentUser?.id ? t('Klik untuk jadikan pembicara') : member.name}
+                          className={cn(
+                            'flex flex-col items-center space-y-1.5 group',
+                            canPromote && member.id !== currentUser?.id ? 'cursor-pointer' : 'cursor-default',
+                          )}
+                        >
+                          <div className="relative">
+                            <CommunityAvatar
+                              name={member.name}
+                              imageUrl={member.avatar}
+                              size={44}
+                            />
+                            {member.isHandRaised && (
+                              <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-amber-500 text-black flex items-center justify-center shadow text-xs">
+                                ✋
+                              </div>
+                            )}
+                          </div>
+                          <span className="text-xs text-muted-foreground group-hover:text-foreground transition-colors truncate max-w-[70px]">
+                            {member.name}
+                          </span>
+                          {canPromote && member.isHandRaised && member.id !== currentUser?.id && (
+                            <span className="text-[10px] font-bold text-primary">
+                              {t('Jadikan Pembicara')}
+                            </span>
                           )}
                         </div>
-                        <span className="text-xs text-muted-foreground group-hover:text-foreground transition-colors truncate max-w-[70px]">
-                          {member.name}
-                        </span>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 ) : (
                   <div className="flex items-center gap-2.5 py-3 px-4 rounded-xl bg-card border border-border text-xs text-muted-foreground">

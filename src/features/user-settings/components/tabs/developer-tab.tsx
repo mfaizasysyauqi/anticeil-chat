@@ -44,7 +44,7 @@ export function DeveloperTab(_props: DeveloperTabProps) {
   };
 
   return (
-    <div className="space-y-6 w-full pb-8">
+    <div className="space-y-6 w-full">
       <div>
         <h2 className="text-xl font-bold text-foreground">{t('Developer')}</h2>
       </div>

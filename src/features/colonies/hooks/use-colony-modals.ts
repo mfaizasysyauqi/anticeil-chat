@@ -164,7 +164,10 @@ export function useColonyModals({
   };
 
   // Join Server via Invite Code/Link
-  const handleJoinColony = async (codeToJoin?: string) => {
+  const handleJoinColony = async (
+    codeToJoin?: string,
+    captchaProof?: { challengeToken?: string; challengeAnswer?: string },
+  ): Promise<{ captchaRequired?: boolean; challenge?: { challengeToken: string; prompt: string } } | void> => {
     const rawCode = (codeToJoin || joinInviteCode).trim();
     if (!rawCode) {
       toast.error(t('Masukkan kode atau link undangan yang valid.'));
@@ -201,7 +204,7 @@ export function useColonyModals({
         return;
       }
 
-      const joinedHub = await colonyApi.joinHub(code);
+      const joinedHub = await colonyApi.joinHub(code, undefined, captchaProof);
       setColonies((prev) => {
         const next = [...prev.filter((h) => h.id !== joinedHub.id), joinedHub];
         saveStoredColonies(next);
@@ -253,6 +256,10 @@ export function useColonyModals({
         window.history.replaceState({}, '', nextPath + (url.search ? url.search : ''));
       }
     } catch (err: any) {
+      if ((err?.code === 'CAPTCHA_REQUIRED' || err?.data?.error === 'CAPTCHA_REQUIRED') && err?.data?.challenge) {
+        toast.warning(err?.message || t('Verifikasi anti-bot diperlukan sebelum bergabung.'));
+        return { captchaRequired: true, challenge: err.data.challenge };
+      }
       toast.error(err?.message || t('Kode undangan tidak valid atau colony tidak ditemukan.'));
     } finally {
       setIsJoiningColony(false);

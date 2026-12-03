@@ -5,6 +5,7 @@ import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities'
 import { ActivityStage } from '@/features/voice/components/activities/activity-stage';
 import { MagneticFloatingCollapseButton } from '@/components/ui/magnetic-floating-collapse-button';
 import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
+import { useBadgeTelemetryHeartbeat } from '@/features/badges';
 import { ActivityAppBar } from './activity-app-bar';
 
 export interface StandaloneAppStageProps {
@@ -27,6 +28,13 @@ export function StandaloneAppStage({
   horizontalPadding = LAYOUT_PAGE_SPACING.HORIZONTAL,
 }: StandaloneAppStageProps) {
   const [isTheaterMode, setIsTheaterMode] = useState(false);
+
+  useBadgeTelemetryHeartbeat({
+    active: Boolean(app?.id),
+    kind: 'game',
+    gameName: app?.title || app?.id,
+    appId: app?.id,
+  });
 
   const currentUserName =
     currentUser?.name ||

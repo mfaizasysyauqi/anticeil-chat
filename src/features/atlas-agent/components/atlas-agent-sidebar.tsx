@@ -15,6 +15,7 @@ import {
   FolderOpen,
   MoreVertical,
   FolderInput,
+  Grid2x2Plus,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -70,6 +71,7 @@ export interface AtlasAgentSidebarProps {
   onTogglePinSession?: (id: string) => void;
   onSelectPromptPreset?: (prompt: string) => void;
   onOpenGroqSettings?: () => void;
+  onOpenAddonsModal?: (section?: 'connectors' | 'skills') => void;
   onToggleCollapseSidebar?: () => void;
   projects?: AtlasProject[];
   activeProjectId?: string | null;
@@ -291,12 +293,12 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
 
       {/* Sessions Scrollable List */}
       <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2 pb-16 custom-scrollbar space-y-2">
-        {/* Tombol Buat Percakapan Baru di Body */}
-        <div className="mb-2">
+        {/* Tombol Buat Percakapan Baru + Atlas Add-Ons di Body */}
+        <div className="mb-2 flex items-center gap-1.5">
           <button
             type="button"
             onClick={handleCreateNewClick}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md bg-accent text-accent-foreground hover:bg-accent/80 text-xs font-semibold transition-all cursor-pointer group shadow-2xs"
+            className="flex-1 min-w-0 flex items-center gap-2.5 px-3 py-2 rounded-md bg-accent text-accent-foreground hover:bg-accent/80 text-xs font-semibold transition-all cursor-pointer group shadow-2xs"
           >
             <div className="w-5 h-5 rounded-md bg-primary/20 text-primary flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -304,6 +306,26 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
             <span className="flex-1 text-left truncate">{t('Obrolan Baru')}</span>
             <Sparkles className="w-3.5 h-3.5 text-primary/70 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
           </button>
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label={t('Atlas Add-Ons')}
+                onClick={() =>
+                  props.onOpenAddonsModal
+                    ? props.onOpenAddonsModal('connectors')
+                    : contextValue?.setManageModalSection('connectors')
+                }
+                className="size-9 rounded-full bg-accent/60 hover:bg-accent text-foreground/85 hover:text-foreground border border-border/70 hover:border-border flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-2xs"
+              >
+                <Grid2x2Plus className="w-4 h-4" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="right" className="text-xs">
+              {t('Atlas Add-Ons')}
+            </TooltipContent>
+          </Tooltip>
         </div>
 
         {/* Proyek Section (Max 5: up to 3 pinned + newest remaining) */}

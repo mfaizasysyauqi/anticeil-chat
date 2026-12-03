@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { isVoiceE2eeEnabled } from '@/lib/e2ee';
 import { ColonyChannel } from '@/chat/chat-types';
 
 export interface ScreenShareViewProps {
@@ -118,7 +119,11 @@ export function ScreenShareView({
 
             <div className="flex items-center justify-center gap-2 text-[10px] text-zinc-500 pt-1">
               <ShieldCheck className="size-3.5 text-primary" />
-              <span>Transmisi Go Live / Screen Share terenkripsi E2EE (DAVE Protocol) tanpa rekaman colony</span>
+              <span>
+                {isVoiceE2eeEnabled()
+                  ? 'Transmisi Go Live / Screen Share diproteksi E2EE (DAVE Protocol / DTLS-SRTP) tanpa rekaman colony'
+                  : 'Transmisi Go Live / Screen Share memakai enkripsi transport DTLS-SRTP (DAVE E2EE nonaktif di Privasi)'}
+              </span>
             </div>
           </div>
         </div>

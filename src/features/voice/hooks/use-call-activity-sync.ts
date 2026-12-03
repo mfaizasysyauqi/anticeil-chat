@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 interface UseCallActivitySyncOptions {
   socket: any;
   channelId: string;
+  colonyId?: string;
   activeAppIdRef: React.MutableRefObject<string | null>;
   currentActiveAppRef: React.MutableRefObject<any>;
   setActiveAppId: (appId: string | null) => void;
@@ -16,6 +17,7 @@ interface UseCallActivitySyncOptions {
 export function useCallActivitySync({
   socket,
   channelId,
+  colonyId,
   activeAppIdRef,
   currentActiveAppRef,
   setActiveAppId,
@@ -35,9 +37,20 @@ export function useCallActivitySync({
     }) => {
       if (!data) return;
       if (data.channelId && data.channelId !== channelId) return;
+      if (data.action === 'ACTIVITY_JOIN_DENIED') {
+        toast.warning(
+          data.payload?.reason ||
+            'Pengaturan Privasi Aktivitas host tidak mengizinkan bergabung langsung.',
+        );
+        return;
+      }
       if (data.action === 'ACTIVITY_LAUNCH' || data.action === 'START_ACTIVITY') {
-        const { appId, appName, isSync } = data.payload || {};
+        const { appId, appName, isSync, hostUserId, joinPolicy } = data.payload || {};
         if (appId) {
+          const isHost = hostUserId && currentUserId && String(hostUserId) === String(currentUserId);
+          if (!isHost && joinPolicy?.shareMyActivity === false) {
+            return;
+          }
           const isDifferentApp = appId !== activeAppIdRef.current;
           setActiveAppId(appId);
           onToggleActivity?.(true);
@@ -78,6 +91,8 @@ export function useCallActivitySync({
             payload: {
               appId: activeAppIdRef.current,
               appName: currentActiveAppRef.current?.title || activeAppIdRef.current,
+              colonyId,
+              hostUserId: currentUserId,
               isSync: true,
             },
           });
@@ -95,7 +110,7 @@ export function useCallActivitySync({
     return () => {
       socket.off('COMMUNITY_CALL_ACTIVITY_EVENT', handleActivityEvent);
     };
-  }, [socket, channelId, onToggleActivity, onActivityChange, currentUserId]);
+  }, [socket, channelId, colonyId, onToggleActivity, onActivityChange, currentUserId]);
 
   useEffect(() => {
     if (activeAppIdRef.current && socket && participantsCount > 0) {
@@ -105,9 +120,11 @@ export function useCallActivitySync({
         payload: {
           appId: activeAppIdRef.current,
           appName: currentActiveAppRef.current?.title || activeAppIdRef.current,
+          colonyId,
+          hostUserId: currentUserId,
           isSync: true,
         },
       });
     }
-  }, [participantsCount, socket, channelId]);
+  }, [participantsCount, socket, channelId, colonyId, currentUserId]);
 }

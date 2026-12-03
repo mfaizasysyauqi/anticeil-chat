@@ -3,6 +3,14 @@ import { toast } from 'sonner';
 import type { NotificationItem, NotificationsTab } from '../types';
 import { notificationsApi } from '../api/notifications-api';
 
+function belongsToUser(n: NotificationItem, resolvedUserId?: string): boolean {
+  if (!resolvedUserId) return false;
+  if (n.actorId && n.actorId === resolvedUserId) return false;
+  const targets = n.targetUserIds || (n.targetUserId ? [n.targetUserId] : []);
+  if (targets.length > 0) return targets.includes(resolvedUserId);
+  return true;
+}
+
 export function useNotifications(initialData: NotificationItem[] = [], userId?: string) {
   const resolvedUserId = userId || (() => {
     try {
@@ -25,18 +33,7 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
     try {
       const data = await notificationsApi.getNotifications(resolvedUserId);
       if (Array.isArray(data)) {
-        const filtered = data.filter((n) => {
-          // Never show a notification where current user is the sender/actor
-          if (n.actorId === resolvedUserId) {
-            return false;
-          }
-          const targets = n.targetUserIds || (n.targetUserId ? [n.targetUserId] : []);
-          if (targets.length > 0) {
-            return targets.includes(resolvedUserId);
-          }
-          return true;
-        });
-        setNotifications(filtered);
+        setNotifications(data.filter((n) => belongsToUser(n, resolvedUserId)));
       }
     } catch {
       // Keep optimistic
@@ -48,14 +45,35 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
   useEffect(() => {
     fetchNotifications();
     const handleUpdate = () => fetchNotifications();
+    const handleCreated = (e: Event) => {
+      const item = (e as CustomEvent<NotificationItem>).detail;
+      if (!item?.id || !belongsToUser(item, resolvedUserId)) return;
+      setNotifications((prev) => (prev.some((n) => n.id === item.id) ? prev : [item, ...prev]));
+    };
+    const handleReadEvt = (e: Event) => {
+      const d = (e as CustomEvent<{ id?: string; all?: boolean }>).detail;
+      if (d?.all) setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      else if (d?.id) setNotifications((prev) => prev.map((n) => (n.id === d.id ? { ...n, isRead: true } : n)));
+    };
+    const handleDeletedEvt = (e: Event) => {
+      const d = (e as CustomEvent<{ id?: string; all?: boolean }>).detail;
+      if (d?.all) setNotifications([]);
+      else if (d?.id) setNotifications((prev) => prev.filter((n) => n.id !== d.id));
+    };
     const handleLogout = () => setNotifications([]);
     window.addEventListener('anticeil_notification_updated', handleUpdate);
+    window.addEventListener('anticeil_notification_created', handleCreated);
+    window.addEventListener('anticeil_notification_read', handleReadEvt);
+    window.addEventListener('anticeil_notification_deleted', handleDeletedEvt);
     window.addEventListener('anticeil_logout', handleLogout);
     return () => {
       window.removeEventListener('anticeil_notification_updated', handleUpdate);
+      window.removeEventListener('anticeil_notification_created', handleCreated);
+      window.removeEventListener('anticeil_notification_read', handleReadEvt);
+      window.removeEventListener('anticeil_notification_deleted', handleDeletedEvt);
       window.removeEventListener('anticeil_logout', handleLogout);
     };
-  }, [fetchNotifications]);
+  }, [fetchNotifications, resolvedUserId]);
 
   const handleMarkAsRead = async (id: string) => {
     setNotifications((prev) =>
@@ -78,6 +96,25 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
     }
   };
 
+  const handleDeleteNotification = async (id: string) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+    try {
+      await notificationsApi.deleteNotification(id);
+    } catch {
+      // Ignored
+    }
+  };
+
+  const handleClearAllNotifications = async () => {
+    setNotifications([]);
+    try {
+      await notificationsApi.clearAllNotifications();
+      toast.success('Semua notifikasi berhasil dihapus.');
+    } catch {
+      // Ignored
+    }
+  };
+
   const unreadCount = useMemo(
     () => notifications.filter((n) => !n.isRead).length,
     [notifications],
@@ -92,6 +129,8 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
     unreadCount,
     handleMarkAsRead,
     handleMarkAllAsRead,
+    handleDeleteNotification,
+    handleClearAllNotifications,
     refetch: fetchNotifications,
   };
 }

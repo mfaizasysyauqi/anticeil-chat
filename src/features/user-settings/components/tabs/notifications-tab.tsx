@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { userSettingsApi, NotificationSettings } from '../../api/user-settings-api';
+import { playPreviewSound as playSharedPreviewSound } from '../../utils/sound-preview';
 
 export interface NotificationsTabProps {
   onNavigateSection?: (section: string) => void;
@@ -37,23 +38,41 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
 
   const [showAdvancedNotifications, setShowAdvancedNotifications] = useState(false);
   const [mobileTimeout, setMobileTimeout] = useState('10m');
-  const [ttsNotifications, setTtsNotifications] = useState('never');
+  const [ttsNotifications, setTtsNotifications] = useState<'all-channels' | 'current-channel' | 'never'>('never');
   const [allowTtsCommand, setAllowTtsCommand] = useState(true);
 
   useEffect(() => {
     userSettingsApi.getSettings().then((s) => {
-      if (s?.notifications) {
-        if (s.notifications.enableDesktopNotifications !== undefined) setEnableDesktopNotifications(s.notifications.enableDesktopNotifications);
-        if (s.notifications.enableTaskbarFlashing !== undefined) setEnableTaskbarFlashing(s.notifications.enableTaskbarFlashing);
-        if (s.notifications.soundNewMessage !== undefined) setSoundNewMessage(s.notifications.soundNewMessage);
-        if (s.notifications.soundCurrentChannel !== undefined) setSoundCurrentChannel(s.notifications.soundCurrentChannel);
-        if (s.notifications.soundIncomingRing !== undefined) setSoundIncomingRing(s.notifications.soundIncomingRing);
-        if (s.notifications.disableAllSounds !== undefined) setDisableAllSounds(s.notifications.disableAllSounds);
-        if (s.notifications.enableUnreadBadges !== undefined) setEnableUnreadBadges(s.notifications.enableUnreadBadges);
-        if (s.notifications.emailCommunication !== undefined) setEmailCommunication(s.notifications.emailCommunication);
-        if (s.notifications.emailSocial !== undefined) setEmailSocial(s.notifications.emailSocial);
-        if (s.notifications.notifyReactions !== undefined) setNotifyReactions(s.notifications.notifyReactions);
+      const n = s?.notifications;
+      if (!n) return;
+      if (n.enableDesktopNotifications !== undefined) setEnableDesktopNotifications(n.enableDesktopNotifications);
+      if (n.enableTaskbarFlashing !== undefined) setEnableTaskbarFlashing(n.enableTaskbarFlashing);
+      if (n.notifyStreaming !== undefined) setNotifyStreaming(n.notifyStreaming);
+      if (n.notifyAnniversary !== undefined) setNotifyAnniversary(n.notifyAnniversary);
+      if (n.notifyFriendsOnline !== undefined) setNotifyFriendsOnline(n.notifyFriendsOnline);
+      if (n.notifyProfileUpdates !== undefined) setNotifyProfileUpdates(n.notifyProfileUpdates);
+      if (n.notifyReactions !== undefined) setNotifyReactions(n.notifyReactions);
+      if (n.soundNewMessage !== undefined) setSoundNewMessage(n.soundNewMessage);
+      if (n.soundCurrentChannel !== undefined) setSoundCurrentChannel(n.soundCurrentChannel);
+      if (n.soundIncomingRing !== undefined) setSoundIncomingRing(n.soundIncomingRing);
+      if (n.disableAllSounds !== undefined) setDisableAllSounds(n.disableAllSounds);
+      if (n.enableUnreadBadges !== undefined) setEnableUnreadBadges(n.enableUnreadBadges);
+      if (n.emailCommunication !== undefined) setEmailCommunication(n.emailCommunication);
+      if (n.emailSocial !== undefined) setEmailSocial(n.emailSocial);
+      if (n.emailAnnouncements !== undefined) setEmailAnnouncements(n.emailAnnouncements);
+      if (n.emailTips !== undefined) setEmailTips(n.emailTips);
+      if (n.emailRecommendations !== undefined) setEmailRecommendations(n.emailRecommendations);
+      if (n.mobileTimeout !== undefined) setMobileTimeout(n.mobileTimeout);
+      if (n.ttsNotifications !== undefined) {
+        const mapped =
+          n.ttsNotifications === 'all'
+            ? 'all-channels'
+            : n.ttsNotifications === 'current'
+            ? 'current-channel'
+            : n.ttsNotifications;
+        setTtsNotifications(mapped as any);
       }
+      if (n.allowTtsCommand !== undefined) setAllowTtsCommand(n.allowTtsCommand);
     });
   }, []);
 
@@ -65,81 +84,13 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
   };
 
   const playPreviewSound = (type: string) => {
-    try {
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      if (type === 'ring') {
-        osc.frequency.setValueAtTime(440, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25);
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.3);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.3);
-      } else if (type === 'deafen') {
-        osc.frequency.setValueAtTime(500, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(250, ctx.currentTime + 0.2);
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.22);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.22);
-      } else if (type === 'undeafen') {
-        osc.frequency.setValueAtTime(250, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(500, ctx.currentTime + 0.2);
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.22);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.22);
-      } else if (type === 'mute') {
-        osc.frequency.setValueAtTime(400, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(200, ctx.currentTime + 0.15);
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.18);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.18);
-      } else if (type === 'unmute') {
-        osc.frequency.setValueAtTime(200, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.15);
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.18);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.18);
-      } else if (type === 'quack') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(300, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.2);
-        gain.gain.setValueAtTime(0.18, ctx.currentTime);
-        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.25);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.25);
-      } else if (type === 'airhorn') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(466.16, ctx.currentTime);
-        gain.gain.setValueAtTime(0.2, ctx.currentTime);
-        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.3);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.3);
-      } else {
-        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.08);
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.18);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.18);
-      }
-      toast.success(t('Efek suara diputar'));
-    } catch {
-      toast.info(t('Efek suara preview'));
-    }
+    playSharedPreviewSound(type);
+    toast.success(t('Efek suara diputar'));
   };
 
 
   return (
-          <div className="space-y-8 pb-8">
+          <div className="space-y-8">
             {/* ── 1. OVERVIEW ── */}
             <div id="notifications-overview" className="space-y-4 scroll-mt-4">
               <h2 className="text-xl font-bold text-foreground">
@@ -197,7 +148,10 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                     </span>
                     <Switch
                       checked={notifyStreaming}
-                      onCheckedChange={setNotifyStreaming}
+                      onCheckedChange={(checked) => {
+                        setNotifyStreaming(checked);
+                        updateNotify({ notifyStreaming: checked });
+                      }}
                     />
                   </div>
 
@@ -207,7 +161,10 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                     </span>
                     <Switch
                       checked={notifyAnniversary}
-                      onCheckedChange={setNotifyAnniversary}
+                      onCheckedChange={(checked) => {
+                        setNotifyAnniversary(checked);
+                        updateNotify({ notifyAnniversary: checked });
+                      }}
                     />
                   </div>
 
@@ -217,7 +174,10 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                     </span>
                     <Switch
                       checked={notifyFriendsOnline}
-                      onCheckedChange={setNotifyFriendsOnline}
+                      onCheckedChange={(checked) => {
+                        setNotifyFriendsOnline(checked);
+                        updateNotify({ notifyFriendsOnline: checked });
+                      }}
                     />
                   </div>
 
@@ -227,7 +187,10 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                     </span>
                     <Switch
                       checked={notifyProfileUpdates}
-                      onCheckedChange={setNotifyProfileUpdates}
+                      onCheckedChange={(checked) => {
+                        setNotifyProfileUpdates(checked);
+                        updateNotify({ notifyProfileUpdates: checked });
+                      }}
                     />
                   </div>
 
@@ -238,7 +201,10 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                     <div className="w-40 shrink-0">
                       <Select
                         value={notifyReactions}
-                        onValueChange={(val: any) => setNotifyReactions(val)}
+                        onValueChange={(val: 'all' | 'my-messages' | 'never') => {
+                          setNotifyReactions(val);
+                          updateNotify({ notifyReactions: val });
+                        }}
                       >
                         <SelectTrigger size="sm" className="h-8 text-xs font-semibold">
                           <SelectValue />
@@ -407,7 +373,10 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                 </div>
                 <Switch
                   checked={enableUnreadBadges}
-                  onCheckedChange={setEnableUnreadBadges}
+                  onCheckedChange={(checked) => {
+                    setEnableUnreadBadges(checked);
+                    updateNotify({ enableUnreadBadges: checked });
+                  }}
                 />
               </div>
             </div>
@@ -433,7 +402,10 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                   </div>
                   <Switch
                     checked={emailCommunication}
-                    onCheckedChange={setEmailCommunication}
+                    onCheckedChange={(checked) => {
+                      setEmailCommunication(checked);
+                      updateNotify({ emailCommunication: checked });
+                    }}
                   />
                 </div>
 
@@ -448,7 +420,10 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                   </div>
                   <Switch
                     checked={emailSocial}
-                    onCheckedChange={setEmailSocial}
+                    onCheckedChange={(checked) => {
+                      setEmailSocial(checked);
+                      updateNotify({ emailSocial: checked });
+                    }}
                   />
                 </div>
 
@@ -463,7 +438,10 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                   </div>
                   <Switch
                     checked={emailAnnouncements}
-                    onCheckedChange={setEmailAnnouncements}
+                    onCheckedChange={(checked) => {
+                      setEmailAnnouncements(checked);
+                      updateNotify({ emailAnnouncements: checked });
+                    }}
                   />
                 </div>
 
@@ -478,7 +456,10 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                   </div>
                   <Switch
                     checked={emailTips}
-                    onCheckedChange={setEmailTips}
+                    onCheckedChange={(checked) => {
+                      setEmailTips(checked);
+                      updateNotify({ emailTips: checked });
+                    }}
                   />
                 </div>
 
@@ -493,7 +474,10 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                   </div>
                   <Switch
                     checked={emailRecommendations}
-                    onCheckedChange={setEmailRecommendations}
+                    onCheckedChange={(checked) => {
+                      setEmailRecommendations(checked);
+                      updateNotify({ emailRecommendations: checked });
+                    }}
                   />
                 </div>
 
@@ -509,7 +493,11 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                       setEmailAnnouncements(false);
                       setEmailTips(false);
                       setEmailRecommendations(false);
-                      toast.success(t('Berhasil berhenti berlangganan dari semua email pemasaran.'));
+                      updateNotify({
+                        emailAnnouncements: false,
+                        emailTips: false,
+                        emailRecommendations: false,
+                      });
                     }}
                   >
                     {t('Unsubscribe')}
@@ -565,7 +553,10 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                       <div className="w-36 shrink-0">
                         <Select
                           value={mobileTimeout}
-                          onValueChange={(val: any) => setMobileTimeout(val)}
+                          onValueChange={(val: string) => {
+                            setMobileTimeout(val);
+                            updateNotify({ mobileTimeout: val });
+                          }}
                         >
                           <SelectTrigger size="sm" className="h-8 text-xs font-semibold">
                             <SelectValue />
@@ -593,7 +584,10 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                       <div className="w-48 shrink-0">
                         <Select
                           value={ttsNotifications}
-                          onValueChange={(val: any) => setTtsNotifications(val)}
+                          onValueChange={(val: 'all-channels' | 'current-channel' | 'never') => {
+                            setTtsNotifications(val);
+                            updateNotify({ ttsNotifications: val });
+                          }}
                         >
                           <SelectTrigger size="sm" className="h-8 text-xs font-semibold">
                             <SelectValue />
@@ -618,7 +612,10 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                       </div>
                       <Switch
                         checked={allowTtsCommand}
-                        onCheckedChange={setAllowTtsCommand}
+                        onCheckedChange={(checked) => {
+                          setAllowTtsCommand(checked);
+                          updateNotify({ allowTtsCommand: checked });
+                        }}
                       />
                     </div>
                   </div>

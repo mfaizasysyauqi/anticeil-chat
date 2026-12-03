@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import { Socket } from 'socket.io-client';
-import { type Room } from 'livekit-client';
+import { Track, type Room } from 'livekit-client';
 import { Bot } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
@@ -8,7 +8,19 @@ import { connectLivekitRoom } from '../services/livekit-room';
 import { useCallMediaToggles } from './use-call-media-toggles';
 import { useCallActivitySync } from './use-call-activity-sync';
 import { DISCORD_APPS, DiscordAppDefinition } from '../data/voice-activities';
-import { loadVoiceSettings } from './use-voice-settings';
+import { api } from '@/lib/api';
+import { loadVoiceSettings, type VoiceSettingsState } from './use-voice-settings';
+import {
+  acquireCameraStream,
+  acquireMicrophoneStream,
+  createProcessedAudioStream,
+  createVideoBackgroundStream,
+  type ProcessedAudioHandle,
+  type VideoBackgroundHandle,
+} from '../utils/voice-media-pipeline';
+import { playPreviewSound, playVoiceCue } from '@/features/user-settings/utils/sound-preview';
+import { notificationsApi } from '@/features/notifications/api/notifications-api';
+import { useBadgeTelemetryHeartbeat } from '@/features/badges';
 import { isVoiceE2eeEnabled, deriveVoiceVerificationCode } from '@/lib/e2ee';
 import { channelWatchStateCache, clearChannelWatchCache } from '../components/activities/hooks/use-youtube-player';
 import type { CallParticipant } from '../types';
@@ -64,6 +76,7 @@ export function useCallWebRTC({
   const peerConnections = useRef<Record<string, RTCPeerConnection>>({});
   const iceCandidateQueues = useRef<Record<string, RTCIceCandidateInit[]>>({});
   const livekitRoomRef = useRef<Room | null>(null);
+  const [isLivekitE2eeActive, setIsLivekitE2eeActive] = useState(false);
 
   const colonyId = activeColony?.id || channel.colonyId || 'anticeil';
   const inviteCode = activeColony?.inviteCode || activeColony?.id || channel.colonyId || '';
@@ -148,7 +161,12 @@ export function useCallWebRTC({
     socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId: channel.id,
       action: 'ACTIVITY_LAUNCH',
-      payload: { appId, appName: app?.title || appId },
+      payload: {
+        appId,
+        appName: app?.title || appId,
+        colonyId,
+        hostUserId: currentUser?.id,
+      },
     });
     toast.success(`Aktivitas ${app?.title || appId} diluncurkan di panggung panggilan!`);
   };
@@ -176,9 +194,16 @@ export function useCallWebRTC({
     toast.info('Aktivitas dihentikan, kembali ke tampilan kamera utama.');
   };
 
-  // Audio meters for voice speaking detection
+  // Audio meters, processed gain & background canvas handles
   const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
+  const processedAudioRef = useRef<ProcessedAudioHandle | null>(null);
+  const livekitBgRef = useRef<VideoBackgroundHandle | null>(null);
+  const entrancePlayedRef = useRef<string | null>(null);
+
+  const [cameraPreviewStream, setCameraPreviewStream] = useState<MediaStream | null>(null);
+  const previewBgRef = useRef<VideoBackgroundHandle | null>(null);
+  const previewRawRef = useRef<MediaStream | null>(null);
 
   const [fallbackUserId] = useState(() => `u_${Math.random().toString(36).slice(2, 9)}`);
   const currentUserId = currentUser?.id || fallbackUserId;
@@ -194,43 +219,53 @@ export function useCallWebRTC({
     }
     try {
       const voiceSettings = loadVoiceSettings();
-      const audioConstraints: MediaTrackConstraints = {
-        echoCancellation: voiceSettings.echoCancellation,
-        noiseSuppression: voiceSettings.noiseSuppression !== 'none',
-        autoGainControl: true,
-      };
-      if (
-        voiceSettings.inputDeviceId &&
-        voiceSettings.inputDeviceId !== 'default' &&
-        !voiceSettings.inputDeviceId.startsWith('hw-')
-      ) {
-        audioConstraints.deviceId = { exact: voiceSettings.inputDeviceId };
+      const rawStream = await acquireMicrophoneStream(voiceSettings);
+      processedAudioRef.current?.cleanup();
+      const processed = createProcessedAudioStream(rawStream, voiceSettings);
+      processedAudioRef.current = processed;
+      const stream = processed.stream;
+      if (voiceSettings.pushToTalk) {
+        stream.getAudioTracks().forEach((t) => {
+          t.enabled = false;
+        });
       }
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: false,
-        audio: audioConstraints,
-      });
       setLocalStream(stream);
       setIsVideoOff(true);
 
-      // Speaking detector
+      // Speaking detector respecting sensitivityThreshold / autoSensitivity
       try {
         const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
         audioContextRef.current = audioCtx;
         const analyser = audioCtx.createAnalyser();
-        analyserRef.current = analyser;
         analyser.fftSize = 256;
+        analyserRef.current = analyser;
         const source = audioCtx.createMediaStreamSource(stream);
         source.connect(analyser);
 
         const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        let prevSpeaking = false;
         const checkVolume = () => {
           if (!analyserRef.current) return;
           analyserRef.current.getByteFrequencyData(dataArray);
           let sum = 0;
           for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
           const avg = sum / dataArray.length;
-          setIsSpeakingLocal(avg > 18);
+          const vsNow = loadVoiceSettings();
+          const gate = vsNow.autoSensitivity
+            ? vsNow.advancedVoiceActivity
+              ? 14
+              : 18
+            : Math.max(4, Math.round(((vsNow.sensitivityThreshold ?? 50) / 100) * 60));
+          const nowSpeaking = avg > gate;
+          if (nowSpeaking !== prevSpeaking) {
+            prevSpeaking = nowSpeaking;
+            setIsSpeakingLocal(nowSpeaking);
+            window.dispatchEvent(
+              new CustomEvent('anticeil_local_speaking_changed', {
+                detail: { speaking: nowSpeaking },
+              }),
+            );
+          }
           requestAnimationFrame(checkVolume);
         };
         requestAnimationFrame(checkVolume);
@@ -470,7 +505,13 @@ export function useCallWebRTC({
           socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
             channelId: channel.id,
             action: 'ACTIVITY_LAUNCH',
-            payload: { appId: activeAppIdRef.current },
+            payload: {
+              appId: activeAppIdRef.current,
+              appName: currentActiveAppRef.current?.title || activeAppIdRef.current,
+              colonyId,
+              hostUserId: currentUser?.id,
+              isSync: true,
+            },
           });
         }
 
@@ -611,11 +652,42 @@ export function useCallWebRTC({
       };
     };
 
+    const announceJoinAndEntrance = () => {
+      if (entrancePlayedRef.current === channel.id) return;
+      entrancePlayedRef.current = channel.id;
+      playVoiceCue('voiceConnected');
+
+      const vs = loadVoiceSettings();
+      const colonySound = vs.entranceSoundsByColony?.[colonyId];
+      const chosenSound =
+        colonySound && colonySound !== 'none'
+          ? colonySound
+          : vs.entranceServer === 'all' || vs.entranceServer === colonyId
+            ? vs.entranceSound
+            : 'none';
+      if (chosenSound && chosenSound !== 'none') {
+        void playPreviewSound(chosenSound, { isSoundboard: true });
+        api
+          .post(`/v1/channels/${encodeURIComponent(channel.id)}/soundboard`, {
+            soundId: chosenSound,
+            soundType: chosenSound,
+            name: chosenSound,
+            hubId: colonyId,
+          })
+          .catch(() => {});
+      }
+    };
+
     const initCall = async () => {
       const shouldUseSfu =
         !channel.isDirectMessage &&
         !channel.isGroupDm &&
         (channel.type === 'voice' || channel.type === 'stage');
+
+      if (channel.userLimit && channel.userLimit > 0 && participants.length >= channel.userLimit) {
+        toast.error(t(`Batas maksimum ${channel.userLimit} peserta di channel ini sudah tercapai.`));
+        return;
+      }
 
       if (shouldUseSfu) {
         try {
@@ -631,14 +703,25 @@ export function useCallWebRTC({
             onLocalStreamChange: setLocalStream,
             onScreenStreamChange: setScreenStream,
             onSpeakingChange: setIsSpeakingLocal,
-            onPeerJoined: (name) => toast.info(t('{{name}} bergabung dalam panggilan.', { name })),
-            onPeerLeft: (name) => toast.info(t('{{name}} keluar dari panggilan.', { name })),
+            onPeerJoined: (name) => {
+              playVoiceCue('userJoin');
+              toast.info(t('{{name}} bergabung dalam panggilan.', { name }));
+            },
+            onPeerLeft: (name) => {
+              playVoiceCue('userLeave');
+              toast.info(t('{{name}} keluar dari panggilan.', { name }));
+            },
             onMicPermissionFallback: () => toast.warning(t('Izin mikrofon belum aktif. Anda bergabung sebagai pendengar.')),
+            onE2eeStateChanged: (active) => {
+              if (!cancelled) setIsLivekitE2eeActive(active);
+            },
           });
 
           if (room) {
             activeLivekitRoom = room;
             livekitRoomRef.current = room;
+            setIsLivekitE2eeActive(Boolean((room as any).__anticeilE2eeActive));
+            announceJoinAndEntrance();
             socket?.emit('COMMUNITY_CALL_JOIN', {
               channelId: channel.id,
               user: { id: currentUserId, name: currentUserName, avatar: currentUser?.imageUrl },
@@ -655,14 +738,167 @@ export function useCallWebRTC({
       }
 
       if (!cancelled) {
+        announceJoinAndEntrance();
         startMeshMode();
       }
     };
 
     void initCall();
 
+    // Hot-swap devices / gains / backgrounds mid-call + Push-to-Talk + Telemetry
+    let lastSettings: VoiceSettingsState = loadVoiceSettings();
+    let pttReleaseTimer: ReturnType<typeof setTimeout> | null = null;
+    let pttHeld = false;
+
+    const handleSettingsChanged = async (e: Event) => {
+      const next = (e as CustomEvent<VoiceSettingsState>).detail || loadVoiceSettings();
+      processedAudioRef.current?.updateSettings(next);
+      livekitBgRef.current?.updateBackground(
+        next.videoBackground || 'none',
+        next.customVideoBackgroundUrl,
+      );
+
+      const room = livekitRoomRef.current;
+      if (room) {
+        if (next.inputDeviceId !== lastSettings.inputDeviceId && next.inputDeviceId !== 'default') {
+          await room.switchActiveDevice('audioinput', next.inputDeviceId).catch(() => {});
+        }
+        if (next.cameraDeviceId !== lastSettings.cameraDeviceId && next.cameraDeviceId !== 'default') {
+          await room.switchActiveDevice('videoinput', next.cameraDeviceId).catch(() => {});
+        }
+        if (
+          next.echoCancellation !== lastSettings.echoCancellation ||
+          next.noiseSuppression !== lastSettings.noiseSuppression ||
+          next.automaticGainControl !== lastSettings.automaticGainControl
+        ) {
+          const micPub = room.localParticipant.getTrackPublication(Track.Source.Microphone);
+          await micPub?.audioTrack?.restartTrack({
+            deviceId: next.inputDeviceId !== 'default' ? next.inputDeviceId : undefined,
+            echoCancellation: next.echoCancellation,
+            noiseSuppression: next.noiseSuppression !== 'none',
+            autoGainControl: next.automaticGainControl,
+          }).catch(() => {});
+        }
+      } else if (next.inputDeviceId !== lastSettings.inputDeviceId && localMediaStream) {
+        try {
+          const rawMic = await acquireMicrophoneStream(next);
+          processedAudioRef.current?.cleanup();
+          const proc = createProcessedAudioStream(rawMic, next);
+          processedAudioRef.current = proc;
+          const newAudioTrack = proc.stream.getAudioTracks()[0];
+          if (newAudioTrack) {
+            localMediaStream.getAudioTracks().forEach((tr) => {
+              tr.stop();
+              localMediaStream?.removeTrack(tr);
+            });
+            localMediaStream.addTrack(newAudioTrack);
+            for (const sId in peerConnections.current) {
+              const sender = peerConnections.current[sId]
+                .getSenders()
+                .find((s) => s.track?.kind === 'audio');
+              await sender?.replaceTrack(newAudioTrack).catch(() => {});
+            }
+          }
+        } catch {}
+      }
+      lastSettings = next;
+    };
+
+    const setMicTransmission = (enabled: boolean) => {
+      const room = livekitRoomRef.current;
+      if (room) {
+        void room.localParticipant.setMicrophoneEnabled(enabled).catch(() => {});
+      } else {
+        localMediaStream?.getAudioTracks().forEach((t) => {
+          t.enabled = enabled;
+        });
+      }
+    };
+
+    const handlePttKeyDown = (e: KeyboardEvent) => {
+      const vs = loadVoiceSettings();
+      if (!vs.pushToTalk) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+        return;
+      }
+      const keyMatch = vs.pushToTalkKey || 'Space';
+      if ((e.code === keyMatch || e.key === keyMatch) && !pttHeld) {
+        pttHeld = true;
+        if (pttReleaseTimer) clearTimeout(pttReleaseTimer);
+        playVoiceCue('pttActivate');
+        setMicTransmission(true);
+      }
+    };
+
+    const handlePttKeyUp = (e: KeyboardEvent) => {
+      const vs = loadVoiceSettings();
+      if (!vs.pushToTalk) return;
+      const keyMatch = vs.pushToTalkKey || 'Space';
+      if (e.code === keyMatch || e.key === keyMatch) {
+        pttHeld = false;
+        const delay = vs.pttReleaseDelay ?? 200;
+        if (pttReleaseTimer) clearTimeout(pttReleaseTimer);
+        pttReleaseTimer = setTimeout(() => {
+          playVoiceCue('pttDeactivate');
+          setMicTransmission(false);
+        }, delay);
+      }
+    };
+
+    const handleDockMute = (e: Event) => {
+      const dockMuted = Boolean((e as CustomEvent<{ isMuted?: boolean }>).detail?.isMuted);
+      setIsMuted(dockMuted);
+      setMicTransmission(!dockMuted);
+    };
+
+    const telemetryInterval = setInterval(async () => {
+      const vs = loadVoiceSettings();
+      if (!vs.debugLogging && !vs.diagnosticPacketCapture) return;
+      const peerReports: Record<string, any> = {};
+      for (const [id, pc] of Object.entries(peerConnections.current)) {
+        try {
+          const stats = await pc.getStats();
+          peerReports[id] = Array.from(stats.values()).slice(0, 12);
+        } catch {}
+      }
+      const snapshot = {
+        timestamp: new Date().toISOString(),
+        channelId: channel.id,
+        mode: livekitRoomRef.current ? 'livekit_sfu' : 'webrtc_mesh',
+        livekitState: livekitRoomRef.current?.state || null,
+        participants: participants.length,
+        peerReports,
+      };
+      if (typeof window !== 'undefined') {
+        (window as any).__anticeilLatestRtcStats = snapshot;
+      }
+      if (vs.debugLogging) {
+        console.info('[VoiceDebug]', snapshot);
+      }
+    }, 4000);
+
+    window.addEventListener('anticeil_voice_settings_changed', handleSettingsChanged);
+    window.addEventListener('keydown', handlePttKeyDown);
+    window.addEventListener('keyup', handlePttKeyUp);
+    window.addEventListener('anticeil_mute_changed', handleDockMute);
+
     return () => {
       cancelled = true;
+      clearInterval(telemetryInterval);
+      if (pttReleaseTimer) clearTimeout(pttReleaseTimer);
+      window.removeEventListener('anticeil_voice_settings_changed', handleSettingsChanged);
+      window.removeEventListener('keydown', handlePttKeyDown);
+      window.removeEventListener('keyup', handlePttKeyUp);
+      window.removeEventListener('anticeil_mute_changed', handleDockMute);
+      if (entrancePlayedRef.current === channel.id) {
+        entrancePlayedRef.current = null;
+        playVoiceCue('voiceDisconnected');
+      }
+      processedAudioRef.current?.cleanup();
+      processedAudioRef.current = null;
+      livekitBgRef.current?.cleanup();
+      livekitBgRef.current = null;
       if (activeLivekitRoom) {
         socket?.emit('COMMUNITY_CALL_LEAVE', { channelId: channel.id });
         void activeLivekitRoom.disconnect();
@@ -672,6 +908,7 @@ export function useCallWebRTC({
       setParticipants([]);
       setLocalStream(null);
       setScreenStream(null);
+      setIsLivekitE2eeActive(false);
     };
   }, [isCallActive, channel.id, socket, isPlusOrAbove]);
 
@@ -704,6 +941,11 @@ export function useCallWebRTC({
       try {
         await room.localParticipant.setMicrophoneEnabled(!next);
         setIsMuted(next);
+        playVoiceCue(next ? 'mute' : 'unmute');
+        socket?.emit('COMMUNITY_CALL_TOGGLE_MEDIA', {
+          channelId: channel.id,
+          hasAudio: !next,
+        });
       } catch {
         toast.error(t('Gagal mengubah status mikrofon. Pastikan izin mikrofon aktif.'));
       }
@@ -712,13 +954,30 @@ export function useCallWebRTC({
     handleMeshToggleMute();
   };
 
-  const handleToggleVideo = async () => {
+  const executeToggleVideo = async () => {
     const room = livekitRoomRef.current;
     if (room) {
-      const next = !isVideoOff;
+      const turnOn = isVideoOff;
+      const nextVideoOff = !turnOn;
       try {
-        await room.localParticipant.setCameraEnabled(!next);
-        setIsVideoOff(next);
+        const vs = loadVoiceSettings();
+        if (turnOn) {
+          await room.localParticipant.setCameraEnabled(true, {
+            deviceId: vs.cameraDeviceId !== 'default' ? vs.cameraDeviceId : undefined,
+          });
+          setIsVideoOff(false);
+          playVoiceCue('cameraOn');
+        } else {
+          await room.localParticipant.setCameraEnabled(false);
+          livekitBgRef.current?.cleanup();
+          livekitBgRef.current = null;
+          setIsVideoOff(true);
+          playVoiceCue('cameraOff');
+        }
+        socket?.emit('COMMUNITY_CALL_TOGGLE_MEDIA', {
+          channelId: channel.id,
+          hasVideo: !nextVideoOff,
+        });
       } catch {
         toast.error(t('Tidak dapat mengakses kamera. Pastikan izin kamera aktif.'));
       }
@@ -727,13 +986,75 @@ export function useCallWebRTC({
     await handleMeshToggleVideo();
   };
 
+  const closeCameraPreview = () => {
+    previewBgRef.current?.cleanup();
+    previewBgRef.current = null;
+    previewRawRef.current?.getTracks().forEach((t) => t.stop());
+    previewRawRef.current = null;
+    setCameraPreviewStream(null);
+  };
+
+  const handleToggleVideo = async () => {
+    const vs = loadVoiceSettings();
+    if (isVideoOff && vs.alwaysPreviewVideo && !cameraPreviewStream) {
+      try {
+        const raw = await acquireCameraStream(vs);
+        previewRawRef.current = raw;
+        const bg = createVideoBackgroundStream(
+          raw,
+          vs.videoBackground || 'none',
+          vs.customVideoBackgroundUrl,
+        );
+        previewBgRef.current = bg;
+        setCameraPreviewStream(bg.stream);
+        return;
+      } catch {
+        toast.error(t('Tidak dapat mengakses kamera. Pastikan izin kamera aktif.'));
+        return;
+      }
+    }
+    await executeToggleVideo();
+  };
+
+  const confirmCameraPreview = async () => {
+    closeCameraPreview();
+    await executeToggleVideo();
+  };
+
+  const cancelCameraPreview = () => {
+    closeCameraPreview();
+  };
+
   const handleToggleScreenShare = async () => {
     const room = livekitRoomRef.current;
     if (room) {
       const next = !isScreenSharing;
       try {
-        await room.localParticipant.setScreenShareEnabled(next);
+        const vs = loadVoiceSettings();
+        await room.localParticipant.setScreenShareEnabled(next, {
+          audio: true,
+          resolution:
+            vs.streamResolution === '1440p'
+              ? { width: 2560, height: 1440, frameRate: vs.streamFps || 60 }
+              : vs.streamResolution === '720p'
+                ? { width: 1280, height: 720, frameRate: vs.streamFps || 30 }
+                : { width: 1920, height: 1080, frameRate: vs.streamFps || 60 },
+        });
         setIsScreenSharing(next);
+        playVoiceCue(next ? 'screenShareStart' : 'screenShareStop');
+        socket?.emit('COMMUNITY_CALL_TOGGLE_MEDIA', {
+          channelId: channel.id,
+          isScreenSharing: next,
+        });
+        if (next && channel?.colonyId) {
+          notificationsApi
+            .emitActivityNotification({
+              activityType: 'stream_started',
+              colonyId: channel.colonyId,
+              channelId: channel.id,
+            })
+            .catch(() => {});
+        }
       } catch {
         toast.error(t('Berbagi layar dibatalkan atau izin tidak diberikan.'));
       }
@@ -746,6 +1067,7 @@ export function useCallWebRTC({
   useCallActivitySync({
     socket,
     channelId: channel.id,
+    colonyId,
     activeAppIdRef,
     currentActiveAppRef,
     setActiveAppId,
@@ -755,8 +1077,85 @@ export function useCallWebRTC({
     participantsCount: participants.length,
   });
 
+  useBadgeTelemetryHeartbeat({
+    active: Boolean(isCallActive && isScreenSharing),
+    kind: 'stream',
+  });
+
+  useBadgeTelemetryHeartbeat({
+    active: Boolean(activeAppId),
+    kind: 'game',
+    gameName: currentActiveApp?.title || activeAppId || undefined,
+    appId: activeAppId || undefined,
+  });
+
+  // Automatic AFK voice channel migration & mute when idle exceeds Engagement afkTimeout
+  const lastActiveRef = useRef<number>(Date.now());
+  useEffect(() => {
+    if (isSpeakingLocal || isScreenSharing || !isVideoOff) {
+      lastActiveRef.current = Date.now();
+    }
+  }, [isSpeakingLocal, isScreenSharing, isVideoOff]);
+
+  useEffect(() => {
+    const afkChannelId = activeColony?.engagementSettings?.afkChannelId;
+    const afkTimeoutSec = Number(activeColony?.engagementSettings?.afkTimeout || 0);
+    if (!isCallActive || !afkChannelId || afkChannelId === channel.id || afkTimeoutSec <= 0) {
+      return;
+    }
+    lastActiveRef.current = Date.now();
+    const markActive = () => {
+      lastActiveRef.current = Date.now();
+    };
+    window.addEventListener('pointerdown', markActive, { passive: true });
+    window.addEventListener('keydown', markActive, { passive: true });
+
+    const interval = window.setInterval(() => {
+      if (Date.now() - lastActiveRef.current >= afkTimeoutSec * 1000) {
+        setIsMuted(true);
+        const room = livekitRoomRef.current;
+        if (room) {
+          void room.localParticipant.setMicrophoneEnabled(false).catch(() => {});
+          socket?.emit('COMMUNITY_CALL_LEAVE', { channelId: channel.id });
+          void room.disconnect().catch(() => {});
+        } else {
+          localStream?.getAudioTracks().forEach((tr) => {
+            tr.enabled = false;
+          });
+          socket?.emit('COMMUNITY_CALL_LEAVE', { channelId: channel.id });
+        }
+        window.dispatchEvent(new CustomEvent('anticeil_mute_changed', { detail: { isMuted: true } }));
+        window.dispatchEvent(
+          new CustomEvent('anticeil_switch_voice_channel', {
+            detail: { targetChannelId: afkChannelId },
+          }),
+        );
+        toast.info(t('Dipindahkan ke saluran tidak aktif dan mikrofon dibisukan karena idle.'));
+      }
+    }, 10_000);
+
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('pointerdown', markActive);
+      window.removeEventListener('keydown', markActive);
+    };
+  }, [
+    isCallActive,
+    channel.id,
+    activeColony?.engagementSettings?.afkChannelId,
+    activeColony?.engagementSettings?.afkTimeout,
+    socket,
+    localStream,
+    t,
+  ]);
+
   const totalInCall = participants.length + 1;
-  const isVoiceE2eeActive = isVoiceE2eeEnabled();
+  const isVoiceE2eeActive = Boolean(isVoiceE2eeEnabled() && isLivekitE2eeActive);
+  const voiceTransportMode: 'dave_e2ee' | 'dtls_srtp' | 'disabled' = !isVoiceE2eeEnabled()
+    ? 'disabled'
+    : isLivekitE2eeActive
+      ? 'dave_e2ee'
+      : 'dtls_srtp';
   const [voiceVerificationCode, setVoiceVerificationCode] = useState('');
 
   useEffect(() => {
@@ -788,6 +1187,7 @@ export function useCallWebRTC({
     currentUserName,
     totalInCall,
     isVoiceE2eeActive,
+    voiceTransportMode,
     voiceVerificationCode,
     activeAppId,
     currentActiveApp,
@@ -802,5 +1202,8 @@ export function useCallWebRTC({
     handleToggleScreenShare,
     handleLaunchApp,
     handleStopActivity,
+    cameraPreviewStream,
+    confirmCameraPreview,
+    cancelCameraPreview,
   };
 }

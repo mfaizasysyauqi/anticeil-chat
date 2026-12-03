@@ -1,15 +1,12 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Hash,
-  Volume2,
-  Copy,
-  Check,
-  Activity,
   MessageSquare,
   Users,
   Bot,
   RefreshCw,
-  ChevronDown,
+  Send,
+  Sparkles,
 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import {
@@ -39,7 +36,7 @@ interface AnalyticsTabProps {
   members: ColonyMember[];
   onUpdateColony?: (colonyId: string, updates: Partial<Colony>) => Promise<void>;
   onClose?: () => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function AnalyticsTab({
@@ -115,17 +112,39 @@ export function AnalyticsTab({
   const [widgetEnabled, setWidgetEnabled] = useState(
     Boolean(initialSettings.widgetEnabled),
   );
+  const [isSaving, setIsSaving] = useState(false);
+  const [isTestingMsg, setIsTestingMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    const s = activeColony.engagementSettings || {};
+    setSendWelcomeMessage(s.sendWelcomeMessage !== false);
+    setReplyWelcomeSticker(s.replyWelcomeSticker !== false);
+    setSendBoostMessage(s.sendBoostMessage !== false);
+    setSendSetupTips(s.sendSetupTips !== false);
+    setSystemChannelId(s.systemChannelId || textChannels[0]?.id || colonyChannels[0]?.id || '');
+    setActivityFeedEnabled(s.activityFeedEnabled !== false);
+    setDefaultNotifications(s.defaultNotifications || 'all');
+    setAfkChannelId(
+      s.afkChannelId && voiceChannels.some((v) => v.id === s.afkChannelId)
+        ? s.afkChannelId
+        : 'none',
+    );
+    setAfkTimeout(s.afkTimeout || 300);
+    setWidgetEnabled(Boolean(s.widgetEnabled));
+  }, [activeColony.id, activeColony.engagementSettings, textChannels, voiceChannels, colonyChannels]);
 
   // Widget URLs
   const appOrigin =
     typeof window !== 'undefined' && window.location?.origin
       ? window.location.origin
-      : 'https://dev-chat.anticeil.com';
+      : '';
   const widgetIframeSnippet = `<iframe src="${appOrigin}/widget?id=${activeColony.id}&theme=dark" width="350" height="500" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>`;
   const widgetApiUrl = `${appOrigin}/api/guilds/${activeColony.id}/widget.json`;
 
   const handleSave = async () => {
-    if (onUpdateColony) {
+    if (!onUpdateColony) return;
+    setIsSaving(true);
+    try {
       await onUpdateColony(activeColony.id, {
         engagementSettings: {
           sendWelcomeMessage,
@@ -140,8 +159,28 @@ export function AnalyticsTab({
           widgetEnabled,
         },
       });
-      toast.success(t('Pengaturan Engagement berhasil disimpan! 🚀'));
+      toast.success(t('Pengaturan Keterlibatan berhasil disimpan!'));
       onClose?.();
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal menyimpan pengaturan Keterlibatan'));
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleSendTestSystemMessage = async (kind: 'welcome' | 'boost' | 'tips') => {
+    setIsTestingMsg(kind);
+    try {
+      await colonyApi.sendTestSystemMessage(activeColony.id, {
+        kind,
+        systemChannelId: systemChannelId || textChannels[0]?.id,
+        force: true,
+      });
+      toast.success(t('Pesan sistem berhasil dikirim ke saluran tujuan!'));
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal mengirim pesan sistem uji coba'));
+    } finally {
+      setIsTestingMsg(null);
     }
   };
 
@@ -202,8 +241,8 @@ export function AnalyticsTab({
           </SettingsListRow>
         </SettingsListCard>
 
-        {/* System Messages Channel Dropdown */}
-        <div className="pt-1">
+        {/* System Messages Channel Dropdown + Test Dispatch */}
+        <div className="pt-1 space-y-2.5">
           <SettingsFormDropdown
             label={t('System Messages Channel')}
             description={t('This is the channel we send system event messages to.')}
@@ -218,6 +257,34 @@ export function AnalyticsTab({
                 : [{ value: '', label: '# general' }]
             }
           />
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <span className="text-[11px] text-muted-foreground mr-1">
+              {t('Uji kirim ke saluran ini:')}
+            </span>
+            {(
+              [
+                { kind: 'welcome', label: t('Pesan Sambutan') },
+                { kind: 'boost', label: t('Pesan Boost') },
+                { kind: 'tips', label: t('Tips Pengaturan') },
+              ] as const
+            ).map((btn) => (
+              <SettingsButton
+                key={btn.kind}
+                variant="outline"
+                size="xs"
+                disabled={Boolean(isTestingMsg)}
+                onClick={() => void handleSendTestSystemMessage(btn.kind)}
+                className="h-7 gap-1.5 text-[11px]"
+              >
+                {btn.kind === 'boost' ? (
+                  <Sparkles className="w-3 h-3 text-pink-400" />
+                ) : (
+                  <Send className="w-3 h-3 text-primary" />
+                )}
+                <span>{btn.label}</span>
+              </SettingsButton>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -336,9 +403,14 @@ export function AnalyticsTab({
 
         <p className="text-xs text-muted-foreground leading-relaxed pt-1">
           {t(
-            'Automatically move members to this channel and mute them when they have been idle for longer than the inactive timeout. This does not affect browsers.',
+            'Automatically move members to this channel and mute them when they have been idle for longer than the inactive timeout.',
           )}
         </p>
+        {voiceChannels.length === 0 && (
+          <p className="text-[11px] text-amber-400/90">
+            {t('Belum ada saluran suara di colony ini. Buat saluran suara terlebih dahulu untuk mengaktifkan pemindahan AFK otomatis.')}
+          </p>
+        )}
       </div>
 
       <div className="border-b border-border/50 my-6" />
@@ -430,9 +502,10 @@ export function AnalyticsTab({
           variant="primary"
           size="default"
           className="px-5"
+          disabled={isSaving}
           onClick={handleSave}
         >
-          {t('Simpan Perubahan')}
+          {isSaving ? t('Menyimpan...') : t('Simpan Perubahan')}
         </SettingsButton>
         {onClose && (
           <SettingsButton

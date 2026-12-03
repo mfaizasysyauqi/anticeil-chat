@@ -11,6 +11,7 @@ import {
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/core/i18n';
+import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
 import { cn } from '@/lib/utils';
 import { Loader2, X } from 'lucide-react';
 
@@ -64,7 +65,7 @@ export function MediumDialog({
 
   const bodyAndFooter = (
     <>
-      <div className={cn('flex-1 min-h-0 overflow-y-auto custom-scrollbar px-4 py-3 sm:px-4.5 sm:py-3.5 space-y-3.5', bodyClassName)}>
+      <div className={cn('flex-1 min-h-0 overflow-y-auto custom-scrollbar space-y-3.5', LAYOUT_DIALOG_SPACING.MODAL_BODY_PADDING, bodyClassName)}>
         {children}
       </div>
 

@@ -111,28 +111,16 @@ export function ColonySettingsDialog({
   const { t } = useTranslation();
 
   const [serverSettingsSection, setColonySettingsSection] = useState<ColonySettingsSection>(
-    initialSection === 'app-directory' ? 'profile' : initialSection
+    initialSection || 'profile'
   );
 
   const handleNavigateSection = (sec: string) => {
-    if (sec === 'app-directory') {
-      onClose();
-      onNavigateToApps?.();
-      return;
-    }
     setColonySettingsSection(sec as ColonySettingsSection);
   };
 
   useEffect(() => {
-    if (isOpen) {
-      if (initialSection === 'app-directory') {
-        onClose();
-        onNavigateToApps?.();
-        return;
-      }
-      if (initialSection) {
-        setColonySettingsSection(initialSection);
-      }
+    if (isOpen && initialSection) {
+      setColonySettingsSection(initialSection);
     }
   }, [isOpen, initialSection]);
 
@@ -153,6 +141,7 @@ export function ColonySettingsDialog({
   const [isBanningUser, setIsBanningUser] = useState(false);
   const [banTargetMember, setBanTargetMember] = useState<ColonyMember | null>(null);
   const [banReasonInput, setBanReasonInput] = useState('');
+  const [banDeleteDays, setBanDeleteDays] = useState<string>('0');
 
   // Load sub-data on open
   useEffect(() => {
@@ -220,18 +209,13 @@ export function ColonySettingsDialog({
         groups={colonyGroups}
         activeSection={serverSettingsSection}
         onSectionChange={(id) => {
-          if (id === 'app-directory') {
-            onClose();
-            onNavigateToApps?.();
-            return;
-          }
           setColonySettingsSection(id as ColonySettingsSection);
         }}
         initialMobileView={initialSection && initialSection !== 'profile' ? 'detail' : 'menu'}
         sidebarHeader={
           <div className="flex items-center gap-2.5 p-2 rounded-xl bg-sidebar-accent/50 border border-sidebar-border">
             <div className="size-8 rounded-[10px] bg-sidebar-accent border border-sidebar-border flex items-center justify-center shrink-0 overflow-hidden shadow-2xs font-semibold text-xs text-foreground">
-              {activeColony && <ColonyIcon hub={activeColony} />}
+              {activeColony && <ColonyIcon hub={activeColony} className="rounded-none" />}
             </div>
             <div className="min-w-0 flex-1">
               <div className="text-xs font-bold text-foreground truncate">
@@ -433,9 +417,15 @@ export function ColonySettingsDialog({
 
               {/* 9b. APP DIRECTORY */}
               {serverSettingsSection === 'app-directory' && (
-                <div className="p-8 text-center text-sm text-muted-foreground">
-                  {t('Mengalihkan ke Aplikasi & Aktivitas...')}
-                </div>
+                <AppDirectoryTab
+                  activeColony={activeColony}
+                  channels={channels}
+                  onUpdateColony={onUpdateColony}
+                  onNavigateSection={handleNavigateSection}
+                  onNavigateToApps={onNavigateToApps}
+                  onClose={onClose}
+                  t={t}
+                />
               )}
 
               {/* 9c. SAFETY SETUP */}
@@ -542,13 +532,24 @@ export function ColonySettingsDialog({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="py-3">
+          <div className="py-3 space-y-3">
             <SettingsField label={t('Alasan Pemblokiran')}>
               <SettingsInput
                 value={banReasonInput}
                 onChange={(e) => setBanReasonInput(e.target.value)}
                 placeholder="cth: Melanggar aturan komunitas / spam..."
               />
+            </SettingsField>
+            <SettingsField label={t('Hapus Riwayat Pesan')}>
+              <select
+                value={banDeleteDays}
+                onChange={(e) => setBanDeleteDays(e.target.value)}
+                className="w-full h-9 rounded-md border border-border bg-background px-3 text-xs text-foreground"
+              >
+                <option value="0">{t('Jangan hapus pesan')}</option>
+                <option value="1">{t('24 jam terakhir')}</option>
+                <option value="7">{t('7 hari terakhir')}</option>
+              </select>
             </SettingsField>
           </div>
 
@@ -568,17 +569,26 @@ export function ColonySettingsDialog({
               size="sm"
               onClick={async () => {
                 if (!activeColony || !banTargetMember) return;
-                const banned = await colonyApi.banUser(activeColony.id, {
-                  userId: banTargetMember.id,
-                  userName: banTargetMember.name,
-                  userEmail: banTargetMember.email,
-                  reason: banReasonInput,
-                });
-                setServerBans((prev) => [banned, ...prev]);
-                onUpdateMembers?.((prev) => prev.filter((m) => m.id !== banTargetMember.id));
-                setIsBanningUser(false);
-                setBanTargetMember(null);
-                toast.success(t(`${banTargetMember.name} telah diblokir dari server 🚫`));
+                const targetName = banTargetMember.name;
+                const targetId = banTargetMember.id;
+                try {
+                  const banned = await colonyApi.banUser(activeColony.id, {
+                    userId: targetId,
+                    userName: targetName,
+                    userEmail: banTargetMember.email,
+                    reason: banReasonInput,
+                    deleteMessageDays: Number(banDeleteDays || 0),
+                  });
+                  setServerBans((prev) => [banned, ...prev.filter((b) => b.userId !== targetId)]);
+                  onUpdateMembers?.((prev) => prev.filter((m) => m.id !== targetId));
+                  setIsBanningUser(false);
+                  setBanTargetMember(null);
+                  setBanReasonInput('');
+                  setBanDeleteDays('0');
+                  toast.success(t(`${targetName} telah diblokir dari server 🚫`));
+                } catch (err: any) {
+                  toast.error(err?.message || t('Gagal memblokir anggota.'));
+                }
               }}
             >
               {t('Blokir & Keluarkan')}

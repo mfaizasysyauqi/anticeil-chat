@@ -9,6 +9,11 @@ import {
   Check,
   ArrowRight,
   Menu,
+  Heart,
+  Sparkles,
+  UserCheck,
+  Video,
+  Trash2,
 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
@@ -93,6 +98,15 @@ export function NotificationsView({
     switch (type) {
       case 'mention':
         return <AtSign className="w-3.5 h-3.5 text-blue-400" />;
+      case 'reaction':
+        return <Heart className="w-3.5 h-3.5 text-rose-400" />;
+      case 'friend_online':
+        return <UserCheck className="w-3.5 h-3.5 text-emerald-400" />;
+      case 'friend_profile_update':
+      case 'friend_anniversary':
+        return <Sparkles className="w-3.5 h-3.5 text-amber-400" />;
+      case 'stream_started':
+        return <Video className="w-3.5 h-3.5 text-purple-400" />;
       case 'activity':
         return <Gamepad2 className="w-3.5 h-3.5 text-emerald-400" />;
       case 'reply':

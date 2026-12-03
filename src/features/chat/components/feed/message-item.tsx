@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { openUserProfilePopup } from '@/features/profile/data/profile-constants';
 import {
   Pin,
   MessageSquare,
@@ -15,10 +16,30 @@ import {
   Sparkles,
   Gamepad2,
   Bot,
+  Eye,
   EyeOff,
   Pencil,
   Download,
+  ShieldAlert,
+  Radio,
+  Flag,
 } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import {
+  usePermissionsSettings,
+  usePrivacySettings,
+  resolveMediaFilterDecision,
+  resolveSafeDmTextWarning,
+  type SensitiveLevel,
+  type SensitiveAction,
+} from '@/features/user-settings/lib/permissions-evaluator';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -47,6 +68,8 @@ export interface MessageItemProps {
   msg: ColonyMessage;
   currentUser: any;
   activeChannel: ColonyChannel | null;
+  activeColony?: any;
+  friendsList?: any[];
   claimedGifts: Record<string, boolean>;
   setClaimedGifts: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   onToggleReaction: (messageId: string, emoji: string) => void;
@@ -61,7 +84,7 @@ export interface MessageItemProps {
   activeCallChannelId?: string | null;
   members?: any[];
   allMessages?: ColonyMessage[];
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 interface AppVisualInfo {
@@ -145,7 +168,7 @@ function renderAppIcon(type: AppVisualInfo['type'], size: 'xs' | 'sm' | 'md' | '
     return <YouTubeIcon className={ytClass} />;
   }
   if (type === 'tradingview') {
-    return (
+  return (
       <svg className={cn(iconClass, 'text-white fill-current')} viewBox="0 0 24 24">
         <path d="M15.865 8.279a2.452 2.452 0 1 1-4.904 0a2.452 2.452 0 0 1 4.904 0M9.75 6H0v4.904h4.846v7.269H9.75Zm8.596 0H24l-5.106 12.173H13.24z" />
       </svg>
@@ -165,14 +188,14 @@ function renderAppIcon(type: AppVisualInfo['type'], size: 'xs' | 'sm' | 'md' | '
   }
   if (type === 'wordle') {
     if (size === 'xs') {
-      return (
+  return (
         <div className="w-2.5 h-2.5 grid grid-cols-2 gap-0.5 p-0.5 bg-black rounded-[2px]">
           <div className="bg-[#538d4e]" />
           <div className="bg-[#b59f3b]" />
         </div>
       );
     }
-    return (
+  return (
       <div className="w-5 h-5 grid grid-cols-3 gap-0.5 p-0.5 bg-black rounded-[3px]">
         <div className="bg-[#538d4e] rounded-[0.5px]" />
         <div className="bg-[#538d4e] rounded-[0.5px]" />
@@ -189,11 +212,14 @@ function renderAppIcon(type: AppVisualInfo['type'], size: 'xs' | 'sm' | 'md' | '
 function ChatAttachmentMedia({
   att,
   t,
+  filterDecision,
 }: {
   att: ColonyAttachment;
   t: (key: string) => string;
+  filterDecision?: { sensitivity: SensitiveLevel | null; action: SensitiveAction };
 }) {
   const { displayUrl, isLocalCached, isExpired, isDownloading, downloadNow } = useCachedMedia(att);
+  const [revealedSensitive, setRevealedSensitive] = useState(false);
 
   const renderExpiredBadge = () => (
     <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/40 border border-dashed border-border/60 text-xs text-muted-foreground select-none">
@@ -208,7 +234,7 @@ function ChatAttachmentMedia({
   );
 
   if (att.type === 'audio' || att.type === 'voice-note') {
-    return (
+  return (
       <VoiceNotePlayer
         attachment={att}
         url={att.url}
@@ -218,9 +244,29 @@ function ChatAttachmentMedia({
     );
   }
 
+  if (filterDecision?.action === 'block' && (att.type === 'image' || att.type === 'video')) {
+  return (
+      <div className="inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 select-none max-w-sm">
+        <ShieldAlert className="w-4 h-4 shrink-0 text-rose-400" />
+        <div className="min-w-0">
+          <div className="font-semibold text-[11px] text-rose-200">
+            {filterDecision.sensitivity === 'graphic'
+              ? t('Media grafis diblokir oleh Filter Konten')
+              : t('Media dewasa diblokir oleh Filter Konten')}
+          </div>
+          <div className="text-[10px] text-rose-300/80">
+            {t('Ubah pengaturan di Izin Pesan > Filter Konten bila perlu.')}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (isExpired) {
     return renderExpiredBadge();
   }
+
+  const shouldBlur = filterDecision?.action === 'blur' && !revealedSensitive;
 
   if (att.type === 'image') {
     if (!displayUrl) {
@@ -230,12 +276,36 @@ function ChatAttachmentMedia({
         renderExpiredBadge()
       );
     }
-    return (
-      <img
-        src={displayUrl}
-        alt={att.name}
-        className="max-h-60 rounded-md border border-border/60 object-cover"
-      />
+  return (
+      <div className="relative inline-block overflow-hidden rounded-md border border-border/60">
+        <img
+          src={displayUrl}
+          alt={att.name}
+          className={cn(
+            'max-h-60 rounded-md object-cover transition-all duration-200',
+            shouldBlur && 'blur-2xl scale-105 select-none pointer-events-none',
+          )}
+        />
+        {filterDecision?.action === 'blur' && (
+          <button
+            type="button"
+            onClick={() => setRevealedSensitive((v) => !v)}
+            className={cn(
+              'cursor-pointer transition-all flex items-center gap-1.5 text-xs font-semibold',
+              shouldBlur
+                ? 'absolute inset-0 bg-black/55 backdrop-blur-xs text-white justify-center px-3'
+                : 'absolute top-2 right-2 bg-black/70 hover:bg-black/85 text-white px-2 py-1 rounded-md text-[10px]',
+            )}
+          >
+            {shouldBlur ? <Eye className="w-4 h-4 shrink-0" /> : <EyeOff className="w-3.5 h-3.5 shrink-0" />}
+            <span>
+              {shouldBlur
+                ? t('Konten Sensitif — Klik untuk Tampilkan')
+                : t('Sembunyikan')}
+            </span>
+          </button>
+        )}
+      </div>
     );
   }
 
@@ -247,13 +317,37 @@ function ChatAttachmentMedia({
         renderExpiredBadge()
       );
     }
-    return (
-      <video
-        src={displayUrl}
-        controls
-        preload="metadata"
-        className="max-h-72 max-w-md rounded-md border border-border/60"
-      />
+  return (
+      <div className="relative inline-block overflow-hidden rounded-md border border-border/60">
+        <video
+          src={displayUrl}
+          controls={!shouldBlur}
+          preload="metadata"
+          className={cn(
+            'max-h-72 max-w-md rounded-md transition-all duration-200',
+            shouldBlur && 'blur-2xl scale-105 pointer-events-none',
+          )}
+        />
+        {filterDecision?.action === 'blur' && (
+          <button
+            type="button"
+            onClick={() => setRevealedSensitive((v) => !v)}
+            className={cn(
+              'cursor-pointer transition-all flex items-center gap-1.5 text-xs font-semibold',
+              shouldBlur
+                ? 'absolute inset-0 bg-black/55 backdrop-blur-xs text-white justify-center px-3'
+                : 'absolute top-2 right-2 bg-black/70 hover:bg-black/85 text-white px-2 py-1 rounded-md text-[10px]',
+            )}
+          >
+            {shouldBlur ? <Eye className="w-4 h-4 shrink-0" /> : <EyeOff className="w-3.5 h-3.5 shrink-0" />}
+            <span>
+              {shouldBlur
+                ? t('Video Sensitif — Klik untuk Tampilkan')
+                : t('Sembunyikan')}
+            </span>
+          </button>
+        )}
+      </div>
     );
   }
 
@@ -300,6 +394,8 @@ export function MessageItem({
   msg,
   currentUser,
   activeChannel,
+  activeColony,
+  friendsList = [],
   claimedGifts,
   setClaimedGifts,
   onToggleReaction,
@@ -316,15 +412,47 @@ export function MessageItem({
   allMessages = [],
   t,
 }: MessageItemProps) {
+  const perms = usePermissionsSettings();
+  const privacy = usePrivacySettings();
+  const [revealSafeDmText, setRevealSafeDmText] = useState(false);
+  const [hasWavedWelcome, setHasWavedWelcome] = useState(false);
+  const [isSendingWelcomeWave, setIsSendingWelcomeWave] = useState(false);
   const [isDeleteMenuOpen, setIsDeleteMenuOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editDraft, setEditDraft] = useState(msg.content);
+  const [isReportDialogOpen, setIsReportDialogOpen] = useState(false);
+  const [reportReason, setReportReason] = useState('Spam atau penipuan / phishing');
+  const [isSubmittingReport, setIsSubmittingReport] = useState(false);
   const isOwnMessage = Boolean(
     currentUser &&
       ((currentUser.id && msg.senderId === currentUser.id) ||
         (currentUser.email &&
           msg.senderEmail &&
           msg.senderEmail.toLowerCase() === currentUser.email.toLowerCase())),
+  );
+  const isDmMsg = Boolean(
+    activeChannel?.isDirectMessage ||
+      activeChannel?.category === 'DIRECT MESSAGES' ||
+      /^(dm[-_]|gdm[-_])/i.test(String(activeChannel?.id || '')),
+  );
+  const isFriendSender = useMemo(() => {
+    if (isOwnMessage) return true;
+    return friendsList.some(
+      (f) =>
+        f?.id === msg.senderId ||
+        (msg.senderEmail && f?.email && String(f.email).toLowerCase() === msg.senderEmail.toLowerCase()),
+    );
+  }, [isOwnMessage, friendsList, msg.senderId, msg.senderEmail]);
+  const safeDmTextWarning = useMemo(
+    () =>
+      resolveSafeDmTextWarning({
+        message: msg,
+        isDm: isDmMsg,
+        isFriendSender,
+        isOwnMessage,
+        safeDirectMessaging: privacy.safeDirectMessaging,
+      }),
+    [msg, isDmMsg, isFriendSender, isOwnMessage, privacy.safeDirectMessaging],
   );
   const activityAtt = msg.attachments?.find((a) => a.type === 'activity');
   const act = activityAtt?.activityData;
@@ -405,6 +533,28 @@ export function MessageItem({
     return null;
   }, [msg.replyTo, currentUser, members, allMessages]);
 
+  const canOpenSenderProfile = Boolean(
+    msg.senderId && msg.senderId !== 'atlas_agent' && msg.senderId !== 'system',
+  );
+
+  const handleOpenSenderProfile = () => {
+    if (!canOpenSenderProfile || !msg.senderId) return;
+    const matchedMember = members?.find((m) => String(m.id) === String(msg.senderId));
+    openUserProfilePopup({
+      userId: msg.senderId,
+      member: matchedMember || {
+        id: msg.senderId,
+        name: msg.senderName,
+        username: (msg as any).senderUsername,
+        avatar: msg.senderAvatar,
+        email: msg.senderEmail,
+        role: msg.senderRole,
+        displayNameStyle: (msg as any).senderDisplayNameStyle,
+      },
+      anchor: 'center',
+      source: 'chat',
+    });
+  };
   return (
     <div className="flex flex-col">
                   {/* Discord Reply Quote Spine */}
@@ -486,6 +636,20 @@ export function MessageItem({
                       >
                         {renderAppIcon(actInfo.type, 'md')}
                       </div>
+                    ) : canOpenSenderProfile ? (
+                      <button
+                        type="button"
+                        onClick={handleOpenSenderProfile}
+                        className="shrink-0 mt-0.5 rounded-full cursor-pointer text-left focus:outline-hidden"
+                        title={t('Lihat Profil Pengguna')}
+                      >
+                        <CommunityAvatar
+                          name={msg.senderName}
+                          email={msg.senderEmail}
+                          imageUrl={msg.senderAvatar}
+                          size={38}
+                        />
+                      </button>
                     ) : (
                       <CommunityAvatar
                         name={msg.senderName}
@@ -503,18 +667,36 @@ export function MessageItem({
                           <span className="text-xs font-semibold text-foreground hover:underline cursor-pointer">
                             {act.name}
                           </span>
+                        ) : canOpenSenderProfile ? (
+                          <button
+                            type="button"
+                            onClick={handleOpenSenderProfile}
+                            className="text-left cursor-pointer focus:outline-hidden"
+                          >
+                            <DisplayNameText
+                              name={msg.senderName}
+                              userId={msg.senderId}
+                              displayNameStyle={(msg as any).senderDisplayNameStyle}
+                              className="text-xs font-semibold text-foreground hover:underline cursor-pointer"
+                            />
+                          </button>
                         ) : (
                           <DisplayNameText
                             name={msg.senderName}
                             userId={msg.senderId}
                             displayNameStyle={(msg as any).senderDisplayNameStyle}
-                            className="text-xs font-semibold text-foreground hover:underline cursor-pointer"
+                            className="text-xs font-semibold text-foreground"
                           />
                         )}
                         {msg.senderId === 'atlas_agent' ? (
                           <span className="bg-sky-500/20 text-sky-400 border border-sky-500/30 text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-1 leading-none shadow-xs uppercase">
                             <Bot className="w-2.5 h-2.5" />
                             <span>AI AGENT</span>
+                          </span>
+                        ) : msg.senderId === 'system' || msg.senderRole === 'system' ? (
+                          <span className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-1 leading-none shadow-xs uppercase">
+                            <Sparkles className="w-2.5 h-2.5" />
+                            <span>SYSTEM</span>
                           </span>
                         ) : act ? (
                           <span className="bg-primary text-white text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-0.5 leading-none shadow-xs">
@@ -527,6 +709,17 @@ export function MessageItem({
                         {msg.isPinned && (
                           <span className="inline-flex items-center gap-1 text-[10px] text-primary font-semibold bg-primary/10 px-1.5 py-0.5 rounded">
                             <Pin className="w-2.5 h-2.5" /> Tersemat
+                          </span>
+                        )}
+                        {msg.crosspostSource && (
+                          <span
+                            className="inline-flex items-center gap-1 text-[10px] text-sky-400 font-semibold bg-sky-500/10 border border-sky-500/20 px-1.5 py-0.5 rounded"
+                            title={`Cross-post otomatis dari ${msg.crosspostSource.sourceColonyName} #${msg.crosspostSource.sourceChannelName}`}
+                          >
+                            <Radio className="w-2.5 h-2.5" />
+                            <span>
+                              Diikuti dari #{msg.crosspostSource.sourceChannelName} • {msg.crosspostSource.sourceColonyName}
+                            </span>
                           </span>
                         )}
                         <span className="text-[10px] text-muted-foreground">
@@ -590,14 +783,42 @@ export function MessageItem({
                           </div>
                         </div>
                       ) : msg.content && (!currentPoll || !msg.content.includes('POLL:')) ? (
-                        <div className="text-xs leading-relaxed text-foreground/90 break-words">
-                          <DecryptedMessageText content={msg.content} channelId={msg.channelId} />
-                          {msg.editedAt && (
-                            <span className="ml-1.5 text-[10px] text-muted-foreground/70 select-none">
-                              ({t('diedit')})
+                        safeDmTextWarning && !revealSafeDmText ? (
+                          <div className="my-1 flex items-center justify-between gap-3 px-3 py-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-xs text-amber-200">
+                            <span className="flex items-center gap-2 min-w-0">
+                              <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                              <span className="truncate">
+                                {safeDmTextWarning === 'suspicious'
+                                  ? t('Tautan atau pesan mencurigakan disembunyikan oleh Safe DM.')
+                                  : t('Konten DM sensitif disembunyikan oleh Safe DM.')}
+                              </span>
                             </span>
-                          )}
-                        </div>
+                            <button
+                              type="button"
+                              onClick={() => setRevealSafeDmText(true)}
+                              className="shrink-0 text-[11px] font-semibold text-amber-300 hover:underline cursor-pointer"
+                            >
+                              {t('Tampilkan')}
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="text-xs leading-relaxed text-foreground/90 break-words">
+                            <DecryptedMessageText
+                              content={msg.content}
+                              channelId={msg.channelId}
+                              warnUnverifiedLinks={Boolean(
+                                activeColony &&
+                                  activeColony.id !== 'anticeil' &&
+                                  activeColony.safetySettings?.dmSpamProtection?.warnUnverifiedLinks !== false,
+                              )}
+                            />
+                            {msg.editedAt && (
+                              <span className="ml-1.5 text-[10px] text-muted-foreground/70 select-none">
+                                ({t('diedit')})
+                              </span>
+                            )}
+                          </div>
+                        )
                       ) : null}
 
                       {/* Discord Interactive Poll Card */}
@@ -617,6 +838,102 @@ export function MessageItem({
                         <div className="mt-2 space-y-2">
                           {msg.attachments.map((att, attIdx) => {
                             if (att.type === 'poll') return null;
+                            if (att.type === 'system_event' && att.systemData) {
+                              const sys = att.systemData;
+                              if (sys.kind === 'welcome' && sys.replyWelcomeSticker !== false) {
+                                return (
+                                  <div key={attIdx} className="mt-1.5 flex items-center gap-2">
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant={hasWavedWelcome ? 'secondary' : 'outline'}
+                                      disabled={hasWavedWelcome || isSendingWelcomeWave}
+                                      onClick={async () => {
+                                        if (!currentUser) {
+                                          toast.info(t('Silakan login untuk membalas pesan sambutan.'));
+                                          return;
+                                        }
+                                        setIsSendingWelcomeWave(true);
+                                        try {
+                                          const senderName =
+                                            `${currentUser.firstName || ''} ${currentUser.lastName || ''}`.trim() ||
+                                            currentUser.name ||
+                                            currentUser.email?.split('@')[0] ||
+                                            'Anggota';
+                                          await colonyApi.sendMessage(msg.channelId, {
+                                            content: `Selamat datang, ${sys.targetUserName || 'teman'}! 👋`,
+                                            senderId: currentUser.id,
+                                            senderName,
+                                            senderEmail: currentUser.email,
+                                            senderAvatar: currentUser.imageUrl,
+                                            replyTo: {
+                                              id: msg.id,
+                                              senderId: msg.senderId,
+                                              senderName: msg.senderName,
+                                              content: msg.content,
+                                            },
+                                          });
+                                          setHasWavedWelcome(true);
+                                          toast.success(t('Lambaian sambutan terkirim!'));
+                                        } catch {
+                                          toast.error(t('Gagal mengirim balasan sambutan.'));
+                                        } finally {
+                                          setIsSendingWelcomeWave(false);
+                                        }
+                                      }}
+                                      className="h-7 px-3 text-[11px] font-semibold gap-1.5 cursor-pointer"
+                                    >
+                                      <span>👋</span>
+                                      <span>
+                                        {hasWavedWelcome
+                                          ? t('Sudah menyapa!')
+                                          : t('Lambaikan Selamat Datang')}
+                                      </span>
+                                    </Button>
+                                  </div>
+                                );
+                              }
+                              if (sys.kind === 'boost') {
+                                return (
+                                  <div
+                                    key={attIdx}
+                                    className="mt-1.5 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-pink-500/30 bg-pink-500/10 text-xs text-pink-200 font-semibold"
+                                  >
+                                    <Sparkles className="w-3.5 h-3.5 text-pink-400 shrink-0" />
+                                    <span>
+                                      {t('Colony Boost Level {{tier}} • {{count}} Total Boost', {
+                                        tier: Number(sys.boostTier || 0),
+                                        count: Number(sys.boostsCount || 1),
+                                      })}
+                                    </span>
+                                  </div>
+                                );
+                              }
+                              if (sys.kind === 'tips' && Array.isArray(sys.tips)) {
+                                return (
+                                  <div
+                                    key={attIdx}
+                                    className="mt-2 max-w-md rounded-xl border border-border/80 bg-card/80 p-3 space-y-2"
+                                  >
+                                    <div className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                                      {t('Langkah Awal Colony')}
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                      {sys.tips.map((tip: any, tidx: number) => (
+                                        <div
+                                          key={tip.id || tidx}
+                                          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border/60 bg-background/60 text-[11px] text-foreground/90"
+                                        >
+                                          <Check className="w-3 h-3 text-emerald-400 shrink-0" />
+                                          <span className="truncate">{t(tip.label)}</span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                );
+                              }
+                              return null;
+                            }
                             if (att.type === 'activity' && att.activityData) {
                               const itemAct = att.activityData;
                               const itemActInfo = getAppVisualInfo(itemAct.appId, itemAct.icon || itemAct.name);
@@ -637,7 +954,7 @@ export function MessageItem({
 
                               const isAlreadyPlaying = isActivityCurrentlyActive;
 
-                              return (
+  return (
                                 <div
                                   key={attIdx}
                                   className={cn(
@@ -703,7 +1020,7 @@ export function MessageItem({
                               );
                             }
                             if (att.type === 'template' && att.templateData) {
-                              return (
+  return (
                                 <Card
                                   key={attIdx}
                                   className="p-3 max-w-md bg-sidebar border-border/80 rounded-lg shadow-xs hover:border-primary/50 transition-colors"
@@ -737,7 +1054,7 @@ export function MessageItem({
                               );
                             }
                             if (att.type === 'sticker') {
-                              return (
+  return (
                                 <div key={attIdx} className="my-1 inline-block select-none group/sticker" title={att.name}>
                                   <img
                                     src={att.url}
@@ -748,7 +1065,7 @@ export function MessageItem({
                               );
                             }
                             if (att.type === 'gif') {
-                              return (
+  return (
                                 <div key={attIdx} className="my-1.5 max-w-sm rounded-xl overflow-hidden border border-white/10 shadow-lg bg-black/40">
                                   <img
                                     src={att.url}
@@ -766,7 +1083,7 @@ export function MessageItem({
                               const isClaimed = claimedGifts[msg.id] || att.giftData?.claimed;
                               const isRoyalGift = att.giftData?.tier === 'royal';
                               const isNectarGift = att.giftData?.tier === 'nectar' || att.giftData?.tier === 'nitro' || !att.giftData?.tier;
-                              return (
+  return (
                                 <div key={attIdx} className={cn(
                                   "my-2 max-w-sm rounded-2xl shadow-2xl p-4 relative overflow-hidden border",
                                   isRoyalGift
@@ -831,7 +1148,25 @@ export function MessageItem({
                                 </div>
                               );
                             }
-                            return <ChatAttachmentMedia key={attIdx} att={att} t={t} />;
+                            const decision = isOwnMessage
+                              ? { sensitivity: null, action: 'show' as const }
+                              : resolveMediaFilterDecision({
+                                  attachment: att,
+                                  message: msg,
+                                  isDm: isDmMsg,
+                                  isFriendSender,
+                                  isColonyAgeRestricted: Boolean(activeColony?.ageRestricted),
+                                  perms,
+                                  safeDirectMessaging: privacy.safeDirectMessaging,
+                                });
+  return (
+                              <ChatAttachmentMedia
+                                key={attIdx}
+                                att={att}
+                                t={t}
+                                filterDecision={decision}
+                              />
+                            );
                           })}
                     </div>
                   )}
@@ -841,7 +1176,7 @@ export function MessageItem({
                     <div className="flex flex-wrap gap-1.5 mt-2">
                       {Object.entries(msg.reactions).map(([emoji, userIds]) => {
                         const isReacted = userIds.includes(currentUser?.id || 'me');
-                        return (
+  return (
                           <button
                             key={emoji}
                             onClick={() => onToggleReaction(msg.id, emoji)}
@@ -948,6 +1283,20 @@ export function MessageItem({
                     <MessageSquare className="w-3.5 h-3.5" />
                   </button>
 
+                  {!isOwnMessage && msg.senderRole !== 'system' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReportReason('Spam atau penipuan / phishing');
+                        setIsReportDialogOpen(true);
+                      }}
+                      className="p-1 hover:bg-amber-500/10 text-muted-foreground hover:text-amber-400 rounded transition-colors cursor-pointer"
+                      title={t('Laporkan Pesan')}
+                    >
+                      <Flag className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+
                   <Separator orientation="vertical" className="h-4 mx-0.5" />
 
                   {/* Delete Message menu (Hapus untuk saya / Hapus untuk semua orang) */}
@@ -984,6 +1333,60 @@ export function MessageItem({
                   </DropdownMenu>
                 </div>
               </div>
+
+              <Dialog open={isReportDialogOpen} onOpenChange={setIsReportDialogOpen}>
+                <DialogContent size="sm" className="bg-background border-border text-foreground">
+                  <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2 text-base font-bold text-amber-400">
+                      <Flag className="w-4 h-4" />
+                      <span>{t('Laporkan Pesan')}</span>
+                    </DialogTitle>
+                    <DialogDescription className="text-xs text-muted-foreground">
+                      {t('Laporan Anda akan dikirim ke moderator colony untuk ditinjau.')}
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-3 py-1">
+                    <textarea
+                      rows={3}
+                      value={reportReason}
+                      onChange={(e) => setReportReason(e.target.value)}
+                      placeholder={t('Jelaskan alasan pelanggaran...')}
+                      className="w-full rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                    />
+                  </div>
+                  <DialogFooter className="gap-2">
+                    <Button variant="ghost" size="sm" onClick={() => setIsReportDialogOpen(false)}>
+                      {t('Batal')}
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      disabled={isSubmittingReport || !reportReason.trim()}
+                      onClick={async () => {
+                        setIsSubmittingReport(true);
+                        try {
+                          await colonyApi.reportMessage(msg.id, {
+                            reason: reportReason.trim(),
+                            channelId: msg.channelId,
+                            colonyId: activeColony?.id,
+                            content: msg.content,
+                            senderId: msg.senderId,
+                            senderName: msg.senderName,
+                          });
+                          setIsReportDialogOpen(false);
+                          toast.success(t('Laporan pesan dikirim ke moderator. 🛡️'));
+                        } catch (err: any) {
+                          toast.error(err?.message || t('Gagal mengirim laporan pesan.'));
+                        } finally {
+                          setIsSubmittingReport(false);
+                        }
+                      }}
+                    >
+                      {isSubmittingReport ? t('Mengirim...') : t('Kirim Laporan')}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
             </div>
   );
 }

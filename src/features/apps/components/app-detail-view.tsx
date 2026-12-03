@@ -89,15 +89,26 @@ export function AppDetailView({
     return null;
   }, [currentUser]);
 
-  // Wajib login DAN hanya akun anticeil.official@gmail.com (atau pemilik custom app)
+  // Admin platform atau pemilik aplikasi berhak mengedit metadata aplikasi
   const { t } = useTranslation();
   const isAuthorizedAdmin = useMemo(() => {
-    if (!effectiveUser || !effectiveUser.email) return false;
-    return effectiveUser.email.toLowerCase().trim() === 'anticeil.official@gmail.com';
+    if (!effectiveUser) return false;
+    const role = String(effectiveUser.platformRole || '').toLowerCase();
+    return (
+      role === 'admin' ||
+      role === 'superadmin' ||
+      effectiveUser.email?.toLowerCase().trim() === 'anticeil.official@gmail.com'
+    );
   }, [effectiveUser]);
 
   const [currentApp, setCurrentApp] = useState<VoiceAppDefinition>(app);
-  const canEdit = isAuthorizedAdmin || Boolean(currentApp.isCustom);
+  const canEdit =
+    isAuthorizedAdmin ||
+    Boolean(
+      currentApp.isCustom &&
+        effectiveUser?.id &&
+        (!(currentApp as any).creatorId || (currentApp as any).creatorId === effectiveUser.id),
+    );
   const [isCopied, setIsCopied] = useState(false);
 
   // Edit Metadata Dialog State (Fullstack Database)
@@ -241,7 +252,7 @@ export function AppDetailView({
       };
 
       const res = await appsApi.updateApp(currentApp.id, updates);
-      if (res.success || currentApp.isCustom) {
+      if (res.success) {
         const updated: VoiceAppDefinition = {
           ...currentApp,
           ...updates,
@@ -310,7 +321,7 @@ export function AppDetailView({
               </TopBarIconButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
-              {isAuthorizedAdmin && (
+              {canEdit && (
                 <DropdownMenuItem onClick={() => setIsEditDialogOpen(true)} className="gap-2 cursor-pointer text-xs">
                   <Edit3 className="w-3.5 h-3.5 text-primary" />
                   <span>Edit Deskripsi & Info (DB)</span>

@@ -24,6 +24,7 @@ import {
   resolveChannelType,
 } from '@/chat/chat-types';
 import type { ColonySettingsSection } from '@/features/colony-settings';
+import { userSettingsApi } from '@/features/user-settings/api/user-settings-api';
 import { categoriesApi, type ColonyCategory } from '../api/categories-api';
 import {
   SidebarColonyHeader,
@@ -108,9 +109,22 @@ export function ColonyChannelsSidebar({
   t,
 }: ColonyChannelsSidebarProps) {
   const [editingCategory, setEditingCategory] = useState<ColonyCategory | null>(null);
-  const [hideMutedChannels, setHideMutedChannels] = useState(false);
+  const [hideMutedChannels, setHideMutedChannels] = useState<boolean>(() =>
+    Boolean(userSettingsApi.getCachedSettings()?.appearance?.hideMutedChannels),
+  );
   const [draggingChannelId, setDraggingChannelId] = useState<string | null>(null);
   const [dragOverCategoryId, setDragOverCategoryId] = useState<string | null>(null);
+
+  useEffect(() => {
+    userSettingsApi
+      .getSettings()
+      .then((s) => {
+        if (s?.appearance?.hideMutedChannels !== undefined) {
+          setHideMutedChannels(Boolean(s.appearance.hideMutedChannels));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const handleGlobalDragEnd = () => {
@@ -524,11 +538,13 @@ export function ColonyChannelsSidebar({
         <ContextMenuContent className="w-56 bg-card border-border text-foreground">
           <ContextMenuItem
             onClick={() => {
-              setHideMutedChannels((prev) => !prev);
+              const next = !hideMutedChannels;
+              setHideMutedChannels(next);
+              userSettingsApi.updateSettings({ appearance: { hideMutedChannels: next } as any }).catch(() => {});
               toast.info(
-                hideMutedChannels
-                  ? t('Menampilkan channel yang dibisukan')
-                  : t('Menyembunyikan channel yang dibisukan'),
+                next
+                  ? t('Menyembunyikan channel yang dibisukan')
+                  : t('Menampilkan channel yang dibisukan'),
               );
             }}
             className="flex items-center justify-between cursor-pointer"

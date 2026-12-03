@@ -18,6 +18,9 @@ import {
   Volume2,
   Gamepad2,
   MessageSquare,
+  Heart,
+  UserCheck,
+  Trash2,
 } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
@@ -48,6 +51,8 @@ export interface InboxPopoverProps {
   unreadNotifCount?: number;
   onMarkNotificationRead?: (id: string) => void;
   onMarkAllNotificationsRead?: () => void;
+  onDeleteNotification?: (id: string) => void;
+  onClearAllNotifications?: () => void;
   onJumpToNotification?: (item: any) => void;
   callLogs?: CallLogItem[];
   friends?: FriendMember[];
@@ -64,6 +69,8 @@ export function InboxPopover({
   unreadNotifCount: propUnreadCount,
   onMarkNotificationRead: propMarkRead,
   onMarkAllNotificationsRead: propMarkAllRead,
+  onDeleteNotification: propDeleteNotif,
+  onClearAllNotifications: propClearAllNotifs,
   onJumpToNotification,
   callLogs: propCallLogs,
   friends = [],
@@ -78,6 +85,32 @@ export function InboxPopover({
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<InboxTab>('unread');
   const [callsFilter, setCallsFilter] = useState<'all' | 'missed'>('all');
+  const [showUnreadBadges, setShowUnreadBadges] = useState<boolean>(() => {
+    try {
+      const raw = localStorage.getItem('anticeil_user_settings');
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p?.notifications?.enableUnreadBadges === false) return false;
+      }
+    } catch {}
+    return true;
+  });
+
+  React.useEffect(() => {
+    const onSettingsUpdate = (e: any) => {
+      const flag = e?.detail?.notifications?.enableUnreadBadges;
+      if (typeof flag === 'boolean') {
+        setShowUnreadBadges(flag);
+      } else {
+        try {
+          const raw = localStorage.getItem('anticeil_user_settings');
+          if (raw) setShowUnreadBadges(JSON.parse(raw)?.notifications?.enableUnreadBadges !== false);
+        } catch {}
+      }
+    };
+    window.addEventListener('anticeil_user_settings_updated', onSettingsUpdate);
+    return () => window.removeEventListener('anticeil_user_settings_updated', onSettingsUpdate);
+  }, []);
 
   // Fallback to internal hooks if props are omitted
   const internalNotifs = useNotifications();
@@ -88,6 +121,8 @@ export function InboxPopover({
   const notifications = propNotifications ?? internalNotifs.notifications;
   const onMarkNotificationRead = propMarkRead ?? internalNotifs.handleMarkAsRead;
   const onMarkAllNotificationsRead = propMarkAllRead ?? internalNotifs.handleMarkAllAsRead;
+  const onDeleteNotification = propDeleteNotif ?? internalNotifs.handleDeleteNotification;
+  const onClearAllNotifications = propClearAllNotifs ?? internalNotifs.handleClearAllNotifications;
 
   const callLogs = propCallLogs ?? internalCalls.calls;
   const calendarEvents = propCalendarEvents ?? internalCalendar.events;
@@ -173,6 +208,15 @@ export function InboxPopover({
     switch (type) {
       case 'mention':
         return <AtSign className="w-3.5 h-3.5 text-blue-400" />;
+      case 'reaction':
+        return <Heart className="w-3.5 h-3.5 text-rose-400" />;
+      case 'friend_online':
+        return <UserCheck className="w-3.5 h-3.5 text-emerald-400" />;
+      case 'friend_profile_update':
+      case 'friend_anniversary':
+        return <Sparkles className="w-3.5 h-3.5 text-amber-400" />;
+      case 'stream_started':
+        return <Video className="w-3.5 h-3.5 text-purple-400" />;
       case 'activity':
         return <Gamepad2 className="w-3.5 h-3.5 text-emerald-400" />;
       case 'reply':
@@ -202,12 +246,14 @@ export function InboxPopover({
               aria-label={t('Kotak Masuk (Inbox)')}
             >
               <Inbox className="w-4 h-4" />
-              <CountBadge
-                count={totalBadgeCount > 9 ? '9+' : totalBadgeCount}
-                size="sm"
-                placement="corner"
-                className="-top-0.5 -right-0.5 bottom-auto border border-card"
-              />
+              {showUnreadBadges && (
+                <CountBadge
+                  count={totalBadgeCount > 9 ? '9+' : totalBadgeCount}
+                  size="sm"
+                  placement="corner"
+                  className="-top-0.5 -right-0.5 bottom-auto border border-card"
+                />
+              )}
             </Button>
           </PopoverTrigger>
         </TooltipTrigger>
@@ -226,7 +272,7 @@ export function InboxPopover({
           className
         )}
       >
-        {/* 1. Header: Title & Mark All Read Action */}
+        {/* 1. Header: Title & Mark All Read / Clear All Actions */}
         <div className="p-3 px-4 border-b border-border/60 flex items-center justify-between bg-muted/20 shrink-0">
           <div className="flex items-center gap-2">
             <Inbox className="w-4 h-4 text-primary" />
@@ -244,6 +290,17 @@ export function InboxPopover({
               >
                 <CheckCheck className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline text-[11px] font-medium">{t('Tandai Dibaca')}</span>
+              </Button>
+            )}
+            {notifications.length > 0 && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onClearAllNotifications}
+                className="h-7 w-7 text-muted-foreground hover:text-destructive cursor-pointer rounded-lg"
+                title={t('Hapus semua notifikasi')}
+              >
+                <Trash2 className="w-3.5 h-3.5" />
               </Button>
             )}
             <Button
@@ -393,6 +450,18 @@ export function InboxPopover({
                           title={t('Tandai Dibaca')}
                         >
                           <Check className="w-3.5 h-3.5" />
+                        </Button>
+                        <Button
+                          size="icon-xs"
+                          variant="ghost"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDeleteNotification(n.id);
+                          }}
+                          className="h-7 w-7 text-muted-foreground hover:text-destructive cursor-pointer"
+                          title={t('Hapus Notifikasi')}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
                         </Button>
                         <Button
                           size="icon-xs"

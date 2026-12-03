@@ -28,6 +28,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
+import { api } from '@/lib/api';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import {
@@ -275,7 +276,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
   };
 
   return (
-    <div className="space-y-6 pb-8 relative">
+    <div className="space-y-6 relative">
       {/* ── 1. HERO BANNER ── */}
       <div className="rounded-2xl p-5 sm:p-6 bg-linear-to-r from-[#4A32B3] via-[#5865F2] to-[#7946E0] text-white relative overflow-visible shadow-xl">
         {/* Clipped background accents */}
@@ -948,18 +949,31 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               <Button
                 type="button"
                 size="sm"
-                onClick={() => {
+                onClick={async () => {
                   if (!salesCompany.trim() || !salesEmail.includes('@')) {
                     toast.error(t('Isi nama perusahaan dan email kantor yang valid.'));
                     return;
                   }
-                  const subject = encodeURIComponent(`[Royal Enterprise] ${salesCompany.trim()}`);
-                  const body = encodeURIComponent(
-                    `Halo Tim Enterprise Anticeil,\n\nKami tertarik menggunakan Anticeil Royal Enterprise:\n- Perusahaan: ${salesCompany.trim()}\n- Email: ${salesEmail.trim()}\n- Ukuran Tim: ${salesTeamSize}\n- Catatan: ${salesNotes || '-'}\n`,
-                  );
-                  window.open(`mailto:enterprise@anticeil.com?subject=${subject}&body=${body}`, '_blank');
-                  setIsSalesDialogOpen(false);
-                  toast.success(t('Draft email ke enterprise@anticeil.com telah disiapkan.'));
+                  try {
+                    const res = await api.post<{ ticketId?: string; id?: string }>('/v1/billing/enterprise-inquiry', {
+                      companyName: salesCompany.trim(),
+                      email: salesEmail.trim(),
+                      teamSize: salesTeamSize,
+                      notes: salesNotes.trim(),
+                    });
+                    const ticketLabel = res?.ticketId || res?.id || '';
+                    setIsSalesDialogOpen(false);
+                    setSalesCompany('');
+                    setSalesEmail('');
+                    setSalesNotes('');
+                    toast.success(
+                      ticketLabel
+                        ? t(`Permintaan Royal Enterprise tercatat (${ticketLabel}). Tim kami akan menghubungi Anda.`)
+                        : t('Permintaan Royal Enterprise berhasil dikirim ke tim sales.'),
+                    );
+                  } catch (err: any) {
+                    toast.error(err?.message || t('Gagal mengirim permintaan enterprise.'));
+                  }
                 }}
                 className="h-8 text-xs font-bold bg-amber-500 hover:bg-amber-400 text-black cursor-pointer"
               >

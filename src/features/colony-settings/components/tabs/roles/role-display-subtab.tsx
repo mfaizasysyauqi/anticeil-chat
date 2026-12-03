@@ -186,7 +186,7 @@ export function RoleDisplaySubtab({
               </span>
               <div className="flex items-start gap-3 p-2.5 rounded-lg border border-border/60 bg-transparent">
                 <div className="size-9 rounded-full border border-border bg-transparent text-foreground flex items-center justify-center text-xs font-bold shrink-0">
-                  🤖
+                  {roleIcon || (roleName || activeRole?.name || 'R').slice(0, 2).toUpperCase()}
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5">
@@ -194,16 +194,47 @@ export function RoleDisplaySubtab({
                       className="text-xs font-bold"
                       style={{ color: roleColor }}
                     >
-                      Wumpus
+                      {roleName || activeRole?.name || t('Anggota Colony')}
                     </span>
-                    <span className="text-[10px] text-muted-foreground">14:49</span>
+                    <span className="text-[10px] text-muted-foreground">
+                      {new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+                    </span>
                   </div>
                   <p className="text-xs text-foreground/90 mt-0.5">
-                    rocks are really old
+                    {t('Pratinjau warna dan tampilan peran ini di percakapan.')}
                   </p>
                 </div>
               </div>
             </SettingsCard>
+
+            {/* Display Separately Switch (Hoisted) */}
+            <SettingsField
+              label={t('Role Icon / Badge (Opsional)')}
+              hint={t('Pilih ikon singkat/emoji yang tampil di samping lencana peran.')}
+            >
+              <div className="flex items-center gap-2">
+                {['🛡️', '⭐', '🔥', '👑', '💎', '🚀'].map((icon) => (
+                  <button
+                    key={icon}
+                    type="button"
+                    onClick={() => setRoleIcon(roleIcon === icon ? null : icon)}
+                    className={cn(
+                      'size-8 rounded-lg border text-sm flex items-center justify-center transition-all cursor-pointer',
+                      roleIcon === icon ? 'border-primary bg-primary/15' : 'border-border hover:border-foreground/40',
+                    )}
+                  >
+                    {icon}
+                  </button>
+                ))}
+                <SettingsInput
+                  type="text"
+                  value={roleIcon || ''}
+                  onChange={(e) => setRoleIcon(e.target.value || null)}
+                  placeholder={t('Emoji atau URL ikon')}
+                  className="h-8 text-xs flex-1"
+                />
+              </div>
+            </SettingsField>
 
             {/* Display Separately Switch (Hoisted) */}
             <div className="flex items-center justify-between gap-4 pt-2">

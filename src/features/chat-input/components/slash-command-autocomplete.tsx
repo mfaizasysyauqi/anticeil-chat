@@ -1,9 +1,10 @@
 import React, { useMemo } from 'react';
-import { Terminal, Bot, Sparkles, ChevronRight, Hash } from 'lucide-react';
+import { Terminal, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Colony, ColonyApp } from '@/chat/chat-types';
 import { DIRECTORY_APPS } from '@/features/colony-settings/components/tabs/directory-apps-data';
 import { useTranslation } from '@/core/i18n';
+import { isAgeRestrictedAppOrCommand, usePermissionsSettings } from '@/features/user-settings/lib/permissions-evaluator';
 
 export interface SlashCommandOption {
   botId: string;
@@ -12,11 +13,13 @@ export interface SlashCommandOption {
   command: string;
   description: string;
   isInstalled: boolean;
+  ageRestricted?: boolean;
 }
 
 interface SlashCommandAutocompleteProps {
   inputText: string;
   activeColony: Colony | null;
+  isDm?: boolean;
   onSelectCommand: (cmd: string) => void;
   isOpen: boolean;
   selectedIndex: number;
@@ -25,11 +28,13 @@ interface SlashCommandAutocompleteProps {
 export function SlashCommandAutocomplete({
   inputText,
   activeColony,
+  isDm = false,
   onSelectCommand,
   isOpen,
   selectedIndex,
 }: SlashCommandAutocompleteProps) {
   const { t } = useTranslation();
+  const perms = usePermissionsSettings();
   const installedApps: ColonyApp[] = useMemo(() => {
     return activeColony?.installedApps || [];
   }, [activeColony?.installedApps]);
@@ -49,6 +54,7 @@ export function SlashCommandAutocomplete({
           command: cmd,
           description: app.description || 'Perintah bot koloni terpasang',
           isInstalled: true,
+          ageRestricted: Boolean((app as any).ageRestricted),
         });
       });
     });
@@ -65,6 +71,7 @@ export function SlashCommandAutocomplete({
             command: cmd,
             description: dirApp.description,
             isInstalled: false,
+            ageRestricted: Boolean((dirApp as any).ageRestricted),
           });
         });
       }
@@ -78,6 +85,9 @@ export function SlashCommandAutocomplete({
     const query = inputText.slice(1).trim().toLowerCase();
 
     return allCommandOptions.filter((item) => {
+      if (isDm && !perms.allowAgeRestrictedCommands && isAgeRestrictedAppOrCommand(item)) {
+        return false;
+      }
       if (!query) return true;
       const rawCmd = item.command.replace(/^\//, '').toLowerCase();
       return (
@@ -86,7 +96,7 @@ export function SlashCommandAutocomplete({
         item.description.toLowerCase().includes(query)
       );
     });
-  }, [inputText, allCommandOptions]);
+  }, [inputText, allCommandOptions, isDm, perms.allowAgeRestrictedCommands]);
 
   if (!isOpen || filteredCommands.length === 0) return null;
 

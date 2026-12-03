@@ -160,6 +160,7 @@ export function DiscordPreviewPanel({
                 themes={normalThemes}
                 selectedThemeId={currentPreviewId}
                 customGradient={buildCustomGradient(customThemeConfig.colors)}
+                showTierLocks
                 columnsClassName="grid-cols-4 gap-3"
                 badgeRingClassName="ring-sidebar"
                 onOpenCustomTheme={() => onSwitchMode('custom_theme')}
@@ -178,6 +179,7 @@ export function DiscordPreviewPanel({
               <AppIconSwatchGrid
                 icons={normalIcons}
                 selectedIconId={currentPreviewId}
+                showTierLocks
                 columnsClassName="grid-cols-3 gap-3"
                 badgeRingClassName="ring-sidebar"
                 onSelectIcon={(ic) => onSelectPreview(ic.id)}
@@ -205,6 +207,7 @@ export function DiscordPreviewPanel({
                 <AppIconSwatchGrid
                   icons={limitedIcons}
                   selectedIconId={currentPreviewId}
+                  showTierLocks
                   columnsClassName="grid-cols-3 gap-3"
                   badgeRingClassName="ring-sidebar"
                   onSelectIcon={(ic) => onSelectPreview(ic.id)}

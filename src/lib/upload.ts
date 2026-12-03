@@ -8,6 +8,12 @@ export interface UploadRetentionOptions {
   messageId?: string;
 }
 
+export function isAnimatedGifUrl(url?: string | null): boolean {
+  if (!url || typeof url !== 'string') return false;
+  const clean = url.trim().toLowerCase();
+  return clean.startsWith('data:image/gif') || clean.split('?')[0].endsWith('.gif');
+}
+
 export interface UploadResult {
   url: string;
   s3Key?: string;

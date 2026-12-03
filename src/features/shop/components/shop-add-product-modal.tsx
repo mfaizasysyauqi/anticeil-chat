@@ -16,6 +16,7 @@ import { Switch } from '@/components/ui/switch';
 import { FormDropdown } from '@/components/ui/select';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
+import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
 import { useTranslation } from '@/core/i18n';
 import { ITEM_TYPE_OPTIONS } from '../data/shop-constants';
 import type { ShopItem } from '../api/shop-api';
@@ -201,6 +202,8 @@ export function ShopAddProductModal({
                 ? t('File Animasi Nameplate / Strip Profil (GIF / SVG)')
                 : newProductForm.category === 'profile_effect'
                 ? t('File Animasi Efek Profil / Profile Effect (GIF / SVG)')
+                : newProductForm.category === 'profile_frame'
+                ? t('File Animasi Bingkai Profil / Profile Frame (GIF / SVG)')
                 : newProductForm.category === 'profile_banner'
                 ? t('File Animasi Animated Banner (GIF / SVG)')
                 : newProductForm.category === 'animated_avatar'
@@ -371,61 +374,45 @@ export function ShopAddProductModal({
                   </Button>
                 )}
               </div>
-            ) : newProductForm.category === 'profile_effect' ? (
-              /* ── Discord-Style Mannequin Card Preview for Profile Effects ── */
+            ) : newProductForm.category === 'profile_effect' || newProductForm.category === 'profile_frame' ? (
+              /* ── Anticeil Profile Popup Skeleton Container for Profile Effects & Frames ── */
               <div className="rounded-xl border border-border/80 bg-gradient-to-b from-card/80 to-muted/20 p-3.5 flex flex-col items-center justify-center space-y-3">
                 <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-primary" />
-                  <span>{t('Pratinjau Manekin Efek Profil')}</span>
+                  <span>
+                    {newProductForm.category === 'profile_frame'
+                      ? t('Pratinjau Manekin Bingkai Profil')
+                      : t('Pratinjau Manekin Efek Profil')}
+                  </span>
                 </div>
 
-                {/* Profile Card Mockup Container (Identical to Discord Profile Effect Mannequin) */}
                 <div
                   onClick={() => productFileInputRef.current?.click()}
-                  className="relative w-full max-w-[280px] sm:max-w-[300px] rounded-2xl bg-card border border-border/80 overflow-hidden shadow-2xl z-10 select-none cursor-pointer group/profileeffect transition-transform hover:scale-[1.02]"
-                  title={t('Klik untuk upload / ganti file efek profil')}
+                  className="w-full flex justify-center cursor-pointer transition-transform hover:scale-[1.02]"
+                  title={t('Klik untuk upload / ganti file pratinjau')}
                 >
-                  {/* Top Banner area */}
-                  <div className="h-16 bg-popover border-b border-border/40 relative" />
-
-                  {/* Body area */}
-                  <div className="p-3 pt-0 relative">
-                    {/* Left Avatar Overlapping Banner */}
-                    <div className="relative -mt-6 size-14 sm:size-15 rounded-full bg-muted border-[3px] border-card flex items-center justify-center shrink-0 z-10 shadow-lg">
-                      <div className="size-7 sm:size-8 text-muted-foreground/60 flex items-center justify-center pointer-events-none">
-                        <AnticeilLogo className="size-full fill-current" />
-                      </div>
-                      {/* Status Dot */}
-                      <div className="absolute bottom-0 right-0 size-3.5 rounded-full bg-emerald-500 border-2 border-card" />
-                    </div>
-
-                    {/* Discord Placeholder Lines for Name & Bio */}
-                    <div className="mt-2.5 space-y-1.5">
-                      <div className="w-28 sm:w-32 h-3.5 rounded-full bg-white/20" />
-                      <div className="w-18 sm:w-20 h-2.5 rounded-full bg-white/10" />
-                      <div className="pt-1.5 space-y-1">
-                        <div className="w-44 sm:w-48 h-2 rounded-full bg-white/10" />
-                        <div className="w-32 sm:w-36 h-2 rounded-full bg-white/5" />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Overlaid Animated Profile Effect (cascading across the card like Discord) */}
-                  {productImagePreview ? (
-                    <img
-                      src={productImagePreview}
-                      alt="Profile Effect Preview"
-                      className="absolute inset-0 size-full object-cover pointer-events-none select-none z-20 mix-blend-screen drop-shadow-[0_0_16px_rgba(0,0,0,0.8)] animate-in fade-in duration-200"
-                    />
-                  ) : (
-                    <div className="absolute inset-0 border-2 border-dashed border-primary/30 rounded-2xl pointer-events-none animate-pulse" />
-                  )}
+                  <ProfilePopupSkeleton
+                    size="md"
+                    effectImageUrl={
+                      newProductForm.category === 'profile_effect' ? productImagePreview : null
+                    }
+                    frameImageUrl={
+                      newProductForm.category === 'profile_frame' ? productImagePreview : null
+                    }
+                    frameClassName={
+                      !productImagePreview
+                        ? 'border-2 border-dashed border-primary/35 shadow-xl'
+                        : 'border border-border/80 shadow-2xl'
+                    }
+                  />
                 </div>
 
                 <p className="text-[10px] text-muted-foreground text-center max-w-[300px] leading-tight">
                   {productImagePreview
-                    ? t('Efek profil terpasang pada kartu profil manekin logo Anticeil.')
-                    : t('Klik kartu manekin di atas atau tombol di bawah untuk upload animasi efek profil.')}
+                    ? newProductForm.category === 'profile_frame'
+                      ? t('Bingkai profil terpasang pada template pop-up profil Anticeil.')
+                      : t('Efek profil terpasang pada template pop-up profil Anticeil.')
+                    : t('Klik template pop-up di atas atau tombol di bawah untuk upload file animasi.')}
                 </p>
 
                 {/* Actions / Upload Bar */}
@@ -461,7 +448,11 @@ export function ShopAddProductModal({
                     className="h-7 text-xs gap-1.5 border-dashed border-primary/50 text-primary hover:bg-primary/10 cursor-pointer"
                   >
                     <UploadCloud className="w-3.5 h-3.5" />
-                    <span>{t('Pilih File Efek Profil (GIF / SVG)')}</span>
+                    <span>
+                      {newProductForm.category === 'profile_frame'
+                        ? t('Pilih File Bingkai Profil (GIF / SVG)')
+                        : t('Pilih File Efek Profil (GIF / SVG)')}
+                    </span>
                   </Button>
                 )}
               </div>

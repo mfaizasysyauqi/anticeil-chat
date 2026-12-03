@@ -19,11 +19,11 @@ interface ActivityColonyListSectionProps {
   primaryActivityServers: ActivityServerItem[];
   secondaryActivityServers: ActivityServerItem[];
   serverActivityEnabledMap: Record<string, boolean>;
-  setServerActivityEnabledMap: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
+  onToggleServerActivity: (colony: ActivityServerItem, checked: boolean) => void;
   showMoreActivityServers: boolean;
   setShowMoreActivityServers: React.Dispatch<React.SetStateAction<boolean>>;
   onNavigateSection?: (section: string) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export type ActivityServerListSectionProps = ActivityColonyListSectionProps;
@@ -40,12 +40,58 @@ export function ActivityColonyListSection({
   primaryActivityServers,
   secondaryActivityServers,
   serverActivityEnabledMap,
-  setServerActivityEnabledMap,
+  onToggleServerActivity,
   showMoreActivityServers,
   setShowMoreActivityServers,
   onNavigateSection,
   t,
 }: ActivityServerListSectionProps) {
+  const isColonyShared = (server: ActivityServerItem) =>
+    serverActivityEnabledMap[server.id] !== undefined
+      ? serverActivityEnabledMap[server.id]
+      : shareServerScope === 'none'
+      ? false
+      : shareServerScope === 'small'
+      ? server.members <= 200
+      : true;
+
+  const renderColonyRow = (server: ActivityServerItem) => {
+    const isShared = isColonyShared(server);
+    return (
+      <div
+        key={server.id}
+        className="flex items-center justify-between p-3 rounded-xl border border-border/80 bg-card hover:border-border transition-colors"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center font-bold text-xs text-primary shrink-0 overflow-hidden">
+            {server.iconUrl ? (
+              <img
+                src={server.iconUrl}
+                alt={server.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              server.avatarFallback
+            )}
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-foreground truncate">
+              {server.name}
+            </div>
+            <div className="text-[11px] text-muted-foreground">
+              {server.members.toLocaleString()} {t('members')}
+            </div>
+          </div>
+        </div>
+        <Switch
+          checked={isShared}
+          onCheckedChange={(checked) => {
+            onToggleServerActivity(server, checked);
+          }}
+        />
+      </div>
+    );
+  };
   return (
     <div id="activity-where-i-share" className="scroll-mt-6 space-y-4 pt-6">
       <div>
@@ -76,7 +122,7 @@ export function ActivityColonyListSection({
               key={opt.id}
               onClick={() => {
                 setShareServerScope(opt.id as any);
-                toast.success(t(`Pengaturan colony diubah: ${opt.title}`));
+                toast.success(t('Pengaturan colony diubah: {{title}}', { title: opt.title }));
               }}
               className={cn(
                 'flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer',
@@ -151,59 +197,7 @@ export function ActivityColonyListSection({
               : t('Belum ada colony yang diikuti.')}
           </div>
         ) : (
-          primaryActivityServers.map((server) => {
-            const isShared =
-              serverActivityEnabledMap[server.id] !== undefined
-                ? serverActivityEnabledMap[server.id]
-                : shareServerScope === 'none'
-                ? false
-                : shareServerScope === 'small'
-                ? server.members <= 200
-                : true;
-
-            return (
-              <div
-                key={server.id}
-                className="flex items-center justify-between p-3 rounded-xl border border-border/80 bg-card hover:border-border transition-colors"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center font-bold text-xs text-primary shrink-0 overflow-hidden">
-                    {server.iconUrl ? (
-                      <img
-                        src={server.iconUrl}
-                        alt={server.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      server.avatarFallback
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-foreground truncate">
-                      {server.name}
-                    </div>
-                    <div className="text-[11px] text-muted-foreground">
-                      {server.members.toLocaleString()} {t('members')}
-                    </div>
-                  </div>
-                </div>
-                <Switch
-                  checked={isShared}
-                  onCheckedChange={(checked) => {
-                    setServerActivityEnabledMap((prev) => ({
-                      ...prev,
-                      [server.id]: checked,
-                    }));
-                    toast.success(
-                      checked
-                        ? t(`Aktivitas dibagikan ke ${server.name}`)
-                        : t(`Aktivitas tidak dibagikan ke ${server.name}`),
-                    );
-                  }}
-                />
-              </div>
-            );
-          })
+          primaryActivityServers.map(renderColonyRow)
         )}
       </div>
 
@@ -224,11 +218,15 @@ export function ActivityColonyListSection({
                 <div className="text-xs font-bold text-foreground">
                   {showMoreActivityServers
                     ? t('Hide additional colonies')
-                    : t(`Show ${secondaryActivityServers.length} more colonies`)}
+                    : t('Tampilkan {{count}} colony lainnya', {
+                        count: secondaryActivityServers.length,
+                      })}
                 </div>
                 <div className="text-[11px] text-muted-foreground mt-0.5">
                   {secondaryActivityServers.slice(0, 3).map((s) => s.name).join(', ')}
-                  {secondaryActivityServers.length > 3 ? `, and +${secondaryActivityServers.length - 3} more` : ''}
+                  {secondaryActivityServers.length > 3
+                    ? `, +${secondaryActivityServers.length - 3} ${t('lainnya')}`
+                    : ''}
                 </div>
               </div>
             </div>
@@ -245,60 +243,7 @@ export function ActivityColonyListSection({
           {/* Expanded secondary colonies list */}
           {showMoreActivityServers && (
             <div className="space-y-2 pl-2 border-l-2 border-border/40 animate-in fade-in duration-150">
-              {secondaryActivityServers.map((server) => {
-                const isShared =
-                  serverActivityEnabledMap[server.id] !== undefined
-                    ? serverActivityEnabledMap[server.id]
-                    : shareServerScope === 'none'
-                    ? false
-                    : shareServerScope === 'small'
-                    ? server.members <= 200
-                    : true;
-                return (
-                  <div
-                    key={server.id}
-                    className="flex items-center justify-between p-3 rounded-xl border border-border/80 bg-card hover:border-border transition-colors"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center font-bold text-xs text-foreground shrink-0 overflow-hidden">
-                        {server.iconUrl ? (
-                          <img
-                            src={server.iconUrl}
-                            alt={server.name}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          server.avatarFallback
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-foreground truncate">
-                          {server.name}
-                        </div>
-                        <div className="text-[11px] text-muted-foreground">
-                          {server.members.toLocaleString()} {t('members')}
-                        </div>
-                      </div>
-                    </div>
-                    <Switch
-                      checked={isShared}
-                      onCheckedChange={(checked) => {
-                        setServerActivityEnabledMap((prev) => ({
-                          ...prev,
-                          [server.id]: checked,
-                        }));
-                        toast.success(
-                          checked
-                            ? t(`Aktivitas dibagikan ke ${server.name}`)
-                            : t(
-                                `Aktivitas tidak dibagikan ke ${server.name}`,
-                              ),
-                        );
-                      }}
-                    />
-                  </div>
-                );
-              })}
+              {secondaryActivityServers.map(renderColonyRow)}
             </div>
           )}
         </div>

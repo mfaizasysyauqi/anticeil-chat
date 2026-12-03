@@ -82,13 +82,21 @@ export function KanbanChannelView({
     onCardsUpdateRef.current = onCardsUpdate;
   }, [onCardsUpdate]);
 
-  // Fetch real cards from PostgreSQL database via API
+  // Fetch real cards from PostgreSQL database / KV channel board via API
   const fetchCards = useCallback(async () => {
     setIsLoading(true);
     try {
       const data = await assignmentsApi.getAssignments(activeChannel.id, activeColony?.id);
-      if (Array.isArray(data)) {
-        const mapped: KanbanCard[] = data.map((d: any) => ({
+      let rawList: any[] = Array.isArray(data) ? data : [];
+      if (rawList.length === 0) {
+        try {
+          const { api } = await import('@/lib/api');
+          const kvRes = await api.get<{ cards?: any[] }>(`/v1/colony/channels/${encodeURIComponent(activeChannel.id)}/kanban`);
+          if (Array.isArray(kvRes?.cards)) rawList = kvRes.cards;
+        } catch {}
+      }
+      if (rawList.length > 0) {
+        const mapped: KanbanCard[] = rawList.map((d: any) => ({
           id: d.id,
           title: d.title,
           description: d.description || '',

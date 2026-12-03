@@ -441,7 +441,6 @@ export function TwoPaneSettingsDialog({
             ref={scrollRef as React.RefObject<HTMLDivElement>}
             className={cn(
               LAYOUT_DIALOG_SPACING.BODY_PADDING,
-              'overflow-x-hidden custom-scrollbar pb-6 lg:pb-20',
               contentClassName,
             )}
           >

@@ -13,6 +13,8 @@ import {
   Volume2,
   PanelLeftClose,
   Clock,
+  Trash2,
+  Loader2,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import {
@@ -24,9 +26,10 @@ import {
 } from '@/components/ui/settings-ui';
 import { Switch } from '@/components/ui/switch';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
+import { SmartGifImage } from '@/components/ui/smart-gif-image';
 import { ColonyAvatar } from '@/features/colonies/components/colony-icon';
+import { uploadMediaToR2, isAnimatedGifUrl } from '@/lib/upload';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
 import { colonyApi } from '@/chat/chat-api';
 import type { Colony } from '@/chat/chat-types';
 import type { ColonyBoostStatus } from '@/lib/colony';
@@ -45,6 +48,7 @@ export function BoostTab({
   t,
 }: BoostTabProps) {
   const [isBoostingServer, setIsBoostingServer] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Boost Tier and Count
   const [boostsCount, setBoostsCount] = useState<number>(
@@ -81,6 +85,8 @@ export function BoostTab({
   const [inviteBackgroundUrl, setInviteBackgroundUrl] = useState<string>(
     activeColony.inviteBackgroundUrl || '',
   );
+  const [pendingServerBannerFile, setPendingServerBannerFile] = useState<File | null>(null);
+  const [pendingInviteBgFile, setPendingInviteBgFile] = useState<File | null>(null);
   const [customInviteVanity, setCustomInviteVanity] = useState<string>(
     activeColony.customInviteVanity || '',
   );
@@ -89,8 +95,50 @@ export function BoostTab({
   const serverBannerInputRef = useRef<HTMLInputElement | null>(null);
   const inviteBackgroundInputRef = useRef<HTMLInputElement | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (serverBannerUrl.startsWith('blob:')) URL.revokeObjectURL(serverBannerUrl);
+    };
+  }, [serverBannerUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (inviteBackgroundUrl.startsWith('blob:')) URL.revokeObjectURL(inviteBackgroundUrl);
+    };
+  }, [inviteBackgroundUrl]);
+
   // Target boosts for current tier goal
   const targetBoosts = boostTier >= 3 ? 14 : boostTier === 2 ? 14 : boostTier === 1 ? 7 : 2;
+
+  const handleBoostImageSelect = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    kind: 'server' | 'invite',
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error(t('Ukuran file maksimal 10 MB.'));
+      e.target.value = '';
+      return;
+    }
+    const isGif = file.type === 'image/gif' || isAnimatedGifUrl(file.name);
+    if (isGif && boostTier < 2) {
+      toast.error(t('Banner animasi (GIF) membutuhkan Colony Boost Level 2.'));
+      e.target.value = '';
+      return;
+    }
+    const previewUrl = URL.createObjectURL(file);
+    if (kind === 'server') {
+      setPendingServerBannerFile(file);
+      setServerBannerUrl(previewUrl);
+      toast.success(t('Colony Banner berhasil dipilih!'));
+    } else {
+      setPendingInviteBgFile(file);
+      setInviteBackgroundUrl(previewUrl);
+      toast.success(t('Invite Background berhasil dipilih!'));
+    }
+    e.target.value = '';
+  };
 
   const handleBoost = async () => {
     setIsBoostingServer(true);
@@ -118,17 +166,46 @@ export function BoostTab({
   };
 
   const handleSave = async () => {
+    setIsSaving(true);
     try {
-      await onUpdateColony(activeColony.id, {
-        showBoostProgressBar,
-        serverBannerUrl,
-        inviteBackgroundUrl,
-        customInviteVanity,
-      });
+      let finalServerBannerUrl = serverBannerUrl;
+      if (pendingServerBannerFile) {
+        const uploaded = await uploadMediaToR2(pendingServerBannerFile, undefined, {
+          scope: 'colony',
+          colonyId: activeColony.id,
+        });
+        if (uploaded.url) finalServerBannerUrl = uploaded.url;
+      }
+
+      let finalInviteBgUrl = inviteBackgroundUrl;
+      if (pendingInviteBgFile) {
+        const uploaded = await uploadMediaToR2(pendingInviteBgFile, undefined, {
+          scope: 'colony',
+          colonyId: activeColony.id,
+        });
+        if (uploaded.url) finalInviteBgUrl = uploaded.url;
+      }
+
+      const updates: Partial<Colony> = { showBoostProgressBar };
+      if (pendingServerBannerFile || finalServerBannerUrl !== (activeColony.serverBannerUrl || '')) {
+        updates.serverBannerUrl = finalServerBannerUrl || '';
+      }
+      if (pendingInviteBgFile || finalInviteBgUrl !== (activeColony.inviteBackgroundUrl || '')) {
+        updates.inviteBackgroundUrl = finalInviteBgUrl || '';
+      }
+      if (customInviteVanity !== (activeColony.customInviteVanity || '')) {
+        updates.customInviteVanity = customInviteVanity;
+      }
+
+      await onUpdateColony(activeColony.id, updates);
+      setPendingServerBannerFile(null);
+      setPendingInviteBgFile(null);
       toast.success(t('Pengaturan Boost Perks berhasil disimpan! ⚡'));
       onClose?.();
     } catch (err: any) {
       toast.error(err?.message || t('Gagal menyimpan pengaturan Boost Perks.'));
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -138,31 +215,7 @@ export function BoostTab({
       <input
         type="file"
         ref={serverBannerInputRef}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          if (file.size > 10 * 1024 * 1024) {
-            toast.error(t('Ukuran file maksimal 10 MB.'));
-            return;
-          }
-          const isGif =
-            file.type === 'image/gif' || file.name.toLowerCase().endsWith('.gif');
-          if (isGif && boostTier < 2) {
-            toast.error(t('Banner animasi (GIF) membutuhkan Colony Boost Level 2.'));
-            e.target.value = '';
-            return;
-          }
-          const reader = new FileReader();
-          reader.onload = (event) => {
-            const res = event.target?.result as string;
-            if (res) {
-              setServerBannerUrl(res);
-              toast.success(t('Colony Banner berhasil dipilih!'));
-            }
-          };
-          reader.readAsDataURL(file);
-          e.target.value = '';
-        }}
+        onChange={(e) => handleBoostImageSelect(e, 'server')}
         accept="image/*"
         className="hidden"
       />
@@ -170,31 +223,7 @@ export function BoostTab({
       <input
         type="file"
         ref={inviteBackgroundInputRef}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          if (file.size > 10 * 1024 * 1024) {
-            toast.error(t('Ukuran file maksimal 10 MB.'));
-            return;
-          }
-          const isGif =
-            file.type === 'image/gif' || file.name.toLowerCase().endsWith('.gif');
-          if (isGif && boostTier < 2) {
-            toast.error(t('Banner animasi (GIF) membutuhkan Colony Boost Level 2.'));
-            e.target.value = '';
-            return;
-          }
-          const reader = new FileReader();
-          reader.onload = (event) => {
-            const res = event.target?.result as string;
-            if (res) {
-              setInviteBackgroundUrl(res);
-              toast.success(t('Invite Background berhasil dipilih!'));
-            }
-          };
-          reader.readAsDataURL(file);
-          e.target.value = '';
-        }}
+        onChange={(e) => handleBoostImageSelect(e, 'invite')}
         accept="image/*"
         className="hidden"
       />
@@ -335,15 +364,14 @@ export function BoostTab({
             <div className="flex-1 bg-sidebar flex flex-col min-w-0">
               {/* Colony Header (Static at LVL 1+, GIF at LVL 2+) */}
               {serverBannerUrl &&
-              boostTier >=
-                (serverBannerUrl.toLowerCase().startsWith('data:image/gif') ||
-                serverBannerUrl.toLowerCase().split('?')[0].endsWith('.gif')
-                  ? 2
-                  : 1) ? (
-                <div
-                  className="h-24 p-2.5 relative flex items-start justify-between bg-cover bg-center border-b border-sidebar-border"
-                  style={{ backgroundImage: `url(${serverBannerUrl})` }}
-                >
+              boostTier >= (isAnimatedGifUrl(serverBannerUrl) ? 2 : 1) ? (
+                <div className="h-24 p-2.5 relative flex items-start justify-between border-b border-sidebar-border overflow-hidden">
+                  <SmartGifImage
+                    src={serverBannerUrl}
+                    alt={activeColony?.name || 'Colony'}
+                    showGifBadge={false}
+                    className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+                  />
                   <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/20 to-black/35 pointer-events-none" />
                   <div className="relative z-10 flex items-center gap-1.5 min-w-0 text-white">
                     <ColonyAvatar hub={activeColony} size="sm" className="size-5 rounded-md text-[9px]" />
@@ -433,16 +461,19 @@ export function BoostTab({
 
       <div className="border-b border-border/60 my-6" />
 
-      {/* SECTION 2: COLONY INVITE BACKGROUND (LVL 1) */}
+      {/* SECTION 2: COLONY INVITE BACKGROUND (Static LVL 1, GIF LVL 2) */}
       <div className="flex flex-col lg:flex-row gap-8 items-start justify-between">
         <div className="flex-1 space-y-3 max-w-md">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <h3 className="text-sm font-bold text-foreground">
               {t('Colony Invite Background')}
             </h3>
             <SettingsBadge tone="primary" className="font-extrabold">
               <Gem className="w-3 h-3" />
               LVL 1
+            </SettingsBadge>
+            <SettingsBadge tone="warning" className="font-bold">
+              GIF: LVL 2
             </SettingsBadge>
           </div>
 
@@ -459,7 +490,7 @@ export function BoostTab({
               href="#"
               onClick={(e) => {
                 e.preventDefault();
-                toast.info(t('Background undangan akan tampil saat tautan dibuka di browser.'));
+                toast.info(t('Background undangan terpisah dari banner profil maupun daftar saluran.'));
               }}
               className="text-primary hover:underline font-semibold"
             >
@@ -467,16 +498,31 @@ export function BoostTab({
             </a>
           </p>
 
-          <div className="pt-2">
+          <div className="pt-2 flex flex-wrap items-center gap-2">
             {boostTier >= 1 ? (
-              <SettingsButton
-                variant="primary"
-                size="default"
-                onClick={() => inviteBackgroundInputRef.current?.click()}
-              >
-                <Camera className="w-3.5 h-3.5" />
-                {inviteBackgroundUrl ? t('Change Background') : t('Upload Background')}
-              </SettingsButton>
+              <>
+                <SettingsButton
+                  variant="primary"
+                  size="default"
+                  onClick={() => inviteBackgroundInputRef.current?.click()}
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  {inviteBackgroundUrl ? t('Change Background') : t('Upload Background')}
+                </SettingsButton>
+                {inviteBackgroundUrl && (
+                  <SettingsButton
+                    variant="destructive"
+                    size="default"
+                    onClick={() => {
+                      setPendingInviteBgFile(null);
+                      setInviteBackgroundUrl('');
+                    }}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    {t('Hapus')}
+                  </SettingsButton>
+                )}
+              </>
             ) : (
               <SettingsButton
                 variant="primary"
@@ -498,27 +544,27 @@ export function BoostTab({
               if (boostTier >= 1) {
                 inviteBackgroundInputRef.current?.click();
               } else {
-                toast.info(t('Fitur ini membutuhkan Colony Boost Level 1.'));
+                toast.info(t('Fitur ini membutuhkan Colony Boost Level 1 (GIF: Level 2).'));
               }
             }}
-            className={cn(
-              'aspect-video rounded-2xl bg-transparent border border-border relative overflow-hidden flex items-center justify-center group cursor-pointer hover:border-primary/60 transition-colors',
-              inviteBackgroundUrl && 'bg-cover bg-center',
-            )}
-            style={
-              inviteBackgroundUrl
-                ? { backgroundImage: `url(${inviteBackgroundUrl})` }
-                : undefined
-            }
+            className="aspect-video rounded-2xl bg-transparent border border-border relative overflow-hidden flex items-center justify-center group cursor-pointer hover:border-primary/60 transition-colors"
           >
-            <div className="absolute top-3 right-3 p-1.5 rounded-lg border border-border bg-background/80 text-muted-foreground group-hover:text-foreground transition-colors">
-              <ImagePlus className="w-4 h-4" />
-            </div>
-            {!inviteBackgroundUrl && (
+            {inviteBackgroundUrl ? (
+              <SmartGifImage
+                src={inviteBackgroundUrl}
+                alt={t('Colony Invite Background')}
+                disabledAnimation={isAnimatedGifUrl(inviteBackgroundUrl) && boostTier < 2}
+                badgeClassName="absolute bottom-3 left-3"
+                className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+              />
+            ) : (
               <span className="text-xs text-muted-foreground/60 font-semibold">
                 1920 x 1080
               </span>
             )}
+            <div className="absolute top-3 right-3 z-20 p-1.5 rounded-lg border border-border bg-background/80 text-muted-foreground group-hover:text-foreground transition-colors">
+              <ImagePlus className="w-4 h-4" />
+            </div>
           </div>
         </div>
       </div>
@@ -560,16 +606,31 @@ export function BoostTab({
             </a>
           </p>
 
-          <div className="pt-2">
+          <div className="pt-2 flex flex-wrap items-center gap-2">
             {boostTier >= 1 ? (
-              <SettingsButton
-                variant="primary"
-                size="default"
-                onClick={() => serverBannerInputRef.current?.click()}
-              >
-                <Camera className="w-3.5 h-3.5" />
-                {serverBannerUrl ? t('Change Background') : t('Upload Background')}
-              </SettingsButton>
+              <>
+                <SettingsButton
+                  variant="primary"
+                  size="default"
+                  onClick={() => serverBannerInputRef.current?.click()}
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  {serverBannerUrl ? t('Change Background') : t('Upload Background')}
+                </SettingsButton>
+                {serverBannerUrl && (
+                  <SettingsButton
+                    variant="destructive"
+                    size="default"
+                    onClick={() => {
+                      setPendingServerBannerFile(null);
+                      setServerBannerUrl('');
+                    }}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    {t('Hapus')}
+                  </SettingsButton>
+                )}
+              </>
             ) : (
               <SettingsButton
                 variant="primary"
@@ -594,24 +655,24 @@ export function BoostTab({
                 toast.info(t('Fitur ini membutuhkan Colony Boost Level 1 (GIF: Level 2).'));
               }
             }}
-            className={cn(
-              'aspect-video rounded-2xl bg-transparent border border-border relative overflow-hidden flex items-center justify-center group cursor-pointer hover:border-primary/60 transition-colors',
-              serverBannerUrl && 'bg-cover bg-center',
-            )}
-            style={
-              serverBannerUrl
-                ? { backgroundImage: `url(${serverBannerUrl})` }
-                : undefined
-            }
+            className="aspect-video rounded-2xl bg-transparent border border-border relative overflow-hidden flex items-center justify-center group cursor-pointer hover:border-primary/60 transition-colors"
           >
-            <div className="absolute top-3 right-3 p-1.5 rounded-lg border border-border bg-background/80 text-muted-foreground group-hover:text-foreground transition-colors">
-              <ImagePlus className="w-4 h-4" />
-            </div>
-            {!serverBannerUrl && (
+            {serverBannerUrl ? (
+              <SmartGifImage
+                src={serverBannerUrl}
+                alt={t('Colony Banner Background')}
+                disabledAnimation={isAnimatedGifUrl(serverBannerUrl) && boostTier < 2}
+                badgeClassName="absolute bottom-3 left-3"
+                className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+              />
+            ) : (
               <span className="text-xs text-muted-foreground/60 font-semibold">
                 960 x 540
               </span>
             )}
+            <div className="absolute top-3 right-3 z-20 p-1.5 rounded-lg border border-border bg-background/80 text-muted-foreground group-hover:text-foreground transition-colors">
+              <ImagePlus className="w-4 h-4" />
+            </div>
           </div>
         </div>
       </div>
@@ -650,7 +711,7 @@ export function BoostTab({
           {boostTier >= 3 ? (
             <div className="flex items-center gap-2 max-w-md">
               <span className="text-xs text-muted-foreground font-mono shrink-0">
-                https://anticeil.com/invite/
+                {typeof window !== 'undefined' ? window.location.origin : 'https://anticeil.com'}/invite/
               </span>
               <SettingsInput
                 type="text"
@@ -683,15 +744,18 @@ export function BoostTab({
         <SettingsButton
           variant="primary"
           size="default"
+          disabled={isSaving}
           onClick={handleSave}
           className="px-5"
         >
-          {t('Simpan Perubahan')}
+          {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+          {isSaving ? t('Menyimpan...') : t('Simpan Perubahan')}
         </SettingsButton>
         {onClose && (
           <SettingsButton
             variant="outline"
             size="default"
+            disabled={isSaving}
             onClick={onClose}
           >
             {t('Batal')}

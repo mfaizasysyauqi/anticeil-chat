@@ -8,6 +8,7 @@
  * - Royal Enterprise (royal_enterprise): Unlimited (Fair Use)
  */
 
+import { api } from '@/lib/api';
 import { getEffectivePlanId } from '@/features/billing/lib/plan-entitlements';
 
 export interface PlanCreditsConfig {
@@ -107,6 +108,20 @@ export function getAiCreditsStatus(): AiCreditsStatus {
   };
 }
 
+export async function syncAiCreditsFromServer(): Promise<AiCreditsStatus> {
+  try {
+    const res = await api.get<{ dateKey?: string; usedToday?: number }>('/v1/users/me/ai-credits');
+    if (res && typeof res.usedToday === 'number' && typeof window !== 'undefined') {
+      localStorage.setItem(
+        STORAGE_KEY_AI_CREDITS,
+        JSON.stringify({ date: res.dateKey || getTodayKey(), used: res.usedToday }),
+      );
+      window.dispatchEvent(new CustomEvent('anticeil_ai_credits_updated'));
+    }
+  } catch {}
+  return getAiCreditsStatus();
+}
+
 export function consumeAiCredit(amount: number = 1): { success: boolean; status: AiCreditsStatus } {
   const current = getAiCreditsStatus();
   if (!current.canSend) {
@@ -123,6 +138,18 @@ export function consumeAiCredit(amount: number = 1): { success: boolean; status:
       );
       window.dispatchEvent(new CustomEvent('anticeil_ai_credits_updated'));
     } catch {}
+    api
+      .post<{ dateKey?: string; usedToday?: number }>('/v1/users/me/ai-credits/consume', { amount })
+      .then((res) => {
+        if (res && typeof res.usedToday === 'number' && typeof window !== 'undefined') {
+          localStorage.setItem(
+            STORAGE_KEY_AI_CREDITS,
+            JSON.stringify({ date: res.dateKey || today, used: res.usedToday }),
+          );
+          window.dispatchEvent(new CustomEvent('anticeil_ai_credits_updated'));
+        }
+      })
+      .catch(() => {});
   }
 
   return { success: true, status: getAiCreditsStatus() };

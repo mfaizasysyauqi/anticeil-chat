@@ -44,7 +44,7 @@ import {
   SURFACE_STYLES,
   PageSectionHeader,
 } from '@/lib/layout-constants';
-import { cn } from '@/lib/utils';
+import { cn, formatUsername } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import type { Colony } from '@/chat/chat-types';
@@ -751,7 +751,7 @@ export function ColoniesView({
                           )}
                           <span>
                             Diundang oleh <strong className="text-foreground">{inv.inviterName}</strong>
-                            {(inv.inviterUsername || inv.inviterName || "") ? ` (@${(inv.inviterUsername || inv.inviterName || "")})` : ''}
+                            {(inv.inviterUsername || inv.inviterName || "") ? ` (${formatUsername(inv.inviterUsername || inv.inviterName)})` : ''}
                             {inv.createdAt ? ` • ${inv.createdAt}` : ''}
                           </span>
                         </div>

@@ -35,8 +35,8 @@ export function ColonyHeroCard({
     >
       <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div className="flex items-start sm:items-center gap-4 min-w-0">
-          <div className="size-14 rounded-xl bg-card border border-sidebar-primary/40 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
-            <ColonyIcon hub={colony} />
+          <div className="size-14 rounded-[14px] bg-card border border-sidebar-primary/40 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+            <ColonyIcon hub={colony} className="rounded-none" />
           </div>
           <div className="space-y-1.5 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">

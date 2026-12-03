@@ -45,12 +45,11 @@ export function ColonyAppStage({
   ]);
   const [activeMembers, setActiveMembers] = useState<string[]>([currentUserName]);
 
-  // Farm Merge Valley mini interactive state
-  const [harvestCount, setHarvestCount] = useState(12);
-  const [valleyLevel, setValleyLevel] = useState(3);
+  // Shared live interaction state synced via socket
+  const [interactionCount, setInteractionCount] = useState(0);
 
   const installedApp = activeColony?.installedApps?.find((a) => a.id === appId);
-  const appTitle = installedApp?.name || (appId === 'farm-merge' ? 'Farm Merge Valley' : appId);
+  const appTitle = installedApp?.name || appId;
 
   const customApp = (() => {
     try {
@@ -72,12 +71,11 @@ export function ColonyAppStage({
       if (!data || data.channelId !== channel.id) return;
 
       if (data.action === 'COLONY_APP_INTERACT') {
-        const { senderName, actionType, count, level, logMsg } = data.payload || {};
+        const { senderName, count, logMsg } = data.payload || {};
         if (logMsg) {
           setLogs((prev) => [...prev.slice(-15), `[${senderName || 'Pemain'}] ${logMsg}`]);
         }
-        if (typeof count === 'number') setHarvestCount(count);
-        if (typeof level === 'number') setValleyLevel(level);
+        if (typeof count === 'number') setInteractionCount(count);
       }
     };
 
@@ -88,19 +86,14 @@ export function ColonyAppStage({
   }, [socket, channel.id]);
 
   const handleActionClick = (actionName: string) => {
-    const nextHarvest = harvestCount + 1;
-    let nextLvl = valleyLevel;
-    if (nextHarvest % 10 === 0) {
-      nextLvl += 1;
-      toast.success(`🎉 Lembah naik level ke Level ${nextLvl}!`);
-    } else {
-      toast.info(`Berhasil memanen tanaman! Total panen: ${nextHarvest}`);
-    }
-
-    setHarvestCount(nextHarvest);
-    setValleyLevel(nextLvl);
-    const msg = `Memanen tanaman gandum emas (+1 panen)`;
+    const nextCount = interactionCount + 1;
+    setInteractionCount(nextCount);
+    const msg =
+      actionName === 'ping'
+        ? 'Mengirim sinyal sinkronisasi sesi'
+        : `Menjalankan perintah ${actionName} (#${nextCount})`;
     setLogs((prev) => [...prev.slice(-15), `[${currentUserName}] ${msg}`]);
+    toast.success(`${msg}`);
 
     socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId: channel.id,
@@ -108,8 +101,7 @@ export function ColonyAppStage({
       payload: {
         senderName: currentUserName,
         actionType: actionName,
-        count: nextHarvest,
-        level: nextLvl,
+        count: nextCount,
         logMsg: msg,
       },
     });
@@ -161,38 +153,45 @@ export function ColonyAppStage({
 
       {/* Main Interactive Stage Area */}
       <div className="flex-1 flex flex-col md:flex-row gap-6 my-4 min-h-0 items-center justify-center">
-        {/* Interactive Play Canvas / Game Board */}
+        {/* Interactive App Stage Card */}
         <div className="flex-1 max-w-[560px] w-full p-6 rounded-2xl bg-card border border-border flex flex-col items-center justify-center text-center shadow-sm relative overflow-hidden">
-          <div className="w-20 h-20 rounded-3xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-500 mb-4 shadow-md">
-            <Flame className="w-10 h-10" />
+          <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary mb-4 shadow-md text-2xl">
+            {installedApp?.icon || <Sparkles className="w-8 h-8" />}
           </div>
 
-          <h3 className="text-lg font-bold text-foreground mb-1">{appTitle} Co-Op Valley</h3>
-          <p className="text-xs text-muted-foreground max-w-[360px] mb-6">
-            Kelola pertanian dan kumpulkan hasil panen bersama rekan saluran suara secara realtime.
+          <h3 className="text-lg font-bold text-foreground mb-1">{appTitle}</h3>
+          <p className="text-xs text-muted-foreground max-w-[380px] mb-5">
+            {installedApp?.description ||
+              `Sesi kolaboratif ${appTitle} aktif di saluran suara #${channel.name}.`}
           </p>
 
-          {/* Stats Badges */}
-          <div className="flex items-center gap-4 mb-6">
+          <div className="flex items-center gap-4 mb-5">
             <div className="px-4 py-2 rounded-xl bg-muted/60 border border-border text-center">
-              <p className="text-[10px] font-bold text-muted-foreground uppercase">Tingkat Lembah</p>
-              <p className="text-lg font-black text-primary">Level {valleyLevel}</p>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase">Peserta Aktif</p>
+              <p className="text-lg font-black text-foreground">
+                {Math.max(activeMembers.length, participants.length || 1)}
+              </p>
             </div>
             <div className="px-4 py-2 rounded-xl bg-muted/60 border border-border text-center">
-              <p className="text-[10px] font-bold text-muted-foreground uppercase">Hasil Panen Bersama</p>
-              <p className="text-lg font-black text-amber-500">{harvestCount} Unit</p>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase">Aksi Tersinkron</p>
+              <p className="text-lg font-black text-primary">{interactionCount}</p>
             </div>
           </div>
 
-          {/* Action Trigger Buttons */}
-          <div className="flex items-center gap-2.5">
-            <Button
-              onClick={() => handleActionClick('harvest')}
-              className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-bold cursor-pointer"
-            >
-              <Play className="w-4 h-4" />
-              <span>Panen Tanaman (+1)</span>
-            </Button>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {(installedApp?.slashCommands && installedApp.slashCommands.length > 0
+              ? installedApp.slashCommands.slice(0, 3)
+              : ['/sync']
+            ).map((cmd) => (
+              <Button
+                key={cmd}
+                onClick={() => handleActionClick(cmd === '/sync' ? 'ping' : cmd)}
+                className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5" />
+                <span>{cmd === '/sync' ? 'Kirim Sinyal Sinkronisasi' : cmd}</span>
+              </Button>
+            ))}
           </div>
         </div>
 

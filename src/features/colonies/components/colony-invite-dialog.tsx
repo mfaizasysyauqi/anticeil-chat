@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
+import { formatUsername } from '@/lib/utils';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { friendsApi } from '@/features/friends/api/friends-api';
 import { buildInviteUrl } from '../api/colonies-api';
@@ -301,7 +302,7 @@ export function ColonyInviteDialog({
                           {user.name}
                         </span>
                         <span className="text-[11px] text-muted-foreground truncate">
-                          @{user.username || user.email?.split('@')[0] || user.name.toLowerCase().replace(/\s+/g, '')}
+                          {formatUsername(user.username || user.email?.split('@')[0] || user.name.toLowerCase().replace(/\s+/g, ''))}
                         </span>
                       </div>
                     </div>

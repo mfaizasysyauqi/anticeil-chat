@@ -187,7 +187,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
 
 
   return (
-          <div className="space-y-8 divide-y divide-border/50 pb-8">
+          <div className="space-y-8 divide-y divide-border/50">
             {/* SUB-SECTION 1: GENERAL */}
             <div id="system-general" className="scroll-mt-6 space-y-6">
               <div>

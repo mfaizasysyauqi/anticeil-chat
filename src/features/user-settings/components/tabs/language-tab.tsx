@@ -58,7 +58,7 @@ export function LanguageTab({
   }, [languagesList, selectedLanguageCode]);
 
   return (
-    <div className="space-y-6 w-full pb-8">
+    <div className="space-y-6 w-full">
       {/* Header */}
       <div>
         <h2 className="text-xl font-bold text-foreground">{t('Select a Language')}</h2>

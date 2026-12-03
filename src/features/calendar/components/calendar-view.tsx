@@ -339,11 +339,12 @@ export function CalendarView({
                 )}
               </TopBarIconButton>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-32">
+            <DropdownMenuContent align="end" className="w-36">
               {[
                 { id: 'all', label: 'Semua' },
                 { id: 'meeting', label: 'Meeting' },
                 { id: 'task', label: 'Tugas' },
+                { id: 'activity', label: 'Aktivitas' },
               ].map((pill) => (
                 <DropdownMenuItem
                   key={pill.id}

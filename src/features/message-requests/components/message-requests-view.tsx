@@ -4,7 +4,7 @@ import { Separator } from '@/components/ui/separator';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { InboxPopover } from '@/features/inbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { cn } from '@/lib/utils';
+import { cn, formatUsername } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING, PageSectionHeader } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
 import { CommunityAvatar } from '@/chat/chat-avatar';
@@ -131,7 +131,11 @@ export function MessageRequestsView({
                   <div className="min-w-0">
                     <div className="flex items-baseline gap-2 flex-wrap">
                       <span className="text-sm font-bold text-foreground truncate">{item.name}</span>
-                      <span className="text-xs text-muted-foreground truncate">{item.username}</span>
+                      {item.username && (
+                        <span className="text-xs text-muted-foreground truncate">
+                          {formatUsername(item.username)}
+                        </span>
+                      )}
                       {(!item.isContact || item.mutualServers === 0) && (
                         <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
                           {t('Luar Kontak')}

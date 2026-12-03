@@ -11,7 +11,10 @@ import { Button } from '@/components/ui/button';
 import { AvatarDecorationRenderer } from '@/features/profile/components/avatar-decoration-renderer';
 import { NameplateRenderer } from '@/features/profile/components/nameplate-renderer';
 import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
-import { cn } from '@/lib/utils';
+import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
+import { BadgeArtwork } from '@/features/badges';
+import { PROFILE_EFFECT_BG_MAP } from '@/features/profile/data/profile-constants';
+import { cn, formatUsername } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import type { ShopItem } from '../api/shop-api';
 
@@ -103,7 +106,9 @@ export function ShopItemCard({
 
             <div className="min-w-0 z-10 space-y-0.5">
               <div className="text-[11px] font-bold text-foreground drop-shadow-sm flex items-center gap-1.5 leading-none">
-                <span className="truncate">{currentUser?.username || 'Username'}</span>
+                <span className="truncate">
+                  {currentUser?.username ? formatUsername(currentUser.username) : '@username'}
+                </span>
                 {item.badge && (
                   <span className="text-[8px] px-1 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold">
                     {item.badge}
@@ -166,91 +171,49 @@ export function ShopItemCard({
       );
     }
 
-    if (item.category === 'profile_effect') {
-      const effectGradient =
-        item.id === 'teal_sparkles'
-          ? 'bg-gradient-to-b from-cyan-500/35 via-teal-500/25 to-indigo-900/45'
-          : item.id === 'fireflies'
-          ? 'bg-gradient-to-b from-amber-500/35 via-yellow-500/25 to-orange-950/45'
-          : item.id === 'aurora_glow'
-          ? 'bg-gradient-to-b from-purple-500/35 via-pink-500/25 to-emerald-900/45'
-          : 'bg-muted/40';
+    if (item.category === 'profile_effect' || item.category === 'profile_frame') {
+      const isEffect = item.category === 'profile_effect';
+      const stageAura = isEffect ? PROFILE_EFFECT_BG_MAP[item.id] : '';
+
       return (
-        <div className={cn('h-32 sm:h-36 relative overflow-hidden border-b border-border/40', effectGradient)}>
-          {/* Built-in full-height ambient particles for preset effects without custom media */}
-          {!gifUrl && item.id === 'teal_sparkles' && (
-            <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
-              <span className="absolute top-3 left-6 size-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_#22d3ee] animate-pulse" />
-              <span className="absolute top-8 right-10 size-2 rounded-full bg-teal-300 shadow-[0_0_10px_#5eead4] animate-ping" />
-              <span className="absolute top-1/2 left-1/3 size-1.5 rounded-full bg-cyan-200 shadow-[0_0_8px_#67e8f9] animate-pulse" />
-              <span className="absolute bottom-7 left-12 size-1.5 rounded-full bg-teal-300 shadow-[0_0_8px_#2dd4bf] animate-pulse" />
-              <span className="absolute bottom-4 right-1/3 size-2 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee] animate-pulse" />
-            </div>
-          )}
-          {!gifUrl && item.id === 'fireflies' && (
-            <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
-              <span className="absolute top-4 left-8 size-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d] animate-pulse" />
-              <span className="absolute top-10 right-8 size-1.5 rounded-full bg-yellow-300 shadow-[0_0_8px_#fde047] animate-ping" />
-              <span className="absolute top-1/2 left-1/2 size-2 rounded-full bg-amber-200 shadow-[0_0_10px_#fbbf24] animate-pulse" />
-              <span className="absolute bottom-6 left-10 size-1.5 rounded-full bg-yellow-400 shadow-[0_0_8px_#facc15] animate-pulse" />
-              <span className="absolute bottom-3 right-1/4 size-2 rounded-full bg-amber-300 shadow-[0_0_10px_#f59e0b] animate-pulse" />
-            </div>
-          )}
-          {!gifUrl && item.id === 'aurora_glow' && (
-            <div className="absolute inset-0 pointer-events-none select-none bg-gradient-to-tr from-emerald-500/20 via-purple-500/20 to-fuchsia-500/25 animate-pulse" />
+        <div className="h-32 sm:h-36 relative overflow-hidden bg-muted/40 border-b border-border/40 flex items-center justify-center p-2">
+          {stageAura && (
+            <div className={cn('absolute inset-0 opacity-45 pointer-events-none', stageAura)} />
           )}
 
-          {/* Subtle bottom readability vignette (doesn't hide effect at bottom) */}
-          <div className="absolute inset-0 bg-gradient-to-t from-background/35 via-transparent to-transparent pointer-events-none" />
-
-          {/* Mini Profile Card Silhouette */}
-          <div className="absolute bottom-2.5 left-3 right-3 flex items-center gap-2 z-10 opacity-75">
-            <div className="size-7 rounded-full bg-muted border border-border backdrop-blur-xs shrink-0" />
-            <div className="space-y-1 min-w-0">
-              <div className="w-16 h-2 rounded bg-muted-foreground/40" />
-              <div className="w-10 h-1.5 rounded bg-muted-foreground/20" />
-            </div>
+          <div className="relative z-10 transition-transform duration-300 group-hover:scale-105">
+            <ProfilePopupSkeleton
+              size="sm"
+              effectId={isEffect ? item.id : undefined}
+              effectImageUrl={isEffect ? gifUrl : undefined}
+              frameId={!isEffect ? item.id : undefined}
+              frameImageUrl={!isEffect ? gifUrl : undefined}
+            />
           </div>
 
-          {/* Full-card animated overlay on top (cascades top-to-bottom like Discord) */}
-          {gifUrl && (
-            <img
-              src={gifUrl}
-              alt={item.name}
-              className="absolute inset-0 size-full object-cover opacity-90 pointer-events-none select-none z-20 mix-blend-screen group-hover:scale-105 transition-transform duration-500"
-              loading="lazy"
-            />
-          )}
-
-          <span className="absolute bottom-2.5 right-3 text-[8px] font-bold text-foreground/80 bg-background/70 px-1.5 py-0.5 rounded backdrop-blur-xs tracking-wider z-30 border border-border/40">
-            {gifUrl ? 'OVERLAY' : 'PROFILE EFFECT'}
+          <span
+            className={cn(
+              'absolute bottom-2 text-[8px] font-bold tracking-wider z-20',
+              isEffect
+                ? 'right-2.5 text-foreground/80 bg-background/70 px-1.5 py-0.5 rounded backdrop-blur-xs border border-border/40'
+                : 'left-2 text-muted-foreground/60',
+            )}
+          >
+            {isEffect ? (gifUrl ? 'OVERLAY' : 'PROFILE EFFECT') : t('PROFILE FRAME')}
           </span>
         </div>
       );
     }
 
-    if (item.category === 'profile_frame') {
-      const frameBorder =
-        item.id === 'teal_ring'
-          ? 'border-cyan-400/80'
-          : item.id === 'gold_bee'
-          ? 'border-amber-400/80'
-          : item.id === 'cyber_matrix'
-          ? 'border-emerald-400/80'
-          : item.id === 'sakura_blossom'
-          ? 'border-pink-400/80'
-          : 'border-zinc-500/80';
+    if (item.category === 'profile_badge') {
       return (
         <div className="h-32 sm:h-36 relative overflow-hidden bg-muted/40 border-b border-border/40 flex items-center justify-center p-3">
-          <div className={cn('w-20 h-24 rounded-xl border-2 bg-card/90 p-2 flex flex-col justify-between shadow-lg group-hover:scale-105 transition-transform', frameBorder)}>
-            <div className="size-5 rounded-full bg-muted-foreground/30" />
-            <div className="space-y-1">
-              <div className="h-1.5 w-3/4 rounded bg-muted-foreground/30" />
-              <div className="h-1.5 w-1/2 rounded bg-muted-foreground/20" />
-            </div>
+          <div className="absolute inset-0 bg-radial from-purple-500/15 via-cyan-500/10 to-transparent pointer-events-none" />
+          <div className="relative z-10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+            <BadgeArtwork badgeId="dew_apprentice" size="lg" />
           </div>
           <span className="absolute bottom-2 left-2 text-[8px] font-bold text-muted-foreground/60 tracking-wider">
-            {t('PROFILE FRAME')}
+            {t('PROFILE BADGE')}
           </span>
         </div>
       );

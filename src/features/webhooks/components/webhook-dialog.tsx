@@ -298,7 +298,7 @@ export function WebhookDialog({
                           botName: 'Anticeil Ping Bot',
                           content: `👋 **Tes Webhook Berhasil!** Terkoneksi ke saluran **#${channelName}** (ID Server: \`${serverId}\`). Automasi Flow Builder Anda siap mengirim pesan ke sini! 🚀`,
                         });
-                        toast.success(t(`Pesan tes bot berhasil dikirim ke #${channelName} 🚀`));
+                        toast.success(t('Pesan tes bot berhasil dikirim ke #{{channel}} 🚀', { channel: channelName }));
                       } catch (err) {
                         console.error('Failed to test webhook', err);
                         toast.error(t('Gagal mengirim pesan tes webhook'));

@@ -11,6 +11,7 @@ import {
   type MuteDuration,
 } from '@/features/chat/api/chat-prefs-api';
 import { useTranslation } from '@/core/i18n';
+import { formatUsername } from '@/lib/utils';
 import type { FriendMember } from '../types';
 
 interface FriendItemProps {
@@ -81,7 +82,7 @@ export function FriendItem({
           </div>
           <span className="text-xs text-muted-foreground truncate">
             {member.username
-              ? `@${member.username}`
+              ? formatUsername(member.username)
               : member.customStatus || (member.status === 'online' ? t('Online') : t('Offline'))}
           </span>
         </div>

@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { profileApi } from '../api/profile-api';
+import { hasNectarThemeAccess } from '@/features/billing/lib/plan-entitlements';
 
 export interface OwnedAnimatedItem {
   id: string;
@@ -31,6 +32,7 @@ export interface SelectImageDialogProps {
   onOpenNectarUpgrade?: () => void;
   onOpenShop?: (category?: string) => void;
   ownedAnimatedItems?: OwnedAnimatedItem[];
+  hasNectarAccess?: boolean;
 }
 
 // Curated high quality animated GIF presets
@@ -70,6 +72,7 @@ export function SelectImageDialog({
   onOpenNectarUpgrade,
   onOpenShop,
   ownedAnimatedItems = [],
+  hasNectarAccess,
 }: SelectImageDialogProps) {
   const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -79,6 +82,7 @@ export function SelectImageDialog({
   const [, setIsLoadingRecent] = useState(true);
 
   const isAvatar = mode === 'avatar';
+  const canUploadGif = hasNectarAccess ?? hasNectarThemeAccess();
 
   // Load Real User Recent Uploads from Database
   useEffect(() => {
@@ -112,14 +116,19 @@ export function SelectImageDialog({
     if (!file) return;
     e.target.value = '';
 
-    // Animated files (GIF) are Shop-only; static images (PNG/JPG/WebP) are free & previewed locally until Save
-    if (file.type === 'image/gif' || file.name.toLowerCase().endsWith('.gif')) {
+    const isGif = file.type === 'image/gif' || file.name.toLowerCase().endsWith('.gif');
+    if (isGif && !canUploadGif) {
       toast.info(
         isAvatar
-          ? t('Avatar animasi (GIF) tersedia eksklusif melalui Shop! Gambar statis gratis untuk diunggah.')
-          : t('Banner animasi (GIF) tersedia eksklusif melalui Shop! Gambar statis gratis untuk diunggah.')
+          ? t('Upload GIF kustom membutuhkan langganan Nectar/Royal, atau pilih Animated Avatar dari Shop. Gambar statis gratis diunggah.')
+          : t('Upload GIF kustom membutuhkan langganan Nectar/Royal, atau pilih Animated Banner dari Shop. Gambar statis gratis diunggah.')
       );
       setActiveTab('gif');
+      return;
+    }
+
+    if (file.size > (isGif ? 10 : 8) * 1024 * 1024) {
+      toast.error(t('Ukuran file maksimal 10 MB untuk GIF dan 8 MB untuk gambar statis.'));
       return;
     }
 
@@ -170,7 +179,9 @@ export function SelectImageDialog({
                   {t('Choose a GIF')}
                 </h2>
                 <p className="text-[11px] text-muted-foreground">
-                  {t('Pilih animasi GIF favorit Anda.')}
+                  {canUploadGif
+                    ? t('Unggah GIF kustom atau pilih item animasi dari Shop.')
+                    : t('Pilih animasi GIF milik Anda dari Shop.')}
                 </p>
               </div>
             </div>
@@ -181,8 +192,12 @@ export function SelectImageDialog({
               </h2>
               <p className="text-[11px] text-muted-foreground">
                 {isAvatar
-                  ? t('Unggah foto atau pilih dari avatar terbaru Anda.')
-                  : t('Unggah banner kustom atau pilih dari banner terbaru Anda.')}
+                  ? canUploadGif
+                    ? t('Unggah foto atau GIF kustom (Nectar/Royal aktif), atau pilih dari avatar terbaru Anda.')
+                    : t('Unggah gambar statis gratis (GIF kustom via Nectar/Royal), atau pilih avatar terbaru.')
+                  : canUploadGif
+                    ? t('Unggah banner gambar atau GIF kustom (Nectar/Royal aktif), atau pilih banner terbaru Anda.')
+                    : t('Unggah banner statis gratis (GIF kustom via Nectar/Royal), atau pilih banner terbaru Anda.')}
               </p>
             </div>
           )}
@@ -195,11 +210,11 @@ export function SelectImageDialog({
           </button>
         </div>
 
-        {/* Hidden file input (Static images free: PNG, JPG, WebP) */}
+        {/* Hidden file input (Static images free; GIF unlocked for Nectar/Royal) */}
         <input
           type="file"
           ref={fileInputRef}
-          accept="image/png,image/jpeg,image/webp"
+          accept="image/png,image/jpeg,image/webp,image/gif"
           className="hidden"
           onChange={handleFileUpload}
         />
@@ -214,13 +229,23 @@ export function SelectImageDialog({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="h-32 rounded-xl bg-card border border-border/80 hover:border-primary/60 flex flex-col items-center justify-center gap-2.5 transition-all cursor-pointer group shadow-xs"
+                  className="h-32 rounded-xl bg-card border border-border/80 hover:border-primary/60 flex flex-col items-center justify-center gap-1.5 px-3 transition-all cursor-pointer group shadow-xs relative"
                 >
-                  <div className="size-11 rounded-full bg-muted flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
-                    <ImagePlus className="w-6 h-6" />
+                  {canUploadGif && (
+                    <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[8px] font-black tracking-widest bg-emerald-500/90 text-white shadow-xs">
+                      GIF READY
+                    </span>
+                  )}
+                  <div className="size-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
+                    <ImagePlus className="w-5 h-5" />
                   </div>
                   <span className="text-xs font-bold text-foreground">
-                    {t('Upload Image')}
+                    {canUploadGif ? t('Upload Image / GIF') : t('Upload Image')}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground text-center leading-tight">
+                    {canUploadGif
+                      ? t('PNG, JPG, WebP, GIF')
+                      : t('PNG/JPG/WebP gratis')}
                   </span>
                 </button>
 
@@ -239,9 +264,9 @@ export function SelectImageDialog({
                   </div>
                   <div className="absolute inset-0 bg-background/60 backdrop-blur-2xs" />
 
-                  {/* Top-right SHOP badge */}
+                  {/* Top-right badge */}
                   <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[8px] font-black tracking-widest bg-amber-500/90 text-white shadow-xs z-10">
-                    SHOP
+                    {canUploadGif ? 'NECTAR / SHOP' : 'SHOP'}
                   </span>
 
                   {/* Centered label */}
@@ -324,9 +349,31 @@ export function SelectImageDialog({
             </>
           )}
 
-          {/* TAB 2: SHOP-ONLY ANIMATED BANNERS / AVATARS */}
+          {/* TAB 2: ANIMATED BANNERS / AVATARS (NECTAR GIF UPLOAD OR SHOP ITEMS) */}
           {activeTab === 'gif' && (
             <div className="space-y-3">
+              {canUploadGif && (
+                <div className="p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-foreground">
+                      {t('Upload GIF Kustom (Nectar / Royal)')}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {t('Unggah file .gif langsung dari perangkat Anda tanpa batas item Shop.')}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="h-8 text-xs font-bold shrink-0 cursor-pointer"
+                  >
+                    <ImagePlus className="w-3.5 h-3.5 mr-1.5" />
+                    {t('Pilih File GIF')}
+                  </Button>
+                </div>
+              )}
+
               {ownedAnimatedItems.length > 0 ? (
                 <>
                   <div className="relative">
@@ -378,23 +425,26 @@ export function SelectImageDialog({
                   </div>
                   <div className="space-y-1">
                     <p className="text-xs font-bold text-foreground">
-                      {isAvatar ? t('Belum Ada Animated Avatar') : t('Belum Ada Animated Banner')}
+                      {isAvatar ? t('Belum Ada Animated Avatar Shop') : t('Belum Ada Animated Banner Shop')}
                     </p>
                     <p className="text-[11px] text-muted-foreground leading-relaxed">
-                      {isAvatar
-                        ? t('Avatar statis gratis diunggah, sedangkan Animated Avatar berbayar hanya tersedia melalui Shop.')
-                        : t('Banner statis gratis diunggah, sedangkan Animated Banner berbayar hanya tersedia melalui Shop.')}
+                      {canUploadGif
+                        ? t('Anda dapat langsung mengunggah GIF kustom lewat tombol di atas, atau menelusuri koleksi animasi tambahan di Shop.')
+                        : isAvatar
+                          ? t('Avatar statis gratis diunggah. Upload GIF kustom tersedia melalui langganan Nectar/Royal, atau beli Animated Avatar di Shop.')
+                          : t('Banner statis gratis diunggah. Upload GIF kustom tersedia melalui langganan Nectar/Royal, atau beli Animated Banner di Shop.')}
                     </p>
                   </div>
                   {onOpenShop && (
                     <Button
                       type="button"
                       size="sm"
+                      variant={canUploadGif ? 'outline' : 'default'}
                       onClick={() => {
                         onOpenChange(false);
                         onOpenShop(isAvatar ? 'animated_avatar' : 'profile_banner');
                       }}
-                      className="h-8 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer"
+                      className="h-8 text-xs font-bold cursor-pointer"
                     >
                       {isAvatar ? t('Beli Animated Avatar di Shop') : t('Beli Animated Banner di Shop')}
                     </Button>
@@ -404,28 +454,48 @@ export function SelectImageDialog({
             </div>
           )}
 
-          {/* Bottom Callout Banner (Nectar CTA) */}
-          <div className="p-3 rounded-xl bg-gradient-to-r from-primary/15 via-purple-600/15 to-pink-600/15 border border-primary/25 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4 text-amber-400 fill-amber-400 shrink-0" />
-              <span className="text-xs font-semibold text-foreground">
-                {isAvatar
-                  ? t('Animate your avatar with Nectar')
-                  : t('Animate your profile banner with Nectar')}
-              </span>
+          {/* Bottom Callout Banner (Nectar Status / CTA) */}
+          {canUploadGif ? (
+            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Zap className="w-4 h-4 text-emerald-400 fill-emerald-400 shrink-0" />
+                <span className="text-xs font-semibold text-foreground">
+                  {t('Paket Nectar / Royal aktif — Upload GIF kustom terbuka')}
+                </span>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => fileInputRef.current?.click()}
+                className="h-7 text-xs font-bold shrink-0 rounded-lg cursor-pointer"
+              >
+                {t('Unggah GIF')}
+              </Button>
             </div>
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => {
-                onOpenChange(false);
-                onOpenNectarUpgrade?.();
-              }}
-              className="h-7 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 rounded-lg shadow-xs cursor-pointer"
-            >
-              {t('Get Nectar')}
-            </Button>
-          </div>
+          ) : (
+            <div className="p-3 rounded-xl bg-gradient-to-r from-primary/15 via-purple-600/15 to-pink-600/15 border border-primary/25 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Zap className="w-4 h-4 text-amber-400 fill-amber-400 shrink-0" />
+                <span className="text-xs font-semibold text-foreground">
+                  {isAvatar
+                    ? t('Animate your avatar with Nectar')
+                    : t('Animate your profile banner with Nectar')}
+                </span>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  onOpenChange(false);
+                  onOpenNectarUpgrade?.();
+                }}
+                className="h-7 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 rounded-lg shadow-xs cursor-pointer"
+              >
+                {t('Get Nectar')}
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -10,6 +10,13 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
@@ -43,6 +50,8 @@ export function ConnectedAppsSubtab({
 
   const [authorizedAppSearch, setAuthorizedAppSearch] = useState('');
   const [isConnecting, setIsConnecting] = useState(false);
+  const [pendingPlatformId, setPendingPlatformId] = useState<'twitch' | 'youtube' | null>(null);
+  const [platformHandleInput, setPlatformHandleInput] = useState('');
   const [expandedAppAbout, setExpandedAppAbout] = useState<
     Record<string, boolean>
   >({});
@@ -51,12 +60,12 @@ export function ConnectedAppsSubtab({
   >({});
 
   return (
-    <div className="space-y-8 divide-y divide-border/50 pb-8">
+    <div className="space-y-8 divide-y divide-border/50">
       {/* SUB-SECTION 1: CONNECTIONS */}
       <div id="connected-connections" className="scroll-mt-6 space-y-5">
         <div>
           <h2 className="text-xl font-bold text-foreground">
-            {t('Connections')}
+            {t('Konektor')}
           </h2>
           <p className="text-xs text-muted-foreground mt-1 max-w-2xl leading-relaxed">
             {t(
@@ -68,7 +77,7 @@ export function ConnectedAppsSubtab({
         {/* Add a new connection */}
         <div className="space-y-3">
           <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            {t('Add a new connection')}
+            {t('Tambah konektor baru')}
           </div>
           <div className="flex flex-wrap gap-2 pt-1">
             {availablePlatforms.map((p) => {
@@ -83,7 +92,12 @@ export function ConnectedAppsSubtab({
                   onClick={async () => {
                     if (isConnecting) return;
                     if (isConnected) {
-                      toast.info(t(`${p.name} sudah terhubung.`));
+                      toast.info(t('{{platform}} sudah terhubung.', { platform: p.name }));
+                      return;
+                    }
+                    if (p.id === 'twitch' || p.id === 'youtube') {
+                      setPendingPlatformId(p.id);
+                      setPlatformHandleInput('');
                       return;
                     }
                     setIsConnecting(true);
@@ -91,9 +105,16 @@ export function ConnectedAppsSubtab({
                       const res = await connectGitHubWithOAuth();
                       const refreshed = await gamesAppsApi.getUserConnections();
                       setUserConnections(refreshed);
-                      toast.success(t(`Akun ${p.name} (@${res.login || 'GitHub'}) terverifikasi & terhubung via OAuth!`));
+                      toast.success(
+                        t('Akun {{platform}} (@{{login}}) terverifikasi & terhubung via OAuth!', {
+                          platform: p.name,
+                          login: res.login || 'GitHub',
+                        }),
+                      );
                     } catch (err: any) {
-                      toast.error(err?.message || t(`Gagal menghubungkan ${p.name} via OAuth.`));
+                      toast.error(
+                        err?.message || t('Gagal menghubungkan {{platform}} via OAuth.', { platform: p.name }),
+                      );
                     } finally {
                       setIsConnecting(false);
                     }
@@ -104,10 +125,18 @@ export function ConnectedAppsSubtab({
                       ? 'bg-emerald-500/10 border-emerald-500/60 text-foreground'
                       : 'bg-card hover:bg-muted/40 hover:border-border',
                   )}
-                  title={p.description}
+                  title={t(p.description)}
                 >
                   <PlatformLogo platformId={p.id} className="w-4 h-4 text-foreground" />
-                  <span>{isConnecting ? t('Menyambung OAuth...') : isConnected ? `${p.name} (${t('Terhubung')})` : `${t('Hubungkan')} ${p.name} OAuth`}</span>
+                  <span>
+                    {isConnecting
+                      ? t('Menyambung...')
+                      : isConnected
+                      ? `${p.name} (${t('Terhubung')})`
+                      : p.id === 'github'
+                      ? `${t('Hubungkan')} ${p.name} OAuth`
+                      : `${t('Hubungkan')} ${p.name}`}
+                  </span>
                   {isConnected && (
                     <span className="size-2 rounded-full bg-emerald-500" />
                   )}
@@ -115,12 +144,64 @@ export function ConnectedAppsSubtab({
               );
             })}
           </div>
+
+          {pendingPlatformId && (
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-3 rounded-xl border border-border bg-card max-w-lg">
+              <Input
+                value={platformHandleInput}
+                onChange={(e) => setPlatformHandleInput(e.target.value)}
+                placeholder={
+                  pendingPlatformId === 'twitch'
+                    ? t('Username / URL Twitch (cth: shroud)')
+                    : t('Handle / URL YouTube (cth: @MrBeast)')
+                }
+                className="h-9 text-xs"
+              />
+              <div className="flex items-center gap-1.5 shrink-0">
+                <Button
+                  size="sm"
+                  disabled={isConnecting || !platformHandleInput.trim()}
+                  onClick={async () => {
+                    setIsConnecting(true);
+                    try {
+                      await gamesAppsApi.addConnection({
+                        platformId: pendingPlatformId,
+                        accountName: platformHandleInput.trim(),
+                        platformName: pendingPlatformId === 'twitch' ? 'Twitch' : 'YouTube',
+                        icon: pendingPlatformId,
+                        displayOnProfile: true,
+                        displayStatus: true,
+                      });
+                      const refreshed = await gamesAppsApi.getUserConnections();
+                      setUserConnections(refreshed);
+                      setPendingPlatformId(null);
+                      setPlatformHandleInput('');
+                      toast.success(t('Akun berhasil terhubung & diverifikasi!'));
+                    } catch (err: any) {
+                      toast.error(err?.message || t('Gagal menghubungkan akun.'));
+                    } finally {
+                      setIsConnecting(false);
+                    }
+                  }}
+                >
+                  {t('Simpan')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setPendingPlatformId(null)}
+                >
+                  {t('Batal')}
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Active Connections List */}
         <div className="space-y-3 pt-2">
           <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            {userConnections.length} {t('connection')}
+            {t('{{count}} konektor aktif', { count: userConnections.length })}
           </div>
 
           <div className="space-y-3">
@@ -152,7 +233,7 @@ export function ConnectedAppsSubtab({
                         prev.filter((c) => c.id !== conn.id),
                       );
                       toast.success(
-                        t(`Koneksi ${conn.platformName} diputuskan`),
+                        t('Konektor {{platform}} diputuskan', { platform: conn.platformName }),
                       );
                     }}
                     className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
@@ -181,8 +262,8 @@ export function ConnectedAppsSubtab({
                         );
                         toast.success(
                           checked
-                            ? t(`Tampilkan ${conn.platformName} di profil`)
-                            : t(`Sembunyikan ${conn.platformName} dari profil`),
+                            ? t('Tampilkan {{platform}} di profil', { platform: conn.platformName })
+                            : t('Sembunyikan {{platform}} dari profil', { platform: conn.platformName }),
                         );
                       }}
                     />
@@ -190,7 +271,7 @@ export function ConnectedAppsSubtab({
 
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-foreground">
-                      {t(`Display ${conn.platformName} as your status`)}
+                      {t('Tampilkan {{platform}} sebagai status Anda', { platform: conn.platformName })}
                     </span>
                     <Switch
                       checked={conn.displayStatus}
@@ -205,10 +286,8 @@ export function ConnectedAppsSubtab({
                         );
                         toast.success(
                           checked
-                            ? t(`Status aktivitas ${conn.platformName} aktif`)
-                            : t(
-                                `Status aktivitas ${conn.platformName} nonaktif`,
-                              ),
+                            ? t('Status aktivitas {{platform}} aktif', { platform: conn.platformName })
+                            : t('Status aktivitas {{platform}} nonaktif', { platform: conn.platformName }),
                         );
                       }}
                     />
@@ -277,12 +356,50 @@ export function ConnectedAppsSubtab({
                         </div>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
-                    >
-                      <MoreHorizontal className="w-4 h-4" />
-                    </button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label={t('Opsi Aplikasi')}
+                          className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
+                        >
+                          <MoreHorizontal className="w-4 h-4" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-48">
+                        <DropdownMenuItem
+                          onClick={() =>
+                            setExpandedAppAbout((prev) => ({
+                              ...prev,
+                              [app.id]: !isAboutOpen,
+                            }))
+                          }
+                        >
+                          {isAboutOpen ? t('Tutup Info & Kebijakan') : t('Lihat Info & Kebijakan')}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() =>
+                            setExpandedAppPerms((prev) => ({
+                              ...prev,
+                              [app.id]: !isPermsOpen,
+                            }))
+                          }
+                        >
+                          {isPermsOpen ? t('Tutup Izin Akses') : t('Lihat Izin Akses')}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          className="text-destructive focus:text-destructive"
+                          onClick={async () => {
+                            await gamesAppsApi.deauthorizeApp(app.id);
+                            setAuthorizedApps((prev) => prev.filter((a) => a.id !== app.id));
+                            toast.success(t('Akses untuk {{name}} telah dicabut', { name: app.name }));
+                          }}
+                        >
+                          {t('Cabut Akses App')}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
 
                   {/* About and Policies Accordion Row */}
@@ -377,7 +494,7 @@ export function ConnectedAppsSubtab({
                         setAuthorizedApps((prev) =>
                           prev.filter((a) => a.id !== app.id),
                         );
-                        toast.success(t(`Akses untuk ${app.name} telah dicabut`));
+                        toast.success(t('Akses untuk {{name}} telah dicabut', { name: app.name }));
                       }}
                       className="text-destructive bg-destructive/10 hover:bg-destructive/20 border border-destructive/20 text-xs font-semibold px-4 h-8 rounded-lg cursor-pointer"
                     >

@@ -8,7 +8,9 @@ import {
   DiscordPreviewPanel,
   type PreviewPanelMode,
 } from '@/features/user-settings/components/appearance/discord-preview-panel';
+import { FamilyScreenTimeGuard } from '@/features/user-settings/components/tabs/family-center/family-screen-time-guard';
 import {
+  COLOR_THEME_LIST,
   CUSTOM_THEME_ID,
   DEFAULT_CUSTOM_THEME_CONFIG,
   applyColorTheme,
@@ -74,7 +76,7 @@ function AppContent() {
             (mode === 'custom_theme'
               ? CUSTOM_THEME_ID
               : mode === 'theme'
-              ? 'default_dark'
+              ? (COLOR_THEME_LIST[0]?.id || 'mint_breeze')
               : 'default'),
         ),
         savedAppIcon: String(detail.savedAppIcon || 'default'),
@@ -137,6 +139,7 @@ function AppContent() {
           <Route path="/messages" element={<CommunityPage />} />
           <Route path="/invite/:inviteCode" element={<CommunityPage />} />
           <Route path="/invite" element={<CommunityPage />} />
+          <Route path="/family-pair" element={<CommunityPage />} />
           <Route path="/channels/@me/:channelId?" element={<CommunityPage />} />
           <Route path="/channels/:colonyId?/:channelId?" element={<CommunityPage />} />
           <Route path="*" element={<Navigate to="/ai" replace />} />
@@ -225,6 +228,8 @@ function AppContent() {
           onUnlockNectar={() => closePreviewAndOpenSettings('nitro')}
         />
       )}
+
+      <FamilyScreenTimeGuard />
     </div>
   );
 }

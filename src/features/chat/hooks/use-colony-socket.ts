@@ -1,7 +1,13 @@
 import { useEffect } from 'react';
+import { toast } from 'sonner';
 import { type ColonyMessage, type ColonyChannel, type Colony, resolveChannelType } from '@/chat/chat-types';
 import { saveStoredChannels, saveStoredMessages, loadStoredMessages, saveStoredDmChannels, saveStoredColonies, setClosedDmId, clearFriendCache } from '@/chat/chat-defaults';
-import { showMessageNotification } from '@/lib/native-notifications';
+import {
+  showMessageNotification,
+  playNotificationAudio,
+  getCachedNotificationSettings,
+} from '@/lib/native-notifications';
+import { speakWithTtsEngine } from '@/features/voice/services/tts-service';
 import { autoDownloadChannelMedia, getCanonicalMediaKey, markMediaKeyExpired } from '@/lib/media-vault';
 
 export interface UseColonySocketOptions {
@@ -32,12 +38,25 @@ export function useColonySocket({
   useEffect(() => {
     if (!socket) return;
 
+    const activeRingChannels = new Set<string>();
+
     const handleCallState = (data: { channelId: string; active: boolean; participantCount: number }) => {
       if (data?.channelId && setActiveCallCounts) {
         setActiveCallCounts((prev) => ({
           ...prev,
           [data.channelId]: data.active ? data.participantCount : 0,
         }));
+        const isDmCall = data.channelId.startsWith('dm-') || data.channelId.startsWith('gdm-');
+        if (data.active && data.participantCount > 0) {
+          if (!activeRingChannels.has(data.channelId)) {
+            activeRingChannels.add(data.channelId);
+            if (isDmCall && data.channelId !== activeChannelId) {
+              playNotificationAudio('ring');
+            }
+          }
+        } else {
+          activeRingChannels.delete(data.channelId);
+        }
       }
     };
 
@@ -127,14 +146,45 @@ export function useColonySocket({
               ? 'Mengirim lampiran'
               : 'Pesan baru');
 
+          const isCurrentChannel = activeChannelId === newMsg.channelId;
+          const lowerText = (newMsg.content || '').toLowerCase();
+          const myHandle = currentUser?.username ? `@${String(currentUser.username).toLowerCase()}` : '';
+          const myNameHandle = currentUser?.name ? `@${String(currentUser.name).toLowerCase()}` : '';
+          const isMention =
+            isDm ||
+            lowerText.includes('@everyone') ||
+            lowerText.includes('@here') ||
+            (Boolean(myHandle) && lowerText.includes(myHandle)) ||
+            (Boolean(myNameHandle) && lowerText.includes(myNameHandle));
+
           queueMicrotask(() => {
+            playNotificationAudio(isCurrentChannel ? 'current_channel' : 'message', {
+              channelId: newMsg.channelId,
+              colonyId: activeColonyId,
+              isMention,
+            });
             void showMessageNotification({
               messageId: newMsg.id,
               channelId: newMsg.channelId,
+              colonyId: activeColonyId,
               activeChannelId,
+              isMention,
               title,
               body,
             });
+            const cfg = getCachedNotificationSettings();
+            const shouldTts =
+              (Boolean((newMsg as any).tts) && cfg.allowTtsCommand !== false) ||
+              cfg.ttsNotifications === 'all-channels' ||
+              cfg.ttsNotifications === 'all' ||
+              ((cfg.ttsNotifications === 'current-channel' || cfg.ttsNotifications === 'current') && isCurrentChannel);
+            if (shouldTts && newMsg.content?.trim()) {
+              void speakWithTtsEngine({
+                text: `${sender} berkata: ${newMsg.content.trim()}`,
+                bcp47Lang: 'id-ID',
+                engine: 'browser',
+              }).catch(() => {});
+            }
           });
         }
 
@@ -411,6 +461,23 @@ export function useColonySocket({
       });
     };
 
+    const handleHubUpdated = (payload: any) => {
+      if (!payload?.id) return;
+      setColonies?.((prev) => {
+        const exists = prev.some((c) => c.id === payload.id);
+        const next = exists
+          ? prev.map((c) => (c.id === payload.id ? { ...c, ...payload } : c))
+          : prev;
+        try {
+          saveStoredColonies(next);
+        } catch {}
+        return next;
+      });
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_colony_hub_updated', { detail: payload }));
+      }
+    };
+
     const handleMediaExpired = (payload: { s3Key?: string; channelId?: string; messageId?: string; expiredAt?: string }) => {
       if (!payload?.s3Key) return;
       const targetKey = getCanonicalMediaKey({ s3Key: payload.s3Key });
@@ -459,9 +526,93 @@ export function useColonySocket({
       });
     };
 
+    const handleNotificationCreated = (notif: any) => {
+      if (!notif?.id || typeof window === 'undefined') return;
+      window.dispatchEvent(new CustomEvent('anticeil_notification_created', { detail: notif }));
+      if (notif.type !== 'message') {
+        playNotificationAudio('message', {
+          channelId: notif.channelId,
+          colonyId: notif.colonyId || notif.hubId,
+          isMention: notif.type === 'mention',
+        });
+        void showMessageNotification({
+          messageId: notif.messageId || notif.id,
+          channelId: notif.channelId || notif.id,
+          colonyId: notif.colonyId || notif.hubId,
+          activeChannelId,
+          isMention: notif.type === 'mention',
+          title: notif.title || notif.actorName || 'Notifikasi',
+          body: notif.summary || 'Anda memiliki notifikasi baru.',
+        });
+      }
+    };
+
+    const handleNotificationRead = (payload: any) => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_notification_read', { detail: payload }));
+      }
+    };
+
+    const handleNotificationDeleted = (payload: any) => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_notification_deleted', { detail: payload }));
+      }
+    };
+
+    const handleLocalPresenceSocketEmit = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
+      if (detail?.status) {
+        socket.emit('COMMUNITY_PRESENCE_UPDATE', detail);
+      }
+    };
+
+    const handlePeerPresenceChanged = (payload: any) => {
+      if (typeof window !== 'undefined' && payload?.userId) {
+        window.dispatchEvent(new CustomEvent('anticeil_peer_presence_changed', { detail: payload }));
+      }
+    };
+
+    const handleMemberEvicted = (isBan: boolean) => (payload: { hubId?: string; userId?: string }) => {
+      if (!payload?.hubId || !payload?.userId) return;
+      if (currentUser?.id && payload.userId === currentUser.id) {
+        setColonies?.((prev) => {
+          const next = prev.filter((c) => c.id !== payload.hubId);
+          try {
+            saveStoredColonies(next);
+          } catch {}
+          return next;
+        });
+        if (activeColonyId === payload.hubId) {
+          setActiveColonyId?.('anticeil');
+          setActiveChannelId?.('');
+        }
+        toast.error(
+          isBan
+            ? 'Anda telah diblokir dan dikeluarkan dari colony ini.'
+            : 'Anda telah dikeluarkan dari colony ini oleh moderator.',
+        );
+      }
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_colonies_changed'));
+      }
+    };
+    const handleUserBanned = handleMemberEvicted(true);
+    const handleMemberKicked = handleMemberEvicted(false);
+
+    const handleMemberTimeoutUpdated = (payload: any) => {
+      if (typeof window !== 'undefined' && payload?.hubId) {
+        window.dispatchEvent(new CustomEvent('anticeil_colony_timeouts_changed', { detail: payload }));
+      }
+    };
+
     socket.on('COMMUNITY_CALL_STATE', handleCallState);
     socket.on('COMMUNITY_CHAT_MESSAGE', handleIncomingMessage);
+    socket.on('COMMUNITY_NOTIFICATION_CREATED', handleNotificationCreated);
+    socket.on('COMMUNITY_NOTIFICATION_READ', handleNotificationRead);
+    socket.on('COMMUNITY_NOTIFICATION_DELETED', handleNotificationDeleted);
+    socket.on('COMMUNITY_USER_PRESENCE_CHANGED', handlePeerPresenceChanged);
     socket.on('COMMUNITY_SERVER_BOOSTED', handleServerBoosted);
+    socket.on('COMMUNITY_HUB_UPDATED', handleHubUpdated);
     socket.on('COMMUNITY_MEDIA_EXPIRED', handleMediaExpired);
     socket.on('COMMUNITY_MESSAGE_DELETED', handleMessageDeleted);
     socket.on('COMMUNITY_REACTION_UPDATED', handleReactionUpdated);
@@ -469,6 +620,9 @@ export function useColonySocket({
     socket.on('COMMUNITY_CHANNEL_UPDATED', handleChannelUpdated);
     socket.on('COMMUNITY_CHANNEL_DELETED', handleChannelDeleted);
     socket.on('COMMUNITY_COLONY_DELETED', handleColonyDeleted);
+    socket.on('COMMUNITY_USER_BANNED', handleUserBanned);
+    socket.on('COMMUNITY_MEMBER_KICKED', handleMemberKicked);
+    socket.on('COMMUNITY_MEMBER_TIMEOUT_UPDATED', handleMemberTimeoutUpdated);
     socket.on('COMMUNITY_COLONY_DISCOVER_UPDATED', handleDiscoverColonyUpdated);
     socket.on('COMMUNITY_FRIEND_REMOVED', handleFriendRemoved);
     socket.on('COMMUNITY_FRIEND_REQUEST_SENT', handleFriendRequestSocket);
@@ -476,12 +630,18 @@ export function useColonySocket({
     socket.on('COMMUNITY_DM_HISTORY_CLEARED', handleDmHistoryCleared);
     if (typeof window !== 'undefined') {
       window.addEventListener('anticeil_dm_history_cleared', handleLocalDmHistoryCleared);
+      window.addEventListener('anticeil_presence_socket_emit', handleLocalPresenceSocketEmit);
     }
 
     return () => {
       socket.off('COMMUNITY_CALL_STATE', handleCallState);
       socket.off('COMMUNITY_CHAT_MESSAGE', handleIncomingMessage);
+      socket.off('COMMUNITY_NOTIFICATION_CREATED', handleNotificationCreated);
+      socket.off('COMMUNITY_NOTIFICATION_READ', handleNotificationRead);
+      socket.off('COMMUNITY_NOTIFICATION_DELETED', handleNotificationDeleted);
+      socket.off('COMMUNITY_USER_PRESENCE_CHANGED', handlePeerPresenceChanged);
       socket.off('COMMUNITY_SERVER_BOOSTED', handleServerBoosted);
+      socket.off('COMMUNITY_HUB_UPDATED', handleHubUpdated);
       socket.off('COMMUNITY_MEDIA_EXPIRED', handleMediaExpired);
       socket.off('COMMUNITY_MESSAGE_DELETED', handleMessageDeleted);
       socket.off('COMMUNITY_REACTION_UPDATED', handleReactionUpdated);
@@ -489,6 +649,9 @@ export function useColonySocket({
       socket.off('COMMUNITY_CHANNEL_UPDATED', handleChannelUpdated);
       socket.off('COMMUNITY_CHANNEL_DELETED', handleChannelDeleted);
       socket.off('COMMUNITY_COLONY_DELETED', handleColonyDeleted);
+      socket.off('COMMUNITY_USER_BANNED', handleUserBanned);
+      socket.off('COMMUNITY_MEMBER_KICKED', handleMemberKicked);
+      socket.off('COMMUNITY_MEMBER_TIMEOUT_UPDATED', handleMemberTimeoutUpdated);
       socket.off('COMMUNITY_COLONY_DISCOVER_UPDATED', handleDiscoverColonyUpdated);
       socket.off('COMMUNITY_FRIEND_REMOVED', handleFriendRemoved);
       socket.off('COMMUNITY_FRIEND_REQUEST_SENT', handleFriendRequestSocket);
@@ -496,6 +659,7 @@ export function useColonySocket({
       socket.off('COMMUNITY_DM_HISTORY_CLEARED', handleDmHistoryCleared);
       if (typeof window !== 'undefined') {
         window.removeEventListener('anticeil_dm_history_cleared', handleLocalDmHistoryCleared);
+        window.removeEventListener('anticeil_presence_socket_emit', handleLocalPresenceSocketEmit);
       }
     };
   }, [socket, activeChannelId, currentUser?.id, setMessagesMap, setChannels, setActiveChannelId, setActiveCallCounts, setColonies, activeColonyId, setActiveColonyId]);

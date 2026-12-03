@@ -13,7 +13,7 @@ export interface RoleLinksSubtabProps {
   setRequirements: React.Dispatch<React.SetStateAction<Array<{ id: string; platform: string; condition: string }>>>;
   isAddingRequirement: boolean;
   setIsAddingRequirement: (val: boolean) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function RoleLinksSubtab({
@@ -97,7 +97,7 @@ export function RoleLinksSubtab({
       {isAddingRequirement && (
         <SettingsCard padding="md" className="space-y-3">
           <span className="text-xs font-bold text-foreground block">
-            {t('Pilih Platform Koneksi')}
+            {t('Pilih Platform Konektor')}
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {[
@@ -122,7 +122,7 @@ export function RoleLinksSubtab({
                   ]);
                   setIsAddingRequirement(false);
                   toast.success(
-                    t(`Persyaratan ${p.name} berhasil ditambahkan!`),
+                    t('Persyaratan {{platform}} berhasil ditambahkan!', { platform: p.name }),
                   );
                 }}
                 className="p-2.5 rounded-lg border border-border bg-transparent hover:border-primary/60 text-xs font-semibold text-left transition-colors cursor-pointer"

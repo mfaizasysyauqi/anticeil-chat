@@ -82,7 +82,7 @@ export function OnboardingTab({
   const [enabled, setEnabled] = useState(onboarding.enabled ?? false);
   const [welcomeMessage, setWelcomeMessage] = useState(
     onboarding.welcomeMessage ||
-      `Hi @${activeColony.role === 'owner' ? 'zmsta' : 'member'}! I made this server so that all of us could have a safe space to connect and build together. Excited to have you here!`
+      `Halo! Selamat datang di ${activeColony.name || 'colony ini'}. Ruang ini dibuat agar kita bisa berdiskusi dan berkolaborasi bersama.`
   );
 
   const [startingChannels, setStartingChannels] = useState<string[]>(
@@ -186,7 +186,7 @@ export function OnboardingTab({
   };
 
   return (
-    <div className="space-y-12 w-full pb-24 text-foreground">
+    <div className="space-y-12 w-full text-foreground">
       {/* ── Top Hero: Wooden Signpost Illustration in Teal Aesthetics ── */}
       <div className="flex flex-col items-center justify-center text-center space-y-4 pt-4">
         {/* Status Pill */}

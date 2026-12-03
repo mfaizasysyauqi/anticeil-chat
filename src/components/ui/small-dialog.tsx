@@ -73,12 +73,12 @@ export function SmallDialog({
         showCloseButton={showCloseButton}
         className={cn('gap-3 bg-card border-border text-foreground', className)}
       >
-        <DialogHeader className="space-y-1.5 text-left">
-          <div className="flex items-center gap-2">
+        <DialogHeader className="space-y-1.5 text-left min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
             {icon}
             <DialogTitle
               className={cn(
-                'text-base font-bold leading-tight',
+                'text-base font-bold leading-tight break-words min-w-0',
                 titleClassName ?? (variant === 'destructive' ? 'text-destructive' : 'text-foreground')
               )}
             >
@@ -86,7 +86,7 @@ export function SmallDialog({
             </DialogTitle>
           </div>
           {description && (
-            <DialogDescription className="text-xs text-muted-foreground leading-relaxed mt-1">
+            <DialogDescription className="text-xs text-muted-foreground leading-relaxed mt-1 break-words">
               {description}
             </DialogDescription>
           )}

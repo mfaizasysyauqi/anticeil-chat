@@ -36,7 +36,7 @@ export function AccessibilityPreview({
 
   return (
     <div className="space-y-2">
-      <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center justify-between select-none">
+      <div className="text-[11px] leading-none font-bold uppercase tracking-wider text-muted-foreground flex items-center justify-between select-none">
         <span>{t('Preview')}</span>
         <span className="text-[10px] text-emerald-400 font-mono font-medium">
           {chatFontSize}px · {saturationLevel}%

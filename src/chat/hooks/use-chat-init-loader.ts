@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { colonyApi } from '../chat-api';
 import { subscriptionsApi } from '@/features/billing';
-import { extractInviteCode } from '@/features/colonies/api/colonies-api';
+import { extractInviteCode, getSafeStoredPendingInvite } from '@/features/colonies/api/colonies-api';
 import { autoDownloadChannelMedia } from '@/lib/media-vault';
 import { friendsApi } from '@/features/friends';
 import {
@@ -66,6 +66,8 @@ export interface UseChatInitLoaderProps {
   setThreadsMap: React.Dispatch<
     React.SetStateAction<Record<string, ColonyThread[]>>
   >;
+  setSubscriptionPlan?: (plan: string) => void;
+  setUnreadCounts?: React.Dispatch<React.SetStateAction<Record<string, number | string>>>;
   handleJoinColony: (inviteCode: string) => void;
   onOpenInvitePreview?: (inviteCode: string) => void;
 }
@@ -91,6 +93,8 @@ export function useChatInitLoader({
   setChannelNotification,
   setChannelThreads,
   setThreadsMap,
+  setSubscriptionPlan,
+  setUnreadCounts,
   handleJoinColony,
   onOpenInvitePreview,
 }: UseChatInitLoaderProps) {
@@ -125,7 +129,7 @@ export function useChatInitLoader({
       try {
         const currentProjectId = authenticationSession.getProjectId();
         const effectiveUser = currentUser || authenticationSession.getUser();
-        const [channelsRes, membersRes, hubsRes, friendsRes] =
+        const [channelsRes, membersRes, hubsRes, friendsRes, subRes] =
           await Promise.all([
             colonyApi.getChannels(),
             colonyApi.getMembers(currentProjectId || undefined),
@@ -134,6 +138,22 @@ export function useChatInitLoader({
             subscriptionsApi.getSubscription().catch(() => null),
           ]);
         if (mounted) {
+          if (subRes && typeof (subRes as any).planId === 'string') {
+            setSubscriptionPlan?.((subRes as any).planId);
+          } else if (subRes && typeof (subRes as any).plan === 'string') {
+            setSubscriptionPlan?.((subRes as any).plan);
+          }
+          if (setUnreadCounts && effectiveUser?.id) {
+            import('@/lib/api').then(({ api }) =>
+              api.get<any>(`/v1/colony/unread-counts?userId=${encodeURIComponent(effectiveUser.id)}`)
+                .then((res) => {
+                  if (mounted && res?.unreadCounts) {
+                    setUnreadCounts((prev) => ({ ...prev, ...res.unreadCounts }));
+                  }
+                })
+                .catch(() => {})
+            );
+          }
           if (Array.isArray(channelsRes)) {
             const storedDms = loadStoredDmChannels();
             const effectiveUser = currentUser || authenticationSession.getUser();
@@ -328,13 +348,7 @@ export function useChatInitLoader({
     const inviteParam =
       params.get('invite') ||
       extractInviteCode(window.location.href) ||
-      (() => {
-        try {
-          return sessionStorage.getItem('anticeil_pending_invite');
-        } catch {
-          return null;
-        }
-      })();
+      getSafeStoredPendingInvite();
     const activityParam = params.get('activity');
     if (activityParam) {
       setSelectedActivityAppId(activityParam);
@@ -374,12 +388,42 @@ export function useChatInitLoader({
     try {
       const shouldAutoJoin = sessionStorage.getItem('anticeil_auto_join_invite') === '1';
       const pendingCode =
-        sessionStorage.getItem('anticeil_pending_invite') ||
+        getSafeStoredPendingInvite() ||
         extractInviteCode(window.location.href);
       if (shouldAutoJoin && pendingCode) {
         sessionStorage.removeItem('anticeil_auto_join_invite');
         sessionStorage.removeItem('anticeil_pending_invite');
         handleJoinColony(pendingCode);
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlFamilyCode =
+        urlParams.get('family_code') ||
+        (window.location.pathname.toLowerCase().startsWith('/family-pair') ? urlParams.get('code') : null);
+      const pendingFamilyCode = (
+        urlFamilyCode ||
+        sessionStorage.getItem('anticeil_pending_family_code') ||
+        ''
+      )
+        .trim()
+        .toUpperCase();
+
+      if (pendingFamilyCode) {
+        sessionStorage.setItem('anticeil_pending_family_code', pendingFamilyCode);
+        if (urlFamilyCode || window.location.pathname.toLowerCase().startsWith('/family-pair')) {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('family_code');
+          if (window.location.pathname.toLowerCase().startsWith('/family-pair')) {
+            cleanUrl.searchParams.delete('code');
+            cleanUrl.pathname = '/ai';
+          }
+          window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search);
+        }
+        window.setTimeout(() => {
+          window.dispatchEvent(
+            new CustomEvent('anticeil_open_user_settings', { detail: { section: 'account-family' } }),
+          );
+        }, 120);
       }
     } catch {}
     return () => {

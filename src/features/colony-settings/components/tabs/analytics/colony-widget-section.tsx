@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Copy, Check } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Copy, Check, RefreshCw, ExternalLink } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import {
   SettingsButton,
@@ -9,6 +9,7 @@ import {
   SettingsTextarea,
 } from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
+import { api } from '@/lib/api';
 
 interface ColonyWidgetSectionProps {
   widgetEnabled: boolean;
@@ -16,7 +17,7 @@ interface ColonyWidgetSectionProps {
   activeColonyId: string;
   widgetApiUrl: string;
   widgetIframeSnippet: string;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export type ServerWidgetSectionProps = ColonyWidgetSectionProps;
@@ -32,6 +33,35 @@ export function ColonyWidgetSection({
   const [hasCopiedId, setHasCopiedId] = useState(false);
   const [hasCopiedApi, setHasCopiedApi] = useState(false);
   const [hasCopiedWidget, setHasCopiedWidget] = useState(false);
+  const [widgetPreview, setWidgetPreview] = useState<any | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const [isLoadingPreview, setIsLoadingPreview] = useState(false);
+
+  const loadWidgetPreview = async () => {
+    if (!activeColonyId) return;
+    setIsLoadingPreview(true);
+    setPreviewError(null);
+    try {
+      const data = await api.get<any>(`/v1/colonies/${encodeURIComponent(activeColonyId)}/widget.json`);
+      setWidgetPreview(data);
+    } catch (err: any) {
+      setWidgetPreview(null);
+      setPreviewError(
+        err?.message ||
+          t('Simpan perubahan terlebih dahulu agar endpoint publik Widget dapat diakses.'),
+      );
+    } finally {
+      setIsLoadingPreview(false);
+    }
+  };
+
+  useEffect(() => {
+    setWidgetPreview(null);
+    setPreviewError(null);
+    if (widgetEnabled) {
+      void loadWidgetPreview();
+    }
+  }, [activeColonyId, widgetEnabled]);
 
   return (
     <div className="space-y-3">
@@ -154,6 +184,60 @@ export function ColonyWidgetSection({
               </SettingsButton>
             </div>
           </SettingsField>
+
+          {/* Live Widget Endpoint Verification & Preview */}
+          <div className="pt-2 border-t border-border/50 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold text-foreground">
+                {t('Pratinjau Langsung Widget Publik')}
+              </span>
+              <div className="flex items-center gap-2">
+                <SettingsButton
+                  size="xs"
+                  variant="outline"
+                  onClick={loadWidgetPreview}
+                  disabled={isLoadingPreview}
+                >
+                  <RefreshCw className={isLoadingPreview ? 'w-3 h-3 animate-spin' : 'w-3 h-3'} />
+                  {t('Uji Endpoint Widget')}
+                </SettingsButton>
+                <a
+                  href={`/widget?id=${encodeURIComponent(activeColonyId)}&theme=dark`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+                >
+                  <span>{t('Buka Embed')}</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+
+            {widgetPreview ? (
+              <div className="p-3 rounded-lg border border-border/70 bg-muted/30 space-y-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-foreground">{widgetPreview.name}</span>
+                  <span className="text-[11px] text-emerald-400 font-medium">
+                    ● {widgetPreview.presence_count ?? 0} {t('anggota online')}
+                  </span>
+                </div>
+                {Array.isArray(widgetPreview.channels) && widgetPreview.channels.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {widgetPreview.channels.slice(0, 6).map((ch: any) => (
+                      <span
+                        key={ch.id}
+                        className="px-2 py-0.5 rounded bg-background/80 border border-border/60 text-[10px] text-muted-foreground"
+                      >
+                        {ch.type === 'voice' ? '🔊' : '#'} {ch.name}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : previewError ? (
+              <p className="text-[11px] text-muted-foreground italic">{previewError}</p>
+            ) : null}
+          </div>
         </SettingsCard>
       )}
     </div>

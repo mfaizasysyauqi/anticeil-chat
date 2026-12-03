@@ -1,48 +1,84 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Pencil,
   Copy,
   Check,
   Calendar,
-  ShieldCheck,
-  Crown,
-  Sparkles,
+  Award,
+  ChevronRight,
+  Droplet,
   Smile,
   Settings,
   X,
+  Phone,
+  Video,
+  UserPlus,
+  UserMinus,
+  ShieldBan,
+  Trash2,
+  MoreHorizontal,
+  MessageSquare,
+  Mail,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
-import { CommunityAvatar } from '@/chat/chat-avatar';
-import { ColonyAvatar } from '@/features/colonies/components/colony-icon';
-import { DisplayNameText } from './display-name-text';
-import { ProfileEffectOverlay } from './profile-cosmetic-overlay';
 import {
-  getProfileFrameClassName,
-  resolveCosmeticMediaUrl,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
+import { ColonyAvatar } from '@/features/colonies/components/colony-icon';
+import {
+  ProfileCardBanner,
+  ProfileCardSurface,
+  ProfileNameplateStrip,
+  ProfileSectionBox,
+} from './profile-card';
+import {
+  resolveProfileThemeSurface,
+  type ProfileDialogAnchor,
+  type UserPresenceStatus,
+  type UserProfileDialogMode,
 } from '../data/profile-constants';
-import { cn } from '@/lib/utils';
-import { TEXT_STYLES } from '@/lib/layout-constants';
+
+export type {
+  UserPresenceStatus,
+  UserProfileDialogMode,
+  ProfileDialogAnchor,
+  OpenUserProfilePopupDetail,
+} from '../data/profile-constants';
+import { cn, formatUsername } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
+import { api } from '@/lib/api';
 import { toast } from 'sonner';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 import { profileApi, type UserProfileData } from '../api/profile-api';
-import { getEffectivePlanId, getPlanDisplayBadge } from '@/features/billing/lib/plan-entitlements';
-import type { Colony } from '@/chat/chat-types';
-
-export type UserPresenceStatus = 'online' | 'idle' | 'dnd' | 'offline';
+import { friendsApi } from '@/features/friends/api/friends-api';
+import { UserBadgeStrip, useUserBadges, openBadgesModal } from '@/features/badges';
+import type { Colony, ColonyMember } from '@/chat/chat-types';
 
 export interface UserProfileDialogProps {
   isOpen: boolean;
   onClose: () => void;
+  mode?: UserProfileDialogMode;
+  anchor?: ProfileDialogAnchor;
+  userId?: string;
+  member?: ColonyMember | any;
   currentUser: any;
-  currentUserName: string;
+  currentUserName?: string;
   onOpenEditProfile?: () => void;
   onOpenSettings?: (section?: string) => void;
+  onStartDM?: (member: ColonyMember | any) => void;
+  onStartCall?: (type: 'voice' | 'video', targetMember?: any) => void;
+  onSelectColony?: (colonyId: string) => void;
+  showDmAction?: boolean;
   colonies?: Colony[];
+  friends?: any;
   className?: string;
 }
 
@@ -78,23 +114,52 @@ const PRESENCE_OPTIONS: Array<{
   },
 ];
 
-export function UserProfileDialog({
-  isOpen,
+const ANCHOR_POSITION_CLASSES: Record<ProfileDialogAnchor, string> = {
+  'bottom-left':
+    'fixed bottom-[70px] left-2 right-2 sm:right-auto sm:left-3 md:left-4 z-50 w-auto sm:w-[340px] max-w-[calc(100vw-1rem)] max-h-[min(620px,calc(100vh-84px))] animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 duration-150',
+  'top-right':
+    'fixed top-[54px] left-2 right-2 sm:left-auto sm:right-4 z-50 w-auto sm:w-[340px] max-w-[calc(100vw-1rem)] max-h-[min(640px,calc(100vh-70px))] animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-150',
+  center:
+    'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[calc(100vw-1rem)] sm:w-[340px] max-w-[340px] max-h-[min(640px,calc(100vh-32px))] animate-in fade-in-0 zoom-in-95 duration-150',
+};
+
+export function UserProfileDialog(props: UserProfileDialogProps) {
+  if (!props.isOpen || typeof document === 'undefined') return null;
+  const targetKey = props.userId || props.currentUser?.id || 'self';
+  return <UserProfileDialogContent key={targetKey} {...props} />;
+}
+
+function UserProfileDialogContent({
   onClose,
+  mode,
+  anchor = 'bottom-left',
+  userId,
+  member,
   currentUser,
   currentUserName,
   onOpenEditProfile,
   onOpenSettings,
+  onStartDM,
+  onStartCall,
+  onSelectColony,
+  showDmAction = false,
   colonies = [],
+  friends,
   className,
 }: UserProfileDialogProps) {
   const { t } = useTranslation();
 
-  const [profileData, setProfileData] = useState<UserProfileData | null>(null);
-  const [isLoadingProfile, setIsLoadingProfile] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
+  const targetUserId = userId || currentUser?.id || '';
+  const isSelfUser = Boolean(
+    mode === 'self' ||
+      (!userId && Boolean(currentUser?.id)) ||
+      (currentUser?.id && targetUserId && String(targetUserId) === String(currentUser.id)),
+  );
+  const isSelfMode = mode === 'peer' && !isSelfUser ? false : isSelfUser;
 
-  // Filter out system Direct Messages hub ('anticeil' / 'Pesan Langsung') from user colonies
+  const [profileData, setProfileData] = useState<UserProfileData | null>(null);
+  const [mutualHubs, setMutualHubs] = useState<Colony[]>([]);
+
   const actualColonies = useMemo(() => {
     return (colonies || []).filter(
       (c) =>
@@ -102,15 +167,10 @@ export function UserProfileDialog({
         c.id !== 'anticeil' &&
         c.id !== '@me' &&
         c.name?.toLowerCase().trim() !== 'pesan langsung' &&
-        c.name?.toLowerCase().trim() !== 'direct messages'
+        c.name?.toLowerCase().trim() !== 'direct messages',
     );
   }, [colonies]);
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  // Presence status
   const [presence, setPresence] = useState<UserPresenceStatus>(() => {
     try {
       return (localStorage.getItem('anticeil_user_presence') as UserPresenceStatus) || 'online';
@@ -119,94 +179,144 @@ export function UserProfileDialog({
     }
   });
 
-  // Handle Escape key to close
   useEffect(() => {
-    if (!isOpen) return;
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
         onClose();
       }
     };
-
     window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
-  // Custom status inline editing
   const [isEditingThought, setIsEditingThought] = useState(false);
   const [statusThoughtInput, setStatusThoughtInput] = useState('');
   const [isSavingThought, setIsSavingThought] = useState(false);
 
-  // Copy states
+  const [userNote, setUserNote] = useState(() => {
+    if (isSelfMode || !targetUserId) return '';
+    try {
+      return localStorage.getItem(`anticeil_user_note_${targetUserId}`) || '';
+    } catch {
+      return '';
+    }
+  });
+  const [localRemoved, setLocalRemoved] = useState(false);
+  const [localBlocked, setLocalBlocked] = useState<boolean | null>(null);
+  const [localPendingSent, setLocalPendingSent] = useState(false);
+  const noteSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const [isCopiedUsername, setIsCopiedUsername] = useState(false);
   const [isCopiedId, setIsCopiedId] = useState(false);
 
-  // Fetch fullstack profile from DB
   useEffect(() => {
-    if (!isOpen) return;
-    let isMounted = true;
-    setIsLoadingProfile(true);
+    if (!targetUserId) return;
+    let active = true;
 
-    profileApi
-      .getProfile(currentUser?.id)
-      .then((data) => {
-        if (isMounted && data) {
-          setProfileData(data);
-          setStatusThoughtInput(data.statusThought || '');
+    if (!isSelfMode) {
+      api
+        .get<{ note?: string }>(`/v1/users/${encodeURIComponent(targetUserId)}/note`)
+        .then((res) => {
+          if (!active || typeof res?.note !== 'string') return;
+          setUserNote(res.note);
+          try {
+            localStorage.setItem(`anticeil_user_note_${targetUserId}`, res.note);
+          } catch {}
+        })
+        .catch(() => {});
+    }
+
+    Promise.all([
+      profileApi.getProfile(isSelfMode ? currentUser?.id : targetUserId).catch(() => null),
+      !isSelfMode && currentUser?.id
+        ? api
+            .get<Colony[]>(
+              `/v1/community/users/${encodeURIComponent(targetUserId)}/mutual-colonies?userId=${encodeURIComponent(currentUser.id)}`,
+            )
+            .catch(() => [])
+        : Promise.resolve([]),
+    ]).then(([data, mutualData]) => {
+      if (!active) return;
+      if (data) {
+        setProfileData(data);
+        setStatusThoughtInput(data.statusThought || '');
+        if (
+          isSelfMode &&
+          data.customStatus &&
+          ['online', 'idle', 'dnd', 'offline'].includes(data.customStatus)
+        ) {
+          setPresence(data.customStatus as UserPresenceStatus);
+          try {
+            localStorage.setItem('anticeil_user_presence', data.customStatus);
+          } catch {}
         }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (isMounted) setIsLoadingProfile(false);
-      });
+      }
+      const list = Array.isArray(mutualData) ? mutualData : [];
+      const filteredMutual =
+        actualColonies.length > 0
+          ? list.filter((h) => actualColonies.some((c) => c.id === h.id))
+          : list;
+      setMutualHubs(filteredMutual);
+    });
 
     const handleProfileUpdated = (e: Event) => {
       const detail = (e as CustomEvent<UserProfileData>).detail;
-      if (detail && isMounted) {
+      if (detail && active && isSelfMode) {
         setProfileData(detail);
       }
     };
     window.addEventListener('anticeil_profile_updated', handleProfileUpdated);
 
     return () => {
-      isMounted = false;
+      active = false;
       window.removeEventListener('anticeil_profile_updated', handleProfileUpdated);
+      if (noteSaveTimerRef.current) clearTimeout(noteSaveTimerRef.current);
     };
-  }, [isOpen, currentUser?.id]);
+  }, [targetUserId, isSelfMode, currentUser?.id, actualColonies]);
 
-  // Handle presence status change
   const handleSelectPresence = (newPresence: UserPresenceStatus) => {
     setPresence(newPresence);
     try {
       localStorage.setItem('anticeil_user_presence', newPresence);
+      window.dispatchEvent(new CustomEvent('anticeil_presence_change', { detail: newPresence }));
       window.dispatchEvent(
-        new CustomEvent('anticeil_presence_change', { detail: newPresence })
+        new CustomEvent('anticeil_presence_socket_emit', {
+          detail: { userId: currentUser?.id, status: newPresence },
+        }),
       );
     } catch {}
 
-    // Persist to backend
-    profileApi
-      .updateProfile({ customStatus: newPresence })
-      .catch(() => {});
+    profileApi.updateProfile({ customStatus: newPresence }).catch(() => {});
+    api.put('/v1/users/me/presence', { status: newPresence }).catch(() => {});
+
+    if (newPresence === 'online') {
+      import('@/features/user-settings/api/user-settings-api')
+        .then(({ userSettingsApi }) => {
+          const ap = userSettingsApi.getCachedSettings()?.activityPrivacy;
+          if (ap?.shareMyActivity === false || ap?.shareWhenOnline === false) {
+            return;
+          }
+          return import('@/features/notifications/api/notifications-api').then(({ notificationsApi }) =>
+            notificationsApi.emitActivityNotification({ activityType: 'friend_online' }),
+          );
+        })
+        .catch(() => {});
+    }
 
     toast.success(
       `Status diubah menjadi: ${
         newPresence === 'online'
           ? 'Online'
           : newPresence === 'idle'
-          ? 'AFK'
-          : newPresence === 'dnd'
-          ? 'Jangan Ganggu'
-          : 'Offline'
-      }`
+            ? 'AFK'
+            : newPresence === 'dnd'
+              ? 'Jangan Ganggu'
+              : 'Offline'
+      }`,
     );
   };
 
-  // Handle save custom status thought
   const handleSaveThought = async () => {
     setIsSavingThought(true);
     try {
@@ -223,62 +333,323 @@ export function UserProfileDialog({
     }
   };
 
-  // Resolved user identity
-  const username =
-    currentUser?.username ||
-    (currentUser?.email
-      ? currentUser.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '')
-      : 'pengguna');
+  const handleSaveNote = (val: string) => {
+    setUserNote(val);
+    try {
+      localStorage.setItem(`anticeil_user_note_${targetUserId}`, val);
+    } catch {}
+    if (noteSaveTimerRef.current) clearTimeout(noteSaveTimerRef.current);
+    noteSaveTimerRef.current = setTimeout(() => {
+      api.put(`/v1/users/${encodeURIComponent(targetUserId)}/note`, { note: val }).catch(() => {});
+    }, 350);
+  };
+
+  const resolvedDisplayName = isSelfMode
+    ? currentUserName ||
+      profileData?.displayName ||
+      `${currentUser?.firstName || ''} ${currentUser?.lastName || ''}`.trim() ||
+      'Pengguna Anticeil'
+    : profileData?.displayName || member?.name || member?.username || 'Pengguna Anticeil';
+
+  const username = isSelfMode
+    ? currentUser?.username ||
+      profileData?.username ||
+      (currentUser?.email
+        ? currentUser.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '')
+        : 'pengguna')
+    : profileData?.username ||
+      member?.username ||
+      (member?.email
+        ? member.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '')
+        : 'user');
 
   const bannerColor = profileData?.bannerColor || '#5c4d44';
   const bannerUrl = profileData?.bannerUrl || null;
-  const avatarUrl = profileData?.avatarUrl || currentUser?.imageUrl || currentUser?.avatar || null;
-  const avatarDecoration = profileData?.avatarDecoration || profileData?.widgets?.avatarDecoration || 'none';
-  const profileFrame = profileData?.profileFrame || profileData?.widgets?.profileFrame || 'none';
-  const profileEffect = profileData?.profileEffect || profileData?.widgets?.profileEffect || 'none';
-  const customUrls = profileData?.widgets?.customCosmeticUrls;
-  const bio = profileData?.bio || '';
-  const pronouns = profileData?.pronouns || '';
-  const currentThought = profileData?.statusThought || '';
+  const avatarUrl = isSelfMode
+    ? profileData?.avatarUrl || currentUser?.imageUrl || currentUser?.avatar || null
+    : profileData?.avatarUrl || member?.avatar || member?.imageUrl || null;
+  const avatarDecoration =
+    profileData?.avatarDecoration ||
+    profileData?.widgets?.avatarDecoration ||
+    member?.avatarDecoration ||
+    'none';
+  const profileFrame =
+    profileData?.profileFrame ||
+    profileData?.widgets?.profileFrame ||
+    member?.profileFrame ||
+    'none';
+  const profileEffect =
+    profileData?.profileEffect ||
+    profileData?.widgets?.profileEffect ||
+    member?.profileEffect ||
+    'none';
+  const profileTheme =
+    profileData?.widgets?.profileTheme || profileData?.theme || member?.profileTheme || 'teal';
+  const nameplate =
+    profileData?.nameplate || profileData?.widgets?.nameplate || member?.nameplate || 'none';
+  const displayNameStyle =
+    profileData?.displayNameStyle ||
+    profileData?.widgets?.displayNameStyle ||
+    member?.displayNameStyle ||
+    'default';
+  const customUrls = profileData?.widgets?.customCosmeticUrls || member?.customCosmeticUrls;
 
-  // Registered date (Fullstack)
-  const memberSinceRaw = currentUser?.created || currentUser?.createdAt || profileData?.createdAt;
+  const bio = profileData?.bio || member?.bio || '';
+  const pronouns = profileData?.pronouns || member?.pronouns || '';
+  const currentThought =
+    profileData?.statusThought || (!isSelfMode ? member?.customStatus || member?.activity : '') || '';
+  const peerEmail = !isSelfMode ? member?.email || null : null;
+
+  const resolvedStatus: UserPresenceStatus = isSelfMode
+    ? presence
+    : ((['online', 'idle', 'dnd', 'offline'].includes(String(member?.status || ''))
+        ? member.status
+        : ['online', 'idle', 'dnd', 'offline'].includes(String(profileData?.customStatus || ''))
+          ? profileData?.customStatus
+          : 'online') as UserPresenceStatus);
+
+  const memberSinceRaw = isSelfMode
+    ? currentUser?.created || currentUser?.createdAt || profileData?.createdAt
+    : profileData?.createdAt || member?.joinedAt || member?.accountCreatedAt;
   const memberSinceFormatted = memberSinceRaw
     ? dayjs(memberSinceRaw).locale('id').format('D MMMM YYYY')
-    : 'Anggota Aktif';
+    : isSelfMode
+      ? t('Anggota Aktif')
+      : '-';
 
-  // Badges (Real, Non-Dummy)
-  const isOwner = currentUser?.role === 'owner' || currentUser?.role === 'ADMIN' || currentUser?.platformRole === 'ADMIN';
-  const effectivePlanId = getEffectivePlanId();
-  const subscriptionBadge =
-    effectivePlanId !== 'free'
-      ? getPlanDisplayBadge(effectivePlanId)
-      : currentUser?.subscriptionPlan && currentUser.subscriptionPlan !== 'free'
-      ? getPlanDisplayBadge(currentUser.subscriptionPlan)
-      : null;
-  const isEmailVerified = Boolean(currentUser?.emailVerified || currentUser?.email);
+  const { summary: badgesSummary } = useUserBadges(targetUserId || undefined, isSelfMode);
+
+  const friendsList = Array.isArray(friends) ? friends : friends?.allFriends || [];
+  const blockedList = !Array.isArray(friends) ? friends?.blockedUsers || [] : [];
+  const isBlocked =
+    localBlocked !== null ? localBlocked : blockedList.some((b: any) => b.id === targetUserId);
+  const isFriend =
+    !isBlocked && !localRemoved && friendsList.some((f: any) => f.id === targetUserId);
+
+  const handleToggleFriend = async () => {
+    if (!targetUserId || isSelfMode) return;
+    if (isFriend) {
+      setLocalRemoved(true);
+      try {
+        if (!Array.isArray(friends) && friends?.onDeleteFriend) {
+          await friends.onDeleteFriend(targetUserId);
+        } else {
+          await friendsApi.deleteFriend(targetUserId, currentUser?.id);
+          toast.success(t('Teman dihapus'));
+        }
+      } catch {
+        setLocalRemoved(false);
+        toast.error(t('Gagal menghapus teman'));
+      }
+    } else {
+      setLocalPendingSent(true);
+      try {
+        if (!Array.isArray(friends) && friends?.onAddFriend) {
+          await friends.onAddFriend(username || resolvedDisplayName, targetUserId);
+        } else {
+          await friendsApi.sendFriendRequest(username || resolvedDisplayName, targetUserId);
+          toast.success(t('Permintaan pertemanan terkirim!'));
+        }
+      } catch {
+        setLocalPendingSent(false);
+        toast.error(t('Gagal mengirim permintaan pertemanan'));
+      }
+    }
+  };
+
+  const handleToggleBlock = async () => {
+    if (!targetUserId || isSelfMode) return;
+    if (isBlocked) {
+      setLocalBlocked(false);
+      try {
+        if (!Array.isArray(friends) && friends?.onUnblockUser) {
+          await friends.onUnblockUser(targetUserId);
+        } else {
+          await friendsApi.unblockUser(targetUserId, currentUser?.id);
+          toast.success(t('Pengguna telah dibuka blokirnya'));
+        }
+      } catch {
+        setLocalBlocked(true);
+        toast.error(t('Gagal membuka blokir pengguna'));
+      }
+    } else {
+      setLocalBlocked(true);
+      setLocalRemoved(true);
+      try {
+        if (!Array.isArray(friends) && friends?.onBlockUser) {
+          await friends.onBlockUser({
+            id: targetUserId,
+            name: resolvedDisplayName,
+            username,
+            avatar: avatarUrl,
+          });
+        } else {
+          await friendsApi.blockUser(targetUserId, currentUser?.id);
+          toast.success(t('Pengguna berhasil diblokir'));
+        }
+      } catch {
+        setLocalBlocked(false);
+        toast.error(t('Gagal memblokir pengguna'));
+      }
+    }
+  };
 
   const handleCopyUsername = () => {
-    navigator.clipboard.writeText(`@${username}`);
+    const clean = username.replace(/^@+/, '');
+    navigator.clipboard?.writeText(formatUsername(username));
     setIsCopiedUsername(true);
-    toast.success(t('Username @{{username}} berhasil disalin!', { username }));
+    toast.success(t('Username @{{username}} berhasil disalin!', { username: clean }));
     setTimeout(() => setIsCopiedUsername(false), 2000);
   };
 
   const handleCopyId = () => {
-    if (currentUser?.id) {
-      navigator.clipboard.writeText(currentUser.id);
-      setIsCopiedId(true);
-      toast.success(t('ID Pengguna berhasil disalin!'));
-      setTimeout(() => setIsCopiedId(false), 2000);
-    }
+    if (!targetUserId) return;
+    navigator.clipboard?.writeText(targetUserId);
+    setIsCopiedId(true);
+    toast.success(t('ID Pengguna berhasil disalin!'));
+    setTimeout(() => setIsCopiedId(false), 2000);
   };
 
-  if (!isOpen || !isMounted || typeof document === 'undefined') return null;
+  const surface = resolveProfileThemeSurface(profileTheme, bannerUrl, bannerColor);
+  const peerMemberPayload = useMemo(
+    () =>
+      member || {
+        id: targetUserId,
+        name: resolvedDisplayName,
+        username,
+        avatar: avatarUrl,
+        bio,
+        displayNameStyle,
+      },
+    [member, targetUserId, resolvedDisplayName, username, avatarUrl, bio, displayNameStyle],
+  );
+
+  const topRightActions = (
+    <>
+      {isSelfMode && onOpenEditProfile && (
+        <Tooltip delayDuration={200}>
+          <TooltipTrigger asChild>
+            <Button
+              variant="secondary"
+              size="icon"
+              onClick={() => {
+                onClose();
+                onOpenEditProfile();
+              }}
+              className="h-7 w-7 rounded-full bg-black/60 hover:bg-black/80 text-white/90 border border-white/20 backdrop-blur-xs cursor-pointer shadow-xs"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" className="text-xs">
+            {t('Edit Profil')}
+          </TooltipContent>
+        </Tooltip>
+      )}
+      <Button
+        variant="secondary"
+        size="icon"
+        onClick={onClose}
+        className="h-7 w-7 rounded-full bg-black/60 hover:bg-black/80 text-white/90 border border-white/20 backdrop-blur-xs cursor-pointer shadow-xs"
+        title={t('Tutup')}
+      >
+        <X className="w-3.5 h-3.5" />
+      </Button>
+    </>
+  );
+
+  const dialogFooter = isSelfMode ? (
+    <div className="p-2.5 bg-card/90 border-t border-border/60 flex items-center gap-2">
+      {onOpenEditProfile && (
+        <Button
+          size="sm"
+          onClick={() => {
+            onClose();
+            onOpenEditProfile();
+          }}
+          className="flex-1 h-8 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 cursor-pointer shadow-xs"
+        >
+          <Pencil className="w-3.5 h-3.5" />
+          <span>{t('Edit Profil')}</span>
+        </Button>
+      )}
+
+      {onOpenSettings && (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            onClose();
+            onOpenSettings('account');
+          }}
+          className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+          title={t('Buka Pengaturan Akun')}
+        >
+          <Settings className="w-3.5 h-3.5" />
+        </Button>
+      )}
+
+      {targetUserId && (
+        <Tooltip delayDuration={200}>
+          <TooltipTrigger asChild>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleCopyId}
+              className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              {isCopiedId ? (
+                <Check className="w-3.5 h-3.5 text-emerald-400" />
+              ) : (
+                <Copy className="w-3.5 h-3.5" />
+              )}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="top" className="text-xs">
+            {t('Salin ID Pengguna')}
+          </TooltipContent>
+        </Tooltip>
+      )}
+    </div>
+  ) : showDmAction && onStartDM ? (
+    <div className="p-2.5 bg-card/90 border-t border-border/60 flex items-center gap-2">
+      <Button
+        size="sm"
+        onClick={() => {
+          onClose();
+          onStartDM(peerMemberPayload);
+        }}
+        className="flex-1 h-8 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 cursor-pointer shadow-xs"
+      >
+        <MessageSquare className="w-3.5 h-3.5" />
+        <span>{t('Kirim Pesan')}</span>
+      </Button>
+      {targetUserId && (
+        <Tooltip delayDuration={200}>
+          <TooltipTrigger asChild>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleCopyId}
+              className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              {isCopiedId ? (
+                <Check className="w-3.5 h-3.5 text-emerald-400" />
+              ) : (
+                <Copy className="w-3.5 h-3.5" />
+              )}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="top" className="text-xs">
+            {t('Salin ID Pengguna')}
+          </TooltipContent>
+        </Tooltip>
+      )}
+    </div>
+  ) : null;
 
   return createPortal(
     <>
-      {/* 1. Transparent Click-Away Dismiss Backdrop (Shows chat/channels clearly behind it without dimming) */}
       <div
         className="fixed inset-0 z-40 bg-transparent cursor-default select-none"
         onClick={(e) => {
@@ -288,390 +659,461 @@ export function UserProfileDialog({
         aria-hidden="true"
       />
 
-      {/* 2. Discord-Style User Profile Pop-up Container */}
-      <div
+      <ProfileCardSurface
         role="dialog"
         aria-modal="true"
         aria-label={t('Profil Pengguna Anticeil')}
         onClick={(e) => e.stopPropagation()}
+        profileFrame={profileFrame}
+        profileEffect={profileEffect}
+        profileTheme={profileTheme}
+        bannerUrl={bannerUrl}
+        bannerColor={bannerColor}
+        customCosmeticUrls={customUrls}
+        surface={surface}
+        scrollable
+        footer={dialogFooter}
         className={cn(
-          'fixed bottom-[70px] left-2 right-2 sm:right-auto sm:left-3 md:left-4 z-50',
-          'w-auto sm:w-[340px] max-w-[calc(100vw-1rem)] max-h-[min(620px,calc(100vh-84px))]',
-          'flex flex-col overflow-hidden rounded-2xl bg-card text-foreground shadow-2xl shadow-black/50 select-none outline-hidden ring-1 ring-border/40',
-          profileFrame !== 'none' ? getProfileFrameClassName(profileFrame, 'border') : 'border border-border/80',
-          'animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 duration-150',
-          className
+          ANCHOR_POSITION_CLASSES[anchor],
+          'ring-1 ring-border/40 shadow-black/50',
+          className,
         )}
       >
-        {profileEffect !== 'none' && (
-          <ProfileEffectOverlay
-            effectId={profileEffect}
-            imageUrl={resolveCosmeticMediaUrl('profileEffect', profileEffect, customUrls)}
+        <ProfileCardBanner
+          displayName={resolvedDisplayName}
+          username={username}
+          userId={targetUserId}
+          pronouns={pronouns}
+          displayNameStyle={displayNameStyle}
+          bannerColor={bannerColor}
+          bannerUrl={bannerUrl}
+          isLightBannerText={surface.isLightBannerText}
+          avatarUrl={avatarUrl}
+          avatarDecoration={avatarDecoration}
+          profileFrame={profileFrame}
+          customCosmeticUrls={customUrls}
+          avatarRingColor={surface.customPrimaryColor}
+          avatarSize={60}
+          showStatus
+          status={resolvedStatus}
+          topRightActions={topRightActions}
+          isCopiedUsername={isCopiedUsername}
+          onCopyUsername={handleCopyUsername}
+          bannerHeightClassName="h-28 sm:h-32"
+        />
+
+        <div className="px-3.5 pt-2.5 pb-3 relative space-y-2.5">
+          <ProfileNameplateStrip
+            nameplate={nameplate}
+            displayName={resolvedDisplayName}
+            customCosmeticUrls={customUrls}
           />
-        )}
-        {profileFrame !== 'none' && resolveCosmeticMediaUrl('profileFrame', profileFrame, customUrls) && (
-          <img
-            src={resolveCosmeticMediaUrl('profileFrame', profileFrame, customUrls)!}
-            alt="Profile Frame"
-            className="absolute inset-0 size-full object-cover pointer-events-none z-20"
-          />
-        )}
-        {/* Scrollable Container */}
-        <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col min-h-0">
-          {/* 1. Header Banner */}
-          <div
-            className="h-28 sm:h-32 w-full relative transition-all bg-cover bg-center overflow-hidden flex flex-col justify-end shrink-0"
-            style={{
-              backgroundColor: bannerUrl ? undefined : bannerColor,
-              backgroundImage: bannerUrl ? `url(${bannerUrl})` : undefined,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            }}
-          >
-            {/* Theme Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-card via-card/75 via-40% to-transparent pointer-events-none z-10" />
 
-            {/* Action Buttons on Banner */}
-            <div className="flex items-center gap-1.5 absolute top-2.5 right-2.5 z-20">
-              {onOpenEditProfile && (
-                <Tooltip delayDuration={200}>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="secondary"
-                      size="icon"
-                      onClick={() => {
-                        onClose();
-                        onOpenEditProfile();
-                      }}
-                      className="h-7 w-7 rounded-full bg-black/60 hover:bg-black/80 text-white/90 border border-white/20 backdrop-blur-xs cursor-pointer shadow-xs"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" className="text-xs">
-                    {t('Edit Profil')}
-                  </TooltipContent>
-                </Tooltip>
-              )}
-
-              <Button
-                variant="secondary"
-                size="icon"
-                onClick={onClose}
-                className="h-7 w-7 rounded-full bg-black/60 hover:bg-black/80 text-white/90 border border-white/20 backdrop-blur-xs cursor-pointer shadow-xs"
-                title={t('Tutup')}
-              >
-                <X className="w-3.5 h-3.5" />
-              </Button>
+          {(isSelfMode ||
+            (badgesSummary &&
+              badgesSummary.badges.some((b) => b.unlocked && b.visibleOnProfile))) && (
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <UserBadgeStrip
+                badges={badgesSummary?.badges || []}
+                onBadgeClick={(badgeId) => {
+                  onClose();
+                  openBadgesModal({
+                    ...(isSelfMode ? {} : { userId: targetUserId }),
+                    initialBadgeId: badgeId,
+                  });
+                }}
+              />
             </div>
+          )}
 
-            {/* Content Over Banner: Name & Username on Left, Avatar on Right */}
-            <div className="relative z-20 px-3.5 pb-2.5 flex items-end justify-between gap-2.5">
-              {/* Left: Name and Username */}
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <DisplayNameText
-                    as="h3"
-                    name={currentUserName}
-                    userId={currentUser?.id}
-                    displayNameStyle={profileData?.displayNameStyle || profileData?.widgets?.displayNameStyle}
-                    className="text-base sm:text-lg font-black text-foreground leading-tight truncate tracking-tight"
-                  />
-                  {pronouns && (
-                    <span className="text-[11px] text-muted-foreground font-normal shrink-0">
-                      ({pronouns})
-                    </span>
-                  )}
-                </div>
-
-                <div
-                  onClick={handleCopyUsername}
-                  className="inline-flex items-center gap-1 text-[11px] text-muted-foreground font-mono hover:text-foreground cursor-pointer transition-colors group/copy mt-0.5"
-                  title={t('Klik untuk menyalin username')}
-                >
-                  <span>@{username}</span>
-                  {isCopiedUsername ? (
-                    <Check className="w-3 h-3 text-emerald-400" />
-                  ) : (
-                    <Copy className="w-3 h-3 opacity-0 group-hover/copy:opacity-100 transition-opacity" />
-                  )}
-                </div>
-              </div>
-
-              {/* Right: Avatar with Status Ring */}
-              <div className="relative rounded-full ring-3 ring-card bg-card shrink-0 shadow-xl">
-                <CommunityAvatar
-                  name={currentUserName}
-                  imageUrl={avatarUrl}
-                  avatarDecoration={avatarDecoration}
-                  avatarDecorationUrl={resolveCosmeticMediaUrl('avatarDecoration', avatarDecoration, customUrls)}
-                  profileFrame={profileFrame}
-                  size={58}
-                  showStatus
-                  status={presence}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* 2. Badges & Content Row below banner */}
-          <div className="px-3.5 pt-2.5 pb-2 relative space-y-3">
-            {/* Badges Container */}
-            <div className="flex items-center gap-1.5 p-1 rounded-lg bg-card/60 border border-border/50 backdrop-blur-xs w-fit">
-              {isOwner && (
-                <Tooltip delayDuration={200}>
-                  <TooltipTrigger asChild>
-                    <div className="p-1 rounded bg-amber-500/15 text-amber-400 hover:bg-amber-500/25 transition-colors cursor-pointer">
-                      <ShieldCheck className="w-4 h-4" />
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" className="text-xs font-semibold">
-                    Pengembang / Administrator Anticeil
-                  </TooltipContent>
-                </Tooltip>
-              )}
-
-              {subscriptionBadge && (
-                <Tooltip delayDuration={200}>
-                  <TooltipTrigger asChild>
-                    <div className="px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 hover:bg-purple-500/25 transition-colors cursor-pointer flex items-center gap-1 text-xs font-bold">
-                      <span>{subscriptionBadge.emoji}</span>
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" className="text-xs font-semibold">
-                    Langganan {subscriptionBadge.label} Aktif
-                  </TooltipContent>
-                </Tooltip>
-              )}
-
-              <Tooltip delayDuration={200}>
-                <TooltipTrigger asChild>
-                  <div className="p-1 rounded bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 transition-colors cursor-pointer">
-                    <Sparkles className="w-4 h-4" />
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="text-xs font-semibold">
-                  Early Supporter Anticeil
-                </TooltipContent>
-              </Tooltip>
-
-              {isEmailVerified && (
-                <Tooltip delayDuration={200}>
-                  <TooltipTrigger asChild>
-                    <div className="p-1 rounded bg-blue-500/15 text-blue-400 hover:bg-blue-500/25 transition-colors cursor-pointer">
-                      <Check className="w-4 h-4" />
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" className="text-xs font-semibold">
-                    Email Terverifikasi
-                  </TooltipContent>
-                </Tooltip>
-              )}
-            </div>
-
-            {/* 4. Custom Status Thought Card */}
-            <div className="mt-2.5">
-              {isEditingThought ? (
-                <div className="flex items-center gap-1.5 bg-card/80 p-2 rounded-xl border border-primary/50 shadow-inner">
-                  <Smile className="w-4 h-4 text-primary shrink-0" />
-                  <Input
-                    value={statusThoughtInput}
-                    onChange={(e) => setStatusThoughtInput(e.target.value)}
-                    placeholder={t('Apa yang sedang Anda pikirkan?')}
-                    maxLength={100}
-                    className="h-7 text-xs bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0 px-1 text-foreground"
-                    autoFocus
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleSaveThought();
-                      if (e.key === 'Escape') setIsEditingThought(false);
-                    }}
-                  />
-                  <Button
-                    size="sm"
-                    onClick={handleSaveThought}
-                    disabled={isSavingThought}
-                    className="h-6 px-2 text-[10px] bg-primary text-primary-foreground font-semibold shrink-0 cursor-pointer"
-                  >
-                    {isSavingThought ? '...' : t('Simpan')}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setIsEditingThought(false)}
-                    className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
-                  >
-                    <X className="w-3 h-3" />
-                  </Button>
-                </div>
-              ) : currentThought ? (
-                <div
-                  onClick={() => setIsEditingThought(true)}
-                  className="flex items-center justify-between gap-2 p-2 rounded-xl bg-card/60 hover:bg-card/90 border border-border/50 text-xs text-foreground cursor-pointer transition-colors group/thought"
-                  title="Klik untuk mengubah status"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Smile className="w-3.5 h-3.5 text-primary shrink-0" />
-                    <span className="truncate italic">"{currentThought}"</span>
-                  </div>
-                  <Pencil className="w-3 h-3 text-muted-foreground opacity-0 group-hover/thought:opacity-100 transition-opacity shrink-0" />
-                </div>
-              ) : (
+          {isSelfMode ? (
+            <>
+              <div className="rounded-xl bg-card/60 border border-border/50 divide-y divide-border/40 overflow-hidden">
                 <button
                   type="button"
-                  onClick={() => setIsEditingThought(true)}
-                  className="w-full flex items-center gap-2 p-2 rounded-xl border border-dashed border-border/60 hover:border-primary/50 text-xs text-muted-foreground hover:text-foreground cursor-pointer transition-colors text-left"
+                  onClick={() => {
+                    onClose();
+                    openBadgesModal();
+                  }}
+                  className="w-full px-3 py-2 flex items-center justify-between text-xs font-medium text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
                 >
-                  <Smile className="w-3.5 h-3.5 text-muted-foreground" />
-                  <span>+ Pasang status kustom...</span>
+                  <span className="flex items-center gap-2">
+                    <Award className="w-3.5 h-3.5 text-primary shrink-0" />
+                    <span>{t('Badges')}</span>
+                    {Boolean(badgesSummary?.unseenCount) && (
+                      <span className="w-2 h-2 rounded-full bg-primary shrink-0" />
+                    )}
+                  </span>
+                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                    {typeof badgesSummary?.unlockedCount === 'number' && (
+                      <span>{badgesSummary.unlockedCount}</span>
+                    )}
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </span>
                 </button>
-              )}
-            </div>
 
-            {/* Divider */}
-            <div className="h-px bg-border/60 my-2.5" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    window.dispatchEvent(new CustomEvent('anticeil:navigate-home', { detail: 'shop' }));
+                  }}
+                  className="w-full px-3 py-2 flex items-center justify-between text-xs font-medium text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+                >
+                  <span className="flex items-center gap-2">
+                    <Droplet className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                    <span>{(badgesSummary?.dewBalance ?? 0).toLocaleString()} Dew</span>
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+                </button>
+              </div>
 
-            {/* 5. Quick Presence Status Switcher */}
-            <div className="space-y-1.5">
-              <span className={cn(TEXT_STYLES.SECTION_MUTED, 'block mb-1.5')}>
-                Status Kehadiran
-              </span>
-              <div className="grid grid-cols-2 gap-1.5">
-                {PRESENCE_OPTIONS.map((opt) => {
-                  const isSelected = presence === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => handleSelectPresence(opt.id)}
-                      title={opt.desc}
-                      className={cn(
-                        'flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer text-left',
-                        isSelected
-                          ? 'bg-card border-primary/60 text-foreground shadow-xs ring-1 ring-primary/40'
-                          : 'bg-card/30 border-border/40 text-muted-foreground hover:text-foreground hover:bg-card/70'
-                      )}
+              <div>
+                {isEditingThought ? (
+                  <div className="flex items-center gap-1.5 bg-card/80 p-2 rounded-xl border border-primary/50 shadow-inner">
+                    <Smile className="w-4 h-4 text-primary shrink-0" />
+                    <Input
+                      value={statusThoughtInput}
+                      onChange={(e) => setStatusThoughtInput(e.target.value)}
+                      placeholder={t('Apa yang sedang Anda pikirkan?')}
+                      maxLength={100}
+                      className="h-7 text-xs bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0 px-1 text-foreground"
+                      autoFocus
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') handleSaveThought();
+                        if (e.key === 'Escape') setIsEditingThought(false);
+                      }}
+                    />
+                    <Button
+                      size="sm"
+                      onClick={handleSaveThought}
+                      disabled={isSavingThought}
+                      className="h-6 px-2 text-[10px] bg-primary text-primary-foreground font-semibold shrink-0 cursor-pointer"
                     >
-                      <span className={cn('w-2 h-2 rounded-full shrink-0', opt.dotColor)} />
-                      <span className="truncate">{opt.label}</span>
-                    </button>
-                  );
-                })}
+                      {isSavingThought ? '...' : t('Simpan')}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setIsEditingThought(false)}
+                      className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </div>
+                ) : currentThought ? (
+                  <div
+                    onClick={() => setIsEditingThought(true)}
+                    className="flex items-center justify-between gap-2 p-2 rounded-xl bg-card/60 hover:bg-card/90 border border-border/50 text-xs text-foreground cursor-pointer transition-colors group/thought"
+                    title={t('Klik untuk mengubah status')}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Smile className="w-3.5 h-3.5 text-primary shrink-0" />
+                      <span className="truncate italic">"{currentThought}"</span>
+                    </div>
+                    <Pencil className="w-3 h-3 text-muted-foreground opacity-0 group-hover/thought:opacity-100 transition-opacity shrink-0" />
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingThought(true)}
+                    className="w-full flex items-center gap-2 p-2 rounded-xl border border-dashed border-border/60 hover:border-primary/50 text-xs text-muted-foreground hover:text-foreground cursor-pointer transition-colors text-left"
+                  >
+                    <Smile className="w-3.5 h-3.5 text-muted-foreground" />
+                    <span>+ {t('Pasang status kustom...')}</span>
+                  </button>
+                )}
               </div>
-            </div>
 
-            {/* Divider */}
-            <div className="h-px bg-border/60 my-2.5" />
+              <ProfileSectionBox title={t('Status Kehadiran')}>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {PRESENCE_OPTIONS.map((opt) => {
+                    const isSelected = presence === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => handleSelectPresence(opt.id)}
+                        title={opt.desc}
+                        className={cn(
+                          'flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer text-left',
+                          isSelected
+                            ? 'bg-card border-primary/60 text-foreground shadow-xs ring-1 ring-primary/40'
+                            : 'bg-card/30 border-border/40 text-muted-foreground hover:text-foreground hover:bg-card/70',
+                        )}
+                      >
+                        <span className={cn('w-2 h-2 rounded-full shrink-0', opt.dotColor)} />
+                        <span className="truncate">{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </ProfileSectionBox>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {onStartCall && (
+                    <>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          onClose();
+                          onStartCall('voice', peerMemberPayload);
+                        }}
+                        className="h-8 px-2.5 rounded-lg bg-card/60 hover:bg-accent gap-1.5 text-xs font-semibold cursor-pointer"
+                      >
+                        <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>{t('Suara')}</span>
+                      </Button>
 
-            {/* 6. About Me / Bio */}
-            <div className="space-y-1">
-              <span className={cn(TEXT_STYLES.SECTION_MUTED, 'block')}>
-                Tentang Saya
-              </span>
-              {bio ? (
-                <p className="text-xs text-muted-foreground/90 leading-relaxed whitespace-pre-wrap bg-card/40 p-2 rounded-lg border border-border/40">
-                  {bio}
-                </p>
-              ) : (
-                <p className="text-xs text-muted-foreground/60 italic">
-                  Belum ada bio yang ditulis.
-                </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          onClose();
+                          onStartCall('video', peerMemberPayload);
+                        }}
+                        className="h-8 px-2.5 rounded-lg bg-card/60 hover:bg-accent gap-1.5 text-xs font-semibold cursor-pointer"
+                      >
+                        <Video className="w-3.5 h-3.5 text-cyan-400" />
+                        <span>{t('Video')}</span>
+                      </Button>
+                    </>
+                  )}
+
+                  <Tooltip delayDuration={150}>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        variant={isFriend ? 'secondary' : 'default'}
+                        size="icon"
+                        disabled={!isFriend && localPendingSent}
+                        onClick={handleToggleFriend}
+                        className="h-8 w-8 rounded-lg cursor-pointer"
+                      >
+                        {isFriend ? (
+                          <UserMinus className="w-3.5 h-3.5" />
+                        ) : (
+                          <UserPlus className="w-3.5 h-3.5" />
+                        )}
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" className="text-xs font-semibold">
+                      {isFriend ? t('Remove Friend') : localPendingSent ? t('Menunggu') : t('Add Friend')}
+                    </TooltipContent>
+                  </Tooltip>
+                </div>
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="h-8 w-8 rounded-lg bg-card/60 hover:bg-accent cursor-pointer shrink-0"
+                      title={t('Menu Aksi')}
+                    >
+                      <MoreHorizontal className="w-4 h-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48 z-[150]">
+                    <DropdownMenuItem onClick={handleCopyId} className="gap-2 text-xs cursor-pointer">
+                      {isCopiedId ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                      <span>{isCopiedId ? t('ID Pengguna Tersalin!') : t('Salin ID Pengguna')}</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleToggleBlock} className="gap-2 text-xs cursor-pointer">
+                      <ShieldBan className="w-3.5 h-3.5" />
+                      <span>{isBlocked ? t('Unblock') : t('Block')}</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => {
+                        onClose();
+                        window.dispatchEvent(new Event('anticeil_open_clear_dm_dialog'));
+                      }}
+                      className="gap-2 text-xs text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>{t('Hapus Riwayat DM')}</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+
+              {currentThought && (
+                <div className="bg-card/45 border border-border/50 rounded-xl px-3 py-2 text-xs text-foreground/85 flex items-center gap-2 shadow-2xs">
+                  <span className="text-sm shrink-0">💬</span>
+                  <span className="truncate italic">"{currentThought}"</span>
+                </div>
               )}
-            </div>
+            </>
+          )}
 
-            {/* 7. Member Since */}
-            <div className="mt-2.5 space-y-1">
-              <span className={cn(TEXT_STYLES.SECTION_MUTED, 'block')}>
-                Anggota Sejak
-              </span>
-              <div className="flex items-center gap-2 text-xs text-foreground/90">
-                <Calendar className="w-3.5 h-3.5 text-primary" />
-                <span>{memberSinceFormatted}</span>
+          <ProfileSectionBox title={t('Tentang Saya')}>
+            {profileData?.restrictedByPrivacy ? (
+              <p className="text-xs text-muted-foreground/75 italic">
+                {t('Detail profil dibatasi oleh pengaturan privasi pengguna ini.')}
+              </p>
+            ) : bio ? (
+              <p className="text-xs text-foreground/90 leading-relaxed whitespace-pre-wrap break-words">
+                {bio}
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground/65 italic">
+                {t('Belum ada bio yang ditulis.')}
+              </p>
+            )}
+            {peerEmail && !profileData?.hideEmail && !profileData?.restrictedByPrivacy && (
+              <div className="flex items-center gap-2 pt-1 text-xs text-muted-foreground">
+                <Mail className="w-3.5 h-3.5 text-muted-foreground/70 shrink-0" />
+                <span className="truncate">{peerEmail}</span>
               </div>
-            </div>
+            )}
+          </ProfileSectionBox>
 
-            {/* 8. Mutual Colonies */}
-            {actualColonies.length > 0 && (
-              <div className="mt-2.5 space-y-1.5">
-                <span className={cn(TEXT_STYLES.SECTION_MUTED, 'block')}>
-                  Colony Anda ({actualColonies.length})
-                </span>
+          {!isSelfMode && profileData?.currentActivity && (
+            <ProfileSectionBox title={t('Aktivitas Saat Ini')}>
+              <div className="flex items-center gap-2.5 text-xs">
+                <span className="text-base shrink-0">{profileData.currentActivity.icon || '🎮'}</span>
+                <div className="min-w-0">
+                  <div className="font-semibold text-foreground truncate">
+                    {profileData.currentActivity.title}
+                  </div>
+                  {profileData.currentActivity.subtitle && (
+                    <div className="text-[11px] text-muted-foreground truncate">
+                      {profileData.currentActivity.subtitle}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </ProfileSectionBox>
+          )}
+
+          {!isSelfMode && Array.isArray(profileData?.connections) && profileData.connections.length > 0 && (
+            <ProfileSectionBox title={t('Akun Terhubung')}>
+              <div className="flex flex-wrap gap-1.5">
+                {profileData.connections.map((conn, idx) => (
+                  <a
+                    key={conn.id || `${conn.platformId}-${idx}`}
+                    href={conn.profileUrl || undefined}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-card/70 border border-border/50 text-[11px] font-medium text-foreground hover:bg-accent transition-colors"
+                  >
+                    <span className="uppercase text-[10px] font-bold text-primary">
+                      {conn.platformName || conn.platformId}
+                    </span>
+                    <span className="truncate max-w-[140px]">
+                      {conn.displayName || conn.accountName}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </ProfileSectionBox>
+          )}
+
+          <ProfileSectionBox title={t('Anggota Sejak')}>
+            <div className="flex items-center gap-2 text-xs text-foreground/90">
+              <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
+              <span>{memberSinceFormatted}</span>
+            </div>
+          </ProfileSectionBox>
+
+          {isSelfMode ? (
+            actualColonies.length > 0 && (
+              <ProfileSectionBox title={`${t('Colony Anda')} (${actualColonies.length})`}>
                 <div className="flex flex-wrap gap-1.5">
                   {actualColonies.slice(0, 6).map((c) => (
-                    <div
+                    <button
                       key={c.id}
-                      className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-card/60 border border-border/40 text-[11px] text-foreground font-medium truncate max-w-[150px]"
+                      type="button"
+                      onClick={() => {
+                        if (onSelectColony) {
+                          onSelectColony(c.id);
+                          onClose();
+                        }
+                      }}
+                      className={cn(
+                        'flex items-center gap-1.5 px-2 py-1 rounded-md bg-card/60 border border-border/40 text-[11px] text-foreground font-medium truncate max-w-[150px]',
+                        onSelectColony && 'hover:bg-accent cursor-pointer transition-colors',
+                      )}
                       title={c.name}
                     >
                       <ColonyAvatar hub={c} size="xs" />
                       <span className="truncate">{c.name}</span>
-                    </div>
+                    </button>
                   ))}
                   {actualColonies.length > 6 && (
                     <span className="text-[11px] text-muted-foreground self-center px-1">
-                      +{actualColonies.length - 6} lainnya
+                      +{actualColonies.length - 6} {t('lainnya')}
                     </span>
                   )}
                 </div>
-              </div>
-            )}
-          </div>
-        </div>
+              </ProfileSectionBox>
+            )
+          ) : (
+            <>
+              <ProfileSectionBox
+                title={t('Colony Bersama')}
+                right={<span>{mutualHubs.length}</span>}
+              >
+                {mutualHubs.length === 0 ? (
+                  <div className="py-1.5 text-center text-xs text-muted-foreground/65">
+                    {t('Belum ada colony bersama')}
+                  </div>
+                ) : (
+                  <div className="space-y-1">
+                    {mutualHubs.map((hub) => (
+                      <button
+                        key={hub.id}
+                        type="button"
+                        onClick={() => {
+                          onSelectColony?.(hub.id);
+                          onClose();
+                        }}
+                        className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left hover:bg-accent/70 transition-colors cursor-pointer"
+                      >
+                        <ColonyAvatar hub={hub} size="sm" />
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-semibold text-foreground truncate">
+                            {hub.name}
+                          </div>
+                          <div className="text-[10px] text-muted-foreground">
+                            {hub.membersCount || 1} {t('anggota')}
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </ProfileSectionBox>
 
-        {/* 9. Bottom Footer Actions */}
-        <div className="p-2.5 bg-card/90 border-t border-border/60 flex items-center gap-2 shrink-0">
-          {onOpenEditProfile && (
-            <Button
-              size="sm"
-              onClick={() => {
-                onClose();
-                onOpenEditProfile();
-              }}
-              className="flex-1 h-8 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 cursor-pointer shadow-xs"
-            >
-              <Pencil className="w-3.5 h-3.5" />
-              <span>{t('Edit Profil')}</span>
-            </Button>
-          )}
-
-          {onOpenSettings && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                onClose();
-                onOpenSettings('account');
-              }}
-              className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-              title={t('Buka Pengaturan Akun')}
-            >
-              <Settings className="w-3.5 h-3.5" />
-            </Button>
-          )}
-
-          {currentUser?.id && (
-            <Tooltip delayDuration={200}>
-              <TooltipTrigger asChild>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={handleCopyId}
-                  className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-                >
-                  {isCopiedId ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="text-xs">
-                {t('Salin ID Pengguna')}
-              </TooltipContent>
-            </Tooltip>
+              <ProfileSectionBox title={t('Catatan Pribadi')}>
+                <textarea
+                  value={userNote}
+                  onChange={(e) => handleSaveNote(e.target.value)}
+                  placeholder={t('Klik untuk menambahkan catatan pribadi...')}
+                  rows={2}
+                  className="w-full resize-none bg-background/50 border border-border/40 rounded-lg p-2 text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-hidden focus:border-primary transition-colors"
+                />
+                <p className="text-[10px] text-muted-foreground/65">
+                  {t('Hanya Anda yang dapat melihat catatan ini.')}
+                </p>
+              </ProfileSectionBox>
+            </>
           )}
         </div>
-      </div>
+      </ProfileCardSurface>
     </>,
-    document.body
+    document.body,
   );
 }

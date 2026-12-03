@@ -6,6 +6,7 @@ import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { FormDropdown } from '@/components/ui/form-dropdown';
 import { cn } from '@/lib/utils';
+import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { playPreviewSound } from '../../utils/sound-preview';
@@ -99,20 +100,30 @@ export function AccessibilityTab({
         if (a.playGifsFocused !== undefined) setPlayGifsFocused(a.playGifsFocused);
         if (a.playAnimatedEmoji !== undefined) setPlayAnimatedEmoji(a.playAnimatedEmoji);
         if (a.stickerAnimationMode) setStickerAnimationMode(a.stickerAnimationMode);
+        if (a.ttsRate !== undefined) setTtsRate(a.ttsRate);
+        if (a.showImageDescriptions !== undefined) setShowImageDescriptions(a.showImageDescriptions);
+        if (a.useLegacyChatInput !== undefined) setUseLegacyChatInput(a.useLegacyChatInput);
       }
     });
   }, []);
 
+  const sliderPersistTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const persistAccessibility = (partial: Partial<AccessibilitySettings>) => {
     userSettingsApi.updateSettings({
       accessibility: partial as any,
     });
   };
+  const persistAccessibilityDebounced = (partial: Partial<AccessibilitySettings>) => {
+    if (sliderPersistTimerRef.current) clearTimeout(sliderPersistTimerRef.current);
+    sliderPersistTimerRef.current = setTimeout(() => {
+      persistAccessibility(partial);
+    }, 250);
+  };
 
   // Audio & Screen Reader
-  const [ttsRate, setTtsRate] = useState<number>(1.0);
-  const [showImageDescriptions, setShowImageDescriptions] = useState(false);
-  const [useLegacyChatInput, setUseLegacyChatInput] = useState(false);
+  const [ttsRate, setTtsRate] = useState<number>(initial.ttsRate ?? 1.0);
+  const [showImageDescriptions, setShowImageDescriptions] = useState(initial.showImageDescriptions ?? false);
+  const [useLegacyChatInput, setUseLegacyChatInput] = useState(initial.useLegacyChatInput ?? false);
 
   const previewTtsSpeech = () => {
     try {
@@ -134,9 +145,15 @@ export function AccessibilityTab({
   // ==========================================
 
   return (
-    <div className="space-y-8 divide-y divide-border/50 pb-8">
+    <div className="space-y-8 divide-y divide-border/50">
       {/* Top Sticky Interactive Live Chat Message Preview Box */}
-      <div className="sticky top-0 z-20 bg-background pt-2.5 pb-3 -mx-3.5 sm:-mx-4 md:-mx-5 lg:-mx-6 px-3.5 sm:px-4 md:px-5 lg:px-6 border-b border-border/70 shadow-xs">
+      <div
+        className={cn(
+          'sticky top-0 z-20 bg-background pt-0 pb-2.5 border-b border-border/70 shadow-xs',
+          LAYOUT_DIALOG_SPACING.PANE_NEGATIVE_HORIZONTAL,
+          LAYOUT_DIALOG_SPACING.PANE_HORIZONTAL,
+        )}
+      >
         <AccessibilityPreview
           enableHighContrast={enableHighContrast}
           saturationLevel={saturationLevel}
@@ -171,7 +188,11 @@ export function AccessibilityTab({
                     max="24"
                     step="1"
                     value={chatFontSize}
-                    onChange={(e) => setChatFontSize(Number(e.target.value))}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setChatFontSize(val);
+                      persistAccessibilityDebounced({ chatFontSize: val });
+                    }}
                     className="w-full h-2 bg-muted/60 rounded-lg appearance-none cursor-pointer accent-primary"
                   />
                   <div className="flex justify-between text-[10px] text-muted-foreground font-mono mt-1">
@@ -333,7 +354,11 @@ export function AccessibilityTab({
                     max="24"
                     step="4"
                     value={spaceMessageGroups}
-                    onChange={(e) => setSpaceMessageGroups(Number(e.target.value))}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setSpaceMessageGroups(val);
+                      persistAccessibilityDebounced({ spaceMessageGroups: val });
+                    }}
                     className="w-full h-2 bg-muted/60 rounded-lg appearance-none cursor-pointer accent-primary"
                   />
                   <div className="flex justify-between text-[10px] text-muted-foreground font-mono mt-1">
@@ -362,7 +387,11 @@ export function AccessibilityTab({
                     max="200"
                     step="5"
                     value={zoomLevel}
-                    onChange={(e) => setZoomLevel(Number(e.target.value))}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setZoomLevel(val);
+                      persistAccessibilityDebounced({ zoomLevel: val });
+                    }}
                     className="w-full h-2 bg-muted/60 rounded-lg appearance-none cursor-pointer accent-primary"
                   />
                   <div className="flex justify-between text-[10px] text-muted-foreground font-mono mt-1">
@@ -406,7 +435,11 @@ export function AccessibilityTab({
                     max="100"
                     step="10"
                     value={saturationLevel}
-                    onChange={(e) => setSaturationLevel(Number(e.target.value))}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setSaturationLevel(val);
+                      persistAccessibilityDebounced({ saturationLevel: val });
+                    }}
                     className="w-full h-2 bg-muted/60 rounded-lg appearance-none cursor-pointer accent-primary"
                   />
                   <div className="flex justify-between text-[10px] text-muted-foreground font-mono mt-1">
@@ -626,7 +659,11 @@ export function AccessibilityTab({
                     max="2.0"
                     step="0.1"
                     value={ttsRate}
-                    onChange={(e) => setTtsRate(Number(e.target.value))}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setTtsRate(val);
+                      persistAccessibilityDebounced({ ttsRate: val });
+                    }}
                     className="w-full h-2 bg-muted/60 rounded-lg appearance-none cursor-pointer accent-primary"
                   />
                   <div className="flex justify-between text-[10px] text-muted-foreground font-mono mt-1">
@@ -656,7 +693,13 @@ export function AccessibilityTab({
                       {t('Image descriptions are used to describe images for screen readers.')}
                     </div>
                   </div>
-                  <Switch checked={showImageDescriptions} onCheckedChange={setShowImageDescriptions} />
+                  <Switch
+                    checked={showImageDescriptions}
+                    onCheckedChange={(val) => {
+                      setShowImageDescriptions(val);
+                      persistAccessibility({ showImageDescriptions: val });
+                    }}
+                  />
                 </div>
 
                 <div className="flex items-center justify-between py-2 border-b border-border/50">
@@ -666,7 +709,13 @@ export function AccessibilityTab({
                       {t('Disables most chat features but may work better with screen readers.')}
                     </div>
                   </div>
-                  <Switch checked={useLegacyChatInput} onCheckedChange={setUseLegacyChatInput} />
+                  <Switch
+                    checked={useLegacyChatInput}
+                    onCheckedChange={(val) => {
+                      setUseLegacyChatInput(val);
+                      persistAccessibility({ useLegacyChatInput: val });
+                    }}
+                  />
                 </div>
               </div>
             </div>

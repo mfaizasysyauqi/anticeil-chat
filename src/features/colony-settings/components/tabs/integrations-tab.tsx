@@ -9,6 +9,8 @@ import {
   Send,
   Search,
   Pencil,
+  Sliders,
+  Hash,
 } from 'lucide-react';
 import {
   SettingsPageHeader,
@@ -19,13 +21,18 @@ import {
   SettingsBadge,
   SettingsEmptyState,
 } from '@/components/ui/settings-ui';
+import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
+import { getSocket } from '@/providers/socket-provider';
 import { webhooksApi, type ColonyWebhook, type FollowedChannelItem } from '@/features/webhooks/api/webhooks-api';
 import type { Colony, ColonyChannel, ColonyApp } from '@/chat/chat-types';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';
 import {
   CreateWebhookDialog,
   FollowedChannelsDialog,
+  IntegrationsGuideDialog,
+  ManageBotPermissionsDialog,
   TwitchIntegrationModal,
   YoutubeIntegrationModal,
 } from './integrations/integrations-modals';
@@ -37,7 +44,7 @@ interface IntegrationsTabProps {
   onNavigateSection?: (section: string) => void;
   onClose?: () => void;
   onOpenWebhooks?: () => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function IntegrationsTab({
@@ -45,109 +52,156 @@ export function IntegrationsTab({
   channels = [],
   onUpdateColony,
   onNavigateSection,
-  onClose,
-  onOpenWebhooks,
   t,
 }: IntegrationsTabProps) {
-  // Webhooks State
   const [webhooks, setWebhooks] = useState<ColonyWebhook[]>([]);
   const [isLoadingWebhooks, setIsLoadingWebhooks] = useState(false);
   const [isCreateWebhookOpen, setIsCreateWebhookOpen] = useState(false);
   const [editingWebhook, setEditingWebhook] = useState<ColonyWebhook | null>(null);
-  const [isSendingTest, setIsSendingTest] = useState(false);
+  const [isSendingTestId, setIsSendingTestId] = useState<string | null>(null);
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
   const [followedChannels, setFollowedChannels] = useState<FollowedChannelItem[]>([]);
+  const [installedApps, setInstalledApps] = useState<ColonyApp[]>(activeColony.installedApps || []);
+  const [colonyRoles, setColonyRoles] = useState<Array<{ id: string; name: string; color?: string }>>([]);
+
+  // Modals State
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [isFollowedChannelsOpen, setIsFollowedChannelsOpen] = useState(false);
+  const [isTwitchModalOpen, setIsTwitchModalOpen] = useState(false);
+  const [isYoutubeModalOpen, setIsYoutubeModalOpen] = useState(false);
+  const [managingApp, setManagingApp] = useState<ColonyApp | null>(null);
+  const [isSavingBotPerms, setIsSavingBotPerms] = useState(false);
+  const [isRevokingBot, setIsRevokingBot] = useState(false);
 
   useEffect(() => {
-    if (activeColony?.id) {
-      setIsLoadingWebhooks(true);
-      webhooksApi
-        .getColonyWebhooks(activeColony.id)
-        .then(setWebhooks)
-        .finally(() => setIsLoadingWebhooks(false));
-      webhooksApi
-        .getFollowedChannels(activeColony.id)
-        .then(setFollowedChannels)
-        .catch(() => {});
-    }
+    setInstalledApps(activeColony.installedApps || []);
+  }, [activeColony.id, activeColony.installedApps]);
+
+  useEffect(() => {
+    if (!activeColony?.id) return;
+    let mounted = true;
+    setIsLoadingWebhooks(true);
+
+    Promise.all([
+      webhooksApi.getColonyWebhooks(activeColony.id),
+      webhooksApi.getFollowedChannels(activeColony.id),
+      coloniesApi.getColonyApps(activeColony.id),
+      coloniesApi.getRoles(activeColony.id),
+    ])
+      .then(([whList, followList, appsList, rolesList]) => {
+        if (!mounted) return;
+        setWebhooks(whList);
+        setFollowedChannels(followList);
+        if (Array.isArray(appsList)) setInstalledApps(appsList);
+        if (Array.isArray(rolesList)) setColonyRoles(rolesList);
+      })
+      .finally(() => {
+        if (mounted) setIsLoadingWebhooks(false);
+      });
+
+    return () => {
+      mounted = false;
+    };
   }, [activeColony?.id]);
 
-  // Channels Followed Modal State
-  const [isFollowedChannelsOpen, setIsFollowedChannelsOpen] = useState(false);
-
-  // Twitch & YouTube Integration Modals (hydrated from PostgreSQL colony integrations)
-  const [isTwitchModalOpen, setIsTwitchModalOpen] = useState(false);
-  const [isTwitchConnected, setIsTwitchConnected] = useState(
-    Boolean(activeColony.integrations?.twitch?.connected),
-  );
-  const [twitchAccount, setTwitchAccount] = useState(
-    activeColony.integrations?.twitch?.accountName || '',
-  );
-
-  const [isYoutubeModalOpen, setIsYoutubeModalOpen] = useState(false);
-  const [isYoutubeConnected, setIsYoutubeConnected] = useState(
-    Boolean(activeColony.integrations?.youtube?.connected),
-  );
-  const [youtubeChannel, setYoutubeChannel] = useState(
-    activeColony.integrations?.youtube?.channelName || '',
-  );
-
+  // Real-time WebSocket updates
   useEffect(() => {
-    setIsTwitchConnected(Boolean(activeColony.integrations?.twitch?.connected));
-    setTwitchAccount(activeColony.integrations?.twitch?.accountName || '');
-    setIsYoutubeConnected(Boolean(activeColony.integrations?.youtube?.connected));
-    setYoutubeChannel(activeColony.integrations?.youtube?.channelName || '');
-  }, [activeColony.id, activeColony.integrations]);
+    if (!activeColony?.id) return;
+    const socket = getSocket();
 
-  const installedApps: ColonyApp[] = activeColony.installedApps || [];
+    const onWebhookUpdated = (data: { colonyId?: string }) => {
+      if (data?.colonyId === activeColony.id) {
+        void webhooksApi.getColonyWebhooks(activeColony.id).then(setWebhooks);
+      }
+    };
+    const onFollowUpdated = (data: { colonyId?: string }) => {
+      if (data?.colonyId === activeColony.id) {
+        void webhooksApi.getFollowedChannels(activeColony.id).then(setFollowedChannels);
+      }
+    };
+    const onAppInstalled = (data: { hubId?: string; app?: ColonyApp }) => {
+      if (data?.hubId === activeColony.id && data.app) {
+        setInstalledApps((prev) => [data.app!, ...prev.filter((a) => a.id !== data.app!.id)]);
+      }
+    };
+    const onAppUninstalled = (data: { hubId?: string; appId?: string }) => {
+      if (data?.hubId === activeColony.id && data.appId) {
+        setInstalledApps((prev) => prev.filter((a) => a.id !== data.appId));
+      }
+    };
+    const onAppUpdated = (data: {
+      hubId?: string;
+      appId?: string;
+      permissions?: string[];
+      allowedChannels?: string[];
+      enabled?: boolean;
+    }) => {
+      if (data?.hubId === activeColony.id && data.appId) {
+        setInstalledApps((prev) =>
+          prev.map((a) =>
+            a.id === data.appId
+              ? {
+                  ...a,
+                  permissions: data.permissions ?? a.permissions,
+                  allowedChannels: data.allowedChannels ?? a.allowedChannels,
+                  enabled: data.enabled ?? a.enabled,
+                }
+              : a,
+          ),
+        );
+      }
+    };
+
+    socket.on('COLONY_WEBHOOK_UPDATED', onWebhookUpdated);
+    socket.on('COLONY_FOLLOWED_CHANNEL_UPDATED', onFollowUpdated);
+    socket.on('COLONY_APP_INSTALLED', onAppInstalled);
+    socket.on('COLONY_APP_UNINSTALLED', onAppUninstalled);
+    socket.on('COLONY_APP_UPDATED', onAppUpdated);
+
+    return () => {
+      socket.off('COLONY_WEBHOOK_UPDATED', onWebhookUpdated);
+      socket.off('COLONY_FOLLOWED_CHANNEL_UPDATED', onFollowUpdated);
+      socket.off('COLONY_APP_INSTALLED', onAppInstalled);
+      socket.off('COLONY_APP_UNINSTALLED', onAppUninstalled);
+      socket.off('COLONY_APP_UPDATED', onAppUpdated);
+    };
+  }, [activeColony?.id]);
 
   const handleCreateWebhook = async (name: string, channelId: string, avatarUrl?: string) => {
-    try {
-      const created = await webhooksApi.createColonyWebhook(activeColony.id, {
-        name,
-        channelId,
-        avatarUrl,
-      });
-      if (created) {
-        setWebhooks((prev) => [created, ...prev]);
-        toast.success(t(`Webhook "${created.name}" berhasil dibuat! 🪝`));
-      } else {
-        toast.error(t('Gagal membuat webhook'));
-      }
-    } catch {
+    const created = await webhooksApi.createColonyWebhook(activeColony.id, {
+      name,
+      channelId,
+      avatarUrl,
+    });
+    if (created) {
+      setWebhooks((prev) => [created, ...prev.filter((w) => w.id !== created.id)]);
+      toast.success(t('Webhook "{{name}}" berhasil dibuat! 🪝', { name: created.name }));
+    } else {
       toast.error(t('Gagal membuat webhook'));
     }
   };
 
   const handleUpdateWebhook = async (
     webhookId: string,
-    updates: { name: string; channelId: string; avatarUrl?: string },
+    updates: { name?: string; channelId?: string; avatarUrl?: string; enabled?: boolean },
   ) => {
-    try {
-      const updated = await webhooksApi.updateColonyWebhook(activeColony.id, webhookId, updates);
-      if (updated) {
-        setWebhooks((prev) =>
-          prev.map((w) => (w.id === webhookId ? { ...w, ...updates, ...updated } : w)),
-        );
-        toast.success(t(`Webhook "${updates.name}" berhasil diperbarui!`));
-      } else {
-        toast.error(t('Gagal memperbarui webhook'));
-      }
-    } catch {
+    const updated = await webhooksApi.updateColonyWebhook(activeColony.id, webhookId, updates);
+    if (updated) {
+      setWebhooks((prev) =>
+        prev.map((w) => (w.id === webhookId ? { ...w, ...updates, ...updated } : w)),
+      );
+      toast.success(t('Pengaturan webhook berhasil diperbarui!'));
+    } else {
       toast.error(t('Gagal memperbarui webhook'));
     }
   };
 
   const handleDeleteWebhook = async (id: string) => {
-    try {
-      const ok = await webhooksApi.deleteColonyWebhook(activeColony.id, id);
-      if (ok) {
-        setWebhooks((prev) => prev.filter((w) => w.id !== id));
-        toast.info(t('Webhook telah dihapus.'));
-      } else {
-        toast.error(t('Gagal menghapus webhook'));
-      }
-    } catch {
+    const ok = await webhooksApi.deleteColonyWebhook(activeColony.id, id);
+    if (ok) {
+      setWebhooks((prev) => prev.filter((w) => w.id !== id));
+      toast.info(t('Webhook telah dihapus.'));
+    } else {
       toast.error(t('Gagal menghapus webhook'));
     }
   };
@@ -161,54 +215,97 @@ export function IntegrationsTab({
   };
 
   const handleSendTestWebhook = async (wh: ColonyWebhook) => {
-    setIsSendingTest(true);
+    setIsSendingTestId(wh.id);
     try {
-      const ok = await webhooksApi.sendTestWebhook(wh.url, {
-        content: `Halo dari webhook **${wh.name}**! Integrasi server #${activeColony.name} berfungsi sempurna. 🚀`,
+      const res = await webhooksApi.sendWebhookPayload(wh.url, {
+        content: `Uji payload dari webhook **${wh.name}** untuk Colony **${activeColony.name}** berhasil diproses.`,
         username: wh.name,
         avatar_url: wh.avatarUrl || undefined,
+        embeds: [
+          {
+            title: 'Webhook Ping Terverifikasi',
+            description: `Target saluran: #${wh.channelName || channels.find((c) => c.id === wh.channelId)?.name || 'general'}`,
+          },
+        ],
       });
-      if (ok) {
-        toast.success(t('Pesan tes webhook berhasil dikirim ke channel! 🎉'));
+      if (res.ok) {
+        toast.success(t('Pesan tes webhook berhasil dikirim ke saluran! 🎉'));
+        const refreshed = await webhooksApi.getColonyWebhooks(activeColony.id);
+        setWebhooks(refreshed);
       } else {
-        toast.error(t('Gagal mengirim tes webhook'));
+        toast.error(res.error || t('Gagal mengirim tes webhook'));
       }
-    } catch {
-      toast.error(t('Gagal mengirim tes webhook'));
     } finally {
-      setIsSendingTest(false);
+      setIsSendingTestId(null);
+    }
+  };
+
+  const handleSaveBotPermissions = async (
+    appId: string,
+    updates: { permissions: string[]; allowedChannels: string[]; enabled: boolean },
+  ) => {
+    setIsSavingBotPerms(true);
+    try {
+      await coloniesApi.updateColonyAppPermissions(activeColony.id, appId, updates);
+      const next = installedApps.map((a) => (a.id === appId ? { ...a, ...updates } : a));
+      setInstalledApps(next);
+      if (onUpdateColony) {
+        await onUpdateColony(activeColony.id, { installedApps: next });
+      }
+      toast.success(t('Izin dan ruang lingkup saluran bot diperbarui! 🛡️'));
+      setManagingApp(null);
+    } catch {
+      toast.error(t('Gagal memperbarui izin bot'));
+    } finally {
+      setIsSavingBotPerms(false);
     }
   };
 
   const handleRemoveApp = async (appId: string, appName: string) => {
-    if (!onUpdateColony) return;
+    setIsRevokingBot(true);
     try {
       const updated = installedApps.filter((a) => a.id !== appId);
       await coloniesApi.uninstallColonyApp(activeColony.id, appId);
-      await onUpdateColony(activeColony.id, { installedApps: updated });
-      toast.success(t(`${appName} telah dihapus dari server.`));
+      setInstalledApps(updated);
+      if (onUpdateColony) {
+        await onUpdateColony(activeColony.id, { installedApps: updated });
+      }
+      setManagingApp(null);
+      toast.success(t('{{appName}} telah dihapus dari colony.', { appName }));
     } catch {
       toast.error(t('Gagal menghapus aplikasi'));
+    } finally {
+      setIsRevokingBot(false);
     }
   };
 
+  const twitchCfg = activeColony.integrations?.twitch;
+  const youtubeCfg = activeColony.integrations?.youtube;
+  const isTwitchConnected = Boolean(twitchCfg?.connected);
+  const isYoutubeConnected = Boolean(youtubeCfg?.connected);
+
+  const handleCreatorUpdated = async (nextIntegrations: Colony['integrations']) => {
+    if (onUpdateColony) {
+      await onUpdateColony(activeColony.id, { integrations: nextIntegrations });
+    }
+    const updatedRoles = await coloniesApi.getRoles(activeColony.id);
+    if (Array.isArray(updatedRoles)) setColonyRoles(updatedRoles);
+  };
+
   return (
-    <div className="space-y-8 w-full pb-16">
+    <div className="space-y-8 w-full">
       <SettingsPageHeader
         title={t('Integrations')}
         description={
           <>
             {t('Customize your colony with integrations. Manage webhooks, followed channels, and apps, as well as Twitch and YouTube settings for creators.')}{' '}
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                toast.info(t('Dokumentasi integrasi Anticeil'));
-              }}
-              className="text-primary hover:underline font-semibold"
+            <button
+              type="button"
+              onClick={() => setIsGuideOpen(true)}
+              className="text-primary hover:underline font-semibold cursor-pointer inline"
             >
               {t('Learn more about managing integrations.')}
-            </a>
+            </button>
           </>
         }
       />
@@ -222,11 +319,9 @@ export function IntegrationsTab({
               <Webhook className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-foreground">
-                {t('Webhooks')}
-              </h3>
+              <h3 className="text-sm font-bold text-foreground">{t('Webhooks')}</h3>
               <p className="text-xs text-muted-foreground">
-                {webhooks.length} {t('webhooks')}
+                {isLoadingWebhooks ? t('Memuat...') : t('{{count}} webhooks', { count: webhooks.length })}
               </p>
             </div>
           </div>
@@ -247,76 +342,88 @@ export function IntegrationsTab({
         {/* Webhooks Expanded List */}
         {webhooks.length > 0 && (
           <div className="pl-4 space-y-2 border-l border-border ml-4">
-            {webhooks.map((wh) => (
-              <SettingsCard
-                key={wh.id}
-                padding="sm"
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  {wh.avatarUrl ? (
-                    <img src={wh.avatarUrl} alt={wh.name} className="size-8 rounded-lg object-cover border border-border" />
-                  ) : (
-                    <div className="size-8 rounded-lg border border-primary/50 bg-transparent flex items-center justify-center text-primary text-xs font-bold">
-                      🪝
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <span className="text-xs font-bold text-foreground block truncate">
-                      {wh.name}
-                    </span>
-                    <span className="text-[11px] text-muted-foreground truncate block font-mono">
-                      #{wh.channelName || channels.find((c) => c.id === wh.channelId)?.name || 'general'}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <SettingsButton
-                    size="xs"
-                    variant="outline"
-                    onClick={() => handleSendTestWebhook(wh)}
-                    disabled={isSendingTest}
-                  >
-                    <Send className="w-3 h-3" />
-                    <span>{t('Test')}</span>
-                  </SettingsButton>
-                  <SettingsButton
-                    size="xs"
-                    variant={copiedUrl === wh.url ? 'success' : 'outline'}
-                    onClick={() => handleCopyWebhookUrl(wh.url)}
-                  >
-                    {copiedUrl === wh.url ? (
-                      <Check className="w-3 h-3" />
+            {webhooks.map((wh) => {
+              const isEnabled = wh.enabled !== false;
+              return (
+                <SettingsCard
+                  key={wh.id}
+                  padding="sm"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    {wh.avatarUrl ? (
+                      <img src={wh.avatarUrl} alt={wh.name} className="size-8 rounded-lg object-cover border border-border" />
                     ) : (
-                      <Copy className="w-3 h-3" />
+                      <div className="size-8 rounded-lg border border-primary/50 bg-transparent flex items-center justify-center text-primary text-xs font-bold">
+                        🪝
+                      </div>
                     )}
-                    <span>{t('Copy URL')}</span>
-                  </SettingsButton>
-                  <SettingsButton
-                    size="xs"
-                    variant="outline"
-                    onClick={() => {
-                      setEditingWebhook(wh);
-                      setIsCreateWebhookOpen(true);
-                    }}
-                    title={t('Edit Webhook')}
-                  >
-                    <Pencil className="w-3 h-3" />
-                    <span>{t('Edit')}</span>
-                  </SettingsButton>
-                  <SettingsButton
-                    size="icon-sm"
-                    variant="ghost"
-                    onClick={() => handleDeleteWebhook(wh.id)}
-                    className="hover:text-destructive hover:border-destructive/40"
-                    title={t('Hapus Webhook')}
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </SettingsButton>
-                </div>
-              </SettingsCard>
-            ))}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-bold text-foreground truncate">{wh.name}</span>
+                        <SettingsBadge tone={isEnabled ? 'success' : 'default'}>
+                          {isEnabled ? t('Aktif') : t('Dijeda')}
+                        </SettingsBadge>
+                        {typeof wh.deliveryCount === 'number' && wh.deliveryCount > 0 && (
+                          <SettingsBadge tone="default">
+                            {wh.deliveryCount}x
+                          </SettingsBadge>
+                        )}
+                      </div>
+                      <span className="text-[11px] text-muted-foreground truncate block font-mono">
+                        #{wh.channelName || channels.find((c) => c.id === wh.channelId)?.name || 'general'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+                    <Switch
+                      checked={isEnabled}
+                      onCheckedChange={(checked) => void handleUpdateWebhook(wh.id, { enabled: checked })}
+                      title={isEnabled ? t('Nonaktifkan webhook') : t('Aktifkan webhook')}
+                    />
+                    <SettingsButton
+                      size="xs"
+                      variant="outline"
+                      onClick={() => handleSendTestWebhook(wh)}
+                      disabled={isSendingTestId === wh.id}
+                    >
+                      <Send className="w-3 h-3" />
+                      <span>{isSendingTestId === wh.id ? '...' : t('Test')}</span>
+                    </SettingsButton>
+                    <SettingsButton
+                      size="xs"
+                      variant={copiedUrl === wh.url ? 'success' : 'outline'}
+                      onClick={() => handleCopyWebhookUrl(wh.url)}
+                    >
+                      {copiedUrl === wh.url ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                      <span>{t('Copy URL')}</span>
+                    </SettingsButton>
+                    <SettingsButton
+                      size="xs"
+                      variant="outline"
+                      onClick={() => {
+                        setEditingWebhook(wh);
+                        setIsCreateWebhookOpen(true);
+                      }}
+                      title={t('Edit Webhook')}
+                    >
+                      <Pencil className="w-3 h-3" />
+                      <span>{t('Edit')}</span>
+                    </SettingsButton>
+                    <SettingsButton
+                      size="icon-sm"
+                      variant="ghost"
+                      onClick={() => handleDeleteWebhook(wh.id)}
+                      className="hover:text-destructive hover:border-destructive/40"
+                      title={t('Hapus Webhook')}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </SettingsButton>
+                  </div>
+                </SettingsCard>
+              );
+            })}
           </div>
         )}
 
@@ -327,11 +434,12 @@ export function IntegrationsTab({
               <Radio className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-foreground">
-                {t('Channels Followed')}
-              </h3>
+              <h3 className="text-sm font-bold text-foreground">{t('Channels Followed')}</h3>
               <p className="text-xs text-muted-foreground">
-                {followedChannels.length} {t('channels')}
+                {t('{{count}} saluran', { count: followedChannels.length })} •{' '}
+                {t('{{count}} aktif meneruskan', {
+                  count: followedChannels.filter((f) => f.enabled !== false).length,
+                })}
               </p>
             </div>
           </div>
@@ -355,12 +463,17 @@ export function IntegrationsTab({
               </svg>
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-foreground">
-                {t('Twitch')}
-              </h3>
+              <h3 className="text-sm font-bold text-foreground">{t('Twitch')}</h3>
               <p className="text-xs text-muted-foreground">
                 {isTwitchConnected
-                  ? t(`Terhubung ke ${twitchAccount} • Emotes dan subs aktif disinkronkan`)
+                  ? `${t('Terhubung ke {{target}} • {{role}}', {
+                      target: twitchCfg?.displayTitle || twitchCfg?.accountName || '',
+                      role: twitchCfg?.roleName || t('Sinkronisasi role aktif'),
+                    })}${
+                      twitchCfg?.syncedEmotesCount
+                        ? ` • ${t('{{count}} emote', { count: twitchCfg.syncedEmotesCount })}`
+                        : ''
+                    }`
                   : t('Sync your subscribers to roles and unlock your Twitch emotes')}
               </p>
             </div>
@@ -385,12 +498,13 @@ export function IntegrationsTab({
               </svg>
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-foreground">
-                {t('YouTube')}
-              </h3>
+              <h3 className="text-sm font-bold text-foreground">{t('YouTube')}</h3>
               <p className="text-xs text-muted-foreground">
                 {isYoutubeConnected
-                  ? t(`Terhubung ke ${youtubeChannel} • Sinkronisasi membership aktif`)
+                  ? t('Terhubung ke {{target}} • {{role}}', {
+                      target: youtubeCfg?.displayTitle || youtubeCfg?.channelName || '',
+                      role: youtubeCfg?.roleName || t('Sinkronisasi membership aktif'),
+                    })
                   : t('Sync your channel members to roles and create an exclusive experience')}
               </p>
             </div>
@@ -410,10 +524,8 @@ export function IntegrationsTab({
       {/* SECTION 2: Bots and Apps */}
       <div className="space-y-4 pt-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-foreground">
-            {t('Bots and Apps')}
-          </h3>
-          {installedApps.length > 0 && onNavigateSection && (
+          <h3 className="text-sm font-bold text-foreground">{t('Bots and Apps')}</h3>
+          {onNavigateSection && (
             <SettingsButton
               size="xs"
               variant="ghost"
@@ -436,13 +548,7 @@ export function IntegrationsTab({
                 {t('Visit the')}{' '}
                 <button
                   type="button"
-                  onClick={() => {
-                    if (onNavigateSection) {
-                      onNavigateSection('app-directory');
-                    } else {
-                      toast.info(t('Buka tab App Directory di panel samping.'));
-                    }
-                  }}
+                  onClick={() => onNavigateSection?.('app-directory')}
                   className="text-primary hover:underline font-semibold cursor-pointer"
                 >
                   {t('App Directory')}
@@ -453,50 +559,76 @@ export function IntegrationsTab({
           />
         ) : (
           <SettingsListCard>
-            {installedApps.map((app) => (
-              <SettingsListRow
-                key={app.id}
-                interactive
-                className="flex-col sm:flex-row sm:items-center items-start"
-              >
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-10 h-10 rounded-xl border border-border bg-transparent flex items-center justify-center text-lg shrink-0">
-                    {app.icon || '🤖'}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-bold text-foreground truncate">
-                        {app.name}
-                      </span>
-                      {app.verified && (
-                        <span className="text-primary text-xs font-bold" title="Verified Bot">
-                          ✓
-                        </span>
-                      )}
-                      <SettingsBadge className="rounded-sm py-0">
-                        {app.category}
-                      </SettingsBadge>
-                    </div>
-                    <p className="text-[11px] text-muted-foreground truncate max-w-md mt-0.5">
-                      {app.description}
-                    </p>
-                  </div>
-                </div>
-
-                <SettingsButton
-                  size="xs"
-                  variant="destructive"
-                  onClick={() => handleRemoveApp(app.id, app.name)}
-                  className="shrink-0"
+            {installedApps.map((app) => {
+              const isEnabled = app.enabled !== false;
+              const scopeCount = app.allowedChannels?.length || 0;
+              return (
+                <SettingsListRow
+                  key={app.id}
+                  interactive
+                  className="flex-col sm:flex-row sm:items-center items-start gap-3"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>{t('Remove')}</span>
-                </SettingsButton>
-              </SettingsListRow>
-            ))}
+                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                    <div className="w-10 h-10 rounded-xl border border-border bg-transparent flex items-center justify-center text-lg shrink-0">
+                      {app.icon || '🤖'}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-xs font-bold text-foreground truncate">{app.name}</span>
+                        {app.verified && (
+                          <span className="text-primary text-xs font-bold" title={t('Bot Terverifikasi')}>
+                            ✓
+                          </span>
+                        )}
+                        <SettingsBadge className="rounded-sm py-0">{app.category}</SettingsBadge>
+                        <SettingsBadge tone={isEnabled ? 'success' : 'default'}>
+                          <span className={cn('w-1.5 h-1.5 rounded-full', isEnabled ? 'bg-success' : 'bg-muted-foreground')} />
+                          {isEnabled ? t('Active') : t('Disabled')}
+                        </SettingsBadge>
+                        <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                          <Hash className="w-3 h-3" />
+                          {scopeCount === 0
+                            ? t('All Channels')
+                            : t('{{count}} saluran', { count: scopeCount })}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground truncate max-w-md mt-0.5">
+                        {app.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <SettingsButton
+                      size="xs"
+                      variant="outline"
+                      onClick={() => setManagingApp(app)}
+                    >
+                      <Sliders className="w-3.5 h-3.5" />
+                      <span>{t('Manage')}</span>
+                    </SettingsButton>
+                    <SettingsButton
+                      size="xs"
+                      variant="destructive"
+                      onClick={() => handleRemoveApp(app.id, app.name)}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>{t('Remove')}</span>
+                    </SettingsButton>
+                  </div>
+                </SettingsListRow>
+              );
+            })}
           </SettingsListCard>
         )}
       </div>
+
+      <IntegrationsGuideDialog
+        isOpen={isGuideOpen}
+        onOpenChange={setIsGuideOpen}
+        sampleWebhookUrl={webhooks[0]?.url}
+        t={t}
+      />
 
       <CreateWebhookDialog
         isOpen={isCreateWebhookOpen}
@@ -504,10 +636,15 @@ export function IntegrationsTab({
           setIsCreateWebhookOpen(open);
           if (!open) setEditingWebhook(null);
         }}
+        colonyId={activeColony.id}
         channels={channels}
         onCreateWebhook={handleCreateWebhook}
         initialWebhook={editingWebhook}
         onUpdateWebhook={handleUpdateWebhook}
+        onWebhookRegenerated={(updatedWh) => {
+          setWebhooks((prev) => prev.map((w) => (w.id === updatedWh.id ? updatedWh : w)));
+          setEditingWebhook(updatedWh);
+        }}
         t={t}
       />
 
@@ -523,64 +660,33 @@ export function IntegrationsTab({
       <TwitchIntegrationModal
         isOpen={isTwitchModalOpen}
         onOpenChange={setIsTwitchModalOpen}
-        isConnected={isTwitchConnected}
-        initialAccount={twitchAccount}
-        onConnect={async (acc) => {
-          const nextIntegrations = {
-            ...(activeColony.integrations || {}),
-            twitch: { connected: true, accountName: acc, connectedAt: new Date().toISOString() },
-          };
-          setTwitchAccount(acc);
-          setIsTwitchConnected(true);
-          if (onUpdateColony) {
-            await onUpdateColony(activeColony.id, { integrations: nextIntegrations });
-          }
-          toast.success(t(`Akun Twitch @${acc} berhasil terhubung! 🎮`));
-        }}
-        onDisconnect={async () => {
-          const nextIntegrations = {
-            ...(activeColony.integrations || {}),
-            twitch: { connected: false, accountName: '' },
-          };
-          setTwitchAccount('');
-          setIsTwitchConnected(false);
-          if (onUpdateColony) {
-            await onUpdateColony(activeColony.id, { integrations: nextIntegrations });
-          }
-          toast.info(t('Integrasi Twitch diputuskan.'));
-        }}
+        colonyId={activeColony.id}
+        channels={channels}
+        roles={colonyRoles}
+        initialConfig={twitchCfg}
+        onUpdated={handleCreatorUpdated}
         t={t}
       />
 
       <YoutubeIntegrationModal
         isOpen={isYoutubeModalOpen}
         onOpenChange={setIsYoutubeModalOpen}
-        isConnected={isYoutubeConnected}
-        initialChannel={youtubeChannel}
-        onConnect={async (ch) => {
-          const nextIntegrations = {
-            ...(activeColony.integrations || {}),
-            youtube: { connected: true, channelName: ch, connectedAt: new Date().toISOString() },
-          };
-          setYoutubeChannel(ch);
-          setIsYoutubeConnected(true);
-          if (onUpdateColony) {
-            await onUpdateColony(activeColony.id, { integrations: nextIntegrations });
-          }
-          toast.success(t(`Channel YouTube ${ch} berhasil terhubung! 📺`));
-        }}
-        onDisconnect={async () => {
-          const nextIntegrations = {
-            ...(activeColony.integrations || {}),
-            youtube: { connected: false, channelName: '' },
-          };
-          setYoutubeChannel('');
-          setIsYoutubeConnected(false);
-          if (onUpdateColony) {
-            await onUpdateColony(activeColony.id, { integrations: nextIntegrations });
-          }
-          toast.info(t('Integrasi YouTube diputuskan.'));
-        }}
+        colonyId={activeColony.id}
+        channels={channels}
+        roles={colonyRoles}
+        initialConfig={youtubeCfg}
+        onUpdated={handleCreatorUpdated}
+        t={t}
+      />
+
+      <ManageBotPermissionsDialog
+        managingApp={managingApp}
+        channels={channels}
+        isSaving={isSavingBotPerms}
+        isRevoking={isRevokingBot}
+        onClose={() => setManagingApp(null)}
+        onSave={handleSaveBotPermissions}
+        onUninstall={handleRemoveApp}
         t={t}
       />
     </div>

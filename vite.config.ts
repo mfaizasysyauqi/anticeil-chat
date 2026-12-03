@@ -20,6 +20,13 @@ export default defineConfig(({ mode }) => {
   const midtransIsProd =
     env.AP_MIDTRANS_IS_PRODUCTION === 'true' ||
     env.VITE_MIDTRANS_IS_PRODUCTION === 'true'
+  const siteOrigin = (
+    env.VITE_PUBLIC_ORIGIN ||
+    process.env.VITE_PUBLIC_ORIGIN ||
+    (env.VITE_ENABLE_DEV_LOGIN === 'true' || process.env.VITE_ENABLE_DEV_LOGIN === 'true'
+      ? 'https://dev-app.anticeil.com'
+      : 'https://app.anticeil.com')
+  ).replace(/\/+$/, '')
 
   return {
     envPrefix: ['VITE_', 'AP_'],
@@ -31,7 +38,17 @@ export default defineConfig(({ mode }) => {
       'process.env.VITE_MIDTRANS_CLIENT_KEY': JSON.stringify(midtransClientKey),
       'process.env.VITE_MIDTRANS_IS_PRODUCTION': JSON.stringify(midtransIsProd ? 'true' : 'false'),
     },
-    plugins: [react(), tailwindcss()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      {
+        name: 'anticeil-og-origin',
+        transformIndexHtml: (html: string) =>
+          siteOrigin === 'https://app.anticeil.com'
+            ? html
+            : html.replaceAll('https://app.anticeil.com', siteOrigin),
+      },
+    ],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, './src'),

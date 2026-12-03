@@ -27,6 +27,7 @@ import { QuestsEmptyState } from './quests-empty-state';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { TopBarTabButton } from '@/components/ui/top-bar-tab-button';
 import { QuestsHeader } from './quests-header';
+import { emitBadgesUpdated } from '@/features/badges';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -74,7 +75,9 @@ export function QuestsView({
   requireAuth,
 }: QuestsViewProps) {
   const { t } = useTranslation();
-  const isAdmin = currentUser?.email?.toLowerCase() === 'anticeil.official@gmail.com';
+  const isAdmin =
+    ['admin', 'superadmin'].includes(String(currentUser?.platformRole || '').toLowerCase()) ||
+    currentUser?.email?.toLowerCase() === 'anticeil.official@gmail.com';
   const [activeTab, setActiveTab] = useState<'all' | 'accepted' | 'claimed'>('all');
   const [quests, setQuests] = useState<QuestItem[]>([]);
   const [claimedQuests, setClaimedQuests] = useState<QuestItem[]>([]);
@@ -414,6 +417,7 @@ export function QuestsView({
     try {
       const res = await questsApi.claimQuest(quest.id);
       if (res.success) {
+        emitBadgesUpdated();
         toast.success(res.message || t(`Berhasil mengklaim +${quest.rewardDew} Dew! 💧🎉`));
         if (res.newBalance) {
           setBalance(res.newBalance);
@@ -628,14 +632,16 @@ export function QuestsView({
                 >
                   <span>{quest.actionLabel || t('Jalankan')}</span>
                 </Button>
-                <Button
-                  size="sm"
-                  onClick={() => handleProgressQuest(quest)}
-                  className="h-8 px-3 text-xs font-semibold cursor-pointer"
-                  title={t('Tambahkan Progress')}
-                >
-                  +1
-                </Button>
+                {isAdmin && (
+                  <Button
+                    size="sm"
+                    onClick={() => handleProgressQuest(quest)}
+                    className="h-8 px-3 text-xs font-semibold cursor-pointer"
+                    title={t('Simulasi Progress (Admin)')}
+                  >
+                    +1
+                  </Button>
+                )}
               </div>
             ) : quest.status === 'claimed' ? (
               <div className="w-full h-8 rounded-md bg-muted/50 border border-border/60 text-muted-foreground font-semibold flex items-center justify-center gap-1.5 text-xs">

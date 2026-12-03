@@ -9,7 +9,7 @@ const STORAGE_KEY_AI_BASE_URL = 'anticeil_ai_base_url_v1';
 const STORAGE_KEY_AI_VERIFIED_MODELS = 'anticeil_ai_verified_models_v1';
 const STORAGE_KEY_AI_PROVIDER_KEYS = 'anticeil_ai_provider_keys_v1';
 
-export const DEFAULT_GROQ_API_KEY = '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';
+export const DEFAULT_GROQ_API_KEY = '';
 export const DEFAULT_AI_MODEL = 'openai/gpt-oss-120b';
 
 export interface AiProviderMeta {

@@ -1,10 +1,16 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Users, Globe, UserPlus, Compass, LayoutGrid, Sparkles, PanelLeftOpen, Folder, FolderOpen, Pencil, Pin } from 'lucide-react';
+import { Plus, Users, Globe, UserPlus, Compass, LayoutGrid, Sparkles, PanelLeftOpen, Folder, FolderOpen, Pencil, Pin, Bell, BellOff } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { CountBadge } from '@/components/ui/badge';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { notificationsApi, loadColonyNotifCache } from '@/features/notifications/api/notifications-api';
+import type { ColonyNotificationSetting } from '@/features/notifications/types';
+import { getCachedNotificationSettings } from '@/lib/native-notifications';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { AnticeilAppIcon } from '@/features/user-settings/utils/app-icon-definitions';
 import { cn } from '@/lib/utils';
@@ -158,11 +164,11 @@ export function MiniRail({
   const [currentAppIcon, setCurrentAppIcon] = useState<string>(() => {
     try {
       const direct = localStorage.getItem('anticeil_app_icon');
-      if (direct && direct !== 'blurple') return direct;
+      if (direct) return direct;
       const raw = localStorage.getItem('anticeil_user_settings');
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed.appearance?.selectedAppIcon && parsed.appearance.selectedAppIcon !== 'blurple') {
+        if (parsed.appearance?.selectedAppIcon) {
           return parsed.appearance.selectedAppIcon;
         }
       }
@@ -358,12 +364,42 @@ export function MiniRail({
   }, 0);
   const anticeilBase = Number(unreadCounts?.['anticeil']) || 0;
 
+  const [showUnreadBadges, setShowUnreadBadges] = useState<boolean>(
+    () => getCachedNotificationSettings().enableUnreadBadges !== false,
+  );
+  const [notifDialogColony, setNotifDialogColony] = useState<Colony | null>(null);
+  const [colonyNotifForm, setColonyNotifForm] = useState<ColonyNotificationSetting | null>(null);
+  const [savingColonyNotif, setSavingColonyNotif] = useState(false);
+
+  useEffect(() => {
+    const syncBadgePref = () => {
+      setShowUnreadBadges(getCachedNotificationSettings().enableUnreadBadges !== false);
+    };
+    window.addEventListener('anticeil_user_settings_updated', syncBadgePref);
+    window.addEventListener('anticeil_colony_notifications_updated', syncBadgePref);
+    return () => {
+      window.removeEventListener('anticeil_user_settings_updated', syncBadgePref);
+      window.removeEventListener('anticeil_colony_notifications_updated', syncBadgePref);
+    };
+  }, []);
+
+  const openColonyNotifModal = async (colony: Colony) => {
+    setNotifDialogColony(colony);
+    setColonyNotifForm(
+      loadColonyNotifCache(colony.id, colony.engagementSettings?.defaultNotifications),
+    );
+    const latest = await notificationsApi.getColonyNotifications(colony.id);
+    setColonyNotifForm(latest);
+  };
+
   // Logo Anticeil: total notifications + unread DMs + pending requests (Discord style)
-  const mainUnread = formatUnreadBadge(anticeilBase + dmUnreadTotal + pendingTotal);
+  const mainUnread = showUnreadBadges
+    ? formatUnreadBadge(anticeilBase + dmUnreadTotal + pendingTotal)
+    : null;
 
   // Switcher badges: total colony chats vs total DM chats + pending requests
-  const serverModeBadge = sumServerUnread(unreadCounts, otherServers);
-  const friendModeBadge = formatUnreadBadge(dmUnreadTotal + pendingTotal);
+  const serverModeBadge = showUnreadBadges ? sumServerUnread(unreadCounts, otherServers) : null;
+  const friendModeBadge = showUnreadBadges ? formatUnreadBadge(dmUnreadTotal + pendingTotal) : null;
 
   const isAiCurrentlyActive =
     Boolean(isAiActive) ||
@@ -696,9 +732,9 @@ export function MiniRail({
       activeChannelId === `dm-${f.id}` ||
       activeChannelId === f.id ||
       (Boolean(activeChannelId?.startsWith('dm-')) && Boolean(activeChannelId?.includes(f.id)));
-    const friendUnread = formatUnreadBadge(
-      unreadCounts?.[f.id] ?? unreadCounts?.[`dm-${f.id}`] ?? f.unreadCount,
-    );
+    const friendUnread = showUnreadBadges
+      ? formatUnreadBadge(unreadCounts?.[f.id] ?? unreadCounts?.[`dm-${f.id}`] ?? f.unreadCount)
+      : null;
     const hasProfileImage = Boolean(f.imageUrl || f.avatar);
     const isBeingDragged = draggedItemId === f.id;
     const isTargetOfDrag = dragOverTargetId === f.id;
@@ -835,7 +871,14 @@ export function MiniRail({
 
   const renderRailServerItem = (srv: Colony, parentFolderId?: string) => {
     const isActive = currentActiveId === srv.id;
-    const serverUnread = formatUnreadBadge(unreadCounts?.[srv.id] ?? srv.unreadCount);
+    const serverUnread = showUnreadBadges
+      ? formatUnreadBadge(unreadCounts?.[srv.id] ?? srv.unreadCount)
+      : null;
+    const colPref = loadColonyNotifCache(srv.id);
+    const isColonyMuted = Boolean(
+      colPref.isMuted &&
+        (!colPref.mutedUntil || Number.isNaN(Date.parse(colPref.mutedUntil)) || Date.parse(colPref.mutedUntil) > Date.now()),
+    );
     const hasCustomIcon = Boolean(srv.iconUrl);
     const isBeingDragged = draggedItemId === srv.id;
     const isTargetOfDrag = dragOverTargetId === srv.id;
@@ -890,6 +933,11 @@ export function MiniRail({
           <TooltipTrigger asChild>
             <button
               onClick={() => handleSelect(srv.id)}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                void openColonyNotifModal(srv);
+              }}
               className={cn(
                 'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-[14px]',
                 isTargetOfDrag
@@ -903,12 +951,24 @@ export function MiniRail({
             >
               {renderIcon(srv, isActive)}
 
+              {isColonyMuted && (
+                <span className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full bg-sidebar border border-border/80 flex items-center justify-center z-20 shadow-xs">
+                  <BellOff className="size-2 text-muted-foreground" />
+                </span>
+              )}
+
               {/* Discord-style bottom-right unread badge pill for server */}
               <CountBadge count={serverUnread} placement="corner" className="animate-in zoom-in-75" />
             </button>
           </TooltipTrigger>
           <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
-            {srv.name}
+            <div>
+              <div>{srv.name}</div>
+              <div className="text-[10px] text-muted-foreground">
+                {isColonyMuted ? t('Dibisukan · ') : ''}
+                {t('Klik kanan: Pengaturan Notifikasi')}
+              </div>
+            </div>
           </TooltipContent>
         </Tooltip>
       </div>
@@ -1279,6 +1339,148 @@ export function MiniRail({
           );
         })}
       </div>
+
+      {/* Per-Colony Notification Settings Dialog (Right-click on Colony icon) */}
+      <Dialog
+        open={Boolean(notifDialogColony)}
+        onOpenChange={(open) => {
+          if (!open) setNotifDialogColony(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md bg-card border-border text-foreground rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-base font-bold">
+              <Bell className="w-4 h-4 text-primary" />
+              <span>{t('Pengaturan Notifikasi Colony')}</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              {notifDialogColony?.name}
+            </DialogDescription>
+          </DialogHeader>
+
+          {colonyNotifForm && notifDialogColony && (
+            <div className="space-y-4 pt-2">
+              <div className="flex items-center justify-between gap-4 p-3 rounded-xl border border-border/70 bg-muted/20">
+                <div>
+                  <div className="text-xs font-semibold text-foreground">
+                    {t('Bisukan Colony')}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">
+                    {t('Sembunyikan notifikasi pesan baru kecuali @mention langsung.')}
+                  </div>
+                </div>
+                <Switch
+                  checked={colonyNotifForm.isMuted}
+                  disabled={savingColonyNotif}
+                  onCheckedChange={async (checked) => {
+                    setSavingColonyNotif(true);
+                    const next = await notificationsApi.updateColonyNotifications(notifDialogColony.id, {
+                      isMuted: checked,
+                      muteDuration: checked ? 'forever' : null,
+                      mutedUntil: null,
+                    });
+                    setColonyNotifForm(next);
+                    setSavingColonyNotif(false);
+                    toast.success(checked ? t('Colony dibisukan') : t('Colony dibunyikan kembali'));
+                  }}
+                />
+              </div>
+
+              {colonyNotifForm.isMuted && (
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    {t('Durasi Bisukan')}
+                  </label>
+                  <Select
+                    value={colonyNotifForm.muteDuration || 'forever'}
+                    onValueChange={async (val) => {
+                      const mins =
+                        val === '15m' ? 15 : val === '1h' ? 60 : val === '8h' ? 480 : val === '24h' ? 1440 : null;
+                      const mutedUntil = mins ? new Date(Date.now() + mins * 60 * 1000).toISOString() : null;
+                      const next = await notificationsApi.updateColonyNotifications(notifDialogColony.id, {
+                        isMuted: true,
+                        muteDuration: val,
+                        mutedUntil,
+                      });
+                      setColonyNotifForm(next);
+                      toast.success(t('Durasi pembisuan diperbarui'));
+                    }}
+                  >
+                    <SelectTrigger className="h-9 text-xs font-medium">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="15m">{t('15 Menit')}</SelectItem>
+                      <SelectItem value="1h">{t('1 Jam')}</SelectItem>
+                      <SelectItem value="8h">{t('8 Jam')}</SelectItem>
+                      <SelectItem value="24h">{t('24 Jam')}</SelectItem>
+                      <SelectItem value="forever">{t('Sampai saya nyalakan lagi')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  {t('Tingkat Notifikasi')}
+                </label>
+                <Select
+                  value={colonyNotifForm.level}
+                  onValueChange={async (val: 'all' | 'mentions' | 'nothing') => {
+                    const next = await notificationsApi.updateColonyNotifications(notifDialogColony.id, {
+                      level: val,
+                    });
+                    setColonyNotifForm(next);
+                    toast.success(t('Tingkat notifikasi colony diperbarui'));
+                  }}
+                >
+                  <SelectTrigger className="h-9 text-xs font-medium">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">{t('Semua Pesan')}</SelectItem>
+                    <SelectItem value="mentions">{t('Hanya @mentions')}</SelectItem>
+                    <SelectItem value="nothing">{t('Tidak Ada Notifikasi')}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="rounded-xl border border-border/70 divide-y divide-border/60 overflow-hidden">
+                <div className="p-3 flex items-center justify-between gap-4">
+                  <span className="text-xs font-medium text-foreground">
+                    {t('Abaikan @everyone dan @here')}
+                  </span>
+                  <Switch
+                    checked={colonyNotifForm.suppressEveryone}
+                    onCheckedChange={async (checked) => {
+                      const next = await notificationsApi.updateColonyNotifications(notifDialogColony.id, {
+                        suppressEveryone: checked,
+                      });
+                      setColonyNotifForm(next);
+                      toast.success(t('Pengaturan disimpan'));
+                    }}
+                  />
+                </div>
+                <div className="p-3 flex items-center justify-between gap-4">
+                  <span className="text-xs font-medium text-foreground">
+                    {t('Abaikan semua @role mentions')}
+                  </span>
+                  <Switch
+                    checked={colonyNotifForm.suppressRoles}
+                    onCheckedChange={async (checked) => {
+                      const next = await notificationsApi.updateColonyNotifications(notifDialogColony.id, {
+                        suppressRoles: checked,
+                      });
+                      setColonyNotifForm(next);
+                      toast.success(t('Pengaturan disimpan'));
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -45,7 +45,7 @@ export function DeleteColonyTab({
   };
 
   return (
-    <div className="space-y-6 w-full pb-16 text-foreground">
+    <div className="space-y-6 w-full text-foreground">
       <SettingsPageHeader
         title={
           <span className="text-destructive">

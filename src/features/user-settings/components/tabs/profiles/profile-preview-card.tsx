@@ -2,13 +2,10 @@ import React, { useState } from 'react';
 import {
   Sparkles,
   Pencil,
-  Smile,
-  Heart,
   MessageSquare,
   Store,
   Share2,
   MoreHorizontal,
-  ChevronRight,
   ExternalLink,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -30,21 +27,13 @@ import { toast } from 'sonner';
 import { PlatformLogo } from '@/features/user-settings/components/platform-logo';
 import { ShareProfileDialog } from '@/features/profile/components/share-profile-dialog';
 import {
-  AvatarDecorationRenderer,
-  NameplateRenderer,
-  NAMEPLATES_LIST,
-  ProfileEffectOverlay,
-  getProfileFrameClassName,
-  resolveCosmeticMediaUrl,
-} from '@/features/profile';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import {
-  parseDisplayNameStyle,
-  getDisplayNameInlineStyles,
-  isLightColor,
-  mixHexColors,
-  getContrastCssVars,
-} from '@/features/profile/data/display-name-styles';
+  ProfileCardBanner,
+  ProfileCardSurface,
+  ProfileNameplateStrip,
+} from '@/features/profile/components/profile-card';
+import { resolveProfileThemeSurface } from '@/features/profile/data/profile-constants';
+import { UserBadgeStrip, useUserBadges, openBadgesModal } from '@/features/badges';
+import { getContrastCssVars } from '@/features/profile/data/display-name-styles';
 
 import type { UserConnectionItem } from '@/features/user-settings/api/games-apps-api';
 
@@ -106,17 +95,18 @@ export function ProfilePreviewCard({
   profileEffect,
   profileTheme,
   memberSince,
-  isNectarSubscriber = false,
+  isNectarSubscriber: _isNectarSubscriber = false,
   avatarDecoration,
   customCosmeticUrls,
   displayNameStyle = 'default',
   connections = [],
-  colonyName,
+  colonyName: _colonyName,
   userId,
   onOpenShop,
 }: ProfilePreviewCardProps) {
   const { t } = useTranslation();
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const { summary: badgesSummary } = useUserBadges(userId, true);
   const displayAvatar = profileAvatarUrl || defaultAvatarUrl || null;
 
   const handleShareProfile = () => {
@@ -129,218 +119,47 @@ export function ProfilePreviewCard({
     toast.success(t('ID Pengguna berhasil disalin!'));
   };
 
-  const getDisplayNameStyleClass = (style?: string, isLightSurface = false) => {
-    switch (style) {
-      case 'cyber':
-        return isLightSurface
-          ? 'font-mono tracking-wider text-cyan-700'
-          : 'font-mono tracking-wider text-cyan-400 drop-shadow-[0_0_8px_rgba(6,182,212,0.5)]';
-      case 'retro':
-        return isLightSurface
-          ? 'font-serif italic text-amber-800 tracking-wide'
-          : 'font-serif italic text-amber-300 tracking-wide';
-      case 'gradient':
-        return isLightSurface
-          ? 'bg-gradient-to-r from-teal-700 via-emerald-700 to-cyan-700 bg-clip-text text-transparent font-black'
-          : 'bg-gradient-to-r from-teal-400 via-emerald-400 to-cyan-400 bg-clip-text text-transparent font-black';
-      case 'mono':
-        return isLightSurface
-          ? 'font-mono font-bold tracking-tight text-emerald-700'
-          : 'font-mono font-bold tracking-tight text-emerald-400';
-      default:
-        return isLightSurface ? 'text-[#111214]' : 'text-white';
-    }
-  };
-
-  const getDecorationBadge = (dec?: string) => {
-    switch (dec) {
-      case 'sakura':
-        return { icon: '🌸', tooltip: 'Sakura Petals Aura' };
-      case 'cyber_crown':
-        return { icon: '👑', tooltip: 'Cyberpunk Crown' };
-      case 'flame_aura':
-        return { icon: '🔥', tooltip: 'Inferno Flame Aura' };
-      case 'gold_bee':
-        return { icon: '🍯', tooltip: 'Golden Hive Halo' };
-      case 'dark_smoke':
-        return { icon: '🌫️', tooltip: 'Midnight Dark Smoke' };
-      case 'angel_wings':
-        return { icon: '🪽', tooltip: 'Celestial Wings' };
-      default:
-        return null;
-    }
-  };
-
   const visibleConnections = (connections || []).filter((c) => c.displayOnProfile !== false);
-  const decoration = getDecorationBadge(avatarDecoration);
-
-  const isJsonStyle = displayNameStyle?.startsWith('{');
-  const parsedStyle = isJsonStyle ? parseDisplayNameStyle(displayNameStyle) : null;
-  const inlineStyles = parsedStyle ? getDisplayNameInlineStyles(parsedStyle) : undefined;
-
-  const isCustomGradient =
-    Boolean(profileTheme?.startsWith('custom:') || profileTheme?.startsWith('linear-gradient'));
-  const customColors = profileTheme?.match(/#[0-9a-fA-F]{3,8}/g) || [];
-  const customPrimaryColor = customColors[0] || null;
-  const customAccentColor = customColors[customColors.length - 1] || customPrimaryColor;
-
-  const sampleGradientLight = (tPos: number): boolean => {
-    if (!customPrimaryColor || !customAccentColor) return false;
-    return Boolean(isLightColor(mixHexColors(customPrimaryColor, customAccentColor, tPos)));
-  };
-
-  const bannerZoneBg =
-    isCustomGradient && customPrimaryColor && customAccentColor
-      ? profileBannerUrl
-        ? mixHexColors(customPrimaryColor, customAccentColor, 0.2)
-        : mixHexColors(
-            mixHexColors(customPrimaryColor, customAccentColor, 0.2),
-            profileBannerColor || customPrimaryColor,
-            0.2,
-          )
-      : !profileBannerUrl && profileBannerColor
-      ? profileBannerColor
-      : null;
-
-  const isLightBannerText = bannerZoneBg ? Boolean(isLightColor(bannerZoneBg)) : false;
-  const isLightUpperBody = isCustomGradient ? sampleGradientLight(0.45) : false;
-  const isLightBioZone = isCustomGradient ? sampleGradientLight(0.68) : false;
-  const isLightLowerBody = isCustomGradient ? sampleGradientLight(0.86) : false;
-
-  const customCardStyle = isCustomGradient
-    ? ({
-        background: profileTheme?.startsWith('custom:')
-          ? `linear-gradient(to bottom, ${profileTheme.replace('custom:', '')})`
-          : profileTheme,
-        ...getContrastCssVars(isLightUpperBody),
-      } as React.CSSProperties)
-    : undefined;
+  const surface = resolveProfileThemeSurface(profileTheme, profileBannerUrl, profileBannerColor);
+  const usernameHandle = currentUserName.toLowerCase().replace(/\s+/g, '');
 
   return (
     <div className="w-full max-w-[340px] sm:max-w-[360px] 2xl:max-w-[380px] mx-auto overflow-hidden">
-      <div
-        className={cn(
-          'relative rounded-2xl shadow-2xl overflow-hidden transition-all',
-          profileFrame && profileFrame !== 'none'
-            ? getProfileFrameClassName(profileFrame, 'border')
-            : 'border border-border/80',
-          !isCustomGradient && 'bg-card',
-        )}
-        style={customCardStyle}
+      <ProfileCardSurface
+        profileFrame={profileFrame}
+        profileEffect={profileEffect}
+        profileTheme={profileTheme}
+        bannerUrl={profileBannerUrl}
+        bannerColor={profileBannerColor}
+        customCosmeticUrls={customCosmeticUrls}
+        surface={surface}
       >
-        {/* Full-card Profile Effect Overlay (Preset + Custom GIF/SVG) */}
-        {profileEffect && profileEffect !== 'none' && (
-          <ProfileEffectOverlay
-            effectId={profileEffect}
-            imageUrl={resolveCosmeticMediaUrl('profileEffect', profileEffect, customCosmeticUrls)}
-          />
-        )}
-        {/* Custom Frame Image Overlay */}
-        {profileFrame && profileFrame !== 'none' && resolveCosmeticMediaUrl('profileFrame', profileFrame, customCosmeticUrls) && (
-          <img
-            src={resolveCosmeticMediaUrl('profileFrame', profileFrame, customCosmeticUrls)!}
-            alt="Profile Frame"
-            className="absolute inset-0 size-full object-cover pointer-events-none z-20"
-          />
-        )}
-        {/* Banner Area (Fades seamlessly via mask into the single main card container) */}
-        <div className="h-36 sm:h-40 relative overflow-hidden flex flex-col justify-end">
-          {(profileBannerUrl || profileBannerColor) && (
-            <div
-              className="absolute inset-0 bg-cover bg-center transition-all pointer-events-none"
-              style={{
-                backgroundColor: profileBannerUrl ? undefined : profileBannerColor,
-                backgroundImage: profileBannerUrl ? `url(${profileBannerUrl})` : undefined,
-                maskImage: 'linear-gradient(to bottom, black 40%, transparent 100%)',
-                WebkitMaskImage: 'linear-gradient(to bottom, black 40%, transparent 100%)',
-              }}
-            />
-          )}
-
-          {/* Content Over Banner: Name & Username on Left, Avatar on Right */}
-          <div className="relative z-20 px-4 pb-3 flex items-end justify-between gap-3">
-            {/* Left: Name and Username sitting directly on top of banner */}
-            <div className={cn('min-w-0 flex-1', !isLightBannerText && 'drop-shadow-md')}>
-              <DisplayNameText
-                name={currentUserName}
-                userId={userId}
-                displayNameStyle={displayNameStyle}
-                isLightBackground={isLightBannerText}
-                className={cn(
-                  'text-lg sm:text-xl font-black leading-tight transition-all truncate tracking-tight block',
-                  !isLightBannerText && 'drop-shadow-sm',
-                  !isJsonStyle && getDisplayNameStyleClass(displayNameStyle, isLightBannerText),
-                )}
-              />
-              <div
-                className={cn(
-                  'flex items-center gap-1.5 text-xs font-mono mt-0.5 truncate',
-                  isLightBannerText ? 'text-[#111214]/80' : 'text-white/80 drop-shadow-xs',
-                )}
-              >
-                <span>@{currentUserName.toLowerCase().replace(/\s+/g, '')}</span>
-              </div>
-            </div>
-
-            {/* Right: Avatar on the right overlapping banner */}
-            <div className="relative shrink-0">
-              {/* Avatar Decoration / Animated Frame Overlay */}
-              <AvatarDecorationRenderer
-                decorationId={avatarDecoration}
-                imageUrl={resolveCosmeticMediaUrl('avatarDecoration', avatarDecoration, customCosmeticUrls)}
-              />
-              <div
-                className={cn(
-                  'size-18 sm:size-20 rounded-full border-[3px] overflow-hidden bg-muted flex items-center justify-center text-3xl shadow-2xl transition-all relative',
-                  !customPrimaryColor && 'border-card',
-                  getProfileFrameClassName(profileFrame, 'ring'),
-                )}
-                style={
-                  customPrimaryColor ? { borderColor: customPrimaryColor } : undefined
-                }
-              >
-                {displayAvatar ? (
-                  <img
-                    src={displayAvatar}
-                    alt={currentUserName}
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  <div className="size-full flex items-center justify-center bg-sidebar-primary/20 text-sidebar-primary font-bold text-xl select-none">
-                    {currentUserName ? currentUserName.slice(0, 2).toUpperCase() : 'U'}
-                  </div>
-                )}
-              </div>
-              <div
-                className={cn(
-                  'absolute bottom-0 right-0 size-4 sm:size-5 rounded-full border-2 bg-emerald-500 shadow-sm',
-                  !customPrimaryColor && 'border-card',
-                )}
-                style={
-                  customPrimaryColor ? { borderColor: customPrimaryColor } : undefined
-                }
-              />
-            </div>
-          </div>
-        </div>
+        <ProfileCardBanner
+          displayName={currentUserName}
+          username={usernameHandle}
+          userId={userId}
+          displayNameStyle={displayNameStyle}
+          bannerColor={profileBannerColor}
+          bannerUrl={profileBannerUrl}
+          isLightBannerText={surface.isLightBannerText}
+          avatarUrl={displayAvatar}
+          avatarDecoration={avatarDecoration}
+          profileFrame={profileFrame}
+          customCosmeticUrls={customCosmeticUrls}
+          avatarRingColor={surface.customPrimaryColor}
+          avatarSize={72}
+          showStatus
+          status="online"
+          bannerHeightClassName="h-36 sm:h-40"
+        />
 
         {/* Card Body below banner */}
         <div className="px-4 py-3 space-y-3 relative">
-          {/* Equipped Nameplate Strip Preview */}
-          {nameplate && nameplate !== 'none' && (
-            <div className="relative h-9 rounded-xl border border-border/70 bg-card/60 overflow-hidden flex items-center px-2.5 gap-2">
-              <NameplateRenderer
-                nameplateId={nameplate}
-                imageUrl={resolveCosmeticMediaUrl('nameplate', nameplate, customCosmeticUrls)}
-              />
-              <span className="text-[11px] font-bold text-foreground relative z-10 truncate drop-shadow-xs">
-                {currentUserName}
-              </span>
-              <span className="ml-auto text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-background/70 text-foreground/80 border border-border/60 relative z-10">
-                {NAMEPLATES_LIST.find((n) => n.id === nameplate)?.name || t('Nameplate')}
-              </span>
-            </div>
-          )}
+          <ProfileNameplateStrip
+            nameplate={nameplate}
+            displayName={currentUserName}
+            customCosmeticUrls={customCosmeticUrls}
+          />
           {/* Status Cloud & Pronouns / Tag Row */}
           <div className="flex items-center justify-between gap-2 flex-wrap">
             {/* Pronouns & Tag */}
@@ -392,32 +211,11 @@ export function ProfilePreviewCard({
           </div>
 
             {/* Badges Row */}
-            <div className="flex items-center gap-1.5 pt-1.5">
-              <span
-                className="size-5 rounded-full bg-purple-500/20 border border-purple-500/50 flex items-center justify-center text-xs"
-                title="HypeSquad"
-              >
-                🛡️
-              </span>
-              <span
-                className="size-5 rounded-full bg-emerald-500/20 border border-emerald-500/50 flex items-center justify-center text-xs"
-                title="Active Developer"
-              >
-                🌐
-              </span>
-              <span
-                className="size-5 rounded-full bg-sidebar-primary/20 border border-sidebar-primary/50 text-sidebar-primary flex items-center justify-center text-xs"
-                title="Nectar Subscriber"
-              >
-                💎
-              </span>
-              <span
-                className="size-5 rounded-full bg-rose-500/20 border border-rose-500/50 flex items-center justify-center text-xs"
-                title="Early Supporter"
-              >
-                ⚔️
-              </span>
-            </div>
+            <UserBadgeStrip
+              badges={badgesSummary?.badges || []}
+              onBadgeClick={(badgeId) => openBadgesModal({ initialBadgeId: badgeId })}
+              className="mt-1.5"
+            />
 
           {/* Action Buttons (Live Preview) */}
           <div className="flex items-center gap-2 mt-4">
@@ -539,7 +337,7 @@ export function ProfilePreviewCard({
           {/* Bio / About me preview */}
           <div
             className="mt-4 pt-3 border-t border-border/60 space-y-2"
-            style={isCustomGradient ? getContrastCssVars(isLightBioZone) : undefined}
+            style={surface.isCustomGradient ? getContrastCssVars(surface.isLightBioZone) : undefined}
           >
             <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               <span>{t('Tentang Saya')}</span>
@@ -577,7 +375,7 @@ export function ProfilePreviewCard({
           {/* Member Since & Connections (lower gradient zone) */}
           <div
             className="space-y-3"
-            style={isCustomGradient ? getContrastCssVars(isLightLowerBody) : undefined}
+            style={surface.isCustomGradient ? getContrastCssVars(surface.isLightLowerBody) : undefined}
           >
           <div className="mt-3 pt-3 border-t border-border/40 space-y-1">
             <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -628,7 +426,7 @@ export function ProfilePreviewCard({
           )}
           </div>
         </div>
-      </div>
+      </ProfileCardSurface>
     </div>
   );
 }

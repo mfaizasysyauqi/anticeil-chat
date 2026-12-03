@@ -917,12 +917,14 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
       try {
         meta = await resolveOrderPricingAndMeta(req);
       } catch (err: any) {
-        return reply.status(400).send({
+        const msg = String(err?.message || 'ITEM_INVALID');
+        const statusCode = msg.includes('FAMILY_SPENDING_CAP_EXCEEDED') ? 403 : 400;
+        return reply.status(statusCode).send({
           configured: true,
           paymentUrl: '',
           orderId: '',
-          error: err?.message || 'ITEM_INVALID',
-          message: err?.message || 'Item tidak valid untuk checkout.',
+          error: msg.includes('FAMILY_SPENDING_CAP_EXCEEDED') ? 'FAMILY_SPENDING_CAP_EXCEEDED' : msg,
+          message: msg.replace(/^FAMILY_SPENDING_CAP_EXCEEDED:\s*/, '') || 'Item tidak valid untuk checkout.',
         });
       }
       const origin = String(req.headers?.origin || env.frontendUrl).replace(/\/+$/, '');
@@ -1107,22 +1109,24 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
 
     // ── Midtrans Token / Verify / Webhooks ──────────────────────────────────
     app.post(`${prefix}/midtrans-token`, async (req, reply) => {
+      let meta: Awaited<ReturnType<typeof resolveOrderPricingAndMeta>>;
+      try {
+        meta = await resolveOrderPricingAndMeta(req);
+      } catch (err: any) {
+        const msg = String(err?.message || 'ITEM_INVALID');
+        const statusCode = msg.includes('FAMILY_SPENDING_CAP_EXCEEDED') ? 403 : 400;
+        return reply.status(statusCode).send({
+          error: msg.includes('FAMILY_SPENDING_CAP_EXCEEDED') ? 'FAMILY_SPENDING_CAP_EXCEEDED' : msg,
+          message: msg.replace(/^FAMILY_SPENDING_CAP_EXCEEDED:\s*/, '') || 'Item tidak valid untuk checkout.',
+        });
+      }
+
       const { serverKey, clientKey, isProduction } = getMidtransConfig();
       if (!serverKey) {
         return reply.status(503).send({
           configured: false,
           error: 'MIDTRANS_NOT_CONFIGURED',
           message: 'Payment gateway belum dikonfigurasi di server.',
-        });
-      }
-
-      let meta: Awaited<ReturnType<typeof resolveOrderPricingAndMeta>>;
-      try {
-        meta = await resolveOrderPricingAndMeta(req);
-      } catch (err: any) {
-        return reply.status(400).send({
-          error: err?.message || 'ITEM_INVALID',
-          message: err?.message || 'Item tidak valid untuk checkout.',
         });
       }
       const auth = Buffer.from(`${serverKey}:`).toString('base64');

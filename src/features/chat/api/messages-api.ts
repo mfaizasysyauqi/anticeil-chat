@@ -4,6 +4,13 @@ import type { ColonyMessage, DiscordPollData } from '@/chat/chat-types';
 import type { DiscordGifItem } from '@/chat/anticeil-media-data';
 import { ANTICEIL_GIF_ITEMS } from '@/chat/anticeil-media-data';
 
+function isNetworkTransportError(err: any): boolean {
+  return (
+    err instanceof TypeError ||
+    /failed to fetch|networkerror|load failed/i.test(String(err?.message || ''))
+  );
+}
+
 export const messagesApi = {
   async getMessages(channelId: string): Promise<ColonyMessage[]> {
     try {
@@ -50,7 +57,12 @@ export const messagesApi = {
 
   async sendMessage(
     channelId: string,
-    payload: Partial<ColonyMessage>,
+    payload: Partial<ColonyMessage> & {
+      isGameInvite?: boolean;
+      isAgeRestrictedCommand?: boolean;
+      isSpam?: boolean;
+      sensitivity?: 'mature' | 'graphic';
+    },
   ): Promise<ColonyMessage> {
     const fallbackMsg: ColonyMessage = {
       id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -69,10 +81,13 @@ export const messagesApi = {
     };
 
     try {
-      const res = await api.post<ColonyMessage>(`/v1/colony/channels/${channelId}/messages`, {
+      const res = await api.request<any>('POST', `/v1/colony/channels/${channelId}/messages`, {
         ...payload,
         channelId,
       });
+      if (res && res.queuedAsMessageRequest) {
+        return res;
+      }
       if (res && res.id) {
         const msgWithReply: ColonyMessage = {
           ...res,
@@ -83,7 +98,12 @@ export const messagesApi = {
         saveStoredMessages(stored);
         return msgWithReply;
       }
-    } catch {}
+    } catch (err: any) {
+      // Only fall back to local cache for genuine network transport errors, never for 403/400 policy rejections
+      if (!isNetworkTransportError(err)) {
+        throw err;
+      }
+    }
 
     const stored = loadStoredMessages();
     stored[channelId] = [...(stored[channelId] || []), fallbackMsg];
@@ -98,12 +118,15 @@ export const messagesApi = {
   ): Promise<{ success: boolean; id: string; content: string; editedAt: string }> {
     let editedAt = new Date().toISOString();
     try {
-      const res = await api.patch<{ success: boolean; id: string; content: string; editedAt?: string }>(
+      const res = await api.request<{ success: boolean; id: string; content: string; editedAt?: string }>(
+        'PATCH',
         `/v1/colony/messages/${messageId}`,
         { content, channelId },
       );
       if (res?.editedAt) editedAt = res.editedAt;
-    } catch {}
+    } catch (err: any) {
+      if (!isNetworkTransportError(err)) throw err;
+    }
     const stored = loadStoredMessages();
     for (const chId in stored) {
       stored[chId] = stored[chId].map((m) =>
@@ -116,8 +139,10 @@ export const messagesApi = {
 
   async deleteMessage(messageId: string, scope: 'me' | 'everyone' = 'everyone'): Promise<{ success: boolean; id: string }> {
     try {
-      await api.delete(`/v1/colony/messages/${messageId}?scope=${scope}`);
-    } catch {}
+      await api.request('DELETE', `/v1/colony/messages/${messageId}?scope=${scope}`);
+    } catch (err: any) {
+      if (!isNetworkTransportError(err)) throw err;
+    }
     const stored = loadStoredMessages();
     for (const chId in stored) {
       stored[chId] = stored[chId].filter((m) => m.id !== messageId);
@@ -132,14 +157,17 @@ export const messagesApi = {
     userId: string,
   ): Promise<{ id: string; channelId?: string; reactions: Record<string, string[]> }> {
     try {
-      const res = await api.post<{ id: string; channelId?: string; reactions: Record<string, string[]> }>(
+      const res = await api.request<{ id: string; channelId?: string; reactions: Record<string, string[]> }>(
+        'POST',
         `/v1/colony/messages/${messageId}/reactions`,
-        { emoji, userId }
+        { emoji, userId },
       );
       if (res && res.reactions) {
         return res;
       }
-    } catch {}
+    } catch (err: any) {
+      if (!isNetworkTransportError(err)) throw err;
+    }
     const stored = loadStoredMessages();
     let targetMsg: ColonyMessage | null = null;
     for (const chId in stored) {
@@ -279,30 +307,7 @@ export const messagesApi = {
 
   async searchGifs(query: string = '', limit: number = 30): Promise<DiscordGifItem[]> {
     const q = query.trim();
-    // 1. Direct Public CORS GIF API (Quota-free real-time GIF catalog with millions of GIFs)
-    try {
-      const endpoint = q
-        ? `https://api.giphy.com/v1/gifs/search?api_key=sXpGFDGZs0Dv1mmNFvYaGUvYwKX0PWIh&q=${encodeURIComponent(q)}&limit=${limit}&rating=pg-13`
-        : `https://api.giphy.com/v1/gifs/trending?api_key=sXpGFDGZs0Dv1mmNFvYaGUvYwKX0PWIh&limit=${limit}&rating=pg-13`;
-
-      const res = await fetch(endpoint);
-      if (res.ok) {
-        const json = await res.json();
-        if (Array.isArray(json?.data) && json.data.length > 0) {
-          return json.data.map((item: any) => ({
-            id: `gif-${item.id}`,
-            title: item.title || q || 'GIF',
-            url: item.images?.original?.url || item.images?.fixed_height?.url,
-            previewUrl: item.images?.fixed_height_small?.url || item.images?.fixed_height?.url || item.images?.original?.url,
-            category: q || 'trending',
-          }));
-        }
-      }
-    } catch (err) {
-      console.warn('Public GIF fetch fallback:', err);
-    }
-
-    // 2. Colony Backend scraper / internal endpoint fallback
+    // 1. Primary: Colony Backend GIF search endpoint (uses Tenor/Giphy env secrets server-side + fallback catalog)
     try {
       const res = await api.get<DiscordGifItem[]>(`/v1/colony/gifs/search?q=${encodeURIComponent(q)}&limit=${limit}`);
       if (Array.isArray(res) && res.length > 0) {
@@ -310,7 +315,7 @@ export const messagesApi = {
       }
     } catch {}
 
-    // 3. Fallback to built-in items
+    // 2. Fallback to offline built-in catalog items when server unreachable
     if (q) {
       return ANTICEIL_GIF_ITEMS.filter(
         (g) => g.title.toLowerCase().includes(q.toLowerCase()) || g.category.toLowerCase().includes(q.toLowerCase())

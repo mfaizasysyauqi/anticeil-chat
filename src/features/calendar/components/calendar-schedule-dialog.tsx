@@ -106,7 +106,25 @@ export function CalendarScheduleDialog({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
+                  {t('Jenis Jadwal')}
+                </label>
+                <Select
+                  value={newType}
+                  onValueChange={(val) => setNewType(val as 'meeting' | 'task' | 'activity')}
+                >
+                  <SelectTrigger className="w-full h-9 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="meeting">{t('Meeting')}</SelectItem>
+                    <SelectItem value="task">{t('Tugas')}</SelectItem>
+                    <SelectItem value="activity">{t('Aktivitas')}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
               <div>
                 <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
                   {t('Tanggal')}

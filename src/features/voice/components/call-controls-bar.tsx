@@ -32,12 +32,17 @@ import {
 } from '@/components/ui/popover';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { cn } from '@/lib/utils';
+import { api } from '@/lib/api';
+import { getSocket } from '@/providers/socket-provider';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { toast } from 'sonner';
 import { DiscordAppDefinition } from '../data/voice-activities';
 import { VOICE_BOTTOM_BAR_STYLES } from '../constants';
+import { AudioDeviceMenu } from './audio-device-menu';
 import { AppsActivityPopover } from '@/features/apps/components/apps-activity-popover';
-import type { Colony } from '@/chat/chat-types';
+import { playPreviewSound } from '@/features/user-settings/utils/sound-preview';
+import { colonyApi } from '@/features/colonies/api/colonies-api';
+import type { Colony, ColonySound } from '@/chat/chat-types';
 
 const SOUNDBOARD_EFFECTS = [
   { id: 'airhorn', name: 'Airhorn', emoji: '📢', desc: 'Hype horn' },
@@ -49,91 +54,10 @@ const SOUNDBOARD_EFFECTS = [
   { id: 'chime', name: 'Chime Ding', emoji: '🔔', desc: 'Notifikasi' },
 ];
 
-function playCallSoundEffect(type: string) {
-  try {
-    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    const now = ctx.currentTime;
-
-    if (type === 'airhorn') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(466.16, now);
-      osc.frequency.setValueAtTime(466.16, now + 0.15);
-      osc.frequency.setValueAtTime(466.16, now + 0.3);
-      gain.gain.setValueAtTime(0.3, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-      osc.start(now);
-      osc.stop(now + 0.5);
-    } else if (type === 'quack') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(300, now);
-      osc.frequency.exponentialRampToValueAtTime(150, now + 0.25);
-      gain.gain.setValueAtTime(0.3, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-      osc.start(now);
-      osc.stop(now + 0.25);
-    } else if (type === 'tada') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(523.25, now);
-      osc.frequency.setValueAtTime(659.25, now + 0.1);
-      osc.frequency.setValueAtTime(783.99, now + 0.2);
-      osc.frequency.setValueAtTime(1046.5, now + 0.3);
-      gain.gain.setValueAtTime(0.25, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
-      osc.start(now);
-      osc.stop(now + 0.6);
-    } else if (type === 'bonk') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(800, now);
-      osc.frequency.exponentialRampToValueAtTime(80, now + 0.2);
-      gain.gain.setValueAtTime(0.4, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-      osc.start(now);
-      osc.stop(now + 0.2);
-    } else if (type === 'applause') {
-      const bufferSize = ctx.sampleRate * 0.8;
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = Math.random() * 2 - 1;
-      }
-      const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 1000;
-      noise.connect(filter);
-      filter.connect(gain);
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
-      noise.start(now);
-      noise.stop(now + 0.8);
-    } else if (type === 'cricket') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(4500, now);
-      gain.gain.setValueAtTime(0.15, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
-      osc.start(now);
-      osc.stop(now + 0.4);
-    } else {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(587.33, now);
-      osc.frequency.setValueAtTime(880, now + 0.1);
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
-      osc.start(now);
-      osc.stop(now + 0.35);
-    }
-  } catch (e) {
-    console.error('Audio synthesis failed:', e);
-  }
-}
-
 export interface CallControlsBarProps {
   isTextChannel?: boolean;
+  channelId?: string;
+  socket?: any;
   participants?: Array<{
     socketId: string;
     userName: string;
@@ -174,6 +98,8 @@ export interface CallControlsBarProps {
 
 export function CallControlsBar({
   isTextChannel = false,
+  channelId,
+  socket,
   participants,
   currentUser,
   currentUserName,
@@ -202,6 +128,51 @@ export function CallControlsBar({
 }: CallControlsBarProps) {
   const [isSoundboardOpen, setIsSoundboardOpen] = React.useState(false);
   const [activeSoundPlaying, setActiveSoundPlaying] = React.useState<string | null>(null);
+  const [colonySounds, setColonySounds] = React.useState<ColonySound[]>([]);
+
+  React.useEffect(() => {
+    if (!activeColony?.id) {
+      setColonySounds([]);
+      return;
+    }
+    let mounted = true;
+    colonyApi
+      .getServerSounds(activeColony.id)
+      .then((res) => {
+        if (mounted && Array.isArray(res)) {
+          setColonySounds(res.filter((s) => !String(s.id).startsWith('def_')));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [activeColony?.id]);
+
+  React.useEffect(() => {
+    const sock = socket || getSocket();
+    if (!sock) return;
+    const handleSoundboardPlay = (data: any) => {
+      if (!data) return;
+      if (channelId && data.channelId && data.channelId !== channelId) return;
+      if (currentUser?.id && data.playedBy && data.playedBy === currentUser.id) return;
+      const type = data.soundType || data.soundId || 'chime';
+      void playPreviewSound(type, {
+        isSoundboard: true,
+        url: data.url || null,
+        volumeOverride: typeof data.volume === 'number' ? data.volume : undefined,
+      });
+      setActiveSoundPlaying(data.soundId || type);
+      setTimeout(() => setActiveSoundPlaying(null), 700);
+      toast.info(`${data.emoji || '🔊'} ${data.name || 'Soundboard'} diputar di room`, { duration: 1800 });
+    };
+    sock.on('COMMUNITY_SOUNDBOARD_PLAY', handleSoundboardPlay);
+    sock.on('COMMUNITY_SOUNDBOARD_PLAYED', handleSoundboardPlay);
+    return () => {
+      sock.off('COMMUNITY_SOUNDBOARD_PLAY', handleSoundboardPlay);
+      sock.off('COMMUNITY_SOUNDBOARD_PLAYED', handleSoundboardPlay);
+    };
+  }, [socket, channelId, currentUser?.id]);
   if (isTextChannel) {
     return (
       <div
@@ -395,31 +366,44 @@ export function CallControlsBar({
       <div className="flex items-center justify-center gap-1.5 sm:gap-3">
         {/* Pill 1: Audio & Video Controls */}
         <div className={VOICE_BOTTOM_BAR_STYLES.PILL}>
-          {/* Mic Toggle Button */}
-          <TooltipProvider delayDuration={150}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  onClick={onToggleMute}
-                  className={cn(
-                    'h-9 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 rounded-lg transition-colors cursor-pointer text-sm font-medium',
-                    isMuted ? 'hover:bg-destructive/10' : 'hover:bg-muted/60',
-                  )}
-                >
-                  {isMuted ? (
-                    <MicOff className="w-5 h-5 text-destructive" />
-                  ) : (
-                    <Mic className="w-5 h-5 text-foreground" />
-                  )}
-                  <ChevronDown className="w-4 h-4 text-muted-foreground" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="text-xs font-semibold">
-                {isMuted ? 'Nyalakan Mikrofon' : 'Bisukan Mikrofon'}
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          {/* Mic Toggle & Device Menu */}
+          <div className="h-9 flex items-center rounded-lg overflow-hidden">
+            <TooltipProvider delayDuration={150}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={onToggleMute}
+                    className={cn(
+                      'h-9 flex items-center px-2.5 sm:px-3 transition-colors cursor-pointer text-sm font-medium',
+                      isMuted ? 'hover:bg-destructive/10' : 'hover:bg-muted/60',
+                    )}
+                  >
+                    {isMuted ? (
+                      <MicOff className="w-5 h-5 text-destructive" />
+                    ) : (
+                      <Mic className="w-5 h-5 text-foreground" />
+                    )}
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="text-xs font-semibold">
+                  {isMuted ? 'Nyalakan Mikrofon' : 'Bisukan Mikrofon'}
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            <AudioDeviceMenu
+              type="input"
+              onOpenFullSettings={() => window.dispatchEvent(new CustomEvent('anticeil_open_voice_settings'))}
+            >
+              <button
+                type="button"
+                aria-label="Pilih Perangkat Input Audio"
+                className="h-9 px-1 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+              >
+                <ChevronDown className="w-4 h-4" />
+              </button>
+            </AudioDeviceMenu>
+          </div>
 
           {/* Video Toggle Button */}
           <TooltipProvider delayDuration={150}>
@@ -572,11 +556,57 @@ export function CallControlsBar({
                     <span className="text-xs font-bold text-foreground">Soundboard Suara</span>
                   </div>
                   <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
-                    {SOUNDBOARD_EFFECTS.length} Efek
+                    {SOUNDBOARD_EFFECTS.length + colonySounds.length} Efek
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto custom-scrollbar pr-0.5">
+                  {colonySounds.map((cs) => {
+                    const isPlaying = activeSoundPlaying === cs.id;
+                    return (
+                      <button
+                        key={cs.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveSoundPlaying(cs.id);
+                          void playPreviewSound(cs.soundType || cs.id, {
+                            isSoundboard: true,
+                            url: cs.url || null,
+                            volumeOverride: typeof cs.volume === 'number' ? cs.volume : 1,
+                          });
+                          if (channelId) {
+                            api
+                              .post(`/v1/channels/${encodeURIComponent(channelId)}/soundboard`, {
+                                soundId: cs.id,
+                                soundType: cs.soundType || 'audio',
+                                name: cs.name,
+                                emoji: cs.emoji || '🔊',
+                                url: cs.url || null,
+                                volume: cs.volume ?? 1,
+                                hubId: activeColony?.id,
+                              })
+                              .catch(() => {});
+                          }
+                          toast.success(`Memainkan efek ${cs.name}!`, { duration: 1500 });
+                          setTimeout(() => setActiveSoundPlaying(null), 700);
+                        }}
+                        className={cn(
+                          "flex items-center gap-2 p-2 rounded-xl text-left border transition-all cursor-pointer group",
+                          isPlaying
+                            ? "bg-primary/20 border-primary shadow-xs ring-1 ring-primary"
+                            : "bg-muted/40 hover:bg-muted/80 border-border/60 hover:border-primary/40"
+                        )}
+                      >
+                        <span className="text-xl shrink-0 group-hover:scale-110 transition-transform">
+                          {cs.emoji || '🔊'}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-foreground truncate">{cs.name}</p>
+                          <p className="text-[10px] text-muted-foreground truncate">Colony</p>
+                        </div>
+                      </button>
+                    );
+                  })}
                   {SOUNDBOARD_EFFECTS.map((snd) => {
                     const isPlaying = activeSoundPlaying === snd.id;
                     return (
@@ -585,7 +615,18 @@ export function CallControlsBar({
                         type="button"
                         onClick={() => {
                           setActiveSoundPlaying(snd.id);
-                          playCallSoundEffect(snd.id);
+                          void playPreviewSound(snd.id, { isSoundboard: true });
+                          if (channelId) {
+                            api
+                              .post(`/v1/channels/${encodeURIComponent(channelId)}/soundboard`, {
+                                soundId: snd.id,
+                                soundType: snd.id,
+                                name: snd.name,
+                                emoji: snd.emoji,
+                                hubId: activeColony?.id,
+                              })
+                              .catch(() => {});
+                          }
                           toast.success(`Memainkan efek ${snd.name}!`, { duration: 1500 });
                           setTimeout(() => setActiveSoundPlaying(null), 700);
                         }}

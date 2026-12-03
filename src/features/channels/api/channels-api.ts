@@ -12,7 +12,7 @@ export const channelsApi = {
   async getChannels(colonyId?: string): Promise<ColonyChannel[]> {
     try {
       const res = await api.get<ColonyChannel[]>('/v1/colony/channels', {
-        params: colonyId ? { colonyId } : undefined,
+        params: colonyId ? { colonyId, hubId: colonyId } : undefined,
       });
       if (Array.isArray(res)) {
         const normalized = res.map((c) => ({
@@ -53,9 +53,15 @@ export const channelsApi = {
     categoryName?: string;
     isAnnouncement?: boolean;
     defaultAutoArchiveDuration?: number;
+    userLimit?: number;
+    bitrate?: number;
+    permissionOverwrites?: ChannelPermissionOverwrite[];
   }): Promise<ColonyChannel> {
     const isAnnouncement = Boolean(payload.isAnnouncement || payload.type === 'announcement');
-    const defaultOverwrites: ChannelPermissionOverwrite[] = isAnnouncement
+    const customOverwrites = Array.isArray(payload.permissionOverwrites) ? payload.permissionOverwrites : [];
+    const defaultOverwrites: ChannelPermissionOverwrite[] = customOverwrites.length > 0
+      ? customOverwrites
+      : isAnnouncement
       ? [
           {
             id: '@everyone',
@@ -78,8 +84,10 @@ export const channelsApi = {
       };
       const res = await api.post<ColonyChannel>('/v1/colony/channels', body);
       if (res && res.id) {
-        if (isAnnouncement && defaultOverwrites.length > 0) {
-          channelsApi.updateChannelPermission(res.id, defaultOverwrites[0]).catch(() => {});
+        if (defaultOverwrites.length > 0) {
+          for (const ow of defaultOverwrites) {
+            channelsApi.updateChannelPermission(res.id, ow).catch(() => {});
+          }
         }
         const stored = loadStoredChannels();
         const resAny = res as any;
@@ -232,9 +240,17 @@ export const channelsApi = {
   async getChannelNotification(channelId: string): Promise<ColonyChannelNotification> {
     try {
       const res = await api.get<ColonyChannelNotification>(`/v1/colony/channels/${channelId}/notifications`);
-      if (res && res.channelId) return res;
+      if (res && res.channelId) {
+        try {
+          localStorage.setItem(`anticeil_channel_notif_${channelId}`, JSON.stringify(res));
+          localStorage.setItem(`anticeil_notif_${channelId}`, JSON.stringify(res));
+        } catch {}
+        return res;
+      }
     } catch {}
-    const saved = localStorage.getItem(`anticeil_notif_${channelId}`);
+    const saved =
+      localStorage.getItem(`anticeil_channel_notif_${channelId}`) ||
+      localStorage.getItem(`anticeil_notif_${channelId}`);
     if (saved) {
       try {
         return JSON.parse(saved);
@@ -256,7 +272,11 @@ export const channelsApi = {
     try {
       const res = await api.put<ColonyChannelNotification>(`/v1/colony/channels/${channelId}/notifications`, payload);
       if (res && res.channelId) {
-        localStorage.setItem(`anticeil_notif_${channelId}`, JSON.stringify(res));
+        try {
+          localStorage.setItem(`anticeil_channel_notif_${channelId}`, JSON.stringify(res));
+          localStorage.setItem(`anticeil_notif_${channelId}`, JSON.stringify(res));
+          window.dispatchEvent(new CustomEvent('anticeil_channel_notifications_updated', { detail: res }));
+        } catch {}
         return res;
       }
     } catch {}
@@ -266,7 +286,11 @@ export const channelsApi = {
       ...current,
       ...payload,
     };
-    localStorage.setItem(`anticeil_notif_${channelId}`, JSON.stringify(updated));
+    try {
+      localStorage.setItem(`anticeil_channel_notif_${channelId}`, JSON.stringify(updated));
+      localStorage.setItem(`anticeil_notif_${channelId}`, JSON.stringify(updated));
+      window.dispatchEvent(new CustomEvent('anticeil_channel_notifications_updated', { detail: updated }));
+    } catch {}
     return updated;
   },
 };

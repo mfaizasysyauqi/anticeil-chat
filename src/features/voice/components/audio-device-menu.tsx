@@ -57,8 +57,8 @@ export function AudioDeviceMenu({
   const parseDeviceName = (rawLabel: string) => {
     if (!rawLabel || rawLabel.trim() === '') {
       return {
-        title: isInput ? 'Realtek(R) Audio' : 'soundcore R50i',
-        subtitle: isInput ? 'Microphone Array' : 'Headphones',
+        title: isInput ? t('Default Microphone (System)') : t('Default Speaker (System)'),
+        subtitle: isInput ? t('Microphone') : t('Output Speaker'),
       };
     }
 
@@ -67,10 +67,9 @@ export function AudioDeviceMenu({
 
     const match = cleaned.match(/^(.*?)\s*\((.*?)\)$/);
     if (match) {
-      const rolePart = match[1].trim(); // "Headset", "Microphone Array", "Speakers", "Headphones"
+      const rolePart = match[1].trim();
       let brandPart = match[2].trim();
 
-      // Clean common Windows Bluetooth / audio profile suffixes from brand name
       brandPart = brandPart
         .replace(/\s*(Hands-Free AG Audio|Hands-Free Audio|Stereo|AG Audio)\s*$/i, '')
         .trim();
@@ -78,7 +77,7 @@ export function AudioDeviceMenu({
 
       return {
         title: brandPart,
-        subtitle: rolePart || (isInput ? 'Microphone' : 'Speakers'),
+        subtitle: rolePart || (isInput ? t('Microphone') : t('Output Speaker')),
       };
     }
 
@@ -92,7 +91,7 @@ export function AudioDeviceMenu({
 
     return {
       title: cleaned,
-      subtitle: isInput ? 'Microphone' : 'Speakers',
+      subtitle: isInput ? t('Microphone') : t('Output Speaker'),
     };
   };
 
@@ -112,27 +111,27 @@ export function AudioDeviceMenu({
   const targetForDefaultSubtitle = defaultDevice || firstRealDevice;
   const defaultSubtitle = targetForDefaultSubtitle
     ? parseDeviceName(targetForDefaultSubtitle.label).title
-    : (isInput ? 'Realtek(R) Audio' : 'soundcore R50i');
+    : (isInput ? t('Default Microphone (System)') : t('Default Speaker (System)'));
 
   const getSelectedDeviceLabel = () => {
     if (currentDeviceId === 'default') {
-      return 'Windows Default';
+      return t('System Default');
     }
     const found = devices.find((d) => d.deviceId === currentDeviceId);
     if (found) {
       return parseDeviceName(found.label).title;
     }
-    return 'Windows Default';
+    return t('System Default');
   };
 
   const getProfileLabel = (p: InputProfile) => {
     switch (p) {
       case 'voice-isolation':
-        return 'Voice Isolation';
+        return t('Voice Isolation');
       case 'studio':
-        return 'Studio';
+        return t('Studio');
       default:
-        return 'Custom';
+        return t('Custom');
     }
   };
 
@@ -187,7 +186,7 @@ export function AudioDeviceMenu({
                   className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer text-left group/item"
                 >
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="font-medium text-xs text-foreground truncate">Windows Default</span>
+                    <span className="font-medium text-xs text-foreground truncate">{t('System Default')}</span>
                     <span className="text-[10px] text-muted-foreground truncate">{defaultSubtitle}</span>
                   </div>
                   <div className={cn(
@@ -297,6 +296,7 @@ export function AudioDeviceMenu({
           <div className="p-2 space-y-2">
             <div className="flex items-center justify-between text-xs font-semibold text-foreground">
               <span>{isInput ? t('Input Volume') : t('Output Volume')}</span>
+              <span className="text-[10px] font-mono text-muted-foreground">{currentVolume}%</span>
             </div>
             <input
               type="range"

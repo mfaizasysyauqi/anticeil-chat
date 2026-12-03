@@ -1,19 +1,131 @@
 import { Capacitor } from '@capacitor/core';
+import { playPreviewSound } from '@/features/user-settings/utils/sound-preview';
+import {
+  DEFAULT_USER_SETTINGS,
+  type NotificationSettings,
+} from '@/features/user-settings/api/user-settings-api';
+import { loadColonyNotifCache } from '@/features/notifications/api/notifications-api';
 
 const notifiedMessageIds = new Set<string>();
 let webPermissionRequested = false;
 let capacitorChannelReady = false;
+let flashInterval: number | null = null;
+let originalDocTitle: string | null = null;
 
-function isDesktopNotificationsEnabled(): boolean {
+export function getCachedNotificationSettings(): NotificationSettings {
   try {
     const raw = localStorage.getItem('anticeil_user_settings');
-    if (!raw) return true;
-    const parsed = JSON.parse(raw);
-    if (parsed?.notifications?.enableDesktopNotifications === false) {
-      return false;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed?.notifications && typeof parsed.notifications === 'object') {
+        return { ...DEFAULT_USER_SETTINGS.notifications, ...parsed.notifications };
+      }
     }
   } catch {}
-  return true;
+  return { ...DEFAULT_USER_SETTINGS.notifications };
+}
+
+export function isChannelOrColonyMuted(opts: {
+  channelId?: string | null;
+  colonyId?: string | null;
+  isMention?: boolean;
+}): boolean {
+  const { channelId, colonyId, isMention } = opts;
+
+  if (colonyId && colonyId !== 'anticeil') {
+    const colPref = loadColonyNotifCache(colonyId);
+    const activeMute =
+      colPref.isMuted &&
+      (!colPref.mutedUntil || Number.isNaN(Date.parse(colPref.mutedUntil)) || Date.parse(colPref.mutedUntil) > Date.now());
+    if (colPref.level === 'nothing') return true;
+    if (colPref.level === 'mentions' && !isMention) return true;
+    if (activeMute && !isMention) return true;
+  }
+
+  if (channelId) {
+    try {
+      const raw = localStorage.getItem(`anticeil_channel_notif_${channelId}`);
+      if (raw) {
+        const chPref = JSON.parse(raw);
+        const activeMute =
+          Boolean(chPref?.isMuted) &&
+          (!chPref.mutedUntil || Number.isNaN(Date.parse(chPref.mutedUntil)) || Date.parse(chPref.mutedUntil) > Date.now());
+        if (chPref?.level === 'nothing') return true;
+        if (chPref?.level === 'mentions' && !isMention) return true;
+        if (activeMute && !isMention) return true;
+      }
+    } catch {}
+  }
+
+  return false;
+}
+
+export function playNotificationAudio(
+  kind: 'message' | 'current_channel' | 'ring',
+  opts: { channelId?: string | null; colonyId?: string | null; isMention?: boolean } = {}
+): void {
+  if (typeof window === 'undefined') return;
+  const settings = getCachedNotificationSettings();
+  if (settings.disableAllSounds) return;
+
+  if (kind !== 'ring' && isChannelOrColonyMuted(opts)) return;
+  if (kind === 'message' && !settings.soundNewMessage) return;
+  if (kind === 'current_channel' && !settings.soundCurrentChannel) return;
+  if (kind === 'ring' && !settings.soundIncomingRing) return;
+
+  playPreviewSound(kind === 'ring' ? 'ring' : 'message');
+}
+
+export function stopTaskbarFlashing(): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (flashInterval !== null) {
+    window.clearInterval(flashInterval);
+    flashInterval = null;
+  }
+  if (originalDocTitle !== null) {
+    document.title = originalDocTitle;
+    originalDocTitle = null;
+  }
+}
+
+export function triggerTaskbarFlashing(previewLabel: string): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const settings = getCachedNotificationSettings();
+  if (!settings.enableTaskbarFlashing) return;
+  if (!document.hidden && document.hasFocus()) return;
+
+  if (originalDocTitle === null) {
+    originalDocTitle = document.title;
+  }
+  const flashTitle = `(🔔) ${previewLabel}`.slice(0, 72);
+  let toggle = true;
+  if (flashInterval !== null) {
+    window.clearInterval(flashInterval);
+  }
+  document.title = flashTitle;
+
+  const clearOnActive = () => {
+    if (!document.hidden || document.hasFocus()) {
+      stopTaskbarFlashing();
+      window.removeEventListener('focus', clearOnActive);
+      document.removeEventListener('visibilitychange', clearOnActive);
+    }
+  };
+  window.addEventListener('focus', clearOnActive);
+  document.addEventListener('visibilitychange', clearOnActive);
+
+  let ticks = 0;
+  flashInterval = window.setInterval(() => {
+    ticks += 1;
+    if (document.hasFocus() || ticks > 12) {
+      stopTaskbarFlashing();
+      window.removeEventListener('focus', clearOnActive);
+      document.removeEventListener('visibilitychange', clearOnActive);
+      return;
+    }
+    toggle = !toggle;
+    document.title = toggle ? flashTitle : (originalDocTitle || 'Anticeil');
+  }, 900);
 }
 
 function getTauriInvoke(): ((cmd: string, args?: Record<string, unknown>) => Promise<unknown>) | null {
@@ -25,7 +137,9 @@ function getTauriInvoke(): ((cmd: string, args?: Record<string, unknown>) => Pro
 export interface IncomingNotificationPayload {
   messageId?: string;
   channelId: string;
+  colonyId?: string;
   activeChannelId?: string;
+  isMention?: boolean;
   title: string;
   body: string;
 }
@@ -39,12 +153,25 @@ export interface IncomingNotificationPayload {
 export async function showMessageNotification({
   messageId,
   channelId,
+  colonyId,
   activeChannelId,
+  isMention,
   title,
   body,
 }: IncomingNotificationPayload): Promise<void> {
   if (typeof window === 'undefined') return;
-  if (!isDesktopNotificationsEnabled()) return;
+
+  if (isChannelOrColonyMuted({ channelId, colonyId, isMention })) {
+    return;
+  }
+
+  const safeTitle = title.trim() || 'Anticeil';
+  const safeBody = body.trim() || 'Pesan baru';
+
+  triggerTaskbarFlashing(safeTitle);
+
+  const settings = getCachedNotificationSettings();
+  if (settings.enableDesktopNotifications === false) return;
 
   // Skip if user is already focused on the exact active conversation
   if (typeof document !== 'undefined' && document.hasFocus() && activeChannelId === channelId) {
@@ -59,9 +186,6 @@ export async function showMessageNotification({
       if (oldest) notifiedMessageIds.delete(oldest);
     }
   }
-
-  const safeTitle = title.trim() || 'Anticeil';
-  const safeBody = body.trim() || 'Pesan baru';
 
   // 1. Tauri Desktop
   const tauriInvoke = getTauriInvoke();

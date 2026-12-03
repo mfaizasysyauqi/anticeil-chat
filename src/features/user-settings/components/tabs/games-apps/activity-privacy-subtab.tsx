@@ -19,6 +19,7 @@ import {
   DEFAULT_ACTIVITY_PRIVACY_SETTINGS,
   type ActivityPrivacySettings,
 } from '../../../api/user-settings-api';
+import { gamesAppsApi, type RegisteredGame } from '../../../api/games-apps-api';
 
 export interface ActivityColonyItem {
   id: string;
@@ -33,24 +34,17 @@ export interface ActivityColonyItem {
 export type ActivityServerItem = ActivityColonyItem;
 
 export interface ActivityPrivacySubtabProps {
+  activeSection?: string;
   onNavigateSection?: (section: string) => void;
   colonies?: any[];
 }
 
-const STORAGE_KEY_MAP = 'anticeil_activity_colony_privacy_map';
-const STORAGE_KEY_SCOPE = 'anticeil_activity_colony_privacy_scope';
-
 function loadInitialActivityPrivacy(): ActivityPrivacySettings {
-  try {
-    const raw = localStorage.getItem('anticeil_user_settings');
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed.activityPrivacy) {
-        return { ...DEFAULT_ACTIVITY_PRIVACY_SETTINGS, ...parsed.activityPrivacy };
-      }
-    }
-  } catch {}
-  return DEFAULT_ACTIVITY_PRIVACY_SETTINGS;
+  const cached = userSettingsApi.getCachedSettings();
+  return {
+    ...DEFAULT_ACTIVITY_PRIVACY_SETTINGS,
+    ...(cached?.activityPrivacy || {}),
+  };
 }
 
 export function ActivityPrivacySubtab({
@@ -65,13 +59,7 @@ export function ActivityPrivacySubtab({
   const [shareWhenStreaming, setShareWhenStreaming] = useState(initial.shareWhenStreaming);
   const [shareServerScope, setShareServerScope] = useState<
     'all' | 'small' | 'none'
-  >(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY_SCOPE);
-      if (stored === 'all' || stored === 'small' || stored === 'none') return stored;
-    } catch {}
-    return initial.shareServerScope || 'all';
-  });
+  >(initial.shareServerScope || 'all');
 
   const [activityServerSearch, setActivityServerSearch] = useState('');
   const [activityServerSortOrder, setActivityServerSortOrder] = useState<
@@ -84,15 +72,29 @@ export function ActivityPrivacySubtab({
     allowVoiceParticipantsJoinGame,
     setAllowVoiceParticipantsJoinGame,
   ] = useState(initial.allowVoiceParticipantsJoinGame);
+  const [registeredGames, setRegisteredGames] = useState<RegisteredGame[]>([]);
 
-  // Real colonies mapped from props or local storage
+  useEffect(() => {
+    gamesAppsApi.getRegisteredGames().then(setRegisteredGames).catch(() => {});
+  }, []);
+
+  // Real colonies mapped from props or local storage (never direct-messages / anticeil / @me)
   const initialActivityServers: ActivityServerItem[] = useMemo(() => {
     const list = colonies && colonies.length > 0 ? colonies : loadStoredColonies();
-    const valid = list.filter((c: any) => c.id !== 'direct-messages');
+    const valid = list.filter((c: any) => {
+      if (!c || !c.id) return false;
+      const cid = String(c.id).toLowerCase();
+      return (
+        cid !== 'direct-messages' &&
+        cid !== 'anticeil' &&
+        cid !== '@me' &&
+        !cid.startsWith('dm-') &&
+        !cid.startsWith('dm_') &&
+        !c.isDirectMessage
+      );
+    });
     return valid.map((c: any, index: number) => {
-      const memberCount =
-        c.membersCount ||
-        (c.onlineCount ? Math.max(c.onlineCount, 1) : 1);
+      const memberCount = Number(c.membersCount) > 0 ? Number(c.membersCount) : 1;
       return {
         id: String(c.id),
         name: c.name,
@@ -107,69 +109,56 @@ export function ActivityPrivacySubtab({
 
   const [serverActivityEnabledMap, setServerActivityEnabledMap] = useState<
     Record<string, boolean>
-  >(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY_MAP);
-      if (stored) return JSON.parse(stored);
-    } catch {}
-    return initial.colonyPrivacyMap || {};
-  });
+  >(() => initial.colonyPrivacyMap || {});
 
   useEffect(() => {
     let mounted = true;
-    userSettingsApi.getSettings().then((s) => {
+    const applyFromSettings = (s: any) => {
       if (!mounted || !s?.activityPrivacy) return;
-      const ap = s.activityPrivacy;
-      if (ap.shareMyActivity !== undefined) setShareMyActivity(ap.shareMyActivity);
-      if (ap.shareWhenOnline !== undefined) setShareWhenOnline(ap.shareWhenOnline);
-      if (ap.shareWhenStreaming !== undefined) setShareWhenStreaming(ap.shareWhenStreaming);
-      if (ap.shareServerScope) setShareServerScope(ap.shareServerScope);
-      if (ap.allowFriendsJoinGame !== undefined) setAllowFriendsJoinGame(ap.allowFriendsJoinGame);
-      if (ap.allowVoiceParticipantsJoinGame !== undefined) {
-        setAllowVoiceParticipantsJoinGame(ap.allowVoiceParticipantsJoinGame);
-      }
-      if (ap.colonyPrivacyMap && Object.keys(ap.colonyPrivacyMap).length > 0) {
-        setServerActivityEnabledMap(ap.colonyPrivacyMap);
-      }
-    });
+      const ap = { ...DEFAULT_ACTIVITY_PRIVACY_SETTINGS, ...s.activityPrivacy };
+      setShareMyActivity(ap.shareMyActivity);
+      setShareWhenOnline(ap.shareWhenOnline);
+      setShareWhenStreaming(ap.shareWhenStreaming);
+      setShareServerScope(ap.shareServerScope || 'all');
+      setAllowFriendsJoinGame(ap.allowFriendsJoinGame);
+      setAllowVoiceParticipantsJoinGame(ap.allowVoiceParticipantsJoinGame);
+      setServerActivityEnabledMap(ap.colonyPrivacyMap || {});
+    };
+
+    userSettingsApi.getSettings().then(applyFromSettings).catch(() => {});
+
+    const onUpdated = (e: any) => {
+      applyFromSettings(e?.detail || userSettingsApi.getCachedSettings());
+    };
+    window.addEventListener('anticeil_user_settings_updated', onUpdated as EventListener);
     return () => {
       mounted = false;
+      window.removeEventListener('anticeil_user_settings_updated', onUpdated as EventListener);
     };
   }, []);
 
   const persistActivityPrivacy = (partial: Partial<ActivityPrivacySettings>) => {
-    userSettingsApi.updateSettings({
-      activityPrivacy: {
-        shareMyActivity,
-        shareWhenOnline,
-        shareWhenStreaming,
-        shareServerScope,
-        allowFriendsJoinGame,
-        allowVoiceParticipantsJoinGame,
-        colonyPrivacyMap: serverActivityEnabledMap,
-        ...partial,
-      },
+    void userSettingsApi.updateSettings({
+      activityPrivacy: partial as ActivityPrivacySettings,
     });
   };
 
-  const handleUpdateServerActivityMap = (
-    updater: React.SetStateAction<Record<string, boolean>>
+  const handleToggleServerActivity = (
+    colony: ActivityServerItem,
+    checked: boolean,
   ) => {
-    setServerActivityEnabledMap((prev) => {
-      const next = typeof updater === 'function' ? updater(prev) : updater;
-      try {
-        localStorage.setItem(STORAGE_KEY_MAP, JSON.stringify(next));
-      } catch {}
-      persistActivityPrivacy({ colonyPrivacyMap: next });
-      return next;
-    });
+    const nextMap = { ...serverActivityEnabledMap, [colony.id]: checked };
+    setServerActivityEnabledMap(nextMap);
+    persistActivityPrivacy({ colonyPrivacyMap: nextMap });
+    toast.success(
+      checked
+        ? t('Aktivitas dibagikan ke {{name}}', { name: colony.name })
+        : t('Aktivitas tidak dibagikan ke {{name}}', { name: colony.name }),
+    );
   };
 
   const handleScopeChange = (scope: 'all' | 'small' | 'none') => {
     setShareServerScope(scope);
-    try {
-      localStorage.setItem(STORAGE_KEY_SCOPE, scope);
-    } catch {}
     persistActivityPrivacy({ shareServerScope: scope });
   };
 
@@ -190,7 +179,8 @@ export function ActivityPrivacySubtab({
     initialActivityServers.forEach((server) => {
       updated[server.id] = nextState;
     });
-    handleUpdateServerActivityMap(updated);
+    setServerActivityEnabledMap(updated);
+    persistActivityPrivacy({ colonyPrivacyMap: updated });
     toast.success(
       nextState
         ? t('Semua colony diaktifkan pembagian aktivitas')
@@ -221,7 +211,7 @@ export function ActivityPrivacySubtab({
   }, [filteredActivityServers]);
 
   return (
-    <div className="space-y-8 divide-y divide-border/50 pb-8">
+    <div className="space-y-8 divide-y divide-border/50">
       {/* SUB-SECTION 1: WHAT ACTIVITY I SHARE */}
       <div id="activity-what-i-share" className="scroll-mt-6 space-y-4">
         <div>
@@ -308,7 +298,7 @@ export function ActivityPrivacySubtab({
           </div>
         </div>
 
-        {/* Related Settings Card leading to Registered Games with Terraria tree icon */}
+        {/* Related Settings Card leading to Registered Games */}
         <div className="pt-2 space-y-2">
           <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
             {t('Related Settings')}
@@ -326,19 +316,24 @@ export function ActivityPrivacySubtab({
                   {t('Registered App')}
                 </div>
                 <div className="text-[11px] text-muted-foreground mt-0.5">
-                  {t(
-                    'You may also be sharing activity from 1 game you play, including Terraria. Restrict sharing on a game by game basis.',
-                  )}
+                  {registeredGames.length > 0
+                    ? t(
+                        'Saat ini terdapat {{count}} game/aplikasi terdaftar (termasuk {{name}}). Kelola izin per aplikasi di sini.',
+                        { count: registeredGames.length, name: registeredGames[0].name },
+                      )
+                    : t('Kelola daftar game dan aplikasi yang dapat membagikan aktivitas secara individual.')}
                 </div>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <div
-                className="w-7 h-7 rounded-lg bg-[#142b1b] border border-[#2d5a36] flex items-center justify-center text-sm shadow-sm"
-                title="Terraria"
-              >
-                🌳
-              </div>
+              {registeredGames[0] && (
+                <div
+                  className="w-7 h-7 rounded-lg bg-muted border border-border flex items-center justify-center text-sm shadow-sm"
+                  title={registeredGames[0].name}
+                >
+                  {registeredGames[0].icon || '🎮'}
+                </div>
+              )}
               <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all" />
             </div>
           </div>
@@ -358,7 +353,7 @@ export function ActivityPrivacySubtab({
         primaryActivityServers={primaryActivityServers}
         secondaryActivityServers={secondaryActivityServers}
         serverActivityEnabledMap={serverActivityEnabledMap}
-        setServerActivityEnabledMap={handleUpdateServerActivityMap}
+        onToggleServerActivity={handleToggleServerActivity}
         showMoreActivityServers={showMoreActivityServers}
         setShowMoreActivityServers={setShowMoreActivityServers}
         onNavigateSection={onNavigateSection}

@@ -1,4 +1,5 @@
 import React from 'react';
+import type { SettingsSection } from '../../types';
 import {
   RegisteredGamesSubtab,
   ActivityPrivacySubtab,
@@ -7,11 +8,7 @@ import {
 } from './games-apps';
 
 export interface GamesAppsTabProps {
-  activeSection:
-    | 'registered_games'
-    | 'activity_privacy'
-    | 'overlay'
-    | 'connected_apps';
+  activeSection: SettingsSection | string;
   currentUser?: any;
   currentUserName?: string;
   onNavigateSection?: (section: string) => void;
@@ -25,14 +22,29 @@ export function GamesAppsTab({
   onNavigateSection,
   colonies,
 }: GamesAppsTabProps) {
-  switch (activeSection) {
+  const normalized =
+    activeSection === 'registered_games' || activeSection.startsWith('registered-')
+      ? 'registered_games'
+      : activeSection === 'activity_privacy' || activeSection.startsWith('activity-')
+        ? 'activity_privacy'
+        : activeSection === 'overlay' || activeSection.startsWith('overlay-')
+          ? 'overlay'
+          : activeSection === 'connected_apps' || activeSection.startsWith('connected-')
+            ? 'connected_apps'
+            : activeSection;
+
+  switch (normalized) {
     case 'registered_games':
       return (
         <RegisteredGamesSubtab onNavigateSection={onNavigateSection} />
       );
     case 'activity_privacy':
       return (
-        <ActivityPrivacySubtab onNavigateSection={onNavigateSection} colonies={colonies} />
+        <ActivityPrivacySubtab
+          activeSection={activeSection}
+          onNavigateSection={onNavigateSection}
+          colonies={colonies}
+        />
       );
     case 'overlay':
       return (

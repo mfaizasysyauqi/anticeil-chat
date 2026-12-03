@@ -163,6 +163,8 @@ export const categoriesApi = {
   deleteCategory(categoryId: string, colonyId: string): void {
     deleteStoredColonyCategory(categoryId, colonyId);
     // Fire-and-forget sync to fullstack backend
-    api.delete(`/v1/colony/categories/${categoryId}`).catch((err) => console.warn('Failed to sync deleted category to backend', err));
+    api
+      .delete(`/v1/colony/categories/${encodeURIComponent(categoryId)}`, { params: { colonyId } })
+      .catch((err) => console.warn('Failed to sync deleted category to backend', err));
   },
 };

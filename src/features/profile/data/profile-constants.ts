@@ -1,3 +1,95 @@
+import type React from 'react';
+import {
+  getContrastCssVars,
+  isLightColor,
+  mixHexColors,
+} from './display-name-styles';
+
+export type UserPresenceStatus = 'online' | 'idle' | 'dnd' | 'offline';
+export type UserProfileDialogMode = 'self' | 'peer';
+export type ProfileDialogAnchor = 'bottom-left' | 'top-right' | 'center';
+
+export interface OpenUserProfilePopupDetail {
+  userId: string;
+  member?: any;
+  anchor?: ProfileDialogAnchor;
+  toggle?: boolean;
+  source?: 'dm-header' | 'member-list' | 'chat';
+}
+
+export function openUserProfilePopup(detail: OpenUserProfilePopupDetail) {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('anticeil:open-user-profile', { detail }));
+  }
+}
+
+export interface ProfileThemeSurface {
+  isCustomGradient: boolean;
+  customPrimaryColor: string | null;
+  customAccentColor: string | null;
+  customCardStyle: React.CSSProperties | undefined;
+  isLightBannerText: boolean;
+  isLightUpperBody: boolean;
+  isLightBioZone: boolean;
+  isLightLowerBody: boolean;
+}
+
+export function resolveProfileThemeSurface(
+  profileTheme?: string | null,
+  bannerUrl?: string | null,
+  bannerColor?: string | null,
+): ProfileThemeSurface {
+  const isCustomGradient = Boolean(
+    profileTheme?.startsWith('custom:') || profileTheme?.startsWith('linear-gradient'),
+  );
+  const customColors = profileTheme?.match(/#[0-9a-fA-F]{3,8}/g) || [];
+  const customPrimaryColor = customColors[0] || null;
+  const customAccentColor = customColors[customColors.length - 1] || customPrimaryColor;
+
+  const sampleGradientLight = (tPos: number): boolean => {
+    if (!customPrimaryColor || !customAccentColor) return false;
+    return Boolean(isLightColor(mixHexColors(customPrimaryColor, customAccentColor, tPos)));
+  };
+
+  const bannerZoneBg =
+    isCustomGradient && customPrimaryColor && customAccentColor
+      ? bannerUrl
+        ? mixHexColors(customPrimaryColor, customAccentColor, 0.2)
+        : mixHexColors(
+            mixHexColors(customPrimaryColor, customAccentColor, 0.2),
+            bannerColor || customPrimaryColor,
+            0.2,
+          )
+      : !bannerUrl && bannerColor
+        ? bannerColor
+        : null;
+
+  const isLightBannerText = bannerZoneBg ? Boolean(isLightColor(bannerZoneBg)) : false;
+  const isLightUpperBody = isCustomGradient ? sampleGradientLight(0.45) : false;
+  const isLightBioZone = isCustomGradient ? sampleGradientLight(0.68) : false;
+  const isLightLowerBody = isCustomGradient ? sampleGradientLight(0.86) : false;
+
+  const customCardStyle = isCustomGradient
+    ? ({
+        background: profileTheme?.startsWith('custom:')
+          ? `linear-gradient(to bottom, ${profileTheme.replace('custom:', '')})`
+          : profileTheme,
+        ...getContrastCssVars(isLightUpperBody),
+      } as React.CSSProperties)
+    : undefined;
+
+  return {
+    isCustomGradient,
+    customPrimaryColor,
+    customAccentColor,
+    customCardStyle,
+    isLightBannerText,
+    isLightUpperBody,
+    isLightBioZone,
+    isLightLowerBody,
+  };
+}
+
 export const NAMEPLATE_OPTIONS = [
   { id: 'none', label: 'Default (Tanpa Nameplate)', icon: '🏷️' },
   { id: 'Cyber Teal', label: '⚡ Cyber Teal', icon: '⚡' },

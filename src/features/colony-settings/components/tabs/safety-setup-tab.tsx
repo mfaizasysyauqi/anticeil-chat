@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   ShieldAlert,
   MessageSquare,
@@ -7,6 +7,12 @@ import {
   Check,
   AlertTriangle,
   Sparkles,
+  Flag,
+  Pause,
+  Play,
+  Trash2,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react';
 import {
   SettingsPageHeader,
@@ -20,7 +26,7 @@ import {
   SettingsEmptyState,
 } from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
-import type { Colony, ColonySafetySettings, ColonyAuditEntry } from '@/chat/chat-types';
+import type { Colony, ColonySafetySettings, ColonyAuditEntry, ColonyModReport } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { getSocket } from '@/providers/socket-provider';
 import { SafetyModals } from './safety/safety-modals';
@@ -79,29 +85,64 @@ export function SafetySetupTab({
 
   // AutoMod Simulator state
   const [testMessage, setTestMessage] = useState('');
-  const [testResult, setTestResult] = useState<{ allowed: boolean; reason?: string } | null>(null);
+  const [testResult, setTestResult] = useState<{ allowed: boolean; reason?: string; rule?: string } | null>(null);
+  const [isTestingAutoMod, setIsTestingAutoMod] = useState(false);
 
-  // Incidents feed state
+  // Incidents & Reports feed state
   const [incidents, setIncidents] = useState<ColonyAuditEntry[]>([]);
-  const [isLoadingIncidents, setIsLoadingIncidents] = useState(false);
+  const [reports, setReports] = useState<ColonyModReport[]>([]);
+  const [resolvingReportId, setResolvingReportId] = useState<string | null>(null);
 
-  // Load incidents
-  useEffect(() => {
+  // Emergency Pause Invites state
+  const [invitesPaused, setInvitesPaused] = useState(false);
+  const [isTogglingPause, setIsTogglingPause] = useState(false);
+
+  const loadSafetyLists = useCallback(() => {
     if (!activeColony?.id) return;
-    setIsLoadingIncidents(true);
-    colonyApi.getColonySafetyIncidents(activeColony.id)
-      .then(setIncidents)
-      .catch(() => {})
-      .finally(() => setIsLoadingIncidents(false));
+    colonyApi.getColonySafetyIncidents(activeColony.id).then(setIncidents).catch(() => {});
+    colonyApi.getColonyReports(activeColony.id).then(setReports).catch(() => {});
+    colonyApi.getPauseInvites(activeColony.id).then((res) => setInvitesPaused(Boolean(res?.isPaused))).catch(() => {});
   }, [activeColony?.id]);
 
-  // Real-time socket listener for safety alerts
+  // Reset form states when activeColony switches & fetch live lists
+  useEffect(() => {
+    const s = activeColony?.safetySettings || {};
+    setRaidProtection({
+      captchaOnJoin: s.raidProtection?.captchaOnJoin ?? true,
+      raidAlerts: s.raidProtection?.raidAlerts ?? true,
+      autoPauseInvites: s.raidProtection?.autoPauseInvites ?? false,
+    });
+    setDmSpamProtection({
+      filterExplicitMedia: s.dmSpamProtection?.filterExplicitMedia ?? true,
+      blockKnownSpam: s.dmSpamProtection?.blockKnownSpam ?? true,
+      rateLimitNewMembers: s.dmSpamProtection?.rateLimitNewMembers ?? true,
+      warnUnverifiedLinks: s.dmSpamProtection?.warnUnverifiedLinks ?? true,
+      filterInvites: s.dmSpamProtection?.filterInvites ?? true,
+    });
+    setAutoMod({
+      blockFlaggedWords: s.autoMod?.blockFlaggedWords ?? true,
+      blockSevereProfanity: s.autoMod?.blockSevereProfanity ?? false,
+      blockSpamRepeated: s.autoMod?.blockSpamRepeated ?? false,
+      blockEveryoneMentions: s.autoMod?.blockEveryoneMentions ?? false,
+      customBlocklist: s.autoMod?.customBlocklist ?? ['free nitro', 'crypto-airdrop', 'steam-gift-card'],
+    });
+    setPermissions({
+      restrictEveryoneMention: s.permissions?.restrictEveryoneMention ?? true,
+      disableUploadsUnverified: s.permissions?.disableUploadsUnverified ?? false,
+      require2faModeration: s.permissions?.require2faModeration ?? false,
+    });
+    setTestResult(null);
+    loadSafetyLists();
+  }, [activeColony?.id, loadSafetyLists]);
+
+  // Real-time socket listener for safety alerts & member reports
   useEffect(() => {
     if (!activeColony?.id) return;
     const s = getSocket();
 
     const handleSafetyAlert = (alertData: any) => {
       if (alertData?.hubId && alertData.hubId !== activeColony.id) return;
+      if (alertData?.type === 'INVITES_PAUSED') setInvitesPaused(true);
       const newEntry: ColonyAuditEntry = {
         id: `inc_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
         colonyId: activeColony.id,
@@ -110,6 +151,7 @@ export function SafetySetupTab({
         targetName: alertData?.senderName || 'Member',
         details: {
           matchedKeyword: alertData?.matchedKeyword,
+          reason: alertData?.reason,
           channelId: alertData?.channelId,
           timestamp: alertData?.timestamp || new Date().toISOString(),
         },
@@ -117,8 +159,13 @@ export function SafetySetupTab({
       };
       setIncidents((prev) => [newEntry, ...prev]);
       toast.warning(
-        t(`[Peringatan AutoMod] Pesan diblokir untuk ${alertData?.senderName || 'anggota'}: kata "${alertData?.matchedKeyword || 'terlarang'}" terdeteksi.`)
+        t(`[Peringatan Keamanan] ${alertData?.type || 'AutoMod'}: ${alertData?.matchedKeyword || alertData?.reason || 'pelanggaran terdeteksi'}.`)
       );
+    };
+
+    const handleReportCreated = (rep: ColonyModReport) => {
+      if (!rep || rep.hubId !== activeColony.id) return;
+      setReports((prev) => [rep, ...prev.filter((r) => r.id !== rep.id)]);
     };
 
     const handleSafetyUpdated = (data: any) => {
@@ -132,10 +179,12 @@ export function SafetySetupTab({
     };
 
     s.on('COMMUNITY_SAFETY_ALERT', handleSafetyAlert);
+    s.on('COMMUNITY_MOD_REPORT_CREATED', handleReportCreated);
     s.on('COMMUNITY_SAFETY_UPDATED', handleSafetyUpdated);
 
     return () => {
       s.off('COMMUNITY_SAFETY_ALERT', handleSafetyAlert);
+      s.off('COMMUNITY_MOD_REPORT_CREATED', handleReportCreated);
       s.off('COMMUNITY_SAFETY_UPDATED', handleSafetyUpdated);
     };
   }, [activeColony.id, t]);
@@ -204,14 +253,62 @@ export function SafetySetupTab({
         autoMod,
         permissions,
       };
-      await colonyApi.updateColonySafety(activeColony.id, updatedSettings);
-      await onUpdateColony(activeColony.id, { safetySettings: updatedSettings });
+      const saved = await colonyApi.updateColonySafety(activeColony.id, updatedSettings);
+      await onUpdateColony(activeColony.id, { safetySettings: saved || updatedSettings });
       toast.success(t(`Pengaturan ${sectionName} berhasil diperbarui! 🛡️`));
       setActiveModal(null);
-    } catch {
-      toast.error(t('Gagal menyimpan pengaturan keamanan'));
+      loadSafetyLists();
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal menyimpan pengaturan keamanan'));
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleToggleEmergencyPause = async () => {
+    setIsTogglingPause(true);
+    try {
+      const res = await colonyApi.setPauseInvites(activeColony.id, {
+        isPaused: !invitesPaused,
+        pauseDuration: !invitesPaused ? '2 hours' : 'indefinite',
+      });
+      setInvitesPaused(Boolean(res?.isPaused));
+      toast.success(
+        res?.isPaused
+          ? t('Undangan baru colony dijeda sementara (Lockdown Darurat).')
+          : t('Tautan undangan colony diaktifkan kembali.'),
+      );
+      loadSafetyLists();
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal mengubah status jeda undangan.'));
+    } finally {
+      setIsTogglingPause(false);
+    }
+  };
+
+  const handleResolveReport = async (
+    report: ColonyModReport,
+    status: 'resolved' | 'dismissed',
+    deleteMessage = false,
+  ) => {
+    setResolvingReportId(report.id);
+    try {
+      const res = await colonyApi.resolveColonyReport(activeColony.id, report.id, {
+        status,
+        deleteMessage,
+      });
+      setReports((prev) => prev.map((r) => (r.id === report.id ? res.report : r)));
+      toast.success(
+        deleteMessage
+          ? t('Pesan pelanggaran dihapus dan laporan ditandai selesai.')
+          : status === 'resolved'
+          ? t('Laporan ditandai selesai.')
+          : t('Laporan diabaikan.'),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal memproses laporan moderasi.'));
+    } finally {
+      setResolvingReportId(null);
     }
   };
 
@@ -236,58 +333,50 @@ export function SafetySetupTab({
     }));
   };
 
-  const handleRunSimulator = () => {
+  const handleRunSimulator = async () => {
     if (!testMessage.trim()) {
       setTestResult(null);
       return;
     }
-    const raw = testMessage.toLowerCase();
-
-    // 1. Check @everyone mentions
-    if (autoMod.blockEveryoneMentions && (raw.includes('@everyone') || raw.includes('@here'))) {
-      setTestResult({
-        allowed: false,
-        reason: 'Penyebutan @everyone atau @here diblokir oleh aturan AutoMod.',
+    setIsTestingAutoMod(true);
+    try {
+      const res = await colonyApi.testAutoMod(activeColony.id, {
+        content: testMessage,
+        draftSafety: { raidProtection, dmSpamProtection, autoMod, permissions },
       });
-      return;
-    }
-
-    // 2. Check custom keyword blocklist
-    const matched = autoMod.customBlocklist.find((k) => k && raw.includes(k.toLowerCase()));
-    if (matched) {
       setTestResult({
-        allowed: false,
-        reason: `Ditemukan kata/frasa terlarang ("${matched}").`,
+        allowed: Boolean(res?.allowed),
+        reason: res?.reason,
+        rule: res?.rule,
       });
-      return;
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal menjalankan uji AutoMod di server.'));
+    } finally {
+      setIsTestingAutoMod(false);
     }
-
-    // 3. Check severe profanity
-    if (autoMod.blockSevereProfanity) {
-      const severeWords = ['anjing', 'bangsat', 'babi', 'kontol', 'memek', 'ngentot', 'fuck', 'bitch', 'asshole'];
-      const matchedProf = severeWords.find((w) => raw.includes(w));
-      if (matchedProf) {
-        setTestResult({
-          allowed: false,
-          reason: 'Mengandung kata-kata kasar atau ujaran yang dilarang.',
-        });
-        return;
-      }
-    }
-
-    setTestResult({ allowed: true });
   };
 
   return (
-    <div className="space-y-6 w-full pb-16 text-foreground">
+    <div className="space-y-6 w-full text-foreground">
       <SettingsPageHeader
         title={t('Safety Setup & AutoMod')}
         badge={
-          <SettingsBadge tone="primary" className="uppercase tracking-wider">
-            Active Guard
+          <SettingsBadge tone={invitesPaused ? 'warning' : 'primary'} className="uppercase tracking-wider">
+            {invitesPaused ? t('Invites Paused') : 'Active Guard'}
           </SettingsBadge>
         }
         description={t('Konfigurasikan perlindungan anti-raid, filter DM & spam, aturan sensor otomatis AutoMod, serta izin keamanan.')}
+        actions={
+          <SettingsButton
+            variant={invitesPaused ? 'outline' : 'destructive'}
+            disabled={isTogglingPause}
+            onClick={handleToggleEmergencyPause}
+            className="shrink-0"
+          >
+            {invitesPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+            <span>{invitesPaused ? t('Aktifkan Undangan') : t('Jeda Undangan (Darurat)')}</span>
+          </SettingsButton>
+        }
       />
 
       {/* Main Container Card */}
@@ -421,10 +510,10 @@ export function SafetySetupTab({
             variant="primary"
             size="default"
             onClick={handleRunSimulator}
-            disabled={!testMessage.trim()}
+            disabled={!testMessage.trim() || isTestingAutoMod}
             className="shrink-0"
           >
-            {t('Uji Pesan')}
+            {isTestingAutoMod ? t('Menguji...') : t('Uji Pesan')}
           </SettingsButton>
         </div>
 
@@ -506,8 +595,10 @@ export function SafetySetupTab({
                         </SettingsBadge>
                       </div>
                       <p className="text-[11px] text-muted-foreground truncate">
-                        {details.matchedKeyword
-                          ? `Kata terlarang: "${details.matchedKeyword}"`
+                        {details.matchedKeyword || details.keyword
+                          ? `Kata/Pemicu: "${details.matchedKeyword || details.keyword}"`
+                          : details.reason
+                          ? details.reason
                           : details.channelId
                           ? `Saluran: #${details.channelId}`
                           : inc.action}
@@ -518,6 +609,93 @@ export function SafetySetupTab({
                   <span className="text-[10px] text-muted-foreground shrink-0 font-mono">
                     {new Date(inc.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
+                </SettingsListRow>
+              );
+            })}
+          </SettingsListCard>
+        )}
+      </SettingsCard>
+
+      {/* Message Reports Queue (Trust & Safety) */}
+      <SettingsCard padding="lg" className="space-y-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2">
+            <Flag className="w-4 h-4 text-destructive" />
+            <h3 className="text-sm font-bold text-foreground">
+              {t('Antrean Laporan Pesan Masuk')}
+            </h3>
+            <SettingsBadge tone={reports.some((r) => r.status === 'open') ? 'destructive' : 'default'}>
+              {reports.filter((r) => r.status === 'open').length} {t('terbuka')}
+            </SettingsBadge>
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {t('Tinjau pesan yang dilaporkan oleh anggota colony, hapus konten melanggar secara langsung, atau tandai selesai.')}
+        </p>
+
+        {reports.length === 0 ? (
+          <SettingsEmptyState
+            icon={<Flag className="w-5 h-5 text-muted-foreground" />}
+            title={t('Belum Ada Laporan Pesan')}
+            description={t('Laporan anggota terhadap pesan di saluran colony akan muncul di sini untuk ditinjau moderator.')}
+            className="py-6"
+          />
+        ) : (
+          <SettingsListCard className="max-h-72 overflow-y-auto custom-scrollbar">
+            {reports.map((rep) => {
+              const isOpen = rep.status === 'open';
+              return (
+                <SettingsListRow key={rep.id} className="p-3.5 flex-col sm:flex-row sm:items-center items-start gap-3">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-bold text-foreground">
+                        {rep.senderName || rep.senderId || t('Anggota')}
+                      </span>
+                      <SettingsBadge tone={isOpen ? 'destructive' : 'default'}>
+                        {rep.status}
+                      </SettingsBadge>
+                      <span className="text-[10px] text-muted-foreground">
+                        {t('Dilaporkan oleh')} {rep.reporterName || rep.reporterId}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-amber-400/90 font-medium">
+                      {t('Alasan')}: {rep.reason}
+                    </p>
+                    {rep.contentSnapshot && (
+                      <p className="text-[11px] text-muted-foreground bg-muted/40 px-2.5 py-1.5 rounded-md border border-border/50 break-words">
+                        "{rep.contentSnapshot}"
+                      </p>
+                    )}
+                  </div>
+                  {isOpen && (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <SettingsButton
+                        size="sm"
+                        variant="destructive"
+                        disabled={resolvingReportId === rep.id}
+                        onClick={() => handleResolveReport(rep, 'resolved', true)}
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>{t('Hapus Pesan')}</span>
+                      </SettingsButton>
+                      <SettingsButton
+                        size="sm"
+                        variant="outline"
+                        disabled={resolvingReportId === rep.id}
+                        onClick={() => handleResolveReport(rep, 'resolved', false)}
+                      >
+                        <CheckCircle2 className="w-3 h-3" />
+                      </SettingsButton>
+                      <SettingsButton
+                        size="sm"
+                        variant="ghost"
+                        disabled={resolvingReportId === rep.id}
+                        onClick={() => handleResolveReport(rep, 'dismissed', false)}
+                      >
+                        <XCircle className="w-3 h-3" />
+                      </SettingsButton>
+                    </div>
+                  )}
                 </SettingsListRow>
               );
             })}

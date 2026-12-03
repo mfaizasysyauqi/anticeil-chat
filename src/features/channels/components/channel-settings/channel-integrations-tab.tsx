@@ -1,19 +1,15 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
-  Webhook as WebhookIcon,
-  Radio,
-  ChevronRight,
   ChevronDown,
   ChevronUp,
   Clock,
   Copy,
   Check,
-  Trash2,
   Camera,
-  AlertTriangle,
-  Info,
   ExternalLink,
   Hash,
+  RefreshCw,
+  Send,
 } from 'lucide-react';
 import {
   SettingsPageHeader,
@@ -47,7 +43,11 @@ import {
   type ColonyWebhook,
   type FollowedChannelItem,
 } from '@/features/webhooks/api/webhooks-api';
-import { FollowedChannelsDialog } from '@/features/colony-settings/components/tabs/integrations/integrations-modals';
+import {
+  FollowedChannelsDialog,
+  IntegrationsGuideDialog,
+} from '@/features/colony-settings/components/tabs/integrations/integrations-modals';
+import { Switch } from '@/components/ui/switch';
 
 export interface ChannelIntegrationsTabProps {
   channel: ColonyChannel;
@@ -69,11 +69,11 @@ export function ChannelIntegrationsTab({
   activeColony,
   channels = [],
 }: ChannelIntegrationsTabProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const colonyId = activeColony?.id || channel.colonyId || 'anticeil';
   const authorName = activeColony?.name
     ? `_${activeColony.name.toLowerCase().replace(/\s+/g, '_')}_`
-    : '_zmsta_';
+    : '_anticeil_colony_';
 
   // Navigation Subview
   const [subView, setSubView] = useState<'root' | 'webhooks'>('root');
@@ -102,10 +102,10 @@ export function ChannelIntegrationsTab({
     return [channel];
   }, [channels, channel]);
 
-  // Load webhooks from API & local cache
+  // Load webhooks from API & local cache (scoped to this channel)
   useEffect(() => {
     let isMounted = true;
-    const cacheKey = `colony_webhooks_${colonyId}`;
+    const cacheKey = `colony_webhooks_${colonyId}_${channel.id}`;
     const cached = localStorage.getItem(cacheKey);
     let initialList: ColonyWebhook[] = [];
 
@@ -123,9 +123,9 @@ export function ChannelIntegrationsTab({
     webhooksApi.getColonyWebhooks(colonyId).then((res) => {
       if (!isMounted) return;
       if (Array.isArray(res)) {
-        const forColony = res;
-        setWebhooks(forColony);
-        localStorage.setItem(cacheKey, JSON.stringify(forColony));
+        const forChannel = res.filter((w) => !w.channelId || w.channelId === channel.id);
+        setWebhooks(forChannel);
+        localStorage.setItem(cacheKey, JSON.stringify(forChannel));
       }
     });
 
@@ -141,15 +141,15 @@ export function ChannelIntegrationsTab({
   // Helper to persist webhooks locally
   const saveLocalWebhooks = (newList: ColonyWebhook[]) => {
     setWebhooks(newList);
-    localStorage.setItem(`colony_webhooks_${colonyId}`, JSON.stringify(newList));
+    localStorage.setItem(`colony_webhooks_${colonyId}_${channel.id}`, JSON.stringify(newList));
   };
 
-  // Format date helper: "Nov 21, 2026"
+  // Format date helper
   const formatDate = (dateStr?: string) => {
-    if (!dateStr) return 'Nov 21, 2026';
+    if (!dateStr) return '-';
     const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return 'Nov 21, 2026';
-    return d.toLocaleDateString('en-US', {
+    if (isNaN(d.getTime())) return '-';
+    return d.toLocaleDateString(locale === 'en' ? 'en-US' : 'id-ID', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
@@ -186,6 +186,31 @@ export function ChannelIntegrationsTab({
     setTimeout(() => {
       setCopiedWebhookId(null);
     }, 2000);
+  };
+
+  const handleRegenerateToken = async (hookId: string) => {
+    const updated = await webhooksApi.regenerateWebhookToken(colonyId, hookId);
+    if (!updated) {
+      toast.error(t('Gagal memperbarui token webhook.'));
+      return;
+    }
+    saveLocalWebhooks(webhooks.map((w) => (w.id === hookId ? updated : w)));
+    toast.success(t('Token webhook diperbarui. URL lama tidak lagi berlaku.'));
+  };
+
+  const handleTestWebhook = async (hook: ColonyWebhook) => {
+    const res = await webhooksApi.sendWebhookPayload(hook.url, {
+      content: `Uji pengiriman webhook **${hook.name}** ke saluran #${channel.name}.`,
+      username: hook.name,
+      avatar_url: hook.avatarUrl || undefined,
+    });
+    if (res.ok) {
+      toast.success(t('Pesan tes webhook berhasil dikirim!'));
+      const fresh = await webhooksApi.getColonyWebhooks(colonyId);
+      if (Array.isArray(fresh)) saveLocalWebhooks(fresh);
+    } else {
+      toast.error(res.error || t('Gagal mengirim tes webhook.'));
+    }
   };
 
   // Delete webhook
@@ -398,7 +423,7 @@ export function ChannelIntegrationsTab({
                     {t('Channels Followed')}
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    {followedChannels.length} {t('channels')}
+                    {t('{{count}} saluran', { count: followedChannels.length })}
                   </p>
                 </div>
               </div>
@@ -432,7 +457,7 @@ export function ChannelIntegrationsTab({
             </div>
 
             <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed max-w-xl">
-              {t('Webhooks are a simple way to post messages from other apps and websites into Discord using internet magic.')}{' '}
+              {t('Webhooks are a simple way to post messages from other apps and websites into Anticeil using internet magic.')}{' '}
               <button
                 type="button"
                 onClick={() => setIsLearnMoreIntegrationsOpen(true)}
@@ -443,9 +468,7 @@ export function ChannelIntegrationsTab({
               {', '}{t('or try')}{' '}
               <button
                 type="button"
-                onClick={() => {
-                  window.open('https://discord.com/developers/docs/resources/webhook', '_blank');
-                }}
+                onClick={() => setIsLearnMoreIntegrationsOpen(true)}
                 className="text-primary hover:underline font-medium inline cursor-pointer"
               >
                 {t('building one yourself.')}
@@ -475,7 +498,7 @@ export function ChannelIntegrationsTab({
             {webhooks.length === 0 ? (
               <SettingsEmptyState
                 title={t('Belum ada webhook untuk saluran ini')}
-                description={t('Klik tombol "New Webhook" di atas untuk membuat integrasi webhook otomatis pertama Anda.')}
+                description={t('Klik tombol "Webhook Baru" di atas untuk membuat integrasi webhook otomatis pertama Anda.')}
               />
             ) : (
               webhooks.map((hook) => {
@@ -596,19 +619,53 @@ export function ChannelIntegrationsTab({
                           </div>
                         </div>
 
+                        {/* Active Toggle */}
+                        <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                          <div className="text-xs">
+                            <span className="font-semibold text-foreground block">{t('Status Webhook')}</span>
+                            <span className="text-[11px] text-muted-foreground">
+                              {(edits.enabled !== undefined ? edits.enabled : hook.enabled !== false)
+                                ? t('Aktif menerima payload masuk')
+                                : t('Dijeda sementara')}
+                            </span>
+                          </div>
+                          <Switch
+                            checked={edits.enabled !== undefined ? Boolean(edits.enabled) : hook.enabled !== false}
+                            onCheckedChange={(checked) => handleDraftChange(hook.id, 'enabled', checked)}
+                          />
+                        </div>
+
                         {/* Action Buttons Row */}
-                        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                          <SettingsButton
-                            variant={isCopied ? 'success' : 'outline'}
-                            onClick={() => handleCopyWebhookUrl(hook)}
-                          >
-                            {isCopied ? (
-                              <Check className="w-3.5 h-3.5" />
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                            {isCopied ? t('Tersalin!') : t('Copy Webhook URL')}
-                          </SettingsButton>
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <SettingsButton
+                              variant={isCopied ? 'success' : 'outline'}
+                              onClick={() => handleCopyWebhookUrl(hook)}
+                            >
+                              {isCopied ? (
+                                <Check className="w-3.5 h-3.5" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
+                              {isCopied ? t('Tersalin!') : t('Copy Webhook URL')}
+                            </SettingsButton>
+
+                            <SettingsButton
+                              variant="outline"
+                              onClick={() => handleTestWebhook(hook)}
+                            >
+                              <Send className="w-3.5 h-3.5" />
+                              <span>{t('Test')}</span>
+                            </SettingsButton>
+
+                            <SettingsButton
+                              variant="outline"
+                              onClick={() => handleRegenerateToken(hook.id)}
+                            >
+                              <RefreshCw className="w-3.5 h-3.5" />
+                              <span>{t('Buat Ulang Token')}</span>
+                            </SettingsButton>
+                          </div>
 
                           <SettingsButton
                             variant="destructive"
@@ -650,53 +707,12 @@ export function ChannelIntegrationsTab({
       />
 
       {/* 5. MODAL: Integrations Learn More */}
-      <Dialog open={isLearnMoreIntegrationsOpen} onOpenChange={setIsLearnMoreIntegrationsOpen}>
-        <DialogContent size="md">
-          <DialogHeader className="space-y-3">
-            <div className="w-12 h-12 rounded-2xl border border-primary/50 bg-transparent text-primary flex items-center justify-center mx-auto">
-              <WebhookIcon className="w-6 h-6" />
-            </div>
-            <DialogTitle className="text-center text-lg font-bold">
-              {t('Tentang Integrasi & Webhook')}
-            </DialogTitle>
-            <DialogDescription className="text-center text-xs text-muted-foreground leading-relaxed">
-              {t(
-                'Webhook adalah cara termudah dan tercepat untuk menghubungkan sistem otomatisasi eksternal (GitHub, GitLab, Zapier, bot buatan sendiri) untuk mengirim pesan berformat indah ke saluran chat tanpa memerlukan bot penuh.',
-              )}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-3 text-xs text-muted-foreground">
-            <SettingsCard padding="sm" className="space-y-1">
-              <span className="font-semibold text-foreground block">
-                {t('URL Webhook Khusus')}
-              </span>
-              <span>
-                {t('Setiap webhook memiliki endpoint HTTP POST unik dengan token aman.')}
-              </span>
-            </SettingsCard>
-            <SettingsCard padding="sm" className="space-y-1">
-              <span className="font-semibold text-foreground block">
-                {t('Kustomisasi Tampilan')}
-              </span>
-              <span>
-                {t('Anda dapat menentukan nama dan avatar khusus untuk setiap webhook bot.')}
-              </span>
-            </SettingsCard>
-          </div>
-
-          <DialogFooter className="pt-2">
-            <SettingsButton
-              variant="primary"
-              size="default"
-              className="w-full"
-              onClick={() => setIsLearnMoreIntegrationsOpen(false)}
-            >
-              {t('Tutup')}
-            </SettingsButton>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <IntegrationsGuideDialog
+        isOpen={isLearnMoreIntegrationsOpen}
+        onOpenChange={setIsLearnMoreIntegrationsOpen}
+        sampleWebhookUrl={webhooks[0]?.url}
+        t={t}
+      />
     </div>
   );
 }

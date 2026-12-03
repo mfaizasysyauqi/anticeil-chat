@@ -23,6 +23,11 @@ fn start_drag_window(window: tauri::WebviewWindow) {
 }
 
 #[tauri::command]
+fn set_always_on_top(window: tauri::WebviewWindow, always_on_top: bool) -> Result<(), String> {
+  window.set_always_on_top(always_on_top).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn is_autostart_enabled(app: tauri::AppHandle) -> bool {
   #[cfg(desktop)]
   {
@@ -198,6 +203,7 @@ pub fn run() {
       toggle_maximize_window,
       close_window,
       start_drag_window,
+      set_always_on_top,
       is_autostart_enabled,
       set_autostart_enabled,
       show_native_notification

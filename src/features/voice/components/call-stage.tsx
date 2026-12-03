@@ -116,6 +116,7 @@ export function CallStage({
     currentUserName,
     totalInCall,
     isVoiceE2eeActive,
+    voiceTransportMode,
     voiceVerificationCode,
     activeAppId,
     currentActiveApp,
@@ -130,6 +131,9 @@ export function CallStage({
     handleToggleScreenShare,
     handleLaunchApp,
     handleStopActivity,
+    cameraPreviewStream,
+    confirmCameraPreview,
+    cancelCameraPreview,
   } = useCallWebRTC({
     channel,
     activeColony,
@@ -299,39 +303,51 @@ export function CallStage({
                     'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border transition-colors cursor-pointer shrink-0',
                     isVoiceE2eeActive
                       ? 'border-emerald-500/40 text-emerald-500 bg-transparent hover:border-emerald-500/70'
-                      : 'border-border text-muted-foreground bg-transparent hover:border-foreground/40',
+                      : voiceTransportMode === 'dtls_srtp'
+                        ? 'border-sky-500/35 text-sky-400 bg-transparent hover:border-sky-500/60'
+                        : 'border-border text-muted-foreground bg-transparent hover:border-foreground/40',
                   )}
                   title={
                     isVoiceE2eeActive
                       ? t('Voice & Video End-to-End Encrypted (DAVE Protocol)')
-                      : t('Voice E2EE Dinonaktifkan')
+                      : voiceTransportMode === 'dtls_srtp'
+                        ? t('Media terenkripsi transport DTLS-SRTP (DAVE E2EE aktif pada LiveKit SFU)')
+                        : t('Voice E2EE Dinonaktifkan')
                   }
                 >
-                  {isVoiceE2eeActive ? (
+                  {isVoiceE2eeActive || voiceTransportMode === 'dtls_srtp' ? (
                     <ShieldCheck className="w-3 h-3 shrink-0" />
                   ) : (
                     <ShieldOff className="w-3 h-3 shrink-0" />
                   )}
-                  <span className="hidden sm:inline">E2EE</span>
+                  <span className="hidden sm:inline">
+                    {isVoiceE2eeActive ? 'DAVE E2EE' : voiceTransportMode === 'dtls_srtp' ? 'DTLS-SRTP' : 'E2EE Off'}
+                  </span>
                 </button>
               </PopoverTrigger>
               <PopoverContent align="start" className="w-72 p-3.5 space-y-2.5 text-xs">
                 <div className="flex items-center gap-2 font-bold text-foreground">
                   {isVoiceE2eeActive ? (
                     <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+                  ) : voiceTransportMode === 'dtls_srtp' ? (
+                    <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0" />
                   ) : (
                     <ShieldOff className="w-4 h-4 text-muted-foreground shrink-0" />
                   )}
                   <span>
                     {isVoiceE2eeActive
                       ? t('Voice & Video E2EE Aktif (DAVE)')
-                      : t('Voice E2EE Nonaktif')}
+                      : voiceTransportMode === 'dtls_srtp'
+                        ? t('Enkripsi Transport DTLS-SRTP')
+                        : t('Voice E2EE Nonaktif')}
                   </span>
                 </div>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
                   {isVoiceE2eeActive
                     ? t('Audio, video, dan screen share terenkripsi ujung-ke-ujung. Pesan teks tetap tidak memakai E2EE agar sistem moderasi dan bot tetap berjalan.')
-                    : t('Aktifkan Voice End-to-end Encryption di Data & Privasi untuk mengenkripsi panggilan suara & video.')}
+                    : voiceTransportMode === 'dtls_srtp'
+                      ? t('Koneksi WebRTC peer-to-peer ini terenkripsi transport DTLS-SRTP. Frame E2EE penuh (DAVE Protocol) aktif otomatis pada saluran LiveKit SFU.')
+                      : t('Aktifkan Voice End-to-end Encryption di Data & Privasi untuk mengenkripsi panggilan suara & video.')}
                 </p>
                 {isVoiceE2eeActive && voiceVerificationCode && (
                   <div className="p-2.5 rounded-lg border border-border bg-muted/30 space-y-1.5">
@@ -495,6 +511,8 @@ export function CallStage({
       {/* Discord Bottom Control Dock */}
       <CallControlsBar
         isTextChannel={channel.type !== 'voice'}
+        channelId={channel.id}
+        socket={socket}
         participants={participants}
         currentUser={currentUser}
         currentUserName={currentUserName}
@@ -637,6 +655,46 @@ export function CallStage({
       {participants.map((p) => (
         <RemoteAudioView key={`call-audio-${p.socketId}`} stream={p.stream} isMuted={!p.hasAudio} />
       ))}
+
+      {/* Always Preview Video Modal */}
+      {cameraPreviewStream && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-card border border-border p-4 space-y-4 shadow-2xl">
+            <div className="text-sm font-bold text-foreground">
+              {t('Camera Active Preview')}
+            </div>
+            <div className="aspect-video w-full rounded-xl bg-black overflow-hidden border border-border">
+              <video
+                autoPlay
+                playsInline
+                muted
+                ref={(el) => {
+                  if (el && el.srcObject !== cameraPreviewStream) {
+                    el.srcObject = cameraPreviewStream;
+                  }
+                }}
+                className="w-full h-full object-cover -scale-x-100"
+              />
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={cancelCameraPreview}
+                className="px-3.5 py-2 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground border border-border cursor-pointer"
+              >
+                {t('Cancel')}
+              </button>
+              <button
+                type="button"
+                onClick={confirmCameraPreview}
+                className="px-4 py-2 rounded-lg text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer"
+              >
+                {t('Turn On Camera')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

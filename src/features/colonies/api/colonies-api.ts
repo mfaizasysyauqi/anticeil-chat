@@ -38,10 +38,12 @@ const API_BASE_URL =
 export class ApiRequestError extends Error {
   status: number;
   code?: string;
-  constructor(message: string, status: number, code?: string) {
+  data?: any;
+  constructor(message: string, status: number, code?: string, data?: any) {
     super(message);
     this.status = status;
     this.code = code;
+    this.data = data;
   }
 }
 
@@ -63,26 +65,53 @@ async function inviteRequest<T = any>(path: string, init: RequestInit = {}): Pro
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg = data?.message || data?.error || res.statusText || 'Permintaan gagal';
-    throw new ApiRequestError(msg, res.status, data?.code || data?.errorCode || data?.error);
+    throw new ApiRequestError(msg, res.status, data?.code || data?.errorCode || data?.error, data);
   }
   return data as T;
 }
 
+const RESERVED_ROUTE_INVITE_SLUGS = new Set([
+  'ai',
+  'ai-center',
+  'command-center',
+  'applications',
+  'applications&activities',
+  'apps',
+  'app-directory',
+  'shop',
+  'store',
+  'quests',
+  'quest',
+  'friends',
+  'message-requests',
+  'notifications',
+  'calendar',
+  'assignments',
+  'calls',
+  'colonies',
+  'messages',
+  'channels',
+  'invite',
+]);
+
 export function extractInviteCode(raw?: string | null): string | null {
   const input = String(raw || '').trim();
   if (!input) return null;
-  try {
-    if (/^https?:\/\//i.test(input) || input.startsWith('/')) {
+  if (/^https?:\/\//i.test(input) || input.startsWith('/')) {
+    try {
       const parsed = new URL(input, 'https://anticeil.com');
       const queryInvite = parsed.searchParams.get('invite');
-      if (queryInvite) return queryInvite.trim();
+      if (queryInvite) return queryInvite.trim() || null;
       const parts = parsed.pathname.split('/').filter(Boolean);
       const invIdx = parts.findIndex((p) => p.toLowerCase() === 'invite');
       if (invIdx >= 0 && parts[invIdx + 1]) {
-        return decodeURIComponent(parts[invIdx + 1]).trim();
+        return decodeURIComponent(parts[invIdx + 1]).trim() || null;
       }
+      return null;
+    } catch {
+      return null;
     }
-  } catch {}
+  }
   if (input.includes('invite=')) {
     return input.split('invite=')[1].split('&')[0].trim() || null;
   }
@@ -90,6 +119,28 @@ export function extractInviteCode(raw?: string | null): string | null {
     return input.split('/').filter(Boolean).pop()?.trim() || null;
   }
   return input;
+}
+
+export function getSafeStoredPendingInvite(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = sessionStorage.getItem('anticeil_pending_invite');
+    if (!raw) return null;
+    const code = raw.trim();
+    if (
+      !code ||
+      RESERVED_ROUTE_INVITE_SLUGS.has(code.toLowerCase()) ||
+      code.includes('.') ||
+      code.includes('/')
+    ) {
+      sessionStorage.removeItem('anticeil_pending_invite');
+      sessionStorage.removeItem('anticeil_auto_join_invite');
+      return null;
+    }
+    return code;
+  } catch {
+    return null;
+  }
 }
 
 export function buildInviteUrl(code: string): string {
@@ -366,19 +417,16 @@ export const coloniesApi = {
     userId: string,
     role: ColonyRole,
   ): Promise<{ success: boolean; userId: string; role: ColonyRole }> {
-    try {
-      await api.put(`/v1/colony/colonies/${colonyId}/members/${userId}/role`, { role });
-    } catch {}
-    this.recordAudit(colonyId, 'MEMBER_ROLE_CHANGE', 'Admin', userId, { newRole: role });
-    return { success: true, userId, role };
+    return inviteRequest(`/v1/colony/colonies/${colonyId}/members/${userId}/role`, {
+      method: 'PUT',
+      body: JSON.stringify({ role }),
+    });
   },
 
   async kickMember(colonyId: string, userId: string): Promise<{ success: boolean; userId: string }> {
-    try {
-      await api.delete(`/v1/colony/colonies/${colonyId}/members/${userId}`);
-    } catch {}
-    this.recordAudit(colonyId, 'MEMBER_KICK', 'Admin', userId);
-    return { success: true, userId };
+    return inviteRequest(`/v1/colony/colonies/${colonyId}/members/${userId}`, {
+      method: 'DELETE',
+    });
   },
 
   // ── Roles Management ──────────────────────────────────────────────────
@@ -395,13 +443,30 @@ export const coloniesApi = {
     return [];
   },
 
-  async createRole(colonyId: string, payload: { name: string; color: string; permissions?: string[] }): Promise<ColonyCustomRole> {
+  async createRole(
+    colonyId: string,
+    payload: {
+      name: string;
+      color: string;
+      permissions?: string[];
+      icon?: string | null;
+      style?: string;
+      hoist?: boolean;
+      mentionable?: boolean;
+      requirements?: any[];
+    },
+  ): Promise<ColonyCustomRole> {
     const newRole: ColonyCustomRole = {
       id: `role_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       colonyId,
       name: payload.name,
       color: payload.color || '#6366f1',
       permissions: payload.permissions || ['SEND_MESSAGES'],
+      icon: payload.icon ?? null,
+      style: payload.style || 'solid',
+      hoist: Boolean(payload.hoist),
+      mentionable: Boolean(payload.mentionable),
+      requirements: payload.requirements || [],
     };
     try {
       const res = await api.post<ColonyCustomRole>(`/v1/colony/colonies/${colonyId}/roles`, newRole);
@@ -422,7 +487,17 @@ export const coloniesApi = {
   async updateRole(
     colonyId: string,
     roleId: string,
-    payload: { name?: string; color?: string; permissions?: string[]; position?: number },
+    payload: {
+      name?: string;
+      color?: string;
+      permissions?: string[];
+      position?: number;
+      icon?: string | null;
+      style?: string;
+      hoist?: boolean;
+      mentionable?: boolean;
+      requirements?: any[];
+    },
   ): Promise<ColonyCustomRole> {
     try {
       const res = await api.put<ColonyCustomRole>(`/v1/colony/colonies/${colonyId}/roles/${roleId}`, payload);
@@ -444,6 +519,11 @@ export const coloniesApi = {
           color: payload.color !== undefined ? payload.color : r.color,
           permissions: payload.permissions !== undefined ? payload.permissions : r.permissions,
           position: payload.position !== undefined ? payload.position : r.position,
+          icon: payload.icon !== undefined ? payload.icon : r.icon,
+          style: payload.style !== undefined ? payload.style : r.style,
+          hoist: payload.hoist !== undefined ? payload.hoist : r.hoist,
+          mentionable: payload.mentionable !== undefined ? payload.mentionable : r.mentionable,
+          requirements: payload.requirements !== undefined ? payload.requirements : r.requirements,
         };
         return updatedRole;
       }
@@ -457,6 +537,11 @@ export const coloniesApi = {
         color: payload.color || '#6366f1',
         permissions: payload.permissions || ['SEND_MESSAGES'],
         position: payload.position || 0,
+        icon: payload.icon ?? null,
+        style: payload.style || 'solid',
+        hoist: Boolean(payload.hoist),
+        mentionable: Boolean(payload.mentionable),
+        requirements: payload.requirements || [],
       };
       updated.push(updatedRole);
     }
@@ -569,10 +654,10 @@ export const coloniesApi = {
     });
   },
 
-  // ── Bans Management ───────────────────────────────────────────────────
+  // ── Bans & Timeouts Management ────────────────────────────────────────
   async getBans(colonyId: string): Promise<ColonyBan[]> {
     try {
-      const res = await api.get<ColonyBan[]>(`/v1/colony/colonies/${colonyId}/bans`);
+      const res = await inviteRequest<ColonyBan[]>(`/v1/colony/colonies/${colonyId}/bans`);
       if (Array.isArray(res)) {
         saveStoredBans(colonyId, res);
         return res;
@@ -583,54 +668,91 @@ export const coloniesApi = {
 
   async banUser(
     colonyId: string,
-    payload: { userId: string; userName: string; userEmail?: string; reason: string },
+    payload: {
+      userId: string;
+      userName: string;
+      userEmail?: string;
+      reason: string;
+      deleteMessageDays?: number;
+    },
   ): Promise<ColonyBan> {
-    const newBan: ColonyBan = {
-      id: `ban_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      colonyId,
-      userId: payload.userId,
-      userName: payload.userName,
-      userEmail: payload.userEmail,
-      reason: payload.reason || 'Melanggar aturan komunitas',
-      bannedByName: 'Admin',
-      createdAt: new Date().toISOString(),
-    };
-    try {
-      const res = await api.post<ColonyBan>(`/v1/colony/colonies/${colonyId}/bans`, newBan);
-      if (res && res.id) {
-        const stored = loadStoredBans(colonyId);
-        saveStoredBans(colonyId, [res, ...stored.filter((b) => b.userId !== payload.userId)]);
-        this.recordAudit(colonyId, 'MEMBER_BAN', 'Admin', payload.userName, { reason: payload.reason });
-        return res;
-      }
-    } catch {}
+    const res = await inviteRequest<ColonyBan>(`/v1/colony/colonies/${colonyId}/bans`, {
+      method: 'POST',
+      body: JSON.stringify({
+        userId: payload.userId,
+        userName: payload.userName,
+        userEmail: payload.userEmail,
+        reason: payload.reason || 'Melanggar aturan komunitas',
+        deleteMessageDays: payload.deleteMessageDays || 0,
+      }),
+    });
     const stored = loadStoredBans(colonyId);
-    saveStoredBans(colonyId, [newBan, ...stored.filter((b) => b.userId !== payload.userId)]);
-    this.recordAudit(colonyId, 'MEMBER_BAN', 'Admin', payload.userName, { reason: payload.reason });
-    return newBan;
+    saveStoredBans(colonyId, [res, ...stored.filter((b) => b.userId !== payload.userId)]);
+    return res;
   },
 
   async unbanUser(colonyId: string, userId: string): Promise<{ success: boolean; userId: string }> {
-    try {
-      await api.delete(`/v1/colony/colonies/${colonyId}/bans/${userId}`);
-    } catch {}
+    const res = await inviteRequest<{ success: boolean; userId: string }>(
+      `/v1/colony/colonies/${colonyId}/bans/${encodeURIComponent(userId)}`,
+      { method: 'DELETE' },
+    );
     const stored = loadStoredBans(colonyId);
     saveStoredBans(colonyId, stored.filter((b) => b.userId !== userId && b.id !== userId));
-    this.recordAudit(colonyId, 'MEMBER_UNBAN', 'Admin', userId);
-    return { success: true, userId };
+    return res;
+  },
+
+  async getTimeouts(colonyId: string): Promise<import('@/chat/chat-types').ColonyTimeout[]> {
+    try {
+      const res = await api.get<import('@/chat/chat-types').ColonyTimeout[]>(
+        `/v1/colony/colonies/${encodeURIComponent(colonyId)}/timeouts`,
+      );
+      return Array.isArray(res) ? res : [];
+    } catch {
+      return [];
+    }
+  },
+
+  async timeoutMember(
+    colonyId: string,
+    userId: string,
+    payload: { durationSeconds: number; reason?: string },
+  ): Promise<{ success: boolean; timeout: import('@/chat/chat-types').ColonyTimeout | null }> {
+    return inviteRequest(
+      `/v1/colony/colonies/${encodeURIComponent(colonyId)}/members/${encodeURIComponent(userId)}/timeout`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    );
+  },
+
+  async removeMemberTimeout(colonyId: string, userId: string): Promise<{ success: boolean }> {
+    return inviteRequest(
+      `/v1/colony/colonies/${encodeURIComponent(colonyId)}/members/${encodeURIComponent(userId)}/timeout`,
+      { method: 'DELETE' },
+    );
   },
 
   // ── Audit Log ─────────────────────────────────────────────────────────
-  async getAuditLog(colonyId: string): Promise<ColonyAuditEntry[]> {
-    try {
-      const res = await api.get<ColonyAuditEntry[]>(`/v1/colony/colonies/${colonyId}/audit-log`);
-      if (Array.isArray(res) && res.length > 0) {
-        saveStoredAuditLog(colonyId, res);
-        return res;
-      }
-    } catch {}
-    const stored = loadStoredAuditLog(colonyId);
-    if (stored.length > 0) return stored;
+  async getAuditLog(
+    colonyId: string,
+    filters?: { userId?: string; action?: string; q?: string; limit?: number; offset?: number }
+  ): Promise<ColonyAuditEntry[]> {
+    const params = new URLSearchParams();
+    if (filters?.userId && filters.userId !== 'all') params.set('userId', filters.userId);
+    if (filters?.action && filters.action !== 'all') params.set('action', filters.action);
+    if (filters?.q?.trim()) params.set('q', filters.q.trim());
+    if (typeof filters?.limit === 'number') params.set('limit', String(filters.limit));
+    if (typeof filters?.offset === 'number') params.set('offset', String(filters.offset));
+    const qs = params.toString();
+
+    const res = await inviteRequest<ColonyAuditEntry[]>(
+      `/v1/colony/colonies/${colonyId}/audit-log${qs ? `?${qs}` : ''}`,
+    );
+    if (Array.isArray(res)) {
+      if (!qs) saveStoredAuditLog(colonyId, res);
+      return res;
+    }
     return [];
   },
 
@@ -653,6 +775,41 @@ export const coloniesApi = {
     const stored = loadStoredAuditLog(colonyId);
     const updated = [entry, ...stored].slice(0, 100);
     saveStoredAuditLog(colonyId, updated);
+  },
+
+  async sendTestSystemMessage(
+    colonyId: string,
+    payload: { kind: 'welcome' | 'boost' | 'tips'; systemChannelId?: string; force?: boolean },
+  ): Promise<{ success: boolean; message?: any }> {
+    return api.post(`/v1/colony/colonies/${encodeURIComponent(colonyId)}/engagement/test-system-message`, payload);
+  },
+
+  async getColonyActivityFeed(colonyId: string): Promise<{
+    enabled: boolean;
+    colonyId: string;
+    items: Array<{
+      userId: string;
+      userName: string;
+      userAvatar?: string | null;
+      appId?: string | null;
+      title: string;
+      subtitle?: string;
+      icon?: string;
+      type?: string;
+      startedAt?: string | null;
+    }>;
+  }> {
+    try {
+      const res = await api.get<any>(`/v1/colony/colonies/${encodeURIComponent(colonyId)}/activity-feed`);
+      if (res && typeof res === 'object') {
+        return {
+          enabled: res.enabled !== false,
+          colonyId: res.colonyId || colonyId,
+          items: Array.isArray(res.items) ? res.items : [],
+        };
+      }
+    } catch {}
+    return { enabled: true, colonyId, items: [] };
   },
 
   // ── Engagement / Stats ────────────────────────────────────────────────
@@ -851,7 +1008,11 @@ export const coloniesApi = {
     return res;
   },
 
-  async joinHub(inviteCode: string, targetColonyId?: string): Promise<Colony> {
+  async joinHub(
+    inviteCode: string,
+    targetColonyId?: string,
+    captchaProof?: { challengeToken?: string; challengeAnswer?: string; turnstileToken?: string },
+  ): Promise<Colony> {
     const normalizedCode = extractInviteCode(inviteCode) || inviteCode.trim();
     const user = getCurrentAuthUser();
     const res = await inviteRequest<{ success: boolean; colony: Colony }>('/v1/colony/colonies/join', {
@@ -859,6 +1020,7 @@ export const coloniesApi = {
       body: JSON.stringify({
         ...(targetColonyId ? { colonyId: targetColonyId } : {}),
         inviteCode: normalizedCode,
+        ...(captchaProof || {}),
         userId: user?.id,
         email: user?.email,
         user,
@@ -1060,35 +1222,74 @@ export const coloniesApi = {
   },
 
   async updateColonySafety(colonyId: string, payload: ColonySafetySettings): Promise<ColonySafetySettings> {
-    try {
-      const res = await api.put<ColonySafetySettings>(`/v1/colonies/${colonyId}/safety`, payload);
-      if (res) {
-        const stored = loadStoredColonies();
-        saveStoredColonies(stored.map((c) => c.id === colonyId ? { ...c, safetySettings: res } : c));
-        return res;
-      }
-    } catch {
-      try {
-        const res2 = await api.put<ColonySafetySettings>(`/v1/colony/colonies/${colonyId}/safety`, payload);
-        if (res2) {
-          const stored = loadStoredColonies();
-          saveStoredColonies(stored.map((c) => c.id === colonyId ? { ...c, safetySettings: res2 } : c));
-          return res2;
-        }
-      } catch {}
-    }
+    const res = await inviteRequest<ColonySafetySettings>(`/v1/colony/colonies/${colonyId}/safety`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
     const stored = loadStoredColonies();
-    saveStoredColonies(stored.map((c) => c.id === colonyId ? { ...c, safetySettings: payload } : c));
-    return payload;
+    saveStoredColonies(stored.map((c) => (c.id === colonyId ? { ...c, safetySettings: res } : c)));
+    return res;
+  },
+
+  async testAutoMod(
+    colonyId: string,
+    payload: { content: string; draftSafety?: ColonySafetySettings },
+  ): Promise<{ allowed: boolean; rule?: string; matchedKeyword?: string; reason?: string }> {
+    return inviteRequest(`/v1/colony/colonies/${encodeURIComponent(colonyId)}/safety/test`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getColonyReports(colonyId: string): Promise<import('@/chat/chat-types').ColonyModReport[]> {
+    try {
+      const res = await inviteRequest<import('@/chat/chat-types').ColonyModReport[]>(
+        `/v1/colony/colonies/${encodeURIComponent(colonyId)}/reports`,
+      );
+      return Array.isArray(res) ? res : [];
+    } catch {
+      return [];
+    }
+  },
+
+  async resolveColonyReport(
+    colonyId: string,
+    reportId: string,
+    payload: { status: 'resolved' | 'dismissed'; deleteMessage?: boolean },
+  ): Promise<{ success: boolean; report: import('@/chat/chat-types').ColonyModReport }> {
+    return inviteRequest(
+      `/v1/colony/colonies/${encodeURIComponent(colonyId)}/reports/${encodeURIComponent(reportId)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      },
+    );
+  },
+
+  async reportMessage(
+    messageId: string,
+    payload: {
+      reason: string;
+      channelId?: string;
+      colonyId?: string;
+      content?: string;
+      senderId?: string;
+      senderName?: string;
+    },
+  ): Promise<{ success: boolean; report?: import('@/chat/chat-types').ColonyModReport }> {
+    return inviteRequest(`/v1/colony/messages/${encodeURIComponent(messageId)}/report`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
   },
 
   async getColonySafetyIncidents(colonyId: string): Promise<ColonyAuditEntry[]> {
     try {
-      const res = await api.get<ColonyAuditEntry[]>(`/v1/colonies/${colonyId}/safety/incidents`);
+      const res = await api.get<ColonyAuditEntry[]>(`/v1/colony/colonies/${colonyId}/safety/incidents`);
       if (Array.isArray(res)) return res;
     } catch {
       try {
-        const res2 = await api.get<ColonyAuditEntry[]>(`/v1/colony/colonies/${colonyId}/safety/incidents`);
+        const res2 = await api.get<ColonyAuditEntry[]>(`/v1/colonies/${colonyId}/safety/incidents`);
         if (Array.isArray(res2)) return res2;
       } catch {}
     }
@@ -1310,6 +1511,97 @@ export const coloniesApi = {
       } catch {}
     }
     return { success: false };
+  },
+
+  // ── Twitch & YouTube Creator Integrations ─────────────────────────────
+  async saveCreatorIntegration(
+    colonyId: string,
+    provider: 'twitch' | 'youtube',
+    payload: {
+      accountName?: string;
+      channelName?: string;
+      channelUrl?: string;
+      roleId?: string;
+      roleName?: string;
+      gracePeriodDays?: number;
+      autoAssignRole?: boolean;
+      syncEmotes?: boolean;
+      notificationChannelId?: string;
+      liveAnnouncementsEnabled?: boolean;
+    }
+  ): Promise<{ ok: boolean; integration?: any; integrations?: Colony['integrations'] }> {
+    const res = await api.request<{ ok: boolean; integration?: any; integrations?: Colony['integrations'] }>(
+      'PUT',
+      `/v1/colonies/${colonyId}/integrations/${provider}`,
+      payload
+    );
+    if (res?.integrations) {
+      const stored = loadStoredColonies();
+      saveStoredColonies(stored.map((c) => (c.id === colonyId ? { ...c, integrations: res.integrations } : c)));
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('anticeil_colonies_changed'));
+    }
+    return res;
+  },
+
+  async syncCreatorIntegration(
+    colonyId: string,
+    provider: 'twitch' | 'youtube',
+    payload?: {
+      roleId?: string;
+      roleName?: string;
+      gracePeriodDays?: number;
+      syncEmotes?: boolean;
+      notificationChannelId?: string;
+      customEmotes?: Array<{ name: string; url: string }>;
+    }
+  ): Promise<{
+    ok: boolean;
+    integration?: any;
+    integrations?: Colony['integrations'];
+    role?: { id: string; name: string; created?: boolean };
+    syncedMembersCount?: number;
+    syncedEmotesCount?: number;
+  }> {
+    const res = await api.request<any>(
+      'POST',
+      `/v1/colonies/${colonyId}/integrations/${provider}/sync`,
+      payload || {}
+    );
+    if (res?.integrations) {
+      const stored = loadStoredColonies();
+      saveStoredColonies(stored.map((c) => (c.id === colonyId ? { ...c, integrations: res.integrations } : c)));
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('anticeil_colonies_changed'));
+        if (res.role) window.dispatchEvent(new Event('anticeil_colony_roles_changed'));
+      }
+    }
+    return res;
+  },
+
+  async testCreatorAnnouncement(
+    colonyId: string,
+    provider: 'twitch' | 'youtube',
+    payload: { channelId?: string; title?: string; streamUrl?: string }
+  ): Promise<{ ok: boolean; message?: any }> {
+    return api.request<{ ok: boolean; message?: any }>(
+      'POST',
+      `/v1/colonies/${colonyId}/integrations/${provider}/announce-test`,
+      payload
+    );
+  },
+
+  async disconnectCreatorIntegration(
+    colonyId: string,
+    provider: 'twitch' | 'youtube'
+  ): Promise<{ ok: boolean; integrations?: Colony['integrations'] }> {
+    const res = await api.request<{ ok: boolean; integrations?: Colony['integrations'] }>(
+      'DELETE',
+      `/v1/colonies/${colonyId}/integrations/${provider}`
+    );
+    const stored = loadStoredColonies();
+    saveStoredColonies(stored.map((c) => (c.id === colonyId ? { ...c, integrations: res?.integrations || {} } : c)));
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('anticeil_colonies_changed'));
+    return res;
   },
 
   getMembers(projectId?: string, colonyId?: string): Promise<ColonyMember[]> {

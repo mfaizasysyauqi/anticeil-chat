@@ -1,7 +1,8 @@
 export type AiToolName =
   | 'launch_application'
   | 'send_direct_message'
-  | 'send_colony_channel_message';
+  | 'send_colony_channel_message'
+  | 'github_mcp_action';
 
 export interface LaunchAppArgs {
   appId: string;
@@ -22,10 +23,22 @@ export interface SendColonyChannelMessageArgs {
   content: string;
 }
 
+export interface GithubMcpArgs {
+  action: string;
+  owner?: string;
+  repo?: string;
+  path?: string;
+  query?: string;
+  title?: string;
+  body?: string;
+  [key: string]: any;
+}
+
 export type AiToolArgs =
   | LaunchAppArgs
   | SendDirectMessageArgs
-  | SendColonyChannelMessageArgs;
+  | SendColonyChannelMessageArgs
+  | GithubMcpArgs;
 
 export interface AiToolCall {
   id: string;
@@ -128,6 +141,10 @@ export interface AiSystemContext {
   friends: Array<{ id: string; name: string; username?: string }>;
   apps: Array<{ id: string; name: string; description?: string }>;
   currentUser?: { id: string; name?: string; username?: string; email?: string };
+  activeProject?: { id: string; name: string; description?: string } | null;
+  activeSkills?: string[];
+  enabledSkills?: string[];
+  connectedApps?: string[];
 }
 
 export interface AtlasProject {

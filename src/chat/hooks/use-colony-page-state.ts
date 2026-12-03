@@ -28,19 +28,12 @@ import { useChatViewModes } from './use-chat-view-modes';
 import { useSocket } from '@/providers/socket-provider';
 import { useVoiceCallState } from '@/features/voice';
 import { clearChannelWatchCache } from '@/features/voice/components/activities/hooks/use-youtube-player';
+import { securityApi } from '@/features/user-settings/api/security-api';
 import { toast } from 'sonner';
 import { DEFAULT_COLONIES } from '../chat-defaults';
 import type { ColonyAttachment, ColonyMessage } from '../chat-types';
 import type { ChatPageContentProps } from '../components/chat-page-content';
 import { buildChatPageProps } from './use-colony-props-builder';
-
-const userMutations: any = {
-  useUpdateUser: () => ({ mutateAsync: async () => {}, mutate: () => {} }),
-  useUpdateName: (opts?: any) => ({ mutateAsync: async (d: any) => opts?.onSuccess?.(d), mutate: (d: any) => opts?.onSuccess?.(d) }),
-  useUpdateUsername: (opts?: any) => ({ mutateAsync: async (d: any) => opts?.onSuccess?.(d), mutate: (d: any) => opts?.onSuccess?.(d) }),
-};
-const userHooks: any = { useCurrentUser: () => ({ data: null }), invalidateCurrentUser: async () => {} };
-const queryClient: any = { invalidateQueries: async () => {} };
 
 export function useColonyPageState(): ChatPageContentProps {
   const { t } = useTranslation();
@@ -82,8 +75,9 @@ export function useColonyPageState(): ChatPageContentProps {
   });
   const { currentUser, requireAuth } = authSession;
 
-  const platform: any = { name: 'Anticeil', plan: { plan: 'plus' } };
-  const isPlusOrAbove = true;
+  const [subscriptionPlan, setSubscriptionPlan] = useState<string>('free');
+  const platform: any = useMemo(() => ({ name: 'Anticeil', plan: { plan: subscriptionPlan } }), [subscriptionPlan]);
+  const isPlusOrAbove = subscriptionPlan !== 'free' && subscriptionPlan !== 'none' && Boolean(subscriptionPlan);
   const socket = useSocket();
 
   // ── 3. Voice & Call State Hook ─────────────────────────────────────
@@ -182,51 +176,6 @@ export function useColonyPageState(): ChatPageContentProps {
     currentUser,
   });
 
-  // ── 7. Initial Data Loader Hook ────────────────────────────────────
-  useChatInitLoader({
-    currentUser,
-    activeColonyId,
-    activeChannelId,
-    colonyChannels,
-    members,
-    activeCallCounts,
-    setChannels,
-    setMembers,
-    setColonies,
-    setActiveColonyId,
-    setActiveChannelId,
-    setActiveCallChannelId,
-    setIsCallPiP,
-    setSelectedActivityAppId,
-    setIsActivityOpen,
-    setMessagesMap,
-    handleJoinColony: colonyModals.handleJoinColony,
-    onOpenInvitePreview: (code) => colonyModals.setPendingInvitePreviewCode(code),
-    setPinnedMessages: () => {},
-    setChannelNotification: () => {},
-    setChannelThreads: () => {},
-    setThreadsMap: () => {},
-  });
-
-  const currentMessages = activeChannel ? messagesMap[activeChannel.id] || [] : [];
-  const filteredMessages = useMemo(() => {
-    if (!searchQuery.trim()) return currentMessages;
-    const q = searchQuery.toLowerCase();
-    return currentMessages.filter(
-      (m) =>
-        (m.content && m.content.toLowerCase().includes(q)) ||
-        (m.senderName && m.senderName.toLowerCase().includes(q)),
-    );
-  }, [currentMessages, searchQuery]);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [currentMessages.length]);
-
   // ── 8. Feature Subsystems & Members Sync Hook ─────────────────────
   const chatSubsystems = useChatSubsystems({ currentUser, members, dmChannels, t });
   const {
@@ -242,6 +191,7 @@ export function useColonyPageState(): ChatPageContentProps {
     handleDeleteAssignment,
     callLogs,
     handleCreateCallLog,
+    handleDeleteCallLog,
     messageRequests,
     handleAcceptMessageRequestRaw,
     handleIgnoreMessageRequest,
@@ -383,11 +333,75 @@ export function useColonyPageState(): ChatPageContentProps {
     isNotificationDropdownOpen,
     setIsNotificationDropdownOpen,
     channelNotification,
+    setChannelNotification,
     handleUpdateNotification,
   } = useChannelPinsNotifications({
     activeChannel,
     socket,
   });
+
+  // ── 7. Initial Data Loader Hook ────────────────────────────────────
+  useChatInitLoader({
+    currentUser,
+    activeColonyId,
+    activeChannelId,
+    colonyChannels,
+    members,
+    activeCallCounts,
+    setChannels,
+    setMembers,
+    setColonies,
+    setActiveColonyId,
+    setActiveChannelId,
+    setActiveCallChannelId,
+    setIsCallPiP,
+    setSelectedActivityAppId,
+    setIsActivityOpen,
+    setMessagesMap,
+    handleJoinColony: colonyModals.handleJoinColony,
+    onOpenInvitePreview: (code) => colonyModals.setPendingInvitePreviewCode(code),
+    setPinnedMessages,
+    setChannelNotification,
+    setChannelThreads: threadManager.setChannelThreads,
+    setThreadsMap: threadManager.setThreadsMap,
+    setSubscriptionPlan,
+    setUnreadCounts,
+  });
+
+  useEffect(() => {
+    const onMessagesCleared = (e: Event) => {
+      const ids: string[] = (e as CustomEvent)?.detail?.channelIds || [];
+      if (ids.length === 0) return;
+      setMessagesMap((prev) => {
+        const next = { ...prev };
+        ids.forEach((cid) => {
+          delete next[cid];
+        });
+        return next;
+      });
+    };
+    window.addEventListener('anticeil_messages_cleared', onMessagesCleared);
+    return () => window.removeEventListener('anticeil_messages_cleared', onMessagesCleared);
+  }, []);
+
+  const currentMessages = activeChannel ? messagesMap[activeChannel.id] || [] : [];
+  const filteredMessages = useMemo(() => {
+    if (!searchQuery.trim()) return currentMessages;
+    const q = searchQuery.toLowerCase();
+    return currentMessages.filter(
+      (m) =>
+        (m.content && m.content.toLowerCase().includes(q)) ||
+        (m.senderName && m.senderName.toLowerCase().includes(q)),
+    );
+  }, [currentMessages, searchQuery]);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [currentMessages.length]);
 
   // Message Actions Hook
   const messageActions = useMessageActions({
@@ -575,35 +589,77 @@ export function useColonyPageState(): ChatPageContentProps {
     setActiveChannelId,
   ]);
 
-  const updateNameMutation = userMutations.useUpdateName({
-    onSuccess: (data: any) => {
-      userHooks.invalidateCurrentUser(queryClient);
-      const fullName = `${data.firstName || ''} ${data.lastName || ''}`.trim() || data.email;
-      toast.success(t(`Nama tampilan berhasil diperbarui menjadi ${fullName}! 🎉`));
-      setMembers((prev) =>
-        prev.map((m) =>
-          m.id === currentUser?.id || m.email === currentUser?.email
-            ? { ...m, name: fullName }
-            : m,
-        ),
-      );
-    },
-    onError: (err: any) => {
-      const msg = err?.response?.data?.message || err?.message || t('Gagal mengubah nama tampilan.');
-      toast.error(msg);
-    },
-  });
+  const [isSavingDisplayName, setIsSavingDisplayName] = useState(false);
+  const [isSavingUsername, setIsSavingUsername] = useState(false);
 
-  const updateUsernameMutation = userMutations.useUpdateUsername({
-    onSuccess: (data: any) => {
-      userHooks.invalidateCurrentUser(queryClient);
-      toast.success(t(`Username berhasil diperbarui menjadi @${data.username}! 🎉`));
-    },
-    onError: (err: any) => {
-      const msg = err?.response?.data?.message || err?.message || t('Gagal mengubah username.');
-      toast.error(msg);
-    },
-  });
+  const updateNameMutation = useMemo(
+    () => ({
+      isPending: isSavingDisplayName,
+      mutateAsync: async (d: { firstName?: string; lastName?: string; displayName?: string }) => {
+        const nextName = (d.displayName || `${d.firstName || ''} ${d.lastName || ''}`).trim();
+        setIsSavingDisplayName(true);
+        try {
+          const data = await securityApi.updateDisplayName(nextName);
+          const fullName = data.displayName || nextName;
+          setMembers((prev) =>
+            prev.map((m) =>
+              m.id === currentUser?.id || m.email === currentUser?.email
+                ? { ...m, name: fullName }
+                : m,
+            ),
+          );
+          toast.success(
+            data.reverted
+              ? t('Nama tampilan dikembalikan ke "{{name}}" (berlaku masa tunggu 14 hari dari sekarang).', {
+                  name: fullName,
+                })
+              : t(`Nama tampilan berhasil diperbarui menjadi ${fullName}! 🎉`),
+          );
+          return data;
+        } catch (err: any) {
+          toast.error(err?.message || t('Gagal mengubah nama tampilan.'));
+          throw err;
+        } finally {
+          setIsSavingDisplayName(false);
+        }
+      },
+    }),
+    [isSavingDisplayName, currentUser?.id, currentUser?.email, setMembers, t],
+  );
+
+  const updateUsernameMutation = useMemo(
+    () => ({
+      isPending: isSavingUsername,
+      mutateAsync: async (d: { username: string }) => {
+        setIsSavingUsername(true);
+        try {
+          const data = await securityApi.updateUsername(d.username);
+          const nextHandle = data.username || d.username;
+          setMembers((prev) =>
+            prev.map((m) =>
+              m.id === currentUser?.id || m.email === currentUser?.email
+                ? { ...m, username: nextHandle }
+                : m,
+            ),
+          );
+          toast.success(
+            data.reverted
+              ? t('Username dikembalikan ke @{{username}} (berlaku masa tunggu 14 hari sejak perubahan terakhir).', {
+                  username: nextHandle,
+                })
+              : t(`Username berhasil diperbarui menjadi @${nextHandle}! 🎉`),
+          );
+          return data;
+        } catch (err: any) {
+          toast.error(err?.message || t('Gagal mengubah username.'));
+          throw err;
+        } finally {
+          setIsSavingUsername(false);
+        }
+      },
+    }),
+    [isSavingUsername, currentUser?.id, currentUser?.email, setMembers, t],
+  );
 
   const {
     currentUserName,
@@ -641,6 +697,11 @@ export function useColonyPageState(): ChatPageContentProps {
       } catch (err) {
         console.error('Failed to persist kanban cards:', err);
       }
+      import('@/lib/api')
+        .then(({ api }) =>
+          api.put(`/v1/colony/channels/${encodeURIComponent(activeChannel.id)}/kanban`, { cards: newCards }),
+        )
+        .catch(() => {});
     },
     [activeChannel],
   );
@@ -766,6 +827,7 @@ export function useColonyPageState(): ChatPageContentProps {
     handleDeleteAssignment,
     isCallsView,
     callLogs,
+    handleDeleteCallLog,
     isAppsView,
     isShopView,
     isQuestsView,

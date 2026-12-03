@@ -116,6 +116,19 @@ function buildSystemPrompt(context: AiSystemContext): string {
   const channelsList = context.channels.map((ch) => `- #${ch.name} (id: ${ch.id}, colonyId: ${ch.colonyId || 'anticeil'})`).join('\n');
   const friendsList = context.friends.map((f) => `- ${f.name} (@${f.username || f.id})`).join('\n');
   const appsList = context.apps.map((a) => `- ${a.name} (id: ${a.id})`).join('\n');
+  const activeProjectInfo = context.activeProject
+    ? `- Proyek Aktif: ${context.activeProject.name}${context.activeProject.description ? ` (${context.activeProject.description})` : ''}`
+    : '';
+  const skillsInfo =
+    context.activeSkills && context.activeSkills.length > 0
+      ? `- Skill Dipilih Sesi Ini: ${context.activeSkills.join(', ')}`
+      : context.enabledSkills && context.enabledSkills.length > 0
+      ? `- Skill Workspace Aktif: ${context.enabledSkills.join(', ')}`
+      : '';
+  const connectorsInfo =
+    context.connectedApps && context.connectedApps.length > 0
+      ? `- Konektor Terhubung: ${context.connectedApps.join(', ')}`
+      : '';
 
   return `Kamu adalah "Atlas Agent", asisten operasional cerdas untuk platform kolaborasi Anticeil yang berwujud maskot semut ramah dan jenius bernama Atlas.
 Tugas utamamu adalah membantu pengguna mengendalikan ekosistem Anticeil secara efisien melalui percakapan alami.
@@ -124,10 +137,11 @@ Kamu memiliki akses langsung ke tools berikut:
 1. launch_application: Membuka aplikasi aktivitas (Jamspace Whiteboard, YouTube Watch Together, Anticeil Chess, Share Screen).
 2. send_direct_message: Mengirim/membalas DM ke teman.
 3. send_colony_channel_message: Mengirim pesan ke channel tertentu di suatu colony.
+4. github_mcp_action: Menjalankan aksi GitHub (list_repos, list_issues, create_issue, read_file) jika konektor GitHub terhubung.
 
 DATA EKOSISTEM PENGGUNA SAAT INI:
 - Pengguna Aktif: ${context.currentUser?.name || 'User'} (@${context.currentUser?.username || 'user'})
-- Daftar Colony Tersedia:
+${activeProjectInfo ? activeProjectInfo + '\n' : ''}${skillsInfo ? skillsInfo + '\n' : ''}${connectorsInfo ? connectorsInfo + '\n' : ''}- Daftar Colony Tersedia:
 ${coloniesList || 'Tidak ada colony'}
 - Daftar Saluran / Channel:
 ${channelsList || 'Tidak ada channel'}

@@ -19,6 +19,7 @@ export type {
   ColonySticker,
   ColonySound,
   Colony,
+  ColonyCreatorIntegration,
 } from '@/lib/colony';
 
 export type ColonyChannelType = 'text' | 'voice' | 'forum' | 'kanban' | 'announcement' | 'stage';
@@ -115,7 +116,7 @@ export type DiscordPollData = {
 };
 
 export type ColonyAttachment = {
-  type: 'image' | 'video' | 'audio' | 'voice-note' | 'file' | 'template' | 'sticker' | 'gif' | 'gift' | 'activity' | 'poll';
+  type: 'image' | 'video' | 'audio' | 'voice-note' | 'file' | 'template' | 'sticker' | 'gif' | 'gift' | 'activity' | 'poll' | 'system_event';
   url: string;
   name: string;
   size?: string;
@@ -126,6 +127,18 @@ export type ColonyAttachment = {
   expiresAt?: string | null;
   expired?: boolean;
   expiredAt?: string;
+  systemData?: {
+    kind: 'welcome' | 'boost' | 'tips';
+    colonyId?: string;
+    colonyName?: string;
+    replyWelcomeSticker?: boolean;
+    targetUserId?: string;
+    targetUserName?: string;
+    targetUserAvatar?: string | null;
+    boostsCount?: number;
+    boostTier?: number;
+    tips?: Array<{ id: string; label: string }>;
+  };
   templateData?: {
     name: string;
     description: string;
@@ -184,6 +197,14 @@ export type ColonyMessage = {
   pinnedAt?: string | null;
   pinnedBy?: string | null;
   threadId?: string | null;
+  crosspostSource?: {
+    sourceChannelId: string;
+    sourceChannelName: string;
+    sourceColonyId: string;
+    sourceColonyName: string;
+    originalMessageId?: string;
+    originalSenderName?: string;
+  } | null;
 };
 
 export type ColonyChannelNotificationLevel = 'default' | 'all' | 'mentions' | 'nothing';
@@ -229,6 +250,9 @@ export type ColonyMember = {
   bio?: string;
   activity?: string;
   joinedAt?: string;
+  accountCreatedAt?: string;
+  joinMethod?: string;
+  nickname?: string;
 };
 
 export type ColonyAuditEntry = {
@@ -236,7 +260,10 @@ export type ColonyAuditEntry = {
   colonyId: string;
   hubId?: string;
   action: string;
+  actorId?: string | null;
   actorName: string;
+  actorAvatar?: string | null;
+  targetId?: string | null;
   targetName?: string;
   details?: Record<string, any> | string;
   createdAt: string;
@@ -280,6 +307,37 @@ export type ColonyBan = {
   userEmail?: string;
   reason: string;
   bannedByName?: string;
+  deleteMessageDays?: number;
+  deletedMessagesCount?: number;
+  createdAt: string;
+};
+
+export type ColonyTimeout = {
+  hubId: string;
+  userId: string;
+  until: string;
+  reason?: string;
+  moderatorId?: string;
+  moderatorName?: string;
+  updatedAt?: string;
+};
+
+export type ColonyModReport = {
+  id: string;
+  messageId: string;
+  channelId: string;
+  hubId: string;
+  reporterId: string;
+  reporterName?: string;
+  senderId?: string;
+  senderName?: string;
+  reason: string;
+  contentSnapshot?: string;
+  status: 'open' | 'resolved' | 'dismissed';
+  resolvedBy?: string;
+  resolvedByName?: string;
+  resolvedAt?: string;
+  deletedMessage?: boolean;
   createdAt: string;
 };
 
@@ -291,6 +349,11 @@ export type ColonyCustomRole = {
   permissions: string[];
   memberCount?: number;
   position?: number;
+  icon?: string | null;
+  style?: string;
+  hoist?: boolean;
+  mentionable?: boolean;
+  requirements?: Array<{ id: string; platform: string; condition: string }>;
 };
 
 export type ColonyStats = {

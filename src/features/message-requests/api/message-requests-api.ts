@@ -47,44 +47,52 @@ export const messageRequestsApi = {
   acceptMessageRequest: async (id: string): Promise<{ success: boolean; id: string }> => {
     try {
       await api.post(`/v1/community/message-requests/${id}/accept`);
-    } catch {}
-
-    const current = loadStoredRequests();
-    const updated = current.filter((r) => r.id !== id);
-    saveStoredRequests(updated);
-    return { success: true, id };
+      const current = loadStoredRequests();
+      const updated = current.filter((r) => r.id !== id);
+      saveStoredRequests(updated);
+      return { success: true, id };
+    } catch (err) {
+      console.error('Failed to accept message request:', err);
+      throw err;
+    }
   },
 
   ignoreMessageRequest: async (id: string): Promise<{ success: boolean; id: string }> => {
     try {
       await api.post(`/v1/community/message-requests/${id}/ignore`);
-    } catch {}
-
-    const current = loadStoredRequests();
-    const updated = current.filter((r) => r.id !== id);
-    saveStoredRequests(updated);
-    return { success: true, id };
+      const current = loadStoredRequests();
+      const updated = current.filter((r) => r.id !== id);
+      saveStoredRequests(updated);
+      return { success: true, id };
+    } catch (err) {
+      console.error('Failed to ignore message request:', err);
+      throw err;
+    }
   },
 
   spamMessageRequest: async (id: string): Promise<{ success: boolean; id: string }> => {
     try {
       await api.post(`/v1/community/message-requests/${id}/spam`);
-    } catch {}
-
-    const current = loadStoredRequests();
-    const updated = current.map((r) => (r.id === id ? { ...r, isSpam: true } : r));
-    saveStoredRequests(updated);
-    return { success: true, id };
+      const current = loadStoredRequests();
+      const updated = current.map((r) => (r.id === id ? { ...r, isSpam: true } : r));
+      saveStoredRequests(updated);
+      return { success: true, id };
+    } catch (err) {
+      console.error('Failed to mark message request as spam:', err);
+      throw err;
+    }
   },
 
   deleteMessageRequest: async (id: string): Promise<{ success: boolean; id: string }> => {
     try {
       await api.delete(`/v1/community/message-requests/${id}`);
-    } catch {}
-
-    const current = loadStoredRequests();
-    const updated = current.filter((r) => r.id !== id);
-    saveStoredRequests(updated);
-    return { success: true, id };
+      const current = loadStoredRequests();
+      const updated = current.filter((r) => r.id !== id);
+      saveStoredRequests(updated);
+      return { success: true, id };
+    } catch (err) {
+      console.error('Failed to delete message request:', err);
+      throw err;
+    }
   },
 };

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ColonyEventsModal } from '@/features/events';
 import { AddFriendDialog } from '@/features/friends';
 import { ChatDialogsPortal } from '@/features/chat';
+import { UserProfileDialog, type OpenUserProfilePopupDetail } from '@/features/profile';
 import { colonyApi } from '../chat-api';
 import { saveStoredColonies } from '../chat-defaults';
 import type { Colony, ColonyChannel } from '../chat-types';
@@ -34,6 +35,9 @@ export interface ChatModalsCoordinatorProps {
   dmChannels: any[];
   setActiveColonyId: (id: string) => void;
   handleStartDM: (member: any) => void;
+  activeDmUserId?: string | null;
+  activeDmMember?: any;
+  handleCreateCallLog?: (log: any) => void;
   isCreateGroupDmOpen?: boolean;
   setIsCreateGroupDmOpen?: (open: boolean) => void;
   handleCreateGroupDM?: (name: string, memberIds: string[]) => void;
@@ -45,10 +49,18 @@ export interface ChatModalsCoordinatorProps {
   isUserSettingsOpen: boolean;
   setIsUserSettingsOpen: (open: boolean) => void;
   userSettingsInitialSection: string;
+  handleOpenUserSettings?: (section?: string) => void;
   isEditProfileOpen: boolean;
   setIsEditProfileOpen: (open: boolean) => void;
   handleOpenEditProfile?: () => void;
   currentUserName: string;
+  isMuted?: boolean;
+  setIsMuted?: (muted: boolean) => void;
+  isDeafened?: boolean;
+  setIsDeafened?: (deafened: boolean) => void;
+  filteredMessages?: any[];
+  handleSendMessage?: (e?: React.FormEvent, customContent?: string) => Promise<void> | void;
+  handleDisconnectCall?: () => void;
   updateNameMutation: any;
   updateUsernameMutation: any;
   theme: any;
@@ -122,6 +134,9 @@ export const ChatModalsCoordinator: React.FC<ChatModalsCoordinatorProps> = ({
   dmChannels,
   setActiveColonyId,
   handleStartDM,
+  activeDmUserId,
+  activeDmMember,
+  handleCreateCallLog,
   isCreateGroupDmOpen,
   setIsCreateGroupDmOpen,
   handleCreateGroupDM,
@@ -133,10 +148,18 @@ export const ChatModalsCoordinator: React.FC<ChatModalsCoordinatorProps> = ({
   isUserSettingsOpen,
   setIsUserSettingsOpen,
   userSettingsInitialSection,
+  handleOpenUserSettings,
   isEditProfileOpen,
   setIsEditProfileOpen,
   handleOpenEditProfile,
   currentUserName,
+  isMuted,
+  setIsMuted,
+  isDeafened,
+  setIsDeafened,
+  filteredMessages,
+  handleSendMessage,
+  handleDisconnectCall,
   updateNameMutation,
   updateUsernameMutation,
   theme,
@@ -181,6 +204,82 @@ export const ChatModalsCoordinator: React.FC<ChatModalsCoordinatorProps> = ({
 
   t,
 }) => {
+  const [profilePopupState, setProfilePopupState] = useState<{
+    channelId?: string | null;
+    detail: OpenUserProfilePopupDetail;
+  } | null>(null);
+
+  const profilePopup =
+    profilePopupState &&
+    (profilePopupState.detail.source !== 'dm-header' ||
+      profilePopupState.channelId === activeChannel?.id)
+      ? profilePopupState.detail
+      : null;
+
+  useEffect(() => {
+    const onOpenProfile = (e: Event) => {
+      const detail = (e as CustomEvent<OpenUserProfilePopupDetail>).detail;
+      if (!detail?.userId) return;
+      setProfilePopupState((prev) => {
+        if (
+          detail.toggle &&
+          prev &&
+          String(prev.detail.userId) === String(detail.userId) &&
+          prev.detail.source === detail.source
+        ) {
+          return null;
+        }
+        return { channelId: activeChannel?.id, detail };
+      });
+    };
+
+    const onToggleDmProfile = () => {
+      if (!activeDmUserId) return;
+      setProfilePopupState((prev) => {
+        if (
+          prev &&
+          prev.detail.source === 'dm-header' &&
+          prev.channelId === activeChannel?.id &&
+          String(prev.detail.userId) === String(activeDmUserId)
+        ) {
+          return null;
+        }
+        return {
+          channelId: activeChannel?.id,
+          detail: {
+            userId: activeDmUserId,
+            member: activeDmMember,
+            anchor: 'top-right',
+            source: 'dm-header',
+          },
+        };
+      });
+    };
+
+    const onCloseAll = () => setProfilePopupState(null);
+
+    window.addEventListener('anticeil:open-user-profile', onOpenProfile);
+    window.addEventListener('anticeil:toggle-dm-profile', onToggleDmProfile);
+    window.addEventListener('anticeil:close-all-modals', onCloseAll);
+    return () => {
+      window.removeEventListener('anticeil:open-user-profile', onOpenProfile);
+      window.removeEventListener('anticeil:toggle-dm-profile', onToggleDmProfile);
+      window.removeEventListener('anticeil:close-all-modals', onCloseAll);
+    };
+  }, [activeDmUserId, activeDmMember, activeChannel?.id]);
+
+  useEffect(() => {
+    const isDmHeaderOpen = Boolean(
+      profilePopup &&
+        profilePopup.source === 'dm-header' &&
+        activeDmUserId &&
+        String(profilePopup.userId) === String(activeDmUserId),
+    );
+    window.dispatchEvent(
+      new CustomEvent('anticeil:dm-profile-open-changed', { detail: isDmHeaderOpen }),
+    );
+  }, [profilePopup, activeDmUserId]);
+
   return (
     <>
       <ColonyEventsModal
@@ -240,10 +339,18 @@ export const ChatModalsCoordinator: React.FC<ChatModalsCoordinatorProps> = ({
         isUserSettingsOpen={isUserSettingsOpen}
         setIsUserSettingsOpen={setIsUserSettingsOpen}
         userSettingsInitialSection={userSettingsInitialSection}
+        handleOpenUserSettings={handleOpenUserSettings}
         isEditProfileOpen={isEditProfileOpen}
         setIsEditProfileOpen={setIsEditProfileOpen}
         handleOpenEditProfile={handleOpenEditProfile}
         currentUserName={currentUserName}
+        isMuted={isMuted}
+        setIsMuted={setIsMuted}
+        isDeafened={isDeafened}
+        setIsDeafened={setIsDeafened}
+        filteredMessages={filteredMessages}
+        handleSendMessage={handleSendMessage}
+        handleDisconnectCall={handleDisconnectCall}
         updateNameMutation={updateNameMutation}
         updateUsernameMutation={updateUsernameMutation}
         theme={theme}
@@ -290,6 +397,47 @@ export const ChatModalsCoordinator: React.FC<ChatModalsCoordinatorProps> = ({
         allFriends={friends.allFriends}
         friendRequests={friends.friendRequests}
         members={members}
+      />
+
+      <UserProfileDialog
+        isOpen={Boolean(profilePopup?.userId)}
+        onClose={() => setProfilePopupState(null)}
+        mode="peer"
+        anchor={profilePopup?.anchor || 'center'}
+        userId={profilePopup?.userId}
+        member={profilePopup?.member}
+        currentUser={currentUser}
+        currentUserName={currentUserName}
+        colonies={colonies}
+        friends={friends}
+        onOpenEditProfile={handleOpenEditProfile}
+        onOpenSettings={handleOpenUserSettings}
+        showDmAction={Boolean(
+          profilePopup?.userId &&
+            (!activeDmUserId || String(profilePopup.userId) !== String(activeDmUserId)),
+        )}
+        onStartDM={handleStartDM}
+        onStartCall={(callType, targetMember) => {
+          const peerId = targetMember?.id || profilePopup?.userId || activeDmUserId;
+          if (!peerId || !handleCreateCallLog) return;
+          handleCreateCallLog({
+            peerId,
+            peerName:
+              targetMember?.name ||
+              activeDmMember?.name ||
+              activeChannel?.name ||
+              'Direct Message',
+            peerAvatar: targetMember?.avatar || activeDmMember?.avatar || null,
+            type: 'outgoing',
+            isVideo: callType === 'video',
+            channelId: activeChannel?.id,
+            duration: 'Ongoing',
+          });
+        }}
+        onSelectColony={(colonyId) => {
+          setActiveColonyId(colonyId);
+          setProfilePopupState(null);
+        }}
       />
     </>
   );

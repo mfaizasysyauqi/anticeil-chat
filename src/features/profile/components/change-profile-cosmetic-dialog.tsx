@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Ban, Store, Lock, Sparkles, Frame } from 'lucide-react';
+import { Ban, Store, Lock, Sparkles } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
-import { cn } from '@/lib/utils';
+import { cn, formatUsername } from '@/lib/utils';
 import { SplitPaneDialog } from '@/components/ui/split-pane-dialog';
+import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
 import { AvatarDecorationRenderer } from './avatar-decoration-renderer';
 import { DisplayNameText } from './display-name-text';
 import { ProfileEffectOverlay } from './profile-cosmetic-overlay';
@@ -150,6 +151,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
 
   const renderTile = (item: ShopItem, badgeType?: 'nectar' | 'lock') => {
     const isSelected = selectedId === item.id;
+    const itemMediaUrl = item.gifUrl || item.previewIcon || null;
     const bgVisual = isEffect
       ? PROFILE_EFFECT_BG_MAP[item.id] || 'bg-gradient-to-br from-primary/20 to-card'
       : 'bg-muted/30';
@@ -162,7 +164,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
         onClick={() => setSelectedId(item.id)}
         title={item.name}
         className={cn(
-          'relative aspect-square rounded-xl border-2 p-2 flex flex-col items-center justify-between transition-all cursor-pointer overflow-hidden',
+          'relative aspect-square rounded-xl border-2 p-1.5 flex flex-col items-center justify-between transition-all cursor-pointer overflow-hidden',
           bgVisual,
           isSelected
             ? 'border-primary ring-2 ring-primary/30 bg-primary/10'
@@ -170,26 +172,30 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
         )}
       >
         {badgeType === 'nectar' ? (
-          <span className="self-end size-4 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center">
+          <span className="self-end size-4 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center z-10">
             <Sparkles className="w-2.5 h-2.5 text-primary" />
           </span>
         ) : badgeType === 'lock' ? (
-          <span className="self-end size-4 rounded-full bg-background/80 border border-border flex items-center justify-center">
+          <span className="self-end size-4 rounded-full bg-background/80 border border-border flex items-center justify-center z-10">
             <Lock className="w-2.5 h-2.5 text-muted-foreground" />
           </span>
         ) : (
-          <span className="h-4" />
+          <span className="h-3" />
         )}
 
-        <div className="my-auto flex items-center justify-center">
-          {isEffect ? (
-            <Sparkles className="w-6 h-6 text-foreground/80" />
-          ) : (
-            <Frame className="w-6 h-6 text-foreground/80" />
-          )}
+        <div className="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden my-0.5">
+          <div className="scale-[0.54] origin-center pointer-events-none">
+            <ProfilePopupSkeleton
+              size="xs"
+              effectId={isEffect ? item.id : undefined}
+              effectImageUrl={isEffect ? itemMediaUrl : undefined}
+              frameId={!isEffect ? item.id : undefined}
+              frameImageUrl={!isEffect ? itemMediaUrl : undefined}
+            />
+          </div>
         </div>
 
-        <span className="text-[10px] font-semibold text-foreground truncate w-full text-center">
+        <span className="text-[10px] font-semibold text-foreground truncate w-full text-center z-10">
           {item.name}
         </span>
       </button>
@@ -265,7 +271,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
                       className="text-sm font-bold text-foreground truncate block"
                     />
                     <div className="text-xs text-muted-foreground truncate">
-                      @{username || userName.toLowerCase().replace(/\s+/g, '')}
+                      {formatUsername(username || userName.toLowerCase().replace(/\s+/g, ''))}
                     </div>
                   </div>
                   <button

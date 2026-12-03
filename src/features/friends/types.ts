@@ -17,6 +17,8 @@ export interface FriendRequest {
   avatar?: string | null;
   direction: 'incoming' | 'outgoing';
   status?: 'pending' | 'accepted' | 'rejected' | string;
+  note?: string | null;
+  personalizedNoteHidden?: boolean;
   createdAt?: string;
   [key: string]: any;
 }

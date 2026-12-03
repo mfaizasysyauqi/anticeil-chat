@@ -166,7 +166,7 @@ export function ColonyInsightsTab({
   const maxHourlyCount = Math.max(...hourlyDistribution.map((h) => h.count), 1);
 
   return (
-    <div className="space-y-6 w-full pb-20 text-foreground">
+    <div className="space-y-6 w-full text-foreground">
       {/* ── Header ── */}
       <SettingsPageHeader
         title={t('Colony Insights & Member Analytics')}

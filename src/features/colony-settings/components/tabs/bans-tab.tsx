@@ -60,6 +60,7 @@ export function BansTab({
   const [customUserId, setCustomUserId] = useState('');
   const [customUserName, setCustomUserName] = useState('');
   const [banReason, setBanReason] = useState(COMMON_BAN_REASONS[0]);
+  const [deleteMessageDays, setDeleteMessageDays] = useState<string>('0');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Fetch fresh bans on mount
@@ -68,7 +69,7 @@ export function BansTab({
     const fetchBans = async () => {
       try {
         const bans = await colonyApi.getBans(activeColony.id);
-        if (isMounted && Array.isArray(bans) && bans.length > 0) {
+        if (isMounted && Array.isArray(bans)) {
           setServerBans(bans);
         }
       } catch (err) {
@@ -117,11 +118,11 @@ export function BansTab({
 
   const handleRevokeBan = async (ban: ColonyBan) => {
     try {
-      setServerBans((prev) => prev.filter((b) => b.id !== ban.id && b.userId !== ban.userId));
       await colonyApi.unbanUser(activeColony.id, ban.userId);
+      setServerBans((prev) => prev.filter((b) => b.id !== ban.id && b.userId !== ban.userId));
       toast.success(t(`Blokir untuk ${ban.userName} telah dicabut! ✅`));
-    } catch {
-      toast.error(t(`Gagal mencabut blokir untuk ${ban.userName}.`));
+    } catch (err: any) {
+      toast.error(err?.message || t(`Gagal mencabut blokir untuk ${ban.userName}.`));
     }
   };
 
@@ -145,10 +146,12 @@ export function BansTab({
 
     setIsSubmitting(true);
     try {
+      const delDays = Number(deleteMessageDays || 0);
       const banned = await colonyApi.banUser(activeColony.id, {
         userId: targetId,
         userName: targetName,
         reason: banReason,
+        deleteMessageDays: delDays,
       });
 
       setServerBans((prev) => [banned, ...prev.filter((b) => b.userId !== targetId)]);
@@ -159,17 +162,22 @@ export function BansTab({
       setCustomUserId('');
       setCustomUserName('');
       setBanReason(COMMON_BAN_REASONS[0]);
+      setDeleteMessageDays('0');
 
-      toast.success(t(`${targetName} telah diblokir dari server 🚫`));
-    } catch {
-      toast.error(t('Gagal memblokir pengguna.'));
+      toast.success(
+        banned.deletedMessagesCount
+          ? t(`${targetName} diblokir & ${banned.deletedMessagesCount} pesan dihapus 🚫`)
+          : t(`${targetName} telah diblokir dari server 🚫`),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal memblokir pengguna.'));
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="space-y-6 w-full pb-16">
+    <div className="space-y-6 w-full">
       <SettingsPageHeader
         title={t('Colony Ban List')}
         description={
@@ -333,6 +341,17 @@ export function BansTab({
                 className="h-8"
               />
             </div>
+
+            <SettingsFormDropdown
+              label={t('Hapus Riwayat Pesan')}
+              value={deleteMessageDays}
+              onChange={(val) => setDeleteMessageDays(val)}
+              options={[
+                { value: '0', label: t('Jangan hapus pesan') },
+                { value: '1', label: t('24 jam terakhir') },
+                { value: '7', label: t('7 hari terakhir') },
+              ]}
+            />
 
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-border/60">
               <SettingsButton

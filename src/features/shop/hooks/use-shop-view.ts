@@ -5,6 +5,7 @@ import { uploadMediaToR2 } from '@/lib/upload';
 import { api } from '@/lib/api';
 import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
 import { shopApi, type ShopItem, type ShopCollection, type ShopBalance } from '../api/shop-api';
+import { emitBadgesUpdated } from '@/features/badges';
 import { COLOR_OPTIONS, THEME_OPTIONS, APP_SHOPS_ITEMS, mapAppsToShopItems, type AppShopEntry } from '../data/shop-constants';
 import { appsApi } from '@/features/apps/api/apps-api';
 
@@ -152,7 +153,9 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
   const productFileInputRef = useRef<HTMLInputElement>(null);
 
   const [newProductForm, setNewProductForm] = useState(DEFAULT_PRODUCT_FORM);
-  const isAdmin = currentUser?.email?.toLowerCase() === 'anticeil.official@gmail.com';
+  const isAdmin =
+    ['admin', 'superadmin'].includes(String(currentUser?.platformRole || '').toLowerCase()) ||
+    currentUser?.email?.toLowerCase() === 'anticeil.official@gmail.com';
 
   const handleOpenCreateProduct = () => {
     if (!currentUser && requireAuth) {
@@ -503,6 +506,7 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
           const verifiedItem = verifyRes?.item as ShopItem | undefined;
           if (verifiedItem?.id) {
             setInventory((prev) => [...prev.filter((i) => i.id !== verifiedItem.id), verifiedItem]);
+            emitBadgesUpdated();
             toast.success(
               verifyRes?.message || t(`Pembelian ${gatewayLabel ? `via ${gatewayLabel} ` : ''}berhasil! 🎉`),
             );
@@ -512,6 +516,7 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
           const refreshedInv = await shopApi.getInventory();
           if (Array.isArray(refreshedInv) && refreshedInv.some((i) => i.id === item.id)) {
             setInventory(refreshedInv);
+            emitBadgesUpdated();
             toast.success(t(`Pembelian ${gatewayLabel ? `via ${gatewayLabel} ` : ''}berhasil! 🎉`));
             setActiveModalItem(null);
             return;
@@ -564,6 +569,7 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
           setBalance(res.newBalance);
           window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: res.newBalance }));
         }
+        emitBadgesUpdated();
         setActiveModalItem(null);
       } else {
         toast.error(res.message || t('Gagal melakukan pembelian'));

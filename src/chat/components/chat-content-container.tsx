@@ -1,5 +1,4 @@
 import React from 'react';
-import { cn } from '@/lib/utils';
 import { ChatMainView, type ChatMainViewProps } from './chat-main-view';
 
 export interface ChatContentContainerProps extends ChatMainViewProps {
@@ -11,7 +10,7 @@ export interface ChatContentContainerProps extends ChatMainViewProps {
 export const ChatContentContainer: React.FC<ChatContentContainerProps> = (props) => {
   const {
     isDmMode,
-    activeDmUserId,
+    activeDmUserId: _activeDmUserId,
     renderMembersSidebarContent,
     showMemberList,
     isFriendsView,
@@ -31,19 +30,15 @@ export const ChatContentContainer: React.FC<ChatContentContainerProps> = (props)
         {...mainViewProps}
       />
 
-      {/* DESKTOP MEMBERS / USER PROFILE SIDEBAR (Only visible when a Colony channel or DM channel is active) */}
+      {/* DESKTOP MEMBERS SIDEBAR (Colony or Group DM only; 1-on-1 DM uses unified UserProfileDialog popup) */}
       {showMemberList &&
         Boolean(activeChannel) &&
         !isFriendsView &&
         !mainViewProps.isAiCommandCenterView &&
         activeChannel?.type !== 'voice' &&
-        activeCallChannelId !== activeChannel?.id && (
-          <div
-            className={cn(
-              'hidden lg:flex shrink-0',
-              isDmMode && activeDmUserId ? 'w-80' : 'w-60',
-            )}
-          >
+        activeCallChannelId !== activeChannel?.id &&
+        !(isDmMode && !activeChannel?.isGroupDm) && (
+          <div className="hidden lg:flex shrink-0 w-60">
             {renderMembersSidebarContent()}
           </div>
         )}

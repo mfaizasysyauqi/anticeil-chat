@@ -63,9 +63,9 @@ export function AppearanceTab({
   const [selectedAppIcon, setSelectedAppIcon] = useState<string>(() => {
     try {
       const stored = localStorage.getItem('anticeil_app_icon');
-      if (stored && stored !== 'blurple') return stored;
+      if (stored) return stored;
     } catch {}
-    if (initial.selectedAppIcon && initial.selectedAppIcon !== 'blurple') {
+    if (initial.selectedAppIcon) {
       return initial.selectedAppIcon;
     }
     return 'default';
@@ -149,7 +149,7 @@ export function AppearanceTab({
         if (app.syncThemeDevices !== undefined) setSyncThemeDevices(app.syncThemeDevices);
         if (app.applyThemeToProfiles !== undefined) setApplyThemeToProfiles(app.applyThemeToProfiles);
         if (app.selectedAppIcon) {
-          setSelectedAppIcon(app.selectedAppIcon === 'blurple' ? 'default' : app.selectedAppIcon);
+          setSelectedAppIcon(app.selectedAppIcon);
         }
         if (app.showMediaFromLinks !== undefined) setShowMediaFromLinks(app.showMediaFromLinks);
         if (app.showMediaUploaded !== undefined) setShowMediaUploaded(app.showMediaUploaded);
@@ -185,7 +185,7 @@ export function AppearanceTab({
 
 
   return (
-          <div className="space-y-8 divide-y divide-border/50 pb-8">
+          <div className="space-y-8 divide-y divide-border/50">
             {/* SUB-SECTION 1: THEME */}
             <div id="appearance-theme" className="scroll-mt-6 space-y-6">
               <div>
@@ -320,8 +320,11 @@ export function AppearanceTab({
                       variant="outline"
                       size="sm"
                       onClick={() => {
-                        applyColorTheme(selectedColorTheme, true);
-                        enterPagePreview('theme', selectedColorTheme);
+                        const previewTargetId = COLOR_THEME_LIST.some((sw) => sw.id === selectedColorTheme)
+                          ? selectedColorTheme
+                          : (COLOR_THEME_LIST[0]?.id || 'mint_breeze');
+                        applyColorTheme(previewTargetId, true);
+                        enterPagePreview('theme', previewTargetId);
                       }}
                       className="h-8 text-xs font-semibold px-3 border-border/80 text-foreground cursor-pointer"
                     >
@@ -371,13 +374,25 @@ export function AppearanceTab({
                   <div className="text-xs font-semibold text-foreground">
                     {t('Sync theme across my devices')}
                   </div>
-                  <Switch checked={syncThemeDevices} onCheckedChange={setSyncThemeDevices} />
+                  <Switch
+                    checked={syncThemeDevices}
+                    onCheckedChange={(val) => {
+                      setSyncThemeDevices(val);
+                      persistAppearance({ syncThemeDevices: val });
+                    }}
+                  />
                 </div>
                 <div className="flex items-center justify-between py-2 border-b border-border/50">
                   <div className="text-xs font-semibold text-foreground">
                     {t("Apply theme to other users' profiles")}
                   </div>
-                  <Switch checked={applyThemeToProfiles} onCheckedChange={setApplyThemeToProfiles} />
+                  <Switch
+                    checked={applyThemeToProfiles}
+                    onCheckedChange={(val) => {
+                      setApplyThemeToProfiles(val);
+                      persistAppearance({ applyThemeToProfiles: val });
+                    }}
+                  />
                 </div>
               </div>
 
@@ -551,7 +566,10 @@ export function AppearanceTab({
                   <FormDropdown
                     size="sm"
                     value={spoilerDisplay}
-                    onChange={(val) => setSpoilerDisplay(val as any)}
+                    onChange={(val) => {
+                      setSpoilerDisplay(val as any);
+                      persistAppearance({ spoilerDisplay: val as any });
+                    }}
                     options={[
                       { value: 'click', label: 'On click' },
                       { value: 'mod', label: 'On colonies I moderate' },
@@ -565,7 +583,13 @@ export function AppearanceTab({
               <div className="space-y-2">
                 <div className="flex items-center justify-between py-2 border-b border-border/50">
                   <div className="text-xs font-semibold text-foreground">{t('Open threads in split view')}</div>
-                  <Switch checked={openThreadsSplitView} onCheckedChange={setOpenThreadsSplitView} />
+                  <Switch
+                    checked={openThreadsSplitView}
+                    onCheckedChange={(val) => {
+                      setOpenThreadsSplitView(val);
+                      persistAppearance({ openThreadsSplitView: val });
+                    }}
+                  />
                 </div>
                 <div className="flex items-center justify-between py-2 border-b border-border/50">
                   <div>
@@ -574,7 +598,13 @@ export function AppearanceTab({
                       {t('To hide avatars, go to Accessibility and select Compact under Chat Message Display.')}
                     </div>
                   </div>
-                  <Switch checked={showUserAvatars} onCheckedChange={setShowUserAvatars} />
+                  <Switch
+                    checked={showUserAvatars}
+                    onCheckedChange={(val) => {
+                      setShowUserAvatars(val);
+                      persistAppearance({ showUserAvatars: val });
+                    }}
+                  />
                 </div>
                 <div className="flex items-center justify-between py-2 border-b border-border/50">
                   <div>
@@ -588,7 +618,13 @@ export function AppearanceTab({
                       {t('Your Favorites stay saved, even if you toggle this off. Learn more.')}
                     </div>
                   </div>
-                  <Switch checked={showFavoritesServer} onCheckedChange={setShowFavoritesServer} />
+                  <Switch
+                    checked={showFavoritesServer}
+                    onCheckedChange={(val) => {
+                      setShowFavoritesServer(val);
+                      persistAppearance({ showFavoritesServer: val });
+                    }}
+                  />
                 </div>
               </div>
 
@@ -627,15 +663,15 @@ export function AppearanceTab({
             {/* SUB-SECTION 4: CHAT BOX */}
             <ChatBoxAppearanceSection
               previewMarkdownAsType={previewMarkdownAsType}
-              setPreviewMarkdownAsType={setPreviewMarkdownAsType}
+              setPreviewMarkdownAsType={(v) => { setPreviewMarkdownAsType(v); persistAppearance({ previewMarkdownAsType: v }); }}
               convertEmoticonsToEmoji={convertEmoticonsToEmoji}
-              setConvertEmoticonsToEmoji={setConvertEmoticonsToEmoji}
+              setConvertEmoticonsToEmoji={(v) => { setConvertEmoticonsToEmoji(v); persistAppearance({ convertEmoticonsToEmoji: v }); }}
               showStickersAutocomplete={showStickersAutocomplete}
-              setShowStickersAutocomplete={setShowStickersAutocomplete}
+              setShowStickersAutocomplete={(v) => { setShowStickersAutocomplete(v); persistAppearance({ showStickersAutocomplete: v }); }}
               showGamesAutocomplete={showGamesAutocomplete}
-              setShowGamesAutocomplete={setShowGamesAutocomplete}
+              setShowGamesAutocomplete={(v) => { setShowGamesAutocomplete(v); persistAppearance({ showGamesAutocomplete: v }); }}
               showSendMessageButton={showSendMessageButton}
-              setShowSendMessageButton={setShowSendMessageButton}
+              setShowSendMessageButton={(v) => { setShowSendMessageButton(v); persistAppearance({ showSendMessageButton: v }); }}
             />
 
             {/* SUB-SECTION 5: SEARCH */}
@@ -657,7 +693,10 @@ export function AppearanceTab({
                     return (
                       <div
                         key={sc.id}
-                        onClick={() => setDmSearchScope(sc.id as any)}
+                        onClick={() => {
+                          setDmSearchScope(sc.id as any);
+                          persistAppearance({ dmSearchScope: sc.id as any });
+                        }}
                         className={cn(
                           'flex items-center gap-3 p-3.5 rounded-xl border transition-all cursor-pointer',
                           isSelected
@@ -684,19 +723,19 @@ export function AppearanceTab({
             {/* SUB-SECTION 6: STREAMER MODE */}
             <StreamerModeSection
               streamerModeEnabled={streamerModeEnabled}
-              setStreamerModeEnabled={setStreamerModeEnabled}
+              setStreamerModeEnabled={(v) => { setStreamerModeEnabled(v); persistAppearance({ streamerModeEnabled: v }); }}
               autoStreamerModeObs={autoStreamerModeObs}
-              setAutoStreamerModeObs={setAutoStreamerModeObs}
+              setAutoStreamerModeObs={(v) => { setAutoStreamerModeObs(v); persistAppearance({ autoStreamerModeObs: v }); }}
               streamerHidePersonalInfo={streamerHidePersonalInfo}
-              setStreamerHidePersonalInfo={setStreamerHidePersonalInfo}
+              setStreamerHidePersonalInfo={(v) => { setStreamerHidePersonalInfo(v); persistAppearance({ streamerHidePersonalInfo: v }); }}
               streamerHideInviteLinks={streamerHideInviteLinks}
-              setStreamerHideInviteLinks={setStreamerHideInviteLinks}
+              setStreamerHideInviteLinks={(v) => { setStreamerHideInviteLinks(v); persistAppearance({ streamerHideInviteLinks: v }); }}
               streamerDisableSounds={streamerDisableSounds}
-              setStreamerDisableSounds={setStreamerDisableSounds}
+              setStreamerDisableSounds={(v) => { setStreamerDisableSounds(v); persistAppearance({ streamerDisableSounds: v }); }}
               streamerDisableNotifications={streamerDisableNotifications}
-              setStreamerDisableNotifications={setStreamerDisableNotifications}
+              setStreamerDisableNotifications={(v) => { setStreamerDisableNotifications(v); persistAppearance({ streamerDisableNotifications: v }); }}
               streamerHideWindowCapture={streamerHideWindowCapture}
-              setStreamerHideWindowCapture={setStreamerHideWindowCapture}
+              setStreamerHideWindowCapture={(v) => { setStreamerHideWindowCapture(v); persistAppearance({ streamerHideWindowCapture: v }); }}
             />
           </div>
   );

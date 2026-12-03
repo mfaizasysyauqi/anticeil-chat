@@ -106,6 +106,10 @@ export const CHANNEL_HORIZONTAL_BODY = LAYOUT_PAGE_SPACING.BODY_HORIZONTAL;
 export const CHANNEL_VERTICAL_PADDING = LAYOUT_PAGE_SPACING.VERTICAL;
 export const CHANNEL_BODY_PADDING = LAYOUT_PAGE_SPACING.BODY_PADDING;
 
+const DIALOG_PANE_PX = 'px-3.5 sm:px-4 md:px-5 lg:px-6';
+const DIALOG_PANE_PY = 'py-3.5 sm:py-4 md:py-5 lg:py-6';
+const DIALOG_PANE_P = 'p-3.5 sm:p-4 md:p-5 lg:p-6';
+
 /**
  * Dialog & Modal Layout Tokens
  * Proportional responsive dimensions and symmetrical internal padding across Mobile, Tablet, and Desktop.
@@ -129,31 +133,43 @@ export const LAYOUT_DIALOG_SPACING = {
 
   /**
    * Single-pane dialog standard container (Dialog Sedang: e.g. Colony Komunitas, Create Channel, Schedule, etc.)
-   * Symmetrical horizontal padding matching the app bar (px-3.5 sm:px-4 md:px-5 lg:px-6) and max-w-md
+   * Symmetrical padding (p-5 sm:p-6 -> vertical matches horizontal) and max-w-md
    */
   STANDARD_CONTAINER:
     'w-[calc(100vw-1.5rem)] sm:w-full sm:max-w-md max-h-[calc(100svh-2.5rem)] p-5 sm:p-6 rounded-2xl',
 
-  /** Symmetrical horizontal padding for dialog headers & body content matching App Bar */
-  PANE_HORIZONTAL: LAYOUT_PAGE_SPACING.HORIZONTAL,
+  /** Symmetrical horizontal padding for dialog headers & body content: 14px -> 16px -> 20px -> 24px */
+  PANE_HORIZONTAL: DIALOG_PANE_PX,
 
-  /** Symmetrical vertical padding for dialog body content matching sidebar rhythm: 14px mobile, 16px sm, 20px md/lg */
-  PANE_VERTICAL: 'py-3.5 sm:py-4 md:py-5',
+  /** Negative horizontal margin counterpart for sticky edge-to-edge subheaders inside dialog bodies */
+  PANE_NEGATIVE_HORIZONTAL: '-mx-3.5 sm:-mx-4 md:-mx-5 lg:-mx-6',
 
-  /** Dialog detail pane header with symmetrical horizontal padding matching App Bar */
+  /** Symmetrical vertical padding matching PANE_HORIZONTAL 1:1 (pt === pb === px) */
+  PANE_VERTICAL: DIALOG_PANE_PY,
+
+  /** Unified 4-side symmetric padding token (pt === pr === pb === pl) for dialog panes */
+  PANE_PADDING: DIALOG_PANE_P,
+
+  /** Compact 4-side symmetric padding token for narrower side/preview panes (Edit Profile Col 1 & 2) */
+  COMPACT_PANE_PADDING: 'p-4 sm:p-5',
+
+  /** Compact 4-side symmetric body padding matching MediumDialog horizontal padding (px === py) */
+  MODAL_BODY_PADDING: 'p-4 sm:p-4.5',
+
+  /** Dialog detail pane header with symmetrical horizontal padding matching Body */
   HEADER_HEIGHT: 'h-14',
   HEADER_CONTAINER:
-    'h-14 border-b border-border/60 bg-background/95 backdrop-blur-xs flex items-center justify-between px-3.5 sm:px-4 md:px-5 lg:px-6 z-10 shrink-0 select-none',
+    `h-14 border-b border-border/60 bg-background/95 backdrop-blur-xs flex items-center justify-between ${DIALOG_PANE_PX} z-10 shrink-0 select-none`,
 
-  /** Dialog detail pane scrollable body with symmetrical horizontal and vertical padding matching Sidebar and App Bar */
+  /** Dialog detail pane scrollable body with exact symmetrical horizontal & vertical padding (py === px) */
   BODY_PADDING:
-    'flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3.5 sm:px-4 md:px-5 lg:px-6 py-3.5 sm:py-4 md:py-5 max-md:scrollbar-none custom-scrollbar w-full min-w-0',
+    `flex-1 min-h-0 overflow-y-auto overflow-x-hidden ${DIALOG_PANE_P} max-md:scrollbar-none custom-scrollbar w-full min-w-0`,
 
   /** Sidebar in two-pane settings */
   SIDEBAR_WIDTH: 'w-full md:w-56 lg:w-60',
 
-  /** Symmetrical padding for sidebar container matching body and app bar vertical rhythm */
-  SIDEBAR_PADDING: 'p-3 sm:p-3.5 md:py-5 md:px-3.5',
+  /** Symmetrical 4-side padding for sidebar container (pt === pr === pb === pl) */
+  SIDEBAR_PADDING: 'p-3 sm:p-3.5 md:p-4',
 } as const;
 
 export * from '@/core/constants/layout';

@@ -62,7 +62,7 @@ export function useChannelModals({
   const [isWebhookDialogOpen, setIsWebhookDialogOpen] = useState(false);
 
   // Create Channel Submit
-  const handleCreateChannelSubmit = async (e: React.FormEvent) => {
+  const handleCreateChannelSubmit = async (e: React.FormEvent, stageModRoleIds?: string[]) => {
     e.preventDefault();
     if (!newChannelName.trim()) return;
 
@@ -77,6 +77,17 @@ export function useChannelModals({
         ? newChannelName.trim()
         : newChannelName.trim().toLowerCase().replace(/\s+/g, '-');
 
+    const stageOverwrites =
+      newChannelType === 'stage' && Array.isArray(stageModRoleIds) && stageModRoleIds.length > 0
+        ? stageModRoleIds.map((roleId) => ({
+            id: roleId,
+            type: 'role' as const,
+            name: roleId,
+            allow: ['VIEW_CHANNEL', 'CONNECT', 'SPEAK', 'MANAGE_CHANNELS'],
+            deny: [],
+          }))
+        : undefined;
+
     try {
       const created = await colonyApi.createChannel({
         name: formattedName,
@@ -88,6 +99,7 @@ export function useChannelModals({
         isPrivate: newChannelIsPrivate,
         categoryId: targetCategoryId || undefined,
         categoryName: categories.find((c) => c.id === targetCategoryId)?.name || undefined,
+        permissionOverwrites: stageOverwrites,
       });
 
       setChannels((prev) => {
@@ -127,6 +139,10 @@ export function useChannelModals({
         categoryName: updates.categoryName,
         isAnnouncement: updates.isAnnouncement,
         defaultAutoArchiveDuration: updates.defaultAutoArchiveDuration,
+        userLimit: updates.userLimit,
+        bitrate: updates.bitrate,
+        isPrivate: updates.isPrivate,
+        permissionOverwrites: updates.permissionOverwrites,
         avatar: updates.avatar,
         iconUrl: (updates as any).iconUrl,
       } as any);

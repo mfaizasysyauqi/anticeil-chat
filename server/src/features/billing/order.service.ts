@@ -1,6 +1,7 @@
 import type { FastifyRequest } from 'fastify';
 import { dbQuery, getDbUserProfile, getReqUserId, kvGet, kvSet } from '../../infrastructure/db';
 import { syncMediaPauseStates } from '../media/retention.service';
+import { checkFamilySpendingCap, notifyGuardiansOfTeenPurchase } from '../family/family.service';
 
 export interface SubscriptionPlanMeta {
   planId: 'free' | 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
@@ -292,6 +293,9 @@ export const BUILTIN_SHOP_CATALOG: Record<string, BuiltinShopMeta> = {
   cyber_matrix: { id: 'cyber_matrix', name: 'Cyber Matrix', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 350 },
   sakura_blossom: { id: 'sakura_blossom', name: 'Sakura Blossom', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 350 },
   dark_void: { id: 'dark_void', name: 'Dark Void', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 350 },
+
+  // Dew-exclusive Profile Badges
+  dew_apprentice_badge: { id: 'dew_apprentice_badge', name: 'Dew Apprentice Badge', category: 'profile_badge', allowDew: true, priceIdr: 0, priceDew: 120 },
 };
 
 export function isDewOnlyShopItem(item: any): boolean {
@@ -469,6 +473,14 @@ export async function resolveOrderPricingAndMeta(req: FastifyRequest) {
     : isShopOrder
     ? `AC-SHP-${Date.now()}`
     : `AC-SUB-${planId === 'royal_enterprise' ? 'ROY' : planId === 'nectar_basic' ? 'POL' : 'NEC'}-${Date.now()}`;
+
+  const isSubscriptionOrder = !isShopOrder && !isGiftOrder && !isBoostOrder;
+  const capCheck = await checkFamilySpendingCap(currentUserId, grossAmount, {
+    isSubscription: isSubscriptionOrder,
+  });
+  if (!capCheck.allowed) {
+    throw new Error(`FAMILY_SPENDING_CAP_EXCEEDED: ${capCheck.message}`);
+  }
 
   const profile = await getDbUserProfile(currentUserId);
   return {
@@ -701,6 +713,13 @@ export async function fulfillBillingOrder(opts: {
       ]);
     }
 
+    void notifyGuardiansOfTeenPurchase(
+      undefined,
+      opts.targetUserId,
+      giftTitle,
+      `Hadiah (${opts.planId})`,
+    );
+
     return {
       success: true,
       status: 'settlement',
@@ -723,6 +742,12 @@ export async function fulfillBillingOrder(opts: {
       orderId: opts.orderId,
       gateway: opts.gateway,
     });
+    void notifyGuardiansOfTeenPurchase(
+      undefined,
+      opts.targetUserId,
+      shopGrant.item?.name || opts.itemDesc || 'Item Shop',
+      shopGrant.item?.priceIdr ? `Rp ${Number(shopGrant.item.priceIdr).toLocaleString('id-ID')}` : 'Toko Anticeil',
+    );
     return {
       success: true,
       status: 'settlement',

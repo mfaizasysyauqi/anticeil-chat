@@ -10,6 +10,11 @@ export interface PrivacySettings {
   };
   useDataForImprovement: boolean;
   useDataForPersonalization: boolean;
+  voiceE2eeEnabled?: boolean;
+  profileVisibility?: 'everyone' | 'friends' | 'colonies';
+  showConnectedAccounts?: boolean;
+  showProfileActivity?: boolean;
+  hideEmailAndPhone?: boolean;
 }
 
 export interface PermissionsSettings {
@@ -26,6 +31,7 @@ export interface PermissionsSettings {
   allowGameDmsAndInvites: boolean;
   gameDmsVisibility: 'all' | 'game-players' | 'none';
   allowDmsFromServerMembers: boolean;
+  colonyDmOverrides?: Record<string, boolean>;
   allowFriendRequestsFrom: {
     everyone: boolean;
     friendsOfFriends: boolean;
@@ -55,6 +61,9 @@ export interface AccessibilitySettings {
   playGifsFocused: boolean;
   playAnimatedEmoji: boolean;
   stickerAnimationMode: 'always' | 'interaction' | 'never';
+  ttsRate?: number;
+  showImageDescriptions?: boolean;
+  useLegacyChatInput?: boolean;
 }
 
 export interface SystemSettings {
@@ -79,11 +88,17 @@ export interface ActivityPrivacySettings {
   allowFriendsJoinGame: boolean;
   allowVoiceParticipantsJoinGame: boolean;
   colonyPrivacyMap: Record<string, boolean>;
+  activityJoinOverrides?: Record<string, boolean>;
 }
 
 export interface NotificationSettings {
   enableDesktopNotifications: boolean;
   enableTaskbarFlashing: boolean;
+  notifyStreaming: boolean;
+  notifyAnniversary: boolean;
+  notifyFriendsOnline: boolean;
+  notifyProfileUpdates: boolean;
+  notifyReactions: 'all' | 'my-messages' | 'never';
   soundNewMessage: boolean;
   soundCurrentChannel: boolean;
   soundIncomingRing: boolean;
@@ -91,7 +106,12 @@ export interface NotificationSettings {
   enableUnreadBadges: boolean;
   emailCommunication: boolean;
   emailSocial: boolean;
-  notifyReactions: 'all' | 'my-messages' | 'never';
+  emailAnnouncements: boolean;
+  emailTips: boolean;
+  emailRecommendations: boolean;
+  mobileTimeout: string;
+  ttsNotifications: 'all-channels' | 'current-channel' | 'never' | 'all' | 'current';
+  allowTtsCommand: boolean;
 }
 
 export interface CustomThemePreference {
@@ -133,14 +153,71 @@ export interface AppearanceSettings {
   streamerDisableSounds?: boolean;
   streamerDisableNotifications?: boolean;
   streamerHideWindowCapture?: boolean;
+  hideMutedChannels?: boolean;
 }
 
 export interface VoiceVideoSettings {
+  inputDeviceId?: string;
+  outputDeviceId?: string;
   inputVolume: number;
   outputVolume: number;
-  noiseSuppression: boolean;
+  inputProfile?: 'voice-isolation' | 'studio' | 'custom';
+  autoSensitivity?: boolean;
+  sensitivityThreshold?: number;
+  noiseSuppression: 'krisp' | 'standard' | 'none' | boolean;
   echoCancellation: boolean;
+  automaticGainControl?: boolean;
+  advancedVoiceActivity?: boolean;
+  bypassSystemAudio?: boolean;
+  pushToTalk?: boolean;
+  pushToTalkKey?: string;
+  pttReleaseDelay?: number;
+  cameraDeviceId?: string;
+  alwaysPreviewVideo?: boolean;
+  videoBackground?: string;
+  customVideoBackgroundUrl?: string;
+  showStreamPreviews?: boolean;
+  streamResolution?: '720p' | '1080p' | '1440p' | 'source';
+  streamFps?: 15 | 30 | 60;
+  streamAttenuation?: boolean;
+  streamAttenuationStrength?: number;
+  screenHardwareAccel?: boolean;
+  openH264?: boolean;
+  soundDeafen?: boolean;
+  soundUndeafen?: boolean;
+  soundMute?: boolean;
+  soundUnmute?: boolean;
+  moreSoundsState?: Record<string, boolean>;
+  soundboardVolume?: number;
+  entranceServer?: string;
+  entranceSound?: string;
+  entranceSoundsByColony?: Record<string, string>;
+  debugLogging?: boolean;
+  audioSubsystem?: 'standard' | 'legacy' | 'experimental' | string;
+  webrtcQos?: boolean;
+  diagnosticPacketCapture?: boolean;
 }
+
+export const DEFAULT_MORE_SOUNDS_STATE: Record<string, boolean> = {
+  cameraOn: true,
+  cameraOff: true,
+  voiceConnected: true,
+  voiceDisconnected: true,
+  userJoin: true,
+  userLeave: true,
+  screenShareStart: true,
+  screenShareStop: true,
+  pttActivate: true,
+  pttDeactivate: true,
+  streamStart: true,
+  streamStop: true,
+  activityLaunch: true,
+  activityEnd: true,
+  muteMember: true,
+  deafenMember: true,
+  ringingOutgoing: true,
+  soundboardQuack: true,
+};
 
 export interface OverlaySettings {
   enableOverlay: boolean;
@@ -163,6 +240,9 @@ export interface OverlaySettings {
   overlayNotifGoLive: boolean;
   overlayNotifGameActivity: boolean;
   overlayNotifNowPlaying: boolean;
+  overlayOpacity?: number;
+  alwaysOnTopDesktop?: boolean;
+  widgetPositions?: Record<string, { x: number; y: number }>;
 }
 
 export interface UserSettings {
@@ -176,6 +256,7 @@ export interface UserSettings {
   overlay: OverlaySettings;
   activityPrivacy?: ActivityPrivacySettings;
   timeFormat?: 'auto' | '12h' | '24h';
+  isAgeNoticeDismissed?: boolean;
   language: string;
   developer: {
     developerMode: boolean;
@@ -204,6 +285,7 @@ export const DEFAULT_PERMISSIONS_SETTINGS: PermissionsSettings = {
   allowGameDmsAndInvites: true,
   gameDmsVisibility: 'all',
   allowDmsFromServerMembers: true,
+  colonyDmOverrides: {},
   allowFriendRequestsFrom: {
     everyone: true,
     friendsOfFriends: true,
@@ -233,6 +315,9 @@ export const DEFAULT_ACCESSIBILITY_SETTINGS: AccessibilitySettings = {
   playGifsFocused: true,
   playAnimatedEmoji: true,
   stickerAnimationMode: 'always',
+  ttsRate: 1.0,
+  showImageDescriptions: false,
+  useLegacyChatInput: false,
 };
 
 export const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
@@ -259,6 +344,7 @@ export const DEFAULT_ACTIVITY_PRIVACY_SETTINGS: ActivityPrivacySettings = {
   allowFriendsJoinGame: true,
   allowVoiceParticipantsJoinGame: true,
   colonyPrivacyMap: {},
+  activityJoinOverrides: {},
 };
 
 const SETTINGS_STORAGE_KEY = 'anticeil_user_settings';
@@ -274,6 +360,11 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
     },
     useDataForImprovement: true,
     useDataForPersonalization: true,
+    voiceE2eeEnabled: true,
+    profileVisibility: 'everyone',
+    showConnectedAccounts: true,
+    showProfileActivity: true,
+    hideEmailAndPhone: false,
   },
   permissions: DEFAULT_PERMISSIONS_SETTINGS,
   accessibility: DEFAULT_ACCESSIBILITY_SETTINGS,
@@ -281,6 +372,11 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
   notifications: {
     enableDesktopNotifications: true,
     enableTaskbarFlashing: true,
+    notifyStreaming: true,
+    notifyAnniversary: true,
+    notifyFriendsOnline: true,
+    notifyProfileUpdates: true,
+    notifyReactions: 'all',
     soundNewMessage: true,
     soundCurrentChannel: false,
     soundIncomingRing: true,
@@ -288,7 +384,12 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
     enableUnreadBadges: true,
     emailCommunication: true,
     emailSocial: true,
-    notifyReactions: 'all',
+    emailAnnouncements: false,
+    emailTips: false,
+    emailRecommendations: false,
+    mobileTimeout: '10m',
+    ttsNotifications: 'never',
+    allowTtsCommand: true,
   },
   appearance: {
     theme: 'dark',
@@ -324,10 +425,45 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
     streamerHideWindowCapture: false,
   },
   voiceVideo: {
+    inputDeviceId: 'default',
+    outputDeviceId: 'default',
     inputVolume: 100,
     outputVolume: 100,
-    noiseSuppression: true,
+    inputProfile: 'voice-isolation',
+    autoSensitivity: true,
+    sensitivityThreshold: 50,
+    noiseSuppression: 'krisp',
     echoCancellation: true,
+    automaticGainControl: true,
+    advancedVoiceActivity: true,
+    bypassSystemAudio: false,
+    pushToTalk: false,
+    pushToTalkKey: 'Space',
+    pttReleaseDelay: 200,
+    cameraDeviceId: 'default',
+    alwaysPreviewVideo: false,
+    videoBackground: 'none',
+    customVideoBackgroundUrl: '',
+    showStreamPreviews: true,
+    streamResolution: '1080p',
+    streamFps: 60,
+    streamAttenuation: true,
+    streamAttenuationStrength: 75,
+    screenHardwareAccel: true,
+    openH264: true,
+    soundDeafen: true,
+    soundUndeafen: true,
+    soundMute: true,
+    soundUnmute: true,
+    moreSoundsState: { ...DEFAULT_MORE_SOUNDS_STATE },
+    soundboardVolume: 100,
+    entranceServer: 'all',
+    entranceSound: 'none',
+    entranceSoundsByColony: {},
+    debugLogging: false,
+    audioSubsystem: 'standard',
+    webrtcQos: true,
+    diagnosticPacketCapture: false,
   },
   overlay: {
     enableOverlay: true,
@@ -350,6 +486,9 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
     overlayNotifGoLive: true,
     overlayNotifGameActivity: true,
     overlayNotifNowPlaying: true,
+    overlayOpacity: 92,
+    alwaysOnTopDesktop: false,
+    widgetPositions: {},
   },
   activityPrivacy: DEFAULT_ACTIVITY_PRIVACY_SETTINGS,
   timeFormat: 'auto',
@@ -380,6 +519,7 @@ const EXTRA_DRAFT_KEYS = {
   locale: 'anticeil_locale',
   timeFormat: 'anticeil_time_format',
   voiceSettings: 'anticeil_voice_settings_v1',
+  voiceE2ee: 'anticeil_voice_e2ee_enabled',
 } as const;
 
 export interface SettingsDraftSnapshot {
@@ -391,6 +531,7 @@ export interface SettingsDraftSnapshot {
   locale: string | null;
   timeFormat: string | null;
   voiceSettings: string | null;
+  voiceE2ee: string | null;
 }
 
 function mergeUserSettings(
@@ -409,8 +550,39 @@ function mergeUserSettings(
       ...((patch as any)[section] || {}),
     };
   }
-  if (merged.appearance?.selectedAppIcon === 'blurple') {
-    merged.appearance.selectedAppIcon = 'default';
+  if (merged.privacy) {
+    merged.privacy.allowFriendRequestsFrom = {
+      ...DEFAULT_USER_SETTINGS.privacy.allowFriendRequestsFrom,
+      ...(base.privacy?.allowFriendRequestsFrom || {}),
+      ...(patch.privacy?.allowFriendRequestsFrom || {}),
+    };
+  }
+  if (merged.activityPrivacy) {
+    merged.activityPrivacy.colonyPrivacyMap = {
+      ...(DEFAULT_ACTIVITY_PRIVACY_SETTINGS.colonyPrivacyMap || {}),
+      ...(base.activityPrivacy?.colonyPrivacyMap || {}),
+      ...(patch.activityPrivacy?.colonyPrivacyMap || {}),
+    };
+    merged.activityPrivacy.activityJoinOverrides = {
+      ...(DEFAULT_ACTIVITY_PRIVACY_SETTINGS.activityJoinOverrides || {}),
+      ...(base.activityPrivacy?.activityJoinOverrides || {}),
+      ...(patch.activityPrivacy?.activityJoinOverrides || {}),
+    };
+  }
+  if (merged.voiceVideo) {
+    const vv = merged.voiceVideo;
+    if (typeof vv.noiseSuppression === 'boolean') {
+      vv.noiseSuppression = vv.noiseSuppression ? 'standard' : 'none';
+    }
+    vv.moreSoundsState = {
+      ...DEFAULT_MORE_SOUNDS_STATE,
+      ...(base.voiceVideo?.moreSoundsState || {}),
+      ...(patch.voiceVideo?.moreSoundsState || {}),
+    };
+    vv.entranceSoundsByColony = {
+      ...(base.voiceVideo?.entranceSoundsByColony || {}),
+      ...(patch.voiceVideo?.entranceSoundsByColony || {}),
+    };
   }
   return merged as UserSettings;
 }
@@ -427,6 +599,38 @@ function mergePartialSettingsPatch(
         ...((updates as any)[section] || {}),
       };
     }
+  }
+  if (next.privacy && (acc.privacy?.allowFriendRequestsFrom || updates.privacy?.allowFriendRequestsFrom)) {
+    next.privacy.allowFriendRequestsFrom = {
+      ...(acc.privacy?.allowFriendRequestsFrom || {}),
+      ...(updates.privacy?.allowFriendRequestsFrom || {}),
+    };
+  }
+  if (next.activityPrivacy) {
+    if (acc.activityPrivacy?.colonyPrivacyMap || updates.activityPrivacy?.colonyPrivacyMap) {
+      next.activityPrivacy.colonyPrivacyMap = {
+        ...(acc.activityPrivacy?.colonyPrivacyMap || {}),
+        ...(updates.activityPrivacy?.colonyPrivacyMap || {}),
+      };
+    }
+    if (acc.activityPrivacy?.activityJoinOverrides || updates.activityPrivacy?.activityJoinOverrides) {
+      next.activityPrivacy.activityJoinOverrides = {
+        ...(acc.activityPrivacy?.activityJoinOverrides || {}),
+        ...(updates.activityPrivacy?.activityJoinOverrides || {}),
+      };
+    }
+  }
+  if (next.voiceVideo && (acc.voiceVideo?.moreSoundsState || updates.voiceVideo?.moreSoundsState)) {
+    next.voiceVideo.moreSoundsState = {
+      ...(acc.voiceVideo?.moreSoundsState || {}),
+      ...(updates.voiceVideo?.moreSoundsState || {}),
+    };
+  }
+  if (next.voiceVideo && (acc.voiceVideo?.entranceSoundsByColony || updates.voiceVideo?.entranceSoundsByColony)) {
+    next.voiceVideo.entranceSoundsByColony = {
+      ...(acc.voiceVideo?.entranceSoundsByColony || {}),
+      ...(updates.voiceVideo?.entranceSoundsByColony || {}),
+    };
   }
   return next;
 }
@@ -475,7 +679,18 @@ function captureDraftSnapshot(): SettingsDraftSnapshot {
     locale: safeGetStorage(EXTRA_DRAFT_KEYS.locale) || 'id',
     timeFormat: safeGetStorage(EXTRA_DRAFT_KEYS.timeFormat) || 'auto',
     voiceSettings: safeGetStorage(EXTRA_DRAFT_KEYS.voiceSettings),
+    voiceE2ee: safeGetStorage(EXTRA_DRAFT_KEYS.voiceE2ee),
   };
+}
+
+function emitUserSettingsUpdated(settings?: UserSettings): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(
+      new CustomEvent('anticeil_user_settings_updated', {
+        detail: settings || readCachedUserSettings(),
+      }),
+    );
+  }
 }
 
 function emitDraftChanged(): void {
@@ -485,6 +700,8 @@ function emitDraftChanged(): void {
 }
 
 export const userSettingsApi = {
+  getCachedSettings: readCachedUserSettings,
+
   beginDraftSession: () => {
     draftSessionActive = true;
     draftUserEdited = false;
@@ -500,6 +717,15 @@ export const userSettingsApi = {
     draftBaseline = null;
   },
 
+  syncVoiceBaseline: () => {
+    if (draftSessionActive && !draftUserEdited && draftBaseline) {
+      draftBaseline = {
+        ...draftBaseline,
+        voiceSettings: safeGetStorage(EXTRA_DRAFT_KEYS.voiceSettings),
+      };
+    }
+  },
+
   isDraftDirty: (): boolean => {
     if (!draftSessionActive || !draftBaseline) return false;
     const current = captureDraftSnapshot();
@@ -511,7 +737,8 @@ export const userSettingsApi = {
       current.themeMode !== draftBaseline.themeMode ||
       current.locale !== draftBaseline.locale ||
       current.timeFormat !== draftBaseline.timeFormat ||
-      current.voiceSettings !== draftBaseline.voiceSettings
+      current.voiceSettings !== draftBaseline.voiceSettings ||
+      current.voiceE2ee !== draftBaseline.voiceE2ee
     );
   },
 
@@ -534,6 +761,7 @@ export const userSettingsApi = {
     draftUserEdited = false;
     draftBaseline = captureDraftSnapshot();
     emitDraftChanged();
+    emitUserSettingsUpdated(finalSettings);
     return finalSettings;
   },
 
@@ -548,10 +776,12 @@ export const userSettingsApi = {
     safeSetOrRemoveStorage(EXTRA_DRAFT_KEYS.locale, snap.locale);
     safeSetOrRemoveStorage(EXTRA_DRAFT_KEYS.timeFormat, snap.timeFormat);
     safeSetOrRemoveStorage(EXTRA_DRAFT_KEYS.voiceSettings, snap.voiceSettings);
+    safeSetOrRemoveStorage(EXTRA_DRAFT_KEYS.voiceE2ee, snap.voiceE2ee);
 
     pendingDraftUpdates = {};
     draftUserEdited = false;
     emitDraftChanged();
+    emitUserSettingsUpdated();
     return snap;
   },
 
@@ -572,6 +802,12 @@ export const userSettingsApi = {
         if (merged.timeFormat) {
           safeSetOrRemoveStorage(EXTRA_DRAFT_KEYS.timeFormat, merged.timeFormat);
         }
+        if (typeof merged.privacy?.voiceE2eeEnabled === 'boolean') {
+          safeSetOrRemoveStorage(
+            EXTRA_DRAFT_KEYS.voiceE2ee,
+            merged.privacy.voiceE2eeEnabled ? 'true' : 'false',
+          );
+        }
         if (merged.appearance?.selectedAppIcon) {
           safeSetOrRemoveStorage(EXTRA_DRAFT_KEYS.appIcon, merged.appearance.selectedAppIcon);
         }
@@ -588,8 +824,10 @@ export const userSettingsApi = {
           draftBaseline = {
             ...draftBaseline,
             settingsJson: JSON.stringify(merged),
+            voiceE2ee: safeGetStorage(EXTRA_DRAFT_KEYS.voiceE2ee),
           };
         }
+        emitUserSettingsUpdated(merged);
         return merged;
       }
     } catch {}
@@ -597,13 +835,27 @@ export const userSettingsApi = {
     return cached;
   },
 
-  updateSettings: async (updates: Partial<UserSettings>): Promise<UserSettings> => {
+  updateSettings: async (
+    updates: Omit<Partial<UserSettings>, 'voiceVideo'> & {
+      voiceVideo?: Partial<VoiceVideoSettings>;
+    },
+  ): Promise<UserSettings> => {
     const current = readCachedUserSettings();
-    const updated = mergeUserSettings(current, updates);
+    const updated = mergeUserSettings(current, updates as Partial<UserSettings>);
     safeSetOrRemoveStorage(SETTINGS_STORAGE_KEY, JSON.stringify(updated));
+    if (typeof updates.privacy?.voiceE2eeEnabled === 'boolean') {
+      safeSetOrRemoveStorage(
+        EXTRA_DRAFT_KEYS.voiceE2ee,
+        updates.privacy.voiceE2eeEnabled ? 'true' : 'false',
+      );
+    }
+    emitUserSettingsUpdated(updated);
 
     if (draftSessionActive) {
-      pendingDraftUpdates = mergePartialSettingsPatch(pendingDraftUpdates, updates);
+      pendingDraftUpdates = mergePartialSettingsPatch(
+        pendingDraftUpdates,
+        updates as Partial<UserSettings>,
+      );
       draftUserEdited = true;
       emitDraftChanged();
       return updated;
@@ -615,10 +867,23 @@ export const userSettingsApi = {
       if (res && typeof res === 'object') {
         const finalMerged = mergeUserSettings(updated, res);
         safeSetOrRemoveStorage(SETTINGS_STORAGE_KEY, JSON.stringify(finalMerged));
+        emitUserSettingsUpdated(finalMerged);
         return finalMerged;
       }
     } catch {}
 
     return updated;
+  },
+
+  exportAccountData: async (): Promise<{ blob: Blob; filename: string; data: any }> => {
+    const remote = await api.get<any>('/v1/users/me/data-export');
+    const json = JSON.stringify(remote, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const dateTag = new Date().toISOString().slice(0, 10);
+    return {
+      blob,
+      filename: `anticeil-data-package-${dateTag}.json`,
+      data: remote,
+    };
   },
 };

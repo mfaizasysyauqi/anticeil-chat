@@ -261,7 +261,7 @@ export function AccessTab({
   const pendingCount = applications.filter((a) => a.status === 'pending').length;
 
   return (
-    <div className="space-y-8 w-full pb-16">
+    <div className="space-y-8 w-full">
       <SettingsPageHeader
         title={t('Access & Membership')}
         badge={
@@ -280,9 +280,17 @@ export function AccessTab({
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
             {t('Keep your colony private, or open it up for more people to join.')}{' '}
-            <span className="text-primary hover:underline cursor-pointer inline-flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={() =>
+                toast.info(
+                  t('Invite Only membutuhkan tautan undangan, Apply to Join menyaring anggota via formulir & persetujuan moderator, sedangkan Discoverable membuka akses publik via Eksplorasi.'),
+                )
+              }
+              className="text-primary hover:underline cursor-pointer inline-flex items-center gap-0.5 font-medium"
+            >
               {t('Learn More')} <ExternalLink className="w-3 h-3 inline" />
-            </span>
+            </button>
           </p>
         </div>
 

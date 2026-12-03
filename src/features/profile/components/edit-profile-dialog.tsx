@@ -37,7 +37,10 @@ import { PlatformLogo } from '@/features/user-settings/components/platform-logo'
 import { connectGitHubWithOAuth, disconnectGitHubOAuth } from '@/lib/github-oauth';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';
 import { shopApi, type ShopItem } from '@/features/shop/api/shop-api';
+import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
+import { hasNectarThemeAccess } from '@/features/billing/lib/plan-entitlements';
 import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
+import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
 import type { Colony } from '@/chat/chat-types';
 import {
   NAMEPLATE_OPTIONS,
@@ -114,6 +117,19 @@ export function EditProfileDialog({
   const [profileAvatarUrl, setProfileAvatarUrl] = useState<string | null>(defaultAvatar);
   const [pendingBannerFile, setPendingBannerFile] = useState<File | null>(null);
   const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
+  const [hasNectarAccess, setHasNectarAccess] = useState<boolean>(() => hasNectarThemeAccess());
+
+  useEffect(() => {
+    const syncPlan = () => setHasNectarAccess(hasNectarThemeAccess());
+    window.addEventListener('anticeil_subscription_changed', syncPlan);
+    if (open) {
+      subscriptionsApi
+        .getSubscription()
+        .then(() => setHasNectarAccess(hasNectarThemeAccess()))
+        .catch(syncPlan);
+    }
+    return () => window.removeEventListener('anticeil_subscription_changed', syncPlan);
+  }, [open]);
   const [profileAvatarDecoration, setProfileAvatarDecoration] = useState<string>('none');
   const [profileStatusThought, setProfileStatusThought] = useState('');
   const [isEditingStatusThought, setIsEditingStatusThought] = useState(false);
@@ -429,13 +445,13 @@ export function EditProfileDialog({
 
       let finalBannerUrl = profileBannerUrl;
       if (pendingBannerFile) {
-        const up = await uploadMediaToR2(pendingBannerFile, pendingBannerFile.name);
+        const up = await uploadMediaToR2(pendingBannerFile, pendingBannerFile.name, { scope: 'personal' });
         if (up.url) finalBannerUrl = up.url;
       }
 
       let finalAvatarUrl = profileAvatarUrl === defaultAvatar ? null : profileAvatarUrl;
       if (pendingAvatarFile) {
-        const up = await uploadMediaToR2(pendingAvatarFile, pendingAvatarFile.name);
+        const up = await uploadMediaToR2(pendingAvatarFile, pendingAvatarFile.name, { scope: 'personal' });
         if (up.url) finalAvatarUrl = up.url;
       }
 
@@ -475,8 +491,8 @@ export function EditProfileDialog({
         }),
       );
       toast.success(t('Profil berhasil diperbarui dan disimpan! 🎉'));
-    } catch {
-      toast.error(t('Gagal menyimpan profil'));
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal menyimpan profil'));
     } finally {
       setIsSaving(false);
     }
@@ -780,7 +796,8 @@ export function EditProfileDialog({
           {/* COLUMN 1: LEFT AREA (Edit Form) */}
           <div
             className={cn(
-              'flex-1 min-h-0 md:flex-initial md:h-full bg-background/30 p-4 sm:p-5 pb-6 lg:pb-20 overflow-y-auto custom-scrollbar overflow-x-hidden space-y-4 flex-col',
+              'flex-1 min-h-0 md:flex-initial md:h-full bg-background/30 overflow-y-auto custom-scrollbar overflow-x-hidden space-y-4 flex-col',
+              LAYOUT_DIALOG_SPACING.COMPACT_PANE_PADDING,
               activeViewMode === 'edit' || (activeViewMode !== 'widgets' && activeViewMode !== 'preview') ? 'flex' : 'hidden',
               activeViewMode !== 'widgets' ? 'md:flex' : 'md:hidden',
               'xl:flex',
@@ -1025,23 +1042,16 @@ export function EditProfileDialog({
                       title={t('Change Profile Effect')}
                       className="relative aspect-square rounded-xl bg-muted/40 border border-border hover:border-primary/70 p-2 flex items-center justify-center overflow-hidden transition-all cursor-pointer group"
                     >
-                      <div className="w-[72%] h-[82%] rounded-lg bg-card border border-border/70 p-1.5 flex flex-col justify-between opacity-75 group-hover:opacity-100 transition-opacity">
-                        <div className="flex items-center gap-1">
-                          <div className="size-3.5 rounded-full bg-muted-foreground/30 shrink-0" />
-                          <div className="h-1.5 flex-1 rounded bg-muted-foreground/25" />
-                        </div>
-                        <div className="space-y-1">
-                          <div className="h-1.5 w-3/4 rounded bg-muted-foreground/20" />
-                          <div className="h-1.5 w-1/2 rounded bg-muted-foreground/15" />
-                        </div>
+                      <div className="opacity-85 group-hover:opacity-100 transition-opacity">
+                        <ProfilePopupSkeleton size="xs" effectId={profileEffect} />
                       </div>
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
                         <div className="size-7 rounded-full bg-background/90 border border-border text-foreground flex items-center justify-center shadow-md group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all">
                           <Plus className="w-4 h-4" />
                         </div>
                       </div>
                       {profileEffect && profileEffect !== 'none' && (
-                        <span className="absolute bottom-1.5 inset-x-1.5 text-[9px] font-bold text-center text-primary bg-background/90 border border-primary/30 rounded-full px-1.5 py-0.5 truncate">
+                        <span className="absolute bottom-1.5 inset-x-1.5 text-[9px] font-bold text-center text-primary bg-background/90 border border-primary/30 rounded-full px-1.5 py-0.5 truncate z-20">
                           {EFFECT_OPTIONS.find((e) => e.id === profileEffect)?.label || profileEffect}
                         </span>
                       )}
@@ -1054,22 +1064,24 @@ export function EditProfileDialog({
                       title={t('Change Profile Frame')}
                       className="relative aspect-square rounded-xl bg-muted/40 border border-border hover:border-primary/70 p-2 flex items-center justify-center overflow-hidden transition-all cursor-pointer group"
                     >
-                      <div className="w-[82%] h-[82%] rounded-lg border-2 border-dashed border-border/80 p-1.5 flex items-center justify-center">
-                        <div className="w-full h-full rounded bg-card/80 border border-border/60 p-1.5 flex flex-col justify-between opacity-75 group-hover:opacity-100 transition-opacity">
-                          <div className="size-3.5 rounded-full bg-muted-foreground/30" />
-                          <div className="space-y-1">
-                            <div className="h-1.5 w-2/3 rounded bg-muted-foreground/20" />
-                            <div className="h-1.5 w-1/2 rounded bg-muted-foreground/15" />
-                          </div>
-                        </div>
+                      <div className="opacity-85 group-hover:opacity-100 transition-opacity">
+                        <ProfilePopupSkeleton
+                          size="xs"
+                          frameId={profileFrame}
+                          frameClassName={
+                            !profileFrame || profileFrame === 'none'
+                              ? 'border border-dashed border-border/80'
+                              : undefined
+                          }
+                        />
                       </div>
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
                         <div className="size-7 rounded-full bg-background/90 border border-border text-foreground flex items-center justify-center shadow-md group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all">
                           <Plus className="w-4 h-4" />
                         </div>
                       </div>
                       {profileFrame && profileFrame !== 'none' && (
-                        <span className="absolute bottom-1.5 inset-x-1.5 text-[9px] font-bold text-center text-primary bg-background/90 border border-primary/30 rounded-full px-1.5 py-0.5 truncate">
+                        <span className="absolute bottom-1.5 inset-x-1.5 text-[9px] font-bold text-center text-primary bg-background/90 border border-primary/30 rounded-full px-1.5 py-0.5 truncate z-20">
                           {FRAME_OPTIONS.find((f) => f.id === profileFrame)?.label || profileFrame}
                         </span>
                       )}
@@ -1244,7 +1256,8 @@ export function EditProfileDialog({
           {/* COLUMN 2: MIDDLE AREA LIVE PROFILE CARD PREVIEW */}
           <div
             className={cn(
-              'flex-1 min-h-0 md:flex-initial md:h-full bg-muted/20 px-3 sm:px-4 py-4 sm:py-5 pb-6 lg:pb-20 items-center justify-start overflow-y-auto custom-scrollbar overflow-x-hidden flex-col',
+              'flex-1 min-h-0 md:flex-initial md:h-full bg-muted/20 items-center justify-start overflow-y-auto custom-scrollbar overflow-x-hidden flex-col',
+              LAYOUT_DIALOG_SPACING.COMPACT_PANE_PADDING,
               activeViewMode === 'preview' ? 'flex' : 'hidden',
               'md:flex md:order-2 xl:order-none',
               'w-full md:w-1/2 xl:w-[380px] 2xl:w-[420px]',
@@ -1297,7 +1310,8 @@ export function EditProfileDialog({
           {/* COLUMN 3: RIGHT AREA PROFILE TABS (BOARD | ACTIVITY | WISHLIST) */}
           <div
             className={cn(
-              'flex-1 min-w-0 min-h-0 md:h-full p-4 sm:p-6 pb-6 lg:pb-20 overflow-y-auto custom-scrollbar overflow-x-hidden space-y-4 flex-col',
+              'flex-1 min-w-0 min-h-0 md:h-full overflow-y-auto custom-scrollbar overflow-x-hidden space-y-4 flex-col',
+              LAYOUT_DIALOG_SPACING.PANE_PADDING,
               activeViewMode === 'widgets' ? 'flex' : 'hidden',
               activeViewMode === 'widgets' ? 'md:flex md:order-1 xl:order-none' : 'md:hidden',
               'xl:flex',
@@ -1557,6 +1571,7 @@ export function EditProfileDialog({
           onOpenChange={setIsSelectImageOpen}
           mode={selectImageMode}
           currentImageUrl={selectImageMode === 'avatar' ? profileAvatarUrl : profileBannerUrl}
+          hasNectarAccess={hasNectarAccess}
           ownedAnimatedItems={catalogItems
             .filter((item) => {
               const targetCat = selectImageMode === 'avatar' ? 'animated_avatar' : 'profile_banner';

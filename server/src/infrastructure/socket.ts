@@ -44,8 +44,8 @@ export function attachSocketServer(app: FastifyInstance): SocketIOServer {
           socket.data.platformId = platformId;
           socket.join(String(platformId));
         }
-        if (decoded.id) {
-          socket.join(String(decoded.id));
+        if (socket.data.userId) {
+          socket.join(String(socket.data.userId));
         }
       }
     }

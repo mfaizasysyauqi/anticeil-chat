@@ -4,6 +4,7 @@ import {
   DEFAULT_MIDTRANS_CLIENT_KEY,
   type SubscriptionCredit,
 } from './subscriptions-api';
+import { emitBadgesUpdated } from '@/features/badges';
 export { loadMidtransSnap, DEFAULT_MIDTRANS_CLIENT_KEY };
 
 export interface GiftItem {
@@ -77,11 +78,13 @@ export const giftsApi = {
   verifyGiftPayment: async (
     orderId: string,
   ): Promise<{ success: boolean; isGift?: boolean; code?: string; gift?: GiftItem; message: string }> => {
-    return api.request<{ success: boolean; isGift?: boolean; code?: string; gift?: GiftItem; message: string }>(
+    const res = await api.request<{ success: boolean; isGift?: boolean; code?: string; gift?: GiftItem; message: string }>(
       'POST',
       '/v1/billing/midtrans-verify',
       { orderId },
     );
+    if (res?.success) emitBadgesUpdated();
+    return res;
   },
 
   redeemCode: async (
@@ -92,13 +95,15 @@ export const giftsApi = {
       return { success: false, message: 'Kode hadiah tidak boleh kosong' };
     }
     try {
-      return await api.request<{
+      const res = await api.request<{
         success: boolean;
         credited?: boolean;
         credit?: SubscriptionCredit;
         gift?: GiftItem;
         message: string;
       }>('POST', '/v1/billing/gifts/redeem', { code: cleanCode });
+      if (res?.success) emitBadgesUpdated();
+      return res;
     } catch (e: any) {
       return {
         success: false,

@@ -30,6 +30,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
+import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
 import { toast } from 'sonner';
 import { channelsApi } from '../../api/channels-api';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
@@ -721,7 +722,7 @@ export function ChannelPermissionsTab({
           </div>
 
           {/* Right Column: Search + Categories + Permissions */}
-          <div className="flex-1 p-5 md:p-6 space-y-6 overflow-y-auto custom-scrollbar">
+          <div className={cn('flex-1 space-y-6 overflow-y-auto custom-scrollbar', LAYOUT_DIALOG_SPACING.PANE_PADDING)}>
             <SettingsSearchInput
               value={searchQuery}
               onValueChange={setSearchQuery}

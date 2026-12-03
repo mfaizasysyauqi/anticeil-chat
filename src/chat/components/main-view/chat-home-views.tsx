@@ -53,6 +53,7 @@ export interface ChatHomeViewsProps {
     [key: string]: any;
   };
   handleCreateCallLog: (log: any) => void;
+  handleDeleteCallLog?: (id: string) => void;
   handleStartDirectMessage: (friend: any) => void;
   isAppsView: boolean;
   members: ColonyMember[];
@@ -109,6 +110,7 @@ export const ChatHomeViews: React.FC<ChatHomeViewsProps> = ({
   callLogs,
   friends,
   handleCreateCallLog,
+  handleDeleteCallLog,
   handleStartDirectMessage,
   isAppsView,
   isShopView,
@@ -371,6 +373,7 @@ export const ChatHomeViews: React.FC<ChatHomeViewsProps> = ({
         calls={callLogs}
         friends={friends.allFriends}
         colonies={colonies}
+        onDeleteCall={handleDeleteCallLog}
         onStartCall={(friend) => {
           if (!currentUser && requireAuth) {
             requireAuth(

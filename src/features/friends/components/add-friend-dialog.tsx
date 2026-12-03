@@ -25,6 +25,7 @@ import { Button } from '@/components/ui/button';
 import { TopBarIconButton } from '@/components/ui/top-bar-action-button';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/core/i18n';
+import { formatUsername } from '@/lib/utils';
 import { toast } from 'sonner';
 import { friendsApi, deduplicateUsers } from '../api/friends-api';
 import type { FriendMember, FriendRequest } from '../types';
@@ -388,7 +389,7 @@ export function AddFriendDialog({
                 <p className="text-xs font-bold text-foreground">
                   {currentUser?.name || currentUser?.firstName || t('Akun Saya')}
                 </p>
-                <p className="text-[11px] text-muted-foreground">@{myHandle}</p>
+                <p className="text-[11px] text-muted-foreground">{formatUsername(myHandle)}</p>
               </div>
               <Button
                 type="button"
@@ -504,7 +505,7 @@ export function AddFriendDialog({
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-foreground truncate">{user.name}</p>
                         <p className="text-[11px] text-muted-foreground truncate">
-                          @{user.username || user.email?.split('@')[0] || user.id.slice(0, 8)}
+                          {formatUsername(user.username || user.email?.split('@')[0] || user.id.slice(0, 8))}
                         </p>
                       </div>
                     </div>

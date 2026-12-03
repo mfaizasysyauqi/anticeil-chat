@@ -40,66 +40,6 @@ export const DEFAULT_CUSTOM_THEME_CONFIG: CustomThemePreference = {
 
 export const COLOR_THEME_LIST: ColorThemeDefinition[] = [
   // ==========================================
-  // FREE TIER THEMES
-  // ==========================================
-  {
-    id: 'default_dark',
-    name: 'Anticeil Dark (AMOLED)',
-    tier: 'free',
-    gradient: 'linear-gradient(135deg, #000000 0%, #111214 100%)',
-    cssVars: {
-      '--background': '#000000',
-      '--foreground': '#f4f4f5',
-      '--card': '#09090b',
-      '--card-foreground': '#f4f4f5',
-      '--popover': '#000000',
-      '--popover-foreground': '#f4f4f5',
-      '--sidebar-background': '#000000',
-      '--sidebar-foreground': '#f4f4f5',
-      '--sidebar-border': 'rgba(255, 255, 255, 0.15)',
-      '--sidebar-accent': '#121215',
-      '--border': 'rgba(255, 255, 255, 0.18)',
-      '--muted': '#121215',
-      '--muted-foreground': '#a1a1aa',
-      '--accent': '#18181b',
-      '--accent-foreground': '#ffffff',
-      '--secondary': '#18181b',
-      '--secondary-foreground': '#f4f4f5',
-      '--primary': '211 98% 48%',
-      '--primary-foreground': '0 0% 100%',
-      '--ring': 'rgba(2, 111, 228, 0.45)',
-    },
-  },
-  {
-    id: 'midnight_grey',
-    name: 'Midnight Grey',
-    tier: 'free',
-    gradient: 'linear-gradient(135deg, #2b2d31 0%, #313338 100%)',
-    cssVars: {
-      '--background': '#313338',
-      '--foreground': '#dbdee1',
-      '--card': '#2b2d31',
-      '--card-foreground': '#f2f3f5',
-      '--popover': '#313338',
-      '--popover-foreground': '#dbdee1',
-      '--sidebar-background': '#2b2d31',
-      '--sidebar-foreground': '#dbdee1',
-      '--sidebar-border': 'rgba(255, 255, 255, 0.14)',
-      '--sidebar-accent': '#35373c',
-      '--border': 'rgba(255, 255, 255, 0.16)',
-      '--muted': '#383a40',
-      '--muted-foreground': '#949ba4',
-      '--accent': '#35373c',
-      '--accent-foreground': '#ffffff',
-      '--secondary': '#2b2d31',
-      '--secondary-foreground': '#f2f3f5',
-      '--primary': '211 98% 48%',
-      '--primary-foreground': '0 0% 100%',
-      '--ring': 'rgba(2, 111, 228, 0.45)',
-    },
-  },
-
-  // ==========================================
   // POLLEN TIER THEMES
   // ==========================================
   {
@@ -812,6 +752,25 @@ export function applyCustomColorTheme(
  * Apply a Color Theme by injecting CSS custom properties into document.documentElement.
  */
 export function applyColorTheme(themeId: string, isPreview: boolean = false): void {
+  if (themeId === 'default_dark' || themeId === 'midnight_grey') {
+    if (typeof document !== 'undefined') {
+      document.documentElement.setAttribute('data-color-theme', 'default_dark');
+    }
+    if (!isPreview) {
+      try {
+        localStorage.setItem(STORAGE_SAVED_THEME_KEY, 'default_dark');
+      } catch {}
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('anticeil_theme_refresh'));
+      window.dispatchEvent(
+        new CustomEvent('anticeil_color_theme_applied', {
+          detail: { themeId: 'default_dark', isPreview },
+        }),
+      );
+    }
+    return;
+  }
   if (themeId === CUSTOM_THEME_ID) {
     applyCustomColorTheme(getSavedCustomColorTheme(), isPreview);
     return;

@@ -8,10 +8,8 @@ import {
   Trash2,
   Droplet,
   Calendar,
-  ShieldCheck,
-  Crown,
   Smile,
-  Check,
+  Gift,
 } from 'lucide-react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
@@ -20,12 +18,18 @@ import { Button } from '@/components/ui/button';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
+import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { NameplateRenderer } from '@/features/profile/components/nameplate-renderer';
 import { ProfileEffectOverlay } from '@/features/profile/components/profile-cosmetic-overlay';
 import { getProfileFrameClassName } from '@/features/profile/data/profile-constants';
 import { profileApi, type UserProfileData } from '@/features/profile/api/profile-api';
-import { cn } from '@/lib/utils';
+import { friendsApi } from '@/features/friends/api/friends-api';
+import type { FriendMember } from '@/features/friends';
+import { api } from '@/lib/api';
+import { toast } from 'sonner';
+import { BadgeArtwork, UserBadgeStrip, useUserBadges, openBadgesModal } from '@/features/badges';
+import { cn, formatUsername } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import type { ShopItem, ShopBalance } from '../api/shop-api';
 
@@ -66,6 +70,16 @@ export function ShopItemModal({
 }: ShopItemModalProps) {
   const { t } = useTranslation();
   const [profileData, setProfileData] = useState<UserProfileData | null>(null);
+  const [useSkeletonPreview, setUseSkeletonPreview] = useState(false);
+  const [isGiftPanelOpen, setIsGiftPanelOpen] = useState(false);
+  const [friendsList, setFriendsList] = useState<FriendMember[]>([]);
+  const [giftRecipientId, setGiftRecipientId] = useState('');
+  const [giftMessage, setGiftMessage] = useState('');
+  const [isSendingGift, setIsSendingGift] = useState(false);
+  const { summary: badgesSummary } = useUserBadges(
+    open ? currentUser?.id : undefined,
+    true,
+  );
 
   useEffect(() => {
     if (
@@ -87,9 +101,46 @@ export function ShopItemModal({
     };
   }, [open, currentUser?.id, item?.category]);
 
+  useEffect(() => {
+    if (!open) {
+      setIsGiftPanelOpen(false);
+      setGiftRecipientId('');
+      setGiftMessage('');
+      return;
+    }
+    if (isGiftPanelOpen && friendsList.length === 0) {
+      friendsApi.getFriends().then(setFriendsList).catch(() => {});
+    }
+  }, [open, isGiftPanelOpen, friendsList.length]);
+
   if (!item) return null;
 
   const canUseDew = item.allowDew !== false && (item.priceDew ?? item.priceOrbs ?? 0) > 0;
+  const isShopAdmin =
+    ['admin', 'superadmin'].includes(String(currentUser?.platformRole || '').toLowerCase()) ||
+    currentUser?.email?.toLowerCase() === 'anticeil.official@gmail.com';
+
+  const handleSendShopGift = async () => {
+    if (!giftRecipientId) {
+      toast.error(t('Pilih teman penerima hadiah terlebih dahulu.'));
+      return;
+    }
+    setIsSendingGift(true);
+    try {
+      await api.post('/v1/community/shop/gift', {
+        itemId: item.id,
+        recipientId: giftRecipientId,
+        note: giftMessage.trim(),
+      });
+      toast.success(t(`Hadiah "${item.name}" berhasil dikirim!`));
+      setIsGiftPanelOpen(false);
+      setGiftMessage('');
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal mengirim hadiah shop.'));
+    } finally {
+      setIsSendingGift(false);
+    }
+  };
 
   return (
     <MediumDialog
@@ -160,6 +211,34 @@ export function ShopItemModal({
           (() => {
             const isEffect = item.category === 'profile_effect';
             const mediaSrc = item.gifUrl || item.previewIcon;
+            const showSkeleton = useSkeletonPreview || !currentUser?.id;
+
+            const previewToggle = currentUser?.id ? (
+              <button
+                type="button"
+                onClick={() => setUseSkeletonPreview((prev) => !prev)}
+                className="absolute top-2.5 right-2.5 z-30 text-[10px] font-semibold px-2 py-1 rounded-full bg-background/80 hover:bg-background border border-border/70 text-foreground backdrop-blur-xs shadow-xs cursor-pointer transition-colors"
+              >
+                {useSkeletonPreview ? t('Profil Saya') : t('Template')}
+              </button>
+            ) : null;
+
+            if (showSkeleton) {
+              return (
+                <>
+                  {previewToggle}
+                  <ProfilePopupSkeleton
+                    size="lg"
+                    effectId={isEffect ? item.id : undefined}
+                    effectImageUrl={isEffect ? mediaSrc : undefined}
+                    frameId={!isEffect ? item.id : undefined}
+                    frameImageUrl={!isEffect ? mediaSrc : undefined}
+                    className="z-10 shadow-2xl"
+                  />
+                </>
+              );
+            }
+
             const frameClass =
               item.category === 'profile_frame'
                 ? getProfileFrameClassName(item.id, 'border')
@@ -183,23 +262,16 @@ export function ShopItemModal({
             const memberSinceFormatted = memberSinceRaw
               ? dayjs(memberSinceRaw).locale('id').format('D MMMM YYYY')
               : 'Anggota Aktif';
-            const isOwner =
-              currentUser?.role === 'owner' ||
-              currentUser?.role === 'ADMIN' ||
-              currentUser?.platformRole === 'ADMIN';
-            const isSubscriber = Boolean(
-              currentUser?.isNectarSubscriber ||
-                profileData?.widgets?.displayNameStyle === 'sparkle',
-            );
-            const isEmailVerified = Boolean(currentUser?.emailVerified || currentUser?.email);
 
             return (
-              <div
-                className={cn(
-                  'relative w-full max-w-[290px] sm:max-w-[310px] rounded-2xl bg-card overflow-hidden z-10 select-none',
-                  frameClass,
-                )}
-              >
+              <>
+                {previewToggle}
+                <div
+                  className={cn(
+                    'relative w-full max-w-[290px] sm:max-w-[310px] rounded-2xl bg-card overflow-hidden z-10 select-none',
+                    frameClass,
+                  )}
+                >
                 {/* 1. Header Banner (Matching UserProfileDialog: Name & @handle Left + Avatar Right) */}
                 <div
                   className="h-24 w-full relative bg-cover bg-center overflow-hidden flex flex-col justify-end shrink-0"
@@ -231,7 +303,7 @@ export function ShopItemModal({
                         )}
                       </div>
                       <div className="text-[10px] text-muted-foreground font-mono truncate mt-0.5">
-                        @{resolvedHandle}
+                        {formatUsername(resolvedHandle)}
                       </div>
                     </div>
 
@@ -251,26 +323,7 @@ export function ShopItemModal({
                 {/* 2. Card Body below banner */}
                 <div className="px-3 pt-2 pb-2.5 space-y-2 relative">
                   {/* Real Badges row */}
-                  <div className="flex items-center gap-1 p-1 rounded-lg bg-card/60 border border-border/50 w-fit">
-                    {isOwner && (
-                      <div className="p-0.5 rounded bg-amber-500/15 text-amber-400">
-                        <ShieldCheck className="w-3.5 h-3.5" />
-                      </div>
-                    )}
-                    {isSubscriber && (
-                      <div className="p-0.5 rounded bg-purple-500/15 text-purple-400">
-                        <Crown className="w-3.5 h-3.5" />
-                      </div>
-                    )}
-                    <div className="p-0.5 rounded bg-emerald-500/15 text-emerald-400">
-                      <Sparkles className="w-3.5 h-3.5" />
-                    </div>
-                    {isEmailVerified && (
-                      <div className="p-0.5 rounded bg-blue-500/15 text-blue-400">
-                        <Check className="w-3.5 h-3.5" />
-                      </div>
-                    )}
-                  </div>
+                  <UserBadgeStrip badges={badgesSummary?.badges || []} size="xs" />
 
                   {/* Custom Status Thought Pill */}
                   <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-card/60 border border-border/50 text-[10px] text-foreground">
@@ -321,9 +374,20 @@ export function ShopItemModal({
                     className="absolute inset-0 size-full object-cover pointer-events-none z-20"
                   />
                 )}
-              </div>
+                </div>
+              </>
             );
           })()
+        ) : item.category === 'profile_badge' ? (
+          <div className="relative flex flex-col items-center justify-center gap-2 z-10">
+            <div className="relative flex items-center justify-center">
+              <div className="absolute w-24 h-24 rounded-full bg-purple-500/25 blur-2xl pointer-events-none" />
+              <BadgeArtwork badgeId="dew_apprentice" size="hero" />
+            </div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              {t('Profile Badge')}
+            </span>
+          </div>
         ) : (
           <div className="absolute inset-0 size-full overflow-hidden">
             {(item.gifUrl || item.previewIcon) && (
@@ -392,16 +456,31 @@ export function ShopItemModal({
         {/* Actions - Responsive Grid: Zero Overflow on Mobile, Tablet & Desktop */}
         <div className="space-y-2.5">
           {ownedItemIds.has(item.id) ? (
-            <Button
-              size="sm"
-              variant="default"
-              disabled={isEquipping}
-              onClick={() => onEquip(item)}
-              className="w-full h-9 font-bold text-xs cursor-pointer flex items-center justify-center gap-2 shadow-xs bg-primary hover:bg-primary/90 text-primary-foreground"
-            >
-              {isEquipping ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-              <span>{t('Pasang ke Profil Anda')}</span>
-            </Button>
+            item.category === 'profile_badge' ? (
+              <Button
+                size="sm"
+                variant="default"
+                onClick={() => {
+                  onClose();
+                  openBadgesModal({ initialBadgeId: 'dew_apprentice' });
+                }}
+                className="w-full h-9 font-bold text-xs cursor-pointer flex items-center justify-center gap-2 shadow-xs bg-primary hover:bg-primary/90 text-primary-foreground"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{t('Lihat di Lencana Anda')}</span>
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                variant="default"
+                disabled={isEquipping}
+                onClick={() => onEquip(item)}
+                className="w-full h-9 font-bold text-xs cursor-pointer flex items-center justify-center gap-2 shadow-xs bg-primary hover:bg-primary/90 text-primary-foreground"
+              >
+                {isEquipping ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                <span>{t('Pasang ke Profil Anda')}</span>
+              </Button>
+            )
           ) : (
             <div className="space-y-2">
               {/* Purchase Button (Dew Only OR IDR Only) */}
@@ -437,28 +516,44 @@ export function ShopItemModal({
                 )}
               </div>
 
-              {/* Secondary Actions: Wishlist, Edit, Delete */}
+              {/* Secondary Actions: Wishlist, Gift, Edit, Delete */}
               <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/50">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={(e) => onToggleWishlist(e, item)}
-                  className={cn(
-                    "h-8 px-2.5 text-xs font-medium cursor-pointer gap-1.5",
-                    wishlistedItemIds.has(item.id) ? "text-pink-500 hover:text-pink-600 bg-pink-500/10" : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  <Heart
+                <div className="flex items-center gap-1">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={(e) => onToggleWishlist(e, item)}
                     className={cn(
-                      'w-3.5 h-3.5',
-                      wishlistedItemIds.has(item.id) && 'text-pink-500 fill-pink-500'
+                      "h-8 px-2.5 text-xs font-medium cursor-pointer gap-1.5",
+                      wishlistedItemIds.has(item.id) ? "text-pink-500 hover:text-pink-600 bg-pink-500/10" : "text-muted-foreground hover:text-foreground"
                     )}
-                  />
-                  <span>{wishlistedItemIds.has(item.id) ? t('Dalam Wishlist') : t('Wishlist')}</span>
-                </Button>
+                  >
+                    <Heart
+                      className={cn(
+                        'w-3.5 h-3.5',
+                        wishlistedItemIds.has(item.id) && 'text-pink-500 fill-pink-500'
+                      )}
+                    />
+                    <span>{wishlistedItemIds.has(item.id) ? t('Dalam Wishlist') : t('Wishlist')}</span>
+                  </Button>
 
-                {currentUser?.email?.toLowerCase() === 'anticeil.official@gmail.com' && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setIsGiftPanelOpen((v) => !v)}
+                    className={cn(
+                      "h-8 px-2.5 text-xs font-medium cursor-pointer gap-1.5",
+                      isGiftPanelOpen ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    <Gift className="w-3.5 h-3.5" />
+                    <span>{t('Hadiahkan')}</span>
+                  </Button>
+                </div>
+
+                {isShopAdmin && (
                   <div className="flex items-center gap-1.5 shrink-0">
                     <Button
                       type="button"
@@ -493,6 +588,54 @@ export function ShopItemModal({
                   </div>
                 )}
               </div>
+
+              {isGiftPanelOpen && (
+                <div className="p-3 rounded-xl border border-primary/30 bg-muted/30 space-y-2.5">
+                  <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                    <Gift className="w-3.5 h-3.5 text-primary" />
+                    <span>{t('Kirim Hadiah ke Teman')}</span>
+                  </div>
+                  <select
+                    value={giftRecipientId}
+                    onChange={(e) => setGiftRecipientId(e.target.value)}
+                    className="w-full h-8 px-2.5 rounded-lg bg-background border border-border text-xs text-foreground"
+                  >
+                    <option value="">{t('Pilih teman penerima...')}</option>
+                    {friendsList.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name || f.username || f.id}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    value={giftMessage}
+                    onChange={(e) => setGiftMessage(e.target.value)}
+                    placeholder={t('Pesan ucapan opsional...')}
+                    className="w-full h-8 px-2.5 rounded-lg bg-background border border-border text-xs text-foreground"
+                  />
+                  <div className="flex items-center justify-end gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setIsGiftPanelOpen(false)}
+                      className="h-7 text-xs cursor-pointer"
+                    >
+                      {t('Batal')}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={isSendingGift || !giftRecipientId}
+                      onClick={handleSendShopGift}
+                      className="h-7 text-xs font-bold bg-primary text-primary-foreground cursor-pointer"
+                    >
+                      {isSendingGift ? <Loader2 className="w-3 h-3 animate-spin" /> : t('Kirim Hadiah')}
+                    </Button>
+                  </div>
+                </div>
+              )}
 
               {canUseDew && (balance.dew ?? balance.orbs ?? 0) < (item.priceDew ?? item.priceOrbs ?? 0) && (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 text-[11px] text-muted-foreground bg-cyan-950/20 p-2 sm:p-2.5 rounded-xl border border-cyan-500/30">

@@ -1,20 +1,68 @@
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { FormDropdown } from '@/components/ui/form-dropdown';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
+import type {
+  StreamFpsType,
+  StreamResolutionType,
+  VoiceSettingsState,
+} from '@/features/voice/hooks/use-voice-settings';
 
-export function VoiceStreamingSection() {
+export interface VoiceStreamingSectionProps {
+  settings: VoiceSettingsState;
+  updateSetting: <K extends keyof VoiceSettingsState>(key: K, val: VoiceSettingsState[K]) => void;
+}
+
+export function VoiceStreamingSection({
+  settings,
+  updateSetting,
+}: VoiceStreamingSectionProps) {
   const { t } = useTranslation();
-  const [showStreamPreviews, setShowStreamPreviews] = useState(true);
   const [showAdvancedStream, setShowAdvancedStream] = useState(false);
+
+  const showStreamPreviews = settings.showStreamPreviews ?? true;
+  const streamResolution = settings.streamResolution ?? '1080p';
+  const streamFps = settings.streamFps ?? 60;
+  const streamAttenuation = settings.streamAttenuation ?? true;
+  const streamAttenuationStrength = settings.streamAttenuationStrength ?? 75;
+  const screenHardwareAccel = settings.screenHardwareAccel ?? true;
+  const openH264 = settings.openH264 ?? true;
 
   return (
     <div id="voice-streaming" className="scroll-mt-6 space-y-6 pt-6">
       <div>
-        <h2 className="text-xl font-bold text-foreground">
-          {t('Streaming')}
-        </h2>
+        <h2 className="text-xl font-bold text-foreground">{t('Streaming')}</h2>
+      </div>
+
+      {/* Resolution & FPS Defaults */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <FormDropdown
+          label={t('Stream Quality')}
+          value={streamResolution}
+          onChange={(val) =>
+            updateSetting('streamResolution', val as StreamResolutionType)
+          }
+          options={[
+            { value: '720p', label: '720p (HD)' },
+            { value: '1080p', label: '1080p (Full HD)' },
+            { value: '1440p', label: '1440p (2K QHD)' },
+            { value: 'source', label: t('Source') },
+          ]}
+        />
+        <FormDropdown
+          label={t('Stream Frame Rate')}
+          value={String(streamFps)}
+          onChange={(val) =>
+            updateSetting('streamFps', Number(val) as StreamFpsType)
+          }
+          options={[
+            { value: '15', label: '15 FPS' },
+            { value: '30', label: '30 FPS' },
+            { value: '60', label: '60 FPS' },
+          ]}
+        />
       </div>
 
       {/* Show Stream Previews switch */}
@@ -24,14 +72,12 @@ export function VoiceStreamingSection() {
             {t('Show Stream Previews')}
           </div>
           <div className="text-[11px] text-muted-foreground">
-            {t(
-              'Allows others to see a preview of your stream before they join.',
-            )}
+            {t('Allows others to see a preview of your stream before they join.')}
           </div>
         </div>
         <Switch
           checked={showStreamPreviews}
-          onCheckedChange={setShowStreamPreviews}
+          onCheckedChange={(val) => updateSetting('showStreamPreviews', val)}
         />
       </div>
 
@@ -66,43 +112,57 @@ export function VoiceStreamingSection() {
                   {t('Stream Attenuation')}
                 </div>
                 <div className="text-[11px] text-muted-foreground">
-                  {t(
-                    'Menurunkan volume game saat Anda berbicara saat live stream',
-                  )}
+                  {t('Menurunkan volume game saat Anda berbicara saat live stream')}
                 </div>
               </div>
-              <Switch defaultChecked />
+              <Switch
+                checked={streamAttenuation}
+                onCheckedChange={(val) => updateSetting('streamAttenuation', val)}
+              />
             </div>
-            <div className="space-y-1.5 py-1">
+
+            <div
+              className={cn(
+                'space-y-1.5 py-1 transition-opacity',
+                !streamAttenuation && 'opacity-50 pointer-events-none',
+              )}
+            >
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-foreground">
                   {t('Stream Attenuation Strength')}
                 </span>
                 <span className="text-[11px] text-muted-foreground font-mono">
-                  75%
+                  {streamAttenuationStrength}%
                 </span>
               </div>
               <input
                 type="range"
                 min="0"
                 max="100"
-                defaultValue={75}
+                disabled={!streamAttenuation}
+                value={streamAttenuationStrength}
+                onChange={(e) =>
+                  updateSetting('streamAttenuationStrength', Number(e.target.value))
+                }
                 className="w-full h-2 bg-muted/60 rounded-lg appearance-none cursor-pointer accent-primary"
               />
             </div>
+
             <div className="flex items-center justify-between gap-4 py-1">
               <div>
                 <div className="text-xs font-bold text-foreground">
                   {t('Hardware Acceleration for Screen Capture')}
                 </div>
                 <div className="text-[11px] text-muted-foreground">
-                  {t(
-                    'Menggunakan akselerasi GPU untuk screen sharing tanpa lag',
-                  )}
+                  {t('Menggunakan akselerasi GPU untuk screen sharing tanpa lag')}
                 </div>
               </div>
-              <Switch defaultChecked />
+              <Switch
+                checked={screenHardwareAccel}
+                onCheckedChange={(val) => updateSetting('screenHardwareAccel', val)}
+              />
             </div>
+
             <div className="flex items-center justify-between gap-4 py-1">
               <div>
                 <div className="text-xs font-bold text-foreground">
@@ -112,7 +172,10 @@ export function VoiceStreamingSection() {
                   {t('Codec kompresi video standar berkinerja tinggi')}
                 </div>
               </div>
-              <Switch defaultChecked />
+              <Switch
+                checked={openH264}
+                onCheckedChange={(val) => updateSetting('openH264', val)}
+              />
             </div>
           </div>
         )}

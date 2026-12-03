@@ -1,15 +1,40 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { isEncryptedMessage, decryptMessage, getDecryptedCachedText } from '@/lib/e2ee';
+import { SmallDialog } from '@/components/ui/small-dialog';
+import { AlertTriangle } from 'lucide-react';
+
+const VERIFIED_LINK_HOSTS = [
+  'anticeil.com',
+  'localhost',
+  '127.0.0.1',
+  'github.com',
+  'youtube.com',
+  'youtu.be',
+  'google.com',
+  'wikipedia.org',
+];
+
+function isVerifiedExternalHost(urlStr: string): boolean {
+  try {
+    const parsed = new URL(urlStr);
+    const host = parsed.hostname.toLowerCase();
+    return VERIFIED_LINK_HOSTS.some((d) => host === d || host.endsWith(`.${d}`));
+  } catch {
+    return false;
+  }
+}
 
 export function DecryptedMessageText({
   content,
   channelId,
   inline = false,
+  warnUnverifiedLinks = false,
 }: {
   content: string;
   channelId?: string;
   inline?: boolean;
+  warnUnverifiedLinks?: boolean;
 }) {
   const [decryptedText, setDecryptedText] = React.useState<string>(() => {
     if (!isEncryptedMessage(content)) return content;
@@ -18,6 +43,7 @@ export function DecryptedMessageText({
     return '';
   });
   const [isEncrypted, setIsEncrypted] = React.useState<boolean>(() => isEncryptedMessage(content));
+  const [pendingLink, setPendingLink] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     let isMounted = true;
@@ -50,24 +76,65 @@ export function DecryptedMessageText({
     };
   }, [content, channelId]);
 
+  const linkClickHandler = React.useCallback(
+    (url: string) => {
+      if (warnUnverifiedLinks && !isVerifiedExternalHost(url)) {
+        setPendingLink(url);
+        return true;
+      }
+      return false;
+    },
+    [warnUnverifiedLinks],
+  );
+
+  const linkWarningDialog = pendingLink ? (
+    <SmallDialog
+      open={Boolean(pendingLink)}
+      onClose={() => setPendingLink(null)}
+      onConfirm={() => {
+        const target = pendingLink;
+        setPendingLink(null);
+        if (target) window.open(target, '_blank', 'noopener,noreferrer');
+      }}
+      icon={<AlertTriangle className="w-5 h-5 text-warning shrink-0" />}
+      title="Peringatan Tautan Eksternal"
+      description={`Tautan ini mengarah ke domain eksternal yang belum terverifikasi. Pastikan Anda memercayainya sebelum membuka: ${pendingLink}`}
+      confirmLabel="Buka Tautan"
+      cancelLabel="Batalkan"
+      variant="destructive"
+    />
+  ) : null;
+
   if (inline) {
     return (
-      <span className="inline align-middle">
-        {renderFormattedMessage(decryptedText || (isEncrypted ? 'Mendekripsi pesan...' : content))}
-      </span>
+      <>
+        <span className="inline align-middle">
+          {renderFormattedMessage(decryptedText || (isEncrypted ? 'Mendekripsi pesan...' : content), {
+            onExternalLinkClick: linkClickHandler,
+          })}
+        </span>
+        {linkWarningDialog}
+      </>
     );
   }
 
   return (
     <div>
       <span className="align-middle">
-        {renderFormattedMessage(decryptedText || (isEncrypted ? 'Mendekripsi pesan...' : content))}
+        {renderFormattedMessage(decryptedText || (isEncrypted ? 'Mendekripsi pesan...' : content), {
+          onExternalLinkClick: linkClickHandler,
+        })}
       </span>
+      {linkWarningDialog}
     </div>
   );
 }
 
-function renderInlineText(text: string, baseKey: string | number) {
+function renderInlineText(
+  text: string,
+  baseKey: string | number,
+  options?: { onExternalLinkClick?: (url: string) => boolean },
+) {
   const lines = text.split('\n');
 
   return lines.map((line, lineIdx) => {
@@ -125,6 +192,11 @@ function renderInlineText(text: string, baseKey: string | number) {
             href={token}
             target="_blank"
             rel="noreferrer"
+            onClick={(e) => {
+              if (options?.onExternalLinkClick?.(token)) {
+                e.preventDefault();
+              }
+            }}
             className="text-primary underline underline-offset-2 hover:opacity-80"
           >
             {token}
@@ -149,7 +221,10 @@ function renderInlineText(text: string, baseKey: string | number) {
   });
 }
 
-export function renderFormattedMessage(content: string) {
+export function renderFormattedMessage(
+  content: string,
+  options?: { onExternalLinkClick?: (url: string) => boolean },
+) {
   if (!content) return null;
 
   // Split by fenced code blocks: ```(lang)?\n(code)\n```
@@ -160,7 +235,7 @@ export function renderFormattedMessage(content: string) {
 
   while ((match = codeBlockRegex.exec(content)) !== null) {
     if (match.index > lastIndex) {
-      parts.push(renderInlineText(content.substring(lastIndex, match.index), `text-${lastIndex}`));
+      parts.push(renderInlineText(content.substring(lastIndex, match.index), `text-${lastIndex}`, options));
     }
 
     const language = (match[1] || 'code').trim();
@@ -185,7 +260,7 @@ export function renderFormattedMessage(content: string) {
   }
 
   if (lastIndex < content.length) {
-    parts.push(renderInlineText(content.substring(lastIndex), `text-${lastIndex}`));
+    parts.push(renderInlineText(content.substring(lastIndex), `text-${lastIndex}`, options));
   }
 
   return parts;

@@ -143,15 +143,60 @@ export function TradingViewChart({
   return (
     <div
       className={cn(
-        'relative w-full h-full bg-[#131722] text-[#d1d4dc] overflow-hidden select-none rounded-none border-0',
+        'relative w-full h-full bg-[#131722] text-[#d1d4dc] overflow-hidden select-none rounded-none border-0 flex flex-col',
         isFullscreen && 'fixed inset-0 z-50'
       )}
     >
+      {/* Compact Interactive Asset & Timeframe Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-[#1e222d] border-b border-[#2a2e39] text-xs shrink-0">
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          {MARKET_ASSETS.map((asset) => (
+            <button
+              key={asset.symbol}
+              type="button"
+              onClick={() => handleSelectAsset(asset)}
+              className={cn(
+                'px-2 py-1 rounded font-semibold whitespace-nowrap transition-colors cursor-pointer',
+                selectedAsset.symbol === asset.symbol
+                  ? 'bg-[#2962ff] text-white'
+                  : 'text-[#d1d4dc]/80 hover:bg-white/10 hover:text-white',
+              )}
+            >
+              {asset.symbol}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-1 shrink-0">
+          {(['1m', '5m', '15m', '1h', '4h', '1D'] as Timeframe[]).map((tf) => (
+            <button
+              key={tf}
+              type="button"
+              onClick={() => setTimeframe(tf)}
+              className={cn(
+                'px-1.5 py-0.5 rounded font-mono text-[11px] transition-colors cursor-pointer',
+                timeframe === tf
+                  ? 'bg-white/15 text-white font-bold'
+                  : 'text-[#d1d4dc]/70 hover:text-white',
+              )}
+            >
+              {tf}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setIsFullscreen((v) => !v)}
+            className="ml-1 px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold cursor-pointer"
+          >
+            {isFullscreen ? 'Keluar' : 'Layar Penuh'}
+          </button>
+        </div>
+      </div>
+
       {/* ── Main TradingView Chart Container (Edge-to-Edge) ────────────────── */}
       <div
         ref={containerRef}
-        className="tradingview-widget-container w-full h-full rounded-none border-0"
-        style={{ height: '100%', width: '100%' }}
+        className="tradingview-widget-container w-full flex-1 rounded-none border-0"
+        style={{ width: '100%' }}
       />
     </div>
   );

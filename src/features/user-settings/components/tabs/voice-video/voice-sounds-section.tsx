@@ -115,7 +115,7 @@ export const VoiceSoundsSection: React.FC<VoiceSoundsSectionProps> = ({
             {MORE_SOUNDS.map((snd) => (
               <div key={snd.key} className="flex items-center justify-between py-1.5 border-b border-border/40 last:border-none">
                 <div>
-                  <div className="text-xs font-semibold text-foreground">{snd.label}</div>
+                  <div className="text-xs font-semibold text-foreground">{t(snd.label)}</div>
                   <button
                     type="button"
                     onClick={() => playPreviewSound(snd.sound)}
@@ -125,7 +125,7 @@ export const VoiceSoundsSection: React.FC<VoiceSoundsSectionProps> = ({
                   </button>
                 </div>
                 <Switch
-                  checked={moreSoundsState[snd.key]}
+                  checked={moreSoundsState[snd.key] !== false}
                   onCheckedChange={(val) => setMoreSoundsState((prev) => ({ ...prev, [snd.key]: val }))}
                 />
               </div>
@@ -139,14 +139,15 @@ export const VoiceSoundsSection: React.FC<VoiceSoundsSectionProps> = ({
         <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
           {t('Related Settings')}
         </div>
-        <div
+        <button
+          type="button"
           onClick={() => {
             onNavigateSection?.('notifications');
             setTimeout(() => {
               document.getElementById('notifications-sounds')?.scrollIntoView({ behavior: 'smooth' });
             }, 80);
           }}
-          className="flex items-center justify-between p-3.5 rounded-xl border border-border/70 bg-card hover:bg-muted/40 transition-colors cursor-pointer group"
+          className="w-full text-left flex items-center justify-between p-3.5 rounded-xl border border-border/70 bg-card hover:bg-muted/40 transition-colors cursor-pointer group"
         >
           <div className="flex items-center gap-3">
             <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
@@ -162,7 +163,7 @@ export const VoiceSoundsSection: React.FC<VoiceSoundsSectionProps> = ({
             </div>
           </div>
           <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-        </div>
+        </button>
       </div>
     </div>
   );

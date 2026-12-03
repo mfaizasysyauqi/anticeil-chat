@@ -134,8 +134,12 @@ export function RolesTab({
     setActiveRoleId(r.id);
     setRoleName(r.name);
     setRoleColor(r.color || '#94a3b8');
-    setRoleIcon(null);
-    setRoleEditorTab('display');
+    setRoleIcon(r.icon ?? null);
+    setRoleStyle((r.style as 'solid' | 'gradient' | 'holographic') || 'solid');
+    setHoist(Boolean(r.hoist));
+    setMentionable(Boolean(r.mentionable));
+    setRequirements(Array.isArray(r.requirements) ? r.requirements : []);
+    setRoleEditorTab(r.id === 'everyone' ? 'permissions' : 'display');
 
     // Parse existing permissions
     const permMap: Record<string, boolean> = {};
@@ -153,6 +157,24 @@ export function RolesTab({
       .filter((m) => m.role?.toLowerCase() === r.name?.toLowerCase())
       .map((m) => m.id);
     setAssignedMemberIds(matching);
+  };
+
+  const selectEveryoneRole = () => {
+    const existing = serverRoles.find((r) => r.id === 'everyone');
+    if (existing) {
+      handleSelectRole(existing);
+    } else {
+      setActiveRoleId('everyone');
+      setRoleName('@everyone');
+      setRoleColor('#94a3b8');
+      setRoleIcon(null);
+      setRoleStyle('solid');
+      setHoist(false);
+      setMentionable(false);
+      setRequirements([]);
+      setRoleEditorTab('permissions');
+      setPermissions({ view_channels: true, send_messages: true, add_reactions: true });
+    }
   };
 
   const handleCreateNewRole = async () => {
@@ -190,12 +212,22 @@ export function RolesTab({
         name: nextName,
         color: roleColor,
         permissions: activePerms,
+        icon: roleIcon,
+        style: roleStyle,
+        hoist,
+        mentionable,
+        requirements,
       });
       const savedRole: CommunityCustomRole = {
         ...activeRole,
         name: res?.name || nextName,
         color: res?.color || roleColor,
         permissions: res?.permissions || activePerms,
+        icon: res?.icon !== undefined ? res.icon : roleIcon,
+        style: res?.style || roleStyle,
+        hoist: res?.hoist !== undefined ? res.hoist : hoist,
+        mentionable: res?.mentionable !== undefined ? res.mentionable : mentionable,
+        requirements: res?.requirements || requirements,
       };
       const exists = serverRoles.some((r) => r.id === activeRole.id);
       const updated = exists
@@ -208,24 +240,8 @@ export function RolesTab({
         }),
       );
       toast.success(t(`Peran "${nextName}" berhasil disimpan! 🛡️`));
-    } catch {
-      const savedRole: CommunityCustomRole = {
-        ...activeRole,
-        name: nextName,
-        color: roleColor,
-        permissions: activePerms,
-      };
-      const exists = serverRoles.some((r) => r.id === activeRole.id);
-      const updated = exists
-        ? serverRoles.map((r) => (r.id === activeRole.id ? savedRole : r))
-        : [...serverRoles, savedRole];
-      setServerRoles(updated);
-      window.dispatchEvent(
-        new CustomEvent('anticeil_colony_roles_updated', {
-          detail: { colonyId: activeColony.id, roles: updated },
-        }),
-      );
-      toast.success(t(`Peran "${nextName}" berhasil disimpan! 🛡️`));
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal menyimpan perubahan peran.'));
     } finally {
       setIsSaving(false);
     }
@@ -260,44 +276,8 @@ export function RolesTab({
           padding="lg"
           className="py-10 flex flex-col items-center justify-center text-center space-y-4"
         >
-          {/* Mockup Member Cards with Roles */}
-          <div className="flex -space-x-4 mb-2">
-            <SettingsCard padding="sm" className="w-36 transform -rotate-6 space-y-2 bg-background">
-              <div className="flex items-center gap-2">
-                <div className="size-7 rounded-full border border-primary/60 text-primary flex items-center justify-center text-xs font-bold">
-                  🧑
-                </div>
-                <span className="text-[11px] font-bold text-foreground">Moatmon</span>
-              </div>
-              <div className="flex flex-wrap gap-1">
-                <SettingsBadge tone="success" className="text-[8px] px-1.5 py-0">
-                  LFG
-                </SettingsBadge>
-                <SettingsBadge tone="warning" className="text-[8px] px-1.5 py-0">
-                  Moderator
-                </SettingsBadge>
-                <SettingsBadge tone="primary" className="text-[8px] px-1.5 py-0">
-                  VIP
-                </SettingsBadge>
-              </div>
-            </SettingsCard>
-
-            <SettingsCard padding="sm" className="w-36 transform rotate-3 space-y-2 z-10 bg-background">
-              <div className="flex items-center gap-2">
-                <div className="size-7 rounded-full border border-border text-foreground flex items-center justify-center text-xs font-bold">
-                  👩
-                </div>
-                <span className="text-[11px] font-bold text-foreground">Val</span>
-              </div>
-              <div className="flex flex-wrap gap-1">
-                <SettingsBadge tone="destructive" className="text-[8px] px-1.5 py-0">
-                  Diamond
-                </SettingsBadge>
-                <SettingsBadge tone="primary" className="text-[8px] px-1.5 py-0">
-                  OG
-                </SettingsBadge>
-              </div>
-            </SettingsCard>
+          <div className="size-12 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary">
+            <Users className="w-6 h-6" />
           </div>
 
           <h3 className="text-base font-extrabold text-foreground">
@@ -321,12 +301,7 @@ export function RolesTab({
         <SettingsCard
           interactive
           padding="md"
-          onClick={() => {
-            setActiveRoleId('everyone');
-            setRoleName('@everyone');
-            setRoleColor('#94a3b8');
-            setRoleEditorTab('permissions');
-          }}
+          onClick={selectEveryoneRole}
           className="flex items-center justify-between group"
         >
           <div className="flex items-center gap-3.5">
@@ -441,12 +416,7 @@ export function RolesTab({
           <div className="pt-2 mt-2 border-t border-border/60">
             <button
               type="button"
-              onClick={() => {
-                setActiveRoleId('everyone');
-                setRoleName('@everyone');
-                setRoleColor('#94a3b8');
-                setRoleEditorTab('permissions');
-              }}
+              onClick={selectEveryoneRole}
               className={cn(
                 'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors text-left cursor-pointer',
                 activeRole?.id === 'everyone'

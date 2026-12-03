@@ -47,7 +47,7 @@ export interface CreateChannelDialogProps {
   setNewChannelName: (name: string) => void;
   newChannelIsPrivate: boolean;
   setNewChannelIsPrivate: (isPrivate: boolean) => void;
-  onCreateChannelSubmit: (e: React.FormEvent) => void;
+  onCreateChannelSubmit: (e: React.FormEvent, stageModRoleIds?: string[]) => void;
   t: (key: string) => string;
   categories?: ColonyCategory[];
   roles?: CommunityCustomRole[];
@@ -130,16 +130,10 @@ export function CreateChannelDialog({
       setStageStep(2);
       return;
     }
-    onCreateChannelSubmit(e);
+    onCreateChannelSubmit(e, newChannelType === 'stage' ? selectedModRoles : undefined);
   };
 
-  const displayRoles = roles.length > 0 ? roles : [
-    { id: 'role_mod', name: 'Moderator', color: '#3b82f6', colonyId: activeColony?.id || 'col', permissions: [] },
-    { id: 'role_admin', name: 'Admin', color: '#f23f43', colonyId: activeColony?.id || 'col', permissions: [] },
-    { id: 'role_new', name: 'new role', color: '#23a55a', colonyId: activeColony?.id || 'col', permissions: [] },
-  ];
-
-  const filteredRoles = displayRoles.filter((r) =>
+  const filteredRoles = roles.filter((r) =>
     r.name.toLowerCase().includes(modSearch.toLowerCase()),
   );
 
@@ -335,7 +329,11 @@ export function CreateChannelDialog({
                   {t('Roles')}
                 </span>
                 <div className="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar">
-                  {filteredRoles.map((role) => {
+                  {filteredRoles.length === 0 ? (
+                    <div className="p-3 rounded-xl border border-dashed border-border text-center text-[11px] text-muted-foreground">
+                      {t('Belum ada peran tambahan di colony ini. Anda dapat melewati langkah ini.')}
+                    </div>
+                  ) : filteredRoles.map((role) => {
                     const isChecked = selectedModRoles.includes(role.id);
                     return (
                       <div

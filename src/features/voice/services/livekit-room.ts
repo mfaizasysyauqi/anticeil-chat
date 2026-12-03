@@ -4,10 +4,13 @@ import {
   Track,
   ExternalE2EEKeyProvider,
   isE2EESupported,
+  VideoPresets,
   type RemoteParticipant,
 } from 'livekit-client';
 import { api } from '@/lib/api';
 import { isVoiceE2eeEnabled } from '@/lib/e2ee';
+import { loadVoiceSettings } from '../hooks/use-voice-settings';
+import { buildAudioCaptureConstraints } from '../utils/voice-media-pipeline';
 import type { CallParticipant } from '../types';
 
 export interface ConnectLiveKitOptions {
@@ -25,6 +28,7 @@ export interface ConnectLiveKitOptions {
   onPeerJoined?: (name: string) => void;
   onPeerLeft?: (name: string) => void;
   onMicPermissionFallback?: () => void;
+  onE2eeStateChanged?: (active: boolean) => void;
 }
 
 export function mapLivekitParticipants(room: Room): CallParticipant[] {
@@ -133,17 +137,58 @@ export async function connectLivekitRoom(options: ConnectLiveKitOptions): Promis
     }
   }
 
+  const vs = loadVoiceSettings();
+  const audioDefaults = buildAudioCaptureConstraints(vs, true);
+  const videoRes =
+    vs.streamResolution === '1440p'
+      ? VideoPresets.h1440.resolution
+      : vs.streamResolution === '720p'
+        ? VideoPresets.h720.resolution
+        : VideoPresets.h1080.resolution;
+
   const room = new Room({
     adaptiveStream: true,
     dynacast: true,
+    audioCaptureDefaults: audioDefaults as any,
+    videoCaptureDefaults: {
+      deviceId:
+        vs.cameraDeviceId && vs.cameraDeviceId !== 'default'
+          ? { ideal: vs.cameraDeviceId }
+          : undefined,
+      resolution: {
+        width: videoRes.width,
+        height: videoRes.height,
+        frameRate: vs.streamFps || 30,
+      },
+    },
+    publishDefaults: {
+      videoCodec: vs.openH264 ? 'h264' : 'vp8',
+      screenShareEncoding: {
+        maxBitrate:
+          vs.streamResolution === '1440p'
+            ? 4_500_000
+            : vs.streamResolution === '720p'
+              ? 1_500_000
+              : 2_800_000,
+        maxFramerate: vs.streamFps || 60,
+      },
+    },
     ...(keyProvider && e2eeWorker
       ? { e2ee: { keyProvider, worker: e2eeWorker } }
       : {}),
   });
 
+  let e2eeActive = false;
   if (keyProvider && e2eeWorker) {
-    room.setE2EEEnabled(true).catch(() => {});
+    try {
+      await room.setE2EEEnabled(true);
+      e2eeActive = true;
+    } catch {
+      e2eeActive = false;
+    }
   }
+  (room as any).__anticeilE2eeActive = e2eeActive;
+  options.onE2eeStateChanged?.(e2eeActive);
 
   const refresh = () => {
     if (options.isCancelled()) return;
@@ -170,7 +215,11 @@ export async function connectLivekitRoom(options: ConnectLiveKitOptions): Promis
     .on(RoomEvent.LocalTrackUnpublished, refresh)
     .on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
       if (options.isCancelled()) return;
-      options.onSpeakingChange(speakers.some((s) => s.sid === room.localParticipant.sid));
+      const localSpeaking = speakers.some((s) => s.sid === room.localParticipant.sid);
+      window.dispatchEvent(
+        new CustomEvent('anticeil_local_speaking_changed', { detail: { speaking: localSpeaking } }),
+      );
+      options.onSpeakingChange(localSpeaking);
       refresh();
     });
 
@@ -182,7 +231,7 @@ export async function connectLivekitRoom(options: ConnectLiveKitOptions): Promis
 
   if (options.channelType === 'voice') {
     try {
-      await room.localParticipant.setMicrophoneEnabled(!options.isMuted);
+      await room.localParticipant.setMicrophoneEnabled(!options.isMuted && !vs.pushToTalk);
     } catch {
       options.onMicPermissionFallback?.();
     }

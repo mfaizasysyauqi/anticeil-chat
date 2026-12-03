@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
+import { gamesAppsApi, type LiveActivityPresence, type UserConnectionItem } from '@/features/user-settings/api/games-apps-api';
 import { AvatarDecorationRenderer } from './avatar-decoration-renderer';
 import {
   parseDisplayNameStyle,
@@ -59,6 +60,14 @@ export function PreviewNectarDialog({
 }: PreviewNectarDialogProps) {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'board' | 'activity' | 'wishlist'>('board');
+  const [liveActivity, setLiveActivity] = useState<LiveActivityPresence | null>(null);
+  const [connections, setConnections] = useState<UserConnectionItem[]>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    gamesAppsApi.getActiveActivity().then(setLiveActivity).catch(() => {});
+    gamesAppsApi.getUserConnections().then(setConnections).catch(() => {});
+  }, [open]);
 
   const styleConfig = parseDisplayNameStyle(displayNameStyle);
   const inlineStyles = getDisplayNameInlineStyles(styleConfig);
@@ -329,32 +338,45 @@ export function PreviewNectarDialog({
 
                 {/* Tab Content */}
                 <div className="pt-2 space-y-3">
-                  {/* Rich Activity Subcard */}
-                  <div className="p-3 rounded-xl bg-muted/40 border border-border flex items-center justify-between gap-3 shadow-xs">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="size-8 rounded-lg bg-primary/20 text-primary flex items-center justify-center shrink-0">
-                        <Gamepad2 className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-foreground truncate">
-                          Neverness to Everness
+                  {activeTab === 'activity' ? (
+                    liveActivity?.title ? (
+                      <div className="p-3 rounded-xl bg-muted/40 border border-border flex items-center justify-between gap-3 shadow-xs">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="size-8 rounded-lg bg-primary/20 text-primary flex items-center justify-center shrink-0">
+                            {liveActivity.icon || <Gamepad2 className="w-4 h-4" />}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-foreground truncate">
+                              {liveActivity.title}
+                            </div>
+                            <div className="text-[10px] text-muted-foreground truncate">
+                              {liveActivity.subtitle || t('Sedang aktif')}
+                            </div>
+                          </div>
                         </div>
-                        <div className="text-[10px] text-muted-foreground truncate">
-                          58 Hunter Lv. • 276 Achievements
-                        </div>
+                        <span className="text-[10px] text-emerald-400 font-semibold shrink-0">{t('Aktif')}</span>
                       </div>
+                    ) : (
+                      <div className="p-3 rounded-xl bg-muted/30 border border-border/60 text-center text-[11px] text-muted-foreground">
+                        {t('Belum ada aktivitas game atau aplikasi yang sedang berjalan.')}
+                      </div>
+                    )
+                  ) : activeTab === 'wishlist' ? (
+                    <div className="p-3 rounded-xl bg-muted/30 border border-border/60 space-y-1.5 text-[11px] text-muted-foreground">
+                      <div className="font-bold text-foreground">{t('Keuntungan Nectar')}</div>
+                      <div>• {t('Banner Profil HD, Frame & Efek Khusus')}</div>
+                      <div>• {t('Upload hingga 500MB & Video HD')}</div>
                     </div>
-                    <span className="text-[10px] text-muted-foreground font-mono shrink-0">SEA</span>
-                  </div>
+                  ) : null}
 
                   {/* About Me */}
-                  {bioText && (
+                  {activeTab === 'board' && (
                     <div className="space-y-1">
                       <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                         {t('About Me')}
                       </div>
                       <p className="text-xs text-foreground leading-snug line-clamp-3">
-                        {bioText}
+                        {bioText || t('Belum ada bio yang ditulis.')}
                       </p>
                     </div>
                   )}
@@ -363,12 +385,17 @@ export function PreviewNectarDialog({
                   <div className="pt-2 border-t border-border flex items-center justify-between text-[11px] text-muted-foreground font-medium">
                     <div className="flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
-                      <span>{t('Member Since Jun 16, 2026')}</span>
+                      <span>{t('Anggota Anticeil')}</span>
                     </div>
-                    <div className="flex items-center gap-2 text-foreground">
-                      <span className="text-emerald-500">● Spotify</span>
-                      <span className="text-sky-500">● GitHub</span>
-                    </div>
+                    {connections.length > 0 && (
+                      <div className="flex items-center gap-2 text-foreground">
+                        {connections.slice(0, 2).map((c) => (
+                          <span key={c.id} className="text-emerald-500">
+                            ● {c.platformName || c.accountName}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

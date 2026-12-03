@@ -94,6 +94,18 @@ export const FALLBACK_SHOP_ITEMS: ShopItem[] = [
     allowDew: true,
     featured: idx === 0,
   })),
+  {
+    id: 'dew_apprentice_badge',
+    name: 'Dew Apprentice Badge',
+    collection: 'Dew Exclusive',
+    category: 'profile_badge' as const,
+    description: 'Buka lencana profil eksklusif Dew Apprentice dan pamerkan di kartu profil Anda.',
+    priceIdr: 0,
+    priceDew: 120,
+    allowDew: true,
+    badge: 'Dew Exclusive',
+    featured: true,
+  },
 ];
 
 export function isShopGifItem(item: Partial<ShopItem> | null | undefined): boolean {
@@ -107,24 +119,17 @@ export function isShopGifItem(item: Partial<ShopItem> | null | undefined): boole
 
 export const shopApi = {
   async getItems(category?: string, query?: string): Promise<ShopItem[]> {
-    let remoteItems: ShopItem[] = [];
     try {
       const params: Record<string, string> = {};
       if (category && category !== 'all') params.category = category;
       if (query) params.q = query;
       const res = await api.get<any>('/v1/community/shop/items', { params });
-      if (Array.isArray(res)) remoteItems = res;
+      if (Array.isArray(res)) {
+        return res;
+      }
     } catch {}
 
-    const byId = new Map<string, ShopItem>();
-    for (const item of FALLBACK_SHOP_ITEMS) {
-      byId.set(item.id, item);
-    }
-    for (const item of remoteItems) {
-      if (item?.id) byId.set(item.id, item);
-    }
-
-    let merged = Array.from(byId.values());
+    let merged = [...FALLBACK_SHOP_ITEMS];
     if (category && category !== 'all') {
       merged = merged.filter((i) => i.category === category);
     }
@@ -181,7 +186,7 @@ export const shopApi = {
 
   async purchaseItem(itemId: string, currency: 'dew' | 'idr' | 'orbs' = 'dew', orderId?: string): Promise<{ success: boolean; message: string; item?: ShopItem; newBalance?: ShopBalance }> {
     try {
-      return await api.post('/v1/community/shop/purchase', { itemId, currency, orderId });
+      return await api.request('POST', '/v1/community/shop/purchase', { itemId, currency, orderId });
     } catch (err: any) {
       return { success: false, message: err?.message || 'Gagal membeli item' };
     }

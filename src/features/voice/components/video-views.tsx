@@ -1,6 +1,55 @@
 import React, { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { loadVoiceSettings } from '../hooks/use-voice-settings';
+import { isGlobalDeafenedState } from '@/features/user-settings/utils/sound-preview';
+
+function bindOutputAudioRouting(
+  mediaEl: HTMLMediaElement,
+  isExternallyMuted: boolean,
+): () => void {
+  let localSpeaking = false;
+
+  const applySettings = () => {
+    try {
+      const vs = loadVoiceSettings();
+      if (typeof (mediaEl as any).setSinkId === 'function') {
+        const sink =
+          vs.outputDeviceId &&
+          vs.outputDeviceId !== 'default' &&
+          !vs.outputDeviceId.startsWith('hw-')
+            ? vs.outputDeviceId
+            : '';
+        (mediaEl as any).setSinkId(sink).catch(() => {});
+      }
+      mediaEl.muted = Boolean(isExternallyMuted || isGlobalDeafenedState());
+      const baseVol =
+        typeof vs.outputVolume === 'number'
+          ? Math.max(0, Math.min(1, vs.outputVolume / 100))
+          : 1;
+      const duckFactor =
+        localSpeaking && vs.streamAttenuation
+          ? Math.max(0.15, 1 - ((vs.streamAttenuationStrength ?? 75) / 100) * 0.75)
+          : 1;
+      mediaEl.volume = Math.max(0, Math.min(1, baseVol * duckFactor));
+    } catch {}
+  };
+
+  const handleSpeakingChanged = (e: Event) => {
+    localSpeaking = Boolean((e as CustomEvent<{ speaking?: boolean }>).detail?.speaking);
+    applySettings();
+  };
+
+  applySettings();
+  window.addEventListener('anticeil_voice_settings_changed', applySettings);
+  window.addEventListener('anticeil_deafen_changed', applySettings);
+  window.addEventListener('anticeil_local_speaking_changed', handleSpeakingChanged);
+
+  return () => {
+    window.removeEventListener('anticeil_voice_settings_changed', applySettings);
+    window.removeEventListener('anticeil_deafen_changed', applySettings);
+    window.removeEventListener('anticeil_local_speaking_changed', handleSpeakingChanged);
+  };
+}
 
 export interface LocalVideoViewProps {
   stream: MediaStream | null;
@@ -54,6 +103,8 @@ export function RemoteVideoView({
         console.warn('Remote video play error:', err);
       });
 
+      const unbindOutput = !isMuted ? bindOutputAudioRouting(video, false) : () => {};
+
       const handleTrackChange = () => {
         if (videoRef.current) {
           videoRef.current.play().catch(() => {});
@@ -63,11 +114,12 @@ export function RemoteVideoView({
       stream.addEventListener('removetrack', handleTrackChange);
 
       return () => {
+        unbindOutput();
         stream.removeEventListener('addtrack', handleTrackChange);
         stream.removeEventListener('removetrack', handleTrackChange);
       };
     }
-  }, [stream]);
+  }, [stream, isMuted]);
 
   return (
     <video
@@ -98,24 +150,7 @@ export function RemoteAudioView({ stream, isMuted = false }: RemoteAudioViewProp
         console.warn('Remote audio play error:', err);
       });
 
-      const applyAudioOutputSettings = () => {
-        try {
-          const vs = loadVoiceSettings();
-          if (typeof (audio as any).setSinkId === 'function') {
-            const sink =
-              vs.outputDeviceId && vs.outputDeviceId !== 'default' && !vs.outputDeviceId.startsWith('hw-')
-                ? vs.outputDeviceId
-                : '';
-            (audio as any).setSinkId(sink).catch(console.warn);
-          }
-          if (typeof vs.outputVolume === 'number') {
-            audio.volume = Math.max(0, Math.min(1, vs.outputVolume / 100));
-          }
-        } catch {}
-      };
-
-      applyAudioOutputSettings();
-      window.addEventListener('anticeil_voice_settings_changed', applyAudioOutputSettings);
+      const unbindOutput = bindOutputAudioRouting(audio, isMuted);
 
       const handleTrackChange = () => {
         audioRef.current?.play().catch(() => {});
@@ -124,12 +159,12 @@ export function RemoteAudioView({ stream, isMuted = false }: RemoteAudioViewProp
       stream.addEventListener('removetrack', handleTrackChange);
 
       return () => {
-        window.removeEventListener('anticeil_voice_settings_changed', applyAudioOutputSettings);
+        unbindOutput();
         stream.removeEventListener('addtrack', handleTrackChange);
         stream.removeEventListener('removetrack', handleTrackChange);
       };
     }
-  }, [stream]);
+  }, [stream, isMuted]);
 
   return (
     <audio

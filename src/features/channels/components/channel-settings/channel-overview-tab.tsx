@@ -565,7 +565,7 @@ export function ChannelOverviewTab({
       </div>
 
       {/* ── 7. Discord Authentic Subtle Footer Graphic ───────────────── */}
-      <div className="pt-6 pb-2 flex justify-center opacity-25 select-none pointer-events-none">
+      <div className="pt-6 flex justify-center opacity-25 select-none pointer-events-none">
         <svg
           className="w-36 h-20 text-muted-foreground"
           viewBox="0 0 160 80"

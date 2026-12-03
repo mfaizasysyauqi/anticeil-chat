@@ -9,6 +9,7 @@ export const ITEM_TYPE_OPTIONS = [
   { id: 'animated_avatar', label: 'Animated Avatars' },
   { id: 'profile_effect', label: 'Profile Effects' },
   { id: 'profile_frame', label: 'Profile Frames' },
+  { id: 'profile_badge', label: 'Profile Badges' },
   { id: 'bundle', label: 'Bundles' },
 ];
 

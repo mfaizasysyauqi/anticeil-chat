@@ -4,6 +4,7 @@ import { CommunityAvatar } from '@/chat/chat-avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { EmptyState } from '@/components/ui/empty';
 import { useTranslation } from '@/core/i18n';
+import { formatUsername } from '@/lib/utils';
 import { PageSectionHeader } from '@/components/ui/page-section-header';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import type { FriendRequest } from '../types';
@@ -54,11 +55,21 @@ export function PendingRequestsTab({
                     className="text-sm font-semibold text-foreground truncate"
                   />
                   <span className="text-xs text-muted-foreground truncate">
-                    {req.username ? `@${req.username} • ` : ''}
+                    {req.username ? `${formatUsername(req.username)} • ` : ''}
                     {req.direction === 'incoming'
                       ? t('Permintaan Masuk')
                       : t('Permintaan Terkirim')}
                   </span>
+                  {req.note && (
+                    <span className="mt-1 inline-block text-[11px] text-foreground/85 bg-muted/60 border border-border/50 rounded-md px-2 py-0.5 italic truncate max-w-md">
+                      "{req.note}"
+                    </span>
+                  )}
+                  {!req.note && req.personalizedNoteHidden && req.direction === 'incoming' && (
+                    <span className="mt-1 inline-block text-[10px] text-muted-foreground/80 italic">
+                      {t('Pesan perkenalan disembunyikan oleh pengaturan Izin Pesan.')}
+                    </span>
+                  )}
                 </div>
               </div>
 

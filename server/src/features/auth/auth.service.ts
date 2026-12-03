@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { env } from '../../config/env';
 import { dbQuery, kvGet, signPrincipalToken } from '../../infrastructure/db';
+import { ensureIdentityChangeTables, isUsernameReservedOrTaken } from '../users/identity-change.service';
 
 const ID_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 
@@ -122,6 +123,7 @@ export async function ensureCoreAuthTables(): Promise<void> {
         await dbQuery(stmt);
       } catch {}
     }
+    await ensureIdentityChangeTables();
     coreTablesChecked = true;
   } catch {
     // Retry on next request if initial database connection was not ready yet
@@ -138,11 +140,8 @@ async function resolveUniqueUsername(email: string, preferred?: string): Promise
   for (let attempt = 0; attempt < 10; attempt++) {
     const candidate =
       attempt === 0 ? base : `${base.slice(0, 18)}_${crypto.randomBytes(2).toString('hex')}`;
-    const existing = await dbQuery<{ id: string }>(
-      'SELECT id FROM "user_identity" WHERE LOWER(username) = LOWER($1) LIMIT 1',
-      [candidate]
-    );
-    if (existing.length === 0) return candidate;
+    const check = await isUsernameReservedOrTaken(candidate);
+    if (!check.taken && !check.heldByOther) return candidate;
   }
   return `u_${generateApId(8).toLowerCase()}`;
 }
@@ -181,6 +180,12 @@ export async function runEnterpriseDomainCapture(
       if (!normalized.includes(domain)) continue;
 
       if (cleanUserId) {
+        const banCheck = await dbQuery<any>(
+          'SELECT 1 FROM anticeil_community_bans WHERE hub_id = $1 AND user_id = $2 LIMIT 1',
+          [h.id, cleanUserId]
+        );
+        if (banCheck.length > 0) continue;
+
         const existingMember = await dbQuery<any>(
           'SELECT id FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1',
           [h.id, cleanUserId]

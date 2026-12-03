@@ -91,7 +91,21 @@ export interface UserProfileWidgets {
   equippedAvatarId?: string;
 }
 
+export interface UserProfileConnectionItem {
+  id?: string | null;
+  platformId: string;
+  platformName: string;
+  icon?: string | null;
+  accountName?: string | null;
+  displayName?: string | null;
+  profileUrl?: string | null;
+  verified?: boolean;
+  displayOnProfile?: boolean;
+}
+
 export interface UserProfileData {
+  displayName?: string;
+  username?: string;
   bio: string;
   pronouns: string;
   bannerColor: string;
@@ -106,6 +120,11 @@ export interface UserProfileData {
   profileFrame?: string;
   displayNameStyle?: string;
   customStatus?: string;
+  presence?: string;
+  hideEmail?: boolean;
+  restrictedByPrivacy?: boolean;
+  connections?: UserProfileConnectionItem[];
+  currentActivity?: ActivityData | null;
   createdAt?: string;
   widgets?: UserProfileWidgets;
   recentAvatars?: string[];
@@ -166,12 +185,15 @@ export const profileApi = {
       }
     } catch {}
 
-    try {
-      const stored = localStorage.getItem(PROFILE_STORAGE_KEY);
-      if (stored) {
-        return { ...DEFAULT_PROFILE, ...JSON.parse(stored) };
-      }
-    } catch {}
+    const myUid = getCurrentUserIdFromStorage();
+    if (!userId || userId === myUid) {
+      try {
+        const stored = localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (stored) {
+          return { ...DEFAULT_PROFILE, ...JSON.parse(stored) };
+        }
+      } catch {}
+    }
 
     return DEFAULT_PROFILE;
   },

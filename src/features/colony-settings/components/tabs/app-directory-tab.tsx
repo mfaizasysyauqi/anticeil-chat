@@ -2,53 +2,39 @@ import React, { useState, useMemo, useEffect } from 'react';
 import {
   Compass,
   Grid,
-  Search,
   Sparkles,
   Check,
   Plus,
   ExternalLink,
   Shield,
   Terminal,
-  X,
-  Gamepad2,
-  Tv,
-  Wrench,
-  Users2,
-  Layers,
   ChevronRight,
   Bot,
-  Settings,
   Trash2,
   Sliders,
   Hash,
-  Power,
   Copy,
-  AlertTriangle,
   Rocket,
+  Users,
+  Award,
+  RefreshCw,
 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
 } from '@/components/ui/dialog';
 import {
   SettingsBadge,
   SettingsButton,
   SettingsCard,
-  SettingsCheckbox,
   SettingsEmptyState,
   SettingsFormLabel,
-  SettingsListCard,
-  SettingsListRow,
   SettingsPageHeader,
   SettingsSearchInput,
 } from '@/components/ui/settings-ui';
-import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { api } from '@/lib/api';
 import { getSocket } from '@/providers/socket-provider';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';
 import type { Colony, ColonyApp, ColonyChannel } from '@/chat/chat-types';
@@ -57,28 +43,19 @@ import {
   DIRECTORY_CATEGORIES as CATEGORIES,
   type DirectoryAppItem,
 } from './directory-apps-data';
+import { ManageBotPermissionsDialog } from './integrations/integrations-modals';
 
 export type { DirectoryAppItem };
 
 interface AppDirectoryTabProps {
   activeColony: Colony;
   channels?: ColonyChannel[];
-  onUpdateColony: (colonyId: string, updates: Partial<Colony>) => Promise<void>;
+  onUpdateColony?: (colonyId: string, updates: Partial<Colony>) => Promise<void>;
   onClose?: () => void;
   onNavigateSection?: (section: string) => void;
   onNavigateToApps?: () => void;
   t: (key: string) => string;
 }
-
-const AVAILABLE_PERMISSIONS = [
-  { id: 'Send Messages', label: 'Send Messages', desc: 'Izinkan bot mengirim pesan respon otomatis di saluran teks.' },
-  { id: 'Embed Links', label: 'Embed Links', desc: 'Izinkan bot menampilkan kartu informasi kaya, pratinjau, dan embed interaktif.' },
-  { id: 'Attach Files', label: 'Attach Files', desc: 'Izinkan bot mengunggah gambar render, audio, atau aset file.' },
-  { id: 'Use Slash Commands', label: 'Use Slash Commands', desc: 'Izinkan anggota koloni memicu perintah /slash bot ini di obrolan.' },
-  { id: 'Connect & Speak', label: 'Connect & Speak', desc: 'Izinkan bot bergabung dan menyiarkan audio/musik ke saluran suara.' },
-  { id: 'Manage Roles', label: 'Manage Roles', desc: 'Izinkan bot menetapkan reaction-role otomatis ke anggota.' },
-  { id: 'Kick Members', label: 'Kick Members', desc: 'Izinkan modul auto-moderasi bot mengeluarkan anggota yang melanggar aturan.' },
-];
 
 export function AppDirectoryTab({
   activeColony,
@@ -98,28 +75,37 @@ export function AppDirectoryTab({
   const [isSavingPermissions, setIsSavingPermissions] = useState(false);
   const [isRevoking, setIsRevoking] = useState(false);
 
-  // Installed Apps state with live sync
+  // Discover Colonies & Quests live state
+  const [discoverColonies, setDiscoverColonies] = useState<Colony[]>([]);
+  const [isLoadingDiscover, setIsLoadingDiscover] = useState(false);
+  const [joiningColonyId, setJoiningColonyId] = useState<string | null>(null);
+  const [quests, setQuests] = useState<any[]>([]);
+  const [isLoadingQuests, setIsLoadingQuests] = useState(false);
+
+  // Installed Apps & Catalog state with live sync
   const [installedApps, setInstalledApps] = useState<ColonyApp[]>(activeColony.installedApps || []);
+  const [remoteApps, setRemoteApps] = useState<DirectoryAppItem[]>([]);
 
-  // Permission Edit State inside Managing Modal
-  const [editPermissions, setEditPermissions] = useState<string[]>([]);
-  const [editAllowedChannels, setEditAllowedChannels] = useState<string[]>([]);
-  const [editEnabled, setEditEnabled] = useState<boolean>(true);
-  const [allChannelsAllowed, setAllChannelsAllowed] = useState<boolean>(true);
+  useEffect(() => {
+    api
+      .get<DirectoryAppItem[]>('/v1/community/apps')
+      .then((res) => {
+        if (Array.isArray(res) && res.length > 0) setRemoteApps(res);
+      })
+      .catch(() => {});
+  }, []);
 
-  // Sync from props
   useEffect(() => {
     if (activeColony.installedApps) {
       setInstalledApps(activeColony.installedApps);
     }
   }, [activeColony.installedApps]);
 
-  // Load from backend on mount or colony change
   useEffect(() => {
     if (!activeColony?.id) return;
     let isMounted = true;
     coloniesApi.getColonyApps(activeColony.id).then((apps) => {
-      if (isMounted && Array.isArray(apps) && apps.length > 0) {
+      if (isMounted && Array.isArray(apps)) {
         setInstalledApps(apps);
       }
     });
@@ -128,6 +114,22 @@ export function AppDirectoryTab({
     };
   }, [activeColony?.id]);
 
+  useEffect(() => {
+    if (activeSidebarNav === 'servers') {
+      setIsLoadingDiscover(true);
+      coloniesApi
+        .getDiscoverColonies()
+        .then(setDiscoverColonies)
+        .finally(() => setIsLoadingDiscover(false));
+    } else if (activeSidebarNav === 'quests') {
+      setIsLoadingQuests(true);
+      api
+        .get<any[]>('/v1/community/quests')
+        .then((res) => setQuests(Array.isArray(res) ? res : []))
+        .finally(() => setIsLoadingQuests(false));
+    }
+  }, [activeSidebarNav]);
+
   // Real-time WebSocket Listeners
   useEffect(() => {
     if (!activeColony?.id) return;
@@ -135,19 +137,14 @@ export function AppDirectoryTab({
 
     const handleAppInstalled = (data: { hubId: string; app: ColonyApp }) => {
       if (data?.hubId === activeColony.id && data?.app) {
-        setInstalledApps((prev) => {
-          const filtered = prev.filter((a) => a.id !== data.app.id);
-          return [data.app, ...filtered];
-        });
+        setInstalledApps((prev) => [data.app, ...prev.filter((a) => a.id !== data.app.id)]);
       }
     };
 
     const handleAppUninstalled = (data: { hubId: string; appId: string }) => {
       if (data?.hubId === activeColony.id && data?.appId) {
         setInstalledApps((prev) => prev.filter((a) => a.id !== data.appId));
-        if (managingApp?.id === data.appId) {
-          setManagingApp(null);
-        }
+        if (managingApp?.id === data.appId) setManagingApp(null);
       }
     };
 
@@ -158,7 +155,7 @@ export function AppDirectoryTab({
       allowedChannels?: string[];
       enabled?: boolean;
     }) => {
-      if (data?.hubId === activeColony.id && data?.appId) {
+      if (data?.hubId === activeColony.id && data.appId) {
         setInstalledApps((prev) =>
           prev.map((a) =>
             a.id === data.appId
@@ -168,8 +165,8 @@ export function AppDirectoryTab({
                   allowedChannels: data.allowedChannels ?? a.allowedChannels,
                   enabled: data.enabled ?? a.enabled,
                 }
-              : a
-          )
+              : a,
+          ),
         );
       }
     };
@@ -185,30 +182,26 @@ export function AppDirectoryTab({
     };
   }, [activeColony.id, managingApp?.id]);
 
-  const isAppInstalled = (appId: string) => {
-    return installedApps.some((a) => a.id === appId);
-  };
-
-  const getInstalledApp = (appId: string) => {
-    return installedApps.find((a) => a.id === appId);
-  };
+  const isAppInstalled = (appId: string) => installedApps.some((a) => a.id === appId);
+  const getInstalledApp = (appId: string) => installedApps.find((a) => a.id === appId);
 
   const filteredApps = useMemo(() => {
-    return DIRECTORY_APPS.filter((app) => {
+    const byId = new Map<string, DirectoryAppItem>();
+    for (const a of DIRECTORY_APPS) byId.set(a.id, a);
+    for (const a of remoteApps) {
+      if (a?.id) byId.set(a.id, a);
+    }
+    return Array.from(byId.values()).filter((app) => {
       const matchSearch =
         searchQuery === '' ||
         app.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         app.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
         app.author.toLowerCase().includes(searchQuery.toLowerCase());
-
-      const matchCategory =
-        selectedCategory === 'Featured' || app.category === selectedCategory;
-
+      const matchCategory = selectedCategory === 'Featured' || app.category === selectedCategory;
       return matchSearch && matchCategory;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [remoteApps, searchQuery, selectedCategory]);
 
-  // Open manage modal for an installed app
   const handleOpenManageModal = (appItem: ColonyApp | DirectoryAppItem) => {
     const existing = getInstalledApp(appItem.id);
     const dirApp = 'bannerImage' in appItem ? appItem : null;
@@ -223,23 +216,17 @@ export function AppDirectoryTab({
       banner: dirApp ? dirApp.bannerImage : colApp?.banner,
       badge: appItem.badge,
       verified: appItem.verified,
-      slashCommands: dirApp ? dirApp.commands : (colApp?.slashCommands || []),
+      slashCommands: dirApp ? dirApp.commands : colApp?.slashCommands || [],
       permissions: appItem.permissions || ['Send Messages', 'Embed Links', 'Use Slash Commands'],
       allowedChannels: [],
       enabled: true,
       author: dirApp ? dirApp.author : colApp?.author,
       installedAt: new Date().toISOString(),
     };
-
     setManagingApp(app);
-    setEditPermissions(app.permissions || ['Send Messages', 'Embed Links', 'Use Slash Commands']);
-    setEditAllowedChannels(app.allowedChannels || []);
-    setAllChannelsAllowed(!app.allowedChannels || app.allowedChannels.length === 0);
-    setEditEnabled(app.enabled !== false);
     setSelectedApp(null);
   };
 
-  // Install bot to colony
   const handleInstallApp = async (app: DirectoryAppItem) => {
     if (isAppInstalled(app.id)) {
       toast.info(t(`${app.name} sudah terpasang di server ini.`));
@@ -269,7 +256,7 @@ export function AppDirectoryTab({
       const updated = [newApp, ...installedApps.filter((a) => a.id !== newApp.id)];
       setInstalledApps(updated);
       await coloniesApi.installColonyApp(activeColony.id, app.id, newApp);
-      await onUpdateColony(activeColony.id, { installedApps: updated });
+      if (onUpdateColony) await onUpdateColony(activeColony.id, { installedApps: updated });
 
       toast.success(t(`${app.name} berhasil ditambahkan ke server! 🤖🎉`));
       setSelectedApp(null);
@@ -280,14 +267,13 @@ export function AppDirectoryTab({
     }
   };
 
-  // Uninstall / Revoke bot
   const handleUninstallApp = async (appId: string, appName: string) => {
     setIsRevoking(true);
     try {
       const updated = installedApps.filter((a) => a.id !== appId);
       setInstalledApps(updated);
       await coloniesApi.uninstallColonyApp(activeColony.id, appId);
-      await onUpdateColony(activeColony.id, { installedApps: updated });
+      if (onUpdateColony) await onUpdateColony(activeColony.id, { installedApps: updated });
 
       toast.success(t(`Bot ${appName} berhasil dicabut dari server.`));
       setManagingApp(null);
@@ -298,32 +284,49 @@ export function AppDirectoryTab({
     }
   };
 
-  // Save updated permissions & channel scope
-  const handleSavePermissions = async () => {
-    if (!managingApp) return;
+  const handleSavePermissions = async (
+    appId: string,
+    updates: { permissions: string[]; allowedChannels: string[]; enabled: boolean },
+  ) => {
     setIsSavingPermissions(true);
     try {
-      const channelsToSave = allChannelsAllowed ? [] : editAllowedChannels;
-      const updates = {
-        permissions: editPermissions,
-        allowedChannels: channelsToSave,
-        enabled: editEnabled,
-      };
-
-      const updatedList = installedApps.map((a) =>
-        a.id === managingApp.id ? { ...a, ...updates } : a
-      );
+      const updatedList = installedApps.map((a) => (a.id === appId ? { ...a, ...updates } : a));
       setInstalledApps(updatedList);
 
-      await coloniesApi.updateColonyAppPermissions(activeColony.id, managingApp.id, updates);
-      await onUpdateColony(activeColony.id, { installedApps: updatedList });
+      await coloniesApi.updateColonyAppPermissions(activeColony.id, appId, updates);
+      if (onUpdateColony) await onUpdateColony(activeColony.id, { installedApps: updatedList });
 
-      toast.success(t(`Pengaturan izin bot ${managingApp.name} berhasil disimpan! 🛡️`));
+      toast.success(t(`Pengaturan izin bot ${managingApp?.name || appId} berhasil disimpan! 🛡️`));
       setManagingApp(null);
     } catch {
       toast.error(t('Gagal memperbarui izin bot'));
     } finally {
       setIsSavingPermissions(false);
+    }
+  };
+
+  const handleJoinDiscoverColony = async (colony: Colony) => {
+    setJoiningColonyId(colony.id);
+    try {
+      await coloniesApi.joinColony(colony);
+      toast.success(t(`Berhasil bergabung ke Colony ${colony.name}!`));
+    } catch (e: any) {
+      toast.error(e?.message || t('Gagal bergabung ke Colony.'));
+    } finally {
+      setJoiningColonyId(null);
+    }
+  };
+
+  const handleQuestAction = async (q: any) => {
+    const endpoint =
+      q.status === 'completed' ? '/v1/community/quests/claim' : '/v1/community/quests/accept';
+    const res = await api.post<any>(endpoint, { questId: q.id });
+    if (res?.success) {
+      toast.success(res.message || t('Status quest diperbarui!'));
+      const refreshed = await api.get<any[]>('/v1/community/quests');
+      setQuests(Array.isArray(refreshed) ? refreshed : []);
+    } else {
+      toast.error(res?.message || t('Gagal memproses quest.'));
     }
   };
 
@@ -387,10 +390,7 @@ export function AppDirectoryTab({
             {/* Servers */}
             <button
               type="button"
-              onClick={() => {
-                setActiveSidebarNav('servers');
-                toast.info(t('Jelajahi colony komunitas publik di tab Colony Discovery!'));
-              }}
+              onClick={() => setActiveSidebarNav('servers')}
               className={cn(
                 'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer text-left bg-transparent',
                 activeSidebarNav === 'servers'
@@ -745,7 +745,131 @@ export function AppDirectoryTab({
               </div>
             )}
           </div>
-        ) : null}
+        ) : activeSidebarNav === 'servers' ? (
+          <div className="p-6 space-y-6">
+            <SettingsPageHeader
+              className="border-b border-border pb-5"
+              icon={<Compass className="w-5 h-5 text-primary" />}
+              title={t('Discover Public Colonies')}
+              description={t('Jelajahi Colony publik yang terdaftar dan ikuti pengumuman atau bergabung ke komunitas baru.')}
+              actions={
+                <SettingsButton
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setIsLoadingDiscover(true);
+                    void coloniesApi
+                      .getDiscoverColonies()
+                      .then(setDiscoverColonies)
+                      .finally(() => setIsLoadingDiscover(false));
+                  }}
+                >
+                  <RefreshCw className={cn('w-3.5 h-3.5', isLoadingDiscover && 'animate-spin')} />
+                  <span>{t('Muat Ulang')}</span>
+                </SettingsButton>
+              }
+            />
+
+            {isLoadingDiscover ? (
+              <div className="text-xs text-muted-foreground py-8 text-center">{t('Memuat Colony publik...')}</div>
+            ) : discoverColonies.length === 0 ? (
+              <SettingsEmptyState
+                className="py-16"
+                icon={<Compass className="w-6 h-6" />}
+                title={t('Belum Ada Colony Publik Lain')}
+                description={t('Colony yang disetel ke mode publik di Pengaturan Akses akan tampil di sini.')}
+              />
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {discoverColonies.map((c) => (
+                  <SettingsCard key={c.id} padding="md" className="flex flex-col justify-between gap-3">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-foreground truncate">{c.name}</span>
+                        <SettingsBadge tone="default">
+                          <Users className="w-3 h-3" />
+                          {c.membersCount ?? 1}
+                        </SettingsBadge>
+                      </div>
+                      <p className="text-xs text-muted-foreground line-clamp-2">
+                        {c.description || t('Komunitas Colony Anticeil')}
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-between pt-2 border-t border-border/60">
+                      <span className="text-[11px] font-mono text-muted-foreground truncate">
+                        {c.customInviteVanity ? `.gg/${c.customInviteVanity}` : c.inviteCode || c.id}
+                      </span>
+                      <SettingsButton
+                        size="xs"
+                        variant={c.id === activeColony.id ? 'success' : 'primary'}
+                        disabled={c.id === activeColony.id || joiningColonyId === c.id}
+                        onClick={() => handleJoinDiscoverColony(c)}
+                      >
+                        {c.id === activeColony.id
+                          ? t('Colony Aktif')
+                          : joiningColonyId === c.id
+                          ? t('Bergabung...')
+                          : t('Gabung')}
+                      </SettingsButton>
+                    </div>
+                  </SettingsCard>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="p-6 space-y-6">
+            <SettingsPageHeader
+              className="border-b border-border pb-5"
+              icon={<Sparkles className="w-5 h-5 text-primary" />}
+              title={t('Community Quests & Dew Rewards')}
+              description={t('Selesaikan tantangan aktif komunitas untuk mendapatkan hadiah Dew langsung ke saldo Anda.')}
+            />
+
+            {isLoadingQuests ? (
+              <div className="text-xs text-muted-foreground py-8 text-center">{t('Memuat daftar Quest...')}</div>
+            ) : quests.length === 0 ? (
+              <SettingsEmptyState
+                className="py-16"
+                icon={<Award className="w-6 h-6" />}
+                title={t('Belum Ada Quest Aktif')}
+                description={t('Quest komunitas baru yang dibuat akan muncul otomatis di sini.')}
+              />
+            ) : (
+              <div className="grid grid-cols-1 gap-3">
+                {quests.map((q) => (
+                  <SettingsCard key={q.id} padding="md" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-foreground truncate">{q.title}</span>
+                        <SettingsBadge tone="primary">+{q.rewardDew || 0} Dew</SettingsBadge>
+                        <SettingsBadge tone={q.status === 'claimed' ? 'success' : 'default'}>
+                          {q.status || 'available'}
+                        </SettingsBadge>
+                      </div>
+                      <p className="text-xs text-muted-foreground">{q.description}</p>
+                    </div>
+                    <SettingsButton
+                      size="sm"
+                      variant={q.status === 'completed' ? 'primary' : 'outline'}
+                      disabled={q.status === 'claimed' || q.status === 'in_progress'}
+                      onClick={() => handleQuestAction(q)}
+                      className="shrink-0"
+                    >
+                      {q.status === 'claimed'
+                        ? t('Diklaim')
+                        : q.status === 'completed'
+                        ? t('Klaim Hadiah')
+                        : q.status === 'in_progress'
+                        ? t('Sedang Berjalan')
+                        : t('Terima Quest')}
+                    </SettingsButton>
+                  </SettingsCard>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* ── App Detail & Add to Server Modal ── */}
@@ -871,220 +995,16 @@ export function AppDirectoryTab({
         )}
       </Dialog>
 
-      {/* ── Manage Bot Permissions & Scope Modal ── */}
-      <Dialog open={!!managingApp} onOpenChange={(open) => !open && setManagingApp(null)}>
-        {managingApp && (
-          <DialogContent size="md" className="max-h-[88vh] overflow-y-auto p-0 bg-background border-border text-foreground custom-scrollbar">
-            <DialogHeader className="p-6 pb-4 border-b border-border">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-transparent border border-border flex items-center justify-center text-2xl shrink-0">
-                    {managingApp.icon || '🤖'}
-                  </div>
-                  <div>
-                    <DialogTitle className="text-base font-bold text-foreground flex items-center gap-1.5">
-                      <span>{managingApp.name}</span>
-                      {managingApp.verified && (
-                        <span className="text-primary text-xs font-bold" title="Verified Bot">
-                          ✓
-                        </span>
-                      )}
-                    </DialogTitle>
-                    <DialogDescription className="text-xs text-muted-foreground">
-                      {t('Konfigurasi hak akses, izin slash command, dan batasan saluran bot.')}
-                    </DialogDescription>
-                  </div>
-                </div>
-
-                {/* Enable/Disable Master Toggle */}
-                <div className="flex items-center gap-2 bg-transparent px-3 py-1.5 rounded-lg border border-border shrink-0">
-                  <Power
-                    className={cn(
-                      'w-3.5 h-3.5',
-                      editEnabled ? 'text-success' : 'text-muted-foreground'
-                    )}
-                  />
-                  <span className="text-xs font-semibold text-foreground">
-                    {editEnabled ? t('Enabled') : t('Disabled')}
-                  </span>
-                  <Switch checked={editEnabled} onCheckedChange={setEditEnabled} />
-                </div>
-              </div>
-            </DialogHeader>
-
-            <div className="p-6 space-y-6">
-              {/* 1. Slash Commands Preview */}
-              {managingApp.slashCommands && managingApp.slashCommands.length > 0 && (
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <SettingsFormLabel className="gap-1.5">
-                      <Terminal className="w-3.5 h-3.5 text-primary" />
-                      <span>{t('Daftar Perintah Slash Command')}</span>
-                    </SettingsFormLabel>
-                    <span className="text-[11px] text-muted-foreground">
-                      {t('Tersedia di obrolan via "/"')}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {managingApp.slashCommands.map((cmd) => (
-                      <div
-                        key={cmd}
-                        onClick={() => copyToClipboard(cmd)}
-                        className="p-2 rounded-lg bg-transparent border border-border hover:border-primary/60 text-xs font-mono text-primary flex items-center justify-between cursor-pointer transition-colors"
-                      >
-                        <span className="truncate">{cmd}</span>
-                        <Copy className="w-3 h-3 text-muted-foreground/60 shrink-0 ml-1" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* 2. Bot Permissions Checklist */}
-              <div className="space-y-3">
-                <SettingsFormLabel className="gap-1.5">
-                  <Shield className="w-3.5 h-3.5 text-primary" />
-                  <span>{t('Izin Bot & Hak Akses Colony')}</span>
-                </SettingsFormLabel>
-
-                <SettingsListCard>
-                  {AVAILABLE_PERMISSIONS.map((perm) => {
-                    const isChecked = editPermissions.includes(perm.id);
-                    return (
-                      <SettingsListRow
-                        key={perm.id}
-                        className="p-3 gap-3 hover:bg-foreground/[0.02]"
-                      >
-                        <div className="space-y-0.5">
-                          <span className="text-xs font-bold text-foreground block">
-                            {t(perm.label)}
-                          </span>
-                          <span className="text-[11px] text-muted-foreground block">
-                            {t(perm.desc)}
-                          </span>
-                        </div>
-                        <Switch
-                          checked={isChecked}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              setEditPermissions((prev) => [...prev, perm.id]);
-                            } else {
-                              setEditPermissions((prev) => prev.filter((p) => p !== perm.id));
-                            }
-                          }}
-                        />
-                      </SettingsListRow>
-                    );
-                  })}
-                </SettingsListCard>
-              </div>
-
-              {/* 3. Channel Scope Restrictions */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <SettingsFormLabel className="gap-1.5">
-                    <Hash className="w-3.5 h-3.5 text-warning" />
-                    <span>{t('Batasan Saluran (Channel Scope)')}</span>
-                  </SettingsFormLabel>
-
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground">
-                      {allChannelsAllowed ? t('Semua Saluran') : t('Saluran Tertentu')}
-                    </span>
-                    <Switch
-                      checked={allChannelsAllowed}
-                      onCheckedChange={(checked) => {
-                        setAllChannelsAllowed(checked);
-                        if (checked) {
-                          setEditAllowedChannels([]);
-                        }
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {!allChannelsAllowed && (
-                  <SettingsCard padding="sm" className="max-h-40 overflow-y-auto space-y-1.5 custom-scrollbar">
-                    {channels.length === 0 ? (
-                      <p className="text-xs text-muted-foreground py-2 text-center">
-                        {t('Tidak ada saluran teks yang ditemukan.')}
-                      </p>
-                    ) : (
-                      channels.map((ch) => {
-                        const isSelected = editAllowedChannels.includes(ch.id);
-                        return (
-                          <div
-                            key={ch.id}
-                            onClick={() => {
-                              if (isSelected) {
-                                setEditAllowedChannels((prev) =>
-                                  prev.filter((id) => id !== ch.id)
-                                );
-                              } else {
-                                setEditAllowedChannels((prev) => [...prev, ch.id]);
-                              }
-                            }}
-                            className="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-foreground/[0.03] cursor-pointer text-xs"
-                          >
-                            <SettingsCheckbox
-                              checked={isSelected}
-                              onCheckedChange={(checked) => {
-                                if (checked) {
-                                  setEditAllowedChannels((prev) => [...prev, ch.id]);
-                                } else {
-                                  setEditAllowedChannels((prev) =>
-                                    prev.filter((id) => id !== ch.id)
-                                  );
-                                }
-                              }}
-                            />
-                            <Hash className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                            <span className="text-foreground font-medium">{ch.name}</span>
-                          </div>
-                        );
-                      })
-                    )}
-                  </SettingsCard>
-                )}
-              </div>
-            </div>
-
-            <DialogFooter className="p-4 bg-transparent border-t border-border flex flex-row items-center justify-between">
-              {/* Revoke / Uninstall Button */}
-              <SettingsButton
-                variant="destructive"
-                size="default"
-                disabled={isRevoking}
-                onClick={() => handleUninstallApp(managingApp.id, managingApp.name)}
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>{isRevoking ? t('Mencabut...') : t('Cabut Bot dari Colony')}</span>
-              </SettingsButton>
-
-              <div className="flex items-center gap-2">
-                <SettingsButton
-                  variant="outline"
-                  size="default"
-                  onClick={() => setManagingApp(null)}
-                >
-                  {t('Batal')}
-                </SettingsButton>
-
-                <SettingsButton
-                  variant="primary"
-                  size="default"
-                  disabled={isSavingPermissions}
-                  onClick={handleSavePermissions}
-                  className="px-4"
-                >
-                  {isSavingPermissions ? t('Menyimpan...') : t('Simpan Perubahan')}
-                </SettingsButton>
-              </div>
-            </DialogFooter>
-          </DialogContent>
-        )}
-      </Dialog>
+      <ManageBotPermissionsDialog
+        managingApp={managingApp}
+        channels={channels}
+        isSaving={isSavingPermissions}
+        isRevoking={isRevoking}
+        onClose={() => setManagingApp(null)}
+        onSave={handleSavePermissions}
+        onUninstall={handleUninstallApp}
+        t={t}
+      />
     </div>
   );
 }

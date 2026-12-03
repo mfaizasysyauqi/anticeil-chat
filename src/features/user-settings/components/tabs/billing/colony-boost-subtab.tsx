@@ -24,6 +24,7 @@ import {
   type UserSubscription,
 } from '@/features/billing/api/subscriptions-api';
 import { getEffectivePlanId } from '@/features/billing/lib/plan-entitlements';
+import { emitBadgesUpdated } from '@/features/badges';
 import type { Colony } from '@/chat/chat-types';
 
 const BOOST_PACKS = [
@@ -146,6 +147,7 @@ export function ColonyBoostSubtab({
           `Colony "${colony.name}" berhasil di-Boost! Level saat ini: Level ${res?.boostTier || colony.boostTier || 1} 💎`,
         ),
       );
+      emitBadgesUpdated();
     } catch (err: any) {
       toast.error(err?.message || t('Gagal melakukan boost'));
     }
@@ -185,7 +187,7 @@ export function ColonyBoostSubtab({
   };
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="space-y-8">
       {/* ── 1. HEADER WITH EXPLANATION & VIDEO CARD ── */}
       <div className="flex flex-col lg:flex-row items-start justify-between gap-6">
         <div className="space-y-3 max-w-md">
@@ -350,7 +352,7 @@ export function ColonyBoostSubtab({
                   t('+24 custom sticker slots (30 total)'),
                   t('128 Kbps high fidelity audio'),
                   t('720p 60fps Go Live streams'),
-                  t('Custom colony invite background'),
+                  t('Banner Profil, Sidebar & Latar Undangan kustom (gambar statis)'),
                   t('Animated colony icon display'),
                   t('Media colony aman & timer hapus di-pause (+90 hari setelah berakhir)'),
                 ].map((item, idx) => (
@@ -397,7 +399,7 @@ export function ColonyBoostSubtab({
                   t('+30 sticker slots (60 total)'),
                   t('256 Kbps studio audio quality'),
                   t('1080p 60fps Go Live streams'),
-                  t('Colony banner art display'),
+                  t('Banner animasi (GIF) di Profil, Sidebar & Latar Undangan'),
                   t('50MB upload limit for all members'),
                   t('Custom role icons for members'),
                 ].map((item, idx) => (
@@ -444,7 +446,6 @@ export function ColonyBoostSubtab({
                   t('384 Kbps maximum audio bitrate'),
                   t('Vanity invite URL (e.g. .gg/nama)'),
                   t('100MB file upload limit for members'),
-                  t('Animated colony banner background'),
                 ].map((item, idx) => (
                   <div
                     key={idx}

@@ -87,6 +87,8 @@ export const friendsApi = {
           avatar,
           email: u.email || f.email || '',
           status: u.status || f.status || 'online',
+          note: u.note ?? f.note,
+          personalizedNoteHidden: Boolean(u.personalizedNoteHidden ?? f.personalizedNoteHidden),
         };
       });
     } catch {
@@ -236,9 +238,13 @@ export const friendsApi = {
   sendFriendRequest: async (
     targetUsername: string,
     targetUserId?: string,
-    senderMeta?: { senderName?: string; senderUsername?: string; senderAvatar?: string | null }
+    senderMeta?: { senderName?: string; senderUsername?: string; senderAvatar?: string | null; note?: string }
   ): Promise<{ success: boolean; message?: string }> => {
-    return api.post('/v1/community/friends/request', { targetUsername, targetUserId, ...senderMeta });
+    return api.request('POST', '/v1/community/friends/request', {
+      targetUsername,
+      targetUserId,
+      ...senderMeta,
+    });
   },
 
   acceptFriendRequest: async (requestId: string): Promise<{ success: boolean; friendId?: string }> => {

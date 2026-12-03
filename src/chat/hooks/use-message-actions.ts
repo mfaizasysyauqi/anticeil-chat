@@ -30,6 +30,7 @@ import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
 import { executeAtlasAgentCommand } from '@/features/atlas-agent/services/atlas-agent-service';
 import { getStoredAiConfig } from '@/features/atlas-agent/services/ai-storage';
 import type { AiSystemContext } from '@/features/atlas-agent/types';
+import { getPermissionsFromSettings, isAgeRestrictedAppOrCommand } from '@/features/user-settings/lib/permissions-evaluator';
 
 function getBotSlashResponse(commandText: string, botName: string): string {
   const lower = commandText.toLowerCase();
@@ -145,6 +146,22 @@ export function useMessageActions({
       return;
     }
 
+    const isTtsSlashCommand = /^\/tts\s+/i.test(trimmedContent);
+    if (isTtsSlashCommand) {
+      try {
+        const { getCachedNotificationSettings } = await import('@/lib/native-notifications');
+        if (getCachedNotificationSettings().allowTtsCommand === false) {
+          toast.error(t('Perintah /tts dinonaktifkan di Pengaturan Notifikasi Anda.'));
+          return;
+        }
+      } catch {}
+    }
+    const cleanTtsText = isTtsSlashCommand ? trimmedContent.replace(/^\/tts\s+/i, '').trim() : trimmedContent;
+    if (isTtsSlashCommand && !cleanTtsText) {
+      toast.error(t('Masukkan pesan setelah perintah /tts.'));
+      return;
+    }
+
     recordTextMessage();
 
     const currentUserId = currentUser?.id || 'anon-user';
@@ -163,7 +180,7 @@ export function useMessageActions({
 
     // Discord-style model: Text Channels, DMs, and Group DMs are not E2EE
     // so server AutoMod, Trust & Safety reporting, bots, and search stay enabled.
-    const contentToSend = trimmedContent;
+    const contentToSend = cleanTtsText;
 
     const chosenAttachment = customAttachment || stagedAttachment;
     const finalAttachments = stagedAttachments && stagedAttachments.length > 0
@@ -171,6 +188,7 @@ export function useMessageActions({
       : (chosenAttachment ? [chosenAttachment] : undefined);
 
     const payload: Partial<ColonyMessage> = {
+      ...(isTtsSlashCommand ? { tts: true } : {}),
       channelId: activeChannel.id,
       senderId: currentUserId,
       senderName: currentUserName,
@@ -210,6 +228,22 @@ export function useMessageActions({
       } : null,
     };
 
+    const isDmChannel = Boolean(
+      activeChannel.isDirectMessage ||
+        activeChannel.category === 'DIRECT MESSAGES' ||
+        activeChannel.id?.startsWith('dm-'),
+    );
+    const isAgeCommand =
+      trimmedContent.startsWith('/') && isAgeRestrictedAppOrCommand({ command: trimmedContent });
+    if (isDmChannel && isAgeCommand) {
+      const perms = getPermissionsFromSettings();
+      if (!perms.allowAgeRestrictedCommands) {
+        toast.error(t('Perintah aplikasi terbatas usia (18+) dinonaktifkan di pengaturan Izin Pesan Anda.'));
+        return;
+      }
+      (payload as any).isAgeRestrictedCommand = true;
+    }
+
     if (!customContent) {
       setInputText('');
     }
@@ -219,6 +253,13 @@ export function useMessageActions({
 
     try {
       const saved = await colonyApi.sendMessage(activeChannel.id, payload);
+      if ((saved as any)?.queuedAsMessageRequest) {
+        toast.info(
+          (saved as any).message ||
+            t('Pesan dikirim ke Permintaan Pesan penerima menunggu persetujuan.'),
+        );
+        return;
+      }
       const savedMsg: ColonyMessage = {
         ...saved,
         replyTo: saved.replyTo || payload.replyTo || null,
@@ -320,35 +361,27 @@ export function useMessageActions({
         console.warn('Failed to dispatch mention notification:', notifErr);
       }
 
-      // ── Bot Slash Command Handling ──
+      // ── Bot Slash Command Handling (Enforce Installed Apps Only) ──
       if (trimmedContent.startsWith('/')) {
         const rawCmd = trimmedContent.split(' ')[0].toLowerCase();
         const installed = activeColony?.installedApps || [];
 
-        // Find matching bot among installed apps or directory apps
-        let targetBot = installed.find((b) =>
-          b.slashCommands?.some((c) => c.toLowerCase().startsWith(rawCmd))
+        const targetBot = installed.find((b) =>
+          b.slashCommands?.some((c) => c.toLowerCase().startsWith(rawCmd)),
         );
 
         if (!targetBot) {
           const dirBot = DIRECTORY_APPS.find((d) =>
-            d.commands.some((c) => c.toLowerCase().startsWith(rawCmd))
+            d.commands.some((c) => c.toLowerCase().startsWith(rawCmd)),
           );
           if (dirBot) {
-            targetBot = {
-              id: dirBot.id,
-              name: dirBot.name,
-              description: dirBot.description,
-              category: dirBot.category,
-              icon: dirBot.iconText,
-              slashCommands: dirBot.commands,
-              permissions: dirBot.permissions,
-              enabled: true,
-            };
+            toast.warning(
+              t(
+                `Bot ${dirBot.name} belum dipasang di colony ini. Tambahkan melalui Pengaturan Colony → App Directory.`,
+              ),
+            );
           }
-        }
-
-        if (targetBot) {
+        } else {
           if (targetBot.enabled === false) {
             toast.warning(t(`Bot ${targetBot.name} sedang dinonaktifkan di server ini.`));
           } else if (
@@ -358,48 +391,68 @@ export function useMessageActions({
           ) {
             toast.warning(t(`Bot ${targetBot.name} tidak memiliki izin di saluran ini.`));
           } else {
-            // Trigger simulated bot response
-            setTimeout(async () => {
+            // Execute real server slash command endpoint
+            try {
+              const { api } = await import('@/lib/api');
+              const mentionTarget = members.find((m) =>
+                trimmedContent.toLowerCase().includes(`@${(m.username || m.name || '').toLowerCase()}`),
+              );
+              let botReply = '';
               try {
-                const botReply = getBotSlashResponse(trimmedContent, targetBot.name);
-                const botPayload: Partial<ColonyMessage> = {
-                  channelId: activeChannel.id,
-                  senderId: `bot_${targetBot.id}`,
-                  senderName: targetBot.name,
-                  senderEmail: `${targetBot.id}@bot.anticeil.com`,
-                  senderAvatar: targetBot.icon || null,
-                  senderRole: 'bot' as ColonyRole,
-                  content: botReply,
-                  replyTo: {
-                    id: saved.id,
-                    senderId: saved.senderId,
-                    senderName: saved.senderName,
-                    senderUsername:
-                      (saved as any).senderUsername?.replace(/^@/, '').trim() ||
-                      members.find((m) => m.id === saved.senderId)?.username?.replace(/^@/, '').trim() ||
-                      (saved.senderId === currentUserId ? (currentUser?.username || currentUser?.name) : null) ||
-                      null,
-                    senderAvatar:
-                      saved.senderAvatar ||
-                      (saved.senderId === currentUserId ? (currentUser?.imageUrl || (currentUser as any)?.avatarUrl) : null) ||
-                      members.find((m) => m.id === saved.senderId)?.avatar ||
-                      null,
-                    content: saved.content,
+                const execRes = await api.post<{ executed?: boolean; replyContent?: string }>(
+                  '/v1/community/slash-command',
+                  {
+                    command: trimmedContent,
+                    channelId: activeChannel.id,
+                    colonyId: activeColony?.id,
+                    senderName: currentUserName,
+                    targetUserId: mentionTarget?.id,
                   },
-                };
-                const botMsg = await colonyApi.sendMessage(activeChannel.id, botPayload);
-                setMessagesMap((prev) => {
-                  const list = prev[activeChannel.id] || [];
-                  if (list.some((m) => m.id === botMsg.id)) return prev;
-                  return {
-                    ...prev,
-                    [activeChannel.id]: [...list, botMsg],
-                  };
-                });
-              } catch (botErr) {
-                console.error('Failed to execute bot response', botErr);
+                );
+                botReply = execRes?.replyContent || '';
+              } catch {
+                botReply = getBotSlashResponse(trimmedContent, targetBot.name);
               }
-            }, 600);
+              if (!botReply) {
+                botReply = getBotSlashResponse(trimmedContent, targetBot.name);
+              }
+              const botPayload: Partial<ColonyMessage> = {
+                channelId: activeChannel.id,
+                senderId: `bot_${targetBot.id}`,
+                senderName: targetBot.name,
+                senderEmail: `${targetBot.id}@bot.anticeil.com`,
+                senderAvatar: targetBot.icon || null,
+                senderRole: 'bot' as ColonyRole,
+                content: botReply,
+                replyTo: {
+                  id: saved.id,
+                  senderId: saved.senderId,
+                  senderName: saved.senderName,
+                  senderUsername:
+                    (saved as any).senderUsername?.replace(/^@/, '').trim() ||
+                    members.find((m) => m.id === saved.senderId)?.username?.replace(/^@/, '').trim() ||
+                    (saved.senderId === currentUserId ? (currentUser?.username || currentUser?.name) : null) ||
+                    null,
+                  senderAvatar:
+                    saved.senderAvatar ||
+                    (saved.senderId === currentUserId ? (currentUser?.imageUrl || (currentUser as any)?.avatarUrl) : null) ||
+                    members.find((m) => m.id === saved.senderId)?.avatar ||
+                    null,
+                  content: saved.content,
+                },
+              };
+              const botMsg = await colonyApi.sendMessage(activeChannel.id, botPayload);
+              setMessagesMap((prev) => {
+                const list = prev[activeChannel.id] || [];
+                if (list.some((m) => m.id === botMsg.id)) return prev;
+                return {
+                  ...prev,
+                  [activeChannel.id]: [...list, botMsg],
+                };
+              });
+            } catch (botErr) {
+              console.error('Failed to execute bot response', botErr);
+            }
           }
         }
       }
@@ -826,6 +879,7 @@ export function useMessageActions({
     if (!activeChannel) return;
     const trimmed = newContent.trim();
     if (!trimmed) return;
+    const prevSnapshot = messagesMap[activeChannel.id] || [];
     const editedAt = new Date().toISOString();
     setMessagesMap((prev) => {
       const list = prev[activeChannel.id] || [];
@@ -838,14 +892,19 @@ export function useMessageActions({
     });
     try {
       await colonyApi.editMessage(msgId, trimmed, activeChannel.id);
-    } catch (err) {
-      console.error('Failed to edit message', err);
+    } catch (err: any) {
+      setMessagesMap((prev) => ({
+        ...prev,
+        [activeChannel.id]: prevSnapshot,
+      }));
+      toast.error(err?.message || t('Gagal mengedit pesan.'));
     }
   };
 
   // Delete message (Message CRUD)
   const handleDeleteMessage = async (msgId: string, scope: 'me' | 'everyone' = 'everyone') => {
     if (!activeChannel) return;
+    const prevSnapshot = messagesMap[activeChannel.id] || [];
     setMessagesMap((prev) => {
       const list = prev[activeChannel.id] || [];
       return {
@@ -855,8 +914,12 @@ export function useMessageActions({
     });
     try {
       await colonyApi.deleteMessage(msgId, scope);
-    } catch (err) {
-      console.error('Failed to delete message', err);
+    } catch (err: any) {
+      setMessagesMap((prev) => ({
+        ...prev,
+        [activeChannel.id]: prevSnapshot,
+      }));
+      toast.error(err?.message || t('Gagal menghapus pesan.'));
     }
   };
 
@@ -872,6 +935,7 @@ export function useMessageActions({
     }
     if (!activeChannel) return;
     const currentUserId = currentUser?.id || 'me';
+    const prevSnapshot = messagesMap[activeChannel.id] || [];
 
     setMessagesMap((prev) => {
       const list = prev[activeChannel.id] || [];
@@ -895,8 +959,12 @@ export function useMessageActions({
 
     try {
       await colonyApi.toggleReaction(msgId, emoji, currentUserId);
-    } catch (err) {
-      console.error('Failed to toggle reaction', err);
+    } catch (err: any) {
+      setMessagesMap((prev) => ({
+        ...prev,
+        [activeChannel.id]: prevSnapshot,
+      }));
+      if (err?.message) toast.error(err.message);
     }
   };
 

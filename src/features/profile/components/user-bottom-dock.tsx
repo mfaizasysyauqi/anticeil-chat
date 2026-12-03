@@ -19,7 +19,7 @@ import {
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { DisplayNameText } from './display-name-text';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { cn, formatUsername } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { AudioDeviceMenu } from '@/features/voice';
 import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
@@ -397,9 +397,9 @@ export function UserBottomDock({
               />
               <span className="text-[10px] text-muted-foreground font-mono leading-tight mt-0.5 truncate">
                 {currentUser?.username
-                  ? `@${currentUser.username}`
+                  ? formatUsername(currentUser.username)
                   : currentUser?.email
-                  ? `@${currentUser.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '')}`
+                  ? formatUsername(currentUser.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, ''))
                   : '@atur_username'}
               </span>
             </div>
@@ -411,7 +411,16 @@ export function UserBottomDock({
             <div className="flex items-center rounded-md hover:bg-sidebar-accent/60">
               <button
                 type="button"
-                onClick={() => setIsMuted(!isMuted)}
+                onClick={() => {
+                  const next = !isMuted;
+                  setIsMuted(next);
+                  import('@/features/user-settings/utils/sound-preview')
+                    .then(({ playVoiceCue }) => playVoiceCue(next ? 'mute' : 'unmute'))
+                    .catch(() => {});
+                  window.dispatchEvent(
+                    new CustomEvent('anticeil_mute_changed', { detail: { isMuted: next } }),
+                  );
+                }}
                 className="h-7 w-6 flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
                 title={isMuted ? t('Bunyikan') : t('Bisu')}
               >
@@ -432,7 +441,16 @@ export function UserBottomDock({
             <div className="flex items-center rounded-md hover:bg-sidebar-accent/60">
               <button
                 type="button"
-                onClick={() => setIsDeafened(!isDeafened)}
+                onClick={() => {
+                  const next = !isDeafened;
+                  setIsDeafened(next);
+                  import('@/features/user-settings/utils/sound-preview')
+                    .then(({ playVoiceCue, setGlobalDeafenedState }) => {
+                      setGlobalDeafenedState(next);
+                      playVoiceCue(next ? 'deafen' : 'undeafen');
+                    })
+                    .catch(() => {});
+                }}
                 className="h-7 w-6 flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
                 title={isDeafened ? t('Batal Tulikan') : t('Tulikan')}
               >

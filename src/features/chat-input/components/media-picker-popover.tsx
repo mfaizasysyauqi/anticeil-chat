@@ -64,8 +64,10 @@ export function MediaPickerPopover({
   useEffect(() => {
     if (!open || activeMediaTab !== 'gifs') return;
 
-    const query = (selectedGifCategory || mediaSearchQuery || '').trim();
-    if (!query) {
+    const query = selectedGifCategory === 'trending' || selectedGifCategory === 'favorites'
+      ? ''
+      : (selectedGifCategory || mediaSearchQuery || '').trim();
+    if (!selectedGifCategory && !mediaSearchQuery.trim()) {
       setApiGifs([]);
       return;
     }
@@ -589,7 +591,7 @@ export function MediaPickerPopover({
           )}
           {activeMediaTab === 'gifs' && (
             <div className="flex items-center justify-between w-full text-[11px]">
-              <span>Ditenagai oleh <strong className="text-foreground">Tenor</strong></span>
+              <span>Katalog <strong className="text-foreground">GIF Anticeil</strong></span>
               {selectedGifCategory && (
                 <button
                   type="button"

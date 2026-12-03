@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { loadVoiceSettings } from './use-voice-settings';
+import { acquireMicrophoneStream } from '../utils/voice-media-pipeline';
 import type { CallParticipant } from '../types';
 
 export type AudioCaptureSource = 'mic' | 'tab' | 'peers';
@@ -220,20 +221,7 @@ export function useAudioCaptureRecorder({
           onErrorRef.current?.('Browser ini tidak mendukung akses mikrofon.');
           return false;
         }
-        const voiceSettings = loadVoiceSettings();
-        const audioConstraints: MediaTrackConstraints = {
-          echoCancellation: voiceSettings.echoCancellation,
-          noiseSuppression: voiceSettings.noiseSuppression !== 'none',
-          autoGainControl: true,
-        };
-        if (
-          voiceSettings.inputDeviceId &&
-          voiceSettings.inputDeviceId !== 'default' &&
-          !voiceSettings.inputDeviceId.startsWith('hw-')
-        ) {
-          audioConstraints.deviceId = { exact: voiceSettings.inputDeviceId };
-        }
-        captureStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
+        captureStream = await acquireMicrophoneStream(loadVoiceSettings());
         captureStream.getTracks().forEach((tr) => ownedTracks.push(tr));
       }
 

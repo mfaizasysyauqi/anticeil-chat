@@ -6,12 +6,13 @@ import { EmptyState } from '@/components/ui/empty';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useTranslation } from '@/core/i18n';
+import { formatUsername } from '@/lib/utils';
 import { friendsApi, deduplicateUsers } from '../api/friends-api';
 import type { FriendMember, FriendRequest } from '../types';
 import type { ColonyMember } from '@/chat/chat-types';
 
 export interface AddFriendTabProps {
-  onAddFriend: (username: string, userId?: string) => Promise<void> | void;
+  onAddFriend: (username: string, userId?: string, note?: string) => Promise<void> | void;
   isAddingFriend?: boolean;
   currentUser?: any;
   allFriends?: FriendMember[];
@@ -29,6 +30,7 @@ export function AddFriendTab({
 }: AddFriendTabProps) {
   const { t } = useTranslation();
   const [inputVal, setInputVal] = useState('');
+  const [introNote, setIntroNote] = useState('');
   const [searchedQuery, setSearchedQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
@@ -80,7 +82,7 @@ export function AddFriendTab({
   const handleSendRequest = async (user: FriendMember) => {
     setSendingId(user.id);
     try {
-      await onAddFriend(user.username || user.name, user.id);
+      await onAddFriend(user.username || user.name, user.id, introNote.trim() || undefined);
       setSentMap((prev) => ({ ...prev, [user.id]: true }));
     } finally {
       setSendingId(null);
@@ -138,6 +140,14 @@ export function AddFriendTab({
             {isSearching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t('Cari')}
           </Button>
         </div>
+        <div className="mt-2">
+          <Input
+            value={introNote}
+            onChange={(e) => setIntroNote(e.target.value.slice(0, 200))}
+            placeholder={t('Pesan perkenalan opsional (ditampilkan jika penerima mengizinkan pesan personalisasi)...')}
+            className="h-8 text-xs bg-card/60 border-border/70 placeholder:text-muted-foreground/60"
+          />
+        </div>
       </form>
 
       {/* Results Section */}
@@ -189,7 +199,7 @@ export function AddFriendTab({
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-foreground truncate">{user.name}</p>
                         <p className="text-[11px] text-muted-foreground truncate">
-                          @{user.username || user.email?.split('@')[0] || user.id.slice(0, 8)}
+                          {formatUsername(user.username || user.email?.split('@')[0] || user.id.slice(0, 8))}
                         </p>
                       </div>
                     </div>

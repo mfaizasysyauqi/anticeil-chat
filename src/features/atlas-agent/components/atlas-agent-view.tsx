@@ -75,6 +75,7 @@ import {
 } from './atlas-prompt-addons';
 import {
   getAiCreditsStatus,
+  syncAiCreditsFromServer,
   consumeAiCredit,
   openUpgradeSubscription,
   type AiCreditsStatus,
@@ -318,7 +319,11 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   const [githubAccount, setGithubAccount] = useState<{ login?: string | null; avatarUrl?: string | null } | null>(null);
   const [connectingAppId, setConnectingAppId] = useState<string | null>(null);
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
-  const [manageModalSection, setManageModalSection] = useState<'connectors' | 'skills' | null>(null);
+  const [localManageModalSection, setLocalManageModalSection] = useState<'connectors' | 'skills' | null>(null);
+  const manageModalSection = contextValue ? contextValue.manageModalSection : localManageModalSection;
+  const setManageModalSection = contextValue?.setManageModalSection ?? setLocalManageModalSection;
+
+  const workspaceHydratedRef = React.useRef(false);
 
   useEffect(() => {
     const userId = getActiveUserId(currentUser?.id);
@@ -332,7 +337,41 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         } catch {}
       })
       .catch(() => {});
-  }, [currentUser?.id]);
+
+    syncAiCreditsFromServer().then(setCreditsStatus).catch(() => {});
+
+    api
+      .get<{ projects?: AtlasProject[]; enabledSkills?: string[] }>('/v1/users/me/atlas-workspace')
+      .then((ws) => {
+        if (!ws) return;
+        if (!contextValue && Array.isArray(ws.projects) && ws.projects.length > 0) {
+          setLocalProjects(ws.projects);
+          try {
+            localStorage.setItem('anticeil_atlas_projects', JSON.stringify(ws.projects));
+          } catch {}
+        }
+        if (Array.isArray(ws.enabledSkills) && ws.enabledSkills.length > 0) {
+          setEnabledSkills(ws.enabledSkills);
+          try {
+            localStorage.setItem('anticeil_atlas_enabled_skills', JSON.stringify(ws.enabledSkills));
+          } catch {}
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        workspaceHydratedRef.current = true;
+      });
+  }, [currentUser?.id, contextValue]);
+
+  useEffect(() => {
+    if (!workspaceHydratedRef.current) return;
+    api
+      .put('/v1/users/me/atlas-workspace', {
+        projects,
+        enabledSkills,
+      })
+      .catch(() => {});
+  }, [projects, enabledSkills]);
 
   const recentFiles = useMemo(() => {
     const seen = new Set<string>();
@@ -438,6 +477,10 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
           email: currentUser.email,
         }
       : undefined,
+    activeProject: projects.find((p) => p.id === activeProjectId) || null,
+    activeSkills,
+    enabledSkills,
+    connectedApps,
   };
 
   const handleSendMessage = async (promptToSend?: string) => {
@@ -1338,6 +1381,58 @@ function ToolExecutionCard({
               className="text-xs h-7 bg-primary text-primary-foreground font-semibold gap-1 cursor-pointer"
             >
               <Send className="w-3 h-3" /> Kirim DM Sekarang
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={onCancel}
+              className="text-xs h-7 text-muted-foreground hover:text-foreground"
+            >
+              Batalkan
+            </Button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (toolCall.function.name === 'github_mcp_action') {
+    const args = (toolCall.parsedArgs || {}) as Record<string, any>;
+    return (
+      <div className="p-3 rounded-xl bg-card border border-border flex flex-col gap-2 shadow-sm text-left">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="text-base">🐙</span>
+            <div>
+              <span className="text-xs font-bold text-foreground">
+                Aksi GitHub MCP ({args.action || 'query'})
+              </span>
+              {(args.owner || args.repo) && (
+                <span className="block text-[10px] text-muted-foreground">
+                  {[args.owner, args.repo].filter(Boolean).join('/')}
+                </span>
+              )}
+            </div>
+          </div>
+          {isExecuted && (
+            <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+              <CheckCircle2 className="w-3.5 h-3.5" /> Dijalankan
+            </span>
+          )}
+        </div>
+        {toolCall.result?.message && (
+          <pre className="p-2 rounded bg-background border border-border/40 text-[11px] font-mono text-foreground/90 whitespace-pre-wrap max-h-40 overflow-y-auto">
+            {toolCall.result.message}
+          </pre>
+        )}
+        {!isExecuted && !isCancelled && (
+          <div className="flex items-center gap-2 pt-1 border-t border-border/40">
+            <Button
+              size="sm"
+              onClick={onExecute}
+              className="text-xs h-7 bg-primary text-primary-foreground font-semibold gap-1 cursor-pointer"
+            >
+              Jalankan Aksi GitHub
             </Button>
             <Button
               size="sm"

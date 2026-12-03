@@ -124,16 +124,25 @@ export function ChannelInvitesTab({
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
+  const getExpiryIso = (code: string) => {
+    if (code === 'never') return null;
+    const msMap: Record<string, number> = {
+      '30m': 30 * 60000,
+      '1h': 3600000,
+      '6h': 6 * 3600000,
+      '1d': 86400000,
+      '7d': 7 * 86400000,
+    };
+    return new Date(Date.now() + (msMap[code] || 7 * 86400000)).toISOString();
+  };
+
   const handleCopyActiveInviteUrl = async () => {
     let codeToCopy = primaryCode;
     if (!codeToCopy) {
       try {
         const created = await colonyApi.createInvite(colonyId, {
           maxUses: customMaxUses,
-          expiresAt:
-            customExpiry === 'never'
-              ? null
-              : new Date(Date.now() + 7 * 86400000).toISOString(),
+          expiresAt: getExpiryIso(customExpiry),
           channelId: channel.id,
         });
         setInvites((prev) => [created, ...prev]);
@@ -197,18 +206,7 @@ export function ChannelInvitesTab({
 
   // Generate new invite link with custom expiration
   const handleGenerateNewInvite = async () => {
-    const expiresAt =
-      customExpiry === 'never'
-        ? null
-        : customExpiry === '30m'
-        ? new Date(Date.now() + 30 * 60000).toISOString()
-        : customExpiry === '1h'
-        ? new Date(Date.now() + 3600000).toISOString()
-        : customExpiry === '6h'
-        ? new Date(Date.now() + 6 * 3600000).toISOString()
-        : customExpiry === '1d'
-        ? new Date(Date.now() + 86400000).toISOString()
-        : new Date(Date.now() + 7 * 86400000).toISOString();
+    const expiresAt = getExpiryIso(customExpiry);
 
     try {
       const created = await colonyApi.createInvite(colonyId, {

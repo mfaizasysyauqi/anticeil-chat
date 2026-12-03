@@ -6,9 +6,11 @@ import { Switch } from '@/components/ui/switch';
 import { FormDropdown } from '@/components/ui/form-dropdown';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
+import { emitBadgesUpdated } from '@/features/badges';
 import {
   gamesAppsApi,
   type RegisteredGame,
+  type LiveActivityPresence,
 } from '@/features/user-settings/api/games-apps-api';
 
 export type { RegisteredGame };
@@ -23,6 +25,7 @@ export function RegisteredGamesSubtab({
   const { t } = useTranslation();
 
   const [registeredGames, setRegisteredGames] = useState<RegisteredGame[]>([]);
+  const [activeActivity, setActiveActivity] = useState<LiveActivityPresence | null>(null);
   const [isAddingGameDropdownOpen, setIsAddingGameDropdownOpen] =
     useState(false);
   const [selectedGameToAdd, setSelectedGameToAdd] = useState('');
@@ -30,6 +33,7 @@ export function RegisteredGamesSubtab({
 
   useEffect(() => {
     gamesAppsApi.getRegisteredGames().then(setRegisteredGames);
+    gamesAppsApi.getActiveActivity().then(setActiveActivity);
   }, []);
 
   const detectableGamesPreset = useMemo(
@@ -47,7 +51,7 @@ export function RegisteredGamesSubtab({
   );
 
   return (
-    <div className="space-y-8 divide-y divide-border/50 pb-8">
+    <div className="space-y-8 divide-y divide-border/50">
       {/* SUB-SECTION 1: CURRENT APP */}
       <div id="registered-current-game" className="scroll-mt-6 space-y-4">
         <div>
@@ -56,11 +60,28 @@ export function RegisteredGamesSubtab({
           </h2>
         </div>
 
-        {/* Box: No app detected */}
+        {/* Box: Current active app or none */}
         <div className="rounded-xl border border-border/80 bg-card p-6 text-center space-y-3">
-          <div className="text-sm font-semibold text-muted-foreground/80">
-            {t('No app detected')}
-          </div>
+          {activeActivity?.title ? (
+            <div className="flex items-center justify-center gap-3">
+              <div className="size-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-lg">
+                {activeActivity.icon || '🎮'}
+              </div>
+              <div className="text-left">
+                <div className="text-sm font-bold text-foreground flex items-center gap-2">
+                  <span>{activeActivity.title}</span>
+                  <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  {activeActivity.subtitle || t('Sedang berjalan')}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="text-sm font-semibold text-muted-foreground/80">
+              {t('No app detected')}
+            </div>
+          )}
           <div className="text-xs text-muted-foreground">
             {t('Not seeing your app?')}{' '}
             <button
@@ -127,6 +148,7 @@ export function RegisteredGamesSubtab({
                       preset ? preset.verified : false,
                     );
                     setRegisteredGames((prev) => [newGame, ...prev]);
+                    emitBadgesUpdated();
                     setSelectedGameToAdd('');
                     setCustomGameInput('');
                     setIsAddingGameDropdownOpen(false);

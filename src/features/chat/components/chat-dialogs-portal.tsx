@@ -31,6 +31,8 @@ import { CallStage, UserSettingsModal } from '@/features/voice';
 import { clearChannelWatchCache } from '@/features/voice/components/activities/hooks/use-youtube-player';
 import { AuthRequiredDialog, QrAuthApprovalDialog } from '@/features/auth';
 import { EditProfileDialog } from '@/features/profile';
+import { UserBadgesModalController } from '@/features/badges';
+import { AppOverlayController } from '@/features/overlay';
 import { CommunityWelcomeDialog } from '@/features/onboarding/components/community-welcome-dialog';
 
 export interface ChatDialogsPortalProps {
@@ -71,10 +73,18 @@ export interface ChatDialogsPortalProps {
   isUserSettingsOpen: boolean;
   setIsUserSettingsOpen: (open: boolean) => void;
   userSettingsInitialSection?: string;
+  handleOpenUserSettings?: (section?: string) => void;
   isEditProfileOpen: boolean;
   setIsEditProfileOpen: (open: boolean) => void;
   handleOpenEditProfile?: () => void;
   currentUserName: string;
+  isMuted?: boolean;
+  setIsMuted?: (muted: boolean) => void;
+  isDeafened?: boolean;
+  setIsDeafened?: (deafened: boolean) => void;
+  filteredMessages?: any[];
+  handleSendMessage?: (e?: React.FormEvent, customContent?: string) => Promise<void> | void;
+  handleDisconnectCall?: () => void;
   updateNameMutation: any;
   updateUsernameMutation: any;
   theme: any;
@@ -153,10 +163,18 @@ export function ChatDialogsPortal({
   isUserSettingsOpen,
   setIsUserSettingsOpen,
   userSettingsInitialSection,
+  handleOpenUserSettings,
   isEditProfileOpen,
   setIsEditProfileOpen,
   handleOpenEditProfile,
   currentUserName,
+  isMuted = false,
+  setIsMuted,
+  isDeafened = false,
+  setIsDeafened,
+  filteredMessages = [],
+  handleSendMessage,
+  handleDisconnectCall,
   updateNameMutation,
   updateUsernameMutation,
   theme,
@@ -362,6 +380,7 @@ export function ChatDialogsPortal({
         setNewChannelIsPrivate={channelModals.setNewChannelIsPrivate}
         onCreateChannelSubmit={channelModals.handleCreateChannelSubmit}
         categories={channelModals.categories}
+        roles={(activeColony as any)?.roles || []}
         targetCategoryId={channelModals.targetCategoryId}
         setTargetCategoryId={channelModals.setTargetCategoryId}
         t={t}
@@ -445,7 +464,7 @@ export function ChatDialogsPortal({
         onClose={() => colonyModals.setPendingInvitePreviewCode(null)}
         currentUser={currentUser}
         isJoining={colonyModals.isJoiningColony}
-        onAcceptInvite={(code) => colonyModals.handleJoinColony(code)}
+        onAcceptInvite={(code, proof) => colonyModals.handleJoinColony(code, proof)}
         t={t}
       />
 
@@ -457,21 +476,11 @@ export function ChatDialogsPortal({
         currentUser={currentUser}
         currentUserName={currentUserName}
         onSaveDisplayName={async (name) => {
-          try {
-            await updateNameMutation.mutateAsync({ firstName: name, lastName: '' });
-            toast.success(t('Nama tampilan berhasil disimpan! 🎉'));
-          } catch {
-            toast.error(t('Gagal menyimpan nama tampilan.'));
-          }
+          await updateNameMutation.mutateAsync({ firstName: name, lastName: '' });
         }}
         isSavingDisplayName={updateNameMutation.isPending}
         onSaveUsername={async (username) => {
-          try {
-            await updateUsernameMutation.mutateAsync({ username });
-            toast.success(t('Username berhasil diperbarui! 🎉'));
-          } catch (err: any) {
-            toast.error(err?.response?.data?.message || t('Gagal menyimpan username.'));
-          }
+          await updateUsernameMutation.mutateAsync({ username });
         }}
         isSavingUsername={updateUsernameMutation.isPending}
         theme={theme}
@@ -491,9 +500,18 @@ export function ChatDialogsPortal({
         currentUser={currentUser}
         currentUserName={currentUserName}
         colonies={colonies}
-        onOpenUserSettings={() => {
+        onOpenUserSettings={(section?: string) => {
           setIsEditProfileOpen(false);
-          setIsUserSettingsOpen(true);
+          if (handleOpenUserSettings) {
+            handleOpenUserSettings(section);
+          } else {
+            setIsUserSettingsOpen(true);
+            if (section && typeof window !== 'undefined') {
+              window.dispatchEvent(
+                new CustomEvent('anticeil_open_user_settings', { detail: { section } }),
+              );
+            }
+          }
         }}
       />
 
@@ -606,6 +624,50 @@ export function ChatDialogsPortal({
 
       {/* Global QR Code Auth Approval Dialog (for mobile/scanned device) */}
       <QrAuthApprovalDialog />
+
+      {/* Global Discord-style Badges Explorer & Customizer Modal */}
+      <UserBadgesModalController currentUser={currentUser} />
+
+      {/* Fullstack Live App Overlay HUD Controller */}
+      <AppOverlayController
+        currentUser={currentUser}
+        currentUserName={currentUserName}
+        activeColony={activeColony}
+        activeChannel={activeChannel}
+        channels={channels}
+        messages={filteredMessages}
+        activeCallChannelId={activeCallChannelId}
+        selectedActivityAppId={selectedActivityAppId}
+        isMuted={isMuted}
+        setIsMuted={setIsMuted}
+        isDeafened={isDeafened}
+        setIsDeafened={setIsDeafened}
+        socket={socket}
+        onSendQuickMessage={
+          handleSendMessage ? (content) => handleSendMessage(undefined, content) : undefined
+        }
+        onReturnToCall={() => {
+          const targetChannelId = activeCallChannelId || activeChannel?.id;
+          if (targetChannelId) setActiveChannelId(targetChannelId);
+          setIsCallPiP(false);
+          setIsActivityOpen(true);
+        }}
+        onEndCall={
+          handleDisconnectCall ||
+          (() => {
+            setActiveCallChannelId(null);
+            setIsActivityOpen(false);
+            setIsCallPiP(false);
+            setSelectedActivityAppId?.(null);
+          })
+        }
+        onSelectChannel={(chId) => {
+          setActiveChannelId(chId);
+        }}
+        onOpenRegisteredGames={() => {
+          handleOpenUserSettings?.('registered_games');
+        }}
+      />
 
       {/* Community Server Onboarding & Welcome Screen */}
       {activeColony && (

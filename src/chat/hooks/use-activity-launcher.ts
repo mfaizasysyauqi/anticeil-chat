@@ -302,13 +302,30 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
           };
 
           try {
-            const saved = await colonyApi.sendMessage(textChannelToSendId, payload);
+            const saved = await colonyApi.sendMessage(textChannelToSendId, {
+              ...payload,
+              isGameInvite: true,
+            } as any);
+            if ((saved as any)?.queuedAsMessageRequest) {
+              toast.info(
+                (saved as any).message ||
+                  'Undangan aktivitas dikirim ke Permintaan Pesan penerima.',
+              );
+              return;
+            }
             setMessagesMap((prev) => {
               const list = prev[textChannelToSendId!] || [];
               if (list.some((m) => m.id === saved.id)) return prev;
               return { ...prev, [textChannelToSendId!]: [...list, saved] };
             });
-          } catch (err) {
+          } catch (err: any) {
+            const isNetworkError =
+              err instanceof TypeError ||
+              /failed to fetch|networkerror|load failed/i.test(String(err?.message || ''));
+            if (!isNetworkError) {
+              toast.error(err?.message || 'Undangan game/aktivitas ditolak oleh pengaturan izin penerima.');
+              return;
+            }
             console.error('Failed to send activity invite message', err);
             const optimisticMsg: ColonyMessage = {
               id: `msg-act-${Date.now()}`,

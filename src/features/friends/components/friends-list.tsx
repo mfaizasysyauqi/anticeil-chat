@@ -3,6 +3,7 @@ import { Users, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty';
 import { useTranslation } from '@/core/i18n';
+import { formatUsername } from '@/lib/utils';
 import { PageSectionHeader } from '@/components/ui/page-section-header';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import {
@@ -83,7 +84,7 @@ export function FriendsList({
       .map((f) => ({
         id: f.id,
         label: <DisplayNameText name={f.name} userId={f.id} displayNameStyle={f.displayNameStyle} />,
-        tooltip: f.username ? `${f.name} (@${f.username})` : f.name,
+        tooltip: f.username ? `${f.name} (${formatUsername(f.username)})` : f.name,
         data: f,
         renderIcon: () => (
           <CommunityAvatar

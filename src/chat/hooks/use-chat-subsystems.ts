@@ -32,7 +32,7 @@ export function useChatSubsystems({
   const { assignments, setAssignments, handleToggleComplete, handleUpdateAssignment, handleDeleteAssignment } = useAssignments();
 
   // 3. Call Logs
-  const { calls: callLogs, handleCreateCallLog } = useCallLogs();
+  const { calls: callLogs, handleCreateCallLog, handleDeleteCallLog } = useCallLogs();
 
   // 4. Message Requests
   const {
@@ -73,7 +73,10 @@ export function useChatSubsystems({
 
   useEffect(() => {
     const handleOpenSettingsEvent = (e: any) => {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+      const token =
+        typeof window !== 'undefined'
+          ? localStorage.getItem('token') || localStorage.getItem('ap_token')
+          : null;
       if (!token) {
         window.dispatchEvent(new CustomEvent('anticeil_open_auth_dialog'));
         return;
@@ -84,10 +87,15 @@ export function useChatSubsystems({
     const handleCloseSettingsEvent = () => {
       setIsUserSettingsOpen(false);
     };
+    const handleOpenVoiceSettingsEvent = () => {
+      handleOpenSettingsEvent({ detail: { section: 'voice' } });
+    };
     window.addEventListener('anticeil_open_user_settings', handleOpenSettingsEvent);
+    window.addEventListener('anticeil_open_voice_settings', handleOpenVoiceSettingsEvent);
     window.addEventListener('anticeil_close_user_settings', handleCloseSettingsEvent);
     return () => {
       window.removeEventListener('anticeil_open_user_settings', handleOpenSettingsEvent);
+      window.removeEventListener('anticeil_open_voice_settings', handleOpenVoiceSettingsEvent);
       window.removeEventListener('anticeil_close_user_settings', handleCloseSettingsEvent);
     };
   }, []);
@@ -114,6 +122,7 @@ export function useChatSubsystems({
     handleDeleteAssignment,
     callLogs,
     handleCreateCallLog,
+    handleDeleteCallLog,
     messageRequests,
     handleAcceptMessageRequestRaw,
     handleIgnoreMessageRequest,

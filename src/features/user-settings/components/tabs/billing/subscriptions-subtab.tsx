@@ -154,7 +154,7 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
   const usedCredits = credits.filter((c) => c.status !== 'available');
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="space-y-8">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-xl font-bold text-foreground">{t('Subscriptions')}</h2>
         <Button

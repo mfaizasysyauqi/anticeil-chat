@@ -1,7 +1,13 @@
 import bcrypt from 'bcryptjs';
 import type { FastifyPluginAsync } from 'fastify';
-import { dbQuery, decodePrincipalFromHeader, getReqUserId } from '../../infrastructure/db';
+import { dbQuery, decodePrincipalFromHeader, getReqUserId, sharedMemoryKv } from '../../infrastructure/db';
 import { ensureCoreAuthTables, generateApId } from '../auth/auth.service';
+import {
+  checkUsernameAvailability,
+  getIdentityChangeStatus,
+  updateMyDisplayName,
+  updateMyUsername,
+} from './identity-change.service';
 
 function fallbackUsername(email?: string | null, id?: string): string {
   const prefix = String(email || '')
@@ -89,8 +95,20 @@ export const usersRoutes: FastifyPluginAsync = async (app) => {
 
       try {
         await ensureCoreAuthTables();
-        const user = await fetchUserById(userId);
+        let user: any = null;
+        try {
+          user = await fetchUserById(userId);
+        } catch {}
+        const identityStatus = await getIdentityChangeStatus(userId);
         if (!user) {
+          if (principal?.id) {
+            return {
+              id: userId,
+              email: principal.email || null,
+              name: identityStatus.displayName,
+              ...identityStatus,
+            };
+          }
           return reply.status(404).send({ message: 'User not found' });
         }
 
@@ -107,6 +125,7 @@ export const usersRoutes: FastifyPluginAsync = async (app) => {
 
         return {
           ...user,
+          ...identityStatus,
           projectId: principal?.projectId || projId || undefined,
         };
       } catch (err: any) {
@@ -123,15 +142,97 @@ export const usersRoutes: FastifyPluginAsync = async (app) => {
       try {
         await ensureCoreAuthTables();
         const rows = await fetchUsersList(platformId, limit);
-        return {
-          data: rows,
-          next: null,
-          previous: null,
-        };
-      } catch {
-        return { data: [], next: null, previous: null };
+        if (rows.length > 0) {
+          return {
+            data: rows,
+            next: null,
+            previous: null,
+          };
+        }
+      } catch {}
+
+      const kvUsers: any[] = [];
+      for (const [key, val] of sharedMemoryKv.entries()) {
+        if (!key.startsWith('user_profile_kv_')) continue;
+        const uid = key.replace('user_profile_kv_', '');
+        const prof = (val && typeof val === 'object' ? val : {}) as any;
+        const idMeta = (sharedMemoryKv.get(`identity_meta_kv_${uid}`) || {}) as any;
+        const displayName = idMeta.displayName || prof.displayName || prof.name || uid;
+        const [firstName, ...rest] = String(displayName).split(' ');
+        kvUsers.push({
+          id: uid,
+          status: prof.accountStatus || 'ACTIVE',
+          firstName: firstName || uid,
+          lastName: rest.join(' '),
+          username: idMeta.username || prof.username || uid,
+          imageUrl: prof.avatarUrl || null,
+          email: prof.email || '',
+        });
+        if (kvUsers.length >= limit) break;
       }
+      return { data: kvUsers, next: null, previous: null };
     });
+
+    app.get(`${prefix}/username-availability`, async (req, reply) => {
+      const userId = getReqUserId(req);
+      const caller = userId && userId !== 'default-user' ? userId : undefined;
+      const usernameParam = String((req.query as any)?.username || '');
+      return checkUsernameAvailability(usernameParam, caller);
+    });
+
+    const updateUsernameHandler = async (req: any, reply: any) => {
+      const userId = getReqUserId(req);
+      if (!userId || userId === 'default-user') {
+        return reply.status(401).send({ message: 'Unauthorized' });
+      }
+      const body = (req.body || {}) as { username?: string };
+      const res = await updateMyUsername(userId, body.username || '');
+      if (!res.ok) {
+        return reply.status(res.status).send({
+          error: res.error,
+          message: res.message,
+          cooldownEndsAt: res.cooldownEndsAt || null,
+        });
+      }
+      return {
+        success: true,
+        unchanged: Boolean(res.unchanged),
+        reverted: Boolean(res.reverted),
+        ...res.status,
+      };
+    };
+
+    app.patch(`${prefix}/me/username`, updateUsernameHandler);
+    app.post(`${prefix}/me/username`, updateUsernameHandler);
+
+    const updateDisplayNameHandler = async (req: any, reply: any) => {
+      const userId = getReqUserId(req);
+      if (!userId || userId === 'default-user') {
+        return reply.status(401).send({ message: 'Unauthorized' });
+      }
+      const body = (req.body || {}) as { displayName?: string; name?: string; firstName?: string; lastName?: string };
+      const combined =
+        body.displayName ??
+        body.name ??
+        [body.firstName, body.lastName].filter(Boolean).join(' ').trim();
+      const res = await updateMyDisplayName(userId, combined || '');
+      if (!res.ok) {
+        return reply.status(res.status).send({
+          error: res.error,
+          message: res.message,
+          cooldownEndsAt: res.cooldownEndsAt || null,
+        });
+      }
+      return {
+        success: true,
+        unchanged: Boolean(res.unchanged),
+        reverted: Boolean(res.reverted),
+        ...res.status,
+      };
+    };
+
+    app.patch(`${prefix}/me/display-name`, updateDisplayNameHandler);
+    app.post(`${prefix}/me/display-name`, updateDisplayNameHandler);
 
     app.post(`${prefix}/me/password`, async (req, reply) => {
       const userId = getReqUserId(req);
@@ -156,7 +257,10 @@ export const usersRoutes: FastifyPluginAsync = async (app) => {
       }
 
       const prevPassword = oldPassword || currentPassword;
-      if (prevPassword && row.password?.startsWith('$2')) {
+      if (row.password?.startsWith('$2')) {
+        if (!prevPassword) {
+          return reply.status(400).send({ message: 'Konfirmasi password lama wajib diisi' });
+        }
         const matches = await bcrypt.compare(prevPassword, row.password);
         if (!matches) {
           return reply.status(400).send({ message: 'Password lama tidak sesuai' });
@@ -194,7 +298,10 @@ export const usersRoutes: FastifyPluginAsync = async (app) => {
         return reply.status(404).send({ message: 'User tidak ditemukan' });
       }
 
-      if (password && row.password?.startsWith('$2')) {
+      if (row.password?.startsWith('$2')) {
+        if (!password) {
+          return reply.status(400).send({ message: 'Konfirmasi password wajib diisi untuk mengubah email' });
+        }
         const matches = await bcrypt.compare(password, row.password);
         if (!matches) {
           return reply.status(400).send({ message: 'Konfirmasi password salah' });
@@ -237,11 +344,31 @@ export const usersRoutes: FastifyPluginAsync = async (app) => {
       if (!userId || userId === 'default-user') {
         return reply.status(401).send({ message: 'Unauthorized' });
       }
-      await dbQuery('UPDATE "user" SET status = $1, updated = NOW() WHERE id = $2', ['INACTIVE', userId]);
-      await dbQuery(
-        'UPDATE "user_identity" SET "tokenVersion" = $1 WHERE id = (SELECT "identityId" FROM "user" WHERE id = $2)',
-        [generateApId(), userId]
-      );
+      const { password } = ((req as any).body || {}) as { password?: string };
+      try {
+        const rows = await dbQuery<any>(
+          `SELECT ui.id AS "identityId", ui.password
+           FROM "user" u
+           JOIN "user_identity" ui ON u."identityId" = ui.id
+           WHERE u.id = $1 LIMIT 1`,
+          [userId]
+        );
+        const row = rows?.[0];
+        if (row?.password?.startsWith('$2')) {
+          if (!password) {
+            return reply.status(400).send({ message: 'Konfirmasi password wajib diisi untuk menghapus akun' });
+          }
+          const matches = await bcrypt.compare(password, row.password);
+          if (!matches) {
+            return reply.status(400).send({ message: 'Konfirmasi password salah' });
+          }
+        }
+        await dbQuery('UPDATE "user" SET status = $1, updated = NOW() WHERE id = $2', ['INACTIVE', userId]);
+        await dbQuery(
+          'UPDATE "user_identity" SET "tokenVersion" = $1 WHERE id = (SELECT "identityId" FROM "user" WHERE id = $2)',
+          [generateApId(), userId]
+        );
+      } catch {}
       return { success: true };
     });
   }

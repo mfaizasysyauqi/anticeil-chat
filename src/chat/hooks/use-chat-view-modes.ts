@@ -18,16 +18,7 @@ export function useChatViewModes({
   setActiveChannelId,
   t,
 }: UseChatViewModesOptions) {
-  const [unreadCounts, setUnreadCounts] = useState<Record<string, number | string>>(() => ({
-    anticeil: 3,
-    hub_general: 47,
-    hub_gaming: 167,
-    hub_dev: 353,
-    hub_anime: 651,
-    hub_crypto: 87,
-    hub_music: 743,
-    hub_study: 512,
-  }));
+  const [unreadCounts, setUnreadCounts] = useState<Record<string, number | string>>(() => ({}));
 
   const [homeView, setHomeView] = useState<
     'ai' | 'friends' | 'colonies' | 'servers' | 'message-requests' | 'notifications' | 'calendar' | 'assignments' | 'calls' | 'apps' | 'shop' | 'quests'

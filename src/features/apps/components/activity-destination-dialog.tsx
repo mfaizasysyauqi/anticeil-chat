@@ -24,7 +24,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useTranslation } from '@/core/i18n';
-import { cn } from '@/lib/utils';
+import { cn, formatUsername } from '@/lib/utils';
 import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
 import { resolveValidAppIcon } from './activity-card';
 import type { ColonyChannel, Colony, ColonyMember } from '@/chat/chat-types';
@@ -451,7 +451,7 @@ export function ActivityDestinationDialog({
                               {member.name}
                             </span>
                             <span className="text-[10px] text-muted-foreground block truncate">
-                              {member.username ? `@${member.username}` : member.email || 'Teman Anticeil'}
+                              {member.username ? formatUsername(member.username) : member.email || 'Teman Anticeil'}
                             </span>
                           </div>
                         </div>

@@ -95,6 +95,17 @@ export function useVoiceCallState({ socket }: UseVoiceCallStateOptions = {}) {
     return () => window.removeEventListener('anticeil_activity_close', handleClose);
   }, []);
 
+  useEffect(() => {
+    const handleSwitchVoiceChannel = (e: Event) => {
+      const detail = (e as CustomEvent<{ targetChannelId?: string | null }>).detail;
+      if (detail?.targetChannelId) {
+        setActiveCallChannelId(detail.targetChannelId);
+      }
+    };
+    window.addEventListener('anticeil_switch_voice_channel', handleSwitchVoiceChannel);
+    return () => window.removeEventListener('anticeil_switch_voice_channel', handleSwitchVoiceChannel);
+  }, []);
+
   return {
     activeCallChannelId,
     setActiveCallChannelId,

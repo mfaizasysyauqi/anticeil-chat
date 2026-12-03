@@ -166,6 +166,8 @@ export function ChessGame({
         }
       } else if (data.action === 'CHESS_MODE_CHANGE' && data.payload?.mode) {
         setGameMode(data.payload.mode);
+      } else if (data.action === 'CHESS_TOGGLE_FREEPLAY' && data.payload?.isFreePlay !== undefined) {
+        setIsFreePlay(Boolean(data.payload.isFreePlay));
       } else if (data.action === 'CHESS_QUERY_STATE') {
         if (game.history().length > 0) {
           socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {

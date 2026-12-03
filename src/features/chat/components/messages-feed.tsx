@@ -1,5 +1,6 @@
 import React from 'react';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { openUserProfilePopup } from '@/features/profile/data/profile-constants';
 import {
   Hash,
   Plus,
@@ -33,7 +34,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { cn } from '@/lib/utils';
+import { cn, formatUsername } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
@@ -572,22 +573,37 @@ export function MessagesFeed({
             </div>
           ) : isDm ? (
             <div className="mb-6 pt-4 pb-2">
-              <CommunityAvatar
-                name={dmFriend?.name || activeChannel.name}
-                imageUrl={dmFriend?.avatar}
-                size={80}
-                className="w-20 h-20 text-3xl font-bold mb-3 shadow-md"
-              />
-              <DisplayNameText
-                as="h2"
-                name={dmFriend?.name || activeChannel.name}
-                userId={dmFriend?.id}
-                displayNameStyle={(dmFriend as any)?.displayNameStyle}
-                className="text-2xl sm:text-3xl font-black tracking-tight text-foreground"
-              />
+              <button
+                type="button"
+                onClick={() => {
+                  const targetId = dmFriend?.id || activeChannel.dmUserId;
+                  if (!targetId) return;
+                  openUserProfilePopup({
+                    userId: targetId,
+                    member: dmFriend,
+                    anchor: 'center',
+                    source: 'chat',
+                  });
+                }}
+                className="text-left cursor-pointer group/dm-hero focus:outline-hidden"
+              >
+                <CommunityAvatar
+                  name={dmFriend?.name || activeChannel.name}
+                  imageUrl={dmFriend?.avatar}
+                  size={80}
+                  className="w-20 h-20 text-3xl font-bold mb-3 shadow-md"
+                />
+                <DisplayNameText
+                  as="h2"
+                  name={dmFriend?.name || activeChannel.name}
+                  userId={dmFriend?.id}
+                  displayNameStyle={(dmFriend as any)?.displayNameStyle}
+                  className="text-2xl sm:text-3xl font-black tracking-tight text-foreground group-hover/dm-hero:underline"
+                />
+              </button>
               {dmFriend?.username && (
                 <p className="text-base sm:text-lg font-medium text-foreground/80 mt-0.5">
-                  {dmFriend.username}
+                  {formatUsername(dmFriend.username)}
                 </p>
               )}
               <p className="text-xs sm:text-sm text-muted-foreground mt-2 max-w-xl leading-relaxed">
@@ -776,6 +792,8 @@ export function MessagesFeed({
                       msg={msg}
                       currentUser={currentUser}
                       activeChannel={activeChannel}
+                      activeColony={colonies?.find((c) => c.id === activeChannel?.colonyId) || null}
+                      friendsList={friends?.allFriends || []}
                       claimedGifts={claimedGifts}
                       setClaimedGifts={setClaimedGifts}
                       onToggleReaction={onToggleReaction}

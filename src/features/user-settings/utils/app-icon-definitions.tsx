@@ -11,14 +11,14 @@ export interface AppIconDefinition {
 }
 
 export const APP_ICON_LIST: AppIconDefinition[] = [
-  // 1. Classic & Brand Base
+  // 1. Free Tier Default
   { id: 'default', name: 'Default Anticeil', tier: 'free' },
-  { id: 'classic', name: 'Classic Cyan', tier: 'free' },
-  { id: 'blurple', name: 'Blurple Heritage', tier: 'free' },
-  { id: 'monochrome', name: 'Clean Minimalist', tier: 'free' },
-  { id: 'stealth', name: 'Stealth Obsidian', tier: 'free' },
 
   // 2. Pollen Tier
+  { id: 'classic', name: 'Classic Cyan', tier: 'pollen' },
+  { id: 'blurple', name: 'Blurple Heritage', tier: 'pollen' },
+  { id: 'monochrome', name: 'Clean Minimalist', tier: 'pollen' },
+  { id: 'stealth', name: 'Stealth Obsidian', tier: 'pollen' },
   { id: 'crt', name: 'CRT Retro Glitch', tier: 'pollen' },
   { id: 'manga', name: 'Manga Speed Lines', tier: 'pollen' },
   { id: 'camo', name: 'Tactical Camo', tier: 'pollen' },

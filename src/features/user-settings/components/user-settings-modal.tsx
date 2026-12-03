@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import { toast } from 'sonner';
 import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
 import { userSettingsApi } from '../api/user-settings-api';
+import { securityApi } from '../api/security-api';
 import {
   User,
   Mic,
@@ -77,6 +78,14 @@ export function UserSettingsModal({
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isSavingChanges, setIsSavingChanges] = useState(false);
   const [draftResetVersion, setDraftResetVersion] = useState(0);
+  const [familyTabEnabled, setFamilyTabEnabled] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('anticeil_family_tab_enabled') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+  const [pendingFamilyCount, setPendingFamilyCount] = useState(0);
   const closingForPreviewRef = useRef(false);
 
   const applyBaselineLiveEffects = useCallback(
@@ -154,6 +163,13 @@ export function UserSettingsModal({
       closingForPreviewRef.current = false;
       userSettingsApi.beginDraftSession();
       setHasUnsavedChanges(false);
+      securityApi
+        .getFamilyState()
+        .then((res) => {
+          setFamilyTabEnabled(res.familyTabEnabled !== false);
+          setPendingFamilyCount(Array.isArray(res.pendingIncoming) ? res.pendingIncoming.length : 0);
+        })
+        .catch(() => {});
     } else if (!open) {
       if (!closingForPreviewRef.current && userSettingsApi.isDraftDirty()) {
         const snap = userSettingsApi.revertDraftSession();
@@ -169,11 +185,25 @@ export function UserSettingsModal({
     const syncDirty = () => {
       setHasUnsavedChanges(userSettingsApi.isDraftDirty());
     };
+    const syncFamilyNav = () => {
+      try {
+        setFamilyTabEnabled(localStorage.getItem('anticeil_family_tab_enabled') !== 'false');
+      } catch {}
+      securityApi
+        .getFamilyState()
+        .then((res) => {
+          setFamilyTabEnabled(res.familyTabEnabled !== false);
+          setPendingFamilyCount(Array.isArray(res.pendingIncoming) ? res.pendingIncoming.length : 0);
+        })
+        .catch(() => {});
+    };
     window.addEventListener('anticeil_settings_draft_changed', syncDirty);
     window.addEventListener('anticeil_voice_settings_changed', syncDirty);
+    window.addEventListener('anticeil_family_updated', syncFamilyNav);
     return () => {
       window.removeEventListener('anticeil_settings_draft_changed', syncDirty);
       window.removeEventListener('anticeil_voice_settings_changed', syncDirty);
+      window.removeEventListener('anticeil_family_updated', syncFamilyNav);
     };
   }, [open]);
 
@@ -195,6 +225,15 @@ export function UserSettingsModal({
       setActiveSection(initialSection as SettingsSection);
     }
   }, [open, initialSection]);
+
+  useEffect(() => {
+    if (!open || !activeSection || typeof document === 'undefined') return;
+    const raf = requestAnimationFrame(() => {
+      const el = document.getElementById(activeSection);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [open, activeSection]);
 
   // Strict auth guard: Automatically close settings and prompt login if user is not authenticated
   useEffect(() => {
@@ -218,11 +257,19 @@ export function UserSettingsModal({
             id: 'account',
             label: t('Account'),
             icon: <User className="w-4 h-4" />,
+            badge:
+              pendingFamilyCount > 0 ? (
+                <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">
+                  {pendingFamilyCount}
+                </span>
+              ) : undefined,
             subItems: [
               { id: 'account-info', label: t('Account Info') },
               { id: 'account-security', label: t('Password & Security') },
               { id: 'account-status', label: t('Account Status') },
-              { id: 'account-family', label: t('Family Center') },
+              ...(familyTabEnabled || activeSection === 'account-family' || pendingFamilyCount > 0
+                ? [{ id: 'account-family', label: t('Family Center') }]
+                : []),
             ],
           },
           {
@@ -244,7 +291,7 @@ export function UserSettingsModal({
               { id: 'permissions-spam-filters', label: t('Spam Filters') },
               { id: 'permissions-direct-messages', label: t('Direct Messages') },
               { id: 'permissions-friend-requests', label: t('Friend Requests') },
-              { id: 'permissions-connected-games', label: t('Connected Games') },
+              { id: 'permissions-connected-games', label: t('Connected Apps') },
             ],
           },
           {
@@ -415,17 +462,21 @@ export function UserSettingsModal({
         ],
       },
     ],
-    [t],
+    [t, familyTabEnabled, activeSection, pendingFamilyCount],
   );
 
-  // Filter groups by search query
+  // Filter groups by search query (matches parent items AND sub-sections like Camera, Soundboard)
   const filteredGroups = useMemo(() => {
     if (!searchQuery.trim()) return allGroups;
     const query = searchQuery.toLowerCase().trim();
     return allGroups
       .map((group) => ({
         ...group,
-        items: group.items.filter((item) => item.label.toLowerCase().includes(query)),
+        items: group.items.filter(
+          (item) =>
+            item.label.toLowerCase().includes(query) ||
+            item.subItems?.some((sub) => sub.label.toLowerCase().includes(query)),
+        ),
       }))
       .filter((group) => group.items.length > 0);
   }, [allGroups, searchQuery]);
@@ -592,7 +643,12 @@ export function UserSettingsModal({
           />
         )}
 
-        {(activeSection === 'privacy' || activeSection.startsWith('privacy-')) && <PrivacyTab />}
+        {(activeSection === 'privacy' || activeSection.startsWith('privacy-')) && (
+          <PrivacyTab
+            activeSection={activeSection}
+            onNavigateSection={(id) => setActiveSection(id as SettingsSection)}
+          />
+        )}
 
         {(activeSection === 'permissions' || activeSection.startsWith('permissions-')) && (
           <PermissionsTab
@@ -621,7 +677,9 @@ export function UserSettingsModal({
           />
         )}
 
-        {(activeSection === 'voice' || activeSection.startsWith('voice-')) && (
+        {(activeSection === 'voice' ||
+          activeSection === 'camera' ||
+          activeSection.startsWith('voice-')) && (
           <VoiceVideoTab
             onNavigateSection={(id) => setActiveSection(id as SettingsSection)}
           />
@@ -653,13 +711,18 @@ export function UserSettingsModal({
         )}
 
         {(activeSection === 'registered_games' ||
+          activeSection.startsWith('registered-') ||
           activeSection === 'activity_privacy' ||
+          activeSection.startsWith('activity-') ||
           activeSection === 'overlay' ||
-          activeSection === 'connected_apps') && (
+          activeSection.startsWith('overlay-') ||
+          activeSection === 'connected_apps' ||
+          activeSection.startsWith('connected-')) && (
           <GamesAppsTab
             activeSection={activeSection}
             currentUser={currentUser}
             currentUserName={currentUserName}
+            onNavigateSection={(id) => setActiveSection(id as SettingsSection)}
             colonies={colonies}
           />
         )}

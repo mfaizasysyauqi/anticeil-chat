@@ -1,11 +1,12 @@
-import React from 'react';
-import { Check, ChevronDown, Pencil } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { Check, Pencil } from 'lucide-react';
 import { FormDropdown } from '@/components/ui/form-dropdown';
+import { loadStoredColonies } from '@/lib/colony';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 export interface VoiceSoundboardSectionProps {
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
   soundboardVolume: number;
   setSoundboardVolume: (val: number) => void;
   entranceServer: string;
@@ -18,11 +19,11 @@ export interface VoiceSoundboardSectionProps {
 }
 
 const SOUND_OPTIONS = [
-  { id: 'none', label: 'None', sound: '' },
-  { id: 'quack', label: '🦆 Quack', sound: 'quack' },
-  { id: 'airhorn', label: '🎺 Airhorn', sound: 'airhorn' },
-  { id: 'badum', label: '🥁 Ba-Dum-Tss', sound: 'deafen' },
-  { id: 'golfclap', label: '👏 Golf Clap', sound: 'message' },
+  { id: 'none', emoji: '', labelKey: 'None', sound: '' },
+  { id: 'quack', emoji: '🦆', labelKey: 'Quack', sound: 'quack' },
+  { id: 'airhorn', emoji: '🎺', labelKey: 'Airhorn', sound: 'airhorn' },
+  { id: 'badum', emoji: '🥁', labelKey: 'Ba-Dum-Tss', sound: 'badum' },
+  { id: 'golfclap', emoji: '👏', labelKey: 'Golf Clap', sound: 'golfclap' },
 ];
 
 export const VoiceSoundboardSection: React.FC<VoiceSoundboardSectionProps> = ({
@@ -37,20 +38,26 @@ export const VoiceSoundboardSection: React.FC<VoiceSoundboardSectionProps> = ({
   setIsChoosingEntranceSound,
   playPreviewSound,
 }) => {
-  const getEntranceSoundLabel = () => {
-    switch (entranceSound) {
-      case 'none':
-        return 'None';
-      case 'quack':
-        return '🦆 Quack';
-      case 'airhorn':
-        return '🎺 Airhorn';
-      case 'badum':
-        return '🥁 Ba-Dum-Tss';
-      default:
-        return '👏 Golf Clap';
-    }
-  };
+  const activeOption =
+    SOUND_OPTIONS.find((s) => s.id === entranceSound) || SOUND_OPTIONS[0];
+  const activeSoundLabel = activeOption.emoji
+    ? `${activeOption.emoji} ${t(activeOption.labelKey)}`
+    : t(activeOption.labelKey);
+
+  const colonyOptions = useMemo(() => {
+    const stored = loadStoredColonies().filter(
+      (c) =>
+        c &&
+        c.id &&
+        c.id !== 'direct-messages' &&
+        c.id !== '@me' &&
+        c.id !== 'anticeil',
+    );
+    return [
+      { value: 'all', label: t('All Colonies') },
+      ...stored.map((c) => ({ value: c.id, label: c.name })),
+    ];
+  }, [t]);
 
   return (
     <div id="voice-soundboard" className="scroll-mt-6 space-y-6 pt-6">
@@ -62,7 +69,9 @@ export const VoiceSoundboardSection: React.FC<VoiceSoundboardSectionProps> = ({
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs">
           <span className="font-bold text-foreground">{t('Soundboard Volume')}</span>
-          <span className="text-[11px] text-muted-foreground font-mono">{soundboardVolume}%</span>
+          <span className="text-[11px] text-muted-foreground font-mono">
+            {soundboardVolume}%
+          </span>
         </div>
         <input
           type="range"
@@ -74,12 +83,14 @@ export const VoiceSoundboardSection: React.FC<VoiceSoundboardSectionProps> = ({
         />
         <p className="text-[11px] text-muted-foreground">
           {t('Control how loud sounds are for you personally.')}{' '}
-          <span
-            onClick={() => toast.info(t('Soundboard Volume hanya memengaruhi volume yang Anda dengar, bukan pengguna lain.'))}
+          <a
+            href="https://docs.anticeil.com/docs/features/voice"
+            target="_blank"
+            rel="noopener noreferrer"
             className="text-primary hover:underline cursor-pointer font-medium"
           >
             {t('Learn more about Soundboard volume.')}
-          </span>
+          </a>
         </p>
       </div>
 
@@ -90,76 +101,74 @@ export const VoiceSoundboardSection: React.FC<VoiceSoundboardSectionProps> = ({
           <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
             {t(
               'Choose a Soundboard sound to automatically play whenever you join a voice channel. Right-click on a voice channel to join without playing your entrance sound.',
-            )}{' '}
-            <span
-              onClick={() => toast.info(t('Fitur Entrance Sounds memainkan sound effect kustom secara otomatis ketika Anda masuk ke room suara.'))}
-              className="text-primary hover:underline cursor-pointer font-medium"
-            >
-              {t('Learn More.')}
-            </span>
+            )}
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          {/* Choose a Server */}
           <div>
             <FormDropdown
-              label={t('Choose a Colony')}
+              label={t('Select Colony Scope')}
               value={entranceServer}
               onChange={(val) => setEntranceServer(val)}
-              options={[
-                { value: 'all', label: 'All Colonies' },
-                { value: 's1', label: "zmsta's colony" },
-                { value: 's2', label: 'Anticeil Official Community' },
-                { value: 's3', label: 'Developer Hub Colony' },
-              ]}
+              options={colonyOptions}
             />
           </div>
 
-          {/* Choose a Sound */}
           <div className="space-y-1.5">
             <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
               {t('Choose a sound')}
             </label>
-            <div
+            <button
+              type="button"
               onClick={() => setIsChoosingEntranceSound(!isChoosingEntranceSound)}
-              className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-card border border-border/80 hover:border-border text-foreground cursor-pointer transition-colors"
+              className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-card border border-border/80 hover:border-border text-foreground cursor-pointer transition-colors"
             >
               <div className="flex items-center gap-2 text-xs font-semibold">
                 <span>🔊</span>
-                <span>{getEntranceSoundLabel()}</span>
+                <span>{activeSoundLabel}</span>
               </div>
               <Pencil className="w-3.5 h-3.5 text-muted-foreground hover:text-foreground" />
-            </div>
+            </button>
           </div>
         </div>
 
-        {/* Entrance Sound Picker Popover */}
         {isChoosingEntranceSound && (
           <div className="p-3 rounded-xl border border-border/80 bg-card space-y-2 shadow-md">
-            <div className="text-[11px] font-bold text-muted-foreground">{t('Pilih Suara Masuk (Entrance Sound):')}</div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {SOUND_OPTIONS.map((snd) => (
-                <button
-                  key={snd.id}
-                  type="button"
-                  onClick={() => {
-                    setEntranceSound(snd.id);
-                    setIsChoosingEntranceSound(false);
-                    if (snd.sound) playPreviewSound(snd.sound);
-                    toast.success(t(`Entrance sound diubah ke ${snd.label}`));
-                  }}
-                  className={cn(
-                    'px-3 py-2 rounded-lg text-xs font-bold border transition-all text-left flex items-center justify-between cursor-pointer',
-                    entranceSound === snd.id
-                      ? 'bg-primary/10 border-primary text-primary'
-                      : 'bg-card border-border/60 text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  <span>{snd.label}</span>
-                  {entranceSound === snd.id && <Check className="w-3 h-3 text-primary" />}
-                </button>
-              ))}
+            <div className="text-[11px] font-bold text-muted-foreground">
+              {t('Pilih Suara Masuk (Entrance Sound):')}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {SOUND_OPTIONS.map((snd) => {
+                const label = snd.emoji
+                  ? `${snd.emoji} ${t(snd.labelKey)}`
+                  : t(snd.labelKey);
+                return (
+                  <button
+                    key={snd.id}
+                    type="button"
+                    onClick={() => {
+                      setEntranceSound(snd.id);
+                      setIsChoosingEntranceSound(false);
+                      if (snd.sound) playPreviewSound(snd.sound);
+                      toast.success(
+                        t('Entrance sound changed to {{label}}', { label }),
+                      );
+                    }}
+                    className={cn(
+                      'px-3 py-2 rounded-lg text-xs font-bold border transition-all text-left flex items-center justify-between cursor-pointer',
+                      entranceSound === snd.id
+                        ? 'bg-primary/10 border-primary text-primary'
+                        : 'bg-card border-border/60 text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    <span className="truncate">{label}</span>
+                    {entranceSound === snd.id && (
+                      <Check className="w-3 h-3 text-primary shrink-0 ml-1" />
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}

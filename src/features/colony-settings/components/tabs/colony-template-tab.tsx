@@ -108,7 +108,7 @@ export function ColonyTemplateTab({
   };
 
   return (
-    <div className="space-y-6 w-full pb-20 text-foreground">
+    <div className="space-y-6 w-full text-foreground">
       <SettingsPageHeader
         icon={<Layers className="w-5 h-5 text-primary" />}
         title={t('Colony Template & Blueprint')}

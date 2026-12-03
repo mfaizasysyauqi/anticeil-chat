@@ -11,7 +11,8 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { CommunityAvatar } from '@/chat/chat-avatar';
-import { cn } from '@/lib/utils';
+import { openUserProfilePopup } from '@/features/profile/data/profile-constants';
+import { cn, formatUsername } from '@/lib/utils';
 import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
 import type { ColonyChannel, ColonyMember } from '@/chat/chat-types';
 
@@ -133,7 +134,30 @@ export function GroupDmMembersSidebar({
               key={member.id}
               className="flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-accent/40 transition-colors group"
             >
-              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() =>
+                  openUserProfilePopup({
+                    userId: member.id,
+                    member,
+                    anchor: 'top-right',
+                    source: 'member-list',
+                  })
+                }
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openUserProfilePopup({
+                      userId: member.id,
+                      member,
+                      anchor: 'top-right',
+                      source: 'member-list',
+                    });
+                  }
+                }}
+                className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer"
+              >
                 <CommunityAvatar
                   name={member.name}
                   imageUrl={member.avatar}
@@ -158,7 +182,7 @@ export function GroupDmMembersSidebar({
                         <Shield className="w-2.5 h-2.5 fill-amber-400/20" /> {t('Owner')}
                       </span>
                     ) : (
-                      member.customStatus || member.username || t('Anggota')
+                      member.customStatus || (member.username ? formatUsername(member.username) : t('Anggota'))
                     )}
                   </span>
                 </div>

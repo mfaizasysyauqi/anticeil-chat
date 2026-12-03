@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Users, Plus, ArrowRight, Loader2, Crown, Pin, Heart, BellOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { SmartGifImage } from '@/components/ui/smart-gif-image';
+import { isAnimatedGifUrl } from '@/lib/upload';
 import { ChatItemContextMenu } from '@/components/ui/chat-item-context-menu';
 import {
   DEFAULT_CHAT_PREFS,
@@ -47,6 +49,7 @@ export function ColonyCard({
   className,
 }: ColonyCardProps) {
   const { t } = useTranslation();
+  const [isCardHovered, setIsCardHovered] = useState(false);
   const isMuted = Boolean(isItemMuted(prefs, colony.id));
   const isFavourite = prefs.favouriteIds.includes(colony.id);
   const isUnread = prefs.unreadIds.includes(colony.id);
@@ -59,8 +62,10 @@ export function ColonyCard({
     }
   };
 
-  const cardBanner = colony.bannerUrl;
+  const boostTier = colony.boostTier || 0;
+  const cardBanner = boostTier >= 1 ? colony.bannerUrl : undefined;
   const hasBannerImage = Boolean(cardBanner);
+  const isBannerGifLocked = hasBannerImage && isAnimatedGifUrl(cardBanner) && boostTier < 2;
   const hasBannerGradient = !hasBannerImage && Boolean(colony.color && colony.color.includes('from-'));
   const hasBannerHex = !hasBannerImage && Boolean(colony.color && (colony.color.startsWith('#') || colony.color.startsWith('rgb')));
   const hasBanner = hasBannerImage || hasBannerGradient || hasBannerHex;
@@ -68,6 +73,10 @@ export function ColonyCard({
   return (
     <Card
       onClick={handleCardClick}
+      onMouseEnter={() => setIsCardHovered(true)}
+      onMouseLeave={() => setIsCardHovered(false)}
+      onFocus={() => setIsCardHovered(true)}
+      onBlur={() => setIsCardHovered(false)}
       className={cn(
         'relative overflow-hidden p-4 rounded-xl border border-border/80 bg-card hover:border-sidebar-primary/50 transition-all flex flex-col justify-between gap-3.5 shadow-xs group hover:shadow-md cursor-pointer',
         hasBanner && 'border-white/15',
@@ -76,9 +85,13 @@ export function ColonyCard({
     >
       {hasBannerImage && cardBanner && (
         <>
-          <img
+          <SmartGifImage
             src={cardBanner}
             alt=""
+            interactive
+            active={isCardHovered}
+            disabledAnimation={isBannerGifLocked}
+            badgeClassName="absolute bottom-2 right-2"
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 pointer-events-none select-none"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/75 to-black/60 backdrop-blur-[1px] pointer-events-none" />
@@ -139,11 +152,11 @@ export function ColonyCard({
 
           <div
             className={cn(
-              'size-12 rounded-lg border flex items-center justify-center shrink-0 overflow-hidden shadow-xs group-hover:scale-105 transition-transform',
+              'size-12 rounded-[14px] border flex items-center justify-center shrink-0 overflow-hidden shadow-xs group-hover:scale-105 transition-transform',
               hasBanner ? 'bg-black/45 border-white/20 backdrop-blur-sm' : 'bg-secondary/60 border-border',
             )}
           >
-            <ColonyIcon hub={colony} />
+            <ColonyIcon hub={colony} className="rounded-none" />
           </div>
         </div>
 

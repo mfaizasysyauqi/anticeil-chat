@@ -109,6 +109,17 @@ export function ChannelTopHeaderBar({
   setSearchQuery,
   t,
 }: ChannelTopHeaderBarProps) {
+  const [isDmProfilePopupOpen, setIsDmProfilePopupOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    const onStateChanged = (e: Event) => {
+      const open = Boolean((e as CustomEvent<boolean>).detail);
+      setIsDmProfilePopupOpen(open);
+    };
+    window.addEventListener('anticeil:dm-profile-open-changed', onStateChanged);
+    return () => window.removeEventListener('anticeil:dm-profile-open-changed', onStateChanged);
+  }, []);
+
   const isDmMode = Boolean(
     isHome ||
     activeChannel?.category === 'DIRECT MESSAGES' ||
@@ -294,13 +305,17 @@ export function ChannelTopHeaderBar({
           />
         </div>
 
-        {/* 4. Member List Toggle (Server) / Show User Profile Toggle (DM / Friends mode) */}
+        {/* 4. Member List Toggle (Server) / Show User Profile Pop-up Toggle (DM mode) */}
         <Tooltip delayDuration={150}>
           <TooltipTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
               onClick={() => {
+                if (isDmMode && !activeChannel?.isGroupDm) {
+                  window.dispatchEvent(new CustomEvent('anticeil:toggle-dm-profile'));
+                  return;
+                }
                 if (window.innerWidth < 1024) {
                   onOpenMobileMembers();
                 } else {
@@ -309,7 +324,9 @@ export function ChannelTopHeaderBar({
               }}
               className={cn(
                 'h-8 w-8 transition-colors cursor-pointer',
-                showMemberList ? 'text-foreground bg-accent' : 'text-foreground/70 hover:text-foreground hover:bg-accent/60',
+                (isDmMode && !activeChannel?.isGroupDm ? isDmProfilePopupOpen : showMemberList)
+                  ? 'text-foreground bg-accent'
+                  : 'text-foreground/70 hover:text-foreground hover:bg-accent/60',
               )}
               title={
                 activeChannel?.isGroupDm
@@ -317,7 +334,7 @@ export function ChannelTopHeaderBar({
                     ? t('Sembunyikan Anggota Grup')
                     : t('Tampilkan Anggota Grup')
                   : isDmMode
-                  ? showMemberList
+                  ? isDmProfilePopupOpen
                     ? t('Sembunyikan Profil Pengguna')
                     : t('Tampilkan Profil Pengguna')
                   : showMemberList
@@ -330,7 +347,7 @@ export function ChannelTopHeaderBar({
                     ? t('Sembunyikan Anggota Grup')
                     : t('Tampilkan Anggota Grup')
                   : isDmMode
-                  ? showMemberList
+                  ? isDmProfilePopupOpen
                     ? t('Sembunyikan Profil Pengguna')
                     : t('Tampilkan Profil Pengguna')
                   : showMemberList
@@ -351,7 +368,7 @@ export function ChannelTopHeaderBar({
                 ? t('Sembunyikan Anggota Grup')
                 : t('Tampilkan Anggota Grup')
               : isDmMode
-              ? showMemberList
+              ? isDmProfilePopupOpen
                 ? t('Sembunyikan Profil Pengguna')
                 : t('Tampilkan Profil Pengguna')
               : showMemberList

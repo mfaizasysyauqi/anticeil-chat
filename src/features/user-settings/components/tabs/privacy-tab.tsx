@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Shield, Lock, ExternalLink, Download, Loader2 } from 'lucide-react';
+import { Shield, Lock, Download, Loader2, ChevronRight, Users, Globe, LockKeyhole } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -8,68 +8,62 @@ import { isVoiceE2eeEnabled, setVoiceE2eeEnabled } from '@/lib/e2ee';
 import { toast } from 'sonner';
 import { userSettingsApi, PrivacySettings, DEFAULT_USER_SETTINGS } from '../../api/user-settings-api';
 import { profileApi } from '@/features/profile/api/profile-api';
-import { securityApi } from '../../api/security-api';
-import { api } from '@/lib/api';
 
-export interface PrivacyTabProps {}
+export interface PrivacyTabProps {
+  activeSection?: string;
+  onNavigateSection?: (section: string) => void;
+}
 
-export function PrivacyTab(_props: PrivacyTabProps) {
+export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
   const { t } = useTranslation();
-  const [privacySettings, setPrivacySettings] = useState<PrivacySettings>(DEFAULT_USER_SETTINGS.privacy);
+  const [privacySettings, setPrivacySettings] = useState<PrivacySettings>(() => ({
+    ...DEFAULT_USER_SETTINGS.privacy,
+    ...(userSettingsApi.getCachedSettings()?.privacy || {}),
+  }));
   const [voiceE2eeActive, setVoiceE2eeActive] = useState(() => isVoiceE2eeEnabled());
   const [isExportingData, setIsExportingData] = useState(false);
 
   useEffect(() => {
-    userSettingsApi.getSettings().then((settings) => {
-      if (settings?.privacy) {
-        setPrivacySettings(settings.privacy);
+    let mounted = true;
+    const syncFromSettings = (settings: any) => {
+      if (!mounted || !settings?.privacy) return;
+      const mergedPrivacy = { ...DEFAULT_USER_SETTINGS.privacy, ...settings.privacy };
+      setPrivacySettings(mergedPrivacy);
+      const e2ee = mergedPrivacy.voiceE2eeEnabled !== undefined
+        ? mergedPrivacy.voiceE2eeEnabled
+        : isVoiceE2eeEnabled();
+      setVoiceE2eeActive(e2ee);
+      setVoiceE2eeEnabled(e2ee);
+    };
+
+    userSettingsApi.getSettings().then(syncFromSettings).catch(() => {});
+
+    const onUpdated = (e: any) => {
+      if (e?.detail?.privacy) {
+        syncFromSettings(e.detail);
+      } else {
+        syncFromSettings(userSettingsApi.getCachedSettings());
       }
-    });
+    };
+    window.addEventListener('anticeil_user_settings_updated', onUpdated as EventListener);
+    return () => {
+      mounted = false;
+      window.removeEventListener('anticeil_user_settings_updated', onUpdated as EventListener);
+    };
   }, []);
 
   const handleExportData = async () => {
     setIsExportingData(true);
     try {
-      const [profile, settings, sessions] = await Promise.all([
-        profileApi.getProfile().catch(() => null),
-        userSettingsApi.getSettings().catch(() => null),
-        securityApi.getSessions().catch(() => []),
-      ]);
-
-      let userMe = null;
-      try {
-        userMe = await api.get('/v1/users/me');
-      } catch {
-        const stored = localStorage.getItem('anticeil_current_user');
-        if (stored) {
-          try { userMe = JSON.parse(stored); } catch {}
-        }
-      }
-
-      let colonies: any[] = [];
-      try {
-        colonies = await api.get<any[]>('/v1/colony/colonies');
-      } catch {}
-
-      const exportPayload = {
-        exportedAt: new Date().toISOString(),
-        application: 'Anticeil Communication Suite',
-        version: '1.0.0',
-        account: userMe,
-        profile,
-        userSettings: settings,
-        activeSessions: sessions,
-        joinedColonies: colonies,
-      };
-
-      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(exportPayload, null, 2));
+      const { blob, filename } = await userSettingsApi.exportAccountData();
+      const objectUrl = URL.createObjectURL(blob);
       const downloadAnchor = document.createElement('a');
-      downloadAnchor.setAttribute('href', dataStr);
-      const username = (userMe as any)?.username || (userMe as any)?.email?.split('@')[0] || 'user';
-      downloadAnchor.setAttribute('download', `anticeil-account-data-${username}.json`);
+      downloadAnchor.href = objectUrl;
+      downloadAnchor.download = filename;
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 
       toast.success(t('Data pribadi akun Anda berhasil diekspor dan diunduh!'));
     } catch (err: any) {
@@ -79,18 +73,23 @@ export function PrivacyTab(_props: PrivacyTabProps) {
     }
   };
 
-  const updatePrivacy = (partial: Partial<PrivacySettings>) => {
-    setPrivacySettings((prev) => {
-      const next = { ...prev, ...partial };
-      userSettingsApi.updateSettings({ privacy: next });
-      return next;
-    });
+  const updatePrivacy = (partial: Partial<PrivacySettings>, syncWidgets?: Record<string, boolean>) => {
+    const next = { ...privacySettings, ...partial };
+    setPrivacySettings(next);
+    void userSettingsApi.updateSettings({ privacy: partial as PrivacySettings });
+    if (syncWidgets) {
+      void profileApi.updateProfile({ widgets: syncWidgets }).catch(() => {});
+    }
     toast.success(t('Pengaturan privasi disimpan!'));
   };
 
   const handleToggleE2ee = (checked: boolean) => {
     setVoiceE2eeActive(checked);
     setVoiceE2eeEnabled(checked);
+    setPrivacySettings((prev) => ({ ...prev, voiceE2eeEnabled: checked }));
+    void userSettingsApi.updateSettings({
+      privacy: { voiceE2eeEnabled: checked } as PrivacySettings,
+    });
     if (checked) {
       toast.success(t('Voice & Video E2EE Diaktifkan'), {
         description: t('Panggilan suara, video, dan screen share kini terlindungi dengan protokol DAVE E2EE.'),
@@ -237,21 +236,158 @@ export function PrivacyTab(_props: PrivacyTabProps) {
         </div>
 
         <div className="rounded-xl border border-border bg-card divide-y divide-border/60 overflow-hidden shadow-xs">
-          <div className="p-4 space-y-3">
-            <div className="text-xs font-semibold text-foreground">
-              {t('Izinkan DM dari anggota colony')}
+          <div className="p-4 space-y-2.5">
+            <div>
+              <div className="text-xs font-semibold text-foreground">
+                {t('Visibilitas Detail Profil')}
+              </div>
+              <div className="text-[11px] text-muted-foreground">
+                {t('Tentukan siapa yang dapat melihat bio, status kustom, dan informasi profil Anda.')}
+              </div>
             </div>
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] text-muted-foreground">
-                {t('Anggota colony yang sama dapat mengirim pesan langsung ke akun Anda.')}
-              </span>
-              <Switch
-                checked={privacySettings.allowDmsFromServerMembers}
-                onCheckedChange={(checked) => updatePrivacy({ allowDmsFromServerMembers: checked })}
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {[
+                {
+                  id: 'everyone',
+                  label: t('Semua Orang'),
+                  desc: t('Siapa pun yang melihat profil'),
+                  icon: Globe,
+                },
+                {
+                  id: 'colonies',
+                  label: t('Teman & Colony'),
+                  desc: t('Hanya teman & anggota colony sama'),
+                  icon: Users,
+                },
+                {
+                  id: 'friends',
+                  label: t('Hanya Teman'),
+                  desc: t('Sembunyikan dari non-teman'),
+                  icon: LockKeyhole,
+                },
+              ].map((opt) => {
+                const Icon = opt.icon;
+                const active = (privacySettings.profileVisibility || 'everyone') === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => updatePrivacy({ profileVisibility: opt.id as any })}
+                    className={cn(
+                      'p-2.5 rounded-lg border text-left transition-all cursor-pointer flex flex-col gap-0.5',
+                      active
+                        ? 'border-sidebar-primary bg-sidebar-primary/10 text-sidebar-primary font-bold'
+                        : 'border-border bg-muted/30 text-muted-foreground hover:bg-muted/50',
+                    )}
+                  >
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <Icon className="w-3.5 h-3.5 shrink-0" />
+                      <span>{opt.label}</span>
+                    </div>
+                    <div className="text-[10px] opacity-75 font-normal">{opt.desc}</div>
+                  </button>
+                );
+              })}
             </div>
           </div>
+
+          <div className="p-4 flex items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <div className="text-xs font-semibold text-foreground">
+                {t('Tampilkan Akun Terhubung di Profil')}
+              </div>
+              <div className="text-[11px] text-muted-foreground">
+                {t('Perlihatkan layanan terhubung seperti GitHub di kartu profil Anda.')}
+              </div>
+            </div>
+            <Switch
+              checked={privacySettings.showConnectedAccounts !== false}
+              onCheckedChange={(checked) =>
+                updatePrivacy({ showConnectedAccounts: checked }, { showConnections: checked })
+              }
+            />
+          </div>
+
+          <div className="p-4 flex items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <div className="text-xs font-semibold text-foreground">
+                {t('Tampilkan Aktivitas Terkini di Profil')}
+              </div>
+              <div className="text-[11px] text-muted-foreground">
+                {t('Tampilkan status aplikasi atau aktivitas berjalan pada kartu profil Anda.')}
+              </div>
+            </div>
+            <Switch
+              checked={privacySettings.showProfileActivity !== false}
+              onCheckedChange={(checked) =>
+                updatePrivacy({ showProfileActivity: checked }, { showActivity: checked })
+              }
+            />
+          </div>
+
+          <div className="p-4 flex items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <div className="text-xs font-semibold text-foreground">
+                {t('Sembunyikan Email & Nomor Telepon')}
+              </div>
+              <div className="text-[11px] text-muted-foreground">
+                {t('Pastikan email dan nomor telepon Anda tidak terlihat saat pengguna lain membuka dialog profil Anda.')}
+              </div>
+            </div>
+            <Switch
+              checked={Boolean(privacySettings.hideEmailAndPhone)}
+              onCheckedChange={(checked) => updatePrivacy({ hideEmailAndPhone: checked })}
+            />
+          </div>
+
+          <div className="p-4 flex items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <div className="text-xs font-semibold text-foreground">
+                {t('Izinkan DM dari anggota colony')}
+              </div>
+              <div className="text-[11px] text-muted-foreground">
+                {t('Anggota colony yang sama dapat mengirim pesan langsung ke akun Anda.')}
+              </div>
+            </div>
+            <Switch
+              checked={privacySettings.allowDmsFromServerMembers}
+              onCheckedChange={(checked) => updatePrivacy({ allowDmsFromServerMembers: checked })}
+            />
+          </div>
         </div>
+
+        {onNavigateSection && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => onNavigateSection('permissions')}
+              className="flex items-center justify-between p-3 rounded-xl border border-border/80 bg-card hover:bg-muted/40 transition-colors cursor-pointer text-left group"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Shield className="w-4 h-4 text-primary shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-foreground truncate">{t('Izin Pesan')}</div>
+                  <div className="text-[10px] text-muted-foreground truncate">{t('Atur DM per colony & filter spam')}</div>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigateSection('activity_privacy')}
+              className="flex items-center justify-between p-3 rounded-xl border border-border/80 bg-card hover:bg-muted/40 transition-colors cursor-pointer text-left group"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Users className="w-4 h-4 text-emerald-400 shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-foreground truncate">{t('Privasi Aktivitas')}</div>
+                  <div className="text-[10px] text-muted-foreground truncate">{t('Atur visibilitas game & voice joining')}</div>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Divider */}
@@ -264,7 +400,7 @@ export function PrivacyTab(_props: PrivacyTabProps) {
             {t('Voice End-to-end Encryption')}
           </h3>
           <p className="text-[11px] text-muted-foreground leading-relaxed">
-            {t('Seperti Discord, panggilan suara, video, dan Go Live menggunakan enkripsi E2EE penuh (DAVE Protocol), sedangkan pesan teks tidak memakai E2EE demi keamanan moderasi dan pencarian.')}
+            {t('Panggilan suara, video, dan Go Live di Anticeil menggunakan enkripsi E2EE penuh (DAVE Protocol), sedangkan pesan teks tidak memakai E2EE demi keamanan moderasi dan pencarian.')}
           </p>
         </div>
 

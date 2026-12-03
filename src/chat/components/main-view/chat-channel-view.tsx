@@ -9,6 +9,7 @@ import { CallStage, StageView } from '@/features/voice';
 import { clearChannelWatchCache } from '@/features/voice/components/activities/hooks/use-youtube-player';
 import { MessagesFeed } from '@/features/chat';
 import { ChatInputBar } from '@/features/chat-input';
+import { usePermissionsSettings, isIosPlatformClient } from '@/features/user-settings/lib/permissions-evaluator';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import {
   ColonyChannel,
@@ -407,6 +408,14 @@ export function ChatChannelView({
     activeChannel?.id?.startsWith('dm-')
   );
 
+  const perms = usePermissionsSettings();
+  const isBlockedOnIosAgeColony = Boolean(
+    !isDm &&
+      (activeColony?.accessSettings?.ageRestricted || activeColony?.ageRestricted) &&
+      isIosPlatformClient() &&
+      !perms.allowAgeRestrictedIos,
+  );
+
   const pendingDmRequest = React.useMemo(() => {
     if (!isDm || !activeChannel || !messageRequests || messageRequests.length === 0) return null;
     const dmUserId = activeChannel.dmUserId || (activeChannel.id.startsWith('dm-') ? activeChannel.id.replace('dm-', '') : null);
@@ -414,8 +423,25 @@ export function ChatChannelView({
     return messageRequests.find((r: any) => r.userId === dmUserId || r.id === dmUserId || (r.username && activeChannel.name && r.username.toLowerCase() === activeChannel.name.toLowerCase()));
   }, [isDm, activeChannel, messageRequests]);
 
-  const renderChatFeedAndInput = (isSplit = false, isStage = false) => (
-    <>
+  const renderChatFeedAndInput = (isSplit = false, isStage = false) => {
+    if (isBlockedOnIosAgeColony) {
+      return (
+        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center select-none">
+          <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-3">
+            <ShieldAlert className="w-7 h-7" />
+          </div>
+          <h3 className="text-base font-bold text-foreground mb-1">
+            {t('Colony Terbatas Usia (18+) di iOS')}
+          </h3>
+          <p className="text-xs text-muted-foreground max-w-md leading-relaxed">
+            {t('Akses ke colony terbatas usia di perangkat iOS sedang dinonaktifkan. Anda dapat mengaktifkannya melalui Pengaturan Pengguna > Izin Pesan > Filter Konten (kecuali dikunci oleh Family Center).')}
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <>
       <MessagesFeed
         activeChannel={activeChannel}
         channelPaddingClass={isSplit ? 'px-3 sm:px-4' : CHANNEL_HORIZONTAL_PADDING}
@@ -527,7 +553,8 @@ export function ChatChannelView({
         t={t}
       />
     </>
-  );
+    );
+  };
 
   const dmPeerDisplayName = useMemo(() => {
     if (!activeChannel) return undefined;

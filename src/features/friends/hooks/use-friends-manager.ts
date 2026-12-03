@@ -169,7 +169,7 @@ export function useFriendsManager({
     );
   }, [friendsTab, onlineFriends, allFriends, friendsSearchQuery]);
 
-  const handleAddFriend = async (targetUsername?: string, targetUserId?: string) => {
+  const handleAddFriend = async (targetUsername?: string, targetUserId?: string, note?: string) => {
     const raw = typeof targetUsername === 'string' ? targetUsername : addFriendInput;
     if (!raw.trim()) return;
     setIsAddingFriend(true);
@@ -189,10 +189,12 @@ export function useFriendsManager({
         return;
       }
 
+      const trimmedNote = typeof note === 'string' && note.trim() ? note.trim().slice(0, 300) : undefined;
       await friendsApi.sendFriendRequest(cleanInput, resolvedUserId, {
         senderName: currentUser?.name,
         senderUsername: currentUser?.username || currentUser?.email?.split('@')[0],
         senderAvatar: currentUser?.imageUrl || currentUser?.avatar || null,
+        ...(trimmedNote ? { note: trimmedNote } : {}),
       });
 
       // Optimistic update
@@ -205,13 +207,14 @@ export function useFriendsManager({
           avatar: found?.avatar || null,
           direction: 'outgoing' as const,
           status: 'pending' as const,
+          ...(trimmedNote ? { note: trimmedNote } : {}),
         },
       ]);
       toast.success(t('Permintaan pertemanan terkirim ke') + ` ${found ? found.name : cleanInput}!`);
       setAddFriendInput('');
       fetchFriendRequests();
-    } catch {
-      toast.error(t('Gagal mengirim permintaan pertemanan.'));
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal mengirim permintaan pertemanan.'));
     } finally {
       setIsAddingFriend(false);
     }

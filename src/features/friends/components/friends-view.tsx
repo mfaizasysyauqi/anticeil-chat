@@ -5,7 +5,7 @@ import { ChatListFilterBar, type ChatListFilter } from '@/components/ui/chat-lis
 import { CreateChatListDialog } from '@/components/ui/create-chat-list-dialog';
 import { useChatPrefs } from '@/features/chat/api/chat-prefs-api';
 import { CommunityAvatar } from '@/chat/chat-avatar';
-import { cn } from '@/lib/utils';
+import { cn, formatUsername } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -32,7 +32,7 @@ interface FriendsViewProps {
   friendsSearchQuery: string;
   onSearchChange: (query: string) => void;
   onStartDM: (member: FriendMember) => void;
-  onAddFriend: (username: string, userId?: string) => Promise<void> | void;
+  onAddFriend: (username: string, userId?: string, note?: string) => Promise<void> | void;
   isAddingFriend?: boolean;
   currentUser?: any;
   members?: any[];
@@ -142,14 +142,22 @@ export function FriendsView({
     return map;
   }, [prefs.lists, prefs.unreadIds, safeAllFriends]);
 
-  const handleClearFriendChat = (member: FriendMember) => {
+  const handleClearFriendChat = async (member: FriendMember) => {
+    const uid = currentUser?.id;
+    const dmId = uid ? `dm-${[String(uid), String(member.id)].sort().join('-')}` : `dm-${member.id}`;
+    try {
+      const { api } = await import('@/lib/api');
+      await api.delete(`/v1/colony/channels/${encodeURIComponent(dmId)}/history?peerId=${encodeURIComponent(member.id)}`);
+    } catch {}
     try {
       const raw = localStorage.getItem('anticeil_colony_messages_v3');
       if (raw) {
         const map = JSON.parse(raw);
         delete map[`dm-${member.id}`];
+        delete map[dmId];
         localStorage.setItem('anticeil_colony_messages_v3', JSON.stringify(map));
       }
+      window.dispatchEvent(new CustomEvent('anticeil_messages_cleared', { detail: { channelIds: [`dm-${member.id}`, dmId] } }));
     } catch {}
     toast.success(t(`Riwayat chat dengan ${member.name} dibersihkan.`));
   };
@@ -333,7 +341,7 @@ export function FriendsView({
                           <div className="min-w-0">
                             <p className="text-sm font-semibold text-foreground truncate">{u.name}</p>
                             {u.username && (
-                              <p className="text-xs text-muted-foreground truncate">@{u.username}</p>
+                              <p className="text-xs text-muted-foreground truncate">{formatUsername(u.username)}</p>
                             )}
                           </div>
                         </div>
@@ -417,7 +425,7 @@ export function FriendsView({
         items={safeAllFriends.map((f) => ({
           id: f.id,
           name: f.name,
-          subtitle: f.username ? `@${f.username}` : t('Teman'),
+          subtitle: f.username ? formatUsername(f.username) : t('Teman'),
           avatar: f.avatar || f.imageUrl,
           kind: 'friend' as const,
         }))}

@@ -1,9 +1,37 @@
 "use strict";
 const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
 const { getDbAdapter, sharedMemoryKv } = require("../../infrastructure/db");
 const { BUILTIN_SHOP_CATALOG, isDewOnlyShopItem, getEffectiveUserPlan, getMaxMessageCharsForPlan } = require("../billing/order.service");
 const { runEnterpriseDomainCapture } = require("../auth/auth.service");
 const { registerMessageMediaAttachments, enrichMessagesWithRetention, syncMediaPauseStates } = require("../media/retention.service");
+const {
+    checkFamilySpendingCap,
+    notifyGuardiansOfTeenPurchase,
+    clampUserSettingsWithFamilySafeguards,
+} = require("../family/family.service");
+const {
+    DEFAULT_PERMISSIONS_SETTINGS,
+    DEFAULT_PRIVACY_SETTINGS,
+    DEFAULT_ACTIVITY_PRIVACY_SETTINGS,
+    syncPrivacyAndPermissions,
+    loadUserFullSettings,
+    loadUserPermissions,
+    evaluateRelationship,
+    classifyMessageSensitivity,
+    extractDmPeerId,
+    evaluateFriendRequestPermission,
+    evaluateDirectMessagePolicy,
+    enforceMessageRequestCreatePolicy,
+    kvGetFriends,
+    kvAddFriendPair,
+    kvGetFriendRequests,
+    kvSaveFriendRequests,
+    kvGetMessageRequests,
+    kvSaveMessageRequests,
+    kvMarkDmAccepted,
+} = require("../users/permissions.service");
 const {
     computeBoostTier,
     addCalendarMonthsUTC,
@@ -14,8 +42,89 @@ const {
     getColonyBoostStatus,
     evaluateBoostReset,
 } = require("./boost-reset.service");
+const { getUserBadgesSummary } = require("../badges/badges.service");
+const {
+    registerCommunityRuntimeContext,
+    listColonyWebhooks,
+    listMyWebhooks,
+    createColonyWebhook,
+    updateColonyWebhook,
+    regenerateWebhookToken,
+    deleteColonyWebhook,
+    preparePublicWebhookIngest,
+    deliverFollowedChannelCrossposts,
+    saveCreatorIntegration,
+    syncCreatorIntegration,
+    announceCreatorLiveTest,
+    disconnectCreatorIntegration,
+    normalizeCreatorChannel,
+    verifyCreatorChannelPublic,
+} = require("./integrations.service");
+const {
+    DEFAULT_NOTIFICATION_SETTINGS,
+    getChannelNotificationPref,
+    setChannelNotificationPref,
+    getColonyNotificationPref,
+    setColonyNotificationPref,
+    dispatchUserNotifications,
+    listUserNotifications,
+    markUserNotificationRead,
+    markAllUserNotificationsRead,
+    emitFriendActivityNotifications,
+    resolveActorIdentity,
+    buildHubUpdateChanges,
+    recordColonyAuditLog,
+    queryColonyAuditLogs,
+} = require("./notifications-audit.service");
+const {
+    DEFAULT_COLONY_SAFETY,
+    normalizeSafetySettings,
+    buildSafetyUpdateChanges,
+    loadColonySafetyContext,
+    isUserBannedFromHub,
+    getActiveMemberTimeout,
+    listActiveHubTimeouts,
+    setMemberTimeoutInHub,
+    assertColonyModerationPermission,
+    evaluateColonySafetyContent,
+    evaluateJoinRaidAndChallenge,
+    deleteUserMessagesInHub,
+    emitColonySafetyIncident,
+    registerModerationRuntimeContext,
+} = require("./moderation.service");
+const {
+    hydrateCommunityMemoryFromKv,
+    persistCoreStoreKv,
+    listThreadsKv,
+    createThreadKv,
+    listThreadMessagesKv,
+    appendThreadMessageKv,
+    getTemplateKv,
+    upsertTemplateKv,
+    deleteTemplateKv,
+    listApplicationsKv,
+    upsertApplicationKv,
+    getBlockedUsersKv,
+    setBlockedUserKv,
+    removeFriendPairKv,
+    listServerInvitesKv,
+    addServerInviteKv,
+    updateServerInviteStatusKv,
+    listCollectionKv,
+    upsertCollectionKv,
+    deleteCollectionKv,
+    buildOfflineUserRecord,
+    listOfflineUsers,
+    buildOfflineColonyMembers,
+    buildRealOfflineStatsAndInsights,
+} = require("./kv-parity.service");
 
 async function setupCommunityApi(app) {
+    const isAnimatedGifMedia = (val) => {
+        if (!val || typeof val !== 'string') return false;
+        const clean = val.trim().toLowerCase();
+        return clean.startsWith('data:image/gif') || clean.split('?')[0].endsWith('.gif');
+    };
     // Guard against duplicate routes and automatically mirror /v1/* <-> /api/v1/*
     const registeredMethods = new Set();
     const skippedFragments = ['/mayar-checkout', '/mayar-verify', '/mayar-webhook', '/livekit-token', '/connectors/github/'];
@@ -79,6 +188,42 @@ async function setupCommunityApi(app) {
     const memoryStickers = {};
     const activeCallRooms = {};
     const activeCallActivities = {};
+    const userPresenceMap = {};
+    const VALID_PRESENCE_VALUES = new Set(['online', 'idle', 'dnd', 'invisible', 'offline']);
+
+    function resolvePublicPresenceStatus(targetUserId, viewerUserId) {
+        if (!targetUserId) return 'online';
+        const entry = userPresenceMap[targetUserId];
+        const raw = entry && typeof entry.status === 'string' ? entry.status : 'online';
+        if (viewerUserId && String(viewerUserId) === String(targetUserId)) {
+            return raw;
+        }
+        return raw === 'invisible' ? 'offline' : raw;
+    }
+
+    async function setUserPresenceStatus(ds, userId, rawStatus, customText) {
+        if (!userId || userId === 'default-user') return null;
+        const normalized = VALID_PRESENCE_VALUES.has(String(rawStatus || '').toLowerCase())
+            ? String(rawStatus).toLowerCase()
+            : 'online';
+        const nowIso = new Date().toISOString();
+        userPresenceMap[userId] = {
+            status: normalized,
+            customText: typeof customText === 'string' ? customText.slice(0, 140) : (userPresenceMap[userId]?.customText || ''),
+            updatedAt: nowIso,
+        };
+        await kvSet('user_presence_map_kv', userPresenceMap).catch(() => {});
+        const publicStatus = normalized === 'invisible' ? 'offline' : normalized;
+        const io = getIOServer();
+        if (io) {
+            io.emit('COMMUNITY_USER_PRESENCE_CHANGED', {
+                userId,
+                status: publicStatus,
+                updatedAt: nowIso,
+            });
+        }
+        return { userId, status: normalized, publicStatus, updatedAt: nowIso };
+    }
 
     function getPlatformId(req) {
         if (req.principal && req.principal.platform && req.principal.platform.id) {
@@ -322,7 +467,8 @@ async function setupCommunityApi(app) {
         };
         const isPublic = h.is_public !== undefined ? h.is_public !== false : h.isPublic !== false;
         const boostTier = Number(h.boost_tier ?? h.boostTier ?? 0);
-        const banner = h.server_banner_url ?? h.bannerUrl ?? h.serverBannerUrl ?? null;
+        const serverBanner = h.server_banner_url ?? h.serverBannerUrl ?? null;
+        const profileBanner = h.banner_url ?? h.bannerUrl ?? null;
         return {
             id: h.id,
             name: h.name,
@@ -333,8 +479,8 @@ async function setupCommunityApi(app) {
             customInviteVanity: h.custom_invite_vanity ?? h.customInviteVanity ?? null,
             color: h.color || 'bg-indigo-600',
             iconUrl: h.icon_url ?? h.iconUrl ?? null,
-            serverBannerUrl: banner,
-            bannerUrl: banner,
+            serverBannerUrl: serverBanner,
+            bannerUrl: profileBanner,
             inviteBackgroundUrl: h.invite_background_url ?? h.inviteBackgroundUrl ?? null,
             showBoostProgressBar: h.show_boost_progress_bar !== undefined
                 ? Boolean(h.show_boost_progress_bar)
@@ -372,7 +518,214 @@ async function setupCommunityApi(app) {
         };
     }
 
+    const DEFAULT_HUB_ENGAGEMENT = {
+        sendWelcomeMessage: true,
+        replyWelcomeSticker: true,
+        sendBoostMessage: true,
+        sendSetupTips: true,
+        systemChannelId: '',
+        activityFeedEnabled: true,
+        defaultNotifications: 'all',
+        afkChannelId: null,
+        afkTimeout: 300,
+        widgetEnabled: false,
+    };
+
+    const WELCOME_SYSTEM_TEMPLATES = [
+        'Selamat datang, {user}! Semoga betah di {colony}.',
+        '{user} baru saja bergabung ke {colony}. Yuk sapa!',
+        'Hore! {user} telah mendarat di {colony}.',
+        'A wild {user} appeared di {colony}!',
+        'Senang sekali melihatmu di {colony}, {user}!',
+    ];
+
+    function normalizeEngagementSettings(raw) {
+        const parsed = typeof raw === 'string'
+            ? (() => { try { return JSON.parse(raw); } catch { return {}; } })()
+            : (raw && typeof raw === 'object' ? raw : {});
+        return {
+            ...DEFAULT_HUB_ENGAGEMENT,
+            ...parsed,
+            sendWelcomeMessage: parsed.sendWelcomeMessage !== false,
+            replyWelcomeSticker: parsed.replyWelcomeSticker !== false,
+            sendBoostMessage: parsed.sendBoostMessage !== false,
+            sendSetupTips: parsed.sendSetupTips !== false,
+            activityFeedEnabled: parsed.activityFeedEnabled !== false,
+            defaultNotifications: parsed.defaultNotifications === 'mentions' ? 'mentions' : 'all',
+            afkTimeout: Number(parsed.afkTimeout) > 0 ? Number(parsed.afkTimeout) : 300,
+            widgetEnabled: Boolean(parsed.widgetEnabled),
+        };
+    }
+
+    async function loadHubRecordById(ds, hubId) {
+        if (!hubId) return null;
+        if (ds && dbReady) {
+            try {
+                const rows = await ds.query('SELECT * FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [hubId]);
+                if (rows?.[0]) return formatHubSummary(rows[0], 1, 'member');
+            } catch {}
+        }
+        return memoryHubs.find((h) => h && h.id === hubId) || null;
+    }
+
+    async function resolveHubSystemChannelId(ds, hub, eng) {
+        if (!hub?.id) return null;
+        const candidateId = eng?.systemChannelId || hub.defaultChannelId || '';
+        if (ds && dbReady) {
+            try {
+                const chRows = await ds.query(
+                    `SELECT id, type FROM anticeil_community_channels
+                     WHERE hub_id = $1 AND (is_direct_message = false OR is_direct_message IS NULL)
+                     ORDER BY created_at ASC`,
+                    [hub.id]
+                );
+                const textChs = (chRows || []).filter((c) => !c.type || c.type === 'text' || c.type === 'forum');
+                if (candidateId && textChs.some((c) => c.id === candidateId)) return candidateId;
+                return textChs[0]?.id || null;
+            } catch {}
+        }
+        const memChs = (memoryChannels || []).filter(
+            (c) => (c.hubId === hub.id || c.colonyId === hub.id) && !c.isDirectMessage && (!c.type || c.type === 'text' || c.type === 'forum')
+        );
+        if (candidateId && memChs.some((c) => c.id === candidateId)) return candidateId;
+        return memChs[0]?.id || null;
+    }
+
+    async function dispatchColonySystemMessage(ds, params) {
+        const {
+            hub: inputHub,
+            hubId: inputHubId,
+            kind,
+            actorId = 'system',
+            actorName = 'Anggota',
+            actorAvatar = null,
+            boostsCount = null,
+            boostTier = null,
+            explicitChannelId = null,
+            force = false,
+        } = params || {};
+
+        const hub = inputHub?.id ? inputHub : await loadHubRecordById(ds, inputHubId);
+        if (!hub || hub.id === 'anticeil') return null;
+        const eng = normalizeEngagementSettings(hub.engagementSettings || hub.engagement_settings);
+
+        if (!force) {
+            if (kind === 'welcome' && !eng.sendWelcomeMessage) return null;
+            if (kind === 'boost' && !eng.sendBoostMessage) return null;
+            if (kind === 'tips' && !eng.sendSetupTips) return null;
+        }
+
+        const channelId = explicitChannelId || await resolveHubSystemChannelId(ds, hub, eng);
+        if (!channelId) return null;
+
+        let content = '';
+        let systemData = {
+            kind,
+            colonyId: hub.id,
+            colonyName: hub.name,
+        };
+
+        if (kind === 'welcome') {
+            const tpl = WELCOME_SYSTEM_TEMPLATES[Math.floor(Math.random() * WELCOME_SYSTEM_TEMPLATES.length)];
+            content = tpl
+                .replace(/\{user\}/g, actorName || 'Anggota Baru')
+                .replace(/\{colony\}/g, hub.name || 'Colony');
+            systemData = {
+                ...systemData,
+                replyWelcomeSticker: eng.replyWelcomeSticker !== false,
+                targetUserId: actorId,
+                targetUserName: actorName,
+                targetUserAvatar: actorAvatar,
+            };
+        } else if (kind === 'boost') {
+            content = `${actorName} baru saja melakukan Boost pada ${hub.name}! 🎉 (Total: ${Number(boostsCount || hub.boostsCount || 1)} Boost • Level ${Number(boostTier ?? hub.boostTier ?? 0)})`;
+            systemData = {
+                ...systemData,
+                targetUserId: actorId,
+                targetUserName: actorName,
+                targetUserAvatar: actorAvatar,
+                boostsCount: Number(boostsCount || hub.boostsCount || 1),
+                boostTier: Number(boostTier ?? hub.boostTier ?? 0),
+            };
+        } else if (kind === 'tips') {
+            content = `Selamat datang di ${hub.name}! Berikut beberapa tips cepat untuk menyiapkan colony Anda agar langsung aktif.`;
+            systemData = {
+                ...systemData,
+                tips: [
+                    { id: 'invite', label: 'Undang teman ke colony ini' },
+                    { id: 'icon', label: 'Personalisasi ikon & banner colony' },
+                    { id: 'channels', label: 'Atur saluran teks, suara, dan topik' },
+                    { id: 'roles', label: 'Buat peran (roles) dan izin anggota' },
+                ],
+            };
+        } else {
+            return null;
+        }
+
+        const msgId = `sys-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const sysMsg = {
+            id: msgId,
+            channelId,
+            senderId: actorId || 'system',
+            senderName: actorName || 'Anticeil System',
+            senderEmail: 'system@anticeil.com',
+            senderAvatar: actorAvatar || null,
+            senderRole: 'system',
+            content,
+            createdAt: new Date().toISOString(),
+            attachments: [{ type: 'system_event', url: '', name: `system-${kind}`, systemData }],
+            reactions: {},
+            replyTo: null,
+        };
+
+        if (ds && dbReady) {
+            try {
+                await ds.query(
+                    'INSERT INTO anticeil_community_messages (id, channel_id, sender_id, sender_name, sender_email, sender_avatar, sender_role, content, attachments, reactions, created_at, reply_to) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)',
+                    [
+                        sysMsg.id,
+                        sysMsg.channelId,
+                        sysMsg.senderId,
+                        sysMsg.senderName,
+                        sysMsg.senderEmail,
+                        sysMsg.senderAvatar,
+                        sysMsg.senderRole,
+                        sysMsg.content,
+                        JSON.stringify(sysMsg.attachments),
+                        JSON.stringify(sysMsg.reactions),
+                        sysMsg.createdAt,
+                        null,
+                    ]
+                );
+            } catch {}
+        }
+        if (!memoryMessages[channelId]) memoryMessages[channelId] = [];
+        memoryMessages[channelId].push(sysMsg);
+        await persistCoreStoreKv('messages', memoryMessages);
+
+        if (app.io) {
+            app.io.emit('COMMUNITY_CHAT_MESSAGE', sysMsg);
+        }
+        return sysMsg;
+    }
+
+    async function ensureKvHydrated() {
+        await hydrateCommunityMemoryFromKv({
+            memoryHubs,
+            memoryChannels,
+            memoryMessages,
+            memoryRoles,
+            memoryInvites,
+            memoryBans,
+            memoryHubMembers,
+            memorySounds,
+            memoryStickers,
+            memoryChannelReads,
+        });
+    }
+
     async function ensureTables() {
+        await ensureKvHydrated();
         if (dbReady) return;
         const ds = await getDb();
         if (!ds) return;
@@ -412,6 +765,7 @@ async function setupCommunityApi(app) {
                     icon_type VARCHAR(64) DEFAULT 'code',
                     initials VARCHAR(16) DEFAULT 'SV',
                     icon_url TEXT,
+                    banner_url TEXT,
                     server_banner_url TEXT,
                     invite_code VARCHAR(64),
                     color VARCHAR(64) DEFAULT 'bg-indigo-600',
@@ -504,6 +858,7 @@ async function setupCommunityApi(app) {
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS boosts_count INT DEFAULT 0;
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS boost_tier INT DEFAULT 0;
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS icon_url TEXT;
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS banner_url TEXT;
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS server_banner_url TEXT;
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS invite_background_url TEXT;
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS custom_invite_vanity VARCHAR(64);
@@ -527,6 +882,15 @@ async function setupCommunityApi(app) {
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS owner_id VARCHAR(128);
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS is_public BOOLEAN DEFAULT true;
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS visibility VARCHAR(32) DEFAULT 'public';
+                    ALTER TABLE anticeil_community_roles ADD COLUMN IF NOT EXISTS hoist BOOLEAN DEFAULT FALSE;
+                    ALTER TABLE anticeil_community_roles ADD COLUMN IF NOT EXISTS mentionable BOOLEAN DEFAULT TRUE;
+                    ALTER TABLE anticeil_community_roles ADD COLUMN IF NOT EXISTS icon TEXT;
+                    ALTER TABLE anticeil_community_roles ADD COLUMN IF NOT EXISTS style VARCHAR(32) DEFAULT 'solid';
+                    ALTER TABLE anticeil_community_roles ADD COLUMN IF NOT EXISTS requirements TEXT DEFAULT '{}';
+                    ALTER TABLE anticeil_community_members ADD COLUMN IF NOT EXISTS nickname VARCHAR(128);
+                    ALTER TABLE anticeil_community_members ADD COLUMN IF NOT EXISTS join_method VARCHAR(64) DEFAULT 'Tautan Undangan';
+                    ALTER TABLE anticeil_community_members ADD COLUMN IF NOT EXISTS communication_disabled_until TIMESTAMP WITH TIME ZONE;
+                    ALTER TABLE anticeil_community_members ADD COLUMN IF NOT EXISTS timeout_reason TEXT;
 
                     CREATE TABLE IF NOT EXISTS anticeil_community_applications (
                         id VARCHAR(128) PRIMARY KEY,
@@ -590,9 +954,11 @@ async function setupCommunityApi(app) {
                         sender_avatar TEXT,
                         receiver_id VARCHAR(128) NOT NULL,
                         receiver_name VARCHAR(256),
+                        note TEXT,
                         status VARCHAR(32) DEFAULT 'pending',
                         created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
                     );
+                    ALTER TABLE anticeil_friend_requests ADD COLUMN IF NOT EXISTS note TEXT;
 
                     CREATE TABLE IF NOT EXISTS anticeil_server_invitations (
                         id VARCHAR(128) PRIMARY KEY,
@@ -832,10 +1198,17 @@ async function setupCommunityApi(app) {
                         name VARCHAR(128) NOT NULL DEFAULT 'Captain Hook',
                         avatar_url TEXT,
                         token VARCHAR(128) UNIQUE NOT NULL,
+                        enabled BOOLEAN DEFAULT TRUE,
+                        delivery_count INT DEFAULT 0,
+                        last_used_at TIMESTAMP WITH TIME ZONE,
                         created_by VARCHAR(128),
                         created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
                         updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
                     );
+                    ALTER TABLE anticeil_colony_webhooks ADD COLUMN IF NOT EXISTS enabled BOOLEAN DEFAULT TRUE;
+                    ALTER TABLE anticeil_colony_webhooks ADD COLUMN IF NOT EXISTS delivery_count INT DEFAULT 0;
+                    ALTER TABLE anticeil_colony_webhooks ADD COLUMN IF NOT EXISTS last_used_at TIMESTAMP WITH TIME ZONE;
+                    ALTER TABLE anticeil_community_messages ADD COLUMN IF NOT EXISTS crosspost_source TEXT;
                     CREATE INDEX IF NOT EXISTS idx_colony_webhooks ON anticeil_colony_webhooks(colony_id);
 
                     CREATE TABLE IF NOT EXISTS anticeil_dm_clears (
@@ -931,6 +1304,12 @@ async function setupCommunityApi(app) {
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS custom_invite_vanity VARCHAR(64);
                     ALTER TABLE anticeil_community_invites ADD COLUMN IF NOT EXISTS inviter_id VARCHAR(128);
                     ALTER TABLE anticeil_community_invites ADD COLUMN IF NOT EXISTS channel_id VARCHAR(128);
+                    ALTER TABLE anticeil_community_audit_log ADD COLUMN IF NOT EXISTS actor_id VARCHAR(128);
+                    ALTER TABLE anticeil_community_audit_log ADD COLUMN IF NOT EXISTS actor_avatar TEXT;
+                    ALTER TABLE anticeil_community_audit_log ADD COLUMN IF NOT EXISTS target_id VARCHAR(128);
+                    ALTER TABLE anticeil_notifications ADD COLUMN IF NOT EXISTS message_id VARCHAR(128);
+                    ALTER TABLE anticeil_notifications ADD COLUMN IF NOT EXISTS hub_name VARCHAR(256);
+                    ALTER TABLE anticeil_notifications ADD COLUMN IF NOT EXISTS target_user_ids TEXT;
                     DELETE FROM anticeil_community_invites
                      WHERE UPPER(code) IN ('ANTICEIL', 'KNNNLJFFM')
                         OR id LIKE 'inv_default_%';
@@ -1075,7 +1454,7 @@ async function setupCommunityApi(app) {
     const getChannelsHandler = async (req) => {
         await ensureTables();
         const ds = await getDb();
-        const hubId = req.query?.hubId;
+        const hubId = req.query?.hubId || req.query?.colonyId;
         const platformId = await resolvePlatformId(req, ds);
         if (ds && dbReady) {
             try {
@@ -1251,6 +1630,9 @@ async function setupCommunityApi(app) {
             ? name.trim() 
             : (name.toLowerCase().replace(/[^a-z0-9-_]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || `channel-${Date.now()}`);
         const id = `ch-${Date.now().toString(36)}-${type}-${cleanName.toLowerCase().replace(/[^a-z0-9]/g, '').substring(0, 20) || 'ch'}`;
+        const normalizedOverwrites = Array.isArray(body.permissionOverwrites)
+            ? body.permissionOverwrites
+            : (body.permissionOverwrites && typeof body.permissionOverwrites === 'object' ? body.permissionOverwrites : []);
         const newChannel = {
             id,
             name: cleanName,
@@ -1269,17 +1651,29 @@ async function setupCommunityApi(app) {
             defaultAutoArchiveDuration: typeof body.defaultAutoArchiveDuration === 'number' ? body.defaultAutoArchiveDuration : 1440,
             ...(clampedUserLimit !== undefined ? { userLimit: clampedUserLimit } : {}),
             ...(typeof body.bitrate === 'number' ? { bitrate: body.bitrate } : {}),
+            ...(normalizedOverwrites && (Array.isArray(normalizedOverwrites) ? normalizedOverwrites.length > 0 : Object.keys(normalizedOverwrites).length > 0)
+                ? { permissionOverwrites: normalizedOverwrites }
+                : {}),
         };
 
         if (ds && dbReady) {
             try {
                 await ds.query(
-                    'INSERT INTO anticeil_community_channels (id, name, description, category, hub_id, is_direct_message, platform_id, type, is_private, category_id, category_name, slowmode, content_visibility, is_announcement, default_auto_archive_duration, user_limit, bitrate) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) ON CONFLICT (id) DO UPDATE SET name=$2, description=$3, type=$8, is_private=$9, category_id=$10, category_name=$11, slowmode=$12, content_visibility=$13, is_announcement=$14, default_auto_archive_duration=$15, user_limit=$16, bitrate=$17',
-                    [id, cleanName, description, category, targetHubId, false, platformId, type, Boolean(isPrivate), targetCategoryId, targetCategoryName, newChannel.slowmode, newChannel.contentVisibility, newChannel.isAnnouncement, newChannel.defaultAutoArchiveDuration, clampedUserLimit ?? 0, typeof body.bitrate === 'number' ? body.bitrate : 64000]
+                    'INSERT INTO anticeil_community_channels (id, name, description, category, hub_id, is_direct_message, platform_id, type, is_private, category_id, category_name, slowmode, content_visibility, is_announcement, default_auto_archive_duration, user_limit, bitrate, permission_overwrites) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (id) DO UPDATE SET name=$2, description=$3, type=$8, is_private=$9, category_id=$10, category_name=$11, slowmode=$12, content_visibility=$13, is_announcement=$14, default_auto_archive_duration=$15, user_limit=$16, bitrate=$17, permission_overwrites=$18',
+                    [id, cleanName, description, category, targetHubId, false, platformId, type, Boolean(isPrivate), targetCategoryId, targetCategoryName, newChannel.slowmode, newChannel.contentVisibility, newChannel.isAnnouncement, newChannel.defaultAutoArchiveDuration, clampedUserLimit ?? 0, typeof body.bitrate === 'number' ? body.bitrate : 64000, JSON.stringify(normalizedOverwrites || [])]
                 );
             } catch (e) {}
         }
         memoryChannels.push(newChannel);
+        await persistCoreStoreKv('channels', memoryChannels);
+        if (targetHubId && targetHubId !== 'anticeil') {
+            await auditAction(req, ds, targetHubId, 'CHANNEL_CREATED', `#${cleanName}`, {
+                _targetId: id,
+                type,
+                isPrivate: Boolean(isPrivate),
+                categoryName: targetCategoryName || category,
+            });
+        }
         if (app.io) {
             app.io.emit('COMMUNITY_CHANNEL_CREATED', newChannel);
         }
@@ -1410,6 +1804,17 @@ async function setupCommunityApi(app) {
                 permission_overwrites: permissionOverwrites || [],
             });
         }
+        const chHubId = updatedChannel?.hubId || 'anticeil';
+        if (updatedChannel && chHubId !== 'anticeil') {
+            await auditAction(req, ds, chHubId, 'CHANNEL_UPDATED', `#${updatedChannel.name || id}`, {
+                _targetId: id,
+                ...(name ? { name } : {}),
+                ...(description !== undefined ? { description } : {}),
+                ...(typeof isPrivate === 'boolean' ? { isPrivate } : {}),
+                ...(typeof slowmode === 'number' ? { slowmode } : {}),
+            });
+        }
+        await persistCoreStoreKv('channels', memoryChannels);
         if (app.io && updatedChannel) {
             app.io.emit('COMMUNITY_CHANNEL_UPDATED', updatedChannel);
         }
@@ -1488,7 +1893,8 @@ async function setupCommunityApi(app) {
             chName = mem.name || chName;
         }
 
-        await recordAuditLog(ds, hubId, 'CHANNEL_PERMISSION_UPDATE', req.principal?.name || 'Admin', `#${chName}`, {
+        await auditAction(req, ds, hubId, 'CHANNEL_PERMISSION_UPDATE', `#${chName}`, {
+            _targetId: targetId,
             targetId,
             type,
             allowCount: allow.length,
@@ -1544,7 +1950,8 @@ async function setupCommunityApi(app) {
             chName = mem.name || chName;
         }
 
-        await recordAuditLog(ds, hubId, 'CHANNEL_PERMISSION_DELETE', req.principal?.name || 'Admin', `#${chName}`, {
+        await auditAction(req, ds, hubId, 'CHANNEL_PERMISSION_DELETE', `#${chName}`, {
+            _targetId: targetId,
             targetId
         });
 
@@ -1587,7 +1994,7 @@ async function setupCommunityApi(app) {
                 }));
             } catch (e) {}
         }
-        return [];
+        return listThreadsKv(channelId, search);
     };
 
     const createThreadHandler = async (req, reply) => {
@@ -1598,7 +2005,30 @@ async function setupCommunityApi(app) {
         const id = `thread_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         const ds = await getDb();
         const user = req.principal || {};
-        const creatorId = user.id || 'user';
+        const reqAuthId = getReqUserId(req);
+        const creatorId = (reqAuthId && reqAuthId !== 'default-user' ? reqAuthId : user.id) || 'user';
+        const modCtx = buildModerationCtx(ds);
+        const threadCtx = await loadColonySafetyContext(modCtx, { channelId });
+        if (threadCtx.hubId) {
+            const creatorRole = (threadCtx.hubRow?.owner_id === creatorId || threadCtx.hubRow?.ownerId === creatorId)
+                ? 'owner'
+                : (memoryHubMembers?.[threadCtx.hubId]?.[creatorId] || 'member');
+            const safetyCheck = await evaluateColonySafetyContent(modCtx, {
+                hubId: threadCtx.hubId,
+                channelId,
+                senderId: creatorId,
+                senderName: creatorName,
+                senderRole: creatorRole,
+                content: `${name} ${initialMessage || ''}`.trim(),
+            });
+            if (!safetyCheck.allowed) {
+                return reply.status(safetyCheck.status).send({
+                    error: safetyCheck.error,
+                    rule: safetyCheck.rule,
+                    message: safetyCheck.message,
+                });
+            }
+        }
         const now = new Date().toISOString();
         const thread = {
             id,
@@ -1626,6 +2056,7 @@ async function setupCommunityApi(app) {
                 }
             } catch (e) {}
         }
+        await createThreadKv(channelId, thread, initialMessage);
         if (app.io) {
             app.io.emit('COMMUNITY_THREAD_CREATED', thread);
         }
@@ -1655,7 +2086,7 @@ async function setupCommunityApi(app) {
                 return enrichMessagesWithRetention(mapped);
             } catch (e) {}
         }
-        return [];
+        return enrichMessagesWithRetention(await listThreadMessagesKv(threadId));
     };
 
     const sendThreadMessageHandler = async (req, reply) => {
@@ -1664,8 +2095,34 @@ async function setupCommunityApi(app) {
         const { channelId, content, senderName = 'User', senderAvatar = null, senderRole = 'member', attachments = [] } = req.body || {};
         const id = `msg_th_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         const user = req.principal || {};
-        const senderId = user.id || 'user';
+        const reqAuthId = getReqUserId(req);
+        const senderId = (reqAuthId && reqAuthId !== 'default-user' ? reqAuthId : user.id) || 'user';
         const now = new Date().toISOString();
+        const ds = await getDb();
+        const modCtx = buildModerationCtx(ds);
+        const safetyCtx = await loadColonySafetyContext(modCtx, { channelId });
+        const resolvedHubId = safetyCtx.hubId || null;
+        if (resolvedHubId) {
+            const realRole = (safetyCtx.hubRow?.owner_id === senderId || safetyCtx.hubRow?.ownerId === senderId)
+                ? 'owner'
+                : (memoryHubMembers?.[resolvedHubId]?.[senderId] || senderRole || 'member');
+            const safetyCheck = await evaluateColonySafetyContent(modCtx, {
+                hubId: resolvedHubId,
+                channelId,
+                senderId,
+                senderName,
+                senderRole: realRole,
+                content: content || '',
+                attachments,
+            });
+            if (!safetyCheck.allowed) {
+                return reply.status(safetyCheck.status).send({
+                    error: safetyCheck.error,
+                    rule: safetyCheck.rule,
+                    message: safetyCheck.message,
+                });
+            }
+        }
         const msg = {
             id,
             threadId,
@@ -1680,16 +2137,6 @@ async function setupCommunityApi(app) {
             replyTo: (req.body && req.body.replyTo) || null,
             createdAt: now
         };
-        const ds = await getDb();
-        let resolvedHubId = null;
-        if (ds && dbReady) {
-            try {
-                if (channelId) {
-                    const chRows = await ds.query('SELECT hub_id FROM anticeil_community_channels WHERE id = $1 LIMIT 1', [channelId]);
-                    if (chRows && chRows[0]) resolvedHubId = chRows[0].hub_id || null;
-                }
-            } catch (e) {}
-        }
         msg.attachments = await registerMessageMediaAttachments({
             channelId: channelId || '',
             hubId: resolvedHubId,
@@ -1709,6 +2156,7 @@ async function setupCommunityApi(app) {
                 );
             } catch (e) {}
         }
+        await appendThreadMessageKv(threadId, msg, channelId);
         if (app.io) {
             app.io.emit('COMMUNITY_THREAD_MESSAGE_CREATED', msg);
         }
@@ -1719,6 +2167,7 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const { id } = req.params;
         const ds = await getDb();
+        const chMeta = await resolveChannelMeta(ds, id);
         if (ds && dbReady) {
             try {
                 const platformId = await resolvePlatformId(req, ds);
@@ -1731,7 +2180,12 @@ async function setupCommunityApi(app) {
         const memIdx = memoryChannels.findIndex(c => c.id === id);
         if (memIdx >= 0) memoryChannels.splice(memIdx, 1);
         delete memoryMessages[id];
+        await persistCoreStoreKv('channels', memoryChannels);
+        await persistCoreStoreKv('messages', memoryMessages);
 
+        if (chMeta.hubId && chMeta.hubId !== 'anticeil') {
+            await auditAction(req, ds, chMeta.hubId, 'CHANNEL_DELETED', `#${chMeta.channelName || id}`, { _targetId: id });
+        }
         if (app.io) {
             app.io.emit('COMMUNITY_CHANNEL_DELETED', { id });
         }
@@ -1739,11 +2193,72 @@ async function setupCommunityApi(app) {
     };
 
     // --- MESSAGES HANDLERS ---
-    const getMessagesHandler = async (req) => {
+    const buildPolicyCtx = (ds) => ({
+        ds,
+        dbReady,
+        resolveEquivalentUserIds,
+        memoryHubMembers,
+        memoryHubs,
+        memoryChannels,
+        memoryMessages,
+    });
+
+    const buildModerationCtx = (ds) => ({
+        ds,
+        dbReady,
+        app,
+        memoryHubs,
+        memoryChannels,
+        memoryMessages,
+        memoryHubMembers,
+        memoryRoles,
+        memoryBans,
+        memoryAuditLog,
+        persistCoreStoreKv,
+    });
+
+    const getMessagesHandler = async (req, reply) => {
         await ensureTables();
         const { channelId } = req.params;
         const reqUserId = getReqUserId(req);
         const ds = await getDb();
+        const ua = String(req.headers?.['user-agent'] || '');
+        const isIosClient = /iPhone|iPad|iPod/i.test(ua) || String(req.headers?.['x-anticeil-platform'] || '').toLowerCase() === 'ios';
+        if (isIosClient && reqUserId && reqUserId !== 'default-user' && !String(channelId).startsWith('dm-') && !String(channelId).startsWith('gdm-')) {
+            let targetHubId = null;
+            let isAgeRestrictedHub = false;
+            const memCh = memoryChannels.find(c => c.id === channelId);
+            targetHubId = memCh?.hubId || memCh?.colonyId || null;
+            if (!targetHubId && ds && dbReady) {
+                try {
+                    const chRows = await ds.query('SELECT hub_id FROM anticeil_community_channels WHERE id = $1 LIMIT 1', [channelId]);
+                    if (chRows?.[0]?.hub_id) targetHubId = chRows[0].hub_id;
+                } catch {}
+            }
+            if (targetHubId && targetHubId !== 'anticeil') {
+                const memHub = memoryHubs.find(h => h.id === targetHubId);
+                if (memHub?.accessSettings?.ageRestricted || memHub?.ageRestricted) {
+                    isAgeRestrictedHub = true;
+                } else if (ds && dbReady) {
+                    try {
+                        const hubRows = await ds.query('SELECT access_settings FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [targetHubId]);
+                        if (hubRows?.[0]?.access_settings) {
+                            const acc = typeof hubRows[0].access_settings === 'string' ? JSON.parse(hubRows[0].access_settings) : hubRows[0].access_settings;
+                            if (acc?.ageRestricted) isAgeRestrictedHub = true;
+                        }
+                    } catch {}
+                }
+            }
+            if (isAgeRestrictedHub) {
+                const viewerPerms = await loadUserPermissions(buildPolicyCtx(ds), reqUserId);
+                if (!viewerPerms.allowAgeRestrictedIos) {
+                    return reply.status(403).send({
+                        error: 'AGE_RESTRICTED_IOS_BLOCKED',
+                        message: 'Akses ke colony terbatas usia (18+) di perangkat iOS dinonaktifkan di pengaturan Izin Pesan Anda.',
+                    });
+                }
+            }
+        }
         if (ds && dbReady) {
             try {
                 let clearedAfter = null;
@@ -1795,7 +2310,8 @@ async function setupCommunityApi(app) {
                     isPinned: Boolean(r.is_pinned),
                     pinnedAt: r.pinned_at ? ((r.pinned_at instanceof Date) ? r.pinned_at.toISOString() : String(r.pinned_at)) : null,
                     pinnedBy: r.pinned_by || null,
-                    replyTo: typeof r.reply_to === 'string' ? JSON.parse(r.reply_to || 'null') : (r.reply_to || null)
+                    replyTo: typeof r.reply_to === 'string' ? JSON.parse(r.reply_to || 'null') : (r.reply_to || null),
+                    crosspostSource: typeof r.crosspost_source === 'string' ? JSON.parse(r.crosspost_source || 'null') : (r.crosspost_source || null)
                 }));
                 return enrichMessagesWithRetention(mapped);
             } catch (e) {}
@@ -1813,16 +2329,16 @@ async function setupCommunityApi(app) {
         if (!body.content && (!body.attachments || body.attachments.length === 0)) {
             return reply.status(400).send({ message: 'Content or attachment is required' });
         }
+        const callerId = getReqUserId(req);
+        const effectiveSenderId = (callerId && callerId !== 'default-user') ? callerId : (body.senderId || 'anon-user');
         if (body.content && typeof body.content === 'string') {
-            const callerId = getReqUserId(req);
-            const resolvedSenderId = callerId && callerId !== 'default-user' ? callerId : body.senderId;
-            const senderPlan = await getEffectiveUserPlan(resolvedSenderId);
+            const senderPlan = await getEffectiveUserPlan(effectiveSenderId);
             const maxChars = getMaxMessageCharsForPlan(senderPlan);
             if (body.content.length > maxChars) {
                 return reply.status(400).send({ message: `Pesan terlalu panjang. Maksimal ${maxChars.toLocaleString('id-ID')} karakter.` });
             }
         }
-        const clientKey = body.senderId || req.ip || 'anon';
+        const clientKey = (callerId && callerId !== 'default-user' ? callerId : body.senderId) || req.ip || 'anon';
         const now = Date.now();
         if (!messageRateLimitMap[clientKey]) messageRateLimitMap[clientKey] = [];
         messageRateLimitMap[clientKey] = messageRateLimitMap[clientKey].filter(t => now - t < 5000);
@@ -1832,141 +2348,147 @@ async function setupCommunityApi(app) {
         messageRateLimitMap[clientKey].push(now);
 
         const ds = await getDb();
-        // DM Block Enforcement
-        if (ds && dbReady && typeof channelId === 'string' && channelId.startsWith('dm-')) {
-            try {
-                const senderId = getReqUserId(req) || body.senderId;
-                const rest = channelId.slice(3);
-                let peerId = null;
-                if (senderId && rest.startsWith(`${senderId}-`)) {
-                    peerId = rest.slice(senderId.length + 1);
-                } else if (senderId && rest.endsWith(`-${senderId}`)) {
-                    peerId = rest.slice(0, rest.length - senderId.length - 1);
-                } else if (rest && rest !== senderId) {
-                    peerId = rest;
+        const policyCtx = buildPolicyCtx(ds);
+
+        // DM Permissions, Game Invites, Age-Restricted Commands & Spam Filter Enforcement
+        let dmPolicy = null;
+        if (typeof channelId === 'string' && (channelId.startsWith('dm-') || channelId.startsWith('dm_'))) {
+            const peerId = body.recipientId || body.dmUserId || extractDmPeerId(channelId, effectiveSenderId);
+            if (effectiveSenderId && peerId && effectiveSenderId !== peerId) {
+                dmPolicy = await evaluateDirectMessagePolicy(policyCtx, {
+                    channelId,
+                    senderId: effectiveSenderId,
+                    peerId,
+                    content: body.content || '',
+                    attachments: body.attachments || [],
+                    isGameInvite: Boolean(body.isGameInvite),
+                    isAgeRestrictedCommand: Boolean(body.isAgeRestrictedCommand),
+                    isExplicitSpam: Boolean(body.isSpam),
+                });
+
+                if (dmPolicy.action === 'reject') {
+                    return reply.status(dmPolicy.status || 403).send({
+                        error: dmPolicy.error || 'DM_REJECTED',
+                        message: dmPolicy.message || 'Pesan langsung ditolak oleh pengaturan penerima.',
+                    });
                 }
-                if (senderId && peerId) {
-                    const blockedRows = await ds.query(
-                        'SELECT 1 FROM anticeil_blocked_users WHERE (user_id = $1 AND blocked_user_id = $2) OR (user_id = $2 AND blocked_user_id = $1) LIMIT 1',
-                        [senderId, peerId]
-                    );
-                    if (blockedRows && blockedRows.length > 0) {
-                        return reply.status(403).send({
-                            message: 'Pesan tidak dapat dikirim karena salah satu pengguna memblokir.',
+
+                if (dmPolicy.action === 'queue_request') {
+                    const reqId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+                    const sName = body.senderName || req.principal?.name || 'Pengguna Anticeil';
+                    const sUsername = body.senderUsername || req.principal?.username || (body.senderEmail ? body.senderEmail.split('@')[0] : 'pengguna');
+                    const sAvatar = body.senderAvatar || req.principal?.imageUrl || null;
+                    const previewText = body.content || (body.attachments?.[0]?.name ? `[Lampiran: ${body.attachments[0].name}]` : '');
+                    let queuedDb = false;
+
+                    if (ds && dbReady) {
+                        try {
+                            await ds.query(
+                                `INSERT INTO anticeil_message_requests (id, receiver_id, sender_id, sender_name, sender_username, sender_avatar, initial_message, is_spam, mutual_servers, created_at)
+                                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())`,
+                                [reqId, peerId, effectiveSenderId, sName, sUsername, sAvatar, previewText, Boolean(dmPolicy.isSpam), Number(dmPolicy.mutualServers || 0)]
+                            );
+                            queuedDb = true;
+                        } catch {}
+                    }
+                    if (!queuedDb) {
+                        const existingKvReqs = await kvGetMessageRequests();
+                        existingKvReqs.unshift({
+                            id: reqId,
+                            receiverId: peerId,
+                            senderId: effectiveSenderId,
+                            senderName: sName,
+                            senderUsername: sUsername,
+                            senderAvatar: sAvatar,
+                            initialMessage: previewText,
+                            isSpam: Boolean(dmPolicy.isSpam),
+                            mutualServers: Number(dmPolicy.mutualServers || 0),
+                            channelId,
+                            createdAt: new Date().toISOString(),
+                        });
+                        await kvSaveMessageRequests(existingKvReqs);
+                    }
+                    if (app.io) {
+                        app.io.emit('COMMUNITY_MESSAGE_REQUEST_CREATED', {
+                            id: reqId,
+                            receiverId: peerId,
+                            senderId: effectiveSenderId,
+                            senderName: sName,
+                            isSpam: Boolean(dmPolicy.isSpam),
                         });
                     }
+                    return reply.status(202).send({
+                        queuedAsMessageRequest: true,
+                        requestId: reqId,
+                        isSpam: Boolean(dmPolicy.isSpam),
+                        message: dmPolicy.isSpam
+                            ? 'Pesan diarahkan ke folder Spam penerima berdasarkan pengaturan Filter Spam mereka.'
+                            : 'Pesan dikirim sebagai Permintaan Pesan menunggu persetujuan penerima.',
+                    });
                 }
-            } catch (e) {}
+            }
         }
 
-        // AutoMod & Colony Safety Interceptor
-        let resolvedHubId = null;
-        if (ds && dbReady) {
-            try {
-                const chRows = await ds.query('SELECT hub_id FROM anticeil_community_channels WHERE id = $1 LIMIT 1', [channelId]);
-                if (chRows && chRows.length > 0) {
-                    const targetHubId = chRows[0].hub_id;
-                    resolvedHubId = targetHubId || null;
-                    const hubRows = await ds.query('SELECT safety_settings FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [targetHubId]);
-                    if (hubRows && hubRows.length > 0 && hubRows[0].safety_settings) {
-                        const safety = typeof hubRows[0].safety_settings === 'string' ? JSON.parse(hubRows[0].safety_settings) : hubRows[0].safety_settings;
-                        const rawContent = (body.content || '').toLowerCase();
-                        const senderRole = body.senderRole || 'member';
-
-                        // 1. Restrict @everyone / @here mentions
-                        if (safety.autoMod?.blockEveryoneMentions && (rawContent.includes('@everyone') || rawContent.includes('@here'))) {
-                            if (senderRole !== 'owner' && senderRole !== 'admin') {
-                                return reply.status(400).send({
-                                    message: 'Pesan diblokir oleh AutoMod: penyebutan @everyone dibatasi untuk moderator.'
-                                });
-                            }
-                        }
-
-                        // 2. Custom Blocklist keywords check
-                        const blocklist = safety.autoMod?.customBlocklist || [];
-                        if (blocklist.length > 0) {
-                            const matchedKeyword = blocklist.find(kw => kw && rawContent.includes(kw.toLowerCase()));
-                            if (matchedKeyword) {
-                                await recordAuditLog(ds, targetHubId, 'AUTOMOD_BLOCK', 'AutoMod', body.senderName || 'Member', {
-                                    keyword: matchedKeyword,
-                                    channelId
-                                });
-                                if (app.io) {
-                                    app.io.emit('COMMUNITY_SAFETY_ALERT', {
-                                        type: 'AUTOMOD_BLOCK',
-                                        hubId: targetHubId,
-                                        channelId,
-                                        senderName: body.senderName,
-                                        matchedKeyword,
-                                        timestamp: new Date().toISOString()
-                                    });
-                                }
-                                return reply.status(400).send({
-                                    message: `Pesan diblokir oleh AutoMod: mengandung frasa terlarang ("${matchedKeyword}").`
-                                });
-                            }
-                        }
-
-                        // 3. Severe Profanity filter
-                        if (safety.autoMod?.blockSevereProfanity) {
-                            const severeWords = ['anjing', 'bangsat', 'babi', 'kontol', 'memek', 'ngentot', 'fuck', 'bitch', 'asshole'];
-                            const matchedProfanity = severeWords.find(w => rawContent.includes(w));
-                            if (matchedProfanity) {
-                                return reply.status(400).send({
-                                    message: 'Pesan diblokir oleh AutoMod: mengandung kata-kata tidak pantas.'
-                                });
-                            }
-                        }
-
-                        // 4. Repeated Spam Protection
-                        if (safety.autoMod?.blockSpamRepeated && body.content) {
-                            const spamKey = `${clientKey}_${channelId}`;
-                            const lastEntry = messageLastContentMap[spamKey];
-                            if (lastEntry && lastEntry.content === body.content && (now - lastEntry.time < 5000)) {
-                                return reply.status(400).send({
-                                    message: 'Pesan diblokir oleh AutoMod: pengiriman pesan berulang terdeteksi (Spam Protection).'
-                                });
-                            }
-                            messageLastContentMap[spamKey] = { content: body.content, time: now };
-                        }
-
-                        // 5. External Invite Links Filter
-                        if (safety.dmSpamProtection?.filterInvites) {
-                            const inviteRegex = /(discord\.(gg|com\/invite)|t\.me\/joinchat|t\.me\/[a-zA-Z0-9_]+)/i;
-                            if (inviteRegex.test(body.content || '')) {
-                                if (senderRole !== 'owner' && senderRole !== 'admin') {
-                                    return reply.status(400).send({
-                                        message: 'Pesan diblokir: tautan undangan komunitas luar tidak diizinkan oleh kebijakan keamanan server.'
-                                    });
-                                }
-                            }
-                        }
-
-                        // 6. Restrict File Uploads for Unverified Members
-                        if (safety.permissions?.disableUploadsUnverified && body.attachments && body.attachments.length > 0) {
-                            if (senderRole === 'member') {
-                                return reply.status(403).send({
-                                    message: 'Unggahan file dinonaktifkan untuk anggota biasa oleh kebijakan keamanan server.'
-                                });
-                            }
-                        }
-                    }
+        // AutoMod, Timeout & Colony Safety Interceptor (PostgreSQL + KV parity)
+        const modCtx = buildModerationCtx(ds);
+        const safetyContext = await loadColonySafetyContext(modCtx, { channelId });
+        const resolvedHubId = safetyContext.hubId || null;
+        if (resolvedHubId && resolvedHubId !== 'anticeil' && effectiveSenderId !== 'system') {
+            let verifiedSenderRole = 'member';
+            const ownerId = safetyContext.hubRow?.owner_id || safetyContext.hubRow?.ownerId || null;
+            if (ownerId && String(ownerId) === String(effectiveSenderId)) {
+                verifiedSenderRole = 'owner';
+            } else if (body.senderRole === 'bot' || body.senderRole === 'system') {
+                verifiedSenderRole = body.senderRole;
+            } else {
+                let dbRole = memoryHubMembers?.[resolvedHubId]?.[effectiveSenderId] || null;
+                if (!dbRole && ds && dbReady) {
+                    try {
+                        const mRows = await ds.query(
+                            'SELECT role FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1',
+                            [resolvedHubId, effectiveSenderId]
+                        );
+                        if (mRows?.[0]?.role) dbRole = String(mRows[0].role);
+                    } catch {}
                 }
-            } catch (e) {}
+                verifiedSenderRole = dbRole || 'member';
+            }
+            const safetyDecision = await evaluateColonySafetyContent(modCtx, {
+                hubId: resolvedHubId,
+                channelId,
+                senderId: effectiveSenderId,
+                senderName: body.senderName || 'Pengguna Anticeil',
+                senderRole: verifiedSenderRole,
+                content: body.content || '',
+                attachments: body.attachments || [],
+            });
+            if (!safetyDecision.allowed) {
+                return reply.status(safetyDecision.status).send({
+                    error: safetyDecision.error,
+                    rule: safetyDecision.rule,
+                    matchedKeyword: safetyDecision.matchedKeyword,
+                    message: safetyDecision.message,
+                });
+            }
         }
 
         const id = `msg-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+        const classified = classifyMessageSensitivity(body.content, body.attachments, body.sensitivity, {
+            scanSafeDm: Boolean(dmPolicy?.shouldScanSafeDm),
+        });
         const newMessage = {
             id,
             channelId,
-            senderId: body.senderId || 'anon-user',
+            senderId: effectiveSenderId || body.senderId || 'anon-user',
             senderName: body.senderName || 'Pengguna Anticeil',
             senderEmail: body.senderEmail || 'user@anticeil.com',
             senderAvatar: body.senderAvatar || null,
             senderRole: body.senderRole || 'member',
             content: body.content || '',
             createdAt: new Date().toISOString(),
-            attachments: body.attachments || [],
+            attachments: classified.annotatedAttachments,
+            ...(classified.sensitivity ? { sensitivity: classified.sensitivity } : {}),
+            ...(classified.dmSafetyFlag ? { dmSafetyFlag: classified.dmSafetyFlag } : {}),
             reactions: {},
             replyTo: body.replyTo || null
         };
@@ -2002,26 +2524,180 @@ async function setupCommunityApi(app) {
         }
         if (!memoryMessages[channelId]) memoryMessages[channelId] = [];
         memoryMessages[channelId].push(newMessage);
+        await persistCoreStoreKv('messages', memoryMessages);
 
         if (app.io) {
             app.io.emit('COMMUNITY_CHAT_MESSAGE', newMessage);
         }
+        const isCurrentChannel = true;
+        try {
+            if (newMessage.replyTo && newMessage.replyTo.senderId && newMessage.replyTo.senderId !== newMessage.senderId) {
+                const meta = await resolveChannelMeta(ds, channelId);
+                await dispatchUserNotifications({
+                    ds,
+                    dbReady,
+                    app,
+                    recipientIds: [newMessage.replyTo.senderId],
+                    actorId: newMessage.senderId,
+                    actorName: newMessage.senderName,
+                    actorAvatar: newMessage.senderAvatar,
+                    type: 'reply',
+                    title: `Balasan di #${meta.channelName}`,
+                    summary: `${newMessage.senderName} membalas: "${String(newMessage.content || '[Lampiran]').slice(0, 80)}"`,
+                    channelId,
+                    channelName: meta.channelName,
+                    colonyId: meta.hubId === 'anticeil' ? null : meta.hubId,
+                    hubName: meta.hubName,
+                    messageId: id,
+                    isMention: false,
+                });
+            }
+            // Dispatch Colony notification honoring Colony's defaultNotifications ('all' vs 'mentions') and per-member prefs
+            if (isCurrentChannel && !String(channelId).startsWith('dm-') && !String(channelId).startsWith('dm_') && !String(channelId).startsWith('gdm-')) {
+                const meta = await resolveChannelMeta(ds, channelId);
+                if (meta.hubId && meta.hubId !== 'anticeil' && newMessage.senderId !== 'system') {
+                    const lowerText = String(newMessage.content || '').toLowerCase();
+                    const isEveryone = lowerText.includes('@everyone') || lowerText.includes('@here');
+                    const mentionTokens = Array.from(lowerText.matchAll(/@([a-z0-9_.-]{2,32})/g)).map((m) => m[1]);
+                    const memberIdsSet = new Set();
+                    if (ds && dbReady) {
+                        try {
+                            const mRows = await ds.query(
+                                'SELECT user_id FROM anticeil_community_members WHERE hub_id = $1 LIMIT 200',
+                                [meta.hubId]
+                            );
+                            for (const r of mRows || []) {
+                                if (r.user_id) memberIdsSet.add(r.user_id);
+                            }
+                        } catch {}
+                    }
+                    const memMap = memoryHubMembers[meta.hubId] || {};
+                    for (const uid of Object.keys(memMap)) {
+                        memberIdsSet.add(uid);
+                    }
+                    const memberList = Array.from(memberIdsSet).filter((uid) => uid && uid !== newMessage.senderId && uid !== 'default-user');
+                    if (memberList.length > 0) {
+                        const mentionMatches = [];
+                        const nonMentionTargets = [];
+                        for (const uid of memberList) {
+                            let matchedByMention = isEveryone;
+                            if (!matchedByMention && mentionTokens.length > 0) {
+                                const prof = await getDbUserProfile(ds, uid).catch(() => null);
+                                const uname = String(prof?.username || prof?.email?.split('@')[0] || '').toLowerCase();
+                                const dname = String(prof?.name || '').toLowerCase().replace(/\s+/g, '');
+                                if ((uname && mentionTokens.includes(uname)) || (dname && mentionTokens.includes(dname))) {
+                                    matchedByMention = true;
+                                }
+                            }
+                            if (matchedByMention) mentionMatches.push(uid);
+                            else nonMentionTargets.push(uid);
+                        }
+                        if (mentionMatches.length > 0) {
+                            await dispatchUserNotifications({
+                                ds,
+                                dbReady,
+                                app,
+                                recipientIds: mentionMatches,
+                                actorId: newMessage.senderId,
+                                actorName: newMessage.senderName,
+                                actorAvatar: newMessage.senderAvatar,
+                                type: 'mention',
+                                title: `Sebutan di #${meta.channelName} (${meta.hubName})`,
+                                summary: `${newMessage.senderName}: "${String(newMessage.content || '[Lampiran]').slice(0, 90)}"`,
+                                channelId,
+                                channelName: meta.channelName,
+                                colonyId: meta.hubId,
+                                hubName: meta.hubName,
+                                messageId: id,
+                                isMention: true,
+                                isEveryone,
+                            });
+                        }
+                        if (nonMentionTargets.length > 0) {
+                            await dispatchUserNotifications({
+                                ds,
+                                dbReady,
+                                app,
+                                recipientIds: nonMentionTargets,
+                                actorId: newMessage.senderId,
+                                actorName: newMessage.senderName,
+                                actorAvatar: newMessage.senderAvatar,
+                                type: 'message',
+                                title: `Pesan baru di #${meta.channelName} (${meta.hubName})`,
+                                summary: `${newMessage.senderName}: "${String(newMessage.content || '[Lampiran]').slice(0, 90)}"`,
+                                channelId,
+                                channelName: meta.channelName,
+                                colonyId: meta.hubId,
+                                hubName: meta.hubName,
+                                messageId: id,
+                                isMention: false,
+                            });
+                        }
+                    }
+                }
+            }
+        } catch (e) {}
+        try {
+            await deliverFollowedChannelCrossposts({ sourceChannelId: channelId, sourceMessage: newMessage });
+        } catch (e) {}
         return newMessage;
     };
 
-    const deleteMessageHandler = async (req) => {
+    const deleteMessageHandler = async (req, reply) => {
         await ensureTables();
         const { id } = req.params;
         const scope = String(req.query?.scope || req.body?.scope || 'everyone').toLowerCase();
         const reqUserId = getReqUserId(req);
         let channelId = null;
+        let msgSenderId = null;
+        let msgSenderName = null;
+        let msgPreview = '';
         const ds = await getDb();
+
         if (ds && dbReady) {
             try {
-                const found = await ds.query('SELECT channel_id FROM anticeil_community_messages WHERE id = $1', [id]);
+                const found = await ds.query('SELECT channel_id, sender_id, sender_name, content FROM anticeil_community_messages WHERE id = $1', [id]);
                 if (found && found[0]) {
                     channelId = found[0].channel_id;
+                    msgSenderId = found[0].sender_id || null;
+                    msgSenderName = found[0].sender_name || null;
+                    msgPreview = String(found[0].content || '').slice(0, 80);
                 }
+            } catch {}
+        }
+        if (!channelId) {
+            for (const ch in memoryMessages) {
+                const foundMem = memoryMessages[ch].find(m => m.id === id);
+                if (foundMem) {
+                    channelId = ch;
+                    msgSenderId = foundMem.senderId || msgSenderId;
+                    msgSenderName = foundMem.senderName || msgSenderName;
+                    msgPreview = String(foundMem.content || '').slice(0, 80);
+                    break;
+                }
+            }
+        }
+
+        const modCtx = buildModerationCtx(ds);
+        const delMeta = channelId ? await loadColonySafetyContext(modCtx, { channelId }) : { hubId: null };
+        const isModeratorDelete = Boolean(
+            scope !== 'me' &&
+            delMeta.hubId &&
+            delMeta.hubId !== 'anticeil' &&
+            msgSenderId &&
+            reqUserId &&
+            reqUserId !== 'default-user' &&
+            msgSenderId !== reqUserId
+        );
+        if (isModeratorDelete && delMeta.hubId) {
+            const perm = await assertColonyModerationPermission(req, modCtx, delMeta.hubId, 'manage_messages');
+            if (!perm.ok) {
+                return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+            }
+        }
+
+        if (ds && dbReady) {
+            try {
                 if (scope === 'me' && reqUserId && reqUserId !== 'default-user') {
                     await ds.query(
                         `INSERT INTO anticeil_message_hides (message_id, user_id, hidden_at)
@@ -2045,6 +2721,15 @@ async function setupCommunityApi(app) {
                 memoryMessages[ch].splice(idx, 1);
                 break;
             }
+        }
+        await persistCoreStoreKv('messages', memoryMessages);
+        if (isModeratorDelete && delMeta.hubId) {
+            await auditAction(req, ds, delMeta.hubId, 'MESSAGE_DELETED', msgSenderName || msgSenderId || id, {
+                _targetId: msgSenderId || id,
+                messageId: id,
+                channelId,
+                preview: msgPreview,
+            });
         }
         if (app.io) {
             app.io.emit('COMMUNITY_MESSAGE_DELETED', { id, channelId });
@@ -2110,12 +2795,13 @@ async function setupCommunityApi(app) {
                 app.log.error({ e }, '[clearDmHistoryHandler] Error clearing DM history');
             }
         }
-        if (permanentlyDeleted) {
+        if (!ds || !dbReady || permanentlyDeleted) {
             for (const chId of idsArr) {
                 if (memoryMessages[chId]) {
                     delete memoryMessages[chId];
                 }
             }
+            await persistCoreStoreKv('messages', memoryMessages);
         }
         if (app.io) {
             app.io.emit('COMMUNITY_DM_HISTORY_CLEARED', { channelId: String(channelId), candidateIds: idsArr, clearedBy: userId });
@@ -2123,18 +2809,25 @@ async function setupCommunityApi(app) {
         return reply.send({ success: true, channelId, clearedIds: idsArr, permanentlyDeleted });
     };
 
-    const toggleReactionHandler = async (req) => {
+    const toggleReactionHandler = async (req, reply) => {
         await ensureTables();
         const { id } = req.params;
-        const { emoji, userId = 'me' } = req.body || {};
+        const reqAuthId = getReqUserId(req);
+        const { emoji, userId: bodyUserId } = req.body || {};
+        const userId = (reqAuthId && reqAuthId !== 'default-user' ? reqAuthId : bodyUserId) || 'me';
         let reactions = {};
         let channelId = null;
+        let msgSenderId = null;
+        let msgContent = '';
+        let addedReaction = false;
         const ds = await getDb();
         if (ds && dbReady) {
             try {
-                const found = await ds.query('SELECT channel_id, reactions FROM anticeil_community_messages WHERE id = $1', [id]);
+                const found = await ds.query('SELECT channel_id, reactions, sender_id, content FROM anticeil_community_messages WHERE id = $1', [id]);
                 if (found && found[0]) {
                     channelId = found[0].channel_id;
+                    msgSenderId = found[0].sender_id || null;
+                    msgContent = found[0].content || '';
                     const raw = found[0].reactions;
                     reactions = typeof raw === 'string' ? JSON.parse(raw || '{}') : (raw || {});
                 }
@@ -2145,8 +2838,23 @@ async function setupCommunityApi(app) {
                 const msg = memoryMessages[ch].find(m => m.id === id);
                 if (msg) {
                     channelId = ch;
+                    msgSenderId = msg.senderId || msgSenderId;
+                    msgContent = msg.content || msgContent;
                     reactions = { ...(msg.reactions || {}) };
                     break;
+                }
+            }
+        }
+        if (channelId) {
+            const modCtx = buildModerationCtx(ds);
+            const safetyCtx = await loadColonySafetyContext(modCtx, { channelId });
+            if (safetyCtx.hubId) {
+                const activeTimeout = await getActiveMemberTimeout(modCtx, safetyCtx.hubId, userId);
+                if (activeTimeout) {
+                    return reply.status(403).send({
+                        error: 'USER_TIMED_OUT',
+                        message: `Anda tidak dapat memberikan reaksi karena sedang dalam timeout hingga ${new Date(activeTimeout.until).toLocaleString('id-ID')}.`,
+                    });
                 }
             }
         }
@@ -2157,6 +2865,7 @@ async function setupCommunityApi(app) {
                 if (reactions[emoji].length === 0) delete reactions[emoji];
             } else {
                 reactions[emoji] = [...list, userId];
+                addedReaction = true;
             }
         }
         if (ds && dbReady) {
@@ -2170,6 +2879,38 @@ async function setupCommunityApi(app) {
         }
         if (app.io) {
             app.io.emit('COMMUNITY_REACTION_UPDATED', { id, channelId, reactions });
+        }
+        if (addedReaction && emoji && msgSenderId && msgSenderId !== userId) {
+            try {
+                const reactor = await resolveActorIdentity({
+                    req,
+                    ds,
+                    dbReady,
+                    getDbUserProfile,
+                    getReqUserId,
+                    fallbackName: req.body?.userName || 'Anggota',
+                });
+                const meta = await resolveChannelMeta(ds, channelId);
+                await dispatchUserNotifications({
+                    ds,
+                    dbReady,
+                    app,
+                    recipientIds: [msgSenderId],
+                    actorId: reactor.actorId || userId,
+                    actorName: reactor.actorName,
+                    actorAvatar: reactor.actorAvatar,
+                    type: 'reaction',
+                    title: `Reaksi ${emoji} di #${meta.channelName}`,
+                    summary: `${reactor.actorName} bereaksi ${emoji} pada pesan Anda: "${String(msgContent || '[Lampiran]').slice(0, 70)}"`,
+                    channelId,
+                    channelName: meta.channelName,
+                    colonyId: meta.hubId === 'anticeil' ? null : meta.hubId,
+                    hubName: meta.hubName,
+                    messageId: id,
+                    messageOwnerId: msgSenderId,
+                    isMention: false,
+                });
+            } catch (e) {}
         }
         return { id, channelId, reactions };
     };
@@ -2200,7 +2941,8 @@ async function setupCommunityApi(app) {
                     isPinned: true,
                     pinnedAt: r.pinned_at ? ((r.pinned_at instanceof Date) ? r.pinned_at.toISOString() : String(r.pinned_at)) : null,
                     pinnedBy: r.pinned_by || null,
-                    replyTo: typeof r.reply_to === 'string' ? JSON.parse(r.reply_to || 'null') : (r.reply_to || null)
+                    replyTo: typeof r.reply_to === 'string' ? JSON.parse(r.reply_to || 'null') : (r.reply_to || null),
+                    crosspostSource: typeof r.crosspost_source === 'string' ? JSON.parse(r.crosspost_source || 'null') : (r.crosspost_source || null)
                 }));
             } catch (e) {}
         }
@@ -2274,14 +3016,17 @@ async function setupCommunityApi(app) {
         }
 
         if (updatedMsg) {
-            await recordAuditLog(
-                ds,
-                updatedMsg.channelId,
-                updatedMsg.isPinned ? 'MESSAGE_PINNED' : 'MESSAGE_UNPINNED',
-                userName,
-                updatedMsg.id,
-                { content: (updatedMsg.content || '').slice(0, 60) }
-            );
+            const pinMeta = await resolveChannelMeta(ds, updatedMsg.channelId);
+            if (pinMeta.hubId && pinMeta.hubId !== 'anticeil') {
+                await auditAction(
+                    req,
+                    ds,
+                    pinMeta.hubId,
+                    updatedMsg.isPinned ? 'MESSAGE_PINNED' : 'MESSAGE_UNPINNED',
+                    `#${pinMeta.channelName}`,
+                    { _targetId: updatedMsg.id, messageId: updatedMsg.id, channelId: updatedMsg.channelId, content: (updatedMsg.content || '').slice(0, 60) }
+                );
+            }
         }
 
         if (app.io && updatedMsg) {
@@ -2331,61 +3076,60 @@ async function setupCommunityApi(app) {
                 }
             } catch (e) {}
         }
+        if (!updatedMsg && id) {
+            for (const chId of Object.keys(memoryMessages)) {
+                const list = memoryMessages[chId] || [];
+                const idx = list.findIndex(m => m.id === id);
+                if (idx >= 0 && Array.isArray(list[idx].attachments)) {
+                    list[idx].attachments = list[idx].attachments.map(att =>
+                        att?.type === 'gift'
+                            ? { ...att, giftData: { ...(att.giftData || {}), claimed: true, claimedBy: userName, claimedAt: new Date().toISOString() } }
+                            : att
+                    );
+                    updatedMsg = { id, channelId: chId, attachments: list[idx].attachments };
+                    await persistCoreStoreKv('messages', memoryMessages);
+                    break;
+                }
+            }
+        }
         if (app.io && updatedMsg) {
             app.io.emit('COMMUNITY_GIFT_CLAIMED', updatedMsg);
         }
         return { success: true, messageId: id, claimedBy: userName };
     };
 
-    // --- CHANNEL NOTIFICATIONS HANDLERS ---
+    // --- CHANNEL & COLONY NOTIFICATIONS HANDLERS ---
     const getChannelNotificationsHandler = async (req) => {
         await ensureTables();
         const { channelId } = req.params;
         const userId = req.query?.userId || getReqUserId(req);
         const ds = await getDb();
-        if (ds && dbReady) {
-            try {
-                const rows = await ds.query(
-                    'SELECT * FROM anticeil_channel_notifications WHERE user_id = $1 AND channel_id = $2',
-                    [userId, channelId]
-                );
-                if (rows && rows.length > 0) {
-                    const r = rows[0];
-                    return {
-                        channelId: r.channel_id,
-                        userId: r.user_id,
-                        level: r.level || 'all',
-                        isMuted: Boolean(r.is_muted),
-                        muteDuration: r.mute_duration || null,
-                        mutedUntil: r.muted_until ? ((r.muted_until instanceof Date) ? r.muted_until.toISOString() : String(r.muted_until)) : null
-                    };
-                }
-            } catch (e) {}
-        }
-        return { channelId, isMuted: false, level: 'all', mutedUntil: null };
+        return getChannelNotificationPref(ds, dbReady, userId, channelId);
     };
 
     const updateChannelNotificationsHandler = async (req) => {
         await ensureTables();
         const { channelId } = req.params;
         const userId = req.body?.userId || getReqUserId(req);
-        const { level = 'all', isMuted = false, muteDuration = null, mutedUntil = null } = req.body || {};
         const ds = await getDb();
-        if (ds && dbReady) {
-            try {
-                await ds.query(`
-                    INSERT INTO anticeil_channel_notifications (user_id, channel_id, level, is_muted, mute_duration, muted_until, updated_at)
-                    VALUES ($1, $2, $3, $4, $5, $6, NOW())
-                    ON CONFLICT (user_id, channel_id) DO UPDATE SET
-                        level = EXCLUDED.level,
-                        is_muted = EXCLUDED.is_muted,
-                        mute_duration = EXCLUDED.mute_duration,
-                        muted_until = EXCLUDED.muted_until,
-                        updated_at = NOW()
-                `, [userId, channelId, level, isMuted, muteDuration, mutedUntil]);
-            } catch (e) {}
-        }
-        return { success: true, channelId, level, isMuted, muteDuration, mutedUntil };
+        return setChannelNotificationPref(ds, dbReady, app, userId, channelId, req.body || {});
+    };
+
+    const getColonyNotificationsHandler = async (req) => {
+        await ensureTables();
+        const ds = await getDb();
+        const colonyId = req.params?.hubId || req.params?.colonyId || req.params?.id;
+        const userId = req.query?.userId || getReqUserId(req);
+        const hub = await loadHubRecordById(ds, colonyId);
+        const eng = normalizeEngagementSettings(hub?.engagementSettings);
+        return getColonyNotificationPref(userId, colonyId, eng.defaultNotifications);
+    };
+
+    const updateColonyNotificationsHandler = async (req) => {
+        await ensureTables();
+        const colonyId = req.params?.hubId || req.params?.colonyId || req.params?.id;
+        const userId = req.body?.userId || getReqUserId(req);
+        return setColonyNotificationPref(app, userId, colonyId, req.body || {});
     };
 
     // --- SERVER CUSTOM EMOJIS & STICKERS HANDLERS ---
@@ -2396,17 +3140,22 @@ async function setupCommunityApi(app) {
         if (ds && dbReady) {
             try {
                 const rows = await ds.query('SELECT * FROM anticeil_community_server_emojis WHERE hub_id = $1 ORDER BY created_at DESC', [hubId]);
-                return (rows || []).map(r => ({
-                    id: r.id,
-                    hubId: r.hub_id,
-                    name: r.name,
-                    code: r.code,
-                    url: r.url,
-                    createdAt: r.created_at
-                }));
+                if (Array.isArray(rows) && rows.length > 0) {
+                    return rows.map(r => ({
+                        id: r.id,
+                        hubId: r.hub_id,
+                        name: r.name,
+                        code: r.code,
+                        url: r.url,
+                        createdAt: r.created_at
+                    }));
+                }
             } catch (e) {}
         }
-        return [];
+        const kvEmojis = await kvGet(`colony_emojis_${hubId}`, []);
+        const mem = memoryEmojis[hubId] || [];
+        const merged = [...mem, ...(Array.isArray(kvEmojis) ? kvEmojis : [])];
+        return Array.from(new Map(merged.filter(Boolean).map(e => [e.id || e.name, e])).values());
     };
 
     const createHubEmojiHandler = async (req) => {
@@ -2423,7 +3172,17 @@ async function setupCommunityApi(app) {
                 );
             } catch (e) {}
         }
-        return { success: true, id, hubId, name, code: code || `:${name}:`, url };
+        const emojiObj = { id, hubId, name, code: code || `:${name}:`, url, createdAt: new Date().toISOString() };
+        if (name && url) {
+            if (!memoryEmojis[hubId]) memoryEmojis[hubId] = [];
+            memoryEmojis[hubId].unshift(emojiObj);
+            const kvList = await kvGet(`colony_emojis_${hubId}`, []);
+            await kvSet(`colony_emojis_${hubId}`, [emojiObj, ...(Array.isArray(kvList) ? kvList : [])]);
+        }
+        if (hubId) {
+            await auditAction(req, ds, hubId, 'EMOJI_CREATED', name || emojiObj.code, { _targetId: id, code: emojiObj.code });
+        }
+        return { success: true, ...emojiObj };
     };
 
     const getHubStickersHandler = async (req) => {
@@ -2433,7 +3192,7 @@ async function setupCommunityApi(app) {
         if (ds && dbReady) {
             try {
                 const rows = await ds.query('SELECT * FROM anticeil_community_server_stickers WHERE hub_id = $1 ORDER BY created_at DESC', [hubId]);
-                return (rows || []).map(r => ({
+                const mapped = (rows || []).map(r => ({
                     id: r.id,
                     hubId: r.hub_id,
                     name: r.name,
@@ -2441,9 +3200,10 @@ async function setupCommunityApi(app) {
                     tags: typeof r.tags === 'string' ? JSON.parse(r.tags || '[]') : (r.tags || []),
                     createdAt: r.created_at
                 }));
+                if (mapped.length > 0) return mapped;
             } catch (e) {}
         }
-        return [];
+        return memoryStickers[hubId] || [];
     };
 
     const createHubStickerHandler = async (req) => {
@@ -2460,17 +3220,43 @@ async function setupCommunityApi(app) {
                 );
             } catch (e) {}
         }
-        return { success: true, id, hubId, name, url, tags };
+        const newStk = { id, hubId, name, url, tags, createdAt: new Date().toISOString() };
+        if (hubId && name) {
+            if (!memoryStickers[hubId]) memoryStickers[hubId] = [];
+            memoryStickers[hubId].unshift(newStk);
+            await persistCoreStoreKv('stickers', memoryStickers);
+            await auditAction(req, ds, hubId, 'STICKER_CREATED', name, { _targetId: id });
+        }
+        return { success: true, ...newStk };
     };
 
     const deleteHubStickerHandler = async (req) => {
         await ensureTables();
-        const { stickerId } = req.params;
+        const { hubId: paramHubId, stickerId } = req.params;
         const ds = await getDb();
+        let resolvedHubId = paramHubId || null;
+        let stickerName = stickerId;
         if (ds && dbReady && stickerId) {
             try {
+                const found = await ds.query('SELECT hub_id, name FROM anticeil_community_server_stickers WHERE id = $1 LIMIT 1', [stickerId]);
+                if (found?.[0]) {
+                    resolvedHubId = resolvedHubId || found[0].hub_id;
+                    stickerName = found[0].name || stickerId;
+                }
                 await ds.query('DELETE FROM anticeil_community_server_stickers WHERE id = $1', [stickerId]);
             } catch (e) {}
+        }
+        for (const hid of Object.keys(memoryStickers)) {
+            const hit = (memoryStickers[hid] || []).find(s => s.id === stickerId);
+            if (hit) {
+                resolvedHubId = resolvedHubId || hid;
+                stickerName = hit.name || stickerName;
+            }
+            memoryStickers[hid] = (memoryStickers[hid] || []).filter(s => s.id !== stickerId);
+        }
+        await persistCoreStoreKv('stickers', memoryStickers);
+        if (resolvedHubId) {
+            await auditAction(req, ds, resolvedHubId, 'STICKER_DELETED', stickerName, { _targetId: stickerId });
         }
         if (app.io) app.io.emit('COMMUNITY_STICKER_DELETED', { stickerId });
         return { success: true, id: stickerId };
@@ -2496,7 +3282,18 @@ async function setupCommunityApi(app) {
                 );
             } catch (e) {}
         }
+        if (memoryStickers[hubId]) {
+            memoryStickers[hubId] = memoryStickers[hubId].map(s =>
+                s.id === stickerId
+                    ? { ...s, ...(cleanName ? { name: cleanName } : {}), ...(Array.isArray(tags) ? { tags } : {}) }
+                    : s
+            );
+            await persistCoreStoreKv('stickers', memoryStickers);
+        }
         const payload = { id: stickerId, hubId, ...(cleanName ? { name: cleanName } : {}), ...(Array.isArray(tags) ? { tags } : {}) };
+        if (hubId) {
+            await auditAction(req, ds, hubId, 'STICKER_UPDATED', cleanName || stickerId, { _targetId: stickerId });
+        }
         if (app.io) app.io.emit('COMMUNITY_STICKER_UPDATED', payload);
         return { success: true, ...payload };
     };
@@ -2519,19 +3316,52 @@ async function setupCommunityApi(app) {
                 );
             } catch (e) {}
         }
+        if (memoryEmojis[hubId]) {
+            memoryEmojis[hubId] = memoryEmojis[hubId].map(e => e.id === emojiId ? { ...e, name: cleanName, code } : e);
+        }
+        const kvEmojisUpd = await kvGet(`colony_emojis_${hubId}`, []);
+        if (Array.isArray(kvEmojisUpd) && kvEmojisUpd.length > 0) {
+            await kvSet(`colony_emojis_${hubId}`, kvEmojisUpd.map(e => e.id === emojiId ? { ...e, name: cleanName, code } : e));
+        }
         const payload = { id: emojiId, hubId, name: cleanName, code };
+        if (hubId) {
+            await auditAction(req, ds, hubId, 'EMOJI_UPDATED', cleanName, { _targetId: emojiId, code });
+        }
         if (app.io) app.io.emit('COMMUNITY_EMOJI_UPDATED', payload);
         return { success: true, ...payload };
     };
 
     const deleteHubEmojiHandler = async (req) => {
         await ensureTables();
-        const { emojiId } = req.params;
+        const { hubId: paramHubId, emojiId } = req.params;
         const ds = await getDb();
+        let resolvedHubId = paramHubId || null;
+        let emojiName = emojiId;
+        if (!resolvedHubId) {
+            for (const hid of Object.keys(memoryEmojis)) {
+                const hit = (memoryEmojis[hid] || []).find(e => e.id === emojiId);
+                if (hit) { resolvedHubId = hid; emojiName = hit.name || emojiId; break; }
+            }
+        }
         if (ds && dbReady && emojiId) {
             try {
+                const found = await ds.query('SELECT hub_id, name FROM anticeil_community_server_emojis WHERE id = $1 LIMIT 1', [emojiId]);
+                if (found?.[0]) {
+                    resolvedHubId = resolvedHubId || found[0].hub_id;
+                    emojiName = found[0].name || emojiName;
+                }
                 await ds.query('DELETE FROM anticeil_community_server_emojis WHERE id = $1', [emojiId]);
             } catch (e) {}
+        }
+        for (const hid of Object.keys(memoryEmojis)) {
+            memoryEmojis[hid] = (memoryEmojis[hid] || []).filter(e => e.id !== emojiId);
+        }
+        if (resolvedHubId) {
+            const kvEmojisDel = await kvGet(`colony_emojis_${resolvedHubId}`, []);
+            if (Array.isArray(kvEmojisDel)) {
+                await kvSet(`colony_emojis_${resolvedHubId}`, kvEmojisDel.filter(e => e.id !== emojiId));
+            }
+            await auditAction(req, ds, resolvedHubId, 'EMOJI_DELETED', emojiName, { _targetId: emojiId });
         }
         if (app.io) app.io.emit('COMMUNITY_EMOJI_DELETED', { emojiId });
         return { success: true, id: emojiId };
@@ -2567,7 +3397,7 @@ async function setupCommunityApi(app) {
                 }
             } catch (e) {}
         }
-        if (memorySounds[hubId] && memorySounds[hubId].length > 0) return memorySounds[hubId];
+        if (Array.isArray(memorySounds[hubId])) return memorySounds[hubId];
         return defaultColonySounds.map(s => ({ ...s, hubId }));
     };
 
@@ -2600,6 +3430,10 @@ async function setupCommunityApi(app) {
         }
         if (!memorySounds[hubId]) memorySounds[hubId] = [...defaultColonySounds.map(s => ({ ...s, hubId }))];
         memorySounds[hubId].push(soundItem);
+        await persistCoreStoreKv('sounds', memorySounds);
+        if (hubId) {
+            await auditAction(req, ds, hubId, 'SOUND_CREATED', name, { _targetId: id, emoji });
+        }
         if (app.io) app.io.emit('COMMUNITY_SOUND_CREATED', { hubId, sound: soundItem });
         return reply.status(201).send(soundItem);
     };
@@ -2625,13 +3459,13 @@ async function setupCommunityApi(app) {
                 );
             } catch (e) {}
         }
-        if (memorySounds[hubId]) {
-            memorySounds[hubId] = memorySounds[hubId].map(s =>
-                s.id === soundId
-                    ? { ...s, ...(cleanName ? { name: cleanName } : {}), ...(emoji ? { emoji } : {}), ...(typeof volume === 'number' ? { volume } : {}) }
-                    : s
-            );
-        }
+        if (!memorySounds[hubId]) memorySounds[hubId] = [...defaultColonySounds.map(s => ({ ...s, hubId }))];
+        memorySounds[hubId] = memorySounds[hubId].map(s =>
+            s.id === soundId
+                ? { ...s, ...(cleanName ? { name: cleanName } : {}), ...(emoji ? { emoji } : {}), ...(typeof volume === 'number' ? { volume } : {}) }
+                : s
+        );
+        await persistCoreStoreKv('sounds', memorySounds);
         const payload = { id: soundId, hubId, ...(cleanName ? { name: cleanName } : {}), ...(emoji ? { emoji } : {}), ...(typeof volume === 'number' ? { volume } : {}) };
         if (app.io) app.io.emit('COMMUNITY_SOUND_UPDATED', payload);
         return reply.send({ success: true, ...payload });
@@ -2639,15 +3473,33 @@ async function setupCommunityApi(app) {
 
     const deleteHubSoundHandler = async (req) => {
         await ensureTables();
-        const { soundId } = req.params;
+        const { hubId: paramHubId, soundId } = req.params;
         const ds = await getDb();
+        let resolvedHubId = paramHubId || null;
+        let soundName = soundId;
+        for (const hid of Object.keys(memorySounds)) {
+            const hit = (memorySounds[hid] || []).find(s => s.id === soundId);
+            if (hit) { resolvedHubId = resolvedHubId || hid; soundName = hit.name || soundId; }
+        }
         if (ds && dbReady && soundId) {
             try {
+                const found = await ds.query('SELECT hub_id, name FROM anticeil_community_server_sounds WHERE id = $1 LIMIT 1', [soundId]);
+                if (found?.[0]) {
+                    resolvedHubId = resolvedHubId || found[0].hub_id;
+                    soundName = found[0].name || soundName;
+                }
                 await ds.query('DELETE FROM anticeil_community_server_sounds WHERE id = $1', [soundId]);
             } catch (e) {}
         }
+        if (resolvedHubId && !memorySounds[resolvedHubId]) {
+            memorySounds[resolvedHubId] = [...defaultColonySounds.map(s => ({ ...s, hubId: resolvedHubId }))];
+        }
         for (const hid of Object.keys(memorySounds)) {
             memorySounds[hid] = memorySounds[hid].filter(s => s.id !== soundId);
+        }
+        await persistCoreStoreKv('sounds', memorySounds);
+        if (resolvedHubId) {
+            await auditAction(req, ds, resolvedHubId, 'SOUND_DELETED', soundName, { _targetId: soundId });
         }
         if (app.io) app.io.emit('COMMUNITY_SOUND_DELETED', { soundId });
         return { success: true, id: soundId };
@@ -2676,8 +3528,53 @@ async function setupCommunityApi(app) {
 
     // --- GIF SEARCH & TRENDING HANDLER ---
     const searchGifsHandler = async (req) => {
-        const query = req.query?.q || '';
-        const limit = parseInt(req.query?.limit || '20', 10);
+        const query = String(req.query?.q || '').trim();
+        const limit = Math.min(Math.max(parseInt(req.query?.limit || '20', 10) || 20, 1), 50);
+        const giphyKey = process.env.GIPHY_API_KEY || '';
+        const tenorKey = process.env.TENOR_API_KEY || '';
+
+        if (giphyKey) {
+            try {
+                const endpoint = query
+                    ? `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(giphyKey)}&q=${encodeURIComponent(query)}&limit=${limit}&rating=pg-13`
+                    : `https://api.giphy.com/v1/gifs/trending?api_key=${encodeURIComponent(giphyKey)}&limit=${limit}&rating=pg-13`;
+                const res = await fetch(endpoint);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data?.data)) {
+                        return data.data.map(g => ({
+                            id: g.id,
+                            title: g.title || 'GIF',
+                            url: g.images?.original?.url || g.images?.downsized?.url,
+                            previewUrl: g.images?.fixed_width_small?.url || g.images?.fixed_width?.url,
+                            category: query || 'trending'
+                        })).filter(g => Boolean(g.url));
+                    }
+                }
+            } catch {}
+        }
+
+        if (tenorKey) {
+            try {
+                const endpoint = query
+                    ? `https://tenor.googleapis.com/v2/search?key=${encodeURIComponent(tenorKey)}&q=${encodeURIComponent(query)}&limit=${limit}&media_filter=gif,tinygif`
+                    : `https://tenor.googleapis.com/v2/featured?key=${encodeURIComponent(tenorKey)}&limit=${limit}&media_filter=gif,tinygif`;
+                const res = await fetch(endpoint);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data?.results)) {
+                        return data.results.map(g => ({
+                            id: g.id,
+                            title: g.content_description || 'GIF',
+                            url: g.media_formats?.gif?.url || g.media_formats?.mediumgif?.url,
+                            previewUrl: g.media_formats?.tinygif?.url || g.media_formats?.nanogif?.url,
+                            category: query || 'trending'
+                        })).filter(g => Boolean(g.url));
+                    }
+                }
+            } catch {}
+        }
+
         const catalog = [
             { id: 'g1', title: 'Happy Dance Celebration', url: 'https://media.giphy.com/media/3o7TKSjRrfIPjeiVyM/giphy.gif', previewUrl: 'https://media.giphy.com/media/3o7TKSjRrfIPjeiVyM/200w.gif', category: 'dance' },
             { id: 'g2', title: 'Celebration Birthday', url: 'https://media.giphy.com/media/10hO3rDNqqg2Xe/giphy.gif', previewUrl: 'https://media.giphy.com/media/10hO3rDNqqg2Xe/200w.gif', category: 'happy-birthday' },
@@ -2696,8 +3593,7 @@ async function setupCommunityApi(app) {
         ];
         if (!query) return catalog.slice(0, limit);
         const lower = query.toLowerCase();
-        const filtered = catalog.filter(g => g.title.toLowerCase().includes(lower) || g.category.toLowerCase().includes(lower));
-        return (filtered.length > 0 ? filtered : catalog).slice(0, limit);
+        return catalog.filter(g => g.title.toLowerCase().includes(lower) || g.category.toLowerCase().includes(lower)).slice(0, limit);
     };
 
     // --- CHANNEL READS & UNREAD COUNTS HANDLERS ---
@@ -2721,6 +3617,7 @@ async function setupCommunityApi(app) {
             }
         }
         memoryChannelReads[`${userId}_${channelId}`] = Date.now();
+        await persistCoreStoreKv('channel_reads', memoryChannelReads);
         if (app.io) {
             app.io.emit('COMMUNITY_CHANNEL_READ', { userId, channelId, readAt: new Date().toISOString() });
         }
@@ -2968,11 +3865,9 @@ async function setupCommunityApi(app) {
                         status: 'online'
                     };
                 });
-            } catch (e) {
-                return [];
-            }
+            } catch (e) {}
         }
-        return [];
+        return listOfflineUsers('', 200);
     };
 
     // --- BOT WEBHOOK HANDLER (For external automations, Activepieces Pieces, cURL, GitHub Actions) ---
@@ -3195,6 +4090,10 @@ async function setupCommunityApi(app) {
             app.io.emit('COMMUNITY_CHAT_MESSAGE', newMessage);
         }
 
+        try {
+            await deliverFollowedChannelCrossposts({ sourceChannelId: channelId, sourceMessage: newMessage });
+        } catch (e) {}
+
         return reply.status(201).send({
             success: true,
             channel: {
@@ -3206,35 +4105,147 @@ async function setupCommunityApi(app) {
         });
     };
 
-    // --- AUDIT LOG HELPER ---
+    // --- SHARED RESOLVERS & AUDIT LOG HELPERS ---
+    async function resolveHubDisplayName(ds, hubId) {
+        if (!hubId) return 'Colony';
+        const mem = memoryHubs.find(h => h.id === hubId);
+        if (mem?.name) return mem.name;
+        if (ds && dbReady) {
+            try {
+                const rows = await ds.query('SELECT name FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [hubId]);
+                if (rows?.[0]?.name) return rows[0].name;
+            } catch {}
+        }
+        return hubId;
+    }
+
+    async function resolveChannelMeta(ds, channelId) {
+        const mem = memoryChannels.find(c => c.id === channelId);
+        let hubId = mem?.hubId || mem?.colonyId || null;
+        let channelName = mem?.name || null;
+        if ((!hubId || !channelName) && ds && dbReady && channelId) {
+            try {
+                const rows = await ds.query('SELECT hub_id, name FROM anticeil_community_channels WHERE id = $1 LIMIT 1', [channelId]);
+                if (rows?.[0]) {
+                    hubId = hubId || rows[0].hub_id || 'anticeil';
+                    channelName = channelName || rows[0].name || 'general';
+                }
+            } catch {}
+        }
+        const resolvedHubId = hubId || 'anticeil';
+        const hubName = resolvedHubId === 'anticeil' ? 'Pesan Langsung' : await resolveHubDisplayName(ds, resolvedHubId);
+        return {
+            hubId: resolvedHubId,
+            channelName: channelName || 'general',
+            hubName,
+        };
+    }
+
+    async function resolveMemberDisplayName(ds, targetUserId) {
+        if (!targetUserId) return 'Anggota';
+        const profile = await getDbUserProfile(ds, targetUserId).catch(() => null);
+        if (profile?.name) return profile.name;
+        const kvProf = await kvGet(`user_profile_kv_${targetUserId}`, null);
+        if (kvProf?.displayName || kvProf?.name) return kvProf.displayName || kvProf.name;
+        return targetUserId;
+    }
+
+    async function resolveAcceptedFriendIds(ds, userId) {
+        const out = new Set();
+        if (!userId || userId === 'default-user') return [];
+        const eqIds = await resolveEquivalentUserIds(ds, userId).catch(() => [userId]);
+        if (ds && dbReady) {
+            try {
+                const rows = await ds.query(
+                    'SELECT friend_id FROM anticeil_friends WHERE user_id = ANY($1::varchar[]) AND status = $2',
+                    [eqIds, 'accepted']
+                );
+                for (const r of rows || []) {
+                    if (r.friend_id && !eqIds.includes(r.friend_id)) out.add(r.friend_id);
+                }
+            } catch {}
+        }
+        const kvGlobal = await kvGet('friends', []);
+        const kvPerUser = await kvGet(`community_friends_${userId}`, []);
+        for (const f of [...(Array.isArray(kvGlobal) ? kvGlobal : []), ...(Array.isArray(kvPerUser) ? kvPerUser : [])]) {
+            const fid = f?.friendId || f?.userId || f?.id;
+            const owner = f?.ownerId || f?.userId;
+            if (fid && !eqIds.includes(fid) && (!owner || eqIds.includes(owner) || f?.friendId === fid)) {
+                out.add(String(fid));
+            }
+        }
+        return Array.from(out);
+    }
+
+    async function auditAction(req, ds, hubId, action, targetName = '', details = {}) {
+        const actor = await resolveActorIdentity({
+            req,
+            ds,
+            dbReady,
+            getDbUserProfile,
+            getReqUserId,
+            fallbackName: req?.principal?.name || undefined,
+        });
+        let resolvedTarget = targetName;
+        if (!resolvedTarget || resolvedTarget === hubId) {
+            resolvedTarget = await resolveHubDisplayName(ds, hubId);
+        }
+        return recordColonyAuditLog({
+            ds,
+            dbReady,
+            app,
+            memoryAuditLog,
+            hubId,
+            action,
+            actorId: actor.actorId,
+            actorName: actor.actorName,
+            actorAvatar: actor.actorAvatar,
+            targetId: typeof targetName === 'string' && targetName !== resolvedTarget ? targetName : (details?._targetId || null),
+            targetName: resolvedTarget,
+            details,
+        });
+    }
+
     async function recordAuditLog(ds, hubId, action, actorName, targetName = '', details = {}) {
-        const id = `audit-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-        const detailsStr = typeof details === 'string' ? details : JSON.stringify(details || {});
-        const entry = {
-            id,
+        return recordColonyAuditLog({
+            ds,
+            dbReady,
+            app,
+            memoryAuditLog,
             hubId,
             action,
             actorName: actorName || 'Admin',
             targetName: targetName || '',
-            details: typeof details === 'object' ? details : {},
-            createdAt: new Date().toISOString()
-        };
-        if (ds && dbReady) {
-            try {
-                await ds.query(
-                    'INSERT INTO anticeil_community_audit_log (id, hub_id, action, actor_name, target_name, details, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)',
-                    [id, hubId, action, entry.actorName, entry.targetName, detailsStr, entry.createdAt]
-                );
-            } catch (e) {}
-        }
-        if (!memoryAuditLog[hubId]) memoryAuditLog[hubId] = [];
-        memoryAuditLog[hubId].unshift(entry);
-        if (memoryAuditLog[hubId].length > 100) memoryAuditLog[hubId].pop();
-        if (app.io) {
-            app.io.emit('COMMUNITY_AUDIT_LOG_ENTRY', entry);
-        }
-        return entry;
+            details,
+        });
     }
+
+    registerCommunityRuntimeContext({
+        app,
+        ensureTables,
+        getDb,
+        isDbReady: () => dbReady,
+        recordAuditLog,
+        memoryHubs,
+        memoryChannels,
+        memoryMessages,
+        memoryHubMembers,
+        memoryRoles,
+        memoryEmojis,
+    });
+    registerModerationRuntimeContext({
+        getDb,
+        isDbReady: () => dbReady,
+        app,
+        memoryHubs,
+        memoryChannels,
+        memoryMessages,
+        memoryHubMembers,
+        memoryRoles,
+        memoryBans,
+        memoryAuditLog,
+        persistCoreStoreKv,
+    });
 
     // --- HUBS (SERVERS) HANDLERS ---
     const getHubsHandler = async (req) => {
@@ -3288,10 +4299,18 @@ async function setupCommunityApi(app) {
             }
         }
         if (memoryHubs.length > 0) {
-            for (const h of memoryHubs) syncMemoryHubBoosts(h.id);
+            for (const h of memoryHubs) {
+                syncMemoryHubBoosts(h.id);
+                const kvInt = await kvGet(`colony_integrations_${h.id}`, null);
+                if (kvInt && typeof kvInt === 'object') h.integrations = kvInt;
+                const kvApps = await kvGet(`colony_apps_${h.id}`, null);
+                if (Array.isArray(kvApps)) h.installedApps = kvApps;
+                const kvEmojis = await kvGet(`colony_emojis_${h.id}`, null);
+                if (Array.isArray(kvEmojis)) h.emojis = kvEmojis;
+            }
             if (isAll) return memoryHubs;
             if (userId && userId !== 'default-user') {
-                return memoryHubs.filter(h => h.id === 'anticeil' || h.ownerId === userId || (h.members && h.members.includes(userId)));
+                return memoryHubs.filter(h => h.id === 'anticeil' || h.ownerId === userId || (h.members && h.members.includes(userId)) || (memoryHubMembers[h.id] && memoryHubMembers[h.id][userId]));
             }
             return memoryHubs.filter(h => h.id === 'anticeil');
         }
@@ -3346,7 +4365,9 @@ async function setupCommunityApi(app) {
                             customInviteVanity: r.custom_invite_vanity || null,
                             color: r.color || 'bg-indigo-600',
                             iconUrl: r.icon_url || null,
+                            bannerUrl: r.banner_url || null,
                             serverBannerUrl: r.server_banner_url || null,
+                            inviteBackgroundUrl: r.invite_background_url || null,
                             ownerId: r.owner_id || null,
                             isPublic: r.is_public !== false,
                             visibility: r.visibility || 'public',
@@ -3367,6 +4388,7 @@ async function setupCommunityApi(app) {
         if (hubs.length === 0 && !(ds && dbReady)) {
             hubs = memoryHubs.filter(h => h.id !== 'anticeil' && h.isPublic !== false && h.visibility !== 'private').map(h => ({
                 ...h,
+                bannerUrl: h.bannerUrl ?? null,
                 membersCount: 1,
                 onlineCount: 1,
                 verified: false,
@@ -3389,6 +4411,38 @@ async function setupCommunityApi(app) {
                 (h.tags && h.tags.some(t => t.toLowerCase().includes(cleanCat))) ||
                 (h.description && h.description.toLowerCase().includes(cleanCat))
             );
+        }
+
+        const reqUserId = getReqUserId(req);
+        if (reqUserId && reqUserId !== 'default-user' && !q) {
+            try {
+                const { privacy } = await loadUserFullSettings(buildPolicyCtx(ds), reqUserId);
+                if (privacy.useDataForPersonalization !== false && ds && dbReady) {
+                    const userTagRows = await ds.query(
+                        `SELECT h.tags FROM anticeil_community_members m
+                         JOIN anticeil_community_hubs h ON h.id = m.hub_id
+                         WHERE m.user_id = $1`,
+                        [reqUserId]
+                    );
+                    const preferredTags = new Set();
+                    for (const row of userTagRows || []) {
+                        const tList = typeof row.tags === 'string' ? JSON.parse(row.tags || '[]') : (row.tags || []);
+                        for (const tg of Array.isArray(tList) ? tList : []) {
+                            preferredTags.add(String(tg).toLowerCase());
+                        }
+                    }
+                    if (preferredTags.size > 0) {
+                        filtered = [...filtered].sort((a, b) => {
+                            const score = (item) => {
+                                const iTags = Array.isArray(item.tags) ? item.tags : [];
+                                return iTags.reduce((acc, t) => acc + (preferredTags.has(String(t).toLowerCase()) ? 10 : 0), 0)
+                                    + Number(item.boostsCount || 0);
+                            };
+                            return score(b) - score(a);
+                        });
+                    }
+                }
+            } catch {}
         }
 
         return reply.send(filtered);
@@ -3424,6 +4478,8 @@ async function setupCommunityApi(app) {
                 app.log.error({ e }, '[Colony Template] Error getting template');
             }
         }
+        const kvTpl = await getTemplateKv(code, false);
+        if (kvTpl) return reply.send(kvTpl);
         return reply.status(404).send({ message: 'Template tidak ditemukan' });
     };
 
@@ -3490,7 +4546,7 @@ async function setupCommunityApi(app) {
                     [JSON.stringify(templateSettings), targetHubId]
                 );
 
-                await recordAuditLog(ds, targetHubId, 'TEMPLATE_SYNC', creatorName, templateName, { code });
+                await auditAction(req, ds, targetHubId, 'TEMPLATE_SYNC', templateName, { code });
 
                 return reply.send({
                     success: true,
@@ -3503,7 +4559,23 @@ async function setupCommunityApi(app) {
             }
         }
 
-        return reply.status(500).send({ message: 'Gagal menyinkronkan template server' });
+        const hubMem = memoryHubs.find(h => h.id === targetHubId);
+        const chMem = memoryChannels.filter(c => (c.hubId === targetHubId || c.colonyId === targetHubId) && !c.isDirectMessage);
+        const roleMem = memoryRoles[targetHubId] || [];
+        blueprint = {
+            name: templateName,
+            description: templateDesc,
+            channels: chMem.map(c => ({ name: c.name, description: c.description || '', category: c.category || 'CHANNELS', type: c.type || 'text' })),
+            roles: roleMem.map(r => ({ name: r.name, color: r.color || '#6366f1', permissions: r.permissions || [], position: r.position || 0 }))
+        };
+        const templateSettings = { name: templateName, description: templateDesc, code, lastSyncedAt: new Date().toISOString() };
+        await upsertTemplateKv({ code, hubId: targetHubId, name: templateName, description: templateDesc, creatorName, usageCount: 0, blueprint, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+        if (hubMem) {
+            hubMem.templateSettings = templateSettings;
+            await persistCoreStoreKv('hubs', memoryHubs);
+        }
+        await auditAction(req, ds, targetHubId, 'TEMPLATE_SYNC', templateName, { code });
+        return reply.send({ success: true, code, templateSettings, blueprint });
     };
 
     const deleteTemplateHandler = async (req, reply) => {
@@ -3516,13 +4588,20 @@ async function setupCommunityApi(app) {
             try {
                 await ds.query('DELETE FROM anticeil_colony_templates WHERE hub_id = $1', [targetHubId]);
                 await ds.query("UPDATE anticeil_community_hubs SET template_settings = '{}', updated_at = NOW() WHERE id = $1", [targetHubId]);
-                await recordAuditLog(ds, targetHubId, 'TEMPLATE_DELETE', req.principal?.name || 'Admin', targetHubId);
+                await auditAction(req, ds, targetHubId, 'TEMPLATE_DELETE', await resolveHubDisplayName(ds, targetHubId), { _targetId: targetHubId });
                 return reply.send({ success: true });
             } catch (e) {
                 app.log.error({ e }, '[Colony Template] Error deleting template');
             }
         }
-        return reply.send({ success: false });
+        await deleteTemplateKv(targetHubId);
+        const hubMem = memoryHubs.find(h => h.id === targetHubId);
+        if (hubMem) {
+            hubMem.templateSettings = {};
+            await persistCoreStoreKv('hubs', memoryHubs);
+        }
+        await auditAction(req, ds, targetHubId, 'TEMPLATE_DELETE', targetHubId, { _targetId: targetHubId });
+        return reply.send({ success: true });
     };
 
     const useTemplateHandler = async (req, reply) => {
@@ -3607,7 +4686,45 @@ async function setupCommunityApi(app) {
             }
         }
 
-        return reply.status(500).send({ message: 'Gagal membuat server dari template' });
+        const kvTpl = await getTemplateKv(code, false);
+        if (!kvTpl) {
+            return reply.status(404).send({ message: 'Template tidak ditemukan' });
+        }
+        const newHubId = `hub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const initials = (newServerName || 'SV').slice(0, 2).toUpperCase();
+        const inviteCode = await generateUniqueInviteCode(ds);
+        const bp = kvTpl.blueprint || { channels: [] };
+        const createdChannels = (bp.channels && bp.channels.length > 0 ? bp.channels : [{ name: 'general', category: 'CHANNELS', type: 'text' }]).map((ch, i) => ({
+            id: `ch_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 5)}`,
+            name: ch.name,
+            description: ch.description || '',
+            category: ch.category || 'CHANNELS',
+            hubId: newHubId,
+            colonyId: newHubId,
+            type: ch.type || 'text',
+            isDirectMessage: false,
+        }));
+        const newHub = {
+            id: newHubId,
+            name: newServerName,
+            description: kvTpl.description || '',
+            initials,
+            inviteCode,
+            color: 'bg-emerald-600',
+            ownerId: creatorId,
+            role: 'owner',
+            channels: createdChannels,
+        };
+        memoryHubs.push(newHub);
+        memoryChannels.push(...createdChannels);
+        if (!memoryHubMembers[newHubId]) memoryHubMembers[newHubId] = {};
+        memoryHubMembers[newHubId][creatorId] = 'owner';
+        await persistCoreStoreKv('hubs', memoryHubs);
+        await persistCoreStoreKv('channels', memoryChannels);
+        await persistCoreStoreKv('members', memoryHubMembers);
+        await upsertTemplateKv({ ...kvTpl, usageCount: Number(kvTpl.usageCount || 0) + 1 });
+        if (app.io) app.io.emit('COMMUNITY_HUB_CREATED', newHub);
+        return reply.status(201).send(newHub);
     };
 
     const createHubHandler = async (req, reply) => {
@@ -3653,6 +4770,11 @@ async function setupCommunityApi(app) {
             isDirectMessage: false,
             platformId
         };
+        const initialEngagement = normalizeEngagementSettings({
+            ...req.body?.engagementSettings,
+            systemChannelId: req.body?.engagementSettings?.systemChannelId || defaultChannelId,
+        });
+        hub.engagementSettings = initialEngagement;
         const defaultVoiceId = `ch-${Date.now().toString(36)}-voice`;
         const defaultVoiceChannel = {
             id: defaultVoiceId,
@@ -3668,8 +4790,8 @@ async function setupCommunityApi(app) {
         if (ds && dbReady) {
             try {
                 await ds.query(
-                    'INSERT INTO anticeil_community_hubs (id, name, description, icon_type, initials, icon_url, invite_code, color, tags, emojis, boosts_count, boost_tier, platform_id, owner_id, is_public, visibility) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)',
-                    [hub.id, hub.name, hub.description, hub.iconType, hub.initials, hub.iconUrl, hub.inviteCode, hub.color, JSON.stringify(hub.tags), JSON.stringify(hub.emojis), 0, 0, platformId, userId, isPublic, hub.visibility]
+                    'INSERT INTO anticeil_community_hubs (id, name, description, icon_type, initials, icon_url, invite_code, color, tags, emojis, boosts_count, boost_tier, platform_id, owner_id, is_public, visibility, engagement_settings) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)',
+                    [hub.id, hub.name, hub.description, hub.iconType, hub.initials, hub.iconUrl, hub.inviteCode, hub.color, JSON.stringify(hub.tags), JSON.stringify(hub.emojis), 0, 0, platformId, userId, isPublic, hub.visibility, JSON.stringify(initialEngagement)]
                 );
                 await ds.query(
                     'INSERT INTO anticeil_community_channels (id, name, description, category, hub_id, is_direct_message, platform_id, type, is_private) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (id) DO NOTHING',
@@ -3688,8 +4810,22 @@ async function setupCommunityApi(app) {
             }
         }
         memoryHubs.push(hub);
+        if (!memoryHubMembers[id]) memoryHubMembers[id] = {};
+        if (userId && userId !== 'default-user') {
+            memoryHubMembers[id][userId] = 'owner';
+        }
         memoryChannels.push(defaultChannel, defaultVoiceChannel);
-        await recordAuditLog(ds, id, 'HUB_CREATED', req.principal?.name || 'Admin', name);
+        await persistCoreStoreKv('hubs', memoryHubs);
+        await persistCoreStoreKv('channels', memoryChannels);
+        await persistCoreStoreKv('members', memoryHubMembers);
+        await dispatchColonySystemMessage(ds, {
+            hub,
+            kind: 'tips',
+            actorId: userId,
+            actorName: hub.name,
+            explicitChannelId: defaultChannel.id,
+        }).catch(() => {});
+        await auditAction(req, ds, id, 'HUB_CREATED', name, { _targetId: id });
         if (app.io && isPublic) {
             app.io.emit('COMMUNITY_COLONY_DISCOVER_UPDATED', { colony: hub });
         }
@@ -3705,6 +4841,14 @@ async function setupCommunityApi(app) {
         const { id } = req.params;
         const platformId = await resolvePlatformId(req, ds);
         const body = req.body || {};
+        if (body.safetySettings !== undefined) {
+            const permSafety = await assertColonyModerationPermission(req, buildModerationCtx(ds), id, 'manage_colony', {
+                require2faCheck: true,
+            });
+            if (!permSafety.ok) {
+                return reply.status(permSafety.status).send({ error: permSafety.error, message: permSafety.message });
+            }
+        }
         const {
             name, description, color, icon, iconUrl, serverBannerUrl, bannerUrl,
             inviteBackgroundUrl, showBoostProgressBar, customInviteVanity, tags, emojis,
@@ -3714,14 +4858,39 @@ async function setupCommunityApi(app) {
             allowedEmailDomains, defaultChannelId, domainVerificationToken, domainVerified, ssoEnforced,
         } = body;
 
-        const hasBanner = serverBannerUrl !== undefined || bannerUrl !== undefined;
-        const effectiveBanner = hasBanner ? (serverBannerUrl !== undefined ? serverBannerUrl : bannerUrl) : undefined;
+        const hasServerBanner = serverBannerUrl !== undefined;
+        const effectiveServerBanner = hasServerBanner ? (serverBannerUrl || null) : undefined;
+        const hasProfileBanner = bannerUrl !== undefined;
+        const effectiveProfileBanner = hasProfileBanner ? (bannerUrl || null) : undefined;
         const derivedIsPublic = typeof isPublic === 'boolean'
             ? isPublic
             : (visibility === 'public' ? true : visibility === 'private' ? false : undefined);
         const derivedVisibility = visibility !== undefined
             ? visibility
             : (typeof isPublic === 'boolean' ? (isPublic ? 'public' : 'private') : undefined);
+
+        const existingHubEng = (() => {
+            const mem = memoryHubs.find(h => h.id === id);
+            return mem?.engagementSettings;
+        })();
+        const effectiveEngagementSettings = engagementSettings !== undefined
+            ? normalizeEngagementSettings({
+                ...(existingHubEng && typeof existingHubEng === 'object' ? existingHubEng : {}),
+                ...(typeof engagementSettings === 'string' ? JSON.parse(engagementSettings) : engagementSettings),
+            })
+            : undefined;
+
+        let effectiveTier = typeof boostTier === 'number' ? boostTier : (memoryHubs.find(h => h.id === id)?.boostTier || 0);
+        let effectivePlanTier = tier || memoryHubs.find(h => h.id === id)?.tier || 'free';
+        if (ds && dbReady) {
+            try {
+                const hr = await ds.query('SELECT boost_tier, tier FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [id]);
+                if (hr[0]) {
+                    effectiveTier = typeof boostTier === 'number' ? boostTier : Number(hr[0].boost_tier || 0);
+                    effectivePlanTier = tier || hr[0].tier || 'free';
+                }
+            } catch {}
+        }
 
         if (tier === 'royal') {
             const callerId = getReqUserId(req);
@@ -3750,21 +4919,47 @@ async function setupCommunityApi(app) {
             }
         }
 
+        const bannerSlotGates = [
+            {
+                provided: hasProfileBanner,
+                val: effectiveProfileBanner,
+                lv1Code: 'BANNER_REQUIRES_BOOST_LV1',
+                lv1Msg: 'Upload gambar banner Profil Colony membutuhkan Colony Boost Level 1 (Level 0 hanya warna/gradien).',
+                lv2Code: 'BANNER_GIF_REQUIRES_BOOST_LV2',
+                lv2Msg: 'Banner animasi (GIF) pada Profil Colony membutuhkan Colony Boost Level 2.',
+            },
+            {
+                provided: hasServerBanner,
+                val: effectiveServerBanner,
+                lv1Code: 'SERVER_BANNER_REQUIRES_BOOST_LV1',
+                lv1Msg: 'Colony Banner Background membutuhkan Colony Boost Level 1.',
+                lv2Code: 'SERVER_BANNER_GIF_REQUIRES_BOOST_LV2',
+                lv2Msg: 'Animasi GIF untuk Colony Banner Background membutuhkan Colony Boost Level 2.',
+            },
+            {
+                provided: inviteBackgroundUrl !== undefined,
+                val: inviteBackgroundUrl || null,
+                lv1Code: 'INVITE_BG_REQUIRES_BOOST_LV1',
+                lv1Msg: 'Latar Belakang Undangan Colony membutuhkan Colony Boost Level 1.',
+                lv2Code: 'INVITE_BG_GIF_REQUIRES_BOOST_LV2',
+                lv2Msg: 'Animasi GIF untuk Latar Belakang Undangan Colony membutuhkan Colony Boost Level 2.',
+            },
+        ];
+        for (const gate of bannerSlotGates) {
+            if (gate.provided && gate.val) {
+                if (effectiveTier < 1) {
+                    return reply.status(403).send({ error: gate.lv1Code, message: gate.lv1Msg });
+                }
+                if (isAnimatedGifMedia(gate.val) && effectiveTier < 2) {
+                    return reply.status(403).send({ error: gate.lv2Code, message: gate.lv2Msg });
+                }
+            }
+        }
+
         let normalizedVanity;
         if (customInviteVanity !== undefined) {
             const cleaned = String(customInviteVanity || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
             if (cleaned) {
-                let effectiveTier = typeof boostTier === 'number' ? boostTier : (memoryHubs.find(h => h.id === id)?.boostTier || 0);
-                let effectivePlanTier = tier || memoryHubs.find(h => h.id === id)?.tier || 'free';
-                if (ds && dbReady) {
-                    try {
-                        const hr = await ds.query('SELECT boost_tier, tier FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [id]);
-                        if (hr[0]) {
-                            effectiveTier = typeof boostTier === 'number' ? boostTier : Number(hr[0].boost_tier || 0);
-                            effectivePlanTier = tier || hr[0].tier || 'free';
-                        }
-                    } catch {}
-                }
                 if (effectiveTier < 3 && effectivePlanTier !== 'royal') {
                     return reply.status(403).send({
                         error: 'VANITY_REQUIRES_BOOST_LV3',
@@ -3783,6 +4978,27 @@ async function setupCommunityApi(app) {
 
         const toJsonParam = (v) => v !== undefined ? (typeof v === 'string' ? v : JSON.stringify(v)) : null;
 
+        let prevHubSnapshot = memoryHubs.find(h => h.id === id) ? { ...memoryHubs.find(h => h.id === id) } : null;
+        if (!prevHubSnapshot && ds && dbReady) {
+            try {
+                const prevRows = await ds.query('SELECT id, name, description, icon_url, color, tags, custom_invite_vanity, is_public, visibility FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [id]);
+                if (prevRows?.[0]) {
+                    const p = prevRows[0];
+                    prevHubSnapshot = {
+                        id: p.id,
+                        name: p.name,
+                        description: p.description,
+                        iconUrl: p.icon_url,
+                        color: p.color,
+                        tags: p.tags,
+                        customInviteVanity: p.custom_invite_vanity,
+                        isPublic: p.is_public,
+                        visibility: p.visibility,
+                    };
+                }
+            } catch {}
+        }
+
         if (ds && dbReady) {
             try {
                 await ds.query(
@@ -3793,6 +5009,7 @@ async function setupCommunityApi(app) {
                         icon_type = COALESCE($4, icon_type),
                         icon_url = COALESCE($5, icon_url),
                         server_banner_url = CASE WHEN $17::boolean THEN $18::text ELSE server_banner_url END,
+                        banner_url = CASE WHEN $40::boolean THEN $41::text ELSE banner_url END,
                         custom_invite_vanity = CASE WHEN $19::boolean THEN $20::text ELSE custom_invite_vanity END,
                         invite_background_url = CASE WHEN $21::boolean THEN $22::text ELSE invite_background_url END,
                         show_boost_progress_bar = COALESCE($23, show_boost_progress_bar),
@@ -3839,8 +5056,8 @@ async function setupCommunityApi(app) {
                         toJsonParam(installedApps),
                         id,
                         platformId,
-                        hasBanner,
-                        effectiveBanner ? effectiveBanner : null,
+                        hasServerBanner,
+                        effectiveServerBanner ?? null,
                         customInviteVanity !== undefined,
                         normalizedVanity ?? null,
                         inviteBackgroundUrl !== undefined,
@@ -3848,7 +5065,7 @@ async function setupCommunityApi(app) {
                         typeof showBoostProgressBar === 'boolean' ? showBoostProgressBar : null,
                         toJsonParam(stickers),
                         toJsonParam(sounds),
-                        toJsonParam(engagementSettings),
+                        toJsonParam(effectiveEngagementSettings),
                         toJsonParam(communitySettings),
                         toJsonParam(integrations),
                         derivedIsPublic !== undefined ? derivedIsPublic : null,
@@ -3862,6 +5079,8 @@ async function setupCommunityApi(app) {
                         domainVerificationToken || null,
                         typeof domainVerified === 'boolean' ? domainVerified : null,
                         typeof ssoEnforced === 'boolean' ? ssoEnforced : null,
+                        hasProfileBanner,
+                        effectiveProfileBanner ?? null,
                     ]
                 );
             } catch (e) {}
@@ -3873,10 +5092,8 @@ async function setupCommunityApi(app) {
             if (description !== undefined) memoryHubs[idx].description = description;
             if (color) memoryHubs[idx].color = color;
             if (iconUrl !== undefined) memoryHubs[idx].iconUrl = iconUrl;
-            if (hasBanner) {
-                memoryHubs[idx].serverBannerUrl = effectiveBanner || null;
-                memoryHubs[idx].bannerUrl = effectiveBanner || null;
-            }
+            if (hasServerBanner) memoryHubs[idx].serverBannerUrl = effectiveServerBanner;
+            if (hasProfileBanner) memoryHubs[idx].bannerUrl = effectiveProfileBanner;
             if (inviteBackgroundUrl !== undefined) memoryHubs[idx].inviteBackgroundUrl = inviteBackgroundUrl || null;
             if (typeof showBoostProgressBar === 'boolean') memoryHubs[idx].showBoostProgressBar = showBoostProgressBar;
             if (customInviteVanity !== undefined) memoryHubs[idx].customInviteVanity = normalizedVanity ?? null;
@@ -3891,7 +5108,7 @@ async function setupCommunityApi(app) {
             if (serverTag !== undefined) memoryHubs[idx].serverTag = serverTag;
             if (accessSettings !== undefined) memoryHubs[idx].accessSettings = accessSettings;
             if (installedApps !== undefined) memoryHubs[idx].installedApps = installedApps;
-            if (engagementSettings !== undefined) memoryHubs[idx].engagementSettings = engagementSettings;
+            if (effectiveEngagementSettings !== undefined) memoryHubs[idx].engagementSettings = effectiveEngagementSettings;
             if (communitySettings !== undefined) memoryHubs[idx].communitySettings = communitySettings;
             if (integrations !== undefined) memoryHubs[idx].integrations = integrations;
             if (derivedIsPublic !== undefined) memoryHubs[idx].isPublic = derivedIsPublic;
@@ -3906,7 +5123,15 @@ async function setupCommunityApi(app) {
             if (typeof ssoEnforced === 'boolean') memoryHubs[idx].ssoEnforced = ssoEnforced;
         }
 
-        await recordAuditLog(ds, id, 'HUB_UPDATED', req.principal?.name || 'Admin', name || id, { name, tags, emojis, onboarding, safetySettings, serverTag, accessSettings, installedApps, engagementSettings, communitySettings, customInviteVanity: normalizedVanity });
+        const hubDiff = buildHubUpdateChanges(prevHubSnapshot, { ...body, ...(normalizedVanity !== undefined ? { customInviteVanity: normalizedVanity } : {}) });
+        const resolvedHubTarget = name || prevHubSnapshot?.name || await resolveHubDisplayName(ds, id);
+        await auditAction(req, ds, id, 'HUB_UPDATED', resolvedHubTarget, {
+            _targetId: id,
+            changes: hubDiff.changes,
+            summaryFields: hubDiff.summaryFields,
+            ...(name ? { name } : {}),
+            ...(normalizedVanity !== undefined ? { customInviteVanity: normalizedVanity } : {}),
+        });
         if (typeof boostTier === 'number' || typeof boostsCount === 'number') {
             void syncMediaPauseStates({ colonyId: id });
         }
@@ -3928,8 +5153,45 @@ async function setupCommunityApi(app) {
         if (!updated) {
             updated = idx >= 0 ? memoryHubs[idx] : formatHubSummary({ id, ...body, customInviteVanity: normalizedVanity, isPublic: derivedIsPublic, visibility: derivedVisibility }, 1, 'owner');
         }
+        if (idx < 0 && updated?.id) memoryHubs.push(updated);
+        await persistCoreStoreKv('hubs', memoryHubs);
         if (app.io) app.io.emit('COMMUNITY_HUB_UPDATED', updated);
         return updated;
+    };
+
+    const testEngagementSystemMessageHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const hubId = req.params?.id || req.params?.hubId || req.params?.colonyId;
+        const body = req.body || {};
+        const kind = body.kind === 'boost' || body.kind === 'tips' ? body.kind : 'welcome';
+        const hub = await loadHubRecordById(ds, hubId);
+        if (!hub) {
+            return reply.status(404).send({ message: 'Colony tidak ditemukan' });
+        }
+        const actor = await resolveActorIdentity({
+            req,
+            ds,
+            dbReady,
+            getDbUserProfile,
+            getReqUserId,
+            fallbackName: 'Admin Colony',
+        });
+        const msg = await dispatchColonySystemMessage(ds, {
+            hub,
+            kind,
+            actorId: actor.actorId || 'system',
+            actorName: actor.actorName,
+            actorAvatar: actor.actorAvatar,
+            boostsCount: hub.boostsCount || 1,
+            boostTier: hub.boostTier || 1,
+            explicitChannelId: body.systemChannelId || undefined,
+            force: body.force !== undefined ? Boolean(body.force) : true,
+        });
+        if (!msg) {
+            return reply.status(400).send({ message: 'Tidak ada saluran teks tujuan untuk mengirim pesan sistem.' });
+        }
+        return reply.status(201).send({ success: true, message: msg });
     };
 
     const getHubOnboardingHandler = async (req, reply) => {
@@ -3946,6 +5208,8 @@ async function setupCommunityApi(app) {
                 }
             } catch (e) {}
         }
+        const kvOnb = await kvGet(`colony_onboarding_${targetId}`, null);
+        if (kvOnb) return reply.send(kvOnb);
         const hub = memoryHubs.find(h => h.id === targetId);
         return reply.send(hub?.onboarding || { enabled: false });
     };
@@ -3970,7 +5234,9 @@ async function setupCommunityApi(app) {
         if (idx >= 0) {
             memoryHubs[idx].onboarding = onboarding;
         }
-        await recordAuditLog(ds, targetId, 'ONBOARDING_UPDATED', req.principal?.name || 'Admin', targetId, onboarding);
+        await kvSet(`colony_onboarding_${targetId}`, onboarding);
+        await persistCoreStoreKv('hubs', memoryHubs);
+        await auditAction(req, ds, targetId, 'ONBOARDING_UPDATED', await resolveHubDisplayName(ds, targetId), { _targetId: targetId, questionsCount: Array.isArray(onboarding?.questions) ? onboarding.questions.length : 0, enabled: Boolean(onboarding?.enabled) });
         if (app.io) {
             app.io.emit('COMMUNITY_ONBOARDING_UPDATED', { hubId: targetId, onboarding });
             if (idx >= 0) app.io.emit('COMMUNITY_HUB_UPDATED', memoryHubs[idx]);
@@ -3987,7 +5253,8 @@ async function setupCommunityApi(app) {
         const userName = req.principal?.name || req.body?.userName || 'Member';
         const { answers, agreedRules } = req.body || {};
 
-        await recordAuditLog(ds, targetId, 'MEMBER_ONBOARDED', userName, userId, { answers, agreedRules });
+        await kvSet(`colony_onboarded_${targetId}_${userId}`, { userId, userName, answers, agreedRules, completedAt: new Date().toISOString() });
+        await auditAction(req, ds, targetId, 'MEMBER_ONBOARDED', userName, { _targetId: userId, answers, agreedRules });
         if (app.io) {
             app.io.emit('COMMUNITY_MEMBER_ONBOARDED', { hubId: targetId, userId, userName, answers });
         }
@@ -3999,44 +5266,8 @@ async function setupCommunityApi(app) {
         const ds = await getDb();
         const { id, hubId, colonyId } = req.params;
         const targetHubId = hubId || id || colonyId;
-
-        const defaultSafety = {
-            raidProtection: {
-                captchaOnJoin: true,
-                raidAlerts: true,
-                autoPauseInvites: false
-            },
-            dmSpamProtection: {
-                filterExplicitMedia: true,
-                blockKnownSpam: true,
-                rateLimitNewMembers: true,
-                warnUnverifiedLinks: true,
-                filterInvites: true
-            },
-            autoMod: {
-                blockFlaggedWords: true,
-                blockSevereProfanity: false,
-                blockSpamRepeated: false,
-                blockEveryoneMentions: false,
-                customBlocklist: ['free nitro', 'crypto-airdrop', 'steam-gift-card']
-            },
-            permissions: {
-                restrictEveryoneMention: true,
-                disableUploadsUnverified: false,
-                require2faModeration: false
-            }
-        };
-
-        if (ds && dbReady) {
-            try {
-                const rows = await ds.query('SELECT safety_settings FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [targetHubId]);
-                if (rows && rows.length > 0 && rows[0].safety_settings) {
-                    const parsed = typeof rows[0].safety_settings === 'string' ? JSON.parse(rows[0].safety_settings) : rows[0].safety_settings;
-                    return reply.send({ ...defaultSafety, ...parsed });
-                }
-            } catch (e) {}
-        }
-        return reply.send(defaultSafety);
+        const ctx = await loadColonySafetyContext(buildModerationCtx(ds), { hubId: targetHubId });
+        return reply.send(ctx.safety);
     };
 
     const updateHubSafetyHandler = async (req, reply) => {
@@ -4044,7 +5275,14 @@ async function setupCommunityApi(app) {
         const ds = await getDb();
         const { id, hubId, colonyId } = req.params;
         const targetHubId = hubId || id || colonyId;
-        const safetyPayload = req.body || {};
+        const modCtx = buildModerationCtx(ds);
+        const perm = await assertColonyModerationPermission(req, modCtx, targetHubId, 'manage_colony', { require2faCheck: true });
+        if (!perm.ok) {
+            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+        }
+
+        const prevCtx = await loadColonySafetyContext(modCtx, { hubId: targetHubId });
+        const safetyPayload = normalizeSafetySettings(req.body || {});
 
         if (ds && dbReady) {
             try {
@@ -4061,12 +5299,53 @@ async function setupCommunityApi(app) {
         if (idx >= 0) {
             memoryHubs[idx].safetySettings = safetyPayload;
         }
+        await kvSet(`colony_safety_${targetHubId}`, safetyPayload);
+        await persistCoreStoreKv('hubs', memoryHubs);
 
-        await recordAuditLog(ds, targetHubId, 'SAFETY_SETTINGS_UPDATED', req.principal?.name || 'Admin', targetHubId, safetyPayload);
+        const { changes, summaryFields } = buildSafetyUpdateChanges(prevCtx.safety, safetyPayload);
+        await auditAction(req, ds, targetHubId, 'SAFETY_SETTINGS_UPDATED', await resolveHubDisplayName(ds, targetHubId), {
+            _targetId: targetHubId,
+            changes,
+            summaryFields,
+            captchaOnJoin: safetyPayload.raidProtection.captchaOnJoin,
+            raidAlerts: safetyPayload.raidProtection.raidAlerts,
+            autoPauseInvites: safetyPayload.raidProtection.autoPauseInvites,
+            customKeywordsCount: safetyPayload.autoMod.customBlocklist.length,
+            require2faModeration: safetyPayload.permissions.require2faModeration,
+        });
         if (app.io) {
             app.io.emit('COMMUNITY_SAFETY_UPDATED', { hubId: targetHubId, safetySettings: safetyPayload });
         }
         return reply.send(safetyPayload);
+    };
+
+    const testAutoModHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { id, hubId, colonyId } = req.params;
+        const targetHubId = hubId || id || colonyId;
+        const modCtx = buildModerationCtx(ds);
+        const perm = await assertColonyModerationPermission(req, modCtx, targetHubId, 'manage_colony');
+        if (!perm.ok) {
+            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+        }
+        const body = req.body || {};
+        const decision = await evaluateColonySafetyContent(modCtx, {
+            hubId: targetHubId,
+            channelId: body.channelId || null,
+            senderId: 'simulator_member',
+            senderName: 'Simulasi Anggota',
+            senderRole: body.senderRole || 'member',
+            content: String(body.content || ''),
+            attachments: Array.isArray(body.attachments) ? body.attachments : [],
+            draftSafety: body.draftSafety || undefined,
+            dryRun: true,
+        });
+        return reply.send(
+            decision.allowed
+                ? { allowed: true }
+                : { allowed: false, rule: decision.rule, matchedKeyword: decision.matchedKeyword, reason: decision.message }
+        );
     };
 
     const getHubSafetyIncidentsHandler = async (req, reply) => {
@@ -4074,29 +5353,31 @@ async function setupCommunityApi(app) {
         const ds = await getDb();
         const { id, hubId, colonyId } = req.params;
         const targetHubId = hubId || id || colonyId;
-
-        if (ds && dbReady) {
-            try {
-                const rows = await ds.query(
-                    `SELECT * FROM anticeil_community_audit_log
-                     WHERE hub_id = $1 AND action IN ('AUTOMOD_BLOCK', 'SAFETY_SETTINGS_UPDATED', 'RAID_ALERT', 'INVITES_PAUSED')
-                     ORDER BY created_at DESC LIMIT 50`,
-                    [targetHubId]
-                );
-                if (rows && rows.length > 0) {
-                    return reply.send(rows.map(r => ({
-                        id: r.id,
-                        hubId: r.hub_id,
-                        action: r.action,
-                        actorName: r.actor_name,
-                        targetName: r.target_name,
-                        details: typeof r.details === 'string' ? JSON.parse(r.details) : (r.details || {}),
-                        createdAt: r.created_at
-                    })));
-                }
-            } catch (e) {}
-        }
-        return reply.send([]);
+        const safetyActions = [
+            'AUTOMOD_BLOCK',
+            'SAFETY_SETTINGS_UPDATED',
+            'RAID_ALERT',
+            'INVITES_PAUSED',
+            'INVITES_RESUMED',
+            'MEMBER_WARN',
+            'MODERATOR_WARN',
+            'MESSAGE_REPORTED',
+            'REPORT_RESOLVED',
+            'MEMBER_TIMEOUT',
+            'MEMBER_BAN',
+            'MEMBER_PRUNE',
+        ];
+        const { items } = await queryColonyAuditLogs({
+            ds,
+            dbReady,
+            memoryAuditLog,
+            memoryHubs,
+            hubId: targetHubId,
+            limit: 100,
+            offset: 0,
+        });
+        const safetySet = new Set(safetyActions);
+        return reply.send((items || []).filter(r => safetySet.has(r.action)));
     };
 
     const getHubTagHandler = async (req, reply) => {
@@ -4114,6 +5395,8 @@ async function setupCommunityApi(app) {
                 }
             } catch (e) {}
         }
+        const kvTag = await kvGet(`colony_tag_${targetHubId}`, null);
+        if (kvTag?.name) return reply.send(kvTag);
         const memHub = memoryHubs.find((h) => h.id === targetHubId);
         if (memHub?.serverTag?.name) return reply.send(memHub.serverTag);
         return reply.send({ name: 'ATLA', badge: 'sword', color: '#14b8a6' });
@@ -4141,8 +5424,10 @@ async function setupCommunityApi(app) {
         if (idx >= 0) {
             memoryHubs[idx].serverTag = tagPayload;
         }
+        await kvSet(`colony_tag_${targetHubId}`, tagPayload);
+        await persistCoreStoreKv('hubs', memoryHubs);
 
-        await recordAuditLog(ds, targetHubId, 'SERVER_TAG_UPDATED', req.principal?.name || 'Admin', targetHubId, tagPayload);
+        await auditAction(req, ds, targetHubId, 'SERVER_TAG_UPDATED', tagPayload?.name || await resolveHubDisplayName(ds, targetHubId), { _targetId: targetHubId, tag: tagPayload?.name, badge: tagPayload?.badge });
         if (app.io) {
             app.io.emit('COMMUNITY_TAG_UPDATED', { hubId: targetHubId, serverTag: tagPayload });
             app.io.emit('COMMUNITY_HUB_UPDATED', { id: targetHubId, serverTag: tagPayload });
@@ -4176,11 +5461,19 @@ async function setupCommunityApi(app) {
                 const rows = await ds.query('SELECT access_settings FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [targetHubId]);
                 if (rows && rows.length > 0 && rows[0].access_settings) {
                     const parsed = typeof rows[0].access_settings === 'string' ? JSON.parse(rows[0].access_settings) : rows[0].access_settings;
-                    return reply.send({ ...defaultAccess, ...parsed });
+                    const qs = parsed.screeningQuestions || parsed.questions || defaultAccess.questions;
+                    return reply.send({ ...defaultAccess, ...parsed, questions: qs, screeningQuestions: qs });
                 }
             } catch (e) {}
         }
-        return reply.send(defaultAccess);
+        const kvAccess = await kvGet(`colony_access_${targetHubId}`, null);
+        const memAccessHub = memoryHubs.find(h => h.id === targetHubId);
+        const merged = kvAccess || memAccessHub?.accessSettings;
+        if (merged) {
+            const qs = merged.screeningQuestions || merged.questions || defaultAccess.questions;
+            return reply.send({ ...defaultAccess, ...merged, questions: qs, screeningQuestions: qs });
+        }
+        return reply.send({ ...defaultAccess, screeningQuestions: defaultAccess.questions });
     };
 
     const updateHubAccessHandler = async (req, reply) => {
@@ -4188,7 +5481,12 @@ async function setupCommunityApi(app) {
         const ds = await getDb();
         const { id, hubId, colonyId } = req.params;
         const targetHubId = hubId || id || colonyId;
-        const accessPayload = req.body || {};
+        const rawAccessBody = req.body || {};
+        const syncedQuestions = rawAccessBody.screeningQuestions || rawAccessBody.questions;
+        const accessPayload = {
+            ...rawAccessBody,
+            ...(syncedQuestions ? { questions: syncedQuestions, screeningQuestions: syncedQuestions } : {}),
+        };
         const derivedPublic = accessPayload.joinMethod === 'discoverable';
         const derivedVis = derivedPublic ? 'public' : 'private';
 
@@ -4206,11 +5504,23 @@ async function setupCommunityApi(app) {
         const idx = memoryHubs.findIndex(h => h.id === targetHubId);
         if (idx >= 0) {
             memoryHubs[idx].accessSettings = accessPayload;
+            memoryHubs[idx].ageRestricted = Boolean(accessPayload.ageRestricted);
             memoryHubs[idx].isPublic = derivedPublic;
             memoryHubs[idx].visibility = derivedVis;
+        } else if (targetHubId) {
+            memoryHubs.push({
+                id: targetHubId,
+                name: targetHubId,
+                accessSettings: accessPayload,
+                ageRestricted: Boolean(accessPayload.ageRestricted),
+                isPublic: derivedPublic,
+                visibility: derivedVis,
+            });
         }
 
-        await recordAuditLog(ds, targetHubId, 'ACCESS_SETTINGS_UPDATED', req.principal?.name || 'Admin', targetHubId, accessPayload);
+        await kvSet(`colony_access_${targetHubId}`, accessPayload);
+        await persistCoreStoreKv('hubs', memoryHubs);
+        await auditAction(req, ds, targetHubId, 'ACCESS_SETTINGS_UPDATED', await resolveHubDisplayName(ds, targetHubId), { _targetId: targetHubId, visibility: derivedVis, isPublic: derivedPublic });
         if (app.io) {
             app.io.emit('COMMUNITY_ACCESS_UPDATED', { hubId: targetHubId, accessSettings: accessPayload });
             app.io.emit('COMMUNITY_HUB_UPDATED', { id: targetHubId, accessSettings: accessPayload, isPublic: derivedPublic, visibility: derivedVis });
@@ -4243,7 +5553,7 @@ async function setupCommunityApi(app) {
                 return reply.send(list);
             } catch (e) {}
         }
-        return reply.send([]);
+        return reply.send(await listApplicationsKv(targetHubId));
     };
 
     const createHubApplicationHandler = async (req, reply) => {
@@ -4278,6 +5588,7 @@ async function setupCommunityApi(app) {
             createdAt: new Date().toISOString()
         };
 
+        await upsertApplicationKv(targetHubId, appItem);
         if (app.io) {
             app.io.emit('COMMUNITY_APPLICATION_SUBMITTED', appItem);
         }
@@ -4309,7 +5620,7 @@ async function setupCommunityApi(app) {
                         [memId, targetHubId, applicant.user_id, 'member', 'Anggota']
                     );
 
-                    await recordAuditLog(ds, targetHubId, 'APPLICATION_APPROVED', req.principal?.name || 'Admin', applicant.user_name, { appId });
+                    await auditAction(req, ds, targetHubId, 'APPLICATION_APPROVED', applicant.user_name || appId, { _targetId: appId, appId });
                     if (app.io) {
                         app.io.emit('COMMUNITY_APPLICATION_RESOLVED', { hubId: targetHubId, appId, status: 'approved' });
                         app.io.emit('COMMUNITY_MEMBER_JOINED', { hubId: targetHubId, userId: applicant.user_id });
@@ -4318,7 +5629,21 @@ async function setupCommunityApi(app) {
                 }
             } catch (e) {}
         }
-        return reply.status(404).send({ success: false, message: 'Permohonan tidak ditemukan' });
+        const apps = await listApplicationsKv(targetHubId);
+        const applicant = apps.find(a => a.id === appId);
+        if (!applicant) {
+            return reply.status(404).send({ success: false, message: 'Permohonan tidak ditemukan' });
+        }
+        await upsertApplicationKv(targetHubId, { ...applicant, status: 'approved', updatedAt: new Date().toISOString() });
+        if (!memoryHubMembers[targetHubId]) memoryHubMembers[targetHubId] = {};
+        memoryHubMembers[targetHubId][applicant.userId] = 'member';
+        await persistCoreStoreKv('members', memoryHubMembers);
+        await auditAction(req, ds, targetHubId, 'APPLICATION_APPROVED', applicant.userName || appId, { _targetId: appId, appId });
+        if (app.io) {
+            app.io.emit('COMMUNITY_APPLICATION_RESOLVED', { hubId: targetHubId, appId, status: 'approved' });
+            app.io.emit('COMMUNITY_MEMBER_JOINED', { hubId: targetHubId, userId: applicant.userId });
+        }
+        return reply.send({ success: true, message: 'Permohonan berhasil disetujui' });
     };
 
     const rejectHubApplicationHandler = async (req, reply) => {
@@ -4333,14 +5658,23 @@ async function setupCommunityApi(app) {
                     'UPDATE anticeil_community_applications SET status = $1, updated_at = NOW() WHERE id = $2',
                     ['rejected', appId]
                 );
-                await recordAuditLog(ds, targetHubId, 'APPLICATION_REJECTED', req.principal?.name || 'Admin', appId);
+                await auditAction(req, ds, targetHubId, 'APPLICATION_REJECTED', appId, { _targetId: appId, appId });
                 if (app.io) {
                     app.io.emit('COMMUNITY_APPLICATION_RESOLVED', { hubId: targetHubId, appId, status: 'rejected' });
                 }
                 return reply.send({ success: true, message: 'Permohonan berhasil ditolak' });
             } catch (e) {}
         }
-        return reply.send({ success: true });
+        const apps = await listApplicationsKv(targetHubId);
+        const applicant = apps.find(a => a.id === appId);
+        if (applicant) {
+            await upsertApplicationKv(targetHubId, { ...applicant, status: 'rejected', updatedAt: new Date().toISOString() });
+        }
+        await auditAction(req, ds, targetHubId, 'APPLICATION_REJECTED', applicant?.userName || appId, { _targetId: appId, appId });
+        if (app.io) {
+            app.io.emit('COMMUNITY_APPLICATION_RESOLVED', { hubId: targetHubId, appId, status: 'rejected' });
+        }
+        return reply.send({ success: true, message: 'Permohonan berhasil ditolak' });
     };
 
     const getColonyAppsHandler = async (req, reply) => {
@@ -4387,6 +5721,10 @@ async function setupCommunityApi(app) {
             } catch (e) {}
         }
 
+        const kvApps = await kvGet(`colony_apps_${targetHubId}`, null);
+        if (Array.isArray(kvApps)) {
+            return reply.send(kvApps);
+        }
         const idx = memoryHubs.findIndex(h => h.id === targetHubId);
         if (idx >= 0 && Array.isArray(memoryHubs[idx].installedApps)) {
             return reply.send(memoryHubs[idx].installedApps);
@@ -4489,6 +5827,13 @@ async function setupCommunityApi(app) {
             } catch (e) {}
         }
 
+        const existingKvApps = await kvGet(`colony_apps_${targetHubId}`, []);
+        const nextKvApps = (Array.isArray(existingKvApps) ? existingKvApps : []).filter(a => a.id !== appId);
+        nextKvApps.push(appData);
+        await kvSet(`colony_apps_${targetHubId}`, nextKvApps);
+        if (!memoryHubMembers[targetHubId]) memoryHubMembers[targetHubId] = {};
+        memoryHubMembers[targetHubId][`bot_${appId}`] = 'bot';
+
         const idx = memoryHubs.findIndex(h => h.id === targetHubId);
         if (idx >= 0) {
             const list = Array.isArray(memoryHubs[idx].installedApps) ? memoryHubs[idx].installedApps : [];
@@ -4497,7 +5842,7 @@ async function setupCommunityApi(app) {
             memoryHubs[idx].installedApps = filtered;
         }
 
-        await recordAuditLog(ds, targetHubId, 'APP_INSTALLED', req.principal?.name || 'Admin', appData.name, { appId, permissions: appData.permissions });
+        await auditAction(req, ds, targetHubId, 'APP_INSTALLED', appData.name, { _targetId: appId, appId, permissions: appData.permissions });
         if (app.io) {
             app.io.emit('COLONY_APP_INSTALLED', { hubId: targetHubId, app: appData });
             app.io.emit('COMMUNITY_MEMBER_JOINED', {
@@ -4545,12 +5890,16 @@ async function setupCommunityApi(app) {
             } catch (e) {}
         }
 
+        const existingKvApps = await kvGet(`colony_apps_${targetHubId}`, []);
+        await kvSet(`colony_apps_${targetHubId}`, (Array.isArray(existingKvApps) ? existingKvApps : []).filter(a => a.id !== appId));
+        if (memoryHubMembers[targetHubId]) delete memoryHubMembers[targetHubId][`bot_${appId}`];
+
         const idx = memoryHubs.findIndex(h => h.id === targetHubId);
         if (idx >= 0 && Array.isArray(memoryHubs[idx].installedApps)) {
             memoryHubs[idx].installedApps = memoryHubs[idx].installedApps.filter(a => a.id !== appId);
         }
 
-        await recordAuditLog(ds, targetHubId, 'APP_UNINSTALLED', req.principal?.name || 'Admin', appId, { appId });
+        await auditAction(req, ds, targetHubId, 'APP_UNINSTALLED', appId, { _targetId: appId, appId });
         if (app.io) {
             app.io.emit('COLONY_APP_UNINSTALLED', { hubId: targetHubId, appId });
             app.io.emit('COMMUNITY_MEMBER_REMOVED', { hubId: targetHubId, userId: `bot_${appId}` });
@@ -4612,6 +5961,22 @@ async function setupCommunityApi(app) {
             } catch (e) {}
         }
 
+        const existingKvApps = await kvGet(`colony_apps_${targetHubId}`, []);
+        if (Array.isArray(existingKvApps)) {
+            await kvSet(`colony_apps_${targetHubId}`, existingKvApps.map(a => {
+                if (a.id === appId) {
+                    return {
+                        ...a,
+                        permissions: permissions !== undefined ? permissions : a.permissions,
+                        allowedChannels: allowedChannels !== undefined ? allowedChannels : a.allowedChannels,
+                        enabled: enabled !== undefined ? enabled : a.enabled,
+                        settings: settings !== undefined ? settings : a.settings
+                    };
+                }
+                return a;
+            }));
+        }
+
         const idx = memoryHubs.findIndex(h => h.id === targetHubId);
         if (idx >= 0 && Array.isArray(memoryHubs[idx].installedApps)) {
             memoryHubs[idx].installedApps = memoryHubs[idx].installedApps.map(a => {
@@ -4628,7 +5993,7 @@ async function setupCommunityApi(app) {
             });
         }
 
-        await recordAuditLog(ds, targetHubId, 'APP_PERMISSIONS_UPDATED', req.principal?.name || 'Admin', appId, { permissions, allowedChannels, enabled });
+        await auditAction(req, ds, targetHubId, 'APP_PERMISSIONS_UPDATED', appId, { _targetId: appId, permissions, allowedChannels, enabled });
         if (app.io) {
             app.io.emit('COLONY_APP_UPDATED', { hubId: targetHubId, appId, permissions, allowedChannels, enabled });
             app.io.emit('COMMUNITY_HUB_UPDATED', { id: targetHubId });
@@ -4679,6 +6044,19 @@ async function setupCommunityApi(app) {
         }
         const idx = memoryHubs.findIndex(h => h.id === id);
         if (idx >= 0) memoryHubs.splice(idx, 1);
+        for (let i = memoryChannels.length - 1; i >= 0; i--) {
+            if (memoryChannels[i]?.hubId === id) memoryChannels.splice(i, 1);
+        }
+        delete memoryHubMembers[id];
+        delete memoryRoles[id];
+        delete memoryInvites[id];
+        delete memoryBans[id];
+        await persistCoreStoreKv('hubs', memoryHubs);
+        await persistCoreStoreKv('channels', memoryChannels);
+        await persistCoreStoreKv('members', memoryHubMembers);
+        await persistCoreStoreKv('roles', memoryRoles);
+        await persistCoreStoreKv('invites', memoryInvites);
+        await persistCoreStoreKv('bans', memoryBans);
         if (app.io) app.io.emit('COMMUNITY_HUB_DELETED', { id });
         return reply.send({ success: true, id });
     };
@@ -4697,11 +6075,15 @@ async function setupCommunityApi(app) {
                         m.user_id as id,
                         m.role,
                         m.role_label as "roleLabel",
+                        m.nickname,
+                        m.join_method as "joinMethod",
+                        m.created_at as "joinedAt",
                         ui."firstName",
                         ui."lastName",
                         ui.email,
                         ui."imageUrl" as avatar,
                         u."platformRole",
+                        u.created as "accountCreatedAt",
                         p.avatar_url AS profile_avatar,
                         p.widgets AS profile_widgets
                      FROM anticeil_community_members m
@@ -4712,7 +6094,8 @@ async function setupCommunityApi(app) {
                      ORDER BY m.user_id, CASE WHEN m.role = 'owner' THEN 1 WHEN m.role = 'admin' THEN 2 ELSE 3 END ASC`,
                     [hubId]
                 );
-                return reply.send((rows || []).map(r => {
+                const enriched = [];
+                for (const r of rows || []) {
                     const name = `${r.firstName || ''} ${r.lastName || ''}`.trim() || r.email?.split('@')[0] || 'Pengguna Anticeil';
                     let widgets = {};
                     try {
@@ -4722,11 +6105,13 @@ async function setupCommunityApi(app) {
                         (r.profile_avatar && !String(r.profile_avatar).includes('logo.'))
                             ? r.profile_avatar
                             : (r.avatar || null);
-                    return {
+                    const colProf = await kvGet(`colony_member_profile_${hubId}_${r.id}`, null);
+                    enriched.push({
                         id: r.id,
                         name,
+                        nickname: colProf?.nickname || r.nickname || null,
                         email: r.email || '',
-                        avatar: resolvedAvatar,
+                        avatar: colProf?.avatar || resolvedAvatar,
                         username: r.email?.split('@')[0]?.toLowerCase().replace(/[^a-z0-9_]/g, '') || null,
                         role: r.role || 'member',
                         roleLabel: r.roleLabel || (r.role === 'owner' ? 'Pemilik' : r.role === 'admin' ? 'Admin' : undefined),
@@ -4735,14 +6120,18 @@ async function setupCommunityApi(app) {
                         avatarDecoration: widgets.avatarDecoration || 'none',
                         nameplate: widgets.nameplate || 'none',
                         customCosmeticUrls: widgets.customCosmeticUrls || undefined,
-                        status: 'online',
-                    };
-                }));
+                        joinedAt: r.joinedAt || null,
+                        accountCreatedAt: r.accountCreatedAt || null,
+                        joinMethod: r.joinMethod || (r.role === 'owner' ? 'Pembuat Colony' : 'Tautan Undangan'),
+                        status: resolvePublicPresenceStatus(r.id, getReqUserId(req)),
+                    });
+                }
+                return reply.send(enriched);
             } catch (e) {
                 console.error('[getColonyMembersHandler] Error:', e);
             }
         }
-        return reply.send([]);
+        return reply.send(await buildOfflineColonyMembers({ hubId, memoryHubs, memoryHubMembers }));
     };
 
     const joinColonyHandler = async (req, reply) => {
@@ -4866,23 +6255,42 @@ async function setupCommunityApi(app) {
                         }
                     }
 
+                    const raidCheckDb = await evaluateJoinRaidAndChallenge(buildModerationCtx(ds), {
+                        hubId: h.id,
+                        hubName: h.name,
+                        ownerId: h.owner_id,
+                        userId: reqUserId,
+                        req,
+                    });
+                    if (!raidCheckDb.allowed) {
+                        return reply.status(raidCheckDb.status).send({
+                            error: raidCheckDb.error,
+                            message: raidCheckDb.message,
+                            ...(raidCheckDb.challenge ? { challenge: raidCheckDb.challenge } : {}),
+                        });
+                    }
+
                     await ds.query(
                         'INSERT INTO anticeil_community_members (id, hub_id, user_id, role, role_label, platform_id) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (hub_id, user_id) DO NOTHING',
                         [`${h.id}_${reqUserId}`, h.id, reqUserId, isOwner ? 'owner' : 'member', isOwner ? 'Pemilik' : 'Anggota', platformId]
                     );
+                    await kvSet(`colony_member_joined_${h.id}_${reqUserId}`, new Date().toISOString()).catch(() => {});
 
-                    const actorProfile = await getDbUserProfile(ds, reqUserId).catch(() => null);
-                    await recordAuditLog(
-                        ds,
-                        h.id,
-                        'MEMBER_JOIN_INVITE',
-                        actorProfile?.name || req.principal?.name || 'Anggota',
-                        rawInviteCode || h.name
-                    );
+                    await auditAction(req, ds, h.id, 'MEMBER_JOIN_INVITE', rawInviteCode || h.name, { _targetId: reqUserId });
                     if (app.io) {
                         app.io.emit('COMMUNITY_MEMBER_JOINED', { hubId: h.id, userId: reqUserId });
                     }
+                    const joinActor = await resolveActorIdentity({ req, ds, dbReady, getDbUserProfile, getReqUserId, fallbackName: joinUser?.name || await resolveMemberDisplayName(ds, reqUserId) });
+                    await dispatchColonySystemMessage(ds, {
+                        hub: formatHubSummary(h, 1, 'member'),
+                        kind: 'welcome',
+                        actorId: reqUserId,
+                        actorName: joinActor.actorName,
+                        actorAvatar: joinActor.actorAvatar || joinUser?.avatar || null,
+                    }).catch(() => {});
                 }
+                if (!memoryHubMembers[h.id]) memoryHubMembers[h.id] = {};
+                memoryHubMembers[h.id][reqUserId] = isOwner ? 'owner' : (existingMem?.[0]?.role || 'member');
 
                 const countRows = await ds.query('SELECT COUNT(DISTINCT user_id)::int as cnt FROM anticeil_community_members WHERE hub_id = $1', [h.id]);
                 const membersCount = Math.max(Number(countRows?.[0]?.cnt || 0), 1);
@@ -4896,6 +6304,102 @@ async function setupCommunityApi(app) {
                 console.error('[joinColonyHandler] Error:', e);
                 return reply.status(500).send({ error: 'JOIN_COLONY_ERROR', message: 'Gagal bergabung ke colony' });
             }
+        }
+        let memHub = null;
+        if (rawInviteCode) {
+            const normCode = rawInviteCode.toUpperCase();
+            memHub = memoryHubs.find(
+                h =>
+                    h.id !== 'anticeil' &&
+                    ((h.inviteCode && h.inviteCode.toUpperCase() === normCode) ||
+                        (h.customInviteVanity && h.customInviteVanity.toUpperCase() === normCode)),
+            );
+            if (!memHub) {
+                for (const [hid, invList] of Object.entries(memoryInvites || {})) {
+                    const matched = (Array.isArray(invList) ? invList : []).find(
+                        inv => inv && inv.code && String(inv.code).toUpperCase() === normCode,
+                    );
+                    if (matched) {
+                        if (matched.expiresAt && new Date(matched.expiresAt).getTime() <= Date.now()) {
+                            return reply.status(404).send({
+                                error: 'INVITE_EXPIRED',
+                                message: 'Kode undangan sudah kedaluwarsa.',
+                            });
+                        }
+                        if (matched.maxUses && matched.maxUses > 0 && Number(matched.uses || 0) >= matched.maxUses) {
+                            return reply.status(404).send({
+                                error: 'INVITE_MAX_USES',
+                                message: 'Batas pemakaian tautan undangan ini sudah habis.',
+                            });
+                        }
+                        matched.uses = Number(matched.uses || 0) + 1;
+                        await persistCoreStoreKv('invites', memoryInvites);
+                        memHub = memoryHubs.find(h => h.id === hid && h.id !== 'anticeil') || null;
+                        break;
+                    }
+                }
+            }
+        } else if (colonyId) {
+            memHub = memoryHubs.find(h => h.id === colonyId && h.id !== 'anticeil');
+        }
+        if (memHub) {
+            const modCtxMem = buildModerationCtx(ds);
+            const banCheckMem = await isUserBannedFromHub(modCtxMem, memHub.id, reqUserId);
+            if (banCheckMem.banned) {
+                return reply.status(403).send({
+                    error: 'USER_BANNED',
+                    message: 'Anda sedang diblokir dari Colony ini dan tidak dapat bergabung kembali.',
+                });
+            }
+            if (!memoryHubMembers[memHub.id]) memoryHubMembers[memHub.id] = {};
+            const already = Boolean(memoryHubMembers[memHub.id][reqUserId] || memHub.ownerId === reqUserId);
+            if (!already) {
+                if (rawInviteCode) {
+                    const pauseStateMem = await getColonyInvitePauseState(ds, memHub.id, memHub);
+                    if (pauseStateMem.paused) {
+                        return reply.status(403).send({
+                            error: 'INVITES_PAUSED',
+                            message: pauseStateMem.reason,
+                        });
+                    }
+                }
+                const raidCheckMem = await evaluateJoinRaidAndChallenge(modCtxMem, {
+                    hubId: memHub.id,
+                    hubName: memHub.name,
+                    ownerId: memHub.ownerId,
+                    userId: reqUserId,
+                    req,
+                });
+                if (!raidCheckMem.allowed) {
+                    return reply.status(raidCheckMem.status).send({
+                        error: raidCheckMem.error,
+                        message: raidCheckMem.message,
+                        ...(raidCheckMem.challenge ? { challenge: raidCheckMem.challenge } : {}),
+                    });
+                }
+                await kvSet(`colony_member_joined_${memHub.id}_${reqUserId}`, new Date().toISOString()).catch(() => {});
+            }
+            memoryHubMembers[memHub.id][reqUserId] = memHub.ownerId === reqUserId ? 'owner' : (memoryHubMembers[memHub.id][reqUserId] || 'member');
+            await persistCoreStoreKv('members', memoryHubMembers);
+            if (!already) {
+                const joinActor = await resolveActorIdentity({ req, ds, dbReady, getDbUserProfile, getReqUserId, fallbackName: joinUser?.name || 'Anggota Baru' });
+                if (app.io) {
+                    app.io.emit('COMMUNITY_MEMBER_JOINED', { hubId: memHub.id, userId: reqUserId });
+                }
+                await dispatchColonySystemMessage(ds, {
+                    hub: memHub,
+                    kind: 'welcome',
+                    actorId: reqUserId,
+                    actorName: joinActor.actorName,
+                    actorAvatar: joinActor.actorAvatar || joinUser?.avatar || null,
+                }).catch(() => {});
+            }
+            const memCnt = Math.max(Object.keys(memoryHubMembers[memHub.id]).length, 1);
+            return reply.send({
+                success: true,
+                alreadyMember: already,
+                colony: { ...memHub, membersCount: memCnt, role: memoryHubMembers[memHub.id][reqUserId] },
+            });
         }
         return reply.status(404).send({ error: 'COLONY_NOT_FOUND', message: 'Colony tidak ditemukan' });
     };
@@ -4935,6 +6439,8 @@ async function setupCommunityApi(app) {
         for (let i = memoryChannels.length - 1; i >= 0; i--) {
             if (memoryChannels[i]?.hubId !== 'anticeil') memoryChannels.splice(i, 1);
         }
+        await persistCoreStoreKv('hubs', memoryHubs);
+        await persistCoreStoreKv('channels', memoryChannels);
         return reply.send({ success: true, memoryKeysRemoved: beforeMem - memoryHubs.length, dbRowsRemoved });
     };
 
@@ -4965,6 +6471,10 @@ async function setupCommunityApi(app) {
             }
         }
 
+        if (memoryHubMembers[id] && memoryHubMembers[id][userId]) {
+            delete memoryHubMembers[id][userId];
+            await persistCoreStoreKv('members', memoryHubMembers);
+        }
         if (app.io) {
             app.io.emit('COMMUNITY_MEMBER_REMOVED', { hubId: id, userId });
         }
@@ -5091,9 +6601,19 @@ async function setupCommunityApi(app) {
             }
         }
 
-        await recordAuditLog(ds, id, 'SERVER_BOOST', req.principal?.name || 'Admin', `Tingkat ${tier}`, { boostsCount: count, expiresAt });
+        await auditAction(req, ds, id, 'SERVER_BOOST', `Tingkat ${tier}`, { _targetId: id, boostsCount: count, boostTier: tier, expiresAt });
         void syncMediaPauseStates({ colonyId: id });
         if (app.io) app.io.emit('COMMUNITY_SERVER_BOOSTED', { id, boostsCount: count, boostTier: tier, userId: currentUserId, nextResetAt });
+        const boostActor = await resolveActorIdentity({ req, ds, dbReady, getDbUserProfile, getReqUserId, fallbackName: await resolveMemberDisplayName(ds, currentUserId) });
+        await dispatchColonySystemMessage(ds, {
+            hubId: id,
+            kind: 'boost',
+            actorId: currentUserId,
+            actorName: boostActor.actorName,
+            actorAvatar: boostActor.actorAvatar || null,
+            boostsCount: count,
+            boostTier: tier,
+        }).catch(() => {});
         return { success: true, boostsCount: count, boostTier: tier, remainingBoostSlots, expiresAt, nextResetAt };
     };
 
@@ -5127,6 +6647,11 @@ async function setupCommunityApi(app) {
         const { hubId, userId } = req.params;
         const { role } = req.body || {};
         if (!role) return reply.status(400).send({ message: 'Role is required' });
+        const modCtx = buildModerationCtx(ds);
+        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'manage_colony', { require2faCheck: true });
+        if (!perm.ok) {
+            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+        }
 
         if (ds && dbReady) {
             try {
@@ -5139,7 +6664,8 @@ async function setupCommunityApi(app) {
         }
         if (!memoryHubMembers[hubId]) memoryHubMembers[hubId] = {};
         memoryHubMembers[hubId][userId] = role;
-        await recordAuditLog(ds, hubId, 'MEMBER_ROLE_CHANGE', req.principal?.name || 'Admin', userId, { newRole: role });
+        await persistCoreStoreKv('members', memoryHubMembers);
+        await auditAction(req, ds, hubId, 'MEMBER_ROLE_CHANGE', await resolveMemberDisplayName(ds, userId), { _targetId: userId, newRole: role });
         if (app.io) app.io.emit('COMMUNITY_MEMBER_ROLE_UPDATED', { hubId, userId, role });
         return { success: true, userId, role };
     };
@@ -5148,14 +6674,25 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const ds = await getDb();
         const { hubId, userId } = req.params;
+        const modCtx = buildModerationCtx(ds);
+        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'kick_members', {
+            targetUserId: userId,
+            require2faCheck: true,
+        });
+        if (!perm.ok) {
+            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+        }
 
         if (ds && dbReady) {
             try {
                 await ds.query('DELETE FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2', [hubId, userId]);
             } catch (e) {}
         }
-        if (memoryHubMembers[hubId]) delete memoryHubMembers[hubId][userId];
-        await recordAuditLog(ds, hubId, 'MEMBER_KICK', req.principal?.name || 'Admin', userId);
+        if (memoryHubMembers[hubId]) {
+            delete memoryHubMembers[hubId][userId];
+            await persistCoreStoreKv('members', memoryHubMembers);
+        }
+        await auditAction(req, ds, hubId, 'MEMBER_KICK', await resolveMemberDisplayName(ds, userId), { _targetId: userId });
         if (app.io) app.io.emit('COMMUNITY_MEMBER_KICKED', { hubId, userId });
         return { success: true, userId };
     };
@@ -5173,13 +6710,22 @@ async function setupCommunityApi(app) {
                         try {
                             parsedPerms = typeof r.permissions === 'string' ? JSON.parse(r.permissions) : (r.permissions || ['SEND_MESSAGES']);
                         } catch (e) {}
+                        let parsedReqs = {};
+                        try {
+                            parsedReqs = typeof r.requirements === 'string' ? JSON.parse(r.requirements) : (r.requirements || {});
+                        } catch (e) {}
                         return {
                             id: r.id,
                             hubId: r.hub_id,
                             name: r.name,
                             color: r.color || '#6366f1',
                             permissions: parsedPerms,
-                            position: r.position || 0
+                            position: r.position || 0,
+                            hoist: Boolean(r.hoist),
+                            mentionable: r.mentionable !== false,
+                            icon: r.icon || undefined,
+                            style: r.style || 'solid',
+                            requirements: parsedReqs,
                         };
                     });
                 }
@@ -5198,7 +6744,7 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const ds = await getDb();
         const { hubId } = req.params;
-        const { name, color = '#6366f1', permissions = ['SEND_MESSAGES'] } = req.body || {};
+        const { name, color = '#6366f1', permissions = ['SEND_MESSAGES'], hoist = false, mentionable = true, icon = null, style = 'solid', requirements = {} } = req.body || {};
         if (!name) return reply.status(400).send({ message: 'Nama peran wajib diisi' });
 
         let existingRoleCount = (memoryRoles[hubId] || []).length;
@@ -5219,18 +6765,19 @@ async function setupCommunityApi(app) {
         }
 
         const id = `role_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        const newRole = { id, hubId, name, color, permissions };
+        const newRole = { id, hubId, name, color, permissions, position: existingRoleCount, hoist: Boolean(hoist), mentionable: mentionable !== false, icon: icon || undefined, style: style || 'solid', requirements: requirements || {} };
         if (ds && dbReady) {
             try {
                 await ds.query(
-                    'INSERT INTO anticeil_community_roles (id, hub_id, name, color, permissions) VALUES ($1, $2, $3, $4, $5)',
-                    [id, hubId, name, color, JSON.stringify(permissions)]
+                    'INSERT INTO anticeil_community_roles (id, hub_id, name, color, permissions, position, hoist, mentionable, icon, style, requirements) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)',
+                    [id, hubId, name, color, JSON.stringify(permissions), newRole.position, newRole.hoist, newRole.mentionable, icon || null, newRole.style, JSON.stringify(newRole.requirements)]
                 );
             } catch (e) {}
         }
         if (!memoryRoles[hubId]) memoryRoles[hubId] = [];
         memoryRoles[hubId].push(newRole);
-        await recordAuditLog(ds, hubId, 'ROLE_CREATED', req.principal?.name || 'Admin', name, { color });
+        await persistCoreStoreKv('roles', memoryRoles);
+        await auditAction(req, ds, hubId, 'ROLE_CREATED', name, { _targetId: id, color });
         if (app.io) app.io.emit('COMMUNITY_ROLE_CREATED', { hubId, role: newRole });
         return reply.status(201).send(newRole);
     };
@@ -5239,54 +6786,89 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const ds = await getDb();
         const { hubId, roleId } = req.params;
-        const { name, color, permissions, position } = req.body || {};
+        const { name, color, permissions, position, hoist, mentionable, icon, style, requirements } = req.body || {};
 
         let updatedRole = null;
         if (ds && dbReady) {
             try {
                 const permsJson = permissions !== undefined ? (typeof permissions === 'string' ? permissions : JSON.stringify(permissions)) : null;
+                const reqsJson = requirements !== undefined ? (typeof requirements === 'string' ? requirements : JSON.stringify(requirements)) : null;
+                const iconProvided = icon !== undefined;
                 await ds.query(`
                     UPDATE anticeil_community_roles
                     SET name = COALESCE($1, name),
                         color = COALESCE($2, color),
                         permissions = CASE WHEN $3 IS NOT NULL THEN $3 ELSE permissions END,
-                        position = COALESCE($4, position)
+                        position = COALESCE($4, position),
+                        hoist = COALESCE($7, hoist),
+                        mentionable = COALESCE($8, mentionable),
+                        icon = CASE WHEN $9::boolean THEN NULLIF($10::text, '') ELSE icon END,
+                        style = COALESCE($11, style),
+                        requirements = CASE WHEN $12 IS NOT NULL THEN $12 ELSE requirements END
                     WHERE hub_id = $5 AND id = $6
-                `, [name || null, color || null, permsJson, position !== undefined && position !== null ? position : null, hubId, roleId]);
+                `, [
+                    name || null,
+                    color || null,
+                    permsJson,
+                    position !== undefined && position !== null ? position : null,
+                    hubId,
+                    roleId,
+                    typeof hoist === 'boolean' ? hoist : null,
+                    typeof mentionable === 'boolean' ? mentionable : null,
+                    iconProvided,
+                    icon ?? '',
+                    style || null,
+                    reqsJson,
+                ]);
 
                 let rows = await ds.query('SELECT * FROM anticeil_community_roles WHERE hub_id = $1 AND id = $2', [hubId, roleId]);
                 if (!rows || rows.length === 0) {
                     await ds.query(`
-                        INSERT INTO anticeil_community_roles (id, hub_id, name, color, permissions, position)
-                        VALUES ($1, $2, $3, $4, $5, $6)
+                        INSERT INTO anticeil_community_roles (id, hub_id, name, color, permissions, position, hoist, mentionable, icon, style, requirements)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
                         ON CONFLICT (id) DO UPDATE
                         SET name = COALESCE(EXCLUDED.name, anticeil_community_roles.name),
                             color = COALESCE(EXCLUDED.color, anticeil_community_roles.color),
                             permissions = COALESCE(EXCLUDED.permissions, anticeil_community_roles.permissions),
-                            position = COALESCE(EXCLUDED.position, anticeil_community_roles.position)
+                            position = COALESCE(EXCLUDED.position, anticeil_community_roles.position),
+                            hoist = COALESCE(EXCLUDED.hoist, anticeil_community_roles.hoist),
+                            mentionable = COALESCE(EXCLUDED.mentionable, anticeil_community_roles.mentionable),
+                            icon = COALESCE(EXCLUDED.icon, anticeil_community_roles.icon),
+                            style = COALESCE(EXCLUDED.style, anticeil_community_roles.style),
+                            requirements = COALESCE(EXCLUDED.requirements, anticeil_community_roles.requirements)
                     `, [
                         roleId,
                         hubId,
                         name || (roleId === 'everyone' ? '@everyone' : 'Role'),
                         color || '#6366f1',
                         permsJson || JSON.stringify(['SEND_MESSAGES']),
-                        position !== undefined && position !== null ? position : 0
+                        position !== undefined && position !== null ? position : 0,
+                        Boolean(hoist),
+                        mentionable !== false,
+                        icon || null,
+                        style || 'solid',
+                        reqsJson || '{}',
                     ]);
                     rows = await ds.query('SELECT * FROM anticeil_community_roles WHERE hub_id = $1 AND id = $2', [hubId, roleId]);
                 }
                 if (rows && rows.length > 0) {
                     const r = rows[0];
                     let parsedPerms = ['SEND_MESSAGES'];
-                    try {
-                        parsedPerms = typeof r.permissions === 'string' ? JSON.parse(r.permissions) : (r.permissions || ['SEND_MESSAGES']);
-                    } catch (e) {}
+                    let parsedReqs = {};
+                    try { parsedPerms = typeof r.permissions === 'string' ? JSON.parse(r.permissions) : (r.permissions || ['SEND_MESSAGES']); } catch (e) {}
+                    try { parsedReqs = typeof r.requirements === 'string' ? JSON.parse(r.requirements) : (r.requirements || {}); } catch (e) {}
                     updatedRole = {
                         id: r.id,
                         hubId: r.hub_id,
                         name: r.name,
                         color: r.color || '#6366f1',
                         permissions: parsedPerms,
-                        position: r.position || 0
+                        position: r.position || 0,
+                        hoist: Boolean(r.hoist),
+                        mentionable: r.mentionable !== false,
+                        icon: r.icon || undefined,
+                        style: r.style || 'solid',
+                        requirements: parsedReqs,
                     };
                 }
             } catch (e) {}
@@ -5295,17 +6877,35 @@ async function setupCommunityApi(app) {
             if (!memoryRoles[hubId]) memoryRoles[hubId] = [];
             let r = memoryRoles[hubId].find(x => x.id === roleId);
             if (!r) {
-                r = { id: roleId, hubId, name: name || 'Role', color: color || '#6366f1', permissions: permissions || ['SEND_MESSAGES'], position: position || 0 };
+                r = {
+                    id: roleId,
+                    hubId,
+                    name: name || 'Role',
+                    color: color || '#6366f1',
+                    permissions: permissions || ['SEND_MESSAGES'],
+                    position: position || 0,
+                    hoist: Boolean(hoist),
+                    mentionable: mentionable !== false,
+                    icon: icon || undefined,
+                    style: style || 'solid',
+                    requirements: requirements || {},
+                };
                 memoryRoles[hubId].push(r);
             } else {
                 if (name) r.name = name;
                 if (color) r.color = color;
                 if (permissions) r.permissions = permissions;
                 if (position !== undefined) r.position = position;
+                if (hoist !== undefined) r.hoist = Boolean(hoist);
+                if (mentionable !== undefined) r.mentionable = Boolean(mentionable);
+                if (icon !== undefined) r.icon = icon || undefined;
+                if (style !== undefined) r.style = style || 'solid';
+                if (requirements !== undefined) r.requirements = requirements || {};
             }
             updatedRole = r;
         }
-        await recordAuditLog(ds, hubId, 'ROLE_UPDATED', req.principal?.name || 'Admin', name || roleId, { color, permissions });
+        await persistCoreStoreKv('roles', memoryRoles);
+        await auditAction(req, ds, hubId, 'ROLE_UPDATED', updatedRole?.name || name || roleId, { _targetId: roleId, color, permissions });
         if (app.io) app.io.emit('COMMUNITY_ROLE_UPDATED', { hubId, role: updatedRole });
         return reply.send(updatedRole);
     };
@@ -5321,8 +6921,9 @@ async function setupCommunityApi(app) {
         }
         if (memoryRoles[hubId]) {
             memoryRoles[hubId] = memoryRoles[hubId].filter(r => r.id !== roleId);
+            await persistCoreStoreKv('roles', memoryRoles);
         }
-        await recordAuditLog(ds, hubId, 'ROLE_DELETED', req.principal?.name || 'Admin', roleId);
+        await auditAction(req, ds, hubId, 'ROLE_DELETED', roleId, { _targetId: roleId });
         if (app.io) app.io.emit('COMMUNITY_ROLE_DELETED', { hubId, roleId });
         return { success: true, id: roleId };
     };
@@ -5351,6 +6952,7 @@ async function setupCommunityApi(app) {
             let alreadyMember = false;
             let isBanned = false;
             const reqUserId = getReqUserId(req);
+            const modCtx = buildModerationCtx(ds);
 
             if (ds && dbReady) {
                 const countRows = await ds.query(
@@ -5360,12 +6962,20 @@ async function setupCommunityApi(app) {
                 membersCount = Math.max(Number(countRows?.[0]?.cnt || 0), 1);
 
                 if (reqUserId && reqUserId !== 'default-user') {
-                    const [memRows, banRows] = await Promise.all([
+                    const [memRows, banCheck] = await Promise.all([
                         ds.query('SELECT 1 FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1', [h.id, reqUserId]),
-                        ds.query('SELECT 1 FROM anticeil_community_bans WHERE hub_id = $1 AND user_id = $2 LIMIT 1', [h.id, reqUserId]),
+                        isUserBannedFromHub(modCtx, h.id, reqUserId),
                     ]);
                     alreadyMember = Boolean((h.owner_id && h.owner_id === reqUserId) || (memRows && memRows.length > 0));
-                    isBanned = Boolean(banRows && banRows.length > 0);
+                    isBanned = banCheck.banned;
+                }
+            } else {
+                const memMap = memoryHubMembers[h.id] || {};
+                membersCount = Math.max(Object.keys(memMap).length, 1);
+                if (reqUserId && reqUserId !== 'default-user') {
+                    alreadyMember = Boolean((h.ownerId && h.ownerId === reqUserId) || memMap[reqUserId]);
+                    const banCheck = await isUserBannedFromHub(modCtx, h.id, reqUserId);
+                    isBanned = banCheck.banned;
                 }
             }
 
@@ -5514,7 +7124,8 @@ async function setupCommunityApi(app) {
         }
         if (!memoryInvites[hubId]) memoryInvites[hubId] = [];
         memoryInvites[hubId].unshift(newInvite);
-        await recordAuditLog(ds, hubId, 'INVITE_CREATE', inviterName, code, { maxUses: newInvite.maxUses, expiresAt: newInvite.expiresAt });
+        await persistCoreStoreKv('invites', memoryInvites);
+        await auditAction(req, ds, hubId, 'INVITE_CREATE', code, { _targetId: id, maxUses: newInvite.maxUses, expiresAt: newInvite.expiresAt });
         if (app.io) app.io.emit('COMMUNITY_INVITE_CREATED', newInvite);
         return reply.status(201).send(newInvite);
     };
@@ -5548,9 +7159,9 @@ async function setupCommunityApi(app) {
             memoryInvites[hubId] = memoryInvites[hubId].filter(
                 i => i.id !== inviteId && String(i.code || '').toLowerCase() !== String(inviteId).toLowerCase()
             );
+            await persistCoreStoreKv('invites', memoryInvites);
         }
-        const actorProfile = await getDbUserProfile(ds, userId).catch(() => null);
-        await recordAuditLog(ds, hubId, 'INVITE_REVOKE', actorProfile?.name || req.principal?.name || 'Admin', deletedCode);
+        await auditAction(req, ds, hubId, 'INVITE_REVOKE', deletedCode, { _targetId: inviteId });
         if (app.io) app.io.emit('COMMUNITY_INVITE_DELETED', { hubId, inviteId });
         return { success: true, id: inviteId, code: deletedCode };
     };
@@ -5592,16 +7203,20 @@ async function setupCommunityApi(app) {
         const idx = memoryHubs.findIndex(h => h.id === hubId);
         if (idx >= 0) memoryHubs[idx].inviteCode = newCode;
 
-        const actorProfile = await getDbUserProfile(ds, userId).catch(() => null);
-        await recordAuditLog(ds, hubId, 'INVITE_PRIMARY_REGENERATED', actorProfile?.name || 'Admin', newCode);
+        await auditAction(req, ds, hubId, 'INVITE_PRIMARY_REGENERATED', newCode, { _targetId: hubId });
         if (app.io) app.io.emit('COMMUNITY_HUB_UPDATED', { id: hubId, inviteCode: newCode });
         return { success: true, inviteCode: newCode };
     };
 
-    const getBansHandler = async (req) => {
+    const getBansHandler = async (req, reply) => {
         await ensureTables();
         const ds = await getDb();
         const { hubId } = req.params;
+        const modCtx = buildModerationCtx(ds);
+        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'ban_members');
+        if (!perm.ok) {
+            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+        }
         if (ds && dbReady) {
             try {
                 const rows = await ds.query('SELECT * FROM anticeil_community_bans WHERE hub_id = $1 ORDER BY created_at DESC', [hubId]);
@@ -5626,18 +7241,30 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const ds = await getDb();
         const { hubId } = req.params;
-        const { userId, userName, userEmail, reason = 'Melanggar aturan komunitas' } = req.body || {};
+        const { userId, userName, userEmail, reason = 'Melanggar aturan komunitas', deleteMessageDays = 0 } = req.body || {};
         if (!userId) return reply.status(400).send({ message: 'User ID is required' });
+        const modCtx = buildModerationCtx(ds);
+        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'ban_members', {
+            targetUserId: userId,
+            require2faCheck: true,
+        });
+        if (!perm.ok) {
+            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+        }
 
+        const banActor = await resolveActorIdentity({ req, ds, dbReady, getDbUserProfile, getReqUserId });
+        const targetDisplay = userName || await resolveMemberDisplayName(ds, userId);
         const id = `ban_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const cleanDeleteDays = Math.max(0, Math.min(7, Number(deleteMessageDays || 0)));
         const newBan = {
             id,
             hubId,
             userId,
-            userName: userName || userId,
+            userName: targetDisplay,
             userEmail: userEmail || '',
             reason,
-            bannedByName: req.principal?.name || 'Admin',
+            bannedByName: banActor.actorName,
+            deleteMessageDays: cleanDeleteDays,
             createdAt: new Date().toISOString()
         };
 
@@ -5651,16 +7278,36 @@ async function setupCommunityApi(app) {
             } catch (e) {}
         }
         if (!memoryBans[hubId]) memoryBans[hubId] = [];
-        memoryBans[hubId].unshift(newBan);
-        await recordAuditLog(ds, hubId, 'MEMBER_BAN', req.principal?.name || 'Admin', newBan.userName, { reason });
+        memoryBans[hubId] = [newBan, ...memoryBans[hubId].filter(b => b.userId !== userId)];
+        if (memoryHubMembers[hubId]) {
+            delete memoryHubMembers[hubId][userId];
+            await persistCoreStoreKv('members', memoryHubMembers);
+        }
+        await persistCoreStoreKv('bans', memoryBans);
+
+        const deletedMessagesCount = cleanDeleteDays > 0
+            ? await deleteUserMessagesInHub(modCtx, { hubId, userId, deleteMessageDays: cleanDeleteDays })
+            : 0;
+
+        await auditAction(req, ds, hubId, 'MEMBER_BAN', newBan.userName, {
+            _targetId: userId,
+            reason,
+            deleteMessageDays: cleanDeleteDays,
+            deletedMessagesCount,
+        });
         if (app.io) app.io.emit('COMMUNITY_USER_BANNED', { hubId, userId });
-        return reply.status(201).send(newBan);
+        return reply.status(201).send({ ...newBan, deletedMessagesCount });
     };
 
     const deleteBanHandler = async (req, reply) => {
         await ensureTables();
         const ds = await getDb();
         const { hubId, userId } = req.params;
+        const modCtx = buildModerationCtx(ds);
+        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'ban_members', { require2faCheck: true });
+        if (!perm.ok) {
+            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+        }
         if (ds && dbReady) {
             try {
                 await ds.query('DELETE FROM anticeil_community_bans WHERE hub_id = $1 AND (user_id = $2 OR id = $2)', [hubId, userId]);
@@ -5668,40 +7315,101 @@ async function setupCommunityApi(app) {
         }
         if (memoryBans[hubId]) {
             memoryBans[hubId] = memoryBans[hubId].filter(b => b.userId !== userId && b.id !== userId);
+            await persistCoreStoreKv('bans', memoryBans);
         }
-        await recordAuditLog(ds, hubId, 'MEMBER_UNBAN', req.principal?.name || 'Admin', userId);
+        await auditAction(req, ds, hubId, 'MEMBER_UNBAN', await resolveMemberDisplayName(ds, userId), { _targetId: userId });
         if (app.io) app.io.emit('COMMUNITY_USER_UNBANNED', { hubId, userId });
         return { success: true, userId };
     };
 
-    const getAuditLogHandler = async (req) => {
+    const getTimeoutsHandler = async (req) => {
         await ensureTables();
         const ds = await getDb();
         const { hubId } = req.params;
-        if (ds && dbReady) {
-            try {
-                const hubRows = await ds.query('SELECT tier FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [hubId]);
-                const isRoyalHub = hubRows[0]?.tier === 'royal';
-                const retentionDays = isRoyalHub ? 365 : 90;
-                const rowLimit = isRoyalHub ? 500 : 150;
-                const rows = await ds.query(
-                    `SELECT * FROM anticeil_community_audit_log
-                     WHERE hub_id = $1 AND created_at >= NOW() - ($2 * INTERVAL '1 day')
-                     ORDER BY created_at DESC LIMIT $3`,
-                    [hubId, retentionDays, rowLimit]
-                );
-                return (rows || []).map(r => ({
-                    id: r.id,
-                    hubId: r.hub_id,
-                    action: r.action,
-                    actorName: r.actor_name,
-                    targetName: r.target_name || '',
-                    details: r.details ? (typeof r.details === 'string' ? JSON.parse(r.details) : r.details) : {},
-                    createdAt: r.created_at
-                }));
-            } catch (e) {}
+        return listActiveHubTimeouts(buildModerationCtx(ds), hubId);
+    };
+
+    const timeoutMemberHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { hubId, userId } = req.params;
+        const { durationSeconds = 300, reason = '' } = req.body || {};
+        const modCtx = buildModerationCtx(ds);
+        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'timeout_members', {
+            targetUserId: userId,
+            require2faCheck: true,
+        });
+        if (!perm.ok) {
+            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
         }
-        return memoryAuditLog[hubId] || [];
+        const actor = await resolveActorIdentity({ req, ds, dbReady, getDbUserProfile, getReqUserId });
+        const targetName = await resolveMemberDisplayName(ds, userId);
+        const timeout = await setMemberTimeoutInHub(modCtx, {
+            hubId,
+            userId,
+            durationSeconds: durationSeconds === null ? 0 : Number(durationSeconds),
+            reason: String(reason || ''),
+            moderatorId: perm.callerId,
+            moderatorName: actor.actorName,
+            targetName,
+        });
+        return { success: true, hubId, userId, timeout };
+    };
+
+    const removeTimeoutHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { hubId, userId } = req.params;
+        const modCtx = buildModerationCtx(ds);
+        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'timeout_members', {
+            targetUserId: userId,
+            require2faCheck: true,
+        });
+        if (!perm.ok) {
+            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+        }
+        const actor = await resolveActorIdentity({ req, ds, dbReady, getDbUserProfile, getReqUserId });
+        const targetName = await resolveMemberDisplayName(ds, userId);
+        await setMemberTimeoutInHub(modCtx, {
+            hubId,
+            userId,
+            durationSeconds: 0,
+            moderatorId: perm.callerId,
+            moderatorName: actor.actorName,
+            targetName,
+        });
+        return { success: true, hubId, userId, timeout: null };
+    };
+
+    const getAuditLogHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { hubId } = req.params;
+        const modCtx = buildModerationCtx(ds);
+        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'view_audit_log');
+        if (!perm.ok) {
+            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+        }
+        const { userId, action, q, limit = 50, offset = 0, paginated } = req.query || {};
+        const { items, total } = await queryColonyAuditLogs({
+            ds,
+            dbReady,
+            memoryAuditLog,
+            memoryHubs,
+            hubId,
+            userId: userId ? String(userId) : undefined,
+            action: action ? String(action) : undefined,
+            q: q ? String(q) : undefined,
+            limit: Number(limit) || 50,
+            offset: Number(offset) || 0,
+        });
+        if (reply && typeof reply.header === 'function') {
+            reply.header('X-Total-Count', String(total));
+        }
+        if (String(paginated) === 'true') {
+            return { items, total, hasMore: Number(offset || 0) + items.length < total };
+        }
+        return items;
     };
 
     const getStatsHandler = async (req) => {
@@ -5710,21 +7418,25 @@ async function setupCommunityApi(app) {
         const { hubId } = req.params;
         let totalMessages = 0;
         let totalChannels = 0;
-        let totalMembers = 1;
-        let totalBots = 1;
+        let totalMembers = 0;
+        let totalBots = 0;
         let botMessages = 0;
         const channelActivity = [];
 
         if (ds && dbReady) {
             try {
-                const chRows = await ds.query('SELECT id, name FROM anticeil_community_channels WHERE hub_id = $1', [hubId]);
+                const chRows = await ds.query('SELECT id, name FROM anticeil_community_channels WHERE hub_id = $1 AND (is_direct_message = false OR is_direct_message IS NULL)', [hubId]);
                 totalChannels = chRows ? chRows.length : 0;
+                const mRows = await ds.query('SELECT COUNT(DISTINCT user_id)::int AS cnt FROM anticeil_community_members WHERE hub_id = $1', [hubId]);
+                totalMembers = Number(mRows?.[0]?.cnt || 0);
+                const appRows = await ds.query('SELECT COUNT(*)::int AS cnt FROM anticeil_colony_apps WHERE hub_id = $1 AND enabled = true', [hubId]).catch(() => [{ cnt: 0 }]);
+                totalBots = Number(appRows?.[0]?.cnt || 0);
                 if (chRows && chRows.length > 0) {
-                    const chIds = chRows.map(c => `'${c.id}'`).join(',');
-                    const msgCounts = await ds.query(`SELECT channel_id, sender_role, count(*) as count FROM anticeil_community_messages WHERE channel_id IN (${chIds}) GROUP BY channel_id, sender_role`);
+                    const chIds = chRows.map(c => c.id);
+                    const msgCounts = await ds.query('SELECT channel_id, sender_role, count(*)::int as count FROM anticeil_community_messages WHERE channel_id = ANY($1) GROUP BY channel_id, sender_role', [chIds]);
                     const map = {};
                     for (const m of (msgCounts || [])) {
-                        const cnt = Number(m.count);
+                        const cnt = Number(m.count || 0);
                         totalMessages += cnt;
                         if (m.sender_role === 'bot') botMessages += cnt;
                         map[m.channel_id] = (map[m.channel_id] || 0) + cnt;
@@ -5737,17 +7449,33 @@ async function setupCommunityApi(app) {
                         });
                     }
                 }
+                channelActivity.sort((a, b) => b.messageCount - a.messageCount);
+                return {
+                    totalMessages,
+                    totalChannels,
+                    totalMembers,
+                    totalBots,
+                    botMessages,
+                    channelActivity
+                };
             } catch (e) {}
         }
 
-        channelActivity.sort((a, b) => b.messageCount - a.messageCount);
+        const offline = buildRealOfflineStatsAndInsights({
+            hubId,
+            days: 14,
+            memoryChannels,
+            memoryMessages,
+            memoryHubMembers,
+            memoryHubs,
+        });
         return {
-            totalMessages: Math.max(totalMessages, 12),
-            totalChannels: Math.max(totalChannels, 3),
-            totalMembers: Math.max(totalMembers, 4),
-            totalBots: Math.max(totalBots, 2),
-            botMessages: Math.max(botMessages, 5),
-            channelActivity
+            ...offline.stats,
+            channelActivity: offline.insights.channelBreakdown.map(c => ({
+                channelId: c.channelId,
+                channelName: c.channelName,
+                messageCount: c.messageCount,
+            })),
         };
     };
 
@@ -5779,20 +7507,21 @@ async function setupCommunityApi(app) {
 
         if (ds && dbReady) {
             try {
-                const chRows = await ds.query('SELECT id, name, type FROM anticeil_community_channels WHERE hub_id = $1', [hubId]);
+                const chRows = await ds.query('SELECT id, name, type, is_announcement FROM anticeil_community_channels WHERE hub_id = $1 AND (is_direct_message = false OR is_direct_message IS NULL)', [hubId]);
                 totalChannels = chRows ? chRows.length : 0;
 
                 const mRows = await ds.query('SELECT user_id, created_at FROM anticeil_community_members WHERE hub_id = $1', [hubId]);
-                totalMembers = mRows && mRows.length > 0 ? mRows.length : 1;
+                totalMembers = mRows ? mRows.length : 0;
 
                 if (chRows && chRows.length > 0) {
-                    const chIds = chRows.map(c => `'${c.id}'`).join(',');
+                    const chIds = chRows.map(c => c.id);
                     const msgRows = await ds.query(
                         `SELECT channel_id, sender_id, created_at 
                          FROM anticeil_community_messages 
-                         WHERE channel_id IN (${chIds}) 
-                           AND created_at >= NOW() - INTERVAL '${days} days'
-                         ORDER BY created_at ASC`
+                         WHERE channel_id = ANY($1) 
+                           AND created_at >= NOW() - ($2::text || ' days')::interval
+                         ORDER BY created_at ASC`,
+                        [chIds, String(days)]
                     );
 
                     const channelMap = {};
@@ -5809,7 +7538,7 @@ async function setupCommunityApi(app) {
                         if (dailyActivityMap[dayKey]) {
                             dailyActivityMap[dayKey].messages += 1;
                             if (!dailyUsersMap[dayKey]) dailyUsersMap[dayKey] = new Set();
-                            dailyUsersMap[dayKey].add(m.sender_id);
+                            if (m.sender_id) dailyUsersMap[dayKey].add(m.sender_id);
                         }
 
                         const hour = mDate.getHours();
@@ -5834,65 +7563,65 @@ async function setupCommunityApi(app) {
                         });
                     }
                 }
+
+                channelBreakdown.sort((a, b) => b.messageCount - a.messageCount);
+                const dailyActivity = Object.values(dailyActivityMap);
+                const maxHourVal = Math.max(...hourlyBuckets);
+                const maxHourIdx = maxHourVal > 0 ? hourlyBuckets.indexOf(maxHourVal) : null;
+                const peakSummary = maxHourIdx !== null
+                    ? `${maxHourIdx.toString().padStart(2, '0')}:00 - ${((maxHourIdx + 3) % 24).toString().padStart(2, '0')}:00 WIB`
+                    : 'Belum ada aktivitas';
+
+                const totalChMsg = channelBreakdown.reduce((sum, c) => sum + c.messageCount, 0);
+                channelBreakdown.forEach(c => {
+                    c.percent = totalChMsg > 0 ? Math.round((c.messageCount / totalChMsg) * 100) : 0;
+                });
+
+                const annChannels = chRows.filter(c => c.is_announcement || c.type === 'announcement').map(c => c.id);
+                const annMsgs = channelBreakdown.filter(c => annChannels.includes(c.channelId)).reduce((s, c) => s + c.messageCount, 0);
+                const retentionPct = totalMembers > 0 ? Math.round((communicators / totalMembers) * 100) : 0;
+                const midpoint = Math.floor(dailyActivity.length / 2);
+                const prevMsgs = dailyActivity.slice(0, midpoint).reduce((s, d) => s + d.messages, 0);
+                const currMsgs = dailyActivity.slice(midpoint).reduce((s, d) => s + d.messages, 0);
+                const msgTrend = prevMsgs > 0 ? `${currMsgs >= prevMsgs ? '+' : ''}${Math.round(((currMsgs - prevMsgs) / prevMsgs) * 100)}%` : (currMsgs > 0 ? '+100%' : '0%');
+
+                return {
+                    hubId,
+                    timeRangeDays: days,
+                    overview: {
+                        totalMembers,
+                        communicators,
+                        communicatorsTrend: msgTrend,
+                        memberRetention: `${retentionPct}%`,
+                        memberRetentionTrend: msgTrend,
+                        welcomeCompletion: totalMembers > 0 ? `${Math.min(100, retentionPct)}%` : '0%',
+                        welcomeCompletionTrend: '0%',
+                        announcementViews: annMsgs,
+                        announcementViewsTrend: '0%',
+                        engagementScore: totalMembers > 0 ? Math.min(100, Math.round((communicators / totalMembers) * 100)) : 0
+                    },
+                    dailyActivity,
+                    hourlyDistribution: hourlyBuckets.map((count, hour) => ({
+                        hour,
+                        hourLabel: `${hour}:00`,
+                        count
+                    })),
+                    channelBreakdown: channelBreakdown.slice(0, 8),
+                    peakHoursSummary: peakSummary
+                };
             } catch (e) {
                 console.warn('[getInsightsHandler error]', e?.message);
             }
         }
 
-        channelBreakdown.sort((a, b) => b.messageCount - a.messageCount);
-
-        const dailyActivity = Object.values(dailyActivityMap);
-        const hasRealActivity = dailyActivity.some(d => d.messages > 0);
-        if (!hasRealActivity) {
-            const baseValues = [14, 22, 18, 30, 36, 28, 34, 42, 50, 44, 58, 65, 60, 74];
-            dailyActivity.forEach((day, idx) => {
-                const sample = baseValues[idx % baseValues.length];
-                day.messages = sample;
-                day.activeMembers = Math.max(1, Math.round(sample / 3.5));
-                day.voiceMinutes = sample * 4;
-            });
-            totalMessages = dailyActivity.reduce((acc, cur) => acc + cur.messages, 0);
-            communicators = Math.max(totalMembers, 6);
-            [2, 1, 0, 0, 1, 4, 8, 15, 22, 28, 36, 32, 26, 30, 42, 54, 66, 75, 70, 58, 44, 30, 18, 10].forEach((cnt, h) => {
-                hourlyBuckets[h] = cnt;
-            });
-        }
-
-        const maxHourIdx = hourlyBuckets.indexOf(Math.max(...hourlyBuckets));
-        const peakSummary = `${maxHourIdx.toString().padStart(2, '0')}:00 - ${((maxHourIdx + 3) % 24).toString().padStart(2, '0')}:00`;
-
-        const totalChMsg = channelBreakdown.reduce((sum, c) => sum + c.messageCount, 0) || 1;
-        channelBreakdown.forEach(c => {
-            c.percent = Math.round((c.messageCount / totalChMsg) * 100);
-        });
-
-        const welcomeCompletion = 86;
-        const announcementViews = Math.max(totalMessages * 2, 64);
-
-        return {
+        return buildRealOfflineStatsAndInsights({
             hubId,
-            timeRangeDays: days,
-            overview: {
-                totalMembers: Math.max(totalMembers, 1),
-                communicators: Math.max(communicators, 1),
-                communicatorsTrend: '+18%',
-                memberRetention: '84%',
-                memberRetentionTrend: '+6%',
-                welcomeCompletion: `${welcomeCompletion}%`,
-                welcomeCompletionTrend: '+12%',
-                announcementViews,
-                announcementViewsTrend: '+24%',
-                engagementScore: Math.min(100, Math.round((Math.max(communicators, 1) / Math.max(totalMembers, 1)) * 80) + 18)
-            },
-            dailyActivity,
-            hourlyDistribution: hourlyBuckets.map((count, hour) => ({
-                hour,
-                hourLabel: `${hour}:00`,
-                count
-            })),
-            channelBreakdown: channelBreakdown.slice(0, 8),
-            peakHoursSummary: `${peakSummary} WIB`
-        };
+            days,
+            memoryChannels,
+            memoryMessages,
+            memoryHubMembers,
+            memoryHubs,
+        }).insights;
     };
 
     const webhookDocHandler = async (req, reply) => {
@@ -6019,7 +7748,7 @@ async function setupCommunityApi(app) {
         const clean = rawQuery.replace(/^@/, '').toLowerCase();
         if (!clean) return reply.send([]);
         const ds = await getDb();
-        if (!ds || !dbReady) return reply.send([]);
+        if (!ds || !dbReady) return reply.send(await listOfflineUsers(clean, 50));
         try {
             const pattern = `%${clean}%`;
             const rows = await ds.query(`
@@ -6122,12 +7851,15 @@ async function setupCommunityApi(app) {
                     username: r.real_email ? r.real_email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') : null,
                     avatar: r.real_avatar || null,
                     email: r.real_email || '',
-                    status: 'online',
+                    status: resolvePublicPresenceStatus(r.other_user_id, userId),
                     createdAt: r.created_at
                 })));
             } catch (e) {
                 console.error('[getFriendsHandler] Error:', e);
             }
+        }
+        if (userId && userId !== 'default-user') {
+            return reply.send(await kvGetFriends(userId));
         }
         return reply.send([]);
     };
@@ -6136,6 +7868,14 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const userId = req.query?.userId || getReqUserId(req);
         const ds = await getDb();
+        const viewerFull = (userId && userId !== 'default-user')
+            ? await loadUserFullSettings(buildPolicyCtx(ds), userId)
+            : { permissions: DEFAULT_PERMISSIONS_SETTINGS, privacy: DEFAULT_PRIVACY_SETTINGS };
+        const viewerPerms = viewerFull.permissions || DEFAULT_PERMISSIONS_SETTINGS;
+        const allowPersonalizedNotes =
+            viewerPerms.showPersonalizedFriendRequests !== false &&
+            viewerFull.privacy?.useDataForPersonalization !== false;
+
         if (ds && dbReady && userId && userId !== 'default-user') {
             try {
                 const myIds = await resolveEquivalentUserIds(ds, userId);
@@ -6144,6 +7884,7 @@ async function setupCommunityApi(app) {
                         fr.id,
                         fr.sender_id,
                         fr.receiver_id,
+                        fr.note,
                         fr.status,
                         fr.created_at,
                         -- sender live info
@@ -6171,6 +7912,7 @@ async function setupCommunityApi(app) {
                     const targetUsername = targetEmail 
                         ? targetEmail.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') 
                         : null;
+                    const rawNote = r.note || null;
 
                     return {
                         id: r.id,
@@ -6181,12 +7923,35 @@ async function setupCommunityApi(app) {
                         status: r.status,
                         createdAt: r.created_at,
                         senderId: r.sender_id,
-                        receiverId: r.receiver_id
+                        receiverId: r.receiver_id,
+                        note: isIncoming && !allowPersonalizedNotes ? null : rawNote,
+                        personalizedNoteHidden: Boolean(isIncoming && rawNote && !allowPersonalizedNotes),
                     };
                 }));
             } catch (e) {
                 console.error('[getFriendRequestsHandler] Error:', e);
             }
+        }
+        if (userId && userId !== 'default-user') {
+            const kvReqs = await kvGetFriendRequests();
+            const mine = kvReqs.filter(r => r.receiverId === userId || r.senderId === userId);
+            return reply.send(mine.map(r => {
+                const isIncoming = r.receiverId === userId;
+                const rawNote = r.note || null;
+                return {
+                    id: r.id,
+                    name: (isIncoming ? r.senderName : r.receiverName) || 'Pengguna Anticeil',
+                    username: isIncoming ? r.senderUsername : (r.receiverUsername || null),
+                    avatar: (isIncoming ? r.senderAvatar : r.receiverAvatar) || null,
+                    direction: isIncoming ? 'incoming' : 'outgoing',
+                    status: r.status || 'pending',
+                    createdAt: r.createdAt,
+                    senderId: r.senderId,
+                    receiverId: r.receiverId,
+                    note: isIncoming && !allowPersonalizedNotes ? null : rawNote,
+                    personalizedNoteHidden: Boolean(isIncoming && rawNote && !allowPersonalizedNotes),
+                };
+            }));
         }
         return reply.send([]);
     };
@@ -6219,6 +7984,15 @@ async function setupCommunityApi(app) {
 
         if (resolvedReceiverId === userId) {
             return reply.status(400).send({ message: 'Tidak bisa menambahkan diri sendiri sebagai teman' });
+        }
+
+        const rawNote = typeof req.body?.note === 'string' ? req.body.note.trim().slice(0, 300) : '';
+        const frPolicy = await evaluateFriendRequestPermission(buildPolicyCtx(ds), userId, resolvedReceiverId);
+        if (!frPolicy.allowed) {
+            return reply.status(frPolicy.status || 403).send({
+                error: frPolicy.error || 'FRIEND_REQUEST_RESTRICTED',
+                message: frPolicy.message || 'Pengguna ini tidak menerima permintaan pertemanan sesuai pengaturan privasi mereka.',
+            });
         }
 
         if (ds && dbReady) {
@@ -6284,8 +8058,8 @@ async function setupCommunityApi(app) {
                 }
 
                 await ds.query(
-                    'INSERT INTO anticeil_friend_requests (id, sender_id, sender_name, sender_username, sender_avatar, receiver_id, receiver_name, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
-                    [id, userId, senderName, senderUsername, senderAvatar, resolvedReceiverId, resolvedReceiverName, 'pending']
+                    'INSERT INTO anticeil_friend_requests (id, sender_id, sender_name, sender_username, sender_avatar, receiver_id, receiver_name, note, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
+                    [id, userId, senderName, senderUsername, senderAvatar, resolvedReceiverId, resolvedReceiverName, rawNote || null, 'pending']
                 );
                 if (app.io) {
                     app.io.emit('COMMUNITY_FRIEND_REQUEST_SENT', {
@@ -6300,7 +8074,79 @@ async function setupCommunityApi(app) {
                 console.error('[sendFriendRequestHandler] Error:', e);
             }
         }
-        return reply.send({ success: true, id, message: 'Permintaan pertemanan tersimpan' });
+        const kvFriends = await kvGetFriends(userId);
+        if (kvFriends.some(f => f.id === resolvedReceiverId)) {
+            return reply.status(400).send({ message: 'Sudah berteman dengan pengguna ini' });
+        }
+        const kvReqs = await kvGetFriendRequests();
+        if (kvReqs.some(r => r.senderId === userId && r.receiverId === resolvedReceiverId)) {
+            return reply.status(400).send({ message: 'Permintaan pertemanan sudah dikirim sebelumnya' });
+        }
+        const reverseKv = kvReqs.find(r => r.senderId === resolvedReceiverId && r.receiverId === userId);
+        if (reverseKv) {
+            await kvAddFriendPair(
+                { id: userId, name: senderName, username: senderUsername, avatar: senderAvatar },
+                { id: resolvedReceiverId, name: resolvedReceiverName, username: receiver?.username || targetUsername || null, avatar: receiver?.avatar || null }
+            );
+            await kvSaveFriendRequests(kvReqs.filter(r => r.id !== reverseKv.id));
+            return reply.send({ success: true, autoAccepted: true, friendId: resolvedReceiverId, message: `Sekarang berteman dengan ${resolvedReceiverName}` });
+        }
+        kvReqs.unshift({
+            id,
+            senderId: userId,
+            senderName,
+            senderUsername,
+            senderAvatar,
+            receiverId: resolvedReceiverId,
+            receiverName: resolvedReceiverName,
+            receiverUsername: receiver?.username || targetUsername || null,
+            receiverAvatar: receiver?.avatar || null,
+            note: rawNote || null,
+            status: 'pending',
+            createdAt: new Date().toISOString(),
+        });
+        await kvSaveFriendRequests(kvReqs);
+        return reply.send({ success: true, id, message: `Permintaan pertemanan dikirim ke ${resolvedReceiverName}` });
+    };
+
+    const deliverNoteToDmChannel = async (ds, senderInfo, receiverId, noteText) => {
+        if (!noteText || !String(noteText).trim()) return;
+        const sortedIds = [String(receiverId), String(senderInfo.id)].sort();
+        const canonicalDmId = `dm-${sortedIds[0]}-${sortedIds[1]}`;
+        const msgId = `msg-fr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const createdAt = new Date().toISOString();
+        const noteMsg = {
+            id: msgId,
+            channelId: canonicalDmId,
+            senderId: senderInfo.id,
+            senderName: senderInfo.name || 'Pengguna Anticeil',
+            senderEmail: senderInfo.email || 'user@anticeil.com',
+            senderAvatar: senderInfo.avatar || null,
+            senderRole: 'member',
+            content: String(noteText).trim(),
+            createdAt,
+            attachments: [],
+            reactions: {},
+            replyTo: null,
+        };
+        await kvMarkDmAccepted(canonicalDmId);
+        if (ds && dbReady) {
+            try {
+                await ds.query(
+                    `INSERT INTO anticeil_community_channels (id, name, category, hub_id, is_direct_message, dm_user_id)
+                     VALUES ($1, $2, 'DIRECT MESSAGES', 'anticeil', true, $3)
+                     ON CONFLICT (id) DO NOTHING`,
+                    [canonicalDmId, noteMsg.senderName, senderInfo.id]
+                );
+                await ds.query(
+                    'INSERT INTO anticeil_community_messages (id, channel_id, sender_id, sender_name, sender_email, sender_avatar, sender_role, content, attachments, reactions, created_at, reply_to) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)',
+                    [msgId, canonicalDmId, noteMsg.senderId, noteMsg.senderName, noteMsg.senderEmail, noteMsg.senderAvatar, 'member', noteMsg.content, '[]', '{}', createdAt, null]
+                );
+            } catch {}
+        }
+        if (!memoryMessages[canonicalDmId]) memoryMessages[canonicalDmId] = [];
+        memoryMessages[canonicalDmId].push(noteMsg);
+        if (app.io) app.io.emit('COMMUNITY_CHAT_MESSAGE', noteMsg);
     };
 
     const acceptFriendRequestHandler = async (req, reply) => {
@@ -6343,6 +8189,15 @@ async function setupCommunityApi(app) {
                         [fId2, otherUserId, userId, meName, meUsername, meAvatar, meEmail, 'accepted']
                     );
 
+                    if (fr.note) {
+                        await deliverNoteToDmChannel(
+                            ds,
+                            { id: fr.sender_id, name: fr.sender_name, avatar: fr.sender_avatar, email: otherEmail },
+                            fr.receiver_id,
+                            fr.note
+                        );
+                    }
+
                     await ds.query(
                         'DELETE FROM anticeil_friend_requests WHERE id = $1 OR (sender_id = ANY($2) AND receiver_id = ANY($3)) OR (sender_id = ANY($3) AND receiver_id = ANY($2))',
                         [id, myIds, otherIds]
@@ -6361,6 +8216,24 @@ async function setupCommunityApi(app) {
                 console.error('[acceptFriendRequestHandler] Error:', e);
             }
         }
+        const kvReqs = await kvGetFriendRequests();
+        const found = kvReqs.find(r => r.id === id);
+        if (found) {
+            await kvAddFriendPair(
+                { id: found.senderId, name: found.senderName, username: found.senderUsername, avatar: found.senderAvatar },
+                { id: found.receiverId, name: found.receiverName, username: found.receiverUsername || null, avatar: found.receiverAvatar || null }
+            );
+            if (found.note) {
+                await deliverNoteToDmChannel(
+                    null,
+                    { id: found.senderId, name: found.senderName, avatar: found.senderAvatar },
+                    found.receiverId,
+                    found.note
+                );
+            }
+            await kvSaveFriendRequests(kvReqs.filter(r => r.id !== id));
+            return reply.send({ success: true, friendId: found.senderId === userId ? found.receiverId : found.senderId });
+        }
         return reply.send({ success: true, id });
     };
 
@@ -6372,6 +8245,10 @@ async function setupCommunityApi(app) {
             try {
                 await ds.query('DELETE FROM anticeil_friend_requests WHERE id = $1', [id]);
             } catch (e) {}
+        }
+        const kvReqs = await kvGetFriendRequests();
+        if (kvReqs.some(r => r.id === id)) {
+            await kvSaveFriendRequests(kvReqs.filter(r => r.id !== id));
         }
         return reply.send({ success: true, id });
     };
@@ -6391,6 +8268,9 @@ async function setupCommunityApi(app) {
                     app.io.emit('COMMUNITY_FRIEND_REMOVED', { userId, friendId, userIds: myIds, friendIds });
                 }
             } catch (e) {}
+        }
+        if (userId && userId !== 'default-user' && friendId) {
+            await removeFriendPairKv(userId, friendId);
         }
         return reply.send({ success: true, friendId });
     };
@@ -6576,7 +8456,21 @@ async function setupCommunityApi(app) {
             return reply.send([]);
         }
         const ds = await getDb();
-        if (!ds || !dbReady) return reply.send([]);
+        if (!ds || !dbReady) {
+            const shared = memoryHubs.filter(h =>
+                h && h.id !== 'anticeil' &&
+                (h.ownerId === currentUserId || memoryHubMembers[h.id]?.[currentUserId]) &&
+                (h.ownerId === targetUserId || memoryHubMembers[h.id]?.[targetUserId])
+            ).map(h => ({
+                id: h.id,
+                name: h.name,
+                initials: h.initials || (h.name || 'SV').slice(0, 2).toUpperCase(),
+                iconUrl: h.iconUrl || null,
+                iconType: h.iconType || 'code',
+                membersCount: Object.keys(memoryHubMembers[h.id] || {}).length || 1,
+            }));
+            return reply.send(shared);
+        }
         try {
             const rows = await ds.query(`
                 SELECT DISTINCT
@@ -6626,6 +8520,15 @@ async function setupCommunityApi(app) {
                 console.error('[getBlockedUsersHandler] Error:', e);
             }
         }
+        if (userId && userId !== 'default-user') {
+            const blockedIds = await getBlockedUsersKv(userId);
+            const offlineResults = [];
+            for (const bid of blockedIds) {
+                const u = await buildOfflineUserRecord(bid);
+                offlineResults.push({ id: bid, name: u.name, username: u.username, avatar: u.avatar, blockedAt: new Date().toISOString() });
+            }
+            return reply.send(offlineResults);
+        }
         return reply.send([]);
     };
 
@@ -6668,6 +8571,9 @@ async function setupCommunityApi(app) {
                 return reply.status(500).send({ message: 'Gagal memblokir pengguna' });
             }
         }
+        await setBlockedUserKv(userId, targetUserId, true);
+        await removeFriendPairKv(userId, targetUserId);
+        if (app.io) app.io.emit('COMMUNITY_USER_BLOCKED', { userId, targetUserId });
         return reply.send({ success: true, targetUserId });
     };
 
@@ -6688,6 +8594,10 @@ async function setupCommunityApi(app) {
             } catch (e) {
                 console.error('[unblockUserHandler] Error:', e);
             }
+        }
+        if (userId && userId !== 'default-user' && targetUserId) {
+            await setBlockedUserKv(userId, targetUserId, false);
+            if (app.io) app.io.emit('COMMUNITY_USER_UNBLOCKED', { userId, targetUserId });
         }
         return reply.send({ success: true, targetUserId });
     };
@@ -6735,7 +8645,8 @@ async function setupCommunityApi(app) {
                 console.error('[getServerInvitationsHandler] Error:', e);
             }
         }
-        return reply.send([]);
+        const kvInvs = await listServerInvitesKv(userId);
+        return reply.send(kvInvs.filter(inv => inv.status === 'pending'));
     };
 
     const inviteUserToHubHandler = async (req, reply) => {
@@ -6791,7 +8702,32 @@ async function setupCommunityApi(app) {
                 return reply.status(500).send({ success: false, message: 'Gagal mengirim undangan server' });
             }
         }
-        return reply.send({ success: true, message: 'Undangan tersimpan' });
+        const users = await listOfflineUsers(targetUserId || targetUsername, 10);
+        const matched = targetUserId
+            ? users.find(u => u.id === targetUserId) || await buildOfflineUserRecord(targetUserId)
+            : users[0];
+        if (!matched) {
+            return reply.status(404).send({ success: false, code: 'USER_NOT_FOUND', message: 'Pengguna tidak ditemukan' });
+        }
+        const hub = memoryHubs.find(h => h.id === hubId) || { id: hubId, name: hubId, description: '' };
+        const actor = await buildOfflineUserRecord(inviterId);
+        const invItem = {
+            id: `sinv_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            serverId: hubId,
+            serverName: hub.name || 'Colony',
+            serverDescription: hub.description || 'Komunitas Anticeil',
+            serverIconUrl: hub.iconUrl || null,
+            inviterName: actor.name || 'Admin',
+            inviterUsername: actor.username || null,
+            inviterAvatar: actor.avatar || null,
+            recipientId: matched.id,
+            status: 'pending',
+            createdAt: new Date().toISOString(),
+            membersCount: Object.keys(memoryHubMembers[hubId] || {}).length || 1,
+        };
+        await addServerInviteKv(invItem);
+        if (app.io) app.io.emit('COMMUNITY_SERVER_INVITATION_RECEIVED', { hubId, inviteeId: matched.id });
+        return reply.send({ success: true, message: `Undangan ke server berhasil dikirim ke ${matched.name}!`, user: matched });
     };
 
     const acceptServerInvitationHandler = async (req, reply) => {
@@ -6809,18 +8745,35 @@ async function setupCommunityApi(app) {
                     return reply.status(404).send({ success: false, message: 'Undangan tidak ditemukan' });
                 }
                 const inv = invRows[0];
-                const hubSafetyRows = await ds.query('SELECT safety_settings FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [inv.hub_id]);
-                if (hubSafetyRows && hubSafetyRows[0] && hubSafetyRows[0].safety_settings) {
-                    const safety = typeof hubSafetyRows[0].safety_settings === 'string' ? JSON.parse(hubSafetyRows[0].safety_settings) : hubSafetyRows[0].safety_settings;
-                    if (safety.raidProtection?.autoPauseInvites) {
-                        return reply.status(403).send({ success: false, message: 'Tautan undangan ke server ini sedang dijeda sementara karena proteksi Anti-Raid aktif.' });
-                    }
+                const modCtxInv = buildModerationCtx(ds);
+                const banCheckInv = await isUserBannedFromHub(modCtxInv, inv.hub_id, userId);
+                if (banCheckInv.banned) {
+                    return reply.status(403).send({ success: false, error: 'USER_BANNED', message: 'Anda diblokir dari colony ini dan tidak dapat bergabung.' });
+                }
+                const pauseStateInv = await getColonyInvitePauseState(ds, inv.hub_id);
+                if (pauseStateInv.paused) {
+                    return reply.status(403).send({ success: false, error: 'INVITES_PAUSED', message: pauseStateInv.reason });
+                }
+                const raidCheckInv = await evaluateJoinRaidAndChallenge(modCtxInv, {
+                    hubId: inv.hub_id,
+                    hubName: inv.hub_name || inv.hub_id,
+                    userId,
+                    req,
+                });
+                if (!raidCheckInv.allowed) {
+                    return reply.status(raidCheckInv.status).send({
+                        success: false,
+                        error: raidCheckInv.error,
+                        message: raidCheckInv.message,
+                        ...(raidCheckInv.challenge ? { challenge: raidCheckInv.challenge } : {}),
+                    });
                 }
                 const memId = `mem_${inv.hub_id}_${userId}`;
                 await ds.query(
                     'INSERT INTO anticeil_community_members (id, hub_id, user_id, role, role_label) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (hub_id, user_id) DO NOTHING',
                     [memId, inv.hub_id, userId, 'member', 'Anggota']
                 );
+                await kvSet(`colony_member_joined_${inv.hub_id}_${userId}`, new Date().toISOString()).catch(() => {});
                 await ds.query('DELETE FROM anticeil_server_invitations WHERE id = $1', [id]);
 
                 // Fetch hub details to return to frontend
@@ -6845,6 +8798,14 @@ async function setupCommunityApi(app) {
                 if (app.io) {
                     app.io.emit('COMMUNITY_MEMBER_JOINED', { hubId: inv.hub_id, userId });
                 }
+                const invActor = await resolveActorIdentity({ req, ds, dbReady, getDbUserProfile, getReqUserId, fallbackName: await resolveMemberDisplayName(ds, userId) });
+                await dispatchColonySystemMessage(ds, {
+                    hub: hubRows?.[0] ? formatHubSummary(hubRows[0], 1, 'member') : hub,
+                    kind: 'welcome',
+                    actorId: userId,
+                    actorName: invActor.actorName,
+                    actorAvatar: invActor.actorAvatar || null,
+                }).catch(() => {});
 
                 return reply.send({ success: true, hub });
             } catch (e) {
@@ -6852,7 +8813,36 @@ async function setupCommunityApi(app) {
                 return reply.status(500).send({ success: false, message: 'Gagal menerima undangan server' });
             }
         }
-        return reply.send({ success: true, id });
+        const inv = await updateServerInviteStatusKv(id, 'accepted');
+        if (!inv) {
+            return reply.status(404).send({ success: false, message: 'Undangan tidak ditemukan' });
+        }
+        const modCtxKvInv = buildModerationCtx(ds);
+        const banCheckKvInv = await isUserBannedFromHub(modCtxKvInv, inv.serverId, userId);
+        if (banCheckKvInv.banned) {
+            return reply.status(403).send({ success: false, error: 'USER_BANNED', message: 'Anda diblokir dari colony ini dan tidak dapat bergabung.' });
+        }
+        const pauseStateKvInv = await getColonyInvitePauseState(ds, inv.serverId);
+        if (pauseStateKvInv.paused) {
+            return reply.status(403).send({ success: false, error: 'INVITES_PAUSED', message: pauseStateKvInv.reason });
+        }
+        if (!memoryHubMembers[inv.serverId]) memoryHubMembers[inv.serverId] = {};
+        memoryHubMembers[inv.serverId][userId] = 'member';
+        await kvSet(`colony_member_joined_${inv.serverId}_${userId}`, new Date().toISOString()).catch(() => {});
+        await persistCoreStoreKv('members', memoryHubMembers);
+        const hub = memoryHubs.find(h => h.id === inv.serverId) || null;
+        if (app.io) app.io.emit('COMMUNITY_MEMBER_JOINED', { hubId: inv.serverId, userId });
+        if (hub) {
+            const invActor = await resolveActorIdentity({ req, ds, dbReady, getDbUserProfile, getReqUserId, fallbackName: 'Anggota Baru' });
+            await dispatchColonySystemMessage(ds, {
+                hub,
+                kind: 'welcome',
+                actorId: userId,
+                actorName: invActor.actorName,
+                actorAvatar: invActor.actorAvatar || null,
+            }).catch(() => {});
+        }
+        return reply.send({ success: true, hub: hub ? { ...hub, role: 'member' } : { id: inv.serverId, name: inv.serverName, role: 'member' } });
     };
 
     const rejectServerInvitationHandler = async (req, reply) => {
@@ -6871,6 +8861,7 @@ async function setupCommunityApi(app) {
                 console.error('[rejectServerInvitationHandler] Error:', e);
             }
         }
+        await updateServerInviteStatusKv(id, 'rejected');
         return reply.send({ success: true, id });
     };
 
@@ -6898,7 +8889,19 @@ async function setupCommunityApi(app) {
                 })));
             } catch (e) {}
         }
-        return reply.send([]);
+        const kvReqs = await kvGetMessageRequests();
+        const mine = kvReqs.filter(r => r.receiverId === userId);
+        return reply.send(mine.map(r => ({
+            id: r.id,
+            userId: r.senderId,
+            name: r.senderName,
+            username: r.senderUsername,
+            avatar: r.senderAvatar,
+            initialMessage: r.initialMessage,
+            isSpam: Boolean(r.isSpam),
+            mutualServers: Number(r.mutualServers || 0),
+            date: new Date(r.createdAt || Date.now()).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+        })));
     };
 
     const createMessageRequestHandler = async (req, reply) => {
@@ -6909,26 +8912,58 @@ async function setupCommunityApi(app) {
             return reply.status(400).send({ message: 'receiverId is required' });
         }
         const ds = await getDb();
+        const policy = await enforceMessageRequestCreatePolicy(buildPolicyCtx(ds), {
+            senderId: userId,
+            receiverId,
+            initialMessage: initialMessage || '',
+            explicitSpam: Boolean(isSpam),
+            mutualServers: Number(mutualServers || 0),
+        });
+        if (!policy.allowed) {
+            return reply.status(policy.status || 403).send({
+                error: policy.error || 'MESSAGE_REQUESTS_DISABLED',
+                message: policy.message || 'Permintaan pesan tidak diterima oleh pengguna ini.',
+            });
+        }
+
         const id = `req_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-        let senderName = 'Pengguna Anticeil';
-        let senderUsername = 'pengguna';
-        let senderAvatar = null;
+        let senderName = req.body?.senderName || req.principal?.name || 'Pengguna Anticeil';
+        let senderUsername = req.body?.senderUsername || req.principal?.username || 'pengguna';
+        let senderAvatar = req.body?.senderAvatar || req.principal?.imageUrl || null;
+        let savedDb = false;
         if (ds && dbReady) {
             try {
                 const uRows = await ds.query('SELECT name, email, avatar FROM "user" WHERE id = $1', [userId]);
                 if (uRows && uRows[0]) {
                     senderName = uRows[0].name || senderName;
                     senderUsername = (uRows[0].email ? uRows[0].email.split('@')[0] : senderUsername);
-                    senderAvatar = uRows[0].avatar || null;
+                    senderAvatar = uRows[0].avatar || senderAvatar;
                 }
                 await ds.query(
                     `INSERT INTO anticeil_message_requests (id, receiver_id, sender_id, sender_name, sender_username, sender_avatar, initial_message, is_spam, mutual_servers, created_at)
                      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())`,
-                    [id, receiverId, userId, senderName, senderUsername, senderAvatar, initialMessage || '', Boolean(isSpam), Number(mutualServers)]
+                    [id, receiverId, userId, senderName, senderUsername, senderAvatar, initialMessage || '', Boolean(policy.isSpam), Number(policy.mutualServers || 0)]
                 );
+                savedDb = true;
             } catch (e) {}
         }
-        return reply.send({ success: true, id });
+        if (!savedDb) {
+            const existing = await kvGetMessageRequests();
+            existing.unshift({
+                id,
+                receiverId,
+                senderId: userId,
+                senderName,
+                senderUsername,
+                senderAvatar,
+                initialMessage: initialMessage || '',
+                isSpam: Boolean(policy.isSpam),
+                mutualServers: Number(policy.mutualServers || 0),
+                createdAt: new Date().toISOString(),
+            });
+            await kvSaveMessageRequests(existing);
+        }
+        return reply.send({ success: true, id, isSpam: Boolean(policy.isSpam) });
     };
 
     const acceptMessageRequestHandler = async (req, reply) => {
@@ -6941,7 +8976,15 @@ async function setupCommunityApi(app) {
                 const reqRows = await ds.query('SELECT * FROM anticeil_message_requests WHERE id = $1', [id]);
                 if (reqRows && reqRows[0]) {
                     const r = reqRows[0];
-                    const chId = `dm_${[r.receiver_id, r.sender_id].sort().join('_')}`;
+                    const sortedIds = [String(r.receiver_id), String(r.sender_id)].sort();
+                    const chId = `dm-${sortedIds[0]}-${sortedIds[1]}`;
+                    await deliverNoteToDmChannel(
+                        ds,
+                        { id: r.sender_id, name: r.sender_name, avatar: r.sender_avatar },
+                        r.receiver_id,
+                        r.initial_message || ''
+                    );
+                    await kvMarkDmAccepted(chId);
                     await ds.query(
                         `INSERT INTO anticeil_community_channels (id, name, category, hub_id, is_direct_message, dm_user_id)
                          VALUES ($1, $2, 'DIRECT MESSAGES', 'anticeil', true, $3)
@@ -6952,6 +8995,23 @@ async function setupCommunityApi(app) {
                 }
                 await ds.query('DELETE FROM anticeil_message_requests WHERE id = $1', [id]);
             } catch (e) {}
+        }
+        if (!targetDMChannel) {
+            const kvReqs = await kvGetMessageRequests();
+            const found = kvReqs.find(r => r.id === id);
+            if (found) {
+                const sortedIds = [String(found.receiverId), String(found.senderId)].sort();
+                const chId = found.channelId || `dm-${sortedIds[0]}-${sortedIds[1]}`;
+                await deliverNoteToDmChannel(
+                    null,
+                    { id: found.senderId, name: found.senderName, avatar: found.senderAvatar },
+                    found.receiverId,
+                    found.initialMessage || ''
+                );
+                await kvMarkDmAccepted(chId);
+                targetDMChannel = { id: chId, name: found.senderName, isDirectMessage: true, dmUserId: found.senderId };
+                await kvSaveMessageRequests(kvReqs.filter(r => r.id !== id));
+            }
         }
         return reply.send({ success: true, id, channel: targetDMChannel });
     };
@@ -6965,6 +9025,10 @@ async function setupCommunityApi(app) {
                 await ds.query('DELETE FROM anticeil_message_requests WHERE id = $1', [id]);
             } catch (e) {}
         }
+        const kvReqs = await kvGetMessageRequests();
+        if (kvReqs.some(r => r.id === id)) {
+            await kvSaveMessageRequests(kvReqs.filter(r => r.id !== id));
+        }
         return reply.send({ success: true, id });
     };
 
@@ -6977,6 +9041,10 @@ async function setupCommunityApi(app) {
                 await ds.query('UPDATE anticeil_message_requests SET is_spam = TRUE WHERE id = $1', [id]);
             } catch (e) {}
         }
+        const kvReqs = await kvGetMessageRequests();
+        if (kvReqs.some(r => r.id === id)) {
+            await kvSaveMessageRequests(kvReqs.map(r => (r.id === id ? { ...r, isSpam: true } : r)));
+        }
         return reply.send({ success: true, id });
     };
 
@@ -6985,72 +9053,171 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const userId = getReqUserId(req);
         const ds = await getDb();
-        if (ds && dbReady) {
-            try {
-                const rows = await ds.query(
-                    'SELECT * FROM anticeil_notifications WHERE user_id = $1 OR user_id = $2 ORDER BY created_at DESC LIMIT 50',
-                    [userId, 'all']
-                );
-                return reply.send(rows.map(r => ({
-                    id: r.id,
-                    actorId: r.actor_id,
-                    actorName: r.actor_name,
-                    actorAvatar: r.actor_avatar,
-                    type: r.type,
-                    title: r.title,
-                    summary: r.summary,
-                    channelId: r.channel_id,
-                    channelName: r.channel_name,
-                    hubId: r.hub_id,
-                    isRead: r.is_read,
-                    createdAt: r.created_at
-                })));
-            } catch (e) {}
-        }
-        return reply.send([]);
+        const eqIds = await resolveEquivalentUserIds(ds, userId).catch(() => [userId]);
+        const items = await listUserNotifications(ds, dbReady, userId, eqIds);
+        return reply.send(items);
     };
 
     const markNotificationReadHandler = async (req, reply) => {
         await ensureTables();
         const { id } = req.params;
+        const userId = getReqUserId(req);
         const ds = await getDb();
-        if (ds && dbReady) {
-            try {
-                await ds.query('UPDATE anticeil_notifications SET is_read = TRUE WHERE id = $1', [id]);
-            } catch (e) {}
-        }
-        return reply.send({ success: true, id });
+        const eqIds = await resolveEquivalentUserIds(ds, userId).catch(() => [userId]);
+        return reply.send(await markUserNotificationRead(ds, dbReady, app, userId, id, eqIds));
     };
 
     const markAllNotificationsReadHandler = async (req, reply) => {
         await ensureTables();
         const userId = getReqUserId(req);
         const ds = await getDb();
-        if (ds && dbReady) {
-            try {
-                await ds.query('UPDATE anticeil_notifications SET is_read = TRUE WHERE user_id = $1 OR user_id = $2', [userId, 'all']);
-            } catch (e) {}
-        }
-        return reply.send({ success: true });
+        const eqIds = await resolveEquivalentUserIds(ds, userId).catch(() => [userId]);
+        return reply.send(await markAllUserNotificationsRead(ds, dbReady, app, userId, eqIds));
     };
 
     const createNotificationHandler = async (req, reply) => {
         await ensureTables();
-        const { actorName, title, summary = '', type = 'mention', channelId, channelName, hubId } = req.body || {};
-        const id = `notif_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-        const userId = req.body?.userId || 'all';
-        const actorId = req.body?.actorId || getReqUserId(req);
-        const actorAvatar = req.body?.actorAvatar || null;
+        const body = req.body || {};
         const ds = await getDb();
-        if (ds && dbReady) {
-            try {
-                await ds.query(
-                    'INSERT INTO anticeil_notifications (id, user_id, actor_id, actor_name, actor_avatar, type, title, summary, channel_id, channel_name, hub_id, is_read) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)',
-                    [id, userId, actorId, actorName, actorAvatar, type, title, summary, channelId || null, channelName || null, hubId || null, false]
-                );
-            } catch (e) {}
+        const actor = await resolveActorIdentity({
+            req,
+            ds,
+            dbReady,
+            getDbUserProfile,
+            getReqUserId,
+            fallbackName: body.actorName || 'Anggota',
+        });
+        const targets = Array.isArray(body.targetUserIds) && body.targetUserIds.length > 0
+            ? body.targetUserIds
+            : body.userId && body.userId !== 'all'
+                ? [body.userId]
+                : [];
+        if (targets.length === 0) {
+            return reply.status(400).send({ error: 'RECIPIENTS_REQUIRED', message: 'Daftar penerima notifikasi wajib diisi.' });
         }
-        return reply.send({ success: true, id });
+        const created = await dispatchUserNotifications({
+            ds,
+            dbReady,
+            app,
+            recipientIds: targets,
+            actorId: body.actorId || actor.actorId,
+            actorName: body.actorName || actor.actorName,
+            actorUsername: body.actorUsername,
+            actorAvatar: body.actorAvatar || actor.actorAvatar,
+            type: body.type || 'mention',
+            title: body.title || 'Notifikasi Baru',
+            summary: body.summary || '',
+            channelId: body.channelId || null,
+            channelName: body.channelName || 'general',
+            colonyId: body.colonyId || body.hubId || null,
+            hubName: body.hubName || null,
+            messageId: body.messageId || null,
+            isMention: (body.type || 'mention') === 'mention' || Boolean(body.isMention),
+            isEveryone: Boolean(body.isEveryone),
+            isRoleMention: Boolean(body.isRoleMention),
+            messageOwnerId: body.messageOwnerId || null,
+        });
+        return reply.send({ success: true, id: created[0]?.id || null, createdCount: created.length, items: created });
+    };
+
+    const emitNotificationActivityHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const body = req.body || {};
+        const actor = await resolveActorIdentity({ req, ds, dbReady, getDbUserProfile, getReqUserId });
+        const actorId = actor.actorId || getReqUserId(req);
+        if (!actorId || actorId === 'default-user') {
+            return reply.status(401).send({ error: 'Unauthorized' });
+        }
+
+        const activityType = body.activityType;
+        let recipientIds = Array.isArray(body.recipientIds) ? body.recipientIds : [];
+        let title = body.title || 'Aktivitas Teman';
+        let summary = body.summary || '';
+        const colonyId = body.colonyId || body.hubId || null;
+        let hubName = body.hubName || null;
+
+        const { activityPrivacy } = await loadUserFullSettings(buildPolicyCtx(ds), actorId);
+        if (activityPrivacy.shareMyActivity === false) {
+            return reply.send({ success: true, dispatchedCount: 0, items: [], skippedReason: 'shareMyActivity_disabled' });
+        }
+
+        if (activityType === 'stream_started' && colonyId) {
+            if (activityPrivacy.shareWhenStreaming === false) {
+                return reply.send({ success: true, dispatchedCount: 0, items: [], skippedReason: 'shareWhenStreaming_disabled' });
+            }
+            const explicitColonySetting = activityPrivacy.colonyPrivacyMap?.[colonyId];
+            if (explicitColonySetting === false || (activityPrivacy.shareServerScope === 'none' && explicitColonySetting !== true)) {
+                return reply.send({ success: true, dispatchedCount: 0, items: [], skippedReason: 'colony_activity_disabled' });
+            }
+            hubName = hubName || await resolveHubDisplayName(ds, colonyId);
+            if (recipientIds.length === 0) {
+                const membersSet = new Set();
+                const scope = activityPrivacy.shareServerScope || 'all';
+                const maxMembers = scope === 'small' ? 200 : Number.MAX_SAFE_INTEGER;
+                if (ds && dbReady) {
+                    try {
+                        const rows = await ds.query(
+                            scope === 'small'
+                                ? 'SELECT user_id FROM anticeil_community_members WHERE hub_id = $1 LIMIT 205'
+                                : 'SELECT user_id FROM anticeil_community_members WHERE hub_id = $1 LIMIT 500',
+                            [colonyId]
+                        );
+                        if (rows && rows.length > 0 && (explicitColonySetting === true || rows.length <= maxMembers)) {
+                            for (const r of rows) membersSet.add(r.user_id);
+                        }
+                    } catch {}
+                }
+                const memObj = memoryHubMembers[colonyId] || {};
+                const memKeys = Object.keys(memObj);
+                if (memKeys.length > 0 && (explicitColonySetting === true || memKeys.length <= maxMembers)) {
+                    for (const k of memKeys) membersSet.add(k);
+                }
+                const friends = await resolveAcceptedFriendIds(ds, actorId);
+                for (const f of friends) membersSet.add(f);
+                recipientIds = Array.from(membersSet);
+            }
+            title = body.title || `Siaran Langsung di ${hubName}`;
+            summary = body.summary || `${actor.actorName} mulai berbagi layar di #${body.channelName || 'Voice'}`;
+        } else if (activityType === 'friend_online' || activityType === 'friend_profile_update' || activityType === 'friend_anniversary') {
+            if (activityType === 'friend_online' && activityPrivacy.shareWhenOnline === false) {
+                return reply.send({ success: true, dispatchedCount: 0, items: [], skippedReason: 'shareWhenOnline_disabled' });
+            }
+            if (recipientIds.length === 0) {
+                recipientIds = await resolveAcceptedFriendIds(ds, actorId);
+            }
+            if (activityType === 'friend_online') {
+                title = body.title || `${actor.actorName} Online`;
+                summary = body.summary || `Teman Anda ${actor.actorName} baru saja online.`;
+            } else if (activityType === 'friend_profile_update') {
+                title = body.title || `Pembaruan Profil ${actor.actorName}`;
+                summary = body.summary || `${actor.actorName} baru saja memperbarui profilnya.`;
+            } else {
+                title = body.title || `Hari Jadi Pertemanan`;
+                summary = body.summary || `Anda dan ${actor.actorName} merayakan hari jadi pertemanan!`;
+            }
+        } else {
+            return reply.status(400).send({ error: 'INVALID_ACTIVITY_TYPE' });
+        }
+
+        const dispatched = await emitFriendActivityNotifications({
+            ds,
+            dbReady,
+            app,
+            actorId,
+            actorName: actor.actorName,
+            actorAvatar: actor.actorAvatar,
+            activityType,
+            title,
+            summary,
+            colonyId,
+            hubName,
+            channelId: body.channelId || null,
+            channelName: body.channelName || null,
+            recipientIds,
+            bypassCooldown: Boolean(body.bypassCooldown),
+        });
+        return reply.send({ success: true, dispatchedCount: dispatched.length, items: dispatched });
     };
 
     // ── CALENDAR EVENTS HANDLERS ──
@@ -7085,7 +9252,7 @@ async function setupCommunityApi(app) {
                 })));
             } catch (e) {}
         }
-        return reply.send([]);
+        return reply.send(await listCollectionKv('colony_calendar_kv'));
     };
 
     const createCalendarEventHandler = async (req, reply) => {
@@ -7118,6 +9285,7 @@ async function setupCommunityApi(app) {
                 );
             } catch (e) {}
         }
+        await upsertCollectionKv('colony_calendar_kv', event);
         return reply.send(event);
     };
 
@@ -7144,6 +9312,7 @@ async function setupCommunityApi(app) {
                 `, [title || null, description || null, type || null, startTime || null, endTime || null, status || null, channelId || null, channelName || null, hubId || null, hubName || null, id]);
             } catch (e) {}
         }
+        await upsertCollectionKv('colony_calendar_kv', { id, ...(title ? { title } : {}), ...(description !== undefined ? { description } : {}), ...(type ? { type } : {}), ...(startTime ? { startTime } : {}), ...(endTime !== undefined ? { endTime } : {}), ...(status ? { status } : {}), ...(channelId ? { channelId } : {}), ...(channelName ? { channelName } : {}), ...(hubId ? { hubId } : {}), ...(hubName ? { hubName } : {}) });
         return reply.send({ success: true, id });
     };
 
@@ -7156,6 +9325,7 @@ async function setupCommunityApi(app) {
                 await ds.query('DELETE FROM anticeil_calendar_events WHERE id = $1', [id]);
             } catch (e) {}
         }
+        await deleteCollectionKv('colony_calendar_kv', id);
         return reply.send({ success: true, id });
     };
 
@@ -7209,7 +9379,13 @@ async function setupCommunityApi(app) {
                 })));
             } catch (e) {}
         }
-        return reply.send([]);
+        const kvItems = await listCollectionKv('colony_assignments_kv');
+        const filtered = kvItems.filter(a => {
+            if (channelId) return a.channelId === channelId;
+            if (hubId) return a.hubId === hubId;
+            return a.assigneeId === userId || a.userId === userId || true;
+        });
+        return reply.send(filtered);
     };
 
     const createAssignmentHandler = async (req, reply) => {
@@ -7264,6 +9440,7 @@ async function setupCommunityApi(app) {
                 );
             } catch (e) {}
         }
+        await upsertCollectionKv('colony_assignments_kv', { ...assignment, userId });
         return reply.send(assignment);
     };
 
@@ -7281,6 +9458,7 @@ async function setupCommunityApi(app) {
                 );
             } catch (e) {}
         }
+        await upsertCollectionKv('colony_assignments_kv', { id, ...(columnId ? { columnId } : {}), ...(title ? { title } : {}), ...(description !== undefined ? { description } : {}), ...(priority ? { priority } : {}), ...(dueDate !== undefined ? { dueDate } : {}), completedAt });
         return reply.send({ success: true, id, columnId, completedAt });
     };
 
@@ -7293,6 +9471,7 @@ async function setupCommunityApi(app) {
                 await ds.query('DELETE FROM anticeil_assignments WHERE id = $1', [id]);
             } catch (e) {}
         }
+        await deleteCollectionKv('colony_assignments_kv', id);
         return reply.send({ success: true, id });
     };
 
@@ -7334,7 +9513,8 @@ async function setupCommunityApi(app) {
                 return reply.send(items);
             } catch (e) {}
         }
-        return reply.send([]);
+        const kvLogs = await listCollectionKv('colony_call_logs_kv');
+        return reply.send(kvLogs.slice(0, 50));
     };
 
     const createCallLogHandler = async (req, reply) => {
@@ -7363,6 +9543,7 @@ async function setupCommunityApi(app) {
                 );
             } catch (e) {}
         }
+        await upsertCollectionKv('colony_call_logs_kv', { id, userId, peerId, peerName, peerAvatar, type, isVideo, duration, timestamp: now, createdAt: now, colonyId, hubName, hubIcon, isDm });
         return reply.send({ success: true, id });
     };
 
@@ -7375,6 +9556,7 @@ async function setupCommunityApi(app) {
                 await ds.query('DELETE FROM anticeil_call_logs WHERE id = $1', [id]);
             } catch (e) {}
         }
+        await deleteCollectionKv('colony_call_logs_kv', id);
         return reply.send({ success: true, id });
     };
 
@@ -7508,191 +9690,170 @@ async function setupCommunityApi(app) {
         }
     };
 
-    // --- COLONY WEBHOOKS & BOT INTEGRATIONS SYSTEM ---
+    // --- COLONY WEBHOOKS & CREATOR INTEGRATIONS SYSTEM ---
     const getColonyWebhooksHandler = async (req, reply) => {
-        const ds = await getDb();
         const colonyId = req.params?.colonyId;
         if (!colonyId) return reply.status(400).send({ error: 'colonyId is required' });
-
-        if (ds) {
-            try {
-                const rows = await ds.query(`
-                    SELECT w.*, c.name as channel_name
-                    FROM anticeil_colony_webhooks w
-                    LEFT JOIN anticeil_community_channels c ON c.id = w.channel_id
-                    WHERE w.colony_id = $1
-                    ORDER BY w.created_at DESC
-                `, [colonyId]);
-
-                const webhooks = (rows || []).map(r => ({
-                    id: r.id,
-                    colonyId: r.colony_id,
-                    channelId: r.channel_id,
-                    channelName: r.channel_name || 'general',
-                    name: r.name,
-                    avatarUrl: r.avatar_url,
-                    token: r.token,
-                    url: `/api/v1/webhooks/${r.id}/${r.token}`,
-                    createdAt: r.created_at
-                }));
-                return reply.send(webhooks);
-            } catch (e) {
-                app.log.error({ e }, '[Colony Webhook] Error fetching webhooks');
-            }
-        }
-        return reply.send([]);
+        return reply.send(await listColonyWebhooks(colonyId));
     };
 
     const createColonyWebhookHandler = async (req, reply) => {
-        const ds = await getDb();
         const colonyId = req.params?.colonyId;
-        const currentUserId = req.principal?.id || (req.user && req.user.id) || 'me';
+        const currentUserId = getReqUserId(req);
         const { name, channelId, avatarUrl } = req.body || {};
-
         if (!colonyId || !channelId) {
             return reply.status(400).send({ error: 'colonyId and channelId are required' });
         }
+        const created = await createColonyWebhook({
+            colonyId,
+            channelId,
+            name,
+            avatarUrl,
+            userId: currentUserId === 'default-user' ? 'me' : currentUserId,
+            actorName: req.principal?.name || 'Admin',
+        });
+        return reply.send(created);
+    };
 
-        const webhookId = `wh_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-        const token = `tok_${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
-        const cleanName = (name && String(name).trim()) || 'Captain Hook';
+    const updateColonyWebhookHandler = async (req, reply) => {
+        const { colonyId, webhookId } = req.params || {};
+        const body = req.body || {};
+        const updated = await updateColonyWebhook({
+            colonyId,
+            webhookId,
+            updates: {
+                name: body.name,
+                channelId: body.channelId,
+                avatarUrl: body.avatarUrl,
+                enabled: body.enabled,
+            },
+            actorName: req.principal?.name || 'Admin',
+        });
+        if (!updated) return reply.status(404).send({ error: 'Webhook tidak ditemukan.' });
+        return reply.send(updated);
+    };
 
-        if (ds) {
-            try {
-                await ds.query(`
-                    INSERT INTO anticeil_colony_webhooks (id, colony_id, channel_id, name, avatar_url, token, created_by, created_at, updated_at)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW())
-                `, [webhookId, colonyId, channelId, cleanName, avatarUrl || null, token, currentUserId]);
-
-                await recordAuditLog(ds, colonyId, 'WEBHOOK_CREATE', req.principal?.name || 'Admin', cleanName, { channelId });
-
-                return reply.send({
-                    id: webhookId,
-                    colonyId,
-                    channelId,
-                    name: cleanName,
-                    avatarUrl: avatarUrl || null,
-                    token,
-                    url: `/api/v1/webhooks/${webhookId}/${token}`,
-                    createdAt: new Date().toISOString()
-                });
-            } catch (e) {
-                app.log.error({ e }, '[Colony Webhook] Error creating webhook');
-                return reply.status(500).send({ error: 'Failed to create webhook' });
-            }
-        }
-        return reply.status(500).send({ error: 'Database not available' });
+    const regenerateWebhookTokenHandler = async (req, reply) => {
+        const { colonyId, webhookId } = req.params || {};
+        const updated = await regenerateWebhookToken({
+            colonyId,
+            webhookId,
+            actorName: req.principal?.name || 'Admin',
+        });
+        if (!updated) return reply.status(404).send({ error: 'Webhook tidak ditemukan.' });
+        return reply.send(updated);
     };
 
     const deleteColonyWebhookHandler = async (req, reply) => {
-        const ds = await getDb();
         const { colonyId, webhookId } = req.params || {};
-        if (ds && webhookId) {
-            try {
-                await ds.query('DELETE FROM anticeil_colony_webhooks WHERE id = $1 AND colony_id = $2', [webhookId, colonyId]);
-                await recordAuditLog(ds, colonyId, 'WEBHOOK_DELETE', req.principal?.name || 'Admin', webhookId);
-                return reply.send({ success: true, id: webhookId });
-            } catch (e) {
-                app.log.error({ e }, '[Colony Webhook] Error deleting webhook');
-            }
-        }
-        return reply.send({ success: false });
+        if (!webhookId) return reply.status(400).send({ success: false, error: 'webhookId is required' });
+        return reply.send(await deleteColonyWebhook({
+            colonyId,
+            webhookId,
+            actorName: req.principal?.name || 'Admin',
+        }));
     };
 
     const getMyColonyWebhooksHandler = async (req, reply) => {
-        const ds = await getDb();
         const currentUserId = getReqUserId(req);
-        if (!ds || !currentUserId || currentUserId === 'default-user') {
-            return reply.send([]);
-        }
-        try {
-            const rows = await ds.query(`
-                SELECT w.*, c.name AS channel_name, h.name AS colony_name, h.icon_url AS colony_icon
-                FROM anticeil_colony_webhooks w
-                LEFT JOIN anticeil_community_channels c ON c.id = w.channel_id
-                LEFT JOIN anticeil_community_hubs h ON h.id = w.colony_id
-                WHERE w.created_by = $1
-                ORDER BY w.created_at DESC
-            `, [currentUserId]);
-
-            const webhooks = (rows || []).map(r => ({
-                id: r.id,
-                colonyId: r.colony_id,
-                colonyName: r.colony_name || 'Colony',
-                colonyIcon: r.colony_icon || null,
-                channelId: r.channel_id,
-                channelName: r.channel_name || 'general',
-                name: r.name,
-                avatarUrl: r.avatar_url,
-                token: r.token,
-                url: `/api/v1/webhooks/${r.id}/${r.token}`,
-                createdAt: r.created_at
-            }));
-            return reply.send(webhooks);
-        } catch (e) {
-            app.log.error({ e }, '[Colony Webhook] Error fetching user webhooks');
-            return reply.send([]);
-        }
+        return reply.send(await listMyWebhooks(currentUserId));
     };
 
     const publicWebhookIngestHandler = async (req, reply) => {
-        const ds = await getDb();
         const { webhookId, token } = req.params || {};
-        const body = req.body || {};
-
         if (!webhookId || !token) {
             return reply.status(400).send({ error: 'Invalid webhook URL' });
         }
-
-        let webhook = null;
-        if (ds) {
-            try {
-                const rows = await ds.query(
-                    'SELECT * FROM anticeil_colony_webhooks WHERE id = $1 AND token = $2 LIMIT 1',
-                    [webhookId, token]
-                );
-                if (rows && rows[0]) {
-                    webhook = rows[0];
-                }
-            } catch (e) {
-                app.log.error({ e }, '[Colony Webhook] Error resolving webhook from DB');
-            }
+        const prep = await preparePublicWebhookIngest({ webhookId, token, body: req.body || {} });
+        if (!prep.ok) {
+            return reply.status(prep.status).send({ error: prep.error, message: prep.message || prep.error });
         }
-
-        if (!webhook) {
-            return reply.status(404).send({ error: 'Webhook not found or invalid token' });
-        }
-
-        const content = typeof body.content === 'string' ? body.content.trim() : (body.message ? String(body.message).trim() : '');
-        const attachments = Array.isArray(body.attachments) ? body.attachments : [];
-        if (!content && attachments.length === 0) {
-            return reply.status(400).send({ error: 'content or attachments required' });
-        }
-
-        const botName = String(body.username || body.botName || webhook.name || 'Webhook Bot').trim();
-        const botAvatar = body.avatar_url || body.botAvatar || webhook.avatar_url || null;
-
-        req.body = {
-            ...body,
-            channelId: webhook.channel_id,
-            hubId: webhook.colony_id,
-            botName,
-            botAvatar,
-            content,
-            attachments
-        };
-
+        req.body = prep.forwardBody;
         return botWebhookHandler(req, reply);
+    };
+
+    const normalizeProviderParam = (raw) => {
+        const p = String(raw || '').toLowerCase().trim();
+        return (p === 'twitch' || p === 'youtube') ? p : null;
+    };
+
+    const putCreatorIntegrationHandler = async (req, reply) => {
+        const hubId = req.params?.hubId || req.params?.id || req.params?.colonyId;
+        const provider = normalizeProviderParam(req.params?.provider);
+        if (!hubId || !provider) return reply.status(400).send({ error: 'Colony dan provider (twitch/youtube) wajib valid.' });
+        const res = await saveCreatorIntegration({
+            hubId,
+            provider,
+            body: req.body || {},
+            actorName: req.principal?.name || 'Admin',
+        });
+        if (!res.ok) return reply.status(res.status).send({ error: res.error, message: res.error });
+        return reply.send(res);
+    };
+
+    const syncCreatorIntegrationHandler = async (req, reply) => {
+        const hubId = req.params?.hubId || req.params?.id || req.params?.colonyId;
+        const provider = normalizeProviderParam(req.params?.provider);
+        if (!hubId || !provider) return reply.status(400).send({ error: 'Colony dan provider (twitch/youtube) wajib valid.' });
+        const res = await syncCreatorIntegration({
+            hubId,
+            provider,
+            body: req.body || {},
+            actorName: req.principal?.name || 'Admin',
+        });
+        if (!res.ok) return reply.status(res.status).send({ error: res.error, message: res.error });
+        return reply.send(res);
+    };
+
+    const announceCreatorLiveTestHandler = async (req, reply) => {
+        const hubId = req.params?.hubId || req.params?.id || req.params?.colonyId;
+        const provider = normalizeProviderParam(req.params?.provider);
+        if (!hubId || !provider) return reply.status(400).send({ error: 'Colony dan provider (twitch/youtube) wajib valid.' });
+        const res = await announceCreatorLiveTest({
+            hubId,
+            provider,
+            body: req.body || {},
+            actorName: req.principal?.name || 'Admin',
+        });
+        if (!res.ok) return reply.status(res.status).send({ error: res.error, message: res.error });
+        return reply.send(res);
+    };
+
+    const deleteCreatorIntegrationHandler = async (req, reply) => {
+        const hubId = req.params?.hubId || req.params?.id || req.params?.colonyId;
+        const provider = normalizeProviderParam(req.params?.provider);
+        if (!hubId || !provider) return reply.status(400).send({ error: 'Colony dan provider (twitch/youtube) wajib valid.' });
+        return reply.send(await disconnectCreatorIntegration({
+            hubId,
+            provider,
+            actorName: req.principal?.name || 'Admin',
+        }));
     };
 
     app.get('/v1/colonies/:colonyId/webhooks', getColonyWebhooksHandler);
     app.post('/v1/colonies/:colonyId/webhooks', createColonyWebhookHandler);
+    app.put('/v1/colonies/:colonyId/webhooks/:webhookId', updateColonyWebhookHandler);
+    app.post('/v1/colonies/:colonyId/webhooks/:webhookId/regenerate-token', regenerateWebhookTokenHandler);
     app.delete('/v1/colonies/:colonyId/webhooks/:webhookId', deleteColonyWebhookHandler);
+    app.put('/v1/colonies/:hubId/integrations/:provider', putCreatorIntegrationHandler);
+    app.post('/v1/colonies/:hubId/integrations/:provider/sync', syncCreatorIntegrationHandler);
+    app.post('/v1/colonies/:hubId/integrations/:provider/announce-test', announceCreatorLiveTestHandler);
+    app.delete('/v1/colonies/:hubId/integrations/:provider', deleteCreatorIntegrationHandler);
+    app.put('/v1/hubs/:hubId/integrations/:provider', putCreatorIntegrationHandler);
+    app.post('/v1/hubs/:hubId/integrations/:provider/sync', syncCreatorIntegrationHandler);
+    app.post('/v1/hubs/:hubId/integrations/:provider/announce-test', announceCreatorLiveTestHandler);
+    app.delete('/v1/hubs/:hubId/integrations/:provider', deleteCreatorIntegrationHandler);
     app.get('/v1/colonies/:hubId/apps', getColonyAppsHandler);
     app.post('/v1/colonies/:hubId/apps/:appId/install', installColonyAppHandler);
     app.delete('/v1/colonies/:hubId/apps/:appId', uninstallColonyAppHandler);
     app.put('/v1/colonies/:hubId/apps/:appId/permissions', updateColonyAppPermissionsHandler);
+    app.get('/v1/colonies/:hubId/safety', getHubSafetyHandler);
+    app.put('/v1/colonies/:hubId/safety', updateHubSafetyHandler);
+    app.post('/v1/colonies/:hubId/safety/test', testAutoModHandler);
     app.get('/v1/colonies/:hubId/safety/incidents', getHubSafetyIncidentsHandler);
+    app.get('/v1/colonies/:hubId/timeouts', getTimeoutsHandler);
+    app.post('/v1/colonies/:hubId/members/:userId/timeout', timeoutMemberHandler);
+    app.delete('/v1/colonies/:hubId/members/:userId/timeout', removeTimeoutHandler);
     app.all('/v1/webhooks/:webhookId/:token', publicWebhookIngestHandler);
     app.all('/api/v1/webhooks/:webhookId/:token', publicWebhookIngestHandler);
 
@@ -8037,6 +10198,14 @@ async function setupCommunityApi(app) {
         if (normCurrency === 'idr') {
             const settledTx = await hasSettledShopOrder(userId, targetItem.id, orderId);
             if (!settledTx) {
+                const capCheck = await checkFamilySpendingCap(userId, Number(targetItem.priceIdr || 0), { isSubscription: false });
+                if (!capCheck.allowed) {
+                    return reply.status(403).send({
+                        success: false,
+                        error: 'FAMILY_SPENDING_CAP_EXCEEDED',
+                        message: capCheck.message,
+                    });
+                }
                 return reply.status(402).send({
                     success: false,
                     error: 'PAYMENT_VERIFICATION_REQUIRED',
@@ -8050,6 +10219,12 @@ async function setupCommunityApi(app) {
                 paymentGateway: settledTx.gateway || 'midtrans',
             };
             await kvSet(invKey, [...inventory, purchasedRecord]);
+            void notifyGuardiansOfTeenPurchase(
+                app.io,
+                userId,
+                targetItem.name,
+                `Rp ${Number(targetItem.priceIdr || 0).toLocaleString('id-ID')}`
+            );
             return reply.send({
                 success: true,
                 message: `Berhasil membeli ${targetItem.name}! 🎉`,
@@ -8088,6 +10263,7 @@ async function setupCommunityApi(app) {
         };
         const updatedInventory = [...inventory, purchasedRecord];
         await kvSet(invKey, updatedInventory);
+        void notifyGuardiansOfTeenPurchase(app.io, userId, targetItem.name, `${cost} Dew`);
 
         return reply.send({
             success: true,
@@ -8370,11 +10546,16 @@ async function setupCommunityApi(app) {
     const createColonyCategoryHandler = async (req, reply) => {
         const body = req.body || {};
         const colonyId = body.colonyId || 'global';
+        const catObj = {
+            ...body,
+            id: body.id || `cat_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            colonyId,
+        };
         const key = `colony_categories_${colonyId}`;
         const current = await kvGet(key, []);
-        const updated = [body, ...current.filter(c => c.id !== body.id)];
+        const updated = [catObj, ...current.filter(c => c.id !== catObj.id)];
         await kvSet(key, updated);
-        return reply.send(body);
+        return reply.send(catObj);
     };
     const updateColonyCategoryHandler = async (req, reply) => {
         const { id } = req.params || {};
@@ -8423,30 +10604,84 @@ async function setupCommunityApi(app) {
         return reply.send({ success: true, id });
     };
 
-    // --- ACTIVITIES CATALOG HANDLERS (with live colonyCount & locked developer/counts) ---
+    // --- ACTIVITIES CATALOG & PER-APP OPEN GRAPH HANDLERS ---
     const countAppColoniesFromKv = async (appId) => {
         const colonies = await kvGet('community_colonies', []);
         if (!Array.isArray(colonies)) return 0;
         return colonies.filter(c => Array.isArray(c && c.installedApps) && c.installedApps.some(ia => ia && ia.id === appId)).length;
     };
-    const BUILTIN_BANNER_MAP = {
-        'anticeil-flow': '/images/apps/anticeil-flow-banner.svg',
-        'watch-together': '/images/apps/watch-together-banner.svg',
-        'tradingview': '/images/apps/tradingview-banner.svg',
-        'chess': '/images/apps/anticeil-chess-banner.svg',
-        'whiteboard': '/images/apps/jamspace-whiteboard-banner.svg',
-        'screenshare': '/images/apps/share-screen-banner.svg',
-        'atlas-interview': '/images/apps/atlas-interview-banner.svg',
-        'atlas-live-dub': '/images/apps/atlas-live-dub-banner.svg',
+    const BUILTIN_ACTIVITY_META = {
+        'anticeil-flow': {
+            title: 'Anticeil Flow — Visual Workflow & AI Automation',
+            description: 'Sistem otomasi alur kerja visual (n8n-style) & integrasi cerdas Anticeil.',
+            svg: '/images/apps/anticeil-flow-banner.svg',
+            png: '/images/apps/anticeil-flow-banner.png',
+        },
+        'watch-together': {
+            title: 'Watch Together — Anticeil Chat',
+            description: 'Tonton video YouTube bersama secara sinkron di dalam saluran suara Anticeil.',
+            svg: '/images/apps/watch-together-banner.svg',
+            png: '/images/apps/watch-together-banner.png',
+        },
+        tradingview: {
+            title: 'TradingView Charts — Anticeil Chat',
+            description: 'Grafik pasar finansial & kripto realtime langsung di Anticeil Chat.',
+            svg: '/images/apps/tradingview-banner.svg',
+            png: '/images/apps/tradingview-banner.png',
+        },
+        chess: {
+            title: 'Anticeil Chess — Anticeil Chat',
+            description: 'Main catur multiplayer bersama lawan Bot atau teman di Anticeil Chat.',
+            svg: '/images/apps/anticeil-chess-banner.svg',
+            png: '/images/apps/anticeil-chess-banner.png',
+        },
+        whiteboard: {
+            title: 'Jamspace Whiteboard — Anticeil Chat',
+            description: 'Papan tulis kolaboratif realtime untuk brainstorming dan menggambar bersama.',
+            svg: '/images/apps/jamspace-whiteboard-banner.svg',
+            png: '/images/apps/jamspace-whiteboard-banner.png',
+        },
+        screenshare: {
+            title: 'Share Screen — Anticeil Chat',
+            description: 'Berbagi layar komputer & presentasi beresolusi tinggi secara langsung.',
+            svg: '/images/apps/share-screen-banner.svg',
+            png: '/images/apps/share-screen-banner.png',
+        },
+        'atlas-interview': {
+            title: 'Atlas Interview — Anticeil Chat',
+            description: 'Asisten wawancara real-time & saran jawaban berbasis CV.',
+            svg: '/images/apps/atlas-interview-banner.svg',
+            png: '/images/apps/atlas-interview-banner.png',
+        },
+        'atlas-live-dub': {
+            title: 'Atlas Live Dub — Anticeil Chat',
+            description: 'Terjemahan suara real-time & auto-dub ke berbagai bahasa.',
+            svg: '/images/apps/atlas-live-dub-banner.svg',
+            png: '/images/apps/atlas-live-dub-banner.png',
+        },
+    };
+    const toOgRasterUrl = (rawUrl, origin = '') => {
+        if (!rawUrl || typeof rawUrl !== 'string') return null;
+        const trimmed = rawUrl.trim();
+        const lowerNoQuery = trimmed.split('?')[0].toLowerCase();
+        if (!trimmed || lowerNoQuery.startsWith('data:')) return null;
+        const normalized = lowerNoQuery.endsWith('-banner.svg')
+            ? trimmed.replace(/-banner\.svg(\?.*)?$/i, '-banner.png$1')
+            : trimmed;
+        if (normalized.split('?')[0].toLowerCase().endsWith('.svg')) return null;
+        if (/^https?:\/\//i.test(normalized)) return normalized;
+        if (!origin) return normalized.startsWith('/') ? normalized : `/${normalized}`;
+        return `${origin}${normalized.startsWith('/') ? '' : '/'}${normalized}`;
     };
     const normalizeActivityCatalogItem = (item, count) => {
         if (!item) return item;
         const developer = item.developer === 'Anticeil Native' ? 'Anticeil Official' : item.developer;
-        const overrideBanner = BUILTIN_BANNER_MAP[item.id];
-        const bannerImage = (overrideBanner && (!item.bannerImage || String(item.bannerImage).includes('unsplash.com')))
-            ? overrideBanner
+        const builtin = BUILTIN_ACTIVITY_META[item.id];
+        const bannerImage = (builtin && (!item.bannerImage || String(item.bannerImage).includes('unsplash.com')))
+            ? builtin.svg
             : item.bannerImage;
-        return { ...item, developer, bannerImage, colonyCount: count, serverCount: `${count} Colony` };
+        const ogImage = toOgRasterUrl(bannerImage || item.logoUrl || builtin?.png) || undefined;
+        return { ...item, developer, bannerImage, ogImage, colonyCount: count, serverCount: `${count} Colony` };
     };
     const getActivitiesCatalogHandler = async (req, reply) => {
         const list = await kvGet('community_activities_catalog', []);
@@ -8465,9 +10700,170 @@ async function setupCommunityApi(app) {
         const item = (Array.isArray(list) ? list : []).find(a => a.id === id);
         const count = await countAppColoniesFromKv(id);
         if (!item) {
-            return reply.send({ id, colonyCount: count, serverCount: `${count} Colony` });
+            const builtin = BUILTIN_ACTIVITY_META[id];
+            return reply.send({
+                id,
+                ...(builtin ? { bannerImage: builtin.svg, ogImage: builtin.png } : {}),
+                colonyCount: count,
+                serverCount: `${count} Colony`,
+            });
         }
         return reply.send(normalizeActivityCatalogItem(item, count));
+    };
+    let cachedIndexHtml = null;
+    let cachedIndexHtmlAt = 0;
+    const escapeHtmlAttr = (str) => String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    const buildFallbackOgHtml = (origin) => [
+        '<!doctype html>',
+        '<html lang="en"><head>',
+        '<meta charset="UTF-8" />',
+        '<meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+        '<title>Anticeil Chat</title>',
+        '<meta name="description" content="Low-latency messaging, WebRTC voice/video, and embedded activities." />',
+        '<meta property="og:type" content="website" />',
+        '<meta property="og:site_name" content="Anticeil Chat" />',
+        `<meta property="og:url" content="${escapeHtmlAttr(origin)}/" />`,
+        '<meta property="og:title" content="Anticeil Chat" />',
+        '<meta property="og:description" content="Low-latency messaging, WebRTC voice/video, and embedded activities." />',
+        `<meta property="og:image" content="${escapeHtmlAttr(origin)}/og-image.png?v=20261202" />`,
+        '<meta property="og:image:width" content="1200" />',
+        '<meta property="og:image:height" content="630" />',
+        '<meta property="og:image:alt" content="Anticeil Chat" />',
+        '<meta name="twitter:card" content="summary_large_image" />',
+        '<meta name="twitter:title" content="Anticeil Chat" />',
+        '<meta name="twitter:description" content="Low-latency messaging, WebRTC voice/video, and embedded activities." />',
+        `<meta name="twitter:image" content="${escapeHtmlAttr(origin)}/og-image.png?v=20261202" />`,
+        '</head><body><div id="root"></div></body></html>',
+    ].join('\n');
+    const loadFrontendIndexHtml = async (req, origin) => {
+        const now = Date.now();
+        if (cachedIndexHtml && now - cachedIndexHtmlAt < 30_000) {
+            return cachedIndexHtml;
+        }
+        const diskCandidates = [
+            path.resolve(__dirname, '../../../../dist/index.html'),
+            path.resolve(process.cwd(), 'dist/index.html'),
+        ];
+        for (const p of diskCandidates) {
+            try {
+                if (fs.existsSync(p)) {
+                    const html = fs.readFileSync(p, 'utf8');
+                    if (html && html.includes('<html') && html.includes('<title')) {
+                        cachedIndexHtml = html;
+                        cachedIndexHtmlAt = now;
+                        return html;
+                    }
+                }
+            } catch { /* ignore */ }
+        }
+        const rawInternal = String(req.headers['x-internal-web-host'] || '').trim();
+        const safeInternalHost = /^[a-zA-Z0-9_-]{2,64}$/.test(rawInternal) ? rawInternal : null;
+        const allowOriginFetch = req.headers['x-og-template-fetch'] !== '1' && !/^(https?:\/\/)?(localhost|127\.0\.0\.1)/i.test(origin);
+        const urlCandidates = [
+            process.env.FRONTEND_INTERNAL_URL ? `${String(process.env.FRONTEND_INTERNAL_URL).replace(/\/$/, '')}/index.html` : null,
+            safeInternalHost ? `http://${safeInternalHost}:3005/index.html` : null,
+            'http://chat:3005/index.html',
+            'http://anticeil_chat_dev:3005/index.html',
+            allowOriginFetch ? `${origin}/index.html` : null,
+        ].filter(Boolean);
+        for (const target of urlCandidates) {
+            try {
+                const res = await fetch(target, {
+                    headers: { Accept: 'text/html', 'x-og-template-fetch': '1' },
+                    signal: AbortSignal.timeout(1500),
+                });
+                if (res.ok && (res.headers.get('content-type') || '').includes('text/html')) {
+                    const html = await res.text();
+                    if (html && html.includes('<html') && html.includes('/assets/')) {
+                        cachedIndexHtml = html;
+                        cachedIndexHtmlAt = now;
+                        return html;
+                    }
+                }
+            } catch { /* try next candidate */ }
+        }
+        return safeInternalHost ? null : buildFallbackOgHtml(origin);
+    };
+    const resolveOgAppMeta = async (appId, origin) => {
+        const cleanId = String(appId || '').trim();
+        if (!cleanId) return null;
+        const builtin = BUILTIN_ACTIVITY_META[cleanId] || null;
+        const list = await kvGet('community_activities_catalog', []);
+        const item = Array.isArray(list) ? list.find(a => a && a.id === cleanId) : null;
+        if (item && item.title) {
+            const rawImage = item.ogImage || item.bannerImage || item.logoUrl;
+            const image = toOgRasterUrl(rawImage, origin)
+                || (builtin ? `${origin}${builtin.png}` : `${origin}/og-image.png?v=20261202`);
+            const rawTitle = String(item.title).trim();
+            const title = (cleanId === 'anticeil-flow' && rawTitle === 'Anticeil Flow')
+                ? builtin.title
+                : (rawTitle.includes('—') ? rawTitle : `${rawTitle} — Anticeil Chat`);
+            const description = String(item.tagline || item.description || builtin?.description || 'Jalankan aplikasi ini langsung di Anticeil Chat.').trim();
+            return { title, description, image, alt: title };
+        }
+        if (builtin) {
+            return {
+                title: builtin.title,
+                description: builtin.description,
+                image: `${origin}${builtin.png}`,
+                alt: builtin.title,
+            };
+        }
+        return null;
+    };
+    const replaceMetaTag = (html, attr, key, value) => {
+        const safeVal = escapeHtmlAttr(value);
+        const reA = new RegExp(`(<meta\\b[^>]*\\b${attr}=["']${key}["'][^>]*\\bcontent=)(["'])[^"']*\\2([^>]*>)`, 'i');
+        if (reA.test(html)) return html.replace(reA, (_, p1, _q, p3) => `${p1}"${safeVal}"${p3}`);
+        const reB = new RegExp(`(<meta\\b[^>]*\\bcontent=)(["'])[^"']*\\2([^>]*\\b${attr}=["']${key}["'][^>]*>)`, 'i');
+        if (reB.test(html)) return html.replace(reB, (_, p1, _q, p3) => `${p1}"${safeVal}"${p3}`);
+        return html.replace(/<\/head>/i, `    <meta ${attr}="${key}" content="${safeVal}" />\n</head>`);
+    };
+    const injectOgMetaIntoHtml = (html, meta, canonicalUrl) => {
+        if (!meta) return html;
+        let out = html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtmlAttr(meta.title)}</title>`);
+        out = replaceMetaTag(out, 'name', 'description', meta.description);
+        out = replaceMetaTag(out, 'property', 'og:url', canonicalUrl);
+        out = replaceMetaTag(out, 'property', 'og:title', meta.title);
+        out = replaceMetaTag(out, 'property', 'og:description', meta.description);
+        out = replaceMetaTag(out, 'property', 'og:image', meta.image);
+        out = replaceMetaTag(out, 'property', 'og:image:alt', meta.alt || meta.title);
+        out = replaceMetaTag(out, 'name', 'twitter:title', meta.title);
+        out = replaceMetaTag(out, 'name', 'twitter:description', meta.description);
+        out = replaceMetaTag(out, 'name', 'twitter:image', meta.image);
+        return out;
+    };
+    const ogPageHandler = async (req, reply) => {
+        const appId = String((req.query && (req.query.app || req.query.activity)) || '').trim();
+        const rawHost = String(req.headers['x-original-host'] || req.headers['x-forwarded-host'] || req.headers.host || 'app.anticeil.com')
+            .split(',')[0].trim();
+        const cleanHost = /^[a-zA-Z0-9.-]+(?::\d{1,5})?$/.test(rawHost) ? rawHost : 'app.anticeil.com';
+        const hdrProto = String(req.headers['x-forwarded-proto-incoming'] || req.headers['x-forwarded-proto'] || '')
+            .split(',')[0].trim().toLowerCase();
+        const isLocalHost = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(?::|$)/i.test(cleanHost);
+        const proto = (hdrProto === 'https' || (!isLocalHost && /\.anticeil\.com(?::|$)/i.test(cleanHost)))
+            ? 'https'
+            : (hdrProto === 'http' ? 'http' : (req.protocol || 'http'));
+        const origin = `${proto}://${cleanHost}`;
+        const rawOrigUri = String(req.headers['x-original-uri'] || '').trim();
+        const safePathAndQuery = rawOrigUri.startsWith('/') ? rawOrigUri : (req.raw && req.raw.url ? req.raw.url : '/');
+        const canonicalUrl = `${origin}${safePathAndQuery}`;
+
+        const htmlTemplate = await loadFrontendIndexHtml(req, origin);
+        if (!htmlTemplate) {
+            return reply.code(503).type('text/plain; charset=utf-8').send('Frontend template unavailable');
+        }
+        const meta = appId ? await resolveOgAppMeta(appId, origin) : null;
+        const renderedHtml = injectOgMetaIntoHtml(htmlTemplate, meta, canonicalUrl);
+        return reply
+            .header('Cache-Control', 'no-cache, no-store, must-revalidate')
+            .type('text/html; charset=utf-8')
+            .send(renderedHtml);
     };
     const createActivityCatalogHandler = async (req, reply) => {
         const body = req.body || {};
@@ -8871,6 +11267,12 @@ async function setupCommunityApi(app) {
             const identity = String((reqUserId && reqUserId !== 'default-user' ? reqUserId : body.userId) || `guest_${Date.now()}`);
             const userName = String(body.userName || 'Anticeil Member');
             const isStageAudience = body.channelType === 'stage' && body.isSpeaker === false;
+            const dsLk = await getDb();
+            const modCtxLk = buildModerationCtx(dsLk);
+            const lkSafetyCtx = await loadColonySafetyContext(modCtxLk, { channelId });
+            const activeVoiceTimeout = lkSafetyCtx.hubId
+                ? await getActiveMemberTimeout(modCtxLk, lkSafetyCtx.hubId, identity)
+                : null;
             const roomName = `colony_${channelId}`;
             const now = Math.floor(Date.now() / 1000);
             const token = jwtLib.sign(
@@ -8884,15 +11286,15 @@ async function setupCommunityApi(app) {
                     video: {
                         roomJoin: true,
                         room: roomName,
-                        canPublish: !isStageAudience,
+                        canPublish: !isStageAudience && !activeVoiceTimeout,
                         canSubscribe: true,
-                        canPublishData: true,
+                        canPublishData: !activeVoiceTimeout,
                     },
                 },
                 apiSecret,
                 { algorithm: 'HS256' }
             );
-            return reply.send({ configured: true, url, token, roomName });
+            return reply.send({ configured: true, url, token, roomName, timedOutUntil: activeVoiceTimeout?.until || null });
         });
         app.get(`${prefix}/channels/:channelId/permissions`, getChannelPermissionsHandler);
         app.put(`${prefix}/channels/:channelId/permissions/:targetId`, updateChannelPermissionHandler);
@@ -8912,9 +11314,13 @@ async function setupCommunityApi(app) {
         app.delete(`${prefix}/messages/:id`, deleteMessageHandler);
         app.post(`${prefix}/messages/:id/reactions`, toggleReactionHandler);
 
-        // Channel Notifications & Pins
+        // Channel & Colony Notifications & Pins
         app.get(`${prefix}/channels/:channelId/notifications`, getChannelNotificationsHandler);
         app.put(`${prefix}/channels/:channelId/notifications`, updateChannelNotificationsHandler);
+        app.get(`${prefix}/colonies/:hubId/notifications`, getColonyNotificationsHandler);
+        app.put(`${prefix}/colonies/:hubId/notifications`, updateColonyNotificationsHandler);
+        app.get(`${prefix}/hubs/:hubId/notifications`, getColonyNotificationsHandler);
+        app.put(`${prefix}/hubs/:hubId/notifications`, updateColonyNotificationsHandler);
         app.get(`${prefix}/channels/:channelId/pins`, getPinsHandler);
         app.post(`${prefix}/channels/:channelId/pins`, togglePinHandler);
         app.delete(`${prefix}/channels/:channelId/pins/:messageId`, togglePinHandler);
@@ -9008,6 +11414,8 @@ async function setupCommunityApi(app) {
         app.delete(`${prefix}/colonies/:id`, deleteHubHandler);
         app.post(`${prefix}/colonies/:id/leave`, leaveHubHandler);
         app.post(`${prefix}/colonies/:id/boost`, boostHubHandler);
+        app.post(`${prefix}/colonies/:id/engagement/test-system-message`, testEngagementSystemMessageHandler);
+        app.post(`${prefix}/hubs/:id/engagement/test-system-message`, testEngagementSystemMessageHandler);
         app.get(`${prefix}/colonies/:id/boosts/status`, getHubBoostStatusHandler);
         app.get(`${prefix}/colonies/:hubId/stickers`, getHubStickersHandler);
         app.post(`${prefix}/colonies/:hubId/stickers`, createHubStickerHandler);
@@ -9025,6 +11433,9 @@ async function setupCommunityApi(app) {
         app.post(`${prefix}/colonies/:hubId/soundboard/play`, playHubSoundHandler);
         app.put(`${prefix}/colonies/:hubId/members/:userId/role`, updateMemberRoleHandler);
         app.delete(`${prefix}/colonies/:hubId/members/:userId`, kickMemberHandler);
+        app.get(`${prefix}/colonies/:hubId/timeouts`, getTimeoutsHandler);
+        app.post(`${prefix}/colonies/:hubId/members/:userId/timeout`, timeoutMemberHandler);
+        app.delete(`${prefix}/colonies/:hubId/members/:userId/timeout`, removeTimeoutHandler);
         app.get(`${prefix}/colonies/:hubId/roles`, getRolesHandler);
         app.post(`${prefix}/colonies/:hubId/roles`, createRoleHandler);
         app.put(`${prefix}/colonies/:hubId/roles/:roleId`, updateRoleHandler);
@@ -9044,10 +11455,22 @@ async function setupCommunityApi(app) {
         app.get(`${prefix}/hubs/discover`, getDiscoverColoniesHandler);
         app.get(`${prefix}/colonies/:colonyId/webhooks`, getColonyWebhooksHandler);
         app.post(`${prefix}/colonies/:colonyId/webhooks`, createColonyWebhookHandler);
+        app.put(`${prefix}/colonies/:colonyId/webhooks/:webhookId`, updateColonyWebhookHandler);
+        app.post(`${prefix}/colonies/:colonyId/webhooks/:webhookId/regenerate-token`, regenerateWebhookTokenHandler);
         app.delete(`${prefix}/colonies/:colonyId/webhooks/:webhookId`, deleteColonyWebhookHandler);
         app.get(`${prefix}/hubs/:colonyId/webhooks`, getColonyWebhooksHandler);
         app.post(`${prefix}/hubs/:colonyId/webhooks`, createColonyWebhookHandler);
+        app.put(`${prefix}/hubs/:colonyId/webhooks/:webhookId`, updateColonyWebhookHandler);
+        app.post(`${prefix}/hubs/:colonyId/webhooks/:webhookId/regenerate-token`, regenerateWebhookTokenHandler);
         app.delete(`${prefix}/hubs/:colonyId/webhooks/:webhookId`, deleteColonyWebhookHandler);
+        app.put(`${prefix}/colonies/:hubId/integrations/:provider`, putCreatorIntegrationHandler);
+        app.post(`${prefix}/colonies/:hubId/integrations/:provider/sync`, syncCreatorIntegrationHandler);
+        app.post(`${prefix}/colonies/:hubId/integrations/:provider/announce-test`, announceCreatorLiveTestHandler);
+        app.delete(`${prefix}/colonies/:hubId/integrations/:provider`, deleteCreatorIntegrationHandler);
+        app.put(`${prefix}/hubs/:hubId/integrations/:provider`, putCreatorIntegrationHandler);
+        app.post(`${prefix}/hubs/:hubId/integrations/:provider/sync`, syncCreatorIntegrationHandler);
+        app.post(`${prefix}/hubs/:hubId/integrations/:provider/announce-test`, announceCreatorLiveTestHandler);
+        app.delete(`${prefix}/hubs/:hubId/integrations/:provider`, deleteCreatorIntegrationHandler);
         app.get(`${prefix}/colonies/:hubId/onboarding`, getHubOnboardingHandler);
         app.put(`${prefix}/colonies/:hubId/onboarding`, updateHubOnboardingHandler);
         app.post(`${prefix}/colonies/:hubId/onboarding/complete`, completeHubOnboardingHandler);
@@ -9062,9 +11485,11 @@ async function setupCommunityApi(app) {
         app.delete(`${prefix}/hubs/:hubId/template`, deleteTemplateHandler);
         app.get(`${prefix}/colonies/:hubId/safety`, getHubSafetyHandler);
         app.put(`${prefix}/colonies/:hubId/safety`, updateHubSafetyHandler);
+        app.post(`${prefix}/colonies/:hubId/safety/test`, testAutoModHandler);
         app.get(`${prefix}/colonies/:hubId/safety/incidents`, getHubSafetyIncidentsHandler);
         app.get(`${prefix}/hubs/:hubId/safety`, getHubSafetyHandler);
         app.put(`${prefix}/hubs/:hubId/safety`, updateHubSafetyHandler);
+        app.post(`${prefix}/hubs/:hubId/safety/test`, testAutoModHandler);
         app.get(`${prefix}/hubs/:hubId/safety/incidents`, getHubSafetyIncidentsHandler);
         app.get(`${prefix}/colonies/:hubId/tag`, getHubTagHandler);
         app.put(`${prefix}/colonies/:hubId/tag`, updateHubTagHandler);
@@ -9102,6 +11527,7 @@ async function setupCommunityApi(app) {
         app.put(`${prefix}/notifications/:id/read`, markNotificationReadHandler);
         app.put(`${prefix}/notifications/read-all`, markAllNotificationsReadHandler);
         app.post(`${prefix}/notifications`, createNotificationHandler);
+        app.post(`${prefix}/notifications/activity`, emitNotificationActivityHandler);
 
         // Calendar Events
         app.get(`${prefix}/calendar/events`, getCalendarEventsHandler);
@@ -9486,7 +11912,7 @@ async function setupCommunityApi(app) {
             return reply.status(401).send({ message: 'Silakan masuk terlebih dahulu.' });
         }
         const body = req.body || {};
-        const platformId = String(body.platformId || '').trim().toLowerCase();
+        const platformId = String(body.platformId || body.provider || '').trim().toLowerCase();
         if (!platformId) {
             return reply.status(400).send({ message: 'Platform wajib diisi.' });
         }
@@ -9525,8 +11951,28 @@ async function setupCommunityApi(app) {
                 publicRepos: typeof gh.public_repos === 'number' ? gh.public_repos : undefined,
                 oauthConnected: true,
             };
+        } else if (platformId === 'twitch' || platformId === 'youtube') {
+            const rawInput = body.channelUrl || body.accountName || body.channelName || body.input || '';
+            const norm = normalizeCreatorChannel(platformId, rawInput);
+            if (!norm.ok) {
+                return reply.status(400).send({ message: norm.error });
+            }
+            const meta = await verifyCreatorChannelPublic(platformId, norm, {
+                skipLookup: Boolean(body.skipPublicLookup),
+            });
+            verifiedConn = {
+                platformId,
+                platformName: platformId === 'twitch' ? 'Twitch' : 'YouTube',
+                icon: platformId,
+                accountName: norm.accountName,
+                displayName: meta.displayTitle || norm.accountName,
+                profileUrl: norm.channelUrl,
+                avatarUrl: meta.avatarUrl || null,
+                verifiedOnline: meta.verifiedOnline,
+                oauthConnected: false,
+            };
         } else {
-            return reply.status(400).send({ message: 'Hanya konektor GitHub via OAuth yang didukung saat ini.' });
+            return reply.status(400).send({ message: 'Platform konektor tidak didukung.' });
         }
 
         const key = `community_connectors_${userId}`;
@@ -9625,6 +12071,7 @@ async function setupCommunityApi(app) {
 
         app.get(`${dp}/v1/community/activities/catalog`, getActivitiesCatalogHandler);
         app.get(`${dp}/v1/community/activities/catalog/:id`, getActivityCatalogByIdHandler);
+        app.get(`${dp}/v1/community/og-page`, ogPageHandler);
         app.post(`${dp}/v1/community/activities/catalog`, createActivityCatalogHandler);
         app.put(`${dp}/v1/community/activities/catalog/:id`, updateActivityCatalogHandler);
         app.delete(`${dp}/v1/community/activities/catalog/:id`, deleteActivityCatalogHandler);
@@ -9650,12 +12097,14 @@ async function setupCommunityApi(app) {
     }
 
     // --- USER PROFILE (Discord-style Edit Profile Customization) ---
-    const buildNormalizedProfilePayload = (r, widgets, fallbackAvatar) => {
+    const buildNormalizedProfilePayload = (r, widgets, fallbackAvatar, identity = null) => {
         const rawProfileAvatar = r?.avatar_url;
         const finalAvatar = (rawProfileAvatar && !String(rawProfileAvatar).includes('logo.'))
             ? rawProfileAvatar
             : fallbackAvatar || null;
         return {
+            ...(identity?.name ? { displayName: identity.name } : {}),
+            ...(identity?.username ? { username: identity.username } : {}),
             bio: r?.bio !== null && r?.bio !== undefined ? r.bio : '',
             pronouns: r?.pronouns !== null && r?.pronouns !== undefined ? r.pronouns : '',
             bannerColor: r?.banner_color || '#5c4d44',
@@ -9663,6 +12112,7 @@ async function setupCommunityApi(app) {
             avatarUrl: finalAvatar,
             avatarDecoration: widgets?.avatarDecoration || 'none',
             statusThought: r?.status_thought !== null && r?.status_thought !== undefined ? r.status_thought : '',
+            customStatus: widgets?.customStatus || undefined,
             phoneNumber: widgets?.phoneNumber || '',
             widgets: widgets || {},
             nameplate: widgets?.nameplate || 'none',
@@ -9676,10 +12126,14 @@ async function setupCommunityApi(app) {
 
     const persistUserProfileToDbAndKv = async (ds, currentUserId, fields) => {
         const {
+            displayName, name,
             bio, pronouns, bannerColor, bannerUrl, avatarUrl, statusThought,
-            phoneNumber, widgets, nameplate, profileFrame, profileEffect,
+            customStatus, phoneNumber, widgets, nameplate, profileFrame, profileEffect,
             avatarDecoration, theme, displayNameStyle,
         } = fields || {};
+
+        const displayNameProvided = displayName !== undefined || name !== undefined;
+        const resolvedDisplayName = displayName !== undefined ? displayName : name;
 
         const bannerProvided = bannerUrl !== undefined;
         const avatarProvided = avatarUrl !== undefined;
@@ -9687,6 +12141,7 @@ async function setupCommunityApi(app) {
         const pronounsProvided = pronouns !== undefined;
         const bannerColorProvided = bannerColor !== undefined;
         const statusThoughtProvided = statusThought !== undefined;
+        const customStatusProvided = customStatus !== undefined;
         const phoneProvided = phoneNumber !== undefined;
         const styleProvided = Boolean(
             nameplate !== undefined ||
@@ -9694,7 +12149,8 @@ async function setupCommunityApi(app) {
             profileEffect !== undefined ||
             avatarDecoration !== undefined ||
             theme !== undefined ||
-            displayNameStyle !== undefined
+            displayNameStyle !== undefined ||
+            customStatusProvided
         );
 
         let existingWidgets = {};
@@ -9715,6 +12171,7 @@ async function setupCommunityApi(app) {
             ? { ...existingWidgets, ...widgets }
             : { ...existingWidgets };
         if (phoneProvided) mergedWidgets.phoneNumber = String(phoneNumber || '').trim();
+        if (customStatusProvided) mergedWidgets.customStatus = customStatus;
         if (nameplate !== undefined) mergedWidgets.nameplate = nameplate;
         if (profileFrame !== undefined) mergedWidgets.profileFrame = profileFrame;
         if (profileEffect !== undefined) mergedWidgets.profileEffect = profileEffect;
@@ -9778,12 +12235,14 @@ async function setupCommunityApi(app) {
         };
         const updatedKvProfile = {
             ...base,
+            ...(displayNameProvided ? { displayName: resolvedDisplayName } : {}),
             ...(bioProvided ? { bio } : {}),
             ...(pronounsProvided ? { pronouns } : {}),
             ...(bannerColorProvided ? { bannerColor } : {}),
             ...(bannerProvided ? { bannerUrl } : {}),
             ...(avatarProvided ? { avatarUrl } : {}),
             ...(statusThoughtProvided ? { statusThought } : {}),
+            ...(customStatusProvided ? { customStatus } : {}),
             widgets: mergedWidgets,
             phoneNumber: mergedWidgets.phoneNumber || '',
             nameplate: mergedWidgets.nameplate || 'none',
@@ -9793,13 +12252,31 @@ async function setupCommunityApi(app) {
             theme: mergedWidgets.profileTheme || mergedWidgets.theme || 'teal',
             displayNameStyle: mergedWidgets.displayNameStyle || 'default',
         };
-        if (!dbSaved) {
-            await kvSet(`user_profile_kv_${currentUserId}`, updatedKvProfile);
-        }
+        await kvSet(`user_profile_kv_${currentUserId}`, updatedKvProfile);
         return loadUserProfilePayload(ds, currentUserId);
     };
 
-    const loadUserProfilePayload = async (ds, targetUserId) => {
+    function sanitizePublicConnections(rawList) {
+        return (Array.isArray(rawList) ? rawList : [])
+            .filter(Boolean)
+            .map((c) => ({
+                id: c.id || null,
+                platformId: c.platformId || 'custom',
+                platformName: c.platformName || c.platformId || 'App',
+                icon: c.icon || null,
+                accountName: c.accountName || null,
+                displayName: c.displayName || c.accountName || null,
+                profileUrl: c.profileUrl || null,
+                avatarUrl: c.avatarUrl || null,
+                verified: Boolean(c.verified),
+                displayOnProfile: c.displayOnProfile !== false,
+                displayStatus: c.displayStatus !== false,
+                connectedAt: c.connectedAt || null,
+            }));
+    }
+
+    const loadUserProfilePayload = async (ds, targetUserId, viewerId = null) => {
+        let basePayload = null;
         if (ds && targetUserId) {
             try {
                 let userAvatar = null;
@@ -9825,21 +12302,120 @@ async function setupCommunityApi(app) {
                             widgets.wishlist = widgets.wishlist.filter(w => !String(w.title || '').toLowerCase().includes('neverness'));
                         }
                     }
-                    return buildNormalizedProfilePayload(r, widgets, userAvatar);
-                }
-                if (userAvatar) {
-                    return buildNormalizedProfilePayload({}, { showActivity: true, showConnections: true }, userAvatar);
+                    basePayload = buildNormalizedProfilePayload(r, widgets, userAvatar, uProfile);
+                } else if (userAvatar || uProfile) {
+                    basePayload = buildNormalizedProfilePayload({}, { showActivity: true, showConnections: true }, userAvatar, uProfile);
                 }
             } catch (e) {}
         }
-        const kvProfile = targetUserId ? await kvGet(`user_profile_kv_${targetUserId}`, null) : null;
-        if (kvProfile && typeof kvProfile === 'object') {
+        if (!basePayload) {
+            const kvProfile = targetUserId ? await kvGet(`user_profile_kv_${targetUserId}`, null) : null;
+            if (kvProfile && typeof kvProfile === 'object') {
+                basePayload = {
+                    ...kvProfile,
+                    customStatus: kvProfile.customStatus || kvProfile.widgets?.customStatus || undefined,
+                    avatarDecoration: kvProfile.avatarDecoration || kvProfile.widgets?.avatarDecoration || 'none',
+                };
+            } else {
+                basePayload = buildNormalizedProfilePayload({}, { showActivity: true, showConnections: true }, null);
+            }
+        }
+
+        if (!targetUserId || targetUserId === 'default-user') {
+            return basePayload;
+        }
+
+        const [rawConns, rawLiveActivity] = await Promise.all([
+            loadUserConnectors(targetUserId).catch(() => []),
+            kvGet(`community_user_activity_${targetUserId}`, null).catch(() => null),
+        ]);
+        const cleanConns = sanitizePublicConnections(rawConns);
+        const liveActivity = (rawLiveActivity && !rawLiveActivity.hiddenByPrivacy) ? rawLiveActivity : null;
+
+        const viewer = viewerId && viewerId !== 'default-user' ? String(viewerId) : null;
+        if (!viewer || viewer === String(targetUserId)) {
             return {
-                ...kvProfile,
-                avatarDecoration: kvProfile.avatarDecoration || kvProfile.widgets?.avatarDecoration || 'none',
+                ...basePayload,
+                presence: resolvePublicPresenceStatus(targetUserId, viewer),
+                connections: cleanConns,
+                currentActivity: liveActivity,
             };
         }
-        return buildNormalizedProfilePayload({}, { showActivity: true, showConnections: true }, null);
+
+        try {
+            const [rel, targetFull] = await Promise.all([
+                evaluateRelationship(buildPolicyCtx(ds), viewer, targetUserId),
+                loadUserFullSettings(buildPolicyCtx(ds), targetUserId),
+            ]);
+            const priv = targetFull.privacy || DEFAULT_PRIVACY_SETTINGS;
+            const actPriv = targetFull.activityPrivacy || DEFAULT_ACTIVITY_PRIVACY_SETTINGS;
+            const widgets = basePayload.widgets && typeof basePayload.widgets === 'object' ? basePayload.widgets : {};
+
+            let canSeeProfile = !rel.isBlocked;
+            if (canSeeProfile && priv.profileVisibility === 'friends') {
+                canSeeProfile = Boolean(rel.areFriends);
+            } else if (canSeeProfile && priv.profileVisibility === 'colonies') {
+                canSeeProfile = Boolean(rel.areFriends || (rel.sharedColonyIds && rel.sharedColonyIds.length > 0));
+            }
+
+            const allowConnections = Boolean(
+                canSeeProfile &&
+                priv.showConnectedAccounts !== false &&
+                widgets.showConnections !== false
+            );
+            const allowActivity = Boolean(
+                canSeeProfile &&
+                priv.showProfileActivity !== false &&
+                widgets.showActivity !== false &&
+                actPriv.shareMyActivity !== false
+            );
+            const hideContact = Boolean(!canSeeProfile || priv.hideEmailAndPhone);
+
+            if (!canSeeProfile) {
+                return {
+                    ...basePayload,
+                    bio: '',
+                    pronouns: '',
+                    statusThought: '',
+                    customStatus: undefined,
+                    phoneNumber: '',
+                    hideEmail: true,
+                    restrictedByPrivacy: true,
+                    presence: rel.isBlocked ? 'offline' : resolvePublicPresenceStatus(targetUserId, viewer),
+                    connections: [],
+                    currentActivity: null,
+                    widgets: {
+                        ...widgets,
+                        showConnections: false,
+                        showActivity: false,
+                        favoriteGame: undefined,
+                        gamesILike: [],
+                    },
+                };
+            }
+
+            return {
+                ...basePayload,
+                phoneNumber: hideContact ? '' : (basePayload.phoneNumber || ''),
+                hideEmail: hideContact,
+                restrictedByPrivacy: false,
+                presence: resolvePublicPresenceStatus(targetUserId, viewer),
+                connections: allowConnections ? cleanConns.filter((c) => c.displayOnProfile !== false) : [],
+                currentActivity: allowActivity ? liveActivity : null,
+                widgets: {
+                    ...widgets,
+                    showConnections: allowConnections,
+                    showActivity: allowActivity,
+                    ...(allowActivity ? {} : { favoriteGame: undefined }),
+                },
+            };
+        } catch {
+            return {
+                ...basePayload,
+                connections: cleanConns.filter((c) => c.displayOnProfile !== false),
+                currentActivity: liveActivity,
+            };
+        }
     };
 
     const getUserProfileHandler = async (req, reply) => {
@@ -9847,14 +12423,64 @@ async function setupCommunityApi(app) {
         const authUserId = getReqUserId(req);
         const requestedId = req.params?.userId;
         const targetUserId = (requestedId && requestedId !== 'me') ? requestedId : authUserId;
-        return reply.send(await loadUserProfilePayload(ds, targetUserId));
+        return reply.send(await loadUserProfilePayload(ds, targetUserId, authUserId));
     };
 
     const updateUserProfileHandler = async (req, reply) => {
         await ensureTables();
         const ds = await getDb();
         const currentUserId = getReqUserId(req) || req.principal?.id || (req.user && req.user.id) || 'me';
-        await persistUserProfileToDbAndKv(ds, currentUserId, req.body || {});
+        const body = req.body || {};
+        const gifCandidates = [body.bannerUrl, body.avatarUrl].filter((u) => isAnimatedGifMedia(u));
+        if (gifCandidates.length > 0) {
+            const planId = await getEffectiveUserPlan(currentUserId);
+            const hasSubscriptionGifAccess = planId === 'nectar_boost' || planId === 'royal_enterprise';
+            if (!hasSubscriptionGifAccess) {
+                const inv = await kvGet(`community_shop_inventory_${currentUserId}`, []);
+                const ownedUrls = new Set(
+                    (Array.isArray(inv) ? inv : [])
+                        .flatMap((i) => [i?.gifUrl, i?.bannerUrl, i?.previewIcon])
+                        .filter(Boolean),
+                );
+                const existing = await loadUserProfilePayload(ds, currentUserId);
+                if (existing?.bannerUrl) ownedUrls.add(existing.bannerUrl);
+                if (existing?.avatarUrl) ownedUrls.add(existing.avatarUrl);
+                const hasUnauthorizedGif = gifCandidates.some((url) => !ownedUrls.has(url));
+                if (hasUnauthorizedGif) {
+                    return reply.status(403).send({
+                        error: 'USER_GIF_REQUIRES_NECTAR',
+                        message: 'Upload avatar/banner animasi (GIF) kustom membutuhkan langganan Nectar/Royal atau item Shop yang sudah dimiliki.',
+                    });
+                }
+            }
+        }
+        await persistUserProfileToDbAndKv(ds, currentUserId, body);
+        if (currentUserId && currentUserId !== 'me' && currentUserId !== 'default-user') {
+            try {
+                const actor = await resolveActorIdentity({ req, ds, dbReady, getDbUserProfile, getReqUserId });
+                const friendIds = await resolveAcceptedFriendIds(ds, currentUserId);
+                if (friendIds.length > 0) {
+                    const updatedParts = [];
+                    if (req.body?.bio !== undefined) updatedParts.push('bio');
+                    if (req.body?.statusThought !== undefined) updatedParts.push('status');
+                    if (req.body?.avatarUrl !== undefined) updatedParts.push('foto profil');
+                    if (req.body?.bannerUrl !== undefined || req.body?.bannerColor !== undefined) updatedParts.push('spanduk');
+                    const changeSummary = updatedParts.length > 0 ? updatedParts.join(', ') : 'profilnya';
+                    await emitFriendActivityNotifications({
+                        ds,
+                        dbReady,
+                        app,
+                        actorId: currentUserId,
+                        actorName: actor.actorName,
+                        actorAvatar: actor.actorAvatar,
+                        activityType: 'friend_profile_update',
+                        title: `Pembaruan Profil ${actor.actorName}`,
+                        summary: `${actor.actorName} baru saja memperbarui ${changeSummary}.`,
+                        recipientIds: friendIds,
+                    });
+                }
+            } catch {}
+        }
         return getUserProfileHandler(req, reply);
     };
 
@@ -9866,39 +12492,130 @@ async function setupCommunityApi(app) {
     // --- USER SETTINGS PERSISTENCE SYSTEM ---
     const DEFAULT_USER_SETTINGS = {
         privacy: {
-            safeDirectMessaging: 'safe',
-            allowDmsFromServerMembers: true,
-            allowFriendRequestsFrom: {
-                everyone: true,
-                friendsOfFriends: true,
-                serverMembers: true
-            },
-            useDataForImprovement: true,
-            useDataForPersonalization: true
+            ...DEFAULT_PRIVACY_SETTINGS,
         },
-        notifications: {
-            enableDesktopNotifications: true,
-            enableTaskbarFlashing: true,
-            soundNewMessage: true,
-            soundCurrentChannel: false,
-            soundIncomingRing: true,
-            disableAllSounds: false,
-            enableUnreadBadges: true,
-            emailCommunication: true,
-            emailSocial: true,
-            notifyReactions: 'all'
-        },
+        permissions: DEFAULT_PERMISSIONS_SETTINGS,
+        notifications: { ...DEFAULT_NOTIFICATION_SETTINGS },
         appearance: {
             theme: 'dark',
             accentColor: 'teal',
             chatFontScale: 'normal',
-            messageDisplay: 'cozy'
+            messageDisplay: 'cozy',
+            uiDensity: 'default',
+            darkSidebar: true,
+            syncWithOs: false,
+            customTheme: 'midnight-abyss',
+            customGradient: [],
+            showSendMessageButton: false,
+            useSystemFont: false,
+            timeFormat: 'auto',
+            hideMutedChannels: false,
+            railFolders: [],
+            recentColonies: [],
+            isAgeNoticeDismissed: false,
+        },
+        accessibility: {
+            saturation: 100,
+            contrast: 100,
+            reducedMotion: false,
+            syncReducedMotion: true,
+            autoPlayGifs: true,
+            autoPlayEmoji: true,
+            stickerAnimation: 'always',
+            messageTextSize: 16,
+            chatLineSpacing: 22,
+            zoomLevel: 100,
+            roleColorsMode: 'name',
+            ttsEnabled: true,
+            ttsRate: 1.0,
+            highContrast: false,
+            focusIndicator: true,
+            legacyChatInput: false,
         },
         voiceVideo: {
+            inputDeviceId: 'default',
+            outputDeviceId: 'default',
             inputVolume: 100,
             outputVolume: 100,
-            noiseSuppression: true,
-            echoCancellation: true
+            inputProfile: 'voice-isolation',
+            autoSensitivity: true,
+            sensitivityThreshold: 50,
+            noiseSuppression: 'krisp',
+            echoCancellation: true,
+            automaticGainControl: true,
+            advancedVoiceActivity: true,
+            bypassSystemAudio: false,
+            pushToTalk: false,
+            pushToTalkKey: 'Space',
+            pttReleaseDelay: 200,
+            cameraDeviceId: 'default',
+            alwaysPreviewVideo: false,
+            videoBackground: 'none',
+            customVideoBackgroundUrl: '',
+            showStreamPreviews: true,
+            streamResolution: '1080p',
+            streamFps: 60,
+            streamAttenuation: true,
+            streamAttenuationStrength: 75,
+            screenHardwareAccel: true,
+            openH264: true,
+            soundDeafen: true,
+            soundUndeafen: true,
+            soundMute: true,
+            soundUnmute: true,
+            moreSoundsState: {
+                cameraOn: true,
+                cameraOff: true,
+                voiceConnected: true,
+                voiceDisconnected: true,
+                userJoin: true,
+                userLeave: true,
+                screenShareStart: true,
+                screenShareStop: true,
+                pttActivate: true,
+                pttDeactivate: true,
+                streamStart: true,
+                streamStop: true,
+                activityLaunch: true,
+                activityEnd: true,
+                muteMember: true,
+                deafenMember: true,
+                ringingOutgoing: true,
+                soundboardQuack: true,
+            },
+            soundboardVolume: 100,
+            entranceServer: 'all',
+            entranceSound: 'none',
+            entranceSoundsByColony: {},
+            debugLogging: false,
+            audioSubsystem: 'standard',
+            webrtcQos: true,
+            diagnosticPacketCapture: false,
+        },
+        overlay: {
+            enableOverlay: true,
+            enableLegacyOverlay: true,
+            overlayLockKeybind: "SHIFT + '",
+            enableClickableRegions: true,
+            widgetVoice: true,
+            widgetQuickActions: true,
+            widgetNotifications: true,
+            widgetChat: true,
+            widgetActivity: true,
+            widgetVideo: true,
+            widgetStreams: true,
+            overlayAvatarSize: 'Large',
+            overlayDisplayNames: 'Always',
+            overlayDisplayUsers: 'Always',
+            isVoiceWidgetPinned: true,
+            overlayNotifMessages: true,
+            overlayNotifWelcome: true,
+            overlayNotifGoLive: true,
+            overlayNotifGameActivity: true,
+            overlayNotifNowPlaying: true,
+            overlayOpacity: 92,
+            alwaysOnTopDesktop: false,
+            widgetPositions: {}
         },
         system: {
             autoStartApp: true,
@@ -9909,13 +12626,7 @@ async function setupCommunityApi(app) {
             customKeybinds: []
         },
         activityPrivacy: {
-            shareMyActivity: true,
-            shareWhenOnline: true,
-            shareWhenStreaming: true,
-            shareServerScope: 'all',
-            allowFriendsJoinGame: true,
-            allowVoiceParticipantsJoinGame: true,
-            colonyPrivacyMap: {}
+            ...DEFAULT_ACTIVITY_PRIVACY_SETTINGS,
         },
         timeFormat: 'auto',
         language: 'id',
@@ -9956,24 +12667,92 @@ async function setupCommunityApi(app) {
         return out;
     }
 
+    const clampPct = (val, fallback) => {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return fallback;
+        return Math.max(0, Math.min(100, Math.round(num)));
+    };
+
+    function normalizeVoiceVideoSettings(settingsObj, patchObj) {
+        const base = settingsObj && typeof settingsObj === 'object' ? { ...settingsObj } : {};
+        const vvPatch = patchObj?.voiceVideo && typeof patchObj.voiceVideo === 'object' ? patchObj.voiceVideo : {};
+        const raw = { ...DEFAULT_USER_SETTINGS.voiceVideo, ...(base.voiceVideo || {}), ...vvPatch };
+
+        if (typeof raw.noiseSuppression === 'boolean') {
+            raw.noiseSuppression = raw.noiseSuppression ? 'standard' : 'none';
+        }
+        if (!['krisp', 'standard', 'none'].includes(raw.noiseSuppression)) {
+            raw.noiseSuppression = DEFAULT_USER_SETTINGS.voiceVideo.noiseSuppression;
+        }
+        if (!['voice-isolation', 'studio', 'custom'].includes(raw.inputProfile)) {
+            raw.inputProfile = DEFAULT_USER_SETTINGS.voiceVideo.inputProfile;
+        }
+        if (!['720p', '1080p', '1440p', 'source'].includes(raw.streamResolution)) {
+            raw.streamResolution = DEFAULT_USER_SETTINGS.voiceVideo.streamResolution;
+        }
+        const parsedFps = Number(raw.streamFps);
+        raw.streamFps = [15, 30, 60].includes(parsedFps) ? parsedFps : DEFAULT_USER_SETTINGS.voiceVideo.streamFps;
+        if (!['standard', 'legacy', 'experimental'].includes(raw.audioSubsystem)) {
+            raw.audioSubsystem = 'standard';
+        }
+
+        // Legacy key aliases compatibility
+        if (vvPatch.screenHardwareAccel === undefined && typeof raw.hardwareAccel === 'boolean' && raw.screenHardwareAccel === undefined) {
+            raw.screenHardwareAccel = raw.hardwareAccel;
+        }
+        if (vvPatch.webrtcQos === undefined && typeof raw.qosHighPacket === 'boolean' && raw.webrtcQos === undefined) {
+            raw.webrtcQos = raw.qosHighPacket;
+        }
+        if (vvPatch.pushToTalk === undefined && raw.inputMode === 'push_to_talk') {
+            raw.pushToTalk = true;
+        }
+
+        raw.inputVolume = clampPct(raw.inputVolume, 100);
+        raw.outputVolume = clampPct(raw.outputVolume, 100);
+        raw.sensitivityThreshold = clampPct(raw.sensitivityThreshold, 50);
+        raw.streamAttenuationStrength = clampPct(raw.streamAttenuationStrength, 75);
+        raw.soundboardVolume = clampPct(raw.soundboardVolume, 100);
+        const delayNum = Number(raw.pttReleaseDelay);
+        raw.pttReleaseDelay = Number.isFinite(delayNum) ? Math.max(0, Math.min(2000, Math.round(delayNum))) : 200;
+
+        raw.moreSoundsState = {
+            ...DEFAULT_USER_SETTINGS.voiceVideo.moreSoundsState,
+            ...(raw.moreSoundsState && typeof raw.moreSoundsState === 'object' ? raw.moreSoundsState : {}),
+        };
+        raw.entranceSoundsByColony =
+            raw.entranceSoundsByColony && typeof raw.entranceSoundsByColony === 'object'
+                ? raw.entranceSoundsByColony
+                : {};
+        raw.customVideoBackgroundUrl =
+            typeof raw.customVideoBackgroundUrl === 'string'
+                ? raw.customVideoBackgroundUrl.slice(0, 2000000)
+                : '';
+
+        base.voiceVideo = raw;
+        return base;
+    }
+
     const getUserSettingsHandler = async (req, reply) => {
         await ensureTables();
         const ds = await getDb();
-        const currentUserId = getReqUserId(req) || req.principal?.id || (req.user && req.user.id) || 'me';
+        const requestedId = req.params?.userId;
+        const currentUserId = (requestedId && requestedId !== 'me' && requestedId !== '@me') ? requestedId : (getReqUserId(req) || 'me');
         if (ds && dbReady) {
             try {
                 const rows = await ds.query('SELECT settings FROM anticeil_user_settings WHERE user_id = $1 LIMIT 1', [currentUserId]);
                 if (rows && rows.length > 0 && rows[0].settings) {
                     const saved = typeof rows[0].settings === 'string' ? JSON.parse(rows[0].settings) : rows[0].settings;
-                    return reply.send(mergeUserSettingsObject(DEFAULT_USER_SETTINGS, saved));
+                    const merged = normalizeVoiceVideoSettings(syncPrivacyAndPermissions(mergeUserSettingsObject(DEFAULT_USER_SETTINGS, saved)));
+                    return reply.send(await clampUserSettingsWithFamilySafeguards(currentUserId, merged));
                 }
             } catch (e) {}
         }
         const kvSaved = await kvGet(`user_settings_kv_${currentUserId}`, null);
         if (kvSaved && typeof kvSaved === 'object') {
-            return reply.send(mergeUserSettingsObject(DEFAULT_USER_SETTINGS, kvSaved));
+            const merged = normalizeVoiceVideoSettings(syncPrivacyAndPermissions(mergeUserSettingsObject(DEFAULT_USER_SETTINGS, kvSaved)));
+            return reply.send(await clampUserSettingsWithFamilySafeguards(currentUserId, merged));
         }
-        return reply.send(DEFAULT_USER_SETTINGS);
+        return reply.send(await clampUserSettingsWithFamilySafeguards(currentUserId, normalizeVoiceVideoSettings(syncPrivacyAndPermissions(DEFAULT_USER_SETTINGS))));
     };
 
     const updateUserSettingsHandler = async (req, reply) => {
@@ -9982,14 +12761,19 @@ async function setupCommunityApi(app) {
         const currentUserId = getReqUserId(req) || req.principal?.id || (req.user && req.user.id) || 'me';
         const incomingSettings = req.body || {};
         let existing = {};
-        let dbSaved = false;
         if (ds && dbReady) {
             try {
                 const rows = await ds.query('SELECT settings FROM anticeil_user_settings WHERE user_id = $1 LIMIT 1', [currentUserId]);
                 if (rows && rows[0] && rows[0].settings) {
                     existing = typeof rows[0].settings === 'string' ? JSON.parse(rows[0].settings) : rows[0].settings;
                 }
-                const merged = mergeUserSettingsObject(existing, incomingSettings);
+                const merged = await clampUserSettingsWithFamilySafeguards(
+                    currentUserId,
+                    normalizeVoiceVideoSettings(
+                        syncPrivacyAndPermissions(mergeUserSettingsObject(mergeUserSettingsObject(DEFAULT_USER_SETTINGS, existing), incomingSettings), incomingSettings),
+                        incomingSettings
+                    )
+                );
                 await ds.query(`
                     INSERT INTO anticeil_user_settings (user_id, settings, updated_at)
                     VALUES ($1, $2::jsonb, NOW())
@@ -9997,19 +12781,277 @@ async function setupCommunityApi(app) {
                         settings = $2::jsonb,
                         updated_at = NOW()
                 `, [currentUserId, JSON.stringify(merged)]);
-                dbSaved = true;
             } catch (e) {}
         }
-        if (!dbSaved) {
-            const kvExisting = await kvGet(`user_settings_kv_${currentUserId}`, {});
-            await kvSet(`user_settings_kv_${currentUserId}`, mergeUserSettingsObject(kvExisting, incomingSettings));
-        }
+        const kvExisting = await kvGet(`user_settings_kv_${currentUserId}`, {});
+        const mergedKv = await clampUserSettingsWithFamilySafeguards(
+            currentUserId,
+            normalizeVoiceVideoSettings(
+                syncPrivacyAndPermissions(mergeUserSettingsObject(mergeUserSettingsObject(DEFAULT_USER_SETTINGS, kvExisting), incomingSettings), incomingSettings),
+                incomingSettings
+            )
+        );
+        await kvSet(`user_settings_kv_${currentUserId}`, mergedKv);
         return getUserSettingsHandler(req, reply);
     };
 
-    app.get('/v1/users/me/settings', getUserSettingsHandler);
-    app.put('/v1/users/me/settings', updateUserSettingsHandler);
-    app.get('/v1/users/:userId/settings', getUserSettingsHandler);
+    const getUserPresenceHandler = async (req, reply) => {
+        const currentUserId = getReqUserId(req) || 'me';
+        const requestedId = req.params?.userId;
+        const targetId = (requestedId && requestedId !== 'me' && requestedId !== '@me') ? requestedId : currentUserId;
+        return reply.send({
+            userId: targetId,
+            status: resolvePublicPresenceStatus(targetId, currentUserId),
+            updatedAt: userPresenceMap[targetId]?.updatedAt || null,
+        });
+    };
+
+    const updateUserPresenceHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const currentUserId = getReqUserId(req);
+        if (!currentUserId || currentUserId === 'default-user' || currentUserId === 'me') {
+            return reply.status(401).send({ error: 'Unauthorized', message: 'Login diperlukan untuk memperbarui status kehadiran.' });
+        }
+        const body = req.body || {};
+        const nextStatus = body.status || body.presence || 'online';
+        const res = await setUserPresenceStatus(ds, currentUserId, nextStatus, body.customText);
+        return reply.send({ success: true, ...res });
+    };
+
+    const sanitizeExportRecord = (item) => {
+        if (!item || typeof item !== 'object') return item;
+        if (Array.isArray(item)) return item.map(sanitizeExportRecord);
+        const clone = {};
+        for (const [k, v] of Object.entries(item)) {
+            if (/token|password|secret|hash|key/i.test(k) && !/user_id|id|keybind|hotkey|name|title/i.test(k)) {
+                continue;
+            }
+            clone[k] = v;
+        }
+        return clone;
+    };
+
+    const getUserDataExportHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const userId = getReqUserId(req);
+        if (!userId || userId === 'default-user' || userId === 'me') {
+            return reply.status(401).send({ error: 'Unauthorized', message: 'Silakan login terlebih dahulu untuk mengekspor paket data pribadi.' });
+        }
+
+        const safeQuery = async (sql, params) => {
+            if (!ds || !dbReady) return [];
+            try {
+                const rows = await ds.query(sql, params);
+                return Array.isArray(rows) ? rows : [];
+            } catch {
+                return [];
+            }
+        };
+
+        const eqIds = ds && dbReady ? await resolveEquivalentUserIds(ds, userId).catch(() => [userId]) : [userId];
+        const [
+            fullSettings,
+            profilePayload,
+            accountRows,
+            memberRows,
+            friendRows,
+            friendReqRows,
+            msgReqRows,
+            blockedRows,
+            authoredMsgRows,
+            notifRows,
+            subRows,
+            txRows,
+            giftRows,
+            kvBlocked,
+            kvSessions,
+            kvAuthApps,
+            kvRegisteredGames,
+            kvOverlayReports,
+            badgesSummary,
+        ] = await Promise.all([
+            loadUserFullSettings(buildPolicyCtx(ds), userId),
+            loadUserProfilePayload(ds, userId, userId),
+            safeQuery(
+                `SELECT u.id, u.status, u.created, ui.email, ui."firstName", ui."lastName", ui."imageUrl"
+                 FROM "user" u
+                 LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
+                 WHERE u.id = ANY($1) LIMIT 1`,
+                [eqIds]
+            ),
+            safeQuery(
+                `SELECT m.hub_id, m.role, m.joined_at, h.name AS colony_name, h.visibility, h.is_public
+                 FROM anticeil_community_members m
+                 LEFT JOIN anticeil_community_hubs h ON h.id = m.hub_id
+                 WHERE m.user_id = ANY($1)
+                 ORDER BY m.joined_at DESC`,
+                [eqIds]
+            ),
+            safeQuery(
+                `SELECT id, user_id, friend_id, friend_name, status, created_at
+                 FROM anticeil_friends
+                 WHERE user_id = ANY($1) OR friend_id = ANY($1)
+                 ORDER BY created_at DESC`,
+                [eqIds]
+            ),
+            safeQuery(
+                `SELECT id, sender_id, receiver_id, note, status, created_at
+                 FROM anticeil_friend_requests
+                 WHERE sender_id = ANY($1) OR receiver_id = ANY($1)
+                 ORDER BY created_at DESC LIMIT 500`,
+                [eqIds]
+            ),
+            safeQuery(
+                `SELECT id, receiver_id, sender_id, sender_name, initial_message, is_spam, mutual_servers, created_at
+                 FROM anticeil_message_requests
+                 WHERE sender_id = ANY($1) OR receiver_id = ANY($1)
+                 ORDER BY created_at DESC LIMIT 500`,
+                [eqIds]
+            ),
+            safeQuery(
+                `SELECT user_id, blocked_user_id, created_at
+                 FROM anticeil_blocked_users
+                 WHERE user_id = ANY($1)`,
+                [eqIds]
+            ),
+            safeQuery(
+                `SELECT id, channel_id, sender_id, sender_name, content, attachments, created_at
+                 FROM anticeil_community_messages
+                 WHERE sender_id = ANY($1)
+                 ORDER BY created_at DESC LIMIT 5000`,
+                [eqIds]
+            ),
+            safeQuery(
+                `SELECT id, type, title, summary, actor_id, actor_name, colony_id, channel_id, is_read, created_at
+                 FROM anticeil_notifications
+                 WHERE user_id = ANY($1)
+                 ORDER BY created_at DESC LIMIT 1000`,
+                [eqIds]
+            ),
+            safeQuery(
+                `SELECT id, plan_id, status, current_period_start, current_period_end, cancel_at_period_end, created_at
+                 FROM anticeil_user_subscriptions
+                 WHERE user_id = ANY($1)
+                 ORDER BY created_at DESC`,
+                [eqIds]
+            ),
+            safeQuery(
+                `SELECT id, item_type, item_name, amount_idr, status, created_at
+                 FROM anticeil_billing_transactions
+                 WHERE user_id = ANY($1)
+                 ORDER BY created_at DESC LIMIT 500`,
+                [eqIds]
+            ),
+            safeQuery(
+                `SELECT id, tier, status, claimer_id, created_at, claimed_at
+                 FROM anticeil_gifts
+                 WHERE sender_id = ANY($1) OR claimer_id = ANY($1)
+                 ORDER BY created_at DESC LIMIT 200`,
+                [eqIds]
+            ),
+            kvGet(`anticeil_blocked_users_${userId}`, []).catch(() => []),
+            kvGet(`user_sessions_${userId}`, []).catch(() => []),
+            kvGet(`user_authorized_apps_${userId}`, []).catch(() => []),
+            kvGet(`registered_games_${userId}`, []).catch(() => []),
+            kvGet(`overlay_reports_${userId}`, []).catch(() => []),
+            getUserBadgesSummary(userId).catch(() => null),
+        ]);
+
+        const memoryMsgs = [];
+        if (authoredMsgRows.length === 0) {
+            for (const [chId, list] of Object.entries(memoryMessages || {})) {
+                for (const m of Array.isArray(list) ? list : []) {
+                    if (m && eqIds.includes(m.senderId)) {
+                        memoryMsgs.push({
+                            id: m.id,
+                            channelId: chId,
+                            content: m.content,
+                            attachments: m.attachments || [],
+                            createdAt: m.createdAt,
+                        });
+                    }
+                }
+            }
+        }
+
+        const accRow = accountRows[0] || null;
+        const exportPackage = {
+            schemaVersion: '1.0',
+            exportedAt: new Date().toISOString(),
+            platform: 'Anticeil',
+            userId,
+            account: accRow ? {
+                id: accRow.id,
+                email: accRow.email || null,
+                firstName: accRow.firstName || null,
+                lastName: accRow.lastName || null,
+                imageUrl: accRow.imageUrl || null,
+                status: accRow.status || 'ACTIVE',
+                createdAt: accRow.created || null,
+                presence: resolvePublicPresenceStatus(userId, userId),
+            } : {
+                id: userId,
+                presence: resolvePublicPresenceStatus(userId, userId),
+            },
+            profile: sanitizeExportRecord(profilePayload),
+            settings: {
+                privacy: fullSettings.privacy,
+                permissions: fullSettings.permissions,
+                activityPrivacy: fullSettings.activityPrivacy,
+                raw: sanitizeExportRecord(fullSettings.raw),
+            },
+            colonies: memberRows,
+            social: {
+                friends: friendRows,
+                friendRequests: friendReqRows,
+                messageRequests: msgReqRows,
+                blockedUsers: blockedRows.length > 0 ? blockedRows : kvBlocked,
+            },
+            messages: authoredMsgRows.length > 0 ? authoredMsgRows : memoryMsgs,
+            notifications: notifRows,
+            activityAndBadges: {
+                badgesSummary: sanitizeExportRecord(badgesSummary),
+                liveActivity: sanitizeExportRecord(profilePayload?.currentActivity || null),
+                registeredGames: sanitizeExportRecord(kvRegisteredGames),
+                overlayReports: sanitizeExportRecord(kvOverlayReports),
+            },
+            connectionsAndApps: {
+                profileConnections: sanitizeExportRecord(profilePayload?.connections || []),
+                authorizedApps: sanitizeExportRecord(kvAuthApps),
+            },
+            sessions: sanitizeExportRecord(kvSessions),
+            billing: {
+                subscriptions: sanitizeExportRecord(subRows),
+                transactions: sanitizeExportRecord(txRows),
+                gifts: sanitizeExportRecord(giftRows),
+            },
+        };
+
+        const dateTag = new Date().toISOString().slice(0, 10);
+        reply.header('Content-Type', 'application/json; charset=utf-8');
+        reply.header('Content-Disposition', `attachment; filename="anticeil-data-package-${userId}-${dateTag}.json"`);
+        return reply.send(exportPackage);
+    };
+
+    for (const prefix of ['/v1', '/api/v1']) {
+        app.get(`${prefix}/users/me/settings`, getUserSettingsHandler);
+        app.put(`${prefix}/users/me/settings`, updateUserSettingsHandler);
+        app.patch(`${prefix}/users/me/settings`, updateUserSettingsHandler);
+        app.get(`${prefix}/users/@me/settings`, getUserSettingsHandler);
+        app.put(`${prefix}/users/@me/settings`, updateUserSettingsHandler);
+        app.patch(`${prefix}/users/@me/settings`, updateUserSettingsHandler);
+        app.get(`${prefix}/users/:userId/settings`, getUserSettingsHandler);
+        app.get(`${prefix}/users/me/data-export`, getUserDataExportHandler);
+        app.get(`${prefix}/users/@me/data-export`, getUserDataExportHandler);
+        app.get(`${prefix}/users/me/presence`, getUserPresenceHandler);
+        app.put(`${prefix}/users/me/presence`, updateUserPresenceHandler);
+        app.post(`${prefix}/users/me/presence`, updateUserPresenceHandler);
+        app.get(`${prefix}/users/@me/presence`, getUserPresenceHandler);
+        app.put(`${prefix}/users/@me/presence`, updateUserPresenceHandler);
+        app.get(`${prefix}/users/:userId/presence`, getUserPresenceHandler);
+    }
 
 
     // Direct /v1/colonies role & member routes
@@ -10033,11 +13075,24 @@ async function setupCommunityApi(app) {
     app.delete('/v1/colonies/:hubId/sounds/:soundId', deleteHubSoundHandler);
     app.post('/v1/colonies/:hubId/sounds/:soundId/play', playHubSoundHandler);
     app.post('/v1/colonies/:hubId/soundboard/play', playHubSoundHandler);
+    app.delete('/v1/colonies/:hubId/members/:userId', kickMemberHandler);
     app.get('/v1/colonies/:hubId/bans', getBansHandler);
     app.post('/v1/colonies/:hubId/bans', createBanHandler);
     app.delete('/v1/colonies/:hubId/bans/:userId', deleteBanHandler);
+    app.get('/v1/colonies/:hubId/timeouts', getTimeoutsHandler);
+    app.post('/v1/colonies/:hubId/members/:userId/timeout', timeoutMemberHandler);
+    app.delete('/v1/colonies/:hubId/members/:userId/timeout', removeTimeoutHandler);
     app.get('/v1/colonies/:hubId/audit-logs', getAuditLogHandler);
     app.get('/v1/colonies/:hubId/audit-log', getAuditLogHandler);
+    app.get('/v1/colonies/:hubId/notifications', getColonyNotificationsHandler);
+    app.put('/v1/colonies/:hubId/notifications', updateColonyNotificationsHandler);
+    app.get('/v1/hubs/:hubId/notifications', getColonyNotificationsHandler);
+    app.put('/v1/hubs/:hubId/notifications', updateColonyNotificationsHandler);
+    app.get('/v1/notifications', getNotificationsHandler);
+    app.put('/v1/notifications/:id/read', markNotificationReadHandler);
+    app.put('/v1/notifications/read-all', markAllNotificationsReadHandler);
+    app.post('/v1/notifications', createNotificationHandler);
+    app.post('/v1/notifications/activity', emitNotificationActivityHandler);
     app.get('/v1/channels/:channelId/permissions', getChannelPermissionsHandler);
     app.put('/v1/channels/:channelId/permissions/:targetId', updateChannelPermissionHandler);
     app.delete('/v1/channels/:channelId/permissions/:targetId', deleteChannelPermissionHandler);
@@ -10218,6 +13273,7 @@ async function setupCommunityApi(app) {
                 app.log.info({ channelId, userId: user.id, socketId: socket.id, roomSize: room.length }, '[Anticeil Call Engine] User joined call room');
             } catch (e) {}
 
+            void kvSet('colony_call_rooms_kv', activeCallRooms);
             socket.to(`call_${channelId}`).emit('COMMUNITY_CALL_USER_JOINED', participant);
             const io = socket.server || getIOServer();
             if (io) {
@@ -10278,7 +13334,16 @@ async function setupCommunityApi(app) {
             });
         });
 
-        socket.on('COMMUNITY_CALL_ACTIVITY_EVENT', (data) => {
+        socket.on('COMMUNITY_PRESENCE_UPDATE', async (data) => {
+            try {
+                const targetUid = socket.data?.userId || socket.data?.activeCallUserId || data?.userId;
+                if (!targetUid || targetUid === 'default-user') return;
+                const ds = await getDb();
+                await setUserPresenceStatus(ds, targetUid, data?.status, data?.customText);
+            } catch {}
+        });
+
+        socket.on('COMMUNITY_CALL_ACTIVITY_EVENT', async (data) => {
             const { channelId, action, payload } = data || {};
             if (!channelId) return;
 
@@ -10288,11 +13353,96 @@ async function setupCommunityApi(app) {
             const act = activeCallActivities[channelId];
 
             if (action === 'ACTIVITY_LAUNCH') {
+                const hostUid = payload?.hostUserId || socket.data?.activeCallUserId || socket.data?.userId;
                 act.appId = payload?.appId;
                 act.appName = payload?.appName;
-                act.hostUserId = payload?.hostUserId || socket.data?.activeCallUserId;
+                act.colonyId = payload?.colonyId || act.colonyId || null;
+                act.hostUserId = hostUid;
                 act.hostUserName = payload?.hostUserName;
                 act.hostUserAvatar = payload?.hostUserAvatar;
+                if (hostUid && hostUid !== 'default-user') {
+                    try {
+                        const ds = await getDb();
+                        const { activityPrivacy } = await loadUserFullSettings(buildPolicyCtx(ds), hostUid);
+                        act.joinPolicy = {
+                            shareMyActivity: activityPrivacy.shareMyActivity !== false,
+                            allowFriendsJoinGame: activityPrivacy.allowFriendsJoinGame !== false,
+                            allowVoiceParticipantsJoinGame: activityPrivacy.allowVoiceParticipantsJoinGame !== false,
+                            colonyPrivacyMap: activityPrivacy.colonyPrivacyMap || {},
+                            activityJoinOverrides: activityPrivacy.activityJoinOverrides || {},
+                        };
+                    } catch {}
+                }
+            } else if (action === 'ACTIVITY_JOIN_REQUEST') {
+                const requesterId = payload?.userId || socket.data?.activeCallUserId || socket.data?.userId;
+                const hostUid = act.hostUserId || payload?.hostUserId;
+                const colonyId = payload?.colonyId || act.colonyId || null;
+                if (hostUid && requesterId && String(hostUid) !== String(requesterId)) {
+                    try {
+                        const ds = await getDb();
+                        const [{ activityPrivacy }, rel] = await Promise.all([
+                            loadUserFullSettings(buildPolicyCtx(ds), hostUid),
+                            evaluateRelationship(buildPolicyCtx(ds), requesterId, hostUid, channelId),
+                        ]);
+                        let isCommunityColony = false;
+                        if (colonyId && colonyId !== 'anticeil' && !String(colonyId).startsWith('dm')) {
+                            if (ds && dbReady) {
+                                try {
+                                    const hRows = await ds.query(
+                                        'SELECT is_public, visibility FROM anticeil_community_hubs WHERE id = $1 LIMIT 1',
+                                        [colonyId]
+                                    );
+                                    if (hRows?.[0]) {
+                                        isCommunityColony = hRows[0].is_public !== false && hRows[0].visibility !== 'private';
+                                    }
+                                } catch {}
+                            } else {
+                                const memHub = (memoryHubs || []).find((h) => h.id === colonyId);
+                                if (memHub) {
+                                    isCommunityColony = memHub.isPublic !== false && memHub.visibility !== 'private';
+                                }
+                            }
+                        }
+                        const roomParticipants = activeCallRooms[channelId] || [];
+                        const inSameVoice = roomParticipants.some((p) => String(p.userId) === String(requesterId));
+                        const override = colonyId ? activityPrivacy.activityJoinOverrides?.[colonyId] : undefined;
+                        let allowed = false;
+                        if (override === false) {
+                            allowed = false;
+                        } else if (override === true) {
+                            allowed = Boolean(rel.areFriends || inSameVoice);
+                        } else if (rel.areFriends && activityPrivacy.allowFriendsJoinGame !== false) {
+                            allowed = true;
+                        } else if (!isCommunityColony && inSameVoice && activityPrivacy.allowVoiceParticipantsJoinGame !== false) {
+                            allowed = true;
+                        }
+                        if (!allowed) {
+                            socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
+                                channelId,
+                                fromSocketId: 'server',
+                                fromUserId: 'server',
+                                action: 'ACTIVITY_JOIN_DENIED',
+                                payload: {
+                                    appId: act.appId,
+                                    reason: 'Pengaturan Privasi Aktivitas host tidak mengizinkan bergabung langsung tanpa permintaan.',
+                                },
+                            });
+                            return;
+                        }
+                    } catch {}
+                }
+                socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
+                    channelId,
+                    fromSocketId: 'server',
+                    fromUserId: 'server',
+                    action: 'ACTIVITY_JOIN_APPROVED',
+                    payload: {
+                        appId: act.appId,
+                        appName: act.appName,
+                        hostUserId: hostUid,
+                    },
+                });
+                return;
             } else if (action === 'ACTIVITY_STOP') {
                 delete activeCallActivities[channelId];
             } else if (action === 'YOUTUBE_CHANGE_VIDEO') {
@@ -10356,13 +13506,19 @@ async function setupCommunityApi(app) {
                     });
                 }
             } else if (action === 'ACTIVITY_QUERY' || action === 'QUERY_ACTIVE_ACTIVITY') {
-                if (act.appId) {
+                if (act.appId && act.joinPolicy?.shareMyActivity !== false) {
                     socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
                         channelId,
                         fromSocketId: 'server',
                         fromUserId: 'server',
                         action: 'ACTIVITY_LAUNCH',
-                        payload: { appId: act.appId, appName: act.appName || act.appId }
+                        payload: {
+                            appId: act.appId,
+                            appName: act.appName || act.appId,
+                            hostUserId: act.hostUserId,
+                            colonyId: act.colonyId,
+                            joinPolicy: act.joinPolicy,
+                        }
                     });
                 }
             } else if (action === 'CHESS_MOVE') {
@@ -10429,6 +13585,7 @@ async function setupCommunityApi(app) {
                 delete activeCallRooms[channelId];
                 delete activeCallActivities[channelId];
             }
+            void kvSet('colony_call_rooms_kv', activeCallRooms);
             const io = socket.server || getIOServer();
             if (io) {
                 io.emit('COMMUNITY_CALL_STATE', {

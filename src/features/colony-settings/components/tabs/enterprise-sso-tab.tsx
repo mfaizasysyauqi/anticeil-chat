@@ -208,7 +208,7 @@ export function EnterpriseSsoTab({
   };
 
   return (
-    <div className="space-y-6 pb-12 w-full max-w-full min-w-0">
+    <div className="space-y-6 w-full max-w-full min-w-0">
       {/* Header - Responsive across Mobile, Tablet, Desktop */}
       <SettingsPageHeader
         icon={<Building2 className="h-5 w-5 text-warning" />}

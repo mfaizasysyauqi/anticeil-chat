@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   ArrowUpDown,
   MoreVertical,
@@ -8,6 +8,7 @@ import {
   UserX,
   Ban,
   Check,
+  Clock,
 } from 'lucide-react';
 import {
   SettingsPageHeader,
@@ -23,7 +24,18 @@ import {
   SettingsTableHead,
   SettingsTableCell,
   SettingsTableEmpty,
+  SettingsField,
+  SettingsInput,
+  SettingsFormDropdown,
 } from '@/components/ui/settings-ui';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,7 +46,20 @@ import {
 import { SmallDialog } from '@/components/ui/small-dialog';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { colonyApi } from '@/chat/chat-api';
+import { api } from '@/lib/api';
+import { getSocket } from '@/providers/socket-provider';
 import { toast } from 'sonner';
+
+function formatMemberDateLabel(iso?: string | null, fallback = '-'): string {
+  if (!iso) return fallback;
+  const ts = new Date(iso).getTime();
+  if (!Number.isFinite(ts)) return fallback;
+  const diffDays = Math.floor((Date.now() - ts) / (1000 * 60 * 60 * 24));
+  if (diffDays <= 0) return 'Hari ini';
+  if (diffDays < 30) return `${diffDays} hari lalu`;
+  if (diffDays < 365) return `${Math.floor(diffDays / 30)} bulan lalu`;
+  return new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+}
 import { cn } from '@/lib/utils';
 import type {
   Colony,
@@ -67,6 +92,38 @@ export function MembersTab({
   >('joined_desc');
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
   const [isPruning, setIsPruning] = useState(false);
+  const [timeoutsMap, setTimeoutsMap] = useState<Record<string, { until: string; reason?: string }>>({});
+  const [timeoutTarget, setTimeoutTarget] = useState<ColonyMember | null>(null);
+  const [timeoutDurationSec, setTimeoutDurationSec] = useState<string>('300');
+  const [timeoutReason, setTimeoutReason] = useState<string>('');
+  const [isApplyingTimeout, setIsApplyingTimeout] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    colonyApi.getTimeouts(activeColony.id).then((list) => {
+      if (!mounted) return;
+      const next: Record<string, { until: string; reason?: string }> = {};
+      for (const item of list || []) {
+        if (item?.userId && item?.until) next[item.userId] = { until: item.until, reason: item.reason };
+      }
+      setTimeoutsMap(next);
+    });
+    const s = getSocket();
+    const onTimeoutUpdated = (payload: any) => {
+      if (!payload || payload.hubId !== activeColony.id || !payload.userId) return;
+      setTimeoutsMap((prev) => {
+        const next = { ...prev };
+        if (payload.until) next[payload.userId] = { until: payload.until, reason: payload.reason };
+        else delete next[payload.userId];
+        return next;
+      });
+    };
+    s.on('COMMUNITY_MEMBER_TIMEOUT_UPDATED', onTimeoutUpdated);
+    return () => {
+      mounted = false;
+      s.off('COMMUNITY_MEMBER_TIMEOUT_UPDATED', onTimeoutUpdated);
+    };
+  }, [activeColony.id]);
 
   // Filter and sort members
   const filteredMembers = useMemo(() => {
@@ -82,9 +139,18 @@ export function MembersTab({
 
     if (sortOption === 'name_asc') {
       list.sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sortOption === 'joined_asc') {
+      list.sort((a, b) => {
+        const ta = a.joinedAt ? new Date(a.joinedAt).getTime() : 0;
+        const tb = b.joinedAt ? new Date(b.joinedAt).getTime() : 0;
+        return ta !== tb ? ta - tb : a.id.localeCompare(b.id);
+      });
     } else {
-      // Default: recent members first
-      list.sort((a, b) => b.id.localeCompare(a.id));
+      list.sort((a, b) => {
+        const ta = a.joinedAt ? new Date(a.joinedAt).getTime() : 0;
+        const tb = b.joinedAt ? new Date(b.joinedAt).getTime() : 0;
+        return ta !== tb ? tb - ta : b.id.localeCompare(a.id);
+      });
     }
 
     return list;
@@ -104,9 +170,49 @@ export function MembersTab({
     );
   };
 
-  const handlePrune = () => {
-    setIsPruning(false);
-    toast.success(t('Pembersihan anggota tidak aktif berhasil dijalankan! 🧹'));
+  const handlePrune = async () => {
+    try {
+      const res = await api.request<{ prunedUserIds?: string[]; prunedIds?: string[]; prunedCount?: number }>(
+        'POST',
+        `/v1/colony/colonies/${encodeURIComponent(activeColony.id)}/members/prune`,
+        { days: 30 },
+      );
+      const removed = new Set(res?.prunedUserIds || res?.prunedIds || []);
+      if (removed.size > 0) {
+        onUpdateMembers?.((prev) => prev.filter((item) => !removed.has(item.id)));
+      }
+      setIsPruning(false);
+      toast.success(
+        t(`Pembersihan selesai: ${res?.prunedCount ?? removed.size} anggota tidak aktif dikeluarkan.`),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal menjalankan pembersihan anggota.'));
+    }
+  };
+
+  const handleConfirmTimeout = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!timeoutTarget) return;
+    setIsApplyingTimeout(true);
+    try {
+      const res = await colonyApi.timeoutMember(activeColony.id, timeoutTarget.id, {
+        durationSeconds: Number(timeoutDurationSec || 300),
+        reason: timeoutReason.trim() || undefined,
+      });
+      if (res?.timeout?.until) {
+        setTimeoutsMap((prev) => ({
+          ...prev,
+          [timeoutTarget.id]: { until: res.timeout!.until, reason: res.timeout?.reason },
+        }));
+      }
+      toast.success(t(`${timeoutTarget.name} berhasil diberi timeout sementara.`));
+      setTimeoutTarget(null);
+      setTimeoutReason('');
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal memberikan timeout ke anggota.'));
+    } finally {
+      setIsApplyingTimeout(false);
+    }
   };
 
   return (
@@ -250,15 +356,15 @@ export function MembersTab({
                     </SettingsTableCell>
 
                     <SettingsTableCell className="text-foreground/80">
-                      15 days ago
+                      {formatMemberDateLabel(m.joinedAt)}
                     </SettingsTableCell>
 
                     <SettingsTableCell className="text-foreground/80">
-                      7 years ago
+                      {formatMemberDateLabel((m as any).accountCreatedAt || (m as any).created)}
                     </SettingsTableCell>
 
                     <SettingsTableCell className="text-muted-foreground">
-                      Invite link
+                      {(m as any).joinMethod || 'Invite link'}
                     </SettingsTableCell>
 
                     <SettingsTableCell>
@@ -300,21 +406,21 @@ export function MembersTab({
                               <DropdownMenuItem
                                 key={r}
                                 onClick={async () => {
-                                  onUpdateMembers?.((prev) =>
-                                    prev.map((item) =>
-                                      item.id === m.id
-                                        ? { ...item, role: r }
-                                        : item,
-                                    ),
-                                  );
                                   try {
                                     await colonyApi.updateMemberRole(activeColony.id, m.id, r);
-                                  } catch {}
-                                  toast.success(
-                                    t(
-                                      `Peran ${m.name} diubah menjadi ${r}`,
-                                    ),
-                                  );
+                                    onUpdateMembers?.((prev) =>
+                                      prev.map((item) =>
+                                        item.id === m.id
+                                          ? { ...item, role: r }
+                                          : item,
+                                      ),
+                                    );
+                                    toast.success(
+                                      t(`Peran ${m.name} diubah menjadi ${r}`),
+                                    );
+                                  } catch (err: any) {
+                                    toast.error(err?.message || t('Gagal mengubah peran anggota.'));
+                                  }
                                 }}
                                 className="text-xs capitalize cursor-pointer"
                               >
@@ -330,7 +436,7 @@ export function MembersTab({
                     </SettingsTableCell>
 
                     <SettingsTableCell>
-                      <div className="flex items-center gap-1.5 text-muted-foreground">
+                      <div className="flex items-center gap-1.5 text-muted-foreground flex-wrap">
                         {m.role === 'owner' && (
                           <span title="Owner">
                             <Crown className="w-3.5 h-3.5 text-warning" />
@@ -345,6 +451,12 @@ export function MembersTab({
                           )}
                           title={m.status === 'online' ? 'Online' : 'Offline'}
                         />
+                        {timeoutsMap[m.id] && new Date(timeoutsMap[m.id].until).getTime() > Date.now() && (
+                          <SettingsBadge tone="warning" className="text-[9px] py-0 px-1.5">
+                            <Clock className="w-2.5 h-2.5 mr-1 inline" />
+                            {t('Timeout')}
+                          </SettingsBadge>
+                        )}
                       </div>
                     </SettingsTableCell>
 
@@ -360,48 +472,99 @@ export function MembersTab({
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-44">
                           <DropdownMenuItem
-                            onClick={() => {
+                            onClick={async () => {
                               const newNick = prompt(
                                 t('Masukkan nama panggilan baru:'),
-                                m.name,
+                                (m as any).nickname || m.name,
                               );
                               if (newNick && newNick.trim()) {
-                                onUpdateMembers?.((prev) =>
-                                  prev.map((item) =>
-                                    item.id === m.id
-                                      ? { ...item, name: newNick.trim() }
-                                      : item,
-                                  ),
-                                );
-                                toast.success(t('Nama panggilan diperbarui!'));
+                                const trimmed = newNick.trim();
+                                try {
+                                  await api.put(
+                                    `/v1/colonies/${encodeURIComponent(activeColony.id)}/members/${encodeURIComponent(m.id)}/nickname`,
+                                    { nickname: trimmed },
+                                  );
+                                  onUpdateMembers?.((prev) =>
+                                    prev.map((item) =>
+                                      item.id === m.id
+                                        ? { ...item, name: trimmed, nickname: trimmed }
+                                        : item,
+                                    ),
+                                  );
+                                  toast.success(t('Nama panggilan diperbarui!'));
+                                } catch (err: any) {
+                                  toast.error(err?.message || t('Gagal memperbarui nama panggilan'));
+                                }
                               }
                             }}
                             className="text-xs cursor-pointer"
                           >
                             {t('Change Nickname')}
                           </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            onClick={() => {
-                              onUpdateMembers?.((prev) =>
-                                prev.filter((item) => item.id !== m.id),
-                              );
-                              toast.success(
-                                t(`${m.name} telah dikeluarkan dari server.`),
-                              );
-                            }}
-                            className="text-xs text-warning cursor-pointer"
-                          >
-                            <UserX className="w-3.5 h-3.5 mr-1.5" />
-                            {t('Kick')} {m.name}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => onInitiateBan(m)}
-                            className="text-xs text-destructive hover:text-destructive cursor-pointer"
-                          >
-                            <Ban className="w-3.5 h-3.5 mr-1.5" />
-                            {t('Ban')} {m.name}
-                          </DropdownMenuItem>
+                          {!isMe && m.role !== 'owner' && (
+                            <>
+                              <DropdownMenuSeparator />
+                              {timeoutsMap[m.id] && new Date(timeoutsMap[m.id].until).getTime() > Date.now() ? (
+                                <DropdownMenuItem
+                                  onClick={async () => {
+                                    try {
+                                      await colonyApi.removeMemberTimeout(activeColony.id, m.id);
+                                      setTimeoutsMap((prev) => {
+                                        const next = { ...prev };
+                                        delete next[m.id];
+                                        return next;
+                                      });
+                                      toast.success(t(`Timeout untuk ${m.name} dicabut.`));
+                                    } catch (err: any) {
+                                      toast.error(err?.message || t('Gagal mencabut timeout.'));
+                                    }
+                                  }}
+                                  className="text-xs text-primary cursor-pointer"
+                                >
+                                  <Clock className="w-3.5 h-3.5 mr-1.5" />
+                                  {t('Cabut Timeout')}
+                                </DropdownMenuItem>
+                              ) : (
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    setTimeoutTarget(m);
+                                    setTimeoutDurationSec('300');
+                                    setTimeoutReason('');
+                                  }}
+                                  className="text-xs text-amber-400 cursor-pointer"
+                                >
+                                  <Clock className="w-3.5 h-3.5 mr-1.5" />
+                                  {t('Timeout')} {m.name}
+                                </DropdownMenuItem>
+                              )}
+                              <DropdownMenuItem
+                                onClick={async () => {
+                                  try {
+                                    await colonyApi.kickMember(activeColony.id, m.id);
+                                    onUpdateMembers?.((prev) =>
+                                      prev.filter((item) => item.id !== m.id),
+                                    );
+                                    toast.success(
+                                      t(`${m.name} telah dikeluarkan dari colony.`),
+                                    );
+                                  } catch (err: any) {
+                                    toast.error(err?.message || t('Gagal mengeluarkan anggota'));
+                                  }
+                                }}
+                                className="text-xs text-warning cursor-pointer"
+                              >
+                                <UserX className="w-3.5 h-3.5 mr-1.5" />
+                                {t('Kick')} {m.name}
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => onInitiateBan(m)}
+                                className="text-xs text-destructive hover:text-destructive cursor-pointer"
+                              >
+                                <Ban className="w-3.5 h-3.5 mr-1.5" />
+                                {t('Ban')} {m.name}
+                              </DropdownMenuItem>
+                            </>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </SettingsTableCell>
@@ -428,6 +591,51 @@ export function MembersTab({
         onConfirm={handlePrune}
         onClose={() => setIsPruning(false)}
       />
+
+      {/* Timeout Member Dialog */}
+      <Dialog open={Boolean(timeoutTarget)} onOpenChange={(open) => !open && setTimeoutTarget(null)}>
+        <DialogContent size="sm" className="bg-background border-border text-foreground">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-base font-bold text-amber-400">
+              <Clock className="w-4 h-4" />
+              <span>{t('Timeout Anggota')}</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              {t('Anggota yang di-timeout tidak dapat mengirim pesan, membalas thread, bereaksi, atau berbicara di saluran suara.')}
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleConfirmTimeout} className="space-y-4 pt-1">
+            <SettingsFormDropdown
+              label={t('Durasi Timeout')}
+              value={timeoutDurationSec}
+              onChange={setTimeoutDurationSec}
+              options={[
+                { value: '60', label: t('60 detik') },
+                { value: '300', label: t('5 menit') },
+                { value: '600', label: t('10 menit') },
+                { value: '3600', label: t('1 jam') },
+                { value: '86400', label: t('1 hari') },
+                { value: '604800', label: t('1 minggu') },
+              ]}
+            />
+            <SettingsField label={t('Alasan (Opsional)')}>
+              <SettingsInput
+                value={timeoutReason}
+                onChange={(e) => setTimeoutReason(e.target.value)}
+                placeholder={t('cth: Spam di saluran teks')}
+              />
+            </SettingsField>
+            <DialogFooter className="gap-2">
+              <SettingsButton variant="ghost" onClick={() => setTimeoutTarget(null)}>
+                {t('Batal')}
+              </SettingsButton>
+              <SettingsButton type="submit" variant="primary" disabled={isApplyingTimeout}>
+                {isApplyingTimeout ? t('Menerapkan...') : t('Terapkan Timeout')}
+              </SettingsButton>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -86,7 +86,7 @@ export function OverlayVoiceWidgetSection({
               )}
             </div>
 
-            {/* Participant 2: Acetaminophen (Speaking state) */}
+            {/* Participant 2: Sample teammate (Speaking state) */}
             <div className="flex items-center gap-2.5">
               <div
                 className={cn(
@@ -98,13 +98,13 @@ export function OverlayVoiceWidgetSection({
               </div>
               {overlayDisplayNames !== 'Never' && (
                 <span className="text-xs font-bold text-emerald-400 truncate">
-                  Acetaminophen
+                  {t('Teman 1')}
                 </span>
               )}
               <Mic className="w-3.5 h-3.5 text-emerald-400 ml-auto shrink-0" />
             </div>
 
-            {/* Participant 3: Kovanth */}
+            {/* Participant 3 */}
             {overlayDisplayUsers === 'Always' && (
               <div className="flex items-center gap-2.5">
                 <div
@@ -117,13 +117,13 @@ export function OverlayVoiceWidgetSection({
                 </div>
                 {overlayDisplayNames !== 'Never' && (
                   <span className="text-xs font-semibold text-white/90 truncate">
-                    Kovanth
+                    {t('Teman 2')}
                   </span>
                 )}
               </div>
             )}
 
-            {/* Participant 4: Scynder (Deafened state) */}
+            {/* Participant 4 (Deafened state) */}
             {overlayDisplayUsers === 'Always' && (
               <div className="flex items-center gap-2.5">
                 <div
@@ -136,7 +136,7 @@ export function OverlayVoiceWidgetSection({
                 </div>
                 {overlayDisplayNames !== 'Never' && (
                   <span className="text-xs font-semibold text-white/90 truncate">
-                    Scynder
+                    {t('Teman 3')}
                   </span>
                 )}
                 <Headphones className="w-3.5 h-3.5 text-rose-500 ml-auto shrink-0" />
