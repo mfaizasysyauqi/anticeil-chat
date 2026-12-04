@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Socket } from 'socket.io-client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/core/theme/theme-context';
+import { resolveCssVarHex } from '@/lib/color-utils';
 import type { ColonyChannel } from '@/chat/chat-types';
 
 export interface TradingViewChartProps {
@@ -46,10 +48,11 @@ const TIMEFRAME_MAP: Record<Timeframe, string> = {
 export function TradingViewChart({
   channel,
   socket,
-  currentUserName,
+  currentUserName: _currentUserName,
   currentUser: _currentUser,
-  participants = [],
+  participants: _participants = [],
 }: TradingViewChartProps) {
+  const { theme: appTheme } = useTheme();
   // State
   const [selectedAsset, setSelectedAsset] = useState<MarketAsset>(MARKET_ASSETS[0]);
   const [timeframe, setTimeframe] = useState<Timeframe>('1D');
@@ -79,7 +82,7 @@ export function TradingViewChart({
       symbol: selectedAsset.tvSymbol,
       interval: TIMEFRAME_MAP[timeframe] || 'D',
       timezone: 'Asia/Jakarta',
-      theme: 'dark',
+      theme: typeof document !== 'undefined' && document.documentElement.classList.contains('light') ? 'light' : 'dark',
       style: '1',
       locale: 'id',
       enable_publishing: false,
@@ -94,8 +97,8 @@ export function TradingViewChart({
       show_popup_button: true,
       popup_width: '1000',
       popup_height: '650',
-      backgroundColor: 'rgba(19, 23, 34, 1)',
-      gridColor: 'rgba(42, 46, 57, 0.4)',
+      backgroundColor: resolveCssVarHex('--background', '#131722'),
+      gridColor: resolveCssVarHex('--border', '#2a2e39'),
     });
 
     container.appendChild(widgetWrapper);
@@ -106,7 +109,7 @@ export function TradingViewChart({
         container.innerHTML = '';
       }
     };
-  }, [selectedAsset.tvSymbol, timeframe]);
+  }, [selectedAsset.tvSymbol, timeframe, appTheme]);
 
   // 2. Sinkronisasi Voice Call Activity via Socket
   useEffect(() => {
@@ -143,12 +146,12 @@ export function TradingViewChart({
   return (
     <div
       className={cn(
-        'relative w-full h-full bg-[#131722] text-[#d1d4dc] overflow-hidden select-none rounded-none border-0 flex flex-col',
+        'relative w-full h-full bg-background text-foreground overflow-hidden select-none rounded-none border-0 flex flex-col',
         isFullscreen && 'fixed inset-0 z-50'
       )}
     >
       {/* Compact Interactive Asset & Timeframe Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-[#1e222d] border-b border-[#2a2e39] text-xs shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-card border-b border-border text-xs shrink-0">
         <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
           {MARKET_ASSETS.map((asset) => (
             <button
@@ -158,8 +161,8 @@ export function TradingViewChart({
               className={cn(
                 'px-2 py-1 rounded font-semibold whitespace-nowrap transition-colors cursor-pointer',
                 selectedAsset.symbol === asset.symbol
-                  ? 'bg-[#2962ff] text-white'
-                  : 'text-[#d1d4dc]/80 hover:bg-white/10 hover:text-white',
+                  ? 'bg-brand-tradingview text-primary-foreground'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
               )}
             >
               {asset.symbol}
@@ -175,8 +178,8 @@ export function TradingViewChart({
               className={cn(
                 'px-1.5 py-0.5 rounded font-mono text-[11px] transition-colors cursor-pointer',
                 timeframe === tf
-                  ? 'bg-white/15 text-white font-bold'
-                  : 'text-[#d1d4dc]/70 hover:text-white',
+                  ? 'bg-accent text-accent-foreground font-bold'
+                  : 'text-muted-foreground hover:text-foreground',
               )}
             >
               {tf}
@@ -185,7 +188,7 @@ export function TradingViewChart({
           <button
             type="button"
             onClick={() => setIsFullscreen((v) => !v)}
-            className="ml-1 px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold cursor-pointer"
+            className="ml-1 px-2 py-0.5 rounded bg-secondary hover:bg-secondary/80 text-secondary-foreground text-[11px] font-semibold cursor-pointer"
           >
             {isFullscreen ? 'Keluar' : 'Layar Penuh'}
           </button>

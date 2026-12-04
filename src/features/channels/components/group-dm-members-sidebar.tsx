@@ -178,8 +178,8 @@ export function GroupDmMembersSidebar({
                   </div>
                   <span className="text-[10px] text-muted-foreground truncate flex items-center gap-1">
                     {owner ? (
-                      <span className="inline-flex items-center gap-0.5 text-amber-400 font-medium">
-                        <Shield className="w-2.5 h-2.5 fill-amber-400/20" /> {t('Owner')}
+                      <span className="inline-flex items-center gap-0.5 text-warning-text font-medium">
+                        <Shield className="w-2.5 h-2.5 fill-warning/20" /> {t('Owner')}
                       </span>
                     ) : (
                       member.customStatus || (member.username ? formatUsername(member.username) : t('Anggota'))

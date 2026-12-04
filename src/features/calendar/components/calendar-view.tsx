@@ -402,7 +402,7 @@ export function CalendarView({
                   </p>
                 </div>
                 {selectedDate.isSame(dayjs(), 'day') && (
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-success/15 text-success-text border border-success/30">
                     Hari Ini
                   </span>
                 )}
@@ -433,10 +433,10 @@ export function CalendarView({
                             className={cn(
                               'size-7 rounded-md flex items-center justify-center shrink-0',
                               ev.type === 'meeting'
-                                ? 'bg-blue-500/15 text-blue-400'
+                                ? 'bg-info/15 text-info-text'
                                 : ev.type === 'task'
-                                ? 'bg-amber-500/15 text-amber-400'
-                                : 'bg-purple-500/15 text-purple-400'
+                                ? 'bg-warning/15 text-warning-text'
+                                : 'bg-accent-purple/15 text-accent-purple-text'
                             )}
                           >
                             {ev.type === 'meeting' ? (
@@ -469,7 +469,7 @@ export function CalendarView({
                             <Button
                               size="sm"
                               onClick={() => handleJoinVoiceChannel(ev.channelId!)}
-                              className="h-7 px-2.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shrink-0 cursor-pointer shadow-xs"
+                              className="h-7 px-2.5 text-xs font-semibold bg-success-solid hover:bg-success-solid/90 text-success-foreground shrink-0 cursor-pointer shadow-xs"
                             >
                               Gabung Call
                             </Button>
@@ -490,7 +490,7 @@ export function CalendarView({
                               variant="outline"
                               size="sm"
                               onClick={() => handleDelete(ev.id, ev.title)}
-                              className="h-7 w-7 p-0 text-xs text-rose-500 hover:text-rose-400 hover:border-rose-500/50 cursor-pointer"
+                              className="h-7 w-7 p-0 text-xs text-destructive-text hover:text-destructive-text hover:border-destructive/50 cursor-pointer"
                               title={t('Hapus Agenda')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -554,10 +554,10 @@ export function CalendarView({
                         className={cn(
                           'size-10 rounded-lg flex items-center justify-center shrink-0 mt-0.5',
                           ev.type === 'meeting'
-                            ? 'bg-blue-500/15 text-blue-400'
+                            ? 'bg-info/15 text-info-text'
                             : ev.type === 'task'
-                            ? 'bg-amber-500/15 text-amber-400'
-                            : 'bg-purple-500/15 text-purple-400'
+                            ? 'bg-warning/15 text-warning-text'
+                            : 'bg-accent-purple/15 text-accent-purple-text'
                         )}
                       >
                         {ev.type === 'meeting' ? (
@@ -575,10 +575,10 @@ export function CalendarView({
                             className={cn(
                               'text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider',
                               ev.type === 'meeting'
-                                ? 'bg-blue-500/15 text-blue-400'
+                                ? 'bg-info/15 text-info-text'
                                 : ev.type === 'task'
-                                ? 'bg-amber-500/15 text-amber-400'
-                                : 'bg-purple-500/15 text-purple-400'
+                                ? 'bg-warning/15 text-warning-text'
+                                : 'bg-accent-purple/15 text-accent-purple-text'
                             )}
                           >
                             {ev.type}
@@ -634,7 +634,7 @@ export function CalendarView({
                         <Button
                           size="sm"
                           onClick={() => handleJoinVoiceChannel(ev.channelId!)}
-                          className="h-8 px-3 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shrink-0 cursor-pointer shadow-xs"
+                          className="h-8 px-3 text-xs font-semibold bg-success-solid hover:bg-success-solid/90 text-success-foreground shrink-0 cursor-pointer shadow-xs"
                         >
                           <Video className="w-3.5 h-3.5 mr-1.5" />
                           Gabung Call
@@ -656,7 +656,7 @@ export function CalendarView({
                           variant="outline"
                           size="sm"
                           onClick={() => handleDelete(ev.id, ev.title)}
-                          className="h-8 px-2.5 text-xs text-rose-500 hover:text-rose-400 hover:border-rose-500/50 cursor-pointer"
+                          className="h-8 px-2.5 text-xs text-destructive-text hover:text-destructive-text hover:border-destructive/50 cursor-pointer"
                           title={t('Hapus Agenda')}
                         >
                           <Trash2 className="w-3.5 h-3.5" />

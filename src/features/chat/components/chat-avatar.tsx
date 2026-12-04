@@ -30,12 +30,12 @@ export interface ChatAvatarProps {
 // Generate consistent modern gradient background for names
 function getInitialsGradient(name: string): { bg: string; text: string } {
   const gradients = [
-    { bg: 'from-blue-600 to-indigo-600', text: 'text-white' },
-    { bg: 'from-purple-600 to-violet-600', text: 'text-white' },
-    { bg: 'from-emerald-600 to-teal-600', text: 'text-white' },
-    { bg: 'from-amber-600 to-orange-600', text: 'text-white' },
-    { bg: 'from-rose-600 to-pink-600', text: 'text-white' },
-    { bg: 'from-cyan-600 to-blue-600', text: 'text-white' },
+    { bg: 'from-primary to-accent-indigo', text: 'text-primary-foreground' },
+    { bg: 'from-accent-purple to-accent-indigo', text: 'text-accent-purple-foreground' },
+    { bg: 'from-success-solid to-accent-teal', text: 'text-success-foreground' },
+    { bg: 'from-warning-solid to-accent-orange', text: 'text-warning-foreground' },
+    { bg: 'from-destructive-solid to-accent-pink', text: 'text-destructive-foreground' },
+    { bg: 'from-accent-cyan to-info-solid', text: 'text-accent-cyan-foreground' },
   ];
 
   let hash = 0;
@@ -110,10 +110,10 @@ export function ChatAvatar({
         'absolute rounded-full ring-2 ring-background z-10 shrink-0 pointer-events-none',
         isSquircle ? '-bottom-0.5 -right-0.5' : 'bottom-0 right-0',
         size >= 36 ? 'w-3 h-3' : 'w-2.5 h-2.5',
-        status === 'online' && 'bg-emerald-500',
-        status === 'idle' && 'bg-amber-500',
-        status === 'dnd' && 'bg-rose-500',
-        status === 'offline' && 'bg-zinc-500',
+        status === 'online' && 'bg-status-online',
+        status === 'idle' && 'bg-status-idle',
+        status === 'dnd' && 'bg-status-dnd',
+        status === 'offline' && 'bg-status-offline',
       )}
     />
   );

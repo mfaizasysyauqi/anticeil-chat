@@ -100,19 +100,19 @@ export function ThreadsPopover({
             /* Empty State */
             <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
               <div className="relative w-44 h-32 mb-4 flex items-center justify-center">
-                <div className="absolute left-3 top-3 w-16 h-16 rounded-full bg-gradient-to-br from-[#5865f2] to-[#404eed] border-2 border-[#7983f5] shadow-lg flex items-center justify-center">
-                  <div className="w-8 h-8 rounded-full border-2 border-dashed border-cyan-300 flex items-center justify-center">
-                    <span className="text-cyan-200 text-xs font-bold">~</span>
+                <div className="absolute left-3 top-3 w-16 h-16 rounded-full bg-gradient-to-br from-primary to-accent-indigo border-2 border-primary-300/70 shadow-lg flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full border-2 border-dashed border-primary-foreground/75 flex items-center justify-center">
+                    <span className="text-primary-foreground text-xs font-bold">~</span>
                   </div>
                 </div>
-                <div className="absolute right-4 top-2 w-16 h-16 rounded-full bg-gradient-to-br from-[#7983f5] to-[#5865f2] border-2 border-cyan-400 shadow-lg flex items-center justify-center">
-                  <div className="w-8 h-8 rounded-full border-2 border-dashed border-cyan-300 flex items-center justify-center">
-                    <span className="text-white text-xs font-bold">~</span>
+                <div className="absolute right-4 top-2 w-16 h-16 rounded-full bg-gradient-to-br from-accent-indigo to-primary border-2 border-accent-cyan/70 shadow-lg flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full border-2 border-dashed border-primary-foreground/75 flex items-center justify-center">
+                    <span className="text-primary-foreground text-xs font-bold">~</span>
                   </div>
                 </div>
-                <div className="absolute bottom-1 w-20 h-16 rounded-3xl bg-gradient-to-br from-[#9b59b6] to-[#8e44ad] border-2 border-pink-400 shadow-xl flex items-center justify-center z-10">
-                  <div className="w-10 h-7 rounded-2xl border-2 border-cyan-300 flex items-center justify-center">
-                    <span className="text-cyan-200 text-sm font-bold">🧵</span>
+                <div className="absolute bottom-1 w-20 h-16 rounded-3xl bg-gradient-to-br from-accent-purple to-tier-nectar border-2 border-accent-pink/80 shadow-xl flex items-center justify-center z-10">
+                  <div className="w-10 h-7 rounded-2xl border-2 border-primary-foreground/80 flex items-center justify-center">
+                    <span className="text-primary-foreground text-sm font-bold">🧵</span>
                   </div>
                 </div>
               </div>

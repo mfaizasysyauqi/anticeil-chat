@@ -24,19 +24,19 @@ export function ArtifactCard({ artifact, onClick, isActive }: ArtifactCardProps)
 
   const getIcon = () => {
     if (type.includes('svg') || lang === 'svg') {
-      return <Palette className="w-5 h-5 text-pink-400" />;
+      return <Palette className="w-5 h-5 text-accent-pink-text" />;
     }
     if (type.includes('html') || lang === 'html') {
-      return <Globe className="w-5 h-5 text-blue-400" />;
+      return <Globe className="w-5 h-5 text-info-text" />;
     }
     if (type.includes('react') || lang === 'jsx' || lang === 'tsx') {
-      return <Globe className="w-5 h-5 text-cyan-400" />;
+      return <Globe className="w-5 h-5 text-accent-cyan-text" />;
     }
     if (type.includes('markdown') || lang === 'md') {
-      return <FileText className="w-5 h-5 text-amber-400" />;
+      return <FileText className="w-5 h-5 text-warning-text" />;
     }
     if (type.includes('mermaid') || lang === 'mermaid') {
-      return <GitFork className="w-5 h-5 text-emerald-400" />;
+      return <GitFork className="w-5 h-5 text-success-text" />;
     }
     return <Code2 className="w-5 h-5 text-primary" />;
   };
@@ -86,7 +86,7 @@ export function ArtifactCard({ artifact, onClick, isActive }: ArtifactCardProps)
       <div className="flex items-center gap-1.5 shrink-0">
         <button
           type="button"
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/5 hover:bg-primary hover:text-white transition-all text-muted-foreground group-hover:text-foreground"
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-accent hover:bg-primary hover:text-primary-foreground transition-all text-muted-foreground group-hover:text-foreground"
         >
           <Eye className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Buka</span>

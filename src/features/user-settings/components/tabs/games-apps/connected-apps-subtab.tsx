@@ -122,7 +122,7 @@ export function ConnectedAppsSubtab({
                   className={cn(
                     'h-10 px-3.5 rounded-xl border border-border/70 flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer shadow-sm relative group',
                     isConnected
-                      ? 'bg-emerald-500/10 border-emerald-500/60 text-foreground'
+                      ? 'bg-success/10 border-success/60 text-foreground'
                       : 'bg-card hover:bg-muted/40 hover:border-border',
                   )}
                   title={t(p.description)}
@@ -138,7 +138,7 @@ export function ConnectedAppsSubtab({
                       : `${t('Hubungkan')} ${p.name}`}
                   </span>
                   {isConnected && (
-                    <span className="size-2 rounded-full bg-emerald-500" />
+                    <span className="size-2 rounded-full bg-success" />
                   )}
                 </button>
               );
@@ -213,8 +213,8 @@ export function ConnectedAppsSubtab({
                 {/* Top Header Row with Icon, Names, and X button */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="size-9 rounded-full bg-[#24292e] text-white flex items-center justify-center shadow-sm border border-border/60">
-                      <PlatformLogo platformId={conn.platformId || 'github'} className="w-5 h-5 text-white" />
+                    <div className="size-9 rounded-full bg-brand-github text-scrim-foreground flex items-center justify-center shadow-sm border border-border/60">
+                      <PlatformLogo platformId={conn.platformId || 'github'} className="w-5 h-5 text-scrim-foreground" />
                     </div>
                     <div>
                       <div className="text-sm font-bold text-foreground">
@@ -476,7 +476,7 @@ export function ConnectedAppsSubtab({
                             key={idx}
                             className="flex items-center gap-2 text-xs text-foreground/80"
                           >
-                            <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                            <Check className="w-3.5 h-3.5 text-success-text shrink-0" />
                             <span>{perm}</span>
                           </div>
                         ))}
@@ -485,7 +485,7 @@ export function ConnectedAppsSubtab({
                   </div>
 
                   {/* Deauthorize Button Footer */}
-                  <div className="p-3.5 flex justify-end bg-black/10">
+                  <div className="p-3.5 flex justify-end bg-muted/30">
                     <Button
                       size="sm"
                       variant="ghost"

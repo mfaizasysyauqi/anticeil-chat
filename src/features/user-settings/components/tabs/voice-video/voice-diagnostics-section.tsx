@@ -164,7 +164,7 @@ export const VoiceDiagnosticsSection: React.FC<VoiceDiagnosticsSectionProps> = (
       </div>
 
       {/* Reset all Voice & Video settings */}
-      <div className="flex items-center justify-between gap-4 p-4 rounded-xl border border-red-500/20 bg-red-500/5">
+      <div className="flex items-center justify-between gap-4 p-4 rounded-xl border border-destructive/20 bg-destructive/5">
         <div>
           <div className="text-xs font-bold text-foreground">
             {t('Reset all Voice & Video settings')}
@@ -177,7 +177,7 @@ export const VoiceDiagnosticsSection: React.FC<VoiceDiagnosticsSectionProps> = (
           type="button"
           variant="outline"
           onClick={onResetAll}
-          className="border-red-500/50 text-red-500 hover:bg-red-500/10 hover:text-red-600 font-bold text-xs px-4 py-2 rounded-md shrink-0 cursor-pointer transition-colors"
+          className="border-destructive/50 text-destructive-text hover:bg-destructive/10 hover:text-destructive-text font-bold text-xs px-4 py-2 rounded-md shrink-0 cursor-pointer transition-colors"
         >
           {t('Reset')}
         </Button>

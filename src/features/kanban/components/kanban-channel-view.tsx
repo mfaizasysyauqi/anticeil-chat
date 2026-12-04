@@ -49,10 +49,10 @@ export interface KanbanChannelViewProps {
 }
 
 const DEFAULT_COLUMNS: KanbanColumn[] = [
-  { id: 'todo', title: 'To Do', color: 'bg-blue-500/10 text-blue-400 border-blue-500/20' },
-  { id: 'in_progress', title: 'In Progress', color: 'bg-amber-500/10 text-amber-400 border-amber-500/20' },
-  { id: 'review', title: 'Review', color: 'bg-purple-500/10 text-purple-400 border-purple-500/20' },
-  { id: 'done', title: 'Done', color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
+  { id: 'todo', title: 'To Do', color: 'bg-info/10 text-info-text border-info/20' },
+  { id: 'in_progress', title: 'In Progress', color: 'bg-warning/10 text-warning-text border-warning/20' },
+  { id: 'review', title: 'Review', color: 'bg-accent-purple/10 text-accent-purple-text border-accent-purple/20' },
+  { id: 'done', title: 'Done', color: 'bg-success/10 text-success-text border-success/20' },
 ];
 
 export function KanbanChannelView({
@@ -316,7 +316,7 @@ export function KanbanChannelView({
       <div className={cn('flex-1 min-h-0 overflow-x-auto overflow-y-hidden py-4 sm:py-6 custom-scrollbar', horizontalPadding)}>
         {isLoading ? (
           <div className="h-64 flex flex-col items-center justify-center text-muted-foreground gap-2">
-            <Loader2 className="w-8 h-8 animate-spin text-amber-400" />
+            <Loader2 className="w-8 h-8 animate-spin text-warning-text" />
             <span className="text-xs font-medium">Memuat kartu tugas dari database...</span>
           </div>
         ) : (
@@ -400,11 +400,11 @@ export function KanbanChannelView({
                               className={cn(
                                 'text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full',
                                 card.priority === 'urgent'
-                                  ? 'bg-red-500/15 text-red-400 border border-red-500/30'
+                                  ? 'bg-destructive/15 text-destructive-text border border-destructive/30'
                                   : card.priority === 'high'
-                                  ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                                  ? 'bg-warning/15 text-warning-text border border-warning/30'
                                   : card.priority === 'medium'
-                                  ? 'bg-blue-500/15 text-blue-400 border border-blue-500/30'
+                                  ? 'bg-info/15 text-info-text border border-info/30'
                                   : 'bg-muted text-muted-foreground border border-border'
                               )}
                             >
@@ -415,7 +415,7 @@ export function KanbanChannelView({
                               <div
                                 className={cn(
                                   'flex items-center gap-1 text-[10px] font-medium',
-                                  isOverdue ? 'text-red-400 font-bold' : 'text-muted-foreground'
+                                  isOverdue ? 'text-destructive-text font-bold' : 'text-muted-foreground'
                                 )}
                               >
                                 {isOverdue && <AlertCircle className="w-2.5 h-2.5" />}

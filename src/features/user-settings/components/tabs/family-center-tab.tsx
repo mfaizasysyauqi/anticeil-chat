@@ -347,7 +347,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
         </div>
 
         {!enableFamilyTab && (
-          <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-semibold">
+          <span className="text-[11px] px-2 py-0.5 rounded-full bg-warning/15 text-warning-text font-semibold">
             {t('Tab Family Center dinonaktifkan')}
           </span>
         )}
@@ -383,7 +383,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
         >
           <span>{t('My Family')}</span>
           {pendingIncoming.length > 0 && (
-            <span className="px-1.5 py-0.2 text-[10px] rounded-full bg-rose-500 text-white font-bold">
+            <span className="px-1.5 py-0.2 text-[10px] rounded-full bg-destructive-solid text-destructive-foreground font-bold">
               {pendingIncoming.length}
             </span>
           )}
@@ -499,7 +499,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                 </div>
 
                 <div className="relative shrink-0 flex items-center justify-center p-3">
-                  <div className="size-28 rounded-2xl bg-gradient-to-br from-indigo-500/20 via-primary/20 to-teal-500/20 border border-primary/30 flex items-center justify-center text-4xl shadow-md relative">
+                  <div className="size-28 rounded-2xl bg-gradient-to-br from-accent-indigo/20 via-primary/20 to-accent-teal/20 border border-primary/30 flex items-center justify-center text-4xl shadow-md relative">
                     🧙‍♂️
                     <span className="absolute -bottom-2 -right-2 text-2xl drop-shadow-md">📖</span>
                     <span className="absolute -top-2 -left-2 text-xl drop-shadow-md">✨</span>
@@ -607,12 +607,12 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                 <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
                   {t('What guardians will not see')}
                 </h3>
-                <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/10 flex items-start gap-3.5 shadow-xs">
-                  <div className="size-6 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">
+                <div className="p-4 rounded-xl border border-destructive/30 bg-destructive/10 flex items-start gap-3.5 shadow-xs">
+                  <div className="size-6 rounded-full bg-destructive/20 text-destructive-text flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">
                     ✕
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-rose-300">{t('What your teen writes or says')}</div>
+                    <div className="text-xs font-bold text-destructive-text">{t('What your teen writes or says')}</div>
                     <div className="text-[11px] text-muted-foreground mt-0.5">
                       {t("You will not see the contents of your teens' messages or calls.")}
                     </div>
@@ -760,7 +760,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
             </div>
 
             <div className="relative shrink-0 flex items-center justify-center p-3">
-              <div className="size-28 rounded-2xl bg-gradient-to-br from-purple-500/20 via-primary/20 to-pink-500/20 border border-primary/30 flex items-center justify-center text-4xl shadow-md relative">
+              <div className="size-28 rounded-2xl bg-gradient-to-br from-accent-purple/20 via-primary/20 to-accent-pink/20 border border-primary/30 flex items-center justify-center text-4xl shadow-md relative">
                 🧙‍♂️
                 <span className="absolute -top-2 -right-2 text-2xl drop-shadow-md">☕</span>
                 <span className="absolute -bottom-2 -left-2 text-xl drop-shadow-md">🔑</span>
@@ -804,12 +804,12 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                               </span>
                             )}
                             {teen.spendingCap?.enabled && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 font-semibold">
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-warning/15 text-warning-text font-semibold">
                                 Cap Rp {teen.spendingCap.monthlyCapIdr.toLocaleString('id-ID')}
                               </span>
                             )}
                             {teen.safeguards?.lockSensitiveFilters && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-semibold">
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-success/15 text-success-text font-semibold">
                                 {t('Filter Terkunci')}
                               </span>
                             )}
@@ -866,7 +866,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                 {guardians.map((g) => (
                   <div key={g.id} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="size-9 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-xs font-bold text-emerald-400 shrink-0">
+                      <div className="size-9 rounded-full bg-success/15 border border-success/30 flex items-center justify-center text-xs font-bold text-success-text shrink-0">
                         {g.name.replace('@', '').slice(0, 2).toUpperCase()}
                       </div>
                       <div>
@@ -1013,11 +1013,11 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
         }
       >
         <div className="flex flex-col items-center justify-center py-2 space-y-3 text-center">
-          <div className="size-44 bg-white p-2 rounded-2xl border-2 border-primary/40 shadow-inner flex flex-col items-center justify-center overflow-hidden">
+          <div className="size-44 bg-qr-bg p-2 rounded-2xl border-2 border-primary/40 shadow-inner flex flex-col items-center justify-center overflow-hidden">
             {qrCodeDataUrl ? (
               <img src={qrCodeDataUrl} alt={t('QR Code Pairing Keluarga')} className="size-full object-contain" />
             ) : (
-              <QrCode className="size-24 text-slate-400 stroke-[1.5]" />
+              <QrCode className="size-24 text-qr-fg/45 stroke-[1.5]" />
             )}
           </div>
           <div className="flex items-center gap-2 text-xs font-mono px-3 py-1.5 rounded-lg bg-muted border border-border">
@@ -1033,7 +1033,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
               }}
               className="text-primary hover:text-primary/80 transition-colors ml-1 cursor-pointer disabled:opacity-40"
             >
-              {isCopiedCode ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5" />}
+              {isCopiedCode ? <Check className="size-3.5 text-success-text" /> : <Copy className="size-3.5" />}
             </button>
           </div>
         </div>
@@ -1112,7 +1112,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
       <MediumDialog
         open={showReportModal}
         onOpenChange={setShowReportModal}
-        icon={<Flag className="w-4 h-4 text-rose-400 shrink-0" />}
+        icon={<Flag className="w-4 h-4 text-destructive-text shrink-0" />}
         title={t('Buat Laporan Keamanan')}
         description={t('Laporkan perilaku tidak aman dan bagikan ringkasannya kepada Wali di Family Center.')}
         onSubmit={handleSubmitSafetyReport}

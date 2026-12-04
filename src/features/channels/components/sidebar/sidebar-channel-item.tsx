@@ -102,15 +102,15 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
     ) {
       return (
         <div
-          className="w-5 h-3.5 bg-white rounded flex items-center justify-center shrink-0 shadow-xs border border-white/20"
+          className="w-5 h-3.5 bg-qr-bg rounded flex items-center justify-center shrink-0 shadow-xs border border-border"
           title="Watch Together Aktif"
         >
           <svg className="w-3.5 h-2.5" viewBox="0 0 24 24" fill="none">
             <path
               d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"
-              fill="#FF0000"
+              fill="var(--brand-youtube)"
             />
-            <polygon fill="#FFFFFF" points="9.545,15.568 15.818,12 9.545,8.432" />
+            <polygon fill="var(--qr-bg)" points="9.545,15.568 15.818,12 9.545,8.432" />
           </svg>
         </div>
       );
@@ -192,15 +192,15 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
               className={cn(
                 'px-1.5 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 shrink-0 font-mono transition-colors',
                 isFull
-                  ? 'bg-red-500/15 text-red-400 border border-red-500/30'
+                  ? 'bg-destructive/15 text-destructive-text border border-destructive/30'
                   : callCount > 0
-                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                  ? 'bg-success/20 text-success-text border border-success/30'
                   : 'bg-muted text-muted-foreground/70 border border-border/40',
               )}
               title={isFull ? t('Saluran suara penuh') : t('Kapasitas peserta saluran suara')}
             >
               {isFull ? (
-                <Lock className="w-2.5 h-2.5 text-red-400" />
+                <Lock className="w-2.5 h-2.5 text-destructive-text" />
               ) : callCount > 0 ? (
                 <Radio className="w-2.5 h-2.5 animate-pulse" />
               ) : null}
@@ -209,7 +209,7 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
               </span>
             </span>
           ) : callCount > 0 ? (
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 flex items-center gap-1 shrink-0 animate-pulse">
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-success/20 text-success-text flex items-center gap-1 shrink-0 animate-pulse">
               <Radio className="w-2.5 h-2.5" />
               {callCount}
             </span>
@@ -361,8 +361,8 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
           <div className="flex items-center gap-1.5 truncate">
             <span className="truncate">{ch.name}</span>
             {ch.type === 'stage' && isActiveCh && (
-              <span className="px-1.5 py-0.2 rounded-full bg-emerald-500/15 text-emerald-400 text-[9px] font-bold shrink-0 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="px-1.5 py-0.2 rounded-full bg-success/15 text-success-text text-[9px] font-bold shrink-0 flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
                 Live
               </span>
             )}

@@ -25,9 +25,9 @@ export const VOICE_BOTTOM_BAR_STYLES = {
   BUTTON_ICON:
     'h-9 w-10 flex items-center justify-center rounded-lg text-foreground hover:bg-muted/60 transition-colors cursor-pointer',
 
-  /** Red Disconnect Button: h-11, rounded-xl, bg-destructive, text-white */
+  /** Red Disconnect Button: h-11, rounded-xl, bg-destructive-solid, text-destructive-foreground */
   DISCONNECT_BUTTON:
-    'h-11 px-4 sm:px-5 rounded-xl bg-destructive hover:bg-destructive/90 text-white flex items-center justify-center transition-all cursor-pointer shadow-md active:scale-95 shrink-0',
+    'h-11 px-4 sm:px-5 rounded-xl bg-destructive-solid hover:bg-destructive-solid/90 text-destructive-foreground flex items-center justify-center transition-all cursor-pointer shadow-md active:scale-95 shrink-0',
 
   /** Side utility button (Invite, PiP, Fullscreen): h-9 w-9 sm:h-10 sm:w-10, rounded-lg */
   SIDE_BUTTON:

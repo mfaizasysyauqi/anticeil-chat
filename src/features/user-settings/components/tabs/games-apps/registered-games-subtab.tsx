@@ -64,13 +64,13 @@ export function RegisteredGamesSubtab({
         <div className="rounded-xl border border-border/80 bg-card p-6 text-center space-y-3">
           {activeActivity?.title ? (
             <div className="flex items-center justify-center gap-3">
-              <div className="size-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-lg">
+              <div className="size-10 rounded-xl bg-success/15 border border-success/30 flex items-center justify-center text-lg">
                 {activeActivity.icon || '🎮'}
               </div>
               <div className="text-left">
                 <div className="text-sm font-bold text-foreground flex items-center gap-2">
                   <span>{activeActivity.title}</span>
-                  <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="size-2 rounded-full bg-success animate-pulse" />
                 </div>
                 <div className="text-xs text-muted-foreground">
                   {activeActivity.subtitle || t('Sedang berjalan')}
@@ -273,7 +273,7 @@ export function RegisteredGamesSubtab({
             className="flex items-center justify-between p-3.5 rounded-xl border border-border/80 bg-card hover:bg-muted/40 transition-colors cursor-pointer group"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-black/30 flex items-center justify-center text-muted-foreground group-hover:text-foreground">
+              <div className="w-9 h-9 rounded-lg bg-muted/70 flex items-center justify-center text-muted-foreground group-hover:text-foreground">
                 <Users className="w-5 h-5" />
               </div>
               <div>

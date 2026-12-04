@@ -298,7 +298,7 @@ export function ShopView({
                 setSelectedApp(null);
               }}
             >
-              <span className={cn(activeTab === 'dew' && 'text-cyan-400')}>{t('Dew Shop')}</span>
+              <span className={cn(activeTab === 'dew' && 'text-currency-dew-text')}>{t('Dew Shop')}</span>
             </TopBarTabButton>
           )}
 
@@ -447,11 +447,11 @@ export function ShopView({
                     }}
                     className={cn(
                       'text-xs cursor-pointer py-1.5 px-2.5 font-medium rounded-md hover:bg-muted flex items-center justify-between',
-                      activeTab === 'dew' && 'text-cyan-400 font-bold bg-cyan-500/10'
+                      activeTab === 'dew' && 'text-currency-dew-text font-bold bg-currency-dew/10'
                     )}
                   >
                     <div className="flex items-center gap-1.5">
-                      <Droplet className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                      <Droplet className="w-3.5 h-3.5 text-currency-dew-text shrink-0" />
                       <span>{t('Dew Shop')}</span>
                     </div>
                   </DropdownMenuItem>
@@ -524,9 +524,9 @@ export function ShopView({
             title={t('Wishlist Anda')}
             aria-label={t('Wishlist Anda')}
           >
-            <Heart className={cn('w-4 h-4', currentUser && wishlist.length > 0 && 'text-pink-500 fill-pink-500')} />
+            <Heart className={cn('w-4 h-4', currentUser && wishlist.length > 0 && 'text-accent-pink-text fill-accent-pink')} />
             {Boolean(currentUser && wishlist.length > 0) && (
-              <span className="absolute -top-1 -right-1 size-3.5 rounded-full bg-pink-500 text-white text-[8px] font-black flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 size-3.5 rounded-full bg-accent-pink text-accent-pink-foreground text-[8px] font-black flex items-center justify-center">
                 {wishlist.length}
               </span>
             )}
@@ -629,9 +629,9 @@ export function ShopView({
 
         {/* ── Dew Shop Dedicated Hero Banner ── */}
         {!searchQuery && activeTab === 'dew' && items.length > 0 && (
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-cyan-500/20 via-card to-background border border-cyan-500/30 p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 shadow-xl">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-currency-dew/20 via-card to-background border border-currency-dew/30 p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 shadow-xl">
             <div className="space-y-2 max-w-xl z-10">
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-currency-dew/20 text-currency-dew-text border border-currency-dew/30">
                 <Droplets className="w-3 h-3" /> {t('DEW & SALDO POIN')}
               </span>
               <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
@@ -652,14 +652,14 @@ export function ShopView({
                     window.location.pathname = '/quests';
                   }
                 }}
-                className="w-full sm:w-auto font-bold h-9 px-4 gap-1.5 cursor-pointer shadow-md bg-cyan-600 hover:bg-cyan-500 text-white justify-center"
+                className="w-full sm:w-auto font-bold h-9 px-4 gap-1.5 cursor-pointer shadow-md bg-currency-dew hover:opacity-90 text-currency-dew-foreground justify-center"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{t('Dapatkan Dew dari Quests')}</span>
               </Button>
             </div>
 
-            <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-radial from-cyan-500/10 to-transparent pointer-events-none" />
+            <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-radial from-currency-dew/10 to-transparent pointer-events-none" />
           </div>
         )}
 

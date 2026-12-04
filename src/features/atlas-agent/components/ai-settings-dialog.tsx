@@ -236,8 +236,8 @@ export function AiSettingsDialog({
               <div
                 className={`p-3 rounded-lg flex items-start gap-2 text-xs ${
                   testResult.ok
-                    ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                    : 'bg-red-500/10 text-red-400 border border-red-500/20'
+                    ? 'bg-success/10 text-success-text border border-success/20'
+                    : 'bg-destructive/10 text-destructive-text border border-destructive/20'
                 }`}
               >
                 {testResult.ok ? (

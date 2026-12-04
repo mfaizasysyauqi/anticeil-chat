@@ -259,7 +259,7 @@ export function ActivityColonyListSection({
           className="flex items-center justify-between p-3.5 rounded-xl border border-border/80 bg-card hover:bg-muted/40 transition-colors cursor-pointer group"
         >
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
+            <div className="w-8 h-8 rounded-lg bg-info/20 border border-info/30 flex items-center justify-center text-info-text">
               <Shield className="w-4 h-4" />
             </div>
             <div>

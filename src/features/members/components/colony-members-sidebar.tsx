@@ -277,22 +277,22 @@ export function ColonyMembersSidebar({
                           />
                           <RoleBadge role={member.role} roleLabel={member.roleLabel} />
                           {member.isBooster && (
-                            <span title={t('Colony Booster 💎')} className="text-pink-500 shrink-0 text-xs">
+                            <span title={t('Colony Booster 💎')} className="text-accent-pink-text shrink-0 text-xs">
                               💎
                             </span>
                           )}
                           {member.subscriptionPlan === 'royal_enterprise' && (
-                            <span title={t('Royal Enterprise 👑')} className="text-amber-300 shrink-0 text-xs">
+                            <span title={t('Royal Enterprise 👑')} className="text-tier-royal-text shrink-0 text-xs">
                               👑
                             </span>
                           )}
                           {member.subscriptionPlan === 'nectar_boost' && (
-                            <span title={t('Nectar VIP 🍯')} className="text-amber-400 shrink-0 text-xs">
+                            <span title={t('Nectar VIP 🍯')} className="text-tier-nectar-text shrink-0 text-xs">
                               🍯
                             </span>
                           )}
                           {member.subscriptionPlan === 'nectar_basic' && (
-                            <span title={t('Pollen Tier 🌼')} className="text-yellow-400 shrink-0 text-xs">
+                            <span title={t('Pollen Tier 🌼')} className="text-tier-pollen-text shrink-0 text-xs">
                               🌼
                             </span>
                           )}

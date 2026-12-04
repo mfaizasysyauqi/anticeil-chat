@@ -57,7 +57,7 @@ export function FamilyScreenTimeGuard() {
   return (
     <div className="fixed inset-0 z-[220] bg-background/95 backdrop-blur-md flex items-center justify-center p-4">
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-center space-y-4 shadow-2xl">
-        <div className="mx-auto size-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+        <div className="mx-auto size-12 rounded-2xl bg-warning/15 border border-warning/30 flex items-center justify-center text-warning-text">
           <Clock className="w-6 h-6" />
         </div>
         <div className="space-y-1.5">

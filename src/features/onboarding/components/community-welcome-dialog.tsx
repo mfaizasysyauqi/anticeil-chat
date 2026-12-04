@@ -129,7 +129,7 @@ export function CommunityWelcomeDialog({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent size="md" className="max-h-[90vh] flex flex-col p-0 overflow-hidden bg-card border-border/80 shadow-2xl text-foreground">
         {/* Header Hero Banner */}
-        <div className="relative p-6 bg-gradient-to-br from-sidebar-primary/20 via-background to-emerald-950/20 border-b border-border/60 shrink-0">
+        <div className="relative p-6 bg-gradient-to-br from-sidebar-primary/20 via-background to-success/10 border-b border-border/60 shrink-0">
           {previewMode && (
             <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-sidebar-primary/20 border border-sidebar-primary/50 text-sidebar-primary text-[10px] font-bold tracking-wide uppercase">
               {t('Mode Preview')}

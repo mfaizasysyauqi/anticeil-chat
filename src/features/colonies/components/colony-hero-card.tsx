@@ -29,7 +29,7 @@ export function ColonyHeroCard({
   return (
     <Card
       className={cn(
-        'relative rounded-xl overflow-hidden border border-border/80 bg-gradient-to-r from-sidebar-primary/25 via-background to-emerald-950/20 p-5 sm:p-6 shadow-md',
+        'relative rounded-xl overflow-hidden border border-border/80 bg-gradient-to-r from-sidebar-primary/25 via-background to-success/10 p-5 sm:p-6 shadow-md',
         className
       )}
     >
@@ -45,7 +45,7 @@ export function ColonyHeroCard({
                 {t('Colony Pilihan Komunitas')}
               </span>
               {colony.verified && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-success/20 text-success-text border border-success/30 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3" />
                   {t('Terverifikasi')}
                 </span>
@@ -59,7 +59,7 @@ export function ColonyHeroCard({
             </p>
             <div className="flex items-center gap-3 pt-1 text-[11px] text-muted-foreground">
               <span className="flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="size-2 rounded-full bg-success animate-pulse" />
                 <span>{typeof colony.onlineCount === 'number' ? colony.onlineCount : (typeof colony.membersCount === 'number' ? Math.max(1, colony.membersCount) : 1)} Online</span>
               </span>
               <span>•</span>

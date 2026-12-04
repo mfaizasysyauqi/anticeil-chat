@@ -50,39 +50,39 @@ export interface AppShopEntry {
 }
 
 const CATEGORY_TAG_META: Record<string, { tag: string; tagColor: string }> = {
-  game: { tag: 'Game', tagColor: 'bg-amber-500/15 text-amber-400 border-amber-500/25' },
-  entertainment: { tag: 'Hiburan', tagColor: 'bg-red-500/15 text-red-400 border-red-500/25' },
-  productivity: { tag: 'Produktivitas', tagColor: 'bg-sky-500/15 text-sky-400 border-sky-500/25' },
-  dev: { tag: 'Dev', tagColor: 'bg-violet-500/15 text-violet-400 border-violet-500/25' },
+  game: { tag: 'Game', tagColor: 'bg-warning/15 text-warning-text border-warning/25' },
+  entertainment: { tag: 'Hiburan', tagColor: 'bg-destructive/15 text-destructive-text border-destructive/25' },
+  productivity: { tag: 'Produktivitas', tagColor: 'bg-info/15 text-info-text border-info/25' },
+  dev: { tag: 'Dev', tagColor: 'bg-accent-purple/15 text-accent-purple-text border-accent-purple/25' },
 };
 
 const APP_TAG_OVERRIDES: Record<string, { tag: string; tagColor: string; iconBg?: string; query?: string }> = {
   'watch-together': {
     tag: 'Video',
-    tagColor: 'bg-red-500/15 text-red-400 border-red-500/25',
-    iconBg: 'bg-red-500/10 border-red-500/20 text-[#ff0000]',
+    tagColor: 'bg-destructive/15 text-destructive-text border-destructive/25',
+    iconBg: 'bg-destructive/10 border-destructive/20 text-brand-youtube',
     query: 'watch',
   },
   whiteboard: {
     tag: 'Board',
-    tagColor: 'bg-blue-500/15 text-blue-400 border-blue-500/25',
-    iconBg: 'bg-blue-500/10 border-blue-500/20 text-blue-400',
+    tagColor: 'bg-info/15 text-info-text border-info/25',
+    iconBg: 'bg-info/10 border-info/20 text-info-text',
     query: 'whiteboard',
   },
   tradingview: {
     tag: 'Charts',
-    tagColor: 'bg-sky-500/15 text-sky-400 border-sky-500/25',
-    iconBg: 'bg-[#1e222d] border-sky-500/30 text-[#2962ff]',
+    tagColor: 'bg-info/15 text-info-text border-info/25',
+    iconBg: 'bg-brand-tradingview-surface border-info/30 text-brand-tradingview',
   },
   chess: {
     tag: 'Game',
-    tagColor: 'bg-amber-500/15 text-amber-400 border-amber-500/25',
-    iconBg: 'bg-amber-500/10 border-amber-500/20 text-amber-400',
+    tagColor: 'bg-warning/15 text-warning-text border-warning/25',
+    iconBg: 'bg-warning/10 border-warning/20 text-warning-text',
   },
   screenshare: {
     tag: 'Utilitas',
-    tagColor: 'bg-violet-500/15 text-violet-400 border-violet-500/25',
-    iconBg: 'bg-violet-500/10 border-violet-500/20 text-violet-400',
+    tagColor: 'bg-accent-purple/15 text-accent-purple-text border-accent-purple/25',
+    iconBg: 'bg-accent-purple/10 border-accent-purple/20 text-accent-purple-text',
   },
   'anticeil-flow': {
     tag: 'Official',
@@ -99,7 +99,7 @@ export function mapAppsToShopItems(apps: VoiceAppDefinition[]): AppShopEntry[] {
     const badgeTag = app.badge === 'AI' ? 'AI' : override?.tag || catMeta.tag;
     const badgeColor =
       app.badge === 'AI'
-        ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
+        ? 'bg-success/15 text-success-text border-success/25'
         : override?.tagColor || catMeta.tagColor;
 
     return {

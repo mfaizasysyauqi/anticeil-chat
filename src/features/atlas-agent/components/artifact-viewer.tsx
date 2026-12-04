@@ -16,6 +16,7 @@ import {
   Minimize2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { mixHex, resolveCssVarHex } from '@/lib/color-utils';
 import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import type { AiArtifact } from '../types';
 import { getArtifactFileExtension, isArtifactPreviewable } from '../utils/artifact-parser';
@@ -67,17 +68,95 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
     window.open(url, '_blank');
   };
 
+  // Resolve active theme hex colors for standalone srcDoc iframes
+  const getIframeThemeColors = () => {
+    const appBg = resolveCssVarHex('--background');
+    const bg = resolveCssVarHex('--surface-elevated');
+    const cardBg = resolveCssVarHex('--card');
+    const secondary = resolveCssVarHex('--secondary');
+    const muted = resolveCssVarHex('--muted');
+    const checker = resolveCssVarHex('--accent');
+    const border = resolveCssVarHex('--border');
+    const fg = resolveCssVarHex('--foreground');
+    const mutedFg = resolveCssVarHex('--muted-foreground');
+    const primary = resolveCssVarHex('--primary');
+    const primaryFg = resolveCssVarHex('--primary-foreground');
+    const success = resolveCssVarHex('--success-solid');
+    const successFg = resolveCssVarHex('--success-foreground');
+    const destructive = resolveCssVarHex('--destructive-solid');
+    const destructiveFg = resolveCssVarHex('--destructive-foreground');
+    const accentIndigo = resolveCssVarHex('--accent-indigo');
+    const accentCyan = resolveCssVarHex('--accent-cyan');
+    const tierNectar = resolveCssVarHex('--tier-nectar');
+    const scrim = resolveCssVarHex('--scrim');
+    const scrimFg = resolveCssVarHex('--scrim-foreground');
+    const errorColor = resolveCssVarHex('--status-dnd');
+    const thumb = mixHex(fg, bg, 0.75);
+    return {
+      appBg,
+      bg,
+      cardBg,
+      secondary,
+      muted,
+      checker,
+      border,
+      fg,
+      mutedFg,
+      primary,
+      primaryFg,
+      success,
+      successFg,
+      destructive,
+      destructiveFg,
+      accentIndigo,
+      accentCyan,
+      tierNectar,
+      scrim,
+      scrimFg,
+      errorColor,
+      thumb,
+    };
+  };
+
+  const buildIframeThemeVarsStyle = (c: ReturnType<typeof getIframeThemeColors>) => `<style id="anticeil-theme-vars">
+    :root {
+      --background: ${c.appBg};
+      --surface-elevated: ${c.bg};
+      --card: ${c.cardBg};
+      --secondary: ${c.secondary};
+      --muted: ${c.muted};
+      --accent: ${c.checker};
+      --border: ${c.border};
+      --foreground: ${c.fg};
+      --muted-foreground: ${c.mutedFg};
+      --primary: ${c.primary};
+      --primary-foreground: ${c.primaryFg};
+      --success-solid: ${c.success};
+      --success-foreground: ${c.successFg};
+      --destructive-solid: ${c.destructive};
+      --destructive-foreground: ${c.destructiveFg};
+      --accent-indigo: ${c.accentIndigo};
+      --accent-cyan: ${c.accentCyan};
+      --tier-nectar: ${c.tierNectar};
+      --scrim: ${c.scrim};
+      --scrim-foreground: ${c.scrimFg};
+    }
+  </style>`;
+
   // Format HTML with Tailwind CDN and standard styles for iframe
   const getSanitizedHtml = (rawHtml: string): string => {
+    const colors = getIframeThemeColors();
+    const { bg, fg, thumb } = colors;
+    const themeVarsStyle = buildIframeThemeVarsStyle(colors);
+
     if (rawHtml.includes('<!DOCTYPE html>') || rawHtml.includes('<html')) {
-      // If head exists, inject tailwind if missing
-      if (!rawHtml.includes('cdn.tailwindcss.com')) {
-        return rawHtml.replace(
-          /<head([^>]*)>/i,
-          '<head$1><script src="https://cdn.tailwindcss.com"></script>'
-        );
+      const tailwindTag = rawHtml.includes('cdn.tailwindcss.com')
+        ? ''
+        : '<script src="https://cdn.tailwindcss.com"></script>';
+      if (/<head([^>]*)>/i.test(rawHtml)) {
+        return rawHtml.replace(/<head([^>]*)>/i, `<head$1>${tailwindTag}${themeVarsStyle}`);
       }
-      return rawHtml;
+      return `${themeVarsStyle}${rawHtml}`;
     }
 
     // Wrap fragment in complete HTML5 template
@@ -87,18 +166,19 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script src="https://cdn.tailwindcss.com"></script>
+  ${themeVarsStyle}
   <style>
     body {
       margin: 0;
       padding: 1rem;
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background-color: #0d0e10;
-      color: #f3f4f6;
+      background-color: ${bg};
+      color: ${fg};
     }
     /* Custom scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
-    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: ${thumb}; border-radius: 3px; }
   </style>
 </head>
 <body>
@@ -111,10 +191,14 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
     if (type.includes('html') || lang === 'html') {
       return getSanitizedHtml(artifact.content);
     }
+    const colors = getIframeThemeColors();
+    const { bg, cardBg, checker, fg, errorColor } = colors;
+    const themeVarsStyle = buildIframeThemeVarsStyle(colors);
     if (type.includes('svg') || lang === 'svg') {
       return `<!DOCTYPE html>
 <html>
 <head>
+  ${themeVarsStyle}
   <style>
     body {
       margin: 0;
@@ -122,8 +206,8 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
       align-items: center;
       justify-content: center;
       min-height: 100vh;
-      background-color: #0f1012;
-      background-image: linear-gradient(45deg, #18191c 25%, transparent 25%), linear-gradient(-45deg, #18191c 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #18191c 75%), linear-gradient(-45deg, transparent 75%, #18191c 75%);
+      background-color: ${cardBg};
+      background-image: linear-gradient(45deg, ${checker} 25%, transparent 25%), linear-gradient(-45deg, ${checker} 25%, transparent 25%), linear-gradient(45deg, transparent 75%, ${checker} 75%), linear-gradient(-45deg, transparent 75%, ${checker} 75%);
       background-size: 20px 20px;
       background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
     }
@@ -131,7 +215,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
       max-width: 90%;
       max-height: 90vh;
       height: auto;
-      filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5));
+      filter: drop-shadow(0 10px 20px color-mix(in srgb, ${fg} 25%, transparent));
     }
   </style>
 </head>
@@ -150,8 +234,9 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
   <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  ${themeVarsStyle}
   <style>
-    body { margin: 0; padding: 1.5rem; background: #0d0e10; color: #f3f4f6; font-family: ui-sans-serif, system-ui; }
+    body { margin: 0; padding: 1.5rem; background: ${bg}; color: ${fg}; font-family: ui-sans-serif, system-ui; }
   </style>
 </head>
 <body>
@@ -164,7 +249,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
         ReactDOM.createRoot(document.getElementById('root')).render(<AppToRender />);
       }
     } catch (e) {
-      document.body.innerHTML += '<div style="color:#ef4444;padding:1rem;">Render error: ' + e.message + '</div>';
+      document.body.innerHTML += '<div style="color:${errorColor};padding:1rem;">Render error: ' + e.message + '</div>';
     }
   </script>
 </body>
@@ -191,13 +276,13 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
         <div className="flex items-center gap-2.5 min-w-0 pr-2">
           <div className="w-6 h-6 rounded-md bg-muted border border-border flex items-center justify-center shrink-0">
             {type.includes('html') ? (
-              <Globe className="w-3.5 h-3.5 text-blue-400" />
+              <Globe className="w-3.5 h-3.5 text-info-text" />
             ) : type.includes('svg') ? (
-              <Palette className="w-3.5 h-3.5 text-pink-400" />
+              <Palette className="w-3.5 h-3.5 text-accent-pink-text" />
             ) : type.includes('markdown') ? (
-              <FileText className="w-3.5 h-3.5 text-amber-400" />
+              <FileText className="w-3.5 h-3.5 text-warning-text" />
             ) : type.includes('mermaid') ? (
-              <GitFork className="w-3.5 h-3.5 text-emerald-400" />
+              <GitFork className="w-3.5 h-3.5 text-success-text" />
             ) : (
               <Code2 className="w-3.5 h-3.5 text-primary" />
             )}
@@ -219,7 +304,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
               className={cn(
                 'flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer',
                 viewMode === 'code'
-                  ? 'bg-white/10 text-white shadow-xs'
+                  ? 'bg-background text-foreground shadow-xs'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
@@ -232,7 +317,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
               className={cn(
                 'flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer',
                 viewMode === 'preview'
-                  ? 'bg-white/10 text-white shadow-xs'
+                  ? 'bg-background text-foreground shadow-xs'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
@@ -248,7 +333,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
             <button
               type="button"
               onClick={() => setRefreshKey((prev) => prev + 1)}
-              className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors cursor-pointer"
+              className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
               title="Muat Ulang Preview"
             >
               <RotateCw className="w-3.5 h-3.5" />
@@ -258,16 +343,16 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
           <button
             type="button"
             onClick={handleCopy}
-            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors cursor-pointer"
+            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
             title={copied ? 'Tersalin!' : 'Salin Kode'}
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-success-text" /> : <Copy className="w-3.5 h-3.5" />}
           </button>
 
           <button
             type="button"
             onClick={handleDownload}
-            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors cursor-pointer"
+            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
             title="Unduh Berkas"
           >
             <Download className="w-3.5 h-3.5" />
@@ -277,7 +362,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
             <button
               type="button"
               onClick={handleOpenInNewTab}
-              className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors cursor-pointer"
+              className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
               title="Buka di Tab Baru"
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -287,7 +372,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
           <button
             type="button"
             onClick={() => setIsFullscreen((prev) => !prev)}
-            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors cursor-pointer hidden sm:flex"
+            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer hidden sm:flex"
             title={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'}
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -296,7 +381,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors cursor-pointer ml-1"
+            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer ml-1"
             title="Tutup Artifact"
           >
             <X className="w-4 h-4" />
@@ -305,10 +390,10 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
       </div>
 
       {/* 2. Artifact Content View Area */}
-      <div className="flex-1 min-h-0 relative overflow-hidden bg-[#0d0e10]">
+      <div className="flex-1 min-h-0 relative overflow-hidden bg-surface-elevated">
         {viewMode === 'preview' && canPreview ? (
           type.includes('markdown') || lang === 'md' ? (
-            <div className="h-full overflow-y-auto custom-scrollbar p-6 bg-[#0f1012]">
+            <div className="h-full overflow-y-auto custom-scrollbar p-6 bg-surface-elevated">
               <div className="max-w-3xl mx-auto">
                 <AiMarkdown content={artifact.content} />
               </div>
@@ -327,14 +412,14 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
           /* Code View with Line Numbers */
           <div className="h-full flex overflow-auto custom-scrollbar font-mono text-xs select-text">
             {/* Line numbers gutter */}
-            <div className="py-4 pl-3 pr-3 text-right bg-[#141518] text-muted-foreground/40 select-none border-r border-white/5 shrink-0 text-[11px] leading-relaxed">
+            <div className="py-4 pl-3 pr-3 text-right bg-muted text-muted-foreground/60 select-none border-r border-border shrink-0 text-[11px] leading-relaxed">
               {lines.map((_, i) => (
                 <div key={i}>{i + 1}</div>
               ))}
             </div>
 
             {/* Code text */}
-            <pre className="p-4 overflow-x-auto flex-1 leading-relaxed text-[#e2e8f0] text-[11px]">
+            <pre className="p-4 overflow-x-auto flex-1 leading-relaxed text-foreground text-[11px]">
               <code>{artifact.content}</code>
             </pre>
           </div>

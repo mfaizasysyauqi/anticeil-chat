@@ -1,5 +1,6 @@
 import { getColonyInitials } from '../components/colony-icon';
 import { api } from '@/lib/api';
+import { resolveCssVarHex } from '@/lib/color-utils';
 import type { ServerInvitation, ColonyInvitation, ColonyOnboarding, ColonyTemplateSettings, ColonySafetySettings, ColonyAccessSettings, ColonyApplication, ColonyApp } from '@/lib/colony';
 import {
   loadStoredChannels,
@@ -205,7 +206,7 @@ export const coloniesApi = {
       description: payload.description || '',
       inviteCode: Math.random().toString(36).slice(2, 8).toUpperCase(),
       membersCount: 1,
-      color: payload.color || 'bg-indigo-600',
+      color: payload.color || 'bg-accent-indigo',
       role: 'owner',
       tags: ['komunitas', 'anticeil'],
       isPublic,
@@ -460,7 +461,7 @@ export const coloniesApi = {
       id: `role_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       colonyId,
       name: payload.name,
-      color: payload.color || '#6366f1',
+      color: payload.color || resolveCssVarHex('--accent-indigo', '#6366f1'),
       permissions: payload.permissions || ['SEND_MESSAGES'],
       icon: payload.icon ?? null,
       style: payload.style || 'solid',
@@ -534,7 +535,7 @@ export const coloniesApi = {
         id: roleId,
         colonyId,
         name: payload.name || 'Role',
-        color: payload.color || '#6366f1',
+        color: payload.color || resolveCssVarHex('--accent-indigo', '#6366f1'),
         permissions: payload.permissions || ['SEND_MESSAGES'],
         position: payload.position || 0,
         icon: payload.icon ?? null,
@@ -1103,7 +1104,7 @@ export const coloniesApi = {
       iconType: 'initials',
       initials: (payload?.name || 'SV').slice(0, 2).toUpperCase(),
       role: 'owner',
-      color: 'bg-emerald-600',
+      color: 'bg-success-solid',
     };
     const stored = loadStoredColonies();
     saveStoredColonies([...stored, newColony]);
@@ -1308,7 +1309,7 @@ export const coloniesApi = {
       } catch {}
     }
     const colony = loadStoredColonies().find((c) => c.id === colonyId);
-    return colony?.serverTag?.name ? colony.serverTag : { name: 'ATLA', badge: 'sword', color: '#14b8a6' };
+    return colony?.serverTag?.name ? colony.serverTag : { name: 'ATLA', badge: 'sword', color: resolveCssVarHex('--accent-teal', '#14b8a6') };
   },
 
   async updateColonyTag(colonyId: string, serverTag: Colony['serverTag']): Promise<Colony['serverTag']> {

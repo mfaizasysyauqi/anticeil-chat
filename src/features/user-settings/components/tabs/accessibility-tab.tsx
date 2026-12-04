@@ -178,7 +178,7 @@ export function AccessibilityTab({
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-foreground">{t('Text size in chat')}</span>
-                  <span className="text-[11px] text-emerald-400 font-mono font-bold">{chatFontSize}px</span>
+                  <span className="text-[11px] text-success-text font-mono font-bold">{chatFontSize}px</span>
                 </div>
                 <div className="text-[11px] text-muted-foreground">{t('Adjust the size of the chat font.')}</div>
                 <div className="pt-2">
@@ -199,7 +199,7 @@ export function AccessibilityTab({
                     <span>12px</span>
                     <span>14px</span>
                     <span>15px</span>
-                    <span className="text-emerald-400 font-bold">16px</span>
+                    <span className="text-success-text font-bold">16px</span>
                     <span>18px</span>
                     <span>20px</span>
                     <span>24px</span>
@@ -344,7 +344,7 @@ export function AccessibilityTab({
               <div className="space-y-2 pt-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-foreground">{t('Space Between Message Groups')}</span>
-                  <span className="text-[11px] text-emerald-400 font-mono font-bold">{spaceMessageGroups}px</span>
+                  <span className="text-[11px] text-success-text font-mono font-bold">{spaceMessageGroups}px</span>
                 </div>
                 <div className="text-[11px] text-muted-foreground">{t('Adjust the spacing between message groups.')}</div>
                 <div className="pt-2">
@@ -365,7 +365,7 @@ export function AccessibilityTab({
                     <span>0px</span>
                     <span>4px</span>
                     <span>8px</span>
-                    <span className="text-emerald-400 font-bold">16px</span>
+                    <span className="text-success-text font-bold">16px</span>
                     <span>24px</span>
                   </div>
                 </div>
@@ -375,7 +375,7 @@ export function AccessibilityTab({
               <div className="space-y-2 pt-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-foreground">{t('Zoom level')}</span>
-                  <span className="text-[11px] text-emerald-400 font-mono font-bold">{zoomLevel}%</span>
+                  <span className="text-[11px] text-success-text font-mono font-bold">{zoomLevel}%</span>
                 </div>
                 <div className="text-[11px] text-muted-foreground">
                   {t('Adjust the size of the interface. You can also change this with ctrl +/-.')}
@@ -400,7 +400,7 @@ export function AccessibilityTab({
                     <span>75</span>
                     <span>80</span>
                     <span>90</span>
-                    <span className="text-emerald-400 font-bold">100</span>
+                    <span className="text-success-text font-bold">100</span>
                     <span>110</span>
                     <span>125</span>
                     <span>150</span>
@@ -421,7 +421,7 @@ export function AccessibilityTab({
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-foreground">{t('Saturation')}</span>
-                  <span className="text-[11px] text-emerald-400 font-mono font-bold">{saturationLevel}%</span>
+                  <span className="text-[11px] text-success-text font-mono font-bold">{saturationLevel}%</span>
                 </div>
                 <div className="text-[11px] text-muted-foreground leading-relaxed">
                   {t(
@@ -448,7 +448,7 @@ export function AccessibilityTab({
                     <span>40%</span>
                     <span>60%</span>
                     <span>80%</span>
-                    <span className="text-emerald-400 font-bold">100%</span>
+                    <span className="text-success-text font-bold">100%</span>
                   </div>
                 </div>
               </div>
@@ -647,7 +647,7 @@ export function AccessibilityTab({
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-foreground">{t('Text-to-Speech rate')}</span>
-                  <span className="text-[11px] text-emerald-400 font-mono font-bold">x{ttsRate.toFixed(1)}</span>
+                  <span className="text-[11px] text-success-text font-mono font-bold">x{ttsRate.toFixed(1)}</span>
                 </div>
                 <div className="text-[11px] text-muted-foreground">
                   {t('Control the speed at which text is read aloud when using Speak Message or other text to speech features.')}
@@ -668,7 +668,7 @@ export function AccessibilityTab({
                   />
                   <div className="flex justify-between text-[10px] text-muted-foreground font-mono mt-1">
                     <span>Slower</span>
-                    <span className="text-emerald-400 font-bold">x1.0</span>
+                    <span className="text-success-text font-bold">x1.0</span>
                     <span>Faster</span>
                   </div>
                 </div>
@@ -679,7 +679,7 @@ export function AccessibilityTab({
                   onClick={previewTtsSpeech}
                   className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold px-4 h-8 rounded-md flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
-                  <Play className="w-3.5 h-3.5 fill-white" />
+                  <Play className="w-3.5 h-3.5 fill-current" />
                   <span>{t('Preview')}</span>
                 </Button>
               </div>

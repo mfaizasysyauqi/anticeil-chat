@@ -157,12 +157,12 @@ export function GiftInventorySubtab() {
   };
 
   const BADGES = [
-    { tier: 'Patron', required: 1, icon: '🎁', color: 'from-cyan-500/20 to-blue-500/20 text-cyan-400 border-cyan-500/30' },
-    { tier: 'Champion', required: 2, icon: '💎', color: 'from-emerald-500/20 to-teal-500/20 text-emerald-400 border-emerald-500/30' },
-    { tier: 'Luminary', required: 3, icon: '🎀', color: 'from-pink-500/20 to-rose-500/20 text-pink-400 border-pink-500/30' },
-    { tier: 'Icon', required: 6, icon: '🔮', color: 'from-purple-500/20 to-indigo-500/20 text-purple-400 border-purple-500/30' },
-    { tier: 'Hero', required: 10, icon: '👑', color: 'from-violet-500/20 to-fuchsia-500/20 text-fuchsia-400 border-fuchsia-500/30' },
-    { tier: 'Legend', required: 20, icon: '🏆', color: 'from-amber-500/20 to-yellow-500/20 text-amber-400 border-amber-500/30' },
+    { tier: 'Patron', required: 1, icon: '🎁', color: 'from-accent-cyan/20 to-info/20 text-accent-cyan-text border-accent-cyan/30' },
+    { tier: 'Champion', required: 2, icon: '💎', color: 'from-success/20 to-accent-teal/20 text-success-text border-success/30' },
+    { tier: 'Luminary', required: 3, icon: '🎀', color: 'from-accent-pink/20 to-destructive/20 text-accent-pink-text border-accent-pink/30' },
+    { tier: 'Icon', required: 6, icon: '🔮', color: 'from-accent-purple/20 to-accent-indigo/20 text-accent-purple-text border-accent-purple/30' },
+    { tier: 'Hero', required: 10, icon: '👑', color: 'from-accent-indigo/20 to-accent-pink/20 text-tier-nectar-text border-accent-pink/30' },
+    { tier: 'Legend', required: 20, icon: '🏆', color: 'from-warning/20 to-tier-pollen/20 text-warning-text border-warning/30' },
   ];
 
   return (

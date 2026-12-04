@@ -27,7 +27,7 @@ function renderModalItemVisual(item: ShopItem) {
   }
   if (isNameplate) {
     return (
-      <div className="w-12 h-6 flex items-center justify-center overflow-hidden rounded bg-black/40 border border-border/50 shrink-0">
+      <div className="w-12 h-6 flex items-center justify-center overflow-hidden rounded bg-scrim/55 border border-border/50 shrink-0">
         <NameplateRenderer nameplateId={item.id} imageUrl={mediaUrl} className="scale-60 origin-center" />
       </div>
     );
@@ -57,7 +57,7 @@ export function ShopWishlistModal({
     <MediumDialog
       open={open}
       onOpenChange={onOpenChange}
-      icon={<Heart className="w-4 h-4 text-pink-500 fill-pink-500" />}
+      icon={<Heart className="w-4 h-4 text-accent-pink-text fill-accent-pink" />}
       title={`${t('Wishlist Shop')} (${wishlist.length})`}
       className="sm:max-w-md"
       bodyClassName="p-3 sm:p-4 space-y-2 max-h-[420px]"
@@ -92,7 +92,7 @@ export function ShopWishlistModal({
             <div className="flex items-center gap-2.5 shrink-0">
               <div className="text-right">
                 {item.allowDew !== false && (item.priceDew ?? item.priceOrbs ?? 0) > 0 ? (
-                  <div className="text-xs text-cyan-400 font-bold flex items-center justify-end gap-1">
+                  <div className="text-xs text-currency-dew-text font-bold flex items-center justify-end gap-1">
                     <Droplet className="w-3.5 h-3.5 shrink-0" />
                     <span>{item.priceDew ?? item.priceOrbs ?? 0} Dew</span>
                   </div>
@@ -108,7 +108,7 @@ export function ShopWishlistModal({
                   e.stopPropagation();
                   onToggleWishlist(e, item);
                 }}
-                className="p-1 rounded-md text-pink-500 hover:text-muted-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+                className="p-1 rounded-md text-accent-pink-text hover:text-muted-foreground hover:bg-muted/60 transition-colors cursor-pointer"
                 title={t('Hapus dari Wishlist')}
               >
                 <X className="w-3.5 h-3.5" />

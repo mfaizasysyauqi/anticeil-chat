@@ -1265,7 +1265,7 @@ function ToolExecutionCard({
           </div>
 
           {isExecuted && (
-            <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+            <span className="flex items-center gap-1 text-[11px] font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
               <CheckCircle2 className="w-3.5 h-3.5" /> Diluncurkan
             </span>
           )}
@@ -1312,7 +1312,7 @@ function ToolExecutionCard({
           </div>
 
           {isExecuted && (
-            <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+            <span className="flex items-center gap-1 text-[11px] font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
               <CheckCircle2 className="w-3.5 h-3.5" /> Terkirim
             </span>
           )}
@@ -1363,7 +1363,7 @@ function ToolExecutionCard({
           </div>
 
           {isExecuted && (
-            <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+            <span className="flex items-center gap-1 text-[11px] font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
               <CheckCircle2 className="w-3.5 h-3.5" /> Terkirim
             </span>
           )}
@@ -1415,7 +1415,7 @@ function ToolExecutionCard({
             </div>
           </div>
           {isExecuted && (
-            <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+            <span className="flex items-center gap-1 text-[11px] font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
               <CheckCircle2 className="w-3.5 h-3.5" /> Dijalankan
             </span>
           )}

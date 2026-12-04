@@ -628,7 +628,7 @@ export function AtlasInterviewStage({
                       title={t('Salin Jawaban')}
                     >
                       {copiedId === item.id ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        <Check className="w-3.5 h-3.5 text-success-text" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
@@ -666,7 +666,7 @@ export function AtlasInterviewStage({
         <div className="max-w-3xl mx-auto flex flex-col gap-2">
           {isRecording && (
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-red-500 animate-ping shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-destructive animate-ping shrink-0" />
               <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
                 <div
                   className="h-full bg-primary transition-all duration-75"
@@ -708,7 +708,7 @@ export function AtlasInterviewStage({
                 ) : isRecording && activeSource === 'peers' ? (
                   <Square className="w-3.5 h-3.5 fill-current" />
                 ) : (
-                  <Users className="w-3.5 h-3.5 text-cyan-400" />
+                  <Users className="w-3.5 h-3.5 text-accent-cyan-text" />
                 )}
                 <span>
                   {isRecording && activeSource === 'peers' ? t('Stop & Jawab') : t('Audio Call')}

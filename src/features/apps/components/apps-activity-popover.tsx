@@ -181,7 +181,7 @@ export function AppsActivityPopover({
                           className={cn(
                             'w-8 h-8 rounded-lg flex items-center justify-center shadow-xs',
                             app.iconBg || 'bg-primary',
-                            app.iconColor || 'text-white'
+                            app.iconColor || 'text-primary-foreground'
                           )}
                         >
                           <AppIcon className="w-4 h-4" />
@@ -258,7 +258,7 @@ export function AppsActivityPopover({
                           className={cn(
                             'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs',
                             app.iconBg || 'bg-primary',
-                            app.iconColor || 'text-white'
+                            app.iconColor || 'text-primary-foreground'
                           )}
                         >
                           <AppIcon className="w-5 h-5" />

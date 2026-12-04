@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { resolveCssVarHex } from '@/lib/color-utils';
 import { colonyApi } from '@/chat/chat-api';
 import type {
   Colony,
@@ -65,7 +66,7 @@ export function RolesTab({
           id: 'everyone',
           colonyId: activeColony.id,
           name: '@everyone',
-          color: '#94a3b8',
+          color: resolveCssVarHex('--muted-foreground'),
           permissions: [],
         } as CommunityCustomRole)
       );
@@ -75,7 +76,7 @@ export function RolesTab({
 
   // Form edit states
   const [roleName, setRoleName] = useState('');
-  const [roleColor, setRoleColor] = useState('#94a3b8');
+  const [roleColor, setRoleColor] = useState(() => resolveCssVarHex('--muted-foreground'));
   const [roleIcon, setRoleIcon] = useState<string | null>(null);
   const [roleStyle, setRoleStyle] = useState<'solid' | 'gradient' | 'holographic'>('solid');
   const [hoist, setHoist] = useState(false);
@@ -133,7 +134,7 @@ export function RolesTab({
   const handleSelectRole = (r: CommunityCustomRole) => {
     setActiveRoleId(r.id);
     setRoleName(r.name);
-    setRoleColor(r.color || '#94a3b8');
+    setRoleColor(r.color || resolveCssVarHex('--muted-foreground'));
     setRoleIcon(r.icon ?? null);
     setRoleStyle((r.style as 'solid' | 'gradient' | 'holographic') || 'solid');
     setHoist(Boolean(r.hoist));
@@ -166,7 +167,7 @@ export function RolesTab({
     } else {
       setActiveRoleId('everyone');
       setRoleName('@everyone');
-      setRoleColor('#94a3b8');
+      setRoleColor(resolveCssVarHex('--muted-foreground'));
       setRoleIcon(null);
       setRoleStyle('solid');
       setHoist(false);
@@ -185,13 +186,13 @@ export function RolesTab({
     try {
       const created = await colonyApi.createRole(activeColony.id, {
         name: 'new role',
-        color: '#94a3b8',
+        color: resolveCssVarHex('--muted-foreground'),
         permissions: ['view_channels', 'send_messages', 'attach_files', 'add_reactions'],
       });
       const roleItem: CommunityCustomRole = {
         ...created,
         name: created?.name || 'new role',
-        color: created?.color || '#94a3b8',
+        color: created?.color || resolveCssVarHex('--muted-foreground'),
         permissions: created?.permissions || ['view_channels', 'send_messages', 'attach_files', 'add_reactions'],
       };
       setServerRoles((prev) => [...prev, roleItem]);
@@ -339,7 +340,7 @@ export function RolesTab({
                   <div className="flex items-center gap-3">
                     <span
                       className="size-3.5 rounded-full shrink-0 border border-border/40"
-                      style={{ backgroundColor: role.color || '#94a3b8' }}
+                      style={{ backgroundColor: role.color || 'var(--muted-foreground)' }}
                     />
                     <span className="text-xs font-bold text-foreground">
                       {role.name}
@@ -406,7 +407,7 @@ export function RolesTab({
               >
                 <span
                   className="size-2.5 rounded-full shrink-0"
-                  style={{ backgroundColor: r.color || '#94a3b8' }}
+                  style={{ backgroundColor: r.color || 'var(--muted-foreground)' }}
                 />
                 <span className="truncate">{r.name}</span>
               </button>

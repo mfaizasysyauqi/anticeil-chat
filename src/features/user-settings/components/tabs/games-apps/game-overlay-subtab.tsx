@@ -334,7 +334,7 @@ export function GameOverlaySubtab({
                       <span className="font-mono text-primary mr-1.5">#{rep.id}</span>
                       {rep.title}
                     </span>
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold uppercase shrink-0">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-success/15 text-success-text text-[10px] font-bold uppercase shrink-0">
                       <CheckCircle2 className="w-2.5 h-2.5" />
                       {rep.status}
                     </span>

@@ -122,7 +122,7 @@ export function SmallDialog({
                     'h-9 px-4 text-xs font-bold cursor-pointer transition-all shadow-xs active:scale-95',
                     hideCancel && 'w-full',
                     variant === 'destructive'
-                      ? 'bg-destructive hover:bg-destructive/90 text-white'
+                      ? 'bg-destructive hover:bg-destructive/90 text-destructive-foreground'
                       : 'bg-primary hover:bg-primary/90 text-primary-foreground'
                   )}
                 >

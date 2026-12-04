@@ -309,7 +309,9 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
 
           <Tooltip>
             <TooltipTrigger asChild>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 type="button"
                 aria-label={t('Atlas Add-Ons')}
                 onClick={() =>
@@ -317,10 +319,10 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
                     ? props.onOpenAddonsModal('connectors')
                     : contextValue?.setManageModalSection('connectors')
                 }
-                className="size-9 rounded-full bg-accent/60 hover:bg-accent text-foreground/85 hover:text-foreground border border-border/70 hover:border-border flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-2xs"
+                className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent cursor-pointer shrink-0"
               >
                 <Grid2x2Plus className="w-4 h-4" />
-              </button>
+              </Button>
             </TooltipTrigger>
             <TooltipContent side="right" className="text-xs">
               {t('Atlas Add-Ons')}
@@ -711,7 +713,7 @@ function SessionItem({
         <button
           type="button"
           onClick={handleSave}
-          className="p-1 text-emerald-400 hover:text-emerald-300 cursor-pointer"
+          className="p-1 text-success-text hover:text-success-text cursor-pointer"
           title="Simpan"
         >
           <Check className="w-3 h-3" />
@@ -754,7 +756,7 @@ function SessionItem({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="p-1 rounded hover:bg-white/10 text-muted-foreground hover:text-foreground opacity-70 group-hover:opacity-100 transition-opacity cursor-pointer"
+              className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-foreground opacity-70 group-hover:opacity-100 transition-opacity cursor-pointer"
               title={t('Opsi percakapan')}
               aria-label={t('Opsi percakapan')}
             >
@@ -877,7 +879,7 @@ function ProjectItem({
         <button
           type="button"
           onClick={handleSave}
-          className="p-1 text-emerald-400 hover:text-emerald-300 cursor-pointer"
+          className="p-1 text-success-text hover:text-success-text cursor-pointer"
           title={t('Simpan')}
         >
           <Check className="w-3 h-3" />
@@ -918,7 +920,7 @@ function ProjectItem({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="p-1 rounded hover:bg-white/10 text-muted-foreground hover:text-foreground opacity-70 group-hover:opacity-100 transition-opacity cursor-pointer"
+              className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-foreground opacity-70 group-hover:opacity-100 transition-opacity cursor-pointer"
               title={t('Opsi proyek')}
               aria-label={t('Opsi proyek')}
             >

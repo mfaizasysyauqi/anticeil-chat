@@ -616,7 +616,7 @@ export function AppOverlayController({
     <>
       {/* Unlocked Edit Mode Backdrop + Top Control Bar */}
       {isUnlocked && (
-        <div className="fixed inset-0 z-[74] bg-black/45 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-[74] bg-backdrop backdrop-blur-[2px]">
           <div className="fixed top-3 left-1/2 -translate-x-1/2 z-[76] w-[min(96vw,740px)] rounded-2xl border border-border bg-popover/95 px-3.5 py-2 shadow-2xl flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 text-[10px] font-bold uppercase tracking-wider">
@@ -685,7 +685,7 @@ export function AppOverlayController({
         <DraggableWidgetCard
           widgetId="voice"
           title={activeCallChannel?.name || t('Voice Widget')}
-          icon={<Headphones className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
+          icon={<Headphones className="w-3.5 h-3.5 text-success-text shrink-0" />}
           position={getPos('voice')}
           opacity={opacity}
           lockedMode={!isUnlocked}
@@ -735,7 +735,7 @@ export function AppOverlayController({
                       className={cn(
                         'rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0 border border-border/70',
                         overlay.overlayAvatarSize === 'Large' ? 'size-8' : 'size-6',
-                        p.isSpeaking && 'ring-2 ring-emerald-500',
+                        p.isSpeaking && 'ring-2 ring-success',
                       )}
                     >
                       {p.userAvatar ? (
@@ -750,14 +750,14 @@ export function AppOverlayController({
                       <span
                         className={cn(
                           'text-xs truncate flex-1',
-                          p.isSpeaking ? 'font-bold text-emerald-400' : 'font-medium text-foreground/90',
+                          p.isSpeaking ? 'font-bold text-success-text' : 'font-medium text-foreground/90',
                         )}
                       >
                         {name}
                       </span>
                     )}
                     {p.hasAudio === false && (
-                      <MicOff className="w-3.5 h-3.5 text-rose-400 shrink-0 ml-auto" />
+                      <MicOff className="w-3.5 h-3.5 text-destructive-text shrink-0 ml-auto" />
                     )}
                   </div>
                 );
@@ -830,7 +830,7 @@ export function AppOverlayController({
         <DraggableWidgetCard
           widgetId="chat"
           title={activeChannel ? `#${activeChannel.name}` : t('Overlay Chat')}
-          icon={<MessageSquare className="w-3.5 h-3.5 text-sky-400 shrink-0" />}
+          icon={<MessageSquare className="w-3.5 h-3.5 text-info-text shrink-0" />}
           position={getPos('chat')}
           opacity={opacity}
           lockedMode={false}
@@ -841,7 +841,7 @@ export function AppOverlayController({
           <div className="space-y-2.5">
             <div className="max-h-40 overflow-y-auto custom-scrollbar space-y-1.5 pr-1">
               {isOverlayDmHidden ? (
-                <div className="text-[11px] text-amber-300/90 italic py-4 text-center px-2">
+                <div className="text-[11px] text-warning-text/90 italic py-4 text-center px-2">
                   {t('DM disembunyikan di dalam overlay game sesuai pengaturan Game Terhubung.')}
                 </div>
               ) : recentChannelMessages.length === 0 ? (
@@ -887,7 +887,7 @@ export function AppOverlayController({
         <DraggableWidgetCard
           widgetId="activity"
           title={t('Activity')}
-          icon={<Gamepad2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+          icon={<Gamepad2 className="w-3.5 h-3.5 text-warning-text shrink-0" />}
           position={getPos('activity')}
           opacity={opacity}
           lockedMode={false}
@@ -965,7 +965,7 @@ export function AppOverlayController({
         <DraggableWidgetCard
           widgetId="video"
           title={t('Video')}
-          icon={<Video className="w-3.5 h-3.5 text-cyan-400 shrink-0" />}
+          icon={<Video className="w-3.5 h-3.5 text-accent-cyan-text shrink-0" />}
           position={getPos('video')}
           opacity={opacity}
           lockedMode={false}
@@ -981,7 +981,7 @@ export function AppOverlayController({
                   className="flex items-center justify-between text-xs bg-muted/40 rounded-lg px-2.5 py-1.5"
                 >
                   <span className="truncate font-medium">{p.userName || t('Peserta')}</span>
-                  <span className="text-[10px] text-cyan-400 font-bold">CAM ON</span>
+                  <span className="text-[10px] text-accent-cyan-text font-bold">CAM ON</span>
                 </div>
               ))}
               {onReturnToCall && (
@@ -1012,7 +1012,7 @@ export function AppOverlayController({
         <DraggableWidgetCard
           widgetId="streams"
           title={t('Streams')}
-          icon={<MonitorUp className="w-3.5 h-3.5 text-violet-400 shrink-0" />}
+          icon={<MonitorUp className="w-3.5 h-3.5 text-accent-purple-text shrink-0" />}
           position={getPos('streams')}
           opacity={opacity}
           lockedMode={false}
@@ -1028,7 +1028,7 @@ export function AppOverlayController({
                   className="flex items-center justify-between text-xs bg-muted/40 rounded-lg px-2.5 py-1.5"
                 >
                   <span className="truncate font-medium">{p.userName || t('Streamer')}</span>
-                  <span className="text-[10px] text-rose-400 font-extrabold uppercase">LIVE</span>
+                  <span className="text-[10px] text-destructive-text font-extrabold uppercase">LIVE</span>
                 </div>
               ))}
               {onReturnToCall && (

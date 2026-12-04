@@ -1,3 +1,5 @@
+import { resolveCssVarHex } from '@/lib/color-utils';
+
 export interface DisplayNameStyleConfig {
   fontId: string;
   effectId: 'solid' | 'gradient' | 'neon' | 'toon' | 'pop' | 'gummy' | 'prism';
@@ -68,20 +70,21 @@ export const DEFAULT_STYLE_CONFIG: DisplayNameStyleConfig = {
 };
 
 export function parseDisplayNameStyle(raw?: string): DisplayNameStyleConfig {
+  const defaultColor = resolveCssVarHex('--foreground');
   if (!raw || raw === 'default') {
-    return { fontId: 'sans', effectId: 'solid', color: '#ffffff' };
+    return { fontId: 'sans', effectId: 'solid', color: defaultColor };
   }
   if (raw === 'cyber') {
-    return { fontId: 'cyber', effectId: 'neon', color: '#06b6d4' };
+    return { fontId: 'cyber', effectId: 'neon', color: resolveCssVarHex('--accent-cyan') };
   }
   if (raw === 'retro') {
-    return { fontId: 'serif', effectId: 'solid', color: '#f59e0b' };
+    return { fontId: 'serif', effectId: 'solid', color: resolveCssVarHex('--warning-solid') };
   }
   if (raw === 'gradient') {
-    return { fontId: 'sans', effectId: 'gradient', color: '#14b8a6' };
+    return { fontId: 'sans', effectId: 'gradient', color: resolveCssVarHex('--accent-teal') };
   }
   if (raw === 'mono') {
-    return { fontId: 'mono', effectId: 'solid', color: '#10b981' };
+    return { fontId: 'mono', effectId: 'solid', color: resolveCssVarHex('--success-solid') };
   }
   if (raw.startsWith('{')) {
     try {
@@ -89,11 +92,11 @@ export function parseDisplayNameStyle(raw?: string): DisplayNameStyleConfig {
       return {
         fontId: parsed.fontId || 'sans',
         effectId: parsed.effectId || 'solid',
-        color: parsed.color || '#ffffff',
+        color: parsed.color || defaultColor,
       };
     } catch {}
   }
-  return { fontId: 'sans', effectId: 'solid', color: '#ffffff' };
+  return { fontId: 'sans', effectId: 'solid', color: defaultColor };
 }
 
 export function serializeDisplayNameStyle(config: DisplayNameStyleConfig): string {
@@ -160,7 +163,7 @@ export function mixHexColors(colorA: string, colorB: string, t: number): string 
   const clamped = Math.max(0, Math.min(1, t));
   const a = parseHexRgb(colorA);
   const b = parseHexRgb(colorB);
-  if (!a && !b) return '#18191c';
+  if (!a && !b) return resolveCssVarHex('--surface-elevated');
   if (!a) return colorB;
   if (!b) return colorA;
   const r = Math.round(a[0] + (b[0] - a[0]) * clamped);

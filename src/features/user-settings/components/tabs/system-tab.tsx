@@ -322,22 +322,22 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
               </div>
 
               {/* Info Banner */}
-              <div className="p-3 rounded-xl border border-blue-500/30 bg-blue-500/10 flex items-center gap-3 text-xs text-blue-300">
-                <Info className="w-4 h-4 shrink-0 text-blue-400" />
+              <div className="p-3 rounded-xl border border-info/30 bg-info/10 flex items-center gap-3 text-xs text-info-text">
+                <Info className="w-4 h-4 shrink-0 text-info-text" />
                 <span>{t('Keybinds are disabled while this page is visible.')}</span>
               </div>
 
               {/* Warning Banner: System Helper */}
-              <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="p-3.5 rounded-xl border border-warning/30 bg-warning/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div className="flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-amber-400 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 shrink-0 text-warning-text mt-0.5" />
                   <div>
-                    <span className="text-amber-200">
+                    <span className="text-warning-text">
                       {t("Due to system permissions, keybinds won't work in certain games. To enable, install Anticeil System Helper.")}{' '}
                     </span>
                     <span
                       onClick={() => toast.info(t('Anticeil System Helper menggunakan hook kernel berbobot ringan untuk registrasi input global.'))}
-                      className="text-amber-300 underline font-semibold cursor-pointer"
+                      className="text-warning-text underline font-semibold cursor-pointer"
                     >
                       {t('Learn more')}
                     </span>
@@ -352,7 +352,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                     persistSystem({ systemHelperInstalled: true });
                     toast.success(t('Anticeil System Helper berhasil dipasang!'));
                   }}
-                  className="h-7 text-xs font-bold border-amber-400/40 text-amber-300 hover:bg-amber-400/20 shrink-0 cursor-pointer"
+                  className="h-7 text-xs font-bold border-warning/40 text-warning-text hover:bg-warning/20 shrink-0 cursor-pointer"
                 >
                   {isSystemHelperInstalled ? t('Installed ✓') : t('Install')}
                 </Button>
@@ -462,7 +462,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                               updateAndPersistKeybinds((prev) => prev.filter((k) => k.id !== kb.id));
                               toast.info(t('Pintasan tombol dihapus'));
                             }}
-                            className="text-muted-foreground hover:text-rose-400 p-1 rounded transition-colors cursor-pointer"
+                            className="text-muted-foreground hover:text-destructive-text p-1 rounded transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -623,7 +623,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                   className={cn(
                     'text-xs font-bold px-5 h-9 rounded-md shrink-0 cursor-pointer transition-all shadow-xs',
                     isSystemHelperInstalled
-                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                      ? 'bg-success-solid hover:bg-success-solid/90 text-success-foreground'
                       : 'bg-primary hover:bg-primary/90 text-primary-foreground',
                   )}
                 >
@@ -654,7 +654,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                       </div>
                       <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-linear-to-r from-emerald-500 to-primary transition-all duration-150"
+                          className="h-full bg-linear-to-r from-success to-primary transition-all duration-150"
                           style={{ width: `${traceProgress}%` }}
                         />
                       </div>

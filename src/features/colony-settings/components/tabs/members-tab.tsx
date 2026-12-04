@@ -531,7 +531,7 @@ export function MembersTab({
                                     setTimeoutDurationSec('300');
                                     setTimeoutReason('');
                                   }}
-                                  className="text-xs text-amber-400 cursor-pointer"
+                                  className="text-xs text-warning-text cursor-pointer"
                                 >
                                   <Clock className="w-3.5 h-3.5 mr-1.5" />
                                   {t('Timeout')} {m.name}
@@ -596,7 +596,7 @@ export function MembersTab({
       <Dialog open={Boolean(timeoutTarget)} onOpenChange={(open) => !open && setTimeoutTarget(null)}>
         <DialogContent size="sm" className="bg-background border-border text-foreground">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-amber-400">
+            <DialogTitle className="flex items-center gap-2 text-base font-bold text-warning-text">
               <Clock className="w-4 h-4" />
               <span>{t('Timeout Anggota')}</span>
             </DialogTitle>

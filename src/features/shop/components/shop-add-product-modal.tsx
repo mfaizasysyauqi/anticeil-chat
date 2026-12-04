@@ -148,7 +148,7 @@ export function ShopAddProductModal({
           <div className="flex items-center justify-between p-2.5 rounded-lg border border-border/80 bg-muted/20">
             <div className="space-y-0.5 pr-2">
               <label className="text-xs font-semibold text-foreground flex items-center gap-1.5 cursor-pointer">
-                <Droplet className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                <Droplet className="w-3.5 h-3.5 text-currency-dew-text shrink-0" />
                 <span>{t('Eksklusif Toko Dew (Beli dengan Dew)')}</span>
               </label>
               <p className="text-[11px] text-muted-foreground">
@@ -314,21 +314,21 @@ export function ShopAddProductModal({
                       className="absolute inset-0 size-full object-cover pointer-events-none select-none z-0 opacity-95 animate-in fade-in duration-200"
                     />
                   ) : (
-                    <div className="absolute inset-0 size-full bg-gradient-to-r from-purple-900/20 via-primary/15 to-blue-900/20 border-2 border-dashed border-primary/30 rounded-2xl pointer-events-none" />
+                    <div className="absolute inset-0 size-full bg-gradient-to-r from-accent-purple/20 via-primary/15 to-info/20 border-2 border-dashed border-primary/30 rounded-2xl pointer-events-none" />
                   )}
 
                   {/* Scrim overlay to ensure avatar and text stand out crisp like Discord */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-transparent pointer-events-none z-[1]" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-scrim/80 via-scrim/40 to-transparent pointer-events-none z-[1]" />
 
                   {/* Left Mannequin Circular Avatar with Anticeil Logo */}
                   <AnticeilAvatarMannequin
                     size="sm"
                     statusDot
-                    statusColor="#23a55a"
+                    statusColor="hsl(var(--status-online))"
                   />
 
                   {/* Translucent Rounded Pill Placeholder for Username (Exactly like Discord) */}
-                  <div className="w-28 sm:w-36 h-4 sm:h-4.5 rounded-full bg-white/20 backdrop-blur-md z-10" />
+                  <div className="w-28 sm:w-36 h-4 sm:h-4.5 rounded-full bg-scrim-foreground/20 backdrop-blur-md z-10" />
                 </div>
 
                 <p className="text-[10px] text-muted-foreground text-center max-w-[300px] leading-tight">
@@ -458,13 +458,13 @@ export function ShopAddProductModal({
               </div>
             ) : productImagePreview ? (
               <div className="relative group rounded-xl border border-border/80 bg-muted/20 overflow-hidden p-2">
-                <div className="relative w-full h-28 rounded-lg overflow-hidden bg-black/50 flex items-center justify-center p-2">
+                <div className="relative w-full h-28 rounded-lg overflow-hidden bg-scrim/70 flex items-center justify-center p-2">
                   <img
                     src={productImagePreview}
                     alt="Product Preview"
                     className="max-h-full max-w-full object-contain"
                   />
-                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                  <div className="absolute inset-0 bg-scrim/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                     <Button
                       type="button"
                       size="sm"
@@ -491,7 +491,7 @@ export function ShopAddProductModal({
                   <span className="truncate max-w-[240px]">
                     {productImageFile ? productImageFile.name : t('File animasi tersimpan')}
                   </span>
-                  <span className="text-[10px] text-emerald-400 font-medium shrink-0">
+                  <span className="text-[10px] text-success-text font-medium shrink-0">
                     {productImageFile ? t('Pratinjau lokal • disimpan ke R2') : t('Tersimpan di Cloudflare R2')}
                   </span>
                 </div>

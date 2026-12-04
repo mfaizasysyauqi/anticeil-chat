@@ -190,7 +190,7 @@ export function getProfileFrameClassName(
 ): string {
   if (!frameId || frameId === 'none') return '';
   if (variant === 'border') {
-    return FRAME_CARD_BORDER_MAP[frameId] || 'border-2 border-primary/80 shadow-[0_0_20px_rgba(59,130,246,0.3)]';
+    return FRAME_CARD_BORDER_MAP[frameId] || 'border-2 border-primary/80 shadow-[0_0_20px_hsl(var(--primary)/0.3)]';
   }
   return FRAME_RING_MAP[frameId] || '';
 }

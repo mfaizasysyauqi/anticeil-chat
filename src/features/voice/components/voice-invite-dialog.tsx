@@ -167,7 +167,7 @@ export function VoiceInviteDialog({
               onClick={handleShareWhatsApp}
               className="h-8.5 text-xs font-medium gap-1.5 border-border/80 hover:bg-accent hover:text-accent-foreground"
             >
-              <MessageSquare className="w-3.5 h-3.5 text-[#25D366] shrink-0" />
+              <MessageSquare className="w-3.5 h-3.5 text-brand-whatsapp shrink-0" />
               <span>WhatsApp</span>
             </Button>
             <Button
@@ -177,7 +177,7 @@ export function VoiceInviteDialog({
               onClick={handleShareTelegram}
               className="h-8.5 text-xs font-medium gap-1.5 border-border/80 hover:bg-accent hover:text-accent-foreground"
             >
-              <Send className="w-3.5 h-3.5 text-[#0088cc] shrink-0" />
+              <Send className="w-3.5 h-3.5 text-brand-telegram shrink-0" />
               <span>Telegram</span>
             </Button>
           </div>

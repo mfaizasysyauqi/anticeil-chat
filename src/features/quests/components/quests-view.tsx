@@ -551,7 +551,7 @@ export function QuestsView({
               <button
                 type="button"
                 onClick={(e) => handleDeleteQuest(e, quest.id)}
-                className="size-6 sm:size-7 rounded-md bg-background/90 hover:bg-red-600 border border-border/80 hover:border-red-600 text-red-400 hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-sm hover:shadow-red-950/40 backdrop-blur-md"
+                className="size-6 sm:size-7 rounded-md bg-background/90 hover:bg-destructive-solid border border-border/80 hover:border-destructive text-destructive-text hover:text-destructive-foreground flex items-center justify-center transition-all cursor-pointer shadow-sm hover:shadow-destructive/30 backdrop-blur-md"
                 title={t('Hapus Quest')}
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -576,13 +576,13 @@ export function QuestsView({
           </div>
 
           {/* Reward Box with Glowing Dew Gem */}
-          <div className="p-2 sm:p-2.5 rounded-lg bg-cyan-950/20 border border-cyan-500/30 flex items-center justify-between gap-1.5 sm:gap-2 shadow-xs">
+          <div className="p-2 sm:p-2.5 rounded-lg bg-currency-dew/10 border border-currency-dew/30 flex items-center justify-between gap-1.5 sm:gap-2 shadow-xs">
             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-              <div className="size-6 sm:size-7 rounded-md bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-xs sm:text-sm shadow-xs shrink-0 animate-pulse">
+              <div className="size-6 sm:size-7 rounded-md bg-currency-dew/20 border border-currency-dew/40 flex items-center justify-center text-xs sm:text-sm shadow-xs shrink-0 animate-pulse">
                 💧
               </div>
               <div className="min-w-0">
-                <div className="text-[11px] sm:text-xs font-black text-cyan-400 truncate">
+                <div className="text-[11px] sm:text-xs font-black text-currency-dew-text truncate">
                   Claim {quest.rewardDew} Dew
                 </div>
                 <div className="text-[9px] sm:text-[10px] font-semibold text-muted-foreground truncate">
@@ -617,7 +617,7 @@ export function QuestsView({
               <Button
                 size="sm"
                 onClick={() => handleClaimReward(quest)}
-                className="w-full h-8 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer shadow-md animate-bounce"
+                className="w-full h-8 text-xs font-bold bg-success-solid hover:bg-success-solid/90 text-success-foreground cursor-pointer shadow-md animate-bounce"
               >
                 <Sparkles className="w-3.5 h-3.5 mr-1" />
                 <span>{t('Klaim 💧')} {quest.rewardDew} {t('Dew')}</span>
@@ -645,7 +645,7 @@ export function QuestsView({
               </div>
             ) : quest.status === 'claimed' ? (
               <div className="w-full h-8 rounded-md bg-muted/50 border border-border/60 text-muted-foreground font-semibold flex items-center justify-center gap-1.5 text-xs">
-                <Check className="w-3.5 h-3.5 text-emerald-500 stroke-[3]" />
+                <Check className="w-3.5 h-3.5 text-success-text stroke-[3]" />
                 <span>{t('Hadiah Telah Diklaim')}</span>
               </div>
             ) : (
@@ -878,7 +878,7 @@ export function QuestsView({
                   </p>
 
                   <div className="flex items-center gap-2 pt-1">
-                    <div className="px-2.5 sm:px-3 py-1 rounded-md bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 text-xs font-black flex items-center gap-1.5 shadow-xs">
+                    <div className="px-2.5 sm:px-3 py-1 rounded-md bg-currency-dew/15 border border-currency-dew/30 text-currency-dew-text text-xs font-black flex items-center gap-1.5 shadow-xs">
                       <span>💧</span>
                       <span>+{heroQuest.rewardDew} Dew (F2P Money)</span>
                     </div>
@@ -890,7 +890,7 @@ export function QuestsView({
                     <Button
                       size="lg"
                       onClick={() => handleClaimReward(heroQuest)}
-                      className="flex-1 md:flex-initial font-bold h-10 sm:h-11 px-5 sm:px-6 gap-2 cursor-pointer shadow-lg bg-emerald-600 hover:bg-emerald-500 text-white animate-pulse justify-center"
+                      className="flex-1 md:flex-initial font-bold h-10 sm:h-11 px-5 sm:px-6 gap-2 cursor-pointer shadow-lg bg-success-solid hover:bg-success-solid/90 text-success-foreground animate-pulse justify-center"
                     >
                       <Sparkles className="w-4 h-4" />
                       <span>{t('Klaim 💧')} {heroQuest.rewardDew} {t('Dew')}</span>
@@ -905,7 +905,7 @@ export function QuestsView({
                       <span>{heroQuest.actionLabel || t('Lanjutkan Quest')}</span>
                     </Button>
                   ) : heroQuest.status === 'claimed' ? (
-                    <div className="h-10 sm:h-11 px-4 sm:px-6 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold flex items-center gap-2 text-xs sm:text-sm">
+                    <div className="h-10 sm:h-11 px-4 sm:px-6 rounded-md bg-success/15 border border-success/30 text-success-text font-bold flex items-center gap-2 text-xs sm:text-sm">
                       <Check className="w-4 h-4 stroke-[3]" />
                       <span>{t('Hadiah Sudah Diklaim')}</span>
                     </div>
@@ -935,7 +935,7 @@ export function QuestsView({
                         size="sm"
                         variant="outline"
                         onClick={(e) => handleDeleteQuest(e, heroQuest.id)}
-                        className="h-10 sm:h-11 px-3 text-xs font-semibold gap-1 cursor-pointer bg-card/80 hover:bg-red-600 border border-border/70 hover:border-red-600 text-red-400 hover:text-white backdrop-blur-xs transition-colors shadow-xs"
+                        className="h-10 sm:h-11 px-3 text-xs font-semibold gap-1 cursor-pointer bg-card/80 hover:bg-destructive-solid border border-border/70 hover:border-destructive text-destructive-text hover:text-destructive-foreground backdrop-blur-xs transition-colors shadow-xs"
                         title={t('Hapus Quest')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1006,7 +1006,7 @@ export function QuestsView({
                   title={t('Riwayat Quest yang Telah Selesai')}
                   count={claimedQuests.length}
                 >
-                  <div className="text-xs font-bold text-cyan-400 flex items-center gap-1 shrink-0">
+                  <div className="text-xs font-bold text-currency-dew-text flex items-center gap-1 shrink-0">
                     <span>💧 {t('Total')}:</span>
                     <span>+{claimedQuests.reduce((acc, q) => acc + q.rewardDew, 0)} Dew</span>
                   </div>
@@ -1016,14 +1016,14 @@ export function QuestsView({
                   {claimedQuests.map((quest) => (
                     <div
                       key={quest.id}
-                      className="rounded-xl border border-emerald-500/30 bg-card p-4 space-y-3 shadow-xs relative overflow-hidden"
+                      className="rounded-xl border border-success/30 bg-card p-4 space-y-3 shadow-xs relative overflow-hidden"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1">
+                        <span className="text-[10px] font-bold text-success-text uppercase tracking-wider flex items-center gap-1">
                           <Check className="w-3.5 h-3.5 stroke-[3]" />
                           <span>{t('SELESAI & DIKLAIM')}</span>
                         </span>
-                        <div className="px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-black">
+                        <div className="px-2 py-0.5 rounded-full bg-currency-dew/10 text-currency-dew-text text-xs font-black">
                           +{quest.rewardDew} Dew
                         </div>
                       </div>
@@ -1222,13 +1222,13 @@ export function QuestsView({
 
               {questCoverPreview ? (
                 <div className="relative group rounded-xl border border-border/80 bg-muted/20 overflow-hidden p-2">
-                  <div className="relative w-full h-28 rounded-lg overflow-hidden bg-black/40 flex items-center justify-center">
+                  <div className="relative w-full h-28 rounded-lg overflow-hidden bg-scrim/60 flex items-center justify-center">
                     <img
                       src={questCoverPreview}
                       alt="Cover Preview"
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                    <div className="absolute inset-0 bg-scrim/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                       <Button
                         type="button"
                         size="sm"
@@ -1255,7 +1255,7 @@ export function QuestsView({
                     <span className="truncate max-w-[240px]">
                       {questCoverFile ? questCoverFile.name : t('Gambar tersimpan')}
                     </span>
-                    <span className="text-[10px] text-emerald-400 font-medium shrink-0">
+                    <span className="text-[10px] text-success-text font-medium shrink-0">
                       {questCoverFile ? t('Pratinjau lokal • disimpan ke R2') : t('Tersimpan di Cloudflare R2')}
                     </span>
                   </div>

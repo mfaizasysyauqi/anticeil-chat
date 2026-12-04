@@ -46,25 +46,25 @@ export const ATLAS_DOCUMENT_SKILLS: AtlasSkillItem[] = [
     id: 'docx',
     label: 'docx',
     description: 'Buat, sunting, dan format dokumen Word (.docx) terstruktur.',
-    icon: <FileText className="w-4 h-4 text-sky-500 shrink-0" />,
+    icon: <FileText className="w-4 h-4 text-info-text shrink-0" />,
   },
   {
     id: 'pdf',
     label: 'pdf',
     description: 'Ekstrak, ringkas, dan susun laporan PDF siap cetak.',
-    icon: <FileText className="w-4 h-4 text-rose-500 shrink-0" />,
+    icon: <FileText className="w-4 h-4 text-destructive-text shrink-0" />,
   },
   {
     id: 'pptx',
     label: 'pptx',
     description: 'Rancang deck presentasi slide (.pptx) secara otomatis.',
-    icon: <Presentation className="w-4 h-4 text-amber-500 shrink-0" />,
+    icon: <Presentation className="w-4 h-4 text-warning-text shrink-0" />,
   },
   {
     id: 'xlsx',
     label: 'xlsx',
     description: 'Olah tabel data, rumus, dan spreadsheet Excel (.xlsx).',
-    icon: <FileSpreadsheet className="w-4 h-4 text-emerald-500 shrink-0" />,
+    icon: <FileSpreadsheet className="w-4 h-4 text-success-text shrink-0" />,
   },
 ];
 
@@ -463,8 +463,8 @@ export function AtlasAddonsDialogs({
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-semibold text-foreground truncate">{app.name}</span>
                           {isConnected && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
-                              <span className="size-1.5 rounded-full bg-emerald-500" />
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-success/15 text-success-text border border-success/30">
+                              <span className="size-1.5 rounded-full bg-success" />
                               OAuth Aktif
                             </span>
                           )}

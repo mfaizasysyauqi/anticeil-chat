@@ -171,7 +171,7 @@ function renderInlineText(
             className={cn(
               'px-1.5 py-0.5 rounded-md font-medium hover:underline cursor-pointer inline-flex items-center gap-1 align-baseline transition-all',
               isAtlas
-                ? 'bg-sky-500/20 text-sky-400 border border-sky-500/30 font-semibold shadow-xs'
+                ? 'bg-info/20 text-info-text border border-info/30 font-semibold shadow-xs'
                 : 'bg-primary/15 text-primary rounded-sm'
             )}
           >
@@ -244,13 +244,13 @@ export function renderFormattedMessage(
     parts.push(
       <div
         key={`code-${match.index}`}
-        className="my-2.5 rounded-xl overflow-hidden border border-border/70 bg-[#090a0f] shadow-md max-w-2xl select-text"
+        className="my-2.5 rounded-xl overflow-hidden border border-border/70 bg-code-bg shadow-md max-w-2xl select-text"
       >
-        <div className="px-3.5 py-1.5 bg-[#12131a] border-b border-border/50 flex items-center justify-between text-[11px] font-mono select-none">
-          <span className="font-bold text-[#2cfae6] tracking-wider uppercase">{language}</span>
+        <div className="px-3.5 py-1.5 bg-code-header-bg border-b border-border/50 flex items-center justify-between text-[11px] font-mono select-none">
+          <span className="font-bold text-code-lang-text tracking-wider uppercase">{language}</span>
           <span className="text-[10px] text-muted-foreground/70 font-sans">Anticeil SDK</span>
         </div>
-        <pre className="p-3.5 overflow-x-auto text-[12px] font-mono text-[#a5f3fc] bg-[#090a0f] leading-relaxed">
+        <pre className="p-3.5 overflow-x-auto text-[12px] font-mono text-code-text bg-code-bg leading-relaxed">
           <code>{code}</code>
         </pre>
       </div>,

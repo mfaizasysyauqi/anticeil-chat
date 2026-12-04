@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Dices, Moon, Plus, RotateCcw, Sun, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { HsvColorPicker } from '@/components/ui/hsv-color-picker';
-import { normalizeHex } from '@/lib/color-utils';
+import { DEFAULT_BRAND_ACCENT_HEX, normalizeHex } from '@/lib/color-utils';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import {
@@ -29,7 +29,7 @@ export function CustomThemeEditor({
   const [activeIndex, setActiveIndex] = useState(0);
 
   const safeIndex = Math.min(activeIndex, Math.max(0, config.colors.length - 1));
-  const activeColor = config.colors[safeIndex] || '#026fe4';
+  const activeColor = config.colors[safeIndex] || DEFAULT_BRAND_ACCENT_HEX;
 
   const handleStopColorChange = (hex: string) => {
     const normalized = normalizeHex(hex);

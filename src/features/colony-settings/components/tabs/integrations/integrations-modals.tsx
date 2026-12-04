@@ -836,7 +836,7 @@ function CreatorIntegrationModal({
       <DialogContent size="md" className="max-h-[88vh] overflow-y-auto bg-background border border-border text-foreground custom-scrollbar">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-            <Tv className={cn('w-4 h-4', isTwitch ? 'text-[#9146FF]' : 'text-destructive')} />
+            <Tv className={cn('w-4 h-4', isTwitch ? 'text-brand-twitch' : 'text-destructive')} />
             <span>{t(isTwitch ? 'Integrasi Kreator Twitch' : 'Integrasi Kreator YouTube')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">

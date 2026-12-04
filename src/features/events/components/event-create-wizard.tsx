@@ -260,7 +260,7 @@ export function EventCreateWizard({
             {locationType === 'voice' ? (
               <div className="space-y-1.5 pt-1">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Select a channel <span className="text-red-400">*</span>
+                  Select a channel <span className="text-destructive-text">*</span>
                 </label>
                 <Select value={selectedChannelId} onValueChange={setSelectedChannelId}>
                   <SelectTrigger className="w-full bg-card border-border text-xs h-10">
@@ -287,7 +287,7 @@ export function EventCreateWizard({
             ) : (
               <div className="space-y-1.5 pt-1">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Enter a location <span className="text-red-400">*</span>
+                  Enter a location <span className="text-destructive-text">*</span>
                 </label>
                 <Input
                   value={externalLocation}
@@ -312,7 +312,7 @@ export function EventCreateWizard({
 
             <div className="space-y-1">
               <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                Event Topic <span className="text-red-400">*</span>
+                Event Topic <span className="text-destructive-text">*</span>
               </label>
               <Input
                 value={topic}
@@ -325,7 +325,7 @@ export function EventCreateWizard({
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Start Date <span className="text-red-400">*</span>
+                  Start Date <span className="text-destructive-text">*</span>
                 </label>
                 <Input
                   type="date"
@@ -336,7 +336,7 @@ export function EventCreateWizard({
               </div>
               <div className="space-y-1">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Start Time <span className="text-red-400">*</span>
+                  Start Time <span className="text-destructive-text">*</span>
                 </label>
                 <Input
                   type="time"

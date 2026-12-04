@@ -842,11 +842,11 @@ export function MiniRail({
                   className={cn(
                     'absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-sidebar',
                     f.status === 'online'
-                      ? 'bg-emerald-500'
+                      ? 'bg-success'
                       : f.status === 'idle'
-                      ? 'bg-amber-500'
+                      ? 'bg-warning'
                       : f.status === 'dnd'
-                      ? 'bg-red-500'
+                      ? 'bg-destructive'
                       : 'bg-muted-foreground/40',
                   )}
                 />

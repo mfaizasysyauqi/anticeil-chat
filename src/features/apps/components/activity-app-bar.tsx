@@ -25,9 +25,9 @@ export function YouTubeBadgeIcon({ className = 'w-5 h-3.5' }: { className?: stri
     <svg className={className} viewBox="0 0 24 24" fill="none">
       <path
         d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"
-        fill="#FF0000"
+        fill="var(--brand-youtube)"
       />
-      <polygon fill="#FFFFFF" points="9.545,15.568 15.818,12 9.545,8.432" />
+      <polygon fill="var(--qr-bg)" points="9.545,15.568 15.818,12 9.545,8.432" />
     </svg>
   );
 }
@@ -118,11 +118,11 @@ export function ActivityAppBar({
             className={cn(
               'size-6 rounded-md flex items-center justify-center shrink-0 shadow-xs p-1',
               app.id === 'tradingview'
-                ? 'bg-[#1e222d] border border-sky-500/30 text-[#2962ff]'
+                ? 'bg-brand-tradingview-surface border border-info/30 text-brand-tradingview'
                 : (app.iconBg || 'bg-primary'),
               app.id === 'tradingview'
-                ? 'text-[#2962ff]'
-                : ((app as any).iconColor || 'text-white')
+                ? 'text-brand-tradingview'
+                : ((app as any).iconColor || 'text-primary-foreground')
             )}
           >
             <AppIcon className="w-full h-full object-contain" />
@@ -171,7 +171,7 @@ export function ActivityAppBar({
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
                 aria-label="Salin Tautan Aktivitas"
               >
-                {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
+                {copied ? <Check className="w-4 h-4 text-success-text" /> : <Share2 className="w-4 h-4" />}
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="text-xs font-semibold">

@@ -278,18 +278,18 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
   return (
     <div className="space-y-6 relative">
       {/* ── 1. HERO BANNER ── */}
-      <div className="rounded-2xl p-5 sm:p-6 bg-linear-to-r from-[#4A32B3] via-[#5865F2] to-[#7946E0] text-white relative overflow-visible shadow-xl">
+      <div className="rounded-2xl p-5 sm:p-6 bg-linear-to-r from-tier-nectar via-tier-nectar-mid to-tier-nectar-end text-tier-nectar-foreground relative overflow-visible shadow-xl">
         {/* Clipped background accents */}
         <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
-          <Sparkles className="w-5 h-5 text-amber-300 absolute top-5 left-8 animate-pulse" />
-          <Sparkles className="w-4 h-4 text-purple-200 absolute top-14 left-1/3 opacity-70" />
-          <Sparkles className="w-6 h-6 text-pink-300 absolute bottom-6 right-12 animate-pulse" />
-          <div className="absolute -top-16 -right-16 w-48 h-48 bg-white/10 rounded-full blur-2xl" />
-          <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-purple-500/20 rounded-full blur-2xl" />
+          <Sparkles className="w-5 h-5 text-tier-pollen absolute top-5 left-8 animate-pulse" />
+          <Sparkles className="w-4 h-4 text-tier-nectar-foreground/70 absolute top-14 left-1/3 opacity-70" />
+          <Sparkles className="w-6 h-6 text-tier-nectar-foreground/80 absolute bottom-6 right-12 animate-pulse" />
+          <div className="absolute -top-16 -right-16 w-48 h-48 bg-tier-nectar-foreground/10 rounded-full blur-2xl" />
+          <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-accent-purple/20 rounded-full blur-2xl" />
         </div>
 
         {/* Left Mascot decoration mirroring right mascot */}
-        <div className="hidden md:block absolute left-14 bottom-1 h-32 sm:h-36 w-auto pointer-events-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.35)] z-20">
+        <div className="hidden md:block absolute left-14 bottom-1 h-32 sm:h-36 w-auto pointer-events-none drop-shadow-[0_12px_24px_var(--backdrop)] z-20">
           <img
             src="/atlas-nectar-left.png"
             alt="Atlas Mascot Left"
@@ -298,7 +298,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
         </div>
 
         {/* Mascot decoration sized cleanly inside banner so antennas never clip */}
-        <div className="hidden md:block absolute right-14 bottom-1 h-32 sm:h-36 w-auto pointer-events-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.35)] z-20">
+        <div className="hidden md:block absolute right-14 bottom-1 h-32 sm:h-36 w-auto pointer-events-none drop-shadow-[0_12px_24px_var(--backdrop)] z-20">
           <img
             src="/atlas-nectar.png"
             alt="Atlas Mascot"
@@ -313,19 +313,19 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
           disabled={isTogglingWishlist}
           aria-label={isNectarWishlisted ? t('Hapus dari Wishlist') : t('Simpan ke Wishlist')}
           className={cn(
-            'absolute top-4 right-4 p-2 rounded-xl bg-black/20 hover:bg-black/35 backdrop-blur-md transition-colors cursor-pointer z-30',
-            isNectarWishlisted ? 'text-pink-400' : 'text-white/90 hover:text-white',
+            'absolute top-4 right-4 p-2 rounded-xl bg-scrim/30 hover:bg-scrim/50 backdrop-blur-md transition-colors cursor-pointer z-30',
+            isNectarWishlisted ? 'text-tier-nectar-accent' : 'text-tier-nectar-foreground/90 hover:text-tier-nectar-foreground',
           )}
           title={isNectarWishlisted ? t('Hapus dari Wishlist') : t('Simpan ke Wishlist')}
         >
-          <Heart className={cn('w-4 h-4', isNectarWishlisted && 'fill-pink-400')} />
+          <Heart className={cn('w-4 h-4', isNectarWishlisted && 'fill-tier-nectar-accent')} />
         </button>
 
         <div className="relative z-10 max-w-xl mx-auto text-center space-y-2">
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight uppercase text-white drop-shadow-sm">
+          <h2 className="text-xl sm:text-2xl font-black tracking-tight uppercase text-tier-nectar-foreground drop-shadow-sm">
             {t('Unlock a World of Perks with Nectar')}
           </h2>
-          <p className="text-xs sm:text-sm text-white/90 leading-relaxed font-medium">
+          <p className="text-xs sm:text-sm text-tier-nectar-foreground/90 leading-relaxed font-medium">
             {t('Mulai dari IDR 29,000 / bulan. Batalkan kapan saja.')}
           </p>
 
@@ -334,9 +334,9 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               size="default"
               onClick={() => handleSubscribe('nectar_boost')}
               disabled={subscribing !== null}
-              className="bg-white hover:bg-white/90 text-purple-950 font-black text-xs sm:text-sm h-9 px-5 rounded-xl shadow-lg cursor-pointer flex items-center gap-2"
+              className="bg-tier-nectar-foreground hover:bg-tier-nectar-foreground/90 text-tier-nectar font-black text-xs sm:text-sm h-9 px-5 rounded-xl shadow-lg cursor-pointer flex items-center gap-2"
             >
-              <Zap className="w-4 h-4 fill-current text-purple-600" />
+              <Zap className="w-4 h-4 fill-current text-tier-nectar-end" />
               <span>{subscribing === 'nectar_boost' ? t('Mengaktifkan...') : t('Subscribe')}</span>
             </Button>
 
@@ -344,9 +344,9 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               size="default"
               variant="outline"
               onClick={() => setIsGiftDialogOpen(true)}
-              className="bg-white/10 hover:bg-white/20 text-white border-white/30 font-bold text-xs sm:text-sm h-9 px-5 rounded-xl backdrop-blur-sm cursor-pointer flex items-center gap-2"
+              className="bg-tier-nectar-foreground/10 enabled:hover:bg-tier-nectar-foreground/20 text-tier-nectar-foreground enabled:hover:text-tier-nectar-foreground border-tier-nectar-foreground/30 font-bold text-xs sm:text-sm h-9 px-5 rounded-xl backdrop-blur-sm cursor-pointer flex items-center gap-2"
             >
-              <Gift className="w-4 h-4 text-pink-300" />
+              <Gift className="w-4 h-4 text-tier-nectar-foreground" />
               <span>{t('Gift Nectar')}</span>
             </Button>
           </div>
@@ -360,7 +360,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             {t('Pilih Paket Langganan')}
           </h3>
           {activePlanId !== 'free' && (
-            <p className="text-[11px] text-emerald-400 font-semibold mt-0.5">
+            <p className="text-[11px] text-success-text font-semibold mt-0.5">
               {t('Paket aktif saat ini:')}{' '}
               {activePlanId === 'royal_enterprise'
                 ? 'Royal Enterprise 👑'
@@ -398,7 +398,14 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             )}
           >
             <span>{t('Tahunan')}</span>
-            <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400">
+            <span
+              className={cn(
+                'text-[9px] font-black uppercase px-1.5 py-0.5 rounded',
+                billingCycle === 'year'
+                  ? 'bg-primary-foreground/20 text-primary-foreground'
+                  : 'bg-success/20 text-success-text',
+              )}
+            >
               -17%
             </span>
           </button>
@@ -407,9 +414,9 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
         {/* TIER 1: POLLEN (BASIC) */}
-        <div className="relative rounded-2xl bg-card border border-border/80 hover:border-yellow-500/50 p-4 sm:p-5 flex flex-col justify-between transition-all group shadow-xs hover:shadow-md">
+        <div className="relative rounded-2xl bg-card border border-border/80 hover:border-tier-pollen/50 p-4 sm:p-5 flex flex-col justify-between transition-all group shadow-xs hover:shadow-md">
           {activePlanId === 'nectar_basic' && (
-            <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-emerald-500 text-[9px] font-black uppercase tracking-wider text-black shadow-md">
+            <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-success-solid text-[9px] font-black uppercase tracking-wider text-success-foreground shadow-md">
               {t('PAKET AKTIF')}
             </div>
           )}
@@ -417,8 +424,8 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             <div className="flex items-start justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base sm:text-lg font-black tracking-wide text-yellow-400">POLLEN</h3>
-                  <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-yellow-500/15 text-yellow-400 border border-yellow-500/30">
+                  <h3 className="text-base sm:text-lg font-black tracking-wide text-tier-pollen-text">POLLEN</h3>
+                  <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-tier-pollen/15 text-tier-pollen-text border border-tier-pollen/30">
                     BASIC
                   </span>
                 </div>
@@ -443,7 +450,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                     ? t('Hapus dari Wishlist')
                     : t('Simpan ke Wishlist')
                 }
-                className="size-10 rounded-xl bg-yellow-500/10 border border-yellow-500/20 hover:border-pink-500/50 hover:bg-pink-500/10 flex items-center justify-center text-xl shadow-2xs shrink-0 transition-colors cursor-pointer"
+                className="size-10 rounded-xl bg-tier-pollen/10 border border-tier-pollen/20 hover:border-accent-pink/50 hover:bg-accent-pink/10 flex items-center justify-center text-xl shadow-2xs shrink-0 transition-colors cursor-pointer"
               >
                 <span className={cn(wishlistedPlanIds.has('nectar_basic') ? 'hidden' : 'group-hover:hidden')}>
                   🌼
@@ -452,8 +459,8 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                   className={cn(
                     'w-4 h-4 transition-transform group-hover:scale-110',
                     wishlistedPlanIds.has('nectar_basic')
-                      ? 'block text-pink-400 fill-pink-400'
-                      : 'hidden group-hover:block text-pink-400',
+                      ? 'block text-accent-pink-text fill-accent-pink-text'
+                      : 'hidden group-hover:block text-accent-pink-text',
                   )}
                 />
               </button>
@@ -463,7 +470,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
 
             <div className="space-y-2 text-xs text-foreground/80">
               <div className="flex items-center gap-2">
-                <span className="text-yellow-400 font-black">↑</span>
+                <span className="text-tier-pollen-text font-black">↑</span>
                 <span>{t('Upload file hingga 50MB')}</span>
               </div>
               <div className="flex items-center gap-2">
@@ -483,12 +490,12 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                 <span>{t('Badge profil spesial Pollen')}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-yellow-400 font-bold">⚡</span>
-                <span className="font-semibold text-yellow-300">{t('100 Kredit AI Atlas / hari')}</span>
+                <span className="text-tier-pollen-text font-bold">⚡</span>
+                <span className="font-semibold text-tier-pollen-text">{t('100 Kredit AI Atlas / hari')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span>💧</span>
-                <span className="font-semibold text-cyan-400">{t('+150 Bonus Dew untuk Toko Dew')}</span>
+                <span className="font-semibold text-currency-dew-text">{t('+150 Bonus Dew untuk Toko Dew')}</span>
               </div>
             </div>
           </div>
@@ -497,7 +504,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             <Button
               onClick={() => handleSubscribe('nectar_basic')}
               disabled={subscribing !== null}
-              className="w-full bg-yellow-500 hover:bg-yellow-400 text-black font-bold text-xs h-9 rounded-xl shadow-xs transition-all cursor-pointer"
+              className="w-full bg-tier-pollen hover:bg-tier-pollen/90 text-tier-pollen-foreground font-bold text-xs h-9 rounded-xl shadow-xs transition-all cursor-pointer"
             >
               {subscribing === 'nectar_basic'
                 ? t('Mengaktifkan...')
@@ -519,11 +526,11 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
 
         {/* TIER 2: NECTAR (POPULAR) */}
         <div className="relative rounded-2xl bg-card border-2 border-primary hover:border-primary/90 p-4 sm:p-5 flex flex-col justify-between transition-all group shadow-md hover:shadow-lg">
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-gradient-to-r from-indigo-500 to-pink-500 text-[9px] font-black uppercase tracking-wider text-white shadow-md">
+          <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-linear-to-r from-accent-indigo to-accent-pink text-[9px] font-black uppercase tracking-wider text-tier-nectar-foreground shadow-md">
             POPULAR
           </div>
           {activePlanId === 'nectar_boost' && (
-            <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-emerald-500 text-[9px] font-black uppercase tracking-wider text-black shadow-md">
+            <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-success-solid text-[9px] font-black uppercase tracking-wider text-success-foreground shadow-md">
               {t('PAKET AKTIF')}
             </div>
           )}
@@ -532,7 +539,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             <div className="flex items-start justify-between pt-1">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base sm:text-lg font-black tracking-wide text-amber-400">NECTAR</h3>
+                  <h3 className="text-base sm:text-lg font-black tracking-wide text-warning-text">NECTAR</h3>
                 </div>
                 <div className="mt-1">
                   <span className="text-lg sm:text-xl font-black text-foreground">
@@ -544,7 +551,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                 </div>
                 <span className="text-[10px] text-muted-foreground block mt-0.5">
                   {billingCycle === 'year' ? 'Setara IDR 70,833/bulan' : 'IDR 850,000/tahun'} •{' '}
-                  <span className="text-amber-400 font-semibold">{t('Hemat 17% per tahun')}</span>
+                  <span className="text-warning-text font-semibold">{t('Hemat 17% per tahun')}</span>
                 </span>
               </div>
               <button
@@ -556,7 +563,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                     ? t('Hapus dari Wishlist')
                     : t('Simpan ke Wishlist')
                 }
-                className="size-10 rounded-xl bg-gradient-to-br from-indigo-500/20 to-pink-500/20 border border-primary/30 hover:border-pink-500/50 hover:bg-pink-500/15 flex items-center justify-center text-xl shadow-2xs shrink-0 transition-colors cursor-pointer"
+                className="size-10 rounded-xl bg-linear-to-br from-accent-indigo/20 to-accent-pink/20 border border-primary/30 hover:border-accent-pink/50 hover:bg-accent-pink/15 flex items-center justify-center text-xl shadow-2xs shrink-0 transition-colors cursor-pointer"
               >
                 <span className={cn(wishlistedPlanIds.has('nectar_boost') ? 'hidden' : 'group-hover:hidden')}>
                   🚀
@@ -565,8 +572,8 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                   className={cn(
                     'w-4 h-4 transition-transform group-hover:scale-110',
                     wishlistedPlanIds.has('nectar_boost')
-                      ? 'block text-pink-400 fill-pink-400'
-                      : 'hidden group-hover:block text-pink-400',
+                      ? 'block text-accent-pink-text fill-accent-pink-text'
+                      : 'hidden group-hover:block text-accent-pink-text',
                   )}
                 />
               </button>
@@ -609,12 +616,12 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               </div>
               <div className="flex items-center gap-2">
                 <span>💧</span>
-                <span className="font-semibold text-cyan-400">{t('+500 Bonus Dew untuk Toko Dew')}</span>
+                <span className="font-semibold text-currency-dew-text">{t('+500 Bonus Dew untuk Toko Dew')}</span>
               </div>
             </div>
 
             <div className="p-2.5 rounded-xl bg-muted/40 border border-border/50 flex items-center gap-2.5">
-              <div className="size-7 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-sm shrink-0">
+              <div className="size-7 rounded-lg bg-success/20 border border-success/40 flex items-center justify-center text-sm shrink-0">
                 🔮
               </div>
               <div>
@@ -628,7 +635,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             <Button
               onClick={() => handleSubscribe('nectar_boost')}
               disabled={subscribing !== null}
-              className="w-full bg-gradient-to-r from-indigo-500 to-pink-500 hover:opacity-95 text-white font-bold text-xs h-9 rounded-xl shadow-md transition-all cursor-pointer"
+              className="w-full bg-linear-to-r from-accent-indigo to-accent-pink hover:opacity-95 text-tier-nectar-foreground font-bold text-xs h-9 rounded-xl shadow-md transition-all cursor-pointer"
             >
               {subscribing === 'nectar_boost'
                 ? t('Mengaktifkan...')
@@ -649,13 +656,13 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
         </div>
 
         {/* TIER 3: ROYAL (ENTERPRISE) */}
-        <div className="relative rounded-2xl bg-card border border-amber-500/40 hover:border-amber-400 p-4 sm:p-5 flex flex-col justify-between transition-all group shadow-xs hover:shadow-md">
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 text-[9px] font-black uppercase tracking-wider text-black shadow-md flex items-center gap-1">
+        <div className="relative rounded-2xl bg-card border border-tier-royal/40 hover:border-tier-royal p-4 sm:p-5 flex flex-col justify-between transition-all group shadow-xs hover:shadow-md">
+          <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-linear-to-r from-tier-royal to-tier-pollen text-[9px] font-black uppercase tracking-wider text-tier-royal-foreground shadow-md flex items-center gap-1">
             <span>👑</span>
             <span>ROYAL ENTERPRISE</span>
           </div>
           {activePlanId === 'royal_enterprise' && (
-            <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-emerald-500 text-[9px] font-black uppercase tracking-wider text-black shadow-md">
+            <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-success-solid text-[9px] font-black uppercase tracking-wider text-success-foreground shadow-md">
               {t('PAKET AKTIF')}
             </div>
           )}
@@ -664,7 +671,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             <div className="flex items-start justify-between pt-1">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base sm:text-lg font-black tracking-wide text-amber-400">ROYAL</h3>
+                  <h3 className="text-base sm:text-lg font-black tracking-wide text-tier-royal-text">ROYAL</h3>
                 </div>
                 <div className="mt-1">
                   <span className="text-lg sm:text-xl font-black text-foreground">
@@ -674,7 +681,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                     {billingCycle === 'year' ? '/tahun' : '/bulan'}
                   </span>
                 </div>
-                <span className="text-[10px] text-amber-400/90 font-medium block mt-0.5">
+                <span className="text-[10px] text-tier-royal-text/90 font-medium block mt-0.5">
                   {billingCycle === 'year' ? 'Setara IDR 415,833/bulan • Sovereign Tier' : 'Sovereign Colony Tier'}
                 </span>
               </div>
@@ -687,7 +694,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                     ? t('Hapus dari Wishlist')
                     : t('Simpan ke Wishlist')
                 }
-                className="size-10 rounded-xl bg-amber-500/15 border border-amber-500/30 hover:border-pink-500/50 hover:bg-pink-500/15 flex items-center justify-center text-xl shadow-2xs shrink-0 transition-colors cursor-pointer"
+                className="size-10 rounded-xl bg-tier-royal/15 border border-tier-royal/30 hover:border-accent-pink/50 hover:bg-accent-pink/15 flex items-center justify-center text-xl shadow-2xs shrink-0 transition-colors cursor-pointer"
               >
                 <span className={cn(wishlistedPlanIds.has('royal_enterprise') ? 'hidden' : 'group-hover:hidden')}>
                   👑
@@ -696,8 +703,8 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                   className={cn(
                     'w-4 h-4 transition-transform group-hover:scale-110',
                     wishlistedPlanIds.has('royal_enterprise')
-                      ? 'block text-pink-400 fill-pink-400'
-                      : 'hidden group-hover:block text-pink-400',
+                      ? 'block text-accent-pink-text fill-accent-pink-text'
+                      : 'hidden group-hover:block text-accent-pink-text',
                   )}
                 />
               </button>
@@ -707,11 +714,11 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
 
             <div className="space-y-2 text-xs text-foreground/80">
               <div className="flex items-center gap-2">
-                <span className="text-amber-400 font-black">★</span>
+                <span className="text-tier-royal-text font-black">★</span>
                 <span>{t('Corporate SSO & JIT Domain')}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-amber-400 font-black">↑</span>
+                <span className="text-tier-royal-text font-black">↑</span>
                 <span>{t('Upload file tanpa batas')}</span>
               </div>
               <div className="flex items-center gap-2">
@@ -735,21 +742,21 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                 <span>{t('Badge profil Sovereign Crown')}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-amber-400 font-bold">⚡</span>
-                <span className="font-semibold text-amber-300">{t('Kredit AI Atlas Tanpa Batas (Unlimited)')}</span>
+                <span className="text-tier-royal-text font-bold">⚡</span>
+                <span className="font-semibold text-tier-royal-text">{t('Kredit AI Atlas Tanpa Batas (Unlimited)')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span>💧</span>
-                <span className="font-semibold text-cyan-400">{t('+2.500 Bonus Dew untuk Toko Dew')}</span>
+                <span className="font-semibold text-currency-dew-text">{t('+2.500 Bonus Dew untuk Toko Dew')}</span>
               </div>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center gap-2.5">
-              <div className="size-7 rounded-lg bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-sm shrink-0">
+            <div className="p-2.5 rounded-xl bg-tier-royal/10 border border-tier-royal/25 flex items-center gap-2.5">
+              <div className="size-7 rounded-lg bg-tier-royal/20 border border-tier-royal/30 flex items-center justify-center text-sm shrink-0">
                 🏛️
               </div>
               <div>
-                <span className="text-[11px] font-bold text-amber-300 block">Sovereign Team Access</span>
+                <span className="text-[11px] font-bold text-tier-royal-text block">Sovereign Team Access</span>
                 <span className="text-[9px] text-muted-foreground">Full domain capture & SSO</span>
               </div>
             </div>
@@ -759,7 +766,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             <Button
               onClick={() => handleSubscribe('royal_enterprise')}
               disabled={subscribing !== null}
-              className="w-full bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:opacity-95 text-black font-black text-xs h-9 rounded-xl shadow-md transition-all cursor-pointer"
+              className="w-full bg-linear-to-r from-tier-royal via-warning to-tier-pollen hover:opacity-95 text-tier-royal-foreground font-black text-xs h-9 rounded-xl shadow-md transition-all cursor-pointer"
             >
               {subscribing === 'royal_enterprise'
                 ? t('Mengaktifkan...')
@@ -771,7 +778,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               variant="outline"
               size="sm"
               onClick={() => setIsSalesDialogOpen(true)}
-              className="w-full text-xs font-semibold h-8 rounded-xl border-border text-amber-400 hover:text-amber-300 cursor-pointer"
+              className="w-full text-xs font-semibold h-8 rounded-xl border-border text-tier-royal-text enabled:hover:text-tier-royal-text cursor-pointer"
             >
               {t('Contact Sales')}
             </Button>
@@ -788,42 +795,42 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[
             {
-              icon: <Smile className="w-5 h-5 text-indigo-400" />,
+              icon: <Smile className="w-5 h-5 text-accent-indigo-text" />,
               title: t('Use Custom Emojis Anywhere'),
               desc: t(
                 'Collect or create your own custom and animated emojis, and use them across any channel or DM.',
               ),
             },
             {
-              icon: <Flame className="w-5 h-5 text-pink-400" />,
+              icon: <Flame className="w-5 h-5 text-accent-pink-text" />,
               title: t('Unmatched Video Streaming'),
               desc: t(
                 'Share your screen in crisp 4K 60fps for work presentations or gaming sessions with friends.',
               ),
             },
             {
-              icon: <Tv className="w-5 h-5 text-cyan-400" />,
+              icon: <Tv className="w-5 h-5 text-accent-cyan-text" />,
               title: t('Bigger 500MB Uploads'),
               desc: t(
                 'Upload large design archives, raw videos, and hi-res project files without external host links.',
               ),
             },
             {
-              icon: <User className="w-5 h-5 text-emerald-400" />,
+              icon: <User className="w-5 h-5 text-success-text" />,
               title: t('Custom Colony Profiles'),
               desc: t(
                 'Be who you want in every colony. Change your avatar, banner, bio, and theme per colony.',
               ),
             },
             {
-              icon: <MonitorPlay className="w-5 h-5 text-amber-400" />,
+              icon: <MonitorPlay className="w-5 h-5 text-warning-text" />,
               title: t('2 Free Colony Boosts'),
               desc: t(
                 'Give your favorite communities level badges, extra emoji slots, and top-tier audio quality.',
               ),
             },
             {
-              icon: <Video className="w-5 h-5 text-purple-400" />,
+              icon: <Video className="w-5 h-5 text-accent-purple-text" />,
               title: t('Special Badges & Themes'),
               desc: t(
                 'Stand out in member lists with an evolving subscriber badge and exclusive app color themes.',
@@ -866,7 +873,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
           onClick={() => setIsGiftDialogOpen(true)}
           className="border-border hover:bg-muted font-bold text-xs h-9 px-4 rounded-xl cursor-pointer flex items-center gap-1.5 text-foreground shrink-0"
         >
-          <Gift className="w-3.5 h-3.5 text-pink-500" />
+          <Gift className="w-3.5 h-3.5 text-accent-pink-text" />
           <span>{t('Gift Nectar')}</span>
         </Button>
       </div>
@@ -883,7 +890,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
       <Dialog open={isSalesDialogOpen} onOpenChange={setIsSalesDialogOpen}>
         <DialogContent size="md">
           <DialogHeader className="text-left space-y-1">
-            <DialogTitle className="text-base font-bold flex items-center gap-2 text-amber-400">
+            <DialogTitle className="text-base font-bold flex items-center gap-2 text-tier-royal-text">
               <Building2 className="w-5 h-5" />
               <span>{t('Royal Enterprise Custom Contract')}</span>
             </DialogTitle>
@@ -975,7 +982,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                     toast.error(err?.message || t('Gagal mengirim permintaan enterprise.'));
                   }
                 }}
-                className="h-8 text-xs font-bold bg-amber-500 hover:bg-amber-400 text-black cursor-pointer"
+                className="h-8 text-xs font-bold bg-tier-royal hover:bg-tier-royal/90 text-tier-royal-foreground cursor-pointer"
               >
                 {t('Kirim ke Enterprise Sales')}
               </Button>

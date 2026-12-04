@@ -168,8 +168,8 @@ export const YouTubePlaylistView: React.FC<YouTubePlaylistViewProps> = ({
   if (playlist.length === 0) {
     return (
       <div className="flex items-center gap-3 p-2.5 rounded-xl bg-card border border-border">
-        <Play className="w-3.5 h-3.5 fill-current text-white shrink-0 ml-1" />
-        <div className="relative w-24 aspect-video rounded-lg overflow-hidden shrink-0 bg-black">
+        <Play className="w-3.5 h-3.5 fill-current text-foreground shrink-0 ml-1" />
+        <div className="relative w-24 aspect-video rounded-lg overflow-hidden shrink-0 bg-scrim">
           <img
             src={`https://i.ytimg.com/vi/${activeVideoId}/hqdefault.jpg`}
             alt="Playing"
@@ -182,12 +182,12 @@ export const YouTubePlaylistView: React.FC<YouTubePlaylistViewProps> = ({
               }
             }}
           />
-          <span className="absolute inset-0 bg-black/45 flex items-center justify-center text-[10px] font-bold text-white tracking-wide">
+          <span className="absolute inset-0 bg-scrim/60 flex items-center justify-center text-[10px] font-bold text-scrim-foreground tracking-wide">
             Playing
           </span>
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-semibold text-white truncate">
+          <p className="text-xs font-semibold text-foreground truncate">
             {ytVideos.find((v) => v.id === activeVideoId)?.title || 'Now Playing'}
           </p>
           <p className="text-[11px] text-muted-foreground truncate">
@@ -275,7 +275,7 @@ export const YouTubePlaylistView: React.FC<YouTubePlaylistViewProps> = ({
             </div>
 
             {/* Thumbnail */}
-            <div className="relative w-24 aspect-video rounded-lg overflow-hidden shrink-0 bg-black pointer-events-none select-none">
+            <div className="relative w-24 aspect-video rounded-lg overflow-hidden shrink-0 bg-scrim pointer-events-none select-none">
               <img
                 src={item.thumbnail || `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`}
                 alt={item.title}
@@ -290,11 +290,11 @@ export const YouTubePlaylistView: React.FC<YouTubePlaylistViewProps> = ({
                 }}
               />
               {isCurrentItem ? (
-                <span className="absolute inset-0 bg-black/55 flex items-center justify-center text-[10px] font-bold text-white tracking-wide">
+                <span className="absolute inset-0 bg-scrim/70 flex items-center justify-center text-[10px] font-bold text-scrim-foreground tracking-wide">
                   Playing
                 </span>
               ) : item.duration ? (
-                <span className="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-semibold px-1 py-0.2 rounded">
+                <span className="absolute bottom-1 right-1 bg-scrim/90 text-scrim-foreground text-[9px] font-semibold px-1 py-0.2 rounded">
                   {item.duration}
                 </span>
               ) : null}
@@ -400,7 +400,7 @@ export const YouTubePlaylistView: React.FC<YouTubePlaylistViewProps> = ({
                           setMenuOpenIndex(null);
                           onRemoveItem?.(idx, item);
                         }}
-                        className="flex items-center gap-2 text-xs font-semibold text-red-500 hover:text-white hover:bg-red-600 focus:text-white focus:bg-red-600 rounded-md py-1.5 px-2.5 cursor-pointer transition-colors"
+                        className="flex items-center gap-2 text-xs font-semibold text-destructive-text hover:text-destructive-foreground hover:bg-destructive-solid focus:text-destructive-foreground focus:bg-destructive-solid rounded-md py-1.5 px-2.5 cursor-pointer transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>{t('Delete')}</span>

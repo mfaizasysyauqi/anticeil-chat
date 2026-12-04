@@ -111,7 +111,7 @@ export function FriendsHeader({
           >
             <span>{t('Tertunda')}</span>
             {pendingCount > 0 && (
-              <span className="size-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
+              <span className="size-4 rounded-full bg-destructive-solid text-destructive-foreground text-[9px] font-bold flex items-center justify-center">
                 {pendingCount}
               </span>
             )}

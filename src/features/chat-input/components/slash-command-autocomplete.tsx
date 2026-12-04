@@ -136,7 +136,7 @@ export function SlashCommandAutocomplete({
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-xs font-bold text-blue-400">
+                    <span className="font-mono text-xs font-bold text-info-text">
                       {item.command}
                     </span>
                     <span className="text-[10px] text-muted-foreground flex items-center gap-1">
@@ -144,11 +144,11 @@ export function SlashCommandAutocomplete({
                       <span>{item.botName}</span>
                     </span>
                     {item.isInstalled ? (
-                      <span className="text-[9px] px-1 py-0.2 rounded-sm bg-indigo-500/15 text-indigo-400 border border-indigo-500/20 font-bold uppercase">
+                      <span className="text-[9px] px-1 py-0.2 rounded-sm bg-accent-indigo/15 text-accent-indigo-text border border-accent-indigo/20 font-bold uppercase">
                         Bot
                       </span>
                     ) : (
-                      <span className="text-[9px] px-1 py-0.2 rounded-sm bg-amber-500/15 text-amber-400 border border-amber-500/20 font-bold">
+                      <span className="text-[9px] px-1 py-0.2 rounded-sm bg-warning/15 text-warning-text border border-warning/20 font-bold">
                         Marketplace
                       </span>
                     )}

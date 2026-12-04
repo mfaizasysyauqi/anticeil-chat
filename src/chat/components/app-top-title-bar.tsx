@@ -403,7 +403,7 @@ export function AppTopTitleBar({
               onMouseDown={(e) => e.stopPropagation()}
               aria-label="Close"
               title="Close"
-              className="h-7 w-7 inline-flex items-center justify-center text-muted-foreground hover:text-white hover:bg-destructive transition-colors select-none cursor-pointer"
+              className="h-7 w-7 inline-flex items-center justify-center text-muted-foreground hover:text-destructive-foreground hover:bg-destructive transition-colors select-none cursor-pointer"
               style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
             >
               <X className="size-3" />

@@ -438,7 +438,7 @@ export function ColoniesView({
             >
               <span>{t('Tertunda')}</span>
               {colonyInvitations.length > 0 && (
-                <span className="size-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
+                <span className="size-4 rounded-full bg-destructive-solid text-destructive-foreground text-[9px] font-bold flex items-center justify-center">
                   {colonyInvitations.length}
                 </span>
               )}
@@ -769,7 +769,7 @@ export function ColoniesView({
                           <TooltipTrigger asChild>
                             <button
                               onClick={() => handleAcceptInvitation(inv)}
-                              className="size-9 rounded-full bg-emerald-500/10 hover:bg-emerald-600 text-emerald-500 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                              className="size-9 rounded-full bg-success/10 hover:bg-success-solid text-success-text hover:text-success-foreground flex items-center justify-center transition-colors cursor-pointer"
                             >
                               <Check className="w-4 h-4 stroke-[2.5]" />
                             </button>
@@ -783,7 +783,7 @@ export function ColoniesView({
                           <TooltipTrigger asChild>
                             <button
                               onClick={() => handleRejectInvitation(inv)}
-                              className="size-9 rounded-full bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                              className="size-9 rounded-full bg-destructive/10 hover:bg-destructive-solid text-destructive-text hover:text-destructive-foreground flex items-center justify-center transition-colors cursor-pointer"
                             >
                               <X className="w-4 h-4" />
                             </button>

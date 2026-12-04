@@ -173,7 +173,7 @@ export function InvitePreviewDialog({
   return (
     <Dialog open={Boolean(inviteCode)} onOpenChange={(open) => !open && handleDismiss()}>
       <DialogContent size="sm" className="bg-card border-border text-foreground overflow-hidden p-0">
-        <div className="h-24 w-full bg-gradient-to-r from-indigo-600/80 via-primary/70 to-purple-600/80 relative overflow-hidden">
+        <div className="h-24 w-full bg-gradient-to-r from-accent-indigo/80 via-primary/70 to-accent-purple/80 relative overflow-hidden">
           {inviteBanner && (
             <SmartGifImage
               src={inviteBanner}
@@ -209,14 +209,14 @@ export function InvitePreviewDialog({
 
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted/60 border border-border/60 font-medium text-foreground">
-              <Users className="w-3.5 h-3.5 text-emerald-400" />
+              <Users className="w-3.5 h-3.5 text-success-text" />
               {colony.membersCount || 1} {t('Anggota')}
             </span>
             <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-muted/40 border border-border/50 font-mono text-[11px] max-w-full truncate">
               {preview?.code || inviteCode}
             </span>
             {preview?.alreadyMember && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-semibold text-[11px]">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success/15 border border-success/30 text-success-text font-semibold text-[11px]">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 {t('Sudah Bergabung')}
               </span>
@@ -231,8 +231,8 @@ export function InvitePreviewDialog({
           )}
 
           {challengeState && (
-            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
-              <p className="text-xs font-semibold text-amber-300 flex items-center gap-1.5">
+            <div className="p-3 rounded-xl bg-warning/10 border border-warning/30 space-y-2">
+              <p className="text-xs font-semibold text-warning-text flex items-center gap-1.5">
                 <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
                 <span>{challengeState.prompt}</span>
               </p>

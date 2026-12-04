@@ -244,7 +244,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
                 <div
                   className="h-20 w-full bg-cover bg-center"
                   style={{
-                    backgroundColor: bannerColor || '#4b3f35',
+                    backgroundColor: bannerColor || 'var(--profile-default-banner)',
                     backgroundImage: bannerUrl ? `url(${bannerUrl})` : undefined,
                   }}
                 />
@@ -261,7 +261,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
                     {avatarDecoration && avatarDecoration !== 'none' && (
                       <AvatarDecorationRenderer decorationId={avatarDecoration} size="md" />
                     )}
-                    <span className="absolute bottom-0 right-0 size-4 rounded-full bg-emerald-500 border-2 border-card" />
+                    <span className="absolute bottom-0 right-0 size-4 rounded-full bg-status-online border-2 border-card" />
                   </div>
                   <div className="space-y-0.5">
                     <DisplayNameText

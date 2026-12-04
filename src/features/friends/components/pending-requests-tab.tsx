@@ -80,7 +80,7 @@ export function PendingRequestsTab({
                       <TooltipTrigger asChild>
                         <button
                           onClick={() => onAcceptRequest(req)}
-                          className="size-9 rounded-full bg-emerald-500/10 hover:bg-emerald-600 text-emerald-500 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                          className="size-9 rounded-full bg-success/10 hover:bg-success-solid text-success-text hover:text-success-foreground flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <UserCheck className="w-4 h-4" />
                         </button>
@@ -94,7 +94,7 @@ export function PendingRequestsTab({
                       <TooltipTrigger asChild>
                         <button
                           onClick={() => onRejectRequest(req)}
-                          className="size-9 rounded-full bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                          className="size-9 rounded-full bg-destructive/10 hover:bg-destructive-solid text-destructive-text hover:text-destructive-foreground flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <UserX className="w-4 h-4" />
                         </button>
@@ -106,7 +106,7 @@ export function PendingRequestsTab({
                   </>
                 ) : (
                   <>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-warning/10 text-warning-text border border-warning/20">
                       <Clock className="w-3 h-3" />
                       <span>{t('Menunggu')}</span>
                     </span>
@@ -115,7 +115,7 @@ export function PendingRequestsTab({
                       <TooltipTrigger asChild>
                         <button
                           onClick={() => onCancelRequest(req)}
-                          className="size-9 rounded-full bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                          className="size-9 rounded-full bg-destructive/10 hover:bg-destructive-solid text-destructive-text hover:text-destructive-foreground flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <X className="w-4 h-4" />
                         </button>

@@ -92,25 +92,25 @@ const PRESENCE_OPTIONS: Array<{
     id: 'online',
     label: 'Online',
     desc: 'Bisa dihubungi dan aktif',
-    dotColor: 'bg-emerald-500',
+    dotColor: 'bg-status-online',
   },
   {
     id: 'idle',
     label: 'AFK',
     desc: 'Sedang jauh dari perangkat (AFK)',
-    dotColor: 'bg-amber-500',
+    dotColor: 'bg-status-idle',
   },
   {
     id: 'dnd',
     label: 'Jangan Ganggu',
     desc: 'Sibuk / Jangan Ganggu (Bungkam semua notifikasi)',
-    dotColor: 'bg-rose-500',
+    dotColor: 'bg-status-dnd',
   },
   {
     id: 'offline',
     label: 'Offline',
     desc: 'Tidak terlihat (Tampil offline bagi kawan)',
-    dotColor: 'bg-zinc-500',
+    dotColor: 'bg-status-offline',
   },
 ];
 
@@ -363,7 +363,7 @@ function UserProfileDialogContent({
         ? member.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '')
         : 'user');
 
-  const bannerColor = profileData?.bannerColor || '#5c4d44';
+  const bannerColor = profileData?.bannerColor || 'var(--profile-default-banner)';
   const bannerUrl = profileData?.bannerUrl || null;
   const avatarUrl = isSelfMode
     ? profileData?.avatarUrl || currentUser?.imageUrl || currentUser?.avatar || null
@@ -536,7 +536,7 @@ function UserProfileDialogContent({
                 onClose();
                 onOpenEditProfile();
               }}
-              className="h-7 w-7 rounded-full bg-black/60 hover:bg-black/80 text-white/90 border border-white/20 backdrop-blur-xs cursor-pointer shadow-xs"
+              className="h-7 w-7 rounded-full bg-scrim/75 hover:bg-scrim text-scrim-foreground border border-scrim-border backdrop-blur-xs cursor-pointer shadow-xs"
             >
               <Pencil className="w-3.5 h-3.5" />
             </Button>
@@ -550,7 +550,7 @@ function UserProfileDialogContent({
         variant="secondary"
         size="icon"
         onClick={onClose}
-        className="h-7 w-7 rounded-full bg-black/60 hover:bg-black/80 text-white/90 border border-white/20 backdrop-blur-xs cursor-pointer shadow-xs"
+        className="h-7 w-7 rounded-full bg-scrim/75 hover:bg-scrim text-scrim-foreground border border-scrim-border backdrop-blur-xs cursor-pointer shadow-xs"
         title={t('Tutup')}
       >
         <X className="w-3.5 h-3.5" />
@@ -599,7 +599,7 @@ function UserProfileDialogContent({
               className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
             >
               {isCopiedId ? (
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <Check className="w-3.5 h-3.5 text-success-text" />
               ) : (
                 <Copy className="w-3.5 h-3.5" />
               )}
@@ -634,7 +634,7 @@ function UserProfileDialogContent({
               className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
             >
               {isCopiedId ? (
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <Check className="w-3.5 h-3.5 text-success-text" />
               ) : (
                 <Copy className="w-3.5 h-3.5" />
               )}
@@ -675,7 +675,7 @@ function UserProfileDialogContent({
         footer={dialogFooter}
         className={cn(
           ANCHOR_POSITION_CLASSES[anchor],
-          'ring-1 ring-border/40 shadow-black/50',
+          'ring-1 ring-border/40 shadow-2xl',
           className,
         )}
       >
@@ -761,7 +761,7 @@ function UserProfileDialogContent({
                   className="w-full px-3 py-2 flex items-center justify-between text-xs font-medium text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
-                    <Droplet className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                    <Droplet className="w-3.5 h-3.5 text-currency-dew-text shrink-0" />
                     <span>{(badgesSummary?.dewBalance ?? 0).toLocaleString()} Dew</span>
                   </span>
                   <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
@@ -866,7 +866,7 @@ function UserProfileDialogContent({
                         }}
                         className="h-8 px-2.5 rounded-lg bg-card/60 hover:bg-accent gap-1.5 text-xs font-semibold cursor-pointer"
                       >
-                        <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                        <Phone className="w-3.5 h-3.5 text-success-text" />
                         <span>{t('Suara')}</span>
                       </Button>
 
@@ -880,7 +880,7 @@ function UserProfileDialogContent({
                         }}
                         className="h-8 px-2.5 rounded-lg bg-card/60 hover:bg-accent gap-1.5 text-xs font-semibold cursor-pointer"
                       >
-                        <Video className="w-3.5 h-3.5 text-cyan-400" />
+                        <Video className="w-3.5 h-3.5 text-accent-cyan-text" />
                         <span>{t('Video')}</span>
                       </Button>
                     </>
@@ -924,7 +924,7 @@ function UserProfileDialogContent({
                   <DropdownMenuContent align="end" className="w-48 z-[150]">
                     <DropdownMenuItem onClick={handleCopyId} className="gap-2 text-xs cursor-pointer">
                       {isCopiedId ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        <Check className="w-3.5 h-3.5 text-success-text" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}

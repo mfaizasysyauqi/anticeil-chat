@@ -222,11 +222,11 @@ export function AppearanceTab({
                 </div>
                 <div className="flex items-center gap-3">
                   {[
-                    { id: 'light', label: 'Light', bg: 'bg-[#ffffff] border-zinc-300', themeVal: 'light' },
-                    { id: 'midnight', label: 'Ash', bg: 'bg-[#313338] border-zinc-600', themeVal: 'midnight' },
-                    { id: 'navy', label: 'Darker', bg: 'bg-[#18191c] border-zinc-700', themeVal: 'darker' },
-                    { id: 'dark', label: 'Onyx', bg: 'bg-[#000000] border-zinc-800', themeVal: 'dark' },
-                    { id: 'system', label: 'Sync', bg: 'bg-[#232428] border-zinc-700', icon: '🔄', themeVal: 'system' },
+                    { id: 'light', label: 'Light', bg: 'bg-swatch-light', themeVal: 'light' },
+                    { id: 'midnight', label: 'Ash', bg: 'bg-swatch-midnight', themeVal: 'midnight' },
+                    { id: 'navy', label: 'Darker', bg: 'bg-swatch-darker', themeVal: 'darker' },
+                    { id: 'dark', label: 'Onyx', bg: 'bg-swatch-dark', themeVal: 'dark' },
+                    { id: 'system', label: 'Sync', bg: 'bg-surface-elevated', icon: '🔄', themeVal: 'system' },
                   ].map((item) => {
                     const isSelected = selectedDefaultTheme === item.id;
                     return (
@@ -272,7 +272,7 @@ export function AppearanceTab({
               {/* Promo Card: Make your Anticeil look *juuusst* right */}
               <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-linear-to-r from-primary/15 via-card to-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
                 <div className="flex items-center gap-3.5">
-                  <div className="size-12 rounded-xl bg-linear-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-md shrink-0">
+                  <div className="size-12 rounded-xl bg-linear-to-br from-accent-indigo via-accent-purple to-accent-pink flex items-center justify-center text-accent-indigo-foreground shadow-md shrink-0">
                     <Palette className="size-6" />
                   </div>
                   <div>
@@ -336,9 +336,9 @@ export function AppearanceTab({
                       onClick={() => {
                         onNavigateSection?.('nitro');
                       }}
-                      className="h-8 text-xs font-bold px-3 bg-linear-to-r from-amber-500 via-rose-500 to-purple-600 hover:opacity-95 text-white shadow-sm flex items-center gap-1.5 cursor-pointer"
+                      className="h-8 text-xs font-bold px-3 bg-linear-to-r from-tier-nectar via-tier-nectar-accent to-tier-nectar-end hover:opacity-95 text-tier-nectar-foreground shadow-sm flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Zap className="w-3.5 h-3.5 fill-white" />
+                      <Zap className="w-3.5 h-3.5 fill-current" />
                       <span>{t('Unlock with Nectar')}</span>
                     </Button>
                   </div>
@@ -458,9 +458,9 @@ export function AppearanceTab({
                     type="button"
                     size="sm"
                     onClick={() => onNavigateSection?.('nitro')}
-                    className="h-8 text-xs font-bold px-3 bg-linear-to-r from-amber-500 via-rose-500 to-purple-600 hover:opacity-95 text-white shadow-sm flex items-center gap-1.5 cursor-pointer"
+                    className="h-8 text-xs font-bold px-3 bg-linear-to-r from-tier-pollen via-tier-nectar-accent to-tier-nectar hover:opacity-95 text-tier-nectar-foreground shadow-sm flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Zap className="w-3.5 h-3.5 fill-white" />
+                    <Zap className="w-3.5 h-3.5 fill-current" />
                     <span>{t('Unlock with Nectar')}</span>
                   </Button>
                 </div>

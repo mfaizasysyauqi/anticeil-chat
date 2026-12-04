@@ -195,38 +195,38 @@ function parseIntentLocally(
   <meta charset="UTF-8">
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-zinc-950 text-white min-h-screen flex items-center justify-center p-4">
-  <div class="w-full max-w-xs bg-zinc-900 border border-zinc-800 rounded-3xl p-5 shadow-2xl">
-    <div class="text-xs text-zinc-500 font-semibold mb-1 flex items-center justify-between">
+<body class="bg-[var(--background)] text-[var(--foreground)] min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-xs bg-[var(--card)] border border-[var(--border)] rounded-3xl p-5 shadow-2xl">
+    <div class="text-xs text-[var(--muted-foreground)] font-semibold mb-1 flex items-center justify-between">
       <span>ANTICEIL CALC</span>
-      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+      <span class="w-2 h-2 rounded-full bg-[var(--success-solid)]"></span>
     </div>
-    <div id="display" class="w-full bg-black/60 border border-zinc-800/80 rounded-2xl px-4 py-3 text-right text-3xl font-mono text-zinc-100 mb-5 overflow-hidden text-ellipsis select-all">
+    <div id="display" class="w-full bg-[var(--surface-elevated)] border border-[var(--border)] rounded-2xl px-4 py-3 text-right text-3xl font-mono text-[var(--foreground)] mb-5 overflow-hidden text-ellipsis select-all">
       0
     </div>
     <div class="grid grid-cols-4 gap-2.5 font-medium text-sm">
-      <button onclick="clearDisplay()" class="col-span-2 p-3 bg-red-500/20 text-red-400 hover:bg-red-500/30 rounded-xl transition">AC</button>
-      <button onclick="deleteLast()" class="p-3 bg-zinc-800 hover:bg-zinc-700 rounded-xl transition">DEL</button>
-      <button onclick="appendOp('/')" class="p-3 bg-indigo-600 text-white hover:bg-indigo-500 rounded-xl transition">/</button>
+      <button onclick="clearDisplay()" class="col-span-2 p-3 bg-[color-mix(in_srgb,var(--destructive-solid)_18%,transparent)] text-[var(--destructive-solid)] hover:opacity-85 rounded-xl transition">AC</button>
+      <button onclick="deleteLast()" class="p-3 bg-[var(--secondary)] hover:bg-[var(--accent)] rounded-xl transition">DEL</button>
+      <button onclick="appendOp('/')" class="p-3 bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 rounded-xl transition">/</button>
 
-      <button onclick="appendNum('7')" class="p-3 bg-zinc-800/80 hover:bg-zinc-700 rounded-xl transition">7</button>
-      <button onclick="appendNum('8')" class="p-3 bg-zinc-800/80 hover:bg-zinc-700 rounded-xl transition">8</button>
-      <button onclick="appendNum('9')" class="p-3 bg-zinc-800/80 hover:bg-zinc-700 rounded-xl transition">9</button>
-      <button onclick="appendOp('*')" class="p-3 bg-indigo-600 text-white hover:bg-indigo-500 rounded-xl transition">×</button>
+      <button onclick="appendNum('7')" class="p-3 bg-[var(--muted)] hover:bg-[var(--accent)] rounded-xl transition">7</button>
+      <button onclick="appendNum('8')" class="p-3 bg-[var(--muted)] hover:bg-[var(--accent)] rounded-xl transition">8</button>
+      <button onclick="appendNum('9')" class="p-3 bg-[var(--muted)] hover:bg-[var(--accent)] rounded-xl transition">9</button>
+      <button onclick="appendOp('*')" class="p-3 bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 rounded-xl transition">×</button>
 
-      <button onclick="appendNum('4')" class="p-3 bg-zinc-800/80 hover:bg-zinc-700 rounded-xl transition">4</button>
-      <button onclick="appendNum('5')" class="p-3 bg-zinc-800/80 hover:bg-zinc-700 rounded-xl transition">5</button>
-      <button onclick="appendNum('6')" class="p-3 bg-zinc-800/80 hover:bg-zinc-700 rounded-xl transition">6</button>
-      <button onclick="appendOp('-')" class="p-3 bg-indigo-600 text-white hover:bg-indigo-500 rounded-xl transition">-</button>
+      <button onclick="appendNum('4')" class="p-3 bg-[var(--muted)] hover:bg-[var(--accent)] rounded-xl transition">4</button>
+      <button onclick="appendNum('5')" class="p-3 bg-[var(--muted)] hover:bg-[var(--accent)] rounded-xl transition">5</button>
+      <button onclick="appendNum('6')" class="p-3 bg-[var(--muted)] hover:bg-[var(--accent)] rounded-xl transition">6</button>
+      <button onclick="appendOp('-')" class="p-3 bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 rounded-xl transition">-</button>
 
-      <button onclick="appendNum('1')" class="p-3 bg-zinc-800/80 hover:bg-zinc-700 rounded-xl transition">1</button>
-      <button onclick="appendNum('2')" class="p-3 bg-zinc-800/80 hover:bg-zinc-700 rounded-xl transition">2</button>
-      <button onclick="appendNum('3')" class="p-3 bg-zinc-800/80 hover:bg-zinc-700 rounded-xl transition">3</button>
-      <button onclick="appendOp('+')" class="p-3 bg-indigo-600 text-white hover:bg-indigo-500 rounded-xl transition">+</button>
+      <button onclick="appendNum('1')" class="p-3 bg-[var(--muted)] hover:bg-[var(--accent)] rounded-xl transition">1</button>
+      <button onclick="appendNum('2')" class="p-3 bg-[var(--muted)] hover:bg-[var(--accent)] rounded-xl transition">2</button>
+      <button onclick="appendNum('3')" class="p-3 bg-[var(--muted)] hover:bg-[var(--accent)] rounded-xl transition">3</button>
+      <button onclick="appendOp('+')" class="p-3 bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 rounded-xl transition">+</button>
 
-      <button onclick="appendNum('0')" class="col-span-2 p-3 bg-zinc-800/80 hover:bg-zinc-700 rounded-xl transition">0</button>
-      <button onclick="appendNum('.')" class="p-3 bg-zinc-800/80 hover:bg-zinc-700 rounded-xl transition">.</button>
-      <button onclick="calculate()" class="p-3 bg-emerald-600 text-white hover:bg-emerald-500 rounded-xl transition font-bold">=</button>
+      <button onclick="appendNum('0')" class="col-span-2 p-3 bg-[var(--muted)] hover:bg-[var(--accent)] rounded-xl transition">0</button>
+      <button onclick="appendNum('.')" class="p-3 bg-[var(--muted)] hover:bg-[var(--accent)] rounded-xl transition">.</button>
+      <button onclick="calculate()" class="p-3 bg-[var(--success-solid)] text-[var(--success-foreground)] hover:opacity-90 rounded-xl transition font-bold">=</button>
     </div>
   </div>
 
@@ -290,18 +290,20 @@ Klik kartu di atas untuk membuka dan mencoba aplikasi di panel Artifacts!`,
   <meta charset="UTF-8">
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-zinc-950 text-white flex flex-col items-center justify-center min-h-screen p-4 font-mono select-none">
+<body class="bg-[var(--background)] text-[var(--foreground)] flex flex-col items-center justify-center min-h-screen p-4 font-mono select-none">
   <div class="flex items-center justify-between w-full max-w-md mb-3 px-2">
-    <div class="text-xs text-zinc-400">PONG ARCADE</div>
-    <div class="text-sm font-bold text-indigo-400" id="score">PLAYER: 0 | CPU: 0</div>
+    <div class="text-xs text-[var(--muted-foreground)]">PONG ARCADE</div>
+    <div class="text-sm font-bold text-[var(--primary)]" id="score">PLAYER: 0 | CPU: 0</div>
   </div>
-  <canvas id="gameCanvas" width="480" height="320" class="border-2 border-indigo-500/50 rounded-xl bg-black shadow-2xl"></canvas>
-  <div class="text-xs text-zinc-500 mt-3">Gerakkan mouse atau sentuh layar ke atas/bawah untuk mengontrol paddle.</div>
+  <canvas id="gameCanvas" width="480" height="320" class="border-2 border-[var(--primary)] rounded-xl bg-[var(--scrim)] shadow-2xl"></canvas>
+  <div class="text-xs text-[var(--muted-foreground)] mt-3">Gerakkan mouse atau sentuh layar ke atas/bawah untuk mengontrol paddle.</div>
 
   <script>
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const scoreEl = document.getElementById('score');
+    const css = getComputedStyle(document.documentElement);
+    const themeColor = (name) => css.getPropertyValue(name).trim() || 'currentColor';
 
     let playerScore = 0, cpuScore = 0;
     const paddleH = 60, paddleW = 8;
@@ -362,11 +364,11 @@ Klik kartu di atas untuk membuka dan mencoba aplikasi di panel Artifacts!`,
     }
 
     function draw() {
-      ctx.fillStyle = '#050508';
+      ctx.fillStyle = themeColor('--scrim');
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       // Center dashed line
-      ctx.strokeStyle = '#27272a';
+      ctx.strokeStyle = themeColor('--border');
       ctx.setLineDash([6, 6]);
       ctx.beginPath();
       ctx.moveTo(canvas.width / 2, 0);
@@ -374,13 +376,13 @@ Klik kartu di atas untuk membuka dan mencoba aplikasi di panel Artifacts!`,
       ctx.stroke();
 
       // Paddles
-      ctx.fillStyle = '#6366f1';
+      ctx.fillStyle = themeColor('--accent-indigo');
       ctx.fillRect(10, Math.max(0, Math.min(canvas.height - paddleH, playerY)), paddleW, paddleH);
-      ctx.fillStyle = '#ef4444';
+      ctx.fillStyle = themeColor('--destructive-solid');
       ctx.fillRect(canvas.width - 18, Math.max(0, Math.min(canvas.height - paddleH, cpuY)), paddleW, paddleH);
 
       // Ball
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = themeColor('--scrim-foreground');
       ctx.beginPath();
       ctx.arc(ballX, ballY, 5, 0, Math.PI * 2);
       ctx.fill();
@@ -410,13 +412,13 @@ Klik kartu di atas untuk memainkan game ini secara langsung di panel Artifacts!`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="100%" height="100%">
   <defs>
     <radialGradient id="bgGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.3"/>
-      <stop offset="100%" stop-color="#090a0f" stop-opacity="0"/>
+      <stop offset="0%" stop-color="var(--accent-indigo)" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="var(--surface-elevated)" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="neonGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#06b6d4"/>
-      <stop offset="50%" stop-color="#6366f1"/>
-      <stop offset="100%" stop-color="#ec4899"/>
+      <stop offset="0%" stop-color="var(--accent-cyan)"/>
+      <stop offset="50%" stop-color="var(--accent-indigo)"/>
+      <stop offset="100%" stop-color="var(--tier-nectar)"/>
     </linearGradient>
     <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
       <feGaussianBlur stdDeviation="8" result="blur"/>
@@ -427,22 +429,22 @@ Klik kartu di atas untuk memainkan game ini secara langsung di panel Artifacts!`
     </filter>
   </defs>
 
-  <rect width="400" height="400" fill="#090a0f"/>
+  <rect width="400" height="400" fill="var(--surface-elevated)"/>
   <circle cx="200" cy="200" r="180" fill="url(#bgGlow)"/>
 
   <!-- Outer Cyber Rings -->
-  <circle cx="200" cy="200" r="150" fill="none" stroke="#27272a" stroke-width="2" stroke-dasharray="10, 8"/>
+  <circle cx="200" cy="200" r="150" fill="none" stroke="var(--border)" stroke-width="2" stroke-dasharray="10, 8"/>
   <circle cx="200" cy="200" r="130" fill="none" stroke="url(#neonGradient)" stroke-width="3" filter="url(#glow)"/>
 
   <!-- Geometric Polygon Hexagon -->
-  <polygon points="200,90 295,145 295,255 200,310 105,255 105,145" fill="none" stroke="#6366f1" stroke-width="2"/>
+  <polygon points="200,90 295,145 295,255 200,310 105,255 105,145" fill="none" stroke="var(--accent-indigo)" stroke-width="2"/>
 
   <!-- Glowing Emblem Core -->
   <path d="M 200 130 L 250 220 L 200 270 L 150 220 Z" fill="none" stroke="url(#neonGradient)" stroke-width="4" filter="url(#glow)"/>
-  <circle cx="200" cy="200" r="14" fill="#06b6d4" filter="url(#glow)"/>
+  <circle cx="200" cy="200" r="14" fill="var(--accent-cyan)" filter="url(#glow)"/>
 
   <!-- Emblem Text -->
-  <text x="200" y="350" font-family="monospace" font-size="14" fill="#a1a1aa" font-weight="bold" text-anchor="middle" letter-spacing="4">
+  <text x="200" y="350" font-family="monospace" font-size="14" fill="var(--muted-foreground)" font-weight="bold" text-anchor="middle" letter-spacing="4">
     ANTICEIL • ARTIFACT
   </text>
 </svg>

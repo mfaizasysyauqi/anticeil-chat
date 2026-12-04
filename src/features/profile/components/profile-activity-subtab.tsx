@@ -108,7 +108,7 @@ export function ProfileActivitySubtab({
               <div className="min-w-0">
                 <div className="text-xs font-bold text-foreground flex items-center gap-1.5 truncate">
                   <span className="truncate">{resolvedActivity.title}</span>
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-success-text shrink-0" />
                 </div>
                 <div className="text-[11px] text-muted-foreground truncate">
                   {resolvedActivity.subtitle ||

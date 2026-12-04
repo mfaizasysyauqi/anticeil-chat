@@ -267,7 +267,7 @@ export function MediaPickerPopover({
             {/* Current Active Hub */}
             {activeColony && (
               <div
-                className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 border border-white/20 text-white font-bold text-xs flex items-center justify-center shadow-xs cursor-pointer overflow-hidden"
+                className="w-8 h-8 rounded-full bg-gradient-to-br from-accent-indigo to-accent-purple border border-border/60 text-accent-indigo-foreground font-bold text-xs flex items-center justify-center shadow-xs cursor-pointer overflow-hidden"
                 title={`Colony: ${activeColony.name}`}
               >
                 {activeColony.iconUrl ? (
@@ -484,8 +484,8 @@ export function MediaPickerPopover({
                           className="rounded-xl overflow-hidden aspect-video bg-muted/60 relative group hover:ring-2 hover:ring-ring transition-all cursor-pointer"
                         >
                           <img src={gif.url} alt={gif.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
-                            <span className="text-[10px] font-semibold text-white truncate">{gif.title}</span>
+                          <div className="absolute inset-0 bg-gradient-to-t from-scrim via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
+                            <span className="text-[10px] font-semibold text-scrim-foreground truncate">{gif.title}</span>
                           </div>
                         </button>
                       ))}
@@ -517,8 +517,8 @@ export function MediaPickerPopover({
                           className="rounded-xl overflow-hidden aspect-video bg-muted/60 relative group hover:ring-2 hover:ring-ring transition-all cursor-pointer"
                         >
                           <img src={gif.url} alt={gif.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
-                            <span className="text-[10px] font-semibold text-white truncate">{gif.title}</span>
+                          <div className="absolute inset-0 bg-gradient-to-t from-scrim via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
+                            <span className="text-[10px] font-semibold text-scrim-foreground truncate">{gif.title}</span>
                           </div>
                         </button>
                       ))}
@@ -541,14 +541,14 @@ export function MediaPickerPopover({
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform filter brightness-75 group-hover:brightness-90"
                           />
                         ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-yellow-500/40 via-orange-500/30 to-pink-500/40 flex items-center justify-center">
-                            <svg className="w-8 h-8 text-yellow-300 fill-current opacity-80" viewBox="0 0 24 24">
+                          <div className="w-full h-full bg-gradient-to-br from-tier-pollen/40 via-accent-orange/30 to-accent-pink/40 flex items-center justify-center">
+                            <svg className="w-8 h-8 text-tier-pollen fill-current opacity-80" viewBox="0 0 24 24">
                               <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
                             </svg>
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent flex items-end p-2.5">
-                          <span className="text-xs font-black text-white tracking-wide uppercase drop-shadow-md">
+                        <div className="absolute inset-0 bg-gradient-to-t from-scrim via-scrim/35 to-transparent flex items-end p-2.5">
+                          <span className="text-xs font-black text-scrim-foreground tracking-wide uppercase drop-shadow-md">
                             {cat.name}
                           </span>
                         </div>

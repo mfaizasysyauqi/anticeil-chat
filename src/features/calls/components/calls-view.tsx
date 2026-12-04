@@ -157,7 +157,7 @@ export function CallsView({
           >
             <span>Terlewat</span>
             {missedCount > 0 && (
-              <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-red-500 text-white">
+              <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-destructive-solid text-destructive-foreground">
                 {missedCount}
               </span>
             )}
@@ -176,7 +176,7 @@ export function CallsView({
                 setFilterDate(e.target.value);
                 setCurrentPage(1);
               }}
-              className="bg-transparent text-xs text-foreground outline-hidden cursor-pointer w-24 sm:w-28 [color-scheme:dark]"
+              className="bg-transparent text-xs text-foreground outline-hidden cursor-pointer w-24 sm:w-28 [color-scheme:var(--color-scheme,dark)]"
               title="Filter tanggal panggilan"
             />
             {filterDate && (
@@ -239,12 +239,12 @@ export function CallsView({
                       className={cn(
                         'absolute bottom-0 right-0 size-3 rounded-full border-2 border-card',
                         f.status === 'online'
-                          ? 'bg-emerald-500'
+                          ? 'bg-status-online'
                           : f.status === 'idle'
-                          ? 'bg-amber-500'
+                          ? 'bg-status-idle'
                           : f.status === 'dnd'
-                          ? 'bg-rose-500'
-                          : 'bg-zinc-500'
+                          ? 'bg-status-dnd'
+                          : 'bg-status-offline'
                       )}
                     />
                   </div>
@@ -428,10 +428,10 @@ export function CallsView({
                                 className={cn(
                                   'absolute -bottom-1 -right-1 size-5 rounded-full flex items-center justify-center border-2 border-card',
                                   call.type === 'missed'
-                                    ? 'bg-red-500/20 text-red-500'
+                                    ? 'bg-destructive/20 text-destructive-text'
                                     : call.type === 'incoming'
-                                    ? 'bg-emerald-500/20 text-emerald-400'
-                                    : 'bg-blue-500/20 text-blue-400'
+                                    ? 'bg-success/20 text-success-text'
+                                    : 'bg-info/20 text-info-text'
                                 )}
                               >
                                 {call.type === 'missed' ? (
@@ -452,7 +452,7 @@ export function CallsView({
                                 <h3
                                   className={cn(
                                     'text-sm font-bold text-foreground truncate',
-                                    call.type === 'missed' && 'text-red-400'
+                                    call.type === 'missed' && 'text-destructive-text'
                                   )}
                                 >
                                   {displayName}
@@ -478,7 +478,7 @@ export function CallsView({
                                 )}
 
                                 {call.isVideo && (
-                                  <span className="text-[10px] text-blue-400 font-semibold px-1.5 py-0.2 rounded bg-blue-500/10 flex items-center gap-1 shrink-0">
+                                  <span className="text-[10px] text-info-text font-semibold px-1.5 py-0.2 rounded bg-info/10 flex items-center gap-1 shrink-0">
                                     <Video className="w-2.5 h-2.5" /> Video
                                   </span>
                                 )}

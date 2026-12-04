@@ -45,7 +45,7 @@ export function ChannelNotificationDropdown({
           className={cn(
             "h-8 w-8 transition-colors cursor-pointer",
             channelNotification.isMuted
-              ? "text-red-400 hover:text-red-300"
+              ? "text-destructive-text hover:text-destructive-text"
               : open
               ? "text-foreground bg-accent"
               : "text-foreground/70 hover:text-foreground hover:bg-accent/60"
@@ -64,7 +64,7 @@ export function ChannelNotificationDropdown({
         {/* Mute Channel with Submenu */}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="flex items-center justify-between px-3 py-2 text-xs font-semibold rounded-lg hover:bg-accent hover:text-accent-foreground cursor-pointer transition-colors">
-            <span className={channelNotification.isMuted ? "text-red-400" : ""}>
+            <span className={channelNotification.isMuted ? "text-destructive-text" : ""}>
               {channelNotification.isMuted ? "Saluran Dibisukan" : "Mute Channel"}
             </span>
           </DropdownMenuSubTrigger>
@@ -72,7 +72,7 @@ export function ChannelNotificationDropdown({
             {channelNotification.isMuted ? (
               <DropdownMenuItem
                 onClick={() => onUpdateNotification(undefined, false, null)}
-                className="px-3 py-2 text-xs font-medium rounded-lg hover:bg-accent text-emerald-500 cursor-pointer"
+                className="px-3 py-2 text-xs font-medium rounded-lg hover:bg-accent text-success-text cursor-pointer"
               >
                 Bunyikan Saluran (Unmute)
               </DropdownMenuItem>

@@ -207,7 +207,7 @@ export function AssignmentsView({
                       className={cn(
                         'text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full',
                         tab.isDanger
-                          ? 'bg-red-500 text-white'
+                          ? 'bg-destructive-solid text-destructive-foreground'
                           : active
                           ? 'bg-primary text-primary-foreground'
                           : 'bg-muted-foreground/20 text-muted-foreground'
@@ -314,7 +314,7 @@ export function AssignmentsView({
                     isDone
                       ? 'bg-card/40 border-border/50 opacity-70'
                       : isOverdue
-                      ? 'bg-card border-red-500/30 hover:border-red-500/60 shadow-xs'
+                      ? 'bg-card border-destructive/30 hover:border-destructive/60 shadow-xs'
                       : 'bg-card border-border hover:border-primary/50 shadow-xs'
                   )}
                 >
@@ -327,7 +327,7 @@ export function AssignmentsView({
                       title={isDone ? 'Tandai belum selesai' : 'Tandai selesai'}
                     >
                       {isDone ? (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                        <CheckCircle2 className="w-5 h-5 text-success-text" />
                       ) : (
                         <Circle className="w-5 h-5 hover:stroke-primary" />
                       )}
@@ -349,11 +349,11 @@ export function AssignmentsView({
                           className={cn(
                             'text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full',
                             item.priority === 'urgent'
-                              ? 'bg-red-500/15 text-red-400 border border-red-500/30'
+                              ? 'bg-destructive/15 text-destructive-text border border-destructive/30'
                               : item.priority === 'high'
-                              ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                              ? 'bg-warning/15 text-warning-text border border-warning/30'
                               : item.priority === 'medium'
-                              ? 'bg-blue-500/15 text-blue-400 border border-blue-500/30'
+                              ? 'bg-info/15 text-info-text border border-info/30'
                               : 'bg-muted text-muted-foreground border border-border'
                           )}
                         >
@@ -384,10 +384,10 @@ export function AssignmentsView({
                           <span
                             className={cn(
                               'flex items-center gap-1 font-medium',
-                              isOverdue ? 'text-red-400 font-bold' : 'text-muted-foreground'
+                              isOverdue ? 'text-destructive-text font-bold' : 'text-muted-foreground'
                             )}
                           >
-                            {isOverdue && <AlertCircle className="w-3 h-3 text-red-400" />}
+                            {isOverdue && <AlertCircle className="w-3 h-3 text-destructive-text" />}
                             <Calendar className="w-3 h-3" />
                             <span>Tenggat: {dayjs(item.dueDate).format('DD MMMM YYYY')}</span>
                           </span>
@@ -446,7 +446,7 @@ export function AssignmentsView({
                         onClick={() => {
                           onDeleteAssignment(item.id);
                         }}
-                        className="h-8 px-2.5 text-xs text-rose-500 hover:text-rose-400 hover:border-rose-500/50 cursor-pointer gap-1.5"
+                        className="h-8 px-2.5 text-xs text-destructive-text hover:text-destructive-text hover:border-destructive/50 cursor-pointer gap-1.5"
                         title={t('Hapus tugas')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />

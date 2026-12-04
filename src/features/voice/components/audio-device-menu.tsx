@@ -193,7 +193,7 @@ export function AudioDeviceMenu({
                     "size-4 rounded-full border flex items-center justify-center shrink-0 ml-2 transition-all",
                     currentDeviceId === 'default' ? "border-primary bg-primary" : "border-muted-foreground/40"
                   )}>
-                    {currentDeviceId === 'default' && <div className="size-1.5 rounded-full bg-white" />}
+                    {currentDeviceId === 'default' && <div className="size-1.5 rounded-full bg-primary-foreground" />}
                   </div>
                 </button>
 
@@ -229,7 +229,7 @@ export function AudioDeviceMenu({
                         "size-4 rounded-full border flex items-center justify-center shrink-0 ml-2 transition-all",
                         isSelected ? "border-primary bg-primary" : "border-muted-foreground/40"
                       )}>
-                        {isSelected && <div className="size-1.5 rounded-full bg-white" />}
+                        {isSelected && <div className="size-1.5 rounded-full bg-primary-foreground" />}
                       </div>
                     </button>
                   );
@@ -282,7 +282,7 @@ export function AudioDeviceMenu({
                           "size-4 rounded-full border flex items-center justify-center shrink-0 ml-2 transition-all",
                           isSelected ? "border-primary bg-primary" : "border-muted-foreground/40"
                         )}>
-                          {isSelected && <div className="size-1.5 rounded-full bg-white" />}
+                          {isSelected && <div className="size-1.5 rounded-full bg-primary-foreground" />}
                         </div>
                       </button>
                     );

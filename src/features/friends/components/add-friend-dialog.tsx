@@ -26,6 +26,7 @@ import { TopBarIconButton } from '@/components/ui/top-bar-action-button';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/core/i18n';
 import { formatUsername } from '@/lib/utils';
+import { resolveCssVarHex } from '@/lib/color-utils';
 import { toast } from 'sonner';
 import { friendsApi, deduplicateUsers } from '../api/friends-api';
 import type { FriendMember, FriendRequest } from '../types';
@@ -162,7 +163,7 @@ export function AddFriendDialog({
     QRCode.toDataURL(myQrPayload, {
       width: 220,
       margin: 2,
-      color: { dark: '#111827', light: '#ffffff' },
+      color: { dark: resolveCssVarHex('--qr-fg', '#111827'), light: resolveCssVarHex('--qr-bg', '#ffffff') },
     })
       .then((url) => {
         if (active) setQrDataUrl(url);
@@ -376,7 +377,7 @@ export function AddFriendDialog({
         <div className="mt-3 min-h-[140px] max-h-[320px] overflow-y-auto custom-scrollbar">
           {qrMode === 'show' ? (
             <div className="flex flex-col items-center justify-center py-4 text-center space-y-3">
-              <div className="p-3 rounded-2xl bg-white border border-border shadow-sm">
+              <div className="p-3 rounded-2xl bg-qr-bg border border-border shadow-sm">
                 {qrDataUrl ? (
                   <img src={qrDataUrl} alt="QR Code Pertemanan" className="w-40 h-40 object-contain" />
                 ) : (
@@ -403,14 +404,14 @@ export function AddFriendDialog({
                 }}
                 className="h-8 px-3 text-xs font-semibold gap-1.5 cursor-pointer"
               >
-                {qrCopied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                {qrCopied ? <Check className="w-3.5 h-3.5 text-success-text" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{qrCopied ? t('Tersalin') : t('Salin Kode Teman')}</span>
               </Button>
             </div>
           ) : qrMode === 'scan' ? (
             <div className="flex flex-col items-center justify-center py-2 space-y-3">
               {!scanError ? (
-                <div className="relative w-full max-w-[260px] aspect-square rounded-xl overflow-hidden border border-border bg-black">
+                <div className="relative w-full max-w-[260px] aspect-square rounded-xl overflow-hidden border border-border bg-scrim">
                   <video ref={videoRef} muted playsInline className="w-full h-full object-cover" />
                   <div className="absolute inset-6 border-2 border-primary/70 rounded-xl pointer-events-none" />
                 </div>
@@ -521,7 +522,7 @@ export function AddFriendDialog({
                           {t('Teman')}
                         </span>
                       ) : isPending ? (
-                        <span className="text-[11px] font-medium text-amber-400 px-2.5 py-1 bg-amber-500/10 rounded border border-amber-500/20 flex items-center gap-1">
+                        <span className="text-[11px] font-medium text-warning-text px-2.5 py-1 bg-warning/10 rounded border border-warning/20 flex items-center gap-1">
                           <UserCheck className="w-3 h-3" />
                           {t('Terkirim')}
                         </span>

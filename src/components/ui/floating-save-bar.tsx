@@ -78,7 +78,7 @@ export function FloatingSaveBar({
 
   const variantClasses =
     saveVariant === 'emerald'
-      ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+      ? 'bg-success-solid hover:bg-success-solid/90 text-success-foreground'
       : saveVariant === 'teal'
         ? ''
         : 'bg-primary hover:bg-primary/90 text-primary-foreground';
@@ -96,7 +96,7 @@ export function FloatingSaveBar({
       )}
     >
       <div className="flex items-center gap-2 text-xs font-semibold text-foreground min-w-0">
-        {icon ?? <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />}
+        {icon ?? <AlertTriangle className="w-4 h-4 text-warning-text shrink-0" />}
         <span className="hidden sm:inline truncate">{resolvedMessage}</span>
         <span className="sm:hidden truncate">{resolvedShortMessage}</span>
       </div>

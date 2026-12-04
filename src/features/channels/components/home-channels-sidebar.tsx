@@ -670,7 +670,7 @@ export function HomeChannelsSidebar({
                       />
                     )}
                     {activeCallCounts[dm.id] && activeCallCounts[dm.id] > 0 ? (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 flex items-center gap-1 shrink-0 animate-pulse">
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-success/20 text-success-text flex items-center gap-1 shrink-0 animate-pulse">
                         <Radio className="w-2.5 h-2.5" />
                         {activeCallCounts[dm.id]}
                       </span>

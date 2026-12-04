@@ -38,10 +38,10 @@ export const TEXT_STYLES = {
   LABEL_HINT: 'text-[11px] text-muted-foreground mt-1',
   
   // Status & Accents
-  STATUS_SUCCESS: 'text-emerald-400 font-bold flex items-center gap-1',
-  STATUS_WARNING: 'text-amber-400 font-semibold flex items-center gap-1',
-  STATUS_DANGER: 'text-rose-400 font-semibold flex items-center gap-1',
-  DEW_BALANCE: 'text-xs font-black text-cyan-400 flex items-center gap-1',
+  STATUS_SUCCESS: 'text-success-text font-bold flex items-center gap-1',
+  STATUS_WARNING: 'text-warning-text font-semibold flex items-center gap-1',
+  STATUS_DANGER: 'text-destructive-text font-semibold flex items-center gap-1',
+  DEW_BALANCE: 'text-xs font-black text-currency-dew-text flex items-center gap-1',
 } as const;
 
 /**
@@ -57,12 +57,12 @@ export const BUTTON_STYLES = {
   
   // Hero Call To Action Buttons
   HERO_PRIMARY: 'font-bold h-9 sm:h-10 px-4 sm:px-6 gap-2 cursor-pointer shadow-md shrink-0',
-  HERO_CYAN: 'font-bold h-9 px-4 gap-1.5 cursor-pointer shadow-md bg-cyan-600 hover:bg-cyan-500 text-white shrink-0',
+  HERO_CYAN: 'font-bold h-9 px-4 gap-1.5 cursor-pointer shadow-md bg-accent-cyan hover:bg-accent-cyan/90 text-accent-cyan-foreground shrink-0',
   
   // Card Internal Action Buttons
   CARD_ACTION_PRIMARY: 'h-7 px-3 text-xs font-bold gap-1 cursor-pointer rounded-lg shadow-xs shrink-0',
   CARD_ACTION_SECONDARY: 'h-7 px-3 text-xs font-semibold cursor-pointer rounded-lg shrink-0',
-  CARD_ACTION_SUCCESS: 'h-7 px-3 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer rounded-lg shadow-xs shrink-0',
+  CARD_ACTION_SUCCESS: 'h-7 px-3 text-xs font-bold bg-success-solid hover:bg-success-solid/90 text-success-foreground cursor-pointer rounded-lg shadow-xs shrink-0',
   
   // Icon Buttons
   ICON_XS: 'size-6 p-0 flex items-center justify-center rounded-md cursor-pointer shrink-0',

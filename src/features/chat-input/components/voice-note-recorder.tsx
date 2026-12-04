@@ -124,8 +124,8 @@ export function VoiceNoteRecorder({ onSendVoiceNote, onCancel, className }: Voic
       {/* Left: Pulsing Red Recording Indicator & Timer */}
       <div className="flex items-center gap-2.5">
         <span className="relative flex h-3 w-3">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
-          <span className="relative inline-flex rounded-full h-3 w-3 bg-red-600" />
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75" />
+          <span className="relative inline-flex rounded-full h-3 w-3 bg-destructive-solid" />
         </span>
         <span className="font-mono text-xs font-bold text-destructive">
           {formatTimer(recordingSeconds)}

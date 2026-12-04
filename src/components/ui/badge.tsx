@@ -19,7 +19,7 @@ const badgeVariants = cva(
           'bg-success-50 text-success-700 border-success-600 dark:bg-success-950 dark:text-success-300 dark:border-success-400',
         warning:
           'bg-warning-50 text-warning-700 border-warning-600 dark:bg-warning-950 dark:text-warning-300 dark:border-warning-400',
-        info: 'bg-blue-50 text-blue-700 border-blue-600 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-400',
+        info: 'bg-info-50 text-info-700 border-info-600 dark:bg-info-950 dark:text-info-300 dark:border-info-400',
         accent: 'bg-accent text-accent-foreground border-border',
         outline:
           'border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground',

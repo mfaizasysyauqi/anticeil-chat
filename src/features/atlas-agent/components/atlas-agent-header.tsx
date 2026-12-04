@@ -101,7 +101,7 @@ export function AtlasAgentHeader({
               <button
                 type="button"
                 onClick={handleSaveTitle}
-                className="p-1 rounded text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 cursor-pointer shrink-0"
+                className="p-1 rounded text-success-text hover:text-success-text hover:bg-success/10 cursor-pointer shrink-0"
                 title={t('Simpan')}
               >
                 <Check className="w-3.5 h-3.5" />
@@ -216,7 +216,7 @@ export function AtlasAgentHeader({
                 variant="ghost"
                 size="icon-xs"
                 onClick={handleDelete}
-                className="h-8 w-8 text-muted-foreground hover:text-red-400 hover:bg-accent/50 cursor-pointer"
+                className="h-8 w-8 text-muted-foreground hover:text-destructive-text hover:bg-accent/50 cursor-pointer"
                 title={t('Hapus Percakapan Ini')}
               >
                 <Trash2 className="w-4 h-4" />
@@ -238,10 +238,10 @@ export function AtlasAgentHeader({
                 className={cn(
                   "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer shadow-2xs select-none shrink-0",
                   creditsStatus.remainingToday === 0
-                    ? "bg-rose-500/10 border-rose-500/30 text-rose-400 hover:bg-rose-500/20 animate-pulse"
+                    ? "bg-destructive/10 border-destructive/30 text-destructive-text hover:bg-destructive/20 animate-pulse"
                     : creditsStatus.remainingToday <= 5
-                    ? "bg-amber-500/10 border-amber-500/30 text-amber-400 hover:bg-amber-500/20"
-                    : "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20"
+                    ? "bg-warning/10 border-warning/30 text-warning-text hover:bg-warning/20"
+                    : "bg-success/10 border-success/30 text-success-text hover:bg-success/20"
                 )}
                 title={
                   creditsStatus.isUnlimited

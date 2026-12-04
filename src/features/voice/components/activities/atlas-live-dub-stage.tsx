@@ -498,7 +498,7 @@ export function AtlasLiveDubStage({
       {/* Top Bar */}
       <div className="px-4 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2 bg-card shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-success/15 border border-success/30 flex items-center justify-center text-success-text shrink-0">
             <Languages className="w-4 h-4" />
           </div>
           <div className="min-w-0">
@@ -506,7 +506,7 @@ export function AtlasLiveDubStage({
               <h2 className="text-sm font-bold text-foreground truncate">
                 {t('Atlas Live Dub')}
               </h2>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-success/15 text-success-text border border-success/30 shrink-0">
                 {providerMeta.shortName} + Whisper
               </span>
             </div>
@@ -622,7 +622,7 @@ export function AtlasLiveDubStage({
             }}
           >
             <SelectTrigger className="h-7 flex-1 min-w-[165px] text-[11px] bg-background border-border">
-              <Volume2 className="w-3 h-3 mr-1 text-emerald-400 shrink-0" />
+              <Volume2 className="w-3 h-3 mr-1 text-success-text shrink-0" />
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -650,7 +650,7 @@ export function AtlasLiveDubStage({
             className="h-7 text-[11px] gap-1 cursor-pointer"
             title={t('Otomatis terjemahkan setiap jeda kalimat tanpa klik Stop')}
           >
-            <Sparkles className="w-3 h-3 text-emerald-400" />
+            <Sparkles className="w-3 h-3 text-success-text" />
             <span>{autoVadEnabled ? t('Hands-Free ON') : t('Manual')}</span>
           </Button>
 
@@ -668,7 +668,7 @@ export function AtlasLiveDubStage({
                 className="h-7 text-[11px] gap-1 cursor-pointer"
                 title={t('Kirim subtitle & suara dub ke peserta Voice Channel')}
               >
-                <Radio className={cn('w-3 h-3', broadcastToCall ? 'text-emerald-400' : 'text-muted-foreground')} />
+                <Radio className={cn('w-3 h-3', broadcastToCall ? 'text-success-text' : 'text-muted-foreground')} />
                 <span>{t('Sync Call')}</span>
               </Button>
 
@@ -684,7 +684,7 @@ export function AtlasLiveDubStage({
                   className="h-7 text-[11px] gap-1 cursor-pointer"
                   title={t('Pilih sumber audio: Mic Saya atau Lawan Bicara di Call')}
                 >
-                  <Users className="w-3 h-3 text-cyan-400" />
+                  <Users className="w-3 h-3 text-accent-cyan-text" />
                   <span>{captureSource === 'peers' ? t('Sumber: Call') : t('Sumber: Mic')}</span>
                 </Button>
               )}
@@ -709,10 +709,10 @@ export function AtlasLiveDubStage({
 
         {isRecording && (
           <div className="flex items-center gap-2 pt-0.5">
-            <span className="w-2 h-2 rounded-full bg-red-500 animate-ping shrink-0" />
+            <span className="w-2 h-2 rounded-full bg-destructive animate-ping shrink-0" />
             <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
               <div
-                className="h-full bg-emerald-500 transition-all duration-75"
+                className="h-full bg-success transition-all duration-75"
                 style={{ width: `${Math.max(4, audioLevel)}%` }}
               />
             </div>
@@ -733,7 +733,7 @@ export function AtlasLiveDubStage({
             </div>
           ) : history.length === 0 ? (
             <div className="py-10 text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mx-auto">
+              <div className="w-12 h-12 rounded-2xl bg-success/10 border border-success/20 flex items-center justify-center text-success-text mx-auto">
                 <Languages className="w-6 h-6" />
               </div>
               <div className="space-y-1">
@@ -757,7 +757,7 @@ export function AtlasLiveDubStage({
                       <span
                         className={cn(
                           'font-bold mr-1.5',
-                          item.isRemote ? 'text-cyan-400' : 'text-emerald-400',
+                          item.isRemote ? 'text-accent-cyan-text' : 'text-success-text',
                         )}
                       >
                         {item.speakerName} ·
@@ -767,7 +767,7 @@ export function AtlasLiveDubStage({
                     <span>{item.sourceText}</span>
                   </div>
                   {item.isRemote && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 shrink-0">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent-cyan/10 text-accent-cyan-text border border-accent-cyan/20 shrink-0">
                       Call Peer
                     </span>
                   )}
@@ -797,7 +797,7 @@ export function AtlasLiveDubStage({
                       title={t('Salin Terjemahan')}
                     >
                       {copiedId === item.id ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        <Check className="w-3.5 h-3.5 text-success-text" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}

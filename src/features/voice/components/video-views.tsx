@@ -202,7 +202,7 @@ export function ScreenVideoView({ stream, className }: ScreenVideoViewProps) {
       autoPlay
       playsInline
       muted
-      className={cn('w-full h-full object-contain bg-black/95', className)}
+      className={cn('w-full h-full object-contain bg-scrim', className)}
     />
   );
 }

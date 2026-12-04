@@ -1,4 +1,5 @@
 import type { VoiceSettingsState } from '../hooks/use-voice-settings';
+import { resolveCssVarHex } from '@/lib/color-utils';
 
 export interface VideoBackgroundPreset {
   id: string;
@@ -15,13 +16,13 @@ export const VIDEO_BACKGROUND_PRESETS: VideoBackgroundPreset[] = [
   {
     id: 'blur',
     labelKey: 'Blur',
-    grad: 'from-zinc-700 via-zinc-800 to-zinc-900',
+    grad: 'from-muted via-card to-surface-elevated',
     icon: '👤',
   },
   {
     id: 'custom',
     labelKey: 'Custom',
-    grad: 'from-purple-800 via-indigo-900 to-purple-950',
+    grad: 'from-accent-purple via-accent-indigo to-primary',
     icon: '🖼️+',
   },
   {
@@ -349,7 +350,11 @@ export function createVideoBackgroundStream(
           ctx.drawImage(bgImage, 0, 0, w, h);
         } else {
           const preset = VIDEO_BACKGROUND_PRESETS.find((p) => p.id === currentBg);
-          const colors = preset?.colors || ['#1e1b4b', '#312e81', '#0f172a'];
+          const colors = preset?.colors || [
+            resolveCssVarHex('--accent-indigo', '#1e1b4b'),
+            resolveCssVarHex('--primary', '#312e81'),
+            resolveCssVarHex('--background', '#0f172a'),
+          ];
           const grad = ctx.createLinearGradient(0, 0, w, h);
           grad.addColorStop(0, colors[0]);
           grad.addColorStop(0.5, colors[1]);

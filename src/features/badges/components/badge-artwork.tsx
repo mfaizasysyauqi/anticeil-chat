@@ -24,7 +24,7 @@ export interface BadgeArtworkProps {
 export function BadgeArtwork({
   badgeId,
   tierIndex = 0,
-  color = '#22c55e',
+  color = 'hsl(var(--success-solid))',
   size = 'md',
   locked = false,
   className,
@@ -39,7 +39,7 @@ export function BadgeArtwork({
       <svg viewBox="0 0 64 64" className={cn(sizeClass, dimClass, className)} aria-hidden="true">
         <defs>
           <linearGradient id={`${uid}-blade`} x1="16" y1="8" x2="52" y2="44" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+            <stop offset="0%" stopColor="var(--scrim-foreground)" stopOpacity="0.95" />
             <stop offset="35%" stopColor={color} />
             <stop offset="100%" stopColor={color} stopOpacity="0.82" />
           </linearGradient>
@@ -52,19 +52,19 @@ export function BadgeArtwork({
           strokeWidth="1.5"
           strokeLinejoin="round"
         />
-        <path d="M49 13L25 37" stroke="#ffffff" strokeOpacity="0.45" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M49 13L25 37" stroke="var(--scrim-foreground)" strokeOpacity="0.45" strokeWidth="1.8" strokeLinecap="round" />
         {/* Crossguard */}
         <path
           d="M16 30L34 48L31 51L13 33L16 30Z"
-          fill="#64748b"
-          stroke="#1e293b"
+          fill="var(--muted-foreground)"
+          stroke="var(--scrim)"
           strokeWidth="1.5"
           strokeLinejoin="round"
         />
         {/* Grip */}
         <path d="M21 41L14 48L17 51L24 44Z" fill="#78350f" />
         {/* Pommel */}
-        <circle cx="13.5" cy="50.5" r="3.5" fill={color} stroke="#0f172a" strokeWidth="1.2" />
+        <circle cx="13.5" cy="50.5" r="3.5" fill={color} stroke="var(--scrim)" strokeWidth="1.2" />
         {isHero && (
           <>
             <path d="M17 16L18.5 19.5L22 21L18.5 22.5L17 26L15.5 22.5L12 21L15.5 19.5Z" fill={color} opacity="0.85" />
@@ -79,9 +79,9 @@ export function BadgeArtwork({
     return (
       <svg viewBox="0 0 64 64" className={cn(sizeClass, dimClass, className)} aria-hidden="true">
         <rect x="8" y="12" width="48" height="34" rx="5" fill={color} />
-        <rect x="13" y="17" width="38" height="22" rx="2.5" fill="#0f172a" fillOpacity="0.35" />
-        <path d="M16 20H34L22 36H16V20Z" fill="#ffffff" fillOpacity="0.22" />
-        <circle cx="47" cy="42.5" r="1.5" fill="#ffffff" fillOpacity="0.75" />
+        <rect x="13" y="17" width="38" height="22" rx="2.5" fill="var(--scrim)" fillOpacity="0.45" />
+        <path d="M16 20H34L22 36H16V20Z" fill="var(--scrim-foreground)" fillOpacity="0.22" />
+        <circle cx="47" cy="42.5" r="1.5" fill="var(--scrim-foreground)" fillOpacity="0.75" />
         <rect x="27" y="46" width="10" height="5" fill={color} opacity="0.85" />
         <rect x="20" y="50" width="24" height="4" rx="2" fill={color} />
       </svg>
@@ -129,7 +129,7 @@ export function BadgeArtwork({
           <path
             d="M16 42C16 26 24 14 34 14C44 14 50 22 48 34C46 44 37 52 26 50"
             fill="none"
-            stroke="#22c55e"
+            stroke={color}
             strokeWidth="5"
             strokeLinecap="round"
             opacity="0.85"
@@ -141,7 +141,7 @@ export function BadgeArtwork({
           textAnchor="middle"
           fontSize={tierIndex >= 9 ? '13' : '28'}
           fontWeight="900"
-          fill={tierIndex >= 9 ? '#1e293b' : color}
+          fill={tierIndex >= 9 ? 'var(--scrim)' : color}
           fontFamily="system-ui, -apple-system, sans-serif"
         >
           {numLabel}
@@ -153,10 +153,10 @@ export function BadgeArtwork({
   if (badgeId === 'legacy_account') {
     return (
       <svg viewBox="0 0 64 64" className={cn(sizeClass, dimClass, className)} aria-hidden="true">
-        <circle cx="32" cy="32" r="24" fill={color || '#10b981'} />
+        <circle cx="32" cy="32" r="24" fill={color || 'hsl(var(--success-solid))'} />
         <path
           d="M27 18L24 46M39 18L36 46M19 26H45M17 38H43"
-          stroke="#06281e"
+          stroke="var(--scrim)"
           strokeWidth="5"
           strokeLinecap="round"
         />
@@ -165,14 +165,15 @@ export function BadgeArtwork({
   }
 
   if (badgeId === 'quest_champion') {
+    const laurelColor = color || 'hsl(var(--accent-indigo))';
     return (
       <svg viewBox="0 0 64 64" className={cn(sizeClass, dimClass, className)} aria-hidden="true">
-        <g fill="none" stroke={color || '#818cf8'} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+        <g fill="none" stroke={laurelColor} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
           <path d="M26 50C15 44 12 29 19 16" />
           <path d="M38 50C49 44 52 29 45 16" />
           <path d="M23 50L32 45L41 50" />
         </g>
-        <g fill={color || '#818cf8'}>
+        <g fill={laurelColor}>
           <ellipse cx="14" cy="30" rx="4" ry="2.2" transform="rotate(-25 14 30)" />
           <ellipse cx="15" cy="22" rx="4" ry="2.2" transform="rotate(-10 15 22)" />
           <ellipse cx="18" cy="39" rx="4" ry="2.2" transform="rotate(-45 18 39)" />
@@ -180,40 +181,40 @@ export function BadgeArtwork({
           <ellipse cx="49" cy="22" rx="4" ry="2.2" transform="rotate(10 49 22)" />
           <ellipse cx="46" cy="39" rx="4" ry="2.2" transform="rotate(45 46 39)" />
         </g>
-        <circle cx="32" cy="29" r="6" fill={color || '#818cf8'} opacity="0.28" />
-        <path d="M32 23L34 27.5L38.5 29L34 30.5L32 35L30 30.5L25.5 29L30 27.5Z" fill={color || '#a5b4fc'} />
+        <circle cx="32" cy="29" r="6" fill={laurelColor} opacity="0.28" />
+        <path d="M32 23L34 27.5L38.5 29L34 30.5L32 35L30 30.5L25.5 29L30 27.5Z" fill={laurelColor} />
       </svg>
     );
   }
 
   if (badgeId === 'nectar_subscriber') {
-    const rimColor = tierIndex === 0 ? '#64748b' : color;
+    const rimColor = tierIndex === 0 ? 'var(--muted-foreground)' : color;
     const isOpal = tierIndex >= 8;
     return (
       <svg viewBox="0 0 64 64" className={cn(sizeClass, dimClass, className)} aria-hidden="true">
         <defs>
           <linearGradient id={`${uid}-nectar`} x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor={isOpal ? '#f472b6' : rimColor} />
-            <stop offset="50%" stopColor={isOpal ? '#38bdf8' : color} />
-            <stop offset="100%" stopColor={isOpal ? '#a855f7' : '#334155'} />
+            <stop offset="0%" stopColor={isOpal ? 'hsl(var(--tier-nectar-accent))' : rimColor} />
+            <stop offset="50%" stopColor={isOpal ? 'hsl(var(--info))' : color} />
+            <stop offset="100%" stopColor={isOpal ? 'hsl(var(--tier-nectar-end))' : 'var(--muted-foreground)'} />
           </linearGradient>
         </defs>
-        {isHero && <circle cx="32" cy="32" r="28" fill="#1e293b" stroke={rimColor} strokeWidth="4" />}
+        {isHero && <circle cx="32" cy="32" r="28" fill="var(--surface-elevated)" stroke={rimColor} strokeWidth="4" />}
         <path
           d="M14 22H36C44 22 49 27 49 34C49 41 43 46 35 46C27 46 21 41 21 34C21 32 21.5 30 22.5 28H16L14 22Z"
           fill={`url(#${uid}-nectar)`}
         />
-        <circle cx="35" cy="34" r="5" fill="#0f172a" fillOpacity="0.65" />
+        <circle cx="35" cy="34" r="5" fill="var(--scrim)" fillOpacity="0.65" />
         <path d="M12 28H23L20 33H14L12 28Z" fill={`url(#${uid}-nectar)`} opacity="0.85" />
         {tierIndex >= 8 && (
-          <path d="M48 16L49.5 19.5L53 21L49.5 22.5L48 26L46.5 22.5L43 21L46.5 19.5Z" fill="#fde047" />
+          <path d="M48 16L49.5 19.5L53 21L49.5 22.5L48 26L46.5 22.5L43 21L46.5 19.5Z" fill="hsl(var(--tier-pollen))" />
         )}
       </svg>
     );
   }
 
   if (badgeId === 'colony_boosting') {
-    const gemColor = color || '#f472b6';
+    const gemColor = color || 'hsl(var(--tier-nectar-accent))';
     const isTriangle = tierIndex === 0;
     const isDiamond = tierIndex === 1 || tierIndex >= 8;
     const isStar = tierIndex >= 5 && tierIndex <= 7;
@@ -221,7 +222,7 @@ export function BadgeArtwork({
       <svg viewBox="0 0 64 64" className={cn(sizeClass, dimClass, className)} aria-hidden="true">
         <defs>
           <linearGradient id={`${uid}-gem`} x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
+            <stop offset="0%" stopColor="var(--scrim-foreground)" stopOpacity="0.9" />
             <stop offset="40%" stopColor={gemColor} />
             <stop offset="100%" stopColor="#db2777" />
           </linearGradient>
@@ -263,31 +264,31 @@ export function BadgeArtwork({
         <polygon points="32,58 10,45 32,32" fill="#6366f1" />
         <polygon points="10,45 10,19 32,32" fill="#ec4899" />
         <polygon points="10,19 32,6 32,32" fill="#f472b6" />
-        <polygon points="32,16 45,24 45,40 32,48 19,40 19,24" fill="#0f172a" />
+        <polygon points="32,16 45,24 45,40 32,48 19,40 19,24" fill="var(--scrim)" />
         <path
           d="M32 21L35.2 28.8L43 32L35.2 35.2L32 43L28.8 35.2L21 32L28.8 28.8Z"
-          fill="#ffffff"
+          fill="var(--scrim-foreground)"
         />
       </svg>
     );
   }
 
   if (badgeId === 'gifting') {
-    const boxColor = color || '#38bdf8';
+    const boxColor = color || 'hsl(var(--info))';
     return (
       <svg viewBox="0 0 64 64" className={cn(sizeClass, dimClass, className)} aria-hidden="true">
         {/* Bow */}
-        <path d="M32 20C25 10 17 14 21 20C24 23 32 21 32 21Z" fill="#2dd4bf" />
-        <path d="M32 20C39 10 47 14 43 20C40 23 32 21 32 21Z" fill="#2dd4bf" />
+        <path d="M32 20C25 10 17 14 21 20C24 23 32 21 32 21Z" fill="hsl(var(--accent-teal))" />
+        <path d="M32 20C39 10 47 14 43 20C40 23 32 21 32 21Z" fill="hsl(var(--accent-teal))" />
         {/* Lid */}
         <rect x="12" y="20" width="40" height="10" rx="3" fill={boxColor} />
         {/* Box body */}
         <rect x="15" y="29" width="34" height="25" rx="3" fill={boxColor} opacity="0.9" />
         {/* Vertical & horizontal ribbon */}
-        <rect x="28" y="20" width="8" height="34" fill="#14b8a6" />
-        <rect x="15" y="29" width="34" height="4" fill="#0f172a" fillOpacity="0.22" />
+        <rect x="28" y="20" width="8" height="34" fill="hsl(var(--accent-teal))" />
+        <rect x="15" y="29" width="34" height="4" fill="var(--scrim)" fillOpacity="0.25" />
         {/* Sparkle gem */}
-        <polygon points="32,34 36,39 32,44 28,39" fill="#f472b6" stroke="#ffffff" strokeWidth="1" />
+        <polygon points="32,34 36,39 32,44 28,39" fill="hsl(var(--tier-nectar-accent))" stroke="var(--scrim-foreground)" strokeWidth="1" />
       </svg>
     );
   }
@@ -300,23 +301,23 @@ export function BadgeArtwork({
           <path
             d="M28 54C16 54 14 68 24 72C34 76 62 76 74 66"
             fill="none"
-            stroke="#64748b"
+            stroke="var(--muted-foreground)"
             strokeWidth="4.5"
             strokeLinecap="round"
           />
-          <rect x="70" y="56" width="12" height="12" rx="2" fill="#94a3b8" transform="rotate(-15 76 62)" />
+          <rect x="70" y="56" width="12" height="12" rx="2" fill="var(--muted-foreground)" transform="rotate(-15 76 62)" />
           {/* Base plate */}
-          <polygon points="48,38 72,50 48,64 24,50" fill="#cbd5e1" />
-          <polygon points="24,50 48,64 48,74 24,60" fill="#475569" />
-          <polygon points="72,50 48,64 48,74 72,60" fill="#64748b" />
+          <polygon points="48,38 72,50 48,64 24,50" fill="var(--secondary)" />
+          <polygon points="24,50 48,64 48,74 24,60" fill="var(--border)" />
+          <polygon points="72,50 48,64 48,74 72,60" fill="var(--muted-foreground)" />
           {/* Sticker accent */}
-          <polygon points="48,43 57,48 48,53 39,48" fill="#ec4899" />
+          <polygon points="48,43 57,48 48,53 39,48" fill="hsl(var(--tier-nectar-accent))" />
           {/* Stem */}
           <rect x="45.5" y="24" width="5" height="24" rx="2.5" fill="#d97706" />
           {/* 8-Ball Handle */}
-          <circle cx="48" cy="18" r="11" fill="#0f172a" stroke="#475569" strokeWidth="1.5" />
-          <circle cx="46" cy="16" r="4.5" fill="#ffffff" />
-          <text x="46" y="18.2" textAnchor="middle" fontSize="7" fontWeight="900" fill="#0f172a">
+          <circle cx="48" cy="18" r="11" fill="var(--scrim)" stroke="var(--border)" strokeWidth="1.5" />
+          <circle cx="46" cy="16" r="4.5" fill="var(--scrim-foreground)" />
+          <text x="46" y="18.2" textAnchor="middle" fontSize="7" fontWeight="900" fill="var(--scrim)">
             8
           </text>
         </svg>
@@ -327,11 +328,11 @@ export function BadgeArtwork({
       <svg viewBox="0 0 64 64" className={cn(sizeClass, dimClass, className)} aria-hidden="true">
         <path
           d="M18 22H46C51.5 22 55 27.5 54 34L52 46C51 50.5 47 52 44 49L39 43H25L20 49C17 52 13 50.5 12 46L10 34C9 27.5 12.5 22 18 22Z"
-          fill={color || '#94a3b8'}
+          fill={color || 'var(--muted-foreground)'}
         />
-        <path d="M18 32H26M22 28V36" stroke="#0f172a" strokeWidth="3" strokeLinecap="round" />
-        <circle cx="42" cy="30" r="2.3" fill="#0f172a" />
-        <circle cx="46" cy="34" r="2.3" fill="#0f172a" />
+        <path d="M18 32H26M22 28V36" stroke="var(--scrim)" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="42" cy="30" r="2.3" fill="var(--scrim)" />
+        <circle cx="46" cy="34" r="2.3" fill="var(--scrim)" />
       </svg>
     );
   }
@@ -341,11 +342,11 @@ export function BadgeArtwork({
     <svg viewBox="0 0 64 64" className={cn(sizeClass, dimClass, className)} aria-hidden="true">
       <path
         d="M32 7L52 15V31C52 44 43.5 53 32 57C20.5 53 12 44 12 31V15L32 7Z"
-        fill={color || '#38bdf8'}
+        fill={color || 'hsl(var(--info))'}
       />
       <path
         d="M32 18L35 28L45 31L35 34L32 44L29 34L19 31L29 28Z"
-        fill="#0f172a"
+        fill="var(--scrim)"
         fillOpacity="0.82"
       />
     </svg>

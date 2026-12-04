@@ -59,8 +59,8 @@ export function buildColonyNavGroups({
         {
           id: 'enterprise-sso',
           label: t('SSO & Domain Capture'),
-          icon: <Building2 className="h-4 w-4 shrink-0 text-amber-500" />,
-          badge: <Crown className="h-3.5 w-3.5 shrink-0 ml-auto text-amber-400 fill-amber-400/20" />,
+          icon: <Building2 className="h-4 w-4 shrink-0 text-tier-royal-text" />,
+          badge: <Crown className="h-3.5 w-3.5 shrink-0 ml-auto text-tier-royal-text fill-tier-royal/20" />,
         },
       ],
     });

@@ -435,8 +435,8 @@ export function ChessGame({
 
     if (selectedSquare) {
       styles[selectedSquare] = {
-        backgroundColor: 'rgba(245, 158, 11, 0.45)',
-        boxShadow: 'inset 0 0 0 2px #f59e0b',
+        backgroundColor: 'hsl(var(--warning) / 0.45)',
+        boxShadow: 'inset 0 0 0 2px hsl(var(--warning))',
       };
 
       const validMoves = game.moves({ square: selectedSquare, verbose: true });
@@ -444,8 +444,8 @@ export function ChessGame({
         const isTargetOccupied = !!game.get(m.to as Square);
         styles[m.to] = {
           background: isTargetOccupied
-            ? 'radial-gradient(circle, rgba(239, 68, 68, 0.65) 80%, transparent 80%)'
-            : 'radial-gradient(circle, rgba(255, 255, 255, 0.5) 24%, transparent 24%)',
+            ? 'radial-gradient(circle, hsl(var(--destructive) / 0.65) 80%, transparent 80%)'
+            : 'radial-gradient(circle, hsl(var(--foreground) / 0.45) 24%, transparent 24%)',
           borderRadius: '50%',
           cursor: 'pointer',
         };
@@ -572,31 +572,31 @@ export function ChessGame({
   }, [orientation, whitePlayer, blackPlayer, myName]);
 
   return (
-    <div className="h-full w-full flex flex-col xl:flex-row items-center justify-center p-2 sm:p-4 gap-2 sm:gap-4 lg:gap-6 bg-zinc-950 text-foreground overflow-hidden select-none rounded-none border-0">
+    <div className="h-full w-full flex flex-col xl:flex-row items-center justify-center p-2 sm:p-4 gap-2 sm:gap-4 lg:gap-6 bg-background text-foreground overflow-hidden select-none rounded-none border-0">
       {/* ── BOARD COLUMN (Scales responsively on Mobile, Tablet & Desktop) ── */}
       <div className="flex flex-col items-center justify-center h-full max-h-full flex-1 min-h-0 min-w-0 max-w-full xl:max-w-[min(580px,calc(100vh-80px))] py-1">
         {/* Top Player Info Bar */}
         <div
           style={{ width: boardDimension, maxWidth: '100%' }}
-          className="flex items-center justify-between py-1 px-2.5 mb-1.5 rounded-lg bg-zinc-900/95 border border-zinc-800 text-[11px] sm:text-xs shrink-0 shadow-xs transition-all"
+          className="flex items-center justify-between py-1 px-2.5 mb-1.5 rounded-lg bg-card border border-border text-[11px] sm:text-xs shrink-0 shadow-xs transition-all"
         >
           <div className="flex items-center gap-1.5 truncate">
             <span
               className={cn(
-                'size-2.5 sm:size-3 rounded-full shrink-0 border',
+                'size-2.5 sm:size-3 rounded-full shrink-0 border border-border',
                 orientation === 'white'
-                  ? 'bg-zinc-800 border-zinc-600'
-                  : 'bg-white border-zinc-300',
+                  ? 'bg-chess-piece-dark'
+                  : 'bg-chess-piece-light',
               )}
             />
-            <span className="font-semibold text-zinc-200 truncate">{topPlayerLabel}</span>
+            <span className="font-semibold text-foreground truncate">{topPlayerLabel}</span>
             {isBotThinking && (
-              <span className="text-[10px] text-amber-400 animate-pulse font-mono shrink-0">
+              <span className="text-[10px] text-warning-text animate-pulse font-mono shrink-0">
                 [berpikir...]
               </span>
             )}
           </div>
-          <div className="flex gap-0.5 text-xs font-mono text-zinc-400 shrink-0">
+          <div className="flex gap-0.5 text-xs font-mono text-muted-foreground shrink-0">
             {orientation === 'white'
               ? capturedPieces.whiteLost.slice(0, 8).map((p, i) => <span key={i}>{p}</span>)
               : capturedPieces.blackLost.slice(0, 8).map((p, i) => <span key={i}>{p}</span>)}
@@ -607,7 +607,7 @@ export function ChessGame({
         <div ref={boardWrapperRef} className="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden">
           <div
             style={{ width: boardDimension, height: boardDimension }}
-            className="rounded-xl overflow-hidden shadow-2xl border-2 sm:border-4 border-zinc-800 bg-zinc-900 shrink-0 flex items-center justify-center transition-all"
+            className="rounded-xl overflow-hidden shadow-2xl border-2 sm:border-4 border-border bg-card shrink-0 flex items-center justify-center transition-all"
           >
             <Chessboard
               options={{
@@ -618,8 +618,8 @@ export function ChessGame({
                 canDragPiece,
                 squareStyles,
                 boardOrientation: orientation,
-                darkSquareStyle: { backgroundColor: '#2e3846' },
-                lightSquareStyle: { backgroundColor: '#475569' },
+                darkSquareStyle: { backgroundColor: 'var(--chess-board-dark)' },
+                lightSquareStyle: { backgroundColor: 'var(--chess-board-light)' },
                 boardStyle: {
                   borderRadius: '8px',
                   width: `${boardDimension}px`,
@@ -634,21 +634,21 @@ export function ChessGame({
         {/* Bottom Player Info Bar */}
         <div
           style={{ width: boardDimension, maxWidth: '100%' }}
-          className="flex items-center justify-between py-1 px-2.5 mt-1.5 rounded-lg bg-zinc-900/95 border border-zinc-800 text-[11px] sm:text-xs shrink-0 shadow-xs transition-all"
+          className="flex items-center justify-between py-1 px-2.5 mt-1.5 rounded-lg bg-card border border-border text-[11px] sm:text-xs shrink-0 shadow-xs transition-all"
         >
           <div className="flex items-center gap-1.5 truncate">
             <span
               className={cn(
-                'size-2.5 sm:size-3 rounded-full shrink-0 border',
+                'size-2.5 sm:size-3 rounded-full shrink-0 border border-border',
                 orientation === 'white'
-                  ? 'bg-white border-zinc-300'
-                  : 'bg-zinc-800 border-zinc-600',
+                  ? 'bg-chess-piece-light'
+                  : 'bg-chess-piece-dark',
               )}
             />
-            <span className="font-semibold text-white truncate">{bottomPlayerLabel}</span>
+            <span className="font-semibold text-foreground truncate">{bottomPlayerLabel}</span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <div className="flex gap-0.5 text-xs font-mono text-zinc-400">
+            <div className="flex gap-0.5 text-xs font-mono text-muted-foreground">
               {orientation === 'white'
                 ? capturedPieces.blackLost.slice(0, 8).map((p, i) => <span key={i}>{p}</span>)
                 : capturedPieces.whiteLost.slice(0, 8).map((p, i) => <span key={i}>{p}</span>)}
@@ -659,11 +659,11 @@ export function ChessGame({
         {/* Mobile / Tablet Quick Control Ribbon */}
         <div
           style={{ width: boardDimension, maxWidth: '100%' }}
-          className="xl:hidden flex flex-col gap-1.5 mt-2 pt-1.5 border-t border-zinc-800/80 shrink-0 transition-all"
+          className="xl:hidden flex flex-col gap-1.5 mt-2 pt-1.5 border-t border-border/80 shrink-0 transition-all"
         >
           {/* Row 1: Mode Switcher & Bot Difficulty on Mobile/Tablet */}
           <div className="flex items-center justify-between gap-1.5">
-            <div className="flex items-center gap-1 bg-zinc-950/80 p-0.5 rounded-lg border border-zinc-800">
+            <div className="flex items-center gap-1 bg-muted/60 p-0.5 rounded-lg border border-border">
               <button
                 type="button"
                 onClick={() => {
@@ -673,8 +673,8 @@ export function ChessGame({
                 className={cn(
                   'flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer',
                   gameMode === 'vs-bot'
-                    ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                    : 'text-zinc-400 hover:text-white',
+                    ? 'bg-warning/20 text-warning-text border border-warning/30'
+                    : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 <Bot className="size-3" />
@@ -695,7 +695,7 @@ export function ChessGame({
                   'flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer',
                   gameMode === 'pvp'
                     ? 'bg-primary text-primary-foreground'
-                    : 'text-zinc-400 hover:text-white',
+                    : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 <Users className="size-3" />
@@ -704,7 +704,7 @@ export function ChessGame({
             </div>
 
             {gameMode === 'vs-bot' && (
-              <div className="flex items-center gap-0.5 bg-zinc-950/80 p-0.5 rounded-lg border border-zinc-800">
+              <div className="flex items-center gap-0.5 bg-muted/60 p-0.5 rounded-lg border border-border">
                 {(['easy', 'medium', 'hard'] as const).map((diff) => (
                   <button
                     key={diff}
@@ -713,8 +713,8 @@ export function ChessGame({
                     className={cn(
                       'px-1.5 py-0.5 text-[10px] font-medium rounded transition-all cursor-pointer',
                       botDifficulty === diff
-                        ? 'bg-zinc-800 text-white font-bold'
-                        : 'text-zinc-500 hover:text-zinc-300',
+                        ? 'bg-secondary text-secondary-foreground font-bold'
+                        : 'text-muted-foreground hover:text-foreground',
                     )}
                   >
                     {diff === 'easy' ? 'Mudah' : diff === 'medium' ? 'Sedang' : 'Sulit'}
@@ -732,15 +732,15 @@ export function ChessGame({
                 className={cn(
                   'text-[10px] px-1.5 py-0 font-bold',
                   isCheckmate
-                    ? 'bg-rose-500/20 text-rose-400 border-rose-500/30'
+                    ? 'bg-destructive/20 text-destructive-text border-destructive/30'
                     : isCheck
-                    ? 'bg-amber-500/20 text-amber-400 border-amber-500/30 animate-pulse'
-                    : 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
+                    ? 'bg-warning/20 text-warning-text border-warning/30 animate-pulse'
+                    : 'bg-success/20 text-success-text border-success/30',
                 )}
               >
                 {isCheckmate ? 'Skakmat' : isCheck ? `Skak! (${turn})` : `Giliran: ${turn}`}
               </Badge>
-              <span className="text-[10px] text-zinc-400 font-mono">
+              <span className="text-[10px] text-muted-foreground font-mono">
                 {moveHistory.length} langkah
               </span>
             </div>
@@ -750,7 +750,7 @@ export function ChessGame({
                 variant="outline"
                 size="sm"
                 onClick={() => setOrientation((prev) => (prev === 'white' ? 'black' : 'white'))}
-                className="h-7 px-2 text-[11px] bg-zinc-900 border-zinc-700 hover:bg-zinc-800 cursor-pointer"
+                className="h-7 px-2 text-[11px] bg-card border-border hover:bg-muted cursor-pointer"
               >
                 <RefreshCw className="size-3 mr-1" />
                 Putar
@@ -760,7 +760,7 @@ export function ChessGame({
                 size="sm"
                 onClick={undoMove}
                 disabled={isGameOver || moveHistory.length === 0 || isBotThinking}
-                className="h-7 px-2 text-[11px] bg-zinc-900 border-zinc-700 hover:bg-zinc-800 cursor-pointer"
+                className="h-7 px-2 text-[11px] bg-card border-border hover:bg-muted cursor-pointer"
               >
                 <Flag className="size-3 mr-1" />
                 Undo
@@ -769,7 +769,7 @@ export function ChessGame({
                 variant="outline"
                 size="sm"
                 onClick={resetGame}
-                className="h-7 px-2 text-[11px] bg-zinc-900 border-zinc-700 hover:bg-zinc-800 cursor-pointer"
+                className="h-7 px-2 text-[11px] bg-card border-border hover:bg-muted cursor-pointer"
               >
                 <RotateCcw className="size-3 mr-1" />
                 Reset
@@ -778,7 +778,7 @@ export function ChessGame({
                 variant="ghost"
                 size="sm"
                 onClick={() => setIsHistoryExpanded((prev) => !prev)}
-                className="h-7 px-1.5 text-zinc-400 hover:text-white cursor-pointer"
+                className="h-7 px-1.5 text-muted-foreground hover:text-foreground cursor-pointer"
               >
                 {isHistoryExpanded ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}
               </Button>
@@ -788,17 +788,17 @@ export function ChessGame({
 
         {/* Mobile / Tablet Collapsible Move History */}
         {isHistoryExpanded && (
-          <div className="xl:hidden w-full max-h-24 overflow-y-auto bg-zinc-900/90 border border-zinc-800 rounded-lg p-2 mt-1 text-[11px] font-mono custom-scrollbar">
+          <div className="xl:hidden w-full max-h-24 overflow-y-auto bg-card border border-border rounded-lg p-2 mt-1 text-[11px] font-mono custom-scrollbar">
             <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
               {moveHistory.map((mv, idx) => {
                 if (idx % 2 === 0) {
                   const stepNum = Math.floor(idx / 2) + 1;
                   const nextMv = moveHistory[idx + 1] || '';
                   return (
-                    <div key={idx} className="flex gap-1 text-zinc-300">
-                      <span className="text-zinc-500 w-4">{stepNum}.</span>
-                      <span className="font-semibold text-white">{mv}</span>
-                      {nextMv && <span className="text-zinc-400">{nextMv}</span>}
+                    <div key={idx} className="flex gap-1 text-muted-foreground">
+                      <span className="text-muted-foreground/70 w-4">{stepNum}.</span>
+                      <span className="font-semibold text-foreground">{mv}</span>
+                      {nextMv && <span className="text-muted-foreground">{nextMv}</span>}
                     </div>
                   );
                 }

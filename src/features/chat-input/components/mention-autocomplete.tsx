@@ -122,7 +122,7 @@ export function MentionAutocomplete({
         id: 'role_new_role',
         colonyId: 'colony-1',
         name: 'new role',
-        color: '#94a3b8',
+        color: 'var(--muted-foreground)',
         permissions: ['VIEW_CHANNEL', 'SEND_MESSAGES'],
       },
     ];
@@ -136,7 +136,7 @@ export function MentionAutocomplete({
         value: `@${roleName}`,
         name: `@${roleName}`,
         description: 'Notify users with this role who have permission to view this channel.',
-        color: r.color || '#94a3b8',
+        color: r.color || 'var(--muted-foreground)',
       });
     });
 
@@ -227,7 +227,7 @@ export function MentionAutocomplete({
                     />
                     <span className="font-semibold text-sm truncate">{item.name}</span>
                     {item.id === 'special_atlas' && (
-                      <span className="px-1.5 py-0.2 bg-sky-500/20 text-sky-400 border border-sky-500/30 text-[9px] font-bold rounded uppercase tracking-wider shrink-0">
+                      <span className="px-1.5 py-0.2 bg-info/20 text-info-text border border-info/30 text-[9px] font-bold rounded uppercase tracking-wider shrink-0">
                         AI
                       </span>
                     )}
@@ -300,7 +300,7 @@ export function MentionAutocomplete({
               >
                 <span
                   className="font-semibold text-sm shrink-0"
-                  style={{ color: item.color || '#94a3b8' }}
+                  style={{ color: item.color || 'var(--muted-foreground)' }}
                 >
                   {item.label}
                 </span>

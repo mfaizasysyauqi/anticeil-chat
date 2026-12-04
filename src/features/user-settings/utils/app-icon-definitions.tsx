@@ -100,13 +100,13 @@ export function AnticeilAppIcon({
       return (
         <div
           className={cn(
-            'relative overflow-hidden flex items-center justify-center bg-zinc-100 border border-zinc-300 shadow-sm',
+            'relative overflow-hidden flex items-center justify-center bg-card border border-border shadow-sm',
             rounded,
             className,
           )}
         >
           <svg viewBox="0 0 516 756" className="w-[62%] h-[62%] select-none">
-            <path d={ANTICEIL_LOGO_PATH} fill="#18181b" fillRule="evenodd" />
+            <path d={ANTICEIL_LOGO_PATH} fill="var(--foreground)" fillRule="evenodd" />
           </svg>
         </div>
       );
@@ -115,21 +115,21 @@ export function AnticeilAppIcon({
       return (
         <div
           className={cn(
-            'relative overflow-hidden flex items-center justify-center bg-[#111214] border border-zinc-800 shadow-inner',
+            'relative overflow-hidden flex items-center justify-center bg-surface-elevated border border-border shadow-inner',
             rounded,
             className,
           )}
           style={{
             backgroundImage:
-              'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.06) 1px, transparent 1px)',
+              'radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px)',
             backgroundSize: '4px 4px',
           }}
         >
           <svg
             viewBox="0 0 516 756"
-            className="w-[62%] h-[62%] select-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]"
+            className="w-[62%] h-[62%] select-none drop-shadow-[0_2px_4px_var(--scrim)]"
           >
-            <path d={ANTICEIL_LOGO_PATH} fill="#3f3f46" fillRule="evenodd" />
+            <path d={ANTICEIL_LOGO_PATH} fill="var(--muted-foreground)" fillRule="evenodd" />
           </svg>
         </div>
       );
@@ -543,21 +543,21 @@ export function AnticeilAppIcon({
       return (
         <div
           className={cn(
-            'relative overflow-hidden flex items-center justify-center bg-[#111214] border border-primary/40 shadow-[0_0_12px_rgba(2,111,228,0.25)]',
+            'relative overflow-hidden flex items-center justify-center bg-surface-elevated border border-primary/40 shadow-[0_0_12px_hsl(var(--primary)/0.25)]',
             rounded,
             className,
           )}
         >
           <svg
             viewBox="0 0 516 756"
-            className="w-[62%] h-[62%] select-none drop-shadow-[0_2px_8px_rgba(2,111,228,0.5)]"
+            className="w-[62%] h-[62%] select-none drop-shadow-[0_2px_8px_hsl(var(--primary)/0.5)]"
           >
             <defs>
               <linearGradient id="classicCyanGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#004AFF" />
-                <stop offset="40%" stopColor="#0064FF" />
-                <stop offset="70%" stopColor="#00CFFF" />
-                <stop offset="100%" stopColor="#08FBFF" />
+                <stop offset="0%" stopColor="var(--brand-gradient-1)" />
+                <stop offset="40%" stopColor="var(--brand-gradient-2)" />
+                <stop offset="70%" stopColor="var(--brand-gradient-4)" />
+                <stop offset="100%" stopColor="var(--brand-gradient-5)" />
               </linearGradient>
             </defs>
             <path d={ANTICEIL_LOGO_PATH} fill="url(#classicCyanGrad)" fillRule="evenodd" />

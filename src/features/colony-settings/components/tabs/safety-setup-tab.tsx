@@ -658,7 +658,7 @@ export function SafetySetupTab({
                         {t('Dilaporkan oleh')} {rep.reporterName || rep.reporterId}
                       </span>
                     </div>
-                    <p className="text-[11px] text-amber-400/90 font-medium">
+                    <p className="text-[11px] text-warning-text font-medium">
                       {t('Alasan')}: {rep.reason}
                     </p>
                     {rep.contentSnapshot && (

@@ -248,7 +248,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
             <button
               type="button"
               onClick={handleShopRedirect}
-              className="px-6 py-2 rounded-lg font-semibold text-sm text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-90 transition-opacity cursor-pointer shadow-md flex items-center gap-1.5"
+              className="px-6 py-2 rounded-lg font-semibold text-sm text-warning-foreground bg-gradient-to-r from-warning-solid to-accent-orange hover:opacity-90 transition-opacity cursor-pointer shadow-md flex items-center gap-1.5"
             >
               <ShoppingBag className="w-4 h-4" />
               <span>{t('Buka di Shop')}</span>
@@ -270,7 +270,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
             className={cn(
               'w-20 h-20 rounded-xl flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-all border',
               selectedDecoration === 'none'
-                ? 'border-primary bg-primary/15 shadow-[0_0_12px_rgba(var(--primary),0.35)]'
+                ? 'border-primary bg-primary/15 shadow-[0_0_12px_hsl(var(--primary)/0.35)]'
                 : 'border-border/70 bg-card hover:bg-muted/60'
             )}
           >
@@ -299,7 +299,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
                 className={cn(
                   'w-20 h-20 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer transition-all border relative overflow-hidden p-2',
                   isSelected
-                    ? 'border-primary bg-primary/15 shadow-[0_0_12px_rgba(var(--primary),0.35)]'
+                    ? 'border-primary bg-primary/15 shadow-[0_0_12px_hsl(var(--primary)/0.35)]'
                     : 'border-border/70 bg-card hover:bg-muted/60'
                 )}
                 title={owned.name}
@@ -324,7 +324,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
       {/* Section: Exclusive to Nitro / Nectar */}
       <div>
         <div className="flex items-center gap-1.5 mb-2.5">
-          <Sparkles className="w-3.5 h-3.5 text-pink-400" />
+          <Sparkles className="w-3.5 h-3.5 text-accent-pink-text" />
           <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
             {t('Exclusive to Nitro')}
           </h3>
@@ -340,14 +340,14 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
                 className={cn(
                   'aspect-square rounded-xl bg-card hover:bg-muted/70 border flex items-center justify-center relative cursor-pointer group transition-all p-2 overflow-hidden',
                   isSelected
-                    ? 'border-primary bg-primary/15 shadow-[0_0_12px_rgba(var(--primary),0.35)]'
+                    ? 'border-primary bg-primary/15 shadow-[0_0_12px_hsl(var(--primary)/0.35)]'
                     : 'border-border/70'
                 )}
                 title={item.name}
               >
                 {/* Top right badge */}
-                <span className="absolute top-1.5 right-1.5 size-4 rounded-full bg-pink-500/80 flex items-center justify-center z-30 shadow-xs">
-                  <Sparkles className="w-2.5 h-2.5 text-white" />
+                <span className="absolute top-1.5 right-1.5 size-4 rounded-full bg-accent-pink/85 flex items-center justify-center z-30 shadow-xs">
+                  <Sparkles className="w-2.5 h-2.5 text-accent-pink-foreground" />
                 </span>
 
                 <div className="relative size-11 flex items-center justify-center">
@@ -391,15 +391,15 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
                 className={cn(
                   'aspect-square rounded-xl bg-card hover:bg-muted/70 border flex items-center justify-center relative cursor-pointer group transition-all p-2 overflow-hidden',
                   isSelected
-                    ? 'border-primary bg-primary/15 shadow-[0_0_12px_rgba(var(--primary),0.35)]'
+                    ? 'border-primary bg-primary/15 shadow-[0_0_12px_hsl(var(--primary)/0.35)]'
                     : 'border-border/70'
                 )}
                 title={item.name}
               >
                 {/* Lock or Owned badge */}
                 {!isOwned && (
-                  <span className="absolute top-1.5 right-1.5 size-4 rounded-full bg-black/60 flex items-center justify-center z-30 shadow-xs">
-                    <Lock className="w-2.5 h-2.5 text-muted-foreground" />
+                  <span className="absolute top-1.5 right-1.5 size-4 rounded-full bg-scrim/85 flex items-center justify-center z-30 shadow-xs">
+                    <Lock className="w-2.5 h-2.5 text-scrim-muted" />
                   </span>
                 )}
 

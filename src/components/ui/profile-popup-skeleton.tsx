@@ -37,15 +37,15 @@ interface SizeTokens {
 }
 
 const BADGE_TINT_CLASSES = [
-  'bg-amber-400/55',
-  'bg-emerald-400/55',
+  'bg-warning/55',
+  'bg-success/55',
   'bg-primary/55',
 ] as const;
 
 const PRESENCE_PILL_ITEMS = [
-  { dotClass: 'bg-emerald-500', active: true },
-  { dotClass: 'bg-amber-500', active: false },
-  { dotClass: 'bg-rose-500', active: false },
+  { dotClass: 'bg-status-online', active: true },
+  { dotClass: 'bg-status-idle', active: false },
+  { dotClass: 'bg-status-dnd', active: false },
   { dotClass: 'bg-muted-foreground/50', active: false },
 ] as const;
 
@@ -234,7 +234,7 @@ export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
       {/* 1. Top Banner + Bottom Fade + Left Title/Handle + Right Avatar */}
       <div
         className={cn(
-          'relative w-full bg-gradient-to-br from-slate-600/45 via-slate-700/30 to-card flex flex-col justify-between overflow-hidden',
+          'relative w-full bg-gradient-to-br from-muted-foreground/25 via-muted/40 to-card flex flex-col justify-between overflow-hidden',
           s.banner,
         )}
       >
@@ -242,8 +242,8 @@ export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
 
         {/* Top-right header action circle skeletons (Edit + Close) */}
         <div className={cn('relative z-10 flex justify-end', s.topControls)}>
-          <span className={cn('rounded-full bg-background/55 border border-white/10', s.topBtn)} />
-          <span className={cn('rounded-full bg-background/55 border border-white/10', s.topBtn)} />
+          <span className={cn('rounded-full bg-background/55 border border-border/60', s.topBtn)} />
+          <span className={cn('rounded-full bg-background/55 border border-border/60', s.topBtn)} />
         </div>
 
         {/* Left Name/@handle + Right Avatar Mannequin */}
@@ -260,7 +260,7 @@ export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
             )}
           >
             <AnticeilLogo className="size-[55%] text-muted-foreground/55 fill-current pointer-events-none" />
-            <span className={cn('absolute rounded-full bg-emerald-500 ring-card', s.statusDot)} />
+            <span className={cn('absolute rounded-full bg-status-online ring-card', s.statusDot)} />
           </div>
         </div>
       </div>

@@ -427,7 +427,7 @@ export function ChatChannelView({
     if (isBlockedOnIosAgeColony) {
       return (
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center select-none">
-          <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-3">
+          <div className="w-14 h-14 rounded-2xl bg-warning/10 border border-warning/30 flex items-center justify-center text-warning-text mb-3">
             <ShieldAlert className="w-7 h-7" />
           </div>
           <h3 className="text-base font-bold text-foreground mb-1">

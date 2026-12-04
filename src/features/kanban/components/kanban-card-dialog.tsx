@@ -199,10 +199,10 @@ export function KanbanCardDialog({
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] min-w-[150px] bg-card border-border text-foreground shadow-2xl p-1 z-[100]">
                     {[
-                      { id: 'low', label: 'Low', color: 'text-slate-400' },
-                      { id: 'medium', label: 'Medium', color: 'text-blue-400' },
-                      { id: 'high', label: 'High', color: 'text-amber-400' },
-                      { id: 'urgent', label: 'Urgent', color: 'text-rose-400' },
+                      { id: 'low', label: 'Low', color: 'text-muted-foreground' },
+                      { id: 'medium', label: 'Medium', color: 'text-info-text' },
+                      { id: 'high', label: 'High', color: 'text-warning-text' },
+                      { id: 'urgent', label: 'Urgent', color: 'text-destructive-text' },
                     ].map((p) => (
                       <DropdownMenuItem
                         key={p.id}

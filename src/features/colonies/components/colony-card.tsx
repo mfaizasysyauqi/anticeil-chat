@@ -79,7 +79,7 @@ export function ColonyCard({
       onBlur={() => setIsCardHovered(false)}
       className={cn(
         'relative overflow-hidden p-4 rounded-xl border border-border/80 bg-card hover:border-sidebar-primary/50 transition-all flex flex-col justify-between gap-3.5 shadow-xs group hover:shadow-md cursor-pointer',
-        hasBanner && 'border-white/15',
+        hasBanner && 'border-scrim-border',
         className
       )}
     >
@@ -94,7 +94,7 @@ export function ColonyCard({
             badgeClassName="absolute bottom-2 right-2"
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 pointer-events-none select-none"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/75 to-black/60 backdrop-blur-[1px] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-scrim via-scrim/85 to-scrim/65 backdrop-blur-[1px] pointer-events-none" />
         </>
       )}
       {(hasBannerGradient || hasBannerHex) && (
@@ -106,7 +106,7 @@ export function ColonyCard({
             )}
             style={hasBannerHex ? { backgroundColor: colony.color } : undefined}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/45 to-black/25 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-scrim via-scrim/65 to-scrim/35 pointer-events-none" />
         </>
       )}
 
@@ -118,7 +118,7 @@ export function ColonyCard({
                 className={cn(
                   'text-xs font-bold truncate transition-colors',
                   hasBanner
-                    ? 'text-white drop-shadow-sm group-hover:text-primary-foreground'
+                    ? 'text-scrim-foreground drop-shadow-sm group-hover:text-primary-foreground'
                     : 'text-foreground group-hover:text-sidebar-primary',
                 )}
               >
@@ -127,23 +127,23 @@ export function ColonyCard({
               {colony.tier === 'royal' && (
                 <span
                   title={t('Colony Enterprise Tier Royal')}
-                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 shrink-0"
+                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-warning/20 text-warning-text border border-warning/30 shrink-0"
                 >
-                  <Crown className="w-2.5 h-2.5 fill-amber-400" />
+                  <Crown className="w-2.5 h-2.5 fill-warning" />
                   ROYAL
                 </span>
               )}
               {isJoined && isPinned && <Pin className="w-3 h-3 text-primary shrink-0 rotate-45" />}
-              {isJoined && isFavourite && <Heart className="w-3 h-3 text-pink-500 fill-pink-500 shrink-0" />}
+              {isJoined && isFavourite && <Heart className="w-3 h-3 text-accent-pink-text fill-accent-pink shrink-0" />}
               {isJoined && isMuted && <BellOff className="w-3 h-3 text-muted-foreground shrink-0" />}
               {isJoined && isUnread && (
-                <span className="size-2 rounded-full bg-emerald-500 shrink-0" title={t('Belum dibaca')} />
+                <span className="size-2 rounded-full bg-success shrink-0" title={t('Belum dibaca')} />
               )}
             </div>
             <p
               className={cn(
                 'text-[11px] line-clamp-2 mt-0.5 leading-relaxed',
-                hasBanner ? 'text-zinc-200/90 drop-shadow-xs' : 'text-muted-foreground',
+                hasBanner ? 'text-scrim-muted drop-shadow-xs' : 'text-muted-foreground',
               )}
             >
               {colony.description || t('Komunitas Anticeil untuk kolaborasi dan obrolan.')}
@@ -153,7 +153,7 @@ export function ColonyCard({
           <div
             className={cn(
               'size-12 rounded-[14px] border flex items-center justify-center shrink-0 overflow-hidden shadow-xs group-hover:scale-105 transition-transform',
-              hasBanner ? 'bg-black/45 border-white/20 backdrop-blur-sm' : 'bg-secondary/60 border-border',
+              hasBanner ? 'bg-scrim/70 border-scrim-border backdrop-blur-sm' : 'bg-secondary/60 border-border',
             )}
           >
             <ColonyIcon hub={colony} className="rounded-none" />
@@ -169,7 +169,7 @@ export function ColonyCard({
                 className={cn(
                   'text-[10px] px-2 py-0.5 rounded-md font-mono',
                   hasBanner
-                    ? 'bg-black/50 text-zinc-200 border border-white/10 backdrop-blur-xs'
+                    ? 'bg-scrim/75 text-scrim-muted border border-scrim-border backdrop-blur-xs'
                     : 'bg-secondary text-muted-foreground',
                 )}
               >
@@ -183,22 +183,22 @@ export function ColonyCard({
       <div
         className={cn(
           'relative z-10 pt-3 border-t flex items-center justify-between',
-          hasBanner ? 'border-white/15' : 'border-border/50',
+          hasBanner ? 'border-scrim-border' : 'border-border/50',
         )}
       >
         <div
           className={cn(
             'text-[10px] flex items-center gap-2 font-medium',
-            hasBanner ? 'text-zinc-200' : 'text-muted-foreground',
+            hasBanner ? 'text-scrim-muted' : 'text-muted-foreground',
           )}
         >
           <span className="flex items-center gap-1">
-            <span className="size-1.5 rounded-full bg-emerald-500" />
+            <span className="size-1.5 rounded-full bg-success" />
             <span>{typeof colony.onlineCount === 'number' ? colony.onlineCount : (typeof colony.membersCount === 'number' ? Math.max(1, colony.membersCount) : 1)}</span>
           </span>
           <span>•</span>
           <span className="flex items-center gap-1">
-            <Users className={cn('w-3 h-3', hasBanner ? 'text-zinc-300' : 'text-muted-foreground')} />
+            <Users className={cn('w-3 h-3', hasBanner ? 'text-scrim-muted' : 'text-muted-foreground')} />
             <span>{typeof colony.membersCount === 'number' ? colony.membersCount : 1}</span>
           </span>
         </div>

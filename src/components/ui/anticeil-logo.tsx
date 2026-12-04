@@ -31,7 +31,7 @@ export function AnticeilLogo({
       xmlns="http://www.w3.org/2000/svg"
       style={size ? { width: size, height: size } : undefined}
       className={cn(
-        'shrink-0 select-none pointer-events-none drop-shadow-[0_2px_10px_rgba(2,111,228,0.3)]',
+        'shrink-0 select-none pointer-events-none drop-shadow-[0_2px_10px_hsl(var(--primary)/0.3)]',
         className,
       )}
       aria-label="Anticeil Logo"
@@ -40,11 +40,11 @@ export function AnticeilLogo({
       {useGradient && !fill && (
         <defs>
           <linearGradient id={gradId} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#004AFF" />
-            <stop offset="35%" stopColor="#0064FF" />
-            <stop offset="60%" stopColor="#0392FF" />
-            <stop offset="85%" stopColor="#00CFFF" />
-            <stop offset="100%" stopColor="#08FBFF" />
+            <stop offset="0%" stopColor="var(--brand-gradient-1)" />
+            <stop offset="35%" stopColor="var(--brand-gradient-2)" />
+            <stop offset="60%" stopColor="var(--brand-gradient-3)" />
+            <stop offset="85%" stopColor="var(--brand-gradient-4)" />
+            <stop offset="100%" stopColor="var(--brand-gradient-5)" />
           </linearGradient>
         </defs>
       )}

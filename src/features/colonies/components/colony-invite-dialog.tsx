@@ -309,12 +309,12 @@ export function ColonyInviteDialog({
 
                     <div className="shrink-0 ml-2">
                       {isAlreadyMember ? (
-                        <span className="text-[11px] font-semibold text-emerald-400 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-1">
+                        <span className="text-[11px] font-semibold text-success-text px-2.5 py-1 rounded-md bg-success/10 border border-success/20 flex items-center gap-1">
                           <Check className="w-3 h-3 stroke-[2.5]" />
                           <span>{t('Anggota')}</span>
                         </span>
                       ) : isSent ? (
-                        <span className="text-[11px] font-semibold text-primary px-2.5 py-1 rounded-md bg-amber-400/10 border border-amber-400/20">
+                        <span className="text-[11px] font-semibold text-primary px-2.5 py-1 rounded-md bg-warning/10 border border-warning/20">
                           {t('Terkirim 📩')}
                         </span>
                       ) : (
@@ -343,8 +343,8 @@ export function ColonyInviteDialog({
 
           {/* User not found alert callout */}
           {userNotFound && (
-            <div className="mt-3 p-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-xs space-y-2 animate-in fade-in-50 duration-200">
-              <div className="flex items-start gap-2 text-amber-500 font-semibold">
+            <div className="mt-3 p-3 rounded-lg border border-warning/30 bg-warning/10 text-xs space-y-2 animate-in fade-in-50 duration-200">
+              <div className="flex items-start gap-2 text-warning-text font-semibold">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>
                   {t('Pengguna')} @{userNotFound} {t('tidak ditemukan')}
@@ -357,10 +357,10 @@ export function ColonyInviteDialog({
                 type="button"
                 size="sm"
                 variant="outline"
-                className="w-full text-xs gap-1.5 h-8 border-amber-500/40 hover:bg-amber-500/20 text-foreground cursor-pointer"
+                className="w-full text-xs gap-1.5 h-8 border-warning/40 hover:bg-warning/20 text-foreground cursor-pointer"
                 onClick={handleCopyLink}
               >
-                {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedLink ? <Check className="w-3.5 h-3.5 text-success-text" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedLink ? t('Link Tersalin!') : t('Salin Link Undangan Otomatis')}</span>
               </Button>
             </div>
@@ -391,7 +391,7 @@ export function ColonyInviteDialog({
                 className="gap-1.5 shrink-0 cursor-pointer h-8 bg-muted hover:bg-muted/80 text-foreground border border-border"
                 onClick={handleCopyLink}
               >
-                {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedLink ? <Check className="w-3.5 h-3.5 text-success-text" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedLink ? t('Tersalin!') : t('Salin')}</span>
               </Button>
             </div>

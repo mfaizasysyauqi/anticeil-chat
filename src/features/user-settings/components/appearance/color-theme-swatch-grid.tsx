@@ -98,7 +98,7 @@ export function ColorThemeSwatchGrid({
               style={{ background: sw.gradient }}
             >
               {showTierLocks && !isUnlocked && (
-                <div className="absolute top-1 left-1 size-4 rounded-full bg-black/60 backdrop-blur-xs flex items-center justify-center text-white/80 z-10">
+                <div className="absolute top-1 left-1 size-4 rounded-full bg-scrim backdrop-blur-xs flex items-center justify-center text-scrim-foreground/90 z-10">
                   <Lock className="size-2.5" />
                 </div>
               )}

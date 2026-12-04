@@ -89,7 +89,7 @@ export function ActivityFilmstrip({
                   className={cn(
                     'shrink-0 rounded-full transition-all aspect-square',
                     isSpeakingLocal
-                      ? 'ring-2 ring-emerald-500 ring-offset-2 ring-offset-card'
+                      ? 'ring-2 ring-success ring-offset-2 ring-offset-card'
                       : 'ring-1 ring-border',
                   )}
                 />
@@ -99,9 +99,9 @@ export function ActivityFilmstrip({
               </div>
             )}
             {/* Bottom tag */}
-            <div className="absolute bottom-1 left-1 sm:bottom-1.5 sm:left-1.5 px-1.5 py-0.5 rounded bg-black/75 backdrop-blur-xs flex items-center gap-1 text-[8px] sm:text-[9px] font-semibold text-white border border-white/5">
+            <div className="absolute bottom-1 left-1 sm:bottom-1.5 sm:left-1.5 px-1.5 py-0.5 rounded bg-scrim backdrop-blur-xs flex items-center gap-1 text-[8px] sm:text-[9px] font-semibold text-scrim-foreground border border-scrim-border">
               <span>Anda</span>
-              {isMuted ? <MicOff className="w-2.5 h-2.5 text-red-400" /> : <Mic className="w-2.5 h-2.5 text-emerald-400" />}
+              {isMuted ? <MicOff className="w-2.5 h-2.5 text-destructive-400" /> : <Mic className="w-2.5 h-2.5 text-success-400" />}
             </div>
           </div>
 
@@ -129,7 +129,7 @@ export function ActivityFilmstrip({
                     className={cn(
                       'shrink-0 rounded-full transition-all aspect-square',
                       peer.isSpeaking
-                        ? 'ring-2 ring-emerald-500 ring-offset-2 ring-offset-card'
+                        ? 'ring-2 ring-success ring-offset-2 ring-offset-card'
                         : 'ring-1 ring-border',
                     )}
                   />
@@ -139,9 +139,9 @@ export function ActivityFilmstrip({
                 </div>
               )}
               {/* Bottom tag */}
-              <div className="absolute bottom-1 left-1 sm:bottom-1.5 sm:left-1.5 px-1.5 py-0.5 rounded bg-black/75 backdrop-blur-xs flex items-center gap-1 text-[8px] sm:text-[9px] font-semibold text-white border border-white/5">
+              <div className="absolute bottom-1 left-1 sm:bottom-1.5 sm:left-1.5 px-1.5 py-0.5 rounded bg-scrim backdrop-blur-xs flex items-center gap-1 text-[8px] sm:text-[9px] font-semibold text-scrim-foreground border border-scrim-border">
                 <span className="truncate max-w-[65px] sm:max-w-[75px]">{peer.userName}</span>
-                {!peer.hasAudio ? <MicOff className="w-2.5 h-2.5 text-red-400" /> : <Mic className="w-2.5 h-2.5 text-emerald-400" />}
+                {!peer.hasAudio ? <MicOff className="w-2.5 h-2.5 text-destructive-400" /> : <Mic className="w-2.5 h-2.5 text-success-400" />}
               </div>
             </div>
           ))}
@@ -153,8 +153,8 @@ export function ActivityFilmstrip({
                 stream={screenStream}
                 className="w-full h-full object-cover"
               />
-              <div className="absolute top-1.5 left-1.5 px-1.5 py-0.2 rounded bg-red-600 text-[8px] font-extrabold text-white flex items-center gap-1 shadow-xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+              <div className="absolute top-1.5 left-1.5 px-1.5 py-0.2 rounded bg-destructive-solid text-[8px] font-extrabold text-destructive-foreground flex items-center gap-1 shadow-xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-destructive-foreground animate-pulse" />
                 LIVE
               </div>
             </div>

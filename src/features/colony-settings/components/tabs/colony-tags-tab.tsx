@@ -20,6 +20,7 @@ import {
   SettingsCard,
 } from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
+import { resolveCssVarHex } from '@/lib/color-utils';
 import type { Colony } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import {
@@ -61,7 +62,7 @@ export function ColonyTagsTab({
     initialTag?.badge || 'sword',
   );
   const [selectedColor, setSelectedColor] = useState<string>(
-    initialTag?.color || '#14b8a6',
+    () => initialTag?.color || resolveCssVarHex('--accent-teal'),
   );
   const [showAllBadges, setShowAllBadges] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -147,7 +148,7 @@ export function ColonyTagsTab({
       <input
         type="color"
         ref={colorPickerInputRef}
-        value={selectedColor}
+        value={/^#[0-9a-fA-F]{6}$/.test(selectedColor) ? selectedColor : resolveCssVarHex('--accent-teal')}
         onChange={(e) => setSelectedColor(e.target.value)}
         className="hidden"
       />
@@ -256,7 +257,7 @@ export function ColonyTagsTab({
                     title={badge.name}
                   >
                     {badge.icon(
-                      isSelected ? selectedColor : '#94a3b8',
+                      isSelected ? selectedColor : 'var(--muted-foreground)',
                       'w-6 h-6 transition-transform',
                     )}
                   </button>

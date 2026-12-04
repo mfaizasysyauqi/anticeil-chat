@@ -101,7 +101,7 @@ export function ShopFilterContent({
             </div>
             <span className="truncate flex items-center gap-1.5">
               <span>{t('Dew Eligible')}</span>
-              <Droplet className="w-3 h-3 text-cyan-400 shrink-0" />
+              <Droplet className="w-3 h-3 text-currency-dew-text shrink-0" />
             </span>
           </button>
 
@@ -181,7 +181,7 @@ export function ShopFilterContent({
                   backgroundColor: col.hex,
                   border:
                     col.id === 'dark' || col.id === 'white'
-                      ? '1px solid rgba(255,255,255,0.2)'
+                      ? '1px solid var(--border)'
                       : undefined,
                 }}
               >
@@ -189,7 +189,7 @@ export function ShopFilterContent({
                   <Check
                     className={cn(
                       'w-3.5 h-3.5 stroke-[3]',
-                      isLight ? 'text-black' : 'text-white'
+                      isLight ? 'text-qr-fg' : 'text-scrim-foreground'
                     )}
                   />
                 )}

@@ -89,42 +89,42 @@ export function FamilyActivityDashboard({
       label: t('Colony Aktif'),
       value: totals?.activeColoniesCount ?? 0,
       hint: t('Bergabung atau mengirim pesan'),
-      icon: <Server className="w-4 h-4 text-sky-400" />,
+      icon: <Server className="w-4 h-4 text-info-text" />,
     },
     {
       key: 'contacts',
       label: t('Pengguna Dihubungi'),
       value: totals?.messagedOrCalledCount ?? 0,
       hint: t('DM & obrolan grup'),
-      icon: <MessageSquare className="w-4 h-4 text-indigo-400" />,
+      icon: <MessageSquare className="w-4 h-4 text-accent-indigo-text" />,
     },
     {
       key: 'calls',
       label: t('Suara & Video'),
       value: `${totals?.voiceVideoMinutes ?? 0} mnt`,
       hint: `${totals?.totalCallsCount ?? 0} ${t('panggilan')}`,
-      icon: <Phone className="w-4 h-4 text-emerald-400" />,
+      icon: <Phone className="w-4 h-4 text-success-text" />,
     },
     {
       key: 'purchases',
       label: t('Total Pembelian'),
       value: totals?.totalPurchasesCount ?? 0,
       hint: `Rp ${(totals?.totalSpentIdr ?? 0).toLocaleString('id-ID')}`,
-      icon: <CreditCard className="w-4 h-4 text-amber-400" />,
+      icon: <CreditCard className="w-4 h-4 text-warning-text" />,
     },
     {
       key: 'gifts',
       label: t('Hadiah Diterima'),
       value: totals?.giftsReceivedCount ?? 0,
       hint: t('Dalam periode ini'),
-      icon: <Gift className="w-4 h-4 text-pink-400" />,
+      icon: <Gift className="w-4 h-4 text-accent-pink-text" />,
     },
     {
       key: 'reports',
       label: t('Laporan Dibagikan'),
       value: totals?.sharedReportsCount ?? 0,
       hint: t('Laporan keamanan remaja'),
-      icon: <Flag className="w-4 h-4 text-rose-400" />,
+      icon: <Flag className="w-4 h-4 text-destructive-text" />,
     },
   ];
 
@@ -229,10 +229,10 @@ export function FamilyActivityDashboard({
 
       {/* Transparency & Safeguards Status Strip */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 flex items-start gap-3">
-          <Shield className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+        <div className="p-3.5 rounded-xl border border-success/30 bg-success/10 flex items-start gap-3">
+          <Shield className="w-4 h-4 text-success-text shrink-0 mt-0.5" />
           <div className="space-y-0.5">
-            <div className="text-xs font-bold text-emerald-300">
+            <div className="text-xs font-bold text-success-text">
               {t('Privasi Pesan & Berbagi Transparan')}
             </div>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -245,7 +245,7 @@ export function FamilyActivityDashboard({
         <div className="p-3.5 rounded-xl border border-border bg-card flex flex-col justify-between gap-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-              <Coins className="w-4 h-4 text-amber-400" />
+              <Coins className="w-4 h-4 text-warning-text" />
               <span>{t('Pengawasan Batas Waktu & Belanja')}</span>
             </div>
             {isGuardianViewing && activity?.member?.id && (
@@ -289,10 +289,10 @@ export function FamilyActivityDashboard({
                     className={cn(
                       'h-full rounded-full transition-all',
                       spentPct >= 100
-                        ? 'bg-rose-500'
+                        ? 'bg-destructive'
                         : spentPct >= 75
-                        ? 'bg-amber-500'
-                        : 'bg-emerald-500',
+                        ? 'bg-warning'
+                        : 'bg-success',
                     )}
                     style={{ width: `${spentPct}%` }}
                   />
@@ -402,7 +402,7 @@ export function FamilyActivityDashboard({
                     </div>
                   </div>
                   {c.isRecentJoin && (
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold shrink-0">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-success/15 text-success-text font-semibold shrink-0">
                       {t('Baru Bergabung')}
                     </span>
                   )}
@@ -497,7 +497,7 @@ export function FamilyActivityDashboard({
                 <div key={r.id} className="p-3.5 space-y-1 text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-foreground">{r.targetSummary}</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 font-semibold uppercase">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-destructive/15 text-destructive-text font-semibold uppercase">
                       {r.category}
                     </span>
                   </div>

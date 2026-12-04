@@ -237,11 +237,11 @@ export function AccountTwoFactorModal({
         {/* ── VIEW 1: Already Enabled ─────────────────────────────────────── */}
         {status.isEnabled && step === 'initial' && (
           <div className="space-y-4 pt-2">
-            <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 flex items-center justify-between gap-3">
+            <div className="p-4 rounded-xl border border-success/30 bg-success/10 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="size-2.5 rounded-full bg-emerald-400 animate-pulse" />
+                <div className="size-2.5 rounded-full bg-success animate-pulse" />
                 <div>
-                  <div className="text-xs font-bold text-emerald-400">
+                  <div className="text-xs font-bold text-success-text">
                     {t('2FA Sedang Aktif')}
                   </div>
                   <div className="text-[11px] text-muted-foreground">
@@ -272,7 +272,7 @@ export function AccountTwoFactorModal({
                 variant="destructive"
                 onClick={handleDisable2FA}
                 disabled={isLoading}
-                className="w-full h-10 text-xs font-bold bg-red-600 hover:bg-red-500 text-white cursor-pointer shadow-xs"
+                className="w-full h-10 text-xs font-bold bg-destructive-solid hover:bg-destructive-solid/90 text-destructive-foreground cursor-pointer shadow-xs"
               >
                 {t('Nonaktifkan Autentikasi 2 Faktor')}
               </Button>
@@ -319,7 +319,7 @@ export function AccountTwoFactorModal({
                 1. {t('Pindai Kode QR ini dengan Aplikasi Autentikator Anda')}
               </span>
               <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl border border-border bg-card">
-                <div className="p-2 rounded-lg bg-white border border-border shadow-xs shrink-0">
+                <div className="p-2 rounded-lg bg-qr-bg border border-border shadow-xs shrink-0">
                   <img
                     src={setupData.qrCodeUrl}
                     alt="2FA QR Code"
@@ -343,7 +343,7 @@ export function AccountTwoFactorModal({
                       className="size-7 shrink-0 cursor-pointer text-muted-foreground hover:text-foreground"
                       title={t('Salin Kunci')}
                     >
-                      {copiedSecret ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                      {copiedSecret ? <Check className="w-3.5 h-3.5 text-success-text" /> : <Copy className="w-3.5 h-3.5" />}
                     </Button>
                   </div>
                 </div>
@@ -391,8 +391,8 @@ export function AccountTwoFactorModal({
         {/* ── VIEW 4: Backup Codes Screen ─────────────────────────────────── */}
         {(step === 'backup_codes' || step === 'view_backup') && (
           <div className="space-y-4 pt-2">
-            <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 flex items-start gap-2.5 text-xs text-amber-300">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
+            <div className="p-3.5 rounded-xl border border-warning/30 bg-warning/10 flex items-start gap-2.5 text-xs text-warning-text">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-warning-text" />
               <div className="leading-relaxed">
                 <span className="font-bold">{t('Simpan Kode Cadangan Ini!')}</span>{' '}
                 {t('Jika Anda kehilangan akses ke ponsel atau aplikasi autentikator, kode ini adalah satu-satunya cara untuk memulihkan akun.')}
@@ -420,7 +420,7 @@ export function AccountTwoFactorModal({
                 onClick={handleCopyBackupCodes}
                 className="flex-1 h-9 text-xs font-semibold gap-1.5 cursor-pointer"
               >
-                {copiedCodes ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedCodes ? <Check className="w-3.5 h-3.5 text-success-text" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedCodes ? t('Disalin!') : t('Salin Semua')}</span>
               </Button>
 

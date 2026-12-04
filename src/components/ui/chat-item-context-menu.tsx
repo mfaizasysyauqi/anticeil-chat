@@ -171,7 +171,7 @@ export function ChatItemContextMenu({
           onClick={() => onAction(targetId, isFavourite ? 'unfavourite' : 'favourite')}
           className="text-xs cursor-pointer gap-2.5 py-2"
         >
-          <Heart className={cn('w-4 h-4', isFavourite && 'fill-pink-500 text-pink-500')} />
+          <Heart className={cn('w-4 h-4', isFavourite && 'fill-accent-pink text-accent-pink-text')} />
           <span>{isFavourite ? t('Hapus dari Favorit') : t('Tambah ke Favorit')}</span>
         </DropdownMenuItem>
 

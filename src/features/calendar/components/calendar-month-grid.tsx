@@ -27,8 +27,8 @@ export function CalendarMonthGrid({
         <span>Rab</span>
         <span>Kam</span>
         <span>Jum</span>
-        <span className="text-amber-500/80">Sab</span>
-        <span className="text-red-500/80">Min</span>
+        <span className="text-warning-text/80">Sab</span>
+        <span className="text-destructive-text/80">Min</span>
       </div>
 
       {/* Day Cells */}
@@ -82,10 +82,10 @@ export function CalendarMonthGrid({
                     className={cn(
                       'text-[10px] truncate px-1.5 py-0.5 rounded font-medium',
                       ev.type === 'meeting'
-                        ? 'bg-blue-500/15 text-blue-400 border border-blue-500/30'
+                        ? 'bg-info/15 text-info-text border border-info/30'
                         : ev.type === 'task'
-                        ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
-                        : 'bg-purple-500/15 text-purple-400 border border-purple-500/30'
+                        ? 'bg-warning/15 text-warning-text border border-warning/30'
+                        : 'bg-accent-purple/15 text-accent-purple-text border border-accent-purple/30'
                     )}
                   >
                     {dayjs(ev.startTime).format('HH:mm')} {ev.title}
@@ -106,10 +106,10 @@ export function CalendarMonthGrid({
                     className={cn(
                       'size-1.5 rounded-full',
                       ev.type === 'meeting'
-                        ? 'bg-blue-400'
+                        ? 'bg-info'
                         : ev.type === 'task'
-                        ? 'bg-amber-400'
-                        : 'bg-purple-400'
+                        ? 'bg-warning'
+                        : 'bg-accent-purple'
                     )}
                   />
                 ))}

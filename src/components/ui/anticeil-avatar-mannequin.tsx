@@ -53,7 +53,7 @@ export const AnticeilAvatarMannequin: React.FC<AnticeilAvatarMannequinProps> = (
   size = 'md',
   avatarUrl,
   statusDot = false,
-  statusColor = '#23a55a',
+  statusColor = 'hsl(var(--status-online))',
   decorationId,
   decorationImageUrl,
   useGradientLogo = false,

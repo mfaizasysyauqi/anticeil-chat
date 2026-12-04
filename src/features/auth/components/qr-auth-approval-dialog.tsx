@@ -140,7 +140,7 @@ export function QrAuthApprovalDialog() {
                 {currentUser.email || 'Akun Anticeil'}
               </div>
             </div>
-            <ShieldCheck className="size-4 text-emerald-400 shrink-0" />
+            <ShieldCheck className="size-4 text-success-text shrink-0" />
           </div>
         )}
 

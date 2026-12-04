@@ -133,7 +133,7 @@ export function AtlasModelSelector({
             size="sm"
             variant="outline"
             onClick={() => setIsSettingsOpen(true)}
-            className="h-7 px-2.5 text-[11px] text-amber-500 border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 cursor-pointer"
+            className="h-7 px-2.5 text-[11px] text-warning-text border-warning/40 bg-warning/10 hover:bg-warning/20 cursor-pointer"
           >
             {t('Atur Model & Key')}
           </Button>

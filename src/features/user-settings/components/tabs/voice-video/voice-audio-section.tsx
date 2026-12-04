@@ -194,7 +194,7 @@ export function VoiceAudioSection({
             className={cn(
               'px-5 py-2 h-9 text-xs font-bold rounded-md transition-all shrink-0 cursor-pointer shadow-sm',
               isMicTesting
-                ? 'bg-rose-600 hover:bg-rose-700 text-white'
+                ? 'bg-destructive-solid hover:bg-destructive-solid/90 text-destructive-foreground'
                 : 'bg-primary hover:bg-primary/90 text-primary-foreground',
             )}
           >
@@ -232,10 +232,10 @@ export function VoiceAudioSection({
                     'flex-1 h-full rounded-[1px] transition-colors duration-75',
                     isLit
                       ? i > 36
-                        ? 'bg-rose-500'
+                        ? 'bg-destructive'
                         : i > 24
-                          ? 'bg-amber-400'
-                          : 'bg-emerald-500'
+                          ? 'bg-warning'
+                          : 'bg-success'
                       : 'bg-muted/40',
                   )}
                 />
@@ -324,13 +324,13 @@ export function VoiceAudioSection({
         {/* Live Level Meter with Threshold Marker */}
         <div className="relative w-full h-3 bg-card rounded-full overflow-hidden border border-border/60">
           <div
-            className="h-full bg-linear-to-r from-emerald-500 via-teal-400 to-primary transition-all duration-75"
+            className="h-full bg-linear-to-r from-success via-accent-teal to-primary transition-all duration-75"
             style={{
               width: `${isMicTesting ? Math.min(100, micVolumeLevel) : 0}%`,
             }}
           />
           <div
-            className="absolute top-0 bottom-0 w-1 bg-white shadow-sm"
+            className="absolute top-0 bottom-0 w-1 bg-foreground shadow-sm"
             style={{ left: `${settings.sensitivityThreshold ?? 50}%` }}
           />
         </div>

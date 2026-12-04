@@ -36,7 +36,7 @@ export function ChangeDisplayNameStyleDialog({
   onOpenChange,
   currentUserName,
   avatarUrl,
-  bannerColor = '#3b37af',
+  bannerColor = 'var(--profile-default-banner)',
   bannerUrl,
   initialStyle,
   onApply,
@@ -92,7 +92,7 @@ export function ChangeDisplayNameStyleDialog({
           'p-3.5 rounded-xl border transition-colors space-y-3.5',
           previewTheme === 'dark'
             ? 'bg-background/90 border-border text-foreground'
-            : 'bg-zinc-100 border-zinc-300 text-zinc-900'
+            : 'bg-swatch-light border-border text-qr-fg'
         )}
       >
         {/* Profile Card Mini Preview */}
@@ -104,7 +104,7 @@ export function ChangeDisplayNameStyleDialog({
               backgroundImage: bannerUrl ? `url(${bannerUrl})` : undefined,
             }}
           >
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-scrim/80 via-transparent to-transparent" />
           </div>
           <div className="px-3.5 pb-3 -mt-7 relative z-10 flex items-end gap-2.5">
             <div className="size-14 rounded-full border-2 border-background bg-muted overflow-hidden shrink-0 shadow-md">
@@ -183,7 +183,7 @@ export function ChangeDisplayNameStyleDialog({
           title={t('Toggle Light/Dark Preview')}
         >
           {previewTheme === 'dark' ? (
-            <Sun className="w-3.5 h-3.5 text-amber-400" />
+            <Sun className="w-3.5 h-3.5 text-warning-text" />
           ) : (
             <Moon className="w-3.5 h-3.5 text-foreground" />
           )}
@@ -200,7 +200,7 @@ export function ChangeDisplayNameStyleDialog({
         onClick={handleSurpriseMe}
         className="text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-muted flex items-center gap-1.5 cursor-pointer h-8"
       >
-        <Dices className="w-4 h-4 text-amber-400 animate-spin-slow" />
+        <Dices className="w-4 h-4 text-warning-text animate-spin-slow" />
         <span>{t('Surprise Me')}</span>
       </Button>
 
@@ -325,7 +325,7 @@ export function ChangeDisplayNameStyleDialog({
                 type="button"
                 onClick={() => setConfig((prev) => ({ ...prev, color: swatch }))}
                 className={cn(
-                  'size-7 rounded-lg border border-black/40 transition-transform cursor-pointer',
+                  'size-7 rounded-lg border border-border transition-transform cursor-pointer',
                   isSelected
                     ? 'ring-2 ring-primary scale-110 shadow-xs'
                     : 'hover:scale-105'

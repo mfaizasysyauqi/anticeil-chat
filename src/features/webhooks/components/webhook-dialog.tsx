@@ -136,7 +136,7 @@ export function WebhookDialog({
                       setTimeout(() => setIsCopiedHubId(false), 2000);
                     }}
                   >
-                    {isCopiedHubId ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
+                    {isCopiedHubId ? <Check className="w-3 h-3 text-success-text" /> : <Copy className="w-3 h-3" />}
                   </Button>
                 </div>
               </div>
@@ -195,7 +195,7 @@ export function WebhookDialog({
                   >
                     {isCopiedWebhook ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-green-500" />
+                        <Check className="w-3.5 h-3.5 text-success-text" />
                         {t('Tersalin')}
                       </>
                     ) : (
@@ -237,7 +237,7 @@ export function WebhookDialog({
                       }}
                     >
                       {isCopiedChannelId ? (
-                        <Check className="w-3 h-3 text-green-500" />
+                        <Check className="w-3 h-3 text-success-text" />
                       ) : (
                         <Copy className="w-3 h-3" />
                       )}
@@ -267,7 +267,7 @@ export function WebhookDialog({
                       }}
                     >
                       {isCopiedHubId ? (
-                        <Check className="w-3 h-3 text-green-500" />
+                        <Check className="w-3 h-3 text-success-text" />
                       ) : (
                         <Copy className="w-3 h-3" />
                       )}

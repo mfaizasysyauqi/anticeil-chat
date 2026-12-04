@@ -378,7 +378,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
               className="flex items-center justify-between p-3 rounded-xl border border-border/80 bg-card hover:bg-muted/40 transition-colors cursor-pointer text-left group"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <Users className="w-4 h-4 text-emerald-400 shrink-0" />
+                <Users className="w-4 h-4 text-success-text shrink-0" />
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-foreground truncate">{t('Privasi Aktivitas')}</div>
                   <div className="text-[10px] text-muted-foreground truncate">{t('Atur visibilitas game & voice joining')}</div>
@@ -452,7 +452,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
               <span className={cn(
                 'shrink-0 font-mono text-[10px] px-2 py-0.5 rounded border',
                 voiceE2eeActive
-                  ? 'border-emerald-500/40 text-emerald-500'
+                  ? 'border-success/40 text-success-text'
                   : 'border-border text-muted-foreground',
               )}>
                 {voiceE2eeActive ? 'DAVE E2EE' : t('Nonaktif')}

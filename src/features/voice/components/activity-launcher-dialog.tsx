@@ -33,7 +33,7 @@ export function ActivityLauncherDialog({
   return (
     <Dialog open={isUpgradeModalOpen} onOpenChange={setIsUpgradeModalOpen}>
       <DialogContent size="md" className="p-0 bg-background border border-border text-foreground overflow-hidden shadow-2xl">
-        <div className="relative h-32 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 p-6 flex flex-col justify-end overflow-hidden">
+        <div className="relative h-32 bg-gradient-to-br from-tier-nectar via-tier-nectar-mid to-tier-nectar-end p-6 flex flex-col justify-end overflow-hidden">
           <div className="hidden sm:block absolute right-16 -bottom-2 h-36 w-auto pointer-events-none drop-shadow-lg opacity-90">
             <img
               src="/atlas-full.png"
@@ -41,13 +41,13 @@ export function ActivityLauncherDialog({
               className="h-full w-auto object-contain select-none"
             />
           </div>
-          <div className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/30 backdrop-blur-md flex items-center justify-center">
-            <Sparkles className="w-5 h-5 text-amber-300 animate-spin-slow" />
+          <div className="absolute top-4 right-4 w-9 h-9 rounded-full bg-scrim/50 backdrop-blur-md flex items-center justify-center">
+            <Sparkles className="w-5 h-5 text-warning-300 animate-spin-slow" />
           </div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-black/40 text-white backdrop-blur-md w-fit mb-1 border border-white/20">
-            <Crown className="w-3.5 h-3.5 text-amber-300" /> ANTICEIL NECTAR
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-scrim/60 text-scrim-foreground backdrop-blur-md w-fit mb-1 border border-scrim-border">
+            <Crown className="w-3.5 h-3.5 text-warning-300" /> ANTICEIL NECTAR
           </span>
-          <h3 className="text-xl font-extrabold text-white tracking-tight">
+          <h3 className="text-xl font-extrabold text-tier-nectar-foreground tracking-tight">
             {t('Batas Peserta Tercapai (Free Plan)')}
           </h3>
         </div>
@@ -95,7 +95,7 @@ export function ActivityLauncherDialog({
                   window.location.href = '/platform/billing';
                 }
               }}
-              className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-90 text-white font-bold gap-1.5 shadow-md shadow-purple-500/20"
+              className="bg-gradient-to-r from-tier-nectar via-tier-nectar-mid to-tier-nectar-end hover:opacity-90 text-tier-nectar-foreground font-bold gap-1.5 shadow-md shadow-tier-nectar/25"
             >
               <Sparkles className="w-4 h-4" /> {t('Upgrade ke Nectar Sekarang')}
             </Button>

@@ -565,7 +565,7 @@ export function StageView({
             {/* Speaking / Audience indicators */}
             <div className="hidden sm:flex items-center gap-3 text-xs text-muted-foreground">
               <div className="flex items-center gap-1">
-                <Mic className="w-3.5 h-3.5 text-emerald-500" />
+                <Mic className="w-3.5 h-3.5 text-success-text" />
                 <span>
                   {activeSpeakingCount > 0
                     ? `${activeSpeakingCount} is speaking`
@@ -589,7 +589,7 @@ export function StageView({
                   className={cn(
                     'w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer',
                     isHandRaised
-                      ? 'bg-amber-500/20 text-amber-500'
+                      ? 'bg-warning/20 text-warning-text'
                       : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
                   )}
                 >
@@ -678,11 +678,11 @@ export function StageView({
                   className="w-full p-4 rounded-2xl bg-card hover:bg-muted/40 border border-border flex items-center justify-between gap-4 cursor-pointer transition-all text-left group shadow-xs"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-warning/10 text-warning-text flex items-center justify-center shrink-0">
                       <Calendar className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-foreground group-hover:text-amber-500 transition-colors">
+                      <h3 className="text-sm font-bold text-foreground group-hover:text-warning-text transition-colors">
                         {t('Create Event')}
                       </h3>
                       <p className="text-xs text-muted-foreground">
@@ -711,11 +711,11 @@ export function StageView({
                   className="w-full p-4 rounded-2xl bg-card hover:bg-muted/40 border border-border flex items-center justify-between gap-4 cursor-pointer transition-all text-left group shadow-xs"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-success/10 text-success-text flex items-center justify-center shrink-0">
                       <Mic className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-foreground group-hover:text-emerald-500 transition-colors">
+                      <h3 className="text-sm font-bold text-foreground group-hover:text-success-text transition-colors">
                         {t('Continue without starting')}
                       </h3>
                       <p className="text-xs text-muted-foreground">
@@ -763,7 +763,7 @@ export function StageView({
                       className={cn(
                         'aspect-[4/3] rounded-2xl bg-card hover:bg-muted/30 border transition-all p-4 flex flex-col items-center justify-center relative shadow-xs group overflow-hidden',
                         speaker.isCameraOn && speaker.isSpeaking
-                          ? 'border-emerald-500 ring-2 ring-emerald-500/20 shadow-emerald-500/20'
+                          ? 'border-success ring-2 ring-success/20 shadow-success/20'
                           : 'border-border',
                       )}
                     >
@@ -785,7 +785,7 @@ export function StageView({
                             className={cn(
                               'shrink-0 rounded-full transition-all aspect-square',
                               speaker.isSpeaking
-                                ? 'ring-2 ring-emerald-500 ring-offset-2 ring-offset-card shadow-xs'
+                                ? 'ring-2 ring-success ring-offset-2 ring-offset-card shadow-xs'
                                 : 'ring-1 ring-border/40',
                             )}
                           />
@@ -844,7 +844,7 @@ export function StageView({
                               size={44}
                             />
                             {member.isHandRaised && (
-                              <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-amber-500 text-black flex items-center justify-center shadow text-xs">
+                              <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-warning-solid text-warning-foreground flex items-center justify-center shadow text-xs">
                                 ✋
                               </div>
                             )}
@@ -913,7 +913,7 @@ export function StageView({
                     onClick={handleToggleMute}
                     className={cn(
                       VOICE_BOTTOM_BAR_STYLES.BUTTON_TOGGLE,
-                      isMuted ? 'text-red-500 hover:bg-red-500/10' : 'text-foreground hover:bg-muted/60',
+                      isMuted ? 'text-destructive-text hover:bg-destructive/10' : 'text-foreground hover:bg-muted/60',
                     )}
                   >
                     {isMuted ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
@@ -933,7 +933,7 @@ export function StageView({
                     onClick={handleStageToggleVideo}
                     className={cn(
                       VOICE_BOTTOM_BAR_STYLES.BUTTON_TOGGLE,
-                      isVideoOff ? 'text-red-500 hover:bg-red-500/10' : 'text-foreground hover:bg-muted/60',
+                      isVideoOff ? 'text-destructive-text hover:bg-destructive/10' : 'text-foreground hover:bg-muted/60',
                     )}
                   >
                     {isVideoOff ? <VideoOff className="w-5 h-5" /> : <Video className="w-5 h-5" />}
@@ -978,7 +978,7 @@ export function StageView({
                       VOICE_BOTTOM_BAR_STYLES.BUTTON_ICON,
                       'hidden md:flex',
                       isMusicPlaying
-                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                        ? 'bg-success-solid text-success-foreground hover:bg-success-solid/90'
                         : 'text-foreground hover:bg-muted/60',
                     )}
                   >
@@ -1013,7 +1013,7 @@ export function StageView({
                     {userRole === 'moderator' || userRole === 'speaker' ? (
                       <Users className="w-5 h-5" />
                     ) : (
-                      <Hand className={cn('w-5 h-5', isHandRaised && 'text-amber-400')} />
+                      <Hand className={cn('w-5 h-5', isHandRaised && 'text-warning-text')} />
                     )}
                   </button>
                 </TooltipTrigger>
@@ -1073,7 +1073,7 @@ export function StageView({
                           </>
                         ) : (
                           <>
-                            <Hand className={cn('w-4 h-4 shrink-0', isHandRaised ? 'text-amber-400' : 'text-muted-foreground group-hover:text-accent-foreground')} />
+                            <Hand className={cn('w-4 h-4 shrink-0', isHandRaised ? 'text-warning-text' : 'text-muted-foreground group-hover:text-accent-foreground')} />
                             <span>{isHandRaised ? t('Batal Angkat Tangan') : t('Request to Speak')}</span>
                           </>
                         )}
@@ -1109,13 +1109,13 @@ export function StageView({
                       <Music
                         className={cn(
                           'w-4 h-4 shrink-0',
-                          isMusicPlaying ? 'text-emerald-500' : 'text-muted-foreground group-hover:text-accent-foreground',
+                          isMusicPlaying ? 'text-success-text' : 'text-muted-foreground group-hover:text-accent-foreground',
                         )}
                       />
                       <div className="flex items-center justify-between flex-1 min-w-0">
                         <span>{t('Musik Latar')}</span>
                         {isMusicPlaying && (
-                          <span className="text-[10px] bg-emerald-500/20 text-emerald-500 px-1.5 py-0.5 rounded font-bold">
+                          <span className="text-[10px] bg-success/20 text-success-text px-1.5 py-0.5 rounded font-bold">
                             {t('Memutar')}
                           </span>
                         )}
@@ -1223,7 +1223,7 @@ export function StageView({
             </div>
 
             {/* Pill 3: Red Disconnect Button with Chevron */}
-            <div className="h-11 rounded-xl bg-destructive hover:bg-destructive/90 text-white shadow-md flex items-center overflow-hidden shrink-0 active:scale-95">
+            <div className="h-11 rounded-xl bg-destructive-solid hover:bg-destructive-solid/90 text-destructive-foreground shadow-md flex items-center overflow-hidden shrink-0 active:scale-95">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
@@ -1249,7 +1249,7 @@ export function StageView({
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="h-11 px-2.5 hover:bg-black/20 flex items-center justify-center transition-colors cursor-pointer border-l border-white/20"
+                    className="h-11 px-2.5 hover:bg-scrim/25 flex items-center justify-center transition-colors cursor-pointer border-l border-destructive-foreground/25"
                     aria-label="Opsi Putus"
                   >
                     <ChevronDown className="w-4 h-4" />

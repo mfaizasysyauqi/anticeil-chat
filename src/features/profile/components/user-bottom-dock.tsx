@@ -37,8 +37,8 @@ function getAppBrand(appId: string | null | undefined) {
       id: 'anticeil-flow',
       title: 'Anticeil Flow',
       renderIcon: () => (
-        <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shrink-0 shadow-xs">
-          <Sparkles className="w-4 h-4 text-white" />
+        <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shrink-0 shadow-xs">
+          <Sparkles className="w-4 h-4 text-primary-foreground" />
         </div>
       ),
     };
@@ -49,8 +49,8 @@ function getAppBrand(appId: string | null | undefined) {
       id: 'watch-together',
       title: 'Watch Together',
       renderIcon: () => (
-        <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center shrink-0 shadow-xs border border-white/20">
-          <svg className="w-5 h-3.5 fill-[#FF0000]" viewBox="0 0 24 24">
+        <div className="w-8 h-8 rounded-lg bg-qr-bg flex items-center justify-center shrink-0 shadow-xs border border-border">
+          <svg className="w-5 h-3.5 fill-brand-youtube" viewBox="0 0 24 24">
             <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
           </svg>
         </div>
@@ -63,8 +63,8 @@ function getAppBrand(appId: string | null | undefined) {
       id: 'tradingview',
       title: 'TradingView Charts',
       renderIcon: () => (
-        <div className="w-8 h-8 rounded-lg bg-[#131722] border border-white/10 flex items-center justify-center shrink-0 shadow-xs">
-          <svg className="w-4.5 h-4.5 text-white fill-current" viewBox="0 0 24 24">
+        <div className="w-8 h-8 rounded-lg bg-brand-tradingview-surface border border-info/30 flex items-center justify-center shrink-0 shadow-xs">
+          <svg className="w-4.5 h-4.5 text-brand-tradingview fill-current" viewBox="0 0 24 24">
             <path d="M15.865 8.279a2.452 2.452 0 1 1-4.904 0a2.452 2.452 0 0 1 4.904 0M9.75 6H0v4.904h4.846v7.269H9.75Zm8.596 0H24l-5.106 12.173H13.24z" />
           </svg>
         </div>
@@ -77,8 +77,8 @@ function getAppBrand(appId: string | null | undefined) {
       id: 'whiteboard',
       title: 'Jamspace Whiteboard',
       renderIcon: () => (
-        <div className="w-8 h-8 rounded-lg bg-[#2563eb] flex items-center justify-center shrink-0 shadow-xs">
-          <Palette className="w-4 h-4 text-white" />
+        <div className="w-8 h-8 rounded-lg bg-info-solid flex items-center justify-center shrink-0 shadow-xs">
+          <Palette className="w-4 h-4 text-info-foreground" />
         </div>
       ),
     };
@@ -89,8 +89,8 @@ function getAppBrand(appId: string | null | undefined) {
       id: 'chess',
       title: 'Anticeil Chess',
       renderIcon: () => (
-        <div className="w-8 h-8 rounded-lg bg-[#b45309] flex items-center justify-center shrink-0 shadow-xs">
-          <Crown className="w-4 h-4 text-white" />
+        <div className="w-8 h-8 rounded-lg bg-warning-solid flex items-center justify-center shrink-0 shadow-xs">
+          <Crown className="w-4 h-4 text-warning-foreground" />
         </div>
       ),
     };
@@ -101,8 +101,8 @@ function getAppBrand(appId: string | null | undefined) {
       id: 'screenshare',
       title: 'Share Screen',
       renderIcon: () => (
-        <div className="w-8 h-8 rounded-lg bg-[#7c3aed] flex items-center justify-center shrink-0 shadow-xs">
-          <ScreenShare className="w-4 h-4 text-white" />
+        <div className="w-8 h-8 rounded-lg bg-accent-purple flex items-center justify-center shrink-0 shadow-xs">
+          <ScreenShare className="w-4 h-4 text-accent-purple-foreground" />
         </div>
       ),
     };
@@ -285,9 +285,9 @@ export function UserBottomDock({
             title={t('Kembali ke Layar Panggilan')}
           >
             <div className="flex items-center gap-2 min-w-0">
-              <Radio className="w-3.5 h-3.5 text-emerald-500 animate-pulse shrink-0" />
+              <Radio className="w-3.5 h-3.5 text-success-text animate-pulse shrink-0" />
               <div className="flex flex-col min-w-0 text-left">
-                <span className="text-[11px] font-bold text-emerald-400 group-hover:text-emerald-300 transition-colors leading-tight">
+                <span className="text-[11px] font-bold text-success-text transition-colors leading-tight">
                   {isActivityChannel ? t('Aktivitas Berjalan') : t('Voice Terhubung')}
                 </span>
                 <span className="text-[10px] text-muted-foreground truncate">
@@ -315,7 +315,7 @@ export function UserBottomDock({
                   e.stopPropagation();
                   onDisconnectCall?.();
                 }}
-                className="h-6 w-6 text-red-400 hover:text-red-300 hover:bg-red-500/20"
+                className="h-6 w-6 text-destructive-text hover:text-destructive-text hover:bg-destructive/15"
                 title={t('Putus Panggilan')}
               >
                 <PhoneOff className="w-3.5 h-3.5" />
@@ -424,7 +424,7 @@ export function UserBottomDock({
                 className="h-7 w-6 flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
                 title={isMuted ? t('Bunyikan') : t('Bisu')}
               >
-                {isMuted ? <MicOff className="w-3.5 h-3.5 text-red-400" /> : <Mic className="w-3.5 h-3.5" />}
+                {isMuted ? <MicOff className="w-3.5 h-3.5 text-destructive-text" /> : <Mic className="w-3.5 h-3.5" />}
               </button>
               <AudioDeviceMenu type="input" onOpenFullSettings={() => onOpenSettings?.('voice')}>
                 <button
@@ -454,7 +454,7 @@ export function UserBottomDock({
                 className="h-7 w-6 flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
                 title={isDeafened ? t('Batal Tulikan') : t('Tulikan')}
               >
-                <Headphones className={cn('w-3.5 h-3.5', isDeafened && 'text-red-400')} />
+                <Headphones className={cn('w-3.5 h-3.5', isDeafened && 'text-destructive-text')} />
               </button>
               <AudioDeviceMenu type="output" onOpenFullSettings={() => onOpenSettings?.('voice')}>
                 <button

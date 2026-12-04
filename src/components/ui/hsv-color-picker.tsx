@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Pipette } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
-import { hexToHsv, hsvToRgb, normalizeHex, rgbToHex } from '@/lib/color-utils';
+import { DEFAULT_BRAND_ACCENT_HEX, hexToHsv, hsvToRgb, normalizeHex, rgbToHex } from '@/lib/color-utils';
 
 export interface HsvColorPickerProps {
   color: string;
@@ -20,7 +20,7 @@ export function HsvColorPicker({
   className,
 }: HsvColorPickerProps) {
   const { t } = useTranslation();
-  const safeColor = normalizeHex(color) || '#026fe4';
+  const safeColor = normalizeHex(color) || DEFAULT_BRAND_ACCENT_HEX;
   const [prevColor, setPrevColor] = useState(safeColor);
   const [hsv, setHsv] = useState<[number, number, number]>(() => hexToHsv(safeColor));
   const [hexInput, setHexInput] = useState(safeColor);
@@ -142,7 +142,7 @@ export function HsvColorPicker({
         }}
       >
         <div
-          className="absolute size-3.5 rounded-full border-2 border-white shadow-md -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+          className="absolute size-3.5 rounded-full border-2 border-scrim-foreground shadow-md -translate-x-1/2 -translate-y-1/2 pointer-events-none"
           style={{
             left: `${hsv[1] * 100}%`,
             top: `${(1 - hsv[2]) * 100}%`,

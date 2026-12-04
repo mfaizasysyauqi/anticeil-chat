@@ -163,7 +163,7 @@ export function YouTubePlayerStage({
       className={cn(
         'flex flex-col',
         isExpandedVideo
-          ? 'w-full h-full p-0 gap-0 bg-black relative'
+          ? 'w-full h-full p-0 gap-0 bg-scrim relative'
           : cn(
               'w-full md:w-[48%] lg:w-[46%] border-b md:border-b-0 md:border-r border-border pt-2 pb-1.5 md:py-4 gap-2 md:gap-4 shrink-0 md:shrink md:overflow-y-auto custom-scrollbar',
               mobileTab === 'browse' ? 'md:flex' : 'flex',
@@ -174,7 +174,7 @@ export function YouTubePlayerStage({
       {/* Video Player Box with YouTube IFrame API Target */}
       <div
         className={cn(
-          'relative mx-auto w-full overflow-hidden bg-black group shrink-0 transition-all duration-200',
+          'relative mx-auto w-full overflow-hidden bg-scrim group shrink-0 transition-all duration-200',
           isExpandedVideo
             ? 'w-full h-full rounded-none flex items-center justify-center border-0 aspect-auto'
             : 'w-full aspect-video min-h-[260px] sm:min-h-[300px] rounded-2xl border border-border shadow-2xl flex items-center justify-center',
@@ -191,14 +191,14 @@ export function YouTubePlayerStage({
         />
 
         {needsUserGesture && (
-          <div className="absolute inset-0 bg-black/80 backdrop-blur-xs flex flex-col items-center justify-center gap-3 z-30 p-4 text-center">
-            <p className="text-xs sm:text-sm font-semibold text-white">
+          <div className="absolute inset-0 bg-scrim/90 backdrop-blur-xs flex flex-col items-center justify-center gap-3 z-30 p-4 text-center">
+            <p className="text-xs sm:text-sm font-semibold text-scrim-foreground">
               Browser membatasi pemutaran otomatis
             </p>
             <button
               type="button"
               onClick={handleUnlockAutoplay}
-              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs flex items-center gap-2 shadow-xl hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-warning-solid hover:bg-warning-solid/90 text-warning-foreground font-bold text-xs flex items-center gap-2 shadow-xl hover:scale-105 active:scale-95 transition-all cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>Klik untuk Sinkronkan Video</span>
@@ -215,7 +215,7 @@ export function YouTubePlayerStage({
                 setIsSettingsOpen(true);
                 setActiveSettingsTab('main');
               }}
-              className="p-2 rounded-full bg-black/85 hover:bg-black text-white hover:text-primary backdrop-blur-md border border-white/20 shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
+              className="p-2 rounded-full bg-scrim/85 hover:bg-scrim text-scrim-foreground hover:text-primary backdrop-blur-md border border-scrim-border shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
               title="Pengaturan Video (Kualitas, Kecepatan, Teks)"
             >
               <Settings className="w-4 h-4" />
@@ -223,7 +223,7 @@ export function YouTubePlayerStage({
             <button
               type="button"
               onClick={() => setIsExpandedVideo(true)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-black/85 hover:bg-black text-white text-xs font-bold backdrop-blur-md border border-white/20 shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-scrim/85 hover:bg-scrim text-scrim-foreground text-xs font-bold backdrop-blur-md border border-scrim-border shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
               title="Perbesar Layar"
             >
               <Maximize2 className="w-3.5 h-3.5" />
@@ -241,7 +241,7 @@ export function YouTubePlayerStage({
                 setIsSettingsOpen(true);
                 setActiveSettingsTab('main');
               }}
-              className="p-2 rounded-full bg-black/85 hover:bg-black text-white hover:text-primary backdrop-blur-md border border-white/20 shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
+              className="p-2 rounded-full bg-scrim/85 hover:bg-scrim text-scrim-foreground hover:text-primary backdrop-blur-md border border-scrim-border shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
               title="Pengaturan Video"
             >
               <Settings className="w-4 h-4" />
@@ -252,7 +252,7 @@ export function YouTubePlayerStage({
                 setIsExpandedVideo(false);
                 setIsExpandedPlaylistOpen(false);
               }}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-black/85 hover:bg-black text-white font-bold text-xs shadow-2xl backdrop-blur-md border border-white/20 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-scrim/85 hover:bg-scrim text-scrim-foreground font-bold text-xs shadow-2xl backdrop-blur-md border border-scrim-border transition-all hover:scale-105 active:scale-95 cursor-pointer"
               title="Tampilan Normal"
             >
               <Minimize2 className="w-3.5 h-3.5" />
@@ -266,26 +266,26 @@ export function YouTubePlayerStage({
           <div className="absolute inset-0 z-40 flex items-center justify-center p-3 animate-in fade-in duration-150">
             {/* Click outside to close */}
             <div
-              className="absolute inset-0 bg-black/50 backdrop-blur-xs"
+              className="absolute inset-0 bg-scrim/60 backdrop-blur-xs"
               onClick={() => {
                 setIsSettingsOpen(false);
                 setActiveSettingsTab('main');
               }}
             />
 
-            <div className="relative w-72 sm:w-80 rounded-2xl bg-zinc-950/95 backdrop-blur-2xl border border-white/10 shadow-2xl p-3 z-50 text-white select-none overflow-hidden animate-in zoom-in-95 duration-150">
+            <div className="relative w-72 sm:w-80 rounded-2xl bg-popover/95 backdrop-blur-2xl border border-border shadow-2xl p-3 z-50 text-popover-foreground select-none overflow-hidden animate-in zoom-in-95 duration-150">
               {/* MAIN MENU: NO SCROLLBAR (kalo gaperlu ada scrollbar hapus) */}
               {activeSettingsTab === 'main' && (
                 <div className="space-y-1 overflow-hidden">
-                  <div className="flex items-center justify-between pb-2 mb-1 border-b border-white/10">
-                    <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <div className="flex items-center justify-between pb-2 mb-1 border-b border-border/60">
+                    <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                       <Settings className="w-3.5 h-3.5 text-primary" />
                       Pengaturan Pemutar
                     </span>
                     <button
                       type="button"
                       onClick={() => setIsSettingsOpen(false)}
-                      className="p-1 rounded-md text-white/50 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                      className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -294,45 +294,45 @@ export function YouTubePlayerStage({
                   <button
                     type="button"
                     onClick={() => setActiveSettingsTab('quality')}
-                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer group text-left"
+                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-accent transition-colors cursor-pointer group text-left"
                   >
                     <div className="flex items-center gap-3">
-                      <SlidersHorizontal className="w-4 h-4 text-white/70 group-hover:text-primary transition-colors shrink-0" />
-                      <span className="text-xs font-medium text-white">Kualitas</span>
+                      <SlidersHorizontal className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
+                      <span className="text-xs font-medium text-foreground">Kualitas</span>
                     </div>
-                    <div className="flex items-center gap-1 text-xs text-white/60">
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <span>{currentQualityLabel}</span>
-                      <ChevronRight className="w-3.5 h-3.5 text-white/40" />
+                      <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/70" />
                     </div>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setActiveSettingsTab('speed')}
-                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer group text-left"
+                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-accent transition-colors cursor-pointer group text-left"
                   >
                     <div className="flex items-center gap-3">
-                      <Gauge className="w-4 h-4 text-white/70 group-hover:text-amber-400 transition-colors shrink-0" />
-                      <span className="text-xs font-medium text-white">Kecepatan</span>
+                      <Gauge className="w-4 h-4 text-muted-foreground group-hover:text-warning-text transition-colors shrink-0" />
+                      <span className="text-xs font-medium text-foreground">Kecepatan</span>
                     </div>
-                    <div className="flex items-center gap-1 text-xs text-white/60">
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <span>{currentSpeedLabel}</span>
-                      <ChevronRight className="w-3.5 h-3.5 text-white/40" />
+                      <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/70" />
                     </div>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setActiveSettingsTab('captions')}
-                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer group text-left"
+                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-accent transition-colors cursor-pointer group text-left"
                   >
                     <div className="flex items-center gap-3">
-                      <Subtitles className="w-4 h-4 text-white/70 group-hover:text-emerald-400 transition-colors shrink-0" />
-                      <span className="text-xs font-medium text-white">Teks</span>
+                      <Subtitles className="w-4 h-4 text-muted-foreground group-hover:text-success-text transition-colors shrink-0" />
+                      <span className="text-xs font-medium text-foreground">Teks</span>
                     </div>
-                    <div className="flex items-center gap-1 text-xs text-white/60">
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <span>{currentCaptionLabel}</span>
-                      <ChevronRight className="w-3.5 h-3.5 text-white/40" />
+                      <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/70" />
                     </div>
                   </button>
                 </div>
@@ -341,15 +341,15 @@ export function YouTubePlayerStage({
               {/* SUBMENU 1: KUALITAS (Uses custom-scrollbar template) */}
               {activeSettingsTab === 'quality' && (
                 <div>
-                  <div className="flex items-center gap-2 pb-2 mb-2 border-b border-white/10">
+                  <div className="flex items-center gap-2 pb-2 mb-2 border-b border-border/60">
                     <button
                       type="button"
                       onClick={() => setActiveSettingsTab('main')}
-                      className="p-1 rounded-md text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                      className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
-                    <span className="text-xs font-bold text-white">Kualitas Video</span>
+                    <span className="text-xs font-bold text-foreground">Kualitas Video</span>
                   </div>
 
                   <div className="max-h-52 overflow-y-auto custom-scrollbar space-y-1 pr-1">
@@ -362,7 +362,7 @@ export function YouTubePlayerStage({
                           'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-left cursor-pointer transition-colors',
                           currentQuality === q.value
                             ? 'bg-primary/20 text-primary font-bold'
-                            : 'text-white/80 hover:bg-white/10 hover:text-white',
+                            : 'text-foreground/80 hover:bg-accent hover:text-accent-foreground',
                         )}
                       >
                         <span>{q.label}</span>
@@ -376,15 +376,15 @@ export function YouTubePlayerStage({
               {/* SUBMENU 2: KECEPATAN (Uses custom-scrollbar template) */}
               {activeSettingsTab === 'speed' && (
                 <div>
-                  <div className="flex items-center gap-2 pb-2 mb-2 border-b border-white/10">
+                  <div className="flex items-center gap-2 pb-2 mb-2 border-b border-border/60">
                     <button
                       type="button"
                       onClick={() => setActiveSettingsTab('main')}
-                      className="p-1 rounded-md text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                      className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
-                    <span className="text-xs font-bold text-white">Kecepatan Pemutaran</span>
+                    <span className="text-xs font-bold text-foreground">Kecepatan Pemutaran</span>
                   </div>
 
                   <div className="max-h-52 overflow-y-auto custom-scrollbar space-y-1 pr-1">
@@ -396,12 +396,12 @@ export function YouTubePlayerStage({
                         className={cn(
                           'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-left cursor-pointer transition-colors',
                           currentSpeed === s.value
-                            ? 'bg-amber-500/20 text-amber-400 font-bold'
-                            : 'text-white/80 hover:bg-white/10 hover:text-white',
+                            ? 'bg-warning/20 text-warning-text font-bold'
+                            : 'text-foreground/80 hover:bg-accent hover:text-accent-foreground',
                         )}
                       >
                         <span>{s.label}</span>
-                        {currentSpeed === s.value && <Check className="w-4 h-4 text-amber-400" />}
+                        {currentSpeed === s.value && <Check className="w-4 h-4 text-warning-text" />}
                       </button>
                     ))}
                   </div>
@@ -411,15 +411,15 @@ export function YouTubePlayerStage({
               {/* SUBMENU 3: TEKS / SUBTITEL */}
               {activeSettingsTab === 'captions' && (
                 <div>
-                  <div className="flex items-center gap-2 pb-2 mb-2 border-b border-white/10">
+                  <div className="flex items-center gap-2 pb-2 mb-2 border-b border-border/60">
                     <button
                       type="button"
                       onClick={() => setActiveSettingsTab('main')}
-                      className="p-1 rounded-md text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                      className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
-                    <span className="text-xs font-bold text-white">Teks (Subtitel)</span>
+                    <span className="text-xs font-bold text-foreground">Teks (Subtitel)</span>
                   </div>
 
                   <div className="space-y-1 overflow-hidden">
@@ -431,12 +431,12 @@ export function YouTubePlayerStage({
                         className={cn(
                           'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-left cursor-pointer transition-colors',
                           currentCaption === c.value
-                            ? 'bg-emerald-500/20 text-emerald-400 font-bold'
-                            : 'text-white/80 hover:bg-white/10 hover:text-white',
+                            ? 'bg-success/20 text-success-text font-bold'
+                            : 'text-foreground/80 hover:bg-accent hover:text-accent-foreground',
                         )}
                       >
                         <span>{c.label}</span>
-                        {currentCaption === c.value && <Check className="w-4 h-4 text-emerald-400" />}
+                        {currentCaption === c.value && <Check className="w-4 h-4 text-success-text" />}
                       </button>
                     ))}
                   </div>
@@ -451,7 +451,7 @@ export function YouTubePlayerStage({
             <button
               type="button"
               onClick={() => setIsExpandedPlaylistOpen(true)}
-              className="group/pill flex items-center gap-1.5 px-3 py-2 rounded-full bg-black/85 hover:bg-black text-white font-bold text-xs shadow-2xl backdrop-blur-md border border-white/20 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+              className="group/pill flex items-center gap-1.5 px-3 py-2 rounded-full bg-scrim/85 hover:bg-scrim text-scrim-foreground font-bold text-xs shadow-2xl backdrop-blur-md border border-scrim-border transition-all hover:scale-105 active:scale-95 cursor-pointer"
               title="Buka Playlist"
             >
               <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover/pill:max-w-[80px] group-hover/pill:opacity-100 transition-all duration-300 text-xs font-semibold">
@@ -465,7 +465,7 @@ export function YouTubePlayerStage({
         {isExpandedVideo && isExpandedPlaylistOpen && (
           <>
             <div
-              className="absolute inset-0 bg-black/50 backdrop-blur-xs z-35 animate-in fade-in duration-200"
+              className="absolute inset-0 bg-scrim/60 backdrop-blur-xs z-35 animate-in fade-in duration-200"
               onClick={() => setIsExpandedPlaylistOpen(false)}
             />
 

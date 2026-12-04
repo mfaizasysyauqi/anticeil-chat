@@ -109,7 +109,7 @@ export function YouTubeHostPopover({
               >
                 <span
                   className={cn(
-                    'pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out',
+                    'pointer-events-none inline-block h-4 w-4 transform rounded-full bg-primary-foreground shadow-lg ring-0 transition duration-200 ease-in-out',
                     allowEveryoneEdit ? 'translate-x-4' : 'translate-x-0',
                   )}
                 />

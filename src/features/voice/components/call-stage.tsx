@@ -302,9 +302,9 @@ export function CallStage({
                   className={cn(
                     'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border transition-colors cursor-pointer shrink-0',
                     isVoiceE2eeActive
-                      ? 'border-emerald-500/40 text-emerald-500 bg-transparent hover:border-emerald-500/70'
+                      ? 'border-success/40 text-success-text bg-transparent hover:border-success/70'
                       : voiceTransportMode === 'dtls_srtp'
-                        ? 'border-sky-500/35 text-sky-400 bg-transparent hover:border-sky-500/60'
+                        ? 'border-info/35 text-info-text bg-transparent hover:border-info/60'
                         : 'border-border text-muted-foreground bg-transparent hover:border-foreground/40',
                   )}
                   title={
@@ -328,9 +328,9 @@ export function CallStage({
               <PopoverContent align="start" className="w-72 p-3.5 space-y-2.5 text-xs">
                 <div className="flex items-center gap-2 font-bold text-foreground">
                   {isVoiceE2eeActive ? (
-                    <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <ShieldCheck className="w-4 h-4 text-success-text shrink-0" />
                   ) : voiceTransportMode === 'dtls_srtp' ? (
-                    <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0" />
+                    <ShieldCheck className="w-4 h-4 text-info-text shrink-0" />
                   ) : (
                     <ShieldOff className="w-4 h-4 text-muted-foreground shrink-0" />
                   )}
@@ -422,7 +422,7 @@ export function CallStage({
                     className={cn(
                       'p-1.5 rounded-lg transition-colors cursor-pointer',
                       isChatOpen
-                        ? 'bg-white/20 text-white'
+                        ? 'bg-primary/20 text-primary'
                         : 'text-muted-foreground hover:text-foreground hover:bg-muted/60',
                     )}
                   >
@@ -581,9 +581,9 @@ export function CallStage({
           initialY={typeof window !== 'undefined' ? Math.max(100, window.innerHeight - 112) : 400}
           icon={
             floatingAiApp === 'atlas-interview' ? (
-              <Briefcase className="w-5 h-5 text-cyan-400 pointer-events-none" />
+              <Briefcase className="w-5 h-5 text-accent-cyan-text pointer-events-none" />
             ) : (
-              <Languages className="w-5 h-5 text-emerald-400 pointer-events-none" />
+              <Languages className="w-5 h-5 text-success-text pointer-events-none" />
             )
           }
           tooltipText={
@@ -593,8 +593,8 @@ export function CallStage({
           }
           className={cn(
             floatingAiApp === 'atlas-interview'
-              ? 'border-cyan-500/50 hover:border-cyan-400'
-              : 'border-emerald-500/50 hover:border-emerald-400',
+              ? 'border-accent-cyan/50 hover:border-accent-cyan'
+              : 'border-success/50 hover:border-success',
           )}
         />
       )}
@@ -658,12 +658,12 @@ export function CallStage({
 
       {/* Always Preview Video Modal */}
       {cameraPreviewStream && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-backdrop backdrop-blur-xs flex items-center justify-center p-4">
           <div className="w-full max-w-md rounded-2xl bg-card border border-border p-4 space-y-4 shadow-2xl">
             <div className="text-sm font-bold text-foreground">
               {t('Camera Active Preview')}
             </div>
-            <div className="aspect-video w-full rounded-xl bg-black overflow-hidden border border-border">
+            <div className="aspect-video w-full rounded-xl bg-scrim overflow-hidden border border-border">
               <video
                 autoPlay
                 playsInline

@@ -277,7 +277,7 @@ export function AnalyticsTab({
                 className="h-7 gap-1.5 text-[11px]"
               >
                 {btn.kind === 'boost' ? (
-                  <Sparkles className="w-3 h-3 text-pink-400" />
+                  <Sparkles className="w-3 h-3 text-accent-pink-text" />
                 ) : (
                   <Send className="w-3 h-3 text-primary" />
                 )}
@@ -407,7 +407,7 @@ export function AnalyticsTab({
           )}
         </p>
         {voiceChannels.length === 0 && (
-          <p className="text-[11px] text-amber-400/90">
+          <p className="text-[11px] text-warning-text">
             {t('Belum ada saluran suara di colony ini. Buat saluran suara terlebih dahulu untuk mengaktifkan pemindahan AFK otomatis.')}
           </p>
         )}

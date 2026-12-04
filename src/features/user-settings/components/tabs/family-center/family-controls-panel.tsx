@@ -223,7 +223,7 @@ export function FamilyControlsPanel({
                       className={cn(
                         'px-2.5 py-1 rounded-md text-xs font-semibold border cursor-pointer transition-colors',
                         active
-                          ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
+                          ? 'bg-success/15 border-success/40 text-success-text'
                           : 'bg-muted/30 border-border text-muted-foreground',
                       )}
                     >
@@ -277,7 +277,7 @@ export function FamilyControlsPanel({
       <div className="p-4 rounded-xl border border-border bg-card space-y-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="size-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+            <div className="size-8 rounded-lg bg-warning/10 text-warning-text flex items-center justify-center shrink-0 mt-0.5">
               <Coins className="w-4 h-4" />
             </div>
             <div>
@@ -285,7 +285,7 @@ export function FamilyControlsPanel({
               <p className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">
                 {t('Tetapkan anggaran bulanan pembelian Shop, Hadiah, dan Boost untuk akun remaja. Tidak termasuk langganan berkala.')}
               </p>
-              <div className="text-[11px] font-semibold text-amber-400 mt-1">
+              <div className="text-[11px] font-semibold text-warning-text mt-1">
                 {t('Terpakai bulan ini')}: Rp {monthlySpent.toLocaleString('id-ID')}
               </div>
             </div>
@@ -347,7 +347,7 @@ export function FamilyControlsPanel({
       {/* 3. Teen Account Safeguards */}
       <div className="p-4 rounded-xl border border-border bg-card space-y-3">
         <div className="flex items-start gap-3 pb-2 border-b border-border/60">
-          <div className="size-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+          <div className="size-8 rounded-lg bg-success/10 text-success-text flex items-center justify-center shrink-0 mt-0.5">
             <Shield className="w-4 h-4" />
           </div>
           <div>

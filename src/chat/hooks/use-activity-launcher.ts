@@ -186,8 +186,10 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
         developer: appId === 'watch-together' || appId === 'youtube' ? 'YouTube' : 'Community App',
         description: 'Tonton video YouTube bersama rekan secara sinkron realtime tanpa delay.',
         icon: appId === 'watch-together' || appId === 'youtube' ? 'youtube' : appId,
-        iconBg: (appId === 'watch-together' || appId === 'youtube') ? 'bg-white' : 'bg-primary',
-        bannerGradient: 'bg-white',
+        iconBg: (appId === 'watch-together' || appId === 'youtube') ? 'bg-card' : 'bg-primary',
+        bannerGradient: (appId === 'watch-together' || appId === 'youtube')
+          ? 'from-brand-youtube to-destructive-950'
+          : 'from-primary to-accent-indigo',
       };
 
       if (voiceDest) {
@@ -289,7 +291,7 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
                   developer: app.developer,
                   description: app.description,
                   icon: activityIcon,
-                  iconBg: (appId === 'watch-together' || appId === 'youtube') ? 'bg-white' : app.iconBg,
+                  iconBg: (appId === 'watch-together' || appId === 'youtube') ? 'bg-card' : app.iconBg,
                   bannerGradient: app.bannerGradient,
                   startedBy: currentUserName,
                   startedById: currentUserId,

@@ -55,7 +55,7 @@ function CodeBlock({ language, code, onOpenAsArtifact }: CodeBlockProps) {
     );
 
   return (
-    <div className="my-2.5 rounded-xl border border-border/80 bg-zinc-950/90 overflow-hidden shadow-md text-xs">
+    <div className="my-2.5 rounded-xl border border-border/80 bg-surface-elevated overflow-hidden shadow-md text-xs">
       <div className="flex items-center justify-between px-3 py-1.5 bg-muted/40 border-b border-border/50 text-muted-foreground text-[11px] font-mono select-none">
         <span className="uppercase font-semibold tracking-wider text-primary">{language || 'code'}</span>
         <div className="flex items-center gap-2.5">
@@ -75,12 +75,12 @@ function CodeBlock({ language, code, onOpenAsArtifact }: CodeBlockProps) {
             onClick={handleCopy}
             className="flex items-center gap-1 hover:text-foreground transition-colors cursor-pointer"
           >
-            {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+            {copied ? <Check className="w-3 h-3 text-success-text" /> : <Copy className="w-3 h-3" />}
             <span>{copied ? 'Tersalin' : 'Salin'}</span>
           </button>
         </div>
       </div>
-      <pre className="p-3 overflow-x-auto custom-scrollbar font-mono text-[11px] leading-relaxed text-zinc-200">
+      <pre className="p-3 overflow-x-auto custom-scrollbar font-mono text-[11px] leading-relaxed text-foreground">
         <code>{code}</code>
       </pre>
     </div>
@@ -384,7 +384,7 @@ export function AiMarkdown({
       blocks.push(
         <div
           key={`table-${i}`}
-          className="my-3 w-full overflow-x-auto rounded-xl border border-border/80 bg-zinc-950/60 shadow-xs custom-scrollbar"
+          className="my-3 w-full overflow-x-auto rounded-xl border border-border/80 bg-surface-elevated shadow-xs custom-scrollbar"
         >
           <table className="w-full text-xs text-left border-collapse min-w-[340px]">
             <thead>

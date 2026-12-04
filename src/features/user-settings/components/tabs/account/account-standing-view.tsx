@@ -13,44 +13,49 @@ export interface AccountStandingViewProps {
 
 const LEVEL_CONFIG: Record<
   AccountStandingResponse['level'],
-  { label: string; textCls: string; bgCls: string; ringCls: string; stepIndex: number; desc: string }
+  { label: string; textCls: string; bgCls: string; fgCls: string; ringCls: string; stepIndex: number; desc: string }
 > = {
   all_good: {
     label: 'all good',
-    textCls: 'text-emerald-500',
-    bgCls: 'bg-emerald-500',
-    ringCls: 'ring-emerald-500/30',
+    textCls: 'text-success-text',
+    bgCls: 'bg-success-solid',
+    fgCls: 'text-success-foreground',
+    ringCls: 'ring-success/30',
     stepIndex: 0,
     desc: "Thank you for upholding Anticeil's Terms of Service and Community Guidelines. If you have a violation, it will appear here.",
   },
   limited: {
     label: 'limited',
-    textCls: 'text-amber-500',
-    bgCls: 'bg-amber-500',
-    ringCls: 'ring-amber-500/30',
+    textCls: 'text-warning-text',
+    bgCls: 'bg-warning-solid',
+    fgCls: 'text-warning-foreground',
+    ringCls: 'ring-warning/30',
     stepIndex: 1,
     desc: 'Your account has 1 active colony restriction or moderation notice.',
   },
   very_limited: {
     label: 'very limited',
-    textCls: 'text-orange-500',
-    bgCls: 'bg-orange-500',
-    ringCls: 'ring-orange-500/30',
+    textCls: 'text-accent-orange-text',
+    bgCls: 'bg-accent-orange',
+    fgCls: 'text-accent-orange-foreground',
+    ringCls: 'ring-accent-orange/30',
     stepIndex: 2,
     desc: 'Your account has multiple active restrictions. Further violations may risk suspension.',
   },
   at_risk: {
     label: 'at risk',
-    textCls: 'text-rose-500',
-    bgCls: 'bg-rose-500',
-    ringCls: 'ring-rose-500/30',
+    textCls: 'text-destructive-text',
+    bgCls: 'bg-destructive-solid',
+    fgCls: 'text-destructive-foreground',
+    ringCls: 'ring-destructive/30',
     stepIndex: 3,
     desc: 'Your account is at risk due to repeated moderation incidents across colonies.',
   },
   suspended: {
     label: 'suspended',
-    textCls: 'text-destructive',
-    bgCls: 'bg-destructive',
+    textCls: 'text-destructive-text',
+    bgCls: 'bg-destructive-solid',
+    fgCls: 'text-destructive-foreground',
     ringCls: 'ring-destructive/30',
     stepIndex: 4,
     desc: 'This account is currently suspended or disabled.',
@@ -109,11 +114,11 @@ export function AccountStandingView({
           />
           <div className={cn('absolute -bottom-1 -right-1 size-7 rounded-full border-2 border-background flex items-center justify-center shadow-md', cfg.bgCls)}>
             {currentLevel === 'all_good' ? (
-              <Check className="w-4 h-4 text-white stroke-[3]" />
+              <Check className={cn('w-4 h-4 stroke-[3]', cfg.fgCls)} />
             ) : currentLevel === 'suspended' ? (
-              <Ban className="w-3.5 h-3.5 text-white" />
+              <Ban className={cn('w-3.5 h-3.5', cfg.fgCls)} />
             ) : (
-              <AlertTriangle className="w-3.5 h-3.5 text-white" />
+              <AlertTriangle className={cn('w-3.5 h-3.5', cfg.fgCls)} />
             )}
           </div>
         </div>
@@ -138,11 +143,11 @@ export function AccountStandingView({
             />
 
             {[
-              { label: t('All good'), idx: 0, bg: 'bg-emerald-500 ring-emerald-500/30' },
-              { label: t('Limited'), idx: 1, bg: 'bg-amber-500 ring-amber-500/30' },
-              { label: t('Very limited'), idx: 2, bg: 'bg-orange-500 ring-orange-500/30' },
-              { label: t('At risk'), idx: 3, bg: 'bg-rose-500 ring-rose-500/30' },
-              { label: t('Suspended'), idx: 4, bg: 'bg-destructive ring-destructive/30' },
+              { label: t('All good'), idx: 0, bg: 'bg-success-solid ring-success/30', fg: 'text-success-foreground' },
+              { label: t('Limited'), idx: 1, bg: 'bg-warning-solid ring-warning/30', fg: 'text-warning-foreground' },
+              { label: t('Very limited'), idx: 2, bg: 'bg-accent-orange ring-accent-orange/30', fg: 'text-accent-orange-foreground' },
+              { label: t('At risk'), idx: 3, bg: 'bg-destructive-solid ring-destructive/30', fg: 'text-destructive-foreground' },
+              { label: t('Suspended'), idx: 4, bg: 'bg-destructive-solid ring-destructive/30', fg: 'text-destructive-foreground' },
             ].map((step) => {
               const active = step.idx === cfg.stepIndex;
               return (
@@ -153,7 +158,7 @@ export function AccountStandingView({
                       active ? `${step.bg} ring-4` : 'bg-muted ring-muted/30',
                     )}
                   >
-                    {active && <Check className="w-2.5 h-2.5 text-white stroke-[3]" />}
+                    {active && <Check className={cn('w-2.5 h-2.5 stroke-[3]', step.fg)} />}
                   </div>
                   <span
                     className={cn(
@@ -175,9 +180,9 @@ export function AccountStandingView({
             <div className="p-3.5 rounded-xl border border-border bg-card flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 {standing.twoFactorEnabled ? (
-                  <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <ShieldCheck className="w-4 h-4 text-success-text shrink-0" />
                 ) : (
-                  <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0" />
+                  <ShieldAlert className="w-4 h-4 text-warning-text shrink-0" />
                 )}
                 <div>
                   <div className="text-xs font-semibold text-foreground">

@@ -99,56 +99,56 @@ function getAppVisualInfo(appId?: string, fallbackIdentifier?: string): AppVisua
   if (raw.includes('watch-together') || raw.includes('youtube') || raw.includes('▶')) {
     return {
       name: 'Watch Together',
-      bg: 'bg-white',
-      gradient: 'from-[#4d1014] via-[#330c0f] to-[#1f0709] border-red-500/30',
+      bg: 'bg-qr-bg',
+      gradient: 'from-destructive-solid via-destructive/80 to-scrim border-destructive/30',
       type: 'youtube',
     };
   }
   if (raw.includes('tradingview') || raw.includes('trading') || raw.includes('chart') || raw.includes('📈')) {
     return {
       name: 'TradingView Charts',
-      bg: 'bg-[#131722]',
-      gradient: 'from-[#131722] via-[#0d1017] to-[#080a0f] border-blue-500/30',
+      bg: 'bg-brand-tradingview-surface',
+      gradient: 'from-brand-tradingview-surface via-scrim/90 to-scrim border-info/30',
       type: 'tradingview',
     };
   }
   if (raw.includes('whiteboard') || raw.includes('jamspace') || raw.includes('🎨')) {
     return {
       name: 'Jamspace Whiteboard',
-      bg: 'bg-[#2563eb]',
-      gradient: 'from-[#1e3a8a] via-[#172554] to-[#0f172a] border-blue-500/30',
+      bg: 'bg-info-solid',
+      gradient: 'from-info-solid via-accent-indigo to-scrim border-info/30',
       type: 'whiteboard',
     };
   }
   if (raw.includes('chess') || raw.includes('catur') || raw.includes('👑') || raw.includes('♟')) {
     return {
       name: 'Anticeil Chess',
-      bg: 'bg-[#b45309]',
-      gradient: 'from-[#451a03] via-[#291002] to-[#120701] border-amber-500/30',
+      bg: 'bg-warning-solid',
+      gradient: 'from-warning-solid via-accent-orange to-scrim border-warning/30',
       type: 'chess',
     };
   }
   if (raw.includes('screenshare') || raw.includes('screen') || raw.includes('layar') || raw.includes('🖥')) {
     return {
       name: 'Share Screen',
-      bg: 'bg-[#7c3aed]',
-      gradient: 'from-[#4c1d95] via-[#2e1065] to-[#170733] border-purple-500/30',
+      bg: 'bg-accent-purple',
+      gradient: 'from-accent-purple via-accent-indigo to-scrim border-accent-purple/30',
       type: 'screenshare',
     };
   }
   if (raw.includes('flow') || raw.includes('platform') || raw.includes('anticeil') || raw.includes('✨')) {
     return {
       name: 'Anticeil Flow',
-      bg: 'bg-blue-600',
-      gradient: 'from-blue-600 via-indigo-800 to-zinc-950 border-blue-500/30',
+      bg: 'bg-primary',
+      gradient: 'from-primary via-accent-indigo to-scrim border-primary/30',
       type: 'platform',
     };
   }
   if (raw.includes('wordle')) {
     return {
       name: 'Wordle',
-      bg: 'bg-[#123824]',
-      gradient: 'from-[#123824] via-[#0c2417] to-[#08180e] border-emerald-500/30',
+      bg: 'bg-success-solid',
+      gradient: 'from-success-solid via-accent-teal to-scrim border-success/30',
       type: 'wordle',
     };
   }
@@ -169,44 +169,44 @@ function renderAppIcon(type: AppVisualInfo['type'], size: 'xs' | 'sm' | 'md' | '
   }
   if (type === 'tradingview') {
   return (
-      <svg className={cn(iconClass, 'text-white fill-current')} viewBox="0 0 24 24">
+      <svg className={cn(iconClass, 'text-brand-tradingview fill-current')} viewBox="0 0 24 24">
         <path d="M15.865 8.279a2.452 2.452 0 1 1-4.904 0a2.452 2.452 0 0 1 4.904 0M9.75 6H0v4.904h4.846v7.269H9.75Zm8.596 0H24l-5.106 12.173H13.24z" />
       </svg>
     );
   }
   if (type === 'whiteboard') {
-    return <Palette className={cn(iconClass, 'text-white')} />;
+    return <Palette className={cn(iconClass, 'text-info-foreground')} />;
   }
   if (type === 'chess') {
-    return <Crown className={cn(iconClass, 'text-white')} />;
+    return <Crown className={cn(iconClass, 'text-warning-foreground')} />;
   }
   if (type === 'screenshare') {
-    return <ScreenShare className={cn(iconClass, 'text-white')} />;
+    return <ScreenShare className={cn(iconClass, 'text-accent-purple-foreground')} />;
   }
   if (type === 'platform') {
-    return <Sparkles className={cn(iconClass, 'text-white')} />;
+    return <Sparkles className={cn(iconClass, 'text-primary-foreground')} />;
   }
   if (type === 'wordle') {
     if (size === 'xs') {
   return (
-        <div className="w-2.5 h-2.5 grid grid-cols-2 gap-0.5 p-0.5 bg-black rounded-[2px]">
-          <div className="bg-[#538d4e]" />
-          <div className="bg-[#b59f3b]" />
+        <div className="w-2.5 h-2.5 grid grid-cols-2 gap-0.5 p-0.5 bg-scrim rounded-[2px]">
+          <div className="bg-success-solid" />
+          <div className="bg-warning-solid" />
         </div>
       );
     }
   return (
-      <div className="w-5 h-5 grid grid-cols-3 gap-0.5 p-0.5 bg-black rounded-[3px]">
-        <div className="bg-[#538d4e] rounded-[0.5px]" />
-        <div className="bg-[#538d4e] rounded-[0.5px]" />
-        <div className="bg-[#538d4e] rounded-[0.5px]" />
-        <div className="bg-[#b59f3b] rounded-[0.5px]" />
-        <div className="bg-[#3a3a3c] rounded-[0.5px]" />
-        <div className="bg-[#538d4e] rounded-[0.5px]" />
+      <div className="w-5 h-5 grid grid-cols-3 gap-0.5 p-0.5 bg-scrim rounded-[3px]">
+        <div className="bg-success-solid rounded-[0.5px]" />
+        <div className="bg-success-solid rounded-[0.5px]" />
+        <div className="bg-success-solid rounded-[0.5px]" />
+        <div className="bg-warning-solid rounded-[0.5px]" />
+        <div className="bg-muted-foreground rounded-[0.5px]" />
+        <div className="bg-success-solid rounded-[0.5px]" />
       </div>
     );
   }
-  return <Gamepad2 className={cn(iconClass, 'text-white')} />;
+  return <Gamepad2 className={cn(iconClass, 'text-primary-foreground')} />;
 }
 
 function ChatAttachmentMedia({
@@ -246,15 +246,15 @@ function ChatAttachmentMedia({
 
   if (filterDecision?.action === 'block' && (att.type === 'image' || att.type === 'video')) {
   return (
-      <div className="inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 select-none max-w-sm">
-        <ShieldAlert className="w-4 h-4 shrink-0 text-rose-400" />
+      <div className="inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-destructive/10 border border-destructive/30 text-xs text-destructive-text select-none max-w-sm">
+        <ShieldAlert className="w-4 h-4 shrink-0 text-destructive-text" />
         <div className="min-w-0">
-          <div className="font-semibold text-[11px] text-rose-200">
+          <div className="font-semibold text-[11px] text-destructive-text">
             {filterDecision.sensitivity === 'graphic'
               ? t('Media grafis diblokir oleh Filter Konten')
               : t('Media dewasa diblokir oleh Filter Konten')}
           </div>
-          <div className="text-[10px] text-rose-300/80">
+          <div className="text-[10px] text-destructive-text/80">
             {t('Ubah pengaturan di Izin Pesan > Filter Konten bila perlu.')}
           </div>
         </div>
@@ -293,8 +293,8 @@ function ChatAttachmentMedia({
             className={cn(
               'cursor-pointer transition-all flex items-center gap-1.5 text-xs font-semibold',
               shouldBlur
-                ? 'absolute inset-0 bg-black/55 backdrop-blur-xs text-white justify-center px-3'
-                : 'absolute top-2 right-2 bg-black/70 hover:bg-black/85 text-white px-2 py-1 rounded-md text-[10px]',
+                ? 'absolute inset-0 bg-scrim/75 backdrop-blur-xs text-scrim-foreground justify-center px-3'
+                : 'absolute top-2 right-2 bg-scrim/85 hover:bg-scrim text-scrim-foreground px-2 py-1 rounded-md text-[10px]',
             )}
           >
             {shouldBlur ? <Eye className="w-4 h-4 shrink-0" /> : <EyeOff className="w-3.5 h-3.5 shrink-0" />}
@@ -335,8 +335,8 @@ function ChatAttachmentMedia({
             className={cn(
               'cursor-pointer transition-all flex items-center gap-1.5 text-xs font-semibold',
               shouldBlur
-                ? 'absolute inset-0 bg-black/55 backdrop-blur-xs text-white justify-center px-3'
-                : 'absolute top-2 right-2 bg-black/70 hover:bg-black/85 text-white px-2 py-1 rounded-md text-[10px]',
+                ? 'absolute inset-0 bg-scrim/75 backdrop-blur-xs text-scrim-foreground justify-center px-3'
+                : 'absolute top-2 right-2 bg-scrim/85 hover:bg-scrim text-scrim-foreground px-2 py-1 rounded-md text-[10px]',
             )}
           >
             {shouldBlur ? <Eye className="w-4 h-4 shrink-0" /> : <EyeOff className="w-3.5 h-3.5 shrink-0" />}
@@ -382,7 +382,7 @@ function ChatAttachmentMedia({
           isDownloading
             ? 'animate-bounce text-primary'
             : isLocalCached
-            ? 'text-emerald-500'
+            ? 'text-success-text'
             : 'text-muted-foreground',
         )}
       />
@@ -599,10 +599,10 @@ export function MessageItem({
                       {/* Curved spine connector line */}
                       <div className="absolute left-2.5 top-2 w-3.5 h-3 rounded-tl-md border-t-2 border-l-2 border-border/80 pointer-events-none group-hover/cmd:border-foreground/60 transition-colors" />
                       {/* App icon badge */}
-                      <div className={cn('w-4 h-4 rounded-full flex items-center justify-center shrink-0 shadow-2xs overflow-hidden', actInfo.type === 'youtube' ? 'bg-white p-0.5' : actInfo.bg)}>
+                      <div className={cn('w-4 h-4 rounded-full flex items-center justify-center shrink-0 shadow-2xs overflow-hidden', actInfo.type === 'youtube' ? 'bg-qr-bg p-0.5' : actInfo.bg)}>
                         {renderAppIcon(actInfo.type, 'xs')}
                       </div>
-                      <span className="bg-primary text-white text-[9px] font-bold px-1 py-0.2 rounded-[3px] flex items-center gap-0.5 leading-none shadow-2xs">
+                      <span className="bg-primary text-primary-foreground text-[9px] font-bold px-1 py-0.2 rounded-[3px] flex items-center gap-0.5 leading-none shadow-2xs">
                         <Check className="w-2 h-2 stroke-[3]" />
                         <span>APP</span>
                       </span>
@@ -629,8 +629,8 @@ export function MessageItem({
                     {act && actInfo ? (
                       <div
                         className={cn(
-                          'w-[38px] h-[38px] rounded-full flex items-center justify-center shrink-0 mt-0.5 shadow-md border border-white/10 overflow-hidden',
-                          actInfo.type === 'youtube' ? 'bg-white p-1.5' : actInfo.bg,
+                          'w-[38px] h-[38px] rounded-full flex items-center justify-center shrink-0 mt-0.5 shadow-md border border-border overflow-hidden',
+                          actInfo.type === 'youtube' ? 'bg-qr-bg p-1.5' : actInfo.bg,
                         )}
                         title={act.name}
                       >
@@ -689,17 +689,17 @@ export function MessageItem({
                           />
                         )}
                         {msg.senderId === 'atlas_agent' ? (
-                          <span className="bg-sky-500/20 text-sky-400 border border-sky-500/30 text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-1 leading-none shadow-xs uppercase">
+                          <span className="bg-info/20 text-info-text border border-info/30 text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-1 leading-none shadow-xs uppercase">
                             <Bot className="w-2.5 h-2.5" />
                             <span>AI AGENT</span>
                           </span>
                         ) : msg.senderId === 'system' || msg.senderRole === 'system' ? (
-                          <span className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-1 leading-none shadow-xs uppercase">
+                          <span className="bg-success/15 text-success-text border border-success/30 text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-1 leading-none shadow-xs uppercase">
                             <Sparkles className="w-2.5 h-2.5" />
                             <span>SYSTEM</span>
                           </span>
                         ) : act ? (
-                          <span className="bg-primary text-white text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-0.5 leading-none shadow-xs">
+                          <span className="bg-primary text-primary-foreground text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-0.5 leading-none shadow-xs">
                             <Check className="w-2.5 h-2.5 stroke-[3]" />
                             <span>APP</span>
                           </span>
@@ -713,7 +713,7 @@ export function MessageItem({
                         )}
                         {msg.crosspostSource && (
                           <span
-                            className="inline-flex items-center gap-1 text-[10px] text-sky-400 font-semibold bg-sky-500/10 border border-sky-500/20 px-1.5 py-0.5 rounded"
+                            className="inline-flex items-center gap-1 text-[10px] text-info-text font-semibold bg-info/10 border border-info/20 px-1.5 py-0.5 rounded"
                             title={`Cross-post otomatis dari ${msg.crosspostSource.sourceColonyName} #${msg.crosspostSource.sourceChannelName}`}
                           >
                             <Radio className="w-2.5 h-2.5" />
@@ -784,9 +784,9 @@ export function MessageItem({
                         </div>
                       ) : msg.content && (!currentPoll || !msg.content.includes('POLL:')) ? (
                         safeDmTextWarning && !revealSafeDmText ? (
-                          <div className="my-1 flex items-center justify-between gap-3 px-3 py-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-xs text-amber-200">
+                          <div className="my-1 flex items-center justify-between gap-3 px-3 py-2 rounded-lg border border-warning/30 bg-warning/10 text-xs text-warning-text">
                             <span className="flex items-center gap-2 min-w-0">
-                              <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                              <ShieldAlert className="w-3.5 h-3.5 text-warning-text shrink-0" />
                               <span className="truncate">
                                 {safeDmTextWarning === 'suspicious'
                                   ? t('Tautan atau pesan mencurigakan disembunyikan oleh Safe DM.')
@@ -796,7 +796,7 @@ export function MessageItem({
                             <button
                               type="button"
                               onClick={() => setRevealSafeDmText(true)}
-                              className="shrink-0 text-[11px] font-semibold text-amber-300 hover:underline cursor-pointer"
+                              className="shrink-0 text-[11px] font-semibold text-warning-text hover:underline cursor-pointer"
                             >
                               {t('Tampilkan')}
                             </button>
@@ -897,9 +897,9 @@ export function MessageItem({
                                 return (
                                   <div
                                     key={attIdx}
-                                    className="mt-1.5 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-pink-500/30 bg-pink-500/10 text-xs text-pink-200 font-semibold"
+                                    className="mt-1.5 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-accent-pink/30 bg-accent-pink/10 text-xs text-accent-pink-text font-semibold"
                                   >
-                                    <Sparkles className="w-3.5 h-3.5 text-pink-400 shrink-0" />
+                                    <Sparkles className="w-3.5 h-3.5 text-accent-pink-text shrink-0" />
                                     <span>
                                       {t('Colony Boost Level {{tier}} • {{count}} Total Boost', {
                                         tier: Number(sys.boostTier || 0),
@@ -924,7 +924,7 @@ export function MessageItem({
                                           key={tip.id || tidx}
                                           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border/60 bg-background/60 text-[11px] text-foreground/90"
                                         >
-                                          <Check className="w-3 h-3 text-emerald-400 shrink-0" />
+                                          <Check className="w-3 h-3 text-success-text shrink-0" />
                                           <span className="truncate">{t(tip.label)}</span>
                                         </div>
                                       ))}
@@ -963,22 +963,22 @@ export function MessageItem({
                                   )}
                                 >
                                   {/* Invitation Header Label */}
-                                  <span className="text-[11px] font-bold text-white/75 tracking-wider uppercase block mb-3.5">
+                                  <span className="text-[11px] font-bold text-scrim-muted tracking-wider uppercase block mb-3.5">
                                     {t('App Invitation')}
                                   </span>
 
                                   {/* Main App Info Row */}
                                   <div className="flex items-center gap-3.5 mb-4">
                                     {/* App Icon in White/Brand Rounded Square */}
-                                    <div className="w-14 h-14 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 shadow-xl overflow-hidden">
-                                      <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center shadow-xs', itemActInfo.type === 'youtube' ? 'bg-white p-1' : itemActInfo.bg)}>
+                                    <div className="w-14 h-14 rounded-2xl bg-scrim-foreground/10 border border-scrim-border flex items-center justify-center shrink-0 shadow-xl overflow-hidden">
+                                      <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center shadow-xs', itemActInfo.type === 'youtube' ? 'bg-qr-bg p-1' : itemActInfo.bg)}>
                                         {renderAppIcon(itemActInfo.type, 'md')}
                                       </div>
                                     </div>
 
                                     {/* Title & Playing Status */}
                                     <div className="flex-1 min-w-0">
-                                      <h4 className="text-sm sm:text-base font-bold text-white leading-tight truncate">
+                                      <h4 className="text-sm sm:text-base font-bold text-scrim-foreground leading-tight truncate">
                                         {itemAct.name}
                                       </h4>
                                       {isActivityCurrentlyActive ? (
@@ -990,10 +990,10 @@ export function MessageItem({
                                             className="shrink-0"
                                             showStatus={false}
                                           />
-                                          <span className="text-xs text-white/90 font-medium">1 Using</span>
+                                          <span className="text-xs text-scrim-foreground/90 font-medium">1 Using</span>
                                         </div>
                                       ) : (
-                                        <p className="text-xs text-white/70 mt-1 truncate font-medium">
+                                        <p className="text-xs text-scrim-muted mt-1 truncate font-medium">
                                           {t('App ended. Start a new one?')}
                                         </p>
                                       )}
@@ -1010,8 +1010,8 @@ export function MessageItem({
                                     className={cn(
                                       'w-full py-2.5 px-4 rounded-xl font-bold text-sm shadow-xl transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2',
                                       isAlreadyPlaying
-                                        ? 'bg-white/20 hover:bg-white/25 text-white backdrop-blur-xs'
-                                        : 'bg-white hover:bg-zinc-200 text-zinc-950',
+                                        ? 'bg-scrim-foreground/20 hover:bg-scrim-foreground/25 text-scrim-foreground backdrop-blur-xs'
+                                        : 'bg-qr-bg hover:opacity-90 text-qr-fg',
                                     )}
                                   >
                                     <span>{isAlreadyPlaying ? 'Joined' : isActivityCurrentlyActive ? 'Join' : 'Play'}</span>
@@ -1066,7 +1066,7 @@ export function MessageItem({
                             }
                             if (att.type === 'gif') {
   return (
-                                <div key={attIdx} className="my-1.5 max-w-sm rounded-xl overflow-hidden border border-white/10 shadow-lg bg-black/40">
+                                <div key={attIdx} className="my-1.5 max-w-sm rounded-xl overflow-hidden border border-border shadow-lg bg-scrim/60">
                                   <img
                                     src={att.url}
                                     alt={att.name}
@@ -1087,22 +1087,22 @@ export function MessageItem({
                                 <div key={attIdx} className={cn(
                                   "my-2 max-w-sm rounded-2xl shadow-2xl p-4 relative overflow-hidden border",
                                   isRoyalGift
-                                    ? "border-amber-500/50 bg-gradient-to-b from-[#2a1705] to-[#120a02]"
+                                    ? "border-tier-royal/50 bg-gradient-to-b from-tier-royal/20 via-card to-popover"
                                     : "border-primary/40 bg-gradient-to-b from-card to-popover"
                                 )}>
                                   <div className="flex items-center gap-3">
                                     <div className={cn(
-                                      "w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-lg text-2xl shrink-0",
+                                      "w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg text-2xl shrink-0",
                                       isRoyalGift
-                                        ? "bg-gradient-to-tr from-amber-500 to-yellow-400 text-black font-black"
-                                        : "bg-gradient-to-tr from-[#5865f2] to-[#eb459e]"
+                                        ? "bg-gradient-to-tr from-tier-royal to-tier-pollen text-tier-royal-foreground font-black"
+                                        : "bg-gradient-to-tr from-tier-nectar to-tier-nectar-end text-tier-nectar-foreground"
                                     )}>
                                       {isRoyalGift ? '👑' : '🎁'}
                                     </div>
                                     <div className="flex-1 min-w-0">
                                       <span className={cn(
                                         "text-[10px] font-black tracking-wider uppercase block",
-                                        isRoyalGift ? "text-amber-400" : "text-[#eb459e]"
+                                        isRoyalGift ? "text-tier-royal-text" : "text-tier-nectar-text"
                                       )}>
                                         {t(isRoyalGift ? 'ROYAL ENTERPRISE GIFT!' : 'A WILD GIFT APPEARS!')}
                                       </span>
@@ -1116,12 +1116,12 @@ export function MessageItem({
                                   </div>
                                   <div className="mt-3 pt-2.5 border-t border-border/60 flex items-center justify-between">
                                     {isClaimed ? (
-                                      <span className="text-[11px] text-emerald-400 font-bold flex items-center gap-1">
+                                      <span className="text-[11px] text-success-text font-bold flex items-center gap-1">
                                         <Check className="w-3.5 h-3.5" /> {t('Telah Diklaim')}
                                       </span>
                                     ) : (
                                       <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> {t('Siap diklaim')}
+                                        <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" /> {t('Siap diklaim')}
                                       </span>
                                     )}
                                     <button
@@ -1138,8 +1138,8 @@ export function MessageItem({
                                         isClaimed
                                           ? "bg-muted text-muted-foreground cursor-not-allowed"
                                           : isRoyalGift
-                                          ? "bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black font-black"
-                                          : "bg-[#248046] hover:bg-[#1a6334] text-white hover:shadow-emerald-900/30"
+                                          ? "bg-gradient-to-r from-tier-royal to-tier-pollen hover:opacity-95 text-tier-royal-foreground font-black"
+                                          : "bg-success-solid hover:bg-success-solid/90 text-success-foreground"
                                       )}
                                     >
                                       {isClaimed ? t('Diklaim') : t('Klaim Hadiah')}
@@ -1290,7 +1290,7 @@ export function MessageItem({
                         setReportReason('Spam atau penipuan / phishing');
                         setIsReportDialogOpen(true);
                       }}
-                      className="p-1 hover:bg-amber-500/10 text-muted-foreground hover:text-amber-400 rounded transition-colors cursor-pointer"
+                      className="p-1 hover:bg-warning/10 text-muted-foreground hover:text-warning-text rounded transition-colors cursor-pointer"
                       title={t('Laporkan Pesan')}
                     >
                       <Flag className="w-3.5 h-3.5" />
@@ -1304,7 +1304,7 @@ export function MessageItem({
                     <DropdownMenuTrigger asChild>
                       <button
                         type="button"
-                        className="p-1 hover:bg-red-500/10 text-muted-foreground hover:text-red-400 rounded transition-colors cursor-pointer"
+                        className="p-1 hover:bg-destructive/10 text-muted-foreground hover:text-destructive-text rounded transition-colors cursor-pointer"
                         title={t('Hapus Pesan')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1323,7 +1323,7 @@ export function MessageItem({
                         currentUser?.role === 'admin') && (
                         <DropdownMenuItem
                           onClick={() => onDeleteMessage(msg.id, 'everyone')}
-                          className="gap-2 text-xs text-red-400 focus:text-red-300 focus:bg-red-500/10 cursor-pointer"
+                          className="gap-2 text-xs text-destructive-text focus:text-destructive-text focus:bg-destructive/10 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>{t('Hapus untuk semua orang')}</span>
@@ -1337,7 +1337,7 @@ export function MessageItem({
               <Dialog open={isReportDialogOpen} onOpenChange={setIsReportDialogOpen}>
                 <DialogContent size="sm" className="bg-background border-border text-foreground">
                   <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-base font-bold text-amber-400">
+                    <DialogTitle className="flex items-center gap-2 text-base font-bold text-warning-text">
                       <Flag className="w-4 h-4" />
                       <span>{t('Laporkan Pesan')}</span>
                     </DialogTitle>

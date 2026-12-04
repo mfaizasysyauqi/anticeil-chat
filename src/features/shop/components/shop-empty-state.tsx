@@ -53,7 +53,7 @@ export function ShopEmptyState({
   if (variant === 'wishlist') {
     return (
       <EmptyState
-        icon={<Heart className="w-8 h-8 text-pink-500/80 stroke-[1.8]" />}
+        icon={<Heart className="w-8 h-8 text-accent-pink-text/80 stroke-[1.8]" />}
         title={isGuest ? t('Masuk untuk Melihat Wishlist') : t('Wishlist Masih Kosong')}
         description={
           isGuest

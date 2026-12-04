@@ -50,7 +50,7 @@ export function AnticeilPlatformStage({
       <div className="flex-1 w-full h-full relative overflow-hidden bg-card">
         {hasError ? (
           <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-card">
-            <div className="w-12 h-12 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center mb-4">
+            <div className="w-12 h-12 rounded-full bg-warning/10 text-warning-text flex items-center justify-center mb-4">
               <AlertTriangle className="w-6 h-6" />
             </div>
             <h3 className="text-base font-semibold mb-1">Tidak dapat menampilkan Anticeil Flow dalam bingkai</h3>

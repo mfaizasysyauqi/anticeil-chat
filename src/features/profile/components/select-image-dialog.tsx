@@ -155,7 +155,7 @@ export function SelectImageDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 animate-in fade-in duration-150"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-backdrop backdrop-blur-xs p-4 animate-in fade-in duration-150"
       onClick={() => onOpenChange(false)}
     >
       <div
@@ -232,7 +232,7 @@ export function SelectImageDialog({
                   className="h-32 rounded-xl bg-card border border-border/80 hover:border-primary/60 flex flex-col items-center justify-center gap-1.5 px-3 transition-all cursor-pointer group shadow-xs relative"
                 >
                   {canUploadGif && (
-                    <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[8px] font-black tracking-widest bg-emerald-500/90 text-white shadow-xs">
+                    <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[8px] font-black tracking-widest bg-success-solid/90 text-success-foreground shadow-xs">
                       GIF READY
                     </span>
                   )}
@@ -262,19 +262,19 @@ export function SelectImageDialog({
                     <img src={CURATED_GIFS[1].items[0].url} alt="" className="size-full object-cover" />
                     <img src={CURATED_GIFS[2].items[1].url} alt="" className="size-full object-cover" />
                   </div>
-                  <div className="absolute inset-0 bg-background/60 backdrop-blur-2xs" />
+                  <div className="absolute inset-0 bg-scrim/60 backdrop-blur-2xs" />
 
                   {/* Top-right badge */}
-                  <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[8px] font-black tracking-widest bg-amber-500/90 text-white shadow-xs z-10">
+                  <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[8px] font-black tracking-widest bg-warning-solid/90 text-warning-foreground shadow-xs z-10">
                     {canUploadGif ? 'NECTAR / SHOP' : 'SHOP'}
                   </span>
 
                   {/* Centered label */}
                   <div className="relative z-10 flex flex-col items-center gap-1.5">
-                    <div className="size-9 rounded-full bg-background/80 flex items-center justify-center text-pink-400 group-hover:scale-110 transition-transform shadow-xs">
+                    <div className="size-9 rounded-full bg-background/85 flex items-center justify-center text-accent-pink-text group-hover:scale-110 transition-transform shadow-xs">
                       <Sparkles className="w-5 h-5" />
                     </div>
-                    <span className="text-xs font-bold text-white drop-shadow-sm">
+                    <span className="text-xs font-bold text-scrim-foreground drop-shadow-sm">
                       {isAvatar ? t('Animated Avatars') : t('Animated Banners')}
                     </span>
                   </div>
@@ -316,8 +316,8 @@ export function SelectImageDialog({
                         >
                           <img src={url} alt={`Recent ${idx}`} className="size-full object-cover" />
                           {isCurrent && (
-                            <div className="absolute inset-0 bg-primary/40 flex items-center justify-center">
-                              <Check className="w-4 h-4 text-white" />
+                            <div className="absolute inset-0 bg-primary/70 flex items-center justify-center">
+                              <Check className="w-4 h-4 text-primary-foreground" />
                             </div>
                           )}
                         </button>
@@ -353,7 +353,7 @@ export function SelectImageDialog({
           {activeTab === 'gif' && (
             <div className="space-y-3">
               {canUploadGif && (
-                <div className="p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 flex items-center justify-between gap-3">
+                <div className="p-3 rounded-xl border border-success/30 bg-success/10 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-foreground">
                       {t('Upload GIF Kustom (Nectar / Royal)')}
@@ -409,8 +409,8 @@ export function SelectImageDialog({
                             alt={it.name}
                             className="w-full h-full object-cover"
                           />
-                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                            <span className="text-[9px] font-bold text-white text-center px-1 truncate">
+                          <div className="absolute inset-0 bg-scrim/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <span className="text-[9px] font-bold text-scrim-foreground text-center px-1 truncate">
                               {it.name}
                             </span>
                           </div>
@@ -456,9 +456,9 @@ export function SelectImageDialog({
 
           {/* Bottom Callout Banner (Nectar Status / CTA) */}
           {canUploadGif ? (
-            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between gap-3">
+            <div className="p-3 rounded-xl bg-success/10 border border-success/25 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4 text-emerald-400 fill-emerald-400 shrink-0" />
+                <Zap className="w-4 h-4 text-success-text fill-current shrink-0" />
                 <span className="text-xs font-semibold text-foreground">
                   {t('Paket Nectar / Royal aktif — Upload GIF kustom terbuka')}
                 </span>
@@ -474,9 +474,9 @@ export function SelectImageDialog({
               </Button>
             </div>
           ) : (
-            <div className="p-3 rounded-xl bg-gradient-to-r from-primary/15 via-purple-600/15 to-pink-600/15 border border-primary/25 flex items-center justify-between gap-3">
+            <div className="p-3 rounded-xl bg-gradient-to-r from-primary/15 via-tier-nectar/15 to-tier-nectar-end/15 border border-primary/25 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4 text-amber-400 fill-amber-400 shrink-0" />
+                <Zap className="w-4 h-4 text-tier-royal-text fill-current shrink-0" />
                 <span className="text-xs font-semibold text-foreground">
                   {isAvatar
                     ? t('Animate your avatar with Nectar')

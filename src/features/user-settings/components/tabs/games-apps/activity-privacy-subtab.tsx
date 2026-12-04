@@ -308,7 +308,7 @@ export function ActivityPrivacySubtab({
             className="flex items-center justify-between p-3.5 rounded-xl border border-border/80 bg-card hover:bg-muted transition-colors cursor-pointer group"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-black/30 flex items-center justify-center text-muted-foreground group-hover:text-foreground">
+              <div className="w-9 h-9 rounded-lg bg-muted/70 flex items-center justify-center text-muted-foreground group-hover:text-foreground">
                 <Gamepad2 className="w-5 h-5" />
               </div>
               <div>

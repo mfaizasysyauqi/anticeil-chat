@@ -207,20 +207,20 @@ export function InboxPopover({
   const getActionIcon = (type: NotificationItem['type']) => {
     switch (type) {
       case 'mention':
-        return <AtSign className="w-3.5 h-3.5 text-blue-400" />;
+        return <AtSign className="w-3.5 h-3.5 text-info-text" />;
       case 'reaction':
-        return <Heart className="w-3.5 h-3.5 text-rose-400" />;
+        return <Heart className="w-3.5 h-3.5 text-destructive-text" />;
       case 'friend_online':
-        return <UserCheck className="w-3.5 h-3.5 text-emerald-400" />;
+        return <UserCheck className="w-3.5 h-3.5 text-success-text" />;
       case 'friend_profile_update':
       case 'friend_anniversary':
-        return <Sparkles className="w-3.5 h-3.5 text-amber-400" />;
+        return <Sparkles className="w-3.5 h-3.5 text-warning-text" />;
       case 'stream_started':
-        return <Video className="w-3.5 h-3.5 text-purple-400" />;
+        return <Video className="w-3.5 h-3.5 text-accent-purple-text" />;
       case 'activity':
-        return <Gamepad2 className="w-3.5 h-3.5 text-emerald-400" />;
+        return <Gamepad2 className="w-3.5 h-3.5 text-success-text" />;
       case 'reply':
-        return <MessageSquare className="w-3.5 h-3.5 text-purple-400" />;
+        return <MessageSquare className="w-3.5 h-3.5 text-accent-purple-text" />;
       default:
         return <MessageSquare className="w-3.5 h-3.5 text-primary" />;
     }
@@ -340,7 +340,7 @@ export function InboxPopover({
           >
             <span>@Mentions</span>
             {mentionsCount > 0 && (
-              <span className="min-w-[16px] h-4 px-1 rounded-full bg-blue-500 text-white text-[9px] font-bold flex items-center justify-center">
+              <span className="min-w-[16px] h-4 px-1 rounded-full bg-info-solid text-info-foreground text-[9px] font-bold flex items-center justify-center">
                 {mentionsCount}
               </span>
             )}
@@ -357,7 +357,7 @@ export function InboxPopover({
           >
             <span>{t('Panggilan')}</span>
             {missedCallsCount > 0 && (
-              <span className="min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
+              <span className="min-w-[16px] h-4 px-1 rounded-full bg-destructive-solid text-destructive-foreground text-[9px] font-bold flex items-center justify-center">
                 {missedCallsCount}
               </span>
             )}
@@ -374,7 +374,7 @@ export function InboxPopover({
           >
             <span>{t('Terjadwal')}</span>
             {pendingTasksCount > 0 && (
-              <span className="min-w-[16px] h-4 px-1 rounded-full bg-amber-500/20 text-amber-400 text-[9px] font-bold flex items-center justify-center border border-amber-500/30">
+              <span className="min-w-[16px] h-4 px-1 rounded-full bg-warning/20 text-warning-text text-[9px] font-bold flex items-center justify-center border border-warning/30">
                 {pendingTasksCount}
               </span>
             )}
@@ -446,7 +446,7 @@ export function InboxPopover({
                             e.stopPropagation();
                             onMarkNotificationRead(n.id);
                           }}
-                          className="h-7 w-7 text-muted-foreground hover:text-emerald-400 cursor-pointer"
+                          className="h-7 w-7 text-muted-foreground hover:text-success-text cursor-pointer"
                           title={t('Tandai Dibaca')}
                         >
                           <Check className="w-3.5 h-3.5" />
@@ -484,7 +484,7 @@ export function InboxPopover({
             <ScrollArea className="flex-1 h-full">
               {mentionItems.length === 0 ? (
                 <div className="py-16 px-4 flex flex-col items-center justify-center text-center">
-                  <div className="size-12 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 mb-3 shadow-2xs">
+                  <div className="size-12 rounded-2xl bg-info/10 border border-info/20 flex items-center justify-center text-info-text mb-3 shadow-2xs">
                     <AtSign className="w-6 h-6 stroke-[2]" />
                   </div>
                   <h3 className="text-sm font-bold text-foreground">{t('Belum Ada Sebutan')}</h3>
@@ -501,7 +501,7 @@ export function InboxPopover({
                       className={cn(
                         'group p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 relative shadow-2xs',
                         !n.isRead
-                          ? 'bg-blue-500/5 border-blue-500/30 hover:border-blue-500/50'
+                          ? 'bg-info/5 border-info/30 hover:border-info/50'
                           : 'bg-card hover:bg-muted/40 border-border/50'
                       )}
                     >
@@ -523,7 +523,7 @@ export function InboxPopover({
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-1.5 text-[10px] text-blue-400 font-medium mt-0.5">
+                        <div className="flex items-center gap-1.5 text-[10px] text-info-text font-medium mt-0.5">
                           <span className="truncate">{n.hubName || 'Colony'}</span>
                           <span>•</span>
                           <span className="truncate">#{n.channelName || 'general'}</span>
@@ -578,7 +578,7 @@ export function InboxPopover({
                 >
                   <span>{t('Terlewat')}</span>
                   {missedCallsCount > 0 && (
-                    <span className="size-3.5 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
+                    <span className="size-3.5 rounded-full bg-destructive-solid text-destructive-foreground text-[9px] font-bold flex items-center justify-center">
                       {missedCallsCount}
                     </span>
                   )}
@@ -627,10 +627,10 @@ export function InboxPopover({
                                 className={cn(
                                   'absolute -bottom-1 -right-1 size-4 rounded-full flex items-center justify-center border border-background text-[9px]',
                                   isMissed
-                                    ? 'bg-red-500 text-white'
+                                    ? 'bg-destructive-solid text-destructive-foreground'
                                     : isIncoming
-                                    ? 'bg-emerald-500 text-white'
-                                    : 'bg-blue-500 text-white'
+                                    ? 'bg-success-solid text-success-foreground'
+                                    : 'bg-info-solid text-info-foreground'
                                 )}
                               >
                                 {isMissed ? (
@@ -647,7 +647,7 @@ export function InboxPopover({
                               <span
                                 className={cn(
                                   'text-xs font-bold truncate block',
-                                  isMissed ? 'text-red-400' : 'text-foreground'
+                                  isMissed ? 'text-destructive-text' : 'text-foreground'
                                 )}
                               >
                                 {call.peerName}
@@ -706,7 +706,7 @@ export function InboxPopover({
             <ScrollArea className="flex-1 h-full">
               {calendarEvents.length === 0 && assignments.length === 0 ? (
                 <div className="py-16 px-4 flex flex-col items-center justify-center text-center">
-                  <div className="size-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 mb-3 shadow-2xs">
+                  <div className="size-12 rounded-2xl bg-warning/10 border border-warning/20 flex items-center justify-center text-warning-text mb-3 shadow-2xs">
                     <Calendar className="w-6 h-6 stroke-[2]" />
                   </div>
                   <h3 className="text-sm font-bold text-foreground">{t('Tidak Ada Jadwal Tertunda')}</h3>
@@ -752,7 +752,7 @@ export function InboxPopover({
                   {assignments.length > 0 && (
                     <div className="space-y-1.5 pt-1">
                       <div className="flex items-center gap-1.5 px-1 text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
-                        <ListTodo className="w-3.5 h-3.5 text-emerald-400" />
+                        <ListTodo className="w-3.5 h-3.5 text-success-text" />
                         <span>{t('Tugas Saya')} ({assignments.length})</span>
                       </div>
                       {assignments.slice(0, 5).map((asg) => {
@@ -782,7 +782,7 @@ export function InboxPopover({
                               className={cn(
                                 'text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] uppercase tracking-wider shrink-0',
                                 isDone
-                                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                                  ? 'bg-success/10 text-success-text border border-success/20'
                                   : 'bg-muted text-muted-foreground border border-border'
                               )}
                             >

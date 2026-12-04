@@ -212,7 +212,7 @@ export function ActivityDestinationDialog({
         <div
           className={cn(
             'p-4 sm:p-5 relative flex items-center justify-between bg-gradient-to-r select-none border-b border-border/40',
-            app.bannerGradient || 'from-indigo-950 via-zinc-900 to-zinc-950'
+            app.bannerGradient || 'from-accent-indigo via-primary to-accent-purple'
           )}
         >
           <div className="flex items-center gap-3 z-10">
@@ -220,18 +220,18 @@ export function ActivityDestinationDialog({
               className={cn(
                 'size-11 rounded-xl flex items-center justify-center shadow-md',
                 app.iconBg || 'bg-primary',
-                app.iconColor || 'text-white'
+                app.iconColor || 'text-scrim-foreground'
               )}
             >
               <AppIcon className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold text-white/80 uppercase tracking-wider">
+                <span className="text-[10px] font-bold text-scrim-muted uppercase tracking-wider">
                   {app.developer}
                 </span>
               </div>
-              <h3 className="text-base font-black text-white leading-tight">
+              <h3 className="text-base font-black text-scrim-foreground leading-tight">
                 {app.title}
               </h3>
             </div>
@@ -314,7 +314,7 @@ export function ActivityDestinationDialog({
                                 : 'bg-muted/30 border-border/50 hover:bg-muted/70 text-muted-foreground'
                             )}
                           >
-                            <div className="size-6 rounded-md bg-zinc-800 border border-zinc-700 flex items-center justify-center text-[11px] font-bold text-white shrink-0">
+                            <div className="size-6 rounded-md bg-secondary border border-border flex items-center justify-center text-[11px] font-bold text-foreground shrink-0">
                               {hub.iconUrl ? (
                                 <img src={hub.iconUrl} alt={hub.name} className="w-full h-full rounded-md object-cover" />
                               ) : (
@@ -442,7 +442,7 @@ export function ActivityDestinationDialog({
                         <div className="flex items-center gap-2.5 min-w-0">
                           <Avatar className="w-7 h-7 shrink-0">
                             <AvatarImage src={member.avatar || undefined} />
-                            <AvatarFallback className="text-[10px] font-bold bg-zinc-800 text-white">
+                            <AvatarFallback className="text-[10px] font-bold bg-secondary text-secondary-foreground">
                               {(member.name || 'U').slice(0, 2).toUpperCase()}
                             </AvatarFallback>
                           </Avatar>

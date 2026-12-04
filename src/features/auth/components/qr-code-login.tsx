@@ -17,6 +17,7 @@ import { useTranslation } from '@/core/i18n';
 import { getSocket } from '@/providers/socket-provider';
 import { api } from '@/lib/api';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
+import { resolveCssVarHex } from '@/lib/color-utils';
 import { toast } from 'sonner';
 
 export interface QrCodeLoginProps {
@@ -67,8 +68,8 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
       width: 256,
       margin: 1.5,
       color: {
-        dark: '#030712',
-        light: '#ffffff',
+        dark: resolveCssVarHex('--qr-fg', '#030712'),
+        light: resolveCssVarHex('--qr-bg', '#ffffff'),
       },
       errorCorrectionLevel: 'H',
     })
@@ -190,7 +191,7 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
     <div className="w-full flex flex-col items-center text-center space-y-4">
       {/* Visual QR Code Container */}
       <div className="relative group">
-        <div className="relative size-56 sm:size-60 bg-white p-3.5 rounded-2xl border-2 border-primary/40 shadow-xl flex items-center justify-center overflow-hidden">
+        <div className="relative size-56 sm:size-60 bg-qr-bg p-3.5 rounded-2xl border-2 border-primary/40 shadow-xl flex items-center justify-center overflow-hidden">
           {qrDataUrl ? (
             <>
               <img
@@ -201,14 +202,14 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
 
               {/* Center Anticeil Logo Badge */}
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div className="size-11 rounded-xl bg-black border-2 border-primary/50 shadow-md flex items-center justify-center p-1.5 backdrop-blur-md">
+                <div className="size-11 rounded-xl bg-card border-2 border-primary/50 shadow-md flex items-center justify-center p-1.5 backdrop-blur-md">
                   <AnticeilLogo className="size-full text-primary" />
                 </div>
               </div>
 
               {/* Laser Scanning Line Animation */}
               {status === 'waiting' && (
-                <div className="absolute inset-x-2 top-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_12px_#026fe4] animate-[pulse_1.5s_ease-in-out_infinite] animate-bounce pointer-events-none" />
+                <div className="absolute inset-x-2 top-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_12px_hsl(var(--primary))] animate-[pulse_1.5s_ease-in-out_infinite] animate-bounce pointer-events-none" />
               )}
             </>
           ) : (
@@ -235,10 +236,10 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
           {/* Success Overlay */}
           {status === 'success' && (
             <div className="absolute inset-0 bg-background/95 backdrop-blur-xs flex flex-col items-center justify-center p-4 text-center space-y-2 animate-in zoom-in-95 duration-200">
-              <div className="size-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+              <div className="size-12 rounded-full bg-success/20 text-success-text flex items-center justify-center">
                 <CheckCircle2 className="size-7" />
               </div>
-              <div className="text-xs font-bold text-emerald-400">
+              <div className="text-xs font-bold text-success-text">
                 {t('Login Berhasil!')}
               </div>
               <div className="text-[11px] text-muted-foreground">

@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
+import { resolveCssVarHex } from '@/lib/color-utils';
 import { gamesAppsApi, type LiveActivityPresence, type UserConnectionItem } from '@/features/user-settings/api/games-apps-api';
 import { AvatarDecorationRenderer } from './avatar-decoration-renderer';
 import {
@@ -45,9 +46,9 @@ export function PreviewNectarDialog({
   currentUserName,
   avatarUrl,
   bannerUrl,
-  bannerColor = '#3b37af',
-  themePrimary = '#3b37af',
-  themeAccent = '#ad3e3a',
+  bannerColor = resolveCssVarHex('--profile-default-banner', '#5c4d44'),
+  themePrimary = resolveCssVarHex('--accent-indigo', '#3b37af'),
+  themeAccent = resolveCssVarHex('--destructive-solid', '#ad3e3a'),
   displayNameStyle = 'default',
   avatarDecoration = 'none',
   bioText,
@@ -85,7 +86,7 @@ export function PreviewNectarDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 animate-in fade-in duration-150"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-backdrop backdrop-blur-xs p-4 animate-in fade-in duration-150"
       onClick={() => onOpenChange(false)}
     >
       <div
@@ -118,7 +119,7 @@ export function PreviewNectarDialog({
                 onClick={onRandomizeAll}
                 className="w-full h-8 text-xs font-bold bg-muted/60 hover:bg-muted text-foreground border border-border flex items-center justify-center gap-2 rounded-xl cursor-pointer"
               >
-                <Dices className="w-4 h-4 text-amber-400 animate-spin-slow" />
+                <Dices className="w-4 h-4 text-warning-text animate-spin-slow" />
                 <span>{t('Surprise Me!')}</span>
               </Button>
 
@@ -159,7 +160,7 @@ export function PreviewNectarDialog({
                       title={t('Ubah Warna Utama')}
                       className={cn(
                         'size-5 rounded-md border-2 shadow-md cursor-pointer hover:scale-110 transition-transform',
-                        isLightColor(themePrimary) ? 'border-zinc-900/45' : 'border-white',
+                        isLightColor(themePrimary) ? 'border-qr-fg/45' : 'border-qr-bg',
                       )}
                       style={{ backgroundColor: themePrimary }}
                     />
@@ -171,7 +172,7 @@ export function PreviewNectarDialog({
                       title={t('Ubah Warna Aksen')}
                       className={cn(
                         'size-5 rounded-md border-2 shadow-md cursor-pointer hover:scale-110 transition-transform',
-                        isLightColor(themeAccent) ? 'border-zinc-900/45' : 'border-white',
+                        isLightColor(themeAccent) ? 'border-qr-fg/45' : 'border-qr-bg',
                       )}
                       style={{ backgroundColor: themeAccent }}
                     />
@@ -193,8 +194,8 @@ export function PreviewNectarDialog({
                     backgroundImage: bannerUrl ? `url(${bannerUrl})` : undefined,
                   }}
                 >
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <span className="text-[11px] font-bold text-white bg-black/60 px-2.5 py-1 rounded-full">
+                  <div className="absolute inset-0 bg-scrim/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <span className="text-[11px] font-bold text-scrim-foreground bg-scrim/85 px-2.5 py-1 rounded-full">
                       {t('Ubah Banner')}
                     </span>
                   </div>
@@ -228,9 +229,9 @@ export function PreviewNectarDialog({
             <Button
               type="button"
               onClick={onOpenUpgradePlan}
-              className="w-full h-9 rounded-xl font-bold text-xs bg-gradient-to-r from-primary via-purple-600 to-pink-600 hover:opacity-95 text-white shadow-md cursor-pointer flex items-center justify-center gap-1.5"
+              className="w-full h-9 rounded-xl font-bold text-xs bg-gradient-to-r from-primary via-tier-nectar to-tier-nectar-end hover:opacity-95 text-tier-nectar-foreground shadow-md cursor-pointer flex items-center justify-center gap-1.5"
             >
-              <Zap className="w-4 h-4 fill-white" />
+              <Zap className="w-4 h-4 fill-current" />
               <span>{t('Get Nectar')}</span>
             </Button>
           </div>
@@ -239,7 +240,7 @@ export function PreviewNectarDialog({
           <div
             className="md:col-span-8 p-6 flex flex-col items-center justify-center overflow-y-auto custom-scrollbar relative"
             style={{
-              background: `radial-gradient(ellipse at top, ${themePrimary}33, var(--card) 70%)`,
+              background: `radial-gradient(ellipse at top, color-mix(in srgb, ${themePrimary} 22%, transparent), var(--card) 70%)`,
             }}
           >
             {/* Live Profile Card Container */}
@@ -271,15 +272,15 @@ export function PreviewNectarDialog({
                       )}
                     </div>
                     {/* Status indicator */}
-                    <div className="absolute bottom-1 right-1 size-4 rounded-full bg-emerald-500 border-2 border-card" />
+                    <div className="absolute bottom-1 right-1 size-4 rounded-full bg-status-online border-2 border-card" />
                   </div>
 
                   {/* Badges */}
                   <div className="flex items-center gap-1.5 bg-muted/60 border border-border px-2.5 py-1 rounded-full shadow-xs">
-                    <span title="Enterprise"><Crown className="w-3.5 h-3.5 text-amber-400" /></span>
-                    <span title="Nectar"><Zap className="w-3.5 h-3.5 text-pink-400 fill-pink-400" /></span>
-                    <span title="Verified"><Shield className="w-3.5 h-3.5 text-emerald-400" /></span>
-                    <span title="Gamer"><Gamepad2 className="w-3.5 h-3.5 text-cyan-400" /></span>
+                    <span title="Enterprise"><Crown className="w-3.5 h-3.5 text-tier-royal-text" /></span>
+                    <span title="Nectar"><Zap className="w-3.5 h-3.5 text-accent-pink-text fill-accent-pink" /></span>
+                    <span title="Verified"><Shield className="w-3.5 h-3.5 text-success-text" /></span>
+                    <span title="Gamer"><Gamepad2 className="w-3.5 h-3.5 text-accent-cyan-text" /></span>
                   </div>
                 </div>
 
@@ -354,7 +355,7 @@ export function PreviewNectarDialog({
                             </div>
                           </div>
                         </div>
-                        <span className="text-[10px] text-emerald-400 font-semibold shrink-0">{t('Aktif')}</span>
+                        <span className="text-[10px] text-success-text font-semibold shrink-0">{t('Aktif')}</span>
                       </div>
                     ) : (
                       <div className="p-3 rounded-xl bg-muted/30 border border-border/60 text-center text-[11px] text-muted-foreground">
@@ -390,7 +391,7 @@ export function PreviewNectarDialog({
                     {connections.length > 0 && (
                       <div className="flex items-center gap-2 text-foreground">
                         {connections.slice(0, 2).map((c) => (
-                          <span key={c.id} className="text-emerald-500">
+                          <span key={c.id} className="text-success-text">
                             ● {c.platformName || c.accountName}
                           </span>
                         ))}
@@ -421,9 +422,9 @@ export function PreviewNectarDialog({
             <Button
               type="button"
               onClick={onOpenUpgradePlan}
-              className="h-8 px-5 bg-gradient-to-r from-primary via-purple-600 to-pink-600 hover:opacity-95 text-white font-bold text-xs rounded-xl shadow-md cursor-pointer flex items-center gap-1.5"
+              className="h-8 px-5 bg-gradient-to-r from-primary via-tier-nectar to-tier-nectar-end hover:opacity-95 text-tier-nectar-foreground font-bold text-xs rounded-xl shadow-md cursor-pointer flex items-center gap-1.5"
             >
-              <Zap className="w-3.5 h-3.5 fill-white" />
+              <Zap className="w-3.5 h-3.5 fill-current" />
               <span>{t('Get Nectar')}</span>
             </Button>
           </div>

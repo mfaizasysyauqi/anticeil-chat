@@ -194,7 +194,7 @@ export function CallControlsBar({
                     showStatus={false}
                     className={cn(
                       'shrink-0 aspect-square rounded-full transition-all',
-                      isSpeakingLocal && 'ring-2 ring-emerald-500 ring-offset-2 ring-offset-background',
+                      isSpeakingLocal && 'ring-2 ring-success ring-offset-2 ring-offset-background',
                     )}
                   />
                 </div>
@@ -217,7 +217,7 @@ export function CallControlsBar({
                       showStatus={false}
                       className={cn(
                         'shrink-0 aspect-square rounded-full transition-all',
-                        p.isSpeaking && 'ring-2 ring-emerald-500 ring-offset-2 ring-offset-background',
+                        p.isSpeaking && 'ring-2 ring-success ring-offset-2 ring-offset-background',
                       )}
                     />
                   </div>
@@ -283,7 +283,7 @@ export function CallControlsBar({
                   <button
                     type="button"
                     onClick={onEndCall}
-                    className="h-9 px-3 rounded-lg bg-destructive hover:bg-destructive/90 text-white flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95 ml-0.5"
+                    className="h-9 px-3 rounded-lg bg-destructive-solid hover:bg-destructive-solid/90 text-destructive-foreground flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95 ml-0.5"
                     title="Tinggalkan Aktivitas"
                   >
                     <LogOut className="w-4 h-4" />

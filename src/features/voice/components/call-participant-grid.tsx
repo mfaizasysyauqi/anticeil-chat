@@ -56,7 +56,7 @@ export function CallParticipantGrid({
     return (
       <div className={cn('flex-1 min-h-0 flex flex-col overflow-hidden w-full h-full bg-background py-3 gap-3', CHANNEL_HORIZONTAL_PADDING)}>
         {/* Main Hero Screen View */}
-        <div className="flex-1 min-h-0 relative rounded-2xl overflow-hidden bg-black/95 border border-border shadow-2xl flex items-center justify-center group">
+        <div className="flex-1 min-h-0 relative rounded-2xl overflow-hidden bg-scrim border border-border shadow-2xl flex items-center justify-center group">
           {activeScreenStream ? (
             <ScreenVideoView stream={activeScreenStream} className="w-full h-full" />
           ) : (
@@ -68,10 +68,10 @@ export function CallParticipantGrid({
 
           {/* Top Badge Overlay - Hidden by default, visible on video hover, expands on badge hover */}
           <div className="absolute top-3 left-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none group-hover:pointer-events-auto">
-            <div className="group/badge flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/80 hover:bg-black/95 text-white border border-white/15 backdrop-blur-md shadow-xl transition-all duration-200 cursor-default">
-              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
-              <Monitor className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover/badge:max-w-[200px] group-hover/badge:opacity-100 transition-all duration-300 text-xs font-bold text-white tracking-wide">
+            <div className="group/badge flex items-center gap-2 px-3 py-1.5 rounded-full bg-scrim/90 hover:bg-scrim text-scrim-foreground border border-scrim-border backdrop-blur-md shadow-xl transition-all duration-200 cursor-default">
+              <span className="w-2 h-2 rounded-full bg-destructive animate-pulse shrink-0" />
+              <Monitor className="w-4 h-4 text-success-text shrink-0" />
+              <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover/badge:max-w-[200px] group-hover/badge:opacity-100 transition-all duration-300 text-xs font-bold text-scrim-foreground tracking-wide">
                 {isScreenSharing
                   ? 'Layar Anda (Live)'
                   : `Layar ${screenSharePeer?.userName || 'Rekan'} (Live)`}
@@ -85,7 +85,7 @@ export function CallParticipantGrid({
               <button
                 type="button"
                 onClick={handleToggleScreenShare}
-                className="group/btn flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-600/90 hover:bg-red-600 text-white border border-white/20 backdrop-blur-md shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                className="group/btn flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-destructive-solid/90 hover:bg-destructive-solid text-destructive-foreground border border-scrim-border backdrop-blur-md shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
                 title="Hentikan Berbagi"
               >
                 <MonitorOff className="w-4 h-4 shrink-0" />
@@ -113,15 +113,15 @@ export function CallParticipantGrid({
                   className={cn(
                     'shrink-0 rounded-full transition-all aspect-square',
                     isSpeakingLocal
-                      ? 'ring-2 ring-emerald-500 ring-offset-2 ring-offset-card'
+                      ? 'ring-2 ring-success ring-offset-2 ring-offset-card'
                       : 'ring-1 ring-border',
                   )}
                 />
               </div>
             )}
-            <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/70 backdrop-blur-xs flex items-center gap-1 text-[10px] font-semibold text-white border border-white/10">
+            <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-scrim/85 backdrop-blur-xs flex items-center gap-1 text-[10px] font-semibold text-scrim-foreground border border-scrim-border">
               <span className="truncate max-w-[90px]">{currentUserName}</span>
-              {isMuted ? <MicOff className="w-2.5 h-2.5 text-red-400" /> : <Mic className="w-2.5 h-2.5 text-emerald-400" />}
+              {isMuted ? <MicOff className="w-2.5 h-2.5 text-destructive-text" /> : <Mic className="w-2.5 h-2.5 text-success-text" />}
             </div>
           </div>
 
@@ -143,7 +143,7 @@ export function CallParticipantGrid({
                     className={cn(
                       'shrink-0 rounded-full transition-all aspect-square',
                       peer.isSpeaking
-                        ? 'ring-2 ring-emerald-500 ring-offset-2 ring-offset-card'
+                        ? 'ring-2 ring-success ring-offset-2 ring-offset-card'
                         : 'ring-1 ring-border',
                     )}
                   />
@@ -152,9 +152,9 @@ export function CallParticipantGrid({
                   </span>
                 </div>
               )}
-              <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/70 backdrop-blur-xs flex items-center gap-1 text-[10px] font-semibold text-white border border-white/10">
+              <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-scrim/85 backdrop-blur-xs flex items-center gap-1 text-[10px] font-semibold text-scrim-foreground border border-scrim-border">
                 <span className="truncate max-w-[90px]">{peer.userName}</span>
-                {!peer.hasAudio ? <MicOff className="w-2.5 h-2.5 text-red-400" /> : <Mic className="w-2.5 h-2.5 text-emerald-400" />}
+                {!peer.hasAudio ? <MicOff className="w-2.5 h-2.5 text-destructive-text" /> : <Mic className="w-2.5 h-2.5 text-success-text" />}
               </div>
             </div>
           ))}
@@ -191,12 +191,12 @@ export function CallParticipantGrid({
                   className={cn(
                     'shrink-0 rounded-full transition-all duration-300 relative z-10 aspect-square',
                     isSpeakingLocal
-                      ? 'ring-4 ring-emerald-500 ring-offset-4 ring-offset-background scale-105'
+                      ? 'ring-4 ring-success ring-offset-4 ring-offset-background scale-105'
                       : 'ring-2 ring-border',
                   )}
                 />
                 {isSpeakingLocal && (
-                  <div className="absolute inset-0 rounded-full bg-emerald-500/25 blur-xl animate-pulse -z-0" />
+                  <div className="absolute inset-0 rounded-full bg-success/25 blur-xl animate-pulse -z-0" />
                 )}
               </div>
             </div>
@@ -205,7 +205,7 @@ export function CallParticipantGrid({
           {/* Status Pill Bottom-Left */}
           <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-card/85 backdrop-blur-xs flex items-center gap-2 text-xs font-semibold text-foreground border border-border/60 z-10 shadow-xs">
             <span className="truncate max-w-[140px]">{currentUserName}</span>
-            {isMuted && <MicOff className="w-3.5 h-3.5 text-red-400" />}
+            {isMuted && <MicOff className="w-3.5 h-3.5 text-destructive-text" />}
           </div>
 
           {isScreenSharing && (
@@ -254,7 +254,7 @@ export function CallParticipantGrid({
                 onClick={() => setIsAppLauncherOpen(true)}
                 className="border-border hover:bg-muted text-foreground font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
               >
-                <Shapes className="w-4 h-4 text-emerald-400" />
+                <Shapes className="w-4 h-4 text-success-text" />
                 <span>Mulai Aktivitas</span>
               </Button>
             </div>
@@ -280,12 +280,12 @@ export function CallParticipantGrid({
                     className={cn(
                       'shrink-0 rounded-full transition-all duration-300 relative z-10 aspect-square',
                       peer.isSpeaking
-                        ? 'ring-4 ring-emerald-500 ring-offset-4 ring-offset-background scale-105'
+                        ? 'ring-4 ring-success ring-offset-4 ring-offset-background scale-105'
                         : 'ring-2 ring-border',
                     )}
                   />
                   {peer.isSpeaking && (
-                    <div className="absolute inset-0 rounded-full bg-emerald-500/25 blur-xl animate-pulse -z-0" />
+                    <div className="absolute inset-0 rounded-full bg-success/25 blur-xl animate-pulse -z-0" />
                   )}
                 </div>
                 <div className="flex flex-col items-center">
@@ -296,7 +296,7 @@ export function CallParticipantGrid({
 
             <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-card/85 backdrop-blur-xs flex items-center gap-2 text-xs font-semibold text-foreground border border-border/60 z-10 shadow-xs">
               <span className="truncate max-w-[140px]">{peer.userName}</span>
-              {!peer.hasAudio && <MicOff className="w-3.5 h-3.5 text-red-400" />}
+              {!peer.hasAudio && <MicOff className="w-3.5 h-3.5 text-destructive-text" />}
             </div>
 
             {peer.isScreenSharing && (

@@ -178,7 +178,7 @@ export function VoiceCameraSection({
             className={cn(
               'px-6 py-2.5 h-10 text-xs font-bold rounded-md transition-all cursor-pointer shadow-sm',
               isCameraTesting
-                ? 'bg-rose-600 hover:bg-rose-700 text-white'
+                ? 'bg-destructive-solid hover:bg-destructive-solid/90 text-destructive-foreground'
                 : 'bg-primary hover:bg-primary/90 text-primary-foreground',
             )}
           >
@@ -187,7 +187,7 @@ export function VoiceCameraSection({
         </div>
 
         {isCameraTesting && (
-          <div className="w-full max-w-lg aspect-video rounded-xl bg-black border border-border/80 overflow-hidden relative shadow-lg">
+          <div className="w-full max-w-lg aspect-video rounded-xl bg-scrim border border-border/80 overflow-hidden relative shadow-lg">
             <video
               ref={cameraVideoRef}
               autoPlay
@@ -195,8 +195,8 @@ export function VoiceCameraSection({
               muted
               className="w-full h-full object-cover -scale-x-100"
             />
-            <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-semibold text-white flex items-center gap-1.5 border border-white/10">
-              <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+            <div className="absolute top-3 left-3 bg-scrim/85 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-semibold text-scrim-foreground flex items-center gap-1.5 border border-scrim-border">
+              <span className="size-2 rounded-full bg-success animate-pulse" />
               <span>{t('Camera Active Preview')}</span>
             </div>
           </div>
@@ -313,7 +313,7 @@ export function VoiceCameraSection({
                   </span>
                 )}
                 {bg.isVideo && (
-                  <span className="absolute top-2 right-2 bg-black/60 backdrop-blur-xs text-white text-[10px] size-5 rounded-full flex items-center justify-center">
+                  <span className="absolute top-2 right-2 bg-scrim/85 backdrop-blur-xs text-scrim-foreground text-[10px] size-5 rounded-full flex items-center justify-center">
                     ▶
                   </span>
                 )}
@@ -322,7 +322,12 @@ export function VoiceCameraSection({
                     {bg.icon}
                   </div>
                 )}
-                <span className="relative z-10 text-[11px] font-bold text-white drop-shadow-md text-left">
+                <span
+                  className={cn(
+                    'relative z-10 text-[11px] font-bold text-left',
+                    bg.grad || hasCustomImg ? 'text-scrim-foreground drop-shadow-md' : 'text-foreground',
+                  )}
+                >
                   {bgLabel}
                 </span>
               </button>

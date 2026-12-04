@@ -137,7 +137,7 @@ export function MessageRequestsView({
                         </span>
                       )}
                       {(!item.isContact || item.mutualServers === 0) && (
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-warning/10 text-warning-text border border-warning/20">
                           {t('Luar Kontak')}
                         </span>
                       )}

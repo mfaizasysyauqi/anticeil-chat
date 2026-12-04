@@ -121,7 +121,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
           className={cn(
             'flex items-center gap-3 px-2.5 py-1.5 rounded-xl relative overflow-hidden transition-all',
             selectedNameplate !== 'none'
-              ? 'bg-gradient-to-r from-blue-950/80 via-cyan-950/80 to-indigo-950/80 border border-primary/40'
+              ? 'bg-gradient-to-r from-primary/20 via-accent-cyan/15 to-accent-indigo/20 border border-primary/40'
               : 'bg-muted/50 border border-transparent'
           )}
         >
@@ -137,7 +137,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
             size="md"
             avatarUrl={avatarUrl}
             statusDot
-            statusColor="#10b981"
+            statusColor="hsl(var(--status-online))"
             decorationId={avatarDecoration}
           />
 
@@ -185,7 +185,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
             <button
               type="button"
               onClick={handleShopRedirect}
-              className="px-6 py-2 rounded-lg font-semibold text-sm text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-90 transition-opacity cursor-pointer shadow-md flex items-center gap-1.5"
+              className="px-6 py-2 rounded-lg font-semibold text-sm text-warning-foreground bg-gradient-to-r from-warning-solid to-accent-orange hover:opacity-90 transition-opacity cursor-pointer shadow-md flex items-center gap-1.5"
             >
               <ShoppingBag className="w-4 h-4" />
               <span>{t('Buka di Shop')}</span>
@@ -207,7 +207,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
             className={cn(
               'w-20 h-20 rounded-xl flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-all border',
               selectedNameplate === 'none'
-                ? 'border-primary bg-primary/15 shadow-[0_0_12px_rgba(var(--primary),0.35)]'
+                ? 'border-primary bg-primary/15 shadow-[0_0_12px_hsl(var(--primary)/0.35)]'
                 : 'border-border/70 bg-card hover:bg-muted/60'
             )}
           >
@@ -248,7 +248,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                 <span className="text-[10px] font-bold text-foreground truncate w-full text-center relative z-10">
                   {owned.name}
                 </span>
-                <span className="text-[9px] text-emerald-400 font-semibold relative z-10">
+                <span className="text-[9px] text-success-text font-semibold relative z-10">
                   {t('Dimiliki')}
                 </span>
               </button>
@@ -286,7 +286,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                 className={cn(
                   'w-full h-12 rounded-xl border flex items-center justify-between px-3 relative overflow-hidden transition-all cursor-pointer group text-left bg-card',
                   isSelected
-                    ? 'border-primary ring-2 ring-primary/40 shadow-[0_0_12px_rgba(var(--primary),0.35)]'
+                    ? 'border-primary ring-2 ring-primary/40 shadow-[0_0_12px_hsl(var(--primary)/0.35)]'
                     : 'border-border/70 hover:border-border'
                 )}
                 title={`${plate.name} - ${plate.priceDew ? `${plate.priceDew} Dew` : `Rp ${plate.priceIdr?.toLocaleString()}`}`}
@@ -301,21 +301,21 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                   <AnticeilAvatarMannequin
                     size="xs"
                     statusDot
-                    statusColor="#23a55a"
+                    statusColor="hsl(var(--status-online))"
                   />
-                  <div className="w-20 sm:w-28 h-2 rounded-full bg-white/20 shrink-0" />
+                  <div className="w-20 sm:w-28 h-2 rounded-full bg-scrim-foreground/20 shrink-0" />
                 </div>
 
                 {/* Right: Lock with price or Owned badge */}
                 <div className="relative z-10 flex items-center gap-1.5 shrink-0 pointer-events-none">
                   {isOwned ? (
-                    <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/30">
+                    <span className="text-[10px] font-bold text-success-text bg-success/15 px-2 py-0.5 rounded-full border border-success/30">
                       {t('Dimiliki')}
                     </span>
                   ) : (
-                    <div className="flex items-center gap-1 bg-black/50 backdrop-blur-xs px-2 py-0.5 rounded-full border border-white/10 text-muted-foreground">
-                      <Lock className="w-2.5 h-2.5 text-muted-foreground" />
-                      <span className="text-[10px] font-bold text-zinc-300">
+                    <div className="flex items-center gap-1 bg-scrim/80 backdrop-blur-xs px-2 py-0.5 rounded-full border border-scrim-border text-scrim-muted">
+                      <Lock className="w-2.5 h-2.5 text-scrim-muted" />
+                      <span className="text-[10px] font-bold text-scrim-foreground">
                         {plate.priceDew ? `${plate.priceDew} Dew` : `Rp ${plate.priceIdr?.toLocaleString()}`}
                       </span>
                     </div>

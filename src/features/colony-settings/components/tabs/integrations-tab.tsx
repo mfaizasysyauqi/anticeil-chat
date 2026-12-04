@@ -457,7 +457,7 @@ export function IntegrationsTab({
         {/* 3. Twitch Card */}
         <SettingsCard padding="md" className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-9 h-9 rounded-lg border border-[#9146FF]/60 bg-transparent flex items-center justify-center text-[#9146FF] shrink-0">
+            <div className="w-9 h-9 rounded-lg border border-brand-twitch/60 bg-transparent flex items-center justify-center text-brand-twitch shrink-0">
               <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
                 <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z" />
               </svg>

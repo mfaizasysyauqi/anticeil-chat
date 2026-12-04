@@ -2,6 +2,7 @@ import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { Smile, CheckCircle2, ImagePlus, Trash2, Loader2, Gem, Lock } from 'lucide-react';
 import { uploadMediaToR2, isAnimatedGifUrl } from '@/lib/upload';
 import { cn } from '@/lib/utils';
+import { resolveCssVarHex } from '@/lib/color-utils';
 import { ColonyCard } from '@/features/colonies/components/colony-card';
 import {
   SettingsPageHeader,
@@ -90,7 +91,7 @@ export function ProfileTab({
       return serverSettingsEditColor;
     }
     const hexMatch = (serverSettingsEditColor || '').match(/#([0-9a-fA-F]{6})/);
-    return hexMatch ? `#${hexMatch[1]}` : '#5c4d44';
+    return hexMatch ? `#${hexMatch[1]}` : resolveCssVarHex('--muted-foreground');
   }, [serverSettingsEditColor]);
 
   // Up to 5 Traits
@@ -298,7 +299,7 @@ export function ProfileTab({
                       setSelectedGradientId('custom');
                       setServerSettingsEditColor(e.target.value);
                     }}
-                    placeholder="#5c4d44"
+                    placeholder={resolveCssVarHex('--muted-foreground')}
                     maxLength={9}
                     className="w-20 bg-transparent text-xs font-mono text-foreground focus:outline-none"
                   />
@@ -325,8 +326,8 @@ export function ProfileTab({
                       title={b.name}
                     >
                       {isSelected && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/25">
-                          <CheckCircle2 className="w-4 h-4 text-white drop-shadow" />
+                        <div className="absolute inset-0 flex items-center justify-center bg-scrim/35">
+                          <CheckCircle2 className="w-4 h-4 text-scrim-foreground drop-shadow" />
                         </div>
                       )}
                     </button>

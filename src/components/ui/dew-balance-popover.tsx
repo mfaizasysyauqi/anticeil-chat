@@ -33,7 +33,7 @@ export function DewBalancePopover({
           className="h-7 px-2.5 rounded-md bg-muted/40 hover:bg-muted border border-border flex items-center gap-1.5 text-xs font-bold cursor-pointer transition-colors shrink-0"
           title={t('Lihat Saldo Dew')}
         >
-          <div className="flex items-center gap-1.5 text-cyan-400">
+          <div className="flex items-center gap-1.5 text-currency-dew-text">
             <Droplet className="w-3.5 h-3.5 shrink-0" />
             <span>{dewBalance.toLocaleString()}</span>
           </div>
@@ -48,7 +48,7 @@ export function DewBalancePopover({
         </DropdownMenuLabel>
         <div className="p-2.5 rounded-lg bg-muted/40 border border-border text-xs">
           <div className="flex justify-between items-center font-bold">
-            <span className="text-cyan-400 flex items-center gap-1.5">
+            <span className="text-currency-dew-text flex items-center gap-1.5">
               <Droplet className="w-3.5 h-3.5 shrink-0" />
               <span>{t('Saldo Dew:')}</span>
             </span>
@@ -61,7 +61,7 @@ export function DewBalancePopover({
         <DropdownMenuSeparator className="bg-border" />
         <DropdownMenuItem
           onClick={onAction}
-          className="text-xs cursor-pointer text-cyan-400 font-bold flex items-center justify-between"
+          className="text-xs cursor-pointer text-currency-dew-text font-bold flex items-center justify-between"
         >
           <span>{actionLabel}</span>
           {actionIcon}

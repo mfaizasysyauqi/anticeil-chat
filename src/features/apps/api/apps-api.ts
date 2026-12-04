@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import { resolveCssVarHex } from '@/lib/color-utils';
 import {
   ANTICEIL_APPS,
   type VoiceAppDefinition,
@@ -65,14 +66,14 @@ export const appsApi = {
             title: item.title || defaultApp?.title || 'Community App',
             developer: item.developer || defaultApp?.developer || 'Pengembang Anticeil',
             category: item.category || defaultApp?.category || 'productivity',
-            bannerGradient: item.bannerGradient || defaultApp?.bannerGradient || 'from-indigo-600 via-purple-700 to-zinc-950',
+            bannerGradient: item.bannerGradient || defaultApp?.bannerGradient || 'from-accent-indigo via-accent-purple to-tier-nectar',
             bannerImage: item.bannerImage !== undefined ? item.bannerImage : defaultApp?.bannerImage,
             iconBg: item.iconBg || defaultApp?.iconBg || 'bg-primary',
-            iconColor: item.iconColor || defaultApp?.iconColor || 'text-white',
+            iconColor: item.iconColor || defaultApp?.iconColor || 'text-primary-foreground',
             icon: resolvedIcon,
             tagline: item.tagline || defaultApp?.tagline || '',
             description: item.description || defaultApp?.description || '',
-            accentColor: item.accentColor || defaultApp?.accentColor || '#6366f1',
+            accentColor: item.accentColor || defaultApp?.accentColor || resolveCssVarHex('--accent-indigo'),
             buttonClass: item.buttonClass || defaultApp?.buttonClass,
             serverCount: item.serverCount || defaultApp?.serverCount || '0 Colony',
             supportedLanguages: item.supportedLanguages || defaultApp?.supportedLanguages || ['Bahasa Indonesia', 'English (US)'],

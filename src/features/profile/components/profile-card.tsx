@@ -125,7 +125,7 @@ export function ProfileCardBanner({
   userId,
   pronouns,
   displayNameStyle,
-  bannerColor = '#5c4d44',
+  bannerColor = 'var(--profile-default-banner)',
   bannerUrl,
   isLightBannerText = false,
   avatarUrl,
@@ -155,7 +155,7 @@ export function ProfileCardBanner({
         <div
           className="absolute inset-0 bg-cover bg-center transition-all pointer-events-none"
           style={{
-            backgroundColor: bannerUrl ? undefined : bannerColor || '#5c4d44',
+            backgroundColor: bannerUrl ? undefined : bannerColor || 'var(--profile-default-banner)',
             backgroundImage: bannerUrl ? `url(${bannerUrl})` : undefined,
             maskImage: 'linear-gradient(to bottom, black 42%, transparent 100%)',
             WebkitMaskImage: 'linear-gradient(to bottom, black 42%, transparent 100%)',
@@ -164,7 +164,7 @@ export function ProfileCardBanner({
       )}
 
       {!isLightBannerText && (
-        <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-scrim/60 via-transparent to-transparent pointer-events-none" />
       )}
 
       {topRightActions && (
@@ -184,7 +184,7 @@ export function ProfileCardBanner({
               isLightBackground={isLightBannerText}
               className={cn(
                 'text-base sm:text-lg font-black leading-tight truncate tracking-tight',
-                isLightBannerText ? 'text-[#111214]' : 'text-white drop-shadow-xs',
+                isLightBannerText ? 'text-qr-fg' : 'text-scrim-foreground drop-shadow-xs',
               )}
               title={displayName}
             />
@@ -192,7 +192,7 @@ export function ProfileCardBanner({
               <span
                 className={cn(
                   'text-[11px] font-medium shrink-0',
-                  isLightBannerText ? 'text-[#111214]/75' : 'text-white/75',
+                  isLightBannerText ? 'text-qr-fg/75' : 'text-scrim-muted',
                 )}
               >
                 • {pronouns}
@@ -217,15 +217,15 @@ export function ProfileCardBanner({
                 'inline-flex items-center gap-1 text-[11px] font-mono mt-0.5 transition-colors group/copy',
                 onCopyUsername && 'cursor-pointer',
                 isLightBannerText
-                  ? 'text-[#111214]/80 hover:text-[#111214]'
-                  : 'text-white/80 hover:text-white drop-shadow-xs',
+                  ? 'text-qr-fg/80 hover:text-qr-fg'
+                  : 'text-scrim-muted hover:text-scrim-foreground drop-shadow-xs',
               )}
               title={onCopyUsername ? t('Klik untuk menyalin username') : undefined}
             >
               <span className="truncate">{formattedHandle}</span>
               {onCopyUsername &&
                 (isCopiedUsername ? (
-                  <Check className="w-3 h-3 text-emerald-400 shrink-0" />
+                  <Check className="w-3 h-3 text-success-text shrink-0" />
                 ) : (
                   <Copy className="w-3 h-3 opacity-0 group-hover/copy:opacity-100 transition-opacity shrink-0" />
                 ))}

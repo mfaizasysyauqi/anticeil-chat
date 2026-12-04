@@ -217,7 +217,7 @@ export function ColonyWidgetSection({
               <div className="p-3 rounded-lg border border-border/70 bg-muted/30 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-foreground">{widgetPreview.name}</span>
-                  <span className="text-[11px] text-emerald-400 font-medium">
+                  <span className="text-[11px] text-success-text font-medium">
                     ● {widgetPreview.presence_count ?? 0} {t('anggota online')}
                   </span>
                 </div>

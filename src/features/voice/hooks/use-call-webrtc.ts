@@ -22,6 +22,7 @@ import { playPreviewSound, playVoiceCue } from '@/features/user-settings/utils/s
 import { notificationsApi } from '@/features/notifications/api/notifications-api';
 import { useBadgeTelemetryHeartbeat } from '@/features/badges';
 import { isVoiceE2eeEnabled, deriveVoiceVerificationCode } from '@/lib/e2ee';
+import { resolveCssVarHex } from '@/lib/color-utils';
 import { channelWatchStateCache, clearChannelWatchCache } from '../components/activities/hooks/use-youtube-player';
 import type { CallParticipant } from '../types';
 import type { ColonyChannel, Colony } from '@/chat/chat-types';
@@ -128,13 +129,13 @@ export function useCallWebRTC({
         bannerTitle: colonyApp.name.toUpperCase(),
         developer: 'Colony Bot',
         category: 'game' as const,
-        bannerGradient: 'from-blue-600 via-indigo-700 to-zinc-950',
+        bannerGradient: 'from-primary via-accent-indigo to-surface-elevated',
         iconBg: 'bg-primary',
-        iconColor: 'text-white',
+        iconColor: 'text-primary-foreground',
         icon: Bot,
         tagline: 'Aplikasi terpasang di Colony',
         description: `Aplikasi internal terpasang di koloni ${activeColony?.name || ''}`,
-        accentColor: '#3b82f6',
+        accentColor: resolveCssVarHex('--primary', '#3b82f6'),
       };
     }
     return null;

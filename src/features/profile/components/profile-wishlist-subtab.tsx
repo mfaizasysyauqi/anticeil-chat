@@ -35,7 +35,7 @@ function renderWishlistItemVisual(item: ShopItem) {
   }
   if (isNameplate) {
     return (
-      <div className="w-12 h-6 flex items-center justify-center overflow-hidden rounded bg-black/40 border border-border/50 shrink-0">
+      <div className="w-12 h-6 flex items-center justify-center overflow-hidden rounded bg-scrim/55 border border-border/50 shrink-0">
         <NameplateRenderer nameplateId={item.id} imageUrl={mediaUrl} className="scale-60 origin-center" />
       </div>
     );
@@ -76,7 +76,7 @@ export function ProfileWishlistSubtab({
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-              <Heart className="w-3.5 h-3.5 text-rose-500 fill-current" />
+              <Heart className="w-3.5 h-3.5 text-accent-pink-text fill-current" />
               {t('Item Favorit Anda')}
             </span>
             <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 font-semibold">
@@ -130,7 +130,7 @@ export function ProfileWishlistSubtab({
       ) : (
         /* Empty Wishlist Card */
         <div className="p-8 rounded-2xl border border-border/70 bg-card text-center space-y-4 shadow-xs">
-          <div className="size-11 rounded-2xl bg-secondary/80 flex items-center justify-center text-xl mx-auto text-rose-500">
+          <div className="size-11 rounded-2xl bg-secondary/80 flex items-center justify-center text-xl mx-auto text-accent-pink-text">
             <Heart className="w-5 h-5" />
           </div>
           <div className="space-y-1">
@@ -175,8 +175,8 @@ export function ProfileWishlistSubtab({
                     className={cn(
                       'p-1 rounded-full transition-colors cursor-pointer',
                       isHearted
-                        ? 'text-rose-500 hover:text-rose-600'
-                        : 'text-muted-foreground hover:text-rose-400',
+                        ? 'text-accent-pink-text hover:text-accent-pink'
+                        : 'text-muted-foreground hover:text-accent-pink-text',
                     )}
                     title={isHearted ? t('Hapus dari Wishlist') : t('Tambah ke Wishlist')}
                   >

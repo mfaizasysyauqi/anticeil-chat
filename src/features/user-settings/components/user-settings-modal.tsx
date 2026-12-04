@@ -259,7 +259,7 @@ export function UserSettingsModal({
             icon: <User className="w-4 h-4" />,
             badge:
               pendingFamilyCount > 0 ? (
-                <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">
+                <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-destructive-solid text-destructive-foreground">
                   {pendingFamilyCount}
                 </span>
               ) : undefined,
@@ -315,14 +315,14 @@ export function UserSettingsModal({
           {
             id: 'nitro',
             label: 'Nectar',
-            icon: <Zap className="w-4 h-4 text-amber-400" />,
+            icon: <Zap className="w-4 h-4 text-warning-text" />,
             badge: (
-              <span className="text-[9px] font-black uppercase tracking-wider bg-linear-to-r from-amber-500 to-rose-500 text-white px-1.5 py-0.5 rounded-full shadow-xs">
+              <span className="text-[9px] font-black uppercase tracking-wider bg-linear-to-r from-tier-nectar to-tier-nectar-accent text-tier-nectar-foreground px-1.5 py-0.5 rounded-full shadow-xs">
                 DISCOUNT
               </span>
             ),
           },
-          { id: 'boost', label: t('Colony Boost'), icon: <Gem className="w-4 h-4 text-sky-400" /> },
+          { id: 'boost', label: t('Colony Boost'), icon: <Gem className="w-4 h-4 text-info-text" /> },
           { id: 'subscriptions', label: t('Subscriptions'), icon: <CreditCard className="w-4 h-4" /> },
           {
             id: 'gifts',

@@ -171,14 +171,14 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
       </div>
 
       {loadError && (
-        <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-xs text-destructive flex items-center justify-between gap-3">
+        <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-xs text-destructive-text flex items-center justify-between gap-3">
           <span>{loadError}</span>
           <Button
             type="button"
             size="sm"
             variant="outline"
             onClick={() => void loadSubscriptionData()}
-            className="h-7 text-[11px] border-destructive/30 text-destructive hover:bg-destructive/15 cursor-pointer"
+            className="h-7 text-[11px] border-destructive/30 text-destructive-text hover:bg-destructive/15 cursor-pointer"
           >
             {t('Coba Lagi')}
           </Button>
@@ -222,7 +222,7 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
               <button
                 type="button"
                 onClick={() => onNavigateSection?.('boost')}
-                className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/30 cursor-pointer hover:bg-sky-500/20 transition-colors"
+                className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-info/10 text-info-text border border-info/30 cursor-pointer hover:bg-info/20 transition-colors"
               >
                 <Gem className="w-3.5 h-3.5" />
                 <span>{sub?.boostSlots} Colony Boost Slot Tersedia</span>
@@ -241,12 +241,12 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div
-                  className={`size-12 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0 ${
+                  className={`size-12 rounded-xl flex items-center justify-center shadow-sm shrink-0 ${
                     sub.planId === 'royal_enterprise'
-                      ? 'bg-gradient-to-tr from-amber-500 to-orange-600'
+                      ? 'bg-linear-to-tr from-tier-royal to-accent-orange text-tier-royal-foreground'
                       : sub.planId === 'nectar_boost'
-                      ? 'bg-gradient-to-tr from-pink-500 to-indigo-500'
-                      : 'bg-gradient-to-tr from-yellow-500 to-amber-500'
+                      ? 'bg-linear-to-tr from-accent-pink to-accent-indigo text-tier-nectar-foreground'
+                      : 'bg-linear-to-tr from-tier-pollen to-warning text-tier-pollen-foreground'
                   }`}
                 >
                   <Sparkles className="w-6 h-6" />
@@ -255,15 +255,15 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
                   <div className="text-sm font-bold text-foreground flex flex-wrap items-center gap-2">
                     <span>{sub.planName}</span>
                     {sub.status === 'active' ? (
-                      <Badge className="text-[10px] px-2 py-0 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                      <Badge variant="outline" className="text-[10px] px-2 py-0 bg-success/15 text-success-text border-success/30">
                         {t('Aktif')}
                       </Badge>
                     ) : sub.status === 'canceled' ? (
-                      <Badge className="text-[10px] px-2 py-0 bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                      <Badge variant="outline" className="text-[10px] px-2 py-0 bg-warning/15 text-warning-text border-warning/30">
                         {t('Akan Berakhir')}
                       </Badge>
                     ) : (
-                      <Badge className="text-[10px] px-2 py-0 bg-destructive/15 text-destructive border border-destructive/30">
+                      <Badge variant="outline" className="text-[10px] px-2 py-0 bg-destructive/15 text-destructive-text border-destructive/30">
                         {sub.status}
                       </Badge>
                     )}
@@ -314,7 +314,7 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
                     size="sm"
                     variant="outline"
                     onClick={() => setIsCancelDialogOpen(true)}
-                    className="text-xs text-destructive hover:bg-destructive/10 border-destructive/30 cursor-pointer h-8 px-3 rounded-xl"
+                    className="text-xs text-destructive-text enabled:hover:text-destructive-text hover:bg-destructive/10 border-destructive/30 cursor-pointer h-8 px-3 rounded-xl"
                   >
                     {t('Batalkan')}
                   </Button>
@@ -325,7 +325,7 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
             {sub.boostSlots > 0 && (
               <div className="flex items-center justify-between rounded-xl bg-muted/30 border border-border/50 px-3.5 py-2.5 text-xs">
                 <div className="flex items-center gap-2">
-                  <Gem className="w-4 h-4 text-sky-400" />
+                  <Gem className="w-4 h-4 text-info-text" />
                   <span className="font-semibold text-foreground">
                     {sub.boostSlots} {t('Colony Boost Slot Tersedia')}
                   </span>
@@ -343,7 +343,7 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
             <div className="pt-3 border-t border-border/50 grid grid-cols-1 sm:grid-cols-2 gap-2">
               {sub.perks.map((perk, idx) => (
                 <div key={idx} className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <Check className="w-3.5 h-3.5 text-success-text shrink-0" />
                   <span>{perk}</span>
                 </div>
               ))}
@@ -417,7 +417,7 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
                   <div className="space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs font-bold text-foreground">{credit.planName}</span>
-                      <Badge className="text-[10px] px-2 py-0 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                      <Badge variant="outline" className="text-[10px] px-2 py-0 bg-success/15 text-success-text border-success/30">
                         {credit.remainingDays} {t('Hari Tersedia')}
                       </Badge>
                     </div>
@@ -482,7 +482,7 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
         <DialogContent size="sm" className="space-y-4">
           <DialogHeader className="text-left space-y-1">
             <DialogTitle className="text-sm font-bold text-foreground flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-amber-400" />
+              <AlertTriangle className="w-4 h-4 text-warning-text" />
               <span>{t('Batalkan Langganan?')}</span>
             </DialogTitle>
           </DialogHeader>
@@ -506,7 +506,7 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
               size="sm"
               onClick={() => void handleConfirmCancel()}
               disabled={isCanceling}
-              className="bg-destructive hover:bg-destructive/90 text-destructive-foreground text-xs h-8 px-4 rounded-xl cursor-pointer"
+              className="bg-destructive-solid hover:bg-destructive-solid/90 text-destructive-foreground text-xs h-8 px-4 rounded-xl cursor-pointer"
             >
               {isCanceling ? t('Membatalkan...') : t('Ya, Batalkan')}
             </Button>

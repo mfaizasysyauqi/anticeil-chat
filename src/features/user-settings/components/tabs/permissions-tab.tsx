@@ -115,7 +115,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
 
   const renderGuardianLockBadge = (locked: boolean) =>
     locked ? (
-      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-[10px] font-semibold shrink-0">
+      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-warning/15 text-warning-text text-[10px] font-semibold shrink-0">
         <Lock className="w-2.5 h-2.5" />
         {t('Dikunci Wali')}
       </span>
@@ -130,9 +130,9 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
   return (
     <div className="space-y-8">
       {hasAnyGuardianLock && (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-xl border border-warning/30 bg-warning/5 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <Lock className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <Lock className="w-4 h-4 text-warning-text shrink-0 mt-0.5" />
             <div className="space-y-0.5">
               <div className="text-xs font-bold text-foreground">
                 {t('Beberapa pengaturan dilindungi oleh Kontrol Wali Family Center')}
@@ -146,7 +146,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
             <button
               type="button"
               onClick={() => onNavigateSection('account-family')}
-              className="text-xs font-semibold text-amber-400 hover:underline shrink-0 text-left sm:text-right cursor-pointer"
+              className="text-xs font-semibold text-warning-text hover:underline shrink-0 text-left sm:text-right cursor-pointer"
             >
               {t('Lihat Family Center')} →
             </button>
@@ -283,13 +283,13 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
                         </SelectItem>
                         <SelectItem value="blur">
                           <span className="flex items-center gap-1.5">
-                            <EyeOff className="w-3.5 h-3.5 text-amber-500" />
+                            <EyeOff className="w-3.5 h-3.5 text-warning-text" />
                             <span>{t('Blur')}</span>
                           </span>
                         </SelectItem>
                         <SelectItem value="block">
                           <span className="flex items-center gap-1.5">
-                            <Ban className="w-3.5 h-3.5 text-rose-500" />
+                            <Ban className="w-3.5 h-3.5 text-destructive-text" />
                             <span>{t('Block')}</span>
                           </span>
                         </SelectItem>
@@ -698,7 +698,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
             </p>
           </div>
           {/* Game badge icon */}
-          <div className="size-11 rounded-2xl bg-linear-to-br from-indigo-500/20 via-purple-500/20 to-pink-500/20 border border-primary/30 flex items-center justify-center text-primary shadow-xs shrink-0">
+          <div className="size-11 rounded-2xl bg-linear-to-br from-accent-indigo/20 via-accent-purple/20 to-accent-pink/20 border border-primary/30 flex items-center justify-center text-primary shadow-xs shrink-0">
             <Gamepad2 className="w-5 h-5" />
           </div>
         </div>

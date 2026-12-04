@@ -147,7 +147,7 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
             showGifBadge={false}
             className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/20 to-black/35 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-scrim via-scrim/30 to-scrim/50 pointer-events-none" />
         </>
       )}
       <div className="relative z-10 flex-1 min-w-0">
@@ -171,7 +171,7 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
               type="button"
               className={
                 hasBanner
-                  ? 'w-full h-8 px-2 flex items-center justify-between rounded-md hover:bg-black/30 transition-colors cursor-pointer text-left focus:outline-none focus:ring-1 focus:ring-sidebar-ring group'
+                  ? 'w-full h-8 px-2 flex items-center justify-between rounded-md hover:bg-scrim/45 transition-colors cursor-pointer text-left focus:outline-none focus:ring-1 focus:ring-sidebar-ring group'
                   : 'w-full h-8 px-2 flex items-center justify-between rounded-md hover:bg-sidebar-accent/60 transition-colors cursor-pointer text-left focus:outline-none focus:ring-1 focus:ring-sidebar-ring group'
               }
             >
@@ -180,7 +180,7 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
                   <img
                     src={activeColony.iconUrl}
                     alt={activeColony.name}
-                    className="w-5 h-5 rounded-[6px] object-cover shrink-0 border border-white/10"
+                    className="w-5 h-5 rounded-[6px] object-cover shrink-0 border border-scrim-border"
                   />
                 ) : activeColony ? (
                   <div className="w-5 h-5 rounded-[6px] bg-sidebar-accent border border-sidebar-border/60 flex items-center justify-center shrink-0 text-[10px] font-semibold text-foreground">
@@ -190,7 +190,7 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
                 <span
                   className={
                     hasBanner
-                      ? 'text-sm font-semibold truncate tracking-tight text-white drop-shadow-sm group-hover:text-white/90 transition-colors'
+                      ? 'text-sm font-semibold truncate tracking-tight text-scrim-foreground drop-shadow-sm group-hover:text-scrim-foreground/90 transition-colors'
                       : 'text-sm font-semibold truncate tracking-tight text-foreground group-hover:text-primary transition-colors'
                   }
                 >
@@ -200,7 +200,7 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
               <ChevronDown
                 className={
                   hasBanner
-                    ? 'w-4 h-4 text-white/85 group-hover:text-white shrink-0 ml-1 transition-colors drop-shadow-sm'
+                    ? 'w-4 h-4 text-scrim-muted group-hover:text-scrim-foreground shrink-0 ml-1 transition-colors drop-shadow-sm'
                     : 'w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0 ml-1 transition-colors'
                 }
               />
@@ -336,7 +336,7 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
               onClick={onToggleCollapseSidebar}
               className={
                 hasBanner
-                  ? 'relative z-10 hidden md:flex h-7 w-7 text-white/85 hover:text-white hover:bg-black/30 cursor-pointer shrink-0 ml-0.5'
+                  ? 'relative z-10 hidden md:flex h-7 w-7 text-scrim-muted hover:text-scrim-foreground hover:bg-scrim/45 cursor-pointer shrink-0 ml-0.5'
                   : 'hidden md:flex h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent cursor-pointer shrink-0 ml-0.5'
               }
               title={t('Tutup Sidebar (Ctrl+B)')}

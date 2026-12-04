@@ -217,10 +217,10 @@ export function VoiceVideoSettingsModal({
                       "flex-1 h-full rounded-2xs transition-colors duration-75",
                       isLit
                         ? idx > 36
-                          ? "bg-rose-500"
+                          ? "bg-destructive"
                           : idx > 24
-                          ? "bg-amber-400"
-                          : "bg-emerald-500"
+                          ? "bg-warning"
+                          : "bg-success"
                         : "bg-muted-foreground/20"
                     )}
                   />
@@ -312,7 +312,7 @@ export function VoiceVideoSettingsModal({
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                  <Sparkles className="w-3.5 h-3.5 text-warning-text" />
                   <span>{t('Noise Suppression')}</span>
                 </h4>
                 <p className="text-[11px] text-muted-foreground">

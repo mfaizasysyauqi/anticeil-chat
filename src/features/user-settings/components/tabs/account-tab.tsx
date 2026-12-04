@@ -400,7 +400,7 @@ export function AccountTab({
                         <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2 flex-wrap">
                           <span>{t('Display Name')}</span>
                           {isDisplayNameCooldownActive && (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-[10px] font-semibold normal-case">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-warning/15 text-warning-text text-[10px] font-semibold normal-case">
                               <Clock className="w-2.5 h-2.5" />
                               {t('Masa tunggu 14 hari')}
                             </span>
@@ -458,7 +458,7 @@ export function AccountTab({
                           autoFocus
                         />
                         {isDisplayNameCooldownActive && (
-                          <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-300 leading-relaxed">
+                          <div className="p-2.5 rounded-lg bg-warning/10 border border-warning/25 text-[11px] text-warning-text leading-relaxed">
                             {canRevertDisplayName && previousDisplayName
                               ? t(
                                   'Nama tampilan baru saja diubah. Selama 14 hari ke depan Anda hanya dapat mengembalikannya ke "{{name}}" (setelah dikembalikan, tunggu 14 hari dari perubahan terakhir).',
@@ -509,7 +509,7 @@ export function AccountTab({
                         <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2 flex-wrap">
                           <span>{t('Username')}</span>
                           {isUsernameCooldownActive && (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-[10px] font-semibold normal-case">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-warning/15 text-warning-text text-[10px] font-semibold normal-case">
                               <Clock className="w-2.5 h-2.5" />
                               {t('Masa tunggu 14 hari')}
                             </span>
@@ -590,10 +590,10 @@ export function AccountTab({
                             className={cn(
                               'text-[11px] font-medium flex items-center gap-1.5',
                               usernameAvail.status === 'available' || usernameAvail.status === 'revert_available'
-                                ? 'text-emerald-400'
+                                ? 'text-success-text'
                                 : usernameAvail.status === 'checking'
                                   ? 'text-muted-foreground'
-                                  : 'text-rose-400',
+                                  : 'text-destructive-text',
                             )}
                           >
                             {usernameAvail.checking && <Loader2 className="w-3 h-3 animate-spin" />}
@@ -601,7 +601,7 @@ export function AccountTab({
                           </div>
                         )}
                         {isUsernameCooldownActive && (
-                          <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-300 leading-relaxed">
+                          <div className="p-2.5 rounded-lg bg-warning/10 border border-warning/25 text-[11px] text-warning-text leading-relaxed">
                             {canRevertUsername && previousUsername
                               ? t(
                                   'Username baru dapat dibuat setelah {{remaining}}. Selama periode penahanan 14 hari, Anda hanya dapat langsung mengembalikan ke {{handle}} (setelah dikembalikan, tunggu 14 hari dari perubahan terakhir).',
@@ -820,8 +820,8 @@ export function AccountTab({
 
                   {/* Age Group Alert Banner */}
                   {!isAgeNoticeDismissed && (
-                    <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-start gap-3 relative shadow-xs">
-                      <Info className="w-4 h-4 mt-0.5 shrink-0 text-blue-400" />
+                    <div className="p-3.5 rounded-xl bg-info/10 border border-info/20 text-info-text flex items-start gap-3 relative shadow-xs">
+                      <Info className="w-4 h-4 mt-0.5 shrink-0 text-info-text" />
                       <div className="text-xs leading-relaxed flex-1">
                         <span>
                           {t(
@@ -832,7 +832,7 @@ export function AccountTab({
                           href="https://anticeil.com"
                           target="_blank"
                           rel="noreferrer"
-                          className="underline ml-1 font-semibold hover:text-blue-300"
+                          className="underline ml-1 font-semibold hover:text-info-text"
                         >
                           {t('Learn more on our blog')}
                         </a>
@@ -843,7 +843,7 @@ export function AccountTab({
                           setIsAgeNoticeDismissed(true);
                           userSettingsApi.updateSettings({ isAgeNoticeDismissed: true }).catch(() => {});
                         }}
-                        className="text-blue-400/70 hover:text-blue-300 p-0.5 cursor-pointer shrink-0"
+                        className="text-info-text/70 hover:text-info-text p-0.5 cursor-pointer shrink-0"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -883,10 +883,10 @@ export function AccountTab({
                           className={cn(
                             'w-4 h-4',
                             !standing || standing.level === 'all_good'
-                              ? 'text-emerald-500'
+                              ? 'text-success-text'
                               : standing.level === 'limited'
-                              ? 'text-amber-500'
-                              : 'text-rose-500',
+                              ? 'text-warning-text'
+                              : 'text-destructive-text',
                           )}
                         />
                         <div>
@@ -904,10 +904,10 @@ export function AccountTab({
                         className={cn(
                           'flex items-center gap-1 text-xs font-semibold shrink-0',
                           !standing || standing.level === 'all_good'
-                            ? 'text-emerald-500 group-hover:text-emerald-400'
+                            ? 'text-success-text group-hover:text-success-text'
                             : standing.level === 'limited'
-                            ? 'text-amber-500 group-hover:text-amber-400'
-                            : 'text-rose-500 group-hover:text-rose-400',
+                            ? 'text-warning-text group-hover:text-warning-text'
+                            : 'text-destructive-text group-hover:text-destructive-text',
                         )}
                       >
                         <span>
@@ -943,7 +943,7 @@ export function AccountTab({
                         <div className="text-xs font-semibold text-foreground flex items-center gap-2">
                           <span>{t('Set up Family Center')}</span>
                           {familyConnections.length > 0 && (
-                            <span className="px-1.5 py-0.5 text-[10px] bg-emerald-500/20 text-emerald-400 font-semibold rounded-full">
+                            <span className="px-1.5 py-0.5 text-[10px] bg-success/20 text-success-text font-semibold rounded-full">
                               {familyConnections.length} {t('Terhubung')}
                             </span>
                           )}
@@ -1001,7 +1001,7 @@ export function AccountTab({
                           setDeletePasswordInput('');
                           setShowDeleteDialog(true);
                         }}
-                        className="h-8 text-xs font-semibold bg-red-600 hover:bg-red-500 text-white shadow-xs cursor-pointer"
+                        className="h-8 text-xs font-semibold bg-destructive-solid hover:bg-destructive-solid/90 text-destructive-foreground shadow-xs cursor-pointer"
                       >
                         {t('Delete Account')}
                       </Button>
@@ -1040,7 +1040,7 @@ export function AccountTab({
                     size="sm"
                     disabled={isDisablingAccount}
                     onClick={handleDisableAccount}
-                    className="h-9 text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer"
+                    className="h-9 text-xs font-bold bg-warning-solid hover:bg-warning-solid/90 text-warning-foreground cursor-pointer"
                   >
                     {isDisablingAccount ? (
                       <>
@@ -1105,7 +1105,7 @@ export function AccountTab({
                     size="sm"
                     disabled={isDeletingAccount}
                     onClick={handleDeleteAccount}
-                    className="h-9 text-xs font-bold bg-red-600 hover:bg-red-500 text-white cursor-pointer shadow-xs"
+                    className="h-9 text-xs font-bold bg-destructive-solid hover:bg-destructive-solid/90 text-destructive-foreground cursor-pointer shadow-xs"
                   >
                     {isDeletingAccount ? (
                       <>

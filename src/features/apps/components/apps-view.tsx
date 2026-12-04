@@ -62,6 +62,7 @@ import {
   PageSectionHeader,
 } from '@/lib/layout-constants';
 import { cn } from '@/lib/utils';
+import { resolveCssVarHex } from '@/lib/color-utils';
 import { ANTICEIL_APPS, type VoiceAppDefinition } from '@/features/voice/data/voice-activities';
 import { clearChannelWatchCache } from '@/features/voice/components/activities/hooks/use-youtube-player';
 import { appsApi } from '../api/apps-api';
@@ -319,7 +320,7 @@ export function AppsView({
       title: createForm.title.trim(),
       developer: currentUser?.name || currentUser?.username || t('Anda'),
       category: createForm.category,
-      bannerGradient: 'from-blue-600 via-indigo-800 to-zinc-950',
+      bannerGradient: 'from-primary via-accent-indigo to-accent-purple',
       bannerImage: createForm.bannerImage.trim() || undefined,
       logoUrl: createForm.logoUrl.trim() || undefined,
       iconBg: 'bg-primary/10 border border-primary/20',
@@ -327,7 +328,7 @@ export function AppsView({
       icon: cleanIcon,
       tagline: cleanDesc,
       description: cleanDesc,
-      accentColor: '#026fe4',
+      accentColor: resolveCssVarHex('--primary', '#026fe4'),
       badge: createForm.visibility === 'public' ? t('KOMUNITAS') : t('PRIVATE'),
       colonyCount: 0,
       supportedLanguages: ['Bahasa Indonesia', 'English (US)'],
@@ -874,7 +875,7 @@ export function AppsView({
         {!searchQuery && activeCategory === 'all' && (
           <div
             onClick={() => handleOpenDetail(featuredApp)}
-            className="relative overflow-hidden rounded-2xl border border-border/80 shadow-2xl cursor-pointer group bg-zinc-950 min-h-[180px] sm:min-h-[220px] flex flex-col justify-end p-5 sm:p-7 transition-all hover:border-primary/50"
+            className="relative overflow-hidden rounded-2xl border border-border/80 shadow-2xl cursor-pointer group bg-scrim min-h-[180px] sm:min-h-[220px] flex flex-col justify-end p-5 sm:p-7 transition-all hover:border-primary/50"
           >
             {/* Background Artwork Image */}
             {featuredApp.bannerImage && (
@@ -885,7 +886,7 @@ export function AppsView({
               />
             )}
             {/* Dark Gradient Overlay for high readability */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/60 to-black/25" />
+            <div className="absolute inset-0 bg-gradient-to-t from-scrim via-scrim/65 to-scrim/30" />
 
             {/* Content on top */}
             <div className="relative z-10 flex items-center justify-between gap-4 w-full">
@@ -894,10 +895,10 @@ export function AppsView({
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary text-primary-foreground shadow-sm">
                   <Flame className="w-3 h-3 fill-current" /> UNGGULAN
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight drop-shadow-md group-hover:text-primary transition-colors">
+                <h2 className="text-2xl sm:text-3xl font-black text-scrim-foreground tracking-tight drop-shadow-md group-hover:text-primary transition-colors">
                   {featuredApp.title}
                 </h2>
-                <p className="text-xs sm:text-sm text-zinc-200/90 leading-relaxed font-medium line-clamp-2 drop-shadow-xs max-w-xl">
+                <p className="text-xs sm:text-sm text-scrim-muted leading-relaxed font-medium line-clamp-2 drop-shadow-xs max-w-xl">
                   {featuredApp.description}
                 </p>
               </div>
@@ -905,9 +906,9 @@ export function AppsView({
               {/* Right: YouTube / App Logo */}
               <div className="shrink-0 flex items-center justify-center pl-2">
                 {featuredApp.id === 'watch-together' || featuredApp.id === 'youtube' ? (
-                  <div className="size-14 sm:size-18 md:size-20 rounded-2xl sm:rounded-3xl bg-white flex items-center justify-center shadow-2xl shadow-black/60 group-hover:scale-105 group-hover:rotate-2 transition-all duration-300 border border-white/20">
+                  <div className="size-14 sm:size-18 md:size-20 rounded-2xl sm:rounded-3xl bg-qr-bg flex items-center justify-center shadow-2xl shadow-scrim group-hover:scale-105 group-hover:rotate-2 transition-all duration-300 border border-scrim-border">
                     <svg
-                      className="w-8 h-6 sm:w-11 sm:h-8 md:w-12 md:h-9 text-[#FF0000] fill-current drop-shadow-xs"
+                      className="w-8 h-6 sm:w-11 sm:h-8 md:w-12 md:h-9 text-brand-youtube fill-current drop-shadow-xs"
                       viewBox="0 0 24 24"
                     >
                       <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
@@ -916,9 +917,9 @@ export function AppsView({
                 ) : (
                   <div
                     className={cn(
-                      'size-14 sm:size-18 md:size-20 rounded-2xl sm:rounded-3xl flex items-center justify-center shadow-2xl shadow-black/60 group-hover:scale-105 group-hover:rotate-2 transition-all duration-300 border border-white/20 overflow-hidden',
+                      'size-14 sm:size-18 md:size-20 rounded-2xl sm:rounded-3xl flex items-center justify-center shadow-2xl shadow-scrim group-hover:scale-105 group-hover:rotate-2 transition-all duration-300 border border-scrim-border overflow-hidden',
                       featuredApp.logoUrl ? 'bg-card' : featuredApp.iconBg || 'bg-primary',
-                      !featuredApp.logoUrl && (featuredApp.iconColor || 'text-white')
+                      !featuredApp.logoUrl && (featuredApp.iconColor || 'text-primary-foreground')
                     )}
                   >
                     {featuredApp.logoUrl ? (
@@ -969,7 +970,7 @@ export function AppsView({
                               className={cn(
                                 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shadow-xs transition-transform group-hover:scale-105',
                                 app.iconBg || 'bg-primary',
-                                app.iconColor || 'text-white'
+                                app.iconColor || 'text-primary-foreground'
                               )}
                             >
                               <AppIcon className="w-5 h-5 sm:w-5 sm:h-5" />
@@ -979,11 +980,11 @@ export function AppsView({
                             <button
                               type="button"
                               onClick={(e) => handleRemoveRecentApp(e, app.id)}
-                              className="group/btn absolute top-1 right-1 size-4.5 rounded-full bg-background/90 hover:bg-red-600 border border-border/80 hover:border-red-600 items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-20 flex shadow-sm cursor-pointer"
+                              className="group/btn absolute top-1 right-1 size-4.5 rounded-full bg-background/90 hover:bg-destructive-solid border border-border/80 hover:border-destructive items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-20 flex shadow-sm cursor-pointer"
                               title={t('Hapus dari riwayat')}
                               aria-label={t('Hapus dari riwayat')}
                             >
-                              <X className="w-2.5 h-2.5 stroke-[2.8] text-foreground/80 group-hover/btn:text-white group-hover/btn:stroke-white transition-colors" />
+                              <X className="w-2.5 h-2.5 stroke-[2.8] text-foreground/80 group-hover/btn:text-destructive-foreground group-hover/btn:stroke-current transition-colors" />
                             </button>
                           </div>
 
@@ -1111,7 +1112,7 @@ export function AppsView({
                                   <DropdownMenuSeparator />
                                   <DropdownMenuItem
                                     onClick={() => handleDeleteCustomApp(app.id)}
-                                    className="gap-2 text-xs text-red-400 focus:text-red-300 focus:bg-red-500/10 cursor-pointer"
+                                    className="gap-2 text-xs text-destructive-text focus:text-destructive-text focus:bg-destructive/10 cursor-pointer"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                     <span>{t('Hapus')}</span>
@@ -1153,7 +1154,7 @@ export function AppsView({
                                 <h4 className="text-sm font-bold text-foreground truncate">{wh.name}</h4>
                                 <Badge
                                   variant="outline"
-                                  className="text-[9px] font-semibold bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                                  className="text-[9px] font-semibold bg-success/15 text-success-text border-success/30"
                                 >
                                   {t('Bot / Webhook')}
                                 </Badge>
@@ -1216,7 +1217,7 @@ export function AppsView({
                                   toast.error(t('Gagal menghapus webhook'));
                                 }
                               }}
-                              className="h-7 w-7 p-0 text-muted-foreground hover:text-red-400 cursor-pointer shrink-0"
+                              className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive-text cursor-pointer shrink-0"
                               title={t('Hapus Webhook')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />

@@ -97,20 +97,20 @@ export function NotificationsView({
   const getActionIcon = (type: NotificationItem['type']) => {
     switch (type) {
       case 'mention':
-        return <AtSign className="w-3.5 h-3.5 text-blue-400" />;
+        return <AtSign className="w-3.5 h-3.5 text-info-text" />;
       case 'reaction':
-        return <Heart className="w-3.5 h-3.5 text-rose-400" />;
+        return <Heart className="w-3.5 h-3.5 text-destructive-text" />;
       case 'friend_online':
-        return <UserCheck className="w-3.5 h-3.5 text-emerald-400" />;
+        return <UserCheck className="w-3.5 h-3.5 text-success-text" />;
       case 'friend_profile_update':
       case 'friend_anniversary':
-        return <Sparkles className="w-3.5 h-3.5 text-amber-400" />;
+        return <Sparkles className="w-3.5 h-3.5 text-warning-text" />;
       case 'stream_started':
-        return <Video className="w-3.5 h-3.5 text-purple-400" />;
+        return <Video className="w-3.5 h-3.5 text-accent-purple-text" />;
       case 'activity':
-        return <Gamepad2 className="w-3.5 h-3.5 text-emerald-400" />;
+        return <Gamepad2 className="w-3.5 h-3.5 text-success-text" />;
       case 'reply':
-        return <MessageSquare className="w-3.5 h-3.5 text-purple-400" />;
+        return <MessageSquare className="w-3.5 h-3.5 text-accent-purple-text" />;
       default:
         return <Bell className="w-3.5 h-3.5 text-primary" />;
     }
@@ -170,7 +170,7 @@ export function NotificationsView({
             >
               <span>{t('Belum Dibaca')}</span>
               {unreadCount > 0 && (
-                <span className="size-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
+                <span className="size-4 rounded-full bg-destructive-solid text-destructive-foreground text-[9px] font-bold flex items-center justify-center">
                   {unreadCount}
                 </span>
               )}
@@ -224,7 +224,7 @@ export function NotificationsView({
               >
                 {/* Discord-style unread left pill bar */}
                 {!item.isRead && (
-                  <div className="absolute left-0 top-2.5 bottom-2.5 w-1 bg-primary rounded-r-full shadow-[0_0_8px_rgba(var(--primary-rgb,59,130,246),0.5)]" />
+                  <div className="absolute left-0 top-2.5 bottom-2.5 w-1 bg-primary rounded-r-full shadow-[0_0_8px_hsl(var(--primary)/0.5)]" />
                 )}
 
                 {/* Avatar with type badge */}

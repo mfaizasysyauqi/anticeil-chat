@@ -284,11 +284,11 @@ export function AppDetailView({
               className={cn(
                 'size-6 rounded-md flex items-center justify-center shrink-0 shadow-xs p-1',
                 currentApp.id === 'tradingview'
-                  ? 'bg-[#1e222d] border border-sky-500/30 text-[#2962ff]'
+                  ? 'bg-brand-tradingview-surface border border-info/30 text-brand-tradingview'
                   : (currentApp.iconBg || 'bg-primary'),
                 currentApp.id === 'tradingview'
-                  ? 'text-[#2962ff]'
-                  : (currentApp.iconColor || 'text-white')
+                  ? 'text-brand-tradingview'
+                  : (currentApp.iconColor || 'text-primary-foreground')
               )}
             >
               <AppIcon className="w-full h-full object-contain" />
@@ -308,7 +308,7 @@ export function AppDetailView({
             aria-label="Bagikan"
           >
             {isCopied ? (
-              <Check className="w-4 h-4 text-emerald-500" />
+              <Check className="w-4 h-4 text-success-text" />
             ) : (
               <Share2 className="w-4 h-4" />
             )}
@@ -340,7 +340,7 @@ export function AppDetailView({
                 onClick={() => toast.info(t('Aplikasi ini terhubung langsung ke database aktif Anticeil.'))}
                 className="gap-2 cursor-pointer text-xs"
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                <ShieldCheck className="w-3.5 h-3.5 text-success-text" />
                 <span>Status Keamanan: Terverifikasi</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -360,12 +360,12 @@ export function AppDetailView({
       <ScrollArea className="flex-1 min-h-0">
         <div className={cn(LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, 'space-y-6', verticalPadding)}>
           {/* Hero Banner with Landscape Cover (Mobile / Tablet / Desktop Responsive) */}
-          <div className="relative w-full rounded-2xl overflow-hidden border border-border shadow-2xl bg-zinc-950">
+          <div className="relative w-full rounded-2xl overflow-hidden border border-border shadow-2xl bg-surface-elevated">
             {/* Landscape Backdrop */}
             <div
               className={cn(
                 'h-44 sm:h-56 md:h-64 lg:h-76 w-full relative bg-cover bg-center overflow-hidden transition-all duration-300',
-                currentApp.bannerGradient || 'bg-gradient-to-r from-zinc-900 to-zinc-950'
+                currentApp.bannerGradient || 'bg-gradient-to-r from-surface-elevated to-card'
               )}
               style={
                 currentApp.bannerImage
@@ -374,7 +374,7 @@ export function AppDetailView({
               }
             >
               {/* Dim Gradient Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-black/40 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-background via-scrim/45 to-transparent" />
             </div>
 
             {/* Overlapping App Header & Meta: Mobile stacks, Tablet/Desktop flex-row */}
@@ -386,7 +386,7 @@ export function AppDetailView({
                     'size-16 sm:size-20 md:size-24 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-2xl shrink-0 border-4 border-background overflow-hidden',
                     currentApp.logoUrl ? 'bg-card p-0' : 'p-3 sm:p-4',
                     !currentApp.logoUrl && (currentApp.iconBg || 'bg-primary'),
-                    !currentApp.logoUrl && (currentApp.iconColor || 'text-white')
+                    !currentApp.logoUrl && (currentApp.iconColor || 'text-primary-foreground')
                   )}
                 >
                   {currentApp.logoUrl ? (
@@ -468,21 +468,21 @@ export function AppDetailView({
               </div>
             </div>
             <div className="p-3 rounded-xl bg-card/60 border border-border/60 flex items-center gap-2.5">
-              <Gamepad2 className="w-4 h-4 text-emerald-500 shrink-0" />
+              <Gamepad2 className="w-4 h-4 text-success-text shrink-0" />
               <div className="min-w-0">
                 <span className="text-[10px] uppercase font-semibold text-muted-foreground block truncate">Kategori</span>
                 <span className="text-xs font-bold text-foreground block truncate">{categoryLabel}</span>
               </div>
             </div>
             <div className="p-3 rounded-xl bg-card/60 border border-border/60 flex items-center gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-blue-500 shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-info-text shrink-0" />
               <div className="min-w-0">
                 <span className="text-[10px] uppercase font-semibold text-muted-foreground block truncate">Pengembang</span>
                 <span className="text-xs font-bold text-foreground block truncate">{currentApp.developer}</span>
               </div>
             </div>
             <div className="p-3 rounded-xl bg-card/60 border border-border/60 flex items-center gap-2.5">
-              <Globe className="w-4 h-4 text-amber-500 shrink-0" />
+              <Globe className="w-4 h-4 text-warning-text shrink-0" />
               <div className="min-w-0">
                 <span className="text-[10px] uppercase font-semibold text-muted-foreground block truncate">Bahasa</span>
                 <span className="text-xs font-bold text-foreground block truncate">
@@ -537,7 +537,7 @@ export function AppDetailView({
                 </h3>
                 <div className="rounded-xl border border-border/60 bg-card/30 p-4 space-y-2">
                   <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
-                    <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                    <ShieldCheck className="w-4 h-4 text-success-text" />
                     <span>Izin Akses Aplikasi Standar</span>
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">
@@ -569,7 +569,7 @@ export function AppDetailView({
                           className="rounded-2xl border border-border/70 bg-card hover:border-primary/50 hover:shadow-xl transition-all duration-200 flex flex-col overflow-hidden shadow-xs group cursor-pointer"
                         >
                           {/* Banner Cover */}
-                          <div className="relative aspect-[16/9] w-full overflow-hidden bg-zinc-900 shrink-0">
+                          <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-elevated shrink-0">
                             {rel.bannerImage ? (
                               <img
                                 src={rel.bannerImage}
@@ -581,13 +581,13 @@ export function AppDetailView({
                               <div
                                 className={cn(
                                   'w-full h-full flex items-center justify-center bg-gradient-to-br',
-                                  rel.bannerGradient || 'from-zinc-800 to-zinc-950'
+                                  rel.bannerGradient || 'from-scrim/80 to-scrim'
                                 )}
                               >
-                                <RelIcon className="w-8 h-8 text-white/30" />
+                                <RelIcon className="w-8 h-8 text-scrim-foreground/30" />
                               </div>
                             )}
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-scrim/60 via-transparent to-transparent pointer-events-none" />
                           </div>
 
                           {/* Overlapping Icon */}
@@ -596,7 +596,7 @@ export function AppDetailView({
                               className={cn(
                                 'size-10 rounded-xl flex items-center justify-center shadow-md shrink-0 border-2 border-card group-hover:scale-105 transition-transform p-1.5',
                                 rel.iconBg || 'bg-primary',
-                                rel.iconColor || 'text-white'
+                                rel.iconColor || 'text-primary-foreground'
                               )}
                             >
                               <RelIcon className="w-full h-full object-contain" />

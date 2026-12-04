@@ -49,14 +49,14 @@ export function ProfileConnectorsSection({
               className={cn(
                 'size-9 rounded-xl flex items-center justify-center text-base border transition-all cursor-pointer relative group',
                 isConnected
-                  ? 'border-emerald-500 bg-emerald-500/10'
+                  ? 'border-success bg-success/10'
                   : 'border-border/80 bg-secondary/60 hover:border-sidebar-primary hover:scale-105',
               )}
               title={isConnected ? `${p.name} (Terhubung)` : `Hubungkan ${p.name}`}
             >
               <PlatformLogo platformId={p.id} className="w-4 h-4" />
               {isConnected && (
-                <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-emerald-500 border border-card" />
+                <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-status-online border border-card" />
               )}
             </button>
           );

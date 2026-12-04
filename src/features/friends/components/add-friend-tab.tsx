@@ -215,7 +215,7 @@ export function AddFriendTab({
                           {t('Sudah Berteman')}
                         </span>
                       ) : isPending ? (
-                        <span className="text-[11px] font-medium text-amber-400 px-3 py-1 bg-amber-500/10 rounded-md border border-amber-500/20 flex items-center gap-1.5">
+                        <span className="text-[11px] font-medium text-warning-text px-3 py-1 bg-warning/10 rounded-md border border-warning/20 flex items-center gap-1.5">
                           <UserCheck className="w-3.5 h-3.5" />
                           {t('Permintaan Terkirim')}
                         </span>

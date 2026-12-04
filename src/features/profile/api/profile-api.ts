@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import { resolveCssVarHex } from '@/lib/color-utils';
 import { setUserDisplayNameStyle } from '../data/display-name-styles';
 
 function getCurrentUserIdFromStorage(): string | undefined {
@@ -143,10 +144,10 @@ export interface ColonyUserProfile {
 const PROFILE_STORAGE_KEY = 'anticeil_user_profile';
 const COLONY_PROFILE_PREFIX = 'anticeil_colony_profile_';
 
-const DEFAULT_PROFILE: UserProfileData = {
+const getDefaultProfile = (): UserProfileData => ({
   bio: '',
   pronouns: '',
-  bannerColor: '#5c4d44',
+  bannerColor: resolveCssVarHex('--profile-default-banner', '#5c4d44'),
   statusThought: '',
   theme: 'teal',
   nameplate: 'none',
@@ -169,7 +170,7 @@ const DEFAULT_PROFILE: UserProfileData = {
     avatarDecoration: 'none',
     displayNameStyle: 'default',
   },
-};
+});
 
 export const profileApi = {
   getProfile: async (userId?: string): Promise<UserProfileData> => {
@@ -185,17 +186,18 @@ export const profileApi = {
       }
     } catch {}
 
+    const defaultProfile = getDefaultProfile();
     const myUid = getCurrentUserIdFromStorage();
     if (!userId || userId === myUid) {
       try {
         const stored = localStorage.getItem(PROFILE_STORAGE_KEY);
         if (stored) {
-          return { ...DEFAULT_PROFILE, ...JSON.parse(stored) };
+          return { ...defaultProfile, ...JSON.parse(stored) };
         }
       } catch {}
     }
 
-    return DEFAULT_PROFILE;
+    return defaultProfile;
   },
 
   updateProfile: async (updates: Partial<UserProfileData>): Promise<UserProfileData> => {
@@ -248,7 +250,7 @@ export const profileApi = {
       nickname: '',
       avatarUrl: null,
       bannerUrl: null,
-      bannerColor: '#5c4d44',
+      bannerColor: resolveCssVarHex('--profile-default-banner', '#5c4d44'),
       bio: '',
     };
   },

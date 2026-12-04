@@ -11,6 +11,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { resolveCssVarHex } from '@/lib/color-utils';
 import type { CommunityCustomRole } from '@/chat/chat-types';
 
 export const DISCORD_ROLE_COLORS = [
@@ -53,6 +54,7 @@ export function RoleDisplaySubtab({
   onUnlockWithBoosting,
   t,
 }: RoleDisplaySubtabProps) {
+  const defaultRoleColor = resolveCssVarHex('--muted-foreground');
   return (
           <div className="space-y-6">
             {/* Role Name */}
@@ -128,7 +130,7 @@ export function RoleDisplaySubtab({
                 <div className="flex items-center gap-1.5 mr-1">
                   <input
                     type="color"
-                    value={/^#[0-9a-fA-F]{6}$/.test(roleColor) ? roleColor : '#94a3b8'}
+                    value={/^#[0-9a-fA-F]{6}$/.test(roleColor) ? roleColor : defaultRoleColor}
                     onChange={(e) => setRoleColor(e.target.value)}
                     className="size-9 rounded-xl border border-border cursor-pointer bg-transparent p-0.5"
                     title={t('Pilih Warna Custom')}
@@ -137,7 +139,7 @@ export function RoleDisplaySubtab({
                     type="text"
                     value={roleColor}
                     onChange={(e) => setRoleColor(e.target.value)}
-                    placeholder="#94a3b8"
+                    placeholder={defaultRoleColor}
                     className="w-20 font-mono"
                   />
                 </div>
@@ -145,10 +147,10 @@ export function RoleDisplaySubtab({
                 {/* Clear / Default swatch */}
                 <button
                   type="button"
-                  onClick={() => setRoleColor('#94a3b8')}
+                  onClick={() => setRoleColor(defaultRoleColor)}
                   className={cn(
                     'size-9 rounded-xl border bg-transparent flex items-center justify-center transition-transform cursor-pointer',
-                    roleColor === '#94a3b8'
+                    roleColor.toLowerCase() === defaultRoleColor.toLowerCase()
                       ? 'border-primary ring-1 ring-primary scale-105 text-primary'
                       : 'border-border text-muted-foreground hover:border-foreground/45',
                   )}
@@ -192,7 +194,7 @@ export function RoleDisplaySubtab({
                   <div className="flex items-center gap-1.5">
                     <span
                       className="text-xs font-bold"
-                      style={{ color: roleColor }}
+                      style={{ color: roleColor || 'var(--muted-foreground)' }}
                     >
                       {roleName || activeRole?.name || t('Anggota Colony')}
                     </span>

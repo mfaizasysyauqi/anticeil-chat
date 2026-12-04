@@ -10,8 +10,10 @@ export function normalizeHex(raw: string): string | null {
   return `#${c.toLowerCase()}`;
 }
 
+export const DEFAULT_BRAND_ACCENT_HEX = '#026fe4';
+
 export function hexToRgb(hex: string): [number, number, number] {
-  const normalized = normalizeHex(hex) || '#026fe4';
+  const normalized = normalizeHex(hex) || DEFAULT_BRAND_ACCENT_HEX;
   const num = parseInt(normalized.slice(1), 16);
   return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
 }
@@ -84,4 +86,33 @@ export function hexToHsv(hex: string): [number, number, number] {
     h *= 60;
   }
   return [Math.round(h), s, v];
+}
+
+export function hslToHex(h: number, sPct: number, lPct: number): string {
+  const s = Math.max(0, Math.min(100, sPct)) / 100;
+  const l = Math.max(0, Math.min(100, lPct)) / 100;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+    return Math.round(255 * color);
+  };
+  return rgbToHex(f(0), f(8), f(4));
+}
+
+export function resolveCssVarHex(varName: string, fallbackHex = DEFAULT_BRAND_ACCENT_HEX): string {
+  if (typeof document === 'undefined') return fallbackHex;
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  if (!raw) return fallbackHex;
+  const asHex = normalizeHex(raw);
+  if (asHex) return asHex;
+  const hslMatch = raw.match(/^(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%/);
+  if (hslMatch) {
+    return hslToHex(Number(hslMatch[1]), Number(hslMatch[2]), Number(hslMatch[3]));
+  }
+  const rgbMatch = raw.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  if (rgbMatch) {
+    return rgbToHex(Number(rgbMatch[1]), Number(rgbMatch[2]), Number(rgbMatch[3]));
+  }
+  return fallbackHex;
 }

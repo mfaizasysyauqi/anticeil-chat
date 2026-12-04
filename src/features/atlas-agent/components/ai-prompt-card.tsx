@@ -28,8 +28,8 @@ export const AI_COMMAND_PROMPTS: AiPromptItem[] = [
     description: 'Menghasilkan aplikasi kalkulator web interaktif di panel Artifacts.',
     prompt: 'Buatkan aplikasi kalkulator web interaktif lengkap dengan riwayat perhitungan',
     icon: Calculator,
-    iconColorClass: 'text-sky-400',
-    iconBgClass: 'bg-sky-500/10 border-sky-500/20',
+    iconColorClass: 'text-info-text',
+    iconBgClass: 'bg-info/10 border-info/20',
   },
   {
     id: 'mini-game',
@@ -38,8 +38,8 @@ export const AI_COMMAND_PROMPTS: AiPromptItem[] = [
     description: 'Membuat game arcade canvas retro yang bisa langsung dimainkan.',
     prompt: 'Buatkan mini game arcade retro di canvas HTML5 yang bisa langsung dimainkan',
     icon: Gamepad2,
-    iconColorClass: 'text-emerald-400',
-    iconBgClass: 'bg-emerald-500/10 border-emerald-500/20',
+    iconColorClass: 'text-success-text',
+    iconBgClass: 'bg-success/10 border-success/20',
   },
   {
     id: 'whiteboard',
@@ -48,8 +48,8 @@ export const AI_COMMAND_PROMPTS: AiPromptItem[] = [
     description: 'Membuka canvas kolaboratif standalone untuk diagram & sketsa.',
     prompt: 'Buka Jamspace Whiteboard',
     icon: Palette,
-    iconColorClass: 'text-violet-400',
-    iconBgClass: 'bg-violet-500/10 border-violet-500/20',
+    iconColorClass: 'text-accent-purple-text',
+    iconBgClass: 'bg-accent-purple/10 border-accent-purple/20',
   },
   {
     id: 'watch-together',
@@ -58,8 +58,8 @@ export const AI_COMMAND_PROMPTS: AiPromptItem[] = [
     description: 'Nonton video bersama dengan kontrol sinkronisasi realtime.',
     prompt: 'Buka YouTube Watch Together',
     icon: Video,
-    iconColorClass: 'text-rose-400',
-    iconBgClass: 'bg-rose-500/10 border-rose-500/20',
+    iconColorClass: 'text-destructive-text',
+    iconBgClass: 'bg-destructive/10 border-destructive/20',
   },
 ];
 

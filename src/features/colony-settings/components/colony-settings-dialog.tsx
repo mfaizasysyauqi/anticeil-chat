@@ -126,7 +126,7 @@ export function ColonySettingsDialog({
 
   const [serverSettingsEditName, setServerSettingsEditName] = useState('');
   const [serverSettingsEditDesc, setServerSettingsEditDesc] = useState('');
-  const [serverSettingsEditColor, setServerSettingsEditColor] = useState('bg-indigo-600');
+  const [serverSettingsEditColor, setServerSettingsEditColor] = useState('bg-accent-indigo');
   const [serverSettingsEditIconUrl, setServerSettingsEditIconUrl] = useState('');
 
   const [serverTags, setServerTags] = useState<string[]>([]);
@@ -148,7 +148,7 @@ export function ColonySettingsDialog({
     if (!isOpen || !activeColony) return;
     setServerSettingsEditName(activeColony.name || '');
     setServerSettingsEditDesc(activeColony.description || '');
-    setServerSettingsEditColor(activeColony.color || 'bg-indigo-600');
+    setServerSettingsEditColor(activeColony.color || 'bg-accent-indigo');
     setServerSettingsEditIconUrl(activeColony.iconUrl || '');
     setServerTags(activeColony.tags || ['komunitas', 'anticeil']);
     setServerEmojis(

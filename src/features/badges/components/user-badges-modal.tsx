@@ -43,37 +43,37 @@ const RARITY_BADGE_MAP: Record<
   common: {
     label: 'COMMON',
     symbol: '●',
-    className: 'border-slate-500/40 bg-slate-500/10 text-slate-300',
+    className: 'border-border bg-muted/60 text-muted-foreground',
   },
   uncommon: {
     label: 'UNCOMMON',
     symbol: '◆',
-    className: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
+    className: 'border-success/40 bg-success/10 text-success-text',
   },
   rare: {
     label: 'RARE',
     symbol: '▲',
-    className: 'border-indigo-500/50 bg-indigo-500/15 text-indigo-300',
+    className: 'border-accent-indigo/50 bg-accent-indigo/15 text-accent-indigo-text',
   },
   epic: {
     label: 'EPIC',
     symbol: '◆',
-    className: 'border-purple-500/50 bg-purple-500/15 text-purple-300',
+    className: 'border-accent-purple/50 bg-accent-purple/15 text-accent-purple-text',
   },
   legendary: {
     label: 'LEGENDARY',
     symbol: '★',
-    className: 'border-amber-500/50 bg-amber-500/15 text-amber-300',
+    className: 'border-warning/50 bg-warning/15 text-warning-text',
   },
   legacy: {
     label: 'LEGACY',
     symbol: '#',
-    className: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300',
+    className: 'border-accent-teal/50 bg-accent-teal/15 text-accent-teal-text',
   },
   staff: {
     label: 'STAFF',
     symbol: '✦',
-    className: 'border-sky-500/50 bg-sky-500/15 text-sky-300',
+    className: 'border-info/50 bg-info/15 text-info-text',
   },
 };
 
@@ -263,7 +263,7 @@ function UserBadgesModalContent({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-5 animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-backdrop backdrop-blur-xs p-3 sm:p-5 animate-in fade-in duration-150"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -592,7 +592,7 @@ function UserBadgesModalContent({
                       className={cn(
                         'shrink-0 h-9 px-4 text-xs font-bold cursor-pointer',
                         activeBadge.actionType === 'nectar' &&
-                          'bg-white text-slate-950 hover:bg-white/90 shadow-[0_0_20px_rgba(168,85,247,0.45)]',
+                          'bg-gradient-to-r from-tier-nectar to-tier-nectar-end text-tier-nectar-foreground hover:opacity-95 shadow-[0_0_20px_hsl(var(--tier-nectar)/0.45)]',
                       )}
                     >
                       {t(activeBadge.actionLabel)}

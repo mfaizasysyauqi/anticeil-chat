@@ -192,7 +192,7 @@ export function ChannelTopHeaderBar({
             </span>
           )}
           {activeChannel?.isPrivate && (
-            <span className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[10px] font-semibold flex items-center gap-1 shrink-0 whitespace-nowrap">
+            <span className="px-1.5 py-0.5 rounded bg-warning/10 border border-warning/20 text-warning-text text-[10px] font-semibold flex items-center gap-1 shrink-0 whitespace-nowrap">
               <Lock className="w-2.5 h-2.5" /> Private
             </span>
           )}
@@ -231,7 +231,7 @@ export function ChannelTopHeaderBar({
                 onClick={onStartVoiceCall}
                 className={cn(
                   'h-8 w-8 transition-colors cursor-pointer',
-                  isCallActive ? 'text-emerald-500 bg-emerald-500/15' : 'text-foreground/70 hover:text-foreground hover:bg-accent/60'
+                  isCallActive ? 'text-success-text bg-success/15' : 'text-foreground/70 hover:text-foreground hover:bg-accent/60'
                 )}
                 aria-label={t('Mulai Panggilan Suara')}
               >
@@ -254,7 +254,7 @@ export function ChannelTopHeaderBar({
                 onClick={onStartVideoCall}
                 className={cn(
                   'h-8 w-8 transition-colors cursor-pointer',
-                  isCallActive ? 'text-emerald-500 bg-emerald-500/15' : 'text-foreground/70 hover:text-foreground hover:bg-accent/60'
+                  isCallActive ? 'text-success-text bg-success/15' : 'text-foreground/70 hover:text-foreground hover:bg-accent/60'
                 )}
                 aria-label={t('Mulai Panggilan Video')}
               >

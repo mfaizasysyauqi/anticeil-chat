@@ -63,7 +63,7 @@ export function AccessibilityReducedMotion({
       <div className="space-y-2 pt-2">
         <div className="flex items-center justify-between text-xs">
           <span className="font-bold text-foreground">{t('Minimum notification duration')}</span>
-          <span className="text-[11px] text-emerald-400 font-mono font-bold">{notificationDuration}s</span>
+          <span className="text-[11px] text-success-text font-mono font-bold">{notificationDuration}s</span>
         </div>
         <div className="text-[11px] text-muted-foreground">
           {t('Keep pop up notifications on screen for at least this long. Notifications that already stay longer are unaffected.')}
@@ -79,7 +79,7 @@ export function AccessibilityReducedMotion({
             className="w-full h-2 bg-muted/60 rounded-lg appearance-none cursor-pointer accent-primary"
           />
           <div className="flex justify-between text-[10px] text-muted-foreground font-mono mt-1">
-            <span className="text-emerald-400 font-bold">3s</span>
+            <span className="text-success-text font-bold">3s</span>
             <span>5s</span>
             <span>10s</span>
             <span>15s</span>

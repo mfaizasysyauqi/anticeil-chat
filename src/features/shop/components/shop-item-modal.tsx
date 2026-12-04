@@ -184,27 +184,27 @@ export function ShopItemModal({
               <NameplateRenderer nameplateId={item.id} />
             )}
             {/* Scrim gradient for contrast */}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-transparent pointer-events-none z-[1]" />
+            <div className="absolute inset-0 bg-gradient-to-r from-scrim/80 via-scrim/40 to-transparent pointer-events-none z-[1]" />
 
             {/* Mannequin Avatar with Anticeil Logo and status dot */}
             <AnticeilAvatarMannequin
               size="md"
               avatarUrl={currentUser?.avatar}
               statusDot
-              statusColor="#23a55a"
+              statusColor="hsl(var(--status-online))"
             />
 
             {/* Username display or Discord-style rounded placeholder pill */}
             {currentUser?.name ? (
               <div className="min-w-0 z-10 space-y-0.5">
-                <div className="text-xs font-bold text-white drop-shadow-md flex items-center gap-2 leading-none">
+                <div className="text-xs font-bold text-scrim-foreground drop-shadow-md flex items-center gap-2 leading-none">
                   <span className="truncate">{currentUser.name}</span>
                   <span className="text-[8px] px-1.5 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold shrink-0">NAMECARD</span>
                 </div>
-                <p className="text-[10px] text-white/70 leading-none truncate">Pratinjau tampilan namecard di chat</p>
+                <p className="text-[10px] text-scrim-muted leading-none truncate">Pratinjau tampilan namecard di chat</p>
               </div>
             ) : (
-              <div className="w-28 sm:w-36 h-4 sm:h-4.5 rounded-full bg-white/20 backdrop-blur-md z-10" />
+              <div className="w-28 sm:w-36 h-4 sm:h-4.5 rounded-full bg-scrim-foreground/20 backdrop-blur-md z-10" />
             )}
           </div>
         ) : item.category === 'profile_effect' || item.category === 'profile_frame' ? (
@@ -251,7 +251,7 @@ export function ShopItemModal({
               (currentUser?.email
                 ? currentUser.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '')
                 : 'anticeilofficial');
-            const bannerColor = profileData?.bannerColor || '#5c4d44';
+            const bannerColor = profileData?.bannerColor || 'var(--profile-default-banner)';
             const bannerUrl = profileData?.bannerUrl || currentUser?.bannerUrl || null;
             const pronouns = profileData?.pronouns || '';
             const resolvedThought =
@@ -381,7 +381,7 @@ export function ShopItemModal({
         ) : item.category === 'profile_badge' ? (
           <div className="relative flex flex-col items-center justify-center gap-2 z-10">
             <div className="relative flex items-center justify-center">
-              <div className="absolute w-24 h-24 rounded-full bg-purple-500/25 blur-2xl pointer-events-none" />
+              <div className="absolute w-24 h-24 rounded-full bg-accent-purple/25 blur-2xl pointer-events-none" />
               <BadgeArtwork badgeId="dew_apprentice" size="hero" />
             </div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -403,8 +403,8 @@ export function ShopItemModal({
                 <AnticeilLogo className="size-full fill-current" />
               </div>
               <div className="space-y-0.5">
-                <div className="text-xs font-bold text-white drop-shadow-md truncate">{item.name}</div>
-                <div className="text-[10px] text-white/80">Overlay animasi latar profil</div>
+                <div className="text-xs font-bold text-scrim-foreground drop-shadow-md truncate">{item.name}</div>
+                <div className="text-[10px] text-scrim-muted">Overlay animasi latar profil</div>
               </div>
             </div>
           </div>
@@ -436,7 +436,7 @@ export function ShopItemModal({
               <div className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
                 {t('Harga Eksklusif Toko Dew')}
               </div>
-              <div className="text-xs sm:text-sm font-bold text-cyan-400 flex items-center gap-1.5">
+              <div className="text-xs sm:text-sm font-bold text-currency-dew-text flex items-center gap-1.5">
                 <Droplet className="w-4 h-4 shrink-0" />
                 <span>{item.priceDew ?? item.priceOrbs ?? 0} Dew</span>
               </div>
@@ -526,13 +526,13 @@ export function ShopItemModal({
                     onClick={(e) => onToggleWishlist(e, item)}
                     className={cn(
                       "h-8 px-2.5 text-xs font-medium cursor-pointer gap-1.5",
-                      wishlistedItemIds.has(item.id) ? "text-pink-500 hover:text-pink-600 bg-pink-500/10" : "text-muted-foreground hover:text-foreground"
+                      wishlistedItemIds.has(item.id) ? "text-accent-pink-text hover:text-accent-pink-text bg-accent-pink/10" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
                     <Heart
                       className={cn(
                         'w-3.5 h-3.5',
-                        wishlistedItemIds.has(item.id) && 'text-pink-500 fill-pink-500'
+                        wishlistedItemIds.has(item.id) && 'text-accent-pink-text fill-accent-pink'
                       )}
                     />
                     <span>{wishlistedItemIds.has(item.id) ? t('Dalam Wishlist') : t('Wishlist')}</span>
@@ -579,7 +579,7 @@ export function ShopItemModal({
                         onDeleteProduct(e, item.id);
                         onClose();
                       }}
-                      className="h-8 px-2.5 text-xs font-semibold cursor-pointer text-red-400 hover:text-white hover:bg-red-600 hover:border-red-600 border border-border/80 bg-background/80 shrink-0 transition-colors gap-1"
+                      className="h-8 px-2.5 text-xs font-semibold cursor-pointer text-destructive-text hover:text-destructive-foreground hover:bg-destructive-solid hover:border-destructive border border-border/80 bg-background/80 shrink-0 transition-colors gap-1"
                       title={t('Hapus Item')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -638,7 +638,7 @@ export function ShopItemModal({
               )}
 
               {canUseDew && (balance.dew ?? balance.orbs ?? 0) < (item.priceDew ?? item.priceOrbs ?? 0) && (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 text-[11px] text-muted-foreground bg-cyan-950/20 p-2 sm:p-2.5 rounded-xl border border-cyan-500/30">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 text-[11px] text-muted-foreground bg-currency-dew/10 p-2 sm:p-2.5 rounded-xl border border-currency-dew/30">
                   <span className="leading-snug">
                     {t('Saldo Dew belum cukup')} ({balance.dew ?? balance.orbs ?? 0} / {item.priceDew ?? item.priceOrbs ?? 0}). {t('Kumpulkan lewat Misi atau langganan Pollen/Nectar/Royal.')}
                   </span>
@@ -649,7 +649,7 @@ export function ShopItemModal({
                         onClose();
                         onNavigateSection('quests');
                       }}
-                      className="text-cyan-400 hover:underline font-bold cursor-pointer shrink-0 self-start sm:self-auto"
+                      className="text-currency-dew-text hover:underline font-bold cursor-pointer shrink-0 self-start sm:self-auto"
                     >
                       {t('Buka Misi')}
                     </button>

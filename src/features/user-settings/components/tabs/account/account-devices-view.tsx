@@ -181,8 +181,8 @@ export function AccountDevicesView({
                   <span className="text-sm font-bold text-foreground">
                     {currentSession.deviceName}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                    <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-success/10 text-success-text border border-success/30">
+                    <span className="size-1.5 rounded-full bg-success animate-pulse" />
                     {t('Perangkat Ini')}
                   </span>
                 </div>
@@ -203,7 +203,7 @@ export function AccountDevicesView({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-              <span className="text-xs text-emerald-400 font-medium flex items-center gap-1">
+              <span className="text-xs text-success-text font-medium flex items-center gap-1">
                 <CheckCircle2 className="w-4 h-4" />
                 {t('Aman & Aktif')}
               </span>
@@ -230,7 +230,7 @@ export function AccountDevicesView({
               size="sm"
               onClick={handleRevokeAllOthers}
               disabled={isRevokingAll}
-              className="h-8 text-xs font-bold gap-1.5 bg-red-600 hover:bg-red-500 text-white cursor-pointer shadow-xs"
+              className="h-8 text-xs font-bold gap-1.5 bg-destructive-solid hover:bg-destructive-solid/90 text-destructive-foreground cursor-pointer shadow-xs"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>{t('Keluar dari Semua Perangkat Lain')}</span>
@@ -285,7 +285,7 @@ export function AccountDevicesView({
                     size="sm"
                     onClick={() => handleRevokeSingle(session)}
                     disabled={revokingId === session.id}
-                    className="h-8 text-xs font-semibold hover:border-red-500/50 hover:text-red-400 gap-1.5 cursor-pointer"
+                    className="h-8 text-xs font-semibold hover:border-destructive/50 hover:text-destructive-text gap-1.5 cursor-pointer"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                     <span>

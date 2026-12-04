@@ -9,7 +9,7 @@
 html,
 body,
 * {
-  color-scheme: dark !important;
+  color-scheme: var(--color-scheme, dark);
 }
 
 /* 1. Global Base Scrollbars for standard CSS scrollbars (Firefox, Chrome 121+, Edge 121+, Safari 17.4+) */
@@ -19,7 +19,7 @@ body,
 html,
 body {
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 155, 164, 0.35) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 /* 2. Global WebKit / Chromium custom scrollbars */
@@ -36,7 +36,7 @@ body {
 
 ::-webkit-scrollbar-thumb,
 *::-webkit-scrollbar-thumb {
-  background-color: rgba(148, 155, 164, 0.35);
+  background-color: var(--scrollbar-thumb);
   border-radius: 9999px;
   border: 1px solid transparent;
   background-clip: padding-box;
@@ -44,17 +44,17 @@ body {
 }
 
 *:hover::-webkit-scrollbar-thumb {
-  background-color: rgba(148, 155, 164, 0.5);
+  background-color: color-mix(in srgb, var(--muted-foreground) 50%, transparent);
 }
 
 ::-webkit-scrollbar-thumb:hover,
 *::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(148, 155, 164, 0.75);
+  background-color: var(--scrollbar-thumb-hover);
 }
 
 ::-webkit-scrollbar-thumb:active,
 *::-webkit-scrollbar-thumb:active {
-  background-color: rgba(148, 155, 164, 0.9);
+  background-color: var(--scrollbar-thumb-active);
 }
 
 ::-webkit-scrollbar-corner,
@@ -73,7 +73,7 @@ body {
 /* 4. Reusable Custom Scrollbar Utility */
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 155, 164, 0.35) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -86,7 +86,7 @@ body {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(148, 155, 164, 0.35);
+  background-color: var(--scrollbar-thumb);
   border-radius: 9999px;
   border: 1px solid transparent;
   background-clip: padding-box;
@@ -94,7 +94,7 @@ body {
 
 .custom-scrollbar:hover::-webkit-scrollbar-thumb,
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(148, 155, 164, 0.7);
+  background-color: var(--scrollbar-thumb-hover);
 }
 
 .custom-scrollbar::-webkit-scrollbar-button {

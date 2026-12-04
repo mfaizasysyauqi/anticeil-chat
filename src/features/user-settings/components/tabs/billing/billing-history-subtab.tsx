@@ -56,14 +56,14 @@ function getStatusBadgeProps(status: TransactionItem['status']) {
     return {
       label: 'Berhasil',
       invoiceBadge: 'LUNAS (SETTLEMENT)',
-      className: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+      className: 'bg-success/10 text-success-text border-success/30',
     };
   }
   if (status === 'pending') {
     return {
       label: 'Menunggu Bayar',
       invoiceBadge: 'MENUNGGU PEMBAYARAN (PENDING)',
-      className: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
+      className: 'bg-warning/10 text-warning-text border-warning/30',
     };
   }
   if (status === 'canceled') {
@@ -76,7 +76,7 @@ function getStatusBadgeProps(status: TransactionItem['status']) {
   return {
     label: 'Gagal / Kedaluwarsa',
     invoiceBadge: 'GAGAL / KEDALUWARSA',
-    className: 'bg-red-500/10 text-red-400 border-red-500/30',
+    className: 'bg-destructive/10 text-destructive-text border-destructive/30',
   };
 }
 
@@ -335,14 +335,14 @@ export function BillingHistorySubtab() {
       </div>
 
       {loadError && (
-        <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-xs text-destructive flex items-center justify-between gap-3">
+        <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-xs text-destructive-text flex items-center justify-between gap-3">
           <span>{loadError}</span>
           <Button
             type="button"
             size="sm"
             variant="outline"
             onClick={() => void loadBillingData()}
-            className="h-7 text-[11px] border-destructive/30 text-destructive hover:bg-destructive/15 cursor-pointer"
+            className="h-7 text-[11px] border-destructive/30 text-destructive-text hover:bg-destructive/15 cursor-pointer"
           >
             {t('Coba Lagi')}
           </Button>
@@ -517,11 +517,11 @@ export function BillingHistorySubtab() {
 
               let badgeColorClass = 'bg-primary/10 text-primary border border-primary/20';
               if (isNectar) {
-                badgeColorClass = 'bg-purple-500/10 text-purple-400 border border-purple-500/20';
+                badgeColorClass = 'bg-accent-purple/10 text-accent-purple-text border border-accent-purple/20';
               } else if (isBoost) {
-                badgeColorClass = 'bg-sky-500/10 text-sky-400 border border-sky-500/20';
+                badgeColorClass = 'bg-info/10 text-info-text border border-info/20';
               } else if (isGift) {
-                badgeColorClass = 'bg-amber-500/10 text-amber-400 border border-amber-500/20';
+                badgeColorClass = 'bg-warning/10 text-warning-text border border-warning/20';
               }
 
               const st = getStatusBadgeProps(tx.status);
@@ -567,7 +567,7 @@ export function BillingHistorySubtab() {
                         >
                           <span>{tx.id}</span>
                           {copiedId === tx.id ? (
-                            <Check className="w-2.5 h-2.5 text-emerald-400" />
+                            <Check className="w-2.5 h-2.5 text-success-text" />
                           ) : (
                             <Copy className="w-2.5 h-2.5 opacity-60" />
                           )}
@@ -798,7 +798,7 @@ export function BillingHistorySubtab() {
                 </div>
               </div>
               {receiptStatus && (
-                <Badge className={cn('text-[10px] font-bold border', receiptStatus.className)}>
+                <Badge variant="outline" className={cn('text-[10px] font-bold border', receiptStatus.className)}>
                   {receiptStatus.invoiceBadge}
                 </Badge>
               )}

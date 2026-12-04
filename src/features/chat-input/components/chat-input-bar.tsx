@@ -307,7 +307,7 @@ export function ChatInputBar({
         id: 'role_new_role',
         colonyId: 'colony-1',
         name: 'new role',
-        color: '#94a3b8',
+        color: 'var(--muted-foreground)',
         permissions: ['VIEW_CHANNEL', 'SEND_MESSAGES'],
       },
     ];
@@ -321,7 +321,7 @@ export function ChatInputBar({
         value: `@${roleName}`,
         name: `@${roleName}`,
         description: 'Notify users with this role who have permission to view this channel.',
-        color: r.color || '#94a3b8',
+        color: r.color || 'var(--muted-foreground)',
       };
     }).filter((r) => !cleanQ || r.label.toLowerCase().includes(cleanQ) || r.label.replace(/^@/, '').toLowerCase().includes(cleanQ));
 
@@ -609,7 +609,7 @@ export function ChatInputBar({
                 className="relative w-44 h-36 shrink-0 rounded-[12px] bg-card border border-border/80 shadow-xs flex flex-col justify-between overflow-hidden p-2 group hover:border-primary/50 transition-all select-none"
               >
                 {/* Top-Right Action Pill: Spoiler, Edit/Rename, Trash */}
-                <div className="absolute top-2 right-2 flex items-center bg-background/90 dark:bg-black/80 backdrop-blur-md rounded-md p-0.5 border border-border/60 shadow-sm opacity-90 group-hover:opacity-100 transition-opacity z-20">
+                <div className="absolute top-2 right-2 flex items-center bg-background/90 backdrop-blur-md rounded-md p-0.5 border border-border/60 shadow-sm opacity-90 group-hover:opacity-100 transition-opacity z-20">
                   {/* 1. Toggle Spoiler Button */}
                   <button
                     type="button"
@@ -662,19 +662,19 @@ export function ChatInputBar({
                         )}
                       />
                       {att.isSpoiler && (
-                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                          <span className="text-[10px] font-black tracking-wider px-2 py-0.5 rounded bg-black/70 text-white border border-white/20 select-none">
+                        <div className="absolute inset-0 bg-scrim/60 flex items-center justify-center">
+                          <span className="text-[10px] font-black tracking-wider px-2 py-0.5 rounded bg-scrim text-scrim-foreground border border-scrim-border select-none">
                             SPOILER
                           </span>
                         </div>
                       )}
                     </div>
                   ) : isVideo ? (
-                    <div className="w-full h-full relative flex items-center justify-center bg-black/40">
+                    <div className="w-full h-full relative flex items-center justify-center bg-surface-elevated">
                       <Film className="w-8 h-8 text-muted-foreground" />
                       {att.isSpoiler && (
-                        <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                          <span className="text-[10px] font-black tracking-wider px-2 py-0.5 rounded bg-black/70 text-white">
+                        <div className="absolute inset-0 bg-scrim/85 flex items-center justify-center">
+                          <span className="text-[10px] font-black tracking-wider px-2 py-0.5 rounded bg-scrim text-scrim-foreground border border-scrim-border">
                             SPOILER
                           </span>
                         </div>
@@ -755,8 +755,8 @@ export function ChatInputBar({
 
       {/* Active Member Timeout Warning Strip */}
       {myTimeoutUntil && (
-        <div className="mb-2 px-3 py-2 rounded-xl border border-amber-500/35 bg-amber-500/10 text-amber-300 text-xs flex items-center gap-2">
-          <Clock className="w-4 h-4 shrink-0 text-amber-400" />
+        <div className="mb-2 px-3 py-2 rounded-xl border border-warning/35 bg-warning/10 text-warning-text text-xs flex items-center gap-2">
+          <Clock className="w-4 h-4 shrink-0 text-warning-text" />
           <span>
             {t('Anda sedang dalam timeout sementara hingga')} {new Date(myTimeoutUntil).toLocaleString('id-ID')}.
           </span>

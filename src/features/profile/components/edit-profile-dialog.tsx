@@ -23,6 +23,7 @@ import { cn } from '@/lib/utils';
 import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
+import { resolveCssVarHex } from '@/lib/color-utils';
 import { toast } from 'sonner';
 import { ProfilePreviewCard } from '@/features/user-settings/components/tabs/profiles/profile-preview-card';
 import {
@@ -96,23 +97,17 @@ export function EditProfileDialog({
   const { t } = useTranslation();
   const { theme: appTheme } = useTheme();
   const getThemeDefaultColors = useCallback(() => {
-    const resolved =
-      appTheme === 'system'
-        ? (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
-            ? 'dark'
-            : 'light')
-        : appTheme;
-    if (resolved === 'light') return { primary: '#ffffff', accent: '#ffffff' };
-    if (resolved === 'midnight') return { primary: '#313338', accent: '#313338' };
-    if (resolved === 'darker') return { primary: '#18191c', accent: '#18191c' };
-    return { primary: '#000000', accent: '#000000' };
+    const bg = resolveCssVarHex('--background', '#000000');
+    return { primary: bg, accent: bg };
   }, [appTheme]);
   const defaultAvatar = currentUser?.imageUrl || currentUser?.avatar || null;
   const [profileSubTab, setProfileSubTab] = useState<'board' | 'activity' | 'wishlist'>('board');
   const [activeViewMode, setActiveViewMode] = useState<'edit' | 'preview' | 'widgets'>('edit');
 
   // Main Profile Core Fields
-  const [profileBannerColor, setProfileBannerColor] = useState('#5c4d44');
+  const [profileBannerColor, setProfileBannerColor] = useState(() =>
+    resolveCssVarHex('--profile-default-banner', '#5c4d44'),
+  );
   const [profileBannerUrl, setProfileBannerUrl] = useState<string | null>(null);
   const [profileAvatarUrl, setProfileAvatarUrl] = useState<string | null>(defaultAvatar);
   const [pendingBannerFile, setPendingBannerFile] = useState<File | null>(null);
@@ -853,21 +848,21 @@ export function EditProfileDialog({
 
                   {/* Left avatar placeholder & pill bar */}
                   <div className="flex items-center gap-3 relative z-10 pointer-events-none">
-                    <div className="size-8 rounded-full bg-zinc-800/90 border border-white/20 flex items-center justify-center relative">
-                      <Gamepad2 className="w-4 h-4 text-zinc-400" />
-                      <div className="absolute bottom-0 right-0 size-2 rounded-full bg-zinc-500 border border-zinc-900" />
+                    <div className="size-8 rounded-full bg-secondary border border-border flex items-center justify-center relative">
+                      <Gamepad2 className="w-4 h-4 text-muted-foreground" />
+                      <div className="absolute bottom-0 right-0 size-2 rounded-full bg-status-offline border border-card" />
                     </div>
                     {profileNameplate && profileNameplate !== 'none' ? (
-                      <span className="font-bold text-xs text-white drop-shadow-sm">
+                      <span className="font-bold text-xs text-scrim-foreground drop-shadow-sm">
                         {NAMEPLATES_LIST.find((n) => n.id === profileNameplate)?.name || profileNameplate}
                       </span>
                     ) : (
-                      <div className="w-24 sm:w-32 h-3 rounded-full bg-zinc-700/60" />
+                      <div className="w-24 sm:w-32 h-3 rounded-full bg-muted-foreground/25" />
                     )}
                   </div>
 
                   {/* Right circle plus icon */}
-                  <div className="size-7 rounded-full bg-zinc-700/80 text-white flex items-center justify-center border border-white/20 group-hover:scale-110 group-hover:bg-primary transition-all relative z-10">
+                  <div className="size-7 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center border border-border group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all relative z-10">
                     <Plus className="w-4 h-4" />
                   </div>
                 </div>
@@ -950,7 +945,7 @@ export function EditProfileDialog({
 
                             {/* Plus badge in the center only when no decoration */}
                             <div className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none">
-                              <div className="size-7 rounded-full bg-zinc-700/90 border border-white/30 text-white flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-primary transition-all">
+                              <div className="size-7 rounded-full bg-secondary border border-border text-secondary-foreground flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all">
                                 <Plus className="w-4 h-4" />
                               </div>
                             </div>
@@ -961,7 +956,7 @@ export function EditProfileDialog({
                       {/* Random Shop Decoration Name Tag when hovered */}
                       {hoveredShopDecoration && (
                         <div className="absolute bottom-1.5 inset-x-2 text-center pointer-events-none z-30">
-                          <span className="text-[10px] font-bold text-white bg-black/80 px-2 py-0.5 rounded-full border border-white/20 truncate inline-block max-w-[90%] shadow-xs animate-in fade-in zoom-in-95 duration-150">
+                          <span className="text-[10px] font-bold text-scrim-foreground bg-scrim/90 px-2 py-0.5 rounded-full border border-scrim-border truncate inline-block max-w-[90%] shadow-xs animate-in fade-in zoom-in-95 duration-150">
                             {hoveredShopDecoration.name}
                           </span>
                         </div>
@@ -1090,7 +1085,7 @@ export function EditProfileDialog({
                 </div>
 
                 {/* Discord-style Nectar-Locked Customization Section */}
-                <div className="relative mt-4 pt-5 p-3.5 rounded-2xl bg-gradient-to-b from-primary/20 via-purple-600/15 to-card border border-primary/35 space-y-4 shadow-sm">
+                <div className="relative mt-4 pt-5 p-3.5 rounded-2xl bg-gradient-to-b from-primary/20 via-tier-nectar/15 to-card border border-primary/35 space-y-4 shadow-sm">
                   {/* Top-center Lock Badge */}
                   <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 size-7 rounded-full bg-card border border-primary/40 shadow-md flex items-center justify-center">
                     <Lock className="w-3.5 h-3.5 text-muted-foreground" />
@@ -1162,7 +1157,7 @@ export function EditProfileDialog({
                           title={t('Pilih Warna Utama')}
                           className={cn(
                             'size-6 rounded-lg border-2 shadow-md cursor-pointer hover:scale-110 transition-transform',
-                            isLightColor(themePrimary) ? 'border-zinc-900/45' : 'border-white',
+                            isLightColor(themePrimary) ? 'border-qr-fg/45' : 'border-qr-bg',
                           )}
                           style={{ backgroundColor: themePrimary }}
                         />
@@ -1178,7 +1173,7 @@ export function EditProfileDialog({
                           title={t('Pilih Warna Aksen')}
                           className={cn(
                             'size-6 rounded-lg border-2 shadow-md cursor-pointer hover:scale-110 transition-transform',
-                            isLightColor(themeAccent) ? 'border-zinc-900/45' : 'border-white',
+                            isLightColor(themeAccent) ? 'border-qr-fg/45' : 'border-qr-bg',
                           )}
                           style={{ backgroundColor: themeAccent }}
                         />
@@ -1203,8 +1198,8 @@ export function EditProfileDialog({
                         backgroundImage: profileBannerUrl ? `url(${profileBannerUrl})` : undefined,
                       }}
                     >
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <span className="text-[11px] font-bold text-white bg-black/60 px-3 py-1 rounded-full">
+                      <div className="absolute inset-0 bg-scrim/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span className="text-[11px] font-bold text-scrim-foreground bg-scrim/85 px-3 py-1 rounded-full">
                           {t('Ubah Banner')}
                         </span>
                       </div>
@@ -1224,7 +1219,7 @@ export function EditProfileDialog({
                       }}
                       className="w-full h-16 rounded-xl bg-background/80 border border-border/80 hover:border-primary flex items-center justify-center transition-all cursor-pointer group shadow-xs"
                     >
-                      <div className="size-11 rounded-full border-2 border-white/20 overflow-hidden shadow-sm group-hover:scale-105 transition-transform">
+                      <div className="size-11 rounded-full border-2 border-border overflow-hidden shadow-sm group-hover:scale-105 transition-transform">
                         {profileAvatarUrl ? (
                           <img
                             src={profileAvatarUrl}
@@ -1245,9 +1240,9 @@ export function EditProfileDialog({
                 <Button
                   type="button"
                   onClick={handleNectarCta}
-                  className="w-full h-9 rounded-xl font-bold text-xs bg-gradient-to-r from-primary via-purple-600 to-pink-600 hover:opacity-95 text-white shadow-lg cursor-pointer flex items-center justify-center gap-1.5 transition-all hover:scale-[1.02]"
+                  className="w-full h-9 rounded-xl font-bold text-xs bg-gradient-to-r from-primary via-tier-nectar to-tier-nectar-end hover:opacity-95 text-tier-nectar-foreground shadow-lg cursor-pointer flex items-center justify-center gap-1.5 transition-all hover:scale-[1.02]"
                 >
-                  <Zap className="w-4 h-4 fill-white" />
+                  <Zap className="w-4 h-4 fill-current" />
                   <span>{t('Get Nectar')}</span>
                 </Button>
               </div>
@@ -1478,7 +1473,7 @@ export function EditProfileDialog({
   };
 
   return (
-            <div className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="fixed inset-0 z-[80] bg-backdrop backdrop-blur-xs flex items-center justify-center p-4">
               <div className="bg-card border border-border/80 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl animate-in zoom-in-95">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
@@ -1499,8 +1494,8 @@ export function EditProfileDialog({
                 </div>
 
                 {connectedGithub ? (
-                  <div className="p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 space-y-1">
-                    <div className="text-xs font-semibold text-emerald-400">
+                  <div className="p-3 rounded-xl border border-success/30 bg-success/10 space-y-1">
+                    <div className="text-xs font-semibold text-success-text">
                       {t('Akun GitHub terhubung via OAuth')}
                     </div>
                     <div className="text-xs text-foreground font-medium">
@@ -1543,7 +1538,7 @@ export function EditProfileDialog({
                       onClick={handleConnectGitHubOAuth}
                       className="h-8 text-xs font-bold gap-1.5 cursor-pointer"
                     >
-                      <PlatformLogo platformId="github" className="w-3.5 h-3.5 text-white" />
+                      <PlatformLogo platformId="github" className="w-3.5 h-3.5 text-current" />
                       {isConnectingPlatform ? t('Menyambung...') : t('Login via GitHub OAuth')}
                     </Button>
                   )}
@@ -1629,7 +1624,7 @@ export function EditProfileDialog({
         {/* 4. Profile Theme Color Picker Overlay */}
         {isThemeColorPickerOpen && (
           <div
-            className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-2xs p-4 animate-in fade-in duration-150"
+            className="fixed inset-0 z-[110] flex items-center justify-center bg-backdrop backdrop-blur-2xs p-4 animate-in fade-in duration-150"
             onClick={() => setIsThemeColorPickerOpen(false)}
           >
             <div onClick={(e) => e.stopPropagation()}>

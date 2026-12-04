@@ -815,7 +815,7 @@ export function ChannelPermissionsTab({
                     <div className="flex items-center gap-2">
                       <span
                         className="size-3 rounded-full shrink-0"
-                        style={{ backgroundColor: role.color || '#3b82f6' }}
+                        style={{ backgroundColor: role.color || 'hsl(var(--primary))' }}
                       />
                       <span>{role.name}</span>
                     </div>

@@ -49,7 +49,7 @@ export function ActivityCard({
       className="rounded-2xl border border-border/70 bg-card hover:border-primary/50 hover:shadow-xl transition-all duration-200 flex flex-col overflow-hidden shadow-xs group cursor-pointer"
     >
       {/* Banner / Cover Artwork (Aspect 16:9) */}
-      <div className="relative aspect-[16/9] w-full overflow-hidden bg-zinc-900 shrink-0">
+      <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-elevated shrink-0">
         {app.bannerImage ? (
           <img
             src={app.bannerImage}
@@ -61,15 +61,15 @@ export function ActivityCard({
           <div
             className={cn(
               'w-full h-full flex items-center justify-center bg-gradient-to-br transition-all group-hover:scale-105',
-              app.bannerGradient || 'from-zinc-800 to-zinc-950'
+              app.bannerGradient || 'from-scrim/80 to-scrim'
             )}
           >
-            <AppIcon className="w-10 h-10 text-white/30" />
+            <AppIcon className="w-10 h-10 text-scrim-foreground/30" />
           </div>
         )}
 
         {/* Ambient Gradient Overlay for depth & text readability */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 via-45% to-transparent pointer-events-none z-10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-scrim via-scrim/60 via-45% to-transparent pointer-events-none z-10" />
 
         {/* Optional Status Badges (My Apps) */}
         {showStatusBadges && (
@@ -79,8 +79,8 @@ export function ActivityCard({
               className={cn(
                 'text-[9px] font-semibold gap-1 backdrop-blur-md',
                 isPublic
-                  ? 'bg-blue-500/20 text-blue-200 border-blue-400/30'
-                  : 'bg-amber-500/20 text-amber-200 border-amber-400/30'
+                  ? 'bg-info/20 text-info-text border-info/30'
+                  : 'bg-warning/20 text-warning-text border-warning/30'
               )}
             >
               {isPublic ? <Globe className="w-2.5 h-2.5" /> : <Lock className="w-2.5 h-2.5" />}
@@ -91,8 +91,8 @@ export function ActivityCard({
               className={cn(
                 'text-[9px] backdrop-blur-md',
                 isVerified
-                  ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30'
-                  : 'bg-zinc-900/75 text-zinc-300 border-zinc-600/50'
+                  ? 'bg-success/20 text-success-text border-success/30'
+                  : 'bg-scrim/80 text-scrim-muted border-scrim-border'
               )}
             >
               {isVerified ? t('Verified') : t('Menunggu Kurasi')}
@@ -103,7 +103,7 @@ export function ActivityCard({
         {/* App Title Over Banner (Bottom-Left) */}
         <div className="absolute inset-x-0 bottom-0 z-20 px-2.5 sm:px-4 pb-1 sm:pb-1.5 flex items-end justify-between gap-2 pointer-events-none">
           <div className="min-w-0 flex-1 pr-10 sm:pr-14 drop-shadow-md">
-            <h4 className="text-xs sm:text-base font-black text-white group-hover:text-primary transition-colors truncate tracking-tight leading-tight drop-shadow-sm">
+            <h4 className="text-xs sm:text-base font-black text-scrim-foreground group-hover:text-primary transition-colors truncate tracking-tight leading-tight drop-shadow-sm">
               {app.title}
             </h4>
           </div>
@@ -117,7 +117,7 @@ export function ActivityCard({
             'size-9 sm:size-12 rounded-lg sm:rounded-2xl flex items-center justify-center shadow-xl shrink-0 border-2 sm:border-[3px] border-card group-hover:scale-105 transition-transform overflow-hidden',
             app.logoUrl ? 'bg-card p-0' : 'p-1.5 sm:p-2',
             !app.logoUrl && (app.iconBg || 'bg-primary'),
-            !app.logoUrl && (app.iconColor || 'text-white')
+            !app.logoUrl && (app.iconColor || 'text-primary-foreground')
           )}
         >
           {app.logoUrl ? (

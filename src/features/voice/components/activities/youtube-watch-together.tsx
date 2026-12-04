@@ -656,7 +656,7 @@ export function YouTubeWatchTogether({
             </div>
 
             <div className="flex items-center gap-2 text-foreground font-bold text-sm shrink-0">
-              <Flame className="w-4 h-4 text-orange-500 fill-orange-500" />
+              <Flame className="w-4 h-4 text-accent-orange-text fill-accent-orange" />
               <span>{submittedSearchQuery ? `Hasil Pencarian: "${submittedSearchQuery}"` : 'Trending Videos'}</span>
             </div>
 
@@ -716,7 +716,7 @@ export function YouTubeWatchTogether({
           </div>
 
           <div className="flex items-center gap-2 text-foreground font-bold text-sm shrink-0">
-            <Flame className="w-4 h-4 text-orange-500 fill-orange-500" />
+            <Flame className="w-4 h-4 text-accent-orange-text fill-accent-orange" />
             <span>{submittedSearchQuery || ytSearchQuery ? `Hasil Pencarian: "${submittedSearchQuery || ytSearchQuery}"` : 'Trending Videos'}</span>
           </div>
 

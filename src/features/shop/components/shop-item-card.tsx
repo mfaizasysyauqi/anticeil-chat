@@ -82,7 +82,7 @@ export function ShopItemCard({
     if (item.category === 'nameplate') {
       return (
         <div className="h-32 sm:h-36 p-3 relative flex items-center justify-center bg-muted/40 border-b border-border/40 overflow-hidden">
-          <div className="absolute inset-0 bg-radial from-cyan-500/10 via-transparent to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-radial from-currency-dew/10 via-transparent to-transparent pointer-events-none" />
 
           {/* Discord/Anticeil Chat Row Preview */}
           <div className="w-[92%] h-13 rounded-xl bg-card border border-border/60 p-2 flex items-center gap-2.5 relative overflow-hidden shadow-lg group-hover:border-primary/50 transition-colors">
@@ -101,7 +101,7 @@ export function ShopItemCard({
               size="sm"
               avatarUrl={currentUser?.avatarUrl}
               statusDot
-              statusColor="#23a55a"
+              statusColor="hsl(var(--status-online))"
             />
 
             <div className="min-w-0 z-10 space-y-0.5">
@@ -138,7 +138,7 @@ export function ShopItemCard({
               loading="lazy"
             />
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 opacity-60" />
+            <div className="absolute inset-0 bg-gradient-to-r from-primary via-accent-indigo to-accent-purple opacity-60" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent pointer-events-none" />
           <span className="absolute bottom-2 left-2 text-[8px] font-bold text-foreground/80 bg-background/70 px-1.5 py-0.5 rounded backdrop-blur-xs tracking-wider z-10 border border-border/40">
@@ -151,7 +151,7 @@ export function ShopItemCard({
     if (item.category === 'animated_avatar') {
       return (
         <div className="h-32 sm:h-36 p-3 relative flex items-center justify-center bg-muted/40 border-b border-border/40 overflow-hidden">
-          <div className="absolute inset-0 bg-radial from-violet-500/10 via-transparent to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-radial from-accent-purple/10 via-transparent to-transparent pointer-events-none" />
           <div className="relative size-16 sm:size-18 rounded-full bg-secondary border-2 border-border/70 overflow-hidden flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
             {gifUrl ? (
               <img
@@ -208,7 +208,7 @@ export function ShopItemCard({
     if (item.category === 'profile_badge') {
       return (
         <div className="h-32 sm:h-36 relative overflow-hidden bg-muted/40 border-b border-border/40 flex items-center justify-center p-3">
-          <div className="absolute inset-0 bg-radial from-purple-500/15 via-cyan-500/10 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-radial from-accent-purple/15 via-currency-dew/10 to-transparent pointer-events-none" />
           <div className="relative z-10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
             <BadgeArtwork badgeId="dew_apprentice" size="lg" />
           </div>
@@ -269,10 +269,10 @@ export function ShopItemCard({
         <button
           type="button"
           onClick={(e) => onToggleWishlist(e, item)}
-          className="absolute top-2.5 right-2.5 z-20 size-7 rounded-md bg-background/80 hover:bg-background border border-border/60 flex items-center justify-center text-muted-foreground hover:text-pink-500 transition-colors cursor-pointer shadow-xs"
+          className="absolute top-2.5 right-2.5 z-20 size-7 rounded-md bg-background/80 hover:bg-background border border-border/60 flex items-center justify-center text-muted-foreground hover:text-accent-pink-text transition-colors cursor-pointer shadow-xs"
           title={isWishlisted ? t('Hapus dari Wishlist') : t('Tambah ke Wishlist')}
         >
-          <Heart className={cn('w-3.5 h-3.5', isWishlisted && 'text-pink-500 fill-pink-500')} />
+          <Heart className={cn('w-3.5 h-3.5', isWishlisted && 'text-accent-pink-text fill-accent-pink')} />
         </button>
 
         {/* Edit & Delete buttons on card hover (Admin only) */}
@@ -292,7 +292,7 @@ export function ShopItemCard({
             <button
               type="button"
               onClick={(e) => onDeleteProduct(e, item.id)}
-              className="size-6 rounded-md bg-background/90 hover:bg-red-600 border border-border/80 hover:border-red-600 text-red-400 hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-xs backdrop-blur-md"
+              className="size-6 rounded-md bg-background/90 hover:bg-destructive-solid border border-border/80 hover:border-destructive text-destructive-text hover:text-destructive-foreground flex items-center justify-center transition-all cursor-pointer shadow-xs backdrop-blur-md"
               title={t('Hapus Item ini dari Database Shop')}
             >
               <Trash2 className="w-3 h-3" />
@@ -322,7 +322,7 @@ export function ShopItemCard({
         <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-1.5 sm:gap-2">
           <div className="min-w-0">
             {item.allowDew !== false && (item.priceDew ?? item.priceOrbs ?? 0) > 0 ? (
-              <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold text-cyan-400 truncate">
+              <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold text-currency-dew-text truncate">
                 <Droplet className="w-3.5 h-3.5 shrink-0" />
                 <span>{item.priceDew ?? item.priceOrbs ?? 0} Dew</span>
               </div>
@@ -334,7 +334,7 @@ export function ShopItemCard({
           </div>
 
           {isOwned ? (
-            <span className="h-7 px-2 sm:px-2.5 rounded-[4px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 text-[9px] sm:text-[10px] font-bold flex items-center gap-1 shrink-0">
+            <span className="h-7 px-2 sm:px-2.5 rounded-[4px] bg-success/15 border border-success/30 text-success-text text-[9px] sm:text-[10px] font-bold flex items-center gap-1 shrink-0">
               <Check className="w-3 h-3 stroke-[3]" />
               <span>{t('Dimiliki')}</span>
             </span>

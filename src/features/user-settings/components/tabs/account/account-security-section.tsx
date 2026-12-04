@@ -181,8 +181,8 @@ export function AccountSecuritySection({
           </div>
           <div className="flex items-center gap-1.5 text-xs font-semibold">
             {twoFactorEnabled ? (
-              <span className="inline-flex items-center gap-1 text-emerald-500 font-medium">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="inline-flex items-center gap-1 text-success-text font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
                 {t('Aktif')}
               </span>
             ) : (
