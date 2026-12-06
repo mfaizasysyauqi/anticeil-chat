@@ -295,7 +295,7 @@ export function AppsView({
           description: cleanDesc,
           overviewLong: cleanDesc,
           visibility: createForm.visibility,
-          badge: createForm.visibility === 'public' ? (a.isVerified ? 'VERIFIED' : t('KOMUNITAS')) : t('PRIVATE'),
+          badge: createForm.visibility === 'public' ? (a.isVerified ? t('VERIFIED') : t('KOMUNITAS')) : t('PRIVATE'),
           launchUrl: createForm.launchUrl.trim() || undefined,
           logoUrl: createForm.logoUrl.trim() || undefined,
           bannerImage: createForm.bannerImage.trim() || undefined,
@@ -893,7 +893,7 @@ export function AppsView({
               {/* Left: Info */}
               <div className="space-y-2 max-w-2xl min-w-0 flex-1">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary text-primary-foreground shadow-sm">
-                  <Flame className="w-3 h-3 fill-current" /> UNGGULAN
+                  <Flame className="w-3 h-3 fill-current" /> {t('UNGGULAN')}
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-black text-scrim-foreground tracking-tight drop-shadow-md group-hover:text-primary transition-colors">
                   {featuredApp.title}
@@ -1160,7 +1160,7 @@ export function AppsView({
                                 </Badge>
                               </div>
                               <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground flex-wrap">
-                                <span className="font-medium text-foreground/80 truncate">{wh.colonyName || 'Colony'}</span>
+                                <span className="font-medium text-foreground/80 truncate">{wh.colonyName || t('Colony')}</span>
                                 <span>•</span>
                                 <span className="truncate">#{wh.channelName || 'general'}</span>
                               </div>
@@ -1189,7 +1189,7 @@ export function AppsView({
                                 variant="outline"
                                 onClick={async () => {
                                   const ok = await webhooksApi.sendTestWebhook(wh.url, {
-                                    content: `Halo dari **${wh.name}** via Aplikasi Saya! 🚀`,
+                                    content: t('Halo dari **{{name}}** via Aplikasi Saya! 🚀', { name: wh.name }),
                                     username: wh.name,
                                     avatar_url: wh.avatarUrl || undefined,
                                   });

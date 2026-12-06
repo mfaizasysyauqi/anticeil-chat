@@ -428,7 +428,7 @@ export function InboxPopover({
                         </div>
 
                         <div className="flex items-center gap-1.5 text-[10px] text-primary font-medium mt-0.5">
-                          <span className="truncate">{n.hubName || 'Colony'}</span>
+                          <span className="truncate">{n.hubName || t('Colony')}</span>
                           <span>•</span>
                           <span className="truncate">#{n.channelName || 'general'}</span>
                         </div>
@@ -524,7 +524,7 @@ export function InboxPopover({
                         </div>
 
                         <div className="flex items-center gap-1.5 text-[10px] text-info-text font-medium mt-0.5">
-                          <span className="truncate">{n.hubName || 'Colony'}</span>
+                          <span className="truncate">{n.hubName || t('Colony')}</span>
                           <span>•</span>
                           <span className="truncate">#{n.channelName || 'general'}</span>
                         </div>

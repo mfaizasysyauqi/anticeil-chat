@@ -6,6 +6,7 @@ export interface ResponsiveState {
   isMobile: boolean;
   isTablet: boolean;
   isDesktop: boolean;
+  isSmallScreen: boolean;
   width: number;
   height: number;
 }
@@ -21,7 +22,8 @@ export function useResponsive(): ResponsiveState {
         isMobile: false,
         isTablet: false,
         isDesktop: true,
-        width: 1280,
+        isSmallScreen: false,
+        width: BREAKPOINTS.DESKTOP,
         height: 800,
       };
     }
@@ -35,6 +37,7 @@ export function useResponsive(): ResponsiveState {
       isMobile: mode === 'mobile',
       isTablet: mode === 'tablet',
       isDesktop: mode === 'desktop',
+      isSmallScreen: mode !== 'desktop',
       width,
       height,
     };
@@ -56,6 +59,7 @@ export function useResponsive(): ResponsiveState {
           isMobile: mode === 'mobile',
           isTablet: mode === 'tablet',
           isDesktop: mode === 'desktop',
+          isSmallScreen: mode !== 'desktop',
           width,
           height,
         });

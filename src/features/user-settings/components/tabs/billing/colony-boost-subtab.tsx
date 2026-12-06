@@ -143,9 +143,7 @@ export function ColonyBoostSubtab({
           : null,
       );
       toast.success(
-        t(
-          `Colony "${colony.name}" berhasil di-Boost! Level saat ini: Level ${res?.boostTier || colony.boostTier || 1} 💎`,
-        ),
+        t('Colony "{{colony}}" berhasil di-Boost! Level saat ini: Level {{tier}} 💎', { colony: colony.name, tier: res?.boostTier || colony.boostTier || 1 }),
       );
       emitBadgesUpdated();
     } catch (err: any) {
@@ -175,7 +173,7 @@ export function ColonyBoostSubtab({
           const latestSub = await subscriptionsApi.getSubscription();
           setUserSub(latestSub);
           confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-          toast.success(t(`Pembayaran berhasil! ${pack.name} telah aktif! 🎉`));
+          toast.success(t('Pembayaran berhasil! {{name}} telah aktif! 🎉', { name: pack.name }));
           setIsBuyBoostDialogOpen(false);
         },
       });
@@ -220,10 +218,8 @@ export function ColonyBoostSubtab({
 
           {/* User's Boost Slots Status Card */}
           <div className="p-3 rounded-2xl border border-info/30 bg-info/5 flex items-center justify-between gap-3 shadow-2xs">
-            <div className="flex items-center gap-2.5">
-              <div className="size-8 rounded-xl bg-info-solid text-info-foreground flex items-center justify-center text-xs font-bold shadow-xs">
-                <Sparkles className="w-4 h-4 fill-current" />
-              </div>
+            <div className="flex items-center gap-3">
+              <Sparkles className="w-5 h-5 text-info-text shrink-0" />
               <div>
                 <div className="text-xs font-bold text-foreground flex items-center gap-2">
                   <span>
@@ -284,7 +280,7 @@ export function ColonyBoostSubtab({
             <Play className="w-5 h-5 fill-current ml-0.5" />
           </div>
           <div className="relative z-10 text-[10px] text-scrim-muted font-mono text-center">
-            2:14 • Tutorial Video
+            {t('2:14 • Tutorial Video')}
           </div>
         </div>
       </div>
@@ -507,7 +503,7 @@ export function ColonyBoostSubtab({
                           {colony.name}
                         </span>
                         <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-info/10 text-info-text border border-info/20">
-                          Level {colony.boostTier || 0}
+                          {t('Level {{level}}', { level: colony.boostTier || 0 })}
                         </span>
                       </div>
                       <div className="text-[11px] text-muted-foreground mt-0.5">
@@ -632,7 +628,7 @@ export function ColonyBoostSubtab({
                   className="w-full p-4 flex items-center justify-between text-left hover:bg-muted/30 transition-colors cursor-pointer"
                 >
                   <span className="text-xs font-bold text-foreground">
-                    {faq.q}
+                    {t(faq.q)}
                   </span>
                   <ChevronDown
                     className={cn(
@@ -643,7 +639,7 @@ export function ColonyBoostSubtab({
                 </button>
                 {isOpen && (
                   <div className="px-4 pb-4 pt-1 text-xs text-muted-foreground leading-relaxed bg-muted/10 border-t border-border/40">
-                    {faq.a}
+                    {t(faq.a)}
                   </div>
                 )}
               </div>
@@ -660,7 +656,7 @@ export function ColonyBoostSubtab({
               <Gem className="w-5 h-5 fill-current" />
               <DialogTitle className="text-base font-bold text-foreground">
                 {targetColonyForBoost
-                  ? t(`Beli Boost untuk "${targetColonyForBoost.name}"`)
+                  ? t('Beli Boost untuk "{{name}}"', { name: targetColonyForBoost.name })
                   : t('Beli Slot Colony Boost')}
               </DialogTitle>
             </div>
@@ -688,12 +684,12 @@ export function ColonyBoostSubtab({
                 >
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-foreground">{pack.name}</span>
+                      <span className="text-xs font-bold text-foreground">{t(pack.name)}</span>
                       <span className="text-[10px] font-black px-1.5 py-0.2 rounded-full bg-info/20 text-info-text">
-                        {pack.badge}
+                        {t(pack.badge)}
                       </span>
                     </div>
-                    <div className="text-[11px] text-muted-foreground">{pack.desc}</div>
+                    <div className="text-[11px] text-muted-foreground">{t(pack.desc)}</div>
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-xs font-black text-foreground font-mono">
@@ -735,7 +731,7 @@ export function ColonyBoostSubtab({
             >
               <CreditCard className="w-4 h-4" />
               <span>
-                {isPurchasingBoost ? t('Memproses...') : t(`Bayar ${selectedBoostPack.priceFormatted.split(' /')[0]}`)}
+                {isPurchasingBoost ? t('Memproses...') : t('Bayar {{price}}', { price: selectedBoostPack.priceFormatted.split(' /')[0] })}
               </span>
             </Button>
           </div>

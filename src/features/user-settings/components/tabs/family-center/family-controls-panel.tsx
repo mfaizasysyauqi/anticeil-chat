@@ -45,7 +45,7 @@ export function FamilyControlsPanel({
   onSelectTeenId,
   onSaveControls,
 }: FamilyControlsPanelProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const activeTeen = teens.find((item) => (item.targetUserId || item.id) === selectedTeenId) || teens[0];
   const resolvedTeenId = activeTeen?.targetUserId || activeTeen?.id || '';
 
@@ -227,7 +227,7 @@ export function FamilyControlsPanel({
                           : 'bg-muted/30 border-border text-muted-foreground',
                       )}
                     >
-                      {day.label}
+                      {t(day.label)}
                     </button>
                   );
                 })}
@@ -286,7 +286,7 @@ export function FamilyControlsPanel({
                 {t('Tetapkan anggaran bulanan pembelian Shop, Hadiah, dan Boost untuk akun remaja. Tidak termasuk langganan berkala.')}
               </p>
               <div className="text-[11px] font-semibold text-warning-text mt-1">
-                {t('Terpakai bulan ini')}: Rp {monthlySpent.toLocaleString('id-ID')}
+                {t('Terpakai bulan ini')}: Rp {monthlySpent.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}
               </div>
             </div>
           </div>
@@ -311,7 +311,7 @@ export function FamilyControlsPanel({
                       : 'bg-muted/30 border-border text-muted-foreground hover:text-foreground',
                   )}
                 >
-                  Rp {amt.toLocaleString('id-ID')}
+                  Rp {amt.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}
                 </button>
               ))}
             </div>

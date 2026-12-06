@@ -33,12 +33,13 @@ import { toast } from 'sonner';
 import { colonyApi } from '@/chat/chat-api';
 import type { Colony } from '@/chat/chat-types';
 import type { ColonyBoostStatus } from '@/lib/colony';
+import { useTranslation } from '@/core/i18n';
 
 interface BoostTabProps {
   activeColony: Colony;
   onUpdateColony: (colonyId: string, updates: Partial<Colony>) => Promise<void>;
   onClose?: () => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function BoostTab({
@@ -47,6 +48,7 @@ export function BoostTab({
   onClose,
   t,
 }: BoostTabProps) {
+  const { t: tx, locale } = useTranslation();
   const [isBoostingServer, setIsBoostingServer] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -156,7 +158,7 @@ export function BoostTab({
         boostTier: res.boostTier,
       });
       toast.success(
-        t(`Colony berhasil di-boost! Sekarang di Tingkat ${res.boostTier} ⚡🎉`),
+        t('Colony berhasil di-boost! Sekarang di Tingkat {{tier}} ⚡🎉', { tier: res.boostTier }),
       );
     } catch (err: any) {
       toast.error(err?.message || t('Gagal melakukan boost colony.'));
@@ -287,20 +289,29 @@ export function BoostTab({
               >
                 <div className="min-w-0">
                   <div className="font-semibold text-foreground">
-                    {item.boostCount}x Boost • {t('Tgl')} {item.billingDayOfMonth}
+                    {tx('{{count}}x Boost • Tgl {{day}}', {
+                      count: item.boostCount,
+                      day: item.billingDayOfMonth,
+                    })}
                   </div>
                   <div className="text-[11px] text-muted-foreground">
                     {t('Mulai')}{' '}
-                    {new Date(item.startedAt).toLocaleDateString('id-ID', {
-                      day: 'numeric',
-                      month: 'short',
-                    })}{' '}
+                    {new Date(item.startedAt).toLocaleDateString(
+                      locale === 'en' ? 'en-US' : 'id-ID',
+                      {
+                        day: 'numeric',
+                        month: 'short',
+                      },
+                    )}{' '}
                     → {t('Reset')}{' '}
-                    {new Date(item.expiresAt).toLocaleDateString('id-ID', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
+                    {new Date(item.expiresAt).toLocaleDateString(
+                      locale === 'en' ? 'en-US' : 'id-ID',
+                      {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      },
+                    )}
                   </div>
                 </div>
                 <SettingsBadge
@@ -368,7 +379,7 @@ export function BoostTab({
                 <div className="h-24 p-2.5 relative flex items-start justify-between border-b border-sidebar-border overflow-hidden">
                   <SmartGifImage
                     src={serverBannerUrl}
-                    alt={activeColony?.name || 'Colony'}
+                    alt={activeColony?.name || t('Colony')}
                     showGifBadge={false}
                     className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
                   />
@@ -376,7 +387,7 @@ export function BoostTab({
                   <div className="relative z-10 flex items-center gap-1.5 min-w-0 text-scrim-foreground">
                     <ColonyAvatar hub={activeColony} size="sm" className="size-5 rounded-md text-[9px]" />
                     <span className="text-xs font-bold truncate drop-shadow-sm">
-                      {activeColony?.name || 'Colony'}
+                      {activeColony?.name || t('Colony')}
                     </span>
                   </div>
                   <div className="relative z-10 flex items-center gap-1 text-scrim-muted shrink-0">
@@ -389,7 +400,7 @@ export function BoostTab({
                   <div className="flex items-center gap-1.5 min-w-0">
                     <ColonyAvatar hub={activeColony} size="sm" className="size-5 rounded-md text-[9px]" />
                     <span className="text-xs font-bold text-foreground truncate">
-                      {activeColony?.name || 'Colony'}
+                      {activeColony?.name || t('Colony')}
                     </span>
                   </div>
                   <div className="flex items-center gap-1 text-muted-foreground shrink-0">
@@ -404,10 +415,14 @@ export function BoostTab({
                 <div className="px-2.5 py-2 bg-sidebar-accent/60 border-b border-sidebar-border transition-all">
                   <div className="flex items-center justify-between text-[10px] mb-1">
                     <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-info-text to-accent-indigo-text">
-                      Boost Goal
+                      {t('Boost Goal')}
                     </span>
                     <span className="text-muted-foreground font-semibold">
-                      {boostsCount}/{targetBoosts} Boosts &gt;
+                      {tx('{{current}}/{{target}} Boosts', {
+                        current: boostsCount,
+                        target: targetBoosts,
+                      })}{' '}
+                      &gt;
                     </span>
                   </div>
                   <div className="w-full bg-background rounded-full h-1.5 overflow-hidden">
@@ -426,11 +441,11 @@ export function BoostTab({
                 <div className="space-y-0.5 text-muted-foreground">
                   <div className="flex items-center gap-2 px-1.5 py-1 rounded text-[11px] font-semibold">
                     <Calendar className="w-3.5 h-3.5 shrink-0" />
-                    <span>0 Events</span>
+                    <span>{t('0 Events')}</span>
                   </div>
                   <div className="flex items-center gap-2 px-1.5 py-1 rounded text-[11px] font-semibold">
                     <Gem className="w-3.5 h-3.5 shrink-0" />
-                    <span>Colony Boosts</span>
+                    <span>{t('Colony Boosts')}</span>
                   </div>
                 </div>
 
@@ -470,10 +485,10 @@ export function BoostTab({
             </h3>
             <SettingsBadge tone="primary" className="font-extrabold">
               <Gem className="w-3 h-3" />
-              LVL 1
+              {t('LVL 1')}
             </SettingsBadge>
             <SettingsBadge tone="warning" className="font-bold">
-              GIF: LVL 2
+              {t('GIF: LVL 2')}
             </SettingsBadge>
           </div>
 
@@ -580,10 +595,10 @@ export function BoostTab({
             </h3>
             <SettingsBadge tone="primary" className="font-extrabold">
               <Gem className="w-3 h-3" />
-              LVL 1
+              {t('LVL 1')}
             </SettingsBadge>
             <SettingsBadge tone="warning" className="font-bold">
-              GIF: LVL 2
+              {t('GIF: LVL 2')}
             </SettingsBadge>
           </div>
 
@@ -687,7 +702,7 @@ export function BoostTab({
           </h3>
           <SettingsBadge tone="primary" className="font-extrabold">
             <Gem className="w-3 h-3" />
-            LVL 3
+            {t('LVL 3')}
           </SettingsBadge>
         </div>
 

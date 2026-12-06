@@ -172,7 +172,7 @@ export const YouTubePlaylistView: React.FC<YouTubePlaylistViewProps> = ({
         <div className="relative w-24 aspect-video rounded-lg overflow-hidden shrink-0 bg-scrim">
           <img
             src={`https://i.ytimg.com/vi/${activeVideoId}/hqdefault.jpg`}
-            alt="Playing"
+            alt={t('Playing')}
             className="w-full h-full object-cover"
             onError={(e) => {
               const target = e.currentTarget;
@@ -183,12 +183,12 @@ export const YouTubePlaylistView: React.FC<YouTubePlaylistViewProps> = ({
             }}
           />
           <span className="absolute inset-0 bg-scrim/60 flex items-center justify-center text-[10px] font-bold text-scrim-foreground tracking-wide">
-            Playing
+            {t('Playing')}
           </span>
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-xs font-semibold text-foreground truncate">
-            {ytVideos.find((v) => v.id === activeVideoId)?.title || 'Now Playing'}
+            {ytVideos.find((v) => v.id === activeVideoId)?.title || t('Now Playing')}
           </p>
           <p className="text-[11px] text-muted-foreground truncate">
             {ytVideos.find((v) => v.id === activeVideoId)?.channel || 'YouTube'}
@@ -291,7 +291,7 @@ export const YouTubePlaylistView: React.FC<YouTubePlaylistViewProps> = ({
               />
               {isCurrentItem ? (
                 <span className="absolute inset-0 bg-scrim/70 flex items-center justify-center text-[10px] font-bold text-scrim-foreground tracking-wide">
-                  Playing
+                  {t('Playing')}
                 </span>
               ) : item.duration ? (
                 <span className="absolute bottom-1 right-1 bg-scrim/90 text-scrim-foreground text-[9px] font-semibold px-1 py-0.2 rounded">

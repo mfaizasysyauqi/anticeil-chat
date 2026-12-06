@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Socket } from 'socket.io-client';
 import type { ColonyChannel } from '@/chat/chat-types';
 import { getPlatformSsoUrl } from '../../utils/platform-sso';
+import { useTranslation } from '@/core/i18n';
 import { ExternalLink, RefreshCw, AlertTriangle } from 'lucide-react';
 
 export interface AnticeilPlatformStageProps {
@@ -19,6 +20,7 @@ export function AnticeilPlatformStage({
   currentUser: _currentUser,
   participants: _participants = [],
 }: AnticeilPlatformStageProps) {
+  const { t } = useTranslation();
   const [hasError, setHasError] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
   const ssoUrl = getPlatformSsoUrl();
@@ -38,8 +40,8 @@ export function AnticeilPlatformStage({
       <div className="absolute top-3 right-4 z-20 flex items-center gap-2">
         <button
           onClick={handleReload}
-          title="Muat Ulang"
-          aria-label="Muat Ulang"
+          title={t('Muat Ulang')}
+          aria-label={t('Muat Ulang')}
           className="p-1.5 rounded-md bg-background/80 hover:bg-muted text-muted-foreground hover:text-foreground backdrop-blur-md border border-border/40 shadow-xs transition-colors cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />
@@ -53,23 +55,23 @@ export function AnticeilPlatformStage({
             <div className="w-12 h-12 rounded-full bg-warning/10 text-warning-text flex items-center justify-center mb-4">
               <AlertTriangle className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-semibold mb-1">Tidak dapat menampilkan Anticeil Flow dalam bingkai</h3>
+            <h3 className="text-base font-semibold mb-1">{t('Tidak dapat menampilkan Anticeil Flow dalam bingkai')}</h3>
             <p className="text-xs text-muted-foreground max-w-md mb-4 leading-relaxed">
-              Browser Anda membatasi penyematan halaman karena kebijakan keamanan (CSP). Anda dapat tetap membuka dan menggunakan Anticeil Flow secara langsung.
+              {t('Browser Anda membatasi penyematan halaman karena kebijakan keamanan (CSP). Anda dapat tetap membuka dan menggunakan Anticeil Flow secara langsung.')}
             </p>
             <div className="flex items-center gap-3">
               <button
                 onClick={handleReload}
                 className="px-3 py-1.5 text-xs rounded-md bg-muted hover:bg-muted/80 text-foreground transition-colors cursor-pointer"
               >
-                Coba Lagi
+                {t('Coba Lagi')}
               </button>
               <button
                 onClick={handleOpenNewTab}
                 className="flex items-center gap-1.5 px-4 py-1.5 text-xs rounded-md bg-primary hover:bg-primary/90 text-primary-foreground font-medium transition-all cursor-pointer"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span>Buka di Tab Baru</span>
+                <span>{t('Buka di Tab Baru')}</span>
               </button>
             </div>
           </div>

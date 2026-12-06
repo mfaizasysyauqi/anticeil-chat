@@ -3,6 +3,7 @@ import { Socket } from 'socket.io-client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/core/theme/theme-context';
+import { useTranslation } from '@/core/i18n';
 import { resolveCssVarHex } from '@/lib/color-utils';
 import type { ColonyChannel } from '@/chat/chat-types';
 
@@ -52,6 +53,7 @@ export function TradingViewChart({
   currentUser: _currentUser,
   participants: _participants = [],
 }: TradingViewChartProps) {
+  const { t } = useTranslation();
   const { theme: appTheme } = useTheme();
   // State
   const [selectedAsset, setSelectedAsset] = useState<MarketAsset>(MARKET_ASSETS[0]);
@@ -121,7 +123,7 @@ export function TradingViewChart({
         const found = MARKET_ASSETS.find((a) => a.tvSymbol === data.payload.asset.tvSymbol);
         if (found) {
           setSelectedAsset(found);
-          toast.info(`Pasangan aset dialihkan ke ${found.symbol}`);
+          toast.info(t('Pasangan aset dialihkan ke {{symbol}}', { symbol: found.symbol }));
         }
       }
     };
@@ -130,7 +132,7 @@ export function TradingViewChart({
     return () => {
       socket.off('COMMUNITY_CALL_ACTIVITY_EVENT', handleCallActivity);
     };
-  }, [socket, channel?.id]);
+  }, [socket, channel?.id, t]);
 
   const handleSelectAsset = (asset: MarketAsset) => {
     setSelectedAsset(asset);
@@ -190,7 +192,7 @@ export function TradingViewChart({
             onClick={() => setIsFullscreen((v) => !v)}
             className="ml-1 px-2 py-0.5 rounded bg-secondary hover:bg-secondary/80 text-secondary-foreground text-[11px] font-semibold cursor-pointer"
           >
-            {isFullscreen ? 'Keluar' : 'Layar Penuh'}
+            {isFullscreen ? t('Keluar') : t('Layar Penuh')}
           </button>
         </div>
       </div>

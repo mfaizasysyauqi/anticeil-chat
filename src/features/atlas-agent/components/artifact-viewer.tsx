@@ -21,6 +21,7 @@ import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import type { AiArtifact } from '../types';
 import { getArtifactFileExtension, isArtifactPreviewable } from '../utils/artifact-parser';
 import { AiMarkdown } from './ai-markdown';
+import { useTranslation } from '@/core/i18n';
 
 interface ArtifactViewerProps {
   artifact: AiArtifact;
@@ -29,6 +30,7 @@ interface ArtifactViewerProps {
 }
 
 export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerProps) {
+  const { t } = useTranslation();
   const canPreview = isArtifactPreviewable(artifact);
   const [viewMode, setViewMode] = useState<'preview' | 'code'>(canPreview ? 'preview' : 'code');
   const [copied, setCopied] = useState(false);
@@ -61,11 +63,19 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
     URL.revokeObjectURL(url);
   };
 
-  // Open preview in new standalone browser tab
+  // Open preview in new standalone browser tab inside a null-origin sandboxed frame
   const handleOpenInNewTab = () => {
-    const blob = new Blob([getSanitizedHtml(artifact.content)], { type: 'text/html;charset=utf-8' });
+    const innerHtml = iframeSrcDoc || getSanitizedHtml(artifact.content);
+    const escapedSrcDoc = innerHtml
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    const wrapperHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${(artifact.title || 'Artifact Preview').replace(/[<>&"]/g, '')}</title></head><body style="margin:0;height:100vh;overflow:hidden"><iframe sandbox="allow-scripts allow-modals allow-forms allow-popups" style="border:0;width:100%;height:100%;display:block" srcdoc="${escapedSrcDoc}"></iframe></body></html>`;
+    const blob = new Blob([wrapperHtml], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
-    window.open(url, '_blank');
+    window.open(url, '_blank', 'noopener,noreferrer');
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
 
   // Resolve active theme hex colors for standalone srcDoc iframes
@@ -288,7 +298,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
             )}
           </div>
           <span className="font-semibold text-xs truncate text-foreground max-w-[160px] sm:max-w-[240px]">
-            {artifact.title || 'Artifact'}
+            {artifact.title || t('Artifact')}
           </span>
           <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-muted text-muted-foreground border border-border shrink-0">
             .{fileExtension}
@@ -309,7 +319,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
               )}
             >
               <Code2 className="w-3.5 h-3.5" />
-              <span>Code</span>
+              <span>{t('Code')}</span>
             </button>
             <button
               type="button"
@@ -322,7 +332,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
               )}
             >
               <Eye className="w-3.5 h-3.5" />
-              <span>Preview</span>
+              <span>{t('Preview')}</span>
             </button>
           </div>
         )}
@@ -334,7 +344,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
               type="button"
               onClick={() => setRefreshKey((prev) => prev + 1)}
               className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
-              title="Muat Ulang Preview"
+              title={t('Muat Ulang Preview')}
             >
               <RotateCw className="w-3.5 h-3.5" />
             </button>
@@ -344,7 +354,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
             type="button"
             onClick={handleCopy}
             className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
-            title={copied ? 'Tersalin!' : 'Salin Kode'}
+            title={copied ? t('Tersalin!') : t('Salin Kode')}
           >
             {copied ? <Check className="w-3.5 h-3.5 text-success-text" /> : <Copy className="w-3.5 h-3.5" />}
           </button>
@@ -353,7 +363,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
             type="button"
             onClick={handleDownload}
             className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
-            title="Unduh Berkas"
+            title={t('Unduh Berkas')}
           >
             <Download className="w-3.5 h-3.5" />
           </button>
@@ -363,7 +373,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
               type="button"
               onClick={handleOpenInNewTab}
               className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
-              title="Buka di Tab Baru"
+              title={t('Buka di Tab Baru')}
             >
               <ExternalLink className="w-3.5 h-3.5" />
             </button>
@@ -373,7 +383,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
             type="button"
             onClick={() => setIsFullscreen((prev) => !prev)}
             className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer hidden sm:flex"
-            title={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'}
+            title={isFullscreen ? t('Keluar Layar Penuh') : t('Layar Penuh')}
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
@@ -382,7 +392,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer ml-1"
-            title="Tutup Artifact"
+            title={t('Tutup Artifact')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -403,8 +413,8 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
               key={refreshKey}
               ref={iframeRef}
               srcDoc={iframeSrcDoc}
-              title={artifact.title || 'Artifact Preview'}
-              sandbox="allow-scripts allow-modals allow-forms allow-same-origin allow-popups"
+              title={artifact.title || t('Artifact Preview')}
+              sandbox="allow-scripts allow-modals allow-forms allow-popups"
               className="w-full h-full border-0 bg-transparent"
             />
           )

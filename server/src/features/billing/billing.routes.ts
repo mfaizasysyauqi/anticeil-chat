@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import type { FastifyPluginAsync } from 'fastify';
 import { env } from '../../config/env';
-import { dbQuery, getDbUserProfile, kvGet, kvSet } from '../../infrastructure/db';
+import { dbQuery, getDbUserProfile, kvGet, kvSet, requireAuthUserId, resolveAllowedRedirectUrl } from '../../infrastructure/db';
 import { syncMediaPauseStates } from '../media/retention.service';
 import { mayarService } from './mayar.service';
 import {
@@ -454,13 +454,15 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
 
   for (const prefix of prefixes) {
     // ── Subscriptions ───────────────────────────────────────────────────────
-    app.get(`${prefix}/subscriptions`, async (req) => {
-      const userId = resolveBillingUserId(req);
+    app.get(`${prefix}/subscriptions`, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       return loadUserSubscription(userId);
     });
 
     app.post(`${prefix}/subscriptions`, async (req, reply) => {
-      const userId = resolveBillingUserId(req);
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const body = ((req as any).body || {}) as Record<string, any>;
       const requestedPlan = String(body.planId || 'free');
       if (requestedPlan !== 'free') {
@@ -483,8 +485,9 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
       return loadUserSubscription(userId);
     });
 
-    app.post(`${prefix}/subscriptions/cancel`, async (req) => {
-      const userId = resolveBillingUserId(req);
+    app.post(`${prefix}/subscriptions/cancel`, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const body = ((req as any).body || {}) as Record<string, any>;
       const current = await loadUserSubscription(userId);
       const immediate = Boolean(body.immediate);
@@ -518,7 +521,8 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
     });
 
     app.post(`${prefix}/subscriptions/resume`, async (req, reply) => {
-      const userId = resolveBillingUserId(req);
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const current = await loadUserSubscription(userId);
       if (current.planId === 'free' || !current.renewsAt || new Date(current.renewsAt).getTime() <= Date.now()) {
         return reply.status(400).send({
@@ -540,8 +544,9 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
     });
 
     // ── Subscription Credits ────────────────────────────────────────────────
-    app.get(`${prefix}/credits`, async (req) => {
-      const userId = resolveBillingUserId(req);
+    app.get(`${prefix}/credits`, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const credits = await loadUserCredits(userId);
       return {
         credits,
@@ -550,16 +555,57 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
     });
 
     app.post(`${prefix}/credits/:id/apply`, async (req, reply) => {
-      const userId = resolveBillingUserId(req);
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const { id } = req.params as { id: string };
-      const credits = await loadUserCredits(userId);
-      const target = credits.find((c) => c.id === id);
+
+      let target: SubscriptionCreditRow | undefined;
+      let consumedInDb = false;
+      try {
+        const claimed = await dbQuery<any>(
+          `UPDATE anticeil_subscription_credits
+           SET status = 'consumed', remaining_days = 0, redeemed_at = NOW(), updated_at = NOW()
+           WHERE id = $1 AND user_id = $2 AND status = 'available' AND remaining_days > 0
+           RETURNING *`,
+          [id, userId]
+        );
+        consumedInDb = true;
+        if (claimed[0]) {
+          target = {
+            id: claimed[0].id,
+            planId: claimed[0].plan_id,
+            planName: claimed[0].plan_name,
+            durationDays: Number(claimed[0].duration_days) || 30,
+            remainingDays: Number(claimed[0].duration_days) || 30,
+            source: claimed[0].source || 'gift',
+            sourceCode: claimed[0].source_code || null,
+            status: 'consumed',
+            redeemedAt: claimed[0].redeemed_at || new Date().toISOString(),
+            createdAt: claimed[0].created_at || new Date().toISOString(),
+          };
+        }
+      } catch {
+        consumedInDb = false;
+      }
 
       if (!target) {
-        return reply.status(404).send({ success: false, message: 'Kredit langganan tidak ditemukan.' });
-      }
-      if (target.status !== 'available' || target.remainingDays <= 0) {
-        return reply.status(400).send({ success: false, message: 'Kredit langganan ini sudah digunakan atau kedaluwarsa.' });
+        if (consumedInDb) {
+          const credits = await loadUserCredits(userId);
+          const existing = credits.find((c) => c.id === id);
+          if (!existing) {
+            return reply.status(404).send({ success: false, message: 'Kredit langganan tidak ditemukan.' });
+          }
+          return reply.status(400).send({ success: false, message: 'Kredit langganan ini sudah digunakan atau kedaluwarsa.' });
+        }
+        const credits = await loadUserCredits(userId);
+        const found = credits.find((c) => c.id === id);
+        if (!found) {
+          return reply.status(404).send({ success: false, message: 'Kredit langganan tidak ditemukan.' });
+        }
+        if (found.status !== 'available' || found.remainingDays <= 0) {
+          return reply.status(400).send({ success: false, message: 'Kredit langganan ini sudah digunakan atau kedaluwarsa.' });
+        }
+        target = found;
       }
 
       const current = await loadUserSubscription(userId);
@@ -629,14 +675,16 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
     });
 
     // ── Payment Methods (Full CRUD) ─────────────────────────────────────────
-    app.get(`${prefix}/payment-methods`, async (req) => {
-      const userId = resolveBillingUserId(req);
+    app.get(`${prefix}/payment-methods`, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       return loadUserPaymentMethods(userId);
     });
 
     app.post(`${prefix}/payment-methods`, async (req, reply) => {
       await ensureBillingTables();
-      const userId = resolveBillingUserId(req);
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const body = ((req as any).body || {}) as Record<string, any>;
       const type = (['e-wallet', 'bank_transfer', 'card'].includes(body.type) ? body.type : 'e-wallet') as
         | 'e-wallet'
@@ -690,7 +738,8 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
 
     app.patch(`${prefix}/payment-methods/:id`, async (req, reply) => {
       await ensureBillingTables();
-      const userId = resolveBillingUserId(req);
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const { id } = req.params as { id: string };
       const body = ((req as any).body || {}) as Record<string, any>;
       const existing = await loadUserPaymentMethods(userId);
@@ -731,7 +780,8 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
 
     app.delete(`${prefix}/payment-methods/:id`, async (req, reply) => {
       await ensureBillingTables();
-      const userId = resolveBillingUserId(req);
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const { id } = req.params as { id: string };
       const existing = await loadUserPaymentMethods(userId);
       const target = existing.find((p) => p.id === id);
@@ -763,8 +813,9 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
     });
 
     // ── Transactions & Invoices ─────────────────────────────────────────────
-    app.get(`${prefix}/transactions`, async (req) => {
-      const userId = resolveBillingUserId(req);
+    app.get(`${prefix}/transactions`, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const query = ((req.query as any) || {}) as Record<string, string>;
       const list = await loadUserTransactions(userId);
       const cat = (query.category || 'all').toLowerCase();
@@ -780,7 +831,8 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
     });
 
     app.post(`${prefix}/transactions/:id/verify`, async (req, reply) => {
-      const userId = resolveBillingUserId(req);
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const { id } = req.params as { id: string };
       const txs = await loadUserTransactions(userId);
       const tx = txs.find((t) => t.id === id);
@@ -874,7 +926,8 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
     });
 
     app.post(`${prefix}/transactions/:id/cancel`, async (req, reply) => {
-      const userId = resolveBillingUserId(req);
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const { id } = req.params as { id: string };
       const txs = await loadUserTransactions(userId);
       const tx = txs.find((t) => t.id === id);
@@ -918,17 +971,24 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
         meta = await resolveOrderPricingAndMeta(req);
       } catch (err: any) {
         const msg = String(err?.message || 'ITEM_INVALID');
-        const statusCode = msg.includes('FAMILY_SPENDING_CAP_EXCEEDED') ? 403 : 400;
+        const statusCode = msg.includes('AUTHENTICATION_REQUIRED')
+          ? 401
+          : msg.includes('FAMILY_SPENDING_CAP_EXCEEDED')
+          ? 403
+          : 400;
         return reply.status(statusCode).send({
           configured: true,
           paymentUrl: '',
           orderId: '',
           error: msg.includes('FAMILY_SPENDING_CAP_EXCEEDED') ? 'FAMILY_SPENDING_CAP_EXCEEDED' : msg,
-          message: msg.replace(/^FAMILY_SPENDING_CAP_EXCEEDED:\s*/, '') || 'Item tidak valid untuk checkout.',
+          message: msg.replace(/^(FAMILY_SPENDING_CAP_EXCEEDED|AUTHENTICATION_REQUIRED):\s*/, '') || 'Item tidak valid untuk checkout.',
         });
       }
-      const origin = String(req.headers?.origin || env.frontendUrl).replace(/\/+$/, '');
-      const redirectUrl = body.redirectUrl || `${origin}/?mayarOrder=${encodeURIComponent(meta.orderId)}`;
+      const reqOrigin = req.headers?.origin && env.isAllowedOrigin(String(req.headers.origin)) ? String(req.headers.origin) : env.frontendUrl;
+      const redirectUrl = resolveAllowedRedirectUrl(
+        body.redirectUrl,
+        `/?mayarOrder=${encodeURIComponent(meta.orderId)}`
+      ) || `${reqOrigin.replace(/\/+$/, '')}/?mayarOrder=${encodeURIComponent(meta.orderId)}`;
 
       try {
         const paymentLink = await mayarService.createPaymentLink({
@@ -978,6 +1038,8 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
     });
 
     app.post(`${prefix}/mayar-verify`, async (req, reply) => {
+      const authUserId = requireAuthUserId(req, reply);
+      if (!authUserId) return;
       const { orderId, paymentId } = ((req as any).body || {}) as Record<string, any>;
       let resolvedOrderId = orderId as string | undefined;
 
@@ -992,7 +1054,7 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
       const cached = await kvGet<any>(`mayar_order_${resolvedOrderId}`, null);
       let resolvedPaymentId = paymentId || cached?.paymentId;
       let planId = cached?.planId || 'nectar_boost';
-      let targetUserId = cached?.currentUserId || resolveBillingUserId(req);
+      let targetUserId = cached?.currentUserId || authUserId;
       let itemDesc = cached?.itemName || '';
 
       try {
@@ -1007,6 +1069,9 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
           if (txRows[0].user_id) targetUserId = txRows[0].user_id;
           if (txRows[0].plan_id) planId = txRows[0].plan_id;
           if (txRows[0].description) itemDesc = txRows[0].description;
+          if (targetUserId !== authUserId) {
+            return reply.status(403).send({ success: false, message: 'Anda tidak memiliki akses ke pesanan ini.' });
+          }
           if (txRows[0].status === 'settlement') {
             const credited = await kvGet<{ dewGranted?: number } | null>(`mayar_dew_credited_${resolvedOrderId}`, null);
             const bal = await kvGet<any>(`community_shop_balance_${targetUserId}`, null);
@@ -1026,6 +1091,9 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
         }
       } catch {}
 
+      if (targetUserId !== authUserId) {
+        return reply.status(403).send({ success: false, message: 'Anda tidak memiliki akses ke pesanan ini.' });
+      }
       if (!mayarService.isConfigured() || !resolvedPaymentId) {
         return reply.send({ success: false, status: 'pending', message: 'Pembayaran Mayar belum selesai' });
       }
@@ -1089,11 +1157,35 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
       if (!orderId) return reply.send({ ok: true, matched: false });
 
       const cached = await kvGet<any>(`mayar_order_${orderId}`, null);
+      let targetUserId = cached?.currentUserId || '';
+      let planId = cached?.planId || 'nectar_boost';
+      let itemDesc = cached?.itemName || '';
+      let expectedAmount = Number(cached?.grossAmount || 0);
+      try {
+        const txRows = await dbQuery<any>(
+          'SELECT user_id, plan_id, description, amount FROM anticeil_billing_transactions WHERE id = $1 LIMIT 1',
+          [orderId]
+        );
+        if (txRows[0]) {
+          if (txRows[0].user_id) targetUserId = txRows[0].user_id;
+          if (txRows[0].plan_id) planId = txRows[0].plan_id;
+          if (txRows[0].description) itemDesc = txRows[0].description;
+          if (txRows[0].amount) expectedAmount = Number(txRows[0].amount);
+        }
+      } catch {}
+      if (!targetUserId || targetUserId === 'me') {
+        return reply.status(400).send({ ok: false, message: 'Order owner not found' });
+      }
+      const paidAmount = Number(data?.amount || data?.nominal || 0);
+      if (expectedAmount > 0 && paidAmount > 0 && Math.round(paidAmount) < Math.round(expectedAmount)) {
+        return reply.status(400).send({ ok: false, message: 'Payment amount mismatch' });
+      }
+
       await fulfillBillingOrder({
         orderId,
-        planId: cached?.planId || 'nectar_boost',
-        targetUserId: cached?.currentUserId || 'me',
-        itemDesc: cached?.itemName || '',
+        planId,
+        targetUserId,
+        itemDesc,
         paymentType: 'mayar',
         gateway: 'mayar',
         cycle: cached?.cycle,
@@ -1114,10 +1206,14 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
         meta = await resolveOrderPricingAndMeta(req);
       } catch (err: any) {
         const msg = String(err?.message || 'ITEM_INVALID');
-        const statusCode = msg.includes('FAMILY_SPENDING_CAP_EXCEEDED') ? 403 : 400;
+        const statusCode = msg.includes('AUTHENTICATION_REQUIRED')
+          ? 401
+          : msg.includes('FAMILY_SPENDING_CAP_EXCEEDED')
+          ? 403
+          : 400;
         return reply.status(statusCode).send({
           error: msg.includes('FAMILY_SPENDING_CAP_EXCEEDED') ? 'FAMILY_SPENDING_CAP_EXCEEDED' : msg,
-          message: msg.replace(/^FAMILY_SPENDING_CAP_EXCEEDED:\s*/, '') || 'Item tidak valid untuk checkout.',
+          message: msg.replace(/^(FAMILY_SPENDING_CAP_EXCEEDED|AUTHENTICATION_REQUIRED):\s*/, '') || 'Item tidak valid untuk checkout.',
         });
       }
 
@@ -1180,11 +1276,12 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
     });
 
     app.post(`${prefix}/midtrans-verify`, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const { orderId } = ((req as any).body || {}) as Record<string, any>;
       if (!orderId) {
         return reply.status(400).send({ success: false, message: 'orderId diperlukan' });
       }
-      const userId = resolveBillingUserId(req);
       const midtrans = await checkMidtransOrderStatus(orderId);
       if (!midtrans.configured) {
         return reply.status(503).send({ success: false, message: 'Midtrans payment gateway belum dikonfigurasi.' });
@@ -1206,6 +1303,9 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
           if (txRows[0].description) itemDesc = txRows[0].description;
         }
       } catch {}
+      if (targetUserId !== userId) {
+        return reply.status(403).send({ success: false, message: 'Anda tidak memiliki akses ke pesanan ini.' });
+      }
 
       const flags = inferOrderFlags(orderId, dbPlanId);
 
@@ -1247,17 +1347,22 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
     const midtransWebhookHandler = async (req: any, reply: any) => {
       const body = (req.body || {}) as Record<string, any>;
       const orderId = body.order_id as string | undefined;
-      if (!orderId) return reply.send({ status: 'ok' });
+      if (!orderId) return reply.status(400).send({ ok: false, message: 'Missing order_id' });
 
       const { serverKey } = getMidtransConfig();
-      if (serverKey && body.signature_key) {
-        const expected = crypto
-          .createHash('sha512')
-          .update(`${orderId}${body.status_code || ''}${body.gross_amount || ''}${serverKey}`)
-          .digest('hex');
-        if (expected !== body.signature_key) {
-          return reply.status(401).send({ ok: false, message: 'Invalid Midtrans signature' });
-        }
+      const incomingSig = String(body.signature_key || '').trim().toLowerCase();
+      if (!serverKey || !incomingSig) {
+        return reply.status(401).send({ ok: false, message: 'Missing Midtrans signature verification key' });
+      }
+      const expectedHex = crypto
+        .createHash('sha512')
+        .update(`${orderId}${body.status_code || ''}${body.gross_amount || ''}${serverKey}`)
+        .digest('hex')
+        .toLowerCase();
+      const expBuf = Buffer.from(expectedHex, 'hex');
+      const incBuf = Buffer.from(incomingSig, 'hex');
+      if (expBuf.length !== 64 || incBuf.length !== 64 || !crypto.timingSafeEqual(expBuf, incBuf)) {
+        return reply.status(401).send({ ok: false, message: 'Invalid Midtrans signature' });
       }
 
       const txStatus = String(body.transaction_status || '').toLowerCase();
@@ -1266,21 +1371,31 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
       const isFailed = txStatus === 'expire' || txStatus === 'cancel' || txStatus === 'deny' || txStatus === 'failure';
 
       const cached = await kvGet<any>(`midtrans_order_${orderId}`, null);
-      let targetUserId = cached?.currentUserId || 'me';
+      let targetUserId = cached?.currentUserId || '';
       let dbPlanId = cached?.planId || '';
       let itemDesc = cached?.itemName || '';
+      let expectedAmount = Number(cached?.grossAmount || 0);
 
       try {
         const txRows = await dbQuery<any>(
-          'SELECT user_id, plan_id, description FROM anticeil_billing_transactions WHERE id = $1 LIMIT 1',
+          'SELECT user_id, plan_id, description, amount FROM anticeil_billing_transactions WHERE id = $1 LIMIT 1',
           [orderId]
         );
         if (txRows[0]) {
           if (txRows[0].user_id) targetUserId = txRows[0].user_id;
           if (txRows[0].plan_id) dbPlanId = txRows[0].plan_id;
           if (txRows[0].description) itemDesc = txRows[0].description;
+          if (txRows[0].amount) expectedAmount = Number(txRows[0].amount);
         }
       } catch {}
+
+      if (!targetUserId || targetUserId === 'me') {
+        return reply.status(400).send({ ok: false, message: 'Order owner not found' });
+      }
+      const paidAmount = Number(body.gross_amount || 0);
+      if (expectedAmount > 0 && Number.isFinite(paidAmount) && Math.round(paidAmount) < Math.round(expectedAmount)) {
+        return reply.status(400).send({ ok: false, message: 'Payment amount mismatch' });
+      }
 
       const flags = inferOrderFlags(orderId, dbPlanId);
 
@@ -1316,9 +1431,10 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
     app.all(`${prefix}/midtrans-webhook`, midtransWebhookHandler);
 
     // ── Gifts Inventory & Redemption ────────────────────────────────────────
-    app.get(`${prefix}/gifts`, async (req) => {
+    app.get(`${prefix}/gifts`, async (req, reply) => {
       await ensureBillingTables();
-      const userId = resolveBillingUserId(req);
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       try {
         const rows = await dbQuery<any>(
           'SELECT * FROM anticeil_gifts WHERE sender_user_id = $1 OR recipient_user_id = $1 ORDER BY created_at DESC',
@@ -1353,39 +1469,49 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
 
     app.post(`${prefix}/gifts/redeem`, async (req, reply) => {
       await ensureBillingTables();
-      const userId = resolveBillingUserId(req);
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const { code } = ((req as any).body || {}) as { code?: string };
       if (!code || !code.trim()) {
         return reply.status(400).send({ success: false, message: 'Kode hadiah tidak boleh kosong' });
       }
       const cleanCode = code.trim().toUpperCase();
 
+      const redeemedAt = new Date().toISOString();
       let giftRow: any = null;
-      let fromDb = false;
+      let dbHandled = false;
       try {
-        const rows = await dbQuery<any>('SELECT * FROM anticeil_gifts WHERE UPPER(code) = $1 LIMIT 1', [cleanCode]);
-        fromDb = true;
-        giftRow = rows[0] || null;
+        const claimedRows = await dbQuery<any>(
+          `UPDATE anticeil_gifts
+           SET redeemed = TRUE, redeemed_at = NOW(), recipient_user_id = $2, updated_at = NOW()
+           WHERE UPPER(code) = $1 AND redeemed = FALSE
+           RETURNING *`,
+          [cleanCode, userId]
+        );
+        dbHandled = true;
+        giftRow = claimedRows[0] || null;
+        if (!giftRow) {
+          const checkRows = await dbQuery<any>('SELECT redeemed FROM anticeil_gifts WHERE UPPER(code) = $1 LIMIT 1', [
+            cleanCode,
+          ]);
+          if (checkRows[0]) {
+            return reply.status(400).send({ success: false, message: 'Kode hadiah ini sudah pernah diklaim sebelumnya' });
+          }
+          return reply.status(404).send({ success: false, message: 'Kode hadiah tidak ditemukan atau tidak valid' });
+        }
       } catch {
+        dbHandled = false;
+      }
+
+      if (!dbHandled) {
         const kvGifts = await kvGet<any[]>('billing_gifts', []);
         giftRow = (Array.isArray(kvGifts) ? kvGifts : []).find((g) => String(g?.code || '').toUpperCase() === cleanCode);
-      }
-
-      if (!giftRow) {
-        return reply.status(404).send({ success: false, message: 'Kode hadiah tidak ditemukan atau tidak valid' });
-      }
-      if (giftRow.redeemed) {
-        return reply.status(400).send({ success: false, message: 'Kode hadiah ini sudah pernah diklaim sebelumnya' });
-      }
-
-      const redeemedAt = new Date().toISOString();
-      if (fromDb) {
-        await dbQuery(
-          'UPDATE anticeil_gifts SET redeemed = TRUE, redeemed_at = NOW(), recipient_user_id = $2, updated_at = NOW() WHERE id = $1',
-          [giftRow.id, userId]
-        );
-      } else {
-        const kvGifts = await kvGet<any[]>('billing_gifts', []);
+        if (!giftRow) {
+          return reply.status(404).send({ success: false, message: 'Kode hadiah tidak ditemukan atau tidak valid' });
+        }
+        if (giftRow.redeemed) {
+          return reply.status(400).send({ success: false, message: 'Kode hadiah ini sudah pernah diklaim sebelumnya' });
+        }
         await kvSet(
           'billing_gifts',
           (Array.isArray(kvGifts) ? kvGifts : []).map((g) =>

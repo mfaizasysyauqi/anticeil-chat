@@ -20,7 +20,7 @@ interface UseColonyModalsOptions {
   setSelectedActivityAppId?: (id: string | null) => void;
   setIsActivityOpen?: (val: boolean) => void;
   setMembers?: React.Dispatch<React.SetStateAction<ColonyMember[]>>;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function useColonyModals({
@@ -91,14 +91,14 @@ export function useColonyModals({
         const [defaultCh, defaultVoice] = await Promise.all([
           colonyApi.createChannel({
             name: 'general',
-            description: `Saluran obrolan umum untuk colony ${createdHub.name}`,
+            description: t('Saluran obrolan umum untuk colony {{colony}}', { colony: createdHub.name }),
             category: 'CHANNELS',
             colonyId: createdHub.id,
             type: 'text',
           }),
           colonyApi.createChannel({
             name: 'General',
-            description: `Saluran suara & video untuk colony ${createdHub.name}`,
+            description: t('Saluran suara & video untuk colony {{colony}}', { colony: createdHub.name }),
             category: 'CHANNELS',
             colonyId: createdHub.id,
             type: 'voice',
@@ -134,7 +134,7 @@ export function useColonyModals({
       const defaultText: ColonyChannel = {
         id: `ch_${Date.now()}_gen`,
         name: 'general',
-        description: `Saluran obrolan umum untuk colony ${newHub.name}`,
+        description: t('Saluran obrolan umum untuk colony {{colony}}', { colony: newHub.name }),
         category: 'CHANNELS',
         colonyId: newId,
         type: 'text',
@@ -142,7 +142,7 @@ export function useColonyModals({
       const defaultVoice: ColonyChannel = {
         id: `ch_${Date.now()}_voice`,
         name: 'General',
-        description: `Saluran suara & video untuk colony ${newHub.name}`,
+        description: t('Saluran suara & video untuk colony {{colony}}', { colony: newHub.name }),
         category: 'CHANNELS',
         colonyId: newId,
         type: 'voice',
@@ -245,7 +245,7 @@ export function useColonyModals({
         sessionStorage.removeItem('anticeil_pending_invite');
         sessionStorage.removeItem('anticeil_auto_join_invite');
       } catch {}
-      toast.success(t(`Berhasil bergabung ke server ${joinedHub.name}! 🎉`));
+      toast.success(t('Berhasil bergabung ke server {{colony}}! 🎉', { colony: joinedHub.name }));
 
       const url = new URL(window.location.href);
       if (url.pathname.toLowerCase().startsWith('/invite') || url.searchParams.has('invite')) {

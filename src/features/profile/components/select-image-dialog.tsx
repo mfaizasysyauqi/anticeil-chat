@@ -233,7 +233,7 @@ export function SelectImageDialog({
                 >
                   {canUploadGif && (
                     <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[8px] font-black tracking-widest bg-success-solid/90 text-success-foreground shadow-xs">
-                      GIF READY
+                      {t('GIF READY')}
                     </span>
                   )}
                   <div className="size-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
@@ -266,7 +266,7 @@ export function SelectImageDialog({
 
                   {/* Top-right badge */}
                   <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[8px] font-black tracking-widest bg-warning-solid/90 text-warning-foreground shadow-xs z-10">
-                    {canUploadGif ? 'NECTAR / SHOP' : 'SHOP'}
+                    {canUploadGif ? t('NECTAR / SHOP') : t('SHOP')}
                   </span>
 
                   {/* Centered label */}

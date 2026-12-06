@@ -74,7 +74,7 @@ interface MembersTabProps {
   serverRoles?: CommunityCustomRole[];
   onUpdateMembers?: (updater: (prev: ColonyMember[]) => ColonyMember[]) => void;
   onInitiateBan: (member: ColonyMember) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function MembersTab({
@@ -183,7 +183,7 @@ export function MembersTab({
       }
       setIsPruning(false);
       toast.success(
-        t(`Pembersihan selesai: ${res?.prunedCount ?? removed.size} anggota tidak aktif dikeluarkan.`),
+        t('Pembersihan selesai: {{count}} anggota tidak aktif dikeluarkan.', { count: res?.prunedCount ?? removed.size }),
       );
     } catch (err: any) {
       toast.error(err?.message || t('Gagal menjalankan pembersihan anggota.'));
@@ -205,7 +205,7 @@ export function MembersTab({
           [timeoutTarget.id]: { until: res.timeout!.until, reason: res.timeout?.reason },
         }));
       }
-      toast.success(t(`${timeoutTarget.name} berhasil diberi timeout sementara.`));
+      toast.success(t('{{name}} berhasil diberi timeout sementara.', { name: timeoutTarget.name }));
       setTimeoutTarget(null);
       setTimeoutReason('');
     } catch (err: any) {
@@ -364,7 +364,7 @@ export function MembersTab({
                     </SettingsTableCell>
 
                     <SettingsTableCell className="text-muted-foreground">
-                      {(m as any).joinMethod || 'Invite link'}
+                      {(m as any).joinMethod || t('Invite link')}
                     </SettingsTableCell>
 
                     <SettingsTableCell>
@@ -416,7 +416,7 @@ export function MembersTab({
                                       ),
                                     );
                                     toast.success(
-                                      t(`Peran ${m.name} diubah menjadi ${r}`),
+                                      t('Peran {{name}} diubah menjadi {{role}}', { name: m.name, role: r }),
                                     );
                                   } catch (err: any) {
                                     toast.error(err?.message || t('Gagal mengubah peran anggota.'));
@@ -438,7 +438,7 @@ export function MembersTab({
                     <SettingsTableCell>
                       <div className="flex items-center gap-1.5 text-muted-foreground flex-wrap">
                         {m.role === 'owner' && (
-                          <span title="Owner">
+                          <span title={t('Owner')}>
                             <Crown className="w-3.5 h-3.5 text-warning" />
                           </span>
                         )}
@@ -449,7 +449,7 @@ export function MembersTab({
                               ? 'bg-success border-success'
                               : 'border-muted-foreground/50 bg-transparent',
                           )}
-                          title={m.status === 'online' ? 'Online' : 'Offline'}
+                          title={m.status === 'online' ? t('Online') : t('Offline')}
                         />
                         {timeoutsMap[m.id] && new Date(timeoutsMap[m.id].until).getTime() > Date.now() && (
                           <SettingsBadge tone="warning" className="text-[9px] py-0 px-1.5">
@@ -514,7 +514,7 @@ export function MembersTab({
                                         delete next[m.id];
                                         return next;
                                       });
-                                      toast.success(t(`Timeout untuk ${m.name} dicabut.`));
+                                      toast.success(t('Timeout untuk {{name}} dicabut.', { name: m.name }));
                                     } catch (err: any) {
                                       toast.error(err?.message || t('Gagal mencabut timeout.'));
                                     }
@@ -545,7 +545,7 @@ export function MembersTab({
                                       prev.filter((item) => item.id !== m.id),
                                     );
                                     toast.success(
-                                      t(`${m.name} telah dikeluarkan dari colony.`),
+                                      t('{{name}} telah dikeluarkan dari colony.', { name: m.name }),
                                     );
                                   } catch (err: any) {
                                     toast.error(err?.message || t('Gagal mengeluarkan anggota'));

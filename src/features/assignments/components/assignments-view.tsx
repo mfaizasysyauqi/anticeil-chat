@@ -118,7 +118,7 @@ export function AssignmentsView({
 
     setIsEditDialogOpen(false);
     setEditingTask(null);
-    toast.success('Tugas berhasil diperbarui!');
+    toast.success(t('Tugas berhasil diperbarui!'));
   };
 
   const filteredList = assignments.filter((item) => {
@@ -163,7 +163,7 @@ export function AssignmentsView({
           origin: { y: 0.8 },
         });
       } catch {}
-      toast.success('Tugas ditandai selesai! 🎉');
+      toast.success(t('Tugas ditandai selesai! 🎉'));
     }
 
     onToggleComplete?.(item.id, willBeDone);
@@ -270,7 +270,7 @@ export function AssignmentsView({
           <ResponsiveSearchBar
             value={searchQuery}
             onChange={setSearchQuery}
-            placeholder="Cari tugas..."
+            placeholder={t('Cari tugas...')}
             inputWidth="w-36 sm:w-44 md:w-48"
           />
         </div>
@@ -293,12 +293,12 @@ export function AssignmentsView({
               }
               title={
                 activeTab === 'completed'
-                  ? 'Belum ada tugas yang selesai'
+                  ? t('Belum ada tugas yang selesai')
                   : activeTab === 'overdue'
-                  ? 'Hebat! Tidak ada tugas yang terlewat'
-                  : 'Tidak ada tugas yang perlu dikerjakan'
+                  ? t('Hebat! Tidak ada tugas yang terlewat')
+                  : t('Tidak ada tugas yang perlu dikerjakan')
               }
-              description="Tugas yang di-assign kepada Anda di channel Kanban colony komunitas akan otomatis terkumpul di halaman ini."
+              description={t('Tugas yang di-assign kepada Anda di channel Kanban colony komunitas akan otomatis terkumpul di halaman ini.')}
             />
           ) : (
             filteredList.map((item) => {
@@ -389,7 +389,7 @@ export function AssignmentsView({
                           >
                             {isOverdue && <AlertCircle className="w-3 h-3 text-destructive-text" />}
                             <Calendar className="w-3 h-3" />
-                            <span>Tenggat: {dayjs(item.dueDate).format('DD MMMM YYYY')}</span>
+                            <span>{t('Tenggat:')} {dayjs(item.dueDate).format('DD MMMM YYYY')}</span>
                           </span>
                         )}
 
@@ -422,7 +422,7 @@ export function AssignmentsView({
                       onClick={() => onOpenBoard?.(item.colonyId, item.channelId)}
                       className="h-8 px-2.5 text-xs font-semibold gap-1.5 cursor-pointer hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all"
                     >
-                      <span>Buka di Papan</span>
+                      <span>{t('Buka di Papan')}</span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </Button>
 
@@ -478,18 +478,18 @@ export function AssignmentsView({
               <Input
                 value={editTitle}
                 onChange={(e) => setEditTitle(e.target.value)}
-                placeholder="Judul tugas..."
+                placeholder={t('Judul tugas...')}
                 className="h-9 text-xs bg-muted/40 border-border"
                 required
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground/80">Deskripsi</label>
+              <label className="text-xs font-semibold text-foreground/80">{t('Deskripsi')}</label>
               <textarea
                 value={editDescription}
                 onChange={(e) => setEditDescription(e.target.value)}
-                placeholder="Deskripsi tugas opsional..."
+                placeholder={t('Deskripsi tugas opsional...')}
                 rows={3}
                 className="w-full rounded-md border border-border bg-muted/40 px-3 py-2 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-none text-foreground placeholder:text-muted-foreground"
               />
@@ -497,44 +497,44 @@ export function AssignmentsView({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground/80">Status</label>
+                <label className="text-xs font-semibold text-foreground/80">{t('Status')}</label>
                 <Select
                   value={editColumnId}
                   onValueChange={(val: any) => setEditColumnId(val)}
                 >
                   <SelectTrigger className="h-9 text-xs bg-muted/40 border-border">
-                    <SelectValue placeholder="Pilih status" />
+                    <SelectValue placeholder={t('Pilih status')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="todo">To Do</SelectItem>
-                    <SelectItem value="in_progress">In Progress</SelectItem>
-                    <SelectItem value="review">Review</SelectItem>
-                    <SelectItem value="done">Done</SelectItem>
+                    <SelectItem value="todo">{t('To Do')}</SelectItem>
+                    <SelectItem value="in_progress">{t('In Progress')}</SelectItem>
+                    <SelectItem value="review">{t('Review')}</SelectItem>
+                    <SelectItem value="done">{t('Done')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground/80">Prioritas</label>
+                <label className="text-xs font-semibold text-foreground/80">{t('Prioritas')}</label>
                 <Select
                   value={editPriority}
                   onValueChange={(val: any) => setEditPriority(val)}
                 >
                   <SelectTrigger className="h-9 text-xs bg-muted/40 border-border">
-                    <SelectValue placeholder="Pilih prioritas" />
+                    <SelectValue placeholder={t('Pilih prioritas')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="low">Low</SelectItem>
-                    <SelectItem value="medium">Medium</SelectItem>
-                    <SelectItem value="high">High</SelectItem>
-                    <SelectItem value="urgent">Urgent</SelectItem>
+                    <SelectItem value="low">{t('Low')}</SelectItem>
+                    <SelectItem value="medium">{t('Medium')}</SelectItem>
+                    <SelectItem value="high">{t('High')}</SelectItem>
+                    <SelectItem value="urgent">{t('Urgent')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground/80">Tenggat Waktu</label>
+              <label className="text-xs font-semibold text-foreground/80">{t('Tenggat Waktu')}</label>
               <Input
                 type="date"
                 value={editDueDate}
@@ -551,7 +551,7 @@ export function AssignmentsView({
                 onClick={() => setIsEditDialogOpen(false)}
                 className="h-8 text-xs cursor-pointer"
               >
-                Batal
+                {t('Batal')}
               </Button>
               <Button
                 type="submit"
@@ -559,7 +559,7 @@ export function AssignmentsView({
                 disabled={!editTitle.trim()}
                 className="h-8 text-xs font-semibold cursor-pointer"
               >
-                Simpan Perubahan
+                {t('Simpan Perubahan')}
               </Button>
             </div>
           </form>

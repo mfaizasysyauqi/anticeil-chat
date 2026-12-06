@@ -23,7 +23,7 @@ export interface EditChannelDialogProps {
   editChannelDesc: string;
   setEditChannelDesc: (desc: string) => void;
   onEditChannelSubmit: (e: React.FormEvent) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function EditChannelDialog({
@@ -45,7 +45,7 @@ export function EditChannelDialog({
           <DialogHeader>
             <DialogTitle>{t('Edit Channel')}</DialogTitle>
             <DialogDescription>
-              Perbarui nama dan deskripsi topik channel.
+              {t('Perbarui nama dan deskripsi topik channel.')}
             </DialogDescription>
           </DialogHeader>
 
@@ -64,7 +64,7 @@ export function EditChannelDialog({
                   )}
                 >
                   <Hash className="w-4 h-4" />
-                  <span>Text</span>
+                  <span>{t('Text')}</span>
                 </button>
                 <button
                   type="button"
@@ -77,7 +77,7 @@ export function EditChannelDialog({
                   )}
                 >
                   <Volume2 className="w-4 h-4" />
-                  <span>Voice</span>
+                  <span>{t('Voice')}</span>
                 </button>
                 <button
                   type="button"
@@ -90,7 +90,7 @@ export function EditChannelDialog({
                   )}
                 >
                   <MessagesSquare className="w-4 h-4" />
-                  <span>Forum</span>
+                  <span>{t('Forum')}</span>
                 </button>
                 <button
                   type="button"
@@ -103,7 +103,7 @@ export function EditChannelDialog({
                   )}
                 >
                   <Megaphone className="w-4 h-4" />
-                  <span>Announce</span>
+                  <span>{t('Announce')}</span>
                 </button>
                 <button
                   type="button"
@@ -116,13 +116,13 @@ export function EditChannelDialog({
                   )}
                 >
                   <Podcast className="w-4 h-4" />
-                  <span>Stage</span>
+                  <span>{t('Stage')}</span>
                 </button>
               </div>
             </div>
 
             <div className="grid gap-1.5">
-              <label className="text-xs font-semibold">Nama Channel</label>
+              <label className="text-xs font-semibold">{t('Nama Channel')}</label>
               <Input
                 value={editChannelName}
                 onChange={(e) => setEditChannelName(e.target.value)}
@@ -132,7 +132,7 @@ export function EditChannelDialog({
             </div>
 
             <div className="grid gap-1.5">
-              <label className="text-xs font-semibold">Deskripsi</label>
+              <label className="text-xs font-semibold">{t('Deskripsi')}</label>
               <Input
                 value={editChannelDesc}
                 onChange={(e) => setEditChannelDesc(e.target.value)}
@@ -147,10 +147,10 @@ export function EditChannelDialog({
               variant="outline"
               onClick={onClose}
             >
-              Batal
+              {t('Batal')}
             </Button>
             <Button type="submit">
-              Simpan Perubahan
+              {t('Simpan Perubahan')}
             </Button>
           </DialogFooter>
         </form>

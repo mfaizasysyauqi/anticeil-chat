@@ -15,7 +15,7 @@ export function resolveValidAppIcon(app: Partial<VoiceAppDefinition>): React.Ele
   return Sparkles;
 }
 
-export function getAppCategoryLabel(category: string | undefined, t: (key: string) => string) {
+export function getAppCategoryLabel(category: string | undefined, t: (key: string, params?: Record<string, any>) => string) {
   if (category === 'productivity') return t('Utilitas & Produktivitas');
   if (category === 'game') return t('Game');
   if (category === 'entertainment') return t('Hiburan');

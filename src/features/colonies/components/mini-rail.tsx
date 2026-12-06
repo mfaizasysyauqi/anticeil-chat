@@ -860,7 +860,7 @@ export function MiniRail({
             <div>
               <div className="font-bold">{f.name}</div>
               <div className="text-[10px] text-muted-foreground capitalize">
-                {f.isGroupDm ? t('Group DM') : (f.status || 'Offline')}
+                {f.isGroupDm ? t('Group DM') : t(f.status || 'Offline')}
               </div>
             </div>
           </TooltipContent>
@@ -1120,7 +1120,7 @@ export function MiniRail({
                   'group relative size-10 rounded-[14px] bg-sidebar-accent hover:bg-sidebar-accent/80 flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0 font-bold',
                   isFriendsMode ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
                 )}
-                aria-label={isFriendsMode ? 'Mode Teman. Klik untuk ganti ke Mode Colony' : 'Mode Colony. Klik untuk ganti ke Mode Teman'}
+                aria-label={isFriendsMode ? t('Mode Teman. Klik untuk ganti ke Mode Colony') : t('Mode Colony. Klik untuk ganti ke Mode Teman')}
               >
                 {isFriendsMode ? (
                   <Users className="w-5 h-5 transition-transform duration-200 group-hover:scale-110 text-foreground" />

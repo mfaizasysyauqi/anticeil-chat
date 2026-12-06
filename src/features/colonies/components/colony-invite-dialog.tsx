@@ -37,7 +37,7 @@ export interface ColonyInviteDialogProps {
   activeColony?: Colony | null;
   onInviteUsername: (username: string, userId?: string) => Promise<boolean | void>;
   members?: ColonyMember[];
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function ColonyInviteDialog({
@@ -217,7 +217,7 @@ export function ColonyInviteDialog({
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
             <UserPlus className="w-5 h-5 text-primary" />
             <span>
-              {t('Undang Teman ke Colony')} {currentServer?.name || 'Colony'}
+              {t('Undang Teman ke Colony')} {currentServer?.name || t('Colony')}
             </span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">

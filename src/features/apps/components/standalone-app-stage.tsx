@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/core/i18n';
 import type { ColonyChannel } from '@/chat/chat-types';
 import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
 import { ActivityStage } from '@/features/voice/components/activities/activity-stage';
@@ -27,6 +28,7 @@ export function StandaloneAppStage({
   onOpenSidebar,
   horizontalPadding = LAYOUT_PAGE_SPACING.HORIZONTAL,
 }: StandaloneAppStageProps) {
+  const { t } = useTranslation();
   const [isTheaterMode, setIsTheaterMode] = useState(false);
 
   useBadgeTelemetryHeartbeat({
@@ -48,7 +50,7 @@ export function StandaloneAppStage({
     type: 'text',
     category: 'CHANNELS',
     colonyId: 'standalone',
-    description: `Sesi Standalone ${app.title}`,
+    description: t('Sesi Standalone {{app}}', { app: app.title }),
   };
 
   return (

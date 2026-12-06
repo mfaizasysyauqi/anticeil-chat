@@ -54,7 +54,7 @@ interface AppDirectoryTabProps {
   onClose?: () => void;
   onNavigateSection?: (section: string) => void;
   onNavigateToApps?: () => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function AppDirectoryTab({
@@ -229,7 +229,7 @@ export function AppDirectoryTab({
 
   const handleInstallApp = async (app: DirectoryAppItem) => {
     if (isAppInstalled(app.id)) {
-      toast.info(t(`${app.name} sudah terpasang di server ini.`));
+      toast.info(t('{{name}} sudah terpasang di server ini.', { name: app.name }));
       handleOpenManageModal(app);
       return;
     }
@@ -258,7 +258,7 @@ export function AppDirectoryTab({
       await coloniesApi.installColonyApp(activeColony.id, app.id, newApp);
       if (onUpdateColony) await onUpdateColony(activeColony.id, { installedApps: updated });
 
-      toast.success(t(`${app.name} berhasil ditambahkan ke server! 🤖🎉`));
+      toast.success(t('{{name}} berhasil ditambahkan ke server! 🤖🎉', { name: app.name }));
       setSelectedApp(null);
     } catch {
       toast.error(t('Gagal menambahkan aplikasi ke colony'));
@@ -275,7 +275,7 @@ export function AppDirectoryTab({
       await coloniesApi.uninstallColonyApp(activeColony.id, appId);
       if (onUpdateColony) await onUpdateColony(activeColony.id, { installedApps: updated });
 
-      toast.success(t(`Bot ${appName} berhasil dicabut dari server.`));
+      toast.success(t('Bot {{name}} berhasil dicabut dari server.', { name: appName }));
       setManagingApp(null);
     } catch {
       toast.error(t('Gagal mencabut bot dari colony'));
@@ -296,7 +296,7 @@ export function AppDirectoryTab({
       await coloniesApi.updateColonyAppPermissions(activeColony.id, appId, updates);
       if (onUpdateColony) await onUpdateColony(activeColony.id, { installedApps: updatedList });
 
-      toast.success(t(`Pengaturan izin bot ${managingApp?.name || appId} berhasil disimpan! 🛡️`));
+      toast.success(t('Pengaturan izin bot {{name}} berhasil disimpan! 🛡️', { name: managingApp?.name || appId }));
       setManagingApp(null);
     } catch {
       toast.error(t('Gagal memperbarui izin bot'));
@@ -309,7 +309,7 @@ export function AppDirectoryTab({
     setJoiningColonyId(colony.id);
     try {
       await coloniesApi.joinColony(colony);
-      toast.success(t(`Berhasil bergabung ke Colony ${colony.name}!`));
+      toast.success(t('Berhasil bergabung ke Colony {{colony}}!', { colony: colony.name }));
     } catch (e: any) {
       toast.error(e?.message || t('Gagal bergabung ke Colony.'));
     } finally {
@@ -332,7 +332,7 @@ export function AppDirectoryTab({
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
-    toast.success(t(`Perintah ${text} disalin ke clipboard!`));
+    toast.success(t('Perintah {{cmd}} disalin ke clipboard!', { cmd: text }));
   };
 
   return (
@@ -575,14 +575,14 @@ export function AppDirectoryTab({
                             </div>
 
                             <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed">
-                              {app.description}
+                              {t(app.description)}
                             </p>
                           </div>
 
                           {/* Action status button */}
                           <div className="pt-2 border-t border-border/60 flex items-center justify-between">
                             <span className="text-[10px] font-semibold text-muted-foreground">
-                              {app.category}
+                              {t(app.category)}
                             </span>
                             {installed ? (
                               <SettingsBadge tone="success" className="rounded-md text-[11px]">
@@ -668,12 +668,12 @@ export function AppDirectoryTab({
                               {app.name}
                             </span>
                             {app.verified && (
-                              <span className="text-primary text-xs font-bold" title="Verified Bot">
+                              <span className="text-primary text-xs font-bold" title={t('Verified Bot')}>
                                 ✓
                               </span>
                             )}
                             <SettingsBadge tone="default" className="rounded-sm">
-                              {app.category}
+                              {t(app.category)}
                             </SettingsBadge>
                             <SettingsBadge tone={isEnabled ? 'success' : 'default'}>
                               <span
@@ -687,7 +687,7 @@ export function AppDirectoryTab({
                           </div>
 
                           <p className="text-xs text-muted-foreground line-clamp-1 max-w-xl">
-                            {app.description}
+                            {t(app.description)}
                           </p>
 
                           {/* Slash Commands & Channel Scope pill */}
@@ -698,7 +698,7 @@ export function AppDirectoryTab({
                                 <span>{app.slashCommands[0]}</span>
                                 {app.slashCommands.length > 1 && (
                                   <span className="text-[10px] text-muted-foreground">
-                                    +{app.slashCommands.length - 1} more
+                                    {t('+{{count}} lainnya', { count: app.slashCommands.length - 1 })}
                                   </span>
                                 )}
                               </div>
@@ -734,7 +734,7 @@ export function AppDirectoryTab({
                           variant="ghost"
                           onClick={() => handleUninstallApp(app.id, app.name)}
                           className="hover:text-destructive hover:border-destructive/60"
-                          title="Hapus dari Colony"
+                          title={t('Hapus dari Colony')}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </SettingsButton>
@@ -844,7 +844,7 @@ export function AppDirectoryTab({
                         <span className="text-sm font-bold text-foreground truncate">{q.title}</span>
                         <SettingsBadge tone="primary">+{q.rewardDew || 0} Dew</SettingsBadge>
                         <SettingsBadge tone={q.status === 'claimed' ? 'success' : 'default'}>
-                          {q.status || 'available'}
+                          {t(q.status || 'available')}
                         </SettingsBadge>
                       </div>
                       <p className="text-xs text-muted-foreground">{q.description}</p>
@@ -908,13 +908,13 @@ export function AppDirectoryTab({
                         {selectedApp.name}
                       </h3>
                       {selectedApp.verified && (
-                        <span title="Verified App" className="text-primary text-sm font-bold">
+                        <span title={t('Verified App')} className="text-primary text-sm font-bold">
                           ✓
                         </span>
                       )}
                     </div>
                     <span className="text-xs text-muted-foreground">
-                      {selectedApp.author} • {selectedApp.category}
+                      {selectedApp.author} • {t(selectedApp.category)}
                     </span>
                   </div>
                 </div>
@@ -946,7 +946,7 @@ export function AppDirectoryTab({
               {/* Description */}
               <div className="space-y-2">
                 <p className="text-xs text-foreground/90 leading-relaxed">
-                  {selectedApp.longDescription}
+                  {t(selectedApp.longDescription)}
                 </p>
               </div>
 

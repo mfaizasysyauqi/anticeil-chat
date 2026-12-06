@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Socket } from 'socket.io-client';
 import { toast } from 'sonner';
+import { translate as t } from '@/core/i18n';
 import { YouTubeVideoItem, clearChannelWatchCache } from './use-youtube-player';
 
 export interface UseYouTubeSyncSocketOptions {
@@ -219,15 +220,15 @@ export function useYouTubeSyncSocket(options: UseYouTubeSyncSocketOptions) {
         if (nextHostId) setHostUserId(nextHostId);
         if (nextHostName) setHostUserName(nextHostName);
         setHostUserAvatar(nextHostAvatar || null);
-        toast.info(`${nextHostName || 'Seseorang'} sekarang menjadi host Watch Together`);
+        toast.info(t('{{name}} sekarang menjadi host Watch Together', { name: nextHostName || t('Seseorang') }));
       } else if (data.action === 'YOUTUBE_TOGGLE_EDIT_PERMISSION') {
         const { allowEveryoneEdit: nextAllow } = data.payload || {};
         if (typeof nextAllow === 'boolean') {
           setAllowEveryoneEdit(nextAllow);
           toast.info(
             nextAllow
-              ? 'Izin edit dibuka untuk semua peserta'
-              : 'Izin edit playlist dikunci hanya untuk host',
+              ? t('Izin edit dibuka untuk semua peserta')
+              : t('Izin edit playlist dikunci hanya untuk host'),
           );
         }
       } else if (data.action === 'YOUTUBE_SYNC_STATE') {

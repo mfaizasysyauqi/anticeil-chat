@@ -18,7 +18,7 @@ export interface CreateCategoryDialogProps {
   categoryName: string;
   setCategoryName: (name: string) => void;
   onSubmit: (e: React.FormEvent) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function CreateCategoryDialog({

@@ -28,7 +28,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
   userName = 'User',
   onOpenShop,
 }) => {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [selectedDecoration, setSelectedDecoration] = useState<string>(currentDecoration);
   const [shopDecorations, setShopDecorations] = useState<ShopItem[]>([]);
   const [ownedDecorations, setOwnedDecorations] = useState<ShopItem[]>([]);
@@ -208,8 +208,8 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
               {'priceDew' in selectedDecData && selectedDecData.priceDew
                 ? `${selectedDecData.priceDew} Dew`
                 : 'priceIdr' in selectedDecData && selectedDecData.priceIdr
-                  ? `Rp ${selectedDecData.priceIdr.toLocaleString('id-ID')}`
-                  : 'Rp 35.000'}
+                  ? `Rp ${selectedDecData.priceIdr.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}`
+                  : locale === 'en' ? 'Rp 35,000' : 'Rp 35.000'}
             </div>
           </div>
           <button

@@ -308,7 +308,7 @@ export function CreateGroupDmDialog({
                       {friend.name}
                     </span>
                     <span className="text-[11px] text-muted-foreground truncate">
-                      {friend.username ? formatUsername(friend.username) : 'Teman'}
+                      {friend.username ? formatUsername(friend.username) : t('Teman')}
                     </span>
                   </div>
                 </div>

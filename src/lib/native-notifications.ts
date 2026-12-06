@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import { translate as t } from '@/core/i18n';
 import { playPreviewSound } from '@/features/user-settings/utils/sound-preview';
 import {
   DEFAULT_USER_SETTINGS,
@@ -213,8 +214,8 @@ export async function showMessageNotification({
         capacitorChannelReady = true;
         await LocalNotifications.createChannel({
           id: 'anticeil_messages',
-          name: 'Pesan Masuk',
-          description: 'Notifikasi pesan dari teman, Group DM, dan Colony',
+          name: t('Pesan Masuk'),
+          description: t('Notifikasi pesan dari teman, Group DM, dan Colony'),
           importance: 4,
           visibility: 1,
         }).catch(() => {});

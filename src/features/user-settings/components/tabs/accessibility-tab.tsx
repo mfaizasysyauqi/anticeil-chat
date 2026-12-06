@@ -521,9 +521,9 @@ export function AccessibilityTab({
                       persistAccessibility({ roleColorsDisplay: val as any });
                     }}
                     options={[
-                      { value: 'names', label: 'In names' },
-                      { value: 'dot', label: 'As dot next to names' },
-                      { value: 'none', label: 'None' },
+                      { value: 'names', label: t('In names') },
+                      { value: 'dot', label: t('As dot next to names') },
+                      { value: 'none', label: t('None') },
                     ]}
                   />
                 </div>
@@ -546,9 +546,9 @@ export function AccessibilityTab({
                       persistAccessibility({ officialMessagesStyle: val as any });
                     }}
                     options={[
-                      { value: 'default', label: 'Default' },
-                      { value: 'contrast', label: 'High Contrast' },
-                      { value: 'plain', label: 'Plain' },
+                      { value: 'default', label: t('Default') },
+                      { value: 'contrast', label: t('High Contrast') },
+                      { value: 'plain', label: t('Plain') },
                     ]}
                   />
                 </div>
@@ -667,9 +667,9 @@ export function AccessibilityTab({
                     className="w-full h-2 bg-muted/60 rounded-lg appearance-none cursor-pointer accent-primary"
                   />
                   <div className="flex justify-between text-[10px] text-muted-foreground font-mono mt-1">
-                    <span>Slower</span>
+                    <span>{t('Slower')}</span>
                     <span className="text-success-text font-bold">x1.0</span>
-                    <span>Faster</span>
+                    <span>{t('Faster')}</span>
                   </div>
                 </div>
 

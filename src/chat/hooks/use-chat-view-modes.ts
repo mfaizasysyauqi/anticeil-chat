@@ -7,7 +7,7 @@ interface UseChatViewModesOptions {
   unreadNotifCount: number;
   setActiveColonyId: (id: string) => void;
   setActiveChannelId: (id: string) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function useChatViewModes({

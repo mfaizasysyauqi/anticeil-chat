@@ -53,7 +53,7 @@ const GIFT_OPTIONS = [
 ] as const;
 
 export function GiftInventorySubtab() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [redeemCodeInput, setRedeemCodeInput] = useState('');
   const [gifts, setGifts] = useState<GiftItem[]>([]);
   const [giftingCount, setGiftingCount] = useState(0);
@@ -128,7 +128,7 @@ export function GiftInventorySubtab() {
         },
         onVerified: async (verifyRes) => {
           toast.success(
-            t(`Hadiah berhasil dibeli! Kode voucher Anda: ${verifyRes?.code || 'Tersedia di inventaris'}`),
+            t('Hadiah berhasil dibeli! Kode voucher Anda: {{code}}', { code: verifyRes?.code || 'Tersedia di inventaris' }),
             { duration: 8000 },
           );
           setIsPurchaseGiftOpen(false);
@@ -246,7 +246,9 @@ export function GiftInventorySubtab() {
                   <span className="text-2xl select-none">{badge.icon}</span>
                   <div>
                     <div className="text-xs font-bold text-foreground">{badge.tier}</div>
-                    <div className="text-[10px] text-muted-foreground">{badge.required}x Gift</div>
+                    <div className="text-[10px] text-muted-foreground">
+                      {t('{{count}}x Gift', { count: badge.required })}
+                    </div>
                   </div>
                 </div>
               );
@@ -353,11 +355,14 @@ export function GiftInventorySubtab() {
                     </>
                   )}
                   <div className="text-[10px] text-muted-foreground text-right pl-2 border-l border-border/60">
-                    {new Date(g.createdAt).toLocaleDateString('id-ID', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
+                    {new Date(g.createdAt).toLocaleDateString(
+                      locale === 'en' ? 'en-US' : 'id-ID',
+                      {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      },
+                    )}
                   </div>
                 </div>
               </div>

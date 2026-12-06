@@ -568,13 +568,13 @@ export function StageView({
                 <Mic className="w-3.5 h-3.5 text-success-text" />
                 <span>
                   {activeSpeakingCount > 0
-                    ? `${activeSpeakingCount} is speaking`
-                    : '0 is speaking'}
+                    ? t('{{count}} sedang berbicara', { count: activeSpeakingCount })
+                    : t('0 sedang berbicara')}
                 </span>
               </div>
               <div className="flex items-center gap-1 font-mono">
                 <Users className="w-3.5 h-3.5 text-muted-foreground/60" />
-                <span>{`${audience.length}/${maxStageAudience} in audience`}</span>
+                <span>{t('{{count}}/{{max}} pendengar', { count: audience.length, max: maxStageAudience })}</span>
               </div>
             </div>
           </div>
@@ -1032,7 +1032,7 @@ export function StageView({
                   <button
                     type="button"
                     className={cn(VOICE_BOTTOM_BAR_STYLES.BUTTON_ICON, 'relative')}
-                    aria-label="Opsi Lainnya"
+                    aria-label={t('Opsi Lainnya')}
                   >
                     <MoreHorizontal className="w-5 h-5" />
                     {(isScreenSharing || isMusicPlaying || isHandRaised) && (
@@ -1250,7 +1250,7 @@ export function StageView({
                   <button
                     type="button"
                     className="h-11 px-2.5 hover:bg-scrim/25 flex items-center justify-center transition-colors cursor-pointer border-l border-destructive-foreground/25"
-                    aria-label="Opsi Putus"
+                    aria-label={t('Opsi Putus')}
                   >
                     <ChevronDown className="w-4 h-4" />
                   </button>
@@ -1325,7 +1325,7 @@ export function StageView({
               <Input
                 value={newTopicInput}
                 onChange={(e) => setNewTopicInput(e.target.value)}
-                placeholder={channel.topic || channel.description || `Topik #${channel.name}`}
+                placeholder={channel.topic || channel.description || t('Topik #{{channel}}', { channel: channel.name })}
                 className="bg-card border-border text-foreground text-xs h-9 rounded-lg focus-visible:ring-primary"
                 autoFocus
               />
@@ -1390,7 +1390,7 @@ export function StageView({
             <Input
               value={newTopicInput}
               onChange={(e) => setNewTopicInput(e.target.value)}
-              placeholder={channel.topic || channel.description || `Topik #${channel.name}`}
+              placeholder={channel.topic || channel.description || t('Topik #{{channel}}', { channel: channel.name })}
               className="bg-card border-border text-foreground text-xs h-9 rounded-lg focus-visible:ring-primary"
               autoFocus
             />

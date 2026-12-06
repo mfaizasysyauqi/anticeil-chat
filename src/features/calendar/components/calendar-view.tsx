@@ -262,7 +262,7 @@ export function CalendarView({
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground'
               )}
             >
-              <span>Bulan</span>
+              <span>{t('Bulan')}</span>
             </button>
 
             <button
@@ -274,7 +274,7 @@ export function CalendarView({
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground'
               )}
             >
-              <span>Agenda</span>
+              <span>{t('Agenda')}</span>
               {filteredEvents.length > 0 && (
                 <span className="text-[10px] text-muted-foreground/70">({filteredEvents.length})</span>
               )}
@@ -292,7 +292,7 @@ export function CalendarView({
                   size="icon-xs"
                   onClick={handlePrevMonth}
                   className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground hover:bg-muted"
-                  title="Bulan Sebelumnya"
+                  title={t('Bulan Sebelumnya')}
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </Button>
@@ -305,7 +305,7 @@ export function CalendarView({
                   size="icon-xs"
                   onClick={handleNextMonth}
                   className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground hover:bg-muted"
-                  title="Bulan Berikutnya"
+                  title={t('Bulan Berikutnya')}
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </Button>
@@ -316,7 +316,7 @@ export function CalendarView({
                   onClick={handleToday}
                   className="hidden sm:inline-flex text-[11px] font-semibold text-muted-foreground hover:text-foreground px-1.5 py-0.5 h-6 rounded hover:bg-muted ml-0.5"
                 >
-                  Hari Ini
+                  {t('Hari Ini')}
                 </Button>
               </div>
             </>
@@ -330,8 +330,8 @@ export function CalendarView({
             <DropdownMenuTrigger asChild>
               <TopBarIconButton
                 active={filterType !== 'all'}
-                title={filterType === 'all' ? 'Filter Jadwal: Semua' : `Filter: ${filterType}`}
-                aria-label="Filter Jadwal"
+                title={filterType === 'all' ? t('Filter Jadwal: Semua') : t('Filter: {{type}}', { type: t(filterType) })}
+                aria-label={t('Filter Jadwal')}
               >
                 <Filter className="w-3.5 h-3.5" />
                 {filterType !== 'all' && (
@@ -341,10 +341,10 @@ export function CalendarView({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-36">
               {[
-                { id: 'all', label: 'Semua' },
-                { id: 'meeting', label: 'Meeting' },
-                { id: 'task', label: 'Tugas' },
-                { id: 'activity', label: 'Aktivitas' },
+                { id: 'all', label: t('Semua') },
+                { id: 'meeting', label: t('Meeting') },
+                { id: 'task', label: t('Tugas') },
+                { id: 'activity', label: t('Aktivitas') },
               ].map((pill) => (
                 <DropdownMenuItem
                   key={pill.id}
@@ -365,11 +365,11 @@ export function CalendarView({
           <TopBarActionButton
             onClick={handleOpenSchedule}
             icon={<Plus className="w-3.5 h-3.5 stroke-[2.5]" />}
-            label="Jadwalkan Meeting"
-            shortLabel="Meeting"
+            label={t('Jadwalkan Meeting')}
+            shortLabel={t('Meeting')}
             iconOnlyTablet={true}
-            title="Jadwalkan Meeting"
-            aria-label="Jadwalkan Meeting"
+            title={t('Jadwalkan Meeting')}
+            aria-label={t('Jadwalkan Meeting')}
           />
         </div>
       </div>
@@ -398,12 +398,12 @@ export function CalendarView({
                     {selectedDate.format('dddd, D MMMM YYYY')}
                   </h2>
                   <p className="text-xs text-muted-foreground">
-                    {selectedDayEvents.length} jadwal tercatat
+                    {t('{{count}} jadwal tercatat', { count: selectedDayEvents.length })}
                   </p>
                 </div>
                 {selectedDate.isSame(dayjs(), 'day') && (
                   <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-success/15 text-success-text border border-success/30">
-                    Hari Ini
+                    {t('Hari Ini')}
                   </span>
                 )}
               </div>
@@ -418,8 +418,8 @@ export function CalendarView({
                   <EmptyState
                     compact
                     icon={<CalendarIcon className="w-6 h-6 stroke-[1.8] text-primary/80" />}
-                    title="Tidak ada jadwal pada tanggal ini"
-                    description="Klik Jadwalkan Meeting untuk menambahkan jadwal baru."
+                    title={t('Tidak ada jadwal pada tanggal ini')}
+                    description={t('Klik Jadwalkan Meeting untuk menambahkan jadwal baru.')}
                   />
                 ) : (
                   selectedDayEvents.map((ev) => (
@@ -471,7 +471,7 @@ export function CalendarView({
                               onClick={() => handleJoinVoiceChannel(ev.channelId!)}
                               className="h-7 px-2.5 text-xs font-semibold bg-success-solid hover:bg-success-solid/90 text-success-foreground shrink-0 cursor-pointer shadow-xs"
                             >
-                              Gabung Call
+                              {t('Gabung Call')}
                             </Button>
                           )}
                           {onUpdateEvent && (
@@ -508,7 +508,7 @@ export function CalendarView({
                       {ev.attendees && ev.attendees.length > 0 && (
                         <div className="flex items-center gap-2 pt-1 border-t border-border/40 text-[11px] text-muted-foreground">
                           <Users className="w-3 h-3" />
-                          <span>Peserta:</span>
+                          <span>{t('Peserta:')}</span>
                           <div className="flex -space-x-1.5 overflow-hidden">
                             {ev.attendees.map((att) => (
                               <CommunityAvatar
@@ -532,7 +532,7 @@ export function CalendarView({
           <div className="w-full space-y-4">
             <PageSectionHeader
               icon={CalendarIcon}
-              title="Semua Agenda Mendatang"
+              title={t('Semua Agenda Mendatang')}
               count={filteredEvents.length}
             />
 
@@ -540,8 +540,8 @@ export function CalendarView({
               {filteredEvents.length === 0 ? (
                 <EmptyState
                   icon={<CalendarIcon className="w-8 h-8 stroke-[1.8] text-primary/80" />}
-                  title="Belum ada agenda meeting atau tugas"
-                  description="Jadwalkan rapat komunitas atau buat tugas di Kanban channel."
+                  title={t('Belum ada agenda meeting atau tugas')}
+                  description={t('Jadwalkan rapat komunitas atau buat tugas di Kanban channel.')}
                 />
               ) : (
                 filteredEvents.map((ev) => (
@@ -637,7 +637,7 @@ export function CalendarView({
                           className="h-8 px-3 text-xs font-semibold bg-success-solid hover:bg-success-solid/90 text-success-foreground shrink-0 cursor-pointer shadow-xs"
                         >
                           <Video className="w-3.5 h-3.5 mr-1.5" />
-                          Gabung Call
+                          {t('Gabung Call')}
                         </Button>
                       )}
                       {onUpdateEvent && (
@@ -704,16 +704,16 @@ export function CalendarView({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="meeting">Video Call / Meeting</SelectItem>
-                  <SelectItem value="task">Tugas / Task</SelectItem>
-                  <SelectItem value="activity">Aktivitas / Event</SelectItem>
+                  <SelectItem value="meeting">{t('Video Call / Meeting')}</SelectItem>
+                  <SelectItem value="task">{t('Tugas / Task')}</SelectItem>
+                  <SelectItem value="activity">{t('Aktivitas / Event')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-semibold text-muted-foreground block mb-1">Tanggal</label>
+                <label className="text-xs font-semibold text-muted-foreground block mb-1">{t('Tanggal')}</label>
                 <Input
                   type="date"
                   value={editDate}
@@ -723,7 +723,7 @@ export function CalendarView({
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-muted-foreground block mb-1">Waktu (WIB)</label>
+                <label className="text-xs font-semibold text-muted-foreground block mb-1">{t('Waktu (WIB)')}</label>
                 <Input
                   type="time"
                   value={editTime}
@@ -735,11 +735,11 @@ export function CalendarView({
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-muted-foreground block mb-1">Deskripsi (Opsional)</label>
+              <label className="text-xs font-semibold text-muted-foreground block mb-1">{t('Deskripsi (Opsional)')}</label>
               <Input
                 value={editDescription}
                 onChange={(e) => setEditDescription(e.target.value)}
-                placeholder="Tuliskan catatan singkat..."
+                placeholder={t('Tuliskan catatan singkat...')}
                 className="bg-muted/40 border-border text-xs"
               />
             </div>
@@ -752,10 +752,10 @@ export function CalendarView({
                 onClick={() => setIsEditDialogOpen(false)}
                 className="text-xs"
               >
-                Batal
+                {t('Batal')}
               </Button>
               <Button type="submit" size="sm" className="text-xs font-bold bg-primary text-primary-foreground">
-                Simpan Perubahan
+                {t('Simpan Perubahan')}
               </Button>
             </div>
           </form>

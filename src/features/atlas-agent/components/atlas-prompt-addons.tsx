@@ -29,6 +29,7 @@ import {
 import { SmallDialog } from '@/components/ui/small-dialog';
 import { TwoPaneSettingsDialog, type SettingsNavGroup } from '@/components/ui/two-pane-settings-dialog';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import type { AtlasProject } from '../types';
 
@@ -113,6 +114,7 @@ export function AtlasPromptPlusMenu({
   recentFiles,
   onPickRecentFile,
 }: AtlasPromptPlusMenuProps) {
+  const { t } = useTranslation();
   const [fileSearch, setFileSearch] = useState('');
 
   const filteredFiles = useMemo(() => {
@@ -131,8 +133,8 @@ export function AtlasPromptPlusMenu({
           variant="ghost"
           size="icon"
           className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-accent/60 rounded-full cursor-pointer shrink-0 mb-0.5"
-          title="Tambah lampiran, proyek, keterampilan, atau konektor"
-          aria-label="Menu tambah lampiran"
+          title={t('Tambah lampiran, proyek, keterampilan, atau konektor')}
+          aria-label={t('Menu tambah lampiran')}
         >
           <Plus className="w-4 h-4" />
         </Button>
@@ -149,13 +151,13 @@ export function AtlasPromptPlusMenu({
           className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
         >
           <FilePlus2 className="w-4 h-4 text-muted-foreground shrink-0" />
-          <span>Unggah file</span>
+          <span>{t('Unggah file')}</span>
         </DropdownMenuItem>
 
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer">
             <Folder className="w-4 h-4 text-muted-foreground shrink-0" />
-            <span>Proyek</span>
+            <span>{t('Proyek')}</span>
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent
             sideOffset={6}
@@ -180,7 +182,7 @@ export function AtlasPromptPlusMenu({
               className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
             >
               <FolderPlus className="w-4 h-4 text-muted-foreground shrink-0" />
-              <span>Buat Proyek</span>
+              <span>{t('Buat Proyek')}</span>
             </DropdownMenuItem>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
@@ -190,7 +192,7 @@ export function AtlasPromptPlusMenu({
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer">
             <SlidersHorizontal className="w-4 h-4 text-muted-foreground shrink-0" />
-            <span>Keterampilan</span>
+            <span>{t('Keterampilan')}</span>
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent
             sideOffset={6}
@@ -218,7 +220,7 @@ export function AtlasPromptPlusMenu({
               className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
             >
               <SlidersHorizontal className="w-4 h-4 text-muted-foreground shrink-0" />
-              <span>Kelola keterampilan</span>
+              <span>{t('Kelola keterampilan')}</span>
             </DropdownMenuItem>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
@@ -228,13 +230,13 @@ export function AtlasPromptPlusMenu({
           className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
         >
           <Plus className="w-4 h-4 text-muted-foreground shrink-0" />
-          <span>Tambah Konektor</span>
+          <span>{t('Tambah Konektor')}</span>
         </DropdownMenuItem>
 
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer">
             <FileText className="w-4 h-4 text-muted-foreground shrink-0" />
-            <span>Berkas</span>
+            <span>{t('Berkas')}</span>
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent
             sideOffset={6}
@@ -244,14 +246,14 @@ export function AtlasPromptPlusMenu({
               <Input
                 value={fileSearch}
                 onChange={(e) => setFileSearch(e.target.value)}
-                placeholder="Cari berkas..."
+                placeholder={t('Cari berkas...')}
                 className="h-7 text-xs bg-muted/50 border-border/80"
               />
             </div>
             <div className="max-h-56 overflow-y-auto space-y-0.5">
               {filteredFiles.length === 0 ? (
                 <div className="px-2.5 py-3 text-center text-[11px] text-muted-foreground">
-                  Belum ada berkas tersimpan
+                  {t('Belum ada berkas tersimpan')}
                 </div>
               ) : (
                 filteredFiles.map((file, idx) => (
@@ -300,6 +302,7 @@ export function AtlasAddonsDialogs({
   enabledSkills,
   onToggleEnabledSkill,
 }: AtlasAddonsDialogsProps) {
+  const { t } = useTranslation();
   const [projectName, setProjectName] = useState('');
   const [projectDesc, setProjectDesc] = useState('');
   const [appSearch, setAppSearch] = useState('');
@@ -308,11 +311,11 @@ export function AtlasAddonsDialogs({
   const navGroups: SettingsNavGroup[] = [
     {
       key: 'atlas-addons',
-      title: 'Atlas Add-ons',
+      title: t('Atlas Add-ons'),
       items: [
         {
           id: 'connectors',
-          label: 'Connect Apps',
+          label: t('Connect Apps'),
           icon: <Plug className="w-4 h-4 shrink-0" />,
           badge: connectedApps.length > 0 ? (
             <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4">
@@ -322,7 +325,7 @@ export function AtlasAddonsDialogs({
         },
         {
           id: 'skills',
-          label: 'Keterampilan',
+          label: t('Keterampilan'),
           icon: <SlidersHorizontal className="w-4 h-4 shrink-0" />,
         },
       ],
@@ -349,15 +352,15 @@ export function AtlasAddonsDialogs({
             onCloseCreateProject();
           }
         }}
-        title="Buat Proyek Baru"
-        description="Kelompokkan percakapan dan instruksi khusus untuk proyek ini."
+        title={t('Buat Proyek Baru')}
+        description={t('Kelompokkan percakapan dan instruksi khusus untuk proyek ini.')}
         icon={<FolderPlus className="w-5 h-5 text-primary" />}
         variant="default"
-        confirmLabel="Buat Proyek"
+        confirmLabel={t('Buat Proyek')}
         onConfirm={() => {
           const trimmed = projectName.trim();
           if (!trimmed) {
-            toast.error('Nama proyek wajib diisi');
+            toast.error(t('Nama proyek wajib diisi'));
             return;
           }
           onCreateProject(trimmed, projectDesc.trim());
@@ -368,21 +371,21 @@ export function AtlasAddonsDialogs({
       >
         <div className="space-y-3 py-1">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">Nama Proyek</label>
+            <label className="text-xs font-semibold text-foreground">{t('Nama Proyek')}</label>
             <Input
               value={projectName}
               onChange={(e) => setProjectName(e.target.value)}
-              placeholder="Contoh: Peluncuran Produk Q4"
+              placeholder={t('Contoh: Peluncuran Produk Q4')}
               autoFocus
               className="h-8 text-xs"
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">Instruksi / Catatan (Opsional)</label>
+            <label className="text-xs font-semibold text-foreground">{t('Instruksi / Catatan (Opsional)')}</label>
             <Input
               value={projectDesc}
               onChange={(e) => setProjectDesc(e.target.value)}
-              placeholder="Fokus pada riset pasar & dokumen..."
+              placeholder={t('Fokus pada riset pasar & dokumen...')}
               className="h-8 text-xs"
             />
           </div>
@@ -394,7 +397,7 @@ export function AtlasAddonsDialogs({
         onOpenChange={(open) => {
           if (!open) onChangeManageSection(null);
         }}
-        title={manageModalSection === 'skills' ? 'Keterampilan' : 'Connect Apps'}
+        title={manageModalSection === 'skills' ? t('Keterampilan') : t('Connect Apps')}
         groups={navGroups}
         activeSection={manageModalSection || 'connectors'}
         onSectionChange={(sec) => onChangeManageSection(sec as 'connectors' | 'skills')}
@@ -404,13 +407,13 @@ export function AtlasAddonsDialogs({
           <div className="space-y-5">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-bold text-foreground">Connect Apps</h2>
+                <h2 className="text-base font-bold text-foreground">{t('Connect Apps')}</h2>
                 <p className="text-xs text-muted-foreground">
-                  Hubungkan aplikasi eksternal agar Atlas dapat mencari dan membantu pekerjaan Anda.
+                  {t('Hubungkan aplikasi eksternal agar Atlas dapat mencari dan membantu pekerjaan Anda.')}
                 </p>
               </div>
               <span className="text-xs font-medium text-muted-foreground shrink-0">
-                {connectedApps.length} terhubung
+                {t('{{count}} terhubung', { count: connectedApps.length })}
               </span>
             </div>
 
@@ -419,7 +422,7 @@ export function AtlasAddonsDialogs({
               <Input
                 value={appSearch}
                 onChange={(e) => setAppSearch(e.target.value)}
-                placeholder="Cari aplikasi konektor..."
+                placeholder={t('Cari aplikasi konektor...')}
                 className="pl-8 h-9 text-xs bg-muted/40"
               />
             </div>
@@ -437,7 +440,7 @@ export function AtlasAddonsDialogs({
                       : 'bg-muted/50 text-muted-foreground border-border hover:text-foreground',
                   )}
                 >
-                  {cat}
+                  {t(cat)}
                 </button>
               ))}
             </div>
@@ -448,8 +451,8 @@ export function AtlasAddonsDialogs({
                 const isBusy = connectingAppId === app.id;
                 const subtitle =
                   isConnected && app.id === 'github' && githubAccount?.login
-                    ? `Terhubung via OAuth sebagai @${githubAccount.login}`
-                    : app.desc;
+                    ? t('Terhubung via OAuth sebagai @{{login}}', { login: githubAccount.login })
+                    : t(app.desc);
                 return (
                   <div
                     key={app.id}
@@ -465,7 +468,7 @@ export function AtlasAddonsDialogs({
                           {isConnected && (
                             <span className="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-success/15 text-success-text border border-success/30">
                               <span className="size-1.5 rounded-full bg-success" />
-                              OAuth Aktif
+                              {t('OAuth Aktif')}
                             </span>
                           )}
                         </div>
@@ -480,7 +483,7 @@ export function AtlasAddonsDialogs({
                       onClick={() => onToggleConnector(app.id)}
                       className="h-8 px-3 text-xs shrink-0 cursor-pointer"
                     >
-                      {isBusy ? 'Menyambung...' : isConnected ? 'Putuskan' : 'Connect OAuth'}
+                      {isBusy ? t('Menyambung...') : isConnected ? t('Putuskan') : t('Connect OAuth')}
                     </Button>
                   </div>
                 );
@@ -490,9 +493,9 @@ export function AtlasAddonsDialogs({
         ) : (
           <div className="space-y-4">
             <div>
-              <h2 className="text-base font-bold text-foreground">Kelola Keterampilan</h2>
+              <h2 className="text-base font-bold text-foreground">{t('Kelola Keterampilan')}</h2>
               <p className="text-xs text-muted-foreground">
-                Aktifkan atau nonaktifkan keterampilan format dokumen di menu + Atlas Agent.
+                {t('Aktifkan atau nonaktifkan keterampilan format dokumen di menu + Atlas Agent.')}
               </p>
             </div>
             <div className="space-y-2.5">
@@ -509,7 +512,7 @@ export function AtlasAddonsDialogs({
                       </div>
                       <div className="min-w-0">
                         <div className="text-xs font-semibold text-foreground uppercase">{skill.label}</div>
-                        <div className="text-[11px] text-muted-foreground">{skill.description}</div>
+                        <div className="text-[11px] text-muted-foreground">{t(skill.description)}</div>
                       </div>
                     </div>
                     <Button
@@ -519,7 +522,7 @@ export function AtlasAddonsDialogs({
                       onClick={() => onToggleEnabledSkill(skill.id)}
                       className="h-7 px-3 text-xs shrink-0 cursor-pointer"
                     >
-                      {isEnabled ? 'Aktif' : 'Aktifkan'}
+                      {isEnabled ? t('Aktif') : t('Aktifkan')}
                     </Button>
                   </div>
                 );

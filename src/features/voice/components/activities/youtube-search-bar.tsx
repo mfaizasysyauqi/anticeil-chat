@@ -1,5 +1,6 @@
 import React from 'react';
 import { Search, X } from 'lucide-react';
+import { useTranslation } from '@/core/i18n';
 import { cn } from '@/lib/utils';
 
 export interface YouTubeSearchBarProps {
@@ -16,9 +17,11 @@ export const YouTubeSearchBar: React.FC<YouTubeSearchBarProps> = ({
   setQuery,
   onSubmit,
   onPasteUrl,
-  placeholder = 'Ketik lalu tekan Enter / Paste URL YouTube...',
+  placeholder,
   className,
 }) => {
+  const { t } = useTranslation();
+  const resolvedPlaceholder = placeholder ?? t('Ketik lalu tekan Enter / Paste URL YouTube...');
   return (
     <form
       onSubmit={onSubmit}
@@ -38,7 +41,7 @@ export const YouTubeSearchBar: React.FC<YouTubeSearchBarProps> = ({
             onPasteUrl(pasted);
           }
         }}
-        placeholder={placeholder}
+        placeholder={resolvedPlaceholder}
         className="w-full bg-muted/60 border border-border rounded-full pl-5 pr-20 py-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors"
       />
       <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
@@ -47,7 +50,7 @@ export const YouTubeSearchBar: React.FC<YouTubeSearchBarProps> = ({
             type="button"
             onClick={() => setQuery('')}
             className="p-1 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
-            title="Hapus pencarian"
+            title={t('Hapus pencarian')}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -55,8 +58,8 @@ export const YouTubeSearchBar: React.FC<YouTubeSearchBarProps> = ({
         <button
           type="submit"
           className="p-1.5 rounded-full bg-primary/10 hover:bg-primary/20 text-primary transition-colors cursor-pointer active:scale-95"
-          title="Cari (Enter)"
-          aria-label="Cari"
+          title={t('Cari (Enter)')}
+          aria-label={t('Cari')}
         >
           <Search className="w-4 h-4" />
         </button>

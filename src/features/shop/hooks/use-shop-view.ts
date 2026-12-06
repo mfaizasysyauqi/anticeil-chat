@@ -508,7 +508,7 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
             setInventory((prev) => [...prev.filter((i) => i.id !== verifiedItem.id), verifiedItem]);
             emitBadgesUpdated();
             toast.success(
-              verifyRes?.message || t(`Pembelian ${gatewayLabel ? `via ${gatewayLabel} ` : ''}berhasil! 🎉`),
+              verifyRes?.message || (gatewayLabel ? t('Pembelian via {{gateway}} berhasil! 🎉', { gateway: gatewayLabel }) : t('Pembelian berhasil! 🎉')),
             );
             setActiveModalItem(null);
             return;
@@ -517,14 +517,14 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
           if (Array.isArray(refreshedInv) && refreshedInv.some((i) => i.id === item.id)) {
             setInventory(refreshedInv);
             emitBadgesUpdated();
-            toast.success(t(`Pembelian ${gatewayLabel ? `via ${gatewayLabel} ` : ''}berhasil! 🎉`));
+            toast.success((gatewayLabel ? t('Pembelian via {{gateway}} berhasil! 🎉', { gateway: gatewayLabel }) : t('Pembelian berhasil! 🎉')));
             setActiveModalItem(null);
             return;
           }
           const res = await shopApi.purchaseItem(item.id, 'idr', verifyRes?.orderId);
           if (res.success) {
             toast.success(
-              res.message || t(`Pembelian ${gatewayLabel ? `via ${gatewayLabel} ` : ''}berhasil! 🎉`),
+              res.message || (gatewayLabel ? t('Pembelian via {{gateway}} berhasil! 🎉', { gateway: gatewayLabel }) : t('Pembelian berhasil! 🎉')),
             );
             if (res.item) {
               setInventory((prev) => [...prev.filter((i) => i.id !== res.item!.id), res.item!]);

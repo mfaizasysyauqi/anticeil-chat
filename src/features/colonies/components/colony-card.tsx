@@ -146,7 +146,11 @@ export function ColonyCard({
                 hasBanner ? 'text-scrim-muted drop-shadow-xs' : 'text-muted-foreground',
               )}
             >
-              {colony.description || t('Komunitas Anticeil untuk kolaborasi dan obrolan.')}
+              {colony.description
+                ? (colony.description === 'Saluran pesan langsung untuk obrolan pribadi dengan rekan tim.'
+                    ? t('Saluran pesan langsung untuk obrolan pribadi dengan rekan tim.')
+                    : colony.description)
+                : t('Komunitas Anticeil untuk kolaborasi dan obrolan.')}
             </p>
           </div>
 

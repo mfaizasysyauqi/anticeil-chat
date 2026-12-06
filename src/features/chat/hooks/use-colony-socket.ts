@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { toast } from 'sonner';
+import { translate as t, getActiveLocale } from '@/core/i18n';
 import { type ColonyMessage, type ColonyChannel, type Colony, resolveChannelType } from '@/chat/chat-types';
 import { saveStoredChannels, saveStoredMessages, loadStoredMessages, saveStoredDmChannels, saveStoredColonies, setClosedDmId, clearFriendCache } from '@/chat/chat-defaults';
 import {
@@ -84,7 +85,7 @@ export function useColonySocket({
             const newDm: ColonyChannel = {
               id: newMsg.channelId,
               name: dmName,
-              description: `Percakapan langsung dengan ${dmName}`,
+              description: t('Percakapan langsung dengan {{name}}', { name: dmName }),
               category: 'DIRECT MESSAGES',
               colonyId: 'anticeil',
               isDirectMessage: true,
@@ -134,17 +135,17 @@ export function useColonySocket({
         if (!myId || String(newMsg.senderId) !== myId) {
           const isDm = newMsg.channelId.startsWith('dm-');
           const isGroupDm = newMsg.channelId.startsWith('gdm-');
-          const sender = newMsg.senderName || 'Pengguna';
+          const sender = newMsg.senderName || t('Pengguna');
           const title = isDm
             ? sender
             : isGroupDm
-            ? `${sender} (Group DM)`
-            : `${sender} • Colony`;
+            ? `${sender} (${t('Group DM')})`
+            : `${sender} • ${t('Colony')}`;
           const body =
             newMsg.content?.trim() ||
             (newMsg.attachments && newMsg.attachments.length > 0
-              ? 'Mengirim lampiran'
-              : 'Pesan baru');
+              ? t('Mengirim lampiran')
+              : t('Pesan baru'));
 
           const isCurrentChannel = activeChannelId === newMsg.channelId;
           const lowerText = (newMsg.content || '').toLowerCase();
@@ -180,8 +181,8 @@ export function useColonySocket({
               ((cfg.ttsNotifications === 'current-channel' || cfg.ttsNotifications === 'current') && isCurrentChannel);
             if (shouldTts && newMsg.content?.trim()) {
               void speakWithTtsEngine({
-                text: `${sender} berkata: ${newMsg.content.trim()}`,
-                bcp47Lang: 'id-ID',
+                text: t('{{sender}} berkata: {{text}}', { sender, text: newMsg.content.trim() }),
+                bcp47Lang: getActiveLocale() === 'en' ? 'en-US' : 'id-ID',
                 engine: 'browser',
               }).catch(() => {});
             }
@@ -541,8 +542,8 @@ export function useColonySocket({
           colonyId: notif.colonyId || notif.hubId,
           activeChannelId,
           isMention: notif.type === 'mention',
-          title: notif.title || notif.actorName || 'Notifikasi',
-          body: notif.summary || 'Anda memiliki notifikasi baru.',
+          title: notif.title || notif.actorName || t('Notifikasi'),
+          body: notif.summary || t('Anda memiliki notifikasi baru.'),
         });
       }
     };
@@ -588,8 +589,8 @@ export function useColonySocket({
         }
         toast.error(
           isBan
-            ? 'Anda telah diblokir dan dikeluarkan dari colony ini.'
-            : 'Anda telah dikeluarkan dari colony ini oleh moderator.',
+            ? t('Anda telah diblokir dan dikeluarkan dari colony ini.')
+            : t('Anda telah dikeluarkan dari colony ini oleh moderator.'),
         );
       }
       if (typeof window !== 'undefined') {

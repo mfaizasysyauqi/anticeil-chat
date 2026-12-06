@@ -19,6 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { ColonyChannel } from '@/chat/chat-types';
+import { useTranslation } from '@/core/i18n';
 
 export interface ChessGameProps {
   channel: ColonyChannel;
@@ -34,6 +35,7 @@ export function ChessGame({
   currentUserName,
   currentUser,
 }: ChessGameProps) {
+  const { t } = useTranslation();
   const [game, setGame] = useState(() => new Chess());
   const [gameFen, setGameFen] = useState(game.fen());
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
@@ -54,7 +56,7 @@ export function ChessGame({
   const [isHistoryExpanded, setIsHistoryExpanded] = useState(false);
 
   const myId = currentUser?.id || currentUserName || 'local-player';
-  const myName = currentUserName || currentUser?.firstName || 'Pemain';
+  const myName = currentUserName || currentUser?.firstName || t('Pemain');
 
   const moveHistoryEndRef = useRef<HTMLDivElement>(null);
   const boardWrapperRef = useRef<HTMLDivElement>(null);
@@ -110,12 +112,12 @@ export function ChessGame({
           setSelectedSquare(null);
 
           if (data.payload.playerName && data.payload.playerName !== currentUserName) {
-            toast.info(`${data.payload.playerName} telah melangkah.`);
+            toast.info(t('{{player}} telah melangkah.', { player: data.payload.playerName }));
           }
 
           if (newGame.isCheckmate()) {
             confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-            toast.success(`🎉 Skakmat! Permainan selesai.`);
+            toast.success(t('🎉 Skakmat! Permainan selesai.'));
           }
         } catch (err) {
           console.error('Failed to parse remote chess move', err);
@@ -140,7 +142,7 @@ export function ChessGame({
         setGameFen(resetGame.fen());
         setMoveHistory([]);
         setSelectedSquare(null);
-        toast.info('Papan catur telah direset.');
+        toast.info(t('Papan catur telah direset.'));
       } else if (data.action === 'CHESS_UNDO' && data.payload?.fen) {
         try {
           const undoGame = new Chess(data.payload.fen);
@@ -148,7 +150,7 @@ export function ChessGame({
           setGameFen(data.payload.fen);
           setMoveHistory(Array.isArray(data.payload.history) ? data.payload.history : undoGame.history());
           setSelectedSquare(null);
-          toast.info('Langkah terakhir dibatalkan.');
+          toast.info(t('Langkah terakhir dibatalkan.'));
         } catch (err) {
           console.error('Failed to undo remote chess move', err);
         }
@@ -156,12 +158,12 @@ export function ChessGame({
         if (data.payload?.role === 'white') {
           setWhitePlayer(data.payload.player || null);
           if (data.payload.player?.name) {
-            toast.info(`${data.payload.player.name} mengambil bidak Putih`);
+            toast.info(t('{{player}} mengambil bidak Putih', { player: data.payload.player.name }));
           }
         } else if (data.payload?.role === 'black') {
           setBlackPlayer(data.payload.player || null);
           if (data.payload.player?.name) {
-            toast.info(`${data.payload.player.name} mengambil bidak Hitam`);
+            toast.info(t('{{player}} mengambil bidak Hitam', { player: data.payload.player.name }));
           }
         }
       } else if (data.action === 'CHESS_MODE_CHANGE' && data.payload?.mode) {
@@ -224,9 +226,9 @@ export function ChessGame({
           setSelectedSquare(null);
 
           if (gameCopy.isCheckmate()) {
-            toast.error('Skakmat! Bot memenangkan permainan.');
+            toast.error(t('Skakmat! Bot memenangkan permainan.'));
           } else if (gameCopy.isDraw()) {
-            toast.info('Permainan berakhir remis.');
+            toast.info(t('Permainan berakhir remis.'));
           }
         }
       } catch (err) {
@@ -264,7 +266,7 @@ export function ChessGame({
 
         if (gameCopy.isCheckmate()) {
           confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-          toast.success('🎉 Skakmat! Anda menang!');
+          toast.success(t('🎉 Skakmat! Anda menang!'));
         }
 
         if (gameMode === 'pvp') {
@@ -468,7 +470,7 @@ export function ChessGame({
         payload: {},
       });
     }
-    toast.success('Papan catur diatur ulang.');
+    toast.success(t('Papan catur diatur ulang.'));
   };
 
   const undoMove = () => {
@@ -519,7 +521,11 @@ export function ChessGame({
         payload: { role, player },
       });
     }
-    toast.success(`Anda bermain sebagai ${role === 'white' ? 'Putih' : 'Hitam'}`);
+    toast.success(
+      t('Anda bermain sebagai {{color}}', {
+        color: role === 'white' ? t('Putih') : t('Hitam'),
+      }),
+    );
   };
 
   // Menghitung bidak yang tertangkap
@@ -556,20 +562,24 @@ export function ChessGame({
   const topPlayerLabel = useMemo(() => {
     if (orientation === 'white') {
       if (gameMode === 'vs-bot') return `Bot AI (${botDifficulty.toUpperCase()})`;
-      return blackPlayer?.name ? `${blackPlayer.name} (Hitam)` : 'Hitam (Menunggu)';
+      return blackPlayer?.name
+        ? `${blackPlayer.name} (${t('Hitam')})`
+        : t('Hitam (Menunggu)');
     } else {
       if (gameMode === 'vs-bot') return `Bot AI (${botDifficulty.toUpperCase()})`;
-      return whitePlayer?.name ? `${whitePlayer.name} (Putih)` : 'Putih (Menunggu)';
+      return whitePlayer?.name
+        ? `${whitePlayer.name} (${t('Putih')})`
+        : t('Putih (Menunggu)');
     }
-  }, [orientation, gameMode, botDifficulty, blackPlayer, whitePlayer]);
+  }, [orientation, gameMode, botDifficulty, blackPlayer, whitePlayer, t]);
 
   const bottomPlayerLabel = useMemo(() => {
     if (orientation === 'white') {
-      return whitePlayer?.name ? `${whitePlayer.name} (Putih)` : `${myName} (Putih)`;
+      return whitePlayer?.name ? `${whitePlayer.name} (${t('Putih')})` : `${myName} (${t('Putih')})`;
     } else {
-      return blackPlayer?.name ? `${blackPlayer.name} (Hitam)` : `${myName} (Hitam)`;
+      return blackPlayer?.name ? `${blackPlayer.name} (${t('Hitam')})` : `${myName} (${t('Hitam')})`;
     }
-  }, [orientation, whitePlayer, blackPlayer, myName]);
+  }, [orientation, whitePlayer, blackPlayer, myName, t]);
 
   return (
     <div className="h-full w-full flex flex-col xl:flex-row items-center justify-center p-2 sm:p-4 gap-2 sm:gap-4 lg:gap-6 bg-background text-foreground overflow-hidden select-none rounded-none border-0">
@@ -592,7 +602,7 @@ export function ChessGame({
             <span className="font-semibold text-foreground truncate">{topPlayerLabel}</span>
             {isBotThinking && (
               <span className="text-[10px] text-warning-text animate-pulse font-mono shrink-0">
-                [berpikir...]
+                {t('[berpikir...]')}
               </span>
             )}
           </div>
@@ -668,7 +678,7 @@ export function ChessGame({
                 type="button"
                 onClick={() => {
                   setGameMode('vs-bot');
-                  toast.info('Mode Lawan Bot AI aktif');
+                  toast.info(t('Mode Lawan Bot AI aktif'));
                 }}
                 className={cn(
                   'flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer',
@@ -678,13 +688,13 @@ export function ChessGame({
                 )}
               >
                 <Bot className="size-3" />
-                <span>Lawan Bot</span>
+                <span>{t('Lawan Bot')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => {
                   setGameMode('pvp');
-                  toast.info('Mode PvP Online aktif');
+                  toast.info(t('Mode PvP Online aktif'));
                   socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
                     channelId: channel.id,
                     action: 'CHESS_MODE_CHANGE',
@@ -699,7 +709,7 @@ export function ChessGame({
                 )}
               >
                 <Users className="size-3" />
-                <span>PvP</span>
+                <span>{t('PvP')}</span>
               </button>
             </div>
 
@@ -717,7 +727,7 @@ export function ChessGame({
                         : 'text-muted-foreground hover:text-foreground',
                     )}
                   >
-                    {diff === 'easy' ? 'Mudah' : diff === 'medium' ? 'Sedang' : 'Sulit'}
+                    {diff === 'easy' ? t('Mudah') : diff === 'medium' ? t('Sedang') : t('Sulit')}
                   </button>
                 ))}
               </div>
@@ -738,10 +748,14 @@ export function ChessGame({
                     : 'bg-success/20 text-success-text border-success/30',
                 )}
               >
-                {isCheckmate ? 'Skakmat' : isCheck ? `Skak! (${turn})` : `Giliran: ${turn}`}
+                {isCheckmate
+                  ? t('Skakmat')
+                  : isCheck
+                  ? t('Skak! ({{turn}})', { turn })
+                  : t('Giliran: {{turn}}', { turn })}
               </Badge>
               <span className="text-[10px] text-muted-foreground font-mono">
-                {moveHistory.length} langkah
+                {t('{{count}} langkah', { count: moveHistory.length })}
               </span>
             </div>
 
@@ -753,7 +767,7 @@ export function ChessGame({
                 className="h-7 px-2 text-[11px] bg-card border-border hover:bg-muted cursor-pointer"
               >
                 <RefreshCw className="size-3 mr-1" />
-                Putar
+                {t('Putar')}
               </Button>
               <Button
                 variant="outline"
@@ -763,7 +777,7 @@ export function ChessGame({
                 className="h-7 px-2 text-[11px] bg-card border-border hover:bg-muted cursor-pointer"
               >
                 <Flag className="size-3 mr-1" />
-                Undo
+                {t('Undo')}
               </Button>
               <Button
                 variant="outline"
@@ -772,7 +786,7 @@ export function ChessGame({
                 className="h-7 px-2 text-[11px] bg-card border-border hover:bg-muted cursor-pointer"
               >
                 <RotateCcw className="size-3 mr-1" />
-                Reset
+                {t('Reset')}
               </Button>
               <Button
                 variant="ghost"

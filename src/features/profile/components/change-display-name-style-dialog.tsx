@@ -241,7 +241,7 @@ export function ChangeDisplayNameStyleDialog({
         </div>
 
         {/* 4x3 Font Grid */}
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {FONT_OPTIONS.map((f) => {
             const isSelected = config.fontId === f.id;
             return (
@@ -276,7 +276,7 @@ export function ChangeDisplayNameStyleDialog({
           <Eye className="w-3.5 h-3.5 text-muted-foreground" />
         </div>
 
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {EFFECT_OPTIONS.map((eff) => {
             const isSelected = config.effectId === eff.id;
             return (

@@ -17,7 +17,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import { cn } from '@/lib/utils';
+import { cn, sanitizeHref } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { availablePlatforms } from '../../../data/platforms';
@@ -427,17 +427,19 @@ export function ConnectedAppsSubtab({
                     {isAboutOpen && (
                       <div className="px-4 pb-3.5 space-y-2 text-xs text-muted-foreground animate-in fade-in duration-150">
                         <p>{app.aboutInfo}</p>
-                        <div>
-                          <a
-                            href={app.policiesUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-primary hover:underline font-medium inline-flex items-center gap-1"
-                          >
-                            {t('Terms & Privacy Policy')}
-                            <ExternalLink className="w-3 h-3 inline" />
-                          </a>
-                        </div>
+                        {sanitizeHref(app.policiesUrl) && (
+                          <div>
+                            <a
+                              href={sanitizeHref(app.policiesUrl)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-primary hover:underline font-medium inline-flex items-center gap-1"
+                            >
+                              {t('Terms & Privacy Policy')}
+                              <ExternalLink className="w-3 h-3 inline" />
+                            </a>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>

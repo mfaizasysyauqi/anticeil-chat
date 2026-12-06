@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import { translate as t } from '@/core/i18n';
 import { AVATAR_DECORATIONS_LIST } from '@/features/profile/data/avatar-decorations';
 import { NAMEPLATES_LIST } from '@/features/profile/data/nameplates';
 import { EFFECT_OPTIONS, FRAME_OPTIONS } from '@/features/profile/data/profile-constants';
@@ -176,7 +177,7 @@ export const shopApi = {
     try {
       return await api.post('/v1/community/shop/topup', { amount });
     } catch (err: any) {
-      return { success: false, message: err?.message || 'Gagal menambahkan Dew' };
+      return { success: false, message: err?.message || t('Gagal menambahkan Dew') };
     }
   },
 
@@ -188,7 +189,7 @@ export const shopApi = {
     try {
       return await api.request('POST', '/v1/community/shop/purchase', { itemId, currency, orderId });
     } catch (err: any) {
-      return { success: false, message: err?.message || 'Gagal membeli item' };
+      return { success: false, message: err?.message || t('Gagal membeli item') };
     }
   },
 
@@ -231,7 +232,7 @@ export const shopApi = {
     try {
       return await api.post('/v1/community/shop/items', item);
     } catch (err: any) {
-      return { success: false, message: err?.message || 'Gagal menambahkan item ke database' };
+      return { success: false, message: err?.message || t('Gagal menambahkan item ke database') };
     }
   },
 
@@ -239,7 +240,7 @@ export const shopApi = {
     try {
       return await api.put(`/v1/community/shop/items/${itemId}`, item);
     } catch (err: any) {
-      return { success: false, message: err?.message || 'Gagal memperbarui item' };
+      return { success: false, message: err?.message || t('Gagal memperbarui item') };
     }
   },
 
@@ -247,7 +248,7 @@ export const shopApi = {
     try {
       return await api.delete(`/v1/community/shop/items/${itemId}`);
     } catch (err: any) {
-      return { success: false, message: err?.message || 'Gagal menghapus item' };
+      return { success: false, message: err?.message || t('Gagal menghapus item') };
     }
   },
 };

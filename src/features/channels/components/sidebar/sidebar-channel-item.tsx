@@ -103,7 +103,7 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
       return (
         <div
           className="w-5 h-3.5 bg-qr-bg rounded flex items-center justify-center shrink-0 shadow-xs border border-border"
-          title="Watch Together Aktif"
+          title={t('Watch Together Aktif')}
         >
           <svg className="w-3.5 h-2.5" viewBox="0 0 24 24" fill="none">
             <path
@@ -181,7 +181,7 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
           />
           <span className="truncate flex-1">{ch.name}</span>
           {ch.isPrivate && (
-            <span title="Private Channel">
+            <span title={t('Private Channel')}>
               <Lock className="w-3 h-3 text-muted-foreground/60 shrink-0" />
             </span>
           )}
@@ -248,7 +248,7 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
           />
           <span className="truncate flex-1">{ch.name}</span>
           {ch.isPrivate && (
-            <span title="Private Channel">
+            <span title={t('Private Channel')}>
               <Lock className="w-3 h-3 text-muted-foreground/60 shrink-0" />
             </span>
           )}
@@ -319,7 +319,7 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
           />
           <span className="truncate flex-1">{ch.name}</span>
           {ch.isPrivate && (
-            <span title="Private Channel">
+            <span title={t('Private Channel')}>
               <Lock className="w-3 h-3 text-muted-foreground/60 shrink-0" />
             </span>
           )}
@@ -363,13 +363,13 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
             {ch.type === 'stage' && isActiveCh && (
               <span className="px-1.5 py-0.2 rounded-full bg-success/15 text-success-text text-[9px] font-bold shrink-0 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
-                Live
+                {t('Live')}
               </span>
             )}
           </div>
         </div>
         {ch.isPrivate && (
-          <span title="Private Channel">
+          <span title={t('Private Channel')}>
             <Lock className="w-3 h-3 text-muted-foreground/60 shrink-0" />
           </span>
         )}

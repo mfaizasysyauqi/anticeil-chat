@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import { translate as t } from '@/core/i18n';
 import {
   loadMidtransSnap,
   DEFAULT_MIDTRANS_CLIENT_KEY,
@@ -92,7 +93,7 @@ export const giftsApi = {
   ): Promise<{ success: boolean; credited?: boolean; credit?: SubscriptionCredit; gift?: GiftItem; message: string }> => {
     const cleanCode = code.trim().toUpperCase();
     if (!cleanCode) {
-      return { success: false, message: 'Kode hadiah tidak boleh kosong' };
+      return { success: false, message: t('Kode hadiah tidak boleh kosong') };
     }
     try {
       const res = await api.request<{
@@ -107,7 +108,7 @@ export const giftsApi = {
     } catch (e: any) {
       return {
         success: false,
-        message: e?.message || 'Kode hadiah tidak valid atau gagal diverifikasi',
+        message: e?.message || t('Kode hadiah tidak valid atau gagal diverifikasi'),
       };
     }
   },

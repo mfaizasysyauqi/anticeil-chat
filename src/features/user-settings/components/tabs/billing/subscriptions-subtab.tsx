@@ -225,7 +225,7 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
                 className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-info/10 text-info-text border border-info/30 cursor-pointer hover:bg-info/20 transition-colors"
               >
                 <Gem className="w-3.5 h-3.5" />
-                <span>{sub?.boostSlots} Colony Boost Slot Tersedia</span>
+                <span>{t('{{count}} Slot Colony Boost Tersedia', { count: sub?.boostSlots ?? 0 })}</span>
               </button>
             )}
             <Button

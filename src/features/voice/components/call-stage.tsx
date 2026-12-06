@@ -179,21 +179,21 @@ export function CallStage({
     if (floatingAiApp === 'atlas-interview') {
       void gamesAppsApi.setActiveActivity({
         appId: 'atlas-interview',
-        title: 'Atlas Interview',
-        subtitle: `Di ${channel.name}`,
+        title: t('Atlas Interview'),
+        subtitle: t('Di {{channel}}', { channel: channel.name }),
         icon: '💼',
         type: 'app',
       });
     } else if (floatingAiApp === 'atlas-live-dub') {
       void gamesAppsApi.setActiveActivity({
         appId: 'atlas-live-dub',
-        title: 'Atlas Live Dub',
-        subtitle: `Di ${channel.name}`,
+        title: t('Atlas Live Dub'),
+        subtitle: t('Di {{channel}}', { channel: channel.name }),
         icon: '🌐',
         type: 'app',
       });
     }
-  }, [floatingAiApp, channel.type, channel.name]);
+  }, [floatingAiApp, channel.type, channel.name, t]);
 
   const handleLaunchVoiceApp = (appId: string) => {
     if (isFloatingAiAppId(appId)) {
@@ -214,8 +214,10 @@ export function CallStage({
       setCopiedVoiceCallLink(true);
       toast.success(
         activeAppId
-          ? `Link panggilan & aktivitas ${currentActiveApp?.title || ''} disalin!`
-          : 'Link panggilan berhasil disalin!',
+          ? t('Link panggilan & aktivitas {{title}} disalin!', {
+              title: currentActiveApp?.title || '',
+            })
+          : t('Link panggilan berhasil disalin!'),
       );
       setTimeout(() => setCopiedVoiceCallLink(false), 2500);
     }
@@ -285,8 +287,8 @@ export function CallStage({
                 type="button"
                 onClick={onOpenMobileChannels}
                 className="md:hidden h-8 w-8 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors mr-0.5 cursor-pointer shrink-0"
-                title="Buka Menu Sidebar"
-                aria-label="Buka Menu Sidebar"
+                title={t('Buka Menu Sidebar')}
+                aria-label={t('Buka Menu Sidebar')}
               >
                 <Menu className="w-5 h-5 text-foreground" />
               </button>
@@ -321,7 +323,7 @@ export function CallStage({
                     <ShieldOff className="w-3 h-3 shrink-0" />
                   )}
                   <span className="hidden sm:inline">
-                    {isVoiceE2eeActive ? 'DAVE E2EE' : voiceTransportMode === 'dtls_srtp' ? 'DTLS-SRTP' : 'E2EE Off'}
+                    {isVoiceE2eeActive ? 'DAVE E2EE' : voiceTransportMode === 'dtls_srtp' ? 'DTLS-SRTP' : t('E2EE Off')}
                   </span>
                 </button>
               </PopoverTrigger>
@@ -352,17 +354,17 @@ export function CallStage({
                 {isVoiceE2eeActive && voiceVerificationCode && (
                   <div className="p-2.5 rounded-lg border border-border bg-muted/30 space-y-1.5">
                     <div className="flex items-center justify-between text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-                      <span>Kode Verifikasi Panggilan</span>
+                      <span>{t('Kode Verifikasi Panggilan')}</span>
                       <button
                         type="button"
                         onClick={() => {
                           navigator.clipboard?.writeText(voiceVerificationCode);
-                          toast.success('Kode verifikasi suara disalin!');
+                          toast.success(t('Kode verifikasi suara disalin!'));
                         }}
                         className="inline-flex items-center gap-1 text-primary hover:underline cursor-pointer"
                       >
                         <Copy className="w-2.5 h-2.5" />
-                        Salin
+                        {t('Salin')}
                       </button>
                     </div>
                     <div className="font-mono text-[11px] font-bold text-foreground tracking-wider break-words">

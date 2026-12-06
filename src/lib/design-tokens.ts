@@ -141,3 +141,15 @@ export const SURFACE_STYLES = {
   POPOVER_SURFACE: 'bg-popover text-popover-foreground border border-border shadow-2xl rounded-xl',
   KBD_KEY: 'px-2 py-0.5 font-mono font-bold bg-muted border border-border rounded text-foreground',
 } as const;
+
+/**
+ * Shared Section Header & Split Filter Drawer Tokens
+ * Guarantees 100% pixel-identical bottom-divider Y alignment across page bodies
+ * (py-2 top padding + min-h-7 row + pb-1.5 + 1px border-b = 43px) and desktop side filter drawers.
+ */
+export const SECTION_HEADER_STYLES = {
+  TOP_OFFSET: 'pt-2',
+  CONTAINER:
+    'flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-1.5 border-b border-border/50 min-h-7',
+  SIDEBAR_BODY: 'flex-1 min-h-0 overflow-y-auto px-4 pt-3.5 pb-4 custom-scrollbar',
+} as const;

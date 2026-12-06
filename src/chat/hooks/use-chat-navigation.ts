@@ -1,5 +1,6 @@
 import { useMemo, useEffect, useRef } from 'react';
 import type { ColonyChannel, ColonyMember } from '../chat-types';
+import { translate as t } from '@/core/i18n';
 
 export interface UseChatNavigationProps {
   channels: ColonyChannel[];
@@ -92,7 +93,7 @@ export function useChatNavigation({
             id: `dm-${[currentUser?.id, byMemberUsername.id].filter(Boolean).sort().join('-')}`,
             name: byMemberUsername.name || byMemberUsername.username || targetUsername,
             username: byMemberUsername.username,
-            description: `Percakapan langsung dengan ${byMemberUsername.name || targetUsername}`,
+            description: t('Percakapan langsung dengan {{name}}', { name: byMemberUsername.name || targetUsername }),
             category: 'DIRECT MESSAGES',
             colonyId: 'anticeil',
             isDirectMessage: true,
@@ -122,7 +123,7 @@ export function useChatNavigation({
             : activeChannelId,
           name: dmName,
           username: otherMember?.username,
-          description: `Percakapan langsung dengan ${dmName}`,
+          description: t('Percakapan langsung dengan {{name}}', { name: dmName }),
           category: 'DIRECT MESSAGES',
           colonyId: 'anticeil',
           isDirectMessage: true,

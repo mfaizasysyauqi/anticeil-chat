@@ -11,7 +11,7 @@ interface UseChannelModalsOptions {
   setChannels: React.Dispatch<React.SetStateAction<ColonyChannel[]>>;
   activeChannelId: string;
   setActiveChannelId: (id: string) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function useChannelModals({
@@ -68,7 +68,7 @@ export function useChannelModals({
 
     const colonyChannelCount = channels.filter((c) => !c.isDirectMessage && !c.isGroupDm).length;
     if (colonyChannelCount >= COLONY_LIMITS.MAX_CHANNELS) {
-      toast.error(t(`Maksimal ${COLONY_LIMITS.MAX_CHANNELS} channel per Colony telah tercapai.`));
+      toast.error(t('Maksimal {{limit}} channel per Colony telah tercapai.', { limit: COLONY_LIMITS.MAX_CHANNELS }));
       return;
     }
 
@@ -113,7 +113,7 @@ export function useChannelModals({
       setNewChannelType('text');
       setNewChannelIsPrivate(false);
       setTargetCategoryId('');
-      toast.success(t(`Channel ${created.name} berhasil dibuat!`));
+      toast.success(t('Channel {{name}} berhasil dibuat!', { name: created.name }));
     } catch (err: any) {
       console.error('Failed to create channel', err);
       toast.error(err?.response?.data?.message || err?.message || t('Gagal membuat channel'));
@@ -182,7 +182,7 @@ export function useChannelModals({
       });
       toast.success(
         categoryName
-          ? t('Channel dipindahkan ke ' + categoryName)
+          ? t('Channel dipindahkan ke {{category}}', { category: categoryName })
           : t('Channel dipindahkan ke Tanpa Kategori'),
       );
     } catch (err) {
@@ -249,7 +249,7 @@ export function useChannelModals({
     setCategories((prev) => [...prev.filter((c) => c.id !== cat.id), cat]);
     setIsCreateCategoryOpen(false);
     setNewCategoryName('');
-    toast.success(t(`Kategori ${cat.name} berhasil dibuat!`));
+    toast.success(t('Kategori {{name}} berhasil dibuat!', { name: cat.name }));
   };
 
   const handleDeleteCategory = (categoryId: string) => {
@@ -280,7 +280,7 @@ export function useChannelModals({
     const updated = { ...cat, name: name.trim().toUpperCase() };
     categoriesApi.updateCategory(updated);
     setCategories((prev) => prev.map((c) => (c.id === categoryId ? updated : c)));
-    toast.success(t(`Kategori berhasil diubah menjadi ${updated.name}`));
+    toast.success(t('Kategori berhasil diubah menjadi {{name}}', { name: updated.name }));
   };
 
   return {

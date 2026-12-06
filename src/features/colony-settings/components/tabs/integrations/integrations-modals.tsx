@@ -44,7 +44,7 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { cn, sanitizeHref } from '@/lib/utils';
 import type { Colony, ColonyApp, ColonyChannel, ColonyCreatorIntegration } from '@/chat/chat-types';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';
 import {
@@ -876,11 +876,11 @@ function CreatorIntegrationModal({
                   </div>
                 </div>
               </div>
-              {configState?.channelUrl && (
+              {sanitizeHref(configState?.channelUrl) && (
                 <a
-                  href={configState.channelUrl}
+                  href={sanitizeHref(configState?.channelUrl)}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="text-[11px] font-semibold text-primary hover:underline shrink-0"
                 >
                   {t('Buka Kanal')}

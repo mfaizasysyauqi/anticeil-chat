@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import type { CallParticipant } from '../types';
 import { LocalVideoView, RemoteVideoView, ScreenVideoView } from './video-views';
+import { useTranslation } from '@/core/i18n';
 
 export interface ActivityFilmstripProps {
   isFilmstripCollapsed: boolean;
@@ -49,25 +50,26 @@ export function ActivityFilmstrip({
   screenStream,
   onCopyCallLink,
 }: ActivityFilmstripProps) {
+  const { t } = useTranslation();
   return (
     <div className={cn('shrink-0 flex flex-col items-center z-10 pb-1 w-full', CHANNEL_HORIZONTAL_PADDING)}>
       {/* Collapse / Expand Toggle Pill (Discord Style) */}
       <button
         onClick={onToggleFilmstrip}
         className="h-5 px-3 -mb-1 rounded-full bg-card hover:bg-muted text-foreground/80 hover:text-foreground text-[10px] font-semibold flex items-center gap-1.5 transition-all border border-border shadow-md cursor-pointer z-20"
-        title={isFilmstripCollapsed ? 'Tampilkan Kamera Peserta' : 'Sembunyikan Kamera Peserta'}
+        title={isFilmstripCollapsed ? t('Tampilkan Kamera Peserta') : t('Sembunyikan Kamera Peserta')}
       >
         {isFilmstripCollapsed ? (
           <>
             <ChevronUp className="w-3 h-3 text-primary" />
             <Users className="w-2.5 h-2.5" />
-            <span>Kamera & Peserta ({totalInCall})</span>
+            <span>{t('Kamera & Peserta ({{count}})', { count: totalInCall })}</span>
           </>
         ) : (
           <>
             <ChevronDown className="w-3 h-3 text-muted-foreground" />
             <Users className="w-2.5 h-2.5" />
-            <span>Sembunyikan ({totalInCall})</span>
+            <span>{t('Sembunyikan ({{count}})', { count: totalInCall })}</span>
           </>
         )}
       </button>
@@ -100,7 +102,7 @@ export function ActivityFilmstrip({
             )}
             {/* Bottom tag */}
             <div className="absolute bottom-1 left-1 sm:bottom-1.5 sm:left-1.5 px-1.5 py-0.5 rounded bg-scrim backdrop-blur-xs flex items-center gap-1 text-[8px] sm:text-[9px] font-semibold text-scrim-foreground border border-scrim-border">
-              <span>Anda</span>
+              <span>{t('Anda')}</span>
               {isMuted ? <MicOff className="w-2.5 h-2.5 text-destructive-400" /> : <Mic className="w-2.5 h-2.5 text-success-400" />}
             </div>
           </div>
@@ -155,7 +157,7 @@ export function ActivityFilmstrip({
               />
               <div className="absolute top-1.5 left-1.5 px-1.5 py-0.2 rounded bg-destructive-solid text-[8px] font-extrabold text-destructive-foreground flex items-center gap-1 shadow-xs">
                 <span className="w-1.5 h-1.5 rounded-full bg-destructive-foreground animate-pulse" />
-                LIVE
+                {t('LIVE')}
               </div>
             </div>
           )}
@@ -164,15 +166,15 @@ export function ActivityFilmstrip({
           {participants.length === 0 && !isScreenSharing && (
             <div className="h-16 sm:h-20 md:h-24 px-3 sm:px-4 rounded-xl bg-card border border-dashed border-border flex items-center gap-2.5 sm:gap-3 shrink-0">
               <div className="flex flex-col">
-                <span className="text-xs font-semibold text-foreground">Anda sendirian di panggung</span>
-                <span className="text-[10px] text-muted-foreground">Undang rekan tim untuk menikmati aktivitas bersama</span>
+                <span className="text-xs font-semibold text-foreground">{t('Anda sendirian di panggung')}</span>
+                <span className="text-[10px] text-muted-foreground">{t('Undang rekan tim untuk menikmati aktivitas bersama')}</span>
               </div>
               <Button
                 size="sm"
                 onClick={onCopyCallLink}
                 className="h-7 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-xs gap-1.5 transition-colors cursor-pointer border-0 shrink-0"
               >
-                <Copy className="w-3 h-3 fill-current" /> Salin Link
+                <Copy className="w-3 h-3 fill-current" /> {t('Salin Link')}
               </Button>
             </div>
           )}

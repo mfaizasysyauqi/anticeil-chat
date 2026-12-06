@@ -74,7 +74,7 @@ export function QuestsView({
   currentUser,
   requireAuth,
 }: QuestsViewProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const isAdmin =
     ['admin', 'superadmin'].includes(String(currentUser?.platformRole || '').toLowerCase()) ||
     currentUser?.email?.toLowerCase() === 'anticeil.official@gmail.com';
@@ -138,19 +138,19 @@ export function QuestsView({
   const [questCoverPreview, setQuestCoverPreview] = useState<string>('');
   const questFileInputRef = useRef<HTMLInputElement>(null);
 
-  const [questForm, setQuestForm] = useState({
+  const [questForm, setQuestForm] = useState(() => ({
     title: '',
     subtitle: '',
     category: 'activity' as 'activity' | 'game' | 'social' | 'profile',
     promoter: 'Anticeil Activities',
     coverUrl: '',
-    badge: 'Baru',
+    badge: t('Baru'),
     rewardDew: 300,
     target: 5,
-    unit: 'kali',
-    actionLabel: 'Mulai',
+    unit: t('kali'),
+    actionLabel: t('Mulai'),
     appId: '',
-  });
+  }));
 
   const handleOpenCreateQuest = () => {
     if (!currentUser && requireAuth) {
@@ -174,11 +174,11 @@ export function QuestsView({
       category: 'activity',
       promoter: 'Anticeil Community',
       coverUrl: '',
-      badge: 'Baru',
+      badge: t('Baru'),
       rewardDew: 300,
       target: 5,
-      unit: 'kali',
-      actionLabel: 'Mulai',
+      unit: t('kali'),
+      actionLabel: t('Mulai'),
       appId: '',
     });
     setIsQuestModalOpen(true);
@@ -418,7 +418,7 @@ export function QuestsView({
       const res = await questsApi.claimQuest(quest.id);
       if (res.success) {
         emitBadgesUpdated();
-        toast.success(res.message || t(`Berhasil mengklaim +${quest.rewardDew} Dew! 💧🎉`));
+        toast.success(res.message || t('Berhasil mengklaim +{{amount}} Dew! 💧🎉', { amount: quest.rewardDew }));
         if (res.newBalance) {
           setBalance(res.newBalance);
           window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: res.newBalance }));
@@ -583,10 +583,10 @@ export function QuestsView({
               </div>
               <div className="min-w-0">
                 <div className="text-[11px] sm:text-xs font-black text-currency-dew-text truncate">
-                  Claim {quest.rewardDew} Dew
+                  {t('Claim {{amount}} Dew', { amount: quest.rewardDew })}
                 </div>
                 <div className="text-[9px] sm:text-[10px] font-semibold text-muted-foreground truncate">
-                  Free-to-Play Currency
+                  {t('Free-to-Play Currency')}
                 </div>
               </div>
             </div>
@@ -880,7 +880,7 @@ export function QuestsView({
                   <div className="flex items-center gap-2 pt-1">
                     <div className="px-2.5 sm:px-3 py-1 rounded-md bg-currency-dew/15 border border-currency-dew/30 text-currency-dew-text text-xs font-black flex items-center gap-1.5 shadow-xs">
                       <span>💧</span>
-                      <span>+{heroQuest.rewardDew} Dew (F2P Money)</span>
+                      <span>{t('+{{amount}} Dew (F2P Money)', { amount: heroQuest.rewardDew })}</span>
                     </div>
                   </div>
                 </div>
@@ -1037,7 +1037,13 @@ export function QuestsView({
 
                       <div className="pt-2 border-t border-border/40 text-[10px] text-muted-foreground flex items-center justify-between">
                         <span>{quest.promoter}</span>
-                        <span>{quest.claimedAt ? new Date(quest.claimedAt).toLocaleDateString() : 'Hari ini'}</span>
+                        <span>
+                          {quest.claimedAt
+                            ? new Date(quest.claimedAt).toLocaleDateString(
+                                locale === 'en' ? 'en-US' : 'id-ID',
+                              )
+                            : t('Hari ini')}
+                        </span>
                       </div>
                     </div>
                   ))}
@@ -1097,7 +1103,7 @@ export function QuestsView({
               <Input
                 value={questForm.title}
                 onChange={(e) => setQuestForm((f) => ({ ...f, title: e.target.value }))}
-                placeholder="misal: Anticeil Chess Grandmaster"
+                placeholder={t('misal: Anticeil Chess Grandmaster')}
                 className="h-8 text-xs bg-muted/40 border-border"
                 required
               />
@@ -1108,13 +1114,13 @@ export function QuestsView({
               <Input
                 value={questForm.subtitle}
                 onChange={(e) => setQuestForm((f) => ({ ...f, subtitle: e.target.value }))}
-                placeholder="misal: Menangkan 3 pertandingan catur bersama teman di Voice Channel."
+                placeholder={t('misal: Menangkan 3 pertandingan catur bersama teman di Voice Channel.')}
                 className="h-8 text-xs bg-muted/40 border-border"
                 required
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3 items-end">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
               <FormDropdown
                 label={t('Kategori')}
                 value={questForm.category}
@@ -1133,13 +1139,13 @@ export function QuestsView({
                 <Input
                   value={questForm.promoter}
                   onChange={(e) => setQuestForm((f) => ({ ...f, promoter: e.target.value }))}
-                  placeholder="Anticeil Games"
+                  placeholder={t('Anticeil Games')}
                   className="h-8 text-xs bg-muted/40 border-border"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="text-xs font-semibold text-foreground block mb-1">{t('Hadiah (Dew)')}</label>
                 <Input
@@ -1169,7 +1175,7 @@ export function QuestsView({
                 <Input
                   value={questForm.unit}
                   onChange={(e) => setQuestForm((f) => ({ ...f, unit: e.target.value }))}
-                  placeholder="menit / kali"
+                  placeholder={t('menit / kali')}
                   className="h-8 text-xs bg-muted/40 border-border"
                   required
                 />
@@ -1182,7 +1188,7 @@ export function QuestsView({
                 <Input
                   value={questForm.badge}
                   onChange={(e) => setQuestForm((f) => ({ ...f, badge: e.target.value }))}
-                  placeholder="Unggulan / Baru"
+                  placeholder={t('Unggulan / Baru')}
                   className="h-8 text-xs bg-muted/40 border-border"
                 />
               </div>
@@ -1192,7 +1198,7 @@ export function QuestsView({
                 <Input
                   value={questForm.actionLabel}
                   onChange={(e) => setQuestForm((f) => ({ ...f, actionLabel: e.target.value }))}
-                  placeholder="Mulai Bermain"
+                  placeholder={t('Mulai Bermain')}
                   className="h-8 text-xs bg-muted/40 border-border"
                 />
               </div>
@@ -1203,7 +1209,7 @@ export function QuestsView({
               <Input
                 value={questForm.appId}
                 onChange={(e) => setQuestForm((f) => ({ ...f, appId: e.target.value }))}
-                placeholder="anticeil-chess, youtube-watch, atau kosongkan"
+                placeholder={t('anticeil-chess, youtube-watch, atau kosongkan')}
                 className="h-8 text-xs bg-muted/40 border-border"
               />
             </div>
@@ -1225,7 +1231,7 @@ export function QuestsView({
                   <div className="relative w-full h-28 rounded-lg overflow-hidden bg-scrim/60 flex items-center justify-center">
                     <img
                       src={questCoverPreview}
-                      alt="Cover Preview"
+                      alt={t('Cover Preview')}
                       className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-scrim/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">

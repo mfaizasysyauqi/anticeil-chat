@@ -243,7 +243,7 @@ export function UserBottomDock({
             <div
               onClick={onReturnToCall}
               className="w-full px-2.5 py-2 rounded-lg bg-transparent hover:bg-sidebar-accent/50 border border-sidebar-border transition-all flex items-center justify-between gap-2.5 cursor-pointer group shadow-2xs"
-              title="Klik untuk membuka aktivitas"
+              title={t('Klik untuk membuka aktivitas')}
             >
               {/* Left: App Icon & Title */}
               <div className="flex items-center gap-2.5 min-w-0">
@@ -252,10 +252,10 @@ export function UserBottomDock({
                 {/* Middle: Title & Location */}
                 <div className="flex flex-col min-w-0 text-left">
                   <span className="text-xs sm:text-[13px] font-bold text-foreground leading-tight truncate group-hover:text-primary transition-colors">
-                    {currentAppTitle}
+                    {t(currentAppTitle)}
                   </span>
                   <span className="text-[11px] text-muted-foreground truncate leading-tight mt-0.5">
-                    {activeCallChannelName || 'general'} / {activeColonyName || 'Pesan Langsung'}
+                    {activeCallChannelName || t('general')} / {activeColonyName || t('Pesan Langsung')}
                   </span>
                 </div>
               </div>
@@ -269,7 +269,7 @@ export function UserBottomDock({
                   onDisconnectCall?.();
                 }}
                 className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent rounded-md transition-colors shrink-0"
-                title="Tinggalkan Aktivitas"
+                title={t('Tinggalkan Aktivitas')}
               >
                 <LogOut className="w-4 h-4" />
               </Button>

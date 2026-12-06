@@ -159,7 +159,7 @@ export function SafetySetupTab({
       };
       setIncidents((prev) => [newEntry, ...prev]);
       toast.warning(
-        t(`[Peringatan Keamanan] ${alertData?.type || 'AutoMod'}: ${alertData?.matchedKeyword || alertData?.reason || 'pelanggaran terdeteksi'}.`)
+        t('[Peringatan Keamanan] {{type}}: {{reason}}.', { type: alertData?.type || 'AutoMod', reason: alertData?.matchedKeyword || alertData?.reason || 'pelanggaran terdeteksi' })
       );
     };
 
@@ -255,7 +255,7 @@ export function SafetySetupTab({
       };
       const saved = await colonyApi.updateColonySafety(activeColony.id, updatedSettings);
       await onUpdateColony(activeColony.id, { safetySettings: saved || updatedSettings });
-      toast.success(t(`Pengaturan ${sectionName} berhasil diperbarui! 🛡️`));
+      toast.success(t('Pengaturan {{name}} berhasil diperbarui! 🛡️', { name: sectionName }));
       setActiveModal(null);
       loadSafetyLists();
     } catch (err: any) {
@@ -362,7 +362,7 @@ export function SafetySetupTab({
         title={t('Safety Setup & AutoMod')}
         badge={
           <SettingsBadge tone={invitesPaused ? 'warning' : 'primary'} className="uppercase tracking-wider">
-            {invitesPaused ? t('Invites Paused') : 'Active Guard'}
+            {invitesPaused ? t('Invites Paused') : t('Active Guard')}
           </SettingsBadge>
         }
         description={t('Konfigurasikan perlindungan anti-raid, filter DM & spam, aturan sensor otomatis AutoMod, serta izin keamanan.')}
@@ -504,7 +504,7 @@ export function SafetySetupTab({
             onKeyDown={(e) => {
               if (e.key === 'Enter') handleRunSimulator();
             }}
-            placeholder="contoh: halo @everyone ada promo free nitro atau crypto-airdrop..."
+            placeholder={t('contoh: halo @everyone ada promo free nitro atau crypto-airdrop...')}
           />
           <SettingsButton
             variant="primary"
@@ -596,11 +596,11 @@ export function SafetySetupTab({
                       </div>
                       <p className="text-[11px] text-muted-foreground truncate">
                         {details.matchedKeyword || details.keyword
-                          ? `Kata/Pemicu: "${details.matchedKeyword || details.keyword}"`
+                          ? t('Kata/Pemicu: "{{keyword}}"', { keyword: details.matchedKeyword || details.keyword })
                           : details.reason
                           ? details.reason
                           : details.channelId
-                          ? `Saluran: #${details.channelId}`
+                          ? t('Saluran: #{{channel}}', { channel: details.channelId })
                           : inc.action}
                       </p>
                     </div>

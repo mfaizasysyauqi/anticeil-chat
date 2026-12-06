@@ -1,5 +1,6 @@
 import { getColonyInitials } from '../components/colony-icon';
 import { api } from '@/lib/api';
+import { translate as t } from '@/core/i18n';
 import { resolveCssVarHex } from '@/lib/color-utils';
 import type { ServerInvitation, ColonyInvitation, ColonyOnboarding, ColonyTemplateSettings, ColonySafetySettings, ColonyAccessSettings, ColonyApplication, ColonyApp } from '@/lib/colony';
 import {
@@ -899,7 +900,7 @@ export const coloniesApi = {
         valid: false,
         code,
         errorCode: err?.code || 'INVITE_NOT_FOUND',
-        message: err?.message || 'Kode undangan tidak ditemukan atau sudah dicabut.',
+        message: err?.message || t('Kode undangan tidak ditemukan atau sudah dicabut.'),
       };
     }
   },
@@ -1099,8 +1100,8 @@ export const coloniesApi = {
     } catch {}
     const newColony: Colony = {
       id: `hub_${Date.now()}`,
-      name: payload?.name || 'Colony dari Template',
-      description: 'Dibuat dari template colony komunitas',
+      name: payload?.name || t('Colony dari Template'),
+      description: t('Dibuat dari template colony komunitas'),
       iconType: 'initials',
       initials: (payload?.name || 'SV').slice(0, 2).toUpperCase(),
       role: 'owner',

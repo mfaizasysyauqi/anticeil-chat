@@ -308,7 +308,7 @@ export function ColonyChannelsSidebar({
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <Calendar className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
-                        <span className="truncate">{count} {count === 1 ? 'Event' : 'Events'}</span>
+                        <span className="truncate">{count} {count === 1 ? t('Event') : t('Events')}</span>
                       </div>
                     </button>
                   );
@@ -321,7 +321,7 @@ export function ColonyChannelsSidebar({
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <Gem className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
-                    <span className="truncate">Colony Boosts</span>
+                    <span className="truncate">{t('Colony Boosts')}</span>
                   </div>
                 </button>
               </div>

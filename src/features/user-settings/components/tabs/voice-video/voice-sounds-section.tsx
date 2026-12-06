@@ -4,7 +4,7 @@ import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 
 export interface VoiceSoundsSectionProps {
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
   soundDeafen: boolean;
   setSoundDeafen: (val: boolean) => void;
   soundUndeafen: boolean;

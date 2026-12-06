@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import type { FastifyPluginAsync } from 'fastify';
 import { env } from '../../config/env';
-import { dbQuery, getReqUserId, kvGet, kvSet } from '../../infrastructure/db';
+import { assertSafeExternalHttpUrl, dbQuery, kvGet, kvSet, requireAuthUserId } from '../../infrastructure/db';
 
 export interface AtlasDubEntry {
   id: string;
@@ -215,6 +215,37 @@ function getServerFallbackAiTarget(): {
   return null;
 }
 
+async function resolveSafeAiEndpointBase(
+  rawBaseUrl: string | undefined,
+  defaultBase: string,
+  usingServerManagedKey: boolean
+): Promise<string> {
+  const cleanCustom = String(rawBaseUrl || '').trim().replace(/\/+$/, '');
+  const cleanDefault = defaultBase.trim().replace(/\/+$/, '');
+  if (!cleanCustom || cleanCustom === cleanDefault) {
+    if (/^https:\/\/[^/]+/i.test(cleanDefault)) {
+      return cleanDefault;
+    }
+    if (process.env.ALLOW_LOCAL_AI_ENDPOINTS === 'true') {
+      return cleanDefault;
+    }
+    throw new HttpUpstreamError(400, 'RESTRICTED_AI_BASE_URL', 'Endpoint AI lokal tidak diizinkan dari server.');
+  }
+  if (usingServerManagedKey) {
+    throw new HttpUpstreamError(
+      400,
+      'CUSTOM_BASE_URL_REQUIRES_CLIENT_KEY',
+      'Custom baseUrl tidak diizinkan menggunakan API Key server.'
+    );
+  }
+  try {
+    await assertSafeExternalHttpUrl(cleanCustom, { allowHttp: false });
+  } catch (err: any) {
+    throw new HttpUpstreamError(400, 'INVALID_AI_BASE_URL', err?.message || 'URL endpoint AI tidak valid atau dibatasi.');
+  }
+  return cleanCustom;
+}
+
 async function callSingleLlmTarget({
   apiFormat,
   provider,
@@ -356,6 +387,7 @@ async function callServerLlm({
 
   const clientSuppliedKey = String(apiKey || '').trim();
   const effectiveKey = clientSuppliedKey || serverEnvKeyForProvider;
+  const usingServerManagedKey = !clientSuppliedKey;
   const keyOptional = requestedProvider === 'ollama' || requestedProvider === 'lmstudio' || requestedProvider === 'openai_compatible';
   const fallbackTarget = getServerFallbackAiTarget();
 
@@ -367,6 +399,13 @@ async function callServerLlm({
         `API Key untuk ${requestedProvider} belum dikonfigurasi. Isi API Key di Pengaturan AI Atlas.`
       );
     }
+    if (String(baseUrl || '').trim() && String(baseUrl || '').trim().replace(/\/+$/, '') !== fallbackTarget.baseUrl) {
+      throw new HttpUpstreamError(
+        400,
+        'CUSTOM_BASE_URL_REQUIRES_CLIENT_KEY',
+        'Custom baseUrl tidak diizinkan menggunakan API Key server.'
+      );
+    }
     return callSingleLlmTarget({
       ...fallbackTarget,
       systemPrompt,
@@ -375,6 +414,8 @@ async function callServerLlm({
       maxTokens,
     });
   }
+
+  const safeBaseUrl = await resolveSafeAiEndpointBase(baseUrl, providerMeta.baseUrl, usingServerManagedKey);
 
   let resolvedModel = String(model || '').trim() || providerMeta.defaultModel;
   if (requestedProvider === 'groq' && resolvedModel === 'llama-3.3-70b-versatile') {
@@ -385,7 +426,7 @@ async function callServerLlm({
     return await callSingleLlmTarget({
       apiFormat: providerMeta.apiFormat,
       provider: requestedProvider,
-      baseUrl: String(baseUrl || '').trim() || providerMeta.baseUrl,
+      baseUrl: safeBaseUrl,
       apiKey: effectiveKey,
       model: resolvedModel,
       systemPrompt,
@@ -395,7 +436,7 @@ async function callServerLlm({
     });
   } catch (err) {
     // Fallback to server-managed provider when caller isn't forcing a failing custom BYOK key
-    const treatAsCustom = isCustomKey !== undefined ? isCustomKey : Boolean(clientSuppliedKey);
+    const treatAsCustom = isCustomKey !== undefined ? isCustomKey : Boolean(clientSuppliedKey) || Boolean(String(baseUrl || '').trim());
     if (fallbackTarget && fallbackTarget.provider !== requestedProvider && !treatAsCustom) {
       return callSingleLlmTarget({
         ...fallbackTarget,
@@ -462,6 +503,9 @@ async function synthesizeTtsAudio({
       throw new HttpUpstreamError(400, 'ELEVENLABS_KEY_MISSING', 'API Key ElevenLabs belum diisi.');
     }
     const targetVoice = (voiceId || DEFAULT_ELEVENLABS_VOICE_ID).trim();
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(targetVoice)) {
+      throw new HttpUpstreamError(400, 'INVALID_VOICE_ID', 'ID suara ElevenLabs tidak valid.');
+    }
     const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(targetVoice)}`, {
       method: 'POST',
       headers: {
@@ -680,6 +724,8 @@ export const atlasVoiceRoutes: FastifyPluginAsync = async (app) => {
 
     // ── Whisper STT Proxy ──
     app.post(`${dp}/v1/atlas-voice/transcribe`, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const body = ((req as any).body || {}) as {
         audioBase64?: string;
         mimeType?: string;
@@ -712,11 +758,13 @@ export const atlasVoiceRoutes: FastifyPluginAsync = async (app) => {
       let sttModel = 'whisper-large-v3-turbo';
 
       if (provider === 'openai' && (clientKey || env.ai.openaiApiKey())) {
-        const cleanBase = String(body.baseUrl || OPENAI_CHAT_BASE).trim().replace(/\/+$/, '');
-        endpoint = cleanBase.endsWith('/audio/transcriptions') ? cleanBase : `${cleanBase}/audio/transcriptions`;
+        const safeBase = await resolveSafeAiEndpointBase(body.baseUrl, OPENAI_CHAT_BASE, !clientKey);
+        endpoint = safeBase.endsWith('/audio/transcriptions') ? safeBase : `${safeBase}/audio/transcriptions`;
         sttKey = clientKey || env.ai.openaiApiKey();
         sttModel = 'whisper-1';
       } else if (provider === 'groq' && (clientKey || env.ai.groqApiKey())) {
+        const safeBase = await resolveSafeAiEndpointBase(body.baseUrl, GROQ_CHAT_BASE, !clientKey);
+        endpoint = safeBase.endsWith('/audio/transcriptions') ? safeBase : `${safeBase}/audio/transcriptions`;
         sttKey = clientKey || env.ai.groqApiKey();
         sttModel = 'whisper-large-v3-turbo';
       } else if (env.ai.groqApiKey()) {
@@ -774,6 +822,8 @@ export const atlasVoiceRoutes: FastifyPluginAsync = async (app) => {
 
     // ── TTS Proxy ──
     app.post(`${dp}/v1/atlas-voice/tts`, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const body = ((req as any).body || {}) as {
         text?: string;
         engine?: string;
@@ -796,8 +846,9 @@ export const atlasVoiceRoutes: FastifyPluginAsync = async (app) => {
     });
 
     // ── Atlas Live Dub: State, Preferences, Translate & Delete ──
-    app.get(`${dp}/v1/atlas-voice/dub/state`, async (req) => {
-      const userId = getReqUserId(req);
+    app.get(`${dp}/v1/atlas-voice/dub/state`, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const { channelId } = (req.query as { channelId?: string }) || {};
       const [prefs, history] = await Promise.all([
         kvGet<AtlasDubPreferences>(`atlas_live_dub_prefs_${userId}`, DEFAULT_DUB_PREFS),
@@ -809,8 +860,9 @@ export const atlasVoiceRoutes: FastifyPluginAsync = async (app) => {
       };
     });
 
-    app.put(`${dp}/v1/atlas-voice/dub/preferences`, async (req) => {
-      const userId = getReqUserId(req);
+    app.put(`${dp}/v1/atlas-voice/dub/preferences`, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const body = ((req as any).body || {}) as Partial<AtlasDubPreferences>;
       const existing = await kvGet<AtlasDubPreferences>(`atlas_live_dub_prefs_${userId}`, DEFAULT_DUB_PREFS);
       const next: AtlasDubPreferences = {
@@ -832,7 +884,8 @@ export const atlasVoiceRoutes: FastifyPluginAsync = async (app) => {
     });
 
     app.post(`${dp}/v1/atlas-voice/dub/translate`, async (req, reply) => {
-      const userId = getReqUserId(req);
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const body = ((req as any).body || {}) as {
         text?: string;
         sourceLang?: string;
@@ -935,23 +988,26 @@ export const atlasVoiceRoutes: FastifyPluginAsync = async (app) => {
       }
     });
 
-    app.delete(`${dp}/v1/atlas-voice/dub/entries/:id`, async (req) => {
-      const userId = getReqUserId(req);
+    app.delete(`${dp}/v1/atlas-voice/dub/entries/:id`, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const { id } = req.params as { id: string };
       await removeDubEntry(userId, id);
       return { success: true, id };
     });
 
-    app.delete(`${dp}/v1/atlas-voice/dub/entries`, async (req) => {
-      const userId = getReqUserId(req);
+    app.delete(`${dp}/v1/atlas-voice/dub/entries`, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const { channelId } = (req.query as { channelId?: string }) || {};
       await removeDubEntry(userId, undefined, channelId || undefined);
       return { success: true };
     });
 
     // ── Atlas Interview: Context, Answer Generation & History CRUD ──
-    app.get(`${dp}/v1/atlas-voice/interview/state`, async (req) => {
-      const userId = getReqUserId(req);
+    app.get(`${dp}/v1/atlas-voice/interview/state`, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const { channelId } = (req.query as { channelId?: string }) || {};
       const [context, qaList] = await Promise.all([
         kvGet<AtlasInterviewContext>(`atlas_interview_context_${userId}`, DEFAULT_INTERVIEW_CONTEXT),
@@ -963,8 +1019,9 @@ export const atlasVoiceRoutes: FastifyPluginAsync = async (app) => {
       };
     });
 
-    app.put(`${dp}/v1/atlas-voice/interview/context`, async (req) => {
-      const userId = getReqUserId(req);
+    app.put(`${dp}/v1/atlas-voice/interview/context`, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const body = ((req as any).body || {}) as Partial<AtlasInterviewContext>;
       const existing = await kvGet<AtlasInterviewContext>(`atlas_interview_context_${userId}`, DEFAULT_INTERVIEW_CONTEXT);
       const next: AtlasInterviewContext = {
@@ -979,7 +1036,8 @@ export const atlasVoiceRoutes: FastifyPluginAsync = async (app) => {
     });
 
     app.post(`${dp}/v1/atlas-voice/interview/answer`, async (req, reply) => {
-      const userId = getReqUserId(req);
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const body = ((req as any).body || {}) as {
         question?: string;
         speaker?: 'Interviewer' | 'Kandidat';
@@ -1063,15 +1121,17 @@ export const atlasVoiceRoutes: FastifyPluginAsync = async (app) => {
       }
     });
 
-    app.delete(`${dp}/v1/atlas-voice/interview/entries/:id`, async (req) => {
-      const userId = getReqUserId(req);
+    app.delete(`${dp}/v1/atlas-voice/interview/entries/:id`, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const { id } = req.params as { id: string };
       await removeInterviewEntry(userId, id);
       return { success: true, id };
     });
 
-    app.delete(`${dp}/v1/atlas-voice/interview/entries`, async (req) => {
-      const userId = getReqUserId(req);
+    app.delete(`${dp}/v1/atlas-voice/interview/entries`, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const { channelId } = (req.query as { channelId?: string }) || {};
       await removeInterviewEntry(userId, undefined, channelId || undefined);
       return { success: true };

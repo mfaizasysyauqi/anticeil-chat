@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
 import { cn } from '@/lib/utils';
+import { SPLIT_PANE_SIZES } from '@/core/constants/layout';
 
 export interface SplitPaneDialogProps {
   open: boolean;
@@ -52,30 +53,27 @@ export const SplitPaneDialog: React.FC<SplitPaneDialogProps> = ({
     >
       <div
         className={cn(
-          'w-full bg-card text-card-foreground rounded-2xl shadow-2xl border border-border flex flex-col overflow-hidden',
-          size === '2xl' && 'max-w-[680px]',
-          size === 'wide' && 'max-w-[760px]',
-          size === '3xl' && 'max-w-[880px]',
-          size === 'md-lg' && 'max-w-[620px]'
+          'w-full max-h-[calc(100dvh-1.5rem)] sm:max-h-[90dvh] bg-card text-card-foreground rounded-2xl shadow-2xl border border-border flex flex-col overflow-hidden',
+          SPLIT_PANE_SIZES[size]
         )}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border/60">
-          <h2 className="text-lg font-bold tracking-tight text-foreground">{title}</h2>
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-border/60 shrink-0">
+          <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground truncate pr-2">{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="text-muted-foreground hover:text-foreground p-1.5 rounded-lg hover:bg-muted transition-colors cursor-pointer"
+            className="text-muted-foreground hover:text-foreground p-1.5 rounded-lg hover:bg-muted transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Body: 2 Kolom (Kiri Konten, Kanan Preview) */}
-        <div className="flex flex-col md:flex-row gap-6 p-6 min-h-[460px]">
+        <div className="flex-1 min-h-0 flex flex-col md:flex-row gap-4 sm:gap-6 p-4 sm:p-6 md:min-h-[460px] overflow-y-auto md:overflow-hidden custom-scrollbar">
           {/* Kolom Kiri */}
-          <div className="flex-1 max-h-[460px] overflow-y-auto pr-2 custom-scrollbar space-y-6">
+          <div className="md:flex-1 md:max-h-[460px] md:overflow-y-auto md:pr-2 custom-scrollbar space-y-5 sm:space-y-6">
             {children}
           </div>
 
@@ -91,7 +89,7 @@ export const SplitPaneDialog: React.FC<SplitPaneDialogProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-muted/40 flex items-center justify-end gap-3 border-t border-border/60">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 bg-muted/40 flex flex-wrap items-center justify-end gap-2 sm:gap-3 border-t border-border/60 shrink-0">
           {footerActions ? (
             footerActions
           ) : (

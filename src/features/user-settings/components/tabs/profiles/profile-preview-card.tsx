@@ -172,7 +172,7 @@ export function ProfilePreviewCard({
                   onBlur={() => setIsEditingPronouns(false)}
                   onKeyDown={(e) => e.key === 'Enter' && setIsEditingPronouns(false)}
                   autoFocus
-                  placeholder="e.g. they/them"
+                  placeholder={t('mis. they/them')}
                   className="w-20 bg-transparent border-b border-sidebar-primary text-xs text-foreground focus:outline-none"
                 />
               ) : (
@@ -382,7 +382,7 @@ export function ProfilePreviewCard({
               {t('Anggota Sejak')}
             </div>
             <div className="text-xs text-foreground font-medium">
-              {memberSince || '17 Nov 2026'}
+              {memberSince || t('17 Nov 2026')}
             </div>
           </div>
 

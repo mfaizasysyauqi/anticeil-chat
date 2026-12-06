@@ -244,7 +244,7 @@ export function AppearanceTab({
                             selectedColorTheme: 'default_dark',
                             theme: item.themeVal as any,
                           });
-                          toast.success(t(`Tema diubah ke ${item.label}`));
+                          toast.success(t('Tema diubah ke {{theme}}', { theme: t(item.label) }));
                         }}
                         className={cn(
                           'relative size-12 rounded-xl border-2 transition-all flex items-center justify-center cursor-pointer shadow-xs',
@@ -253,7 +253,7 @@ export function AppearanceTab({
                             ? 'z-20 border-primary ring-2 ring-primary/40 scale-105'
                             : 'border-border/60 hover:z-10 hover:scale-105',
                         )}
-                        title={item.label}
+                        title={t(item.label)}
                       >
                         {item.icon ? (
                           <span className="text-sm font-bold text-muted-foreground">{item.icon}</span>
@@ -357,11 +357,11 @@ export function AppearanceTab({
                         setSelectedColorTheme(sw.id);
                         applyColorTheme(sw.id, false);
                         persistAppearance({ selectedColorTheme: sw.id });
-                        toast.success(t(`Tema warna diubah ke ${sw.name}`));
+                        toast.success(t('Tema warna diubah ke {{theme}}', { theme: sw.name }));
                       } else {
                         applyColorTheme(sw.id, true);
                         enterPagePreview('theme', sw.id);
-                        toast.info(t(`Melihat pratinjau tema ${sw.name}`));
+                        toast.info(t('Melihat pratinjau tema {{theme}}', { theme: sw.name }));
                       }
                     }}
                   />
@@ -483,7 +483,7 @@ export function AppearanceTab({
                         detail: { icon: ic.id },
                       }),
                     );
-                    toast.success(t(`App Icon diubah ke ${ic.name}`));
+                    toast.success(t('App Icon diubah ke {{icon}}', { icon: ic.name }));
                   } else {
                     window.dispatchEvent(
                       new CustomEvent('anticeil_app_icon_preview', {
@@ -491,7 +491,7 @@ export function AppearanceTab({
                       }),
                     );
                     enterPagePreview('icon', ic.id);
-                    toast.info(t(`Melihat pratinjau icon ${ic.name}`));
+                    toast.info(t('Melihat pratinjau icon {{icon}}', { icon: ic.name }));
                   }
                 }}
               />
@@ -571,9 +571,9 @@ export function AppearanceTab({
                       persistAppearance({ spoilerDisplay: val as any });
                     }}
                     options={[
-                      { value: 'click', label: 'On click' },
-                      { value: 'mod', label: 'On colonies I moderate' },
-                      { value: 'always', label: 'Always' },
+                      { value: 'click', label: t('On click') },
+                      { value: 'mod', label: t('On colonies I moderate') },
+                      { value: 'always', label: t('Always') },
                     ]}
                   />
                 </div>
@@ -611,7 +611,7 @@ export function AppearanceTab({
                     <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                       <span>{t('Show Favorites colony')}</span>
                       <span className="text-[9px] font-black uppercase tracking-wider bg-primary text-primary-foreground px-1.5 py-0.5 rounded-full shadow-xs">
-                        BETA
+                        {t('BETA')}
                       </span>
                     </div>
                     <div className="text-[11px] text-muted-foreground mt-0.5">
@@ -712,7 +712,7 @@ export function AppearanceTab({
                         >
                           {isSelected && <div className="size-2 rounded-full bg-primary" />}
                         </div>
-                        <span className="text-xs font-semibold text-foreground">{sc.title}</span>
+                        <span className="text-xs font-semibold text-foreground">{t(sc.title)}</span>
                       </div>
                     );
                   })}

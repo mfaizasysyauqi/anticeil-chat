@@ -170,7 +170,7 @@ export const SidebarCategoryGroup: React.FC<SidebarCategoryGroupProps> = ({
                     window.dispatchEvent(
                       new CustomEvent('anticeil_category_muted', { detail: muteRecord }),
                     );
-                    toast.success(t(`Kategori dibisukan selama ${duration}`));
+                    toast.success(t('Kategori dibisukan selama {{duration}}', { duration }));
                   }}
                   className="cursor-pointer"
                 >

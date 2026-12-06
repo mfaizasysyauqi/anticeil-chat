@@ -1,4 +1,5 @@
 import { toast } from 'sonner';
+import { translate } from '@/core/i18n';
 import { uploadMediaToR2, type UploadRetentionOptions } from '@/lib/upload';
 import { saveMediaToVault } from '@/lib/media-vault';
 import {
@@ -108,7 +109,7 @@ export async function processFileObject(
 ): Promise<ProcessedAttachment | null> {
   // 1. Allowed file type check
   if (!isAllowedFile(file)) {
-    toast.error(`Format file "${file.name}" tidak didukung. Unggah gambar, dokumen, audio, atau video.`);
+    toast.error(translate('Format file "{{name}}" tidak didukung. Unggah gambar, dokumen, audio, atau video.', { name: file.name }));
     return null;
   }
 
@@ -122,12 +123,15 @@ export async function processFileObject(
     if (maxLimit < POLLEN_TIER_LIMIT && file.size <= NECTAR_TIER_LIMIT) {
       const suggestedTier = file.size <= POLLEN_TIER_LIMIT ? 'Pollen (50MB)' : 'Nectar VIP (1GB)';
       toast.error(
-        `File "${file.name}" (${formatSize(file.size)}) melebihi batas ${formatSize(maxLimit)}. Tingkatkan ke ${suggestedTier} untuk batas upload lebih besar!`,
+        translate(
+          'File "{{name}}" ({{size}}) melebihi batas {{limit}}. Tingkatkan ke {{tier}} untuk batas upload lebih besar!',
+          { name: file.name, size: formatSize(file.size), limit: formatSize(maxLimit), tier: suggestedTier }
+        ),
         {
           duration: 6000,
           action: options?.onUpgradeClick
             ? {
-                label: 'Upgrade',
+                label: translate('Upgrade'),
                 onClick: options.onUpgradeClick,
               }
             : undefined,
@@ -135,19 +139,28 @@ export async function processFileObject(
       );
     } else if (currentPlan === 'nectar_basic' && file.size <= NECTAR_TIER_LIMIT) {
       toast.error(
-        `File "${file.name}" (${formatSize(file.size)}) melebihi batas ${formatSize(maxLimit)}. Tingkatkan ke Nectar VIP untuk upload hingga 1GB!`,
+        translate(
+          'File "{{name}}" ({{size}}) melebihi batas {{limit}}. Tingkatkan ke Nectar VIP untuk upload hingga 1GB!',
+          { name: file.name, size: formatSize(file.size), limit: formatSize(maxLimit) }
+        ),
         {
           duration: 6000,
           action: options?.onUpgradeClick
             ? {
-                label: 'Upgrade Nectar',
+                label: translate('Upgrade Nectar'),
                 onClick: options.onUpgradeClick,
               }
             : undefined,
         },
       );
     } else {
-      toast.error(`Ukuran file "${file.name}" maksimal ${formatSize(maxLimit)}. File berukuran ${formatSize(file.size)}.`);
+      toast.error(
+        translate('Ukuran file "{{name}}" maksimal {{limit}}. File berukuran {{size}}.', {
+          name: file.name,
+          limit: formatSize(maxLimit),
+          size: formatSize(file.size),
+        })
+      );
     }
     return null;
   }

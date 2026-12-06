@@ -220,7 +220,7 @@ function UserBadgesModalContent({
   };
 
   const renderTileGrid = (items: UserBadgeItem[]) => (
-    <div className="grid grid-cols-4 gap-2">
+    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
       {items.map((badge) => {
         const isSelected = mode === 'browse' && activeBadge?.id === badge.id;
         return (
@@ -245,7 +245,7 @@ function UserBadgesModalContent({
             {isSelf && badge.isUnseen && (
               <span
                 className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary ring-2 ring-background"
-                aria-label="New badge"
+                aria-label={t('New badge')}
               />
             )}
           </button>
@@ -271,10 +271,10 @@ function UserBadgesModalContent({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[780px] h-[min(630px,88vh)] rounded-2xl border border-border bg-background text-foreground shadow-2xl overflow-hidden flex flex-col md:flex-row"
+        className="w-full max-w-[780px] max-h-[92dvh] h-[min(630px,88dvh)] rounded-2xl border border-border bg-background text-foreground shadow-2xl overflow-hidden flex flex-col md:flex-row"
       >
         {/* LEFT PANE: Badge Directory */}
-        <aside className="w-full md:w-[272px] shrink-0 border-b md:border-b-0 md:border-r border-border/70 bg-sidebar/60 flex flex-col min-h-0 max-h-[42%] md:max-h-full">
+        <aside className="w-full md:w-[272px] shrink-0 border-b md:border-b-0 md:border-r border-border/70 bg-sidebar/60 flex flex-col min-h-0 max-h-[40vh] md:max-h-full">
           <div className="p-4 sm:p-5 flex-1 overflow-y-auto custom-scrollbar space-y-5">
             <div className="space-y-1">
               <div className="flex items-center justify-between gap-2">
@@ -523,7 +523,7 @@ function UserBadgesModalContent({
                         )}
                       >
                         <span>{rarityInfo.symbol}</span>
-                        <span>{rarityInfo.label}</span>
+                        <span>{t(rarityInfo.label)}</span>
                       </span>
                     </>
                   )}

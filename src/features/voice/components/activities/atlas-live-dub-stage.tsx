@@ -91,7 +91,7 @@ export function AtlasLiveDubStage({
     currentUserName ||
     [currentUser?.firstName, currentUser?.lastName].filter(Boolean).join(' ').trim() ||
     currentUser?.email?.split('@')[0] ||
-    'Saya';
+    t('Saya');
 
   const [sourceLang, setSourceLang] = useState<string>('id');
   const [targetLang, setTargetLang] = useState<string>('en');
@@ -507,7 +507,7 @@ export function AtlasLiveDubStage({
                 {t('Atlas Live Dub')}
               </h2>
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-success/15 text-success-text border border-success/30 shrink-0">
-                {providerMeta.shortName} + Whisper
+                {t('{{provider}} + Whisper', { provider: providerMeta.shortName })}
               </span>
             </div>
             <p className="text-[11px] text-muted-foreground truncate">
@@ -627,13 +627,13 @@ export function AtlasLiveDubStage({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="browser" className="text-xs">
-                Browser Voice (Microsoft / Google OS)
+                {t('Browser Voice (Microsoft / Google OS)')}
               </SelectItem>
               <SelectItem value="openai" className="text-xs">
-                OpenAI TTS (tts-1 · Natural)
+                {t('OpenAI TTS (tts-1 · Natural)')}
               </SelectItem>
               <SelectItem value="elevenlabs" className="text-xs">
-                ElevenLabs (Multilingual v2)
+                {t('ElevenLabs (Multilingual v2)')}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -702,7 +702,7 @@ export function AtlasLiveDubStage({
               saveStoredElevenLabsKey(v);
             }}
             onBlur={() => persistPrefs({ elevenLabsKey })}
-            placeholder="ElevenLabs API Key..."
+            placeholder={t('ElevenLabs API Key...')}
             className="h-7 text-[11px] font-mono bg-background"
           />
         )}
@@ -768,7 +768,7 @@ export function AtlasLiveDubStage({
                   </div>
                   {item.isRemote && (
                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent-cyan/10 text-accent-cyan-text border border-accent-cyan/20 shrink-0">
-                      Call Peer
+                      {t('Call Peer')}
                     </span>
                   )}
                 </div>

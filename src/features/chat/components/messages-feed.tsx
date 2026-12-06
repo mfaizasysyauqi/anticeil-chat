@@ -41,21 +41,27 @@ import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
 import { RoleBadge } from '@/features/members';
 import { renderFormattedMessage, DecryptedMessageText } from '../utils/format-message';
 import { colonyApi } from '@/chat/chat-api';
+import { useTranslation } from '@/core/i18n';
 import { api } from '@/lib/api';
 import { friendsApi } from '@/features/friends/api/friends-api';
 import type { Colony, ColonyChannel, ColonyMessage, ColonyRole } from '@/chat/chat-types';
 import { MessageItem } from './feed/message-item';
 import dayjs from 'dayjs';
+import 'dayjs/locale/id';
 
-function formatDateDivider(dateStr?: string): string {
-  if (!dateStr) return 'Hari ini';
-  const d = dayjs(dateStr);
+function formatDateDivider(
+  dateStr: string | undefined,
+  t: (key: string, params?: Record<string, any>) => string,
+  locale: string,
+): string {
+  if (!dateStr) return t('Hari ini');
+  const d = dayjs(dateStr).locale(locale === 'en' ? 'en' : 'id');
   const now = dayjs();
   if (d.isSame(now, 'day')) {
-    return 'Hari ini';
+    return t('Hari ini');
   }
   if (d.isSame(now.subtract(1, 'day'), 'day')) {
-    return 'Kemarin';
+    return t('Kemarin');
   }
   return d.format('D MMMM YYYY');
 }
@@ -89,7 +95,7 @@ export interface MessagesFeedProps {
     [key: string]: any;
   };
   members?: any[];
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function MessagesFeed({
@@ -118,6 +124,7 @@ export function MessagesFeed({
   members = [],
   t,
 }: MessagesFeedProps) {
+  const { locale } = useTranslation();
   const isGroupDm = Boolean(
     activeChannel?.isGroupDm ||
     activeChannel?.id?.startsWith('gdm-') ||
@@ -130,6 +137,7 @@ export function MessagesFeed({
     activeChannel?.category === 'DIRECT MESSAGES' ||
     activeChannel?.category?.toLowerCase()?.includes('direct') ||
     activeChannel?.description?.toLowerCase()?.includes('percakapan langsung') ||
+    activeChannel?.description?.toLowerCase()?.includes('direct conversation') ||
     activeChannel?.colonyId === 'home' ||
     activeChannel?.colonyId === 'direct_messages' ||
     isGroupDm
@@ -716,11 +724,11 @@ export function MessagesFeed({
                 )}
               </div>
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
-                Selamat datang di #{activeChannel.name}!
+                {t('Selamat datang di #{{channel}}!', { channel: activeChannel.name })}
               </h2>
               <p className="text-sm text-muted-foreground mt-1.5 max-w-xl leading-relaxed">
                 {(activeChannel.description ||
-                  `Ini adalah awal dari channel #${activeChannel.name}.`
+                  t('Ini adalah awal dari channel #{{channel}}.', { channel: activeChannel.name })
                 ).replace(/\s*\((?:Member|member)\)/gi, '')}
               </p>
 
@@ -745,7 +753,7 @@ export function MessagesFeed({
           {/* Message List */}
           {filteredMessages.length === 0 ? (
             <div className="py-12 text-center text-sm text-muted-foreground">
-              Belum ada pesan di channel ini. Jadilah yang pertama mengirim pesan!
+              {t('Belum ada pesan di channel ini. Jadilah yang pertama mengirim pesan!')}
             </div>
           ) : (
             (() => {
@@ -770,7 +778,7 @@ export function MessagesFeed({
                           <div className="w-full border-t border-border/40" />
                         </div>
                         <span className="relative px-3 py-0.5 text-[11px] font-bold text-muted-foreground/80 bg-background rounded-full border border-border/40 shadow-2xs">
-                          {formatDateDivider(msg.createdAt)}
+                          {formatDateDivider(msg.createdAt, t, locale)}
                         </span>
                       </div>
                     )}
@@ -783,7 +791,7 @@ export function MessagesFeed({
                       >
                         <div className="w-full border-t border-destructive/80" />
                         <span className="absolute right-4 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-destructive-foreground bg-destructive-solid rounded-full shadow-xs leading-none">
-                          BARU
+                          {t('BARU')}
                         </span>
                       </div>
                     )}

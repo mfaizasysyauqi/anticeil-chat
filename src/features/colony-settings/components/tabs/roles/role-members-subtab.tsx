@@ -25,7 +25,7 @@ export interface RoleMembersSubtabProps {
   isAddingMembersModalOpen: boolean;
   setIsAddingMembersModalOpen: (val: boolean) => void;
   onUpdateMembers?: (updater: (prev: ColonyMember[]) => ColonyMember[]) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function RoleMembersSubtab({
@@ -65,7 +65,7 @@ export function RoleMembersSubtab({
     onUpdateMembers?.((prev) =>
       prev.map((item) => (item.id === member.id ? { ...item, role: 'member' } : item)),
     );
-    toast.success(t(`Peran dicabut dari ${member.name}.`));
+    toast.success(t('Peran dicabut dari {{name}}.', { name: member.name }));
   };
 
   const handleToggleMemberRole = async (member: ColonyMember, isAssigned: boolean) => {
@@ -82,7 +82,7 @@ export function RoleMembersSubtab({
       onUpdateMembers?.((prev) =>
         prev.map((item) => (item.id === member.id ? { ...item, role: targetRole } : item)),
       );
-      toast.success(t(`${member.name} ditambahkan ke peran ${targetRole}!`));
+      toast.success(t('{{name}} ditambahkan ke peran {{role}}!', { name: member.name, role: targetRole }));
     }
   };
 

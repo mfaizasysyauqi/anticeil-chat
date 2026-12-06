@@ -1,6 +1,7 @@
 import React from 'react';
-import { cn } from '@/lib/utils';
+import { cn, sanitizeHref } from '@/lib/utils';
 import { isEncryptedMessage, decryptMessage, getDecryptedCachedText } from '@/lib/e2ee';
+import { useTranslation } from '@/core/i18n';
 import { SmallDialog } from '@/components/ui/small-dialog';
 import { AlertTriangle } from 'lucide-react';
 
@@ -36,6 +37,7 @@ export function DecryptedMessageText({
   inline?: boolean;
   warnUnverifiedLinks?: boolean;
 }) {
+  const { t } = useTranslation();
   const [decryptedText, setDecryptedText] = React.useState<string>(() => {
     if (!isEncryptedMessage(content)) return content;
     const cached = getDecryptedCachedText(content);
@@ -68,13 +70,13 @@ export function DecryptedMessageText({
         }
       });
     } else {
-      setDecryptedText('🔒 [Pesan]');
+      setDecryptedText(t('🔒 [Pesan]'));
       setIsEncrypted(true);
     }
     return () => {
       isMounted = false;
     };
-  }, [content, channelId]);
+  }, [content, channelId, t]);
 
   const linkClickHandler = React.useCallback(
     (url: string) => {
@@ -92,15 +94,15 @@ export function DecryptedMessageText({
       open={Boolean(pendingLink)}
       onClose={() => setPendingLink(null)}
       onConfirm={() => {
-        const target = pendingLink;
+        const target = sanitizeHref(pendingLink);
         setPendingLink(null);
         if (target) window.open(target, '_blank', 'noopener,noreferrer');
       }}
       icon={<AlertTriangle className="w-5 h-5 text-warning shrink-0" />}
-      title="Peringatan Tautan Eksternal"
-      description={`Tautan ini mengarah ke domain eksternal yang belum terverifikasi. Pastikan Anda memercayainya sebelum membuka: ${pendingLink}`}
-      confirmLabel="Buka Tautan"
-      cancelLabel="Batalkan"
+      title={t('Peringatan Tautan Eksternal')}
+      description={t('Tautan ini mengarah ke domain eksternal yang belum terverifikasi. Pastikan Anda memercayainya sebelum membuka: {{url}}', { url: pendingLink })}
+      confirmLabel={t('Buka Tautan')}
+      cancelLabel={t('Batalkan')}
       variant="destructive"
     />
   ) : null;
@@ -109,7 +111,7 @@ export function DecryptedMessageText({
     return (
       <>
         <span className="inline align-middle">
-          {renderFormattedMessage(decryptedText || (isEncrypted ? 'Mendekripsi pesan...' : content), {
+          {renderFormattedMessage(decryptedText || (isEncrypted ? t('Mendekripsi pesan...') : content), {
             onExternalLinkClick: linkClickHandler,
           })}
         </span>
@@ -186,22 +188,27 @@ function renderInlineText(
           </span>,
         );
       } else if (token.startsWith('http')) {
-        tokens.push(
-          <a
-            key={`${baseKey}-${lineIdx}-${match.index}`}
-            href={token}
-            target="_blank"
-            rel="noreferrer"
-            onClick={(e) => {
-              if (options?.onExternalLinkClick?.(token)) {
-                e.preventDefault();
-              }
-            }}
-            className="text-primary underline underline-offset-2 hover:opacity-80"
-          >
-            {token}
-          </a>,
-        );
+        const safeHref = sanitizeHref(token);
+        if (safeHref) {
+          tokens.push(
+            <a
+              key={`${baseKey}-${lineIdx}-${match.index}`}
+              href={safeHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                if (options?.onExternalLinkClick?.(safeHref)) {
+                  e.preventDefault();
+                }
+              }}
+              className="text-primary underline underline-offset-2 hover:opacity-80"
+            >
+              {token}
+            </a>,
+          );
+        } else {
+          tokens.push(token);
+        }
       } else {
         tokens.push(token);
       }

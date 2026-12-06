@@ -21,7 +21,7 @@ interface OverlayVoiceWidgetSectionProps {
   setOverlayDisplayUsers: (val: 'Always' | 'Only While Speaking') => void;
   isVoiceWidgetPinned: boolean;
   setIsVoiceWidgetPinned: React.Dispatch<React.SetStateAction<boolean>>;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
   currentUser?: any;
   currentUserName?: string;
 }
@@ -184,7 +184,7 @@ export function OverlayVoiceWidgetSection({
             value={overlayAvatarSize}
             onValueChange={(val: 'Large' | 'Small') => {
               setOverlayAvatarSize(val);
-              toast.success(t(`Ukuran avatar diubah ke ${val}`));
+              toast.success(t('Ukuran avatar diubah ke {{val}}', { val }));
             }}
           >
             <SelectTrigger className="w-full sm:w-44 h-9 bg-card border-border/80 text-xs">
@@ -206,7 +206,7 @@ export function OverlayVoiceWidgetSection({
             value={overlayDisplayNames}
             onValueChange={(val: any) => {
               setOverlayDisplayNames(val);
-              toast.success(t(`Tampilan nama diubah ke ${val}`));
+              toast.success(t('Tampilan nama diubah ke {{val}}', { val }));
             }}
           >
             <SelectTrigger className="w-full sm:w-44 h-9 bg-card border-border/80 text-xs">
@@ -231,7 +231,7 @@ export function OverlayVoiceWidgetSection({
             value={overlayDisplayUsers}
             onValueChange={(val: any) => {
               setOverlayDisplayUsers(val);
-              toast.success(t(`Tampilan user diubah ke ${val}`));
+              toast.success(t('Tampilan user diubah ke {{val}}', { val }));
             }}
           >
             <SelectTrigger className="w-full sm:w-44 h-9 bg-card border-border/80 text-xs">

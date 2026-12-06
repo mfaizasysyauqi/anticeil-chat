@@ -20,7 +20,7 @@ export interface EditColonyDialogProps {
   editServerDesc?: string;
   setEditServerDesc?: (desc: string) => void;
   onEditServerSubmit?: (e: React.FormEvent) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 
   // Backward-compatible props
   editHubName?: string;

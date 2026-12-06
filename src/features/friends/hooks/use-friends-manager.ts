@@ -10,7 +10,7 @@ export interface UseFriendsManagerOptions {
   currentUser: any;
   members: ColonyMember[];
   dmChannels?: ColonyChannel[];
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function useFriendsManager({

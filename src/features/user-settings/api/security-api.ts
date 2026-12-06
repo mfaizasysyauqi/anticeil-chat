@@ -434,7 +434,14 @@ export const securityApi = {
     if (!params.newPassword || params.newPassword.length < 6) {
       throw new Error('Password baru minimal harus 6 karakter');
     }
-    return api.request<{ success: boolean }>('POST', '/v1/users/me/password', params);
+    const res = await api.request<{ success: boolean; token?: string }>('POST', '/v1/users/me/password', params);
+    if (res?.token) {
+      try {
+        localStorage.setItem('token', res.token);
+        localStorage.setItem('ap_token', res.token);
+      } catch {}
+    }
+    return { success: Boolean(res?.success) };
   },
 
   // ── Email Management ──────────────────────────────────────────────────
@@ -444,11 +451,15 @@ export const securityApi = {
       throw new Error('Format email tidak valid');
     }
 
-    const res = await api.request<{ email: string }>('PATCH', '/v1/users/me/email', {
+    const res = await api.request<{ email: string; token?: string }>('PATCH', '/v1/users/me/email', {
       email: cleaned,
       password: params.password,
     });
     try {
+      if (res?.token) {
+        localStorage.setItem('token', res.token);
+        localStorage.setItem('ap_token', res.token);
+      }
       const stored = localStorage.getItem('anticeil_current_user');
       if (stored) {
         const user = JSON.parse(stored);

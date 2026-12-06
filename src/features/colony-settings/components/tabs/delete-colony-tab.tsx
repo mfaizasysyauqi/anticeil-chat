@@ -37,7 +37,7 @@ export function DeleteColonyTab({
     try {
       onClose();
       onDeleteHub(activeColony);
-      toast.success(t(`Server "${activeColony.name}" berhasil dihapus.`));
+      toast.success(t('Server "{{colony}}" berhasil dihapus.', { colony: activeColony.name }));
     } catch {
       toast.error(t('Gagal menghapus colony'));
       setIsDeleting(false);

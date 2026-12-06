@@ -52,7 +52,7 @@ export function ProfileConnectorsSection({
                   ? 'border-success bg-success/10'
                   : 'border-border/80 bg-secondary/60 hover:border-sidebar-primary hover:scale-105',
               )}
-              title={isConnected ? `${p.name} (Terhubung)` : `Hubungkan ${p.name}`}
+              title={isConnected ? t('{{name}} (Terhubung)', { name: p.name }) : t('Hubungkan {{name}}', { name: p.name })}
             >
               <PlatformLogo platformId={p.id} className="w-4 h-4" />
               {isConnected && (

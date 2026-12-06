@@ -218,13 +218,13 @@ export function IntegrationsTab({
     setIsSendingTestId(wh.id);
     try {
       const res = await webhooksApi.sendWebhookPayload(wh.url, {
-        content: `Uji payload dari webhook **${wh.name}** untuk Colony **${activeColony.name}** berhasil diproses.`,
+        content: t('Uji payload dari webhook **{{webhook}}** untuk Colony **{{colony}}** berhasil diproses.', { webhook: wh.name, colony: activeColony.name }),
         username: wh.name,
         avatar_url: wh.avatarUrl || undefined,
         embeds: [
           {
-            title: 'Webhook Ping Terverifikasi',
-            description: `Target saluran: #${wh.channelName || channels.find((c) => c.id === wh.channelId)?.name || 'general'}`,
+            title: t('Webhook Ping Terverifikasi'),
+            description: t('Target saluran: #{{channel}}', { channel: wh.channelName || channels.find((c) => c.id === wh.channelId)?.name || 'general' }),
           },
         ],
       });

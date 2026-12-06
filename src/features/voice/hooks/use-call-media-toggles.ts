@@ -13,6 +13,7 @@ import {
   type VideoBackgroundHandle,
 } from '../utils/voice-media-pipeline';
 import { playVoiceCue } from '@/features/user-settings/utils/sound-preview';
+import { useTranslation } from '@/core/i18n';
 
 export interface UseCallMediaTogglesProps {
   localStream: MediaStream | null;
@@ -47,6 +48,7 @@ export function useCallMediaToggles({
   socket,
   participants = [],
 }: UseCallMediaTogglesProps) {
+  const { t } = useTranslation();
   const processedAudioRef = useRef<ProcessedAudioHandle | null>(null);
   const bgVideoRef = useRef<VideoBackgroundHandle | null>(null);
   const rawCamStreamRef = useRef<MediaStream | null>(null);
@@ -100,7 +102,7 @@ export function useCallMediaToggles({
           hasAudio: true,
         });
       } catch {
-        toast.error('Tidak dapat mengakses mikrofon. Pastikan izin mikrofon aktif.');
+        toast.error(t('Tidak dapat mengakses mikrofon. Pastikan izin mikrofon aktif.'));
       }
       return;
     }
@@ -120,7 +122,7 @@ export function useCallMediaToggles({
     // Discord Hard-Cap Parity: Maximum 25 concurrent active cameras
     const activeRemoteCameras = (participants || []).filter((p) => p.hasVideo).length;
     if (activeRemoteCameras >= 25 && isVideoOff) {
-      toast.error('Batas kapasitas kamera saluran tercapai (Maksimal 25 kamera aktif).');
+      toast.error(t('Batas kapasitas kamera saluran tercapai (Maksimal 25 kamera aktif).'));
       return;
     }
 
@@ -169,9 +171,9 @@ export function useCallMediaToggles({
           hasVideo: true,
           hasAudio: !isMuted,
         });
-        toast.success('Kamera diaktifkan');
+        toast.success(t('Kamera diaktifkan'));
       } catch {
-        toast.error('Tidak dapat mengakses kamera. Pastikan izin kamera aktif.');
+        toast.error(t('Tidak dapat mengakses kamera. Pastikan izin kamera aktif.'));
       }
       return;
     }
@@ -204,7 +206,7 @@ export function useCallMediaToggles({
         channelId: channel.id,
         hasVideo: false,
       });
-      toast.info('Kamera dinonaktifkan');
+      toast.info(t('Kamera dinonaktifkan'));
       return;
     }
 
@@ -240,10 +242,10 @@ export function useCallMediaToggles({
           channelId: channel.id,
           hasVideo: true,
         });
-        toast.success('Kamera diaktifkan');
+        toast.success(t('Kamera diaktifkan'));
       }
     } catch {
-      toast.error('Tidak dapat mengakses kamera. Pastikan izin kamera aktif.');
+      toast.error(t('Tidak dapat mengakses kamera. Pastikan izin kamera aktif.'));
     }
   };
 
@@ -251,7 +253,7 @@ export function useCallMediaToggles({
     // Discord Hard-Cap Parity: Maximum 50 screen share streams/viewers
     const activeRemoteShares = (participants || []).filter((p) => p.isScreenSharing).length;
     if (!isScreenSharing && activeRemoteShares >= 50) {
-      toast.error('Batas berbagi layar tercapai (Maksimal 50 penonton/stream aktif).');
+      toast.error(t('Batas berbagi layar tercapai (Maksimal 50 penonton/stream aktif).'));
       return;
     }
 
@@ -364,20 +366,24 @@ export function useCallMediaToggles({
           channelId: channel.id,
           isScreenSharing: false,
         });
-        toast.info('Berbagi layar dihentikan');
+        toast.info(t('Berbagi layar dihentikan'));
       };
 
       socket?.emit('COMMUNITY_CALL_TOGGLE_MEDIA', {
         channelId: channel.id,
         isScreenSharing: true,
       });
-      toast.success('Berbagi layar aktif');
+      toast.success(t('Berbagi layar aktif'));
     } catch (err: any) {
       if (err?.name === 'NotAllowedError' || err?.name === 'AbortError' || err?.message?.includes('Permission denied')) {
-        toast.info('Berbagi layar dibatalkan');
+        toast.info(t('Berbagi layar dibatalkan'));
       } else {
         console.warn('Screen share error', err);
-        toast.error('Gagal berbagi layar: ' + (err?.message || 'Izin ditolak atau tidak didukung'));
+        toast.error(
+          t('Gagal berbagi layar: {{error}}', {
+            error: err?.message || t('Izin ditolak atau tidak didukung'),
+          }),
+        );
       }
     }
   };

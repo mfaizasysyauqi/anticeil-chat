@@ -58,6 +58,11 @@ body {
 }
 
 @theme {
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
   --ease-*: initial;
   --ease-expand-out: cubic-bezier(0.35, 0, 0.25, 1);
 
@@ -1184,13 +1189,13 @@ body {
   transform: scale(0.71);
   width: 140.85%; /* 1/0.71 */
 }
-@media (min-width: 640px) {
+@media (width >= theme(--breakpoint-sm)) {
   .auth-anim-canvas {
     transform: scale(0.85);
     width: 117.65%; /* 1/0.85 */
   }
 }
-@media (min-width: 768px) {
+@media (width >= theme(--breakpoint-md)) {
   .auth-anim-canvas {
     transform: scale(1);
     width: 100%;

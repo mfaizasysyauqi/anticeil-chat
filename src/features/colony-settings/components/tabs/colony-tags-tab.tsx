@@ -38,7 +38,7 @@ interface ColonyTagsTabProps {
   onUpdateColony: (colonyId: string, updates: Partial<Colony>) => Promise<void>;
   onNavigateSection?: (section: string) => void;
   onClose?: () => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function ColonyTagsTab({
@@ -160,7 +160,7 @@ export function ColonyTagsTab({
             title={t('Colony Tag & Badges')}
             badge={
               <SettingsBadge tone="primary" className="uppercase tracking-wider">
-                Identity
+                {t('Identity')}
               </SettingsBadge>
             }
             description={t(
@@ -340,7 +340,7 @@ export function ColonyTagsTab({
                         handleAddTag();
                       }
                     }}
-                    placeholder="contoh: gaming, ai, dev, musik..."
+                    placeholder={t('contoh: gaming, ai, dev, musik...')}
                     className="pl-8"
                   />
                 </div>
@@ -417,7 +417,7 @@ export function ColonyTagsTab({
                     <span className="text-[10px] text-muted-foreground">14:20</span>
                   </div>
                   <div className="text-xs text-muted-foreground mt-0.5">
-                    anyone down for aram
+                    {t('anyone down for aram')}
                   </div>
                 </div>
               </div>
@@ -433,7 +433,7 @@ export function ColonyTagsTab({
                     <span className="text-[10px] text-muted-foreground">14:21</span>
                   </div>
                   <div className="text-xs text-muted-foreground mt-0.5">
-                    count me in
+                    {t('count me in')}
                   </div>
                 </div>
               </div>
@@ -456,14 +456,14 @@ export function ColonyTagsTab({
                         className="tracking-wider uppercase font-black"
                         style={{ color: selectedColor }}
                       >
-                        {tagName || 'TAG'}
+                        {tagName || t('TAG')}
                       </span>
                     </span>
 
                     <span className="text-[10px] text-muted-foreground ml-auto">14:22</span>
                   </div>
                   <div className="text-xs text-foreground font-medium mt-0.5">
-                    check out our new server tag!
+                    {t('check out our new server tag!')}
                   </div>
                 </div>
               </div>
@@ -479,7 +479,7 @@ export function ColonyTagsTab({
                     <span className="text-[10px] text-muted-foreground">14:22</span>
                   </div>
                   <div className="text-xs text-muted-foreground mt-0.5">
-                    woah look at that badge!
+                    {t('woah look at that badge!')}
                   </div>
                 </div>
               </div>

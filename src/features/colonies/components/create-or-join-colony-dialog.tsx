@@ -33,7 +33,7 @@ export interface CreateOrJoinColonyDialogProps {
   onCreateHubSubmit?: (e: React.FormEvent) => void;
   onJoinServer?: () => void;
   onJoinHub?: () => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 
   // Backward-compatible props
   newHubName?: string;

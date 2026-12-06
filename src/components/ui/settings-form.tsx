@@ -3,6 +3,7 @@ import { Check, Search, X } from 'lucide-react';
 import { Input, type InputProps } from '@/components/ui/input';
 import { SelectTrigger, SelectContent } from '@/components/ui/select';
 import { FormDropdown, type FormDropdownProps } from '@/components/ui/form-dropdown';
+import { useTranslation } from '@/core/i18n';
 import { cn } from '@/lib/utils';
 
 export function SettingsFormLabel({
@@ -96,11 +97,13 @@ export interface SettingsSearchInputProps
 export function SettingsSearchInput({
   value,
   onValueChange,
-  placeholder = 'Cari...',
+  placeholder,
   containerClassName,
   className,
   ...props
 }: SettingsSearchInputProps) {
+  const { t } = useTranslation();
+  const resolvedPlaceholder = placeholder ?? t('Cari...');
   return (
     <div className={cn('relative w-full', containerClassName)}>
       <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
@@ -108,7 +111,7 @@ export function SettingsSearchInput({
         type="text"
         value={value}
         onChange={(e) => onValueChange(e.target.value)}
-        placeholder={placeholder}
+        placeholder={resolvedPlaceholder}
         className={cn('pl-9', value ? 'pr-8' : 'pr-3', className)}
         {...props}
       />
@@ -116,7 +119,7 @@ export function SettingsSearchInput({
         <button
           type="button"
           onClick={() => onValueChange('')}
-          aria-label="Clear search"
+          aria-label={t('Clear search')}
           className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />

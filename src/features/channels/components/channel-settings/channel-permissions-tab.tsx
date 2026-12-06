@@ -47,7 +47,7 @@ export interface ChannelPermissionsTabProps {
   roles?: CommunityCustomRole[];
   members?: ColonyMember[];
   onUpdateChannel?: (channelId: string, updates: Partial<ColonyChannel>) => Promise<void>;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export interface PermissionDefinition {
@@ -820,7 +820,7 @@ export function ChannelPermissionsTab({
                       <span>{role.name}</span>
                     </div>
                     <span className="text-[10px] text-muted-foreground font-mono">
-                      {role.permissions?.length || 0} izin
+                      {t('{{count}} izin', { count: role.permissions?.length || 0 })}
                     </span>
                   </button>
                 ))}
@@ -845,7 +845,7 @@ export function ChannelPermissionsTab({
                         <span>{member.name}</span>
                       </div>
                       <span className="text-[10px] text-muted-foreground font-mono">
-                        {member.role || 'Member'}
+                        {member.role || t('Member')}
                       </span>
                     </button>
                   ))}
@@ -867,30 +867,30 @@ export function ChannelPermissionsTab({
           </DialogHeader>
           <div className="space-y-3 pt-2 text-xs text-muted-foreground leading-relaxed">
             <p>
-              Izin di Discord dihitung berdasarkan hierarki berikut:
+              {t('Izin di Discord dihitung berdasarkan hierarki berikut:')}
             </p>
             <ol className="list-decimal pl-5 space-y-2 text-foreground font-medium">
               <li>
-                <span className="font-bold text-destructive">Tolak (Deny / ✕)</span>:{' '}
+                <span className="font-bold text-destructive">{t('Tolak (Deny / ✕)')}</span>:{' '}
                 <span className="text-muted-foreground font-normal">
-                  Secara eksplisit menolak hak akses bagi peran atau anggota ini di channel ini.
+                  {t('Secara eksplisit menolak hak akses bagi peran atau anggota ini di channel ini.')}
                 </span>
               </li>
               <li>
-                <span className="font-bold text-muted-foreground">Netral (Inherit / /)</span>:{' '}
+                <span className="font-bold text-muted-foreground">{t('Netral (Inherit / /)')}</span>:{' '}
                 <span className="text-muted-foreground font-normal">
-                  Mengikuti izin server bawaan yang dimiliki peran tersebut.
+                  {t('Mengikuti izin server bawaan yang dimiliki peran tersebut.')}
                 </span>
               </li>
               <li>
-                <span className="font-bold text-success">Izinkan (Allow / ✓)</span>:{' '}
+                <span className="font-bold text-success">{t('Izinkan (Allow / ✓)')}</span>:{' '}
                 <span className="text-muted-foreground font-normal">
-                  Memberikan izin langsung di channel ini, mengabaikan batasan server umum.
+                  {t('Memberikan izin langsung di channel ini, mengabaikan batasan server umum.')}
                 </span>
               </li>
             </ol>
             <SettingsCard padding="sm" className="text-[11px] text-muted-foreground mt-2">
-              Izin pada tingkat anggota memiliki prioritas tertinggi, diikuti oleh peran kustom, dan terakhir @everyone.
+              {t('Izin pada tingkat anggota memiliki prioritas tertinggi, diikuti oleh peran kustom, dan terakhir @everyone.')}
             </SettingsCard>
           </div>
         </DialogContent>

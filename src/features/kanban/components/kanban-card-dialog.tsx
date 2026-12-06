@@ -160,7 +160,10 @@ export function KanbanCardDialog({
                       className="w-full h-8 justify-between text-xs bg-muted/40 hover:bg-muted/70 border-border font-normal text-foreground px-2.5 focus-visible:ring-1 focus-visible:ring-primary cursor-pointer"
                     >
                       <span className="truncate">
-                        {DEFAULT_COLUMNS.find((c) => c.id === targetColumnId)?.title || t('Pilih Kolom')}
+                        {(() => {
+                          const found = DEFAULT_COLUMNS.find((c) => c.id === targetColumnId);
+                          return found ? t(found.title) : t('Pilih Kolom');
+                        })()}
                       </span>
                       <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0 ml-1" />
                     </Button>

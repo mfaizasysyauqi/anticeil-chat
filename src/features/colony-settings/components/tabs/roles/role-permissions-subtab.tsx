@@ -14,7 +14,7 @@ export interface RolePermissionsSubtabProps {
   permissionsSearch: string;
   setPermissionsSearch: (val: string) => void;
   activeRole: CommunityCustomRole | null;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 const GENERAL_PERMS = [

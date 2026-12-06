@@ -221,7 +221,7 @@ export function ChannelOverviewTab({
             type="button"
             onClick={() => insertMarkdown('🎉')}
             className="absolute right-3 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-            title="Emoji"
+            title={t('Emoji')}
           >
             <Smile className="w-4 h-4" />
           </button>
@@ -267,22 +267,22 @@ export function ChannelOverviewTab({
             </SettingsSelectTrigger>
             <SettingsSelectContent>
               <SelectItem value="text" className="text-xs">
-                # Text Channel
+                # {t('Text Channel')}
               </SelectItem>
               <SelectItem value="voice" className="text-xs">
-                🔊 Voice Channel
+                🔊 {t('Voice Channel')}
               </SelectItem>
               <SelectItem value="forum" className="text-xs">
-                💬 Forum Channel
+                💬 {t('Forum Channel')}
               </SelectItem>
               <SelectItem value="announcement" className="text-xs">
-                📢 Announcement Channel
+                📢 {t('Announcement Channel')}
               </SelectItem>
               <SelectItem value="stage" className="text-xs">
-                🎙️ Stage Channel
+                🎙️ {t('Stage Channel')}
               </SelectItem>
               <SelectItem value="kanban" className="text-xs">
-                📋 Kanban Board
+                📋 {t('Kanban Board')}
               </SelectItem>
             </SettingsSelectContent>
           </Select>
@@ -298,7 +298,7 @@ export function ChannelOverviewTab({
                 type="button"
                 onClick={() => insertMarkdown('**')}
                 className="p-1 rounded border border-transparent hover:border-border hover:text-foreground transition-colors cursor-pointer"
-                title="Bold"
+                title={t('Bold')}
               >
                 <Bold className="w-3.5 h-3.5" />
               </button>
@@ -306,7 +306,7 @@ export function ChannelOverviewTab({
                 type="button"
                 onClick={() => insertMarkdown('*')}
                 className="p-1 rounded border border-transparent hover:border-border hover:text-foreground transition-colors cursor-pointer"
-                title="Italic"
+                title={t('Italic')}
               >
                 <Italic className="w-3.5 h-3.5" />
               </button>
@@ -314,7 +314,7 @@ export function ChannelOverviewTab({
                 type="button"
                 onClick={() => insertMarkdown('__')}
                 className="p-1 rounded border border-transparent hover:border-border hover:text-foreground transition-colors cursor-pointer"
-                title="Underline"
+                title={t('Underline')}
               >
                 <Underline className="w-3.5 h-3.5" />
               </button>
@@ -322,7 +322,7 @@ export function ChannelOverviewTab({
                 type="button"
                 onClick={() => insertMarkdown('~~')}
                 className="p-1 rounded border border-transparent hover:border-border hover:text-foreground transition-colors cursor-pointer"
-                title="Strikethrough"
+                title={t('Strikethrough')}
               >
                 <Strikethrough className="w-3.5 h-3.5" />
               </button>
@@ -331,7 +331,7 @@ export function ChannelOverviewTab({
                 type="button"
                 onClick={() => insertMarkdown('||')}
                 className="p-1 rounded border border-transparent hover:border-border hover:text-foreground transition-colors cursor-pointer"
-                title="Spoiler"
+                title={t('Spoiler')}
               >
                 <Eye className="w-3.5 h-3.5" />
               </button>
@@ -341,7 +341,7 @@ export function ChannelOverviewTab({
               type="button"
               onClick={() => insertMarkdown('✨')}
               className="p-1 rounded border border-transparent hover:border-border hover:text-foreground transition-colors cursor-pointer text-muted-foreground"
-              title="Emoji / Sticker"
+              title={t('Emoji / Sticker')}
             >
               <Smile className="w-3.5 h-3.5" />
             </button>
@@ -447,12 +447,12 @@ export function ChannelOverviewTab({
             onValueChange={(val) => setSlowmode(Number(val))}
           >
             <SettingsSelectTrigger className="w-full h-10">
-              <SelectValue placeholder="Off" />
+              <SelectValue placeholder={t('Off')} />
             </SettingsSelectTrigger>
             <SettingsSelectContent className="max-h-60">
               {SLOWMODE_OPTIONS.map((opt) => (
                 <SelectItem key={opt.value} value={String(opt.value)} className="text-xs">
-                  {opt.label}
+                  {t(opt.label)}
                 </SelectItem>
               ))}
             </SettingsSelectContent>
@@ -551,12 +551,12 @@ export function ChannelOverviewTab({
             onValueChange={(val) => setDefaultAutoArchiveDuration && setDefaultAutoArchiveDuration(Number(val))}
           >
             <SettingsSelectTrigger className="w-full h-10">
-              <SelectValue placeholder="3 Days" />
+              <SelectValue placeholder={t('3 Days')} />
             </SettingsSelectTrigger>
             <SettingsSelectContent>
               {AUTO_ARCHIVE_OPTIONS.map((opt) => (
                 <SelectItem key={opt.value} value={String(opt.value)} className="text-xs">
-                  {opt.label}
+                  {t(opt.label)}
                 </SelectItem>
               ))}
             </SettingsSelectContent>

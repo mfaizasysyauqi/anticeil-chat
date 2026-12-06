@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { DiscordAppDefinition } from '../data/voice-activities';
 import type { CallParticipant } from '../types';
 import { LocalVideoView, RemoteVideoView, ScreenVideoView } from './video-views';
+import { useTranslation } from '@/core/i18n';
 
 export interface PiPCallStageProps {
   channel: ColonyChannel;
@@ -122,6 +123,7 @@ export function PiPCallStage({
   handleToggleMute,
   handleToggleVideo,
 }: PiPCallStageProps) {
+  const { t } = useTranslation();
   // Discord-style Minimized Activity PiP Window (Image 2)
   if (activeAppId !== null && currentActiveApp) {
     return (
@@ -132,7 +134,7 @@ export function PiPCallStage({
             type="button"
             onClick={onTogglePiP}
             className="flex items-center gap-2 hover:text-foreground transition-colors cursor-pointer text-left min-w-0 group"
-            title={`Kembali ke ${currentActiveApp.title}`}
+            title={t('Kembali ke {{title}}', { title: currentActiveApp.title })}
           >
             <ArrowLeft className="w-4 h-4 text-muted-foreground group-hover:text-foreground group-hover:-translate-x-0.5 transition-transform shrink-0" />
             <span className="text-sm font-bold text-foreground truncate">
@@ -145,13 +147,13 @@ export function PiPCallStage({
         <div
           onClick={onTogglePiP}
           className="px-4 py-3 flex flex-col items-center justify-center cursor-pointer group select-none"
-          title="Klik untuk membuka aktivitas"
+          title={t('Klik untuk membuka aktivitas')}
         >
           <ActivityMonitorGraphic />
           <p className="mt-3 text-xs font-semibold text-muted-foreground text-center group-hover:text-foreground transition-colors">
             {activeAppId === 'watch-together' || activeAppId === 'youtube'
-              ? 'Return to Watch Together to add videos!'
-              : `Return to ${currentActiveApp.title} to play!`}
+              ? t('Return to Watch Together to add videos!')
+              : t('Return to {{title}} to play!', { title: currentActiveApp.title })}
           </p>
         </div>
 
@@ -171,7 +173,7 @@ export function PiPCallStage({
             size="icon"
             onClick={onEndCall}
             className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors cursor-pointer"
-            title="Tinggalkan Aktivitas"
+            title={t('Tinggalkan Aktivitas')}
           >
             <LogOut className="w-4 h-4" />
           </Button>
@@ -187,7 +189,7 @@ export function PiPCallStage({
           type="button"
           onClick={onTogglePiP}
           className="flex items-center gap-1.5 hover:text-foreground transition-colors cursor-pointer group text-left min-w-0"
-          title="Kembali ke Panggilan Penuh"
+          title={t('Kembali ke Panggilan Penuh')}
         >
           <ArrowLeft className="w-3.5 h-3.5 text-muted-foreground group-hover:text-foreground group-hover:-translate-x-0.5 transition-transform shrink-0" />
           <span className="text-xs font-semibold text-foreground truncate max-w-[150px]">
@@ -201,7 +203,7 @@ export function PiPCallStage({
             size="icon"
             onClick={onTogglePiP}
             className="h-6 w-6 text-muted-foreground hover:text-foreground"
-            title="Perbesar Layar Penuh"
+            title={t('Perbesar Layar Penuh')}
           >
             <Maximize2 className="w-3.5 h-3.5" />
           </Button>
@@ -210,7 +212,7 @@ export function PiPCallStage({
             size="icon"
             onClick={onEndCall}
             className="h-6 w-6 text-destructive-text hover:text-destructive-text hover:bg-destructive/15"
-            title="Putus Panggilan"
+            title={t('Putus Panggilan')}
           >
             <PhoneOff className="w-3.5 h-3.5" />
           </Button>
@@ -227,14 +229,14 @@ export function PiPCallStage({
               <span className="text-xs font-bold text-foreground tracking-wide">{currentActiveApp.title}</span>
             </div>
             <p className="text-[10px] text-muted-foreground px-2 line-clamp-1">
-              Aktivitas bersama sedang berjalan
+              {t('Aktivitas bersama sedang berjalan')}
             </p>
             <button
               type="button"
               onClick={onTogglePiP}
               className="mt-2 px-3 py-1 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-[10px] font-bold transition-all shadow-md hover:scale-105 active:scale-95 cursor-pointer"
             >
-              Buka Aktivitas
+              {t('Buka Aktivitas')}
             </button>
           </div>
         )}
@@ -245,7 +247,7 @@ export function PiPCallStage({
             <ScreenVideoView stream={screenSharePeer.stream} className="w-full h-full object-contain" />
             <div className="absolute top-2 left-2 px-2 py-0.5 rounded bg-scrim/85 backdrop-blur-xs flex items-center gap-1.5 text-[9px] font-bold text-success-text border border-scrim-border z-10">
               <span className="w-1.5 h-1.5 rounded-full bg-destructive animate-pulse" />
-              <span>{screenSharePeer.userName} (Live)</span>
+              <span>{t('{{name}} (Live)', { name: screenSharePeer.userName })}</span>
             </div>
           </div>
         )}
@@ -256,7 +258,7 @@ export function PiPCallStage({
             <ScreenVideoView stream={screenStream} className="w-full h-full object-contain" />
             <div className="absolute top-2 left-2 px-2 py-0.5 rounded bg-scrim/85 backdrop-blur-xs flex items-center gap-1.5 text-[9px] font-bold text-success-text border border-scrim-border z-10">
               <span className="w-1.5 h-1.5 rounded-full bg-destructive animate-pulse" />
-              <span>Layar Anda (Live)</span>
+              <span>{t('Layar Anda (Live)')}</span>
             </div>
           </div>
         )}
@@ -305,7 +307,7 @@ export function PiPCallStage({
             </div>
             {peer.isScreenSharing && (
               <div className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-primary text-[9px] font-bold text-primary-foreground flex items-center gap-1 z-10 shadow-xs">
-                <Monitor className="w-2.5 h-2.5" /> Share
+                <Monitor className="w-2.5 h-2.5" /> {t('Share')}
               </div>
             )}
           </div>
@@ -341,7 +343,7 @@ export function PiPCallStage({
           )}
           {/* Status Pill Bottom-Left */}
           <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-card/85 backdrop-blur-xs flex items-center gap-1.5 text-[10px] font-semibold text-foreground border border-border z-10">
-            <span className="truncate max-w-[120px]">{currentUserName} (Anda)</span>
+            <span className="truncate max-w-[120px]">{t('{{name}} (Anda)', { name: currentUserName })}</span>
             {isMuted ? (
               <MicOff className="w-2.5 h-2.5 text-destructive-text" />
             ) : (
@@ -361,7 +363,7 @@ export function PiPCallStage({
             'h-7 w-7 rounded-full',
             isMuted ? 'bg-destructive/20 text-destructive' : 'text-foreground hover:bg-muted/80',
           )}
-          title={isMuted ? 'Nyalakan Mikrofon' : 'Bisukan Mikrofon'}
+          title={isMuted ? t('Nyalakan Mikrofon') : t('Bisukan Mikrofon')}
         >
           {isMuted ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
         </Button>
@@ -373,7 +375,7 @@ export function PiPCallStage({
             'h-7 w-7 rounded-full',
             isVideoOff ? 'bg-destructive/20 text-destructive' : 'text-foreground hover:bg-muted/80',
           )}
-          title={isVideoOff ? 'Nyalakan Kamera' : 'Matikan Kamera'}
+          title={isVideoOff ? t('Nyalakan Kamera') : t('Matikan Kamera')}
         >
           {isVideoOff ? <VideoOff className="w-3.5 h-3.5" /> : <Video className="w-3.5 h-3.5" />}
         </Button>
@@ -382,7 +384,7 @@ export function PiPCallStage({
           variant="ghost"
           onClick={onTogglePiP}
           className="h-7 w-7 rounded-full text-foreground hover:bg-muted/80"
-          title="Layar Penuh"
+          title={t('Layar Penuh')}
         >
           <Maximize2 className="w-3.5 h-3.5" />
         </Button>
@@ -391,7 +393,7 @@ export function PiPCallStage({
           variant="destructive"
           onClick={onEndCall}
           className="h-7 w-7 rounded-full bg-destructive hover:bg-destructive/90 text-destructive-foreground"
-          title="Putus Panggilan"
+          title={t('Putus Panggilan')}
         >
           <PhoneOff className="w-3.5 h-3.5" />
         </Button>

@@ -87,7 +87,7 @@ interface SafetyModalsProps {
       require2faModeration: boolean;
     }>
   >;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function SafetyModals({

@@ -21,6 +21,7 @@ import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import type { ColonyChannel } from '@/chat/chat-types';
 import type { YouTubeVideoItem } from './hooks/use-youtube-player';
 import { YouTubePlaylistView } from './youtube-playlist-view';
+import { useTranslation } from '@/core/i18n';
 
 const SPEED_OPTIONS = [
   { label: '0.25x', value: 0.25 },
@@ -100,6 +101,7 @@ export function YouTubePlayerStage({
   playerRef,
   socket,
 }: YouTubePlayerStageProps) {
+  const { t } = useTranslation();
   // Video Player Settings Dialog state
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [activeSettingsTab, setActiveSettingsTab] = useState<'main' | 'quality' | 'speed' | 'captions'>('main');
@@ -107,13 +109,22 @@ export function YouTubePlayerStage({
   const [currentSpeed, setCurrentSpeed] = useState<number>(1);
   const [currentCaption, setCurrentCaption] = useState<string>('off');
 
+  const getQualityLabel = (opt?: (typeof QUALITY_OPTIONS)[number]) =>
+    opt ? (opt.value === 'auto' ? t('Otomatis') : opt.label) : '';
+  const getSpeedLabel = (opt?: (typeof SPEED_OPTIONS)[number]) =>
+    opt ? (opt.value === 1 ? t('Normal (1x)') : opt.label) : '';
+
   const handleSelectQuality = (val: string) => {
     setCurrentQuality(val);
     try {
       playerRef?.current?.setPlaybackQuality?.(val);
     } catch (e) {}
     const opt = QUALITY_OPTIONS.find((o) => o.value === val);
-    toast.success(`Kualitas video diatur ke ${opt?.label || val}`);
+    toast.success(
+      t('Kualitas video diatur ke {{quality}}', {
+        quality: getQualityLabel(opt) || val,
+      }),
+    );
     setActiveSettingsTab('main');
   };
 
@@ -130,7 +141,11 @@ export function YouTubePlayerStage({
       });
     }
     const opt = SPEED_OPTIONS.find((o) => o.value === val);
-    toast.success(`Kecepatan putar diatur ke ${opt?.label || `${val}x`}`);
+    toast.success(
+      t('Kecepatan putar diatur ke {{speed}}', {
+        speed: getSpeedLabel(opt) || `${val}x`,
+      }),
+    );
     setActiveSettingsTab('main');
   };
 
@@ -145,18 +160,24 @@ export function YouTubePlayerStage({
       }
     } catch (e) {}
     const opt = CAPTION_OPTIONS.find((o) => o.value === val);
-    toast.success(`Teks subtitel diatur ke ${opt?.label || val}`);
+    toast.success(
+      t('Teks subtitel diatur ke {{caption}}', {
+        caption: opt ? t(opt.label) : val,
+      }),
+    );
     setActiveSettingsTab('main');
   };
 
   const currentQualityLabel =
-    QUALITY_OPTIONS.find((o) => o.value === currentQuality)?.label || '1080p';
+    getQualityLabel(QUALITY_OPTIONS.find((o) => o.value === currentQuality)) || '1080p';
   const currentSpeedLabel =
     currentSpeed === 1
-      ? 'Normal'
-      : SPEED_OPTIONS.find((o) => o.value === currentSpeed)?.label || `${currentSpeed}x`;
-  const currentCaptionLabel =
-    CAPTION_OPTIONS.find((o) => o.value === currentCaption)?.label || 'Tidak aktif';
+      ? t('Normal')
+      : getSpeedLabel(SPEED_OPTIONS.find((o) => o.value === currentSpeed)) || `${currentSpeed}x`;
+  const currentCaptionOption = CAPTION_OPTIONS.find((o) => o.value === currentCaption);
+  const currentCaptionLabel = currentCaptionOption
+    ? t(currentCaptionOption.label)
+    : t('Tidak aktif');
 
   return (
     <div
@@ -193,7 +214,7 @@ export function YouTubePlayerStage({
         {needsUserGesture && (
           <div className="absolute inset-0 bg-scrim/90 backdrop-blur-xs flex flex-col items-center justify-center gap-3 z-30 p-4 text-center">
             <p className="text-xs sm:text-sm font-semibold text-scrim-foreground">
-              Browser membatasi pemutaran otomatis
+              {t('Browser membatasi pemutaran otomatis')}
             </p>
             <button
               type="button"
@@ -201,7 +222,7 @@ export function YouTubePlayerStage({
               className="px-4 py-2 rounded-xl bg-warning-solid hover:bg-warning-solid/90 text-warning-foreground font-bold text-xs flex items-center gap-2 shadow-xl hover:scale-105 active:scale-95 transition-all cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current" />
-              <span>Klik untuk Sinkronkan Video</span>
+              <span>{t('Klik untuk Sinkronkan Video')}</span>
             </button>
           </div>
         )}
@@ -216,7 +237,7 @@ export function YouTubePlayerStage({
                 setActiveSettingsTab('main');
               }}
               className="p-2 rounded-full bg-scrim/85 hover:bg-scrim text-scrim-foreground hover:text-primary backdrop-blur-md border border-scrim-border shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
-              title="Pengaturan Video (Kualitas, Kecepatan, Teks)"
+              title={t('Pengaturan Video (Kualitas, Kecepatan, Teks)')}
             >
               <Settings className="w-4 h-4" />
             </button>
@@ -224,10 +245,10 @@ export function YouTubePlayerStage({
               type="button"
               onClick={() => setIsExpandedVideo(true)}
               className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-scrim/85 hover:bg-scrim text-scrim-foreground text-xs font-bold backdrop-blur-md border border-scrim-border shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
-              title="Perbesar Layar"
+              title={t('Perbesar Layar')}
             >
               <Maximize2 className="w-3.5 h-3.5" />
-              <span>Expand</span>
+              <span>{t('Expand')}</span>
             </button>
           </div>
         )}
@@ -242,7 +263,7 @@ export function YouTubePlayerStage({
                 setActiveSettingsTab('main');
               }}
               className="p-2 rounded-full bg-scrim/85 hover:bg-scrim text-scrim-foreground hover:text-primary backdrop-blur-md border border-scrim-border shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
-              title="Pengaturan Video"
+              title={t('Pengaturan Video')}
             >
               <Settings className="w-4 h-4" />
             </button>
@@ -253,10 +274,10 @@ export function YouTubePlayerStage({
                 setIsExpandedPlaylistOpen(false);
               }}
               className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-scrim/85 hover:bg-scrim text-scrim-foreground font-bold text-xs shadow-2xl backdrop-blur-md border border-scrim-border transition-all hover:scale-105 active:scale-95 cursor-pointer"
-              title="Tampilan Normal"
+              title={t('Tampilan Normal')}
             >
               <Minimize2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Normal</span>
+              <span className="hidden sm:inline">{t('Normal')}</span>
             </button>
           </div>
         )}
@@ -280,7 +301,7 @@ export function YouTubePlayerStage({
                   <div className="flex items-center justify-between pb-2 mb-1 border-b border-border/60">
                     <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                       <Settings className="w-3.5 h-3.5 text-primary" />
-                      Pengaturan Pemutar
+                      {t('Pengaturan Pemutar')}
                     </span>
                     <button
                       type="button"
@@ -298,7 +319,7 @@ export function YouTubePlayerStage({
                   >
                     <div className="flex items-center gap-3">
                       <SlidersHorizontal className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
-                      <span className="text-xs font-medium text-foreground">Kualitas</span>
+                      <span className="text-xs font-medium text-foreground">{t('Kualitas')}</span>
                     </div>
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <span>{currentQualityLabel}</span>
@@ -313,7 +334,7 @@ export function YouTubePlayerStage({
                   >
                     <div className="flex items-center gap-3">
                       <Gauge className="w-4 h-4 text-muted-foreground group-hover:text-warning-text transition-colors shrink-0" />
-                      <span className="text-xs font-medium text-foreground">Kecepatan</span>
+                      <span className="text-xs font-medium text-foreground">{t('Kecepatan')}</span>
                     </div>
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <span>{currentSpeedLabel}</span>
@@ -328,7 +349,7 @@ export function YouTubePlayerStage({
                   >
                     <div className="flex items-center gap-3">
                       <Subtitles className="w-4 h-4 text-muted-foreground group-hover:text-success-text transition-colors shrink-0" />
-                      <span className="text-xs font-medium text-foreground">Teks</span>
+                      <span className="text-xs font-medium text-foreground">{t('Teks')}</span>
                     </div>
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <span>{currentCaptionLabel}</span>
@@ -349,7 +370,7 @@ export function YouTubePlayerStage({
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
-                    <span className="text-xs font-bold text-foreground">Kualitas Video</span>
+                    <span className="text-xs font-bold text-foreground">{t('Kualitas Video')}</span>
                   </div>
 
                   <div className="max-h-52 overflow-y-auto custom-scrollbar space-y-1 pr-1">
@@ -365,7 +386,7 @@ export function YouTubePlayerStage({
                             : 'text-foreground/80 hover:bg-accent hover:text-accent-foreground',
                         )}
                       >
-                        <span>{q.label}</span>
+                        <span>{getQualityLabel(q)}</span>
                         {currentQuality === q.value && <Check className="w-4 h-4 text-primary" />}
                       </button>
                     ))}
@@ -384,7 +405,7 @@ export function YouTubePlayerStage({
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
-                    <span className="text-xs font-bold text-foreground">Kecepatan Pemutaran</span>
+                    <span className="text-xs font-bold text-foreground">{t('Kecepatan Pemutaran')}</span>
                   </div>
 
                   <div className="max-h-52 overflow-y-auto custom-scrollbar space-y-1 pr-1">
@@ -400,7 +421,7 @@ export function YouTubePlayerStage({
                             : 'text-foreground/80 hover:bg-accent hover:text-accent-foreground',
                         )}
                       >
-                        <span>{s.label}</span>
+                        <span>{getSpeedLabel(s)}</span>
                         {currentSpeed === s.value && <Check className="w-4 h-4 text-warning-text" />}
                       </button>
                     ))}
@@ -419,7 +440,7 @@ export function YouTubePlayerStage({
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
-                    <span className="text-xs font-bold text-foreground">Teks (Subtitel)</span>
+                    <span className="text-xs font-bold text-foreground">{t('Teks (Subtitel)')}</span>
                   </div>
 
                   <div className="space-y-1 overflow-hidden">
@@ -435,7 +456,7 @@ export function YouTubePlayerStage({
                             : 'text-foreground/80 hover:bg-accent hover:text-accent-foreground',
                         )}
                       >
-                        <span>{c.label}</span>
+                        <span>{t(c.label)}</span>
                         {currentCaption === c.value && <Check className="w-4 h-4 text-success-text" />}
                       </button>
                     ))}
@@ -452,10 +473,10 @@ export function YouTubePlayerStage({
               type="button"
               onClick={() => setIsExpandedPlaylistOpen(true)}
               className="group/pill flex items-center gap-1.5 px-3 py-2 rounded-full bg-scrim/85 hover:bg-scrim text-scrim-foreground font-bold text-xs shadow-2xl backdrop-blur-md border border-scrim-border transition-all hover:scale-105 active:scale-95 cursor-pointer"
-              title="Buka Playlist"
+              title={t('Buka Playlist')}
             >
               <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover/pill:max-w-[80px] group-hover/pill:opacity-100 transition-all duration-300 text-xs font-semibold">
-                Playlist
+                {t('Playlist')}
               </span>
               <ChevronRight className="w-4 h-4 stroke-[2.5] shrink-0" />
             </button>
@@ -476,21 +497,24 @@ export function YouTubePlayerStage({
                     type="button"
                     onClick={() => setIsExpandedPlaylistOpen(false)}
                     className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-all cursor-pointer"
-                    title="Tutup Playlist"
+                    title={t('Tutup Playlist')}
                   >
                     <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
                   </button>
                   <div>
                     <h3 className="text-sm font-bold text-foreground leading-tight">
-                      {channel?.name || 'General Voice'} Playlist
+                      {t('{{name}} Playlist', {
+                        name: channel?.name || t('General Voice'),
+                      })}
                     </h3>
                     <p className="text-[11px] text-muted-foreground">
-                      Video{' '}
-                      {Math.max(
-                        1,
-                        ytPlaylist.findIndex((v) => v.id === activeVideoId) + 1,
-                      )}
-                      /{Math.max(ytPlaylist.length, 1)}
+                      {t('Video {{current}}/{{total}}', {
+                        current: Math.max(
+                          1,
+                          ytPlaylist.findIndex((v) => v.id === activeVideoId) + 1,
+                        ),
+                        total: Math.max(ytPlaylist.length, 1),
+                      })}
                     </p>
                   </div>
                 </div>
@@ -540,7 +564,7 @@ export function YouTubePlayerStage({
             )}
           >
             <Search className="w-3.5 h-3.5" />
-            <span>Pilih Video</span>
+            <span>{t('Pilih Video')}</span>
           </button>
           <button
             type="button"
@@ -553,7 +577,7 @@ export function YouTubePlayerStage({
             )}
           >
             <ListVideo className="w-3.5 h-3.5" />
-            <span>Playlist ({ytPlaylist.length || 1})</span>
+            <span>{t('Playlist ({{count}})', { count: ytPlaylist.length || 1 })}</span>
           </button>
         </div>
       )}
@@ -568,9 +592,9 @@ export function YouTubePlayerStage({
         >
           <div className="flex items-center justify-between shrink-0">
             <div>
-              <h3 className="text-sm font-bold text-foreground">Daftar Putar</h3>
+              <h3 className="text-sm font-bold text-foreground">{t('Daftar Putar')}</h3>
               <p className="text-[11px] text-muted-foreground">
-                {ytPlaylist.length} video dalam antrean
+                {t('{{count}} video dalam antrean', { count: ytPlaylist.length })}
               </p>
             </div>
             {renderHostPopover('left')}

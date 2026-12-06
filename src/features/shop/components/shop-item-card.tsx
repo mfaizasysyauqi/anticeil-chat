@@ -73,7 +73,7 @@ export function ShopItemCard({
           </div>
 
           <span className="absolute bottom-2 left-2 text-[8px] font-bold text-muted-foreground/60 tracking-wider">
-            DECORATION
+            {t('DECORATION')}
           </span>
         </div>
       );
@@ -111,7 +111,7 @@ export function ShopItemCard({
                 </span>
                 {item.badge && (
                   <span className="text-[8px] px-1 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold">
-                    {item.badge}
+                    {t(item.badge)}
                   </span>
                 )}
               </div>
@@ -120,7 +120,7 @@ export function ShopItemCard({
           </div>
 
           <span className="absolute bottom-2 left-2 text-[8px] font-bold text-muted-foreground/60 tracking-wider">
-            NAMEPLATE
+            {t('NAMEPLATE')}
           </span>
         </div>
       );
@@ -142,7 +142,7 @@ export function ShopItemCard({
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent pointer-events-none" />
           <span className="absolute bottom-2 left-2 text-[8px] font-bold text-foreground/80 bg-background/70 px-1.5 py-0.5 rounded backdrop-blur-xs tracking-wider z-10 border border-border/40">
-            BANNER
+            {t('BANNER')}
           </span>
         </div>
       );
@@ -199,7 +199,7 @@ export function ShopItemCard({
                 : 'left-2 text-muted-foreground/60',
             )}
           >
-            {isEffect ? (gifUrl ? 'OVERLAY' : 'PROFILE EFFECT') : t('PROFILE FRAME')}
+            {isEffect ? (gifUrl ? t('OVERLAY') : t('PROFILE EFFECT')) : t('PROFILE FRAME')}
           </span>
         </div>
       );
@@ -245,7 +245,7 @@ export function ShopItemCard({
         </div>
 
         <span className="absolute bottom-2 left-2 text-[8px] font-bold text-muted-foreground/60 tracking-wider">
-          3PC BUNDLE .GIF
+          {t('3PC BUNDLE .GIF')}
         </span>
       </div>
     );
@@ -261,7 +261,7 @@ export function ShopItemCard({
         {/* Badge on top-left if present */}
         {item.badge && (
           <span className="absolute top-2.5 left-2.5 z-20 text-[9px] font-bold px-2 py-0.5 rounded-full bg-primary/20 text-primary border border-primary/30 backdrop-blur-md">
-            {item.badge}
+            {t(item.badge)}
           </span>
         )}
 
@@ -308,13 +308,13 @@ export function ShopItemCard({
       <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5 sm:gap-3">
         <div>
           <span className="text-[9px] sm:text-[10px] font-semibold text-primary block uppercase tracking-wider truncate mb-0.5">
-            {item.collection || 'ANTICEIL NATIVE'}
+            {t(item.collection || 'ANTICEIL NATIVE')}
           </span>
           <h4 className="text-xs font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
-            {item.name}
+            {t(item.name)}
           </h4>
           <p className="text-[10px] sm:text-[11px] text-muted-foreground line-clamp-2 mt-0.5 sm:mt-1 leading-relaxed">
-            {item.description}
+            {t(item.description)}
           </p>
         </div>
 

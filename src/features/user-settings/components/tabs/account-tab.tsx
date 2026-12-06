@@ -650,7 +650,7 @@ export function AccountTab({
                           {t('Email')}
                         </div>
                         <div className="text-xs font-mono text-foreground mt-0.5 flex items-center gap-2">
-                          <span>{isEmailRevealed ? currentUser?.email || 'Belum ditambahkan' : maskedEmail}</span>
+                          <span>{isEmailRevealed ? currentUser?.email || t('Belum ditambahkan') : maskedEmail}</span>
                           {currentUser?.email && (
                             <button
                               type="button"
@@ -687,7 +687,7 @@ export function AccountTab({
                             type="email"
                             value={editEmailInput}
                             onChange={(e) => setEditEmailInput(e.target.value)}
-                            placeholder="nama@email.com"
+                            placeholder={t('nama@email.com')}
                             className="text-xs h-9 bg-input border-border text-foreground"
                             required
                           />

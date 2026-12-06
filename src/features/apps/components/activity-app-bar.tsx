@@ -19,6 +19,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { resolveValidAppIcon } from './activity-card';
+import { useTranslation } from '@/core/i18n';
 
 export function YouTubeBadgeIcon({ className = 'w-5 h-3.5' }: { className?: string }) {
   return (
@@ -60,6 +61,7 @@ export function ActivityAppBar({
   horizontalPadding = LAYOUT_PAGE_SPACING.HORIZONTAL,
   className,
 }: ActivityAppBarProps): React.JSX.Element {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
 
   const handleCopyLink = () => {
@@ -75,7 +77,7 @@ export function ActivityAppBar({
     }
     navigator.clipboard.writeText(url.toString());
     setCopied(true);
-    toast.success(`Tautan aktivitas ${app.title} berhasil disalin!`);
+    toast.success(t('Tautan aktivitas {{title}} berhasil disalin!', { title: app.title }));
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -104,8 +106,8 @@ export function ActivityAppBar({
             type="button"
             onClick={onOpenMobileChannels}
             className="md:hidden h-8 w-8 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors mr-0.5 cursor-pointer shrink-0"
-            title="Buka Menu Sidebar"
-            aria-label="Buka Menu Sidebar"
+            title={t('Buka Menu Sidebar')}
+            aria-label={t('Buka Menu Sidebar')}
           >
             <Menu className="w-5 h-5 text-foreground" />
           </button>
@@ -150,13 +152,13 @@ export function ActivityAppBar({
                       ? 'bg-primary/15 text-primary hover:bg-primary/25'
                       : 'text-muted-foreground hover:text-foreground'
                   )}
-                  aria-label={isChatOpen ? 'Sembunyikan Obrolan' : 'Buka Obrolan'}
+                  aria-label={isChatOpen ? t('Sembunyikan Obrolan') : t('Buka Obrolan')}
                 >
                   <MessageSquare className="w-4 h-4" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom" className="text-xs font-semibold">
-                {isChatOpen ? 'Sembunyikan Obrolan' : 'Buka Obrolan'}
+                {isChatOpen ? t('Sembunyikan Obrolan') : t('Buka Obrolan')}
               </TooltipContent>
             </Tooltip>
           )}
@@ -169,13 +171,13 @@ export function ActivityAppBar({
                 size="sm"
                 onClick={handleCopyLink}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
-                aria-label="Salin Tautan Aktivitas"
+                aria-label={t('Salin Tautan Aktivitas')}
               >
                 {copied ? <Check className="w-4 h-4 text-success-text" /> : <Share2 className="w-4 h-4" />}
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="text-xs font-semibold">
-              Salin Tautan Aktivitas
+              {t('Salin Tautan Aktivitas')}
             </TooltipContent>
           </Tooltip>
 
@@ -188,13 +190,13 @@ export function ActivityAppBar({
                   size="sm"
                   onClick={onToggleTheaterMode}
                   className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
-                  aria-label="Mode Sinematik (Layar Penuh)"
+                  aria-label={t('Mode Sinematik (Layar Penuh)')}
                 >
                   <Maximize2 className="w-4 h-4" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom" className="text-xs font-semibold">
-                Mode Sinematik (Layar Penuh)
+                {t('Mode Sinematik (Layar Penuh)')}
               </TooltipContent>
             </Tooltip>
           )}
@@ -207,13 +209,13 @@ export function ActivityAppBar({
                 size="sm"
                 onClick={onClose}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer ml-0.5"
-                aria-label="Tutup Aktivitas"
+                aria-label={t('Tutup Aktivitas')}
               >
                 <X className="w-4 h-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="text-xs font-semibold">
-              Tutup Aktivitas
+              {t('Tutup Aktivitas')}
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>

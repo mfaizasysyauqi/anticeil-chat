@@ -8,6 +8,7 @@ import { ColonyChannel, Colony } from '@/chat/chat-types';
 import { DiscordAppDefinition } from '../data/voice-activities';
 import { channelWatchStateCache } from './activities/hooks/use-youtube-player';
 import { toast } from 'sonner';
+import { useTranslation } from '@/core/i18n';
 
 export interface VoiceInviteDialogProps {
   open: boolean;
@@ -30,6 +31,7 @@ export function VoiceInviteDialog({
   onCopyCallLink,
   currentActiveApp,
 }: VoiceInviteDialogProps) {
+  const { t } = useTranslation();
   const [localCopied, setLocalCopied] = useState(false);
   const copied = externalCopied ?? localCopied;
 
@@ -63,22 +65,36 @@ export function VoiceInviteDialog({
       setLocalCopied(true);
       toast.success(
         currentActiveApp
-          ? `Link panggilan & aktivitas ${currentActiveApp.title} disalin!`
-          : 'Link panggilan berhasil disalin!'
+          ? t('Link panggilan & aktivitas {{title}} disalin!', {
+              title: currentActiveApp.title,
+            })
+          : t('Link panggilan berhasil disalin!')
       );
       setTimeout(() => setLocalCopied(false), 2000);
     }
   };
 
   const handleShareWhatsApp = () => {
-    const activityText = currentActiveApp ? ` untuk ${currentActiveApp.title}` : '';
-    const msg = `Halo! Ayo bergabung ke panggilan suara/video saya${activityText} di Anticeil: ${finalCallInviteUrl}`;
+    const msg = currentActiveApp
+      ? t('Halo! Ayo bergabung ke panggilan suara/video saya untuk {{title}} di Anticeil: {{url}}', {
+          title: currentActiveApp.title,
+          url: finalCallInviteUrl,
+        })
+      : t('Halo! Ayo bergabung ke panggilan suara/video saya di Anticeil: {{url}}', {
+          url: finalCallInviteUrl,
+        });
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
   };
 
   const handleShareTelegram = () => {
-    const activityText = currentActiveApp ? ` & main ${currentActiveApp.title}` : '';
-    const msg = `Ayo gabung ke panggilan suara & video Anticeil${activityText}! ${finalCallInviteUrl}`;
+    const msg = currentActiveApp
+      ? t('Ayo gabung ke panggilan suara & video Anticeil & main {{title}}! {{url}}', {
+          title: currentActiveApp.title,
+          url: finalCallInviteUrl,
+        })
+      : t('Ayo gabung ke panggilan suara & video Anticeil! {{url}}', {
+          url: finalCallInviteUrl,
+        });
     window.open(
       `https://t.me/share/url?url=${encodeURIComponent(finalCallInviteUrl)}&text=${encodeURIComponent(msg)}`,
       '_blank'
@@ -89,10 +105,10 @@ export function VoiceInviteDialog({
     <MediumDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Undang Teman ke Panggilan"
+      title={t('Undang Teman ke Panggilan')}
       description={
         <span className="flex items-center gap-1.5 truncate">
-          <span>{activeColony?.name || 'Colony'} • #{channel.name}</span>
+          <span>{activeColony?.name || t('Colony')} • #{channel.name}</span>
           {currentActiveApp && (
             <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary/15 text-primary border border-primary/20 shrink-0">
               🎮 {currentActiveApp.title}
@@ -109,26 +125,20 @@ export function VoiceInviteDialog({
       <div className="space-y-3.5">
         {/* Compact Helper Note */}
         <p className="text-xs text-muted-foreground leading-relaxed">
-          {currentActiveApp ? (
-            <>
-              Bagikan link ini ke rekan Anda. Saat membuka link, mereka akan{' '}
-              <strong className="text-foreground">otomatis bergabung ke colony</strong>,{' '}
-              <strong className="text-foreground">langsung masuk ke panggilan</strong>, dan langsung membuka aktivitas{' '}
-              <strong className="text-primary font-semibold">{currentActiveApp.title}</strong> bersama.
-            </>
-          ) : (
-            <>
-              Bagikan link ini ke rekan Anda. Saat membuka link, mereka akan{' '}
-              <strong className="text-foreground">otomatis bergabung ke colony</strong> dan{' '}
-              <strong className="text-foreground">langsung masuk ke panggilan</strong> di channel ini.
-            </>
-          )}
+          {currentActiveApp
+            ? t(
+                'Bagikan link ini ke rekan Anda. Saat membuka link, mereka akan otomatis bergabung ke colony, langsung masuk ke panggilan, dan langsung membuka aktivitas {{title}} bersama.',
+                { title: currentActiveApp.title },
+              )
+            : t(
+                'Bagikan link ini ke rekan Anda. Saat membuka link, mereka akan otomatis bergabung ke colony dan langsung masuk ke panggilan di channel ini.',
+              )}
         </p>
 
         {/* Reusable Input + Button */}
         <div className="space-y-1.5">
           <label className="text-[11px] font-semibold text-muted-foreground tracking-wide">
-            Link Panggilan Langsung
+            {t('Link Panggilan Langsung')}
           </label>
           <div className="flex items-center gap-2">
             <Input
@@ -149,7 +159,7 @@ export function VoiceInviteDialog({
               )}
             >
               {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? 'Tersalin' : 'Salin'}</span>
+              <span>{copied ? t('Tersalin') : t('Salin')}</span>
             </Button>
           </div>
         </div>
@@ -157,7 +167,7 @@ export function VoiceInviteDialog({
         {/* Quick Share Buttons */}
         <div className="space-y-1.5 pt-0.5">
           <label className="text-[11px] font-semibold text-muted-foreground tracking-wide">
-            Atau Bagikan Cepat Melalui
+            {t('Atau Bagikan Cepat Melalui')}
           </label>
           <div className="grid grid-cols-2 gap-2">
             <Button

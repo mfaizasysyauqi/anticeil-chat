@@ -6,6 +6,7 @@ import '@excalidraw/excalidraw/index.css';
 import { ColonyChannel } from '@/chat/chat-types';
 import { resolveCssVarHex } from '@/lib/color-utils';
 import { toast } from 'sonner';
+import { useTranslation } from '@/core/i18n';
 
 export interface WhiteboardCanvasProps {
   channel: ColonyChannel;
@@ -22,6 +23,7 @@ export function WhiteboardCanvas({
   currentUserName = 'You',
   participants = [],
 }: WhiteboardCanvasProps) {
+  const { t } = useTranslation();
   const [excalidrawAPI, setExcalidrawAPI] = useState<any>(null);
   const isRemoteUpdatingRef = useRef(false);
   const broadcastDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -110,7 +112,11 @@ export function WhiteboardCanvas({
           isRemoteUpdatingRef.current = true;
           excalidrawAPI.resetScene();
           lastElementsHashRef.current = '';
-          toast.info(`${senderName || 'Rekan'} telah membersihkan papan tulis`);
+          toast.info(
+            t('{{name}} telah membersihkan papan tulis', {
+              name: senderName || t('Rekan'),
+            }),
+          );
           setTimeout(() => {
             isRemoteUpdatingRef.current = false;
           }, 100);
@@ -194,7 +200,7 @@ export function WhiteboardCanvas({
       },
     });
 
-    toast.success('Papan tulis berhasil dibersihkan');
+    toast.success(t('Papan tulis berhasil dibersihkan'));
   };
 
   return (
@@ -214,13 +220,13 @@ export function WhiteboardCanvas({
         {/* Active Users Badge next to Excalidraw Burger Menu */}
         <div
           className={`absolute top-4 left-16 z-10 h-9 px-2.5 rounded-lg text-xs font-medium flex items-center gap-1.5 pointer-events-none transition-colors ${controlSurfaceClass}`}
-          title={isSynced ? 'Realtime Synced' : 'Syncing...'}
+          title={isSynced ? t('Realtime Synced') : t('Syncing...')}
         >
           <span
             className={`w-1.5 h-1.5 rounded-full ${isSynced ? 'bg-success-solid' : 'bg-warning-solid animate-pulse'}`}
           />
           <Users className={`w-3.5 h-3.5 ${iconMutedClass}`} />
-          <span>{participants.length + 1} Aktif</span>
+          <span>{t('{{count}} Aktif', { count: participants.length + 1 })}</span>
         </div>
 
         <Excalidraw
@@ -239,14 +245,14 @@ export function WhiteboardCanvas({
                   type="button"
                   onClick={() => setShowBgPicker((v) => !v)}
                   className={`h-9 px-2.5 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${controlSurfaceClass}`}
-                  title="Ubah Warna Latar Kanvas"
+                  title={t('Ubah Warna Latar Kanvas')}
                 >
                   <span
                     className="w-3.5 h-3.5 rounded-full border border-border shrink-0"
                     style={{ backgroundColor: bgColor }}
                   />
                   <Palette className={`w-3.5 h-3.5 ${iconMutedClass}`} />
-                  <span className="hidden sm:inline">Latar</span>
+                  <span className="hidden sm:inline">{t('Latar')}</span>
                 </button>
                 {showBgPicker && (
                   <div
@@ -254,7 +260,7 @@ export function WhiteboardCanvas({
                     onMouseLeave={() => setShowBgPicker(false)}
                   >
                     <div className="text-[11px] font-semibold text-foreground">
-                      Warna Latar Kanvas
+                      {t('Warna Latar Kanvas')}
                     </div>
                     <div className="grid grid-cols-4 gap-1.5">
                       {BG_PRESETS.map((p) => (
@@ -271,14 +277,14 @@ export function WhiteboardCanvas({
                               : 'border-border'
                           }`}
                           style={{ backgroundColor: p.hex }}
-                          title={p.label}
+                          title={t(p.label)}
                         />
                       ))}
                     </div>
                     <label
                       className="flex items-center justify-between gap-2 pt-1.5 border-t border-border text-[11px] text-muted-foreground cursor-pointer"
                     >
-                      <span>Warna Kustom</span>
+                      <span>{t('Warna Kustom')}</span>
                       <input
                         type="color"
                         value={bgColor}
@@ -293,10 +299,10 @@ export function WhiteboardCanvas({
                 type="button"
                 onClick={handleClearBoard}
                 className="h-9 px-3 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors bg-card/95 hover:bg-destructive/15 border border-border hover:border-destructive/40 text-destructive-text shadow-sm"
-                title="Bersihkan Semua Gambar"
+                title={t('Bersihkan Semua Gambar')}
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Bersihkan</span>
+                <span className="hidden sm:inline">{t('Bersihkan')}</span>
               </button>
             </div>
           )}

@@ -1,4 +1,5 @@
 import type { ChatPageContentProps } from '../components/chat-page-content';
+import { isDesktopViewport } from '@/core/constants/layout';
 
 export function buildChatPageProps(state: any): ChatPageContentProps {
   const {
@@ -240,7 +241,7 @@ export function buildChatPageProps(state: any): ChatPageContentProps {
         localStorage.setItem('anticeil_desktop_sidebar_collapsed', 'false');
       } catch {}
     }
-    if (window.innerWidth < 1024) {
+    if (!isDesktopViewport()) {
       setIsMobileChannelsOpen(true);
     }
   };

@@ -41,12 +41,13 @@ import { cn } from '@/lib/utils';
 import type { Colony, ColonyChannel, ColonyOnboarding, ColonyOnboardingQuestion } from '@/chat/chat-types';
 import { CommunityWelcomeDialog } from '@/features/onboarding/components/community-welcome-dialog';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { useTranslation } from '@/core/i18n';
 
 interface OnboardingTabProps {
   activeColony: Colony;
   channels?: ColonyChannel[];
   onUpdateColony: (colonyId: string, updates: Partial<Colony>) => Promise<void>;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 const TESTIMONIALS = [
@@ -73,6 +74,7 @@ export function OnboardingTab({
   onUpdateColony,
   t,
 }: OnboardingTabProps) {
+  const { t: tx } = useTranslation();
   const onboarding = activeColony.onboarding || {};
   const [currentTestimonialIdx, setCurrentTestimonialIdx] = useState(0);
   const [isBuilderOpen, setIsBuilderOpen] = useState(false);
@@ -82,7 +84,10 @@ export function OnboardingTab({
   const [enabled, setEnabled] = useState(onboarding.enabled ?? false);
   const [welcomeMessage, setWelcomeMessage] = useState(
     onboarding.welcomeMessage ||
-      `Halo! Selamat datang di ${activeColony.name || 'colony ini'}. Ruang ini dibuat agar kita bisa berdiskusi dan berkolaborasi bersama.`
+      tx(
+        'Halo! Selamat datang di {{colony}}. Ruang ini dibuat agar kita bisa berdiskusi dan berkolaborasi bersama.',
+        { colony: activeColony.name || t('colony ini') },
+      ),
   );
 
   const [startingChannels, setStartingChannels] = useState<string[]>(
@@ -93,11 +98,11 @@ export function OnboardingTab({
     onboarding.questions || [
       {
         id: 'q1',
-        title: 'Apa yang ingin Anda lakukan di colony ini?',
+        title: t('Apa yang ingin Anda lakukan di colony ini?'),
         options: [
-          { id: 'opt1', label: '📚 Diskusi dan belajar bersama rekan', channelId: channels[0]?.id },
-          { id: 'opt2', label: '🎮 Main bareng dan obrolan santai', channelId: channels[1]?.id },
-          { id: 'opt3', label: '🔔 Mendapatkan pengumuman dan berita terbaru', channelId: channels[0]?.id },
+          { id: 'opt1', label: t('📚 Diskusi dan belajar bersama rekan'), channelId: channels[0]?.id },
+          { id: 'opt2', label: t('🎮 Main bareng dan obrolan santai'), channelId: channels[1]?.id },
+          { id: 'opt3', label: t('🔔 Mendapatkan pengumuman dan berita terbaru'), channelId: channels[0]?.id },
         ],
       },
     ]
@@ -105,9 +110,9 @@ export function OnboardingTab({
 
   const [rules, setRules] = useState<string[]>(
     onboarding.rules || [
-      'Bersikap sopan dan saling menghargai sesama anggota.',
-      'Dilarang melakukan spam, phishing, atau promosi tanpa izin admin.',
-      'Gunakan saluran teks dan suara sesuai dengan fungsinya.',
+      t('Bersikap sopan dan saling menghargai sesama anggota.'),
+      t('Dilarang melakukan spam, phishing, atau promosi tanpa izin admin.'),
+      t('Gunakan saluran teks dan suara sesuai dengan fungsinya.'),
     ]
   );
 
@@ -145,8 +150,8 @@ export function OnboardingTab({
       id: `q_${Date.now()}`,
       title: newQuestionTitle.trim(),
       options: [
-        { id: `opt_${Date.now()}_1`, label: 'Pilihan Pertama' },
-        { id: `opt_${Date.now()}_2`, label: 'Pilihan Kedua' },
+        { id: `opt_${Date.now()}_1`, label: t('Pilihan Pertama') },
+        { id: `opt_${Date.now()}_2`, label: t('Pilihan Kedua') },
       ],
     };
     setQuestions((prev) => [...prev, newQ]);
@@ -328,7 +333,7 @@ export function OnboardingTab({
             <div className="space-y-2">
               <SettingsChoiceCard selected className="p-2.5 flex items-center justify-between">
                 <span className="text-xs text-foreground font-medium">
-                  {questions[0]?.options?.[0]?.label || '📚 Diskusi dan belajar bersama rekan'}
+                  {questions[0]?.options?.[0]?.label || t('📚 Diskusi dan belajar bersama rekan')}
                 </span>
                 <span className="size-4 rounded-full border border-primary text-primary flex items-center justify-center text-[10px]">
                   ✓
@@ -336,7 +341,7 @@ export function OnboardingTab({
               </SettingsChoiceCard>
               <SettingsChoiceCard className="p-2.5 flex items-center justify-between">
                 <span className="text-xs text-foreground/80 font-medium">
-                  {questions[0]?.options?.[1]?.label || '🎮 Main bareng dan ngobrol santai'}
+                  {questions[0]?.options?.[1]?.label || t('🎮 Main bareng dan ngobrol santai')}
                 </span>
                 <span className="size-4 rounded-full border border-border" />
               </SettingsChoiceCard>
@@ -383,7 +388,7 @@ export function OnboardingTab({
               />
               <div className="space-y-1 min-w-0">
                 <span className="text-xs font-bold text-foreground block">
-                  {activeColony.name} Admin 👑
+                  {tx('{{colony}} Admin 👑', { colony: activeColony.name })}
                 </span>
                 <p className="text-xs text-foreground/90 leading-relaxed bg-transparent p-3 rounded-xl border border-border">
                   {welcomeMessage}

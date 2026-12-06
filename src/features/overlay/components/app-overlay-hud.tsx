@@ -23,6 +23,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { LAYOUT_SIZES } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n';
 import type { Colony, ColonyChannel, ColonyMessage } from '@/chat/chat-types';
 import { gamesAppsApi, type LiveActivityPresence, type RegisteredGame } from '@/features/user-settings/api/games-apps-api';
@@ -115,10 +116,11 @@ function DraggableWidgetCard({
   const startRef = useRef<{ ptrX: number; ptrY: number; origX: number; origY: number } | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
 
+  const minWidth = LAYOUT_SIZES.OVERLAY_WIDGET_MIN_WIDTH_PX;
   const activePos = dragPos || position;
   const clampedLeft =
     typeof window !== 'undefined'
-      ? Math.max(8, Math.min(window.innerWidth - 280, activePos.x))
+      ? Math.max(8, Math.min(window.innerWidth - minWidth, activePos.x))
       : activePos.x;
   const clampedTop =
     typeof window !== 'undefined'
@@ -140,7 +142,7 @@ function DraggableWidgetCard({
       const dx = ev.clientX - startRef.current.ptrX;
       const dy = ev.clientY - startRef.current.ptrY;
       setDragPos({
-        x: Math.max(8, Math.min(window.innerWidth - 280, startRef.current.origX + dx)),
+        x: Math.max(8, Math.min(window.innerWidth - minWidth, startRef.current.origX + dx)),
         y: Math.max(56, Math.min(window.innerHeight - 120, startRef.current.origY + dy)),
       });
     };
@@ -152,7 +154,7 @@ function DraggableWidgetCard({
       const dx = ev.clientX - startRef.current.ptrX;
       const dy = ev.clientY - startRef.current.ptrY;
       const finalPos = {
-        x: Math.round(Math.max(8, Math.min(window.innerWidth - 280, startRef.current.origX + dx))),
+        x: Math.round(Math.max(8, Math.min(window.innerWidth - minWidth, startRef.current.origX + dx))),
         y: Math.round(Math.max(56, Math.min(window.innerHeight - 120, startRef.current.origY + dy))),
       };
       startRef.current = null;
@@ -691,7 +693,7 @@ export function AppOverlayController({
           lockedMode={!isUnlocked}
           clickableWhenLocked={clickableLocked}
           onPositionCommit={handleSaveWidgetPosition}
-          className="w-[264px]"
+          className={LAYOUT_SIZES.OVERLAY_CARD_SM}
           headerActions={
             (isUnlocked || clickableLocked) && (
               <div className="flex items-center gap-1">
@@ -784,7 +786,7 @@ export function AppOverlayController({
           lockedMode={false}
           clickableWhenLocked
           onPositionCommit={handleSaveWidgetPosition}
-          className="w-[264px]"
+          className={LAYOUT_SIZES.OVERLAY_CARD_SM}
         >
           <div className="flex items-center justify-between gap-2">
             <Button
@@ -836,7 +838,7 @@ export function AppOverlayController({
           lockedMode={false}
           clickableWhenLocked
           onPositionCommit={handleSaveWidgetPosition}
-          className="w-[316px]"
+          className={LAYOUT_SIZES.OVERLAY_CARD_MD}
         >
           <div className="space-y-2.5">
             <div className="max-h-40 overflow-y-auto custom-scrollbar space-y-1.5 pr-1">
@@ -864,7 +866,7 @@ export function AppOverlayController({
                   ref={chatInputRef}
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  placeholder={t(`Kirim ke #${activeChannel.name}...`)}
+                  placeholder={t('Kirim ke #{{channel}}...', { channel: activeChannel.name })}
                   className="h-8 text-xs bg-muted/50"
                 />
                 <Button
@@ -893,7 +895,7 @@ export function AppOverlayController({
           lockedMode={false}
           clickableWhenLocked
           onPositionCommit={handleSaveWidgetPosition}
-          className="w-[316px]"
+          className={LAYOUT_SIZES.OVERLAY_CARD_MD}
         >
           <div className="space-y-2.5">
             {runningAppMeta || liveActivity ? (
@@ -971,7 +973,7 @@ export function AppOverlayController({
           lockedMode={false}
           clickableWhenLocked
           onPositionCommit={handleSaveWidgetPosition}
-          className="w-[264px]"
+          className={LAYOUT_SIZES.OVERLAY_CARD_SM}
         >
           {videoParticipants.length > 0 ? (
             <div className="space-y-2">
@@ -981,7 +983,7 @@ export function AppOverlayController({
                   className="flex items-center justify-between text-xs bg-muted/40 rounded-lg px-2.5 py-1.5"
                 >
                   <span className="truncate font-medium">{p.userName || t('Peserta')}</span>
-                  <span className="text-[10px] text-accent-cyan-text font-bold">CAM ON</span>
+                  <span className="text-[10px] text-accent-cyan-text font-bold">{t('CAM ON')}</span>
                 </div>
               ))}
               {onReturnToCall && (
@@ -1018,7 +1020,7 @@ export function AppOverlayController({
           lockedMode={false}
           clickableWhenLocked
           onPositionCommit={handleSaveWidgetPosition}
-          className="w-[264px]"
+          className={LAYOUT_SIZES.OVERLAY_CARD_SM}
         >
           {streamParticipants.length > 0 ? (
             <div className="space-y-2">
@@ -1028,7 +1030,7 @@ export function AppOverlayController({
                   className="flex items-center justify-between text-xs bg-muted/40 rounded-lg px-2.5 py-1.5"
                 >
                   <span className="truncate font-medium">{p.userName || t('Streamer')}</span>
-                  <span className="text-[10px] text-destructive-text font-extrabold uppercase">LIVE</span>
+                  <span className="text-[10px] text-destructive-text font-extrabold uppercase">{t('LIVE')}</span>
                 </div>
               ))}
               {onReturnToCall && (

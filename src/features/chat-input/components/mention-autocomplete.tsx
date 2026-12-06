@@ -1,4 +1,5 @@
 import React, { useMemo, useEffect, useRef } from 'react';
+import { useTranslation } from '@/core/i18n';
 import { cn } from '@/lib/utils';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import type { ColonyMember, ColonyCustomRole } from '@/chat/chat-types';
@@ -37,6 +38,7 @@ export function MentionAutocomplete({
   onSelect,
   onHoverIndex,
 }: MentionAutocompleteProps) {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const cleanQuery = (query || '').toLowerCase().trim();
 
@@ -51,11 +53,11 @@ export function MentionAutocomplete({
       tag: '@atlas',
       avatar: '/atlas-head.png',
       status: 'online',
-      description: 'Tanya asisten pintar AI Atlas di saluran ini.',
+      description: t('Tanya asisten pintar AI Atlas di saluran ini.'),
     };
 
     const regularMembers = members.map((m) => {
-      const cleanName = m.name?.trim() || 'Pengguna';
+      const cleanName = m.name?.trim() || t('Pengguna');
       const cleanUsername = (m.username?.replace(/^@/, '').trim())
         || (m.email ? m.email.split('@')[0]?.trim() : '')
         || cleanName.toLowerCase().replace(/\s+/g, '');
@@ -74,7 +76,7 @@ export function MentionAutocomplete({
     });
 
     return [atlasOption, ...regularMembers];
-  }, [members]);
+  }, [members, t]);
 
   // 2. Special Mentions matching Discord
   const specialOptions = useMemo<MentionOption[]>(() => {
@@ -85,7 +87,7 @@ export function MentionAutocomplete({
         label: '@everyone',
         value: '@everyone',
         name: '@everyone',
-        description: 'Notify everyone who has permission to view this channel.',
+        description: t('Notify everyone who has permission to view this channel.'),
       },
       {
         id: 'special_here',
@@ -93,7 +95,7 @@ export function MentionAutocomplete({
         label: '@here',
         value: '@here',
         name: '@here',
-        description: 'Notify everyone online who has permission to view this channel.',
+        description: t('Notify everyone online who has permission to view this channel.'),
       },
       {
         id: 'special_game',
@@ -101,7 +103,7 @@ export function MentionAutocomplete({
         label: '@game',
         value: '@game',
         name: '@game',
-        description: 'Mention a game',
+        description: t('Mention a game'),
       },
       {
         id: 'special_time',
@@ -109,10 +111,10 @@ export function MentionAutocomplete({
         label: '@time',
         value: '@time',
         name: '@time',
-        description: "Refer to a time dynamically in the viewer's time zone",
+        description: t("Refer to a time dynamically in the viewer's time zone"),
       },
     ];
-  }, []);
+  }, [t]);
 
   // 3. Roles list
   const roleOptions = useMemo<MentionOption[]>(() => {
@@ -135,13 +137,13 @@ export function MentionAutocomplete({
         label: `@${roleName}`,
         value: `@${roleName}`,
         name: `@${roleName}`,
-        description: 'Notify users with this role who have permission to view this channel.',
+        description: t('Notify users with this role who have permission to view this channel.'),
         color: r.color || 'var(--muted-foreground)',
       });
     });
 
     return list;
-  }, [roles]);
+  }, [roles, t]);
 
   // Filter based on cleanQuery
   const filteredMembers = useMemo(() => {
@@ -196,7 +198,7 @@ export function MentionAutocomplete({
       {filteredMembers.length > 0 && (
         <div className="mb-1">
           <div className="text-[11px] font-bold text-muted-foreground/80 uppercase px-3 py-1 tracking-wider">
-            Members
+            {t('Members')}
           </div>
           <div className="space-y-0.5">
             {filteredMembers.map((item) => {
@@ -228,7 +230,7 @@ export function MentionAutocomplete({
                     <span className="font-semibold text-sm truncate">{item.name}</span>
                     {item.id === 'special_atlas' && (
                       <span className="px-1.5 py-0.2 bg-info/20 text-info-text border border-info/30 text-[9px] font-bold rounded uppercase tracking-wider shrink-0">
-                        AI
+                        {t('AI')}
                       </span>
                     )}
                   </div>

@@ -8,6 +8,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import dayjs from 'dayjs';
+import { useTranslation } from '@/core/i18n';
 
 export interface ChannelThreadItem {
   id: string;
@@ -36,8 +37,9 @@ export function ThreadsPopover({
   onOpenCreateThreadModal,
   onSelectThread,
 }: ThreadsPopoverProps) {
-  const filteredThreads = channelThreads.filter((t) =>
-    !threadSearchQuery || t.name.toLowerCase().includes(threadSearchQuery.toLowerCase())
+  const { t, locale } = useTranslation();
+  const filteredThreads = channelThreads.filter((th) =>
+    !threadSearchQuery || th.name.toLowerCase().includes(threadSearchQuery.toLowerCase())
   );
 
   return (
@@ -50,7 +52,7 @@ export function ThreadsPopover({
             "h-8 w-8 transition-colors cursor-pointer",
             open ? "text-foreground bg-accent" : "text-foreground/70 hover:text-foreground hover:bg-accent/60"
           )}
-          title="Threads"
+          title={t('Threads')}
         >
           <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
             <path d="M5.5 4a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 18.5 4h-13zm2 3h9a1 1 0 1 1 0 2h-9a1 1 0 1 1 0-2zm0 4h9a1 1 0 1 1 0 2h-9a1 1 0 1 1 0-2zm0 4h5a1 1 0 1 1 0 2h-5a1 1 0 1 1 0-2z" />
@@ -69,7 +71,7 @@ export function ThreadsPopover({
             <svg className="w-5 h-5 text-foreground fill-current" viewBox="0 0 24 24">
               <path d="M5.5 4a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 18.5 4h-13zm2 3h9a1 1 0 1 1 0 2h-9a1 1 0 1 1 0-2zm0 4h9a1 1 0 1 1 0 2h-9a1 1 0 1 1 0-2zm0 4h5a1 1 0 1 1 0 2h-5a1 1 0 1 1 0-2z" />
             </svg>
-            <span className="font-bold text-foreground text-sm">Threads</span>
+            <span className="font-bold text-foreground text-sm">{t('Threads')}</span>
           </div>
 
           {/* Search */}
@@ -79,7 +81,7 @@ export function ThreadsPopover({
               type="text"
               value={threadSearchQuery}
               onChange={(e) => setThreadSearchQuery(e.target.value)}
-              placeholder="Search for Thread Name"
+              placeholder={t('Search for Thread Name')}
               className="w-full bg-muted border border-border focus:border-primary rounded-lg pl-8 pr-2.5 py-1 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none transition-colors"
             />
           </div>
@@ -90,7 +92,7 @@ export function ThreadsPopover({
             onClick={onOpenCreateThreadModal}
             className="px-3 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs font-bold rounded-lg transition-all shadow-md active:scale-95 cursor-pointer shrink-0"
           >
-            Create
+            {t('Create')}
           </button>
         </div>
 
@@ -117,9 +119,9 @@ export function ThreadsPopover({
                 </div>
               </div>
 
-              <h3 className="text-lg font-black text-foreground mb-2">There are no threads.</h3>
+              <h3 className="text-lg font-black text-foreground mb-2">{t('There are no threads.')}</h3>
               <p className="text-xs text-muted-foreground max-w-xs mb-6 leading-relaxed">
-                Stay focused on a conversation with a thread - a temporary text channel.
+                {t('Stay focused on a conversation with a thread - a temporary text channel.')}
               </p>
 
               <button
@@ -127,7 +129,7 @@ export function ThreadsPopover({
                 onClick={onOpenCreateThreadModal}
                 className="px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold font-bold text-xs rounded-xl shadow-lg transition-transform active:scale-95 cursor-pointer"
               >
-                Create Thread
+                {t('Create Thread')}
               </button>
             </div>
           ) : (
@@ -154,14 +156,14 @@ export function ThreadsPopover({
                         {th.name}
                       </span>
                       <span className="text-[10px] text-muted-foreground shrink-0 font-mono">
-                        {dayjs(th.lastMessageAt).fromNow()}
+                        {dayjs(th.lastMessageAt).locale(locale === 'en' ? 'en' : 'id').fromNow()}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 mt-0.5 text-[10px] text-muted-foreground">
-                      <span>Oleh {th.creatorName}</span>
+                      <span>{t('Oleh {{name}}', { name: th.creatorName })}</span>
                       <span>•</span>
                       <span className="bg-muted px-1.5 py-0.5 rounded-full font-mono text-[9px] text-muted-foreground">
-                        {th.messageCount || 1} pesan
+                        {t('{{count}} pesan', { count: th.messageCount || 1 })}
                       </span>
                     </div>
                   </div>

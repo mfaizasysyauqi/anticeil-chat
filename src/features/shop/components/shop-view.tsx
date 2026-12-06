@@ -693,7 +693,7 @@ export function ShopView({
                     : activeTab === 'dew'
                     ? t('Item Dew Shop')
                     : activeTab === 'app_shops' && selectedApp
-                    ? `${selectedApp} Shop`
+                    ? t('Toko {{app}}', { app: selectedApp })
                     : activeTab === 'browse' && browseCategory
                     ? t(
                         ITEM_TYPE_OPTIONS.find((opt) => opt.id === browseCategory)?.label ||

@@ -1,5 +1,6 @@
 import React from 'react';
 import dayjs from 'dayjs';
+import { useTranslation } from '@/core/i18n';
 import { cn } from '@/lib/utils';
 import type { CalendarEvent } from '../types';
 
@@ -16,19 +17,20 @@ export function CalendarMonthGrid({
   filteredEvents,
   onSelectDate,
 }: CalendarMonthGridProps) {
+  const { t } = useTranslation();
   const todayStr = dayjs().format('YYYY-MM-DD');
 
   return (
     <div className="lg:col-span-2 flex flex-col bg-card border border-border rounded-xl p-3 sm:p-4 shadow-xs lg:h-full min-h-0 relative overflow-hidden">
       {/* Day Headers (Mon - Sun) */}
       <div className="grid grid-cols-7 mb-2 text-center text-xs font-semibold text-muted-foreground shrink-0 relative z-20">
-        <span>Sen</span>
-        <span>Sel</span>
-        <span>Rab</span>
-        <span>Kam</span>
-        <span>Jum</span>
-        <span className="text-warning-text/80">Sab</span>
-        <span className="text-destructive-text/80">Min</span>
+        <span>{t('Sen')}</span>
+        <span>{t('Sel')}</span>
+        <span>{t('Rab')}</span>
+        <span>{t('Kam')}</span>
+        <span>{t('Jum')}</span>
+        <span className="text-warning-text/80">{t('Sab')}</span>
+        <span className="text-destructive-text/80">{t('Min')}</span>
       </div>
 
       {/* Day Cells */}
@@ -93,7 +95,7 @@ export function CalendarMonthGrid({
                 ))}
                 {dayEvents.length > 3 && (
                   <div className="text-[9px] text-muted-foreground font-medium pl-1">
-                    +{dayEvents.length - 3} lainnya
+                    {t('+{{count}} lainnya', { count: dayEvents.length - 3 })}
                   </div>
                 )}
               </div>

@@ -12,6 +12,7 @@ import { CommunityAvatar } from '@/chat/chat-avatar';
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { LocalVideoView, RemoteVideoView, ScreenVideoView } from './video-views';
+import { useTranslation } from '@/core/i18n';
 
 import type { CallParticipant } from '../types';
 export type { CallParticipant };
@@ -52,6 +53,7 @@ export function CallParticipantGrid({
   setIsInviteVoiceOpen,
   setIsAppLauncherOpen,
 }: CallParticipantGridProps) {
+  const { t } = useTranslation();
   if (isAnyoneScreenSharing) {
     return (
       <div className={cn('flex-1 min-h-0 flex flex-col overflow-hidden w-full h-full bg-background py-3 gap-3', CHANNEL_HORIZONTAL_PADDING)}>
@@ -62,7 +64,7 @@ export function CallParticipantGrid({
           ) : (
             <div className="flex flex-col items-center justify-center gap-3 text-muted-foreground">
               <Monitor className="w-12 h-12 text-primary/60 animate-pulse" />
-              <span className="text-sm font-medium">Menghubungkan streaming layar...</span>
+              <span className="text-sm font-medium">{t('Menghubungkan streaming layar...')}</span>
             </div>
           )}
 
@@ -73,8 +75,10 @@ export function CallParticipantGrid({
               <Monitor className="w-4 h-4 text-success-text shrink-0" />
               <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover/badge:max-w-[200px] group-hover/badge:opacity-100 transition-all duration-300 text-xs font-bold text-scrim-foreground tracking-wide">
                 {isScreenSharing
-                  ? 'Layar Anda (Live)'
-                  : `Layar ${screenSharePeer?.userName || 'Rekan'} (Live)`}
+                  ? t('Layar Anda (Live)')
+                  : t('Layar {{name}} (Live)', {
+                      name: screenSharePeer?.userName || t('Rekan'),
+                    })}
               </span>
             </div>
           </div>
@@ -86,11 +90,11 @@ export function CallParticipantGrid({
                 type="button"
                 onClick={handleToggleScreenShare}
                 className="group/btn flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-destructive-solid/90 hover:bg-destructive-solid text-destructive-foreground border border-scrim-border backdrop-blur-md shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
-                title="Hentikan Berbagi"
+                title={t('Hentikan Berbagi')}
               >
                 <MonitorOff className="w-4 h-4 shrink-0" />
                 <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover/btn:max-w-[140px] group-hover/btn:opacity-100 transition-all duration-300 text-xs font-semibold">
-                  Hentikan Berbagi
+                  {t('Hentikan Berbagi')}
                 </span>
               </button>
             </div>
@@ -210,7 +214,7 @@ export function CallParticipantGrid({
 
           {isScreenSharing && (
             <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-primary text-[10px] font-bold text-primary-foreground flex items-center gap-1 z-10 shadow-xs">
-              <Monitor className="w-3 h-3" /> Berbagi Layar
+              <Monitor className="w-3 h-3" /> {t('Berbagi Layar')}
             </div>
           )}
         </div>
@@ -235,10 +239,10 @@ export function CallParticipantGrid({
             </div>
 
             <h3 className="text-base sm:text-lg font-extrabold text-foreground tracking-tight mb-1.5">
-              Anda satu-satunya di sini
+              {t('Anda satu-satunya di sini')}
             </h3>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mb-5 leading-relaxed">
-              Undang teman atau mulai aktivitas game & streaming bersama untuk meramaikan panggilan ini!
+              {t('Undang teman atau mulai aktivitas game & streaming bersama untuk meramaikan panggilan ini!')}
             </p>
 
             <div className="flex items-center gap-3">
@@ -247,7 +251,7 @@ export function CallParticipantGrid({
                 className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm gap-2 shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95 cursor-pointer"
               >
                 <UserPlus className="w-4 h-4" />
-                <span>Undang Teman</span>
+                <span>{t('Undang Teman')}</span>
               </Button>
               <Button
                 variant="outline"
@@ -255,7 +259,7 @@ export function CallParticipantGrid({
                 className="border-border hover:bg-muted text-foreground font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
               >
                 <Shapes className="w-4 h-4 text-success-text" />
-                <span>Mulai Aktivitas</span>
+                <span>{t('Mulai Aktivitas')}</span>
               </Button>
             </div>
           </div>
@@ -301,7 +305,7 @@ export function CallParticipantGrid({
 
             {peer.isScreenSharing && (
               <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-primary text-[10px] font-bold text-primary-foreground flex items-center gap-1 z-10">
-                <Monitor className="w-3 h-3" /> Berbagi Layar
+                <Monitor className="w-3 h-3" /> {t('Berbagi Layar')}
               </div>
             )}
           </div>

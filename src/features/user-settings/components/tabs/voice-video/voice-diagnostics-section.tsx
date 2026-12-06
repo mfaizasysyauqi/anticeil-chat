@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import type { VoiceSettingsState } from '@/features/voice/hooks/use-voice-settings';
 
 export interface VoiceDiagnosticsSectionProps {
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
   showDiagnostics: boolean;
   setShowDiagnostics: (val: boolean) => void;
   debugLogging: boolean;

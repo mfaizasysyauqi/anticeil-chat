@@ -23,7 +23,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { cn } from '@/lib/utils';
+import { cn, sanitizeHref } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import {
@@ -81,7 +81,7 @@ function getStatusBadgeProps(status: TransactionItem['status']) {
 }
 
 export function BillingHistorySubtab() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [savedPaymentMethods, setSavedPaymentMethods] = useState<PaymentMethodItem[]>([]);
   const [transactions, setTransactions] = useState<TransactionItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -355,7 +355,7 @@ export function BillingHistorySubtab() {
           <div>
             <h3 className="text-sm font-bold text-foreground">{t('Payment Methods')}</h3>
             <div className="text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
-              <span>Country/Region: Indonesia (Mayar & Midtrans Gateway)</span>
+              <span>{t('Country/Region: Indonesia (Mayar & Midtrans Gateway)')}</span>
               <Info className="w-3 h-3 text-muted-foreground" />
             </div>
           </div>
@@ -476,7 +476,7 @@ export function BillingHistorySubtab() {
                   : 'bg-muted/30 text-muted-foreground hover:bg-muted/60 hover:text-foreground',
               )}
             >
-              {cat.label}
+              {t(cat.label)}
             </button>
           ))}
         </div>
@@ -554,7 +554,7 @@ export function BillingHistorySubtab() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-xs font-bold text-foreground">{tx.description}</span>
                         <Badge variant="outline" className={cn('text-[9px] px-1.5 py-0 font-bold', st.className)}>
-                          {st.label}
+                          {t(st.label)}
                         </Badge>
                       </div>
 
@@ -576,13 +576,16 @@ export function BillingHistorySubtab() {
                         <span>{tx.paymentMethod}</span>
                         <span>•</span>
                         <span>
-                          {new Date(tx.date).toLocaleDateString('id-ID', {
-                            day: 'numeric',
-                            month: 'short',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
+                          {new Date(tx.date).toLocaleDateString(
+                            locale === 'en' ? 'en-US' : 'id-ID',
+                            {
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            },
+                          )}
                         </span>
                       </div>
                     </div>
@@ -591,7 +594,7 @@ export function BillingHistorySubtab() {
                   {/* Right: Price & Actions */}
                   <div className="flex items-center justify-between lg:justify-end gap-2 flex-wrap shrink-0">
                     <div className="text-sm font-extrabold text-foreground font-mono mr-1">
-                      {tx.currency} {tx.amount.toLocaleString('id-ID')}
+                      {tx.currency} {tx.amount.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}
                     </div>
 
                     {tx.status === 'pending' && (
@@ -600,7 +603,10 @@ export function BillingHistorySubtab() {
                           <Button
                             size="sm"
                             variant="default"
-                            onClick={() => window.open(tx.paymentUrl!, '_blank', 'noopener,noreferrer')}
+                            onClick={() => {
+                              const safeUrl = sanitizeHref(tx.paymentUrl);
+                              if (safeUrl) window.open(safeUrl, '_blank', 'noopener,noreferrer');
+                            }}
                             className="text-xs h-7 px-2.5 rounded-lg flex items-center gap-1 cursor-pointer"
                           >
                             <span>{t('Bayar')}</span>
@@ -663,7 +669,7 @@ export function BillingHistorySubtab() {
             {/* Type tabs */}
             <div className="space-y-1.5">
               <div className="text-[11px] font-semibold text-muted-foreground">{t('Jenis Metode')}</div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {[
                   { id: 'e-wallet' as const, label: 'E-Wallet / QRIS' },
                   { id: 'bank_transfer' as const, label: 'Virtual Account' },
@@ -680,7 +686,7 @@ export function BillingHistorySubtab() {
                         : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground',
                     )}
                   >
-                    {opt.label}
+                    {t(opt.label)}
                   </button>
                 ))}
               </div>
@@ -722,10 +728,10 @@ export function BillingHistorySubtab() {
                 onChange={(e) => setMethodAccount(e.target.value)}
                 placeholder={
                   methodType === 'card'
-                    ? 'Misal: 4242'
+                    ? t('Misal: 4242')
                     : methodType === 'bank_transfer'
-                    ? 'Misal: 8801081234567890'
-                    : 'Misal: 081234567890'
+                    ? t('Misal: 8801081234567890')
+                    : t('Misal: 081234567890')
                 }
                 className="h-9 text-xs bg-muted/30 rounded-xl font-mono"
                 required
@@ -799,7 +805,7 @@ export function BillingHistorySubtab() {
               </div>
               {receiptStatus && (
                 <Badge variant="outline" className={cn('text-[10px] font-bold border', receiptStatus.className)}>
-                  {receiptStatus.invoiceBadge}
+                  {t(receiptStatus.invoiceBadge)}
                 </Badge>
               )}
             </div>
@@ -819,13 +825,16 @@ export function BillingHistorySubtab() {
                 <div>
                   <div className="text-[10px] text-muted-foreground">{t('Tanggal Transaksi')}</div>
                   <div className="font-medium text-foreground mt-0.5">
-                    {new Date(selectedTxForReceipt.date).toLocaleDateString('id-ID', {
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
+                    {new Date(selectedTxForReceipt.date).toLocaleDateString(
+                      locale === 'en' ? 'en-US' : 'id-ID',
+                      {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      },
+                    )}
                   </div>
                 </div>
                 <div>
@@ -835,7 +844,7 @@ export function BillingHistorySubtab() {
                 <div>
                   <div className="text-[10px] text-muted-foreground">{t('Payment Gateway')}</div>
                   <div className="font-medium text-foreground mt-0.5">
-                    {selectedTxForReceipt.gateway || 'Anticeil Billing'}
+                    {selectedTxForReceipt.gateway || t('Anticeil Billing')}
                   </div>
                 </div>
                 {(selectedTxForReceipt.customerName || selectedTxForReceipt.customerEmail) && (
@@ -860,13 +869,15 @@ export function BillingHistorySubtab() {
                   <div className="p-2.5 flex items-center justify-between font-medium gap-3">
                     <span>{selectedTxForReceipt.description}</span>
                     <span className="font-mono font-bold shrink-0">
-                      {selectedTxForReceipt.currency} {selectedTxForReceipt.amount.toLocaleString('id-ID')}
+                      {selectedTxForReceipt.currency}{' '}
+                      {selectedTxForReceipt.amount.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}
                     </span>
                   </div>
                   <div className="p-3 flex items-center justify-between font-bold text-foreground text-xs bg-muted/10">
                     <span>{t('Total Tagihan')}</span>
                     <span className="text-primary font-mono text-sm">
-                      {selectedTxForReceipt.currency} {selectedTxForReceipt.amount.toLocaleString('id-ID')}
+                      {selectedTxForReceipt.currency}{' '}
+                      {selectedTxForReceipt.amount.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}
                     </span>
                   </div>
                 </div>

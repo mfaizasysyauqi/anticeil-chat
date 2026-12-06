@@ -58,7 +58,7 @@ export function FamilyActivityDashboard({
   onOpenReportModal,
   onShowGuide,
 }: FamilyActivityDashboardProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [activeCategory, setActiveCategory] = useState<CategoryKey>('friends');
 
   const totals = activity?.totals;
@@ -101,7 +101,7 @@ export function FamilyActivityDashboard({
     {
       key: 'calls',
       label: t('Suara & Video'),
-      value: `${totals?.voiceVideoMinutes ?? 0} mnt`,
+      value: `${totals?.voiceVideoMinutes ?? 0} ${t('mnt')}`,
       hint: `${totals?.totalCallsCount ?? 0} ${t('panggilan')}`,
       icon: <Phone className="w-4 h-4 text-success-text" />,
     },
@@ -109,7 +109,7 @@ export function FamilyActivityDashboard({
       key: 'purchases',
       label: t('Total Pembelian'),
       value: totals?.totalPurchasesCount ?? 0,
-      hint: `Rp ${(totals?.totalSpentIdr ?? 0).toLocaleString('id-ID')}`,
+      hint: `Rp ${(totals?.totalSpentIdr ?? 0).toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}`,
       icon: <CreditCard className="w-4 h-4 text-warning-text" />,
     },
     {
@@ -131,7 +131,7 @@ export function FamilyActivityDashboard({
   const formatDateTime = (iso?: string | null) => {
     if (!iso) return '-';
     try {
-      return new Date(iso).toLocaleDateString('id-ID', {
+      return new Date(iso).toLocaleDateString(locale === 'en' ? 'en-US' : 'id-ID', {
         day: 'numeric',
         month: 'short',
         hour: '2-digit',
@@ -270,8 +270,8 @@ export function FamilyActivityDashboard({
               </span>
               <span className="font-semibold text-foreground">
                 {activity?.activeRestrictions?.dailyLimitMinutes
-                  ? `${activity.activeRestrictions.usedMinutesToday} / ${activity.activeRestrictions.dailyLimitMinutes} mnt`
-                  : `${activity?.activeRestrictions?.usedMinutesToday ?? 0} mnt (${t('Tidak dibatasi')})`}
+                  ? `${activity.activeRestrictions.usedMinutesToday} / ${activity.activeRestrictions.dailyLimitMinutes} ${t('mnt')}`
+                  : `${activity?.activeRestrictions?.usedMinutesToday ?? 0} ${t('mnt')} (${t('Tidak dibatasi')})`}
               </span>
             </div>
 
@@ -280,8 +280,8 @@ export function FamilyActivityDashboard({
                 <div className="flex items-center justify-between">
                   <span>{t('Belanja Bulan Ini (Shop/Hadiah)')}</span>
                   <span className="font-semibold text-foreground">
-                    Rp {spendingCap.monthlySpentIdr.toLocaleString('id-ID')} / Rp{' '}
-                    {spendingCap.monthlyCapIdr.toLocaleString('id-ID')}
+                    Rp {spendingCap.monthlySpentIdr.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')} / Rp{' '}
+                    {spendingCap.monthlyCapIdr.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}
                   </span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden">
@@ -421,7 +421,7 @@ export function FamilyActivityDashboard({
                     <div className="min-w-0">
                       <div className="font-bold text-foreground truncate">{p.name}</div>
                       <div className="text-[11px] text-muted-foreground">
-                        {p.messageCount} {t('pesan')} • {p.callCount} {t('panggilan')} ({p.callMinutes} mnt)
+                        {p.messageCount} {t('pesan')} • {p.callCount} {t('panggilan')} ({p.callMinutes} {t('mnt')})
                       </div>
                     </div>
                   </div>
@@ -464,7 +464,7 @@ export function FamilyActivityDashboard({
                     </div>
                   </div>
                   <span className="font-bold text-foreground shrink-0">
-                    {p.currency === 'DEW' ? `${p.amount} Dew` : `Rp ${p.amount.toLocaleString('id-ID')}`}
+                    {p.currency === 'DEW' ? `${p.amount} Dew` : `Rp ${p.amount.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}`}
                   </span>
                 </div>
               ))

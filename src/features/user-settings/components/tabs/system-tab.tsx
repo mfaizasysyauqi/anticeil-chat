@@ -176,7 +176,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
         setIsCapturingTrace(false);
         setTraceProgress(0);
         toast.success(
-          t(`Performance trace selesai (~${estimatedFps} FPS) dan diunduh sebagai file JSON!`),
+          t('Performance trace selesai (~{{fps}} FPS) dan diunduh sebagai file JSON!', { fps: estimatedFps }),
         );
       }
     };
@@ -383,15 +383,15 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                             );
                           }}
                           options={[
-                            { value: 'Activate Overlay Chat', label: 'Activate Overlay Chat' },
-                            { value: 'Push to Talk', label: 'Push to Talk' },
-                            { value: 'Push to Mute', label: 'Push to Mute' },
-                            { value: 'Toggle Mute', label: 'Toggle Mute' },
-                            { value: 'Toggle Deafen', label: 'Toggle Deafen' },
-                            { value: 'Toggle Screen Share', label: 'Toggle Screen Share' },
-                            { value: 'Toggle Camera', label: 'Toggle Camera' },
-                            { value: 'Toggle Soundboard', label: 'Toggle Soundboard' },
-                            { value: 'Navigate to Call', label: 'Navigate to Call' },
+                            { value: 'Activate Overlay Chat', label: t('Activate Overlay Chat') },
+                            { value: 'Push to Talk', label: t('Push to Talk') },
+                            { value: 'Push to Mute', label: t('Push to Mute') },
+                            { value: 'Toggle Mute', label: t('Toggle Mute') },
+                            { value: 'Toggle Deafen', label: t('Toggle Deafen') },
+                            { value: 'Toggle Screen Share', label: t('Toggle Screen Share') },
+                            { value: 'Toggle Camera', label: t('Toggle Camera') },
+                            { value: 'Toggle Soundboard', label: t('Toggle Soundboard') },
+                            { value: 'Navigate to Call', label: t('Navigate to Call') },
                           ]}
                         />
                       </div>
@@ -400,7 +400,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                       <div className="col-span-5 flex items-center gap-2">
                         <div className="flex-1 px-3 py-2 rounded-lg bg-muted border border-border/80 text-xs font-mono font-semibold text-foreground truncate">
                           {recordingKeybindId === kb.id ? (
-                            <span className="text-primary animate-pulse">Tekan kombinasi tombol...</span>
+                            <span className="text-primary animate-pulse">{t('Tekan kombinasi tombol...')}</span>
                           ) : (
                             kb.keybind
                           )}
@@ -431,7 +431,7 @@ export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
                                 );
                                 setRecordingKeybindId(null);
                                 window.removeEventListener('keydown', handler);
-                                toast.success(t(`Pintasan tombol disimpan: ${combo}`));
+                                toast.success(t('Pintasan tombol disimpan: {{combo}}', { combo }));
                               };
                               window.addEventListener('keydown', handler, { once: true });
                             }

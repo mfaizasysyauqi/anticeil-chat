@@ -356,23 +356,23 @@ export function CommunityOverviewTab({
         <div className="w-full sm:w-56 shrink-0">
           <Select value={primaryLanguage} onValueChange={setPrimaryLanguage}>
             <SettingsSelectTrigger>
-              <SelectValue placeholder="English" />
+              <SelectValue placeholder={t('English')} />
             </SettingsSelectTrigger>
             <SettingsSelectContent>
               <SelectItem value="English" className="text-xs">
-                English
+                {t('English')}
               </SelectItem>
               <SelectItem value="Indonesian" className="text-xs">
-                Indonesian (Bahasa Indonesia)
+                {t('Indonesian (Bahasa Indonesia)')}
               </SelectItem>
               <SelectItem value="Japanese" className="text-xs">
-                Japanese (日本語)
+                {t('Japanese (日本語)')}
               </SelectItem>
               <SelectItem value="Spanish" className="text-xs">
-                Spanish (Español)
+                {t('Spanish (Español)')}
               </SelectItem>
               <SelectItem value="French" className="text-xs">
-                French (Français)
+                {t('French (Français)')}
               </SelectItem>
             </SettingsSelectContent>
           </Select>

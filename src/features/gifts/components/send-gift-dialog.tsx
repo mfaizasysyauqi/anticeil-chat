@@ -73,7 +73,7 @@ export function SendGiftDialog({
               </div>
             </div>
             <div className="text-[10px] text-muted-foreground font-semibold px-2.5 py-1 rounded-md bg-muted/50 border border-border/60 shrink-0">
-              🔒 QRIS • GoPay • Virtual Account
+              {t('🔒 QRIS • GoPay • Virtual Account')}
             </div>
           </div>
 
@@ -84,12 +84,20 @@ export function SendGiftDialog({
               <div className="space-y-4">
                 <div className="flex items-start justify-between">
                   <div>
-                    <h3 className="text-base sm:text-lg font-black tracking-wide text-tier-pollen-text">POLLEN 🌼</h3>
+                    <h3 className="text-base sm:text-lg font-black tracking-wide text-tier-pollen-text">
+                      {t('POLLEN 🌼')}
+                    </h3>
                     <div className="mt-1">
-                      <span className="text-lg font-black text-foreground">IDR 29,000</span>
-                      <span className="text-xs text-muted-foreground">/bulan</span>
+                      <span className="text-lg font-black text-foreground">
+                        {t('IDR 29,000')}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {t('/bulan')}
+                      </span>
                     </div>
-                    <span className="text-[10px] text-muted-foreground block mt-0.5">IDR 290,000/tahun</span>
+                    <span className="text-[10px] text-muted-foreground block mt-0.5">
+                      {t('IDR 290,000/tahun')}
+                    </span>
                   </div>
                   <div className="size-10 rounded-xl bg-tier-pollen/10 border border-tier-pollen/20 flex items-center justify-center text-xl shadow-2xs">
                     🌼
@@ -101,19 +109,19 @@ export function SendGiftDialog({
                 <div className="space-y-2 text-xs text-foreground/80">
                   <div className="flex items-center gap-2">
                     <span className="text-tier-pollen-text font-black">↑</span>
-                    <span>Upload file hingga 50MB</span>
+                    <span>{t('Upload file hingga 50MB')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>😊</span>
-                    <span>Custom emoji di mana saja</span>
+                    <span>{t('Custom emoji di mana saja')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>💥</span>
-                    <span>Super Reactions tanpa batas</span>
+                    <span>{t('Super Reactions tanpa batas')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>🛡️</span>
-                    <span>Badge profil spesial Pollen</span>
+                    <span>{t('Badge profil spesial Pollen')}</span>
                   </div>
                 </div>
               </div>
@@ -123,25 +131,33 @@ export function SendGiftDialog({
                 onClick={() => onSendGift('pollen')}
                 className="mt-6 w-full py-2.5 rounded-xl bg-tier-pollen hover:opacity-90 text-tier-pollen-foreground font-bold text-xs transition-all shadow-xs active:scale-95 cursor-pointer"
               >
-                Kirim Hadiah Pollen
+                {t('Kirim Hadiah Pollen')}
               </button>
             </div>
 
             {/* 2. NECTAR CARD (POPULAR) */}
             <div className="relative rounded-2xl bg-card border-2 border-primary hover:border-primary/90 p-4 sm:p-5 flex flex-col justify-between transition-all group shadow-md hover:shadow-lg">
               <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-gradient-to-r from-tier-nectar to-tier-nectar-end text-[9px] font-black uppercase tracking-wider text-tier-nectar-foreground shadow-md">
-                POPULAR
+                {t('POPULAR')}
               </div>
 
               <div className="space-y-4">
                 <div className="flex items-start justify-between pt-1">
                   <div>
-                    <h3 className="text-base sm:text-lg font-black tracking-wide text-tier-nectar-text">NECTAR 🍯</h3>
+                    <h3 className="text-base sm:text-lg font-black tracking-wide text-tier-nectar-text">
+                      {t('NECTAR 🍯')}
+                    </h3>
                     <div className="mt-1">
-                      <span className="text-lg font-black text-foreground">IDR 85,000</span>
-                      <span className="text-xs text-muted-foreground">/bulan</span>
+                      <span className="text-lg font-black text-foreground">
+                        {t('IDR 85,000')}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {t('/bulan')}
+                      </span>
                     </div>
-                    <span className="text-[10px] text-muted-foreground block mt-0.5">IDR 850,000/tahun</span>
+                    <span className="text-[10px] text-muted-foreground block mt-0.5">
+                      {t('IDR 850,000/tahun')}
+                    </span>
                   </div>
                   <div className="size-10 rounded-xl bg-gradient-to-br from-tier-nectar/20 to-tier-nectar-end/20 border border-primary/30 flex items-center justify-center text-xl shadow-2xs">
                     🚀
@@ -153,27 +169,27 @@ export function SendGiftDialog({
                 <div className="space-y-2 text-xs text-foreground/80">
                   <div className="flex items-center gap-2">
                     <span className="text-primary font-black">↑</span>
-                    <span>Kapasitas upload file 1GB</span>
+                    <span>{t('Kapasitas upload file 1GB')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>😊</span>
-                    <span>Custom emoji di mana saja</span>
+                    <span>{t('Custom emoji di mana saja')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>💥</span>
-                    <span>Super Reactions tanpa batas</span>
+                    <span>{t('Super Reactions tanpa batas')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>🖵</span>
-                    <span>Streaming video kualitas HD 4K</span>
+                    <span>{t('Streaming video kualitas HD 4K')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>💎</span>
-                    <span>2 Free Colony Boosts</span>
+                    <span>{t('2 Free Colony Boosts')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>👤</span>
-                    <span>Custom banner & avatar profil</span>
+                    <span>{t('Custom banner & avatar profil')}</span>
                   </div>
                 </div>
 
@@ -182,8 +198,12 @@ export function SendGiftDialog({
                     🔮
                   </div>
                   <div>
-                    <span className="text-[11px] font-bold text-foreground block">Free Reward Choice</span>
-                    <span className="text-[9px] text-muted-foreground">3 pilihan bonus tersedia</span>
+                    <span className="text-[11px] font-bold text-foreground block">
+                      {t('Free Reward Choice')}
+                    </span>
+                    <span className="text-[9px] text-muted-foreground">
+                      {t('3 pilihan bonus tersedia')}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -193,7 +213,7 @@ export function SendGiftDialog({
                 onClick={() => onSendGift('nectar')}
                 className="mt-6 w-full py-2.5 rounded-xl bg-gradient-to-r from-tier-nectar to-tier-nectar-end hover:opacity-95 text-tier-nectar-foreground font-bold text-xs transition-all shadow-md active:scale-95 cursor-pointer"
               >
-                Kirim Hadiah Nectar
+                {t('Kirim Hadiah Nectar')}
               </button>
             </div>
 
@@ -201,18 +221,26 @@ export function SendGiftDialog({
             <div className="relative rounded-2xl bg-card border border-tier-royal/40 hover:border-tier-royal p-4 sm:p-5 flex flex-col justify-between transition-all group shadow-xs hover:shadow-md">
               <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-gradient-to-r from-tier-royal to-tier-pollen text-[9px] font-black uppercase tracking-wider text-tier-royal-foreground shadow-md flex items-center gap-1">
                 <span>👑</span>
-                <span>ROYAL ENTERPRISE</span>
+                <span>{t('ROYAL ENTERPRISE')}</span>
               </div>
 
               <div className="space-y-4">
                 <div className="flex items-start justify-between pt-1">
                   <div>
-                    <h3 className="text-base sm:text-lg font-black tracking-wide text-tier-royal-text">ROYAL 👑</h3>
+                    <h3 className="text-base sm:text-lg font-black tracking-wide text-tier-royal-text">
+                      {t('ROYAL 👑')}
+                    </h3>
                     <div className="mt-1">
-                      <span className="text-lg font-black text-foreground">IDR 499,000</span>
-                      <span className="text-xs text-muted-foreground">/bulan</span>
+                      <span className="text-lg font-black text-foreground">
+                        {t('IDR 499,000')}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {t('/bulan')}
+                      </span>
                     </div>
-                    <span className="text-[10px] text-tier-royal-text font-medium block mt-0.5">Sovereign Colony Tier</span>
+                    <span className="text-[10px] text-tier-royal-text font-medium block mt-0.5">
+                      {t('Sovereign Colony Tier')}
+                    </span>
                   </div>
                   <div className="size-10 rounded-xl bg-tier-royal/15 border border-tier-royal/30 flex items-center justify-center text-xl shadow-2xs">
                     👑
@@ -224,27 +252,27 @@ export function SendGiftDialog({
                 <div className="space-y-2 text-xs text-foreground/80">
                   <div className="flex items-center gap-2">
                     <span className="text-tier-royal-text font-black">★</span>
-                    <span>Corporate SSO & JIT Domain</span>
+                    <span>{t('Corporate SSO & JIT Domain')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-tier-royal-text font-black">↑</span>
-                    <span>Upload file tanpa batas</span>
+                    <span>{t('Upload file tanpa batas')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>💎</span>
-                    <span>10 Free Colony Boosts</span>
+                    <span>{t('10 Free Colony Boosts')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>📋</span>
-                    <span>Retensi audit log 365 hari</span>
+                    <span>{t('Retensi audit log 365 hari')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>⚡</span>
-                    <span>Dedicated SLA & 99.9% uptime</span>
+                    <span>{t('Dedicated SLA & 99.9% uptime')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>👑</span>
-                    <span>Badge profil Sovereign Crown</span>
+                    <span>{t('Badge profil Sovereign Crown')}</span>
                   </div>
                 </div>
 
@@ -253,8 +281,12 @@ export function SendGiftDialog({
                     🏛️
                   </div>
                   <div>
-                    <span className="text-[11px] font-bold text-tier-royal-text block">Sovereign Team Access</span>
-                    <span className="text-[9px] text-muted-foreground">Full domain capture & SSO</span>
+                    <span className="text-[11px] font-bold text-tier-royal-text block">
+                      {t('Sovereign Team Access')}
+                    </span>
+                    <span className="text-[9px] text-muted-foreground">
+                      {t('Full domain capture & SSO')}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -264,7 +296,7 @@ export function SendGiftDialog({
                 onClick={() => onSendGift('royal')}
                 className="mt-6 w-full py-2.5 rounded-xl bg-gradient-to-r from-tier-royal to-tier-pollen hover:opacity-95 text-tier-royal-foreground font-black text-xs transition-all shadow-md active:scale-95 cursor-pointer"
               >
-                Kirim Hadiah Royal 👑
+                {t('Kirim Hadiah Royal 👑')}
               </button>
             </div>
           </div>
@@ -276,12 +308,12 @@ export function SendGiftDialog({
                 🎁
               </div>
               <span className="text-xs text-foreground/90 font-medium">
-                1 hadiah lagi untuk membuka Badge Patron Komunitas!
+                {t('1 hadiah lagi untuk membuka Badge Patron Komunitas!')}
               </span>
             </div>
 
             <span className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-              <span>🔒 Pembayaran Resmi & Terverifikasi</span>
+              <span>{t('🔒 Pembayaran Resmi & Terverifikasi')}</span>
             </span>
           </div>
         </div>

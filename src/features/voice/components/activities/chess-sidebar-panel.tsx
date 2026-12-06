@@ -14,6 +14,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/core/i18n';
 
 export interface PlayerSeat {
   id: string;
@@ -72,6 +73,7 @@ export function ChessSidebarPanel({
   isGameOver,
   isBotThinking,
 }: ChessSidebarPanelProps) {
+  const { t } = useTranslation();
   return (
     <div className="hidden xl:flex w-76 2xl:w-84 flex-col gap-3 rounded-xl bg-card border border-border p-3.5 shrink-0 max-h-[min(540px,calc(100vh-40px))] overflow-y-auto custom-scrollbar">
       {/* Title & Live Status */}
@@ -81,8 +83,8 @@ export function ChessSidebarPanel({
             <Trophy className="size-4" />
           </div>
           <div>
-            <h3 className="font-bold text-sm tracking-tight text-foreground">Anticeil Chess</h3>
-            <p className="text-[10px] text-muted-foreground">Multiplayer Voice Activity</p>
+            <h3 className="font-bold text-sm tracking-tight text-foreground">{t('Anticeil Chess')}</h3>
+            <p className="text-[10px] text-muted-foreground">{t('Multiplayer Voice Activity')}</p>
           </div>
         </div>
         <Badge
@@ -97,19 +99,19 @@ export function ChessSidebarPanel({
           )}
         >
           {isCheckmate
-            ? 'Skakmat!'
+            ? t('Skakmat!')
             : isDraw
-            ? 'Remis'
+            ? t('Remis')
             : isCheck
-            ? `Skak! (${turn})`
-            : `Giliran: ${turn}`}
+            ? t('Skak! ({{turn}})', { turn })
+            : t('Giliran: {{turn}}', { turn })}
         </Badge>
       </div>
 
       {/* Mode Selector (PvP Realtime vs Local Bot) */}
       <div className="space-y-1">
         <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-          Mode Permainan
+          {t('Mode Permainan')}
         </label>
         <div className="grid grid-cols-2 gap-1.5 p-1 bg-muted/60 rounded-lg border border-border">
           <button
@@ -129,7 +131,7 @@ export function ChessSidebarPanel({
             )}
           >
             <Users className="size-3.5" />
-            <span>PvP Online</span>
+            <span>{t('PvP Online')}</span>
           </button>
           <button
             onClick={() => {
@@ -149,7 +151,7 @@ export function ChessSidebarPanel({
             )}
           >
             <Bot className="size-3.5" />
-            <span>Lawan Bot</span>
+            <span>{t('Lawan Bot')}</span>
           </button>
         </div>
       </div>
@@ -160,7 +162,7 @@ export function ChessSidebarPanel({
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
               <UserCheck className="size-3" />
-              Kursi Pemain
+              {t('Kursi Pemain')}
             </span>
             <button
               onClick={() => {
@@ -174,7 +176,7 @@ export function ChessSidebarPanel({
               }}
               className="text-[10px] text-muted-foreground hover:text-foreground underline cursor-pointer"
             >
-              {isFreePlay ? 'Bebas (Siapa Saja)' : 'Terkunci'}
+              {isFreePlay ? t('Bebas (Siapa Saja)') : t('Terkunci')}
             </button>
           </div>
 
@@ -191,7 +193,7 @@ export function ChessSidebarPanel({
               )}
             >
               <span className="size-2 rounded-full bg-chess-piece-light border border-border shrink-0" />
-              <span className="truncate">{whitePlayer ? whitePlayer.name : 'Ambil Putih'}</span>
+              <span className="truncate">{whitePlayer ? whitePlayer.name : t('Ambil Putih')}</span>
             </Button>
             <Button
               variant="outline"
@@ -205,7 +207,7 @@ export function ChessSidebarPanel({
               )}
             >
               <span className="size-2 rounded-full bg-chess-piece-dark border border-border shrink-0" />
-              <span className="truncate">{blackPlayer ? blackPlayer.name : 'Ambil Hitam'}</span>
+              <span className="truncate">{blackPlayer ? blackPlayer.name : t('Ambil Hitam')}</span>
             </Button>
           </div>
         </div>
@@ -215,7 +217,7 @@ export function ChessSidebarPanel({
       {gameMode === 'vs-bot' && (
         <div className="space-y-1">
           <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-            Tingkat Kesulitan Bot
+            {t('Tingkat Kesulitan Bot')}
           </label>
           <div className="grid grid-cols-3 gap-1">
             {(['easy', 'medium', 'hard'] as const).map((diff) => (
@@ -229,7 +231,7 @@ export function ChessSidebarPanel({
                     : 'bg-muted/40 text-muted-foreground border-border/80 hover:text-foreground',
                 )}
               >
-                {diff === 'easy' ? 'Mudah' : diff === 'medium' ? 'Sedang' : 'Sulit'}
+                {diff === 'easy' ? t('Mudah') : diff === 'medium' ? t('Sedang') : t('Sulit')}
               </button>
             ))}
           </div>
@@ -241,13 +243,13 @@ export function ChessSidebarPanel({
         <div className="flex items-center justify-between text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
           <span className="flex items-center gap-1">
             <ListOrdered className="size-3" />
-            Riwayat Langkah
+            {t('Riwayat Langkah')}
           </span>
-          <span className="font-mono">{moveHistory.length} langkah</span>
+          <span className="font-mono">{t('{{count}} langkah', { count: moveHistory.length })}</span>
         </div>
         <div className="h-28 2xl:h-36 overflow-y-auto bg-muted/40 border border-border/80 rounded-lg p-2 text-xs font-mono custom-scrollbar">
           {moveHistory.length === 0 ? (
-            <span className="text-muted-foreground/70 italic">Belum ada langkah...</span>
+            <span className="text-muted-foreground/70 italic">{t('Belum ada langkah...')}</span>
           ) : (
             <div className="grid grid-cols-2 gap-x-2 gap-y-1">
               {moveHistory.map((mv, idx) => {
@@ -279,7 +281,7 @@ export function ChessSidebarPanel({
           className="text-xs gap-1 h-8 bg-background border-border hover:bg-muted cursor-pointer"
         >
           <RotateCcw className="size-3.5" />
-          Reset
+          {t('Reset')}
         </Button>
         <Button
           variant="outline"
@@ -288,7 +290,7 @@ export function ChessSidebarPanel({
           className="text-xs gap-1 h-8 bg-background border-border hover:bg-muted cursor-pointer"
         >
           <RefreshCw className="size-3.5" />
-          Putar
+          {t('Putar')}
         </Button>
         <Button
           variant="outline"
@@ -298,7 +300,7 @@ export function ChessSidebarPanel({
           className="text-xs gap-1 h-8 bg-background border-border hover:bg-muted cursor-pointer"
         >
           <Flag className="size-3.5" />
-          Undo
+          {t('Undo')}
         </Button>
       </div>
     </div>

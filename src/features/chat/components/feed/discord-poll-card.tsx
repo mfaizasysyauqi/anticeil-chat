@@ -203,7 +203,7 @@ export function DiscordPollCard({
               <div className="relative z-10 flex items-center gap-2 shrink-0 ml-2">
                 {showResultsActive ? (
                   <span className="text-xs text-muted-foreground font-medium font-mono">
-                    {voteCount} {voteCount === 1 ? 'vote' : 'votes'} • {percentage}%
+                    {voteCount} {voteCount === 1 ? t('vote') : t('votes')} • {percentage}%
                   </span>
                 ) : (
                   <>
@@ -244,7 +244,7 @@ export function DiscordPollCard({
       <div className="pt-1 flex items-center justify-between text-xs text-muted-foreground">
         {/* Left Stats */}
         <span className="font-medium text-[11px] text-muted-foreground">
-          {totalVotes} {totalVotes === 1 ? 'vote' : 'votes'} • {timeLeftText}
+          {totalVotes} {totalVotes === 1 ? t('vote') : t('votes')} • {timeLeftText}
         </span>
 
         {/* Right Actions */}

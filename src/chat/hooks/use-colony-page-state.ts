@@ -613,7 +613,7 @@ export function useColonyPageState(): ChatPageContentProps {
               ? t('Nama tampilan dikembalikan ke "{{name}}" (berlaku masa tunggu 14 hari dari sekarang).', {
                   name: fullName,
                 })
-              : t(`Nama tampilan berhasil diperbarui menjadi ${fullName}! 🎉`),
+              : t('Nama tampilan berhasil diperbarui menjadi {{name}}! 🎉', { name: fullName }),
           );
           return data;
         } catch (err: any) {
@@ -647,7 +647,7 @@ export function useColonyPageState(): ChatPageContentProps {
               ? t('Username dikembalikan ke @{{username}} (berlaku masa tunggu 14 hari sejak perubahan terakhir).', {
                   username: nextHandle,
                 })
-              : t(`Username berhasil diperbarui menjadi @${nextHandle}! 🎉`),
+              : t('Username berhasil diperbarui menjadi @{{value}}! 🎉', { value: nextHandle }),
           );
           return data;
         } catch (err: any) {

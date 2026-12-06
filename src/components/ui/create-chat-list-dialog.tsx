@@ -144,7 +144,7 @@ export function CreateChatListDialog({
                         ) : (
                           <Users className="w-2.5 h-2.5 shrink-0" />
                         )}
-                        <span>{item.subtitle || (item.kind === 'colony' ? 'Colony' : t('Teman'))}</span>
+                        <span>{item.subtitle || (item.kind === 'colony' ? t('Colony') : t('Teman'))}</span>
                       </div>
                     </div>
                     <div

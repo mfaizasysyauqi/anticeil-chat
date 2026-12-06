@@ -141,8 +141,8 @@ export function AccessibilityReducedMotion({
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-foreground">{st.title}</div>
-                  {st.desc && <div className="text-[11px] text-muted-foreground mt-0.5">{st.desc}</div>}
+                  <div className="text-xs font-bold text-foreground">{t(st.title)}</div>
+                  {st.desc && <div className="text-[11px] text-muted-foreground mt-0.5">{t(st.desc)}</div>}
                 </div>
               </div>
             );

@@ -17,18 +17,41 @@ const dictionaries: Record<SupportedLocale, Record<string, string>> = {
   en: enTranslations,
 };
 
+export function getActiveLocale(): SupportedLocale {
+  try {
+    const saved = localStorage.getItem(LOCALE_STORAGE_KEY) as SupportedLocale;
+    if (saved === 'id' || saved === 'en') {
+      return saved;
+    }
+  } catch {}
+  return 'id';
+}
+
+export function translateWithLocale(
+  locale: SupportedLocale,
+  text: string,
+  params?: Record<string, any>
+): string {
+  const dict = dictionaries[locale] || dictionaries.id;
+  let translated = dict[text] ?? text;
+
+  if (params) {
+    for (const [key, value] of Object.entries(params)) {
+      translated = translated.replace(new RegExp(`{{${key}}}`, 'g'), String(value ?? ''));
+    }
+  }
+
+  return translated;
+}
+
+export function translate(text: string, params?: Record<string, any>): string {
+  return translateWithLocale(getActiveLocale(), text, params);
+}
+
 const I18nContext = createContext<I18nContextType | undefined>(undefined);
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<SupportedLocale>(() => {
-    try {
-      const saved = localStorage.getItem(LOCALE_STORAGE_KEY) as SupportedLocale;
-      if (saved === 'id' || saved === 'en') {
-        return saved;
-      }
-    } catch {}
-    return 'id'; // Default to Indonesian
-  });
+  const [locale, setLocaleState] = useState<SupportedLocale>(getActiveLocale);
 
   const setLocale = useCallback((newLocale: SupportedLocale) => {
     setLocaleState(newLocale);
@@ -41,18 +64,8 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const t = useCallback(
-    (text: string, params?: Record<string, any>): string => {
-      const dict = dictionaries[locale] || dictionaries.id;
-      let translated = dict[text] ?? text;
-
-      if (params) {
-        for (const [key, value] of Object.entries(params)) {
-          translated = translated.replace(new RegExp(`{{${key}}}`, 'g'), String(value ?? ''));
-        }
-      }
-
-      return translated;
-    },
+    (text: string, params?: Record<string, any>): string =>
+      translateWithLocale(locale, text, params),
     [locale]
   );
 

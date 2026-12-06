@@ -16,6 +16,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { ColonyChannel } from '@/chat/chat-types';
+import { useTranslation } from '@/core/i18n';
 
 import {
   useYouTubePlayer,
@@ -49,6 +50,7 @@ export function YouTubeWatchTogether({
   participants = [],
   socket,
 }: YouTubeWatchTogetherProps) {
+  const { t } = useTranslation();
   const cachedState = channelWatchStateCache.get(channel.id);
   const initialUrlVideoId = typeof window !== 'undefined'
     ? new URLSearchParams(window.location.search).get('v') || new URLSearchParams(window.location.search).get('videoId')
@@ -148,11 +150,11 @@ export function YouTubeWatchTogether({
       const currentIndex = playlist.findIndex((v) => v.id === currentId);
       if (currentIndex !== -1 && currentIndex < playlist.length - 1) {
         const nextVideo = playlist[currentIndex + 1];
-        toast.info(`Memutar video berikutnya di playlist: ${nextVideo.title}`);
+        toast.info(t('Memutar video berikutnya di playlist: {{title}}', { title: nextVideo.title }));
         handleSelectVideoRef.current?.(nextVideo);
       } else if (currentIndex === -1 && playlist.length > 0) {
         const nextVideo = playlist[0];
-        toast.info(`Memutar video di playlist: ${nextVideo.title}`);
+        toast.info(t('Memutar video di playlist: {{title}}', { title: nextVideo.title }));
         handleSelectVideoRef.current?.(nextVideo);
       }
     },
@@ -287,7 +289,7 @@ export function YouTubeWatchTogether({
   const handleSelectVideo = (video: YouTubeVideoItem) => {
     handleSelectVideoRef.current = handleSelectVideo;
     if (!canEdit) {
-      toast.info('Hanya host yang dapat mengganti video saat ini.');
+      toast.info(t('Hanya host yang dapat mengganti video saat ini.'));
       return;
     }
 
@@ -303,7 +305,7 @@ export function YouTubeWatchTogether({
         ...currentPl,
         {
           ...video,
-          addedBy: currentUserName || 'You',
+          addedBy: currentUserName || t('You'),
         },
       ];
       setYtPlaylist(nextPlaylist);
@@ -337,7 +339,7 @@ export function YouTubeWatchTogether({
   const handleAddToQueue = (e: React.MouseEvent, video: YouTubeVideoItem) => {
     e.stopPropagation();
     if (!canEdit) {
-      toast.info('Hanya host yang dapat menambah video ke playlist saat ini.');
+      toast.info(t('Hanya host yang dapat menambah video ke playlist saat ini.'));
       return;
     }
 
@@ -347,7 +349,7 @@ export function YouTubeWatchTogether({
         ...ytPlaylist,
         {
           ...video,
-          addedBy: currentUserName || 'You',
+          addedBy: currentUserName || t('You'),
         },
       ];
       setYtPlaylist(nextPlaylist);
@@ -356,7 +358,7 @@ export function YouTubeWatchTogether({
         action: 'YOUTUBE_UPDATE_PLAYLIST',
         payload: { playlist: nextPlaylist },
       });
-      toast.success(`Ditambahkan ke playlist: ${video.title}`);
+      toast.success(t('Ditambahkan ke playlist: {{title}}', { title: video.title }));
     }
 
     if (!activeVideoId) {
@@ -372,7 +374,7 @@ export function YouTubeWatchTogether({
 
   const handleReorderPlaylist = (newPlaylist: YouTubeVideoItem[]) => {
     if (!canEdit) {
-      toast.info('Hanya host yang dapat mengatur urutan playlist saat ini.');
+      toast.info(t('Hanya host yang dapat mengatur urutan playlist saat ini.'));
       return;
     }
     setYtPlaylist(newPlaylist);
@@ -386,7 +388,7 @@ export function YouTubeWatchTogether({
   const handleRemovePlaylistItem = (index: number, item: YouTubeVideoItem) => {
     const isMyItem = item.addedBy === currentUserName;
     if (!canEdit && !isMyItem) {
-      toast.info('Hanya host yang dapat menghapus video ini dari playlist.');
+      toast.info(t('Hanya host yang dapat menghapus video ini dari playlist.'));
       return;
     }
 
@@ -397,7 +399,7 @@ export function YouTubeWatchTogether({
       action: 'YOUTUBE_UPDATE_PLAYLIST',
       payload: { playlist: nextPlaylist },
     });
-    toast.success(`Dihapus dari playlist: ${item.title}`);
+    toast.success(t('Dihapus dari playlist: {{title}}', { title: item.title }));
 
     // If the removed item was currently active:
     if (activeVideoId === item.id) {
@@ -410,7 +412,7 @@ export function YouTubeWatchTogether({
 
   const handlePlayNext = (index: number, item: YouTubeVideoItem) => {
     if (!canEdit) {
-      toast.info('Hanya host yang dapat mengatur urutan playlist saat ini.');
+      toast.info(t('Hanya host yang dapat mengatur urutan playlist saat ini.'));
       return;
     }
     const currentIndex = ytPlaylist.findIndex((v) => v.id === activeVideoId);
@@ -427,13 +429,13 @@ export function YouTubeWatchTogether({
       action: 'YOUTUBE_UPDATE_PLAYLIST',
       payload: { playlist: nextPlaylist },
     });
-    toast.success(`Akan diputar berikutnya: ${item.title}`);
+    toast.success(t('Akan diputar berikutnya: {{title}}', { title: item.title }));
   };
 
   const handlePlayYouTubeUrl = (urlOrQuery: string) => {
     if (!urlOrQuery.trim()) return;
     if (!canEdit) {
-      toast.info('Hanya host yang dapat memasukkan URL video saat ini.');
+      toast.info(t('Hanya host yang dapat memasukkan URL video saat ini.'));
       return;
     }
 
@@ -450,11 +452,11 @@ export function YouTubeWatchTogether({
       const existing = ytVideos.find((v) => v.id === videoId);
       const newVideo = existing || {
         id: videoId,
-        title: `YouTube Video (${videoId})`,
+        title: t('YouTube Video ({{id}})', { id: videoId }),
         channel: 'YouTube',
         thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
         duration: '',
-        uploadedAt: 'Baru saja',
+        uploadedAt: t('Baru saja'),
       };
       handleSelectVideo(newVideo);
       setYtSearchQuery('');
@@ -530,12 +532,12 @@ export function YouTubeWatchTogether({
         hostUserAvatar: newHostAvatar,
       },
     });
-    toast.success(`Host dialihkan ke ${newHostName}!`);
+    toast.success(t('Host dialihkan ke {{name}}!', { name: newHostName }));
   };
 
   const handleClaimHost = () => {
     const myId = currentUser?.id || 'me';
-    const myName = currentUserName || 'You';
+    const myName = currentUserName || t('You');
     const myAvatar = currentUser?.imageUrl || currentUser?.avatar || null;
 
     setHostUserId(myId);
@@ -552,12 +554,12 @@ export function YouTubeWatchTogether({
         hostUserAvatar: myAvatar,
       },
     });
-    toast.success('Kamu sekarang menjadi host!');
+    toast.success(t('Kamu sekarang menjadi host!'));
   };
 
   const handleToggleAllowEveryone = () => {
     if (!isMeHost) {
-      toast.info('Hanya host yang dapat mengubah izin pengeditan.');
+      toast.info(t('Hanya host yang dapat mengubah izin pengeditan.'));
       return;
     }
     const nextVal = !allowEveryoneEdit;
@@ -616,7 +618,7 @@ export function YouTubeWatchTogether({
             socket={socket}
             onPlayPlaylistItem={(item) => {
               if (!canEdit) {
-                toast.info('Hanya host yang dapat mengganti video.');
+                toast.info(t('Hanya host yang dapat mengganti video.'));
                 return;
               }
               setActiveVideoId(item.id);
@@ -657,12 +659,16 @@ export function YouTubeWatchTogether({
 
             <div className="flex items-center gap-2 text-foreground font-bold text-sm shrink-0">
               <Flame className="w-4 h-4 text-accent-orange-text fill-accent-orange" />
-              <span>{submittedSearchQuery ? `Hasil Pencarian: "${submittedSearchQuery}"` : 'Trending Videos'}</span>
+              <span>
+                {submittedSearchQuery
+                  ? t('Hasil Pencarian: "{{query}}"', { query: submittedSearchQuery })
+                  : t('Trending Videos')}
+              </span>
             </div>
 
             {ytIsSearching && (
               <div className="py-8 flex items-center justify-center text-xs text-muted-foreground">
-                Memuat video YouTube...
+                {t('Memuat video YouTube...')}
               </div>
             )}
 
@@ -687,7 +693,7 @@ export function YouTubeWatchTogether({
               {isLoadingMore && (
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                  <span>Memuat video lainnya...</span>
+                  <span>{t('Memuat video lainnya...')}</span>
                 </div>
               )}
             </div>
@@ -709,7 +715,7 @@ export function YouTubeWatchTogether({
                 setQuery={setYtSearchQuery}
                 onSubmit={handleSearchSubmit}
                 onPasteUrl={handlePlayYouTubeUrl}
-                placeholder="Ketik kata kunci atau tempel URL YouTube..."
+                placeholder={t('Ketik kata kunci atau tempel URL YouTube...')}
                 className="flex-1 max-w-xl"
               />
             </div>
@@ -717,12 +723,16 @@ export function YouTubeWatchTogether({
 
           <div className="flex items-center gap-2 text-foreground font-bold text-sm shrink-0">
             <Flame className="w-4 h-4 text-accent-orange-text fill-accent-orange" />
-            <span>{submittedSearchQuery || ytSearchQuery ? `Hasil Pencarian: "${submittedSearchQuery || ytSearchQuery}"` : 'Trending Videos'}</span>
+            <span>
+              {submittedSearchQuery || ytSearchQuery
+                ? t('Hasil Pencarian: "{{query}}"', { query: submittedSearchQuery || ytSearchQuery })
+                : t('Trending Videos')}
+            </span>
           </div>
 
           {ytIsSearching && (
             <div className="py-8 flex items-center justify-center text-xs text-muted-foreground">
-              Memuat video YouTube...
+              {t('Memuat video YouTube...')}
             </div>
           )}
 
@@ -747,7 +757,7 @@ export function YouTubeWatchTogether({
             {isLoadingMore && (
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                <span>Memuat video lainnya...</span>
+                <span>{t('Memuat video lainnya...')}</span>
               </div>
             )}
           </div>

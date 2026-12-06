@@ -37,7 +37,7 @@ interface RolesTabProps {
   members: ColonyMember[];
   onUpdateMembers?: (updater: (prev: ColonyMember[]) => ColonyMember[]) => void;
   onNavigateSection?: (section: string) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function RolesTab({
@@ -180,7 +180,7 @@ export function RolesTab({
 
   const handleCreateNewRole = async () => {
     if (serverRoles.length >= COLONY_LIMITS.MAX_ROLES) {
-      toast.error(t(`Maksimal ${COLONY_LIMITS.MAX_ROLES} role per Colony telah tercapai.`));
+      toast.error(t('Maksimal {{limit}} role per Colony telah tercapai.', { limit: COLONY_LIMITS.MAX_ROLES }));
       return;
     }
     try {
@@ -240,7 +240,7 @@ export function RolesTab({
           detail: { colonyId: activeColony.id, roles: updated },
         }),
       );
-      toast.success(t(`Peran "${nextName}" berhasil disimpan! 🛡️`));
+      toast.success(t('Peran "{{name}}" berhasil disimpan! 🛡️', { name: nextName }));
     } catch (err: any) {
       toast.error(err?.message || t('Gagal menyimpan perubahan peran.'));
     } finally {

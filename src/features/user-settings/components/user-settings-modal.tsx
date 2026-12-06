@@ -318,7 +318,7 @@ export function UserSettingsModal({
             icon: <Zap className="w-4 h-4 text-warning-text" />,
             badge: (
               <span className="text-[9px] font-black uppercase tracking-wider bg-linear-to-r from-tier-nectar to-tier-nectar-accent text-tier-nectar-foreground px-1.5 py-0.5 rounded-full shadow-xs">
-                DISCOUNT
+                {t('DISCOUNT')}
               </span>
             ),
           },

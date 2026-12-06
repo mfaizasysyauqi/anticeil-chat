@@ -10,7 +10,7 @@ interface ChatDesktopSidebarProps {
   renderChannelsSidebarContent: () => React.ReactNode;
   renderUserBottomDock: () => React.ReactNode;
   isSidebarCollapsed?: boolean;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function ChatDesktopSidebar({

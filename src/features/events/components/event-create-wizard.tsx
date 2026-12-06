@@ -20,6 +20,7 @@ import {
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { MediumDialog } from '@/components/ui/medium-dialog';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/core/i18n';
 import type { Colony, ColonyChannel } from '@/chat/chat-types';
 import type { CalendarEvent } from '@/features/calendar/types';
 
@@ -42,6 +43,7 @@ export function EventCreateWizard({
   onFinish,
   currentUser,
 }: EventCreateWizardProps) {
+  const { t } = useTranslation();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [locationType, setLocationType] = useState<'voice' | 'external'>('voice');
   const [selectedChannelId, setSelectedChannelId] = useState<string>(
@@ -88,10 +90,10 @@ export function EventCreateWizard({
       }}
       title={
         step === 1
-          ? 'Where is your event?'
+          ? t('Where is your event?')
           : step === 2
-          ? "What's your event about?"
-          : "Review Event"
+          ? t("What's your event about?")
+          : t('Review Event')
       }
       description={
         step === 1
@@ -124,9 +126,9 @@ export function EventCreateWizard({
             />
           </div>
           <div className="flex justify-between text-[11px] font-semibold text-muted-foreground">
-            <span className={step === 1 ? 'text-primary font-bold' : ''}>Location</span>
-            <span className={step === 2 ? 'text-primary font-bold' : ''}>Event Info</span>
-            <span className={step === 3 ? 'text-primary font-bold' : ''}>Review</span>
+            <span className={step === 1 ? 'text-primary font-bold' : ''}>{t('Location')}</span>
+            <span className={step === 2 ? 'text-primary font-bold' : ''}>{t('Event Info')}</span>
+            <span className={step === 3 ? 'text-primary font-bold' : ''}>{t('Review')}</span>
           </div>
         </div>
       }
@@ -139,7 +141,7 @@ export function EventCreateWizard({
               onClick={() => setStep((s) => (s - 1) as any)}
               className="h-9 px-4 text-xs font-semibold cursor-pointer"
             >
-              Back
+              {t('Back')}
             </Button>
           ) : (
             <Button
@@ -148,7 +150,7 @@ export function EventCreateWizard({
               onClick={onCancel}
               className="h-9 px-4 text-xs font-semibold cursor-pointer"
             >
-              Cancel
+              {t('Cancel')}
             </Button>
           )}
 
@@ -171,7 +173,7 @@ export function EventCreateWizard({
                 }
                 className="h-9 px-4 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-xs rounded-lg"
               >
-                Next
+                {t('Next')}
               </Button>
             ) : (
               <Button
@@ -180,7 +182,7 @@ export function EventCreateWizard({
                 disabled={isSubmitting}
                 className="h-9 px-4 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-xs rounded-lg"
               >
-                {isSubmitting ? 'Creating Event...' : 'Create Event'}
+                {isSubmitting ? t('Creating Event...') : t('Create Event')}
               </Button>
             )}
           </div>
@@ -192,9 +194,9 @@ export function EventCreateWizard({
         {step === 1 && (
           <div className="space-y-4">
             <div>
-              <h3 className="text-lg font-bold text-foreground">Where is your event?</h3>
+              <h3 className="text-lg font-bold text-foreground">{t('Where is your event?')}</h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                So no one gets lost on where to go.
+                {t('So no one gets lost on where to go.')}
               </p>
             </div>
 
@@ -219,10 +221,10 @@ export function EventCreateWizard({
               <div className="space-y-0.5 min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
                   <Volume2 className="w-4 h-4 text-muted-foreground" />
-                  <span>Voice Channel</span>
+                  <span>{t('Voice Channel')}</span>
                 </div>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Hang out with voice, video, screenshare, and Go Live.
+                  {t('Hang out with voice, video, screenshare, and Go Live.')}
                 </p>
               </div>
             </label>
@@ -248,10 +250,10 @@ export function EventCreateWizard({
               <div className="space-y-0.5 min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
                   <MapPin className="w-4 h-4 text-muted-foreground" />
-                  <span>Somewhere Else</span>
+                  <span>{t('Somewhere Else')}</span>
                 </div>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Text channel, external link, or in-person location.
+                  {t('Text channel, external link, or in-person location.')}
                 </p>
               </div>
             </label>
@@ -260,16 +262,16 @@ export function EventCreateWizard({
             {locationType === 'voice' ? (
               <div className="space-y-1.5 pt-1">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Select a channel <span className="text-destructive-text">*</span>
+                  {t('Select a channel')} <span className="text-destructive-text">*</span>
                 </label>
                 <Select value={selectedChannelId} onValueChange={setSelectedChannelId}>
                   <SelectTrigger className="w-full bg-card border-border text-xs h-10">
-                    <SelectValue placeholder="Pilih Voice Channel" />
+                    <SelectValue placeholder={t('Pilih Voice Channel')} />
                   </SelectTrigger>
                   <SelectContent className="bg-card border-border text-xs">
                     {voiceChannels.length === 0 ? (
                       <SelectItem value="none" disabled>
-                        Tidak ada voice channel
+                        {t('Tidak ada voice channel')}
                       </SelectItem>
                     ) : (
                       voiceChannels.map((vc) => (
@@ -287,12 +289,12 @@ export function EventCreateWizard({
             ) : (
               <div className="space-y-1.5 pt-1">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Enter a location <span className="text-destructive-text">*</span>
+                  {t('Enter a location')} <span className="text-destructive-text">*</span>
                 </label>
                 <Input
                   value={externalLocation}
                   onChange={(e) => setExternalLocation(e.target.value)}
-                  placeholder="Add a location, link, or something."
+                  placeholder={t('Add a location, link, or something.')}
                   className="bg-card border-border text-xs h-10"
                 />
               </div>
@@ -304,20 +306,20 @@ export function EventCreateWizard({
         {step === 2 && (
           <div className="space-y-3.5">
             <div>
-              <h3 className="text-lg font-bold text-foreground">What&apos;s your event about?</h3>
+              <h3 className="text-lg font-bold text-foreground">{t("What's your event about?")}</h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Fill out the details of your event.
+                {t('Fill out the details of your event.')}
               </p>
             </div>
 
             <div className="space-y-1">
               <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                Event Topic <span className="text-destructive-text">*</span>
+                {t('Event Topic')} <span className="text-destructive-text">*</span>
               </label>
               <Input
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
-                placeholder="Judul acara komunitas..."
+                placeholder={t('Judul acara komunitas...')}
                 className="bg-card border-border text-xs h-9"
               />
             </div>
@@ -325,7 +327,7 @@ export function EventCreateWizard({
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Start Date <span className="text-destructive-text">*</span>
+                  {t('Start Date')} <span className="text-destructive-text">*</span>
                 </label>
                 <Input
                   type="date"
@@ -336,7 +338,7 @@ export function EventCreateWizard({
               </div>
               <div className="space-y-1">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Start Time <span className="text-destructive-text">*</span>
+                  {t('Start Time')} <span className="text-destructive-text">*</span>
                 </label>
                 <Input
                   type="time"
@@ -349,12 +351,12 @@ export function EventCreateWizard({
 
             <div className="space-y-1">
               <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                Description
+                {t('Description')}
               </label>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Apa yang akan dilakukan dalam acara ini? Berikan rincian singkat..."
+                placeholder={t('Apa yang akan dilakukan dalam acara ini? Berikan rincian singkat...')}
                 className="w-full bg-card border border-border rounded-md p-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary min-h-[70px] resize-none"
               />
             </div>
@@ -389,9 +391,9 @@ export function EventCreateWizard({
             </div>
 
             <div className="text-center py-2 space-y-1">
-              <h4 className="text-base font-bold text-foreground">Here&apos;s a preview of your event.</h4>
+              <h4 className="text-base font-bold text-foreground">{t("Here's a preview of your event.")}</h4>
               <p className="text-xs text-muted-foreground">
-                This event will auto start when it&apos;s time and alert the channel.
+                {t("This event will auto start when it's time and alert the channel.")}
               </p>
             </div>
           </div>

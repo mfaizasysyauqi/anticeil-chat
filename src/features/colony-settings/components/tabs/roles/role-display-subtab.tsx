@@ -34,7 +34,7 @@ export interface RoleDisplaySubtabProps {
   setMentionable: (val: boolean) => void;
   activeRole: CommunityCustomRole | null;
   onUnlockWithBoosting?: () => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function RoleDisplaySubtab({
@@ -63,7 +63,7 @@ export function RoleDisplaySubtab({
                 type="text"
                 value={roleName}
                 onChange={(e) => setRoleName(e.target.value)}
-                placeholder="new role"
+                placeholder={t('new role')}
                 className="h-10 font-semibold"
               />
             </SettingsField>
@@ -74,12 +74,12 @@ export function RoleDisplaySubtab({
                 <span className="inline-flex items-center gap-2">
                   <span>{t('Role Style')}</span>
                   <SettingsBadge tone="primary" className="text-[9px] px-1.5 py-0">
-                    NEW
+                    {t('NEW')}
                   </SettingsBadge>
                 </span>
               }
             >
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {(['solid', 'gradient', 'holographic'] as const).map((style) => (
                   <SettingsChoiceCard
                     key={style}
@@ -87,12 +87,12 @@ export function RoleDisplaySubtab({
                     onClick={() => setRoleStyle(style)}
                     className="p-3 flex flex-col items-center justify-center gap-1.5 capitalize text-xs font-semibold text-center"
                   >
-                    <span className="text-xs">{style}</span>
+                    <span className="text-xs">{t(style)}</span>
                   </SettingsChoiceCard>
                 ))}
               </div>
 
-              <SettingsCard padding="sm" className="flex items-center justify-between gap-3 text-xs">
+              <SettingsCard padding="sm" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div>
                   <span className="font-bold text-foreground">
                     {t('Make certain roles magical')}
@@ -154,7 +154,7 @@ export function RoleDisplaySubtab({
                       ? 'border-primary ring-1 ring-primary scale-105 text-primary'
                       : 'border-border text-muted-foreground hover:border-foreground/45',
                   )}
-                  title="Clear / Default"
+                  title={t('Clear / Default')}
                 >
                   <Check className="w-4 h-4" />
                 </button>

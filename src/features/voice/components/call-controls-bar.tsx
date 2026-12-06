@@ -43,6 +43,7 @@ import { AppsActivityPopover } from '@/features/apps/components/apps-activity-po
 import { playPreviewSound } from '@/features/user-settings/utils/sound-preview';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import type { Colony, ColonySound } from '@/chat/chat-types';
+import { useTranslation } from '@/core/i18n';
 
 const SOUNDBOARD_EFFECTS = [
   { id: 'airhorn', name: 'Airhorn', emoji: '📢', desc: 'Hype horn' },
@@ -126,6 +127,7 @@ export function CallControlsBar({
   onToggleFullscreen,
   onToggleChat,
 }: CallControlsBarProps) {
+  const { t } = useTranslation();
   const [isSoundboardOpen, setIsSoundboardOpen] = React.useState(false);
   const [activeSoundPlaying, setActiveSoundPlaying] = React.useState<string | null>(null);
   const [colonySounds, setColonySounds] = React.useState<ColonySound[]>([]);
@@ -164,7 +166,13 @@ export function CallControlsBar({
       });
       setActiveSoundPlaying(data.soundId || type);
       setTimeout(() => setActiveSoundPlaying(null), 700);
-      toast.info(`${data.emoji || '🔊'} ${data.name || 'Soundboard'} diputar di room`, { duration: 1800 });
+      toast.info(
+        t('{{emoji}} {{name}} diputar di room', {
+          emoji: data.emoji || '🔊',
+          name: data.name || 'Soundboard',
+        }),
+        { duration: 1800 },
+      );
     };
     sock.on('COMMUNITY_SOUNDBOARD_PLAY', handleSoundboardPlay);
     sock.on('COMMUNITY_SOUNDBOARD_PLAYED', handleSoundboardPlay);
@@ -188,7 +196,7 @@ export function CallControlsBar({
               <TooltipTrigger asChild>
                 <div className="cursor-pointer inline-flex shrink-0">
                   <CommunityAvatar
-                    name={currentUserName || 'You'}
+                    name={currentUserName || t('You')}
                     imageUrl={currentUser?.imageUrl}
                     size={36}
                     showStatus={false}
@@ -200,7 +208,7 @@ export function CallControlsBar({
                 </div>
               </TooltipTrigger>
               <TooltipContent side="top" className="text-xs font-semibold">
-                {currentUserName || 'You'}
+                {currentUserName || t('You')}
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
@@ -246,13 +254,13 @@ export function CallControlsBar({
                         ? 'bg-primary text-primary-foreground shadow-xs'
                         : 'text-muted-foreground hover:text-foreground hover:bg-muted/80',
                     )}
-                    title={isChatOpen ? 'Sembunyikan Obrolan' : 'Buka Obrolan'}
+                    title={isChatOpen ? t('Sembunyikan Obrolan') : t('Buka Obrolan')}
                   >
                     <MessageSquare className="w-5 h-5" />
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="top" className="text-xs font-semibold">
-                  {isChatOpen ? 'Sembunyikan Obrolan' : 'Tampilkan Obrolan'}
+                  {isChatOpen ? t('Sembunyikan Obrolan') : t('Tampilkan Obrolan')}
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -265,13 +273,13 @@ export function CallControlsBar({
                     type="button"
                     onClick={onTogglePiP}
                     className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors flex items-center justify-center cursor-pointer active:scale-95"
-                    title="Perkecil Aktivitas"
+                    title={t('Perkecil Aktivitas')}
                   >
                     <ChevronDown className="w-5 h-5" />
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="top" className="text-xs font-semibold">
-                  Perkecil Aktivitas
+                  {t('Perkecil Aktivitas')}
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -284,13 +292,13 @@ export function CallControlsBar({
                     type="button"
                     onClick={onEndCall}
                     className="h-9 px-3 rounded-lg bg-destructive-solid hover:bg-destructive-solid/90 text-destructive-foreground flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95 ml-0.5"
-                    title="Tinggalkan Aktivitas"
+                    title={t('Tinggalkan Aktivitas')}
                   >
                     <LogOut className="w-4 h-4" />
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="top" className="text-xs font-bold text-destructive">
-                  Tinggalkan Aktivitas
+                  {t('Tinggalkan Aktivitas')}
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -307,13 +315,13 @@ export function CallControlsBar({
                   type="button"
                   onClick={onTogglePiP}
                   className="h-9 w-9 sm:h-10 sm:w-10 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer flex items-center justify-center shrink-0"
-                  title="Popout (Picture-in-Picture)"
+                  title={t('Popout (Picture-in-Picture)')}
                 >
                   <ExternalLink className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="top" className="text-xs font-semibold">
-                Popout (Picture-in-Picture)
+                {t('Popout (Picture-in-Picture)')}
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
@@ -326,13 +334,13 @@ export function CallControlsBar({
                   type="button"
                   onClick={onToggleFullscreen}
                   className="h-9 w-9 sm:h-10 sm:w-10 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer flex items-center justify-center shrink-0"
-                  title="Layar Penuh"
+                  title={t('Layar Penuh')}
                 >
                   <Maximize className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="top" className="text-xs font-semibold">
-                Layar Penuh
+                {t('Layar Penuh')}
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
@@ -356,7 +364,7 @@ export function CallControlsBar({
               </button>
             </TooltipTrigger>
             <TooltipContent side="top" className="text-xs font-semibold">
-              Undang Teman ke Panggilan
+              {t('Undang Teman ke Panggilan')}
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -387,7 +395,7 @@ export function CallControlsBar({
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="top" className="text-xs font-semibold">
-                  {isMuted ? 'Nyalakan Mikrofon' : 'Bisukan Mikrofon'}
+                  {isMuted ? t('Nyalakan Mikrofon') : t('Bisukan Mikrofon')}
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -397,7 +405,7 @@ export function CallControlsBar({
             >
               <button
                 type="button"
-                aria-label="Pilih Perangkat Input Audio"
+                aria-label={t('Pilih Perangkat Input Audio')}
                 className="h-9 px-1 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
               >
                 <ChevronDown className="w-4 h-4" />
@@ -426,7 +434,7 @@ export function CallControlsBar({
                 </button>
               </TooltipTrigger>
               <TooltipContent side="top" className="text-xs font-semibold">
-                {isVideoOff ? 'Nyalakan Kamera' : 'Matikan Kamera'}
+                {isVideoOff ? t('Nyalakan Kamera') : t('Matikan Kamera')}
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
@@ -452,7 +460,7 @@ export function CallControlsBar({
                 </button>
               </TooltipTrigger>
               <TooltipContent side="top" className="text-xs font-semibold">
-                {isScreenSharing ? 'Hentikan Berbagi Layar' : 'Berbagi Layar (Screen Share)'}
+                {isScreenSharing ? t('Hentikan Berbagi Layar') : t('Berbagi Layar (Screen Share)')}
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
@@ -473,8 +481,8 @@ export function CallControlsBar({
                   type="button"
                   title={
                     activeAppId !== null
-                      ? `Aktivitas Aktif (${currentActiveApp?.title}) - Menu`
-                      : 'Mulai Aktivitas (Apps & Games)'
+                      ? t('Aktivitas Aktif ({{title}}) - Menu', { title: currentActiveApp?.title || '' })
+                      : t('Mulai Aktivitas (Apps & Games)')
                   }
                   className={cn(
                     'h-9 w-10 items-center justify-center rounded-lg transition-colors cursor-pointer relative hidden md:flex',
@@ -512,8 +520,8 @@ export function CallControlsBar({
                 </TooltipTrigger>
                 <TooltipContent side="top" className="text-xs font-semibold">
                   {activeAppId !== null
-                    ? `Aktivitas Aktif (${currentActiveApp?.title}) - Menu`
-                    : 'Mulai Aktivitas (Apps & Games)'}
+                    ? t('Aktivitas Aktif ({{title}}) - Menu', { title: currentActiveApp?.title || '' })
+                    : t('Mulai Aktivitas (Apps & Games)')}
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -531,14 +539,14 @@ export function CallControlsBar({
                         "h-9 w-10 items-center justify-center rounded-lg text-foreground hover:bg-muted/60 transition-colors cursor-pointer hidden md:flex",
                         isSoundboardOpen && "bg-muted text-primary"
                       )}
-                      aria-label="Soundboard"
+                      aria-label={t('Soundboard')}
                     >
                       <Sparkles className="w-5 h-5" />
                     </button>
                   </PopoverTrigger>
                 </TooltipTrigger>
                 <TooltipContent side="top" className="text-xs font-semibold">
-                  Soundboard & Efek Suara
+                  {t('Soundboard & Efek Suara')}
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -553,10 +561,10 @@ export function CallControlsBar({
                 <div className="flex items-center justify-between pb-1.5 border-b border-border/50">
                   <div className="flex items-center gap-1.5">
                     <Sparkles className="w-4 h-4 text-primary" />
-                    <span className="text-xs font-bold text-foreground">Soundboard Suara</span>
+                    <span className="text-xs font-bold text-foreground">{t('Soundboard Suara')}</span>
                   </div>
                   <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
-                    {SOUNDBOARD_EFFECTS.length + colonySounds.length} Efek
+                    {t('{{count}} Efek', { count: SOUNDBOARD_EFFECTS.length + colonySounds.length })}
                   </span>
                 </div>
 
@@ -587,7 +595,7 @@ export function CallControlsBar({
                               })
                               .catch(() => {});
                           }
-                          toast.success(`Memainkan efek ${cs.name}!`, { duration: 1500 });
+                          toast.success(t('Memainkan efek {{name}}!', { name: cs.name }), { duration: 1500 });
                           setTimeout(() => setActiveSoundPlaying(null), 700);
                         }}
                         className={cn(
@@ -602,7 +610,7 @@ export function CallControlsBar({
                         </span>
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-foreground truncate">{cs.name}</p>
-                          <p className="text-[10px] text-muted-foreground truncate">Colony</p>
+                          <p className="text-[10px] text-muted-foreground truncate">{t('Colony')}</p>
                         </div>
                       </button>
                     );
@@ -627,7 +635,7 @@ export function CallControlsBar({
                               })
                               .catch(() => {});
                           }
-                          toast.success(`Memainkan efek ${snd.name}!`, { duration: 1500 });
+                          toast.success(t('Memainkan efek {{name}}!', { name: t(snd.name) }), { duration: 1500 });
                           setTimeout(() => setActiveSoundPlaying(null), 700);
                         }}
                         className={cn(
@@ -641,8 +649,8 @@ export function CallControlsBar({
                           {snd.emoji}
                         </span>
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-foreground truncate">{snd.name}</p>
-                          <p className="text-[10px] text-muted-foreground truncate">{snd.desc}</p>
+                          <p className="text-xs font-bold text-foreground truncate">{t(snd.name)}</p>
+                          <p className="text-[10px] text-muted-foreground truncate">{t(snd.desc)}</p>
                         </div>
                       </button>
                     );
@@ -658,7 +666,7 @@ export function CallControlsBar({
               <button
                 type="button"
                 className="h-9 w-10 flex items-center justify-center rounded-lg text-foreground hover:bg-muted/60 transition-colors cursor-pointer relative"
-                aria-label="Opsi Lainnya"
+                aria-label={t('Opsi Lainnya')}
               >
                 <MoreHorizontal className="w-5 h-5" />
                 {/* On mobile: show indicator if screen sharing or activity is active */}
@@ -682,12 +690,12 @@ export function CallControlsBar({
                   {isScreenSharing ? (
                     <>
                       <MonitorOff className="w-4 h-4 text-primary shrink-0" />
-                      <span className="text-primary font-semibold">Hentikan Berbagi Layar</span>
+                      <span className="text-primary font-semibold">{t('Hentikan Berbagi Layar')}</span>
                     </>
                   ) : (
                     <>
                       <Monitor className="w-4 h-4 text-muted-foreground group-hover:text-accent-foreground shrink-0" />
-                      <span>Berbagi Layar (Screen Share)</span>
+                      <span>{t('Berbagi Layar (Screen Share)')}</span>
                     </>
                   )}
                 </DropdownMenuItem>
@@ -703,10 +711,10 @@ export function CallControlsBar({
                     )}
                   />
                   <div className="flex items-center justify-between flex-1 min-w-0">
-                    <span>Aktivitas & Games</span>
+                    <span>{t('Aktivitas & Games')}</span>
                     {activeAppId !== null && (
                       <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded font-bold">
-                        Aktif
+                        {t('Aktif')}
                       </span>
                     )}
                   </div>
@@ -717,7 +725,7 @@ export function CallControlsBar({
                   className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer text-foreground hover:bg-accent hover:text-accent-foreground transition-colors group"
                 >
                   <Sparkles className="w-4 h-4 text-muted-foreground group-hover:text-accent-foreground shrink-0" />
-                  <span>Soundboard & Efek Suara</span>
+                  <span>{t('Soundboard & Efek Suara')}</span>
                 </DropdownMenuItem>
 
                 <DropdownMenuSeparator className="my-1 bg-border" />
@@ -729,7 +737,7 @@ export function CallControlsBar({
                 className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer text-foreground hover:bg-accent hover:text-accent-foreground transition-colors group"
               >
                 <UserPlus className="w-4 h-4 text-muted-foreground group-hover:text-accent-foreground shrink-0" />
-                <span>Undang Teman ke Panggilan</span>
+                <span>{t('Undang Teman ke Panggilan')}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -748,7 +756,7 @@ export function CallControlsBar({
               </button>
             </TooltipTrigger>
             <TooltipContent side="top" className="text-xs font-bold text-destructive">
-              Putus Panggilan
+              {t('Putus Panggilan')}
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -764,13 +772,13 @@ export function CallControlsBar({
                 type="button"
                 onClick={onTogglePiP}
                 className={VOICE_BOTTOM_BAR_STYLES.SIDE_BUTTON}
-                title="Popout (Picture-in-Picture)"
+                title={t('Popout (Picture-in-Picture)')}
               >
                 <ExternalLink className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             </TooltipTrigger>
             <TooltipContent side="top" className="text-xs font-semibold">
-              Popout (Picture-in-Picture)
+              {t('Popout (Picture-in-Picture)')}
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -783,13 +791,13 @@ export function CallControlsBar({
                 type="button"
                 onClick={onToggleFullscreen}
                 className={VOICE_BOTTOM_BAR_STYLES.SIDE_BUTTON}
-                title="Layar Penuh"
+                title={t('Layar Penuh')}
               >
                 <Maximize className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             </TooltipTrigger>
             <TooltipContent side="top" className="text-xs font-semibold">
-              Layar Penuh
+              {t('Layar Penuh')}
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>

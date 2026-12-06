@@ -257,13 +257,13 @@ export function AuthRequiredDialog({
               <div className="flex items-center justify-center gap-1.5">
                 <span className="text-[10px] font-bold text-warning-text uppercase tracking-wider flex items-center gap-1">
                   <Bot className="size-3" />
-                  <span>AI Testing / Dev Bypass</span>
+                  <span>{t('AI Testing / Dev Bypass')}</span>
                 </span>
                 <Badge variant="outline" className="text-[9px] border-warning/40 text-warning-text py-0 h-4">
-                  DEV ONLY
+                  {t('DEV ONLY')}
                 </Badge>
               </div>
-              <div className="grid grid-cols-3 gap-1.5 pt-0.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-0.5">
                 {MOCK_DEV_USERS.map((usr, idx) => (
                   <Button
                     key={usr.id}
@@ -275,7 +275,7 @@ export function AuthRequiredDialog({
                       onDevMockLogin?.(idx);
                     }}
                     className="h-8 px-1.5 text-[10px] font-semibold flex items-center justify-center gap-1 border-border hover:border-warning/50 hover:bg-warning/10 cursor-pointer"
-                    title={`Masuk sebagai ${usr.name}`}
+                    title={t('Masuk sebagai {{name}}', { name: usr.name })}
                   >
                     <span className="truncate">{usr.firstName} {usr.lastName}</span>
                   </Button>

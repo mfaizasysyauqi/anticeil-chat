@@ -24,6 +24,7 @@ import {
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { renderFormattedMessage } from '@/features/chat';
 import dayjs from 'dayjs';
+import { useTranslation } from '@/core/i18n';
 import type { ColonyChannel, ColonyMessage, ColonyThread } from '@/chat/chat-types';
 
 export interface ForumChannelViewProps {
@@ -48,7 +49,7 @@ export interface ForumChannelViewProps {
   setThreadInputText: (text: string) => void;
   onSendThreadMessage: (e: React.FormEvent) => void;
   channelPaddingClass?: string;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function ForumChannelView({
@@ -75,6 +76,7 @@ export function ForumChannelView({
   channelPaddingClass = 'px-4 lg:px-6',
   t,
 }: ForumChannelViewProps) {
+  const { t: tx, locale } = useTranslation();
   const filteredForumPosts = (() => {
     let list = [...channelThreadsList];
     if (forumSearchQuery.trim()) {
@@ -124,7 +126,10 @@ export function ForumChannelView({
             </div>
           </div>
           <div className="text-xs text-muted-foreground shrink-0 font-mono hidden sm:block">
-            {activeThread.creatorName} • {dayjs(activeThread.createdAt || (activeThread as any).created).fromNow()}
+            {activeThread.creatorName} •{' '}
+            {dayjs(activeThread.createdAt || (activeThread as any).created)
+              .locale(locale === 'en' ? 'en' : 'id')
+              .fromNow()}
           </div>
         </div>
 
@@ -153,7 +158,7 @@ export function ForumChannelView({
                 variant="outline"
                 className="text-[10px] py-0 px-1.5 text-primary border-primary/40 bg-primary/10"
               >
-                OP
+                {t('OP')}
               </Badge>
             </div>
             <h3 className="text-lg font-bold text-foreground">{activeThread.name}</h3>
@@ -212,7 +217,7 @@ export function ForumChannelView({
             <Input
               value={threadInputText}
               onChange={(e) => setThreadInputText(e.target.value)}
-              placeholder={t(`Kirim balasan ke #${activeThread.name}...`)}
+              placeholder={t('Kirim balasan ke #{{name}}...', { name: activeThread.name })}
               className="text-xs h-10 bg-muted border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary"
             />
             <Button
@@ -256,7 +261,7 @@ export function ForumChannelView({
               >
                 <TrendingUp className="w-3.5 h-3.5 text-muted-foreground" />
                 <span>
-                  {forumSort === 'newest' ? 'Sort & View' : 'Aktivitas Terakhir'}
+                  {forumSort === 'newest' ? t('Sort & View') : t('Aktivitas Terakhir')}
                 </span>
                 <ChevronDown className="w-3 h-3 text-muted-foreground" />
               </Button>
@@ -266,13 +271,13 @@ export function ForumChannelView({
                 onClick={() => setForumSort('newest')}
                 className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
               >
-                Terbaru (Waktu Dibuat)
+                {t('Terbaru (Waktu Dibuat)')}
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => setForumSort('active')}
                 className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
               >
-                Aktivitas Terakhir (Balasan Baru)
+                {t('Aktivitas Terakhir (Balasan Baru)')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -310,12 +315,12 @@ export function ForumChannelView({
 
             <div>
               <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
-                Title
+                {t('Title')}
               </label>
               <Input
                 value={forumNewTitle}
                 onChange={(e) => setForumNewTitle(e.target.value)}
-                placeholder="Post title..."
+                placeholder={t('Post title...')}
                 className="text-sm font-semibold h-10 bg-background border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary"
                 required
                 autoFocus
@@ -324,12 +329,12 @@ export function ForumChannelView({
 
             <div>
               <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
-                Message
+                {t('Message')}
               </label>
               <textarea
                 value={forumNewMessage}
                 onChange={(e) => setForumNewMessage(e.target.value)}
-                placeholder="Tulis pesan atau topik diskusi di sini..."
+                placeholder={t('Tulis pesan atau topik diskusi di sini...')}
                 rows={4}
                 className="w-full text-xs rounded-md bg-background border border-border p-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-none"
               />
@@ -343,7 +348,7 @@ export function ForumChannelView({
                 onClick={() => setIsForumComposerOpen(false)}
                 className="text-xs text-muted-foreground hover:text-foreground hover:bg-accent"
               >
-                Cancel
+                {t('Cancel')}
               </Button>
               <Button
                 type="submit"
@@ -351,7 +356,7 @@ export function ForumChannelView({
                 disabled={isSubmittingForumPost || !forumNewTitle.trim()}
                 className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold h-8 px-5"
               >
-                {isSubmittingForumPost ? 'Posting...' : 'Post'}
+                {isSubmittingForumPost ? t('Posting...') : t('Post')}
               </Button>
             </div>
           </form>
@@ -373,12 +378,14 @@ export function ForumChannelView({
               <MessagesSquare className="w-8 h-8" />
             </div>
             <h3 className="text-base font-bold text-foreground mb-1">
-              {forumSearchQuery ? 'No posts matching query' : `There are no posts in #${activeChannel?.name}`}
+              {forumSearchQuery
+                ? t('No posts matching query')
+                : tx('There are no posts in #{{name}}', { name: activeChannel?.name || '' })}
             </h3>
             <p className="text-xs text-muted-foreground max-w-sm mb-5 leading-relaxed">
               {forumSearchQuery
-                ? 'Coba gunakan kata kunci pencarian yang lain.'
-                : 'Be the first to start an organized discussion in this forum channel!'}
+                ? t('Coba gunakan kata kunci pencarian yang lain.')
+                : t('Be the first to start an organized discussion in this forum channel!')}
             </p>
             {!isForumComposerOpen && (
               <Button
@@ -386,7 +393,7 @@ export function ForumChannelView({
                 className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold gap-1.5 shadow-md cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
-                <span>Create a Post</span>
+                <span>{t('Create a Post')}</span>
               </Button>
             )}
           </div>
@@ -422,7 +429,9 @@ export function ForumChannelView({
                   </div>
                   <span>•</span>
                   <span className="font-mono">
-                    {dayjs(post.lastMessageAt || post.createdAt || (post as any).created).fromNow()}
+                    {dayjs(post.lastMessageAt || post.createdAt || (post as any).created)
+                      .locale(locale === 'en' ? 'en' : 'id')
+                      .fromNow()}
                   </span>
                 </div>
               </div>

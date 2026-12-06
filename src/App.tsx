@@ -179,7 +179,7 @@ function AppContent() {
               void userSettingsApi.updateSettings({
                 appearance: { selectedColorTheme: id } as any,
               });
-              toast.success(t(`Tema warna diubah ke ${getColorThemeConfig(id).name}`));
+              toast.success(t('Tema warna diubah ke {{theme}}', { theme: getColorThemeConfig(id).name }));
               setPreviewState(null);
             } else {
               const iconId = previewState.itemId;

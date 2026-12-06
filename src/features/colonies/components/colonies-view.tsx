@@ -284,7 +284,7 @@ export function ColoniesView({
   const handleLeaveColony = async (colony: Colony) => {
     try {
       await colonyApi.leaveColony(colony.id);
-      toast.success(t(`Berhasil keluar dari ${colony.name}.`));
+      toast.success(t('Berhasil keluar dari {{colony}}.', { colony: colony.name }));
     } catch {
       toast.error(t('Gagal keluar dari colony'));
     }
@@ -379,7 +379,7 @@ export function ColoniesView({
         saveStoredColonies([...existing, joinedHub]);
       }
 
-      toast.success(`Berhasil bergabung dengan ${joinedHub.name}! 🎉`);
+      toast.success(t('Berhasil bergabung dengan {{name}}! 🎉', { name: joinedHub.name }));
       handleSelectColony(joinedHub.id);
     } catch (e) {
       console.warn('Backend acceptColonyInvitation call:', e);
@@ -393,9 +393,17 @@ export function ColoniesView({
     saveStoredColonyInvitations(updated);
     try {
       await colonyApi.rejectServerInvitation(invite.id);
-      toast.info(`Undangan colony ${(invite.colonyName || invite.serverName || "Colony")} telah ditolak.`);
+      toast.info(
+        t('Undangan colony {{name}} telah ditolak.', {
+          name: invite.colonyName || invite.serverName || t('Colony'),
+        }),
+      );
     } catch {
-      toast.info(`Undangan colony ${(invite.colonyName || invite.serverName || "Colony")} telah dihapus.`);
+      toast.info(
+        t('Undangan colony {{name}} telah dihapus.', {
+          name: invite.colonyName || invite.serverName || t('Colony'),
+        }),
+      );
     }
   };
 
@@ -516,10 +524,10 @@ export function ColoniesView({
             onChange={setSearchQuery}
             placeholder={
               activeTab === 'joined'
-                ? 'Cari colony saya...'
+                ? t('Cari colony saya...')
                 : activeTab === 'pending'
-                ? 'Cari undangan...'
-                : 'Cari komunitas...'
+                ? t('Cari undangan...')
+                : t('Cari komunitas...')
             }
             inputWidth="w-36 sm:w-44 md:w-48"
           />
@@ -729,28 +737,28 @@ export function ColoniesView({
                     <div className="flex items-start gap-3">
                       <div className="size-12 rounded-[14px] bg-sidebar-accent border border-border flex items-center justify-center shrink-0 overflow-hidden shadow-2xs font-bold text-base text-foreground group-hover:scale-105 transition-transform">
                         {inv.colonyIconUrl ? (
-                          <img src={inv.colonyIconUrl} alt={(inv.colonyName || inv.serverName || "Colony")} className="w-full h-full object-cover" />
+                          <img src={inv.colonyIconUrl} alt={(inv.colonyName || inv.serverName || t('Colony'))} className="w-full h-full object-cover" />
                         ) : (
-                          (inv.colonyName || inv.serverName || "Colony").charAt(0).toUpperCase()
+                          (inv.colonyName || inv.serverName || t('Colony')).charAt(0).toUpperCase()
                         )}
                       </div>
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <h3 className="text-sm font-bold text-foreground truncate">{(inv.colonyName || inv.serverName || "Colony")}</h3>
+                          <h3 className="text-sm font-bold text-foreground truncate">{(inv.colonyName || inv.serverName || t('Colony'))}</h3>
                           <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shrink-0">
-                            Undangan Masuk
+                            {t('Undangan Masuk')}
                           </span>
                         </div>
                         <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5 leading-relaxed">
-                          {inv.colonyDescription || 'Komunitas Anticeil untuk kolaborasi dan obrolan santai.'}
+                          {inv.colonyDescription || t('Komunitas Anticeil untuk kolaborasi dan obrolan santai.')}
                         </p>
                         <div className="flex items-center gap-1.5 mt-2 text-[11px] text-muted-foreground">
                           {inv.inviterAvatar && (
                             <img src={inv.inviterAvatar} alt={inv.inviterName} className="w-4 h-4 rounded-full object-cover" />
                           )}
                           <span>
-                            Diundang oleh <strong className="text-foreground">{inv.inviterName}</strong>
+                            {t('Diundang oleh')} <strong className="text-foreground">{inv.inviterName}</strong>
                             {(inv.inviterUsername || inv.inviterName || "") ? ` (${formatUsername(inv.inviterUsername || inv.inviterName)})` : ''}
                             {inv.createdAt ? ` • ${inv.createdAt}` : ''}
                           </span>
@@ -761,7 +769,11 @@ export function ColoniesView({
                     <div className="pt-3 border-t border-border/50 flex items-center justify-between">
                       <span className="text-[11px] text-muted-foreground flex items-center gap-1.5 font-medium">
                         <Users className="w-3 h-3" />
-                        <span>{inv.membersCount ? `${inv.membersCount.toLocaleString()} Anggota` : 'Komunitas Aktif'}</span>
+                        <span>
+                          {inv.membersCount
+                            ? t('{{count}} Anggota', { count: inv.membersCount.toLocaleString() })
+                            : t('Komunitas Aktif')}
+                        </span>
                       </span>
 
                       <div className="flex items-center gap-2 shrink-0">
@@ -829,7 +841,7 @@ export function ColoniesView({
           const created = await createList(name, selectedIds);
           if (created) {
             setActiveListFilter(created.id);
-            toast.success(t(`List "${created.name}" berhasil dibuat.`));
+            toast.success(t('List "{{name}}" berhasil dibuat.', { name: created.name }));
           }
         }}
       />

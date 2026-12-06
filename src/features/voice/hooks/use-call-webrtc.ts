@@ -133,13 +133,13 @@ export function useCallWebRTC({
         iconBg: 'bg-primary',
         iconColor: 'text-primary-foreground',
         icon: Bot,
-        tagline: 'Aplikasi terpasang di Colony',
-        description: `Aplikasi internal terpasang di koloni ${activeColony?.name || ''}`,
+        tagline: t('Aplikasi terpasang di Colony'),
+        description: t('Aplikasi internal terpasang di koloni {{colony}}', { colony: activeColony?.name || '' }),
         accentColor: resolveCssVarHex('--primary', '#3b82f6'),
       };
     }
     return null;
-  }, [activeAppId, activeColony?.installedApps, activeColony?.name]);
+  }, [activeAppId, activeColony?.installedApps, activeColony?.name, t]);
   const currentActiveAppRef = useRef(currentActiveApp);
   currentActiveAppRef.current = currentActiveApp;
 
@@ -169,7 +169,7 @@ export function useCallWebRTC({
         hostUserId: currentUser?.id,
       },
     });
-    toast.success(`Aktivitas ${app?.title || appId} diluncurkan di panggung panggilan!`);
+    toast.success(t('Aktivitas {{app}} diluncurkan di panggung panggilan!', { app: app?.title || appId }));
   };
 
   const handleStopActivity = () => {
@@ -192,7 +192,7 @@ export function useCallWebRTC({
       action: 'ACTIVITY_STOP',
       payload: {},
     });
-    toast.info('Aktivitas dihentikan, kembali ke tampilan kamera utama.');
+    toast.info(t('Aktivitas dihentikan, kembali ke tampilan kamera utama.'));
   };
 
   // Audio meters, processed gain & background canvas handles
@@ -516,14 +516,14 @@ export function useCallWebRTC({
           });
         }
 
-        toast.info(`${data.userName} bergabung dalam panggilan.`);
+        toast.info(t('{{name}} bergabung dalam panggilan.', { name: data.userName }));
       };
 
       const handleUserLeft = (data: { socketId: string; userId?: string }) => {
         setParticipants((prev) => {
           const leaving = prev.find((p) => p.socketId === data.socketId);
           if (leaving) {
-            toast.info(`${leaving.userName} keluar dari panggilan.`);
+            toast.info(t('{{name}} keluar dari panggilan.', { name: leaving.userName }));
           }
           return prev.filter((p) => p.socketId !== data.socketId);
         });
@@ -686,7 +686,7 @@ export function useCallWebRTC({
         (channel.type === 'voice' || channel.type === 'stage');
 
       if (channel.userLimit && channel.userLimit > 0 && participants.length >= channel.userLimit) {
-        toast.error(t(`Batas maksimum ${channel.userLimit} peserta di channel ini sudah tercapai.`));
+        toast.error(t('Batas maksimum {{limit}} peserta di channel ini sudah tercapai.', { limit: channel.userLimit }));
         return;
       }
 

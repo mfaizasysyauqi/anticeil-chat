@@ -537,7 +537,7 @@ export function ColonySettingsDialog({
               <SettingsInput
                 value={banReasonInput}
                 onChange={(e) => setBanReasonInput(e.target.value)}
-                placeholder="cth: Melanggar aturan komunitas / spam..."
+                placeholder={t('cth: Melanggar aturan komunitas / spam...')}
               />
             </SettingsField>
             <SettingsField label={t('Hapus Riwayat Pesan')}>
@@ -585,7 +585,7 @@ export function ColonySettingsDialog({
                   setBanTargetMember(null);
                   setBanReasonInput('');
                   setBanDeleteDays('0');
-                  toast.success(t(`${targetName} telah diblokir dari server 🚫`));
+                  toast.success(t('{{name}} telah diblokir dari server 🚫', { name: targetName }));
                 } catch (err: any) {
                   toast.error(err?.message || t('Gagal memblokir anggota.'));
                 }

@@ -9,6 +9,7 @@ import {
   Eye,
   Sparkles,
 } from 'lucide-react';
+import { useTranslation } from '@/core/i18n';
 import { cn } from '@/lib/utils';
 import type { AiArtifact } from '../types';
 
@@ -19,6 +20,7 @@ interface ArtifactCardProps {
 }
 
 export function ArtifactCard({ artifact, onClick, isActive }: ArtifactCardProps) {
+  const { t } = useTranslation();
   const type = artifact.type.toLowerCase();
   const lang = (artifact.language || '').toLowerCase();
 
@@ -69,16 +71,16 @@ export function ArtifactCard({ artifact, onClick, isActive }: ArtifactCardProps)
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-xs text-foreground truncate max-w-[240px] sm:max-w-[340px]">
-              {artifact.title || 'Untitled Artifact'}
+              {artifact.title || t('Untitled Artifact')}
             </span>
             <span className="px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider bg-muted text-muted-foreground border border-border shrink-0">
               {getTypeLabel()}
             </span>
           </div>
           <span className="text-[11px] text-muted-foreground/70 truncate flex items-center gap-1.5 mt-0.5">
-            <span>{lineCount} baris</span>
+            <span>{t('{{count}} baris', { count: lineCount })}</span>
             <span>•</span>
-            <span className="text-primary/90 font-medium group-hover:underline">Klik untuk membuka</span>
+            <span className="text-primary/90 font-medium group-hover:underline">{t('Klik untuk membuka')}</span>
           </span>
         </div>
       </div>
@@ -89,7 +91,7 @@ export function ArtifactCard({ artifact, onClick, isActive }: ArtifactCardProps)
           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-accent hover:bg-primary hover:text-primary-foreground transition-all text-muted-foreground group-hover:text-foreground"
         >
           <Eye className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Buka</span>
+          <span className="hidden sm:inline">{t('Buka')}</span>
           <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
         </button>
       </div>

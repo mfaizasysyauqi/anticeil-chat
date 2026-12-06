@@ -19,6 +19,7 @@ import { FormDropdown } from '@/components/ui/form-dropdown';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
+import { sanitizeHref } from '@/lib/utils';
 import type { Colony } from '@/chat/chat-types';
 import type {
   UserProfileWidgets,
@@ -63,8 +64,8 @@ export function ProfileBoardSubtab({
     const updated: UserProfileWidgets = {
       ...profileWidgets,
       customNote: {
-        title: noteTitleInput.trim() || 'Catatan Profil',
-        content: noteContentInput.trim() || 'Sedang fokus mengerjakan projek.',
+        title: noteTitleInput.trim() || t('Catatan Profil'),
+        content: noteContentInput.trim() || t('Sedang fokus mengerjakan projek.'),
         emoji: noteEmojiInput || '📌',
       },
     };
@@ -93,7 +94,7 @@ export function ProfileBoardSubtab({
     const updated: UserProfileWidgets = {
       ...profileWidgets,
       interests: {
-        title: profileWidgets.interests?.title || 'Minat & Keahlian',
+        title: profileWidgets.interests?.title || t('Minat & Keahlian'),
         tags: [...currentTags, tag],
       },
     };
@@ -107,7 +108,7 @@ export function ProfileBoardSubtab({
     const updated: UserProfileWidgets = {
       ...profileWidgets,
       interests: {
-        title: profileWidgets.interests?.title || 'Minat & Keahlian',
+        title: profileWidgets.interests?.title || t('Minat & Keahlian'),
         tags: currentTags.filter((t) => t !== tag),
       },
     };
@@ -140,7 +141,7 @@ export function ProfileBoardSubtab({
     const updated: UserProfileWidgets = {
       ...profileWidgets,
       socialLinks: {
-        title: profileWidgets.socialLinks?.title || 'Tautan & Jejaring',
+        title: profileWidgets.socialLinks?.title || t('Tautan & Jejaring'),
         links: [...currentLinks, newLink],
       },
     };
@@ -156,7 +157,7 @@ export function ProfileBoardSubtab({
     const updated: UserProfileWidgets = {
       ...profileWidgets,
       socialLinks: {
-        title: profileWidgets.socialLinks?.title || 'Tautan & Jejaring',
+        title: profileWidgets.socialLinks?.title || t('Tautan & Jejaring'),
         links: currentLinks.filter((l) => l.id !== linkId),
       },
     };
@@ -182,7 +183,7 @@ export function ProfileBoardSubtab({
     };
     persistWidgets(updated);
     setActiveWidgetCreator(null);
-    toast.success(t(`Komunitas "${colony.name}" dijadikan unggulan! 🏰`));
+    toast.success(t('Komunitas "{{colony}}" dijadikan unggulan! 🏰', { colony: colony.name }));
   };
 
   const handleDeleteFeaturedColony = () => {
@@ -256,7 +257,7 @@ export function ProfileBoardSubtab({
                   persistWidgets({
                     ...profileWidgets,
                     interests: {
-                      title: 'Minat & Keahlian',
+                      title: t('Minat & Keahlian'),
                       tags: ['UI/UX Design', 'Fullstack Dev'],
                     },
                   });
@@ -452,7 +453,7 @@ export function ProfileBoardSubtab({
                 type="text"
                 value={newLinkLabelInput}
                 onChange={(e) => setNewLinkLabelInput(e.target.value)}
-                placeholder="e.g. GitHub / Portfolio"
+                placeholder={t('mis. GitHub / Portofolio')}
                 className="text-xs h-8"
               />
             </div>
@@ -671,7 +672,7 @@ export function ProfileBoardSubtab({
                 className="flex items-center justify-between p-2 rounded-lg bg-secondary/40 border border-border/60 hover:border-sidebar-primary/40 transition-colors"
               >
                 <a
-                  href={link.url}
+                  href={sanitizeHref(link.url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-xs font-semibold text-foreground hover:text-sidebar-primary truncate"

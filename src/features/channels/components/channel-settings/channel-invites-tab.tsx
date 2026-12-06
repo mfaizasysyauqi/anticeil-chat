@@ -180,7 +180,7 @@ export function ChannelInvitesTab({
       setIsPaused(Boolean(updated.isPaused));
       setIsSecurityModalOpen(false);
       if (updated.isPaused) {
-        toast.info(t(`Semua tautan undangan dijeda selama ${pauseDuration}.`));
+        toast.info(t('Semua tautan undangan dijeda selama {{duration}}.', { duration: pauseDuration }));
       } else {
         toast.success(t('Undangan colony aktif kembali.'));
       }
@@ -195,7 +195,7 @@ export function ChannelInvitesTab({
       const res = await colonyApi.inviteUserToServer(colonyId, memberId);
       if (res.success || res.alreadyMember || res.alreadyInvited) {
         setInvitedUserIds((prev) => new Set([...prev, memberId]));
-        toast.success(res.message || t(`Undangan berhasil dikirim ke ${memberName}! 🚀`));
+        toast.success(res.message || t('Undangan berhasil dikirim ke {{name}}! 🚀', { name: memberName }));
       } else {
         toast.error(res.message || t('Gagal mengirim undangan.'));
       }
@@ -293,7 +293,7 @@ export function ChannelInvitesTab({
               }}
             >
               {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-              <span>{isPaused ? t(`Invites Paused (${pauseDuration})`) : t('Pause Invites')}</span>
+              <span>{isPaused ? t('Invites Paused ({{duration}})', { duration: pauseDuration }) : t('Pause Invites')}</span>
             </SettingsButton>
 
             <SettingsButton
@@ -336,12 +336,12 @@ export function ChannelInvitesTab({
                   <SettingsTableCell>
                     <div className="flex items-center gap-2.5 min-w-0">
                       <CommunityAvatar
-                        name={inv.inviterName || 'User'}
+                        name={inv.inviterName || t('User')}
                         size={24}
                         className="shrink-0"
                       />
                       <span className="font-semibold text-foreground text-xs truncate max-w-[140px]">
-                        {inv.inviterName || 'User'}
+                        {inv.inviterName || t('User')}
                       </span>
                     </div>
                   </SettingsTableCell>
@@ -408,12 +408,12 @@ export function ChannelInvitesTab({
                   <SelectValue />
                 </SettingsSelectTrigger>
                 <SettingsSelectContent>
-                  <SelectItem value="1 hour">1 hour</SelectItem>
-                  <SelectItem value="2 hours">2 hours</SelectItem>
-                  <SelectItem value="4 hours">4 hours</SelectItem>
-                  <SelectItem value="6 hours">6 hours</SelectItem>
-                  <SelectItem value="12 hours">12 hours</SelectItem>
-                  <SelectItem value="24 hours">24 hours</SelectItem>
+                  <SelectItem value="1 hour">{t('1 jam')}</SelectItem>
+                  <SelectItem value="2 hours">{t('2 jam')}</SelectItem>
+                  <SelectItem value="4 hours">{t('4 jam')}</SelectItem>
+                  <SelectItem value="6 hours">{t('6 jam')}</SelectItem>
+                  <SelectItem value="12 hours">{t('12 jam')}</SelectItem>
+                  <SelectItem value="24 hours">{t('24 jam')}</SelectItem>
                 </SettingsSelectContent>
               </Select>
             </SettingsField>
@@ -469,10 +469,10 @@ export function ChannelInvitesTab({
         <DialogContent size="md" className="bg-background text-foreground border border-border p-5 rounded-2xl space-y-3.5">
           <DialogHeader className="space-y-1">
             <DialogTitle className="text-base font-bold text-foreground">
-              {t(`Invite friends to ${serverName}'s server`)}
+              {t('Invite friends to {{name}}\'s server', { name: serverName })}
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              {t(`Recipients will land in #${channel.name}`)}
+              {t('Recipients will land in #{{channel}}', { channel: channel.name })}
             </DialogDescription>
           </DialogHeader>
 
@@ -508,7 +508,7 @@ export function ChannelInvitesTab({
                           {member.name}
                         </span>
                         <span className="text-[10px] text-muted-foreground truncate block">
-                          {member.customStatus || member.email || member.role || 'Member'}
+                          {member.customStatus || member.email || member.role || t('Member')}
                         </span>
                       </div>
                     </div>
@@ -516,7 +516,7 @@ export function ChannelInvitesTab({
                     <SettingsButton
                       size="xs"
                       variant={isInvited ? 'success' : 'outline'}
-                      onClick={() => handleInviteFriend(member.id, member.name || 'Teman')}
+                      onClick={() => handleInviteFriend(member.id, member.name || t('Teman'))}
                       disabled={isInvited}
                       className="shrink-0"
                     >
@@ -550,7 +550,7 @@ export function ChannelInvitesTab({
             </div>
 
             <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-0.5">
-              <span>{t(`Your invite link expires in ${customExpiryLabel}.`)}</span>
+              <span>{t('Your invite link expires in {{label}}.', { label: customExpiryLabel })}</span>
               <button
                 type="button"
                 onClick={() => setIsEditLinkOpen((prev) => !prev)}
@@ -569,12 +569,12 @@ export function ChannelInvitesTab({
                         <SelectValue />
                       </SettingsSelectTrigger>
                       <SettingsSelectContent>
-                        <SelectItem value="30m">30 minutes</SelectItem>
-                        <SelectItem value="1h">1 hour</SelectItem>
-                        <SelectItem value="6h">6 hours</SelectItem>
-                        <SelectItem value="1d">1 day</SelectItem>
-                        <SelectItem value="7d">7 days</SelectItem>
-                        <SelectItem value="never">Never</SelectItem>
+                        <SelectItem value="30m">{t('30 minutes')}</SelectItem>
+                        <SelectItem value="1h">{t('1 hour')}</SelectItem>
+                        <SelectItem value="6h">{t('6 hours')}</SelectItem>
+                        <SelectItem value="1d">{t('1 day')}</SelectItem>
+                        <SelectItem value="7d">{t('7 days')}</SelectItem>
+                        <SelectItem value="never">{t('Never')}</SelectItem>
                       </SettingsSelectContent>
                     </Select>
                   </SettingsField>
@@ -584,13 +584,13 @@ export function ChannelInvitesTab({
                         <SelectValue />
                       </SettingsSelectTrigger>
                       <SettingsSelectContent>
-                        <SelectItem value="0">No limit</SelectItem>
-                        <SelectItem value="1">1 use</SelectItem>
-                        <SelectItem value="5">5 uses</SelectItem>
-                        <SelectItem value="10">10 uses</SelectItem>
-                        <SelectItem value="25">25 uses</SelectItem>
-                        <SelectItem value="50">50 uses</SelectItem>
-                        <SelectItem value="100">100 uses</SelectItem>
+                        <SelectItem value="0">{t('No limit')}</SelectItem>
+                        <SelectItem value="1">{t('1 use')}</SelectItem>
+                        <SelectItem value="5">{t('5 uses')}</SelectItem>
+                        <SelectItem value="10">{t('10 uses')}</SelectItem>
+                        <SelectItem value="25">{t('25 uses')}</SelectItem>
+                        <SelectItem value="50">{t('50 uses')}</SelectItem>
+                        <SelectItem value="100">{t('100 uses')}</SelectItem>
                       </SettingsSelectContent>
                     </Select>
                   </SettingsField>

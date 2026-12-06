@@ -50,6 +50,7 @@ import { MAX_MESSAGE_CHARS, getCurrentMaxMessageChars } from '../utils/text-limi
 import { getCurrentUserPlan, processFilesBatch, MAX_UPLOAD_FILES_LIMIT } from '../utils/attachment';
 import type { ColonyChannel, Colony, ColonyMember, ColonyCustomRole } from '@/chat/chat-types';
 import type { DiscordEmoji, DiscordSticker, DiscordGifItem } from '@/chat/anticeil-media-data';
+import { useTranslation } from '@/core/i18n';
 
 export interface ChatInputBarProps {
   activeChannel: ColonyChannel | null;
@@ -103,7 +104,7 @@ export interface ChatInputBarProps {
   onSendVoiceNote?: (blob: Blob, durationSeconds: number) => void;
   hideGifsAndStickers?: boolean;
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function ChatInputBar({
@@ -153,6 +154,7 @@ export function ChatInputBar({
   requireAuth,
   t,
 }: ChatInputBarProps) {
+  const { t: tx } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [isPlusMenuOpen, setIsPlusMenuOpen] = useState(false);
@@ -233,19 +235,19 @@ export function ChatInputBar({
     const atlasOption: MentionOption = {
       id: 'special_atlas',
       type: 'member' as const,
-      label: 'Atlas Agent',
+      label: t('Atlas Agent'),
       value: '@atlas',
-      name: 'Atlas Agent',
+      name: t('Atlas Agent'),
       tag: '@atlas',
       avatar: '/atlas-head.png',
       status: 'online',
-      description: 'Tanya asisten pintar AI Atlas di saluran ini.',
+      description: t('Tanya asisten pintar AI Atlas di saluran ini.'),
     };
 
     const isAtlasMatch = !cleanQ || 'atlas'.includes(cleanQ) || 'agent'.includes(cleanQ) || '@atlas'.includes(cleanQ);
 
     const regularMems: MentionOption[] = members.map((m) => {
-      const cleanName = m.name?.trim() || 'Pengguna';
+      const cleanName = m.name?.trim() || t('Pengguna');
       const cleanUsername = (m.username?.replace(/^@/, '').trim())
         || (m.email ? m.email.split('@')[0]?.trim() : '')
         || cleanName.toLowerCase().replace(/\s+/g, '');
@@ -274,7 +276,7 @@ export function ChatInputBar({
         label: '@everyone',
         value: '@everyone',
         name: '@everyone',
-        description: 'Notify everyone who has permission to view this channel.',
+        description: t('Notify everyone who has permission to view this channel.'),
       },
       {
         id: 'special_here',
@@ -282,7 +284,7 @@ export function ChatInputBar({
         label: '@here',
         value: '@here',
         name: '@here',
-        description: 'Notify everyone online who has permission to view this channel.',
+        description: t('Notify everyone online who has permission to view this channel.'),
       },
       {
         id: 'special_game',
@@ -290,7 +292,7 @@ export function ChatInputBar({
         label: '@game',
         value: '@game',
         name: '@game',
-        description: 'Mention a game',
+        description: t('Mention a game'),
       },
       {
         id: 'special_time',
@@ -298,7 +300,7 @@ export function ChatInputBar({
         label: '@time',
         value: '@time',
         name: '@time',
-        description: "Refer to a time dynamically in the viewer's time zone",
+        description: t("Refer to a time dynamically in the viewer's time zone"),
       },
     ].filter((s) => !cleanQ || s.label.toLowerCase().includes(cleanQ) || s.label.replace(/^@/, '').toLowerCase().includes(cleanQ));
 
@@ -320,13 +322,13 @@ export function ChatInputBar({
         label: `@${roleName}`,
         value: `@${roleName}`,
         name: `@${roleName}`,
-        description: 'Notify users with this role who have permission to view this channel.',
+        description: t('Notify users with this role who have permission to view this channel.'),
         color: r.color || 'var(--muted-foreground)',
       };
     }).filter((r) => !cleanQ || r.label.toLowerCase().includes(cleanQ) || r.label.replace(/^@/, '').toLowerCase().includes(cleanQ));
 
     return [...mems, ...specials, ...rols];
-  }, [isMentionOpen, mentionQuery, members, roles]);
+  }, [isMentionOpen, mentionQuery, members, roles, t]);
 
   const handleSelectMention = (item: MentionOption) => {
     const textarea = textareaRef.current;
@@ -551,7 +553,7 @@ export function ChatInputBar({
         <div className="px-3 py-1.5 rounded-[12px] bg-popover border border-border/80 shadow-lg flex items-center justify-between text-xs animate-in slide-in-from-bottom-1 select-none">
           <div className="flex items-center gap-2 min-w-0 pr-2">
             <span className="text-muted-foreground shrink-0">
-              Membalas <span className="font-semibold text-primary">@{(() => {
+              {t('Membalas')} <span className="font-semibold text-primary">@{(() => {
                 const repUser = (replyingTo as any)?.senderUsername?.replace(/^@/, '').trim()
                   || members.find((m) => (replyingTo.senderId && m.id === replyingTo.senderId) || m.name === replyingTo.senderName)?.username?.replace(/^@/, '').trim()
                   || members.find((m) => (replyingTo.senderId && m.id === replyingTo.senderId) || m.name === replyingTo.senderName)?.email?.split('@')[0]?.trim();
@@ -569,17 +571,21 @@ export function ChatInputBar({
                 (() => {
                   const att = (replyingTo as any).attachments[0];
                   if (att.type === 'activity' || att.activityData) {
-                    return `[Aktivitas: ${att.activityData?.name || 'Aplikasi'}]`;
+                    return tx('[Aktivitas: {{name}}]', { name: att.activityData?.name || t('Aplikasi') });
                   }
-                  if (att.type === 'image') return '[Gambar]';
-                  if (att.type === 'video') return '[Video]';
-                  if (att.type === 'voice-note' || att.type === 'audio') return '[Pesan Suara]';
-                  if (att.type === 'poll' || att.pollData) return `[Polling: ${att.pollData?.question || 'Polling'}]`;
-                  if (att.type === 'template' || att.templateData) return `[Template: ${att.templateData?.name || 'Alur'}]`;
-                  return `[Lampiran: ${att.name || 'File'}]`;
+                  if (att.type === 'image') return t('[Gambar]');
+                  if (att.type === 'video') return t('[Video]');
+                  if (att.type === 'voice-note' || att.type === 'audio') return t('[Pesan Suara]');
+                  if (att.type === 'poll' || att.pollData) {
+                    return tx('[Polling: {{question}}]', { question: att.pollData?.question || t('Polling') });
+                  }
+                  if (att.type === 'template' || att.templateData) {
+                    return tx('[Template: {{name}}]', { name: att.templateData?.name || t('Alur') });
+                  }
+                  return tx('[Lampiran: {{name}}]', { name: att.name || t('File') });
                 })()
               ) : (
-                '[Pesan]'
+                t('[Pesan]')
               )}
             </span>
           </div>
@@ -588,7 +594,7 @@ export function ChatInputBar({
             size="icon"
             onClick={onCancelReply}
             className="h-5 w-5 text-muted-foreground hover:text-foreground cursor-pointer rounded-full"
-            title="Batalkan Balasan"
+            title={t('Batalkan Balasan')}
           >
             <X className="w-3 h-3" />
           </Button>
@@ -664,7 +670,7 @@ export function ChatInputBar({
                       {att.isSpoiler && (
                         <div className="absolute inset-0 bg-scrim/60 flex items-center justify-center">
                           <span className="text-[10px] font-black tracking-wider px-2 py-0.5 rounded bg-scrim text-scrim-foreground border border-scrim-border select-none">
-                            SPOILER
+                            {t('SPOILER')}
                           </span>
                         </div>
                       )}
@@ -675,7 +681,7 @@ export function ChatInputBar({
                       {att.isSpoiler && (
                         <div className="absolute inset-0 bg-scrim/85 flex items-center justify-center">
                           <span className="text-[10px] font-black tracking-wider px-2 py-0.5 rounded bg-scrim text-scrim-foreground border border-scrim-border">
-                            SPOILER
+                            {t('SPOILER')}
                           </span>
                         </div>
                       )}
@@ -812,7 +818,7 @@ export function ChatInputBar({
             <button
               type="button"
               className="w-7 h-7 rounded-full bg-background dark:bg-muted text-foreground/80 hover:text-foreground hover:bg-background/90 flex items-center justify-center shrink-0 transition-all border border-border/80 shadow-xs cursor-pointer mb-1"
-              title="Aksi Pesan (Upload, Thread, Poll, Apps, Schedule)"
+              title={t('Aksi Pesan (Upload, Thread, Poll, Apps, Schedule)')}
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
             </button>
@@ -1051,8 +1057,8 @@ export function ChatInputBar({
               ? t('Masuk ke akun Anda untuk mengirim pesan di sini...')
               : activeChannel
                 ? activeChannel.category === 'DIRECT MESSAGES' || activeChannel.isDirectMessage
-                  ? `Message @${activeChannel.name}`
-                  : `Message #${activeChannel.name}`
+                  ? tx('Message @{{name}}', { name: activeChannel.name })
+                  : tx('Message #{{name}}', { name: activeChannel.name })
                 : t('Pilih atau buat channel terlebih dahulu...')
           }
           className="border-0 outline-none focus:outline-none focus:ring-0 text-sm px-1 py-1.5 bg-transparent flex-1 placeholder:text-muted-foreground/90 text-foreground font-medium disabled:opacity-50 resize-none min-h-[32px] max-h-[calc(50vh-2rem)] overflow-y-auto custom-scrollbar leading-relaxed"
@@ -1085,7 +1091,7 @@ export function ChatInputBar({
               onOpenGiftModal();
             }}
             className="flex w-6 h-6 text-muted-foreground/90 hover:text-foreground items-center justify-center transition-colors cursor-pointer"
-            title="Kirim Hadiah (Send a Gift)"
+            title={t('Kirim Hadiah (Send a Gift)')}
           >
             <Gift className="w-5 h-5" />
           </button>

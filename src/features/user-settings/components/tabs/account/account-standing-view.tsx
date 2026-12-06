@@ -67,7 +67,7 @@ export function AccountStandingView({
   currentUser,
   onBack,
 }: AccountStandingViewProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [standing, setStanding] = useState<AccountStandingResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -191,7 +191,9 @@ export function AccountStandingView({
                   <div className="text-[11px] text-muted-foreground">
                     {standing.activeBanCount === 0
                       ? t('Tidak ada pembatasan atau pelanggaran colony aktif.')
-                      : t(`${standing.activeBanCount} catatan pembatasan colony tercatat.`)}
+                      : t('{{count}} catatan pembatasan colony tercatat.', {
+                          count: standing.activeBanCount,
+                        })}
                   </div>
                 </div>
               </div>
@@ -209,7 +211,9 @@ export function AccountStandingView({
                       <div className="text-[11px] text-muted-foreground">{inc.reason}</div>
                     </div>
                     <span className="text-[10px] text-muted-foreground font-mono">
-                      {new Date(inc.createdAt).toLocaleDateString()}
+                      {new Date(inc.createdAt).toLocaleDateString(
+                        locale === 'en' ? 'en-US' : 'id-ID',
+                      )}
                     </span>
                   </div>
                 ))}

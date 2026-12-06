@@ -417,7 +417,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     saveStoredAiConfig(aiConfig.apiKey, modelId, aiConfig.provider, aiConfig.baseUrl);
     setAiConfig(getStoredAiConfig());
     const found = availableModels.find((m) => m.id === modelId);
-    toast.success(`Model aktif diubah ke ${found?.name || modelId}`);
+    toast.success(t('Model aktif diubah ke {{model}}', { model: found?.name || modelId }));
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -425,7 +425,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     if (!files || files.length === 0) return;
     const newFiles = Array.from(files);
     setAttachedFiles((prev) => [...prev, ...newFiles]);
-    toast.success(`${newFiles.length} berkas ditambahkan`);
+    toast.success(t('{{count}} berkas ditambahkan', { count: newFiles.length }));
     e.target.value = '';
   };
 
@@ -578,7 +578,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
       onUpdateSessionMessages(targetSession.id, [...updatedMessages, assistantMessage]);
     } catch (err) {
       console.error('Failed to execute AI Command Center prompt:', err);
-      toast.error('Gagal memproses perintah AI.');
+      toast.error(t('Gagal memproses perintah AI.'));
     } finally {
       setIsLoading(false);
     }
@@ -600,7 +600,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         toast.success(t('Halaman Aplikasi & Aktivitas dibuka! 🚀'));
         updateToolCallStatus(messageId, toolCall.id, 'executed', {
           success: true,
-          message: 'Halaman Aplikasi & Aktivitas berhasil dibuka.',
+          message: t('Halaman Aplikasi & Aktivitas berhasil dibuka.'),
         });
         return;
       }
@@ -621,18 +621,20 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                     : args.appId;
 
       if (props.onLaunchStandalone) {
+        const appName = args.appName || normalizedAppId;
         props.onLaunchStandalone(normalizedAppId);
-        toast.success(`Aplikasi ${args.appName || normalizedAppId} dibuka dalam mode standalone! 🚀`);
+        toast.success(t('Aplikasi {{appName}} dibuka dalam mode standalone! 🚀', { appName }));
         updateToolCallStatus(messageId, toolCall.id, 'executed', {
           success: true,
-          message: `Aplikasi ${args.appName || normalizedAppId} berhasil dibuka dalam mode standalone.`,
+          message: t('Aplikasi {{appName}} berhasil dibuka dalam mode standalone.', { appName }),
         });
       } else if (onLaunchActivity) {
+        const appName = args.appName || normalizedAppId;
         onLaunchActivity(normalizedAppId, false);
-        toast.success(`Aplikasi ${args.appName || normalizedAppId} diluncurkan! 🚀`);
+        toast.success(t('Aplikasi {{appName}} diluncurkan! 🚀', { appName }));
         updateToolCallStatus(messageId, toolCall.id, 'executed', {
           success: true,
-          message: `Aplikasi ${args.appName || normalizedAppId} berhasil dibuka di workspace.`,
+          message: t('Aplikasi {{appName}} berhasil dibuka di workspace.', { appName }),
         });
       }
     } else if (toolCall.function.name === 'send_colony_channel_message') {
@@ -654,14 +656,17 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         if (onSendMessageToChannel) {
           await onSendMessageToChannel(channelId, args.content);
         }
-        toast.success(`Pesan berhasil dikirim ke #${args.channelName}!`);
+        toast.success(t('Pesan berhasil dikirim ke #{{channel}}!', { channel: args.channelName }));
         updateToolCallStatus(messageId, toolCall.id, 'executed', {
           success: true,
-          message: `Terkirim ke #${args.channelName} di ${targetColony?.name || args.colonyName}.`,
+          message: t('Terkirim ke #{{channel}} di {{colony}}.', {
+            channel: args.channelName,
+            colony: targetColony?.name || args.colonyName,
+          }),
           targetId: channelId,
         });
       } catch (e) {
-        toast.error('Gagal mengirim pesan ke saluran.');
+        toast.error(t('Gagal mengirim pesan ke saluran.'));
       }
     } else if (toolCall.function.name === 'send_direct_message') {
       const args = toolCall.parsedArgs as SendDirectMessageArgs;
@@ -669,13 +674,13 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         if (onSendDirectMessage) {
           await onSendDirectMessage(args.recipient, args.content);
         }
-        toast.success(`Pesan langsung berhasil dikirim ke ${args.recipient}!`);
+        toast.success(t('Pesan langsung berhasil dikirim ke {{recipient}}!', { recipient: args.recipient }));
         updateToolCallStatus(messageId, toolCall.id, 'executed', {
           success: true,
-          message: `Pesan langsung terkirim ke ${args.recipient}.`,
+          message: t('Pesan langsung terkirim ke {{recipient}}.', { recipient: args.recipient }),
         });
       } catch (e) {
-        toast.error('Gagal mengirim pesan langsung.');
+        toast.error(t('Gagal mengirim pesan langsung.'));
       }
     } else if (toolCall.function.name === 'github_mcp_action') {
       const args = (toolCall.parsedArgs || {}) as Record<string, any>;
@@ -687,13 +692,13 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         const summary = typeof res?.data === 'string'
           ? res.data
           : JSON.stringify(res?.data, null, 2).slice(0, 800);
-        toast.success(`MCP GitHub (${args.action}) berhasil dijalankan!`);
+        toast.success(t('MCP GitHub ({{action}}) berhasil dijalankan!', { action: args.action }));
         updateToolCallStatus(messageId, toolCall.id, 'executed', {
           success: true,
-          message: summary || `Tool GitHub ${args.action} berhasil.`,
+          message: summary || t('Tool GitHub {{action}} berhasil.', { action: args.action }),
         });
       } catch (err: any) {
-        toast.error(err?.response?.data?.message || err?.message || 'Gagal menjalankan MCP GitHub. Pastikan konektor GitHub sudah terhubung.');
+        toast.error(err?.response?.data?.message || err?.message || t('Gagal menjalankan MCP GitHub. Pastikan konektor GitHub sudah terhubung.'));
       }
     }
   };
@@ -763,7 +768,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                   <div className="relative size-24 sm:size-28 flex items-center justify-center p-1 group">
                     <img
                       src="/atlas-head.png"
-                      alt="Atlas Mascot"
+                      alt={t('Atlas Mascot')}
                       className="size-full object-contain filter drop-shadow-[0_8px_16px_rgba(37,99,235,0.25)] transition-transform duration-300 group-hover:scale-105"
                     />
                   </div>
@@ -771,10 +776,10 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
 
                 <div className="space-y-2">
                   <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
-                    Atlas Agent - Asisten Pintar Anticeil
+                    {t('Atlas Agent - Asisten Pintar Anticeil')}
                   </h1>
                   <p className="text-xs sm:text-sm text-muted-foreground max-w-lg mx-auto leading-relaxed">
-                    Halo! Saya Atlas, maskot dan asisten pintar Anticeil. Tanyakan apa saja, perintahkan untuk membuka aplikasi, membuat Artifact interaktif (game, kalkulator, UI), atau mengelola ekosistem Anticeil Anda!
+                    {t('Halo! Saya Atlas, maskot dan asisten pintar Anticeil. Tanyakan apa saja, perintahkan untuk membuka aplikasi, membuat Artifact interaktif (game, kalkulator, UI), atau mengelola ekosistem Anticeil Anda!')}
                   </p>
                 </div>
 
@@ -800,7 +805,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                   >
                     {msg.role !== 'user' && (
                       <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5 p-0.5 overflow-hidden shadow-2xs">
-                        <img src="/atlas-head.png" alt="Atlas" className="size-full object-contain" />
+                        <img src="/atlas-head.png" alt={t('Atlas')} className="size-full object-contain" />
                       </div>
                     )}
 
@@ -865,11 +870,11 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
             {isLoading && (
               <div className="flex gap-3 items-center text-muted-foreground text-xs py-2">
                 <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 p-0.5 overflow-hidden">
-                  <img src="/atlas-head.png" alt="Atlas" className="size-full object-contain animate-bounce" />
+                  <img src="/atlas-head.png" alt={t('Atlas')} className="size-full object-contain animate-bounce" />
                 </div>
                 <div className="flex items-center gap-1.5 bg-card px-3 py-2 rounded-xl border border-border/40">
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
-                  <span>Atlas sedang memproses perintah dengan Groq LPU...</span>
+                  <span>{t('Atlas sedang memproses perintah dengan Groq LPU...')}</span>
                 </div>
               </div>
             )}
@@ -917,7 +922,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                         type="button"
                         onClick={() => setActiveProjectId(null)}
                         className="hover:text-foreground ml-0.5 p-0.5 rounded-full cursor-pointer"
-                        title="Lepas proyek"
+                        title={t('Lepas proyek')}
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -935,7 +940,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                       type="button"
                       onClick={() => setActiveSkills((prev) => prev.filter((id) => id !== skillId))}
                       className="text-muted-foreground hover:text-foreground ml-0.5 p-0.5 rounded-full cursor-pointer"
-                      title="Hapus keterampilan"
+                      title={t('Hapus keterampilan')}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -953,7 +958,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                       type="button"
                       onClick={() => handleRemoveFile(idx)}
                       className="text-muted-foreground hover:text-foreground ml-1 p-0.5 rounded-full hover:bg-background cursor-pointer"
-                      title="Hapus file"
+                      title={t('Hapus file')}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -1007,7 +1012,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                     handleSendMessage();
                   }
                 }}
-                placeholder="Tanya atau perintahkan Atlas (contoh: 'buatkan kalkulator', 'buka whiteboard', 'kirim DM')..."
+                placeholder={t("Tanya atau perintahkan Atlas (contoh: 'buatkan kalkulator', 'buka whiteboard', 'kirim DM')...")}
                 className={cn(
                   "flex-1 resize-none border-0 bg-transparent py-2 px-2 text-xs leading-5 focus:outline-hidden placeholder:text-muted-foreground/60 transition-colors custom-scrollbar",
                   !inputPrompt
@@ -1025,7 +1030,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                     <button
                       type="button"
                       className="flex items-center gap-1 px-2 sm:px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/60 rounded-full border border-border/60 transition-colors cursor-pointer select-none"
-                      title="Ganti Model AI"
+                      title={t('Ganti Model AI')}
                     >
                       <span className="max-w-[70px] sm:max-w-[150px] truncate text-[11px] sm:text-xs">
                         {availableModels.find((m) => m.id === selectedModel)?.name.replace(' Versatile', '').replace(' Instant', '') || selectedModel || activeProviderMeta.shortName}
@@ -1039,7 +1044,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                     </DropdownMenuLabel>
                     {availableModels.length === 0 ? (
                       <div className="px-2 py-3 text-xs text-muted-foreground">
-                        Belum ada model terverifikasi. Buka Pengaturan Kunci API untuk cek model.
+                        {t('Belum ada model terverifikasi. Buka Pengaturan Kunci API untuk cek model.')}
                       </div>
                     ) : (
                       availableModels.map((model) => {
@@ -1071,7 +1076,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                       className="flex items-center gap-2 p-2 rounded-lg cursor-pointer text-xs text-muted-foreground hover:text-foreground"
                     >
                       <Settings2 className="w-3.5 h-3.5 shrink-0" />
-                      <span>Pengaturan Kunci API...</span>
+                      <span>{t('Pengaturan Kunci API...')}</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -1082,7 +1087,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                   size="icon"
                   disabled={(!inputPrompt.trim() && attachedFiles.length === 0) || isLoading}
                   className="h-8 w-8 bg-primary text-primary-foreground hover:opacity-90 rounded-full cursor-pointer shrink-0 disabled:opacity-40 shadow-xs"
-                  title="Kirim Perintah"
+                  title={t('Kirim Perintah')}
                 >
                   {isLoading ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -1112,7 +1117,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         <div
           role="separator"
           aria-orientation="vertical"
-          title="Tarik untuk mengubah ukuran artifact (Double-klik untuk reset ke 50/50)"
+          title={t('Tarik untuk mengubah ukuran artifact (Double-klik untuk reset ke 50/50)')}
           onMouseDown={handleArtifactResizeStart}
           onDoubleClick={handleArtifactResizeReset}
           className="hidden md:flex absolute top-0 -left-1.5 w-3 h-full cursor-col-resize z-30 items-center justify-center select-none group"
@@ -1174,7 +1179,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
           localStorage.setItem('anticeil_atlas_projects', JSON.stringify(updated));
         } catch {}
       }
-      toast.success(`Proyek "${name}" dibuat`);
+      toast.success(t('Proyek "{{name}}" dibuat', { name }));
     }}
     manageModalSection={manageModalSection}
     onChangeManageSection={setManageModalSection}
@@ -1194,7 +1199,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
           try {
             localStorage.setItem('anticeil_atlas_connectors', JSON.stringify([]));
           } catch {}
-          toast.success('Koneksi GitHub diputus');
+          toast.success(t('Koneksi GitHub diputus'));
           return;
         }
 
@@ -1204,9 +1209,13 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         try {
           localStorage.setItem('anticeil_atlas_connectors', JSON.stringify(['github']));
         } catch {}
-        toast.success(`GitHub terhubung (@${res.login || 'GitHub'}) via OAuth! MCP GitHub siap dipakai.`);
+        toast.success(
+          t('GitHub terhubung (@{{login}}) via OAuth! MCP GitHub siap dipakai.', {
+            login: res.login || 'GitHub',
+          }),
+        );
       } catch (err: any) {
-        toast.error(err?.message || 'Gagal menghubungkan GitHub via OAuth.');
+        toast.error(err?.message || t('Gagal menghubungkan GitHub via OAuth.'));
       } finally {
         setConnectingAppId(null);
       }
@@ -1238,6 +1247,7 @@ function ToolExecutionCard({
   onExecute: () => void;
   onCancel: () => void;
 }) {
+  const { t } = useTranslation();
   const isExecuted = toolCall.status === 'executed';
   const isCancelled = toolCall.status === 'cancelled';
 
@@ -1253,20 +1263,20 @@ function ToolExecutionCard({
             <div>
               <span className="text-xs font-bold text-foreground">
                 {args.appId === 'apps-view' || args.appId === 'apps'
-                  ? 'Buka: Aplikasi & Aktivitas'
-                  : `Luncurkan Aplikasi: ${args.appName || args.appId}`}
+                  ? t('Buka: Aplikasi & Aktivitas')
+                  : t('Luncurkan Aplikasi: {{appName}}', { appName: args.appName || args.appId })}
               </span>
               <span className="block text-[10px] text-muted-foreground">
                 {args.appId === 'apps-view' || args.appId === 'apps'
-                  ? 'Katalog & eksplorasi aplikasi resmi Anticeil'
-                  : 'Mode: Standalone Workspace (Layar Penuh Mandiri)'}
+                  ? t('Katalog & eksplorasi aplikasi resmi Anticeil')
+                  : t('Mode: Standalone Workspace (Layar Penuh Mandiri)')}
               </span>
             </div>
           </div>
 
           {isExecuted && (
             <span className="flex items-center gap-1 text-[11px] font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Diluncurkan
+              <CheckCircle2 className="w-3.5 h-3.5" /> {t('Diluncurkan')}
             </span>
           )}
         </div>
@@ -1278,7 +1288,7 @@ function ToolExecutionCard({
               onClick={onExecute}
               className="text-xs h-7 bg-primary text-primary-foreground font-semibold gap-1.5 cursor-pointer shadow-xs"
             >
-              <Play className="w-3 h-3 fill-current" /> Buka Aplikasi Sekarang
+              <Play className="w-3 h-3 fill-current" /> {t('Buka Aplikasi Sekarang')}
             </Button>
             <Button
               size="sm"
@@ -1286,7 +1296,7 @@ function ToolExecutionCard({
               onClick={onCancel}
               className="text-xs h-7 text-muted-foreground hover:text-foreground"
             >
-              Batalkan
+              {t('Batalkan')}
             </Button>
           </div>
         )}
@@ -1303,17 +1313,17 @@ function ToolExecutionCard({
             <span className="text-base">📢</span>
             <div>
               <span className="text-xs font-bold text-foreground">
-                Kirim Pesan ke Saluran #{args.channelName}
+                {t('Kirim Pesan ke Saluran #{{channel}}', { channel: args.channelName })}
               </span>
               <span className="block text-[10px] text-muted-foreground">
-                Colony: {args.colonyName}
+                {t('Colony:')} {args.colonyName}
               </span>
             </div>
           </div>
 
           {isExecuted && (
             <span className="flex items-center gap-1 text-[11px] font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Terkirim
+              <CheckCircle2 className="w-3.5 h-3.5" /> {t('Terkirim')}
             </span>
           )}
         </div>
@@ -1329,7 +1339,8 @@ function ToolExecutionCard({
               onClick={onExecute}
               className="text-xs h-7 bg-primary text-primary-foreground font-semibold gap-1 cursor-pointer"
             >
-              <Send className="w-3 h-3" /> Kirim ke #{args.channelName} Sekarang
+              <Send className="w-3 h-3" />{' '}
+              {t('Kirim ke #{{channel}} Sekarang', { channel: args.channelName })}
             </Button>
             <Button
               size="sm"
@@ -1337,7 +1348,7 @@ function ToolExecutionCard({
               onClick={onCancel}
               className="text-xs h-7 text-muted-foreground hover:text-foreground"
             >
-              Batalkan
+              {t('Batalkan')}
             </Button>
           </div>
         )}
@@ -1354,17 +1365,17 @@ function ToolExecutionCard({
             <span className="text-base">✉️</span>
             <div>
               <span className="text-xs font-bold text-foreground">
-                Kirim Pesan Langsung (DM)
+                {t('Kirim Pesan Langsung (DM)')}
               </span>
               <span className="block text-[10px] text-muted-foreground">
-                Penerima: {args.recipient}
+                {t('Penerima:')} {args.recipient}
               </span>
             </div>
           </div>
 
           {isExecuted && (
             <span className="flex items-center gap-1 text-[11px] font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Terkirim
+              <CheckCircle2 className="w-3.5 h-3.5" /> {t('Terkirim')}
             </span>
           )}
         </div>
@@ -1380,7 +1391,7 @@ function ToolExecutionCard({
               onClick={onExecute}
               className="text-xs h-7 bg-primary text-primary-foreground font-semibold gap-1 cursor-pointer"
             >
-              <Send className="w-3 h-3" /> Kirim DM Sekarang
+              <Send className="w-3 h-3" /> {t('Kirim DM Sekarang')}
             </Button>
             <Button
               size="sm"
@@ -1388,7 +1399,7 @@ function ToolExecutionCard({
               onClick={onCancel}
               className="text-xs h-7 text-muted-foreground hover:text-foreground"
             >
-              Batalkan
+              {t('Batalkan')}
             </Button>
           </div>
         )}
@@ -1405,7 +1416,7 @@ function ToolExecutionCard({
             <span className="text-base">🐙</span>
             <div>
               <span className="text-xs font-bold text-foreground">
-                Aksi GitHub MCP ({args.action || 'query'})
+                {t('Aksi GitHub MCP ({{action}})', { action: args.action || 'query' })}
               </span>
               {(args.owner || args.repo) && (
                 <span className="block text-[10px] text-muted-foreground">
@@ -1416,7 +1427,7 @@ function ToolExecutionCard({
           </div>
           {isExecuted && (
             <span className="flex items-center gap-1 text-[11px] font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Dijalankan
+              <CheckCircle2 className="w-3.5 h-3.5" /> {t('Dijalankan')}
             </span>
           )}
         </div>
@@ -1432,7 +1443,7 @@ function ToolExecutionCard({
               onClick={onExecute}
               className="text-xs h-7 bg-primary text-primary-foreground font-semibold gap-1 cursor-pointer"
             >
-              Jalankan Aksi GitHub
+              {t('Jalankan Aksi GitHub')}
             </Button>
             <Button
               size="sm"
@@ -1440,7 +1451,7 @@ function ToolExecutionCard({
               onClick={onCancel}
               className="text-xs h-7 text-muted-foreground hover:text-foreground"
             >
-              Batalkan
+              {t('Batalkan')}
             </Button>
           </div>
         )}

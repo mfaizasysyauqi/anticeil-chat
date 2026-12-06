@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { toast } from 'sonner';
+import { translate as t } from '@/core/i18n';
 import { colonyApi } from '@/chat/chat-api';
 import type {
   ColonyChannel,
@@ -106,13 +107,13 @@ export function useChannelPinsNotifications({
           mutedUntil: nextUntil,
         });
         if (muteState !== undefined) {
-          toast.success(nextMuted ? 'Saluran dibisukan 🔕' : 'Saluran dibunyikan kembali 🔔');
+          toast.success(nextMuted ? t('Saluran dibisukan 🔕') : t('Saluran dibunyikan kembali 🔔'));
         } else {
-          toast.success(`Notifikasi saluran diatur ke: ${nextLevel}`);
+          toast.success(t('Notifikasi saluran diatur ke: {{level}}', { level: nextLevel }));
         }
       } catch (err) {
         console.error('Failed to update notification settings', err);
-        toast.error('Gagal memperbarui notifikasi saluran');
+        toast.error(t('Gagal memperbarui notifikasi saluran'));
       }
     },
     [activeChannel, channelNotification],

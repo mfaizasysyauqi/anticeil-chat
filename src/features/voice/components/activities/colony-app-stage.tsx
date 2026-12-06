@@ -17,6 +17,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { ColonyChannel, Colony } from '@/chat/chat-types';
 import { toast } from 'sonner';
+import { useTranslation } from '@/core/i18n';
 import { cn } from '@/lib/utils';
 
 export interface ColonyAppStageProps {
@@ -38,10 +39,11 @@ export function ColonyAppStage({
   currentUser,
   participants = [],
 }: ColonyAppStageProps) {
-  const [logs, setLogs] = useState<string[]>([
-    `[SYS] Aktivitas ${appId} diinisialisasi di saluran suara #${channel.name}`,
-    `[NET] WebRTC audio stream disinkronkan dengan panggung aktivitas`,
-    `[INFO] Semua peserta channel otomatis terhubung ke sesi live`,
+  const { t } = useTranslation();
+  const [logs, setLogs] = useState<string[]>(() => [
+    t('[SYS] Aktivitas {{app}} diinisialisasi di saluran suara #{{channel}}', { app: appId, channel: channel.name }),
+    t('[NET] WebRTC audio stream disinkronkan dengan panggung aktivitas'),
+    t('[INFO] Semua peserta channel otomatis terhubung ke sesi live'),
   ]);
   const [activeMembers, setActiveMembers] = useState<string[]>([currentUserName]);
 
@@ -73,7 +75,7 @@ export function ColonyAppStage({
       if (data.action === 'COLONY_APP_INTERACT') {
         const { senderName, count, logMsg } = data.payload || {};
         if (logMsg) {
-          setLogs((prev) => [...prev.slice(-15), `[${senderName || 'Pemain'}] ${logMsg}`]);
+          setLogs((prev) => [...prev.slice(-15), `[${senderName || t('Pemain')}] ${logMsg}`]);
         }
         if (typeof count === 'number') setInteractionCount(count);
       }
@@ -90,8 +92,8 @@ export function ColonyAppStage({
     setInteractionCount(nextCount);
     const msg =
       actionName === 'ping'
-        ? 'Mengirim sinyal sinkronisasi sesi'
-        : `Menjalankan perintah ${actionName} (#${nextCount})`;
+        ? t('Mengirim sinyal sinkronisasi sesi')
+        : t('Menjalankan perintah {{action}} (#{{count}})', { action: actionName, count: nextCount });
     setLogs((prev) => [...prev.slice(-15), `[${currentUserName}] ${msg}`]);
     toast.success(`${msg}`);
 
@@ -134,11 +136,11 @@ export function ColonyAppStage({
             <div className="flex items-center gap-2">
               <h2 className="text-base font-bold text-foreground capitalize">{appTitle}</h2>
               <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary border-primary/30">
-                COLONY APP
+                {t('COLONY APP')}
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground">
-              Aplikasi interaktif terhubung di server {activeColony?.name || 'Anticeil'}
+              {t('Aplikasi interaktif terhubung di server {{colony}}', { colony: activeColony?.name || 'Anticeil' })}
             </p>
           </div>
         </div>
@@ -146,7 +148,7 @@ export function ColonyAppStage({
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/30 text-primary text-xs font-bold">
             <CheckCircle className="w-3.5 h-3.5" />
-            <span>Terhubung Realtime</span>
+            <span>{t('Terhubung Realtime')}</span>
           </div>
         </div>
       </div>
@@ -161,19 +163,19 @@ export function ColonyAppStage({
 
           <h3 className="text-lg font-bold text-foreground mb-1">{appTitle}</h3>
           <p className="text-xs text-muted-foreground max-w-[380px] mb-5">
-            {installedApp?.description ||
-              `Sesi kolaboratif ${appTitle} aktif di saluran suara #${channel.name}.`}
+            {installedApp?.description ? t(installedApp.description) :
+              t('Sesi kolaboratif {{app}} aktif di saluran suara #{{channel}}.', { app: appTitle, channel: channel.name })}
           </p>
 
           <div className="flex items-center gap-4 mb-5">
             <div className="px-4 py-2 rounded-xl bg-muted/60 border border-border text-center">
-              <p className="text-[10px] font-bold text-muted-foreground uppercase">Peserta Aktif</p>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('Peserta Aktif')}</p>
               <p className="text-lg font-black text-foreground">
                 {Math.max(activeMembers.length, participants.length || 1)}
               </p>
             </div>
             <div className="px-4 py-2 rounded-xl bg-muted/60 border border-border text-center">
-              <p className="text-[10px] font-bold text-muted-foreground uppercase">Aksi Tersinkron</p>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('Aksi Tersinkron')}</p>
               <p className="text-lg font-black text-primary">{interactionCount}</p>
             </div>
           </div>
@@ -189,7 +191,7 @@ export function ColonyAppStage({
                 className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5" />
-                <span>{cmd === '/sync' ? 'Kirim Sinyal Sinkronisasi' : cmd}</span>
+                <span>{cmd === '/sync' ? t('Kirim Sinyal Sinkronisasi') : cmd}</span>
               </Button>
             ))}
           </div>
@@ -200,7 +202,7 @@ export function ColonyAppStage({
           <div className="flex items-center gap-2 mb-2 pb-2 border-b border-border/60">
             <Terminal className="w-4 h-4 text-primary" />
             <span className="text-xs font-bold text-foreground uppercase tracking-wider">
-              Aktivitas Sesi
+              {t('Aktivitas Sesi')}
             </span>
           </div>
 

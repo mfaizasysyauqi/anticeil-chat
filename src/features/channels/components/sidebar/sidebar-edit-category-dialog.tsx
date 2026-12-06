@@ -62,7 +62,7 @@ export const SidebarEditCategoryDialog: React.FC<SidebarEditCategoryDialogProps>
                 ...editingCategory,
                 name: newName,
               });
-              toast.success(t(`Kategori berhasil diubah menjadi ${newName}`));
+              toast.success(t('Kategori berhasil diubah menjadi {{name}}', { name: newName }));
             }
             onClose();
           }}

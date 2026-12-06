@@ -49,7 +49,7 @@ export function CommunityWelcomeDialog({
 
   const welcomeMessage =
     onboarding.welcomeMessage ||
-    `Selamat datang di ${activeColony.name}! Kami senang Anda bisa bergabung dengan komunitas kami. Silakan pilih minat dan baca aturan untuk memulai obrolan.`;
+    t('Selamat datang di {{colony}}! Kami senang Anda bisa bergabung dengan komunitas kami. Silakan pilih minat dan baca aturan untuk memulai obrolan.', { colony: activeColony.name });
 
   const startingChannelIds = onboarding.defaultChannelIds || channels.slice(0, 3).map((c) => c.id);
   const startingChannels = channels.filter((c) => startingChannelIds.includes(c.id));
@@ -57,19 +57,19 @@ export function CommunityWelcomeDialog({
   const questions = onboarding.questions || [
     {
       id: 'q1',
-      title: 'Apa yang ingin Anda lakukan di colony ini?',
+      title: t('Apa yang ingin Anda lakukan di colony ini?'),
       options: [
-        { id: 'opt1', label: '📚 Diskusi dan belajar bersama rekan' },
-        { id: 'opt2', label: '🎮 Main bareng dan ngobrol santai' },
-        { id: 'opt3', label: '🔔 Mendapatkan pengumuman dan berita terbaru' },
+        { id: 'opt1', label: t('📚 Diskusi dan belajar bersama rekan') },
+        { id: 'opt2', label: t('🎮 Main bareng dan ngobrol santai') },
+        { id: 'opt3', label: t('🔔 Mendapatkan pengumuman dan berita terbaru') },
       ],
     },
   ];
 
   const rules = onboarding.rules || [
-    'Bersikap sopan dan saling menghargai sesama anggota.',
-    'Dilarang melakukan spam, phishing, atau promosi tanpa izin admin.',
-    'Gunakan saluran teks dan suara sesuai dengan fungsinya.',
+    t('Bersikap sopan dan saling menghargai sesama anggota.'),
+    t('Dilarang melakukan spam, phishing, atau promosi tanpa izin admin.'),
+    t('Gunakan saluran teks dan suara sesuai dengan fungsinya.'),
   ];
 
   const requireRulesAgreement = onboarding.requireRulesAgreement ?? true;
@@ -115,7 +115,7 @@ export function CommunityWelcomeDialog({
       try {
         localStorage.setItem(`anticeil_onboarded_${activeColony.id}`, 'true');
       } catch {}
-      toast.success(t(`Selamat datang di ${activeColony.name}! Selamat mengobrol! 🚀`));
+      toast.success(t('Selamat datang di {{colony}}! Selamat mengobrol! 🚀', { colony: activeColony.name }));
       onComplete?.();
       onClose();
     } catch {

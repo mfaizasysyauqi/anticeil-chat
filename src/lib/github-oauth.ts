@@ -31,11 +31,8 @@ export function getActiveUserId(explicitUserId?: string): string {
   return 'default-user';
 }
 
-export async function getGitHubConnectorStatus(explicitUserId?: string): Promise<GitHubConnectorStatus> {
-  const userId = getActiveUserId(explicitUserId);
-  const res = await api.get<GitHubConnectorStatus>(
-    `/v1/connectors/github/status?userId=${encodeURIComponent(userId)}`
-  );
+export async function getGitHubConnectorStatus(_explicitUserId?: string): Promise<GitHubConnectorStatus> {
+  const res = await api.get<GitHubConnectorStatus>('/v1/connectors/github/status');
   return {
     configured: Boolean(res?.configured),
     connected: Boolean(res?.connected),
@@ -46,9 +43,8 @@ export async function getGitHubConnectorStatus(explicitUserId?: string): Promise
   };
 }
 
-export async function disconnectGitHubOAuth(explicitUserId?: string): Promise<void> {
-  const userId = getActiveUserId(explicitUserId);
-  await api.delete(`/v1/connectors/github?userId=${encodeURIComponent(userId)}`);
+export async function disconnectGitHubOAuth(_explicitUserId?: string): Promise<void> {
+  await api.delete('/v1/connectors/github');
 }
 
 export async function connectGitHubWithOAuth(explicitUserId?: string): Promise<GitHubConnectorStatus> {
@@ -63,8 +59,16 @@ export async function connectGitHubWithOAuth(explicitUserId?: string): Promise<G
     throw new Error('GitHub OAuth belum dikonfigurasi di server.');
   }
 
-  const origin = encodeURIComponent(window.location.origin);
-  const authUrl = `/api/v1/connectors/github/authorize?userId=${encodeURIComponent(userId)}&origin=${origin}`;
+  const initRes = await api.post<{ authorizeUrl?: string; ticket?: string }>(
+    '/v1/connectors/github/authorize-init',
+    { origin: window.location.origin }
+  );
+  const authUrl =
+    initRes?.authorizeUrl ||
+    (initRes?.ticket ? `/api/v1/connectors/github/authorize?ticket=${encodeURIComponent(initRes.ticket)}` : '');
+  if (!authUrl) {
+    throw new Error('Gagal memulai autentikasi GitHub OAuth.');
+  }
   const popup = window.open(authUrl, 'anticeil-github-oauth', 'width=600,height=720');
   if (!popup) {
     throw new Error('Popup browser diblokir. Izinkan popup untuk melanjutkan login GitHub OAuth.');
@@ -121,7 +125,10 @@ export async function connectGitHubWithOAuth(explicitUserId?: string): Promise<G
       }
     };
 
-    const onPayload = (ev: MessageEvent) => handleEventData(ev.data);
+    const onPayload = (ev: MessageEvent) => {
+      if (ev.origin !== window.location.origin) return;
+      handleEventData(ev.data);
+    };
     window.addEventListener('message', onPayload);
 
     try {

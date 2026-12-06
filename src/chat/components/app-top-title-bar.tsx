@@ -209,7 +209,7 @@ export function AppTopTitleBar({
       );
     }
   } else if (isAiCommandCenterView || homeView === 'ai') {
-    title = 'Atlas Agent';
+    title = t('Atlas Agent');
     IconNode = (
       <img src="/atlas-head.png" alt="Atlas" className="size-3.5 object-contain shrink-0" />
     );
@@ -371,8 +371,8 @@ export function AppTopTitleBar({
                 handleWinAction('minimize');
               }}
               onMouseDown={(e) => e.stopPropagation()}
-              aria-label="Minimize"
-              title="Minimize"
+              aria-label={t('Minimize')}
+              title={t('Minimize')}
               className="h-7 w-7 inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors select-none cursor-pointer"
               style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
             >
@@ -386,8 +386,8 @@ export function AppTopTitleBar({
                 handleWinAction('toggle_maximize');
               }}
               onMouseDown={(e) => e.stopPropagation()}
-              aria-label="Maximize"
-              title="Maximize"
+              aria-label={t('Maximize')}
+              title={t('Maximize')}
               className="h-7 w-7 inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors select-none cursor-pointer"
               style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
             >
@@ -401,8 +401,8 @@ export function AppTopTitleBar({
                 handleWinAction('close');
               }}
               onMouseDown={(e) => e.stopPropagation()}
-              aria-label="Close"
-              title="Close"
+              aria-label={t('Close')}
+              title={t('Close')}
               className="h-7 w-7 inline-flex items-center justify-center text-muted-foreground hover:text-destructive-foreground hover:bg-destructive transition-colors select-none cursor-pointer"
               style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
             >

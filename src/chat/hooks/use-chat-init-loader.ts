@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { colonyApi } from '../chat-api';
+import { translate as t } from '@/core/i18n';
 import { subscriptionsApi } from '@/features/billing';
 import { extractInviteCode, getSafeStoredPendingInvite } from '@/features/colonies/api/colonies-api';
 import { autoDownloadChannelMedia } from '@/lib/media-vault';
@@ -173,7 +174,7 @@ export function useChatInitLoader({
                     id: canonicalDmId,
                     name: dmName,
                     username: f.username || null,
-                    description: `Percakapan langsung dengan ${dmName}`,
+                    description: t('Percakapan langsung dengan {{name}}', { name: dmName }),
                     category: 'DIRECT MESSAGES',
                     colonyId: 'anticeil',
                     isDirectMessage: true,
@@ -271,7 +272,7 @@ export function useChatInitLoader({
                       id: canonicalDmId,
                       name: dmName,
                       username: matchedFriend.username || null,
-                      description: `Percakapan langsung dengan ${dmName}`,
+                      description: t('Percakapan langsung dengan {{name}}', { name: dmName }),
                       category: 'DIRECT MESSAGES',
                       colonyId: 'anticeil',
                       isDirectMessage: true,
@@ -489,7 +490,7 @@ export function useChatInitLoader({
         const newDm: ColonyChannel = {
           id: canonicalId,
           name: dmName,
-          description: `Percakapan langsung dengan ${dmName}`,
+          description: t('Percakapan langsung dengan {{name}}', { name: dmName }),
           category: 'DIRECT MESSAGES',
           colonyId: 'anticeil',
           isDirectMessage: true,
@@ -536,7 +537,7 @@ export function useChatInitLoader({
               updated.unshift({
                 id: canonicalDmId,
                 name: dmName,
-                description: `Percakapan langsung dengan ${dmName}`,
+                description: t('Percakapan langsung dengan {{name}}', { name: dmName }),
                 category: 'DIRECT MESSAGES',
                 colonyId: 'anticeil',
                 isDirectMessage: true,

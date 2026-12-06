@@ -149,7 +149,7 @@ export interface FolderSectionHeaderProps {
   isCollapsed: boolean;
   onToggleCollapse: () => void;
   onRename: (newName: string) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function FolderSectionHeader({

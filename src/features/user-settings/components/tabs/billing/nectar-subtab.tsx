@@ -55,7 +55,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
   const [isSalesDialogOpen, setIsSalesDialogOpen] = useState(false);
   const [salesCompany, setSalesCompany] = useState('');
   const [salesEmail, setSalesEmail] = useState('');
-  const [salesTeamSize, setSalesTeamSize] = useState('50-250 anggota');
+  const [salesTeamSize, setSalesTeamSize] = useState(() => t('50-250 anggota'));
   const [salesNotes, setSalesNotes] = useState('');
   const [wishlistedPlanIds, setWishlistedPlanIds] = useState<Set<string>>(new Set());
   const [togglingPlanId, setTogglingPlanId] = useState<string | null>(null);
@@ -69,21 +69,22 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
     { name: string; description: string; priceIdr: number; priceDew: number }
   > = {
     nectar_basic: {
-      name: 'Pollen (Basic)',
-      description: 'Upload file hingga 50MB, custom emoji, Super Reactions, dan 100 Kredit AI Atlas / hari.',
+      name: t('Pollen (Basic)'),
+      description: t('Upload file hingga 50MB, custom emoji, Super Reactions, dan 100 Kredit AI Atlas / hari.'),
       priceIdr: 29000,
       priceDew: 290,
     },
     nectar_boost: {
-      name: 'Nectar (Paket VIP)',
-      description:
+      name: t('Nectar (Paket VIP)'),
+      description: t(
         'Kapasitas upload 1GB, streaming 4K, 2 Colony Boost gratis, custom banner & avatar profil, dan 500 Kredit AI Atlas / hari.',
+      ),
       priceIdr: 85000,
       priceDew: 850,
     },
     royal_enterprise: {
-      name: 'Royal Enterprise',
-      description: 'Corporate SSO, upload tanpa batas, 10 Colony Boosts, audit log 365 hari, dan Atlas AI Unlimited.',
+      name: t('Royal Enterprise'),
+      description: t('Corporate SSO, upload tanpa batas, 10 Colony Boosts, audit log 365 hari, dan Atlas AI Unlimited.'),
       priceIdr: 499000,
       priceDew: 4990,
     },
@@ -150,8 +151,8 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
         });
         toast.success(
           res.isWishlisted
-            ? t(`${meta.name} ditambahkan ke wishlist!`)
-            : t(`${meta.name} dihapus dari wishlist.`),
+            ? t('{{name}} ditambahkan ke wishlist!', { name: meta.name })
+            : t('{{name}} dihapus dari wishlist.', { name: meta.name }),
         );
       } else {
         setWishlistedPlanIds((prev) => {
@@ -188,10 +189,10 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
       toast.success(
         plan === 'royal_enterprise'
-          ? t(`Selamat! Anda sekarang berlangganan Royal Enterprise (+${resolvedDew} Bonus Dew)! 👑`)
+          ? t('Selamat! Anda sekarang berlangganan Royal Enterprise (+{{amount}} Bonus Dew)! 👑', { amount: resolvedDew })
           : plan === 'nectar_boost'
-          ? t(`Selamat! Anda sekarang berlangganan Nectar VIP (+${resolvedDew} Bonus Dew)! 🎉`)
-          : t(`Selamat! Anda sekarang berlangganan Pollen (+${resolvedDew} Bonus Dew)! 🎉`),
+          ? t('Selamat! Anda sekarang berlangganan Nectar VIP (+{{amount}} Bonus Dew)! 🎉', { amount: resolvedDew })
+          : t('Selamat! Anda sekarang berlangganan Pollen (+{{amount}} Bonus Dew)! 🎉', { amount: resolvedDew }),
       );
     };
 
@@ -248,7 +249,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
       confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
       toast.success(
         code
-          ? t(`Hadiah berhasil dibuat! Kode Voucher: ${code} (tersimpan di Gift Inventory) 🎁`)
+          ? t('Hadiah berhasil dibuat! Kode Voucher: {{code}} (tersimpan di Gift Inventory) 🎁', { code })
           : t('Hadiah berhasil dibuat dan tersimpan di Gift Inventory! 🎁'),
       );
     };
@@ -292,7 +293,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
         <div className="hidden md:block absolute left-14 bottom-1 h-32 sm:h-36 w-auto pointer-events-none drop-shadow-[0_12px_24px_var(--backdrop)] z-20">
           <img
             src="/atlas-nectar-left.png"
-            alt="Atlas Mascot Left"
+            alt={t('Atlas Mascot Left')}
             className="h-full w-auto object-contain select-none"
           />
         </div>
@@ -301,7 +302,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
         <div className="hidden md:block absolute right-14 bottom-1 h-32 sm:h-36 w-auto pointer-events-none drop-shadow-[0_12px_24px_var(--backdrop)] z-20">
           <img
             src="/atlas-nectar.png"
-            alt="Atlas Mascot"
+            alt={t('Atlas Mascot')}
             className="h-full w-auto object-contain select-none"
           />
         </div>
@@ -424,9 +425,9 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             <div className="flex items-start justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base sm:text-lg font-black tracking-wide text-tier-pollen-text">POLLEN</h3>
+                  <h3 className="text-base sm:text-lg font-black tracking-wide text-tier-pollen-text">{t('POLLEN')}</h3>
                   <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-tier-pollen/15 text-tier-pollen-text border border-tier-pollen/30">
-                    BASIC
+                    {t('BASIC')}
                   </span>
                 </div>
                 <div className="mt-1">
@@ -434,11 +435,11 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                     {billingCycle === 'year' ? 'IDR 290,000' : 'IDR 29,000'}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {billingCycle === 'year' ? '/tahun' : '/bulan'}
+                    {billingCycle === 'year' ? t('/tahun') : t('/bulan')}
                   </span>
                 </div>
                 <span className="text-[10px] text-muted-foreground block mt-0.5">
-                  {billingCycle === 'year' ? 'Setara IDR 24,167/bulan' : 'IDR 290,000/tahun'}
+                  {billingCycle === 'year' ? t('Setara IDR 24,167/bulan') : t('IDR 290,000/tahun')}
                 </span>
               </div>
               <button
@@ -527,7 +528,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
         {/* TIER 2: NECTAR (POPULAR) */}
         <div className="relative rounded-2xl bg-card border-2 border-primary hover:border-primary/90 p-4 sm:p-5 flex flex-col justify-between transition-all group shadow-md hover:shadow-lg">
           <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-linear-to-r from-accent-indigo to-accent-pink text-[9px] font-black uppercase tracking-wider text-tier-nectar-foreground shadow-md">
-            POPULAR
+            {t('POPULAR')}
           </div>
           {activePlanId === 'nectar_boost' && (
             <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-success-solid text-[9px] font-black uppercase tracking-wider text-success-foreground shadow-md">
@@ -539,18 +540,18 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             <div className="flex items-start justify-between pt-1">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base sm:text-lg font-black tracking-wide text-warning-text">NECTAR</h3>
+                  <h3 className="text-base sm:text-lg font-black tracking-wide text-warning-text">{t('NECTAR')}</h3>
                 </div>
                 <div className="mt-1">
                   <span className="text-lg sm:text-xl font-black text-foreground">
                     {billingCycle === 'year' ? 'IDR 850,000' : 'IDR 85,000'}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {billingCycle === 'year' ? '/tahun' : '/bulan'}
+                    {billingCycle === 'year' ? t('/tahun') : t('/bulan')}
                   </span>
                 </div>
                 <span className="text-[10px] text-muted-foreground block mt-0.5">
-                  {billingCycle === 'year' ? 'Setara IDR 70,833/bulan' : 'IDR 850,000/tahun'} •{' '}
+                  {billingCycle === 'year' ? t('Setara IDR 70,833/bulan') : t('IDR 850,000/tahun')} •{' '}
                   <span className="text-warning-text font-semibold">{t('Hemat 17% per tahun')}</span>
                 </span>
               </div>
@@ -625,8 +626,8 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                 🔮
               </div>
               <div>
-                <span className="text-[11px] font-bold text-foreground block">Free Reward Choice</span>
-                <span className="text-[9px] text-muted-foreground">3 pilihan bonus tersedia</span>
+                <span className="text-[11px] font-bold text-foreground block">{t('Free Reward Choice')}</span>
+                <span className="text-[9px] text-muted-foreground">{t('3 pilihan bonus tersedia')}</span>
               </div>
             </div>
           </div>
@@ -659,7 +660,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
         <div className="relative rounded-2xl bg-card border border-tier-royal/40 hover:border-tier-royal p-4 sm:p-5 flex flex-col justify-between transition-all group shadow-xs hover:shadow-md">
           <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-linear-to-r from-tier-royal to-tier-pollen text-[9px] font-black uppercase tracking-wider text-tier-royal-foreground shadow-md flex items-center gap-1">
             <span>👑</span>
-            <span>ROYAL ENTERPRISE</span>
+            <span>{t('ROYAL ENTERPRISE')}</span>
           </div>
           {activePlanId === 'royal_enterprise' && (
             <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-success-solid text-[9px] font-black uppercase tracking-wider text-success-foreground shadow-md">
@@ -671,18 +672,20 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             <div className="flex items-start justify-between pt-1">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base sm:text-lg font-black tracking-wide text-tier-royal-text">ROYAL</h3>
+                  <h3 className="text-base sm:text-lg font-black tracking-wide text-tier-royal-text">{t('ROYAL')}</h3>
                 </div>
                 <div className="mt-1">
                   <span className="text-lg sm:text-xl font-black text-foreground">
                     {billingCycle === 'year' ? 'IDR 4,990,000' : 'IDR 499,000'}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {billingCycle === 'year' ? '/tahun' : '/bulan'}
+                    {billingCycle === 'year' ? t('/tahun') : t('/bulan')}
                   </span>
                 </div>
                 <span className="text-[10px] text-tier-royal-text/90 font-medium block mt-0.5">
-                  {billingCycle === 'year' ? 'Setara IDR 415,833/bulan • Sovereign Tier' : 'Sovereign Colony Tier'}
+                  {billingCycle === 'year'
+                    ? t('Setara IDR 415,833/bulan • Sovereign Tier')
+                    : t('Sovereign Colony Tier')}
                 </span>
               </div>
               <button
@@ -756,8 +759,8 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                 🏛️
               </div>
               <div>
-                <span className="text-[11px] font-bold text-tier-royal-text block">Sovereign Team Access</span>
-                <span className="text-[9px] text-muted-foreground">Full domain capture & SSO</span>
+                <span className="text-[11px] font-bold text-tier-royal-text block">{t('Sovereign Team Access')}</span>
+                <span className="text-[9px] text-muted-foreground">{t('Full domain capture & SSO')}</span>
               </div>
             </div>
           </div>
@@ -904,7 +907,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               <Input
                 value={salesCompany}
                 onChange={(e) => setSalesCompany(e.target.value)}
-                placeholder="PT Contoh Teknologi Nusantara"
+                placeholder={t('PT Contoh Teknologi Nusantara')}
                 className="h-9 text-xs"
               />
             </div>
@@ -915,7 +918,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                   type="email"
                   value={salesEmail}
                   onChange={(e) => setSalesEmail(e.target.value)}
-                  placeholder="it@perusahaan.co.id"
+                  placeholder={t('it@perusahaan.co.id')}
                   className="h-9 text-xs"
                 />
               </div>
@@ -924,7 +927,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                 <Input
                   value={salesTeamSize}
                   onChange={(e) => setSalesTeamSize(e.target.value)}
-                  placeholder="50-250 anggota"
+                  placeholder={t('50-250 anggota')}
                   className="h-9 text-xs"
                 />
               </div>
@@ -934,7 +937,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               <Input
                 value={salesNotes}
                 onChange={(e) => setSalesNotes(e.target.value)}
-                placeholder="SAML SSO, invoice PPN/Faktur Pajak, dedicated onboarding..."
+                placeholder={t('SAML SSO, invoice PPN/Faktur Pajak, dedicated onboarding...')}
                 className="h-9 text-xs"
               />
             </div>
@@ -944,7 +947,15 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  const summary = `Anticeil Royal Enterprise Inquiry\nPerusahaan: ${salesCompany || '-'}\nEmail: ${salesEmail || '-'}\nUkuran Tim: ${salesTeamSize}\nCatatan: ${salesNotes || '-'}`;
+                  const summary = t(
+                    'Anticeil Royal Enterprise Inquiry\nPerusahaan: {{company}}\nEmail: {{email}}\nUkuran Tim: {{teamSize}}\nCatatan: {{notes}}',
+                    {
+                      company: salesCompany || '-',
+                      email: salesEmail || '-',
+                      teamSize: salesTeamSize || '-',
+                      notes: salesNotes || '-',
+                    },
+                  );
                   navigator.clipboard.writeText(summary);
                   toast.success(t('Ringkasan kebutuhan & alamat enterprise@anticeil.com disalin ke clipboard!'));
                 }}
@@ -975,7 +986,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                     setSalesNotes('');
                     toast.success(
                       ticketLabel
-                        ? t(`Permintaan Royal Enterprise tercatat (${ticketLabel}). Tim kami akan menghubungi Anda.`)
+                        ? t('Permintaan Royal Enterprise tercatat ({{code}}). Tim kami akan menghubungi Anda.', { code: ticketLabel })
                         : t('Permintaan Royal Enterprise berhasil dikirim ke tim sales.'),
                     );
                   } catch (err: any) {

@@ -44,7 +44,7 @@ interface AuditLogTabProps {
   members?: ColonyMember[];
   serverAuditLogs: CommunityAuditEntry[];
   setServerAuditLogs: React.Dispatch<React.SetStateAction<CommunityAuditEntry[]>>;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 type AuditCategory =

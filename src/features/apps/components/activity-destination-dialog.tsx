@@ -287,16 +287,16 @@ export function ActivityDestinationDialog({
             <div className="space-y-3.5">
               {availableServers.length === 0 ? (
                 <div className="p-4 rounded-xl bg-muted/40 border border-dashed border-border text-center text-xs text-muted-foreground">
-                  Belum ada server yang Anda ikuti. Buat atau gabung ke server terlebih dahulu.
+                  {t('Belum ada server yang Anda ikuti. Buat atau gabung ke server terlebih dahulu.')}
                 </div>
               ) : (
                 <>
                   {/* Step 1: Choose Server */}
                   <div className="space-y-1.5">
                     <label className="text-[11px] font-semibold text-muted-foreground flex items-center justify-between">
-                      <span>1. Pilih Colony</span>
+                      <span>{t('1. Pilih Colony')}</span>
                       <span className="text-[10px] font-mono text-muted-foreground/70">
-                        {availableServers.length} Server
+                        {t('{{count}} Server', { count: availableServers.length })}
                       </span>
                     </label>
 
@@ -334,9 +334,9 @@ export function ActivityDestinationDialog({
                   {/* Step 2: Choose Channel in Selected Server */}
                   <div className="space-y-1.5 pt-1 border-t border-border/50">
                     <label className="text-[11px] font-semibold text-muted-foreground flex items-center justify-between">
-                      <span>2. Pilih Saluran di {selectedColony?.name}</span>
+                      <span>{t('2. Pilih Saluran di {{colony}}', { colony: selectedColony?.name || '' })}</span>
                       <span className="text-[10px] text-primary font-semibold">
-                        Disarankan: Saluran Suara
+                        {t('Disarankan: Saluran Suara')}
                       </span>
                     </label>
 
@@ -361,7 +361,7 @@ export function ActivityDestinationDialog({
                                 {ch.name}
                               </span>
                               <Badge variant="outline" className="text-[9px] px-1.5 py-0 bg-primary/10 text-primary border-primary/30">
-                                Voice
+                                {t('Voice')}
                               </Badge>
                             </div>
                             {isSelected && <Check className="w-4 h-4 text-primary shrink-0" />}
@@ -398,7 +398,7 @@ export function ActivityDestinationDialog({
                         <div className="p-3 text-center text-xs text-muted-foreground italic">
                           {isVoiceOnly
                             ? t('Tidak ada saluran suara (Voice Channel) di colony ini.')
-                            : 'Tidak ada channel ditemukan di colony ini.'}
+                            : t('Tidak ada channel ditemukan di colony ini.')}
                         </div>
                       )}
                     </div>
@@ -451,7 +451,7 @@ export function ActivityDestinationDialog({
                               {member.name}
                             </span>
                             <span className="text-[10px] text-muted-foreground block truncate">
-                              {member.username ? formatUsername(member.username) : member.email || 'Teman Anticeil'}
+                              {member.username ? formatUsername(member.username) : member.email || t('Teman Anticeil')}
                             </span>
                           </div>
                         </div>
@@ -461,7 +461,7 @@ export function ActivityDestinationDialog({
                   })
                 ) : (
                   <div className="p-4 text-center text-xs text-muted-foreground italic">
-                    Tidak ada teman yang cocok dengan pencarian.
+                    {t('Tidak ada teman yang cocok dengan pencarian.')}
                   </div>
                 )}
               </div>

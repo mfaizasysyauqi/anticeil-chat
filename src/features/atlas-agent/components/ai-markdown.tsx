@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Copy, Check, Eye } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { useTranslation } from '@/core/i18n';
+import { cn, sanitizeHref } from '@/lib/utils';
 import type { AiArtifact } from '../types';
 import { parseArtifactsFromMessage } from '../utils/artifact-parser';
 import { ArtifactCard } from './artifact-card';
@@ -12,6 +13,7 @@ interface CodeBlockProps {
 }
 
 function CodeBlock({ language, code, onOpenAsArtifact }: CodeBlockProps) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
@@ -37,10 +39,10 @@ function CodeBlock({ language, code, onOpenAsArtifact }: CodeBlockProps) {
         ? 'application/vnd.ant.react'
         : 'application/vnd.ant.code',
       title: isHtml
-        ? 'HTML Web App'
+        ? t('HTML Web App')
         : isSvg
-        ? 'SVG Vector Graphic'
-        : `${(language || 'code').toUpperCase()} Code Snippet`,
+        ? t('SVG Vector Graphic')
+        : t('Cuplikan Kode {{lang}}', { lang: (language || 'code').toUpperCase() }),
       language: lang,
       content: code,
       createdAt: new Date().toISOString(),
@@ -60,24 +62,24 @@ function CodeBlock({ language, code, onOpenAsArtifact }: CodeBlockProps) {
         <span className="uppercase font-semibold tracking-wider text-primary">{language || 'code'}</span>
         <div className="flex items-center gap-2.5">
           {canBeArtifact && onOpenAsArtifact && (
+              <button
+                type="button"
+                onClick={handleOpenArtifact}
+                className="flex items-center gap-1 text-primary hover:text-primary/80 transition-colors cursor-pointer"
+                title={t('Buka dan Pratinjau sebagai Artifact')}
+              >
+                <Eye className="w-3 h-3" />
+                <span>{t('Artifact')}</span>
+              </button>
+            )}
             <button
               type="button"
-              onClick={handleOpenArtifact}
-              className="flex items-center gap-1 text-primary hover:text-primary/80 transition-colors cursor-pointer"
-              title="Buka dan Pratinjau sebagai Artifact"
+              onClick={handleCopy}
+              className="flex items-center gap-1 hover:text-foreground transition-colors cursor-pointer"
             >
-              <Eye className="w-3 h-3" />
-              <span>Artifact</span>
+              {copied ? <Check className="w-3 h-3 text-success-text" /> : <Copy className="w-3 h-3" />}
+              <span>{copied ? t('Tersalin') : t('Salin')}</span>
             </button>
-          )}
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="flex items-center gap-1 hover:text-foreground transition-colors cursor-pointer"
-          >
-            {copied ? <Check className="w-3 h-3 text-success-text" /> : <Copy className="w-3 h-3" />}
-            <span>{copied ? 'Tersalin' : 'Salin'}</span>
-          </button>
         </div>
       </div>
       <pre className="p-3 overflow-x-auto custom-scrollbar font-mono text-[11px] leading-relaxed text-foreground">
@@ -208,17 +210,22 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
       const splitIdx = token.indexOf('](');
       const label = token.slice(1, splitIdx);
       const url = token.slice(splitIdx + 2, -1);
-      parts.push(
-        <a
-          key={`a-${match.index}`}
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-primary underline underline-offset-2 hover:opacity-80 font-medium"
-        >
-          {label}
-        </a>
-      );
+      const safeHref = sanitizeHref(url);
+      if (safeHref) {
+        parts.push(
+          <a
+            key={`a-${match.index}`}
+            href={safeHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary underline underline-offset-2 hover:opacity-80 font-medium"
+          >
+            {label}
+          </a>
+        );
+      } else {
+        parts.push(label);
+      }
     } else if (token.startsWith('*') && token.endsWith('*') && token.length > 2) {
       parts.push(
         <em key={`i-${match.index}`} className="italic text-foreground/90">
@@ -244,17 +251,22 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
         </span>
       );
     } else if (token.startsWith('http')) {
-      parts.push(
-        <a
-          key={`url-${match.index}`}
-          href={token}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-primary underline underline-offset-2 hover:opacity-80"
-        >
-          {token}
-        </a>
-      );
+      const safeTokenHref = sanitizeHref(token);
+      if (safeTokenHref) {
+        parts.push(
+          <a
+            key={`url-${match.index}`}
+            href={safeTokenHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary underline underline-offset-2 hover:opacity-80"
+          >
+            {token}
+          </a>
+        );
+      } else {
+        parts.push(token);
+      }
     } else {
       parts.push(token);
     }

@@ -114,7 +114,7 @@ export function ShopAddProductModal({
             <Input
               value={newProductForm.name}
               onChange={(e) => setNewProductForm({ ...newProductForm, name: e.target.value })}
-              placeholder="Contoh: Neon Cyber Shield"
+              placeholder={t('Contoh: Neon Cyber Shield')}
               className="h-8 text-xs bg-muted/40 border-border"
               required
             />
@@ -138,7 +138,7 @@ export function ShopAddProductModal({
               <Input
                 value={newProductForm.collection}
                 onChange={(e) => setNewProductForm({ ...newProductForm, collection: e.target.value })}
-                placeholder="Contoh: Anticeil Cyber Core"
+                placeholder={t('Contoh: Anticeil Cyber Core')}
                 className="h-8 text-xs bg-muted/40 border-border"
               />
             </div>
@@ -241,7 +241,7 @@ export function ShopAddProductModal({
                   {productImagePreview ? (
                     <img
                       src={productImagePreview}
-                      alt="Avatar Decoration Preview"
+                      alt={t('Avatar Decoration Preview')}
                       className="absolute -inset-4 sm:-inset-4.5 size-[calc(100%+32px)] sm:size-[calc(100%+36px)] object-contain pointer-events-none select-none z-20 drop-shadow-[0_0_16px_rgba(0,0,0,0.9)] animate-in fade-in zoom-in-95 duration-200"
                     />
                   ) : (
@@ -310,7 +310,7 @@ export function ShopAddProductModal({
                   {productImagePreview ? (
                     <img
                       src={productImagePreview}
-                      alt="Nameplate Preview"
+                      alt={t('Nameplate Preview')}
                       className="absolute inset-0 size-full object-cover pointer-events-none select-none z-0 opacity-95 animate-in fade-in duration-200"
                     />
                   ) : (
@@ -461,7 +461,7 @@ export function ShopAddProductModal({
                 <div className="relative w-full h-28 rounded-lg overflow-hidden bg-scrim/70 flex items-center justify-center p-2">
                   <img
                     src={productImagePreview}
-                    alt="Product Preview"
+                    alt={t('Product Preview')}
                     className="max-h-full max-w-full object-contain"
                   />
                   <div className="absolute inset-0 bg-scrim/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
@@ -522,7 +522,7 @@ export function ShopAddProductModal({
             <Input
               value={newProductForm.description}
               onChange={(e) => setNewProductForm({ ...newProductForm, description: e.target.value })}
-              placeholder="Efek visual neon berkilau untuk kartu profil Anticeil..."
+              placeholder={t('Efek visual neon berkilau untuk kartu profil Anticeil...')}
               className="h-8 text-xs bg-muted/40 border-border"
             />
           </div>

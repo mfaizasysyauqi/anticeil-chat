@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/core/i18n';
 
 export interface ChannelNotificationSettings {
   isMuted?: boolean;
@@ -36,6 +37,7 @@ export function ChannelNotificationDropdown({
   channelNotification,
   onUpdateNotification,
 }: ChannelNotificationDropdownProps) {
+  const { t } = useTranslation();
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
@@ -50,7 +52,7 @@ export function ChannelNotificationDropdown({
               ? "text-foreground bg-accent"
               : "text-foreground/70 hover:text-foreground hover:bg-accent/60"
           )}
-          title={channelNotification.isMuted ? "Channel Muted" : "Notification Settings"}
+          title={channelNotification.isMuted ? t('Channel Muted') : t('Notification Settings')}
         >
           <Bell className="w-5 h-5" />
         </Button>
@@ -65,7 +67,7 @@ export function ChannelNotificationDropdown({
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="flex items-center justify-between px-3 py-2 text-xs font-semibold rounded-lg hover:bg-accent hover:text-accent-foreground cursor-pointer transition-colors">
             <span className={channelNotification.isMuted ? "text-destructive-text" : ""}>
-              {channelNotification.isMuted ? "Saluran Dibisukan" : "Mute Channel"}
+              {channelNotification.isMuted ? t('Saluran Dibisukan') : t('Mute Channel')}
             </span>
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="w-[180px] bg-background border border-border text-foreground rounded-xl p-1 shadow-2xl">
@@ -74,7 +76,7 @@ export function ChannelNotificationDropdown({
                 onClick={() => onUpdateNotification(undefined, false, null)}
                 className="px-3 py-2 text-xs font-medium rounded-lg hover:bg-accent text-success-text cursor-pointer"
               >
-                Bunyikan Saluran (Unmute)
+                {t('Bunyikan Saluran (Unmute)')}
               </DropdownMenuItem>
             ) : (
               [
@@ -90,7 +92,7 @@ export function ChannelNotificationDropdown({
                   onClick={() => onUpdateNotification(undefined, true, item.duration)}
                   className="px-3 py-2 text-xs font-medium rounded-lg hover:bg-accent hover:text-accent-foreground cursor-pointer"
                 >
-                  {item.label}
+                  {t(item.label)}
                 </DropdownMenuItem>
               ))
             )}
@@ -130,11 +132,11 @@ export function ChannelNotificationDropdown({
               >
                 <div>
                   <span className="text-xs font-bold text-foreground block">
-                    {opt.title}
+                    {t(opt.title)}
                   </span>
                   {opt.subtitle && (
                     <span className="text-[10px] text-muted-foreground block">
-                      {opt.subtitle}
+                      {t(opt.subtitle)}
                     </span>
                   )}
                 </div>

@@ -60,7 +60,7 @@ export function CreateThreadModal({
             <DialogTitle className="text-base font-bold text-foreground">{t('Buat Thread Baru')}</DialogTitle>
           </div>
           <DialogDescription className="text-xs text-muted-foreground">
-            {t('Thread membuat percakapan terfokus pada topik tertentu dalam')} #{channelName || 'channel'}.
+            {t('Thread membuat percakapan terfokus pada topik tertentu dalam')} #{channelName || t('channel')}.
           </DialogDescription>
         </DialogHeader>
 

@@ -149,8 +149,7 @@ export function GameOverlaySubtab({
         category: reportCategory,
         title:
           reportTitle.trim() ||
-          REPORT_CATEGORIES.find((c) => c.value === reportCategory)?.label ||
-          'Masalah Overlay',
+          t(REPORT_CATEGORIES.find((c) => c.value === reportCategory)?.label || 'Masalah Overlay'),
         description: reportDesc.trim(),
         diagnostics,
       });
@@ -158,7 +157,7 @@ export function GameOverlaySubtab({
       if (res?.report) {
         setReportsHistory((prev) => [res.report!, ...prev]);
         toast.success(
-          t(`Laporan terkirim (#${res.report.id}). Tim kami akan meninjaunya!`),
+          t('Laporan terkirim (#{{id}}). Tim kami akan meninjaunya!', { id: res.report.id }),
         );
       } else {
         toast.success(t('Terima kasih! Laporan masalah overlay telah dikirim ke tim pengembang.'));
@@ -543,8 +542,8 @@ export function GameOverlaySubtab({
                   updateOverlay({ [w.key]: checked });
                   toast.success(
                     checked
-                      ? t(`Widget ${w.label} diaktifkan`)
-                      : t(`Widget ${w.label} dinonaktifkan`),
+                      ? t('Widget {{label}} diaktifkan', { label: w.label })
+                      : t('Widget {{label}} dinonaktifkan', { label: w.label }),
                   );
                 }}
               />
@@ -668,8 +667,8 @@ export function GameOverlaySubtab({
                   updateOverlay({ [n.key]: checked });
                   toast.success(
                     checked
-                      ? t(`Notifikasi overlay ${n.label} diaktifkan`)
-                      : t(`Notifikasi overlay ${n.label} dinonaktifkan`),
+                      ? t('Notifikasi overlay {{label}} diaktifkan', { label: n.label })
+                      : t('Notifikasi overlay {{label}} dinonaktifkan', { label: n.label }),
                   );
                 }}
               />

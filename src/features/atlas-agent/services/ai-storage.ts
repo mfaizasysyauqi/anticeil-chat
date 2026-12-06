@@ -1,4 +1,5 @@
 import type { AiEngineConfig, AiModelOption, AiProviderId, AiSession } from '../types';
+import { translate as t } from '@/core/i18n';
 
 const STORAGE_KEY_SESSIONS = 'anticeil_ai_sessions_v1';
 const STORAGE_KEY_ACTIVE_SESSION = 'anticeil_active_ai_session_id';
@@ -377,12 +378,12 @@ export async function verifyAndFilterProviderModels(
 
   if (!cleanKey && !meta.keyOptional) {
     saveVerifiedModelsForProvider(provider, []);
-    return { ok: false, models: [], message: 'Masukkan API Key terlebih dahulu.' };
+    return { ok: false, models: [], message: t('Masukkan API Key terlebih dahulu.') };
   }
 
   if (!cleanBase) {
     saveVerifiedModelsForProvider(provider, []);
-    return { ok: false, models: [], message: 'Masukkan Base URL endpoint terlebih dahulu.' };
+    return { ok: false, models: [], message: t('Masukkan Base URL endpoint terlebih dahulu.') };
   }
 
   try {
@@ -412,14 +413,14 @@ export async function verifyAndFilterProviderModels(
         return {
           ok: false,
           models: [],
-          message: errData?.error?.message || `Gagal memverifikasi ${meta.name} (HTTP ${probe.status}).`,
+          message: errData?.error?.message || t('Gagal memverifikasi {{name}} (HTTP {{status}}).', { name: meta.name, status: probe.status }),
         };
       }
       saveVerifiedModelsForProvider(provider, PERPLEXITY_MODELS);
       return {
         ok: true,
         models: PERPLEXITY_MODELS,
-        message: `Koneksi berhasil! ${PERPLEXITY_MODELS.length} model ${meta.shortName} aktif dan siap digunakan.`,
+        message: t('Koneksi berhasil! {{count}} model {{provider}} aktif dan siap digunakan.', { count: PERPLEXITY_MODELS.length, provider: meta.shortName }),
       };
     }
 
@@ -432,7 +433,7 @@ export async function verifyAndFilterProviderModels(
         models: [],
         message:
           errData?.error?.message ||
-          `Gagal memverifikasi ${meta.name} (HTTP ${res.status}). Periksa API Key atau Base URL.`,
+          t('Gagal memverifikasi {{name}} (HTTP {{status}}). Periksa API Key atau Base URL.', { name: meta.name, status: res.status }),
       };
     }
 
@@ -453,7 +454,7 @@ export async function verifyAndFilterProviderModels(
         return {
           id: normalizedId,
           name: displayName,
-          desc: `${meta.shortName} • Terverifikasi aktif`,
+          desc: t('{{provider}} • Terverifikasi aktif', { provider: meta.shortName }),
           provider,
         };
       })
@@ -465,7 +466,7 @@ export async function verifyAndFilterProviderModels(
       return {
         ok: false,
         models: [],
-        message: `Koneksi ke ${meta.name} berhasil, tetapi tidak ada model chat yang tersedia untuk kunci ini.`,
+        message: t('Koneksi ke {{name}} berhasil, tetapi tidak ada model chat yang tersedia untuk kunci ini.', { name: meta.name }),
       };
     }
 
@@ -473,14 +474,14 @@ export async function verifyAndFilterProviderModels(
     return {
       ok: true,
       models: filtered,
-      message: `Koneksi berhasil! ${filtered.length} model ${meta.shortName} aktif dan siap digunakan.`,
+      message: t('Koneksi berhasil! {{count}} model {{provider}} aktif dan siap digunakan.', { count: filtered.length, provider: meta.shortName }),
     };
   } catch {
     saveVerifiedModelsForProvider(provider, []);
     return {
       ok: false,
       models: [],
-      message: `Koneksi ke ${meta.name} gagal atau terblokir CORS/jaringan.`,
+      message: t('Koneksi ke {{name}} gagal atau terblokir CORS/jaringan.', { name: meta.name }),
     };
   }
 }
@@ -498,7 +499,7 @@ export function getStoredSessions(): AiSession[] {
       .filter((s: any) => s && s.id)
       .map((s: any): AiSession => ({
         id: String(s.id),
-        title: typeof s.title === 'string' && s.title.trim() ? s.title.trim() : 'Percakapan Baru',
+        title: typeof s.title === 'string' && s.title.trim() ? s.title.trim() : t('Percakapan Baru'),
         createdAt: typeof s.createdAt === 'string' ? s.createdAt : new Date().toISOString(),
         updatedAt: typeof s.updatedAt === 'string' ? s.updatedAt : new Date().toISOString(),
         messages: Array.isArray(s.messages) ? s.messages : [],
@@ -523,7 +524,7 @@ export function saveStoredSessions(sessions: AiSession[]): void {
       .filter((s: any) => s && s.id)
       .map((s: any) => ({
         id: String(s.id),
-        title: typeof s.title === 'string' && s.title.trim() ? s.title.trim() : 'Percakapan Baru',
+        title: typeof s.title === 'string' && s.title.trim() ? s.title.trim() : t('Percakapan Baru'),
         createdAt: typeof s.createdAt === 'string' ? s.createdAt : new Date().toISOString(),
         updatedAt: typeof s.updatedAt === 'string' ? s.updatedAt : new Date().toISOString(),
         messages: Array.isArray(s.messages) ? s.messages : [],

@@ -16,6 +16,7 @@ import {
   Settings,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { isDesktopViewport } from '@/core/constants/layout';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
 import {
@@ -73,7 +74,7 @@ export interface ChannelTopHeaderBarProps {
   // Search props
   searchQuery: string;
   setSearchQuery: (query: string) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function ChannelTopHeaderBar({
@@ -193,7 +194,7 @@ export function ChannelTopHeaderBar({
           )}
           {activeChannel?.isPrivate && (
             <span className="px-1.5 py-0.5 rounded bg-warning/10 border border-warning/20 text-warning-text text-[10px] font-semibold flex items-center gap-1 shrink-0 whitespace-nowrap">
-              <Lock className="w-2.5 h-2.5" /> Private
+              <Lock className="w-2.5 h-2.5" /> {t('Private')}
             </span>
           )}
         </div>
@@ -316,7 +317,7 @@ export function ChannelTopHeaderBar({
                   window.dispatchEvent(new CustomEvent('anticeil:toggle-dm-profile'));
                   return;
                 }
-                if (window.innerWidth < 1024) {
+                if (!isDesktopViewport()) {
                   onOpenMobileMembers();
                 } else {
                   setShowMemberList(!showMemberList);
@@ -381,7 +382,7 @@ export function ChannelTopHeaderBar({
         <ResponsiveSearchBar
           value={searchQuery}
           onChange={setSearchQuery}
-          placeholder={channelDisplayName || activeChannel?.name ? `Search ${channelDisplayName || activeChannel?.name}` : 'Search'}
+          placeholder={channelDisplayName || activeChannel?.name ? t('Cari {{target}}', { target: channelDisplayName || activeChannel?.name }) : t('Cari')}
           inputWidth="w-32 sm:w-40 md:w-48 transition-all duration-200 focus-within:w-56"
         />
       </div>

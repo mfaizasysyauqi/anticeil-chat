@@ -89,9 +89,8 @@ export function getSubscriptionPlanMeta(planId?: string): SubscriptionPlanMeta {
 
 export function resolveBillingUserId(req: FastifyRequest): string {
   const resolved = getReqUserId(req);
-  if (resolved && resolved !== 'default-user') return resolved;
-  const anyReq = req as any;
-  return anyReq.principal?.id || anyReq.user?.id || 'me';
+  if (resolved && resolved !== 'default-user' && resolved !== 'me') return resolved;
+  return '';
 }
 
 let billingTablesReady: Promise<void> | null = null;
@@ -397,6 +396,9 @@ export async function creditSubscriptionDewBonus(
 
 export async function resolveOrderPricingAndMeta(req: FastifyRequest) {
   const currentUserId = resolveBillingUserId(req);
+  if (!currentUserId) {
+    throw new Error('AUTHENTICATION_REQUIRED: Silakan login terlebih dahulu.');
+  }
   const body = ((req as any).body || {}) as Record<string, any>;
 
   const { plan, cycle, isGift, giftType, type, count, isShop, itemId, itemName, colonyId } = body;
@@ -433,7 +435,11 @@ export async function resolveOrderPricingAndMeta(req: FastifyRequest) {
       finalItemName = 'Hadiah Anticeil: Nectar VIP (1 Bulan)';
     }
   } else if (isBoostOrder) {
-    const boostCount = Math.max(1, Number(count) || 1);
+    const parsedCount = Number(count ?? 1);
+    if (!Number.isInteger(parsedCount) || parsedCount < 1 || parsedCount > 100) {
+      throw new Error('INVALID_BOOST_COUNT: Jumlah Colony Boost harus bilangan bulat antara 1 dan 100.');
+    }
+    const boostCount = parsedCount;
     const unitPrice = boostCount >= 5 ? 30000 : boostCount >= 3 ? 33000 : 35000;
     planId = 'colony_boost';
     grossAmount = unitPrice * boostCount;
@@ -496,7 +502,7 @@ export async function resolveOrderPricingAndMeta(req: FastifyRequest) {
     isBoostOrder,
     isShopOrder,
     itemId,
-    count: Math.max(1, Number(count) || 1),
+    count: Number.isInteger(Number(count)) && Number(count) >= 1 && Number(count) <= 100 ? Number(count) : 1,
     colonyId,
   };
 }

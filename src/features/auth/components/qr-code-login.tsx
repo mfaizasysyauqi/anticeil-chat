@@ -14,7 +14,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/core/i18n';
-import { getSocket } from '@/providers/socket-provider';
 import { api } from '@/lib/api';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { resolveCssVarHex } from '@/lib/color-utils';
@@ -28,6 +27,7 @@ export interface QrCodeLoginProps {
 export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps) {
   const { t } = useTranslation();
   const [ticketId, setTicketId] = useState<string>('');
+  const [pollSecret, setPollSecret] = useState<string>('');
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [timeLeft, setTimeLeft] = useState<number>(120);
   const [status, setStatus] = useState<'waiting' | 'scanned' | 'authorizing' | 'success' | 'expired'>('waiting');
@@ -38,19 +38,23 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
   const generateNewTicket = useCallback(async () => {
     setIsGenerating(true);
     let newId = '';
+    let newPollSecret = '';
     try {
-      const res = await api.request<{ ticketId: string }>('POST', '/v1/authn/qr/ticket', {});
+      const res = await api.request<{ ticketId: string; pollSecret?: string }>('POST', '/v1/authn/qr/ticket', {});
       newId = res?.ticketId || '';
+      newPollSecret = res?.pollSecret || '';
     } catch {}
-    if (!newId) {
-      newId =
-        typeof crypto !== 'undefined' && crypto.randomUUID
-          ? crypto.randomUUID()
-          : 'atc_qr_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
-    }
     setIsGenerating(false);
+    if (!newId || !newPollSecret) {
+      setTicketId('');
+      setPollSecret('');
+      setQrDataUrl('');
+      setStatus('expired');
+      return;
+    }
 
     setTicketId(newId);
+    setPollSecret(newPollSecret);
     setTimeLeft(120);
     setStatus('waiting');
 
@@ -106,9 +110,9 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
     };
   }, [ticketId, status]);
 
-  // Real-time listener: Backend polling, BroadcastChannel, and Socket.IO
+  // Real-time listener: Authenticated per-ticket backend polling
   useEffect(() => {
-    if (!ticketId || status === 'success' || status === 'expired') return;
+    if (!ticketId || !pollSecret || status === 'success' || status === 'expired') return;
 
     let completed = false;
     const handleSuccessfulAuth = (user: any, token: string) => {
@@ -132,49 +136,22 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
           status: string;
           token?: string;
           user?: any;
-        }>('GET', `/v1/authn/qr/ticket/${encodeURIComponent(ticketId)}`);
+        }>(
+          'GET',
+          `/v1/authn/qr/ticket/${encodeURIComponent(ticketId)}?pollSecret=${encodeURIComponent(pollSecret)}`
+        );
         if (res?.status === 'authorized' && res.token && res.user) {
           handleSuccessfulAuth(res.user, res.token);
         } else if (res?.status === 'expired') {
           setStatus('expired');
         }
       } catch {}
-    }, 2500);
-
-    // BroadcastChannel (between tabs or windows on same device)
-    let channel: BroadcastChannel | null = null;
-    try {
-      channel = new BroadcastChannel('anticeil_qr_auth');
-      channel.onmessage = (event) => {
-        const data = event.data;
-        if (data?.ticketId === ticketId && data?.token) {
-          handleSuccessfulAuth(data.user, data.token);
-        }
-      };
-    } catch {}
-
-    // Socket.IO push
-    const socket = getSocket();
-    const handleSocketAuth = (data: any) => {
-      if ((data?.ticketId === ticketId || data?.ticket === ticketId) && data?.token) {
-        handleSuccessfulAuth(data.user, data.token);
-      }
-    };
-
-    if (socket) {
-      socket.on(`qr:authorized:${ticketId}`, handleSocketAuth);
-      socket.on('qr:login_authorized', handleSocketAuth);
-    }
+    }, 1500);
 
     return () => {
       window.clearInterval(pollInterval);
-      if (channel) channel.close();
-      if (socket) {
-        socket.off(`qr:authorized:${ticketId}`, handleSocketAuth);
-        socket.off('qr:login_authorized', handleSocketAuth);
-      }
     };
-  }, [ticketId, status, onLoginSuccess, t]);
+  }, [ticketId, pollSecret, status, onLoginSuccess, t]);
 
   const handleCopyAuthLink = () => {
     if (!ticketId) return;

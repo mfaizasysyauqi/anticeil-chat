@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
+import { translate as t } from '@/core/i18n';
 import type { MessageRequestItem, MessageRequestsTab } from '../types';
 import { messageRequestsApi } from '../api/message-requests-api';
 
@@ -30,9 +31,9 @@ export function useMessageRequests(initialData: MessageRequestItem[] = []) {
     setRequests((prev) => prev.filter((r) => r.id !== item.id));
     try {
       await messageRequestsApi.acceptMessageRequest(item.id);
-      toast.success(`Permintaan pesan dari ${item.name} diterima.`);
+      toast.success(t('Permintaan pesan dari {{name}} diterima.', { name: item.name }));
     } catch {
-      toast.error('Gagal menerima permintaan pesan.');
+      toast.error(t('Gagal menerima permintaan pesan.'));
     }
   };
 
@@ -40,7 +41,7 @@ export function useMessageRequests(initialData: MessageRequestItem[] = []) {
     setRequests((prev) => prev.filter((r) => r.id !== item.id));
     try {
       await messageRequestsApi.ignoreMessageRequest(item.id);
-      toast('Permintaan pesan diabaikan.');
+      toast(t('Permintaan pesan diabaikan.'));
     } catch {
       // Ignored
     }
@@ -52,7 +53,7 @@ export function useMessageRequests(initialData: MessageRequestItem[] = []) {
     );
     try {
       await messageRequestsApi.spamMessageRequest(item.id);
-      toast('Pengguna ditandai sebagai spam.');
+      toast(t('Pengguna ditandai sebagai spam.'));
     } catch {
       // Ignored
     }

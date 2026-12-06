@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/core/i18n';
 import { Laptop, ShieldCheck, XCircle, CheckCircle2 } from 'lucide-react';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
-import { getSocket } from '@/providers/socket-provider';
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
 
@@ -68,26 +67,10 @@ export function QrAuthApprovalDialog() {
 
     setIsApproving(true);
     try {
-      const res = await api.request<{
+      await api.request<{
         success: boolean;
         ticketId: string;
-        token: string;
-        user: any;
       }>('POST', '/v1/authn/qr/authorize', { ticketId });
-
-      try {
-        const channel = new BroadcastChannel('anticeil_qr_auth');
-        channel.postMessage({ ticketId, token: res.token, user: res.user });
-        channel.close();
-      } catch {}
-
-      try {
-        const socket = getSocket();
-        if (socket && socket.connected) {
-          socket.emit('qr:authorize', { ticketId, token: res.token, user: res.user });
-          socket.emit(`qr:authorized:${ticketId}`, { ticketId, token: res.token, user: res.user });
-        }
-      } catch {}
 
       setIsOpen(false);
       clearQueryParam();
@@ -134,10 +117,10 @@ export function QrAuthApprovalDialog() {
             </div>
             <div className="min-w-0 flex-1">
               <div className="text-xs font-bold text-foreground truncate">
-                {currentUser.name || currentUser.username || 'Pengguna'}
+                {currentUser.name || currentUser.username || t('Pengguna')}
               </div>
               <div className="text-[11px] text-muted-foreground truncate">
-                {currentUser.email || 'Akun Anticeil'}
+                {currentUser.email || t('Akun Anticeil')}
               </div>
             </div>
             <ShieldCheck className="size-4 text-success-text shrink-0" />

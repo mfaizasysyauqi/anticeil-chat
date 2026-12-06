@@ -68,7 +68,7 @@ export function ShopItemModal({
   onDeleteProduct,
   onNavigateSection,
 }: ShopItemModalProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [profileData, setProfileData] = useState<UserProfileData | null>(null);
   const [useSkeletonPreview, setUseSkeletonPreview] = useState(false);
   const [isGiftPanelOpen, setIsGiftPanelOpen] = useState(false);
@@ -132,7 +132,7 @@ export function ShopItemModal({
         recipientId: giftRecipientId,
         note: giftMessage.trim(),
       });
-      toast.success(t(`Hadiah "${item.name}" berhasil dikirim!`));
+      toast.success(t('Hadiah "{{name}}" berhasil dikirim!', { name: item.name }));
       setIsGiftPanelOpen(false);
       setGiftMessage('');
     } catch (err: any) {
@@ -199,9 +199,9 @@ export function ShopItemModal({
               <div className="min-w-0 z-10 space-y-0.5">
                 <div className="text-xs font-bold text-scrim-foreground drop-shadow-md flex items-center gap-2 leading-none">
                   <span className="truncate">{currentUser.name}</span>
-                  <span className="text-[8px] px-1.5 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold shrink-0">NAMECARD</span>
+                  <span className="text-[8px] px-1.5 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold shrink-0">{t('NAMECARD')}</span>
                 </div>
-                <p className="text-[10px] text-scrim-muted leading-none truncate">Pratinjau tampilan namecard di chat</p>
+                <p className="text-[10px] text-scrim-muted leading-none truncate">{t('Pratinjau tampilan namecard di chat')}</p>
               </div>
             ) : (
               <div className="w-28 sm:w-36 h-4 sm:h-4.5 rounded-full bg-scrim-foreground/20 backdrop-blur-md z-10" />
@@ -403,8 +403,8 @@ export function ShopItemModal({
                 <AnticeilLogo className="size-full fill-current" />
               </div>
               <div className="space-y-0.5">
-                <div className="text-xs font-bold text-scrim-foreground drop-shadow-md truncate">{item.name}</div>
-                <div className="text-[10px] text-scrim-muted">Overlay animasi latar profil</div>
+                <div className="text-xs font-bold text-scrim-foreground drop-shadow-md truncate">{t(item.name)}</div>
+                <div className="text-[10px] text-scrim-muted">{t('Overlay animasi latar profil')}</div>
               </div>
             </div>
           </div>
@@ -416,16 +416,16 @@ export function ShopItemModal({
         <div>
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] font-bold text-primary uppercase tracking-wider truncate">
-              {item.collection || 'ANTICEIL NATIVE'}
+              {t(item.collection || 'ANTICEIL NATIVE')}
             </span>
             {item.badge && (
               <span className="px-2 py-0.5 rounded-full bg-primary/20 text-primary text-[9px] font-bold uppercase border border-primary/30 shrink-0">
-                {item.badge}
+                {t(item.badge)}
               </span>
             )}
           </div>
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-            {item.description}
+            {t(item.description)}
           </p>
         </div>
 
@@ -447,7 +447,7 @@ export function ShopItemModal({
                 {t('Harga Resmi')}
               </div>
               <div className="text-xs sm:text-sm font-bold text-foreground">
-                IDR {(item?.priceIdr ?? 0).toLocaleString('id-ID')}
+                IDR {(item?.priceIdr ?? 0).toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}
               </div>
             </>
           )}
@@ -511,7 +511,7 @@ export function ShopItemModal({
                     className="w-full h-9 font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5 shadow-xs bg-primary hover:bg-primary/90 text-primary-foreground"
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />
-                    <span className="truncate">{t('Beli')} IDR {(item?.priceIdr ?? 0).toLocaleString('id-ID')}</span>
+                    <span className="truncate">{t('Beli')} IDR {(item?.priceIdr ?? 0).toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}</span>
                   </Button>
                 )}
               </div>

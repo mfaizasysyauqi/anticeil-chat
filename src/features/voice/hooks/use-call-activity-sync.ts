@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { toast } from 'sonner';
+import { translate as t } from '@/core/i18n';
 
 interface UseCallActivitySyncOptions {
   socket: any;
@@ -40,7 +41,7 @@ export function useCallActivitySync({
       if (data.action === 'ACTIVITY_JOIN_DENIED') {
         toast.warning(
           data.payload?.reason ||
-            'Pengaturan Privasi Aktivitas host tidak mengizinkan bergabung langsung.',
+            t('Pengaturan Privasi Aktivitas host tidak mengizinkan bergabung langsung.'),
         );
         return;
       }
@@ -61,7 +62,7 @@ export function useCallActivitySync({
             (data.fromUserId && data.fromUserId === currentUserId);
 
           if (!isLocal && !isSync && isDifferentApp) {
-            toast.info(`${appName || appId} aktif di panggung panggilan! 🚀`, {
+            toast.info(t('{{app}} aktif di panggung panggilan! 🚀', { app: appName || appId }), {
               id: `activity-active-${channelId}`,
             });
           }
@@ -79,7 +80,7 @@ export function useCallActivitySync({
           }
         }
         if (wasActive) {
-          toast.info('Aktivitas dihentikan', {
+          toast.info(t('Aktivitas dihentikan'), {
             id: `activity-stop-${channelId}`,
           });
         }

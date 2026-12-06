@@ -11,6 +11,7 @@ import { MessagesFeed } from '@/features/chat';
 import { ChatInputBar } from '@/features/chat-input';
 import { usePermissionsSettings, isIosPlatformClient } from '@/features/user-settings/lib/permissions-evaluator';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { useTranslation } from '@/core/i18n';
 import {
   ColonyChannel,
   Colony,
@@ -144,7 +145,7 @@ export interface ChatChannelViewProps {
   colonies?: Colony[];
   members?: ColonyMember[];
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function ChatChannelView({
@@ -266,6 +267,7 @@ export function ChatChannelView({
   onOpenEditChannel,
   t,
 }: ChatChannelViewProps) {
+  const { t: tx } = useTranslation();
   const callStartTimeRef = React.useRef<number | null>(null);
   React.useEffect(() => {
     if ((activeCallChannelId === activeChannel?.id || activeChannel?.type === 'voice') && !callStartTimeRef.current) {
@@ -480,9 +482,11 @@ export function ChatChannelView({
             <div className="flex items-center gap-2.5 min-w-0">
               <ShieldAlert className="w-5 h-5 text-primary shrink-0" />
               <div className="min-w-0">
-                <span className="font-bold text-foreground">Permintaan Pesan dari {pendingDmRequest.name}: </span>
+                <span className="font-bold text-foreground">
+                  {tx('Permintaan Pesan dari {{name}}:', { name: pendingDmRequest.name })}{' '}
+                </span>
                 <span className="text-muted-foreground truncate">
-                  Pengguna ini bukan kontak Anda. Terima pesan untuk memulai percakapan.
+                  {t('Pengguna ini bukan kontak Anda. Terima pesan untuk memulai percakapan.')}
                 </span>
               </div>
             </div>
@@ -834,10 +838,10 @@ export function ChatChannelView({
               <div
                 role="separator"
                 aria-orientation="horizontal"
-                aria-label="Resize chat split"
+                aria-label={t('Resize chat split')}
                 onPointerDown={handleSplitPointerDown}
                 className="group relative h-2.5 w-full bg-border/40 hover:bg-primary/20 active:bg-primary/30 cursor-row-resize shrink-0 transition-colors flex items-center justify-center select-none z-20"
-                title="Tarik untuk mengubah ukuran obrolan"
+                title={t('Tarik untuk mengubah ukuran obrolan')}
               >
                 <div className="w-10 h-1 rounded-full bg-muted-foreground/40 group-hover:bg-primary group-hover:scale-x-125 transition-all shadow-xs" />
               </div>
@@ -851,12 +855,16 @@ export function ChatChannelView({
                     <MessageSquare className="w-3.5 h-3.5 text-primary shrink-0" />
                     <span
                       className="text-xs font-semibold text-foreground truncate min-w-0 block"
-                      title={activeChannel?.name ? `Obrolan #${activeChannel.name}` : 'Obrolan'}
+                      title={
+                        activeChannel?.name
+                          ? tx('Obrolan #{{name}}', { name: activeChannel.name })
+                          : t('Obrolan')
+                      }
                     >
-                      Obrolan #{activeChannel?.name}
+                      {tx('Obrolan #{{name}}', { name: activeChannel?.name || '' })}
                     </span>
                     <span className="text-[10px] text-muted-foreground font-medium hidden sm:inline shrink-0">
-                      (Tarik pembatas untuk ubah ukuran • min 50% • max 70%)
+                      {t('(Tarik pembatas untuk ubah ukuran • min 50% • max 70%)')}
                     </span>
                   </div>
                   <div className="flex items-center gap-1">
@@ -864,7 +872,7 @@ export function ChatChannelView({
                       type="button"
                       onClick={() => setIsActivityChatSplitOpen(false)}
                       className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer"
-                      title="Tutup Obrolan"
+                      title={t('Tutup Obrolan')}
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>

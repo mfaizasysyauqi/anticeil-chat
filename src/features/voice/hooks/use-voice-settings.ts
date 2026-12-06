@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
+import { translate as t } from '@/core/i18n';
 import {
   DEFAULT_MORE_SOUNDS_STATE,
   DEFAULT_USER_SETTINGS,
@@ -434,8 +435,8 @@ export function useVoiceSettings() {
       console.error('Error starting mic test:', err);
       toast.error(
         err?.name === 'NotAllowedError'
-          ? 'Izin mikrofon ditolak browser. Aktifkan izin mikrofon di pengaturan situs.'
-          : 'Mikrofon tidak terdeteksi atau sedang digunakan aplikasi lain.',
+          ? t('Izin mikrofon ditolak browser. Aktifkan izin mikrofon di pengaturan situs.')
+          : t('Mikrofon tidak terdeteksi atau sedang digunakan aplikasi lain.'),
       );
       setIsMicTesting(false);
     }

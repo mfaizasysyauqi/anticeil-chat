@@ -219,7 +219,7 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
     setCurrentUser(selected);
     setIsAuthRequiredOpen(false);
     window.dispatchEvent(new Event('storage'));
-    toast.success(`[DEV MODE] Masuk sebagai ${selected.name}`);
+    toast.success(t('[DEV MODE] Masuk sebagai {{name}}', { name: selected.name }));
 
     // Trigger JIT Domain Capture Auto-Join for dev testing
     if (selected.email && selected.email.includes('@')) {

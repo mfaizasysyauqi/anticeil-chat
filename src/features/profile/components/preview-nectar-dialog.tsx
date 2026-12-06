@@ -214,7 +214,7 @@ export function PreviewNectarDialog({
                 >
                   <div className="size-10 rounded-full border-2 border-border overflow-hidden shadow-xs group-hover:scale-105 transition-transform">
                     {avatarUrl ? (
-                      <img src={avatarUrl} alt="Avatar" className="size-full object-cover" />
+                      <img src={avatarUrl} alt={t('Avatar')} className="size-full object-cover" />
                     ) : (
                       <div className="size-full flex items-center justify-center font-bold text-foreground text-xs bg-muted">
                         {currentUserName.slice(0, 2).toUpperCase()}
@@ -264,7 +264,7 @@ export function PreviewNectarDialog({
                     <AvatarDecorationRenderer decorationId={avatarDecoration} />
                     <div className="size-20 rounded-full border-4 border-card bg-muted overflow-hidden shadow-xl">
                       {avatarUrl ? (
-                        <img src={avatarUrl} alt="Avatar" className="size-full object-cover" />
+                        <img src={avatarUrl} alt={t('Avatar')} className="size-full object-cover" />
                       ) : (
                         <div className="size-full flex items-center justify-center font-bold text-xl text-foreground">
                           {currentUserName.slice(0, 2).toUpperCase()}
@@ -277,10 +277,10 @@ export function PreviewNectarDialog({
 
                   {/* Badges */}
                   <div className="flex items-center gap-1.5 bg-muted/60 border border-border px-2.5 py-1 rounded-full shadow-xs">
-                    <span title="Enterprise"><Crown className="w-3.5 h-3.5 text-tier-royal-text" /></span>
-                    <span title="Nectar"><Zap className="w-3.5 h-3.5 text-accent-pink-text fill-accent-pink" /></span>
-                    <span title="Verified"><Shield className="w-3.5 h-3.5 text-success-text" /></span>
-                    <span title="Gamer"><Gamepad2 className="w-3.5 h-3.5 text-accent-cyan-text" /></span>
+                    <span title={t('Enterprise')}><Crown className="w-3.5 h-3.5 text-tier-royal-text" /></span>
+                    <span title={t('Nectar')}><Zap className="w-3.5 h-3.5 text-accent-pink-text fill-accent-pink" /></span>
+                    <span title={t('Verified')}><Shield className="w-3.5 h-3.5 text-success-text" /></span>
+                    <span title={t('Gamer')}><Gamepad2 className="w-3.5 h-3.5 text-accent-cyan-text" /></span>
                   </div>
                 </div>
 

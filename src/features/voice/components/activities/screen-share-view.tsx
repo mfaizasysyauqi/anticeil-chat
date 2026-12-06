@@ -3,6 +3,7 @@ import { ScreenShare, StopCircle, Maximize2, Monitor, ShieldCheck } from 'lucide
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
+import { useTranslation } from '@/core/i18n';
 import { cn } from '@/lib/utils';
 import { isVoiceE2eeEnabled } from '@/lib/e2ee';
 import { ColonyChannel } from '@/chat/chat-types';
@@ -24,6 +25,7 @@ export function ScreenShareView({
   onToggleScreenShare,
   onStopActivity,
 }: ScreenShareViewProps) {
+  const { t } = useTranslation();
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -36,7 +38,7 @@ export function ScreenShareView({
     if (onToggleScreenShare) {
       onToggleScreenShare();
     } else {
-      toast.error('Koneksi panggilan suara tidak aktif.');
+      toast.error(t('Koneksi panggilan suara tidak aktif.'));
     }
   };
 
@@ -78,7 +80,7 @@ export function ScreenShareView({
               className="h-8 gap-1.5 text-xs bg-scrim/70 border-scrim-border hover:bg-scrim text-scrim-foreground"
             >
               <Maximize2 className="size-3.5" />
-              Layar Penuh
+              {t('Layar Penuh')}
             </Button>
             <Button
               variant="destructive"
@@ -87,7 +89,7 @@ export function ScreenShareView({
               className="h-8 gap-1.5 text-xs font-semibold"
             >
               <StopCircle className="size-3.5" />
-              Hentikan Berbagi
+              {t('Hentikan Berbagi')}
             </Button>
           </div>
         </div>
@@ -100,10 +102,10 @@ export function ScreenShareView({
 
           <div className="space-y-1.5">
             <h3 className="text-xl font-bold tracking-tight text-foreground">
-              Berbagi Layar (Share Screen)
+              {t('Berbagi Layar (Share Screen)')}
             </h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Bagikan presentasi, jendela IDE kode, tab browser, atau seluruh layar monitor Anda secara real-time ke rekan satu channel #{channel.name}.
+              {t('Bagikan presentasi, jendela IDE kode, tab browser, atau seluruh layar monitor Anda secara real-time ke rekan satu channel #{{channel}}.', { channel: channel.name })}
             </p>
           </div>
 
@@ -114,15 +116,15 @@ export function ScreenShareView({
               className="w-full h-10 gap-2 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-md cursor-pointer"
             >
               <ScreenShare className="size-4" />
-              Mulai Bagikan Layar Sekarang
+              {t('Mulai Bagikan Layar Sekarang')}
             </Button>
 
             <div className="flex items-center justify-center gap-2 text-[10px] text-muted-foreground pt-1">
               <ShieldCheck className="size-3.5 text-primary" />
               <span>
                 {isVoiceE2eeEnabled()
-                  ? 'Transmisi Go Live / Screen Share diproteksi E2EE (DAVE Protocol / DTLS-SRTP) tanpa rekaman colony'
-                  : 'Transmisi Go Live / Screen Share memakai enkripsi transport DTLS-SRTP (DAVE E2EE nonaktif di Privasi)'}
+                  ? t('Transmisi Go Live / Screen Share diproteksi E2EE (DAVE Protocol / DTLS-SRTP) tanpa rekaman colony')
+                  : t('Transmisi Go Live / Screen Share memakai enkripsi transport DTLS-SRTP (DAVE E2EE nonaktif di Privasi)')}
               </span>
             </div>
           </div>

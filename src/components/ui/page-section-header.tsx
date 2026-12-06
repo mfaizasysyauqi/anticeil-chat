@@ -1,6 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
-import { TEXT_STYLES } from '@/lib/design-tokens';
+import { SECTION_HEADER_STYLES, TEXT_STYLES } from '@/lib/design-tokens';
 
 export interface PageSectionHeaderProps {
   /** Optional icon displayed before the title */
@@ -34,12 +34,7 @@ export function PageSectionHeader({
   className,
 }: PageSectionHeaderProps) {
   return (
-    <div
-      className={cn(
-        'flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-1.5 border-b border-border/50 min-h-7',
-        className
-      )}
-    >
+    <div className={cn(SECTION_HEADER_STYLES.CONTAINER, className)}>
       <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
         {Icon && <Icon className="w-4 h-4 text-primary shrink-0" />}
         <span className={cn(TEXT_STYLES.SECTION_TITLE, 'truncate')}>

@@ -25,7 +25,7 @@ export interface InvitePreviewDialogProps {
     code: string,
     captchaProof?: { challengeToken?: string; challengeAnswer?: string },
   ) => Promise<{ captchaRequired?: boolean; challenge?: { challengeToken: string; prompt: string } } | void> | void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 /** Displays live backend metadata for an invite link before joining. */

@@ -27,7 +27,7 @@ interface ColonyTemplateTabProps {
   activeColony: Colony;
   channels?: ColonyChannel[];
   onUpdateColony: (colonyId: string, updates: Partial<Colony>) => Promise<void>;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export type ServerTemplateTabProps = ColonyTemplateTabProps;
@@ -43,7 +43,7 @@ export function ColonyTemplateTab({
   );
   const [templateDescription, setTemplateDescription] = useState(
     activeColony.templateSettings?.description ||
-      `Templat resmi untuk ${activeColony.name}, lengkap dengan struktur channel, permission, dan peran.`
+      t('Templat resmi untuk {{colony}}, lengkap dengan struktur channel, permission, dan peran.', { colony: activeColony.name })
   );
   const [templateCode, setTemplateCode] = useState(
     activeColony.templateSettings?.code || `tpl-${activeColony.id.substring(0, 6)}`
@@ -263,7 +263,7 @@ export function ColonyTemplateTab({
                   <span className="truncate">{ch.name}</span>
                 </div>
                 <span className="text-[10px] text-muted-foreground font-mono uppercase">
-                  {ch.category || 'CHANNELS'}
+                  {ch.category || t('CHANNELS')}
                 </span>
               </div>
             ))}

@@ -30,7 +30,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
   avatarDecoration = 'none',
   onOpenShop,
 }) => {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [selectedNameplate, setSelectedNameplate] = useState<string>(currentNameplate);
   const [shopNameplates, setShopNameplates] = useState<ShopItem[]>([]);
   const [ownedNameplates, setOwnedNameplates] = useState<ShopItem[]>([]);
@@ -316,7 +316,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                     <div className="flex items-center gap-1 bg-scrim/80 backdrop-blur-xs px-2 py-0.5 rounded-full border border-scrim-border text-scrim-muted">
                       <Lock className="w-2.5 h-2.5 text-scrim-muted" />
                       <span className="text-[10px] font-bold text-scrim-foreground">
-                        {plate.priceDew ? `${plate.priceDew} Dew` : `Rp ${plate.priceIdr?.toLocaleString()}`}
+                        {plate.priceDew ? `${plate.priceDew} Dew` : `Rp ${plate.priceIdr?.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}`}
                       </span>
                     </div>
                   )}

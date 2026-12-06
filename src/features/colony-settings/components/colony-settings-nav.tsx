@@ -29,7 +29,7 @@ interface BuildColonyNavGroupsOptions {
   activeColonyName?: string;
   isOwnerOrAdmin?: boolean;
   isCommunityEnabled?: boolean;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function buildColonyNavGroups({

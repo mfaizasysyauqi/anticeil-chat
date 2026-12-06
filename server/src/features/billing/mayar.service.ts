@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import type { FastifyRequest } from 'fastify';
 import { env } from '../../config/env';
 
@@ -71,12 +72,18 @@ class MayarService {
 
   verifyWebhookToken(req: FastifyRequest): boolean {
     const expected = env.mayar.webhookToken();
-    if (!expected) return true;
-    const incoming =
+    if (!expected) return false;
+    const incoming = String(
       (req.headers['x-callback-token'] as string | undefined) ||
-      (req.headers['x-mayar-token'] as string | undefined) ||
-      (req.headers['authorization'] as string | undefined)?.replace(/^Bearer\s+/i, '');
-    return incoming === expected;
+        (req.headers['x-mayar-token'] as string | undefined) ||
+        (req.headers['authorization'] as string | undefined)?.replace(/^Bearer\s+/i, '') ||
+        ''
+    ).trim();
+    if (!incoming) return false;
+    const expBuf = Buffer.from(expected, 'utf8');
+    const incBuf = Buffer.from(incoming, 'utf8');
+    if (expBuf.length !== incBuf.length) return false;
+    return crypto.timingSafeEqual(expBuf, incBuf);
   }
 }
 

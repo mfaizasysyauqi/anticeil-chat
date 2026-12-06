@@ -12,7 +12,7 @@ interface ChatMobileDrawersProps {
   renderChannelsSidebarContent: (onItemClick?: () => void) => React.ReactNode;
   renderMembersSidebarContent: () => React.ReactNode;
   renderUserBottomDock: () => React.ReactNode;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function ChatMobileDrawers({

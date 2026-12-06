@@ -155,7 +155,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
     });
     if (projectId) {
       const proj = projects.find((p) => p.id === projectId);
-      toast.success(t(`Percakapan dimasukkan ke proyek "${proj?.name || 'Proyek'}"`));
+      toast.success(t('Percakapan dimasukkan ke proyek "{{name}}"', { name: proj?.name || 'Proyek' }));
     } else {
       toast.info(t('Percakapan dikeluarkan dari proyek'));
     }
@@ -368,7 +368,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
         {pinnedSessions.length > 0 && (
           <div className="mb-2">
             <span className="px-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-              Disematkan
+              {t('Disematkan')}
             </span>
             <div className="space-y-0.5 mt-1">
               {pinnedSessions.map((session) => (
@@ -392,7 +392,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
         {/* Regular Sessions Section */}
         <div>
           <span className="px-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-            Riwayat Percakapan ({regularSessions.length})
+            {t('Riwayat Percakapan ({{count}})', { count: regularSessions.length })}
           </span>
 
           {regularSessions.length === 0 && pinnedSessions.length === 0 ? (
@@ -400,7 +400,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
               <div className="relative w-28 h-36 flex items-center justify-center mb-2 group">
                 <img
                   src="/atlas-standing.png"
-                  alt="Atlas Mascot"
+                  alt={t('Atlas Mascot')}
                   className="size-full object-contain filter drop-shadow-[0_8px_16px_rgba(37,99,235,0.25)] transition-transform duration-300 group-hover:scale-105"
                   onError={(e) => {
                     (e.target as HTMLImageElement).src = '/atlas-mascot.png';
@@ -677,7 +677,7 @@ function SessionItem({
   onAssignProject: (projectId: string | null) => void;
 }) {
   const { t } = useTranslation();
-  const displayTitle = typeof session?.title === 'string' && session.title.trim() ? session.title.trim() : 'Percakapan Baru';
+  const displayTitle = typeof session?.title === 'string' && session.title.trim() ? session.title.trim() : t('Percakapan Baru');
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(displayTitle);
 
@@ -714,7 +714,7 @@ function SessionItem({
           type="button"
           onClick={handleSave}
           className="p-1 text-success-text hover:text-success-text cursor-pointer"
-          title="Simpan"
+          title={t('Simpan')}
         >
           <Check className="w-3 h-3" />
         </button>
@@ -725,7 +725,7 @@ function SessionItem({
             setEditTitle(displayTitle);
           }}
           className="p-1 text-muted-foreground hover:text-foreground cursor-pointer"
-          title="Batal"
+          title={t('Batal')}
         >
           <X className="w-3 h-3" />
         </button>

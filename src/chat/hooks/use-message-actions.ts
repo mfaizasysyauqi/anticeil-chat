@@ -85,7 +85,7 @@ export interface UseMessageActionsOptions {
   replyingToMessage?: ColonyMessage | null;
   setReplyingToMessage?: React.Dispatch<React.SetStateAction<ColonyMessage | null>>;
   createCalendarEvent: (event: any) => Promise<any>;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function useMessageActions({
@@ -376,20 +376,18 @@ export function useMessageActions({
           );
           if (dirBot) {
             toast.warning(
-              t(
-                `Bot ${dirBot.name} belum dipasang di colony ini. Tambahkan melalui Pengaturan Colony → App Directory.`,
-              ),
+              t('Bot {{name}} belum dipasang di colony ini. Tambahkan melalui Pengaturan Colony → App Directory.', { name: dirBot.name }),
             );
           }
         } else {
           if (targetBot.enabled === false) {
-            toast.warning(t(`Bot ${targetBot.name} sedang dinonaktifkan di server ini.`));
+            toast.warning(t('Bot {{name}} sedang dinonaktifkan di server ini.', { name: targetBot.name }));
           } else if (
             targetBot.allowedChannels &&
             targetBot.allowedChannels.length > 0 &&
             !targetBot.allowedChannels.includes(activeChannel.id)
           ) {
-            toast.warning(t(`Bot ${targetBot.name} tidak memiliki izin di saluran ini.`));
+            toast.warning(t('Bot {{name}} tidak memiliki izin di saluran ini.', { name: targetBot.name }));
           } else {
             // Execute real server slash command endpoint
             try {
@@ -843,7 +841,7 @@ export function useMessageActions({
         return { ...prev, [activeChannel.id]: [...list, saved] };
       });
       confetti({ particleCount: 80, spread: 70, origin: { y: 0.7 } });
-      toast.success(t(`Hadiah ${giftTitle} berhasil dibayar via ${gatewayName} dan terkirim! 🎉`));
+      toast.success(t('Hadiah {{name}} berhasil dibayar via {{gateway}} dan terkirim! 🎉', { name: giftTitle, gateway: gatewayName }));
     };
 
     try {

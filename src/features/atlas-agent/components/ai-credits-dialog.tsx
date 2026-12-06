@@ -66,13 +66,13 @@ export function AiCreditsDialog({
           <div className="relative rounded-xl border border-border/70 hover:border-tier-pollen/60 bg-muted/20 hover:bg-muted/30 p-3.5 transition-all flex items-center justify-between gap-3 group">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-black text-tier-pollen-text">POLLEN</span>
+                <span className="text-xs font-black text-tier-pollen-text">{t('POLLEN')}</span>
                 <span className="text-[10px] px-1.5 py-0.2 rounded bg-tier-pollen/15 text-tier-pollen-text font-semibold">
-                  100 Kredit / Hari
+                  {t('100 Kredit / Hari')}
                 </span>
               </div>
               <p className="text-[11px] text-muted-foreground">
-                IDR 35,000/bulan • Upload 50MB & Smart Artifacts
+                {t('IDR 35,000/bulan • Upload 50MB & Smart Artifacts')}
               </p>
             </div>
             <Button
@@ -88,17 +88,17 @@ export function AiCreditsDialog({
           {/* 2. NECTAR (POPULAR) */}
           <div className="relative rounded-xl border-2 border-primary bg-primary/5 p-3.5 transition-all flex items-center justify-between gap-3 shadow-md">
             <div className="absolute -top-2.5 right-4 px-2.5 py-0.2 rounded-full bg-gradient-to-r from-tier-nectar via-tier-nectar-mid to-tier-nectar-end text-[9px] font-black uppercase text-tier-nectar-foreground shadow-xs">
-              POPULAR
+              {t('POPULAR')}
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-black text-tier-nectar-text">NECTAR VIP 🍯</span>
+                <span className="text-xs font-black text-tier-nectar-text">{t('NECTAR VIP 🍯')}</span>
                 <span className="text-[10px] px-1.5 py-0.2 rounded bg-primary/20 text-primary font-bold">
-                  500 Kredit / Hari
+                  {t('500 Kredit / Hari')}
                 </span>
               </div>
               <p className="text-[11px] text-muted-foreground">
-                IDR 85,000/bulan • Akses GPT-OSS 120B & 2 Colony Boosts
+                {t('IDR 85,000/bulan • Akses GPT-OSS 120B & 2 Colony Boosts')}
               </p>
             </div>
             <Button
@@ -115,13 +115,13 @@ export function AiCreditsDialog({
           <div className="relative rounded-xl border border-tier-royal/40 hover:border-tier-royal bg-tier-royal/5 p-3.5 transition-all flex items-center justify-between gap-3 group">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-black text-tier-royal-text">ROYAL 👑</span>
+                <span className="text-xs font-black text-tier-royal-text">{t('ROYAL 👑')}</span>
                 <span className="text-[10px] px-1.5 py-0.2 rounded bg-tier-royal/20 text-tier-royal-text font-bold">
-                  Unlimited
+                  {t('Unlimited')}
                 </span>
               </div>
               <p className="text-[11px] text-muted-foreground">
-                IDR 499,000/bulan • Tanpa batas harian & Enterprise Colony
+                {t('IDR 499,000/bulan • Tanpa batas harian & Enterprise Colony')}
               </p>
             </div>
             <Button

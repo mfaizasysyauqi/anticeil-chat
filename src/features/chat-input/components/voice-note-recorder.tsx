@@ -54,7 +54,7 @@ export function VoiceNoteRecorder({ onSendVoiceNote, onCancel, className }: Voic
         }, 1000);
       } catch (err: any) {
         console.error('Microphone access error:', err);
-        toast.error('Gagal mengakses mikrofon. Pastikan izin mikrofon telah diberikan.');
+        toast.error(t('Gagal mengakses mikrofon. Pastikan izin mikrofon telah diberikan.'));
         onCancel();
       }
     }
@@ -131,7 +131,7 @@ export function VoiceNoteRecorder({ onSendVoiceNote, onCancel, className }: Voic
           {formatTimer(recordingSeconds)}
         </span>
         <span className="text-xs text-muted-foreground hidden sm:inline">
-          Merekam pesan suara...
+          {t('Merekam pesan suara...')}
         </span>
       </div>
 

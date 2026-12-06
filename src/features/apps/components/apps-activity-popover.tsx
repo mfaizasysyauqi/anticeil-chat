@@ -235,7 +235,7 @@ export function AppsActivityPopover({
               <div className="space-y-2">
                 {filteredApps.length === 0 ? (
                   <div className="text-center py-6 text-xs text-muted-foreground">
-                    {t('Tidak ada aktivitas yang cocok dengan')} &quot;{appsSearchQuery}&quot;
+                    {t('Tidak ada aktivitas yang cocok dengan "{{query}}"', { query: appsSearchQuery })}
                   </div>
                 ) : (
                   filteredApps.map((app) => {

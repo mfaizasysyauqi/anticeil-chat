@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import type { Socket } from 'socket.io-client';
 import { toast } from 'sonner';
+import { translate as t } from '@/core/i18n';
 
 declare global {
   interface Window {
@@ -526,7 +527,7 @@ export function useYouTubePlayer({
   const handleSeekCommit = (newTime: number) => {
     setIsScrubbing(false);
     if (!canEdit) {
-      toast.info('Hanya host yang dapat mengubah timestamp.');
+      toast.info(t('Hanya host yang dapat mengubah timestamp.'));
       return;
     }
     if (!playerRef.current) return;
@@ -557,7 +558,7 @@ export function useYouTubePlayer({
 
   const handleJumpRelative = (deltaSeconds: number) => {
     if (!canEdit) {
-      toast.info('Hanya host yang dapat mengubah timestamp.');
+      toast.info(t('Hanya host yang dapat mengubah timestamp.'));
       return;
     }
     const current = playerRef.current?.getCurrentTime?.() || currentTime;
@@ -567,7 +568,7 @@ export function useYouTubePlayer({
 
   const handleTogglePlayPause = () => {
     if (!canEdit) {
-      toast.info('Hanya host yang dapat memutar/menjeda video.');
+      toast.info(t('Hanya host yang dapat memutar/menjeda video.'));
       return;
     }
     if (!playerRef.current) return;

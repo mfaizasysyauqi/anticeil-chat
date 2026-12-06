@@ -248,11 +248,11 @@ export function KanbanChannelView({
             <h1 className="text-sm font-bold text-foreground flex items-center gap-2">
               #{activeChannel.name}
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/15 text-primary">
-                Kanban Board
+                {t('Kanban Board')}
               </span>
             </h1>
             <p className="text-[11px] text-muted-foreground truncate hidden xs:block">
-              {activeChannel.description || 'Papan kerja kolaboratif untuk manajemen tugas tim'}
+              {activeChannel.description || t('Papan kerja kolaboratif untuk manajemen tugas tim')}
             </p>
           </div>
         </div>
@@ -267,8 +267,8 @@ export function KanbanChannelView({
             className="h-8 gap-1.5 text-xs font-semibold shadow-xs cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Tambah Kartu</span>
-            <span className="sm:hidden">Kartu</span>
+            <span className="hidden sm:inline">{t('Tambah Kartu')}</span>
+            <span className="sm:hidden">{t('Kartu')}</span>
           </Button>
         </div>
       </div>
@@ -280,21 +280,21 @@ export function KanbanChannelView({
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari kartu tugas atau tag..."
+            placeholder={t('Cari kartu tugas atau tag...')}
             className="h-8 pl-8 text-xs bg-card border-border"
           />
         </div>
 
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
           <span className="text-[11px] font-semibold text-muted-foreground mr-1 hidden sm:inline">
-            Prioritas:
+            {t('Prioritas:')}
           </span>
           {[
-            { id: 'all', label: 'Semua' },
-            { id: 'urgent', label: 'Urgent' },
-            { id: 'high', label: 'High' },
-            { id: 'medium', label: 'Medium' },
-            { id: 'low', label: 'Low' },
+            { id: 'all', label: t('Semua') },
+            { id: 'urgent', label: t('Urgent') },
+            { id: 'high', label: t('High') },
+            { id: 'medium', label: t('Medium') },
+            { id: 'low', label: t('Low') },
           ].map((p) => (
             <button
               key={p.id}
@@ -317,7 +317,7 @@ export function KanbanChannelView({
         {isLoading ? (
           <div className="h-64 flex flex-col items-center justify-center text-muted-foreground gap-2">
             <Loader2 className="w-8 h-8 animate-spin text-warning-text" />
-            <span className="text-xs font-medium">Memuat kartu tugas dari database...</span>
+            <span className="text-xs font-medium">{t('Memuat kartu tugas dari database...')}</span>
           </div>
         ) : (
           (() => {
@@ -329,7 +329,7 @@ export function KanbanChannelView({
               return (
                 <div className="w-full h-64 flex flex-col items-center justify-center text-muted-foreground gap-3">
                   <Columns3 className="w-10 h-10 stroke-1 opacity-50" />
-                  <span className="text-sm font-medium">Belum ada daftar kartu di board ini.</span>
+                  <span className="text-sm font-medium">{t('Belum ada daftar kartu di board ini.')}</span>
                   <Button
                     size="sm"
                     onClick={() => {
@@ -339,7 +339,7 @@ export function KanbanChannelView({
                     className="gap-1.5 text-xs h-8 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
-                    Tambah Kartu Pertama
+                    {t('Tambah Kartu Pertama')}
                   </Button>
                 </div>
               );
@@ -358,7 +358,7 @@ export function KanbanChannelView({
                 {/* Column Header */}
                 <div className="p-3 border-b border-border flex items-center justify-between bg-muted/30">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-foreground">{col.title}</span>
+                    <span className="text-xs font-bold text-foreground">{t(col.title)}</span>
                     <span className={cn('text-[10px] font-bold px-1.5 py-0.5 rounded-full border', col.color)}>
                       {columnCards.length}
                     </span>
@@ -380,7 +380,7 @@ export function KanbanChannelView({
                 <div className="flex-1 overflow-y-auto p-2.5 space-y-2.5 custom-scrollbar">
                   {columnCards.length === 0 ? (
                     <div className="h-28 flex flex-col items-center justify-center text-center p-3 text-muted-foreground/60 border border-dashed border-border/60 rounded-lg">
-                      <p className="text-xs">Belum ada kartu di kolom ini</p>
+                      <p className="text-xs">{t('Belum ada kartu di kolom ini')}</p>
                     </div>
                   ) : (
                     columnCards.map((card) => {
@@ -456,7 +456,7 @@ export function KanbanChannelView({
                           <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-2 mt-1">
                             <div className="flex items-center gap-1.5 min-w-0">
                               <CommunityAvatar
-                                name={card.assigneeName || 'Member'}
+                                name={card.assigneeName || t('Member')}
                                 imageUrl={card.assigneeAvatar}
                                 size={20}
                               />
@@ -471,7 +471,7 @@ export function KanbanChannelView({
                                   variant="ghost"
                                   size="icon"
                                   onClick={() => handleMoveCard(card.id, 'left')}
-                                  title="Pindah ke kolom sebelumnya"
+                                  title={t('Pindah ke kolom sebelumnya')}
                                   className="size-6 text-muted-foreground hover:text-foreground hover:bg-muted rounded"
                                 >
                                   <ArrowLeft className="w-3 h-3" />
@@ -482,7 +482,7 @@ export function KanbanChannelView({
                                   variant="ghost"
                                   size="icon"
                                   onClick={() => handleMoveCard(card.id, 'right')}
-                                  title="Pindah ke kolom berikutnya"
+                                  title={t('Pindah ke kolom berikutnya')}
                                   className="size-6 text-muted-foreground hover:text-foreground hover:bg-muted rounded"
                                 >
                                   <ArrowRight className="w-3 h-3" />
@@ -492,7 +492,7 @@ export function KanbanChannelView({
                                 variant="ghost"
                                 size="icon"
                                 onClick={() => handleDeleteCard(card.id)}
-                                title="Hapus kartu"
+                                title={t('Hapus kartu')}
                                 className="size-6 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded"
                               >
                                 <Trash2 className="w-3 h-3" />

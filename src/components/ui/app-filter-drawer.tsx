@@ -1,7 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { SlidersHorizontal, RotateCcw, X } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
+import { PageSectionHeader } from '@/components/ui/page-section-header';
+import { useResponsive } from '@/core/hooks/use-responsive';
+import { BUTTON_STYLES, SECTION_HEADER_STYLES, TEXT_STYLES } from '@/lib/design-tokens';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 
@@ -29,18 +32,19 @@ export function AppFilterDrawer({
   desktopWidthClassName = 'w-[280px]',
 }: AppFilterDrawerProps) {
   const { t } = useTranslation();
-  const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
-  );
+  const { isDesktop } = useResponsive();
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mql = window.matchMedia('(min-width: 1024px)');
-    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
-    setIsDesktop(mql.matches);
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
-  }, []);
+  const resetButton =
+    activeFilterCount > 0 && onReset ? (
+      <button
+        type="button"
+        onClick={onReset}
+        className="text-[11px] text-primary hover:underline font-semibold flex items-center gap-1 cursor-pointer normal-case tracking-normal shrink-0 mr-1"
+      >
+        <RotateCcw className="w-3 h-3" />
+        <span>{t('Reset')}</span>
+      </button>
+    ) : null;
 
   if (isDesktop) {
     if (!open) return null;
@@ -52,40 +56,28 @@ export function AppFilterDrawer({
           className
         )}
       >
-        <div className="h-12 border-b border-sidebar-border px-4 flex items-center justify-between font-semibold text-xs text-muted-foreground uppercase tracking-wider shrink-0 bg-sidebar z-10">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-primary shrink-0" />
-            <span className="truncate text-foreground">{title}</span>
-            {activeFilterCount > 0 && (
-              <span className="text-[11px] font-semibold text-primary shrink-0">
-                ({activeFilterCount})
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-1 shrink-0">
-            {activeFilterCount > 0 && onReset && (
-              <button
-                type="button"
-                onClick={onReset}
-                className="text-[11px] text-primary hover:underline font-semibold flex items-center gap-1 cursor-pointer normal-case tracking-normal mr-1"
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span>{t('Reset')}</span>
-              </button>
-            )}
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="h-6 w-6 text-muted-foreground hover:text-foreground cursor-pointer"
-              onClick={() => onOpenChange(false)}
-              title={t('Tutup')}
-            >
-              <X className="w-4 h-4" />
-            </Button>
-          </div>
-        </div>
-        <div className="flex-1 min-h-0 overflow-y-auto p-4 custom-scrollbar">
+        <PageSectionHeader
+          icon={SlidersHorizontal}
+          title={title}
+          count={activeFilterCount > 0 ? activeFilterCount : undefined}
+          className={cn(
+            'flex-row items-center px-4 shrink-0 bg-sidebar z-10',
+            SECTION_HEADER_STYLES.TOP_OFFSET
+          )}
+        >
+          {resetButton}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className={cn(BUTTON_STYLES.ICON_SM, 'text-muted-foreground hover:text-foreground')}
+            onClick={() => onOpenChange(false)}
+            title={t('Tutup')}
+          >
+            <X className="w-4 h-4" />
+          </Button>
+        </PageSectionHeader>
+        <div className={SECTION_HEADER_STYLES.SIDEBAR_BODY}>
           {children}
         </div>
       </aside>
@@ -102,30 +94,19 @@ export function AppFilterDrawer({
           className
         )}
       >
-        <SheetHeader className="p-0 pb-3 border-b border-border/50 text-left pr-8">
-          <SheetTitle className="text-sm font-bold flex items-center justify-between">
+        <SheetHeader className={cn('p-0 text-left pr-8', SECTION_HEADER_STYLES.CONTAINER)}>
+          <SheetTitle className="flex items-center justify-between gap-1.5 w-full">
             <div className="flex items-center gap-1.5 min-w-0">
-              <SlidersHorizontal className="w-3.5 h-3.5 text-primary shrink-0" />
-              <span className="truncate">{title}</span>
+              <SlidersHorizontal className="w-4 h-4 text-primary shrink-0" />
+              <span className={cn(TEXT_STYLES.SECTION_TITLE, 'truncate')}>{title}</span>
               {activeFilterCount > 0 && (
-                <span className="text-[11px] font-semibold text-primary shrink-0">
-                  ({activeFilterCount})
-                </span>
+                <span className={TEXT_STYLES.COUNTER_LABEL}>({activeFilterCount})</span>
               )}
             </div>
-            {activeFilterCount > 0 && onReset && (
-              <button
-                type="button"
-                onClick={onReset}
-                className="text-xs text-primary hover:underline font-semibold flex items-center gap-1 cursor-pointer shrink-0 ml-2"
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span>{t('Reset')}</span>
-              </button>
-            )}
+            {resetButton}
           </SheetTitle>
         </SheetHeader>
-        <div className="py-4">
+        <div className="py-3.5">
           {children}
         </div>
       </SheetContent>

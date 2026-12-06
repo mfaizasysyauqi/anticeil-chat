@@ -1,6 +1,5 @@
-import React, { useState, useRef, useMemo, useEffect } from 'react';
-import { Smile, CheckCircle2, ImagePlus, Trash2, Loader2, Gem, Lock } from 'lucide-react';
-import { uploadMediaToR2, isAnimatedGifUrl } from '@/lib/upload';
+import React, { useState, useRef, useMemo } from 'react';
+import { Smile, CheckCircle2, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { resolveCssVarHex } from '@/lib/color-utils';
 import { ColonyCard } from '@/features/colonies/components/colony-card';
@@ -10,7 +9,6 @@ import {
   SettingsInput,
   SettingsTextarea,
   SettingsButton,
-  SettingsBadge,
 } from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
 import type { Colony, ColonyMember } from '@/chat/chat-types';
@@ -29,7 +27,7 @@ interface ProfileTabProps {
   setServerSettingsEditIconUrl: (val: string) => void;
   onUpdateColony: (colonyId: string, updates: Partial<Colony>) => Promise<void>;
   onClose: () => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function ProfileTab({
@@ -49,19 +47,7 @@ export function ProfileTab({
   t,
 }: ProfileTabProps) {
   const serverIconFileInputRef = useRef<HTMLInputElement | null>(null);
-  const serverBannerFileInputRef = useRef<HTMLInputElement | null>(null);
-  const boostTier = activeColony?.boostTier || 0;
-  const [bannerUrl, setBannerUrl] = useState<string>(activeColony?.bannerUrl || '');
-  const [pendingBannerFile, setPendingBannerFile] = useState<File | null>(null);
   const [isSaving, setIsSaving] = useState<boolean>(false);
-
-  useEffect(() => {
-    return () => {
-      if (bannerUrl.startsWith('blob:')) {
-        URL.revokeObjectURL(bannerUrl);
-      }
-    };
-  }, [bannerUrl]);
 
   // 10 Preset Banner Gradients (Matching Discord Screenshots)
   const bannerGradients = useMemo(
@@ -144,45 +130,6 @@ export function ProfileTab({
         accept="image/*"
         className="hidden"
       />
-      {/* Hidden File Input for Server Banner Upload */}
-      <input
-        type="file"
-        ref={serverBannerFileInputRef}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          if (boostTier < 1) {
-            toast.info(
-              t('Upload gambar banner Profil Colony membutuhkan Colony Boost Level 1. Level 0 gratis menggunakan warna atau preset gradien.'),
-            );
-            e.target.value = '';
-            return;
-          }
-          if (file.size > 5 * 1024 * 1024) {
-            toast.error(t('Ukuran file maksimal 5 MB.'));
-            return;
-          }
-          const isGif = isAnimatedGifUrl(file.name) || file.type === 'image/gif';
-          if (isGif && boostTier < 2) {
-            toast.error(
-              t('Banner animasi (GIF) pada Profil Colony membutuhkan Colony Boost Level 2.'),
-            );
-            e.target.value = '';
-            return;
-          }
-          const previewUrl = URL.createObjectURL(file);
-          setPendingBannerFile(file);
-          setBannerUrl(previewUrl);
-          toast.success(
-            t(
-              'Preview banner dimuat! Klik "Simpan Perubahan" untuk mengunggah dan menerapkan.',
-            ),
-          );
-          e.target.value = '';
-        }}
-        accept="image/*"
-        className="hidden"
-      />
 
       {/* Main 2-Column Discord Layout */}
       <div className="w-full flex flex-col lg:flex-row gap-8 items-start justify-between">
@@ -224,63 +171,13 @@ export function ProfileTab({
 
           <div className="border-b border-border/60" />
 
-          {/* Banner Field (Level 0: Color/Gradient; LVL 1: Static Image; LVL 2: GIF) */}
+          {/* Banner Field (Free Color / Gradient Presets) */}
           <SettingsField
             label={t('Banner')}
-            hint={t('Level 0 gratis: pilih warna solid atau preset gradien. Upload gambar banner statis terbuka di Boost Level 1 • Animasi GIF di Boost Level 2.')}
+            hint={t('Pilih warna kustom atau preset gradien gratis untuk banner kartu profil colony Anda.')}
           >
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <SettingsBadge tone="primary" className="font-extrabold">
-                  <Gem className="w-3 h-3" />
-                  LVL 1
-                </SettingsBadge>
-                <SettingsBadge tone="warning" className="font-bold">
-                  GIF: LVL 2
-                </SettingsBadge>
-                <span className="text-[11px] text-muted-foreground">
-                  {boostTier >= 1
-                    ? t('Upload gambar aktif untuk Profil & Explore Colony')
-                    : t('Level 0 hanya menggunakan pilihan warna & preset gradien')}
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {boostTier >= 1 ? (
-                  <SettingsButton
-                    variant="primary"
-                    size="default"
-                    onClick={() => serverBannerFileInputRef.current?.click()}
-                  >
-                    <ImagePlus className="w-3.5 h-3.5" />
-                    {bannerUrl ? t('Ganti Gambar Banner') : t('Unggah Gambar Banner')}
-                  </SettingsButton>
-                ) : (
-                  <SettingsButton
-                    variant="outline"
-                    size="default"
-                    onClick={() =>
-                      toast.info(
-                        t('Upload gambar banner Profil Colony membutuhkan Colony Boost Level 1. Di Level 0 Anda dapat memilih warna atau preset gradien.'),
-                      )
-                    }
-                  >
-                    <Lock className="w-3.5 h-3.5 text-muted-foreground" />
-                    {t('Unggah Gambar (Boost LVL 1)')}
-                  </SettingsButton>
-                )}
-                {bannerUrl && (
-                  <SettingsButton
-                    variant="destructive"
-                    size="default"
-                    onClick={() => {
-                      setPendingBannerFile(null);
-                      setBannerUrl('');
-                    }}
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    {t('Hapus Banner')}
-                  </SettingsButton>
-                )}
                 <label className="flex items-center gap-2 h-9 px-2.5 rounded-lg border border-border bg-transparent cursor-pointer hover:border-foreground/45 transition-colors">
                   <input
                     type="color"
@@ -391,24 +288,12 @@ export function ProfileTab({
               onClick={async () => {
                 setIsSaving(true);
                 try {
-                  let finalBannerUrl = bannerUrl;
-                  if (pendingBannerFile) {
-                    const uploaded = await uploadMediaToR2(pendingBannerFile, undefined, {
-                      scope: 'colony',
-                      colonyId: activeColony.id,
-                    });
-                    if (uploaded.url) {
-                      finalBannerUrl = uploaded.url;
-                    }
-                  }
                   const cleanedTraits = traits.filter((t) => t && t.trim().length > 0);
-                  const bannerChanged = Boolean(pendingBannerFile) || (finalBannerUrl || '') !== (activeColony.bannerUrl || '');
                   await onUpdateColony(activeColony.id, {
                     name: serverSettingsEditName,
                     description: serverSettingsEditDesc,
                     color: selectedGradientId === 'custom' ? serverSettingsEditColor : activeGradient.cls,
                     iconUrl: serverSettingsEditIconUrl || undefined,
-                    ...(bannerChanged ? { bannerUrl: finalBannerUrl || '' } : {}),
                     tags: cleanedTraits,
                   } as any);
                   toast.success(t('Profil colony berhasil diperbarui! ✅'));
@@ -427,10 +312,7 @@ export function ProfileTab({
               variant="outline"
               size="default"
               disabled={isSaving}
-              onClick={() => {
-                setPendingBannerFile(null);
-                onClose();
-              }}
+              onClick={onClose}
             >
               {t('Batal')}
             </SettingsButton>
@@ -447,19 +329,13 @@ export function ProfileTab({
               description: serverSettingsEditDesc || activeColony?.description,
               iconUrl: serverSettingsEditIconUrl || undefined,
               color: selectedGradientId === 'custom' ? serverSettingsEditColor : activeGradient.cls,
-              bannerUrl: boostTier >= 1 ? bannerUrl || undefined : undefined,
+              bannerUrl: (activeColony?.boostTier || 0) >= 1 ? activeColony?.bannerUrl || undefined : undefined,
               tags: traits.filter((tr) => tr && tr.trim()).map((tr) => tr.trim()),
               onlineCount: onlineMembersCount,
               membersCount: members.length > 0 ? members.length : 1,
             }}
             isJoined={true}
-            onOpen={() => {
-              if (boostTier >= 1) {
-                serverBannerFileInputRef.current?.click();
-              } else {
-                toast.info(t('Pilih warna atau preset gradien di sebelah kiri (upload gambar banner terbuka di Boost Level 1).'));
-              }
-            }}
+            onOpen={() => toast.info(t('Pilih warna kustom atau preset gradien di sebelah kiri untuk banner Colony Anda.'))}
             className="w-full"
           />
           <p className="text-[11px] text-muted-foreground mt-2 text-center">

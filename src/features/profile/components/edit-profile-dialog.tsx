@@ -554,9 +554,9 @@ export function EditProfileDialog({
         setProfileWidgets((prev) => ({ ...prev, wishlist: nextList as any }));
         window.dispatchEvent(new CustomEvent('anticeil_wishlist_updated', { detail: nextList }));
         if (res.isWishlisted) {
-          toast.success(t(`${itemTitle || 'Item'} ditambahkan ke Wishlist! ❤️`));
+          toast.success(t('{{name}} ditambahkan ke Wishlist! ❤️', { name: itemTitle || 'Item' }));
         } else {
-          toast.info(t(`${itemTitle || 'Item'} dihapus dari Wishlist`));
+          toast.info(t('{{name}} dihapus dari Wishlist', { name: itemTitle || 'Item' }));
         }
       } else {
         setWishlistItems(wishlistItems);
@@ -605,7 +605,7 @@ export function EditProfileDialog({
         const freshCatalog = await shopApi.getItems();
         setCatalogItems(freshCatalog);
         setNewCustomWishlistInput('');
-        toast.success(t(`Item "${name}" berhasil ditambahkan ke Wishlist! 🎁`));
+        toast.success(t('Item "{{name}}" berhasil ditambahkan ke Wishlist! 🎁', { name }));
       }
     } catch {
       toast.error(t('Gagal menambahkan item kustom'));
@@ -624,7 +624,7 @@ export function EditProfileDialog({
     } else if (item.category === 'theme' || (item.itemTypes && item.itemTypes.includes('theme'))) {
       setProfileTheme(item.id);
     }
-    toast.success(t(`Preview "${item.name}" ditampilkan di kartu profil!`));
+    toast.success(t('Preview "{{name}}" ditampilkan di kartu profil!', { name: item.name }));
   };
 
   const handleOpenShop = (category?: string) => {
@@ -656,7 +656,7 @@ export function EditProfileDialog({
       const updatedList = await gamesAppsApi.getUserConnections();
       setUserConnections(updatedList);
       setIsConnectModalOpen(false);
-      toast.success(t(`Akun GitHub (@${gh.login || 'GitHub'}) terverifikasi & terhubung via OAuth!`));
+      toast.success(t('Akun GitHub (@{{username}}) terverifikasi & terhubung via OAuth!', { username: gh.login || 'GitHub' }));
     } catch (err: any) {
       toast.error(err?.message || t('Gagal menghubungkan akun GitHub via OAuth'));
     } finally {
@@ -919,7 +919,7 @@ export function EditProfileDialog({
                       onMouseEnter={handleHoverDecorationBox}
                       onMouseLeave={() => setHoveredShopDecoration(null)}
                       className="aspect-square rounded-xl border border-border bg-muted/40 hover:border-primary/70 flex items-center justify-center cursor-pointer group relative transition-all"
-                      title={hoveredShopDecoration ? t(`Contoh Toko: ${hoveredShopDecoration.name}`) : t('Pilih Dekorasi Avatar')}
+                      title={hoveredShopDecoration ? t('Contoh Toko: {{name}}', { name: hoveredShopDecoration.name }) : t('Pilih Dekorasi Avatar')}
                     >
                       <div className="relative size-16 sm:size-18 rounded-full flex items-center justify-center">
                         {effectiveDecoration && effectiveDecoration !== 'none' ? (

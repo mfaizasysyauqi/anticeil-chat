@@ -59,11 +59,11 @@ export function YouTubeHostPopover({
         <span className="truncate max-w-[130px] sm:max-w-none">
           {isMeHost ? (
             <>
-              You are <strong className="font-semibold text-primary">hosting</strong>
+              {t('Anda')} <strong className="font-semibold text-primary">{t('menjadi host')}</strong>
             </>
           ) : (
             <>
-              <strong className="font-semibold text-primary">{displayName}</strong> is hosting
+              <strong className="font-semibold text-primary">{displayName}</strong> {t('sedang menjadi host')}
             </>
           )}
         </span>
@@ -138,7 +138,7 @@ export function YouTubeHostPopover({
                 </div>
                 {isMeHost ? (
                   <span className="px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground font-bold text-[10px] tracking-wide shrink-0 shadow-xs">
-                    HOST
+                    {t('HOST')}
                   </span>
                 ) : (
                   <button
@@ -178,7 +178,7 @@ export function YouTubeHostPopover({
                     </div>
                     {isRemoteHost ? (
                       <span className="px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground font-bold text-[10px] tracking-wide shrink-0 shadow-xs">
-                        HOST
+                        {t('HOST')}
                       </span>
                     ) : isMeHost ? (
                       <button

@@ -152,7 +152,7 @@ export function RegisteredGamesSubtab({
                     setSelectedGameToAdd('');
                     setCustomGameInput('');
                     setIsAddingGameDropdownOpen(false);
-                    toast.success(t(`${name} berhasil ditambahkan!`));
+                    toast.success(t('{{name}} berhasil ditambahkan!', { name }));
                   }}
                 >
                   {t('Add App')}
@@ -239,8 +239,8 @@ export function RegisteredGamesSubtab({
                     );
                     toast.success(
                       checked
-                        ? t(`Overlay & status untuk ${game.name} diaktifkan`)
-                        : t(`Overlay & status untuk ${game.name} dinonaktifkan`),
+                        ? t('Overlay & status untuk {{name}} diaktifkan', { name: game.name })
+                        : t('Overlay & status untuk {{name}} dinonaktifkan', { name: game.name }),
                     );
                   }}
                 />
@@ -251,7 +251,7 @@ export function RegisteredGamesSubtab({
                     setRegisteredGames((prev) =>
                       prev.filter((g) => g.id !== game.id),
                     );
-                    toast.success(t(`${game.name} dihapus dari daftar`));
+                    toast.success(t('{{name}} dihapus dari daftar', { name: game.name }));
                   }}
                   className="opacity-0 group-hover:opacity-100 p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-all cursor-pointer"
                   title={t('Remove App')}

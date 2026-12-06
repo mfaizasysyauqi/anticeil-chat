@@ -28,6 +28,7 @@ import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
 import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { toast } from 'sonner';
+import { useTranslation } from '@/core/i18n';
 import { cn } from '@/lib/utils';
 import type { Colony, ColonyAccessSettings, ColonyApplication } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
@@ -36,7 +37,7 @@ interface AccessTabProps {
   activeColony: Colony;
   onUpdateColony: (colonyId: string, updates: Partial<Colony>) => Promise<void>;
   onClose?: () => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 const EXAMPLE_RULES = [
@@ -52,17 +53,18 @@ export function AccessTab({
   onClose,
   t,
 }: AccessTabProps) {
+  const { t: tx, locale } = useTranslation();
   const initialSettings: ColonyAccessSettings = activeColony.accessSettings || {
     joinMethod: 'invite_only',
     ageRestricted: false,
     rulesEnabled: true,
     rules: [
-      'Be civil and respectful to all members.',
-      'No spamming, advertising, or self-promotion without permission.',
-      'Keep discussions in relevant channels.',
+      t('Be civil and respectful to all members.'),
+      t('No spamming, advertising, or self-promotion without permission.'),
+      t('Keep discussions in relevant channels.'),
     ],
     screeningQuestions: [
-      { id: 'q1', question: 'Mengapa kamu tertarik bergabung dengan colony ini?', required: true },
+      { id: 'q1', question: t('Mengapa kamu tertarik bergabung dengan colony ini?'), required: true },
     ],
   };
 
@@ -79,15 +81,15 @@ export function AccessTab({
     initialSettings.rules && initialSettings.rules.length > 0
       ? initialSettings.rules
       : [
-          'Be civil and respectful to all members.',
-          'No spamming, advertising, or self-promotion without permission.',
-          'Keep discussions in relevant channels.',
+          t('Be civil and respectful to all members.'),
+          t('No spamming, advertising, or self-promotion without permission.'),
+          t('Keep discussions in relevant channels.'),
         ]
   );
   const [screeningQuestions, setScreeningQuestions] = useState<Array<{ id: string; question: string; required?: boolean }>>(
     initialSettings.screeningQuestions && initialSettings.screeningQuestions.length > 0
       ? initialSettings.screeningQuestions
-      : [{ id: 'q1', question: 'Mengapa kamu tertarik bergabung dengan colony ini?', required: true }]
+      : [{ id: 'q1', question: t('Mengapa kamu tertarik bergabung dengan colony ini?'), required: true }]
   );
   const [newQuestionInput, setNewQuestionInput] = useState('');
   const [newRuleInput, setNewRuleInput] = useState('');
@@ -266,7 +268,7 @@ export function AccessTab({
         title={t('Access & Membership')}
         badge={
           <SettingsBadge tone="primary" className="text-[11px] font-mono">
-            Gatekeeper
+            {t('Gatekeeper')}
           </SettingsBadge>
         }
         description={t('Atur metode verifikasi masuk, permohonan keanggotaan, dan kepatuhan aturan colony.')}
@@ -468,7 +470,7 @@ export function AccessTab({
                   <span>{t('Permohonan Masuk Menunggu Persetujuan')}</span>
                   {pendingCount > 0 && (
                     <SettingsBadge tone="primary">
-                      {pendingCount} Pending
+                      {tx('{{count}} Menunggu', { count: pendingCount })}
                     </SettingsBadge>
                   )}
                 </h4>
@@ -482,9 +484,9 @@ export function AccessTab({
                 onChange={(val) => setAppFilter(val)}
                 options={[
                   { value: 'all', label: t('Semua') },
-                  { value: 'pending', label: 'pending' },
-                  { value: 'approved', label: 'approved' },
-                  { value: 'rejected', label: 'rejected' },
+                  { value: 'pending', label: t('menunggu') },
+                  { value: 'approved', label: t('disetujui') },
+                  { value: 'rejected', label: t('ditolak') },
                 ]}
               />
             </div>
@@ -525,12 +527,12 @@ export function AccessTab({
                               {app.userName}
                             </span>
                             <span className="text-[10px] text-muted-foreground font-mono">
-                              ID: {app.userId.substring(0, 8)}
+                              {tx('ID: {{id}}', { id: app.userId.substring(0, 8) })}
                             </span>
                           </div>
                           <span className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5">
                             <Clock className="w-3 h-3 inline" />
-                            {new Date(app.createdAt).toLocaleString('id-ID', {
+                            {new Date(app.createdAt).toLocaleString(locale === 'en' ? 'en-US' : 'id-ID', {
                               dateStyle: 'medium',
                               timeStyle: 'short',
                             })}

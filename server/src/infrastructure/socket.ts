@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
-import jwt from 'jsonwebtoken';
 import { Server as SocketIOServer } from 'socket.io';
 import { env } from '../config/env';
+import { verifyJwtToken, verifyPrincipalActive } from './db';
 
 export function attachSocketServer(app: FastifyInstance): SocketIOServer {
   const existing = (app as any).io as SocketIOServer | undefined;
@@ -10,36 +10,36 @@ export function attachSocketServer(app: FastifyInstance): SocketIOServer {
   const io = new SocketIOServer(app.server, {
     path: '/api/socket.io',
     cors: {
-      origin: '*',
+      origin: (origin, callback) => {
+        if (!origin || env.isAllowedOrigin(origin)) {
+          callback(null, true);
+        } else {
+          callback(new Error('Origin not allowed by CORS'), false);
+        }
+      },
       credentials: true,
     },
     transports: ['websocket', 'polling'],
   });
 
-  io.on('connection', (socket) => {
+  io.on('connection', async (socket) => {
     const auth = (socket.handshake.auth || {}) as Record<string, any>;
     const token = typeof auth.token === 'string' ? auth.token : '';
-    const projectId = typeof auth.projectId === 'string' ? auth.projectId : 'default';
+    const projectId = typeof auth.projectId === 'string' ? auth.projectId : '';
 
     if (token) {
-      let decoded: Record<string, any> | null = null;
-      try {
-        decoded = jwt.verify(token, env.jwtSecret(), { algorithms: ['HS256'] }) as Record<string, any>;
-      } catch {
-        try {
-          decoded = jwt.decode(token) as Record<string, any> | null;
-        } catch {}
-      }
+      const verified = verifyJwtToken(token);
+      const active = verified ? await verifyPrincipalActive(verified) : null;
 
-      if (decoded && typeof decoded === 'object') {
-        socket.data.principal = decoded;
-        socket.data.userId = decoded.id || decoded.sub;
-        const resolvedProjectId = decoded.projectId || projectId;
-        if (resolvedProjectId) {
-          socket.data.projectId = resolvedProjectId;
-          socket.join(String(resolvedProjectId));
+      if (active) {
+        socket.data.principal = active;
+        socket.data.userId = active.id || active.sub;
+        const tokenProjectId = active.projectId;
+        if (tokenProjectId && (!projectId || projectId === tokenProjectId)) {
+          socket.data.projectId = tokenProjectId;
+          socket.join(String(tokenProjectId));
         }
-        const platformId = decoded.platform?.id || decoded.platformId;
+        const platformId = active.platform?.id || active.platformId;
         if (platformId) {
           socket.data.platformId = platformId;
           socket.join(String(platformId));

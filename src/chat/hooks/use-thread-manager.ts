@@ -11,7 +11,7 @@ export interface UseThreadManagerOptions {
   activeChannel: ColonyChannel | null;
   activeChannelId?: string;
   currentUser: any;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function useThreadManager({
@@ -78,7 +78,7 @@ export function useThreadManager({
       setIsThreadDrawerOpen(true);
       setIsCreateThreadModalOpen(false);
       setIsThreadsPopoverOpen(false);
-      toast.success(t(`Thread #${created.name} berhasil dibuat! 🧵`));
+      toast.success(t('Thread #{{name}} berhasil dibuat! 🧵', { name: created.name }));
     } catch (err) {
       console.error('Failed to create thread', err);
       toast.error(t('Gagal membuat thread'));
@@ -169,7 +169,7 @@ export function useThreadManager({
         setIsForumComposerOpen(false);
         setForumNewTitle('');
         setForumNewMessage('');
-        toast.success(t(`Post "${created.name}" berhasil dibuat! 💬`));
+        toast.success(t('Post "{{name}}" berhasil dibuat! 💬', { name: created.name }));
       }
     } catch (err) {
       console.error('Failed to create forum post', err);

@@ -51,7 +51,7 @@ export function ShopWishlistModal({
   onToggleWishlist,
   onRequireAuth,
 }: ShopWishlistModalProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
   return (
     <MediumDialog
@@ -98,7 +98,7 @@ export function ShopWishlistModal({
                   </div>
                 ) : (
                   <div className="text-xs font-bold text-foreground">
-                    IDR {(item.priceIdr ?? 0).toLocaleString('id-ID')}
+                    IDR {(item.priceIdr ?? 0).toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}
                   </div>
                 )}
               </div>

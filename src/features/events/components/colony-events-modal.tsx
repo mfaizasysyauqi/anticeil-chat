@@ -154,8 +154,8 @@ export function ColonyEventsModal({
             onClose();
           }
         }}
-        title="All set. Now share your event!"
-        description="Copy the event link below to invite people to your event. This also acts as a colony invite link."
+        title={t('All set. Now share your event!')}
+        description={t('Copy the event link below to invite people to your event. This also acts as a colony invite link.')}
         icon={<Sparkles className="w-5 h-5 text-primary" />}
         footer={
           <Button
@@ -166,7 +166,7 @@ export function ColonyEventsModal({
             }}
             className="h-9 px-4 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-xs rounded-lg"
           >
-            Done
+            {t('Done')}
           </Button>
         }
       >
@@ -187,12 +187,12 @@ export function ColonyEventsModal({
               onClick={copyShareLink}
               className="h-8 px-4 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold rounded-md shrink-0 shadow-xs cursor-pointer"
             >
-              Copy
+              {t('Copy')}
             </Button>
           </div>
 
           <p className="text-[11px] text-muted-foreground/70 text-left">
-            Your invite link expires in 7 days.
+            {t('Your invite link expires in 7 days.')}
           </p>
         </div>
       </MediumDialog>
@@ -203,20 +203,20 @@ export function ColonyEventsModal({
     <MediumDialog
       open={isOpen}
       onOpenChange={(open) => !open && onClose()}
-      title={activeColony ? `${activeColony.name} Events` : 'Colony Events'}
-      description="Rencanakan dan ikuti jadwal aktivitas komunitas."
+      title={activeColony ? t('{{name}} Events', { name: activeColony.name }) : t('Colony Events')}
+      description={t('Rencanakan dan ikuti jadwal aktivitas komunitas.')}
       icon={<CalendarIcon className="w-5 h-5 text-primary" />}
       headerContent={
         <div className="flex items-center justify-between pt-1">
           <span className="text-xs font-semibold text-muted-foreground">
-            {serverEvents.length} {serverEvents.length === 1 ? 'Event' : 'Events'}
+            {serverEvents.length} {serverEvents.length === 1 ? t('Event') : t('Events')}
           </span>
           <Button
             size="sm"
             onClick={handleOpenCreate}
             className="h-7 text-xs px-3 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-md shadow-xs cursor-pointer"
           >
-            Create Event
+            {t('Create Event')}
           </Button>
         </div>
       }
@@ -227,7 +227,7 @@ export function ColonyEventsModal({
           onClick={onClose}
           className="h-9 px-4 text-xs font-semibold cursor-pointer"
         >
-          Tutup
+          {t('Tutup')}
         </Button>
       }
     >
@@ -236,15 +236,15 @@ export function ColonyEventsModal({
           <EmptyState
             compact
             icon={<CalendarIcon className="w-6 h-6 stroke-[1.8] text-primary/80" />}
-            title="Belum ada event terjadwal"
-            description="Rencanakan acara komunitas, streaming game bareng, atau rapat suara terjadwal di sini."
+            title={t('Belum ada event terjadwal')}
+            description={t('Rencanakan acara komunitas, streaming game bareng, atau rapat suara terjadwal di sini.')}
             action={
               <Button
                 size="sm"
                 onClick={handleOpenCreate}
                 className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-8 px-4 shadow-xs cursor-pointer"
               >
-                Buat Event Pertama
+                {t('Buat Event Pertama')}
               </Button>
             }
           />
@@ -254,12 +254,15 @@ export function ColonyEventsModal({
             const isFuture = evDate.isAfter(dayjs());
             const diffMin = evDate.diff(dayjs(), 'minute');
 
-            let timeLabel = `Today at ${evDate.format('HH:mm')}`;
+            let timeLabel = t('Today at {{time}}', { time: evDate.format('HH:mm') });
             if (!evDate.isSame(dayjs(), 'day')) {
-              timeLabel = evDate.format('MMM D, YYYY [at] HH:mm');
+              timeLabel = t('{{date}} at {{time}}', {
+                date: evDate.format('MMM D, YYYY'),
+                time: evDate.format('HH:mm'),
+              });
             }
             if (isFuture && diffMin < 60 && diffMin >= 0) {
-              timeLabel = `Starting in ${diffMin}m`;
+              timeLabel = t('Starting in {{minutes}}m', { minutes: diffMin });
             }
 
             return (
@@ -270,13 +273,13 @@ export function ColonyEventsModal({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary text-primary-foreground uppercase tracking-wider">
-                      NEW
+                      {t('NEW')}
                     </span>
                     <span className="text-xs font-semibold text-primary">{timeLabel}</span>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <CommunityAvatar
-                      name={currentUser?.name || 'Creator'}
+                      name={currentUser?.name || t('Creator')}
                       imageUrl={currentUser?.avatar}
                       size={20}
                     />
@@ -301,12 +304,12 @@ export function ColonyEventsModal({
                     {ev.channelId ? (
                       <>
                         <Volume2 className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
-                        <span className="truncate">{ev.channelName || 'Voice Channel'}</span>
+                        <span className="truncate">{ev.channelName || t('Voice Channel')}</span>
                       </>
                     ) : (
                       <>
                         <MapPin className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
-                        <span className="truncate">{ev.channelName || 'Somewhere Else'}</span>
+                        <span className="truncate">{ev.channelName || t('Somewhere Else')}</span>
                       </>
                     )}
                   </div>
@@ -322,7 +325,7 @@ export function ColonyEventsModal({
                         }}
                         className="h-7 text-xs px-2.5 font-semibold cursor-pointer"
                       >
-                        Join Voice
+                        {t('Join Voice')}
                       </Button>
                     )}
                     <Button
@@ -337,7 +340,7 @@ export function ColonyEventsModal({
                       onClick={() => toggleInterest(ev.id)}
                     >
                       <Check className="w-3.5 h-3.5" />
-                      {interestedEventIds.has(ev.id) ? 'Interested' : 'Interest'}
+                      {interestedEventIds.has(ev.id) ? t('Interested') : t('Interest')}
                     </Button>
                   </div>
                 </div>

@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { TopBarIconButton } from '@/components/ui/top-bar-action-button';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/core/i18n';
 
 export interface ResponsiveSearchBarProps {
   value: string;
@@ -17,11 +18,13 @@ export interface ResponsiveSearchBarProps {
 export function ResponsiveSearchBar({
   value,
   onChange,
-  placeholder = 'Cari...',
+  placeholder,
   className,
   inputWidth = 'w-36 sm:w-44 md:w-48',
   id,
 }: ResponsiveSearchBarProps) {
+  const { t } = useTranslation();
+  const resolvedPlaceholder = placeholder ?? t('Cari...');
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -53,7 +56,7 @@ export function ResponsiveSearchBar({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={placeholder}
+          placeholder={resolvedPlaceholder}
           className="h-7 pl-7 pr-7 text-xs bg-muted/40 border-border hover:bg-muted/60 focus:bg-background transition-colors"
         />
         {value && (
@@ -61,7 +64,7 @@ export function ResponsiveSearchBar({
             type="button"
             onClick={() => onChange('')}
             className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-0.5 rounded transition-colors cursor-pointer"
-            title="Hapus pencarian"
+            title={t('Hapus pencarian')}
           >
             <X className="w-3 h-3" />
           </button>
@@ -74,8 +77,8 @@ export function ResponsiveSearchBar({
           <TopBarIconButton
             active={Boolean(value)}
             onClick={() => setIsMobileOpen(true)}
-            title={placeholder}
-            aria-label={placeholder}
+            title={resolvedPlaceholder}
+            aria-label={resolvedPlaceholder}
           >
             <Search className="w-3.5 h-3.5" />
             {value && (
@@ -91,7 +94,7 @@ export function ResponsiveSearchBar({
               value={value}
               onChange={(e) => onChange(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={placeholder}
+              placeholder={resolvedPlaceholder}
               className="h-8 text-xs bg-muted/50 border-border flex-1 focus-visible:ring-1 focus-visible:ring-primary"
             />
             {value && (
@@ -101,15 +104,15 @@ export function ResponsiveSearchBar({
                 size="icon-xs"
                 onClick={() => onChange('')}
                 className="h-7 w-7 text-muted-foreground hover:text-foreground cursor-pointer"
-                title="Hapus teks"
+                title={t('Hapus teks')}
               >
                 <X className="w-3.5 h-3.5" />
               </Button>
             )}
             <TopBarIconButton
               onClick={() => setIsMobileOpen(false)}
-              title="Tutup (ESC)"
-              aria-label="Tutup"
+              title={t('Tutup (ESC)')}
+              aria-label={t('Tutup')}
             >
               <X className="w-4 h-4" />
             </TopBarIconButton>

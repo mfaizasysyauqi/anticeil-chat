@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { useTranslation } from '@/core/i18n';
+import { LAYOUT_SIZES } from '@/core/constants/layout';
+import { cn } from '@/lib/utils';
 import type { ColonyThread, ColonyMessage } from '@/chat/chat-types';
 
 interface ThreadDrawerProps {
@@ -50,7 +52,13 @@ export function ThreadDrawer({
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="right" className="w-[420px] sm:w-[460px] p-0 bg-background text-foreground border-l border-border flex flex-col shadow-2xl">
+      <SheetContent
+        side="right"
+        className={cn(
+          LAYOUT_SIZES.DRAWER_THREAD,
+          'p-0 bg-background text-foreground border-l border-border flex flex-col shadow-2xl',
+        )}
+      >
         {/* Thread Drawer Header */}
         <div className="h-14 px-4 border-b border-border flex items-center justify-between bg-card/50 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -62,7 +70,7 @@ export function ThreadDrawer({
             <div className="min-w-0">
               <h3 className="text-sm font-bold text-foreground truncate">{activeThread?.name}</h3>
               <p className="text-[11px] text-muted-foreground truncate">
-                {t('Thread dimulai oleh')} {activeThread?.creatorName || 'Member'}
+                {t('Thread dimulai oleh')} {activeThread?.creatorName || t('Member')}
               </p>
             </div>
           </div>
@@ -84,7 +92,7 @@ export function ThreadDrawer({
             </span>
             <h4 className="text-sm font-bold text-foreground">{activeThread?.name}</h4>
             <p className="text-xs text-muted-foreground">
-              {t('Dibuat oleh')} <span className="text-foreground font-medium">{activeThread?.creatorName || 'Member'}</span> • {t('Semua pesan di sini terhubung langsung ke database.')}
+              {t('Dibuat oleh')} <span className="text-foreground font-medium">{activeThread?.creatorName || t('Member')}</span> • {t('Semua pesan di sini terhubung langsung ke database.')}
             </p>
           </div>
 

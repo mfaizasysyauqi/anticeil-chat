@@ -25,7 +25,7 @@ export interface UseActivityLauncherOptions {
   currentUser: any;
   members: ColonyMember[];
   socket?: Socket | null;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
   selectedActivityAppId?: string | null;
   setSelectedActivityAppId: (appId: string) => void;
   setIsTemplatePopoverOpen: (open: boolean) => void;
@@ -105,7 +105,7 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
           const fallbackDM: ColonyChannel = {
             id: dmId,
             name: targetChannel?.name || 'Direct Message',
-            description: `Direct Message (${dmId})`,
+            description: t('Direct Message ({{id}})', { id: dmId }),
             category: 'DIRECT MESSAGES',
             colonyId: 'anticeil',
             isDirectMessage: true,
@@ -184,7 +184,7 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
         id: appId,
         title: appId === 'watch-together' || appId === 'youtube' ? 'Watch Together' : appId,
         developer: appId === 'watch-together' || appId === 'youtube' ? 'YouTube' : 'Community App',
-        description: 'Tonton video YouTube bersama rekan secara sinkron realtime tanpa delay.',
+        description: t('Tonton video YouTube bersama rekan secara sinkron realtime tanpa delay.'),
         icon: appId === 'watch-together' || appId === 'youtube' ? 'youtube' : appId,
         iconBg: (appId === 'watch-together' || appId === 'youtube') ? 'bg-card' : 'bg-primary',
         bannerGradient: (appId === 'watch-together' || appId === 'youtube')
@@ -211,12 +211,12 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
         void gamesAppsApi.setActiveActivity({
           appId,
           title: app.title,
-          subtitle: voiceDest.name ? `Di #${voiceDest.name}` : 'Sedang berjalan',
+          subtitle: voiceDest.name ? t('Di #{{channel}}', { channel: voiceDest.name }) : t('Sedang berjalan'),
           icon: '🚀',
           type: 'app',
         });
 
-        toast.success(t(`Aktivitas ${app.title} diluncurkan! 🚀`));
+        toast.success(t('Aktivitas {{app}} diluncurkan! 🚀', { app: app.title }));
       }
 
       // 3. Post Discord-like Bot Invitation Message in the destination text channel (DM or Server)
@@ -311,7 +311,7 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
             if ((saved as any)?.queuedAsMessageRequest) {
               toast.info(
                 (saved as any).message ||
-                  'Undangan aktivitas dikirim ke Permintaan Pesan penerima.',
+                  t('Undangan aktivitas dikirim ke Permintaan Pesan penerima.'),
               );
               return;
             }
@@ -325,7 +325,7 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
               err instanceof TypeError ||
               /failed to fetch|networkerror|load failed/i.test(String(err?.message || ''));
             if (!isNetworkError) {
-              toast.error(err?.message || 'Undangan game/aktivitas ditolak oleh pengaturan izin penerima.');
+              toast.error(err?.message || t('Undangan game/aktivitas ditolak oleh pengaturan izin penerima.'));
               return;
             }
             console.error('Failed to send activity invite message', err);

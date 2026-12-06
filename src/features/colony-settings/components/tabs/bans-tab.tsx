@@ -35,7 +35,7 @@ interface BansTabProps {
   setServerBans: React.Dispatch<React.SetStateAction<ColonyBan[]>>;
   onUpdateMembers?: (updater: (prev: ColonyMember[]) => ColonyMember[]) => void;
   onNavigateSection?: (section: string) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 const COMMON_BAN_REASONS = [
@@ -120,9 +120,9 @@ export function BansTab({
     try {
       await colonyApi.unbanUser(activeColony.id, ban.userId);
       setServerBans((prev) => prev.filter((b) => b.id !== ban.id && b.userId !== ban.userId));
-      toast.success(t(`Blokir untuk ${ban.userName} telah dicabut! ✅`));
+      toast.success(t('Blokir untuk {{username}} telah dicabut! ✅', { username: ban.userName }));
     } catch (err: any) {
-      toast.error(err?.message || t(`Gagal mencabut blokir untuk ${ban.userName}.`));
+      toast.error(err?.message || t('Gagal mencabut blokir untuk {{username}}.', { username: ban.userName }));
     }
   };
 
@@ -166,8 +166,8 @@ export function BansTab({
 
       toast.success(
         banned.deletedMessagesCount
-          ? t(`${targetName} diblokir & ${banned.deletedMessagesCount} pesan dihapus 🚫`)
-          : t(`${targetName} telah diblokir dari server 🚫`),
+          ? t('{{name}} diblokir & {{count}} pesan dihapus 🚫', { name: targetName, count: banned.deletedMessagesCount })
+          : t('{{name}} telah diblokir dari server 🚫', { name: targetName }),
       );
     } catch (err: any) {
       toast.error(err?.message || t('Gagal memblokir pengguna.'));
@@ -224,7 +224,7 @@ export function BansTab({
           title={searchQuery ? t('No Bans Found') : t('No Bans')}
           description={
             searchQuery
-              ? t(`Tidak ada pengguna diblokir yang cocok dengan "${searchQuery}".`)
+              ? t('Tidak ada pengguna diblokir yang cocok dengan "{{query}}".', { query: searchQuery })
               : t("You haven't banned anybody... but if and when you must, do not hesitate!")
           }
           className="min-h-[320px] flex flex-col items-center justify-center"
@@ -247,7 +247,7 @@ export function BansTab({
                       {ban.userName}
                     </span>
                     <span className="text-[10px] text-muted-foreground font-mono">
-                      ID: {ban.userId}
+                      {t('ID: {{id}}', { id: ban.userId })}
                     </span>
                   </div>
                   <p className="text-[11px] text-muted-foreground truncate mt-0.5">
@@ -308,7 +308,7 @@ export function BansTab({
                   <SettingsInput
                     value={customUserId}
                     onChange={(e) => setCustomUserId(e.target.value)}
-                    placeholder="e.g. user_12345"
+                    placeholder={t('mis. user_12345')}
                     className="h-8"
                     required
                   />
@@ -317,7 +317,7 @@ export function BansTab({
                   <SettingsInput
                     value={customUserName}
                     onChange={(e) => setCustomUserName(e.target.value)}
-                    placeholder="e.g. toxic_user"
+                    placeholder={t('mis. toxic_user')}
                     className="h-8"
                   />
                 </SettingsField>

@@ -40,6 +40,26 @@ export async function exchangeGitHubOAuthCode(code: string, redirectUri?: string
   };
 }
 
+function assertSafeGitHubSegment(value: string, fieldName: string): string {
+  const clean = String(value || '').trim();
+  if (!clean || clean === '.' || clean === '..' || !/^[A-Za-z0-9._-]+$/.test(clean)) {
+    throw Object.assign(new Error(`Parameter ${fieldName} tidak valid.`), { statusCode: 400 });
+  }
+  return encodeURIComponent(clean);
+}
+
+function sanitizeGitHubRepoPath(rawPath?: string): string {
+  const clean = String(rawPath || '').trim().replace(/^\/+/, '');
+  if (!clean) return '';
+  const segments = clean.split('/').filter(Boolean);
+  for (const seg of segments) {
+    if (seg === '.' || seg === '..' || seg.includes('\\') || seg.includes('\0')) {
+      throw Object.assign(new Error('Parameter path tidak valid.'), { statusCode: 400 });
+    }
+  }
+  return segments.map((seg) => encodeURIComponent(seg)).join('/');
+}
+
 export async function runGitHubMcpAction(
   accessToken: string,
   params: {
@@ -72,7 +92,12 @@ export async function runGitHubMcpAction(
   }
 
   if (action === 'search_code') {
-    const q = params.owner && params.repo ? `${params.query || ''} repo:${params.owner}/${params.repo}` : String(params.query || '');
+    let q = String(params.query || '');
+    if (params.owner && params.repo) {
+      assertSafeGitHubSegment(params.owner, 'owner');
+      assertSafeGitHubSegment(params.repo, 'repo');
+      q = `${q} repo:${params.owner.trim()}/${params.repo.trim()}`;
+    }
     const r = await fetch(`https://api.github.com/search/code?q=${encodeURIComponent(q)}&per_page=10`, { headers });
     const d = (await r.json()) as any;
     return (d?.items || []).map((i: any) => ({
@@ -86,10 +111,13 @@ export async function runGitHubMcpAction(
   if (!params.owner || !params.repo) {
     throw Object.assign(new Error('Parameter owner dan repo wajib diisi.'), { statusCode: 400 });
   }
+  const safeOwner = assertSafeGitHubSegment(params.owner, 'owner');
+  const safeRepo = assertSafeGitHubSegment(params.repo, 'repo');
 
   if (action === 'get_file_contents') {
+    const safePath = sanitizeGitHubRepoPath(params.path);
     const r = await fetch(
-      `https://api.github.com/repos/${params.owner}/${params.repo}/contents/${params.path || ''}`,
+      `https://api.github.com/repos/${safeOwner}/${safeRepo}/contents/${safePath}`,
       { headers }
     );
     const d = (await r.json()) as any;
@@ -100,7 +128,7 @@ export async function runGitHubMcpAction(
 
   if (action === 'list_issues') {
     const r = await fetch(
-      `https://api.github.com/repos/${params.owner}/${params.repo}/issues?state=open&per_page=15`,
+      `https://api.github.com/repos/${safeOwner}/${safeRepo}/issues?state=open&per_page=15`,
       { headers }
     );
     const list = (await r.json()) as any[];
@@ -113,7 +141,7 @@ export async function runGitHubMcpAction(
   }
 
   if (action === 'create_issue') {
-    const r = await fetch(`https://api.github.com/repos/${params.owner}/${params.repo}/issues`, {
+    const r = await fetch(`https://api.github.com/repos/${safeOwner}/${safeRepo}/issues`, {
       method: 'POST',
       headers: { ...headers, 'Content-Type': 'application/json' },
       body: JSON.stringify({ title: params.title || 'New Issue', body: params.body || '' }),
@@ -124,7 +152,7 @@ export async function runGitHubMcpAction(
 
   if (action === 'list_pull_requests') {
     const r = await fetch(
-      `https://api.github.com/repos/${params.owner}/${params.repo}/pulls?state=open&per_page=15`,
+      `https://api.github.com/repos/${safeOwner}/${safeRepo}/pulls?state=open&per_page=15`,
       { headers }
     );
     const list = (await r.json()) as any[];

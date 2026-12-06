@@ -17,7 +17,7 @@ interface EmojisTabProps {
   serverEmojis: CommunityCustomEmoji[];
   setServerEmojis: React.Dispatch<React.SetStateAction<CommunityCustomEmoji[]>>;
   onUpdateColony: (colonyId: string, updates: Partial<Colony>) => Promise<void>;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function EmojisTab({
@@ -65,7 +65,7 @@ export function EmojisTab({
 
     const remainingSlots = maxEmojiSlots - serverEmojis.length;
     if (remainingSlots <= 0) {
-      toast.error(t(`Batas maksimal ${maxEmojiSlots} emoji telah tercapai.`));
+      toast.error(t('Batas maksimal {{limit}} emoji telah tercapai.', { limit: maxEmojiSlots }));
       return;
     }
 
@@ -74,7 +74,7 @@ export function EmojisTab({
     filesToProcess.forEach((file) => {
       if (file.size > 2 * 1024 * 1024) {
         toast.error(
-          t(`File ${file.name} melebihi batas 256 KB / 2 MB. Dilewati.`),
+          t('File {{file}} melebihi batas 256 KB / 2 MB. Dilewati.', { file: file.name }),
         );
         return;
       }
@@ -108,7 +108,7 @@ export function EmojisTab({
               onUpdateColony(activeColony.id, { emojis: next }).catch(() => {});
               return next;
             });
-            toast.success(t(`Emoji :${cleanName}: berhasil diunggah! ✨`));
+            toast.success(t('Emoji :{{name}}: berhasil diunggah! ✨', { name: cleanName }));
           } catch {
             toast.error(t('Gagal mengunggah emoji ke colony.'));
           }
@@ -120,7 +120,7 @@ export function EmojisTab({
 
   const handleAddPreset = async (name: string, char: string) => {
     if (serverEmojis.length >= maxEmojiSlots) {
-      toast.error(t(`Batas maksimal ${maxEmojiSlots} emoji telah tercapai.`));
+      toast.error(t('Batas maksimal {{limit}} emoji telah tercapai.', { limit: maxEmojiSlots }));
       return;
     }
     try {
@@ -139,7 +139,7 @@ export function EmojisTab({
         onUpdateColony(activeColony.id, { emojis: next }).catch(() => {});
         return next;
       });
-      toast.success(t(`Emoji :${name}: berhasil ditambahkan!`));
+      toast.success(t('Emoji :{{name}}: berhasil ditambahkan!', { name }));
     } catch {
       toast.error(t('Gagal menambahkan preset emoji.'));
     }
@@ -157,7 +157,7 @@ export function EmojisTab({
       setServerEmojis(next);
       await onUpdateColony(activeColony.id, { emojis: next });
       setEditingEmojiId(null);
-      toast.success(t(`Emoji diubah menjadi :${clean}:`));
+      toast.success(t('Emoji diubah menjadi :{{value}}:', { value: clean }));
     } catch {
       toast.error(t('Gagal mengubah nama emoji.'));
     }
@@ -169,7 +169,7 @@ export function EmojisTab({
       const next = serverEmojis.filter((e) => e.id !== em.id);
       setServerEmojis(next);
       await onUpdateColony(activeColony.id, { emojis: next });
-      toast.success(t(`Emoji :${em.name}: berhasil dihapus.`));
+      toast.success(t('Emoji :{{name}}: berhasil dihapus.', { name: em.name }));
     } catch {
       toast.error(t('Gagal menghapus emoji.'));
     }
@@ -204,9 +204,7 @@ export function EmojisTab({
 
       <SettingsPageHeader
         title={t('Emoji')}
-        description={t(
-          `Add up to ${maxEmojiSlots} custom emoji that anyone can use in this colony. Animated GIF emoji may be used by members with Anticeil Nectar.`,
-        )}
+        description={t('Add up to {{limit}} custom emoji that anyone can use in this colony. Animated GIF emoji may be used by members with Anticeil Nectar.', { limit: maxEmojiSlots })}
         actions={
           <SettingsButton
             variant="primary"
@@ -337,7 +335,7 @@ export function EmojisTab({
                           :{em.name}:
                         </span>
                         <div className="text-[10px] text-muted-foreground">
-                          {t('Uploaded by')} {activeColony.name || 'Member'}
+                          {t('Uploaded by')} {activeColony.name || t('Member')}
                         </div>
                       </>
                     )}

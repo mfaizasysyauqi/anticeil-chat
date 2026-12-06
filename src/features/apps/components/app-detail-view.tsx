@@ -36,7 +36,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { cn, sanitizeHref } from '@/lib/utils';
 import { YouTubeBadgeIcon } from './activity-app-bar';
 import {
   LAYOUT_PAGE_SPACING,
@@ -304,8 +304,8 @@ export function AppDetailView({
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <TopBarIconButton
             onClick={handleShare}
-            title={isCopied ? 'Tersalin!' : 'Bagikan'}
-            aria-label="Bagikan"
+            title={isCopied ? t('Tersalin!') : t('Bagikan')}
+            aria-label={t('Bagikan')}
           >
             {isCopied ? (
               <Check className="w-4 h-4 text-success-text" />
@@ -316,7 +316,7 @@ export function AppDetailView({
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <TopBarIconButton title="Opsi lainnya" aria-label="Opsi lainnya">
+              <TopBarIconButton title={t('Opsi lainnya')} aria-label={t('Opsi lainnya')}>
                 <MoreHorizontal className="w-4 h-4" />
               </TopBarIconButton>
             </DropdownMenuTrigger>
@@ -324,16 +324,16 @@ export function AppDetailView({
               {canEdit && (
                 <DropdownMenuItem onClick={() => setIsEditDialogOpen(true)} className="gap-2 cursor-pointer text-xs">
                   <Edit3 className="w-3.5 h-3.5 text-primary" />
-                  <span>Edit Deskripsi & Info (DB)</span>
+                  <span>{t('Edit Deskripsi & Info (DB)')}</span>
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem onClick={handleShare} className="gap-2 cursor-pointer text-xs">
                 <Share2 className="w-3.5 h-3.5 text-muted-foreground" />
-                <span>Salin Tautan Aktivitas</span>
+                <span>{t('Salin Tautan Aktivitas')}</span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onOpenSendToChannel(currentApp)} className="gap-2 cursor-pointer text-xs">
                 <Radio className="w-3.5 h-3.5 text-muted-foreground" />
-                <span>Buka di Saluran Lain</span>
+                <span>{t('Buka di Saluran Lain')}</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -341,15 +341,15 @@ export function AppDetailView({
                 className="gap-2 cursor-pointer text-xs"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-success-text" />
-                <span>Status Keamanan: Terverifikasi</span>
+                <span>{t('Status Keamanan: Terverifikasi')}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
 
           <TopBarIconButton
             onClick={onBack}
-            title="Tutup Detail"
-            aria-label="Tutup Detail"
+            title={t('Tutup Detail')}
+            aria-label={t('Tutup Detail')}
           >
             <X className="w-4 h-4" />
           </TopBarIconButton>
@@ -403,7 +403,7 @@ export function AppDetailView({
                     </h1>
                   </div>
                   <p className="text-xs sm:text-sm text-muted-foreground font-medium">
-                    {t('Oleh')} <span className="text-foreground font-semibold">{currentApp.developer}</span> • {categoryLabel}
+                    {t('Oleh')} <span className="text-foreground font-semibold">{t(currentApp.developer)}</span> • {categoryLabel}
                   </p>
                 </div>
               </div>
@@ -448,10 +448,10 @@ export function AppDetailView({
                     variant="default"
                     onClick={() => onLaunchStandalone(currentApp)}
                     className="h-11 sm:h-10 px-5 sm:px-6 font-bold text-sm gap-2 cursor-pointer shadow-md transition-transform active:scale-95 justify-center shrink-0 w-full sm:w-auto"
-                    title="Mulai dan jalankan aktivitas ini"
+                    title={t('Mulai dan jalankan aktivitas ini')}
                   >
                     <Play className="w-4 h-4 fill-current shrink-0" />
-                    <span>Luncurkan</span>
+                    <span>{t('Luncurkan')}</span>
                   </Button>
                 )}
               </div>
@@ -470,21 +470,21 @@ export function AppDetailView({
             <div className="p-3 rounded-xl bg-card/60 border border-border/60 flex items-center gap-2.5">
               <Gamepad2 className="w-4 h-4 text-success-text shrink-0" />
               <div className="min-w-0">
-                <span className="text-[10px] uppercase font-semibold text-muted-foreground block truncate">Kategori</span>
+                <span className="text-[10px] uppercase font-semibold text-muted-foreground block truncate">{t('Kategori')}</span>
                 <span className="text-xs font-bold text-foreground block truncate">{categoryLabel}</span>
               </div>
             </div>
             <div className="p-3 rounded-xl bg-card/60 border border-border/60 flex items-center gap-2.5">
               <ShieldCheck className="w-4 h-4 text-info-text shrink-0" />
               <div className="min-w-0">
-                <span className="text-[10px] uppercase font-semibold text-muted-foreground block truncate">Pengembang</span>
-                <span className="text-xs font-bold text-foreground block truncate">{currentApp.developer}</span>
+                <span className="text-[10px] uppercase font-semibold text-muted-foreground block truncate">{t('Pengembang')}</span>
+                <span className="text-xs font-bold text-foreground block truncate">{t(currentApp.developer)}</span>
               </div>
             </div>
             <div className="p-3 rounded-xl bg-card/60 border border-border/60 flex items-center gap-2.5">
               <Globe className="w-4 h-4 text-warning-text shrink-0" />
               <div className="min-w-0">
-                <span className="text-[10px] uppercase font-semibold text-muted-foreground block truncate">Bahasa</span>
+                <span className="text-[10px] uppercase font-semibold text-muted-foreground block truncate">{t('Bahasa')}</span>
                 <span className="text-xs font-bold text-foreground block truncate">
                   {currentApp.supportedLanguages?.[0] || 'ID, EN'}
                 </span>
@@ -500,7 +500,7 @@ export function AppDetailView({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Overview
+                    {t('Overview')}
                   </h3>
                   <Button
                     type="button"
@@ -510,22 +510,22 @@ export function AppDetailView({
                     className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer"
                   >
                     <Edit3 className="w-3 h-3 text-primary" />
-                    <span>Edit (Database)</span>
+                    <span>{t('Edit (Database)')}</span>
                   </Button>
                 </div>
                 <div className="space-y-3 text-sm text-foreground/90 leading-relaxed font-normal bg-card/40 border border-border/50 rounded-xl p-4 sm:p-5">
                   <h4 className="font-bold text-base text-foreground">
-                    APA ITU {currentApp.title.toUpperCase()}?
+                    {t('APA ITU')} {currentApp.title.toUpperCase()}?
                   </h4>
                   <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
                     {currentApp.overviewLong || currentApp.description}
                   </p>
 
                   <h5 className="font-semibold text-sm pt-2 text-foreground">
-                    CARA MENGGUNAKAN
+                    {t('CARA MENGGUNAKAN')}
                   </h5>
                   <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
-                    {currentApp.howToPlay || 'Klik tombol "Luncurkan" untuk mulai menggunakan secara mandiri, atau pilih "Buka di Saluran" untuk mengundang teman bermain bersama di channel suara colony Anda.'}
+                    {currentApp.howToPlay || t('Klik tombol "Luncurkan" untuk mulai menggunakan secara mandiri, atau pilih "Buka di Saluran" untuk mengundang teman bermain bersama di channel suara colony Anda.')}
                   </p>
                 </div>
               </div>
@@ -533,15 +533,15 @@ export function AppDetailView({
               {/* Section: Data Access / Permissions */}
               <div className="space-y-3">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Akses Data & Privasi
+                  {t('Akses Data & Privasi')}
                 </h3>
                 <div className="rounded-xl border border-border/60 bg-card/30 p-4 space-y-2">
                   <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
                     <ShieldCheck className="w-4 h-4 text-success-text" />
-                    <span>Izin Akses Aplikasi Standar</span>
+                    <span>{t('Izin Akses Aplikasi Standar')}</span>
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    Semua aplikasi di Anticeil beroperasi di lingkungan terisolasi yang aman (*secure sandbox*). Aplikasi ini terhubung langsung ke database aktif Anticeil untuk sinkronisasi data real-time.
+                    {t('Semua aplikasi di Anticeil beroperasi di lingkungan terisolasi yang aman (*secure sandbox*). Aplikasi ini terhubung langsung ke database aktif Anticeil untuk sinkronisasi data real-time.')}
                   </p>
                 </div>
               </div>
@@ -550,17 +550,17 @@ export function AppDetailView({
               {relatedApps.length > 0 && (
                 <div className="space-y-3 pt-2">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Aktivitas Serupa Lainnya
+                    {t('Aktivitas Serupa Lainnya')}
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
                     {relatedApps.map((rel) => {
                       const RelIcon = resolveValidAppIcon(rel);
                       const relCategoryLabel =
                         rel.category === 'productivity'
-                          ? 'Utilitas'
+                          ? t('Utilitas')
                           : rel.category === 'game'
-                          ? 'Game'
-                          : 'Hiburan';
+                          ? t('Game')
+                          : t('Hiburan');
 
                       return (
                         <div
@@ -630,7 +630,7 @@ export function AppDetailView({
                     return (
                       <a
                         key={item.label}
-                        href={item.url}
+                        href={sanitizeHref(item.url)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center gap-1.5 hover:text-foreground cursor-pointer transition-colors"
@@ -676,7 +676,7 @@ export function AppDetailView({
                   {t('Bahasa yang Didukung')}
                 </span>
                 <p className="text-sm text-foreground/90 font-medium">
-                  {currentApp.supportedLanguages?.join(', ') || 'Bahasa Indonesia, English (US)'}
+                  {currentApp.supportedLanguages?.join(', ') || t('Bahasa Indonesia, English (US)')}
                 </p>
               </div>
 
@@ -686,7 +686,7 @@ export function AppDetailView({
                   {t('Pengembang')}
                 </span>
                 <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-                  <span>{currentApp.developer}</span>
+                  <span>{t(currentApp.developer)}</span>
                   <span title={t('Verified Creator')}>
                     <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
                   </span>
@@ -705,7 +705,7 @@ export function AppDetailView({
                       return (
                         <a
                           key={item.label}
-                          href={item.url}
+                          href={sanitizeHref(item.url)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
@@ -766,7 +766,7 @@ export function AppDetailView({
                   <Input
                     value={editForm.supportedLanguages}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, supportedLanguages: e.target.value }))}
-                    placeholder="Bahasa Indonesia, English (US)"
+                    placeholder={t('Bahasa Indonesia, English (US)')}
                     className="bg-background/80"
                   />
                 </div>

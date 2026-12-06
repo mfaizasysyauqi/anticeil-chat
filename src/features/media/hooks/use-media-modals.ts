@@ -3,6 +3,7 @@ import type { Colony } from '@/chat/chat-types';
 import type { DiscordEmoji, DiscordSticker } from '@/chat/anticeil-media-data';
 import { colonyApi } from '@/chat/chat-api';
 import { toast } from 'sonner';
+import { translate as t } from '@/core/i18n';
 
 interface UseMediaModalsOptions {
   activeColony: Colony | undefined;
@@ -76,14 +77,14 @@ export function useMediaModals({ activeColony }: UseMediaModalsOptions) {
       });
       if (created) {
         setServerDbEmojis((prev) => [...prev, created]);
-        toast.success(`Emoji ${code} berhasil disimpan ke database colony! ✨`);
+        toast.success(t('Emoji {{code}} berhasil disimpan ke database colony! ✨', { code }));
         setQuickEmojiName('');
         setQuickEmojiUrl('');
         setQuickEmojiCode('');
         setIsQuickAddEmojiOpen(false);
       }
     } catch {
-      toast.error('Gagal menambahkan emoji colony');
+      toast.error(t('Gagal menambahkan emoji colony'));
     } finally {
       setIsSubmittingServerMedia(false);
     }
@@ -99,13 +100,13 @@ export function useMediaModals({ activeColony }: UseMediaModalsOptions) {
       });
       if (created) {
         setServerDbStickers((prev) => [...prev, created]);
-        toast.success(`Stiker ${quickStickerName} berhasil disimpan ke database colony! 🏷️`);
+        toast.success(t('Stiker {{name}} berhasil disimpan ke database colony! 🏷️', { name: quickStickerName }));
         setQuickStickerName('');
         setQuickStickerUrl('');
         setIsQuickAddStickerOpen(false);
       }
     } catch {
-      toast.error('Gagal menambahkan stiker colony');
+      toast.error(t('Gagal menambahkan stiker colony'));
     } finally {
       setIsSubmittingServerMedia(false);
     }

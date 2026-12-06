@@ -2,6 +2,7 @@ import { useMemo, useEffect } from 'react';
 import type { ColonyChannel, ColonyMember, ColonyRole, Colony } from '../chat-types';
 import { getDmChannelId, saveStoredDmChannels, setClosedDmId } from '../chat-defaults';
 import { api } from '@/lib/api';
+import { translate as t } from '@/core/i18n';
 
 export interface UseChatMembersProps {
   members: ColonyMember[];
@@ -115,7 +116,7 @@ export function useChatMembers({
                   ...c,
                   dmUserId: member.id,
                   name: dmName,
-                  description: `Percakapan langsung dengan ${dmName}`,
+                  description: t('Percakapan langsung dengan {{name}}', { name: dmName }),
                   avatar: dmAvatar || c.avatar,
                   recipientAvatar: dmAvatar || c.recipientAvatar,
                 }
@@ -125,7 +126,7 @@ export function useChatMembers({
             {
               id: dmId,
               name: dmName,
-              description: `Percakapan langsung dengan ${dmName}`,
+              description: t('Percakapan langsung dengan {{name}}', { name: dmName }),
               category: 'DIRECT MESSAGES' as const,
               colonyId: 'anticeil',
               isDirectMessage: true,
@@ -155,8 +156,8 @@ export function useChatMembers({
     if (!currentUser && requireAuth) {
       requireAuth(
         () => handleCreateGroupDM(name, memberIds),
-        'Buat Obrolan Grup',
-        'Masuk ke Anticeil untuk membuat obrolan grup.',
+        t('Buat Obrolan Grup'),
+        t('Masuk ke Anticeil untuk membuat obrolan grup.'),
       );
       return;
     }
@@ -183,7 +184,7 @@ export function useChatMembers({
     const newGroupChannel: ColonyChannel = {
       id: gdmId,
       name: gdmName,
-      description: `Grup DM dengan ${allMemberIds.length} anggota`,
+      description: t('Grup DM dengan {{count}} anggota', { count: allMemberIds.length }),
       category: 'DIRECT MESSAGES',
       colonyId: 'anticeil',
       isDirectMessage: true,
@@ -239,7 +240,7 @@ export function useChatMembers({
           return {
             ...c,
             dmUserIds: nextMembers,
-            description: `Grup DM dengan ${nextMembers.length} anggota`,
+            description: t('Grup DM dengan {{count}} anggota', { count: nextMembers.length }),
           };
         }
         return c;
@@ -254,7 +255,7 @@ export function useChatMembers({
     api
       .put(`/v1/colony/channels/${activeChannel.id}`, {
         dmUserIds: nextMembers,
-        description: `Grup DM dengan ${nextMembers.length} anggota`,
+        description: t('Grup DM dengan {{count}} anggota', { count: nextMembers.length }),
       })
       .catch((err) => {
         console.warn('Failed to sync group DM member update with colony:', err);
@@ -337,7 +338,7 @@ export function useChatMembers({
         .put(`/v1/colony/channels/${dmId}`, {
           colonyId: 'anticeil',
           dmUserIds: remainingIds,
-          description: `Grup DM dengan ${remainingIds.length} anggota`,
+          description: t('Grup DM dengan {{count}} anggota', { count: remainingIds.length }),
         })
         .catch((err) => {
           console.warn('Failed to update remaining group DM members:', err);

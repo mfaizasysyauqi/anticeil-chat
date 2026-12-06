@@ -1,6 +1,14 @@
 import bcrypt from 'bcryptjs';
 import type { FastifyPluginAsync } from 'fastify';
-import { dbQuery, decodePrincipalFromHeader, getReqUserId, sharedMemoryKv } from '../../infrastructure/db';
+import {
+  dbQuery,
+  decodePrincipalFromHeader,
+  getReqUserId,
+  invalidatePrincipalCache,
+  requireAuthUserId,
+  sharedMemoryKv,
+  signPrincipalToken,
+} from '../../infrastructure/db';
 import { ensureCoreAuthTables, generateApId } from '../auth/auth.service';
 import {
   checkUsernameAvailability,
@@ -134,7 +142,9 @@ export const usersRoutes: FastifyPluginAsync = async (app) => {
       }
     });
 
-    app.get(prefix, async (req) => {
+    app.get(prefix, async (req, reply) => {
+      const callerId = requireAuthUserId(req, reply);
+      if (!callerId) return;
       const limit = Math.min(200, Math.max(1, Number((req.query as any)?.limit || 100)));
       const principal = decodePrincipalFromHeader(req);
       const platformId = principal?.platform?.id || principal?.platformId || null;
@@ -143,8 +153,13 @@ export const usersRoutes: FastifyPluginAsync = async (app) => {
         await ensureCoreAuthTables();
         const rows = await fetchUsersList(platformId, limit);
         if (rows.length > 0) {
+          const sanitized = rows.map((row: any) => {
+            if (row?.id === callerId) return row;
+            const { email: _omittedEmail, ...rest } = row || {};
+            return rest;
+          });
           return {
-            data: rows,
+            data: sanitized,
             next: null,
             previous: null,
           };
@@ -166,7 +181,7 @@ export const usersRoutes: FastifyPluginAsync = async (app) => {
           lastName: rest.join(' '),
           username: idMeta.username || prof.username || uid,
           imageUrl: prof.avatarUrl || null,
-          email: prof.email || '',
+          ...(uid === callerId ? { email: prof.email || '' } : {}),
         });
         if (kvUsers.length >= limit) break;
       }
@@ -268,11 +283,24 @@ export const usersRoutes: FastifyPluginAsync = async (app) => {
       }
 
       const hashed = await bcrypt.hash(newPassword, 10);
-      await dbQuery('UPDATE "user_identity" SET password = $1, updated = NOW() WHERE id = $2', [
+      const newTokenVersion = generateApId();
+      await dbQuery('UPDATE "user_identity" SET password = $1, "tokenVersion" = $2, updated = NOW() WHERE id = $3', [
         hashed,
+        newTokenVersion,
         row.identityId,
       ]);
-      return { success: true };
+      invalidatePrincipalCache(userId);
+      const userRows = await dbQuery<{ platformId: string | null }>(
+        'SELECT "platformId" FROM "user" WHERE id = $1 LIMIT 1',
+        [userId]
+      );
+      const freshToken = signPrincipalToken({
+        id: userId,
+        type: 'USER',
+        platform: { id: userRows[0]?.platformId || undefined },
+        tokenVersion: newTokenVersion,
+      });
+      return { success: true, token: freshToken };
     });
 
     const updateEmailHandler = async (req: any, reply: any) => {
@@ -316,11 +344,24 @@ export const usersRoutes: FastifyPluginAsync = async (app) => {
         return reply.status(409).send({ message: 'Email sudah digunakan akun lain' });
       }
 
-      await dbQuery('UPDATE "user_identity" SET email = $1, updated = NOW() WHERE id = $2', [
+      const newTokenVersion = generateApId();
+      await dbQuery('UPDATE "user_identity" SET email = $1, "tokenVersion" = $2, updated = NOW() WHERE id = $3', [
         cleaned,
+        newTokenVersion,
         row.identityId,
       ]);
-      return { email: cleaned, success: true };
+      invalidatePrincipalCache(userId);
+      const userRows = await dbQuery<{ platformId: string | null }>(
+        'SELECT "platformId" FROM "user" WHERE id = $1 LIMIT 1',
+        [userId]
+      );
+      const freshToken = signPrincipalToken({
+        id: userId,
+        type: 'USER',
+        platform: { id: userRows[0]?.platformId || undefined },
+        tokenVersion: newTokenVersion,
+      });
+      return { email: cleaned, success: true, token: freshToken };
     };
 
     app.patch(`${prefix}/me/email`, updateEmailHandler);
@@ -336,6 +377,7 @@ export const usersRoutes: FastifyPluginAsync = async (app) => {
         'UPDATE "user_identity" SET "tokenVersion" = $1 WHERE id = (SELECT "identityId" FROM "user" WHERE id = $2)',
         [generateApId(), userId]
       );
+      invalidatePrincipalCache(userId);
       return { success: true };
     });
 
@@ -354,7 +396,10 @@ export const usersRoutes: FastifyPluginAsync = async (app) => {
           [userId]
         );
         const row = rows?.[0];
-        if (row?.password?.startsWith('$2')) {
+        if (!row) {
+          return reply.status(404).send({ message: 'User tidak ditemukan' });
+        }
+        if (row.password?.startsWith('$2')) {
           if (!password) {
             return reply.status(400).send({ message: 'Konfirmasi password wajib diisi untuk menghapus akun' });
           }
@@ -368,8 +413,12 @@ export const usersRoutes: FastifyPluginAsync = async (app) => {
           'UPDATE "user_identity" SET "tokenVersion" = $1 WHERE id = (SELECT "identityId" FROM "user" WHERE id = $2)',
           [generateApId(), userId]
         );
-      } catch {}
-      return { success: true };
+        invalidatePrincipalCache(userId);
+        return { success: true };
+      } catch (err) {
+        req.log.error({ err }, '[Users] Failed to delete account');
+        return reply.status(500).send({ message: 'Gagal memproses penghapusan akun' });
+      }
     });
   }
 };

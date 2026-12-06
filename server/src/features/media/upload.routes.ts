@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import type { FastifyPluginAsync } from 'fastify';
 import { env } from '../../config/env';
-import { dbQuery, getReqUserId } from '../../infrastructure/db';
+import { dbQuery, getReqUserId, requireAuthUserId } from '../../infrastructure/db';
 import { getEffectiveUserPlan, getMaxUploadBytesForPlan } from '../billing/order.service';
 import {
   getActivePauseMaps,
@@ -156,6 +156,9 @@ export const uploadRoutes: FastifyPluginAsync = async (app) => {
     });
 
     app.post(`${prefix}/upload`, async (req, reply) => {
+      const authUserId = requireAuthUserId(req, reply);
+      if (!authUserId) return;
+
       const {
         filename,
         mimeType,
@@ -180,7 +183,6 @@ export const uploadRoutes: FastifyPluginAsync = async (app) => {
       const pureBase64 = base64.includes(',') ? base64.split(',')[1] : base64;
       const buffer = Buffer.from(pureBase64, 'base64');
 
-      const authUserId = getReqUserId(req);
       const effectivePlan = await getEffectiveUserPlan(authUserId);
       let colonyBoostTier = 0;
       if (colonyId && colonyId !== 'anticeil') {
@@ -207,11 +209,13 @@ export const uploadRoutes: FastifyPluginAsync = async (app) => {
       const prefixDir = env.s3.keyPrefix();
       const s3Key = prefixDir ? `${prefixDir}/${baseKey}` : baseKey;
 
+      const hdrOrigin = String(req.headers?.origin || '').trim().replace(/\/+$/, '');
+      const fwdHost = req.headers?.['x-forwarded-host']
+        ? `${req.headers['x-forwarded-proto'] === 'http' ? 'http' : 'https'}://${String(req.headers['x-forwarded-host']).split(',')[0].trim()}`
+        : '';
       const reqOrigin =
-        String(req.headers?.origin || '').replace(/\/+$/, '') ||
-        (req.headers?.['x-forwarded-host']
-          ? `${req.headers['x-forwarded-proto'] || 'https'}://${req.headers['x-forwarded-host']}`
-          : '') ||
+        (hdrOrigin && env.isAllowedOrigin(hdrOrigin) ? hdrOrigin : '') ||
+        (fwdHost && env.isAllowedOrigin(fwdHost) ? fwdHost : '') ||
         env.frontendUrl;
 
       let url: string | null = null;
@@ -324,10 +328,16 @@ export const uploadRoutes: FastifyPluginAsync = async (app) => {
 
       const ext = decodedKey.split('.').pop()?.toLowerCase() || '';
       const contentType = MIME_MAP[ext] || 'application/octet-stream';
-      return reply
+      const mustDownload = ext === 'svg' || ext === 'html' || ext === 'htm' || ext === 'xml';
+      reply
         .header('Content-Type', contentType)
-        .header('Cache-Control', 'public, max-age=31536000, immutable')
-        .send(fileBuffer);
+        .header('X-Content-Type-Options', 'nosniff')
+        .header('Content-Security-Policy', "default-src 'none'; sandbox")
+        .header('Cache-Control', 'public, max-age=31536000, immutable');
+      if (mustDownload) {
+        reply.header('Content-Disposition', `attachment; filename="media.${ext}"`);
+      }
+      return reply.send(fileBuffer);
     });
   }
 };

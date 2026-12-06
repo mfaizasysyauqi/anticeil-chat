@@ -40,11 +40,12 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { Colony, ColonyChannel, ColonyInsights } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { useTranslation } from '@/core/i18n';
 
 interface ColonyInsightsTabProps {
   activeColony: Colony;
   channels?: ColonyChannel[];
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export type ServerInsightsTabProps = ColonyInsightsTabProps;
@@ -54,6 +55,7 @@ export function ColonyInsightsTab({
   channels = [],
   t,
 }: ColonyInsightsTabProps) {
+  const { t: tx } = useTranslation();
   const [days, setDays] = useState<number>(30);
   const [insights, setInsights] = useState<ColonyInsights | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -172,7 +174,7 @@ export function ColonyInsightsTab({
         title={t('Colony Insights & Member Analytics')}
         badge={
           <SettingsBadge tone="primary" className="uppercase tracking-wider font-bold">
-            Live Hub
+            {t('Live Hub')}
           </SettingsBadge>
         }
         description={t(
@@ -397,8 +399,12 @@ export function ColonyInsightsTab({
           {hoveredDay && (
             <div className="text-right text-xs bg-transparent px-2.5 py-1 rounded-md border border-border">
               <span className="text-muted-foreground">{hoveredDay.date}: </span>
-              <span className="font-bold text-primary">{hoveredDay.messages} {t('pesan')}</span>
-              <span className="text-muted-foreground text-[10px] ml-1.5">({hoveredDay.activeMembers} chatter)</span>
+              <span className="font-bold text-primary">
+                {tx('{{count}} pesan', { count: hoveredDay.messages })}
+              </span>
+              <span className="text-muted-foreground text-[10px] ml-1.5">
+                ({tx('{{count}} chatter', { count: hoveredDay.activeMembers })})
+              </span>
             </div>
           )}
         </div>
@@ -428,7 +434,7 @@ export function ColonyInsightsTab({
                   {/* Tooltip bubble on hover */}
                   {isHovered && (
                     <div className="absolute -top-10 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap rounded-md bg-popover px-2 py-1 text-[10px] font-semibold text-popover-foreground shadow-lg border border-border">
-                      {day.messages} pesan
+                      {tx('{{count}} pesan', { count: day.messages })}
                     </div>
                   )}
                 </div>
@@ -438,9 +444,9 @@ export function ColonyInsightsTab({
 
           {/* Date Axis labels */}
           <div className="flex justify-between text-[10px] text-muted-foreground pt-2 px-1">
-            <span>{dailyActivity[0]?.date || 'Awal Periode'}</span>
-            <span>{dailyActivity[Math.floor(dailyActivity.length / 2)]?.date || 'Tengah'}</span>
-            <span>{dailyActivity[dailyActivity.length - 1]?.date || 'Hari Ini'}</span>
+            <span>{dailyActivity[0]?.date || t('Awal Periode')}</span>
+            <span>{dailyActivity[Math.floor(dailyActivity.length / 2)]?.date || t('Tengah')}</span>
+            <span>{dailyActivity[dailyActivity.length - 1]?.date || t('Hari Ini')}</span>
           </div>
         </div>
       </SettingsCard>
@@ -457,7 +463,7 @@ export function ColonyInsightsTab({
               </h3>
             </div>
             <SettingsBadge tone="primary" className="text-[11px] rounded-md">
-              {insights?.peakHoursSummary || '19:00 - 22:00 WIB'}
+              {insights?.peakHoursSummary || t('19:00 - 22:00 WIB')}
             </SettingsBadge>
           </div>
           <p className="text-[11px] text-muted-foreground">
@@ -473,7 +479,7 @@ export function ColonyInsightsTab({
                 <div
                   key={h.hour}
                   className="flex-1 h-full flex flex-col justify-end items-center group relative cursor-pointer"
-                  title={`${h.hourLabel}: ${h.count} pesan`}
+                  title={tx('{{hour}}: {{count}} pesan', { hour: h.hourLabel, count: h.count })}
                 >
                   <div
                     style={{ height: `${heightPct}%` }}
@@ -567,7 +573,7 @@ export function ColonyInsightsTab({
 
           <div className="space-y-4 py-2">
             {/* Quick Summary Grid */}
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <SettingsCard padding="sm">
                 <span className="text-[10px] text-muted-foreground font-semibold uppercase block">
                   {t('Total Pesan Dikirim')}
@@ -612,7 +618,9 @@ export function ColonyInsightsTab({
                       </SettingsBadge>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="text-muted-foreground">{ch.messageCount} pesan</span>
+                      <span className="text-muted-foreground">
+                        {tx('{{count}} pesan', { count: ch.messageCount })}
+                      </span>
                       <span className="font-bold text-primary">{ch.percent}%</span>
                     </div>
                   </SettingsListRow>

@@ -2,7 +2,15 @@
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
-const { getDbAdapter, sharedMemoryKv } = require("../../infrastructure/db");
+const { env } = require("../../config/env");
+const {
+    getDbAdapter,
+    sharedMemoryKv,
+    getReqUserId: verifiedGetReqUserId,
+    decodePrincipalFromHeader: verifiedDecodePrincipal,
+    isOfficialPlatformAdmin,
+    assertSafeExternalHttpUrl,
+} = require("../../infrastructure/db");
 const { BUILTIN_SHOP_CATALOG, isDewOnlyShopItem, getEffectiveUserPlan, getMaxMessageCharsForPlan } = require("../billing/order.service");
 const { runEnterpriseDomainCapture } = require("../auth/auth.service");
 const { registerMessageMediaAttachments, enrichMessagesWithRetention, syncMediaPauseStates } = require("../media/retention.service");
@@ -91,6 +99,7 @@ const {
     deleteUserMessagesInHub,
     emitColonySafetyIncident,
     registerModerationRuntimeContext,
+    verifyChannelAccess,
 } = require("./moderation.service");
 const {
     hydrateCommunityMemoryFromKv,
@@ -1602,6 +1611,8 @@ async function setupCommunityApi(app) {
         const body = req.body || {};
         const { name, description = '', category = 'CHANNELS', type = 'text', isPrivate = false } = body;
         const targetHubId = body.hubId || body.colonyId || 'anticeil';
+        const perm = await requireHubPerm(req, reply, targetHubId, 'manage_colony');
+        if (!perm) return;
         const targetCategoryId = body.categoryId || null;
         const targetCategoryName = body.categoryName || null;
         if (!name) {
@@ -1683,6 +1694,15 @@ async function setupCommunityApi(app) {
     const updateChannelHandler = async (req, reply) => {
         await ensureTables();
         const { id } = req.params;
+        const ds = await getDb();
+        const chMeta = await resolveChannelMeta(ds, id);
+        if (chMeta?.hubId) {
+            const perm = await requireHubPerm(req, reply, chMeta.hubId, 'manage_colony');
+            if (!perm) return;
+        } else {
+            const uid = requireAuth(req, reply);
+            if (!uid) return;
+        }
         const body = req.body || {};
         const {
             name,
@@ -1708,7 +1728,6 @@ async function setupCommunityApi(app) {
         const resolvedUserLimit = userLimit !== undefined
             ? (clampChannelUserLimit(type || 'voice', Number(userLimit)) ?? 0)
             : null;
-        const ds = await getDb();
         let updatedChannel = null;
         if (ds && dbReady) {
             try {
@@ -1824,6 +1843,8 @@ async function setupCommunityApi(app) {
     const getChannelPermissionsHandler = async (req, reply) => {
         await ensureTables();
         const { channelId } = req.params;
+        const access = await requireChannelMembership(req, reply, channelId);
+        if (!access) return;
         const ds = await getDb();
         if (ds && dbReady) {
             try {
@@ -1845,6 +1866,14 @@ async function setupCommunityApi(app) {
         const { channelId, targetId } = req.params;
         const { type = 'role', name = targetId, allow = [], deny = [] } = req.body || {};
         const ds = await getDb();
+        const chMeta = await resolveChannelMeta(ds, channelId);
+        if (chMeta?.hubId) {
+            const perm = await requireHubPerm(req, reply, chMeta.hubId, 'manage_colony');
+            if (!perm) return;
+        } else {
+            const uid = requireAuth(req, reply);
+            if (!uid) return;
+        }
         const overwriteItem = {
             id: targetId,
             type,
@@ -1915,6 +1944,14 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const { channelId, targetId } = req.params;
         const ds = await getDb();
+        const chMeta = await resolveChannelMeta(ds, channelId);
+        if (chMeta?.hubId) {
+            const perm = await requireHubPerm(req, reply, chMeta.hubId, 'manage_colony');
+            if (!perm) return;
+        } else {
+            const uid = requireAuth(req, reply);
+            if (!uid) return;
+        }
         let hubId = 'anticeil';
         let chName = channelId;
 
@@ -1969,6 +2006,8 @@ async function setupCommunityApi(app) {
     const getThreadsHandler = async (req, reply) => {
         await ensureTables();
         const { channelId } = req.params;
+        const access = await requireChannelMembership(req, reply, channelId);
+        if (!access) return;
         const search = req.query?.search;
         const ds = await getDb();
         if (ds && dbReady) {
@@ -2000,13 +2039,13 @@ async function setupCommunityApi(app) {
     const createThreadHandler = async (req, reply) => {
         await ensureTables();
         const { channelId } = req.params;
+        const access = await requireChannelMembership(req, reply, channelId);
+        if (!access) return;
         const { name, creatorName = 'User', creatorAvatar = null, initialMessage = '' } = req.body || {};
         if (!name) return reply.status(400).send({ message: 'Thread name is required' });
         const id = `thread_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         const ds = await getDb();
-        const user = req.principal || {};
-        const reqAuthId = getReqUserId(req);
-        const creatorId = (reqAuthId && reqAuthId !== 'default-user' ? reqAuthId : user.id) || 'user';
+        const creatorId = access.userId;
         const modCtx = buildModerationCtx(ds);
         const threadCtx = await loadColonySafetyContext(modCtx, { channelId });
         if (threadCtx.hubId) {
@@ -2067,6 +2106,17 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const { threadId } = req.params;
         const ds = await getDb();
+        const callerId = requireAuth(req, reply);
+        if (!callerId) return;
+        if (ds && dbReady) {
+            try {
+                const thRows = await ds.query('SELECT channel_id FROM anticeil_community_threads WHERE id = $1 LIMIT 1', [threadId]);
+                if (thRows?.[0]?.channel_id) {
+                    const acc = await verifyChannelAccess(buildModerationCtx(ds), callerId, thRows[0].channel_id);
+                    if (!acc.ok) return reply.status(acc.status || 403).send({ error: acc.error, message: acc.message });
+                }
+            } catch {}
+        }
         if (ds && dbReady) {
             try {
                 const rows = await ds.query('SELECT * FROM anticeil_community_thread_messages WHERE thread_id = $1 ORDER BY created_at ASC', [threadId]);
@@ -2091,14 +2141,25 @@ async function setupCommunityApi(app) {
 
     const sendThreadMessageHandler = async (req, reply) => {
         await ensureTables();
+        const callerId = requireAuth(req, reply);
+        if (!callerId) return;
         const { threadId } = req.params;
         const { channelId, content, senderName = 'User', senderAvatar = null, senderRole = 'member', attachments = [] } = req.body || {};
         const id = `msg_th_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-        const user = req.principal || {};
-        const reqAuthId = getReqUserId(req);
-        const senderId = (reqAuthId && reqAuthId !== 'default-user' ? reqAuthId : user.id) || 'user';
+        const senderId = callerId;
         const now = new Date().toISOString();
         const ds = await getDb();
+        let resolvedChannelId = channelId;
+        if (!resolvedChannelId && ds && dbReady) {
+            try {
+                const thRows = await ds.query('SELECT channel_id FROM anticeil_community_threads WHERE id = $1 LIMIT 1', [threadId]);
+                resolvedChannelId = thRows?.[0]?.channel_id || resolvedChannelId;
+            } catch {}
+        }
+        if (resolvedChannelId) {
+            const acc = await verifyChannelAccess(buildModerationCtx(ds), senderId, resolvedChannelId);
+            if (!acc.ok) return reply.status(acc.status || 403).send({ error: acc.error, message: acc.message });
+        }
         const modCtx = buildModerationCtx(ds);
         const safetyCtx = await loadColonySafetyContext(modCtx, { channelId });
         const resolvedHubId = safetyCtx.hubId || null;
@@ -2163,11 +2224,18 @@ async function setupCommunityApi(app) {
         return msg;
     };
 
-    const deleteChannelHandler = async (req) => {
+    const deleteChannelHandler = async (req, reply) => {
         await ensureTables();
         const { id } = req.params;
         const ds = await getDb();
         const chMeta = await resolveChannelMeta(ds, id);
+        if (chMeta?.hubId) {
+            const perm = await requireHubPerm(req, reply, chMeta.hubId, 'manage_colony');
+            if (!perm) return;
+        } else {
+            const uid = requireAuth(req, reply);
+            if (!uid) return;
+        }
         if (ds && dbReady) {
             try {
                 const platformId = await resolvePlatformId(req, ds);
@@ -2220,7 +2288,9 @@ async function setupCommunityApi(app) {
     const getMessagesHandler = async (req, reply) => {
         await ensureTables();
         const { channelId } = req.params;
-        const reqUserId = getReqUserId(req);
+        const access = await requireChannelMembership(req, reply, channelId);
+        if (!access) return;
+        const reqUserId = access.userId;
         const ds = await getDb();
         const ua = String(req.headers?.['user-agent'] || '');
         const isIosClient = /iPhone|iPad|iPod/i.test(ua) || String(req.headers?.['x-anticeil-platform'] || '').toLowerCase() === 'ios';
@@ -2325,12 +2395,14 @@ async function setupCommunityApi(app) {
     const createMessageHandler = async (req, reply) => {
         await ensureTables();
         const { channelId } = req.params;
+        const access = await requireChannelMembership(req, reply, channelId);
+        if (!access) return;
         const body = req.body || {};
         if (!body.content && (!body.attachments || body.attachments.length === 0)) {
             return reply.status(400).send({ message: 'Content or attachment is required' });
         }
-        const callerId = getReqUserId(req);
-        const effectiveSenderId = (callerId && callerId !== 'default-user') ? callerId : (body.senderId || 'anon-user');
+        const callerId = access.userId;
+        const effectiveSenderId = callerId;
         if (body.content && typeof body.content === 'string') {
             const senderPlan = await getEffectiveUserPlan(effectiveSenderId);
             const maxChars = getMaxMessageCharsForPlan(senderPlan);
@@ -2338,7 +2410,7 @@ async function setupCommunityApi(app) {
                 return reply.status(400).send({ message: `Pesan terlalu panjang. Maksimal ${maxChars.toLocaleString('id-ID')} karakter.` });
             }
         }
-        const clientKey = (callerId && callerId !== 'default-user' ? callerId : body.senderId) || req.ip || 'anon';
+        const clientKey = callerId;
         const now = Date.now();
         if (!messageRateLimitMap[clientKey]) messageRateLimitMap[clientKey] = [];
         messageRateLimitMap[clientKey] = messageRateLimitMap[clientKey].filter(t => now - t < 5000);
@@ -2645,9 +2717,10 @@ async function setupCommunityApi(app) {
 
     const deleteMessageHandler = async (req, reply) => {
         await ensureTables();
+        const reqUserId = requireAuth(req, reply);
+        if (!reqUserId) return;
         const { id } = req.params;
         const scope = String(req.query?.scope || req.body?.scope || 'everyone').toLowerCase();
-        const reqUserId = getReqUserId(req);
         let channelId = null;
         let msgSenderId = null;
         let msgSenderName = null;
@@ -2677,19 +2750,22 @@ async function setupCommunityApi(app) {
                 }
             }
         }
+        if (!channelId) {
+            return reply.status(404).send({ message: 'Pesan tidak ditemukan.' });
+        }
 
         const modCtx = buildModerationCtx(ds);
-        const delMeta = channelId ? await loadColonySafetyContext(modCtx, { channelId }) : { hubId: null };
-        const isModeratorDelete = Boolean(
-            scope !== 'me' &&
-            delMeta.hubId &&
-            delMeta.hubId !== 'anticeil' &&
-            msgSenderId &&
-            reqUserId &&
-            reqUserId !== 'default-user' &&
-            msgSenderId !== reqUserId
-        );
-        if (isModeratorDelete && delMeta.hubId) {
+        const chAccess = await verifyChannelAccess(modCtx, reqUserId, channelId);
+        if (!chAccess.ok) {
+            return reply.status(chAccess.status || 403).send({ error: chAccess.error, message: chAccess.message });
+        }
+        const delMeta = await loadColonySafetyContext(modCtx, { channelId });
+        const isAuthor = Boolean(msgSenderId && String(msgSenderId) === reqUserId);
+        const isModeratorDelete = Boolean(scope !== 'me' && delMeta.hubId && !isAuthor);
+        if (scope !== 'me' && !isAuthor) {
+            if (!delMeta.hubId || delMeta.hubId === 'anticeil') {
+                return reply.status(403).send({ error: 'FORBIDDEN', message: 'Anda hanya dapat menghapus pesan milik sendiri.' });
+            }
             const perm = await assertColonyModerationPermission(req, modCtx, delMeta.hubId, 'manage_messages');
             if (!perm.ok) {
                 return reply.status(perm.status).send({ error: perm.error, message: perm.message });
@@ -2741,13 +2817,13 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const { channelId } = req.params || {};
         const peerId = req.query?.peerId ? String(req.query.peerId) : '';
-        const userId = getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         if (!channelId || !String(channelId).startsWith('dm-')) {
             return reply.status(400).send({ message: 'Hanya riwayat DM yang dapat dihapus dari endpoint ini.' });
         }
-        if (!userId || userId === 'default-user') {
-            return reply.status(401).send({ message: 'Unauthorized' });
-        }
+        const dmAccess = await requireChannelMembership(req, reply, channelId);
+        if (!dmAccess) return;
         const candidateIds = new Set([String(channelId)]);
         if (peerId) {
             const sorted = [String(userId), peerId].sort();
@@ -2811,10 +2887,10 @@ async function setupCommunityApi(app) {
 
     const toggleReactionHandler = async (req, reply) => {
         await ensureTables();
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { id } = req.params;
-        const reqAuthId = getReqUserId(req);
-        const { emoji, userId: bodyUserId } = req.body || {};
-        const userId = (reqAuthId && reqAuthId !== 'default-user' ? reqAuthId : bodyUserId) || 'me';
+        const { emoji } = req.body || {};
         let reactions = {};
         let channelId = null;
         let msgSenderId = null;
@@ -2832,6 +2908,19 @@ async function setupCommunityApi(app) {
                     reactions = typeof raw === 'string' ? JSON.parse(raw || '{}') : (raw || {});
                 }
             } catch (e) {}
+        }
+        if (!channelId) {
+            for (const ch in memoryMessages) {
+                const msg = memoryMessages[ch].find(m => m.id === id);
+                if (msg) {
+                    channelId = ch;
+                    break;
+                }
+            }
+        }
+        if (channelId) {
+            const acc = await verifyChannelAccess(buildModerationCtx(ds), userId, channelId);
+            if (!acc.ok) return reply.status(acc.status || 403).send({ error: acc.error, message: acc.message });
         }
         if (!channelId) {
             for (const ch in memoryMessages) {
@@ -2916,9 +3005,11 @@ async function setupCommunityApi(app) {
     };
 
     // --- PINNED MESSAGES HANDLERS ---
-    const getPinsHandler = async (req) => {
+    const getPinsHandler = async (req, reply) => {
         await ensureTables();
         const { channelId } = req.params;
+        const access = await requireChannelMembership(req, reply, channelId);
+        if (!access) return;
         const ds = await getDb();
         if (ds && dbReady) {
             try {
@@ -2952,12 +3043,29 @@ async function setupCommunityApi(app) {
 
     const togglePinHandler = async (req, reply) => {
         await ensureTables();
+        const callerId = requireAuth(req, reply);
+        if (!callerId) return;
         const { id, messageId, channelId: paramChannelId } = req.params;
         const targetId = id || messageId || req.body?.messageId;
         const body = req.body || {};
-        const userName = body.userName || 'Admin';
+        const userName = body.userName || req.principal?.name || 'Admin';
         const channelId = body.channelId || paramChannelId;
         const ds = await getDb();
+        let resolvedCh = channelId;
+        if (!resolvedCh && ds && dbReady && targetId) {
+            try {
+                const f = await ds.query('SELECT channel_id FROM anticeil_community_messages WHERE id = $1 LIMIT 1', [targetId]);
+                resolvedCh = f?.[0]?.channel_id || resolvedCh;
+            } catch {}
+        }
+        if (resolvedCh) {
+            const acc = await verifyChannelAccess(buildModerationCtx(ds), callerId, resolvedCh);
+            if (!acc.ok) return reply.status(acc.status || 403).send({ error: acc.error, message: acc.message });
+            if (acc.hubId && acc.hubId !== 'anticeil') {
+                const perm = await requireHubPerm(req, reply, acc.hubId, 'manage_messages');
+                if (!perm) return;
+            }
+        }
         let updatedMsg = null;
 
         if (ds && dbReady && targetId) {
@@ -3158,9 +3266,11 @@ async function setupCommunityApi(app) {
         return Array.from(new Map(merged.filter(Boolean).map(e => [e.id || e.name, e])).values());
     };
 
-    const createHubEmojiHandler = async (req) => {
+    const createHubEmojiHandler = async (req, reply) => {
         await ensureTables();
         const { hubId } = req.params;
+        const perm = await requireHubPerm(req, reply, hubId, 'manage_colony');
+        if (!perm) return;
         const { name, code, url } = req.body || {};
         const id = `emj_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         const ds = await getDb();
@@ -3206,9 +3316,11 @@ async function setupCommunityApi(app) {
         return memoryStickers[hubId] || [];
     };
 
-    const createHubStickerHandler = async (req) => {
+    const createHubStickerHandler = async (req, reply) => {
         await ensureTables();
         const { hubId } = req.params;
+        const perm = await requireHubPerm(req, reply, hubId, 'manage_colony');
+        if (!perm) return;
         const { name, url, tags = [] } = req.body || {};
         const id = `stk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         const ds = await getDb();
@@ -3230,11 +3342,23 @@ async function setupCommunityApi(app) {
         return { success: true, ...newStk };
     };
 
-    const deleteHubStickerHandler = async (req) => {
+    const deleteHubStickerHandler = async (req, reply) => {
         await ensureTables();
         const { hubId: paramHubId, stickerId } = req.params;
         const ds = await getDb();
         let resolvedHubId = paramHubId || null;
+        if (!resolvedHubId && ds && dbReady && stickerId) {
+            try {
+                const f = await ds.query('SELECT hub_id FROM anticeil_community_server_stickers WHERE id = $1 LIMIT 1', [stickerId]);
+                resolvedHubId = f?.[0]?.hub_id || resolvedHubId;
+            } catch {}
+        }
+        if (resolvedHubId) {
+            const perm = await requireHubPerm(req, reply, resolvedHubId, 'manage_colony');
+            if (!perm) return;
+        } else if (!requireAuth(req, reply)) {
+            return;
+        }
         let stickerName = stickerId;
         if (ds && dbReady && stickerId) {
             try {
@@ -3265,6 +3389,8 @@ async function setupCommunityApi(app) {
     const updateHubStickerHandler = async (req, reply) => {
         await ensureTables();
         const { hubId, stickerId } = req.params;
+        const perm = await requireHubPerm(req, reply, hubId, 'manage_colony');
+        if (!perm) return;
         const { name, tags } = req.body || {};
         const cleanName = name !== undefined ? String(name).trim().slice(0, 32) : undefined;
         if (cleanName !== undefined && !cleanName) {
@@ -3301,6 +3427,8 @@ async function setupCommunityApi(app) {
     const updateHubEmojiHandler = async (req, reply) => {
         await ensureTables();
         const { hubId, emojiId } = req.params;
+        const perm = await requireHubPerm(req, reply, hubId, 'manage_colony');
+        if (!perm) return;
         const { name } = req.body || {};
         const cleanName = String(name || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 32);
         if (!cleanName) {
@@ -3331,11 +3459,28 @@ async function setupCommunityApi(app) {
         return { success: true, ...payload };
     };
 
-    const deleteHubEmojiHandler = async (req) => {
+    const deleteHubEmojiHandler = async (req, reply) => {
         await ensureTables();
         const { hubId: paramHubId, emojiId } = req.params;
         const ds = await getDb();
         let resolvedHubId = paramHubId || null;
+        if (!resolvedHubId) {
+            for (const hid of Object.keys(memoryEmojis)) {
+                if ((memoryEmojis[hid] || []).some(e => e.id === emojiId)) { resolvedHubId = hid; break; }
+            }
+        }
+        if (!resolvedHubId && ds && dbReady && emojiId) {
+            try {
+                const f = await ds.query('SELECT hub_id FROM anticeil_community_server_emojis WHERE id = $1 LIMIT 1', [emojiId]);
+                resolvedHubId = f?.[0]?.hub_id || resolvedHubId;
+            } catch {}
+        }
+        if (resolvedHubId) {
+            const perm = await requireHubPerm(req, reply, resolvedHubId, 'manage_colony');
+            if (!perm) return;
+        } else if (!requireAuth(req, reply)) {
+            return;
+        }
         let emojiName = emojiId;
         if (!resolvedHubId) {
             for (const hid of Object.keys(memoryEmojis)) {
@@ -3404,6 +3549,8 @@ async function setupCommunityApi(app) {
     const createHubSoundHandler = async (req, reply) => {
         await ensureTables();
         const { hubId } = req.params;
+        const perm = await requireHubPerm(req, reply, hubId, 'manage_colony');
+        if (!perm) return;
         const { name, emoji = '🔊', volume = 1.0, url, soundType = 'synthesized' } = req.body || {};
         if (!name) return reply.status(400).send({ message: 'Nama suara wajib diisi' });
 
@@ -3441,6 +3588,8 @@ async function setupCommunityApi(app) {
     const updateHubSoundHandler = async (req, reply) => {
         await ensureTables();
         const { hubId, soundId } = req.params;
+        const perm = await requireHubPerm(req, reply, hubId, 'manage_colony');
+        if (!perm) return;
         const { name, emoji, volume } = req.body || {};
         const cleanName = name !== undefined ? String(name).trim().slice(0, 32) : undefined;
         if (cleanName !== undefined && !cleanName) {
@@ -3471,11 +3620,28 @@ async function setupCommunityApi(app) {
         return reply.send({ success: true, ...payload });
     };
 
-    const deleteHubSoundHandler = async (req) => {
+    const deleteHubSoundHandler = async (req, reply) => {
         await ensureTables();
         const { hubId: paramHubId, soundId } = req.params;
         const ds = await getDb();
         let resolvedHubId = paramHubId || null;
+        if (!resolvedHubId) {
+            for (const hid of Object.keys(memorySounds)) {
+                if ((memorySounds[hid] || []).some(s => s.id === soundId)) { resolvedHubId = hid; break; }
+            }
+        }
+        if (!resolvedHubId && ds && dbReady && soundId) {
+            try {
+                const f = await ds.query('SELECT hub_id FROM anticeil_community_server_sounds WHERE id = $1 LIMIT 1', [soundId]);
+                resolvedHubId = f?.[0]?.hub_id || resolvedHubId;
+            } catch {}
+        }
+        if (resolvedHubId) {
+            const perm = await requireHubPerm(req, reply, resolvedHubId, 'manage_colony');
+            if (!perm) return;
+        } else if (!requireAuth(req, reply)) {
+            return;
+        }
         let soundName = soundId;
         for (const hid of Object.keys(memorySounds)) {
             const hit = (memorySounds[hid] || []).find(s => s.id === soundId);
@@ -3505,9 +3671,15 @@ async function setupCommunityApi(app) {
         return { success: true, id: soundId };
     };
 
-    const playHubSoundHandler = async (req) => {
+    const playHubSoundHandler = async (req, reply) => {
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { soundId } = req.params;
         const { hubId, channelId, name, emoji, url, soundType, volume } = req.body || {};
+        if (channelId) {
+            const acc = await requireChannelMembership(req, reply, channelId);
+            if (!acc) return;
+        }
         const payload = {
             hubId: hubId || req.params.hubId,
             channelId: channelId || null,
@@ -3875,6 +4047,31 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const ds = await getDb();
         const body = req.body || {};
+        if (!req._webhookAuthorized) {
+            const callerId = getReqUserId(req);
+            const webhookToken = String(body.token || req.headers?.['x-webhook-token'] || req.query?.token || '').trim();
+            let authorized = false;
+            if (webhookToken && body.webhookId) {
+                const prep = await preparePublicWebhookIngest({ webhookId: String(body.webhookId), token: webhookToken, body });
+                if (prep.ok) {
+                    req.body = prep.forwardBody;
+                    req._webhookAuthorized = true;
+                    authorized = true;
+                }
+            }
+            if (!authorized && callerId) {
+                const reqHubId = String(req.query?.hubId || body.hubId || 'anticeil');
+                const perm = await assertColonyModerationPermission(req, buildModerationCtx(ds), reqHubId, 'manage_messages');
+                if (perm.ok) authorized = true;
+            }
+            if (!authorized) {
+                return reply.status(401).send({
+                    success: false,
+                    error: 'WEBHOOK_AUTH_REQUIRED',
+                    message: 'Endpoint webhook bot memerlukan token webhook valid atau hak admin Colony.',
+                });
+            }
+        }
         const content = typeof body.content === 'string' ? body.content.trim() : (body.message ? String(body.message).trim() : '');
         const attachments = Array.isArray(body.attachments) ? body.attachments : [];
 
@@ -4248,12 +4445,13 @@ async function setupCommunityApi(app) {
     });
 
     // --- HUBS (SERVERS) HANDLERS ---
-    const getHubsHandler = async (req) => {
+    const getHubsHandler = async (req, reply) => {
         await ensureTables();
         const ds = await getDb();
         const platformId = await resolvePlatformId(req, ds);
-        const userId = req.query?.userId || getReqUserId(req);
-        const isAll = req.query?.all === 'true' || req.query?.all === true;
+        const userId = getReqUserId(req);
+        const wantsAll = req.query?.all === 'true' || req.query?.all === true;
+        const isAll = wantsAll ? await isOfficialPlatformAdmin(userId) : false;
 
         if (ds && dbReady) {
             try {
@@ -4729,15 +4927,16 @@ async function setupCommunityApi(app) {
 
     const createHubHandler = async (req, reply) => {
         await ensureTables();
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const ds = await getDb();
         const platformId = await resolvePlatformId(req, ds);
         const { name, description = '', color = 'bg-indigo-600', icon = 'code', iconUrl = null, tags = [], emojis = [] } = req.body || {};
         if (!name) return reply.status(400).send({ message: 'Nama server wajib diisi' });
 
-        const id = req.body?.id || `hub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const id = `hub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         const initials = (name || 'SV').slice(0, 2).toUpperCase();
         const inviteCode = await generateUniqueInviteCode(ds);
-        const userId = req.body?.ownerId || req.body?.userId || getReqUserId(req) || 'default-user';
         const isPublic = req.body?.isPublic !== undefined ? Boolean(req.body.isPublic) : (req.body?.visibility === 'public');
         const hub = {
             id,
@@ -4839,24 +5038,26 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const ds = await getDb();
         const { id } = req.params;
-        const platformId = await resolvePlatformId(req, ds);
         const body = req.body || {};
-        if (body.safetySettings !== undefined) {
-            const permSafety = await assertColonyModerationPermission(req, buildModerationCtx(ds), id, 'manage_colony', {
-                require2faCheck: true,
-            });
-            if (!permSafety.ok) {
-                return reply.status(permSafety.status).send({ error: permSafety.error, message: permSafety.message });
-            }
-        }
+        const permHub = await requireHubPerm(
+            req,
+            reply,
+            id,
+            'manage_colony',
+            body.safetySettings !== undefined ? { require2faCheck: true } : undefined
+        );
+        if (!permHub) return;
+        const platformId = await resolvePlatformId(req, ds);
         const {
             name, description, color, icon, iconUrl, serverBannerUrl, bannerUrl,
             inviteBackgroundUrl, showBoostProgressBar, customInviteVanity, tags, emojis,
-            stickers, sounds, boostsCount, boostTier, onboarding, safetySettings,
+            stickers, sounds, onboarding, safetySettings,
             serverTag, accessSettings, installedApps, engagementSettings, communitySettings,
             integrations, isPublic, visibility, tier, ssoEnabled, ssoProvider,
             allowedEmailDomains, defaultChannelId, domainVerificationToken, domainVerified, ssoEnforced,
         } = body;
+        const boostsCount = undefined;
+        const boostTier = undefined;
 
         const hasServerBanner = serverBannerUrl !== undefined;
         const effectiveServerBanner = hasServerBanner ? (serverBannerUrl || null) : undefined;
@@ -4893,7 +5094,7 @@ async function setupCommunityApi(app) {
         }
 
         if (tier === 'royal') {
-            const callerId = getReqUserId(req);
+            const callerId = permHub.callerId;
             let currentHubTier = memoryHubs.find(h => h.id === id)?.tier || 'free';
             if (ds && dbReady) {
                 try {
@@ -4903,13 +5104,7 @@ async function setupCommunityApi(app) {
             }
             if (currentHubTier !== 'royal') {
                 const callerPlan = await getEffectiveUserPlan(callerId);
-                let isPlatformAdmin = req.principal?.platformRole === 'ADMIN';
-                if (!isPlatformAdmin && ds && dbReady && callerId && callerId !== 'default-user') {
-                    try {
-                        const ur = await ds.query('SELECT "platformRole" FROM "user" WHERE id = $1 LIMIT 1', [callerId]);
-                        isPlatformAdmin = ur[0]?.platformRole === 'ADMIN';
-                    } catch {}
-                }
+                const isPlatformAdmin = await isOfficialPlatformAdmin(callerId);
                 if (callerPlan !== 'royal_enterprise' && !isPlatformAdmin) {
                     return reply.status(403).send({
                         error: 'ROYAL_SUBSCRIPTION_REQUIRED',
@@ -5533,6 +5728,8 @@ async function setupCommunityApi(app) {
         const ds = await getDb();
         const { id, hubId, colonyId } = req.params;
         const targetHubId = hubId || id || colonyId;
+        const perm = await requireHubPerm(req, reply, targetHubId, 'kick_members');
+        if (!perm) return;
 
         if (ds && dbReady) {
             try {
@@ -5558,11 +5755,13 @@ async function setupCommunityApi(app) {
 
     const createHubApplicationHandler = async (req, reply) => {
         await ensureTables();
+        const callerId = requireAuth(req, reply);
+        if (!callerId) return;
         const ds = await getDb();
         const { id, hubId, colonyId } = req.params;
         const targetHubId = hubId || id || colonyId;
-        const userId = req.principal?.id || (req.user && req.user.id) || req.body?.userId || 'guest';
-        const userName = req.principal?.name || (req.user && req.user.name) || req.body?.userName || 'Calon Anggota';
+        const userId = callerId;
+        const userName = req.principal?.name || req.body?.userName || 'Calon Anggota';
         const userAvatar = req.body?.userAvatar || null;
         const answers = req.body?.answers || {};
 
@@ -5600,6 +5799,8 @@ async function setupCommunityApi(app) {
         const ds = await getDb();
         const { id, hubId, colonyId, appId } = req.params;
         const targetHubId = hubId || id || colonyId;
+        const perm = await requireHubPerm(req, reply, targetHubId, 'kick_members');
+        if (!perm) return;
 
         if (ds && dbReady) {
             try {
@@ -5651,6 +5852,8 @@ async function setupCommunityApi(app) {
         const ds = await getDb();
         const { id, hubId, colonyId, appId } = req.params;
         const targetHubId = hubId || id || colonyId;
+        const perm = await requireHubPerm(req, reply, targetHubId, 'kick_members');
+        if (!perm) return;
 
         if (ds && dbReady) {
             try {
@@ -5737,6 +5940,8 @@ async function setupCommunityApi(app) {
         const ds = await getDb();
         const { id, hubId, colonyId, appId } = req.params;
         const targetHubId = hubId || id || colonyId;
+        const perm = await requireHubPerm(req, reply, targetHubId, 'manage_colony');
+        if (!perm) return;
         const body = req.body || {};
 
         const appData = {
@@ -5867,6 +6072,8 @@ async function setupCommunityApi(app) {
         const ds = await getDb();
         const { id, hubId, colonyId, appId } = req.params;
         const targetHubId = hubId || id || colonyId;
+        const perm = await requireHubPerm(req, reply, targetHubId, 'manage_colony');
+        if (!perm) return;
 
         if (ds && dbReady) {
             try {
@@ -5914,6 +6121,8 @@ async function setupCommunityApi(app) {
         const ds = await getDb();
         const { id, hubId, colonyId, appId } = req.params;
         const targetHubId = hubId || id || colonyId;
+        const perm = await requireHubPerm(req, reply, targetHubId, 'manage_colony');
+        if (!perm) return;
         const { permissions, allowedChannels, enabled, settings } = req.body || {};
 
         if (ds && dbReady) {
@@ -6004,10 +6213,11 @@ async function setupCommunityApi(app) {
 
     const deleteHubHandler = async (req, reply) => {
         await ensureTables();
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const ds = await getDb();
         const { id } = req.params;
         const platformId = await resolvePlatformId(req, ds);
-        const userId = req.body?.userId || req.query?.userId || getReqUserId(req);
 
         if (id === 'anticeil') {
             return reply.status(403).send({ message: 'Colony resmi Anticeil tidak dapat dihapus.' });
@@ -6015,17 +6225,13 @@ async function setupCommunityApi(app) {
 
         if (ds && dbReady) {
             try {
-                // RBAC: Only owner or admin can delete
                 const hubRows = await ds.query('SELECT owner_id FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [id]);
-                if (hubRows && hubRows.length > 0) {
-                    const ownerId = hubRows[0].owner_id;
-                    if (userId && ownerId && ownerId !== userId) {
-                        const memberRows = await ds.query('SELECT role FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1', [id, userId]);
-                        const memberRole = memberRows && memberRows[0] ? memberRows[0].role : 'member';
-                        if (memberRole !== 'owner' && memberRole !== 'admin') {
-                            return reply.status(403).send({ message: 'Hanya Pemilik Colony atau Admin yang berhak menghapus Colony ini.' });
-                        }
-                    }
+                if (!hubRows || hubRows.length === 0) {
+                    return reply.status(404).send({ message: 'Colony tidak ditemukan.' });
+                }
+                const ownerId = hubRows[0].owner_id;
+                if (ownerId && ownerId !== userId) {
+                    return reply.status(403).send({ message: 'Hanya Pemilik Colony yang berhak menghapus Colony ini.' });
                 }
                 await ds.query('DELETE FROM anticeil_colony_apps WHERE hub_id = $1', [id]);
                 await ds.query('DELETE FROM anticeil_assignments WHERE hub_id = $1', [id]);
@@ -6404,7 +6610,12 @@ async function setupCommunityApi(app) {
         return reply.status(404).send({ error: 'COLONY_NOT_FOUND', message: 'Colony tidak ditemukan' });
     };
 
-    const resetAllColoniesHandler = async (_req, reply) => {
+    const resetAllColoniesHandler = async (req, reply) => {
+        const adminId = await requireOfficialAdmin(req, reply);
+        if (!adminId) return;
+        if (process.env.ALLOW_ADMIN_RESET !== 'true') {
+            return reply.status(403).send({ error: 'RESET_DISABLED', message: 'Reset massal dinonaktifkan demi keamanan produksi.' });
+        }
         await ensureTables();
         const ds = await getDb();
         let dbRowsRemoved = 0;
@@ -6448,11 +6659,8 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const ds = await getDb();
         const { id } = req.params;
-        const userId = req.body?.userId || req.query?.userId || getReqUserId(req);
-
-        if (!userId) {
-            return reply.status(400).send({ message: 'User ID tidak ditemukan.' });
-        }
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
 
         if (id === 'anticeil') {
             return reply.status(400).send({ message: 'Anda tidak dapat meninggalkan server resmi Anticeil.' });
@@ -6486,18 +6694,8 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const ds = await getDb();
         const { id } = req.params;
-        const resolvedUserId = getReqUserId(req);
-        const currentUserId =
-            resolvedUserId && resolvedUserId !== 'default-user'
-                ? resolvedUserId
-                : (req.principal?.id || (req.user && req.user.id) || 'me');
-        if (!currentUserId || currentUserId === 'me' || currentUserId === 'default-user') {
-            return reply.status(401).send({
-                success: false,
-                error: 'AUTH_REQUIRED',
-                message: 'Silakan login terlebih dahulu untuk melakukan Colony Boost.',
-            });
-        }
+        const currentUserId = requireAuth(req, reply);
+        if (!currentUserId) return;
         const now = new Date();
         let count = 1;
         let tier = 0;
@@ -6514,8 +6712,7 @@ async function setupCommunityApi(app) {
                     remainingBoostSlots = Number(subRows[0].boost_slots) || 0;
                 }
                 if (remainingBoostSlots <= 0) {
-                    const userRows = await ds.query('SELECT "platformRole" FROM "user" WHERE id = $1 LIMIT 1', [currentUserId]);
-                    if (userRows && userRows[0] && userRows[0].platformRole === 'ADMIN') {
+                    if (await isOfficialPlatformAdmin(currentUserId)) {
                         hasUnlimited = true;
                         remainingBoostSlots = 99;
                     } else {
@@ -6562,7 +6759,7 @@ async function setupCommunityApi(app) {
             const subKey = `user_subscription_${currentUserId}`;
             const kvSub = await kvGet(subKey, null);
             const kvSlots = Number(kvSub?.boostSlots || 0);
-            const isAdmin = req.principal?.platformRole === 'ADMIN';
+            const isAdmin = await isOfficialPlatformAdmin(currentUserId);
             if (kvSlots <= 0 && !isAdmin) {
                 return reply.status(403).send({
                     success: false,
@@ -6744,6 +6941,8 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const ds = await getDb();
         const { hubId } = req.params;
+        const perm = await requireHubPerm(req, reply, hubId, 'manage_colony', { require2faCheck: true });
+        if (!perm) return;
         const { name, color = '#6366f1', permissions = ['SEND_MESSAGES'], hoist = false, mentionable = true, icon = null, style = 'solid', requirements = {} } = req.body || {};
         if (!name) return reply.status(400).send({ message: 'Nama peran wajib diisi' });
 
@@ -6786,6 +6985,8 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const ds = await getDb();
         const { hubId, roleId } = req.params;
+        const perm = await requireHubPerm(req, reply, hubId, 'manage_colony', { require2faCheck: true });
+        if (!perm) return;
         const { name, color, permissions, position, hoist, mentionable, icon, style, requirements } = req.body || {};
 
         let updatedRole = null;
@@ -6914,6 +7115,8 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const ds = await getDb();
         const { hubId, roleId } = req.params;
+        const perm = await requireHubPerm(req, reply, hubId, 'manage_colony', { require2faCheck: true });
+        if (!perm) return;
         if (ds && dbReady) {
             try {
                 await ds.query('DELETE FROM anticeil_community_roles WHERE hub_id = $1 AND id = $2', [hubId, roleId]);
@@ -7029,6 +7232,8 @@ async function setupCommunityApi(app) {
         if (!hubId || hubId === 'anticeil') {
             return [];
         }
+        const perm = await requireHubPerm(req, reply, hubId, 'manage_colony');
+        if (!perm) return;
         if (ds && dbReady) {
             try {
                 const rows = await ds.query(
@@ -7134,10 +7339,9 @@ async function setupCommunityApi(app) {
         await ensureTables();
         const ds = await getDb();
         const { hubId, inviteId } = req.params;
-        const userId = getReqUserId(req);
-        if (!userId || userId === 'default-user') {
-            return reply.status(401).send({ error: 'Unauthorized', message: 'Login diperlukan untuk mencabut undangan.' });
-        }
+        const perm = await requireHubPerm(req, reply, hubId, 'manage_colony');
+        if (!perm) return;
+        const userId = perm.callerId;
 
         let deletedCode = inviteId;
         if (ds && dbReady) {
@@ -7322,10 +7526,12 @@ async function setupCommunityApi(app) {
         return { success: true, userId };
     };
 
-    const getTimeoutsHandler = async (req) => {
+    const getTimeoutsHandler = async (req, reply) => {
         await ensureTables();
         const ds = await getDb();
         const { hubId } = req.params;
+        const perm = await requireHubPerm(req, reply, hubId, 'timeout_members');
+        if (!perm) return;
         return listActiveHubTimeouts(buildModerationCtx(ds), hubId);
     };
 
@@ -7412,10 +7618,14 @@ async function setupCommunityApi(app) {
         return items;
     };
 
-    const getStatsHandler = async (req) => {
+    const getStatsHandler = async (req, reply) => {
         await ensureTables();
         const ds = await getDb();
         const { hubId } = req.params;
+        if (hubId && hubId !== 'anticeil') {
+            const perm = await requireHubPerm(req, reply, hubId, 'view_audit_log');
+            if (!perm) return;
+        }
         let totalMessages = 0;
         let totalChannels = 0;
         let totalMembers = 0;
@@ -7479,10 +7689,16 @@ async function setupCommunityApi(app) {
         };
     };
 
-    const getInsightsHandler = async (req) => {
+    const getInsightsHandler = async (req, reply) => {
         await ensureTables();
         const ds = await getDb();
         const { hubId } = req.params;
+        if (hubId && hubId !== 'anticeil') {
+            const perm = await requireHubPerm(req, reply, hubId, 'view_audit_log');
+            if (!perm) return;
+        } else if (!requireAuth(req, reply)) {
+            return;
+        }
         const days = Math.min(Math.max(Number(req.query?.days) || 30, 7), 90);
 
         let totalMessages = 0;
@@ -7645,21 +7861,69 @@ async function setupCommunityApi(app) {
         });
     };
 
-    // Helper to get authenticated user ID
     function getReqUserId(req) {
-        if (req.principal && req.principal.id) return req.principal.id;
+        return verifiedGetReqUserId(req) || '';
+    }
+
+    const userEconomyLocks = new Map();
+    async function withUserEconomyLock(userId, fn) {
+        const key = String(userId || 'anon');
+        const prev = userEconomyLocks.get(key) || Promise.resolve();
+        const next = prev.then(fn, fn);
+        userEconomyLocks.set(key, next.catch(() => undefined));
         try {
-            const auth = req.headers && req.headers.authorization;
-            if (auth && auth.startsWith('Bearer ')) {
-                const parts = auth.substring(7).split('.');
-                if (parts.length === 3) {
-                    const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString());
-                    if (payload && (payload.id || payload.sub)) return payload.id || payload.sub;
-                }
+            return await next;
+        } finally {
+            if (userEconomyLocks.get(key) === next) {
+                userEconomyLocks.delete(key);
             }
-        } catch (e) {}
-        if (req.headers && req.headers['x-user-id']) return req.headers['x-user-id'];
-        return 'default-user';
+        }
+    }
+
+    function requireAuth(req, reply) {
+        const uid = verifiedGetReqUserId(req);
+        if (!uid || uid === 'default-user' || uid === 'me') {
+            reply.status(401).send({ ok: false, error: 'UNAUTHORIZED', message: 'Autentikasi diperlukan.' });
+            return null;
+        }
+        return uid;
+    }
+
+    async function requireOfficialAdmin(req, reply) {
+        const uid = requireAuth(req, reply);
+        if (!uid) return null;
+        const ok = await isOfficialPlatformAdmin(uid);
+        if (!ok) {
+            reply.status(403).send({ ok: false, error: 'FORBIDDEN', message: 'Khusus administrator resmi Anticeil.' });
+            return null;
+        }
+        return uid;
+    }
+
+    async function requireHubPerm(req, reply, hubId, requiredPerm = 'manage_colony', opts = undefined) {
+        const uid = requireAuth(req, reply);
+        if (!uid) return null;
+        const ds = await getDb();
+        const modCtx = buildModerationCtx(ds);
+        const perm = await assertColonyModerationPermission(req, modCtx, hubId, requiredPerm, opts);
+        if (!perm.ok) {
+            reply.status(perm.status).send({ error: perm.error, message: perm.message });
+            return null;
+        }
+        return perm;
+    }
+
+    async function requireChannelMembership(req, reply, channelId, opts = undefined) {
+        const uid = requireAuth(req, reply);
+        if (!uid) return null;
+        const ds = await getDb();
+        const modCtx = buildModerationCtx(ds);
+        const access = await verifyChannelAccess(modCtx, uid, channelId, opts);
+        if (!access.ok) {
+            reply.status(access.status || 403).send({ error: access.error, message: access.message });
+            return null;
+        }
+        return { userId: uid, ...access };
     }
 
     // Database user profile lookup helper (fullstack real profile from DB)
@@ -7818,7 +8082,8 @@ async function setupCommunityApi(app) {
 
     const getFriendsHandler = async (req, reply) => {
         await ensureTables();
-        const userId = req.query?.userId || getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const ds = await getDb();
         if (ds && dbReady && userId && userId !== 'default-user') {
             try {
@@ -7866,7 +8131,8 @@ async function setupCommunityApi(app) {
 
     const getFriendRequestsHandler = async (req, reply) => {
         await ensureTables();
-        const userId = req.query?.userId || getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const ds = await getDb();
         const viewerFull = (userId && userId !== 'default-user')
             ? await loadUserFullSettings(buildPolicyCtx(ds), userId)
@@ -7958,7 +8224,8 @@ async function setupCommunityApi(app) {
 
     const sendFriendRequestHandler = async (req, reply) => {
         await ensureTables();
-        const userId = req.body?.userId || req.query?.userId || getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { targetUsername, targetUserId } = req.body || {};
         if (!targetUsername && !targetUserId) {
             return reply.status(400).send({ message: 'Target username atau user ID wajib diisi' });
@@ -8152,7 +8419,8 @@ async function setupCommunityApi(app) {
     const acceptFriendRequestHandler = async (req, reply) => {
         await ensureTables();
         const { id } = req.params;
-        const userId = req.body?.userId || req.query?.userId || getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const ds = await getDb();
         if (ds && dbReady) {
             try {
@@ -8160,6 +8428,9 @@ async function setupCommunityApi(app) {
                 if (reqRows && reqRows[0]) {
                     const fr = reqRows[0];
                     const myIds = await resolveEquivalentUserIds(ds, userId);
+                    if (!myIds.includes(fr.receiver_id)) {
+                        return reply.status(403).send({ message: 'Hanya penerima permintaan yang dapat menyetujuinya.' });
+                    }
                     const otherUserId = myIds.includes(fr.sender_id) ? fr.receiver_id : fr.sender_id;
                     const otherIds = await resolveEquivalentUserIds(ds, otherUserId);
 
@@ -8239,15 +8510,21 @@ async function setupCommunityApi(app) {
 
     const ignoreFriendRequestHandler = async (req, reply) => {
         await ensureTables();
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { id } = req.params;
         const ds = await getDb();
         if (ds && dbReady) {
             try {
-                await ds.query('DELETE FROM anticeil_friend_requests WHERE id = $1', [id]);
+                const myIds = await resolveEquivalentUserIds(ds, userId);
+                await ds.query(
+                    'DELETE FROM anticeil_friend_requests WHERE id = $1 AND (receiver_id = ANY($2) OR sender_id = ANY($2))',
+                    [id, myIds]
+                );
             } catch (e) {}
         }
         const kvReqs = await kvGetFriendRequests();
-        if (kvReqs.some(r => r.id === id)) {
+        if (kvReqs.some(r => r.id === id && (r.receiverId === userId || r.senderId === userId))) {
             await kvSaveFriendRequests(kvReqs.filter(r => r.id !== id));
         }
         return reply.send({ success: true, id });
@@ -8256,7 +8533,8 @@ async function setupCommunityApi(app) {
     const deleteFriendHandler = async (req, reply) => {
         await ensureTables();
         const { friendId } = req.params;
-        const userId = req.query?.userId || req.body?.userId || getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const ds = await getDb();
         if (ds && dbReady && userId && userId !== 'default-user' && friendId) {
             try {
@@ -8276,16 +8554,17 @@ async function setupCommunityApi(app) {
     };
 
     const getPinnedFriendsHandler = async (req, reply) => {
-        const userId = req.query?.userId || getReqUserId(req);
-        if (!userId || userId === 'default-user') return reply.send([]);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const pinned = await kvGet(`pinned_friends_${userId}`, []);
         return reply.send(Array.isArray(pinned) ? pinned.slice(0, 3) : []);
     };
 
     const togglePinFriendHandler = async (req, reply) => {
         const { friendId } = req.params || {};
-        const userId = req.body?.userId || req.query?.userId || getReqUserId(req);
-        if (!userId || userId === 'default-user' || !friendId) {
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
+        if (!friendId) {
             return reply.status(400).send({ message: 'Invalid request' });
         }
         const key = `pinned_friends_${userId}`;
@@ -8337,16 +8616,17 @@ async function setupCommunityApi(app) {
     };
 
     const getChatPrefsHandler = async (req, reply) => {
-        const userId = req.query?.userId || getReqUserId(req);
-        if (!userId || userId === 'default-user') return reply.send(DEFAULT_CHAT_PREFS);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const raw = await kvGet(`chat_prefs_${userId}`, DEFAULT_CHAT_PREFS);
         return reply.send(normalizeChatPrefs(raw));
     };
 
     const updateChatPrefsActionHandler = async (req, reply) => {
-        const userId = req.body?.userId || req.query?.userId || getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { targetId, action, duration } = req.body || {};
-        if (!userId || userId === 'default-user' || !targetId || !action) {
+        if (!targetId || !action) {
             return reply.status(400).send({ message: 'Invalid request' });
         }
         const key = `chat_prefs_${userId}`;
@@ -8386,9 +8666,10 @@ async function setupCommunityApi(app) {
     };
 
     const createChatListHandler = async (req, reply) => {
-        const userId = req.body?.userId || req.query?.userId || getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { name, itemIds } = req.body || {};
-        if (!userId || userId === 'default-user' || !name || !String(name).trim()) {
+        if (!name || !String(name).trim()) {
             return reply.status(400).send({ message: 'List name is required' });
         }
         const key = `chat_prefs_${userId}`;
@@ -8405,10 +8686,11 @@ async function setupCommunityApi(app) {
     };
 
     const updateChatListHandler = async (req, reply) => {
-        const userId = req.body?.userId || req.query?.userId || getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { listId } = req.params || {};
         const { name, itemIds, toggleItemId } = req.body || {};
-        if (!userId || userId === 'default-user' || !listId) {
+        if (!listId) {
             return reply.status(400).send({ message: 'Invalid request' });
         }
         const key = `chat_prefs_${userId}`;
@@ -8436,9 +8718,10 @@ async function setupCommunityApi(app) {
     };
 
     const deleteChatListHandler = async (req, reply) => {
-        const userId = req.body?.userId || req.query?.userId || getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { listId } = req.params || {};
-        if (!userId || userId === 'default-user' || !listId) {
+        if (!listId) {
             return reply.status(400).send({ message: 'Invalid request' });
         }
         const key = `chat_prefs_${userId}`;
@@ -8605,7 +8888,8 @@ async function setupCommunityApi(app) {
     // ── SERVER INVITATIONS HANDLERS ──
     const getServerInvitationsHandler = async (req, reply) => {
         await ensureTables();
-        const userId = getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const ds = await getDb();
         if (ds && dbReady) {
             try {
@@ -8651,8 +8935,10 @@ async function setupCommunityApi(app) {
 
     const inviteUserToHubHandler = async (req, reply) => {
         await ensureTables();
-        const inviterId = getReqUserId(req);
         const { hubId } = req.params;
+        const perm = await requireHubPerm(req, reply, hubId, 'manage_colony');
+        if (!perm) return;
+        const inviterId = perm.callerId;
         const { targetUserId, targetUsername } = req.body || {};
         if (!targetUserId && !targetUsername) {
             return reply.status(400).send({ success: false, message: 'Target user ID atau username wajib diisi' });
@@ -8732,7 +9018,8 @@ async function setupCommunityApi(app) {
 
     const acceptServerInvitationHandler = async (req, reply) => {
         await ensureTables();
-        const userId = getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { id } = req.params;
         const ds = await getDb();
         if (ds && dbReady) {
@@ -8847,7 +9134,8 @@ async function setupCommunityApi(app) {
 
     const rejectServerInvitationHandler = async (req, reply) => {
         await ensureTables();
-        const userId = getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { id } = req.params;
         const ds = await getDb();
         if (ds && dbReady) {
@@ -9223,10 +9511,11 @@ async function setupCommunityApi(app) {
     // ── CALENDAR EVENTS HANDLERS ──
     const getCalendarEventsHandler = async (req, reply) => {
         await ensureTables();
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const ds = await getDb();
         if (ds && dbReady) {
             try {
-                // Auto purge orphaned calendar events where channel or colony was deleted
                 try {
                     await ds.query(`
                         DELETE FROM anticeil_calendar_events
@@ -9235,7 +9524,13 @@ async function setupCommunityApi(app) {
                     `);
                 } catch (purgeErr) {}
 
-                const rows = await ds.query('SELECT * FROM anticeil_calendar_events ORDER BY start_time ASC');
+                const rows = await ds.query(
+                    `SELECT DISTINCT e.* FROM anticeil_calendar_events e
+                     LEFT JOIN anticeil_community_members m ON m.hub_id = e.hub_id AND m.user_id = $1
+                     WHERE e.user_id = $1 OR e.hub_id = 'anticeil' OR m.user_id = $1
+                     ORDER BY e.start_time ASC`,
+                    [userId]
+                );
                 return reply.send(rows.map(r => ({
                     id: r.id,
                     hubId: r.hub_id,
@@ -9252,14 +9547,20 @@ async function setupCommunityApi(app) {
                 })));
             } catch (e) {}
         }
-        return reply.send(await listCollectionKv('colony_calendar_kv'));
+        const kvAll = await listCollectionKv('colony_calendar_kv');
+        return reply.send((Array.isArray(kvAll) ? kvAll : []).filter(e => e.userId === userId || e.hubId === 'anticeil'));
     };
 
     const createCalendarEventHandler = async (req, reply) => {
         await ensureTables();
-        const userId = getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { title, description = '', hubId = 'anticeil', hubName = 'Anticeil', channelId, channelName, type = 'meeting', startTime, endTime } = req.body || {};
         if (!title || !startTime) return reply.status(400).send({ message: 'Title and startTime required' });
+        if (channelId) {
+            const acc = await requireChannelMembership(req, reply, channelId);
+            if (!acc) return;
+        }
         const id = `cal_ev_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         const ds = await getDb();
         const event = {
@@ -9291,6 +9592,8 @@ async function setupCommunityApi(app) {
 
     const updateCalendarEventHandler = async (req, reply) => {
         await ensureTables();
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { id } = req.params;
         const { title, description, type, startTime, endTime, status, channelId, channelName, hubId, hubName } = req.body || {};
         const ds = await getDb();
@@ -9308,8 +9611,8 @@ async function setupCommunityApi(app) {
                         channel_name = COALESCE($8, channel_name),
                         hub_id = COALESCE($9, hub_id),
                         hub_name = COALESCE($10, hub_name)
-                    WHERE id = $11
-                `, [title || null, description || null, type || null, startTime || null, endTime || null, status || null, channelId || null, channelName || null, hubId || null, hubName || null, id]);
+                    WHERE id = $11 AND user_id = $12
+                `, [title || null, description || null, type || null, startTime || null, endTime || null, status || null, channelId || null, channelName || null, hubId || null, hubName || null, id, userId]);
             } catch (e) {}
         }
         await upsertCollectionKv('colony_calendar_kv', { id, ...(title ? { title } : {}), ...(description !== undefined ? { description } : {}), ...(type ? { type } : {}), ...(startTime ? { startTime } : {}), ...(endTime !== undefined ? { endTime } : {}), ...(status ? { status } : {}), ...(channelId ? { channelId } : {}), ...(channelName ? { channelName } : {}), ...(hubId ? { hubId } : {}), ...(hubName ? { hubName } : {}) });
@@ -9318,11 +9621,13 @@ async function setupCommunityApi(app) {
 
     const deleteCalendarEventHandler = async (req, reply) => {
         await ensureTables();
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { id } = req.params;
         const ds = await getDb();
         if (ds && dbReady) {
             try {
-                await ds.query('DELETE FROM anticeil_calendar_events WHERE id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_calendar_events WHERE id = $1 AND user_id = $2', [id, userId]);
             } catch (e) {}
         }
         await deleteCollectionKv('colony_calendar_kv', id);
@@ -9332,9 +9637,14 @@ async function setupCommunityApi(app) {
     // ── ASSIGNMENTS HANDLERS ──
     const getAssignmentsHandler = async (req, reply) => {
         await ensureTables();
-        const userId = getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { channelId, hubId } = req.query || {};
         const ds = await getDb();
+        if (channelId) {
+            const acc = await requireChannelMembership(req, reply, channelId);
+            if (!acc) return;
+        }
         if (ds && dbReady) {
             try {
                 // Auto purge orphaned assignments where channel or colony was deleted
@@ -9383,14 +9693,15 @@ async function setupCommunityApi(app) {
         const filtered = kvItems.filter(a => {
             if (channelId) return a.channelId === channelId;
             if (hubId) return a.hubId === hubId;
-            return a.assigneeId === userId || a.userId === userId || true;
+            return a.assigneeId === userId || a.userId === userId;
         });
         return reply.send(filtered);
     };
 
     const createAssignmentHandler = async (req, reply) => {
         await ensureTables();
-        const userId = getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const {
             id: reqId,
             title,
@@ -9446,6 +9757,8 @@ async function setupCommunityApi(app) {
 
     const updateAssignmentHandler = async (req, reply) => {
         await ensureTables();
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { id } = req.params;
         const { columnId, title, description, priority, dueDate, isCompleted, completedAt: reqCompletedAt } = req.body || {};
         const ds = await getDb();
@@ -9453,8 +9766,8 @@ async function setupCommunityApi(app) {
         if (ds && dbReady) {
             try {
                 await ds.query(
-                    'UPDATE anticeil_assignments SET column_id = COALESCE($1, column_id), title = COALESCE($2, title), description = COALESCE($3, description), priority = COALESCE($4, priority), due_date = COALESCE($5, due_date), completed_at = $6, updated_at = NOW() WHERE id = $7',
-                    [columnId || null, title || null, description || null, priority || null, dueDate || null, completedAt, id]
+                    'UPDATE anticeil_assignments SET column_id = COALESCE($1, column_id), title = COALESCE($2, title), description = COALESCE($3, description), priority = COALESCE($4, priority), due_date = COALESCE($5, due_date), completed_at = $6, updated_at = NOW() WHERE id = $7 AND (user_id = $8 OR assignee_id = $8)',
+                    [columnId || null, title || null, description || null, priority || null, dueDate || null, completedAt, id, userId]
                 );
             } catch (e) {}
         }
@@ -9464,11 +9777,13 @@ async function setupCommunityApi(app) {
 
     const deleteAssignmentHandler = async (req, reply) => {
         await ensureTables();
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { id } = req.params;
         const ds = await getDb();
         if (ds && dbReady) {
             try {
-                await ds.query('DELETE FROM anticeil_assignments WHERE id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_assignments WHERE id = $1 AND (user_id = $2 OR assignee_id = $2)', [id, userId]);
             } catch (e) {}
         }
         await deleteCollectionKv('colony_assignments_kv', id);
@@ -9478,13 +9793,14 @@ async function setupCommunityApi(app) {
     // ── CALL LOGS HANDLERS ──
     const getCallLogsHandler = async (req, reply) => {
         await ensureTables();
-        const userId = req.query?.userId || getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const ds = await getDb();
         if (ds && dbReady) {
             try {
                 const rows = await ds.query(
-                    'SELECT * FROM anticeil_call_logs WHERE user_id = $1 OR user_id = $2 OR user_id = $3 ORDER BY timestamp DESC LIMIT 50',
-                    [userId, 'all', 'default-user']
+                    'SELECT * FROM anticeil_call_logs WHERE user_id = $1 OR peer_id = $1 ORDER BY timestamp DESC LIMIT 50',
+                    [userId]
                 );
                 const items = [];
                 for (const r of rows) {
@@ -9514,12 +9830,13 @@ async function setupCommunityApi(app) {
             } catch (e) {}
         }
         const kvLogs = await listCollectionKv('colony_call_logs_kv');
-        return reply.send(kvLogs.slice(0, 50));
+        return reply.send((Array.isArray(kvLogs) ? kvLogs : []).filter(l => l.userId === userId || l.peerId === userId).slice(0, 50));
     };
 
     const createCallLogHandler = async (req, reply) => {
         await ensureTables();
-        const userId = req.body?.userId || getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const {
             peerId,
             peerName,
@@ -9549,11 +9866,13 @@ async function setupCommunityApi(app) {
 
     const deleteCallLogHandler = async (req, reply) => {
         await ensureTables();
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { id } = req.params;
         const ds = await getDb();
         if (ds && dbReady) {
             try {
-                await ds.query('DELETE FROM anticeil_call_logs WHERE id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_call_logs WHERE id = $1 AND user_id = $2', [id, userId]);
             } catch (e) {}
         }
         await deleteCollectionKv('colony_call_logs_kv', id);
@@ -9694,22 +10013,26 @@ async function setupCommunityApi(app) {
     const getColonyWebhooksHandler = async (req, reply) => {
         const colonyId = req.params?.colonyId;
         if (!colonyId) return reply.status(400).send({ error: 'colonyId is required' });
+        const perm = await requireHubPerm(req, reply, colonyId, 'manage_colony');
+        if (!perm) return;
         return reply.send(await listColonyWebhooks(colonyId));
     };
 
     const createColonyWebhookHandler = async (req, reply) => {
         const colonyId = req.params?.colonyId;
-        const currentUserId = getReqUserId(req);
         const { name, channelId, avatarUrl } = req.body || {};
         if (!colonyId || !channelId) {
             return reply.status(400).send({ error: 'colonyId and channelId are required' });
         }
+        const perm = await requireHubPerm(req, reply, colonyId, 'manage_colony');
+        if (!perm) return;
+        const currentUserId = perm.callerId;
         const created = await createColonyWebhook({
             colonyId,
             channelId,
             name,
             avatarUrl,
-            userId: currentUserId === 'default-user' ? 'me' : currentUserId,
+            userId: currentUserId,
             actorName: req.principal?.name || 'Admin',
         });
         return reply.send(created);
@@ -9717,6 +10040,8 @@ async function setupCommunityApi(app) {
 
     const updateColonyWebhookHandler = async (req, reply) => {
         const { colonyId, webhookId } = req.params || {};
+        const perm = await requireHubPerm(req, reply, colonyId, 'manage_colony');
+        if (!perm) return;
         const body = req.body || {};
         const updated = await updateColonyWebhook({
             colonyId,
@@ -9735,6 +10060,8 @@ async function setupCommunityApi(app) {
 
     const regenerateWebhookTokenHandler = async (req, reply) => {
         const { colonyId, webhookId } = req.params || {};
+        const perm = await requireHubPerm(req, reply, colonyId, 'manage_colony');
+        if (!perm) return;
         const updated = await regenerateWebhookToken({
             colonyId,
             webhookId,
@@ -9747,6 +10074,8 @@ async function setupCommunityApi(app) {
     const deleteColonyWebhookHandler = async (req, reply) => {
         const { colonyId, webhookId } = req.params || {};
         if (!webhookId) return reply.status(400).send({ success: false, error: 'webhookId is required' });
+        const perm = await requireHubPerm(req, reply, colonyId, 'manage_colony');
+        if (!perm) return;
         return reply.send(await deleteColonyWebhook({
             colonyId,
             webhookId,
@@ -9755,7 +10084,8 @@ async function setupCommunityApi(app) {
     };
 
     const getMyColonyWebhooksHandler = async (req, reply) => {
-        const currentUserId = getReqUserId(req);
+        const currentUserId = requireAuth(req, reply);
+        if (!currentUserId) return;
         return reply.send(await listMyWebhooks(currentUserId));
     };
 
@@ -9769,6 +10099,7 @@ async function setupCommunityApi(app) {
             return reply.status(prep.status).send({ error: prep.error, message: prep.message || prep.error });
         }
         req.body = prep.forwardBody;
+        req._webhookAuthorized = true;
         return botWebhookHandler(req, reply);
     };
 
@@ -9781,6 +10112,8 @@ async function setupCommunityApi(app) {
         const hubId = req.params?.hubId || req.params?.id || req.params?.colonyId;
         const provider = normalizeProviderParam(req.params?.provider);
         if (!hubId || !provider) return reply.status(400).send({ error: 'Colony dan provider (twitch/youtube) wajib valid.' });
+        const perm = await requireHubPerm(req, reply, hubId, 'manage_colony');
+        if (!perm) return;
         const res = await saveCreatorIntegration({
             hubId,
             provider,
@@ -9795,6 +10128,8 @@ async function setupCommunityApi(app) {
         const hubId = req.params?.hubId || req.params?.id || req.params?.colonyId;
         const provider = normalizeProviderParam(req.params?.provider);
         if (!hubId || !provider) return reply.status(400).send({ error: 'Colony dan provider (twitch/youtube) wajib valid.' });
+        const perm = await requireHubPerm(req, reply, hubId, 'manage_colony');
+        if (!perm) return;
         const res = await syncCreatorIntegration({
             hubId,
             provider,
@@ -9809,6 +10144,8 @@ async function setupCommunityApi(app) {
         const hubId = req.params?.hubId || req.params?.id || req.params?.colonyId;
         const provider = normalizeProviderParam(req.params?.provider);
         if (!hubId || !provider) return reply.status(400).send({ error: 'Colony dan provider (twitch/youtube) wajib valid.' });
+        const perm = await requireHubPerm(req, reply, hubId, 'manage_colony');
+        if (!perm) return;
         const res = await announceCreatorLiveTest({
             hubId,
             provider,
@@ -9823,6 +10160,8 @@ async function setupCommunityApi(app) {
         const hubId = req.params?.hubId || req.params?.id || req.params?.colonyId;
         const provider = normalizeProviderParam(req.params?.provider);
         if (!hubId || !provider) return reply.status(400).send({ error: 'Colony dan provider (twitch/youtube) wajib valid.' });
+        const perm = await requireHubPerm(req, reply, hubId, 'manage_colony');
+        if (!perm) return;
         return reply.send(await disconnectCreatorIntegration({
             hubId,
             provider,
@@ -9952,6 +10291,8 @@ async function setupCommunityApi(app) {
     };
 
     const createShopItemHandler = async (req, reply) => {
+        const adminId = await requireOfficialAdmin(req, reply);
+        if (!adminId) return;
         const body = req.body || {};
         const primaryAsset = body.gifUrl || body.bannerUrl || body.previewIcon || '';
         if (!isGifAssetUrl(primaryAsset)) {
@@ -9998,6 +10339,8 @@ async function setupCommunityApi(app) {
     };
 
     const deleteShopItemHandler = async (req, reply) => {
+        const adminId = await requireOfficialAdmin(req, reply);
+        if (!adminId) return;
         const { itemId } = req.params || {};
         const rawStored = await kvGet('community_shop_items', INITIAL_SHOP_ITEMS);
         const storedItems = sanitizeShopItems(rawStored);
@@ -10041,6 +10384,8 @@ async function setupCommunityApi(app) {
     };
 
     const updateShopFeaturedHandler = async (req, reply) => {
+        const adminId = await requireOfficialAdmin(req, reply);
+        if (!adminId) return;
         const { collections } = req.body || {};
         if (Array.isArray(collections)) {
             await kvSet('community_shop_collections', collections);
@@ -10049,7 +10394,8 @@ async function setupCommunityApi(app) {
     };
 
     const getShopBalanceHandler = async (req, reply) => {
-        const userId = getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const balanceKey = `community_shop_balance_${userId}`;
         const stored = await kvGet(balanceKey, null);
         let currentDew = 0;
@@ -10080,25 +10426,9 @@ async function setupCommunityApi(app) {
     };
 
     const topupShopBalanceHandler = async (req, reply) => {
-        const userId = getReqUserId(req);
-        if (!userId || userId === 'default-user' || userId === 'anonymous') {
-            return reply.status(401).send({ success: false, message: 'Harap masuk terlebih dahulu.' });
-        }
-        const ds = await getDb();
-        let isAuthorizedAdmin = false;
-        if (ds && dbReady) {
-            try {
-                const rows = await ds.query(
-                    'SELECT u."platformRole", ui.email FROM "user" u LEFT JOIN "user_identity" ui ON u."identityId" = ui.id WHERE u.id = $1 LIMIT 1',
-                    [userId]
-                );
-                const role = String(rows?.[0]?.platformRole || '').toUpperCase();
-                const email = String(rows?.[0]?.email || '').toLowerCase();
-                if (role === 'ADMIN' || email === 'anticeil.official@gmail.com') {
-                    isAuthorizedAdmin = true;
-                }
-            } catch {}
-        }
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
+        const isAuthorizedAdmin = await isOfficialPlatformAdmin(userId);
         if (!isAuthorizedAdmin) {
             return reply.status(403).send({
                 success: false,
@@ -10106,6 +10436,7 @@ async function setupCommunityApi(app) {
                 message: 'Dew diperoleh dari Misi atau bonus langganan Pollen/Nectar/Royal.',
             });
         }
+        const ds = await getDb();
         const { amount = 500 } = req.body || {};
         const safeAmount = Math.max(1, Math.min(50000, Math.round(Number(amount) || 0)));
         const balanceKey = `community_shop_balance_${userId}`;
@@ -10232,44 +10563,53 @@ async function setupCommunityApi(app) {
             });
         }
 
-        const balanceKey = `community_shop_balance_${userId}`;
-        const stored = await kvGet(balanceKey, { dew: 0, currencyCode: 'IDR' });
-        let currentDew = typeof stored.dew === 'number' ? stored.dew : (typeof stored.orbs === 'number' ? stored.orbs : 0);
-        if (currentDew === 1500) {
-            const claimed = await kvGet(`community_quests_claimed_${userId}`, []);
-            if (!claimed || claimed.length === 0) currentDew = 0;
-        }
-        const cost = Number(targetItem.priceDew || targetItem.priceOrbs || 0);
-        if (!cost || cost <= 0) {
-            return reply.status(400).send({ success: false, message: 'Harga Dew item tidak valid.' });
-        }
+        return withUserEconomyLock(userId, async () => {
+            const balanceKey = `community_shop_balance_${userId}`;
+            const stored = await kvGet(balanceKey, { dew: 0, currencyCode: 'IDR' });
+            let currentDew = typeof stored.dew === 'number' ? stored.dew : (typeof stored.orbs === 'number' ? stored.orbs : 0);
+            if (currentDew === 1500) {
+                const claimed = await kvGet(`community_quests_claimed_${userId}`, []);
+                if (!claimed || claimed.length === 0) currentDew = 0;
+            }
+            const cost = Number(targetItem.priceDew || targetItem.priceOrbs || 0);
+            if (!cost || cost <= 0) {
+                return reply.status(400).send({ success: false, message: 'Harga Dew item tidak valid.' });
+            }
 
-        if (currentDew < cost) {
-            return reply.send({ success: false, message: 'Saldo Dew Anda tidak mencukupi untuk item ini.' });
-        }
+            if (currentDew < cost) {
+                return reply.send({ success: false, message: 'Saldo Dew Anda tidak mencukupi untuk item ini.' });
+            }
 
-        const updatedDew = currentDew - cost;
-        const newBalance = {
-            dew: updatedDew,
-            orbs: updatedDew,
-            currencyCode: stored.currencyCode || 'IDR'
-        };
-        await kvSet(balanceKey, newBalance);
+            const freshInv = await kvGet(invKey, []);
+            const freshInvArr = Array.isArray(freshInv) ? freshInv : [];
+            const alreadyInInv = freshInvArr.find(i => i.id === itemId);
+            if (alreadyInInv) {
+                return reply.send({ success: true, message: 'Item sudah dimiliki di inventaris Anda.', item: alreadyInInv, alreadyOwned: true });
+            }
 
-        const purchasedRecord = {
-            ...targetItem,
-            purchasedAt: new Date().toISOString(),
-            transactionId: `dew_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
-        };
-        const updatedInventory = [...inventory, purchasedRecord];
-        await kvSet(invKey, updatedInventory);
-        void notifyGuardiansOfTeenPurchase(app.io, userId, targetItem.name, `${cost} Dew`);
+            const updatedDew = currentDew - cost;
+            const newBalance = {
+                dew: updatedDew,
+                orbs: updatedDew,
+                currencyCode: stored.currencyCode || 'IDR'
+            };
+            await kvSet(balanceKey, newBalance);
 
-        return reply.send({
-            success: true,
-            message: `Berhasil membeli ${targetItem.name}! 🎉`,
-            item: purchasedRecord,
-            newBalance
+            const purchasedRecord = {
+                ...targetItem,
+                purchasedAt: new Date().toISOString(),
+                transactionId: `dew_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
+            };
+            const updatedInventory = [...freshInvArr, purchasedRecord];
+            await kvSet(invKey, updatedInventory);
+            void notifyGuardiansOfTeenPurchase(app.io, userId, targetItem.name, `${cost} Dew`);
+
+            return reply.send({
+                success: true,
+                message: `Berhasil membeli ${targetItem.name}! 🎉`,
+                item: purchasedRecord,
+                newBalance
+            });
         });
     };
 
@@ -10546,6 +10886,13 @@ async function setupCommunityApi(app) {
     const createColonyCategoryHandler = async (req, reply) => {
         const body = req.body || {};
         const colonyId = body.colonyId || 'global';
+        if (colonyId === 'global') {
+            const adminId = await requireOfficialAdmin(req, reply);
+            if (!adminId) return;
+        } else {
+            const perm = await requireHubPerm(req, reply, colonyId, 'manage_colony');
+            if (!perm) return;
+        }
         const catObj = {
             ...body,
             id: body.id || `cat_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -10561,6 +10908,13 @@ async function setupCommunityApi(app) {
         const { id } = req.params || {};
         const body = req.body || {};
         const colonyId = body.colonyId || 'global';
+        if (colonyId === 'global') {
+            const adminId = await requireOfficialAdmin(req, reply);
+            if (!adminId) return;
+        } else {
+            const perm = await requireHubPerm(req, reply, colonyId, 'manage_colony');
+            if (!perm) return;
+        }
         const key = `colony_categories_${colonyId}`;
         const current = await kvGet(key, []);
         const updated = current.map(c => c.id === id ? { ...c, ...body } : c);
@@ -10571,6 +10925,13 @@ async function setupCommunityApi(app) {
         const { id } = req.params || {};
         const query = req.query || {};
         const colonyId = query.colonyId || 'global';
+        if (colonyId === 'global') {
+            const adminId = await requireOfficialAdmin(req, reply);
+            if (!adminId) return;
+        } else {
+            const perm = await requireHubPerm(req, reply, colonyId, 'manage_colony');
+            if (!perm) return;
+        }
         const key = `colony_categories_${colonyId}`;
         const current = await kvGet(key, []);
         await kvSet(key, current.filter(c => c.id !== id));
@@ -10583,6 +10944,8 @@ async function setupCommunityApi(app) {
         return reply.send(apps);
     };
     const createCommunityAppHandler = async (req, reply) => {
+        const adminId = await requireOfficialAdmin(req, reply);
+        if (!adminId) return;
         const body = req.body || {};
         const apps = await kvGet('community_apps', []);
         const updated = [body, ...apps.filter(a => a.id !== body.id)];
@@ -10590,6 +10953,8 @@ async function setupCommunityApi(app) {
         return reply.send(body);
     };
     const updateCommunityAppHandler = async (req, reply) => {
+        const adminId = await requireOfficialAdmin(req, reply);
+        if (!adminId) return;
         const { id } = req.params || {};
         const body = req.body || {};
         const apps = await kvGet('community_apps', []);
@@ -10598,6 +10963,8 @@ async function setupCommunityApi(app) {
         return reply.send({ success: true, id });
     };
     const deleteCommunityAppHandler = async (req, reply) => {
+        const adminId = await requireOfficialAdmin(req, reply);
+        if (!adminId) return;
         const { id } = req.params || {};
         const apps = await kvGet('community_apps', []);
         await kvSet('community_apps', apps.filter(a => a.id !== id));
@@ -10761,12 +11128,9 @@ async function setupCommunityApi(app) {
                 }
             } catch { /* ignore */ }
         }
-        const rawInternal = String(req.headers['x-internal-web-host'] || '').trim();
-        const safeInternalHost = /^[a-zA-Z0-9_-]{2,64}$/.test(rawInternal) ? rawInternal : null;
-        const allowOriginFetch = req.headers['x-og-template-fetch'] !== '1' && !/^(https?:\/\/)?(localhost|127\.0\.0\.1)/i.test(origin);
+        const allowOriginFetch = req.headers['x-og-template-fetch'] !== '1' && env.isAllowedOrigin(origin);
         const urlCandidates = [
             process.env.FRONTEND_INTERNAL_URL ? `${String(process.env.FRONTEND_INTERNAL_URL).replace(/\/$/, '')}/index.html` : null,
-            safeInternalHost ? `http://${safeInternalHost}:3005/index.html` : null,
             'http://chat:3005/index.html',
             'http://anticeil_chat_dev:3005/index.html',
             allowOriginFetch ? `${origin}/index.html` : null,
@@ -10787,7 +11151,7 @@ async function setupCommunityApi(app) {
                 }
             } catch { /* try next candidate */ }
         }
-        return safeInternalHost ? null : buildFallbackOgHtml(origin);
+        return buildFallbackOgHtml(origin);
     };
     const resolveOgAppMeta = async (appId, origin) => {
         const cleanId = String(appId || '').trim();
@@ -10849,7 +11213,8 @@ async function setupCommunityApi(app) {
         const proto = (hdrProto === 'https' || (!isLocalHost && /\.anticeil\.com(?::|$)/i.test(cleanHost)))
             ? 'https'
             : (hdrProto === 'http' ? 'http' : (req.protocol || 'http'));
-        const origin = `${proto}://${cleanHost}`;
+        const candidateOrigin = `${proto}://${cleanHost}`;
+        const origin = env.isAllowedOrigin(candidateOrigin) ? candidateOrigin : (env.oauthRedirectBaseUrl || 'https://app.anticeil.com');
         const rawOrigUri = String(req.headers['x-original-uri'] || '').trim();
         const safePathAndQuery = rawOrigUri.startsWith('/') ? rawOrigUri : (req.raw && req.raw.url ? req.raw.url : '/');
         const canonicalUrl = `${origin}${safePathAndQuery}`;
@@ -10866,18 +11231,19 @@ async function setupCommunityApi(app) {
             .send(renderedHtml);
     };
     const createActivityCatalogHandler = async (req, reply) => {
+        const callerId = requireAuth(req, reply);
+        if (!callerId) return;
         const body = req.body || {};
         const { serverCount: _sc, colonyCount: _cc, ...cleanBody } = body;
-        const user = req.user || {};
-        const creatorName = (user.firstName || user.lastName)
-            ? `${user.firstName || ''} ${user.lastName || ''}`.trim()
-            : (user.username || user.email || cleanBody.developer || 'Pengembang Anticeil');
+        const ds = await getDb();
+        const profile = (await getDbUserProfile(ds, callerId).catch(() => null)) || {};
+        const creatorName = profile.name || profile.email || 'Pengembang Anticeil';
         const newApp = {
             ...cleanBody,
             id: cleanBody.id || `app_${Date.now()}`,
             developer: creatorName,
-            creatorId: getReqUserId(req) || cleanBody.creatorId,
-            creatorEmail: user.email || cleanBody.creatorEmail,
+            creatorId: callerId,
+            creatorEmail: profile.email || req.principal?.email || '',
             createdAt: new Date().toISOString(),
         };
         const list = await kvGet('community_activities_catalog', []);
@@ -10887,21 +11253,23 @@ async function setupCommunityApi(app) {
         return reply.send({ ...newApp, colonyCount: count, serverCount: `${count} Colony` });
     };
     const updateActivityCatalogHandler = async (req, reply) => {
+        const callerId = requireAuth(req, reply);
+        if (!callerId) return;
         const { id } = req.params || {};
         const body = req.body || {};
-        const email = String(body.userEmail || req.headers['x-user-email'] || (req.user && req.user.email) || '').toLowerCase().trim();
         const list = await kvGet('community_activities_catalog', []);
         const arr = Array.isArray(list) ? list : [];
         const index = arr.findIndex(a => a.id === id);
         const existing = index !== -1 ? arr[index] : null;
-        const isCreator = existing && ((existing.creatorEmail && existing.creatorEmail.toLowerCase().trim() === email && email !== '') || existing.isCustom);
-        if (email !== 'anticeil.official@gmail.com' && !isCreator) {
+        const isOfficialAdmin = await isOfficialPlatformAdmin(callerId);
+        const isCreator = existing && existing.creatorId && String(existing.creatorId) === callerId;
+        if (!isOfficialAdmin && !isCreator) {
             return reply.status(403).send({ error: 'Akses ditolak: Hanya pemilik aplikasi atau akun resmi yang diizinkan mengedit metadata aplikasi.' });
         }
-        const { userEmail: _ue, developer: _dev, serverCount: _sc, colonyCount: _cc, ...cleanBody } = body;
+        const { userEmail: _ue, creatorId: _cid, creatorEmail: _cem, developer: _dev, serverCount: _sc, colonyCount: _cc, ...cleanBody } = body;
         const count = await countAppColoniesFromKv(id);
         if (index === -1) {
-            const newApp = { ...cleanBody, id, developer: (existing && existing.developer) || 'Pengembang Anticeil' };
+            const newApp = { ...cleanBody, id, creatorId: callerId, developer: (existing && existing.developer) || 'Pengembang Anticeil' };
             await kvSet('community_activities_catalog', [newApp, ...arr]);
             return reply.send({ ...newApp, colonyCount: count, serverCount: `${count} Colony` });
         }
@@ -10911,32 +11279,45 @@ async function setupCommunityApi(app) {
         return reply.send({ ...updatedApp, colonyCount: count, serverCount: `${count} Colony` });
     };
     const deleteActivityCatalogHandler = async (req, reply) => {
+        const callerId = requireAuth(req, reply);
+        if (!callerId) return;
         const { id } = req.params || {};
         const list = await kvGet('community_activities_catalog', []);
-        await kvSet('community_activities_catalog', (Array.isArray(list) ? list : []).filter(a => a.id !== id));
+        const arr = Array.isArray(list) ? list : [];
+        const existing = arr.find(a => a.id === id);
+        const isOfficialAdmin = await isOfficialPlatformAdmin(callerId);
+        const isCreator = existing && existing.creatorId && String(existing.creatorId) === callerId;
+        if (!isOfficialAdmin && !isCreator) {
+            return reply.status(403).send({ error: 'FORBIDDEN', message: 'Akses ditolak.' });
+        }
+        await kvSet('community_activities_catalog', arr.filter(a => a.id !== id));
         return reply.send({ success: true, id });
     };
 
     // --- COLONY SSO AUTO-JOIN HANDLER ---
     const ssoAutoJoinHandler = async (req, reply) => {
-        const { email, user } = req.body || {};
-        const reqUserId = getReqUserId(req);
-        const userId = (reqUserId && reqUserId !== 'default-user' ? reqUserId : user?.id) || null;
-        if (!email || !String(email).includes('@')) {
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
+        const ds = await getDb();
+        const profile = await getDbUserProfile(ds, userId).catch(() => null);
+        const verifiedEmail = String(profile?.email || req.principal?.email || '').trim();
+        if (!verifiedEmail || !verifiedEmail.includes('@')) {
             return reply.send({ success: false, joinedColonies: [] });
         }
-        const joinedColonies = await runEnterpriseDomainCapture(userId, String(email));
+        const joinedColonies = await runEnterpriseDomainCapture(userId, verifiedEmail);
         return reply.send({ success: true, joinedColonies });
     };
 
     // --- AI COMMAND CENTER SESSIONS HANDLERS ---
     const getAiSessionsHandler = async (req, reply) => {
-        const userId = req.principal?.id || (req.user && req.user.id) || 'me';
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const sessions = await kvGet(`ai_sessions_${userId}`, []);
         return reply.send(sessions);
     };
     const createAiSessionHandler = async (req, reply) => {
-        const userId = req.principal?.id || (req.user && req.user.id) || 'me';
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const body = req.body || {};
         const key = `ai_sessions_${userId}`;
         const sessions = await kvGet(key, []);
@@ -10945,7 +11326,8 @@ async function setupCommunityApi(app) {
         return reply.send(body);
     };
     const updateAiSessionHandler = async (req, reply) => {
-        const userId = req.principal?.id || (req.user && req.user.id) || 'me';
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { id } = req.params || {};
         const body = req.body || {};
         const key = `ai_sessions_${userId}`;
@@ -10955,7 +11337,8 @@ async function setupCommunityApi(app) {
         return reply.send({ success: true, id });
     };
     const updateAiSessionMessagesHandler = async (req, reply) => {
-        const userId = req.principal?.id || (req.user && req.user.id) || 'me';
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { id } = req.params || {};
         const body = req.body || {};
         const key = `ai_sessions_${userId}`;
@@ -10965,7 +11348,8 @@ async function setupCommunityApi(app) {
         return reply.send({ success: true, id });
     };
     const pinAiSessionHandler = async (req, reply) => {
-        const userId = req.principal?.id || (req.user && req.user.id) || 'me';
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { id } = req.params || {};
         const body = req.body || {};
         const key = `ai_sessions_${userId}`;
@@ -10975,7 +11359,8 @@ async function setupCommunityApi(app) {
         return reply.send({ success: true, id });
     };
     const deleteAiSessionHandler = async (req, reply) => {
-        const userId = req.principal?.id || (req.user && req.user.id) || 'me';
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { id } = req.params || {};
         const key = `ai_sessions_${userId}`;
         const sessions = await kvGet(key, []);
@@ -10983,7 +11368,8 @@ async function setupCommunityApi(app) {
         return reply.send({ success: true, id });
     };
     const deleteAiSessionMessagesHandler = async (req, reply) => {
-        const userId = req.principal?.id || (req.user && req.user.id) || 'me';
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { id } = req.params || {};
         const key = `ai_sessions_${userId}`;
         const sessions = await kvGet(key, []);
@@ -10996,7 +11382,7 @@ async function setupCommunityApi(app) {
     const INITIAL_QUESTS = [];
 
     const getQuestsHandler = async (req, reply) => {
-        const userId = getReqUserId(req);
+        const userId = getReqUserId(req) || 'guest';
         const deletedIds = await kvGet('community_quests_deleted_ids', []);
         const rawList = await kvGet('community_quests_list', []);
         const questList = rawList.filter((q) => !deletedIds.includes(q.id));
@@ -11021,6 +11407,8 @@ async function setupCommunityApi(app) {
     };
 
     const createQuestHandler = async (req, reply) => {
+        const adminId = await requireOfficialAdmin(req, reply);
+        if (!adminId) return;
         const body = req.body || {};
         const newQuest = {
             id: body.id || `quest_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -11060,6 +11448,8 @@ async function setupCommunityApi(app) {
     };
 
     const updateQuestHandler = async (req, reply) => {
+        const adminId = await requireOfficialAdmin(req, reply);
+        if (!adminId) return;
         const { id } = req.params || {};
         const body = req.body || {};
         const currentList = await kvGet('community_quests_list', INITIAL_QUESTS);
@@ -11087,6 +11477,8 @@ async function setupCommunityApi(app) {
     };
 
     const deleteQuestHandler = async (req, reply) => {
+        const adminId = await requireOfficialAdmin(req, reply);
+        if (!adminId) return;
         const { id } = req.params || {};
         const deletedIds = await kvGet('community_quests_deleted_ids', []);
         if (!deletedIds.includes(id)) {
@@ -11107,7 +11499,8 @@ async function setupCommunityApi(app) {
     };
 
     const acceptQuestHandler = async (req, reply) => {
-        const userId = getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { questId } = req.body || {};
 
         const questList = await kvGet('community_quests_list', INITIAL_QUESTS);
@@ -11140,8 +11533,10 @@ async function setupCommunityApi(app) {
     };
 
     const progressQuestHandler = async (req, reply) => {
-        const userId = getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { questId, amount = 1 } = req.body || {};
+        const stepAmount = Math.max(1, Math.min(5, Math.round(Number(amount) || 1)));
 
         const questList = await kvGet('community_quests_list', INITIAL_QUESTS);
         const target = questList.find((q) => q.id === questId);
@@ -11151,13 +11546,16 @@ async function setupCommunityApi(app) {
 
         const stateKey = `community_quests_user_${userId}`;
         const userQuestsState = await kvGet(stateKey, {});
-        const existing = userQuestsState[questId] || { status: 'in_progress', progress: 0 };
+        const existing = userQuestsState[questId];
+        if (!existing || existing.status === 'available') {
+            return reply.status(400).send({ success: false, message: 'Terima misi terlebih dahulu sebelum mencatat progres.' });
+        }
 
         if (existing.status === 'claimed') {
             return reply.send({ success: false, message: 'Quest ini sudah diklaim.' });
         }
 
-        const newProgress = Math.min(target.target, (existing.progress || 0) + Number(amount));
+        const newProgress = Math.min(target.target, (existing.progress || 0) + stepAmount);
         const newStatus = newProgress >= target.target ? 'completed' : 'in_progress';
 
         userQuestsState[questId] = {
@@ -11176,68 +11574,75 @@ async function setupCommunityApi(app) {
     };
 
     const claimQuestHandler = async (req, reply) => {
-        const userId = getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const { questId } = req.body || {};
 
-        const questList = await kvGet('community_quests_list', INITIAL_QUESTS);
-        const target = questList.find((q) => q.id === questId);
-        if (!target) {
-            return reply.send({ success: false, message: 'Quest tidak ditemukan.' });
-        }
+        return withUserEconomyLock(userId, async () => {
+            const questList = await kvGet('community_quests_list', INITIAL_QUESTS);
+            const target = questList.find((q) => q.id === questId);
+            if (!target) {
+                return reply.status(404).send({ success: false, message: 'Quest tidak ditemukan.' });
+            }
 
-        const stateKey = `community_quests_user_${userId}`;
-        const userQuestsState = await kvGet(stateKey, {});
-        const existing = userQuestsState[questId] || {};
+            const stateKey = `community_quests_user_${userId}`;
+            const userQuestsState = await kvGet(stateKey, {});
+            const existing = userQuestsState[questId] || {};
 
-        if (existing.status === 'claimed') {
-            return reply.send({ success: false, message: 'Hadiah quest ini sudah pernah diklaim.' });
-        }
+            if (existing.status === 'claimed') {
+                return reply.status(409).send({ success: false, message: 'Hadiah quest ini sudah pernah diklaim.' });
+            }
+            if (existing.status !== 'completed') {
+                return reply.status(400).send({ success: false, message: 'Selesaikan quest hingga 100% sebelum mengklaim Dew.' });
+            }
 
-        // Set claimed
-        userQuestsState[questId] = {
-            ...existing,
-            status: 'claimed',
-            progress: target.target,
-            claimedAt: new Date().toISOString(),
-        };
-        await kvSet(stateKey, userQuestsState);
+            // Set claimed
+            userQuestsState[questId] = {
+                ...existing,
+                status: 'claimed',
+                progress: target.target,
+                claimedAt: new Date().toISOString(),
+            };
+            await kvSet(stateKey, userQuestsState);
 
-        // Increase User Dew Balance
-        const balanceKey = `community_shop_balance_${userId}`;
-        const rawBal = await kvGet(balanceKey, { dew: 0, currencyCode: 'IDR' });
-        let currentDew = typeof rawBal.dew === 'number' ? rawBal.dew : (typeof rawBal.orbs === 'number' ? rawBal.orbs : 0);
-        if (currentDew === 1500) {
-            const claimed = await kvGet(`community_quests_claimed_${userId}`, []);
-            if (!claimed || claimed.length === 0) currentDew = 0;
-        }
-        const newDew = currentDew + target.rewardDew;
-        const newBalance = {
-            dew: newDew,
-            orbs: newDew,
-            currencyCode: rawBal.currencyCode || 'IDR',
-        };
-        await kvSet(balanceKey, newBalance);
+            // Increase User Dew Balance
+            const balanceKey = `community_shop_balance_${userId}`;
+            const rawBal = await kvGet(balanceKey, { dew: 0, currencyCode: 'IDR' });
+            let currentDew = typeof rawBal.dew === 'number' ? rawBal.dew : (typeof rawBal.orbs === 'number' ? rawBal.orbs : 0);
+            if (currentDew === 1500) {
+                const claimed = await kvGet(`community_quests_claimed_${userId}`, []);
+                if (!claimed || claimed.length === 0) currentDew = 0;
+            }
+            const newDew = currentDew + target.rewardDew;
+            const newBalance = {
+                dew: newDew,
+                orbs: newDew,
+                currencyCode: rawBal.currencyCode || 'IDR',
+            };
+            await kvSet(balanceKey, newBalance);
 
-        // Save into claimed history
-        const claimedKey = `community_quests_claimed_${userId}`;
-        const claimedHistory = await kvGet(claimedKey, []);
-        const claimedRecord = {
-            ...target,
-            claimedAt: new Date().toISOString(),
-        };
-        await kvSet(claimedKey, [claimedRecord, ...claimedHistory.filter((c) => c.id !== questId)]);
+            // Save into claimed history
+            const claimedKey = `community_quests_claimed_${userId}`;
+            const claimedHistory = await kvGet(claimedKey, []);
+            const claimedRecord = {
+                ...target,
+                claimedAt: new Date().toISOString(),
+            };
+            await kvSet(claimedKey, [claimedRecord, ...claimedHistory.filter((c) => c.id !== questId)]);
 
-        return reply.send({
-            success: true,
-            message: `Selamat! Anda berhasil mengklaim +${target.rewardDew} Dew dari quest "${target.title}"! 💧🎉`,
-            rewardDew: target.rewardDew,
-            newBalance,
-            quest: { ...target, ...userQuestsState[questId] },
+            return reply.send({
+                success: true,
+                message: `Selamat! Anda berhasil mengklaim +${target.rewardDew} Dew dari quest "${target.title}"! 💧🎉`,
+                rewardDew: target.rewardDew,
+                newBalance,
+                quest: { ...target, ...userQuestsState[questId] },
+            });
         });
     };
 
     const getClaimedQuestsHandler = async (req, reply) => {
-        const userId = getReqUserId(req);
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
         const list = await kvGet(`community_quests_claimed_${userId}`, []);
         return reply.send(list);
     };
@@ -11254,6 +11659,10 @@ async function setupCommunityApi(app) {
         app.put(`${prefix}/channels/:id`, updateChannelHandler);
         app.delete(`${prefix}/channels/:id`, deleteChannelHandler);
         app.post(`${prefix}/channels/:channelId/livekit-token`, async (req, reply) => {
+            const callerId = getReqUserId(req);
+            if (!callerId || callerId === 'default-user') {
+                return reply.status(401).send({ ok: false, message: 'Authentication required' });
+            }
             const url = (process.env.LIVEKIT_URL || '').trim();
             const apiKey = (process.env.LIVEKIT_API_KEY || '').trim();
             const apiSecret = (process.env.LIVEKIT_API_SECRET || '').trim();
@@ -11263,15 +11672,21 @@ async function setupCommunityApi(app) {
             const jwtLib = require('jsonwebtoken');
             const { channelId } = req.params || {};
             const body = req.body || {};
-            const reqUserId = getReqUserId(req);
-            const identity = String((reqUserId && reqUserId !== 'default-user' ? reqUserId : body.userId) || `guest_${Date.now()}`);
-            const userName = String(body.userName || 'Anticeil Member');
-            const isStageAudience = body.channelType === 'stage' && body.isSpeaker === false;
             const dsLk = await getDb();
             const modCtxLk = buildModerationCtx(dsLk);
-            const lkSafetyCtx = await loadColonySafetyContext(modCtxLk, { channelId });
-            const activeVoiceTimeout = lkSafetyCtx.hubId
-                ? await getActiveMemberTimeout(modCtxLk, lkSafetyCtx.hubId, identity)
+            const access = await verifyChannelAccess(modCtxLk, callerId, channelId, { allowPublicAnticeil: false });
+            if (!access.ok) {
+                return reply.status(access.status || 403).send({
+                    ok: false,
+                    error: access.error || 'CHANNEL_ACCESS_DENIED',
+                    message: access.message || 'Anda tidak memiliki akses ke saluran suara ini.',
+                });
+            }
+            const identity = callerId;
+            const userName = String(body.userName || 'Anticeil Member').slice(0, 64);
+            const isStageAudience = body.channelType === 'stage' && body.isSpeaker === false;
+            const activeVoiceTimeout = access.hubId
+                ? await getActiveMemberTimeout(modCtxLk, access.hubId, identity)
                 : null;
             const roomName = `colony_${channelId}`;
             const now = Math.floor(Date.now() / 1000);
@@ -11791,7 +12206,7 @@ async function setupCommunityApi(app) {
         }
         const body = req.body || {};
         const existing = await kvGet(`user_2fa_status_${userId}`, {});
-        const secret = String(body.secret || existing?.pendingSecret || '').trim().toUpperCase();
+        const secret = String(existing?.pendingSecret || '').trim().toUpperCase();
         const code = String(body.code || '').replace(/\s+/g, '');
         if (!secret) {
             return reply.status(400).send({ error: 'TOTP_SECRET_MISSING', message: 'Sesi setup 2FA tidak ditemukan. Ulangi setup 2FA.' });
@@ -12429,7 +12844,12 @@ async function setupCommunityApi(app) {
     const updateUserProfileHandler = async (req, reply) => {
         await ensureTables();
         const ds = await getDb();
-        const currentUserId = getReqUserId(req) || req.principal?.id || (req.user && req.user.id) || 'me';
+        const currentUserId = requireAuth(req, reply);
+        if (!currentUserId) return;
+        const requestedId = req.params?.userId;
+        if (requestedId && requestedId !== 'me' && requestedId !== '@me' && requestedId !== currentUserId) {
+            return reply.status(403).send({ error: 'FORBIDDEN', message: 'Anda hanya dapat memperbarui profil Anda sendiri.' });
+        }
         const body = req.body || {};
         const gifCandidates = [body.bannerUrl, body.avatarUrl].filter((u) => isAnimatedGifMedia(u));
         if (gifCandidates.length > 0) {
@@ -12735,8 +13155,13 @@ async function setupCommunityApi(app) {
     const getUserSettingsHandler = async (req, reply) => {
         await ensureTables();
         const ds = await getDb();
+        const authUserId = requireAuth(req, reply);
+        if (!authUserId) return;
         const requestedId = req.params?.userId;
-        const currentUserId = (requestedId && requestedId !== 'me' && requestedId !== '@me') ? requestedId : (getReqUserId(req) || 'me');
+        if (requestedId && requestedId !== 'me' && requestedId !== '@me' && requestedId !== authUserId) {
+            return reply.status(403).send({ error: 'FORBIDDEN', message: 'Akses pengaturan pengguna lain ditolak.' });
+        }
+        const currentUserId = authUserId;
         if (ds && dbReady) {
             try {
                 const rows = await ds.query('SELECT settings FROM anticeil_user_settings WHERE user_id = $1 LIMIT 1', [currentUserId]);
@@ -12758,7 +13183,13 @@ async function setupCommunityApi(app) {
     const updateUserSettingsHandler = async (req, reply) => {
         await ensureTables();
         const ds = await getDb();
-        const currentUserId = getReqUserId(req) || req.principal?.id || (req.user && req.user.id) || 'me';
+        const authUserId = requireAuth(req, reply);
+        if (!authUserId) return;
+        const requestedId = req.params?.userId;
+        if (requestedId && requestedId !== 'me' && requestedId !== '@me' && requestedId !== authUserId) {
+            return reply.status(403).send({ error: 'FORBIDDEN', message: 'Akses pengaturan pengguna lain ditolak.' });
+        }
+        const currentUserId = authUserId;
         const incomingSettings = req.body || {};
         let existing = {};
         if (ds && dbReady) {

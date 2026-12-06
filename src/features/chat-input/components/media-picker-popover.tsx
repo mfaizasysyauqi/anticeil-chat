@@ -6,6 +6,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/core/i18n';
 import {
   DISCORD_GIF_CATEGORIES,
   DISCORD_GIF_ITEMS,
@@ -56,6 +57,7 @@ export function MediaPickerPopover({
   onOpenQuickAddSticker,
   hideGifsAndStickers = false,
 }: MediaPickerPopoverProps) {
+  const { t } = useTranslation();
   const [hoveredEmoji, setHoveredEmoji] = useState<DiscordEmoji | null>(null);
   const [hoveredSticker, setHoveredSticker] = useState<DiscordSticker | null>(null);
   const [apiGifs, setApiGifs] = useState<DiscordGifItem[]>([]);
@@ -111,7 +113,7 @@ export function MediaPickerPopover({
                 "hidden lg:flex h-6 px-0.5 items-center justify-center transition-colors cursor-pointer",
                 open && activeMediaTab === 'gifs' ? 'text-primary font-bold' : 'text-muted-foreground hover:text-foreground'
               )}
-              title="Buka pemilih GIF"
+              title={t('Buka pemilih GIF')}
             >
               <span className="text-[9px] font-black tracking-tight border-[1.5px] border-current px-1 py-0.5 rounded-[4px] leading-none select-none">
                 GIF
@@ -132,7 +134,7 @@ export function MediaPickerPopover({
                 "hidden lg:flex w-6 h-6 items-center justify-center transition-colors cursor-pointer",
                 open && activeMediaTab === 'stickers' ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
               )}
-              title="Buka pemilih stiker"
+              title={t('Buka pemilih stiker')}
             >
               <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h8l6-6V4a2 2 0 0 0-2-2z" />
@@ -156,7 +158,7 @@ export function MediaPickerPopover({
               "flex w-6 h-6 items-center justify-center transition-colors cursor-pointer",
               open && activeMediaTab === 'emojis' ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
             )}
-            title="Pilih emoji"
+            title={t('Pilih emoji')}
           >
             <Smile className="w-5 h-5" />
           </button>
@@ -181,7 +183,7 @@ export function MediaPickerPopover({
                     activeMediaTab === 'gifs' ? 'bg-card text-card-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  GIFs
+                  {t('GIFs')}
                 </button>
                 <button
                   type="button"
@@ -191,7 +193,7 @@ export function MediaPickerPopover({
                     activeMediaTab === 'stickers' ? 'bg-card text-card-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  Stickers
+                  {t('Stickers')}
                 </button>
                 <button
                   type="button"
@@ -201,13 +203,13 @@ export function MediaPickerPopover({
                     activeMediaTab === 'emojis' ? 'bg-card text-card-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  Emoji
+                  {t('Emoji')}
                 </button>
               </div>
             ) : (
               <div className="flex items-center gap-1.5 px-1 py-0.5 text-xs font-bold text-foreground">
                 <Smile className="w-4 h-4 text-primary" />
-                <span>Pilih Emoji</span>
+                <span>{t('Pilih Emoji')}</span>
               </div>
             )}
           </div>
@@ -243,9 +245,9 @@ export function MediaPickerPopover({
                 type="button"
                 onClick={() => setSelectedGifCategory(null)}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] bg-primary/10 hover:bg-primary/20 text-primary font-bold px-2 py-0.5 rounded cursor-pointer transition-colors"
-                title="Kembali ke semua kategori"
+                title={t('Kembali ke semua kategori')}
               >
-                ← Semua
+                {t('← Semua')}
               </button>
             )}
           </div>
@@ -258,7 +260,7 @@ export function MediaPickerPopover({
             <button
               type="button"
               className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:rounded-2xl transition-all cursor-pointer"
-              title="Sering Digunakan"
+              title={t('Sering Digunakan')}
             >
               <TrendingUp className="w-4 h-4" />
             </button>
@@ -282,7 +284,7 @@ export function MediaPickerPopover({
             <button
               type="button"
               className="w-8 h-8 rounded-full bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground border border-border/50 flex items-center justify-center transition-all cursor-pointer"
-              title="Koleksi Standar Anticeil"
+              title={t('Koleksi Standar Anticeil')}
             >
               <Compass className="w-4 h-4" />
             </button>
@@ -294,7 +296,7 @@ export function MediaPickerPopover({
                   type="button"
                   onClick={onOpenQuickAddEmoji}
                   className="w-8 h-8 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground border border-primary/30 flex items-center justify-center transition-all cursor-pointer shadow-xs"
-                  title="Tambah emoji kustom baru ke colony ini (PostgreSQL)"
+                  title={t('Tambah emoji kustom baru ke colony ini (PostgreSQL)')}
                 >
                   <Plus className="w-4 h-4 stroke-[3]" />
                 </button>
@@ -304,7 +306,7 @@ export function MediaPickerPopover({
                   type="button"
                   onClick={onOpenQuickAddSticker}
                   className="w-8 h-8 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground border border-primary/30 flex items-center justify-center transition-all cursor-pointer shadow-xs"
-                  title="Tambah stiker kustom baru ke colony ini (PostgreSQL)"
+                  title={t('Tambah stiker kustom baru ke colony ini (PostgreSQL)')}
                 >
                   <Plus className="w-4 h-4 stroke-[3]" />
                 </button>
@@ -321,26 +323,29 @@ export function MediaPickerPopover({
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                      {activeColony?.name || 'Colony'} — Kustom ({serverDbEmojis.length})
+                      {t('{{colony}} — Kustom ({{count}})', {
+                        colony: activeColony?.name || 'Colony',
+                        count: serverDbEmojis.length,
+                      })}
                     </span>
                     <button
                       type="button"
                       onClick={onOpenQuickAddEmoji}
                       className="text-[10px] text-foreground/80 hover:text-foreground hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                     >
-                      <Plus className="w-3 h-3" /> Tambah
+                      <Plus className="w-3 h-3" /> {t('Tambah')}
                     </button>
                   </div>
 
                   {serverDbEmojis.length === 0 ? (
                     <div className="p-3 rounded-xl bg-muted/40 border border-border text-center text-xs text-muted-foreground">
-                      Belum ada emoji kustom di colony ini.{' '}
+                      {t('Belum ada emoji kustom di colony ini.')}{' '}
                       <button
                         type="button"
                         onClick={onOpenQuickAddEmoji}
                         className="text-foreground hover:underline font-semibold"
                       >
-                        Klik untuk menambahkan!
+                        {t('Klik untuk menambahkan!')}
                       </button>
                     </div>
                   ) : (
@@ -373,7 +378,7 @@ export function MediaPickerPopover({
                 {/* 2. Standard Unicode Emojis */}
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block mb-2">
-                    Standard Emojis
+                    {t('Standard Emojis')}
                   </span>
                   <div className="grid grid-cols-8 gap-1.5">
                     {STANDARD_UNICODE_EMOJIS.filter((e) =>
@@ -403,26 +408,29 @@ export function MediaPickerPopover({
               <div className="space-y-4">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    {activeColony?.name || 'Colony'} — Stiker ({serverDbStickers.length})
+                    {t('{{colony}} — Stiker ({{count}})', {
+                      colony: activeColony?.name || 'Colony',
+                      count: serverDbStickers.length,
+                    })}
                   </span>
                   <button
                     type="button"
                     onClick={onOpenQuickAddSticker}
                     className="text-[10px] text-foreground/80 hover:text-foreground hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                   >
-                    <Plus className="w-3 h-3" /> Tambah
+                    <Plus className="w-3 h-3" /> {t('Tambah')}
                   </button>
                 </div>
 
                 {serverDbStickers.length === 0 ? (
                   <div className="p-4 rounded-xl bg-muted/40 border border-border text-center text-xs text-muted-foreground">
-                    Belum ada stiker di colony ini.{' '}
+                    {t('Belum ada stiker di colony ini.')}{' '}
                     <button
                       type="button"
                       onClick={onOpenQuickAddSticker}
                       className="text-foreground hover:underline font-semibold"
                     >
-                      Unggah stiker pertamamu!
+                      {t('Unggah stiker pertamamu!')}
                     </button>
                   </div>
                 ) : (
@@ -575,7 +583,7 @@ export function MediaPickerPopover({
                 <span className="text-[10px] text-muted-foreground">({hoveredEmoji.server})</span>
               </div>
             ) : (
-              <span className="text-[11px] text-muted-foreground">Arahkan kursor ke emoji untuk melihat preview</span>
+              <span className="text-[11px] text-muted-foreground">{t('Arahkan kursor ke emoji untuk melihat preview')}</span>
             )
           )}
           {activeMediaTab === 'stickers' && (
@@ -586,19 +594,21 @@ export function MediaPickerPopover({
                 <span className="text-[10px] text-muted-foreground">({hoveredSticker.server})</span>
               </div>
             ) : (
-              <span className="text-[11px] text-muted-foreground">Arahkan kursor ke stiker untuk melihat detail</span>
+              <span className="text-[11px] text-muted-foreground">{t('Arahkan kursor ke stiker untuk melihat detail')}</span>
             )
           )}
           {activeMediaTab === 'gifs' && (
             <div className="flex items-center justify-between w-full text-[11px]">
-              <span>Katalog <strong className="text-foreground">GIF Anticeil</strong></span>
+              <span>
+                {t('Katalog')} <strong className="text-foreground">{t('GIF Anticeil')}</strong>
+              </span>
               {selectedGifCategory && (
                 <button
                   type="button"
                   onClick={() => setSelectedGifCategory(null)}
                   className="text-foreground/80 hover:text-foreground hover:underline cursor-pointer font-medium"
                 >
-                  Kembali ke Semua Kategori
+                  {t('Kembali ke Semua Kategori')}
                 </button>
               )}
             </div>

@@ -215,7 +215,7 @@ function ChatAttachmentMedia({
   filterDecision,
 }: {
   att: ColonyAttachment;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
   filterDecision?: { sensitivity: SensitiveLevel | null; action: SensitiveAction };
 }) {
   const { displayUrl, isLocalCached, isExpired, isDownloading, downloadNow } = useCachedMedia(att);
@@ -421,7 +421,7 @@ export function MessageItem({
   const [isEditing, setIsEditing] = useState(false);
   const [editDraft, setEditDraft] = useState(msg.content);
   const [isReportDialogOpen, setIsReportDialogOpen] = useState(false);
-  const [reportReason, setReportReason] = useState('Spam atau penipuan / phishing');
+  const [reportReason, setReportReason] = useState(() => t('Spam atau penipuan / phishing'));
   const [isSubmittingReport, setIsSubmittingReport] = useState(false);
   const isOwnMessage = Boolean(
     currentUser &&
@@ -470,7 +470,7 @@ export function MessageItem({
       const qLine = lines.find((l) => l.includes('POLL:'));
       if (qLine) {
         const qMatch = qLine.match(/📊?\s*\*\*?POLL:\s*(.*?)\*\*?/i);
-        const question = qMatch ? qMatch[1].trim() : 'Jajak Pendapat';
+        const question = qMatch ? qMatch[1].trim() : t('Jajak Pendapat');
         const answerLines = lines.filter((l) => /^[0-9️⃣🔟▫️]+\s+/.test(l));
         if (answerLines.length >= 2) {
           const answers = answerLines.map((l, i) => {
@@ -562,11 +562,11 @@ export function MessageItem({
                     <div
                       onClick={() => msg.replyTo?.id && onJumpToMessage?.(msg.replyTo.id)}
                       className="group/reply flex items-center gap-1.5 text-[11px] text-muted-foreground mb-1 select-none pl-6 relative cursor-pointer hover:text-foreground transition-colors max-w-full"
-                      title="Klik untuk melompat ke pesan yang dibalas"
+                      title={t('Klik untuk melompat ke pesan yang dibalas')}
                     >
                       <div className="absolute left-2.5 top-2 w-3.5 h-3 rounded-tl-md border-t-2 border-l-2 border-muted-foreground/40 pointer-events-none group-hover/reply:border-foreground/60 transition-colors" />
                       <CommunityAvatar
-                        name={msg.replyTo.senderName || 'Pengguna'}
+                        name={msg.replyTo.senderName || t('Pengguna')}
                         imageUrl={replyAvatar}
                         size={16}
                         className="shrink-0"
@@ -583,7 +583,7 @@ export function MessageItem({
                         {msg.replyTo.content ? (
                           <DecryptedMessageText content={msg.replyTo.content} channelId={msg.channelId} inline />
                         ) : (
-                          '[Lampiran]'
+                          t('[Lampiran]')
                         )}
                       </span>
                     </div>
@@ -594,7 +594,7 @@ export function MessageItem({
                     <div
                       onClick={() => onJumpToMessage?.(msg.id)}
                       className="group/cmd flex items-center gap-1.5 text-[11px] text-muted-foreground mb-1 select-none pl-6 relative cursor-pointer hover:text-foreground transition-colors"
-                      title="Klik untuk melihat pesan command"
+                      title={t('Klik untuk melihat pesan command')}
                     >
                       {/* Curved spine connector line */}
                       <div className="absolute left-2.5 top-2 w-3.5 h-3 rounded-tl-md border-t-2 border-l-2 border-border/80 pointer-events-none group-hover/cmd:border-foreground/60 transition-colors" />
@@ -604,7 +604,7 @@ export function MessageItem({
                       </div>
                       <span className="bg-primary text-primary-foreground text-[9px] font-bold px-1 py-0.2 rounded-[3px] flex items-center gap-0.5 leading-none shadow-2xs">
                         <Check className="w-2 h-2 stroke-[3]" />
-                        <span>APP</span>
+                        <span>{t('APP')}</span>
                       </span>
                       <span className="font-semibold text-foreground/90 group-hover/cmd:underline">
                         {act.name}
@@ -613,7 +613,7 @@ export function MessageItem({
                         <svg className="w-3 h-3 fill-current shrink-0" viewBox="0 0 24 24">
                           <path d="M7 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm10 0a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm-10 10a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm10 0a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" />
                         </svg>
-                        Launch
+                        {t('Launch')}
                       </span>
                     </div>
                   )}
@@ -691,34 +691,40 @@ export function MessageItem({
                         {msg.senderId === 'atlas_agent' ? (
                           <span className="bg-info/20 text-info-text border border-info/30 text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-1 leading-none shadow-xs uppercase">
                             <Bot className="w-2.5 h-2.5" />
-                            <span>AI AGENT</span>
+                            <span>{t('AI AGENT')}</span>
                           </span>
                         ) : msg.senderId === 'system' || msg.senderRole === 'system' ? (
                           <span className="bg-success/15 text-success-text border border-success/30 text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-1 leading-none shadow-xs uppercase">
                             <Sparkles className="w-2.5 h-2.5" />
-                            <span>SYSTEM</span>
+                            <span>{t('SYSTEM')}</span>
                           </span>
                         ) : act ? (
                           <span className="bg-primary text-primary-foreground text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-0.5 leading-none shadow-xs">
                             <Check className="w-2.5 h-2.5 stroke-[3]" />
-                            <span>APP</span>
+                            <span>{t('APP')}</span>
                           </span>
                         ) : (
                           <RoleBadge role={msg.senderRole as ColonyRole} />
                         )}
                         {msg.isPinned && (
                           <span className="inline-flex items-center gap-1 text-[10px] text-primary font-semibold bg-primary/10 px-1.5 py-0.5 rounded">
-                            <Pin className="w-2.5 h-2.5" /> Tersemat
+                            <Pin className="w-2.5 h-2.5" /> {t('Tersemat')}
                           </span>
                         )}
                         {msg.crosspostSource && (
                           <span
                             className="inline-flex items-center gap-1 text-[10px] text-info-text font-semibold bg-info/10 border border-info/20 px-1.5 py-0.5 rounded"
-                            title={`Cross-post otomatis dari ${msg.crosspostSource.sourceColonyName} #${msg.crosspostSource.sourceChannelName}`}
+                            title={t('Cross-post otomatis dari {{colony}} #{{channel}}', {
+                              colony: msg.crosspostSource.sourceColonyName,
+                              channel: msg.crosspostSource.sourceChannelName,
+                            })}
                           >
                             <Radio className="w-2.5 h-2.5" />
                             <span>
-                              Diikuti dari #{msg.crosspostSource.sourceChannelName} • {msg.crosspostSource.sourceColonyName}
+                              {t('Diikuti dari #{{channel}} • {{colony}}', {
+                                channel: msg.crosspostSource.sourceChannelName,
+                                colony: msg.crosspostSource.sourceColonyName,
+                              })}
                             </span>
                           </span>
                         )}
@@ -754,7 +760,7 @@ export function MessageItem({
                             className="w-full rounded-md bg-muted/60 border border-border px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-none"
                           />
                           <div className="flex items-center justify-between text-[10px] text-muted-foreground">
-                            <span>escape untuk batal • enter untuk simpan</span>
+                            <span>{t('escape untuk batal • enter untuk simpan')}</span>
                             <div className="flex items-center gap-2">
                               <button
                                 type="button"
@@ -984,13 +990,13 @@ export function MessageItem({
                                       {isActivityCurrentlyActive ? (
                                         <div className="flex items-center gap-1.5 mt-1.5">
                                           <CommunityAvatar
-                                            name={itemAct.startedBy || 'Player'}
+                                            name={itemAct.startedBy || t('Player')}
                                             imageUrl={itemAct.startedByAvatar}
                                             size={16}
                                             className="shrink-0"
                                             showStatus={false}
                                           />
-                                          <span className="text-xs text-scrim-foreground/90 font-medium">1 Using</span>
+                                          <span className="text-xs text-scrim-foreground/90 font-medium">{t('1 Using')}</span>
                                         </div>
                                       ) : (
                                         <p className="text-xs text-scrim-muted mt-1 truncate font-medium">
@@ -1014,7 +1020,7 @@ export function MessageItem({
                                         : 'bg-qr-bg hover:opacity-90 text-qr-fg',
                                     )}
                                   >
-                                    <span>{isAlreadyPlaying ? 'Joined' : isActivityCurrentlyActive ? 'Join' : 'Play'}</span>
+                                    <span>{isAlreadyPlaying ? t('Joined') : isActivityCurrentlyActive ? t('Join') : t('Play')}</span>
                                   </button>
                                 </div>
                               );
@@ -1033,7 +1039,7 @@ export function MessageItem({
                                       <span className="text-xs font-semibold">{att.templateData.name}</span>
                                     </div>
                                     <Badge variant="outline" className="text-[10px] font-mono">
-                                      {att.templateData.price || 'Free'}
+                                      {att.templateData.price || t('Free')}
                                     </Badge>
                                   </div>
                                   <p className="text-[11px] text-muted-foreground mt-1.5 line-clamp-2">
@@ -1041,7 +1047,7 @@ export function MessageItem({
                                   </p>
                                   <div className="mt-2.5 flex items-center justify-between pt-2 border-t border-border/40">
                                     <span className="text-[10px] text-muted-foreground">
-                                      {att.templateData.pieceCount} Langkah Alur
+                                      {t('{{count}} Langkah Alur', { count: att.templateData.pieceCount })}
                                     </span>
                                     <Button size="sm" variant="default" className="h-7 text-xs px-2.5" asChild>
                                       <Link to="/templates">
@@ -1073,7 +1079,7 @@ export function MessageItem({
                                     className="max-h-72 w-full object-cover rounded-t-xl"
                                   />
                                   <div className="px-2.5 py-1 bg-popover flex items-center justify-between text-[10px] text-muted-foreground">
-                                    <span className="font-bold tracking-wider text-primary uppercase">GIF via Klipy</span>
+                                    <span className="font-bold tracking-wider text-primary uppercase">{t('GIF via Klipy')}</span>
                                     <span className="truncate max-w-[200px]">{att.name}</span>
                                   </div>
                                 </div>
@@ -1107,7 +1113,7 @@ export function MessageItem({
                                         {t(isRoyalGift ? 'ROYAL ENTERPRISE GIFT!' : 'A WILD GIFT APPEARS!')}
                                       </span>
                                       <h4 className="text-xs font-black text-foreground italic tracking-wide">
-                                        {att.name || (isRoyalGift ? 'Anticeil Royal Enterprise Gift' : 'Anticeil Nectar Gift')}
+                                        {att.name || (isRoyalGift ? t('Anticeil Royal Enterprise Gift') : t('Anticeil Nectar Gift'))}
                                       </h4>
                                       <p className="text-[10px] text-muted-foreground truncate">
                                         {att.giftData?.price || (isRoyalGift ? 'IDR 499,000' : isNectarGift ? 'IDR 85,000' : 'IDR 29,000')} • {t('Hadiah Komunitas')}
@@ -1206,28 +1212,28 @@ export function MessageItem({
                   <button
                     onClick={() => onToggleReaction(msg.id, '👍')}
                     className="p-1 hover:bg-muted rounded text-xs transition-colors"
-                    title="Like"
+                    title={t('Like')}
                   >
                     👍
                   </button>
                   <button
                     onClick={() => onToggleReaction(msg.id, '❤️')}
                     className="p-1 hover:bg-muted rounded text-xs transition-colors"
-                    title="Love"
+                    title={t('Love')}
                   >
                     ❤️
                   </button>
                   <button
                     onClick={() => onToggleReaction(msg.id, '🔥')}
                     className="p-1 hover:bg-muted rounded text-xs transition-colors"
-                    title="Fire"
+                    title={t('Fire')}
                   >
                     🔥
                   </button>
                   <button
                     onClick={() => onToggleReaction(msg.id, '🎉')}
                     className="p-1 hover:bg-muted rounded text-xs transition-colors"
-                    title="Party"
+                    title={t('Party')}
                   >
                     🎉
                   </button>
@@ -1239,7 +1245,7 @@ export function MessageItem({
                     <button
                       onClick={() => onReply(msg)}
                       className="p-1 hover:bg-muted text-muted-foreground hover:text-foreground rounded transition-colors"
-                      title="Balas Pesan (Reply)"
+                      title={t('Balas Pesan (Reply)')}
                     >
                       <Reply className="w-3.5 h-3.5" />
                     </button>
@@ -1269,16 +1275,21 @@ export function MessageItem({
                         ? "text-primary bg-primary/10 hover:bg-primary/20"
                         : "text-muted-foreground hover:bg-muted hover:text-foreground"
                     )}
-                    title={msg.isPinned ? "Lepas Sematan (Unpin)" : "Sematkan Pesan (Pin)"}
+                    title={msg.isPinned ? t('Lepas Sematan (Unpin)') : t('Sematkan Pesan (Pin)')}
                   >
                     <Pin className="w-3.5 h-3.5" />
                   </button>
 
                   {/* Start Thread from Message */}
                   <button
-                    onClick={() => onStartThread(`Diskusi: ${msg.content.slice(0, 30)}`, msg.content)}
+                    onClick={() =>
+                      onStartThread(
+                        t('Diskusi: {{preview}}', { preview: msg.content.slice(0, 30) }),
+                        msg.content,
+                      )
+                    }
                     className="p-1 hover:bg-muted text-muted-foreground hover:text-foreground rounded transition-colors"
-                    title="Mulai Thread Baru"
+                    title={t('Mulai Thread Baru')}
                   >
                     <MessageSquare className="w-3.5 h-3.5" />
                   </button>
@@ -1287,7 +1298,7 @@ export function MessageItem({
                     <button
                       type="button"
                       onClick={() => {
-                        setReportReason('Spam atau penipuan / phishing');
+                        setReportReason(t('Spam atau penipuan / phishing'));
                         setIsReportDialogOpen(true);
                       }}
                       className="p-1 hover:bg-warning/10 text-muted-foreground hover:text-warning-text rounded transition-colors cursor-pointer"

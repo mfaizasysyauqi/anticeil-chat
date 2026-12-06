@@ -51,7 +51,7 @@ export type {
   ProfileDialogAnchor,
   OpenUserProfilePopupDetail,
 } from '../data/profile-constants';
-import { cn, formatUsername } from '@/lib/utils';
+import { cn, formatUsername, sanitizeHref } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
@@ -116,11 +116,11 @@ const PRESENCE_OPTIONS: Array<{
 
 const ANCHOR_POSITION_CLASSES: Record<ProfileDialogAnchor, string> = {
   'bottom-left':
-    'fixed bottom-[70px] left-2 right-2 sm:right-auto sm:left-3 md:left-4 z-50 w-auto sm:w-[340px] max-w-[calc(100vw-1rem)] max-h-[min(620px,calc(100vh-84px))] animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 duration-150',
+    'fixed bottom-[70px] left-2 right-2 sm:right-auto sm:left-3 md:left-4 z-50 w-auto sm:w-[340px] max-w-[calc(100vw-1rem)] max-h-[min(580px,calc(100dvh-158px))] animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 duration-150',
   'top-right':
-    'fixed top-[54px] left-2 right-2 sm:left-auto sm:right-4 z-50 w-auto sm:w-[340px] max-w-[calc(100vw-1rem)] max-h-[min(640px,calc(100vh-70px))] animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-150',
+    'fixed top-[84px] lg:top-[89px] left-2 right-2 sm:left-auto sm:right-4 z-50 w-auto sm:w-[340px] max-w-[calc(100vw-1rem)] max-h-[min(580px,calc(100dvh-156px))] animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-150',
   center:
-    'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[calc(100vw-1rem)] sm:w-[340px] max-w-[340px] max-h-[min(640px,calc(100vh-32px))] animate-in fade-in-0 zoom-in-95 duration-150',
+    'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[calc(100vw-1rem)] sm:w-[340px] max-w-[340px] max-h-[min(580px,calc(100dvh-96px))] animate-in fade-in-0 zoom-in-95 duration-150',
 };
 
 export function UserProfileDialog(props: UserProfileDialogProps) {
@@ -305,15 +305,16 @@ function UserProfileDialogContent({
     }
 
     toast.success(
-      `Status diubah menjadi: ${
-        newPresence === 'online'
-          ? 'Online'
-          : newPresence === 'idle'
-            ? 'AFK'
-            : newPresence === 'dnd'
-              ? 'Jangan Ganggu'
-              : 'Offline'
-      }`,
+      t('Status diubah menjadi: {{status}}', {
+        status:
+          newPresence === 'online'
+            ? t('Online')
+            : newPresence === 'idle'
+              ? t('AFK')
+              : newPresence === 'dnd'
+                ? t('Jangan Ganggu')
+                : t('Offline'),
+      }),
     );
   };
 
@@ -834,7 +835,7 @@ function UserProfileDialogContent({
                         key={opt.id}
                         type="button"
                         onClick={() => handleSelectPresence(opt.id)}
-                        title={opt.desc}
+                        title={t(opt.desc)}
                         className={cn(
                           'flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer text-left',
                           isSelected
@@ -843,7 +844,7 @@ function UserProfileDialogContent({
                         )}
                       >
                         <span className={cn('w-2 h-2 rounded-full shrink-0', opt.dotColor)} />
-                        <span className="truncate">{opt.label}</span>
+                        <span className="truncate">{t(opt.label)}</span>
                       </button>
                     );
                   })}
@@ -1004,9 +1005,9 @@ function UserProfileDialogContent({
                 {profileData.connections.map((conn, idx) => (
                   <a
                     key={conn.id || `${conn.platformId}-${idx}`}
-                    href={conn.profileUrl || undefined}
+                    href={sanitizeHref(conn.profileUrl)}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-card/70 border border-border/50 text-[11px] font-medium text-foreground hover:bg-accent transition-colors"
                   >
                     <span className="uppercase text-[10px] font-bold text-primary">

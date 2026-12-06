@@ -41,6 +41,7 @@ import { getColonyInitials } from '@/features/colonies/components/colony-icon';
 import type { CallLogItem, CallsTab } from '../types';
 import type { FriendMember } from '@/features/friends';
 import type { Colony } from '@/chat/chat-types';
+import { useTranslation } from '@/core/i18n';
 
 export interface CallsViewProps {
   calls: CallLogItem[];
@@ -65,6 +66,7 @@ export function CallsView({
   horizontalPadding = CHANNEL_HORIZONTAL_PADDING,
   verticalPadding = CHANNEL_VERTICAL_PADDING,
 }: CallsViewProps) {
+  const { t, locale } = useTranslation();
   const [activeTab, setActiveTab] = useState<CallsTab>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [filterDate, setFilterDate] = useState('');
@@ -103,11 +105,11 @@ export function CallsView({
       const callDate = dayjs(call.timestamp);
       const dateKey = callDate.format('YYYY-MM-DD');
 
-      let title = callDate.locale('id').format('dddd, DD MMMM YYYY');
+      let title = callDate.locale(locale === 'en' ? 'en' : 'id').format('dddd, DD MMMM YYYY');
       if (dateKey === todayStr) {
-        title = 'Hari Ini';
+        title = t('Hari Ini');
       } else if (dateKey === yesterdayStr) {
-        title = 'Kemarin';
+        title = t('Kemarin');
       }
 
       let grp = groups.find((g) => g.dateKey === dateKey);
@@ -141,7 +143,7 @@ export function CallsView({
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             )}
           >
-            Semua
+            {t('Semua')}
           </button>
           <button
             onClick={() => {
@@ -155,7 +157,7 @@ export function CallsView({
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             )}
           >
-            <span>Terlewat</span>
+            <span>{t('Terlewat')}</span>
             {missedCount > 0 && (
               <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-destructive-solid text-destructive-foreground">
                 {missedCount}
@@ -177,7 +179,7 @@ export function CallsView({
                 setCurrentPage(1);
               }}
               className="bg-transparent text-xs text-foreground outline-hidden cursor-pointer w-24 sm:w-28 [color-scheme:var(--color-scheme,dark)]"
-              title="Filter tanggal panggilan"
+              title={t('Filter tanggal panggilan')}
             />
             {filterDate && (
               <button
@@ -187,7 +189,7 @@ export function CallsView({
                   setCurrentPage(1);
                 }}
                 className="text-muted-foreground hover:text-foreground cursor-pointer p-0.5 rounded hover:bg-muted"
-                title="Hapus filter tanggal"
+                title={t('Hapus filter tanggal')}
               >
                 <X className="w-3 h-3" />
               </button>
@@ -200,7 +202,7 @@ export function CallsView({
               setSearchQuery(val);
               setCurrentPage(1);
             }}
-            placeholder="Cari riwayat..."
+            placeholder={t('Cari riwayat...')}
             inputWidth="w-36 sm:w-44 md:w-48"
           />
         </div>
@@ -215,7 +217,7 @@ export function CallsView({
             <div className="flex items-center justify-between">
               <h2 className={cn(TEXT_STYLES.SECTION_MUTED, 'flex items-center gap-1.5')}>
                 <Users className="w-3.5 h-3.5 text-primary" />
-                <span>Panggilan Cepat (Speed Dial)</span>
+                <span>{t('Panggilan Cepat (Speed Dial)')}</span>
               </h2>
             </div>
 
@@ -254,7 +256,7 @@ export function CallsView({
                       {f.name}
                     </span>
                     <span className="text-[10px] text-muted-foreground truncate block capitalize">
-                      {f.status || 'Offline'}
+                      {f.status || t('Offline')}
                     </span>
                   </div>
 
@@ -264,7 +266,7 @@ export function CallsView({
                       variant="outline"
                       onClick={() => onStartCall(f, false)}
                       className="flex-1 h-7 px-0 text-[11px] gap-1 cursor-pointer hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all"
-                      title="Panggilan Suara"
+                      title={t('Panggilan Suara')}
                     >
                       <Phone className="w-3 h-3" />
                     </Button>
@@ -273,7 +275,7 @@ export function CallsView({
                       variant="outline"
                       onClick={() => onStartCall(f, true)}
                       className="flex-1 h-7 px-0 text-[11px] gap-1 cursor-pointer hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all"
-                      title="Panggilan Video"
+                      title={t('Panggilan Video')}
                     >
                       <Video className="w-3 h-3" />
                     </Button>
@@ -288,16 +290,18 @@ export function CallsView({
         <div className="space-y-4 w-full">
           <div className="flex items-center justify-between pb-2 border-b border-border">
             <h2 className={cn(TEXT_STYLES.SECTION_MUTED, 'flex items-center gap-2')}>
-              <span>Riwayat Panggilan Terakhir ({filteredCalls.length})</span>
+              <span>{t('Riwayat Panggilan Terakhir ({{count}})', { count: filteredCalls.length })}</span>
               {filterDate && (
                 <span className="text-[10px] normal-case font-normal text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">
-                  Filter: {dayjs(filterDate).locale('id').format('DD MMM YYYY')}
+                  {t('Filter: {{date}}', {
+                    date: dayjs(filterDate).locale(locale === 'en' ? 'en' : 'id').format('DD MMM YYYY'),
+                  })}
                 </span>
               )}
             </h2>
             {filteredCalls.length > 0 && (
               <span className="text-[11px] text-muted-foreground font-medium">
-                Halaman {safePage} dari {totalPages}
+                {t('Halaman {{page}} dari {{total}}', { page: safePage, total: totalPages })}
               </span>
             )}
           </div>
@@ -307,15 +311,15 @@ export function CallsView({
               icon={<Phone className="w-8 h-8 stroke-[1.8] text-primary/80" />}
               title={
                 filterDate
-                  ? 'Tidak ada panggilan pada tanggal ini'
+                  ? t('Tidak ada panggilan pada tanggal ini')
                   : activeTab === 'missed'
-                  ? 'Tidak ada panggilan terlewat'
-                  : 'Belum ada riwayat panggilan'
+                  ? t('Tidak ada panggilan terlewat')
+                  : t('Belum ada riwayat panggilan')
               }
               description={
                 filterDate
-                  ? 'Coba ganti atau hapus filter tanggal untuk melihat riwayat lainnya.'
-                  : 'Mulai obrolan suara atau video dengan teman dari menu Speed Dial.'
+                  ? t('Coba ganti atau hapus filter tanggal untuk melihat riwayat lainnya.')
+                  : t('Mulai obrolan suara atau video dengan teman dari menu Speed Dial.')
               }
             />
           ) : (
@@ -473,19 +477,19 @@ export function CallsView({
                                 ) : (
                                   <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border flex items-center gap-1 shrink-0">
                                     <User className="w-3 h-3 text-primary" />
-                                    <span>DM Langsung</span>
+                                    <span>{t('DM Langsung')}</span>
                                   </span>
                                 )}
 
                                 {call.isVideo && (
                                   <span className="text-[10px] text-info-text font-semibold px-1.5 py-0.2 rounded bg-info/10 flex items-center gap-1 shrink-0">
-                                    <Video className="w-2.5 h-2.5" /> Video
+                                    <Video className="w-2.5 h-2.5" /> {t('Video')}
                                   </span>
                                 )}
                               </div>
 
                               <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                <span>{dayjs(call.timestamp).locale('id').format('DD MMM YYYY, HH:mm')}</span>
+                                <span>{dayjs(call.timestamp).locale(locale === 'en' ? 'en' : 'id').format('DD MMM YYYY, HH:mm')}</span>
                                 {call.duration && (
                                   <>
                                     <span>•</span>
@@ -493,7 +497,10 @@ export function CallsView({
                                   </>
                                 )}
                                 <span className="text-muted-foreground/70 hidden sm:inline">
-                                  • {isColonyCall ? `Voice Channel ${colonyName}` : 'Panggilan Suara Teman'}
+                                  •{' '}
+                                  {isColonyCall
+                                    ? t('Voice Channel {{name}}', { name: colonyName })
+                                    : t('Panggilan Suara Teman')}
                                 </span>
                               </div>
                             </div>
@@ -526,7 +533,7 @@ export function CallsView({
                               className="h-8 gap-1.5 text-xs font-bold cursor-pointer bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs transition-all"
                             >
                               <PhoneCall className="w-3.5 h-3.5" />
-                              <span className="hidden sm:inline">Panggil Balik</span>
+                              <span className="hidden sm:inline">{t('Panggil Balik')}</span>
                             </Button>
                             {onDeleteCall && (
                               <Button
@@ -534,7 +541,7 @@ export function CallsView({
                                 variant="ghost"
                                 onClick={() => onDeleteCall(call.id)}
                                 className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
-                                title="Hapus riwayat panggilan"
+                                title={t('Hapus riwayat panggilan')}
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </Button>
@@ -551,8 +558,11 @@ export function CallsView({
               {totalPages > 1 && (
                 <div className="flex items-center justify-between pt-4 border-t border-border/60 text-xs">
                   <span className="text-muted-foreground text-[11px]">
-                    Menampilkan {(safePage - 1) * PAGE_SIZE + 1}-
-                    {Math.min(safePage * PAGE_SIZE, filteredCalls.length)} dari {filteredCalls.length} panggilan
+                    {t('Menampilkan {{start}}-{{end}} dari {{total}} panggilan', {
+                      start: (safePage - 1) * PAGE_SIZE + 1,
+                      end: Math.min(safePage * PAGE_SIZE, filteredCalls.length),
+                      total: filteredCalls.length,
+                    })}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <Button
@@ -563,7 +573,7 @@ export function CallsView({
                       className="h-7 px-2.5 text-xs gap-1 cursor-pointer"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">Sebelumnya</span>
+                      <span className="hidden sm:inline">{t('Sebelumnya')}</span>
                     </Button>
                     <span className="px-2 text-xs font-semibold text-foreground font-mono">
                       {safePage} / {totalPages}
@@ -575,7 +585,7 @@ export function CallsView({
                       onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                       className="h-7 px-2.5 text-xs gap-1 cursor-pointer"
                     >
-                      <span className="hidden sm:inline">Berikutnya</span>
+                      <span className="hidden sm:inline">{t('Berikutnya')}</span>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </Button>
                   </div>

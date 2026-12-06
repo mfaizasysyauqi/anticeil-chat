@@ -1,6 +1,7 @@
 import Fastify from 'fastify';
 import { env } from './config/env';
 import { attachSocketServer } from './infrastructure/socket';
+import { verifyAndHydrateRequestPrincipal } from './infrastructure/db';
 import { ensureCoreAuthTables } from './features/auth/auth.service';
 import { authRoutes } from './features/auth/auth.routes';
 import { billingRoutes } from './features/billing/billing.routes';
@@ -36,17 +37,23 @@ export async function buildApp() {
   });
 
   app.addHook('onRequest', async (req, reply) => {
-    const origin = req.headers.origin || '*';
-    reply.header('Access-Control-Allow-Origin', origin);
-    reply.header('Access-Control-Allow-Credentials', 'true');
-    reply.header('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
-    reply.header(
-      'Access-Control-Allow-Headers',
-      'Authorization,Content-Type,X-User-Id,X-Platform-Id,X-Mayar-Token,X-Callback-Token'
-    );
+    const origin = req.headers.origin;
+    reply.header('Vary', 'Origin');
+    reply.header('X-Content-Type-Options', 'nosniff');
+    reply.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+    if (origin && env.isAllowedOrigin(origin)) {
+      reply.header('Access-Control-Allow-Origin', origin);
+      reply.header('Access-Control-Allow-Credentials', 'true');
+      reply.header('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+      reply.header(
+        'Access-Control-Allow-Headers',
+        'Authorization,Content-Type,X-Platform-Id,X-Mayar-Token,X-Callback-Token,X-Signature'
+      );
+    }
     if (req.method === 'OPTIONS') {
       return reply.status(204).send();
     }
+    await verifyAndHydrateRequestPrincipal(req);
   });
 
   try {

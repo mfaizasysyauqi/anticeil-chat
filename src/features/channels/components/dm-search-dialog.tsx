@@ -17,7 +17,7 @@ export interface DmSearchDialogProps {
   onSelectDmChannel: (channelId: string) => void;
   onStartDM: (member: ColonyMember) => void;
   onOpenCreateGroupDm?: () => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function DmSearchDialog({
@@ -137,7 +137,7 @@ export function DmSearchDialog({
       size="md"
       footer={
         <p className="text-[11px] text-muted-foreground w-full text-left">
-          <span className="text-primary font-semibold">Tip:</span>{' '}
+          <span className="text-primary font-semibold">{t('Tip:')}</span>{' '}
           {t('Ketik nama anggota untuk mencari dan memulai percakapan langsung.')}
         </p>
       }

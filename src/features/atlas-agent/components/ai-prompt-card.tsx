@@ -8,6 +8,7 @@ import {
   LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/core/i18n';
 
 export interface AiPromptItem {
   id: string;
@@ -86,6 +87,7 @@ export function AiPromptCard({
   onClick,
   className,
 }: AiPromptCardProps) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
@@ -111,19 +113,19 @@ export function AiPromptCard({
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between gap-1.5">
           <span className="text-xs font-bold text-foreground group-hover:text-primary transition-colors truncate">
-            {title}
+            {title ? t(title) : title}
           </span>
           <div className="flex items-center gap-1.5 shrink-0">
             {category && (
               <span className="text-[9px] font-medium font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-[4px] bg-sidebar-accent text-muted-foreground border border-sidebar-border">
-                {category}
+                {t(category)}
               </span>
             )}
             <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground/50 group-hover:text-primary opacity-0 group-hover:opacity-100 -translate-x-0.5 translate-y-0.5 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-200" />
           </div>
         </div>
         <p className="text-[11px] text-muted-foreground leading-relaxed line-clamp-2 mt-0.5 group-hover:text-muted-foreground/90 transition-colors">
-          {description}
+          {description ? t(description) : description}
         </p>
       </div>
     </button>

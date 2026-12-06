@@ -4,6 +4,7 @@ import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/core/i18n';
 import { LAYOUT_DIALOG_SPACING, DIALOG_STYLES } from '@/lib/layout-constants';
 
 export type DialogSize = 'sm' | 'md' | 'wide' | 'lg' | 'xl' | 'two-pane';
@@ -74,6 +75,7 @@ function DialogContent({
   size,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & DialogContentProps) {
+  const { t } = useTranslation();
   const isTwoPane =
     size === 'two-pane' ||
     size === 'lg' ||
@@ -99,8 +101,8 @@ function DialogContent({
         {...props}
       >
         {/* Fallback hidden title and description to satisfy Radix accessibility requirements */}
-        <DialogPrimitive.Title className="sr-only">Dialog</DialogPrimitive.Title>
-        <DialogPrimitive.Description className="sr-only">Dialog description</DialogPrimitive.Description>
+        <DialogPrimitive.Title className="sr-only">{t('Dialog')}</DialogPrimitive.Title>
+        <DialogPrimitive.Description className="sr-only">{t('Dialog description')}</DialogPrimitive.Description>
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
@@ -108,7 +110,7 @@ function DialogContent({
             className="absolute top-5 right-5 sm:top-6 sm:right-6 z-20 flex size-6 items-center justify-center rounded-md text-muted-foreground/80 hover:text-foreground hover:bg-muted/80 transition-all focus:outline-none cursor-pointer disabled:pointer-events-none [&_svg]:size-4"
           >
             <XIcon />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t('Close')}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>
@@ -148,6 +150,7 @@ function DialogFooter({
   children,
   ...props
 }: React.ComponentProps<'div'> & DialogFooterProps) {
+  const { t } = useTranslation();
   return (
     <div
       data-slot="dialog-footer"
@@ -160,7 +163,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline" size="sm">Close</Button>
+          <Button variant="outline" size="sm">{t('Close')}</Button>
         </DialogPrimitive.Close>
       )}
     </div>

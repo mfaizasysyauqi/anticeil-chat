@@ -20,7 +20,7 @@ interface StickersTabProps {
   activeColony: Colony;
   onUpdateColony: (colonyId: string, updates: Partial<Colony>) => Promise<void>;
   onNavigateSection?: (section: string) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function StickersTab({
@@ -100,7 +100,7 @@ export function StickersTab({
           const next = [...stickers, newSticker];
           setStickers(next);
           await onUpdateColony(activeColony.id, { stickers: next });
-          toast.success(t(`Stiker "${newSticker.name}" berhasil diunggah! 🎨`));
+          toast.success(t('Stiker "{{name}}" berhasil diunggah! 🎨', { name: newSticker.name }));
         } catch {
           toast.error(t('Gagal mengunggah stiker ke colony.'));
         }
@@ -121,7 +121,7 @@ export function StickersTab({
       setStickers(next);
       await onUpdateColony(activeColony.id, { stickers: next });
       setEditingStickerId(null);
-      toast.success(t(`Nama stiker diperbarui menjadi "${clean}".`));
+      toast.success(t('Nama stiker diperbarui menjadi "{{value}}".', { value: clean }));
     } catch {
       toast.error(t('Gagal memperbarui nama stiker.'));
     }
@@ -133,7 +133,7 @@ export function StickersTab({
       const next = stickers.filter((s) => s.id !== sticker.id);
       setStickers(next);
       await onUpdateColony(activeColony.id, { stickers: next });
-      toast.success(t(`Stiker "${sticker.name}" dihapus.`));
+      toast.success(t('Stiker "{{name}}" dihapus.', { name: sticker.name }));
     } catch {
       toast.error(t('Gagal menghapus stiker.'));
     }
@@ -327,7 +327,7 @@ export function StickersTab({
                 {t('Level 1')}
               </span>
               <div className="flex items-center gap-1.5">
-                <span>2 Boosts</span>
+                <span>{t('2 Boosts')}</span>
                 <Lock className="w-3.5 h-3.5 text-muted-foreground" />
               </div>
             </div>
@@ -335,7 +335,7 @@ export function StickersTab({
             <div className="py-4 flex flex-col items-center justify-center text-center space-y-3">
               <div className="text-3xl opacity-40">🏷️</div>
               <div className="text-xs font-semibold text-muted-foreground">
-                +10 Sticker Slots
+                {t('+10 Sticker Slots')}
               </div>
               <SettingsButton
                 variant="primary"
@@ -359,7 +359,7 @@ export function StickersTab({
                 {t('Level 2')}
               </span>
               <div className="flex items-center gap-1.5">
-                <span>7 Boosts</span>
+                <span>{t('7 Boosts')}</span>
                 <Lock className="w-3.5 h-3.5 text-muted-foreground" />
               </div>
             </div>
@@ -367,7 +367,7 @@ export function StickersTab({
             <div className="py-4 flex flex-col items-center justify-center text-center space-y-3">
               <div className="text-3xl opacity-40">🏷️</div>
               <div className="text-xs font-semibold text-muted-foreground">
-                +15 Sticker Slots (30 total)
+                {t('+15 Sticker Slots (30 total)')}
               </div>
               <SettingsButton
                 variant="primary"
@@ -391,7 +391,7 @@ export function StickersTab({
                 {t('Level 3')}
               </span>
               <div className="flex items-center gap-1.5">
-                <span>14 Boosts</span>
+                <span>{t('14 Boosts')}</span>
                 <Lock className="w-3.5 h-3.5 text-muted-foreground" />
               </div>
             </div>
@@ -399,7 +399,7 @@ export function StickersTab({
             <div className="py-4 flex flex-col items-center justify-center text-center space-y-3">
               <div className="text-3xl opacity-40">🏷️</div>
               <div className="text-xs font-semibold text-muted-foreground">
-                +30 Sticker Slots (60 total)
+                {t('+30 Sticker Slots (60 total)')}
               </div>
               <SettingsButton
                 variant="primary"

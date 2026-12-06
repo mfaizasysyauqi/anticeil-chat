@@ -159,7 +159,7 @@ export function FriendsView({
       }
       window.dispatchEvent(new CustomEvent('anticeil_messages_cleared', { detail: { channelIds: [`dm-${member.id}`, dmId] } }));
     } catch {}
-    toast.success(t(`Riwayat chat dengan ${member.name} dibersihkan.`));
+    toast.success(t('Riwayat chat dengan {{name}} dibersihkan.', { name: member.name }));
   };
 
   return (
@@ -434,7 +434,7 @@ export function FriendsView({
           const created = await createList(name, selectedIds);
           if (created) {
             setActiveListFilter(created.id);
-            toast.success(t(`List "${created.name}" berhasil dibuat.`));
+            toast.success(t('List "{{name}}" berhasil dibuat.', { name: created.name }));
           }
         }}
       />

@@ -130,7 +130,7 @@ export function MediumDialog({
                 aria-label={t('Tutup')}
               >
                 <X className="size-4" />
-                <span className="sr-only">Close</span>
+                <span className="sr-only">{t('Tutup')}</span>
               </DialogPrimitive.Close>
             )}
           </div>

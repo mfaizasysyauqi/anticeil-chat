@@ -588,6 +588,43 @@ export async function listFollowedChannels(colonyId: string, channelIdFilter?: s
   );
 }
 
+async function isPublicFollowableSourceChannel(sourceChannelId: string): Promise<boolean> {
+  const cleanId = String(sourceChannelId || '').trim();
+  if (
+    !cleanId ||
+    cleanId.startsWith('dm-') ||
+    cleanId.startsWith('dm_') ||
+    cleanId.startsWith('gdm-') ||
+    cleanId.startsWith('gdm_')
+  ) {
+    return false;
+  }
+  const ds = await getReadyDb();
+  if (ds) {
+    try {
+      const rows = await ds.query(
+        `SELECT c.is_private, c.is_direct_message, c.is_announcement, c.type, h.is_public
+         FROM anticeil_community_channels c
+         LEFT JOIN anticeil_community_hubs h ON h.id = c.hub_id
+         WHERE c.id = $1 LIMIT 1`,
+        [cleanId]
+      );
+      if (rows?.[0]) {
+        const r = rows[0];
+        if (r.is_private || r.is_direct_message) return false;
+        const isAnn = Boolean(r.is_announcement) || r.type === 'announcement';
+        return isAnn && r.is_public !== false;
+      }
+    } catch {}
+  }
+  const memSrc = runtimeCtx.memoryChannels.find((c) => c.id === cleanId);
+  if (!memSrc || memSrc.isDirectMessage || memSrc.isGroupDm || memSrc.isPrivate) return false;
+  const hubId = memSrc.hubId || memSrc.colonyId || 'anticeil';
+  const hub = runtimeCtx.memoryHubs.find((h) => h.id === hubId);
+  if (hub && (hub.isPublic === false || hub.visibility === 'private')) return false;
+  return Boolean(memSrc.isAnnouncement || memSrc.type === 'announcement');
+}
+
 export async function followAnnouncementChannel(params: {
   sourceChannelId: string;
   targetColonyId: string;
@@ -596,6 +633,9 @@ export async function followAnnouncementChannel(params: {
   userId?: string;
   actorName?: string;
 }) {
+  if (!(await isPublicFollowableSourceChannel(params.sourceChannelId))) {
+    throw Object.assign(new Error('Hanya saluran pengumuman publik yang dapat diikuti.'), { statusCode: 403 });
+  }
   const ds = await getReadyDb();
   const b = params.body || {};
   let sourceChannelName = b.sourceChannelName || 'announcement';
@@ -825,6 +865,7 @@ export async function deliverFollowedChannelCrossposts(params: {
   if (!params.sourceChannelId || !params.sourceMessage) return 0;
   // Never re-crosspost an already cross-posted message (loop prevention)
   if (params.sourceMessage.crosspostSource) return 0;
+  if (!(await isPublicFollowableSourceChannel(params.sourceChannelId))) return 0;
 
   const collections = await getAllFollowCollections();
   let deliveredCount = 0;

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
+import { translate as t } from '@/core/i18n';
 import type { NotificationItem, NotificationsTab } from '../types';
 import { notificationsApi } from '../api/notifications-api';
 
@@ -90,7 +91,7 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
     try {
       await notificationsApi.markAllAsRead();
-      toast.success('Semua notifikasi telah ditandai dibaca.');
+      toast.success(t('Semua notifikasi telah ditandai dibaca.'));
     } catch {
       // Ignored
     }
@@ -109,7 +110,7 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
     setNotifications([]);
     try {
       await notificationsApi.clearAllNotifications();
-      toast.success('Semua notifikasi berhasil dihapus.');
+      toast.success(t('Semua notifikasi berhasil dihapus.'));
     } catch {
       // Ignored
     }

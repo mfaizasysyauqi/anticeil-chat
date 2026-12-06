@@ -36,7 +36,7 @@ interface EnterpriseSsoTabProps {
   activeColony: Colony;
   channels: ColonyChannel[];
   onUpdateColony: (colonyId: string, updates: Partial<Colony>) => Promise<void>;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function EnterpriseSsoTab({
@@ -217,7 +217,7 @@ export function EnterpriseSsoTab({
           isRoyal ? (
             <SettingsBadge tone="warning" className="px-2.5 py-0.5 text-xs">
               <Crown className="h-3 w-3" />
-              ROYAL TIER
+              {t('ROYAL TIER')}
             </SettingsBadge>
           ) : undefined
         }
@@ -278,7 +278,7 @@ export function EnterpriseSsoTab({
               <div className="text-sm sm:text-base font-bold text-foreground">
                 Rp 499.000{' '}
                 <span className="text-xs text-muted-foreground font-normal">
-                  / colony / bulan
+                  {t('/ colony / bulan')}
                 </span>
               </div>
             </div>
@@ -369,7 +369,7 @@ export function EnterpriseSsoTab({
                     />
                   </div>
                   <span className="text-[10px] text-muted-foreground mt-1 truncate block">
-                    {p.desc}
+                    {t(p.desc)}
                   </span>
                 </SettingsChoiceCard>
               );
@@ -478,7 +478,7 @@ export function EnterpriseSsoTab({
             </div>
             <div className="p-2.5 rounded-lg bg-transparent border border-border">
               <span className="text-[10px] text-muted-foreground block">{t('Host / Name')}</span>
-              <span className="font-mono font-semibold text-foreground">@ atau _anticeil</span>
+              <span className="font-mono font-semibold text-foreground">{t('@ atau _anticeil')}</span>
             </div>
           </div>
 

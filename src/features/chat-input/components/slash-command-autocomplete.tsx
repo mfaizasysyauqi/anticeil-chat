@@ -52,7 +52,7 @@ export function SlashCommandAutocomplete({
           botName: app.name,
           botIcon: app.icon || '🤖',
           command: cmd,
-          description: app.description || 'Perintah bot koloni terpasang',
+          description: app.description || t('Perintah bot koloni terpasang'),
           isInstalled: true,
           ageRestricted: Boolean((app as any).ageRestricted),
         });
@@ -78,7 +78,7 @@ export function SlashCommandAutocomplete({
     });
 
     return list;
-  }, [installedApps]);
+  }, [installedApps, t]);
 
   const filteredCommands = useMemo(() => {
     if (!inputText.startsWith('/')) return [];
@@ -145,22 +145,22 @@ export function SlashCommandAutocomplete({
                     </span>
                     {item.isInstalled ? (
                       <span className="text-[9px] px-1 py-0.2 rounded-sm bg-accent-indigo/15 text-accent-indigo-text border border-accent-indigo/20 font-bold uppercase">
-                        Bot
+                        {t('Bot')}
                       </span>
                     ) : (
                       <span className="text-[9px] px-1 py-0.2 rounded-sm bg-warning/15 text-warning-text border border-warning/20 font-bold">
-                        Marketplace
+                        {t('Marketplace')}
                       </span>
                     )}
                   </div>
                   <p className="text-[11px] text-muted-foreground truncate max-w-md">
-                    {item.description}
+                    {t(item.description)}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-1 text-[11px] text-muted-foreground shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                <span>Pilih</span>
+                <span>{t('Pilih')}</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </div>
             </div>

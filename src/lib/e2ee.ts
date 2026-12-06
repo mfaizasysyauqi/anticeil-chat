@@ -9,6 +9,8 @@
  * Legacy decryptMessage / getDecryptedCachedText are preserved read-only so older `enc:v1:` history still renders cleanly.
  */
 
+import { translate as t } from '@/core/i18n';
+
 const PREFIX = 'enc:v1:';
 const keyCache = new Map<string, CryptoKey>();
 const decryptedCache = new Map<string, string>();
@@ -221,6 +223,6 @@ export async function decryptMessage(content: string, channelId: string): Promis
     return { text: result, isEncrypted: true };
   } catch (err) {
     console.warn('[E2EE] Decryption failed:', err);
-    return { text: '🔒 [Pesan Terenkripsi]', isEncrypted: true };
+    return { text: t('🔒 [Pesan Terenkripsi]'), isEncrypted: true };
   }
 }

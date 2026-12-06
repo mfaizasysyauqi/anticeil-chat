@@ -48,7 +48,7 @@ export interface CreateChannelDialogProps {
   newChannelIsPrivate: boolean;
   setNewChannelIsPrivate: (isPrivate: boolean) => void;
   onCreateChannelSubmit: (e: React.FormEvent, stageModRoleIds?: string[]) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
   categories?: ColonyCategory[];
   roles?: CommunityCustomRole[];
   targetCategoryId?: string;
@@ -314,7 +314,7 @@ export function CreateChannelDialog({
                   <Input
                     value={modSearch}
                     onChange={(e) => setModSearch(e.target.value)}
-                    placeholder="e.g. Moderators, @wumpus"
+                    placeholder={t('mis. Moderators, @wumpus')}
                     className="pl-8.5 bg-muted/40 border-border text-xs h-9 rounded-lg"
                   />
                 </div>

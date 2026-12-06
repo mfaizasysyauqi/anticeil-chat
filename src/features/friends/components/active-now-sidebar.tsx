@@ -3,7 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { useTranslation } from '@/core/i18n';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/lib/layout-constants';
-import { cn } from '@/lib/utils';
+import { cn, sanitizeHref } from '@/lib/utils';
 import type { FriendMember } from '../types';
 
 interface ActiveNowSidebarProps {
@@ -81,11 +81,11 @@ export function ActiveNowSidebar({
                     </div>
                   )}
                 </div>
-                {act.profileUrl && (
+                {sanitizeHref(act.profileUrl) && (
                   <a
-                    href={act.profileUrl}
+                    href={sanitizeHref(act.profileUrl)}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
                     className="text-muted-foreground hover:text-primary shrink-0"
                     title={t('Buka Profil')}

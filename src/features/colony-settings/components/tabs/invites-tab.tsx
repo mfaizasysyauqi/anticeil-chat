@@ -40,7 +40,7 @@ interface InvitesTabProps {
   activeColony: Colony;
   serverInvites: CommunityInvite[];
   setServerInvites: React.Dispatch<React.SetStateAction<CommunityInvite[]>>;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function InvitesTab({
@@ -256,11 +256,11 @@ export function InvitesTab({
                 <SettingsTableCell>
                   <div className="flex items-center gap-2.5">
                     <CommunityAvatar
-                      name={inv.inviterName || 'Member'}
+                      name={inv.inviterName || t('Member')}
                       size={28}
                     />
                     <span className="font-semibold text-foreground text-xs">
-                      {inv.inviterName || 'You'}
+                      {inv.inviterName || t('You')}
                     </span>
                   </div>
                 </SettingsTableCell>

@@ -19,7 +19,7 @@ export interface ColonyMembersSidebarProps {
   displayMembers: ColonyMember[];
   onInviteClick: () => void;
   onStartDM?: (member: ColonyMember) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function ColonyMembersSidebar({

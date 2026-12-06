@@ -37,7 +37,7 @@ export function ActivityLauncherDialog({
           <div className="hidden sm:block absolute right-16 -bottom-2 h-36 w-auto pointer-events-none drop-shadow-lg opacity-90">
             <img
               src="/atlas-full.png"
-              alt="Atlas Mascot"
+              alt={t('Atlas Mascot')}
               className="h-full w-auto object-contain select-none"
             />
           </div>
@@ -54,7 +54,7 @@ export function ActivityLauncherDialog({
 
         <div className="p-5 space-y-3.5">
           <DialogDescription className="text-xs text-muted-foreground leading-relaxed">
-            {t('Paket')} <strong className="text-foreground">Free</strong> {t('mendukung panggilan video & suara 1-on-1 gratis selamanya (maksimal 2 orang). Untuk menghubungkan')} <strong className="text-foreground">{t('3 orang atau lebih')}</strong> {t('dalam group call bersama tim Anda, silakan tingkatkan ke paket')} <strong className="text-primary font-semibold">Anticeil Nectar</strong>.
+            {t('Paket')} <strong className="text-foreground">{t('Free')}</strong> {t('mendukung panggilan video & suara 1-on-1 gratis selamanya (maksimal 2 orang). Untuk menghubungkan')} <strong className="text-foreground">{t('3 orang atau lebih')}</strong> {t('dalam group call bersama tim Anda, silakan tingkatkan ke paket')} <strong className="text-primary font-semibold">Anticeil Nectar</strong>.
           </DialogDescription>
 
           <div className="space-y-2 rounded-xl bg-muted/40 p-3.5 border border-border text-xs">

@@ -54,7 +54,7 @@ const STORAGE_KEY_FAMILY_ENABLED = 'anticeil_family_tab_enabled';
 const STORAGE_KEY_FAMILY_EMAILS = 'anticeil_family_emails_enabled';
 
 export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const socket = useSocket();
   const [activeSubTab, setActiveSubTab] = useState<'activity' | 'family' | 'controls' | 'settings'>('activity');
   const [showOnboardingGuide, setShowOnboardingGuide] = useState(false);
@@ -800,12 +800,12 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                           <div className="flex flex-wrap gap-1 mt-1">
                             {teen.screenTime?.enabled && (
                               <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold">
-                                {t('Waktu Layar')} ({teen.screenTime.dailyLimitMinutes}m)
+                                {t('Waktu Layar')} ({teen.screenTime.dailyLimitMinutes}{t('m')})
                               </span>
                             )}
                             {teen.spendingCap?.enabled && (
                               <span className="text-[10px] px-1.5 py-0.5 rounded bg-warning/15 text-warning-text font-semibold">
-                                Cap Rp {teen.spendingCap.monthlyCapIdr.toLocaleString('id-ID')}
+                                {t('Batas')} Rp {teen.spendingCap.monthlyCapIdr.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}
                               </span>
                             )}
                             {teen.safeguards?.lockSensitiveFilters && (
@@ -1085,7 +1085,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
             <Input
               value={connectInput}
               onChange={(e) => setConnectInput(e.target.value)}
-              placeholder="@username atau ATC-XXXXXX"
+              placeholder={t('@username atau ATC-XXXXXX')}
               className="h-9 text-xs bg-muted/40 border-border"
               autoFocus
               required
@@ -1152,7 +1152,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
             <Input
               value={reportTarget}
               onChange={(e) => setReportTarget(e.target.value)}
-              placeholder="e.g. @pengguna atau Nama Colony"
+              placeholder={t('mis. @pengguna atau Nama Colony')}
               className="h-9 text-xs bg-muted/40"
               required
             />
@@ -1240,7 +1240,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                     <span>• {item.totals.activeColoniesCount} {t('colony aktif')}</span>
                     <span>• {item.totals.messagedOrCalledCount} {t('kontak DM/call')}</span>
                     <span>• {item.totals.voiceVideoMinutes} {t('menit voice/video')}</span>
-                    <span>• Rp {item.totals.totalSpentIdr.toLocaleString('id-ID')}</span>
+                    <span>• Rp {item.totals.totalSpentIdr.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}</span>
                     <span>• {item.totals.sharedReportsCount} {t('laporan dibagikan')}</span>
                   </div>
                 </div>

@@ -1,3 +1,4 @@
+import { env } from '../../config/env';
 import { dbQuery, kvGet, kvSet } from '../../infrastructure/db';
 import { ensureBillingTables, getSubscriptionPlanMeta } from '../billing/order.service';
 
@@ -927,7 +928,9 @@ export async function getUserBadgesSummary(userId: string): Promise<UserBadgesSu
   const evaluatedList: EvaluatedUserBadge[] = [];
   for (const def of BADGE_DEFINITIONS) {
     if (def.id === 'anticeil_staff') {
-      const isStaff = account.platformRole === 'ADMIN' || account.platformRole === 'OPERATOR';
+      const isStaff =
+        env.isOfficialPlatformAdminEmail(account.email) ||
+        String(account.platformRole || '').toUpperCase() === 'STAFF';
       if (!isStaff) continue;
       evaluatedList.push(
         evaluateSingleBadge(def, true, 1, {

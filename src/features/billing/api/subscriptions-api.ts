@@ -1,5 +1,7 @@
 import { toast } from 'sonner';
+import { translate as t } from '@/core/i18n';
 import { api } from '@/lib/api';
+import { sanitizeHref } from '@/lib/utils';
 import { syncSubscriptionCache } from '../lib/plan-entitlements';
 
 export interface SubscriptionCredit {
@@ -151,11 +153,12 @@ export const subscriptionsApi = {
   ): Promise<boolean> => {
     const mayar = await subscriptionsApi.createMayarCheckout(payload);
     if (!mayar.configured) return false;
-    if (!mayar.paymentUrl) {
+    const safePaymentUrl = sanitizeHref(mayar.paymentUrl);
+    if (!safePaymentUrl) {
       throw new Error(mayar.error || 'Gagal membuat link pembayaran Mayar');
     }
 
-    window.open(mayar.paymentUrl, '_blank', 'noopener,noreferrer');
+    window.open(safePaymentUrl, '_blank', 'noopener,noreferrer');
 
     let settled = false;
     const cleanup = () => {
@@ -318,22 +321,23 @@ export const subscriptionsApi = {
     if (handledByMayar) {
       toast.info(
         opts.mayarOpenMessage ||
-          'Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengaktifkan pembelian.',
+          t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengaktifkan pembelian.'),
       );
       return;
     }
 
     const tokenRes = await opts.createMidtransToken();
     if (!tokenRes?.snapToken) {
-      if (tokenRes?.redirectUrl) {
-        window.open(tokenRes.redirectUrl, '_blank', 'noopener,noreferrer');
+      const safeRedirect = sanitizeHref(tokenRes?.redirectUrl);
+      if (safeRedirect) {
+        window.open(safeRedirect, '_blank', 'noopener,noreferrer');
         toast.info(
           opts.redirectMessage ||
-            'Selesaikan pembayaran di tab baru, lalu cek status transaksi di tab Tagihan.',
+            t('Selesaikan pembayaran di tab baru, lalu cek status transaksi di tab Tagihan.'),
         );
         return;
       }
-      throw new Error('Gagal mendapatkan token pembayaran dari gateway.');
+      throw new Error(t('Gagal mendapatkan token pembayaran dari gateway.'));
     }
 
     await loadMidtransSnap(tokenRes.clientKey || DEFAULT_MIDTRANS_CLIENT_KEY);
@@ -342,40 +346,40 @@ export const subscriptionsApi = {
       (window as any).snap.pay(tokenRes.snapToken, {
         onSuccess: async () => {
           const toastId = `midtrans-verify-${tokenRes.orderId}`;
-          toast.loading(opts.verifyLoadingMessage || 'Memverifikasi pembayaran...', { id: toastId });
+          toast.loading(opts.verifyLoadingMessage || t('Memverifikasi pembayaran...'), { id: toastId });
           try {
             const verifyRes = await opts.verifyMidtransPayment(tokenRes.orderId);
             if (!verifyRes?.success) {
-              throw new Error(verifyRes?.message || 'Pembayaran belum terverifikasi.');
+              throw new Error(verifyRes?.message || t('Pembayaran belum terverifikasi.'));
             }
             toast.dismiss(toastId);
             await opts.onVerified(verifyRes, 'Midtrans');
           } catch (err: any) {
             toast.dismiss(toastId);
-            toast.error(err?.message || 'Gagal memverifikasi pembayaran Midtrans');
+            toast.error(err?.message || t('Gagal memverifikasi pembayaran Midtrans'));
           }
         },
         onPending: () => {
           toast.info(
             opts.pendingMessage ||
-              'Pembayaran pending. Silakan selesaikan pembayaran di QRIS atau Virtual Account Anda.',
+              t('Pembayaran pending. Silakan selesaikan pembayaran di QRIS atau Virtual Account Anda.'),
           );
         },
         onError: () => {
-          toast.error(opts.errorMessage || 'Pembayaran gagal atau dibatalkan.');
+          toast.error(opts.errorMessage || t('Pembayaran gagal atau dibatalkan.'));
         },
         onClose: () => {
           opts.onDone?.();
         },
       });
-    } else if (tokenRes.redirectUrl) {
-      window.open(tokenRes.redirectUrl, '_blank', 'noopener,noreferrer');
+    } else if (sanitizeHref(tokenRes.redirectUrl)) {
+      window.open(sanitizeHref(tokenRes.redirectUrl)!, '_blank', 'noopener,noreferrer');
       toast.info(
         opts.redirectMessage ||
-          'Selesaikan pembayaran di tab baru, lalu cek status transaksi di tab Tagihan.',
+          t('Selesaikan pembayaran di tab baru, lalu cek status transaksi di tab Tagihan.'),
       );
     } else {
-      throw new Error('Gateway pembayaran tidak dapat dimuat di browser ini.');
+      throw new Error(t('Gateway pembayaran tidak dapat dimuat di browser ini.'));
     }
   },
 };

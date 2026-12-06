@@ -41,7 +41,7 @@ export function QuestsEmptyState({
       <EmptyState
         icon={<Search className="w-8 h-8 text-primary/80 stroke-[1.8]" />}
         title={t('Tidak Ada Quest Ditemukan')}
-        description={t(`Tidak ada quest yang cocok dengan "${searchQuery}". Coba kata kunci lain.`)}
+        description={t('Tidak ada quest yang cocok dengan "{{query}}". Coba kata kunci lain.', { query: searchQuery })}
         action={
           onResetSearch ? (
             <Button

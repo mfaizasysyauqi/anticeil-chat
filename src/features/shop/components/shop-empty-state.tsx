@@ -82,7 +82,7 @@ export function ShopEmptyState({
       <EmptyState
         icon={<Search className="w-8 h-8 text-primary/80 stroke-[1.8]" />}
         title={t('Tidak Ada Item Ditemukan')}
-        description={t(`Tidak ada item yang cocok dengan "${searchQuery}". Coba kata kunci lain.`)}
+        description={t('Tidak ada item yang cocok dengan "{{query}}". Coba kata kunci lain.', { query: searchQuery })}
         action={
           onResetSearch ? (
             <Button
@@ -153,7 +153,7 @@ export function ShopEmptyState({
     return (
       <EmptyState
         icon={<Store className="w-8 h-8 text-primary/80 stroke-[1.8]" />}
-        title={selectedApp ? `${selectedApp} Shop Kosong` : t('Toko Aplikasi Kosong')}
+        title={selectedApp ? t('Toko {{app}} Kosong', { app: selectedApp }) : t('Toko Aplikasi Kosong')}
         description={t('Belum ada item kosmetik yang tersedia untuk aplikasi ini.')}
         action={
           isAdmin && onOpenAddProduct ? (

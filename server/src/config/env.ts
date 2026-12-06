@@ -1,8 +1,89 @@
+import crypto from 'crypto';
+
+const EPHEMERAL_JWT_SECRET = crypto.randomBytes(48).toString('hex');
+let warnedMissingJwtSecret = false;
+
+const DEFAULT_ALLOWED_ORIGINS = [
+  'https://app.anticeil.com',
+  'https://dev-app.anticeil.com',
+  'https://dev.app.anticeil.com',
+  'https://chat.anticeil.com',
+  'https://anticeil.com',
+  'https://www.anticeil.com',
+  'tauri://localhost',
+  'https://tauri.localhost',
+  'http://tauri.localhost',
+];
+
+function normalizeOriginCandidate(value: string): string {
+  const trimmed = value.trim().replace(/\/+$/, '');
+  if (!trimmed) return '';
+  if (trimmed === 'tauri://localhost') return trimmed;
+  try {
+    return new URL(trimmed).origin.toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
 export const env = {
   port: Number(process.env.CHAT_API_PORT || process.env.PORT || 3007),
   frontendUrl: (process.env.CHAT_FRONTEND_URL || process.env.AP_FRONTEND_URL || 'https://chat.anticeil.com').replace(/\/+$/, ''),
   oauthRedirectBaseUrl: (process.env.AP_FRONTEND_URL || process.env.CHAT_FRONTEND_URL || 'https://app.anticeil.com').replace(/\/+$/, ''),
-  jwtSecret: () => (process.env.AP_JWT_SECRET || process.env.JWT_SECRET || 'anticeil-chat-dev-jwt-secret').trim(),
+  jwtSecret: () => {
+    const configured = (process.env.AP_JWT_SECRET || process.env.JWT_SECRET || '').trim();
+    if (configured) return configured;
+    if (!warnedMissingJwtSecret) {
+      warnedMissingJwtSecret = true;
+      console.warn('[env] WARNING: AP_JWT_SECRET / JWT_SECRET is not set; using ephemeral per-process secret.');
+    }
+    return EPHEMERAL_JWT_SECRET;
+  },
+  adminEmails: (): string[] => {
+    const configured = (process.env.PLATFORM_ADMIN_EMAILS || '')
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+    return configured.length > 0 ? configured : ['anticeil.official@gmail.com'];
+  },
+  isOfficialPlatformAdminEmail: (email?: string | null): boolean => {
+    const clean = String(email || '').trim().toLowerCase();
+    if (!clean) return false;
+    return env.adminEmails().includes(clean);
+  },
+  allowedOrigins: (): string[] => {
+    const extras = (process.env.ALLOWED_CORS_ORIGINS || process.env.CORS_ALLOWED_ORIGINS || '')
+      .split(',')
+      .map(normalizeOriginCandidate)
+      .filter(Boolean);
+    const set = new Set<string>();
+    for (const candidate of [
+      env.frontendUrl,
+      env.oauthRedirectBaseUrl,
+      ...DEFAULT_ALLOWED_ORIGINS,
+      ...extras,
+    ]) {
+      const normalized = normalizeOriginCandidate(candidate);
+      if (normalized) set.add(normalized);
+    }
+    return Array.from(set);
+  },
+  isAllowedOrigin: (origin?: string | null): boolean => {
+    if (!origin) return false;
+    const raw = origin.trim();
+    if (!raw || raw === 'null') return false;
+    const normalized = normalizeOriginCandidate(raw);
+    if (!normalized) return false;
+    if (env.allowedOrigins().includes(normalized)) return true;
+    const allowLocal =
+      process.env.NODE_ENV !== 'production' ||
+      process.env.ALLOW_LOCALHOST_CORS === 'true' ||
+      /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(env.frontendUrl);
+    if (allowLocal && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?$/i.test(normalized)) {
+      return true;
+    }
+    return false;
+  },
   postgres: {
     connectionString: (process.env.DATABASE_URL || process.env.AP_POSTGRES_URL || '').trim(),
     host: (process.env.AP_POSTGRES_HOST || 'postgres').trim(),
@@ -13,17 +94,9 @@ export const env = {
   },
   google: {
     clientId: () =>
-      (
-        process.env.GOOGLE_CLIENT_ID ||
-        process.env.AP_GOOGLE_CLIENT_ID ||
-        ['672254808015-pqt0dkasvp8s0tfadtbde5esuv6kalvi', 'apps.googleusercontent.com'].join('.')
-      ).trim(),
+      (process.env.GOOGLE_CLIENT_ID || process.env.AP_GOOGLE_CLIENT_ID || '').trim(),
     clientSecret: () =>
-      (
-        process.env.GOOGLE_CLIENT_SECRET ||
-        process.env.AP_GOOGLE_CLIENT_SECRET ||
-        ['GOCSPX', '9YEMQ31iZFPNgqm0_qhoc0Y-sEIZ'].join('-')
-      ).trim(),
+      (process.env.GOOGLE_CLIENT_SECRET || process.env.AP_GOOGLE_CLIENT_SECRET || '').trim(),
     redirectUri: () =>
       (
         process.env.GOOGLE_REDIRECT_URI ||

@@ -13,7 +13,7 @@ import type { Colony, ColonySound } from '@/chat/chat-types';
 interface SoundboardTabProps {
   activeColony: Colony;
   onUpdateColony: (colonyId: string, updates: Partial<Colony>) => Promise<void>;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 // Built-in synthesized web audio sound effects for instant interactive playback
@@ -151,7 +151,7 @@ export function SoundboardTab({
           const next = [...sounds, created];
           setSounds(next);
           await onUpdateColony(activeColony.id, { sounds: next });
-          toast.success(t(`Suara "${created.name}" berhasil diunggah! 🎵`));
+          toast.success(t('Suara "{{name}}" berhasil diunggah! 🎵', { name: created.name }));
         } catch {
           toast.error(t('Gagal mengunggah suara ke server.'));
         }
@@ -203,7 +203,7 @@ export function SoundboardTab({
       setSounds(next);
       await onUpdateColony(activeColony.id, { sounds: next });
       setEditingSoundId(null);
-      toast.success(t(`Suara diubah menjadi "${clean}".`));
+      toast.success(t('Suara diubah menjadi "{{value}}".', { value: clean }));
     } catch {
       toast.error(t('Gagal mengubah nama suara.'));
     }
@@ -215,7 +215,7 @@ export function SoundboardTab({
       const next = sounds.filter((s) => s.id !== snd.id);
       setSounds(next);
       await onUpdateColony(activeColony.id, { sounds: next });
-      toast.success(t(`Suara "${snd.name}" dihapus.`));
+      toast.success(t('Suara "{{name}}" dihapus.', { name: snd.name }));
     } catch {
       toast.error(t('Gagal menghapus suara.'));
     }

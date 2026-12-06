@@ -251,7 +251,7 @@ export function AtlasAgentHeader({
               >
                 <Zap className="w-3 h-3 shrink-0" />
                 <span className="font-mono text-[10px] sm:text-[11px]">
-                  {creditsStatus.isUnlimited ? 'Unlimited' : `${creditsStatus.remainingToday}/${creditsStatus.dailyLimit}`}
+                  {creditsStatus.isUnlimited ? t('Unlimited') : `${creditsStatus.remainingToday}/${creditsStatus.dailyLimit}`}
                 </span>
               </button>
             </TooltipTrigger>

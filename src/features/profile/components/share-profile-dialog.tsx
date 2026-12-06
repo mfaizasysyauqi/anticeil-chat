@@ -218,7 +218,7 @@ export function ShareProfileDialog({
                 type="button"
                 onClick={() => setOptionalMessage((prev) => `${prev} ✨`)}
                 className="p-1 hover:text-foreground cursor-pointer rounded transition-colors"
-                title="Tambahkan emoji"
+                title={t('Tambahkan emoji')}
               >
                 <Smile className="w-3.5 h-3.5" />
               </button>
@@ -229,7 +229,7 @@ export function ShareProfileDialog({
                   setOptionalMessage((prev) => `${prev} ${url}`.trim());
                 }}
                 className="p-1 hover:text-foreground cursor-pointer rounded transition-colors"
-                title="Sematkan tautan profil"
+                title={t('Sematkan tautan profil')}
               >
                 <Paperclip className="w-3.5 h-3.5" />
               </button>

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Play, Pause, Mic } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/core/i18n';
 import { useCachedMedia, type MediaAttachmentLike } from '@/lib/media-vault';
 
 interface VoiceNotePlayerProps {
@@ -13,6 +14,7 @@ interface VoiceNotePlayerProps {
 }
 
 export function VoiceNotePlayer({ url, attachment, duration: initialDuration, name, className }: VoiceNotePlayerProps) {
+  const { t } = useTranslation();
   const { displayUrl, isExpired } = useCachedMedia(attachment ?? { type: 'voice-note', url });
   const resolvedUrl = displayUrl || (!isExpired ? url : '');
   const hashSeed = attachment?.s3Key || url;
@@ -114,7 +116,7 @@ export function VoiceNotePlayer({ url, attachment, duration: initialDuration, na
         )}
       >
         <Mic className="w-3.5 h-3.5 shrink-0 opacity-70" />
-        <span className="italic">Media telah kedaluwarsa</span>
+        <span className="italic">{t('Media telah kedaluwarsa')}</span>
         {name && <span className="text-[11px] opacity-70 truncate max-w-[160px]">• {name}</span>}
       </div>
     );
@@ -136,7 +138,7 @@ export function VoiceNotePlayer({ url, attachment, duration: initialDuration, na
         variant="default"
         onClick={togglePlay}
         className="w-10 h-10 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 shadow-md transition-transform active:scale-95 cursor-pointer"
-        aria-label={isPlaying ? 'Jeda pesan suara' : 'Putar pesan suara'}
+        aria-label={isPlaying ? t('Jeda pesan suara') : t('Putar pesan suara')}
       >
         {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
       </Button>
@@ -144,7 +146,7 @@ export function VoiceNotePlayer({ url, attachment, duration: initialDuration, na
       {/* Center Waveform & Time */}
       <div className="flex-1 min-w-0 flex flex-col justify-center gap-1.5">
         {/* Waveform Bar Track */}
-        <div className="flex items-center gap-[3px] h-7 cursor-pointer" title="Klik untuk melompat">
+        <div className="flex items-center gap-[3px] h-7 cursor-pointer" title={t('Klik untuk melompat')}>
           {waveformHeights.map((h, idx) => {
             const barPercent = (idx / barCount) * 100;
             const isFilled = barPercent <= currentPercent;
@@ -175,7 +177,7 @@ export function VoiceNotePlayer({ url, attachment, duration: initialDuration, na
             <span>{isPlaying ? formatTime(currentTime) : formatTime(duration || currentTime)}</span>
           </span>
           <span className="text-[10px] truncate max-w-[140px] text-muted-foreground/60">
-            {name || 'Pesan Suara'}
+            {name || t('Pesan Suara')}
           </span>
         </div>
       </div>
@@ -185,7 +187,7 @@ export function VoiceNotePlayer({ url, attachment, duration: initialDuration, na
         type="button"
         onClick={toggleSpeed}
         className="px-2 py-1 rounded-md text-[11px] font-bold font-mono text-muted-foreground hover:text-foreground bg-background/50 hover:bg-background border border-border/40 transition-colors cursor-pointer shrink-0"
-        title="Ubah kecepatan putar"
+        title={t('Ubah kecepatan putar')}
       >
         {playbackRate}x
       </button>

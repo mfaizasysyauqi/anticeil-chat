@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Activity as ActivityIcon, CheckCircle2, ExternalLink } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
+import { sanitizeHref } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import type { UserProfileWidgets } from '../api/profile-api';
 import {
@@ -119,11 +120,11 @@ export function ProfileActivitySubtab({
               </div>
             </div>
 
-            {resolvedActivity.profileUrl && (
+            {sanitizeHref(resolvedActivity.profileUrl) && (
               <a
-                href={resolvedActivity.profileUrl}
+                href={sanitizeHref(resolvedActivity.profileUrl)}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="text-[11px] text-primary hover:underline flex items-center gap-1 shrink-0"
               >
                 <span>{t('Profil')}</span>

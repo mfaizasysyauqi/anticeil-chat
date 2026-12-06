@@ -1,7 +1,16 @@
 import dns from 'dns/promises';
 import crypto from 'crypto';
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { dbQuery, getDbUserProfile, getReqUserId, kvGet, kvSet, sharedMemoryKv } from '../../infrastructure/db';
+import {
+  dbQuery,
+  getDbUserProfile,
+  getReqUserId,
+  isOfficialPlatformAdmin,
+  kvGet,
+  kvSet,
+  requireAuthUserId,
+  sharedMemoryKv,
+} from '../../infrastructure/db';
 import { creditShopItemPurchase, getEffectiveUserPlan, getMaxMessageCharsForPlan, resolveShopItemById } from '../billing/order.service';
 import { recordBadgeTelemetry } from '../badges/badges.service';
 import { getUserPrivacyAndActivitySettings } from '../users/permissions.service';
@@ -11,7 +20,22 @@ import {
   evaluateColonySafetyContent,
   getModerationRuntimeContext,
   loadColonySafetyContext,
+  verifyChannelAccess,
 } from './moderation.service';
+
+const giftBalanceLocks = new Map<string, Promise<unknown>>();
+async function withGiftBalanceLock<T>(userId: string, fn: () => Promise<T>): Promise<T> {
+  const prev = giftBalanceLocks.get(userId) || Promise.resolve();
+  const next = prev.then(fn, fn);
+  giftBalanceLocks.set(userId, next.catch(() => undefined));
+  try {
+    return await next;
+  } finally {
+    if (giftBalanceLocks.get(userId) === next) {
+      giftBalanceLocks.delete(userId);
+    }
+  }
+}
 import {
   followAnnouncementChannel,
   listAnnouncementChannels,
@@ -117,8 +141,13 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
 
   registerDual(app, 'post', '/v1/colony/colonies/:id/verify-domain', async (req, reply) => {
     const { id } = req.params as { id: string };
+    const modCtx = await getModerationRuntimeContext(app);
+    const perm = await assertColonyModerationPermission(req, modCtx, id, 'manage_colony');
+    if (!perm.ok) {
+      return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+    }
     const body = ((req as any).body || {}) as { domain?: string };
-    const userId = getReqUserId(req);
+    const userId = perm.callerId;
     const cleanDomain = String(body.domain || '')
       .trim()
       .toLowerCase()
@@ -205,9 +234,10 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
   });
 
   for (const base of ['/v1/colony/colonies', '/v1/colonies']) {
-    registerDual(app, 'get', `${base}/:colonyId/members/me/profile`, async (req) => {
+    registerDual(app, 'get', `${base}/:colonyId/members/me/profile`, async (req, reply) => {
       const { colonyId } = req.params as { colonyId: string };
-      const userId = getReqUserId(req);
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       return kvGet(`colony_member_profile_${colonyId}_${userId}`, {
         colonyId,
         nickname: '',
@@ -218,9 +248,10 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
       });
     });
 
-    registerDual(app, 'put', `${base}/:colonyId/members/me/profile`, async (req) => {
+    registerDual(app, 'put', `${base}/:colonyId/members/me/profile`, async (req, reply) => {
       const { colonyId } = req.params as { colonyId: string };
-      const userId = getReqUserId(req);
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const body = (req.body as any) || {};
       const key = `colony_member_profile_${colonyId}_${userId}`;
       const existing = await kvGet<any>(key, { colonyId });
@@ -232,89 +263,118 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
 
   // ── 3. Messages Edit (PATCH), Report, Poll Voting & Webhooks Update ──
   const editMessageHandler = async (req: any, reply: any) => {
+    const callerId = requireAuthUserId(req, reply);
+    if (!callerId) return;
     const { messageId } = req.params as { messageId: string };
-    const { content, channelId, senderRole = 'member' } = (req.body as any) || {};
+    const { content, channelId } = (req.body as any) || {};
     const editedAt = new Date().toISOString();
-    if (typeof content === 'string') {
-      const planId = await getEffectiveUserPlan(getReqUserId(req));
-      const maxChars = getMaxMessageCharsForPlan(planId);
-      if (content.length > maxChars) {
-        return reply.status(400).send({
-          message: `Pesan terlalu panjang. Maksimal ${maxChars.toLocaleString('id-ID')} karakter untuk paket Anda.`,
-        });
-      }
-      // Enforce Colony AutoMod & Timeout rules across PostgreSQL and KV parity
-      const modCtx = await getModerationRuntimeContext(app);
-      let resolvedChannelId = channelId;
-      let callerId = getReqUserId(req);
-      let msgSenderRole = senderRole || 'member';
-      if (!resolvedChannelId) {
-        try {
-          const msgRows = await dbQuery<{ channel_id: string; sender_id: string }>(
-            'SELECT channel_id, sender_id FROM anticeil_community_messages WHERE id = $1 LIMIT 1',
-            [messageId]
-          );
-          resolvedChannelId = msgRows?.[0]?.channel_id;
-          if (!callerId || callerId === 'default-user') callerId = msgRows?.[0]?.sender_id || callerId;
-        } catch {}
-      }
-      if (!resolvedChannelId && modCtx.memoryMessages) {
-        for (const [chKey, list] of Object.entries(modCtx.memoryMessages)) {
-          const foundMem = (list || []).find((m: any) => m?.id === messageId);
-          if (foundMem) {
-            resolvedChannelId = chKey;
-            if (!callerId || callerId === 'default-user') callerId = foundMem.senderId || callerId;
-            break;
-          }
-        }
-      }
-      if (resolvedChannelId) {
-        const safetyCtx = await loadColonySafetyContext(modCtx, { channelId: resolvedChannelId });
-        if (safetyCtx.hubId) {
-          const ownerId = safetyCtx.hubRow?.owner_id || safetyCtx.hubRow?.ownerId;
-          if (ownerId && String(ownerId) === String(callerId)) {
-            msgSenderRole = 'owner';
-          } else {
-            msgSenderRole = modCtx.memoryHubMembers?.[safetyCtx.hubId]?.[callerId] || msgSenderRole;
-          }
-          const safetyCheck = await evaluateColonySafetyContent(modCtx, {
-            hubId: safetyCtx.hubId,
-            channelId: resolvedChannelId,
-            senderId: callerId,
-            senderName: (req as any).principal?.name || 'Anggota',
-            senderRole: msgSenderRole,
-            content,
-          });
-          if (!safetyCheck.allowed) {
-            return reply.status(safetyCheck.status).send({
-              error: safetyCheck.error,
-              rule: safetyCheck.rule,
-              matchedKeyword: safetyCheck.matchedKeyword,
-              message: safetyCheck.message,
-            });
-          }
-        }
-      }
+    if (typeof content !== 'string') {
+      return reply.status(400).send({ message: 'Konten pesan wajib berupa teks.' });
+    }
+    const planId = await getEffectiveUserPlan(callerId);
+    const maxChars = getMaxMessageCharsForPlan(planId);
+    if (content.length > maxChars) {
+      return reply.status(400).send({
+        message: `Pesan terlalu panjang. Maksimal ${maxChars.toLocaleString('id-ID')} karakter untuk paket Anda.`,
+      });
+    }
 
-      try {
-        await dbQuery(
-          'UPDATE anticeil_community_messages SET content = $1, updated_at = NOW() WHERE id = $2',
-          [content, messageId]
-        );
-      } catch {}
-      if (channelId) {
-        const key = `colony_messages_${channelId}`;
-        const msgs = await kvGet<any[]>(key, []);
-        if (Array.isArray(msgs) && msgs.length > 0) {
-          await kvSet(
-            key,
-            msgs.map((m) => (m.id === messageId ? { ...m, content, editedAt } : m))
-          );
+    const modCtx = await getModerationRuntimeContext(app);
+    let resolvedChannelId = channelId ? String(channelId) : '';
+    let ownerSenderId = '';
+
+    try {
+      const msgRows = await dbQuery<{ channel_id: string; sender_id: string }>(
+        'SELECT channel_id, sender_id FROM anticeil_community_messages WHERE id = $1 LIMIT 1',
+        [messageId]
+      );
+      if (msgRows?.[0]) {
+        resolvedChannelId = resolvedChannelId || String(msgRows[0].channel_id || '');
+        ownerSenderId = String(msgRows[0].sender_id || '');
+      }
+    } catch {}
+
+    if ((!resolvedChannelId || !ownerSenderId) && modCtx.memoryMessages) {
+      for (const [chKey, list] of Object.entries(modCtx.memoryMessages)) {
+        const foundMem = (list || []).find((m: any) => m?.id === messageId);
+        if (foundMem) {
+          resolvedChannelId = resolvedChannelId || chKey;
+          ownerSenderId = ownerSenderId || String(foundMem.senderId || '');
+          break;
         }
       }
-      if ((app as any).io) {
-        (app as any).io.emit('COMMUNITY_MESSAGE_UPDATED', { id: messageId, channelId, content, editedAt });
+    }
+
+    if (!ownerSenderId && resolvedChannelId) {
+      const kvMsgs = await kvGet<any[]>(`colony_messages_${resolvedChannelId}`, []);
+      const foundKv = (Array.isArray(kvMsgs) ? kvMsgs : []).find((m: any) => m?.id === messageId);
+      if (foundKv?.senderId) {
+        ownerSenderId = String(foundKv.senderId);
       }
+    }
+
+    if (!ownerSenderId) {
+      return reply.status(404).send({ message: 'Pesan tidak ditemukan.' });
+    }
+    if (ownerSenderId !== callerId) {
+      return reply.status(403).send({ message: 'Anda hanya dapat mengedit pesan milik sendiri.' });
+    }
+
+    if (resolvedChannelId) {
+      const chAccess = await verifyChannelAccess(modCtx, callerId, resolvedChannelId);
+      if (!chAccess.ok) {
+        return reply.status(chAccess.status || 403).send({ error: chAccess.error, message: chAccess.message });
+      }
+      const safetyCtx = await loadColonySafetyContext(modCtx, { channelId: resolvedChannelId });
+      if (safetyCtx.hubId) {
+        const ownerId = safetyCtx.hubRow?.owner_id || safetyCtx.hubRow?.ownerId;
+        const msgSenderRole =
+          ownerId && String(ownerId) === String(callerId)
+            ? 'owner'
+            : modCtx.memoryHubMembers?.[safetyCtx.hubId]?.[callerId] || 'member';
+        const safetyCheck = await evaluateColonySafetyContent(modCtx, {
+          hubId: safetyCtx.hubId,
+          channelId: resolvedChannelId,
+          senderId: callerId,
+          senderName: (req as any).principal?.name || 'Anggota',
+          senderRole: msgSenderRole,
+          content,
+        });
+        if (!safetyCheck.allowed) {
+          return reply.status(safetyCheck.status).send({
+            error: safetyCheck.error,
+            rule: safetyCheck.rule,
+            matchedKeyword: safetyCheck.matchedKeyword,
+            message: safetyCheck.message,
+          });
+        }
+      }
+    }
+
+    try {
+      await dbQuery(
+        'UPDATE anticeil_community_messages SET content = $1, updated_at = NOW() WHERE id = $2 AND sender_id = $3',
+        [content, messageId, callerId]
+      );
+    } catch {}
+    const targetCh = resolvedChannelId || channelId;
+    if (targetCh) {
+      const key = `colony_messages_${targetCh}`;
+      const msgs = await kvGet<any[]>(key, []);
+      if (Array.isArray(msgs) && msgs.length > 0) {
+        await kvSet(
+          key,
+          msgs.map((m) => (m.id === messageId ? { ...m, content, editedAt } : m))
+        );
+      }
+      if (modCtx.memoryMessages?.[targetCh]) {
+        modCtx.memoryMessages[targetCh] = modCtx.memoryMessages[targetCh].map((m: any) =>
+          m?.id === messageId ? { ...m, content, editedAt } : m
+        );
+      }
+    }
+    if ((app as any).io) {
+      (app as any).io.emit('COMMUNITY_MESSAGE_UPDATED', { id: messageId, channelId: targetCh, content, editedAt });
     }
     return { success: true, id: messageId, content, editedAt };
   };
@@ -323,10 +383,11 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
   registerDual(app, 'patch', '/v1/community/messages/:messageId', editMessageHandler);
 
   // Trust & Safety Abuse Report for unencrypted plaintext text messages (Server Text Channels, DMs, Group DMs)
-  const reportMessageHandler = async (req: any) => {
+  const reportMessageHandler = async (req: any, reply: any) => {
+    const reporterId = requireAuthUserId(req, reply);
+    if (!reporterId) return;
     const { messageId } = req.params as { messageId: string };
     const body = (req.body as any) || {};
-    const reporterId = getReqUserId(req);
     const reason = String(body.reason || 'Pelanggaran pedoman komunitas / Trust & Safety').slice(0, 500);
     let channelId = body.channelId || '';
     let contentSnapshot = body.content || '';
@@ -486,10 +547,28 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     });
   }
 
-  const pollVoteHandler = async (req: any) => {
+  const pollVoteHandler = async (req: any, reply: any) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
     const { messageId } = req.params as { messageId: string };
-    const { answerIds = [], userId: bodyUserId, channelId } = (req.body as any) || {};
-    const userId = bodyUserId || getReqUserId(req);
+    const { answerIds = [], channelId } = (req.body as any) || {};
+    let resolvedChannelId = channelId ? String(channelId) : '';
+    if (!resolvedChannelId) {
+      try {
+        const msgRow = await dbQuery<{ channel_id: string }>(
+          'SELECT channel_id FROM anticeil_community_messages WHERE id = $1 LIMIT 1',
+          [messageId]
+        );
+        resolvedChannelId = String(msgRow?.[0]?.channel_id || '');
+      } catch {}
+    }
+    if (resolvedChannelId) {
+      const modCtx = await getModerationRuntimeContext(app);
+      const access = await verifyChannelAccess(modCtx, userId, resolvedChannelId);
+      if (!access.ok) {
+        return reply.status(access.status || 403).send({ error: access.error, message: access.message });
+      }
+    }
     const strAnswerIds = (Array.isArray(answerIds) ? answerIds : []).map(String);
 
     const updatePoll = (poll: any) => {
@@ -550,6 +629,11 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
   for (const whBase of ['/v1/colonies', '/v1/colony/colonies', '/v1/hubs', '/v1/colony/hubs']) {
     registerDual(app, 'put', `${whBase}/:colonyId/webhooks/:webhookId`, async (req, reply) => {
       const { colonyId, webhookId } = req.params as { colonyId: string; webhookId: string };
+      const modCtx = await getModerationRuntimeContext(app);
+      const perm = await assertColonyModerationPermission(req, modCtx, colonyId, 'manage_colony');
+      if (!perm.ok) {
+        return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+      }
       const body = (req.body as any) || {};
       const actorName = (req as any).principal?.name || 'Admin';
       const updated = await updateColonyWebhook({
@@ -571,6 +655,11 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
 
     registerDual(app, 'post', `${whBase}/:colonyId/webhooks/:webhookId/regenerate-token`, async (req, reply) => {
       const { colonyId, webhookId } = req.params as { colonyId: string; webhookId: string };
+      const modCtx = await getModerationRuntimeContext(app);
+      const perm = await assertColonyModerationPermission(req, modCtx, colonyId, 'manage_colony');
+      if (!perm.ok) {
+        return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+      }
       const actorName = (req as any).principal?.name || 'Admin';
       const updated = await regenerateWebhookToken({ colonyId, webhookId, actorName });
       if (!updated) {
@@ -581,8 +670,25 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
   }
 
   // ── 4. Threads PUT / DELETE ──
-  registerDual(app, 'put', '/v1/colony/channels/:channelId/threads/:threadId', async (req) => {
+  registerDual(app, 'put', '/v1/colony/channels/:channelId/threads/:threadId', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
     const { channelId, threadId } = req.params as { channelId: string; threadId: string };
+    const modCtx = await getModerationRuntimeContext(app);
+    const chAccess = await verifyChannelAccess(modCtx, userId, channelId);
+    if (!chAccess.ok) {
+      return reply.status(chAccess.status || 403).send({ error: chAccess.error, message: chAccess.message });
+    }
+    const key = `colony_threads_${channelId}`;
+    const list = await kvGet<any[]>(key, []);
+    const targetThread = (Array.isArray(list) ? list : []).find((t) => t.id === threadId);
+    const isAuthor = targetThread?.authorId && String(targetThread.authorId) === userId;
+    if (!isAuthor && chAccess.hubId) {
+      const perm = await assertColonyModerationPermission(req, modCtx, chAccess.hubId, 'manage_messages');
+      if (!perm.ok) {
+        return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+      }
+    }
     const body = (req.body as any) || {};
     const nextTitle = body.title ?? body.name ?? null;
     const nextContent = body.content ?? body.description ?? null;
@@ -592,8 +698,6 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
         [nextTitle, nextContent, typeof body.isLocked === 'boolean' ? body.isLocked : null, threadId]
       );
     } catch {}
-    const key = `colony_threads_${channelId}`;
-    const list = await kvGet<any[]>(key, []);
     const updated = (Array.isArray(list) ? list : []).map((t) =>
       t.id === threadId
         ? {
@@ -608,14 +712,29 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     return updated.find((t) => t.id === threadId) || { success: true, id: threadId, ...body };
   });
 
-  registerDual(app, 'delete', '/v1/colony/channels/:channelId/threads/:threadId', async (req) => {
+  registerDual(app, 'delete', '/v1/colony/channels/:channelId/threads/:threadId', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
     const { channelId, threadId } = req.params as { channelId: string; threadId: string };
+    const modCtx = await getModerationRuntimeContext(app);
+    const chAccess = await verifyChannelAccess(modCtx, userId, channelId);
+    if (!chAccess.ok) {
+      return reply.status(chAccess.status || 403).send({ error: chAccess.error, message: chAccess.message });
+    }
+    const key = `colony_threads_${channelId}`;
+    const list = await kvGet<any[]>(key, []);
+    const targetThread = (Array.isArray(list) ? list : []).find((t) => t.id === threadId);
+    const isAuthor = targetThread?.authorId && String(targetThread.authorId) === userId;
+    if (!isAuthor && chAccess.hubId) {
+      const perm = await assertColonyModerationPermission(req, modCtx, chAccess.hubId, 'manage_messages');
+      if (!perm.ok) {
+        return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+      }
+    }
     try {
       await dbQuery('DELETE FROM anticeil_community_messages WHERE channel_id = $1', [threadId]);
       await dbQuery('DELETE FROM anticeil_community_threads WHERE id = $1', [threadId]);
     } catch {}
-    const key = `colony_threads_${channelId}`;
-    const list = await kvGet<any[]>(key, []);
     await kvSet(
       key,
       (Array.isArray(list) ? list : []).filter((t) => t.id !== threadId)
@@ -632,8 +751,17 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     audience: [],
   });
 
-  registerDual(app, 'post', '/v1/colony/channels/:channelId/stage/start', async (req) => {
+  registerDual(app, 'post', '/v1/colony/channels/:channelId/stage/start', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
     const { channelId } = req.params as { channelId: string };
+    const modCtx = await getModerationRuntimeContext(app);
+    const access = await verifyChannelAccess(modCtx, userId, channelId);
+    if (!access.ok) return reply.status(access.status || 403).send({ error: access.error, message: access.message });
+    if (access.hubId) {
+      const perm = await assertColonyModerationPermission(req, modCtx, access.hubId, 'manage_messages');
+      if (!perm.ok) return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+    }
     const body = (req.body as any) || {};
     const current = await kvGet<any>(`colony_stage_${channelId}`, defaultStage(channelId));
     const updated = {
@@ -648,16 +776,34 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     return updated;
   });
 
-  registerDual(app, 'post', '/v1/colony/channels/:channelId/stage/end', async (req) => {
+  registerDual(app, 'post', '/v1/colony/channels/:channelId/stage/end', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
     const { channelId } = req.params as { channelId: string };
+    const modCtx = await getModerationRuntimeContext(app);
+    const access = await verifyChannelAccess(modCtx, userId, channelId);
+    if (!access.ok) return reply.status(access.status || 403).send({ error: access.error, message: access.message });
+    if (access.hubId) {
+      const perm = await assertColonyModerationPermission(req, modCtx, access.hubId, 'manage_messages');
+      if (!perm.ok) return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+    }
     const current = await kvGet<any>(`colony_stage_${channelId}`, defaultStage(channelId));
     const updated = { ...current, status: 'waiting', endedAt: new Date().toISOString() };
     await kvSet(`colony_stage_${channelId}`, updated);
     return updated;
   });
 
-  registerDual(app, 'put', '/v1/colony/channels/:channelId/stage/topic', async (req) => {
+  registerDual(app, 'put', '/v1/colony/channels/:channelId/stage/topic', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
     const { channelId } = req.params as { channelId: string };
+    const modCtx = await getModerationRuntimeContext(app);
+    const access = await verifyChannelAccess(modCtx, userId, channelId);
+    if (!access.ok) return reply.status(access.status || 403).send({ error: access.error, message: access.message });
+    if (access.hubId) {
+      const perm = await assertColonyModerationPermission(req, modCtx, access.hubId, 'manage_messages');
+      if (!perm.ok) return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+    }
     const body = (req.body as any) || {};
     const current = await kvGet<any>(`colony_stage_${channelId}`, defaultStage(channelId));
     const updated = { ...current, topic: body.topic || '' };
@@ -665,11 +811,15 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     return updated;
   });
 
-  registerDual(app, 'post', '/v1/colony/channels/:channelId/stage/hand-raise', async (req) => {
+  registerDual(app, 'post', '/v1/colony/channels/:channelId/stage/hand-raise', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
     const { channelId } = req.params as { channelId: string };
+    const modCtx = await getModerationRuntimeContext(app);
+    const access = await verifyChannelAccess(modCtx, userId, channelId);
+    if (!access.ok) return reply.status(access.status || 403).send({ error: access.error, message: access.message });
     const body = (req.body as any) || {};
     const current = await kvGet<any>(`colony_stage_${channelId}`, defaultStage(channelId));
-    const userId = body.userId || getReqUserId(req);
     const isRaised = Boolean(body.isHandRaised);
     const updatedAudience = (current.audience || []).map((a: any) =>
       a.id === userId ? { ...a, isHandRaised: isRaised } : a
@@ -680,7 +830,12 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
   });
 
   // ── 6. Shop Item Update, Games, Activity Presence, Message Requests & Notifications Delete ──
-  registerDual(app, 'put', '/v1/community/shop/items/:itemId', async (req) => {
+  registerDual(app, 'put', '/v1/community/shop/items/:itemId', async (req, reply) => {
+    const callerId = requireAuthUserId(req, reply);
+    if (!callerId) return;
+    if (!(await isOfficialPlatformAdmin(callerId))) {
+      return reply.status(403).send({ error: 'FORBIDDEN', message: 'Hanya administrator resmi Anticeil yang dapat mengubah katalog shop.' });
+    }
     const { itemId } = req.params as { itemId: string };
     const body = (req.body as any) || {};
     const list = await kvGet<any[]>('community_shop_items', []);
@@ -716,30 +871,33 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     return { success: true, message: 'Item berhasil diperbarui!', item: updatedItem };
   });
 
-  registerDual(app, 'get', '/v1/community/games', async (req) => {
-    const userId = getReqUserId(req);
-    const key = userId !== 'default-user' ? `community_games_${userId}` : 'community_games';
+  registerDual(app, 'get', '/v1/community/games', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
+    const key = `community_games_${userId}`;
     const list = await kvGet<any[]>(key, []);
     return Array.isArray(list) ? list : [];
   });
 
-  registerDual(app, 'post', '/v1/community/games', async (req) => {
-    const userId = getReqUserId(req);
-    const key = userId !== 'default-user' ? `community_games_${userId}` : 'community_games';
+  registerDual(app, 'post', '/v1/community/games', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
+    const key = `community_games_${userId}`;
     const list = await kvGet<any[]>(key, []);
     const body = (req.body as any) || {};
     const newGame = { ...body, id: body.id || `game_${Date.now()}` };
     await kvSet(key, [newGame, ...(Array.isArray(list) ? list : [])]);
-    if (userId && userId !== 'default-user' && newGame.name) {
+    if (newGame.name) {
       void recordBadgeTelemetry(userId, { kind: 'game', deltaSeconds: 0, gameName: String(newGame.name) }).catch(() => {});
     }
     return newGame;
   });
 
-  registerDual(app, 'put', '/v1/community/games/:id', async (req) => {
+  registerDual(app, 'put', '/v1/community/games/:id', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
     const { id } = req.params as { id: string };
-    const userId = getReqUserId(req);
-    const key = userId !== 'default-user' ? `community_games_${userId}` : 'community_games';
+    const key = `community_games_${userId}`;
     const list = await kvGet<any[]>(key, []);
     await kvSet(
       key,
@@ -748,10 +906,11 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     return { success: true };
   });
 
-  registerDual(app, 'delete', '/v1/community/games/:id', async (req) => {
+  registerDual(app, 'delete', '/v1/community/games/:id', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
     const { id } = req.params as { id: string };
-    const userId = getReqUserId(req);
-    const key = userId !== 'default-user' ? `community_games_${userId}` : 'community_games';
+    const key = `community_games_${userId}`;
     const list = await kvGet<any[]>(key, []);
     await kvSet(
       key,
@@ -777,11 +936,9 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     return kvGet(`community_user_activity_${requestedId}`, null);
   });
 
-  registerDual(app, 'put', '/v1/community/activity', async (req) => {
-    const userId = getReqUserId(req);
-    if (!userId || userId === 'default-user' || userId === 'me') {
-      return { success: true, activity: null };
-    }
+  registerDual(app, 'put', '/v1/community/activity', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
     const body = (req.body as any) || null;
     const { privacy, activityPrivacy } = await getUserPrivacyAndActivitySettings(userId);
     if (activityPrivacy.shareMyActivity === false) {
@@ -815,9 +972,10 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     return { success: true, activity };
   });
 
-  registerDual(app, 'delete', '/v1/community/message-requests/:id', async (req) => {
+  registerDual(app, 'delete', '/v1/community/message-requests/:id', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
     const { id } = req.params as { id: string };
-    const userId = getReqUserId(req);
     const list = await kvGet<any[]>(`community_message_requests_${userId}`, []);
     await kvSet(
       `community_message_requests_${userId}`,
@@ -826,11 +984,12 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     return { success: true, id };
   });
 
-  const deleteNotificationHandler = async (req: any) => {
+  const deleteNotificationHandler = async (req: any, reply: any) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
     const { id } = req.params as { id: string };
-    const userId = String((req.query as any)?.userId || getReqUserId(req));
     try {
-      await dbQuery('DELETE FROM anticeil_notifications WHERE id = $1', [id]);
+      await dbQuery('DELETE FROM anticeil_notifications WHERE id = $1 AND user_id = $2', [id, userId]);
     } catch {}
     const key = `community_notifications_${userId}`;
     const list = await kvGet<any[]>(key, []);
@@ -846,8 +1005,9 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
   registerDual(app, 'delete', '/v1/community/notifications/:id', deleteNotificationHandler);
   registerDual(app, 'delete', '/v1/notifications/:id', deleteNotificationHandler);
 
-  const clearAllNotificationsHandler = async (req: any) => {
-    const userId = String((req.query as any)?.userId || getReqUserId(req));
+  const clearAllNotificationsHandler = async (req: any, reply: any) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
     try {
       await dbQuery('DELETE FROM anticeil_notifications WHERE user_id = $1', [userId]);
     } catch {}
@@ -866,14 +1026,21 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
   registerDual(app, 'get', '/v1/colonies/announcement-channels', listAnnouncementSourcesHandler);
 
   for (const base of ['/v1/colonies', '/v1/colony/colonies']) {
-    registerDual(app, 'get', `${base}/:colonyId/followed-channels`, async (req) => {
+    registerDual(app, 'get', `${base}/:colonyId/followed-channels`, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const { colonyId } = req.params as { colonyId: string };
       const channelIdFilter = (req.query as any)?.channelId ? String((req.query as any).channelId) : undefined;
       return listFollowedChannels(colonyId, channelIdFilter);
     });
 
-    registerDual(app, 'put', `${base}/:colonyId/followed-channels/:followId`, async (req) => {
+    registerDual(app, 'put', `${base}/:colonyId/followed-channels/:followId`, async (req, reply) => {
       const { colonyId, followId } = req.params as { colonyId: string; followId: string };
+      const modCtx = await getModerationRuntimeContext(app);
+      const perm = await assertColonyModerationPermission(req, modCtx, colonyId, 'manage_colony');
+      if (!perm.ok) {
+        return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+      }
       const body = (req.body as any) || {};
       return updateFollowedChannel({
         colonyId,
@@ -888,6 +1055,11 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
 
     registerDual(app, 'post', `${base}/:colonyId/followed-channels/:followId/test`, async (req, reply) => {
       const { colonyId, followId } = req.params as { colonyId: string; followId: string };
+      const modCtx = await getModerationRuntimeContext(app);
+      const perm = await assertColonyModerationPermission(req, modCtx, colonyId, 'manage_colony');
+      if (!perm.ok) {
+        return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+      }
       const res = await testFollowedChannel({
         colonyId,
         followId,
@@ -902,8 +1074,13 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
       return res;
     });
 
-    registerDual(app, 'delete', `${base}/:colonyId/followed-channels/:followId`, async (req) => {
+    registerDual(app, 'delete', `${base}/:colonyId/followed-channels/:followId`, async (req, reply) => {
       const { colonyId, followId } = req.params as { colonyId: string; followId: string };
+      const modCtx = await getModerationRuntimeContext(app);
+      const perm = await assertColonyModerationPermission(req, modCtx, colonyId, 'manage_colony');
+      if (!perm.ok) {
+        return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+      }
       return unfollowChannel({ colonyId, followId });
     });
   }
@@ -917,14 +1094,23 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     if (!targetColonyId || !targetChannelId || !sourceChannelId) {
       return reply.status(400).send({ error: 'targetColonyId, targetChannelId, and sourceChannelId are required' });
     }
-    return followAnnouncementChannel({
-      sourceChannelId,
-      targetColonyId,
-      targetChannelId,
-      body,
-      userId: getReqUserId(req),
-      actorName: req.principal?.name || 'Admin',
-    });
+    const modCtx = await getModerationRuntimeContext(app);
+    const perm = await assertColonyModerationPermission(req, modCtx, targetColonyId, 'manage_colony');
+    if (!perm.ok) {
+      return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+    }
+    try {
+      return await followAnnouncementChannel({
+        sourceChannelId,
+        targetColonyId,
+        targetChannelId,
+        body,
+        userId: perm.callerId,
+        actorName: req.principal?.name || 'Admin',
+      });
+    } catch (err: any) {
+      return reply.status(err?.statusCode || 403).send({ error: 'INVALID_FOLLOW_SOURCE', message: err?.message || 'Hanya saluran pengumuman publik yang dapat diikuti.' });
+    }
   };
   registerDual(app, 'post', '/v1/channels/:channelId/follow', followChannelHandler);
   registerDual(app, 'post', '/v1/colony/channels/:channelId/follow', followChannelHandler);
@@ -1133,14 +1319,19 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
       .slice(0, 8)
       .map((c: any) => `<li style="padding:6px 10px;border:1px solid rgba(128,128,128,0.2);border-radius:8px;margin-bottom:6px;font-size:12px;"># ${String(c.name).replace(/[<>&"]/g, '')}</li>`)
       .join('');
+    const safeInviteHref =
+      data.instant_invite && /^https?:\/\//i.test(String(data.instant_invite))
+        ? String(data.instant_invite).replace(/[<>"']/g, '')
+        : '';
     return reply.type('text/html').send(
-      `<!doctype html><html><body style="font-family:system-ui;background:${bg};color:${fg};margin:0;padding:16px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><strong style="font-size:15px;">${String(data.name).replace(/[<>&"]/g, '')}</strong><span style="font-size:11px;opacity:.75;">${data.presence_count} members</span></div><ul style="list-style:none;padding:0;margin:0 0 12px 0;">${channelsHtml}</ul>${data.instant_invite ? `<a href="${data.instant_invite}" target="_blank" style="display:inline-block;padding:8px 14px;border:1px solid rgba(128,128,128,0.4);border-radius:8px;color:${fg};text-decoration:none;font-size:12px;font-weight:600;">Join Colony</a>` : ''}</body></html>`
+      `<!doctype html><html><body style="font-family:system-ui;background:${bg};color:${fg};margin:0;padding:16px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><strong style="font-size:15px;">${String(data.name).replace(/[<>&"]/g, '')}</strong><span style="font-size:11px;opacity:.75;">${data.presence_count} members</span></div><ul style="list-style:none;padding:0;margin:0 0 12px 0;">${channelsHtml}</ul>${safeInviteHref ? `<a href="${safeInviteHref}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 14px;border:1px solid rgba(128,128,128,0.4);border-radius:8px;color:${fg};text-decoration:none;font-size:12px;font-weight:600;">Join Colony</a>` : ''}</body></html>`
     );
   });
 
   // ── 11. User Account Standing & Security Posture ──
-  registerDual(app, 'get', '/v1/users/me/standing', async (req) => {
-    const userId = getReqUserId(req);
+  registerDual(app, 'get', '/v1/users/me/standing', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
     let userRow: any = null;
     let activeBans: any[] = [];
     try {
@@ -1218,9 +1409,9 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
   // ── 12. Family Center CRUD moved to server/src/features/family/family.routes.ts ──
 
   // ── 13. Per-User Authorized OAuth Apps ──
-  registerDual(app, 'get', '/v1/users/me/authorized-apps', async (req) => {
-    const userId = getReqUserId(req);
-    if (!userId || userId === 'default-user') return [];
+  registerDual(app, 'get', '/v1/users/me/authorized-apps', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
     const saved = await kvGet<any[]>(`user_authorized_apps_${userId}`, []);
     const list = Array.isArray(saved) ? [...saved] : [];
     const ghConn = await kvGet<any>(`github_connector_${userId}`, null);
@@ -1274,14 +1465,24 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
 
   // ── 14. Fullstack Channel Kanban Board ──
   for (const chPath of ['/v1/channels/:channelId/kanban', '/v1/colony/channels/:channelId/kanban']) {
-    registerDual(app, 'get', chPath, async (req) => {
+    registerDual(app, 'get', chPath, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const { channelId } = req.params as { channelId: string };
+      const modCtx = await getModerationRuntimeContext(app);
+      const access = await verifyChannelAccess(modCtx, userId, channelId);
+      if (!access.ok) return reply.status(access.status || 403).send({ error: access.error, message: access.message });
       const cards = await kvGet<any[]>(`channel_kanban_${channelId}`, []);
       return { channelId, cards: Array.isArray(cards) ? cards : [] };
     });
 
-    registerDual(app, 'put', chPath, async (req) => {
+    registerDual(app, 'put', chPath, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
       const { channelId } = req.params as { channelId: string };
+      const modCtx = await getModerationRuntimeContext(app);
+      const access = await verifyChannelAccess(modCtx, userId, channelId);
+      if (!access.ok) return reply.status(access.status || 403).send({ error: access.error, message: access.message });
       const body = (req.body as any) || {};
       const cards = Array.isArray(body.cards) ? body.cards : Array.isArray(body) ? body : [];
       await kvSet(`channel_kanban_${channelId}`, cards);
@@ -1294,9 +1495,10 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
 
   // ── 15. Personal Note About Another User ──
   for (const notePath of ['/v1/users/:targetUserId/note', '/v1/colony/users/:targetUserId/note']) {
-    registerDual(app, 'get', notePath, async (req) => {
+    registerDual(app, 'get', notePath, async (req, reply) => {
+      const me = requireAuthUserId(req, reply);
+      if (!me) return;
       const { targetUserId } = req.params as { targetUserId: string };
-      const me = getReqUserId(req);
       const saved = await kvGet<{ note?: string; updatedAt?: string }>(`user_note_${me}_${targetUserId}`, { note: '' });
       return { targetUserId, note: saved?.note || '', updatedAt: saved?.updatedAt || null };
     });
@@ -1440,22 +1642,39 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
 
   // ── 17. Real Server Slash Command Execution & Soundboard Voice Broadcast ──
   registerDual(app, 'post', '/v1/community/slash-command', async (req, reply) => {
+    const callerId = requireAuthUserId(req, reply);
+    if (!callerId) return;
     const body = (req.body as any) || {};
-    const callerId = getReqUserId(req);
     const command = String(body.command || '').trim();
     const channelId = String(body.channelId || '');
     const colonyId = body.colonyId ? String(body.colonyId) : null;
     if (!command.startsWith('/')) {
       return reply.status(400).send({ message: 'Format perintah slash tidak valid' });
     }
+    const modCtx = await getModerationRuntimeContext(app);
+    if (channelId) {
+      const chAccess = await verifyChannelAccess(modCtx, callerId, channelId);
+      if (!chAccess.ok) {
+        return reply.status(chAccess.status || 403).send({ error: chAccess.error, message: chAccess.message });
+      }
+    }
     const [cmdWord, ...restArgs] = command.slice(1).trim().split(/\s+/);
     const cmd = (cmdWord || '').toLowerCase();
     const argText = restArgs.join(' ');
     const callerProfile = await getDbUserProfile(callerId).catch(() => null);
     const callerKv = await kvGet<any>(`user_profile_kv_${callerId}`, null);
-    const callerName = callerProfile?.name || callerKv?.displayName || body.senderName || 'Moderator';
+    const callerName = callerProfile?.name || callerKv?.displayName || 'Moderator';
 
     if (cmd === 'warn' || cmd === 'carl-bot') {
+      if (!colonyId || colonyId === 'anticeil') {
+        return reply.status(403).send({ error: 'FORBIDDEN', message: 'Perintah moderasi hanya tersedia di dalam Colony yang Anda kelola.' });
+      }
+      const perm = await assertColonyModerationPermission(req, modCtx, colonyId, 'kick_members', {
+        targetUserId: body.targetUserId ? String(body.targetUserId) : null,
+      });
+      if (!perm.ok) {
+        return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+      }
       const targetToken = restArgs[0] || '@anggota';
       const reason = restArgs.slice(1).join(' ') || 'Peringatan moderator';
       if (colonyId && colonyId !== 'anticeil') {
@@ -1530,19 +1749,26 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     };
   });
 
-  registerDual(app, 'post', '/v1/channels/:channelId/soundboard', async (req) => {
+  registerDual(app, 'post', '/v1/channels/:channelId/soundboard', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
     const { channelId } = req.params as { channelId: string };
+    const modCtx = await getModerationRuntimeContext(app);
+    const chAccess = await verifyChannelAccess(modCtx, userId, channelId);
+    if (!chAccess.ok) {
+      return reply.status(chAccess.status || 403).send({ error: chAccess.error, message: chAccess.message });
+    }
     const body = (req.body as any) || {};
     const payload = {
       channelId,
-      hubId: body.hubId || null,
+      hubId: chAccess.hubId || body.hubId || null,
       soundId: body.soundId || `sb_${Date.now()}`,
       name: body.name || 'Sound',
       emoji: body.emoji || '🔊',
       soundType: body.soundType || 'ding',
       url: body.url || null,
       volume: typeof body.volume === 'number' ? body.volume : 0.85,
-      playedBy: body.playedBy || getReqUserId(req),
+      playedBy: userId,
       playedAt: new Date().toISOString(),
     };
     try {
@@ -1555,8 +1781,9 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
   const dailyCreditsLimitForPlan = (plan: string) =>
     plan === 'royal_enterprise' ? 9999 : plan === 'nectar_boost' ? 120 : plan === 'nectar_basic' ? 40 : 15;
 
-  registerDual(app, 'get', '/v1/users/me/ai-credits', async (req) => {
-    const userId = getReqUserId(req);
+  registerDual(app, 'get', '/v1/users/me/ai-credits', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
     const todayKey = new Date().toISOString().slice(0, 10);
     const plan = await getEffectiveUserPlan(userId).catch(() => 'free');
     const maxDailyCredits = dailyCreditsLimitForPlan(plan);
@@ -1599,8 +1826,9 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     };
   });
 
-  registerDual(app, 'get', '/v1/users/me/atlas-workspace', async (req) => {
-    const userId = getReqUserId(req);
+  registerDual(app, 'get', '/v1/users/me/atlas-workspace', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
     return kvGet(`atlas_workspace_${userId}`, {
       projects: [],
       enabledSkills: [],
@@ -1646,74 +1874,78 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
       }
 
       const costDew = Number(item.priceDew ?? item.priceOrbs ?? 0);
-      const balanceKey = `community_shop_balance_${senderId}`;
-      const bal = await kvGet<any>(balanceKey, { dew: 0, currencyCode: 'IDR' });
-      const currentDew = Number(bal?.dew ?? bal?.orbs ?? 0);
-      if (costDew > 0 && currentDew < costDew) {
+      if (!Number.isFinite(costDew) || costDew <= 0 || item.allowDew === false) {
         return reply.status(400).send({
-          error: 'INSUFFICIENT_DEW',
-          message: `Saldo Dew tidak cukup (${currentDew} DEW, dibutuhkan ${costDew} DEW).`,
+          error: 'DEW_GIFT_UNAVAILABLE',
+          message: 'Item ini hanya tersedia untuk pembelian IDR atau tidak dapat dihadiahkan dengan Dew.',
         });
       }
+      return withGiftBalanceLock(senderId, async () => {
+        const balanceKey = `community_shop_balance_${senderId}`;
+        const bal = await kvGet<any>(balanceKey, { dew: 0, currencyCode: 'IDR' });
+        const currentDew = Number(bal?.dew ?? bal?.orbs ?? 0);
+        if (currentDew < costDew) {
+          return reply.status(400).send({
+            error: 'INSUFFICIENT_DEW',
+            message: `Saldo Dew tidak cukup (${currentDew} DEW, dibutuhkan ${costDew} DEW).`,
+          });
+        }
 
-      if (costDew > 0) {
         const nextDew = currentDew - costDew;
         await kvSet(balanceKey, { ...bal, dew: nextDew, orbs: nextDew });
-      }
 
-      const orderId = `GFT-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`;
-      const creditResult = await creditShopItemPurchase({
-        targetUserId: String(recipientId),
-        itemId,
-        orderId,
-        gateway: 'dew_gift',
-      });
-      if (creditResult.alreadyOwned) {
-        if (costDew > 0) {
+        const orderId = `GFT-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`;
+        const creditResult = await creditShopItemPurchase({
+          targetUserId: String(recipientId),
+          itemId,
+          orderId,
+          gateway: 'dew_gift',
+        });
+        if (creditResult.alreadyOwned) {
           await kvSet(balanceKey, { ...bal, dew: currentDew, orbs: currentDew });
+          return reply.status(409).send({ message: 'Penerima sudah memiliki item ini di inventarisnya.' });
         }
-        return reply.status(409).send({ message: 'Penerima sudah memiliki item ini di inventarisnya.' });
-      }
 
-      const senderProf = await getDbUserProfile(senderId).catch(() => null);
-      const senderKv = await kvGet<any>(`user_profile_kv_${senderId}`, null);
-      const senderName = senderProf?.name || senderKv?.displayName || 'Teman Anticeil';
+        const senderProf = await getDbUserProfile(senderId).catch(() => null);
+        const senderKv = await kvGet<any>(`user_profile_kv_${senderId}`, null);
+        const senderName = senderProf?.name || senderKv?.displayName || 'Teman Anticeil';
 
-      const giftRecord = {
-        id: orderId,
-        type: 'shop_item',
-        itemId: item.id,
-        title: item.name,
-        senderUserId: senderId,
-        senderName,
-        recipientUserId: String(recipientId),
-        note: String(note || '').slice(0, 200),
-        createdAt: new Date().toISOString(),
-      };
-      const gKey = `billing_gifts_${recipientId}`;
-      const existingGifts = await kvGet<any[]>(gKey, []);
-      await kvSet(gKey, [giftRecord, ...(Array.isArray(existingGifts) ? existingGifts : [])].slice(0, 50));
+        const giftRecord = {
+          id: orderId,
+          type: 'shop_item',
+          itemId: item.id,
+          title: item.name,
+          senderUserId: senderId,
+          senderName,
+          recipientUserId: String(recipientId),
+          note: String(note || '').slice(0, 200),
+          createdAt: new Date().toISOString(),
+        };
+        const gKey = `billing_gifts_${recipientId}`;
+        const existingGifts = await kvGet<any[]>(gKey, []);
+        await kvSet(gKey, [giftRecord, ...(Array.isArray(existingGifts) ? existingGifts : [])].slice(0, 50));
 
-      await dispatchUserNotifications({
-        ds: null,
-        dbReady: false,
-        app,
-        recipientIds: [String(recipientId)],
-        actorId: senderId,
-        actorName: senderName,
-        actorAvatar: (senderProf as any)?.avatar || senderKv?.avatarUrl || null,
-        type: 'activity',
-        title: `Hadiah Toko dari ${senderName}`,
-        summary: `${senderName} mengirimkan hadiah "${item.name}"${note ? ` dengan catatan: "${note}"` : '!'}`,
-      }).catch(() => {});
+        await dispatchUserNotifications({
+          ds: null,
+          dbReady: false,
+          app,
+          recipientIds: [String(recipientId)],
+          actorId: senderId,
+          actorName: senderName,
+          actorAvatar: (senderProf as any)?.avatar || senderKv?.avatarUrl || null,
+          type: 'activity',
+          title: `Hadiah Toko dari ${senderName}`,
+          summary: `${senderName} mengirimkan hadiah "${item.name}"${note ? ` dengan catatan: "${note}"` : '!'}`,
+        }).catch(() => {});
 
-      const finalBal = await kvGet<any>(balanceKey, { dew: currentDew, currencyCode: 'IDR' });
-      return {
-        success: true,
-        gift: giftRecord,
-        item: creditResult.item || item,
-        remainingDew: Number(finalBal?.dew ?? 0),
-      };
+        const finalBal = await kvGet<any>(balanceKey, { dew: nextDew, currencyCode: 'IDR' });
+        return {
+          success: true,
+          gift: giftRecord,
+          item: creditResult.item || item,
+          remainingDew: Number(finalBal?.dew ?? 0),
+        };
+      });
     });
   }
 
