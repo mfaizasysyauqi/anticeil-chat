@@ -4,13 +4,16 @@ import { env } from '../../config/env';
 import { dbQuery, getDbUserProfile, kvGet, kvSet, requireAuthUserId, resolveAllowedRedirectUrl } from '../../infrastructure/db';
 import { syncMediaPauseStates } from '../media/retention.service';
 import { mayarService } from './mayar.service';
+import { creditCopilotDewSeconds } from '../copilot/copilot-entitlement.service';
 import {
   BUILTIN_SHOP_CATALOG,
+  creditShopItemPurchase,
   creditSubscriptionDewBonus,
   ensureBillingTables,
   fulfillBillingOrder,
   getSubscriptionPlanMeta,
   isDewOnlyShopItem,
+  NECTAR_REWARD_CHOICES,
   recordBillingTransaction,
   resolveBillingUserId,
   resolveOrderPricingAndMeta,
@@ -242,6 +245,21 @@ async function loadUserSubscription(userId: string) {
   }
 
   const meta = getSubscriptionPlanMeta(planId);
+  const isEntitledPaid =
+    meta.planId !== 'free' &&
+    (status === 'active' || (status === 'canceled' && Boolean(renewsAt && Date.now() < new Date(renewsAt).getTime())));
+  const eligibleForRewardChoice =
+    isEntitledPaid && (meta.planId === 'nectar_boost' || meta.planId === 'royal_enterprise');
+  const periodKey = renewsAt ? String(renewsAt).slice(0, 10) : new Date().toISOString().slice(0, 7);
+  const rewardClaim = await kvGet<{ choiceId?: string; periodKey?: string; claimedAt?: string } | null>(
+    `nectar_reward_choice_${userId}`,
+    null
+  );
+  const claimedInCurrentPeriod =
+    rewardClaim && rewardClaim.periodKey === periodKey && rewardClaim.choiceId
+      ? rewardClaim.choiceId
+      : null;
+
   return {
     planId: meta.planId,
     planName: row.plan_name ?? row.planName ?? meta.planName,
@@ -253,6 +271,13 @@ async function loadUserSubscription(userId: string) {
     boostSlots,
     perks: meta.perks,
     credits,
+    rewardChoice: {
+      eligible: eligibleForRewardChoice,
+      claimedChoiceId: claimedInCurrentPeriod,
+      claimedAt: claimedInCurrentPeriod ? rewardClaim?.claimedAt || null : null,
+      periodKey,
+      choices: NECTAR_REWARD_CHOICES,
+    },
   };
 }
 
@@ -541,6 +566,85 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
         renewsAt: current.renewsAt,
       });
       return loadUserSubscription(userId);
+    });
+
+    app.post(`${prefix}/subscriptions/reward-choice`, async (req, reply) => {
+      const userId = requireAuthUserId(req, reply);
+      if (!userId) return;
+      const body = ((req as any).body || {}) as { choiceId?: string };
+      const choiceId = String(body.choiceId || '').trim();
+      const choice = NECTAR_REWARD_CHOICES.find((c) => c.id === choiceId);
+      if (!choice) {
+        return reply.status(400).send({ success: false, message: 'Pilihan hadiah tidak valid.' });
+      }
+
+      const current = await loadUserSubscription(userId);
+      const isActivePaid =
+        current.status === 'active' ||
+        (current.status === 'canceled' && Boolean(current.renewsAt && new Date(current.renewsAt).getTime() > Date.now()));
+      if (!isActivePaid || (current.planId !== 'nectar_boost' && current.planId !== 'royal_enterprise')) {
+        return reply.status(403).send({
+          success: false,
+          error: 'NECTAR_REQUIRED',
+          message: 'Free Reward Choice hanya tersedia bagi pelanggan aktif Nectar atau Royal Enterprise.',
+        });
+      }
+
+      const periodKey = current.rewardChoice?.periodKey || new Date().toISOString().slice(0, 7);
+      if (current.rewardChoice?.claimedChoiceId) {
+        return reply.status(409).send({
+          success: false,
+          error: 'REWARD_ALREADY_CLAIMED',
+          message: 'Anda sudah mengklaim hadiah pilihan pada periode langganan ini.',
+          claimedChoiceId: current.rewardChoice.claimedChoiceId,
+        });
+      }
+
+      let dewGranted = 0;
+      let newBalance: { dew: number; orbs: number; currencyCode: string } | undefined;
+
+      if (choice.id === 'extra_dew_150') {
+        const wallet = await creditCopilotDewSeconds(userId, 150);
+        const bal = await kvGet<any>(`community_shop_balance_${userId}`, null);
+        dewGranted = 150;
+        const dewTotal =
+          typeof bal?.dew === 'number' ? bal.dew : Math.floor((wallet?.dewBalanceSeconds || 0) / 60);
+        newBalance = { dew: dewTotal, orbs: dewTotal, currencyCode: bal?.currencyCode || 'IDR' };
+      } else if (choice.id === 'extra_boost_1') {
+        await persistUserSubscriptionState(userId, {
+          planId: current.planId,
+          planName: current.planName,
+          status: current.status,
+          boostSlots: (current.boostSlots || 0) + 1,
+          billingCycle: current.billingCycle || 'month',
+          cancelAtPeriodEnd: Boolean(current.cancelAtPeriodEnd),
+          canceledAt: current.canceledAt || null,
+          renewsAt: current.renewsAt || null,
+        });
+      } else if (choice.id === 'gold_bee_frame') {
+        await creditShopItemPurchase({
+          targetUserId: userId,
+          itemId: 'gold_bee',
+          orderId: `reward_${userId}_${periodKey}`,
+          gateway: 'nectar_reward_choice',
+        });
+      }
+
+      await kvSet(`nectar_reward_choice_${userId}`, {
+        choiceId: choice.id,
+        periodKey,
+        claimedAt: new Date().toISOString(),
+      });
+
+      const subscription = await loadUserSubscription(userId);
+      return reply.send({
+        success: true,
+        claimedChoice: choice,
+        dewGranted,
+        newBalance,
+        subscription,
+        message: `Hadiah "${choice.title}" berhasil diklaim ke akun Anda!`,
+      });
     });
 
     // ── Subscription Credits ────────────────────────────────────────────────

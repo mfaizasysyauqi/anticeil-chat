@@ -122,7 +122,10 @@ export async function syncAiCreditsFromServer(): Promise<AiCreditsStatus> {
   return getAiCreditsStatus();
 }
 
-export function consumeAiCredit(amount: number = 1): { success: boolean; status: AiCreditsStatus } {
+export function consumeAiCredit(
+  amount: number = 1,
+  opts?: { modelId?: string; usingOwnApiKey?: boolean },
+): { success: boolean; status: AiCreditsStatus } {
   const current = getAiCreditsStatus();
   if (!current.canSend) {
     return { success: false, status: current };
@@ -139,7 +142,11 @@ export function consumeAiCredit(amount: number = 1): { success: boolean; status:
       window.dispatchEvent(new CustomEvent('anticeil_ai_credits_updated'));
     } catch {}
     api
-      .post<{ dateKey?: string; usedToday?: number }>('/v1/users/me/ai-credits/consume', { amount })
+      .post<{ dateKey?: string; usedToday?: number }>('/v1/users/me/ai-credits/consume', {
+        amount,
+        ...(opts?.modelId ? { modelId: opts.modelId } : {}),
+        ...(typeof opts?.usingOwnApiKey === 'boolean' ? { usingOwnApiKey: opts.usingOwnApiKey } : {}),
+      })
       .then((res) => {
         if (res && typeof res.usedToday === 'number' && typeof window !== 'undefined') {
           localStorage.setItem(

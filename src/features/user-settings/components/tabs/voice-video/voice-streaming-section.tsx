@@ -1,9 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { toast } from 'sonner';
 import { FormDropdown } from '@/components/ui/form-dropdown';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
+import {
+  getEffectivePlanId,
+  hasHighFpsStreamAccess,
+  hasHighResStreamAccess,
+  resolveEffectiveStreamQuality,
+} from '@/features/billing/lib/plan-entitlements';
 import type {
   StreamFpsType,
   StreamResolutionType,
@@ -21,14 +28,34 @@ export function VoiceStreamingSection({
 }: VoiceStreamingSectionProps) {
   const { t } = useTranslation();
   const [showAdvancedStream, setShowAdvancedStream] = useState(false);
+  const [planId, setPlanId] = useState(() => getEffectivePlanId());
+
+  useEffect(() => {
+    const syncPlan = () => setPlanId(getEffectivePlanId());
+    window.addEventListener('anticeil_subscription_changed', syncPlan);
+    return () => window.removeEventListener('anticeil_subscription_changed', syncPlan);
+  }, []);
+
+  const canHighRes = hasHighResStreamAccess(planId);
+  const canHighFps = hasHighFpsStreamAccess(planId);
 
   const showStreamPreviews = settings.showStreamPreviews ?? true;
-  const streamResolution = settings.streamResolution ?? '1080p';
-  const streamFps = settings.streamFps ?? 60;
+  const effectiveQuality = resolveEffectiveStreamQuality(
+    settings.streamResolution ?? '1080p',
+    settings.streamFps ?? 60,
+    planId,
+  );
+  const streamResolution = effectiveQuality.resolution;
+  const streamFps = effectiveQuality.fps;
   const streamAttenuation = settings.streamAttenuation ?? true;
   const streamAttenuationStrength = settings.streamAttenuationStrength ?? 75;
   const screenHardwareAccel = settings.screenHardwareAccel ?? true;
   const openH264 = settings.openH264 ?? true;
+
+  const openNectarUpgrade = (featureLabel: string) => {
+    toast.info(featureLabel);
+    window.dispatchEvent(new CustomEvent('anticeil_open_user_settings', { detail: { section: 'nitro' } }));
+  };
 
   return (
     <div id="voice-streaming" className="scroll-mt-6 space-y-6 pt-6">
@@ -41,26 +68,36 @@ export function VoiceStreamingSection({
         <FormDropdown
           label={t('Stream Quality')}
           value={streamResolution}
-          onChange={(val) =>
-            updateSetting('streamResolution', val as StreamResolutionType)
-          }
+          onChange={(val) => {
+            if (!canHighRes && val !== '720p') {
+              openNectarUpgrade(t('Streaming Full HD hingga 4K (2160p) & Source tersedia di paket Nectar & Royal Enterprise.'));
+              return;
+            }
+            updateSetting('streamResolution', val as StreamResolutionType);
+          }}
           options={[
             { value: '720p', label: '720p (HD)' },
-            { value: '1080p', label: '1080p (Full HD)' },
-            { value: '1440p', label: '1440p (2K QHD)' },
-            { value: 'source', label: t('Source') },
+            { value: '1080p', label: canHighRes ? '1080p (Full HD)' : `1080p (Full HD · ${t('Nectar')})` },
+            { value: '1440p', label: canHighRes ? '1440p (2K QHD)' : `1440p (2K QHD · ${t('Nectar')})` },
+            { value: '2160p', label: canHighRes ? '2160p (4K UHD)' : `2160p (4K UHD · ${t('Nectar')})` },
+            { value: 'source', label: canHighRes ? t('Source') : `${t('Source')} (${t('Nectar')})` },
           ]}
         />
         <FormDropdown
           label={t('Stream Frame Rate')}
           value={String(streamFps)}
-          onChange={(val) =>
-            updateSetting('streamFps', Number(val) as StreamFpsType)
-          }
+          onChange={(val) => {
+            const fpsNum = Number(val) as StreamFpsType;
+            if (!canHighFps && fpsNum > 30) {
+              openNectarUpgrade(t('Streaming 60 FPS tersedia mulai paket Pollen, Nectar, dan Royal Enterprise.'));
+              return;
+            }
+            updateSetting('streamFps', fpsNum);
+          }}
           options={[
             { value: '15', label: '15 FPS' },
             { value: '30', label: '30 FPS' },
-            { value: '60', label: '60 FPS' },
+            { value: '60', label: canHighFps ? '60 FPS' : `60 FPS (${t('Pollen+')})` },
           ]}
         />
       </div>

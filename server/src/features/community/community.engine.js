@@ -763,6 +763,7 @@ async function setupCommunityApi(app) {
                     content TEXT NOT NULL,
                     attachments TEXT DEFAULT '[]',
                     reactions TEXT DEFAULT '{}',
+                    super_reactions TEXT DEFAULT '{}',
                     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
                     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
                 );
@@ -843,6 +844,7 @@ async function setupCommunityApi(app) {
             // Add columns for existing databases
             try {
                 await ds.query(`
+                    ALTER TABLE anticeil_community_messages ADD COLUMN IF NOT EXISTS super_reactions TEXT DEFAULT '{}';
                     ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS platform_id VARCHAR(128);
                     CREATE INDEX IF NOT EXISTS idx_acc_platform ON anticeil_community_channels (platform_id);
                     ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS type VARCHAR(32) DEFAULT 'text';
@@ -2131,6 +2133,7 @@ async function setupCommunityApi(app) {
                     content: r.content,
                     attachments: typeof r.attachments === 'string' ? JSON.parse(r.attachments || '[]') : (r.attachments || []),
                     reactions: typeof r.reactions === 'string' ? JSON.parse(r.reactions || '{}') : (r.reactions || {}),
+                    superReactions: typeof r.super_reactions === 'string' ? JSON.parse(r.super_reactions || '{}') : (r.super_reactions || {}),
                     createdAt: r.created_at
                 }));
                 return enrichMessagesWithRetention(mapped);
@@ -2377,6 +2380,7 @@ async function setupCommunityApi(app) {
                     createdAt: (r.created_at instanceof Date) ? r.created_at.toISOString() : String(r.created_at),
                     attachments: typeof r.attachments === 'string' ? JSON.parse(r.attachments || '[]') : (r.attachments || []),
                     reactions: typeof r.reactions === 'string' ? JSON.parse(r.reactions || '{}') : (r.reactions || {}),
+                    superReactions: typeof r.super_reactions === 'string' ? JSON.parse(r.super_reactions || '{}') : (r.super_reactions || {}),
                     isPinned: Boolean(r.is_pinned),
                     pinnedAt: r.pinned_at ? ((r.pinned_at instanceof Date) ? r.pinned_at.toISOString() : String(r.pinned_at)) : null,
                     pinnedBy: r.pinned_by || null,
@@ -2562,6 +2566,7 @@ async function setupCommunityApi(app) {
             ...(classified.sensitivity ? { sensitivity: classified.sensitivity } : {}),
             ...(classified.dmSafetyFlag ? { dmSafetyFlag: classified.dmSafetyFlag } : {}),
             reactions: {},
+            superReactions: {},
             replyTo: body.replyTo || null
         };
 
@@ -2576,7 +2581,7 @@ async function setupCommunityApi(app) {
         if (ds && dbReady) {
             try {
                 await ds.query(
-                    'INSERT INTO anticeil_community_messages (id, channel_id, sender_id, sender_name, sender_email, sender_avatar, sender_role, content, attachments, reactions, created_at, reply_to) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)',
+                    'INSERT INTO anticeil_community_messages (id, channel_id, sender_id, sender_name, sender_email, sender_avatar, sender_role, content, attachments, reactions, super_reactions, created_at, reply_to) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)',
                     [
                         id,
                         channelId,
@@ -2588,6 +2593,7 @@ async function setupCommunityApi(app) {
                         newMessage.content,
                         JSON.stringify(newMessage.attachments),
                         JSON.stringify(newMessage.reactions),
+                        JSON.stringify(newMessage.superReactions),
                         newMessage.createdAt,
                         newMessage.replyTo ? JSON.stringify(newMessage.replyTo) : null
                     ]
@@ -2890,8 +2896,19 @@ async function setupCommunityApi(app) {
         const userId = requireAuth(req, reply);
         if (!userId) return;
         const { id } = req.params;
-        const { emoji } = req.body || {};
+        const { emoji, isSuper } = req.body || {};
+        const superMode = Boolean(isSuper);
+        if (superMode) {
+            const plan = await getEffectiveUserPlan(userId);
+            if (plan === 'free') {
+                return reply.status(403).send({
+                    error: 'SUPER_REACTION_REQUIRES_PAID',
+                    message: 'Super Reactions tersedia untuk pelanggan Pollen, Nectar, dan Royal Enterprise.',
+                });
+            }
+        }
         let reactions = {};
+        let superReactions = {};
         let channelId = null;
         let msgSenderId = null;
         let msgContent = '';
@@ -2899,13 +2916,15 @@ async function setupCommunityApi(app) {
         const ds = await getDb();
         if (ds && dbReady) {
             try {
-                const found = await ds.query('SELECT channel_id, reactions, sender_id, content FROM anticeil_community_messages WHERE id = $1', [id]);
+                const found = await ds.query('SELECT channel_id, reactions, super_reactions, sender_id, content FROM anticeil_community_messages WHERE id = $1', [id]);
                 if (found && found[0]) {
                     channelId = found[0].channel_id;
                     msgSenderId = found[0].sender_id || null;
                     msgContent = found[0].content || '';
                     const raw = found[0].reactions;
                     reactions = typeof raw === 'string' ? JSON.parse(raw || '{}') : (raw || {});
+                    const rawSuper = found[0].super_reactions;
+                    superReactions = typeof rawSuper === 'string' ? JSON.parse(rawSuper || '{}') : (rawSuper || {});
                 }
             } catch (e) {}
         }
@@ -2930,6 +2949,7 @@ async function setupCommunityApi(app) {
                     msgSenderId = msg.senderId || msgSenderId;
                     msgContent = msg.content || msgContent;
                     reactions = { ...(msg.reactions || {}) };
+                    superReactions = { ...(msg.superReactions || {}) };
                     break;
                 }
             }
@@ -2948,26 +2968,35 @@ async function setupCommunityApi(app) {
             }
         }
         if (emoji) {
-            const list = reactions[emoji] || [];
+            const targetBucket = superMode ? superReactions : reactions;
+            const list = targetBucket[emoji] || [];
             if (list.includes(userId)) {
-                reactions[emoji] = list.filter(u => u !== userId);
-                if (reactions[emoji].length === 0) delete reactions[emoji];
+                targetBucket[emoji] = list.filter(u => u !== userId);
+                if (targetBucket[emoji].length === 0) delete targetBucket[emoji];
             } else {
-                reactions[emoji] = [...list, userId];
+                targetBucket[emoji] = [...list, userId];
                 addedReaction = true;
             }
         }
         if (ds && dbReady) {
             try {
-                await ds.query('UPDATE anticeil_community_messages SET reactions = $1 WHERE id = $2', [JSON.stringify(reactions), id]);
+                await ds.query('UPDATE anticeil_community_messages SET reactions = $1, super_reactions = $2 WHERE id = $3', [
+                    JSON.stringify(reactions),
+                    JSON.stringify(superReactions),
+                    id,
+                ]);
             } catch (e) {}
         }
         if (channelId && memoryMessages[channelId]) {
             const msg = memoryMessages[channelId].find(m => m.id === id);
-            if (msg) msg.reactions = reactions;
+            if (msg) {
+                msg.reactions = reactions;
+                msg.superReactions = superReactions;
+            }
+            await persistCoreStoreKv('messages', memoryMessages);
         }
         if (app.io) {
-            app.io.emit('COMMUNITY_REACTION_UPDATED', { id, channelId, reactions });
+            app.io.emit('COMMUNITY_REACTION_UPDATED', { id, channelId, reactions, superReactions });
         }
         if (addedReaction && emoji && msgSenderId && msgSenderId !== userId) {
             try {
@@ -3001,7 +3030,7 @@ async function setupCommunityApi(app) {
                 });
             } catch (e) {}
         }
-        return { id, channelId, reactions };
+        return { id, channelId, reactions, superReactions };
     };
 
     // --- PINNED MESSAGES HANDLERS ---
@@ -3029,6 +3058,7 @@ async function setupCommunityApi(app) {
                     createdAt: (r.created_at instanceof Date) ? r.created_at.toISOString() : String(r.created_at),
                     attachments: typeof r.attachments === 'string' ? JSON.parse(r.attachments || '[]') : (r.attachments || []),
                     reactions: typeof r.reactions === 'string' ? JSON.parse(r.reactions || '{}') : (r.reactions || {}),
+                    superReactions: typeof r.super_reactions === 'string' ? JSON.parse(r.super_reactions || '{}') : (r.super_reactions || {}),
                     isPinned: true,
                     pinnedAt: r.pinned_at ? ((r.pinned_at instanceof Date) ? r.pinned_at.toISOString() : String(r.pinned_at)) : null,
                     pinnedBy: r.pinned_by || null,
@@ -3264,6 +3294,82 @@ async function setupCommunityApi(app) {
         const mem = memoryEmojis[hubId] || [];
         const merged = [...mem, ...(Array.isArray(kvEmojis) ? kvEmojis : [])];
         return Array.from(new Map(merged.filter(Boolean).map(e => [e.id || e.name, e])).values());
+    };
+
+    const getUsableEmojisHandler = async (req, reply) => {
+        await ensureTables();
+        const userId = requireAuth(req, reply);
+        if (!userId) return;
+        const plan = await getEffectiveUserPlan(userId);
+        const crossColonyUnlocked = plan !== 'free';
+        const ds = await getDb();
+        const results = [];
+        const seen = new Set();
+
+        const pushEmoji = (e, hubName) => {
+            if (!e || (!e.id && !e.name)) return;
+            const key = e.id || `${e.hubId}:${e.name}`;
+            if (seen.has(key)) return;
+            seen.add(key);
+            results.push({ ...e, hubName: hubName || e.hubName || 'Colony' });
+        };
+
+        if (ds && dbReady) {
+            try {
+                const hubRows = await ds.query(
+                    `SELECT DISTINCT h.id, h.name
+                     FROM anticeil_community_hubs h
+                     LEFT JOIN anticeil_community_members m ON m.hub_id = h.id
+                     WHERE h.owner_id = $1 OR m.user_id = $1 OR h.id = 'anticeil'`,
+                    [userId]
+                );
+                const hubIds = (hubRows || []).map((h) => h.id);
+                const hubNameMap = new Map((hubRows || []).map((h) => [h.id, h.name]));
+                if (hubIds.length > 0) {
+                    const emojiRows = await ds.query(
+                        `SELECT * FROM anticeil_community_server_emojis WHERE hub_id = ANY($1) ORDER BY created_at DESC`,
+                        [hubIds]
+                    );
+                    for (const r of emojiRows || []) {
+                        pushEmoji({
+                            id: r.id,
+                            hubId: r.hub_id,
+                            name: r.name,
+                            code: r.code,
+                            url: r.url,
+                            createdAt: r.created_at,
+                        }, hubNameMap.get(r.hub_id));
+                    }
+                    for (const hid of hubIds) {
+                        const kvList = await kvGet(`colony_emojis_${hid}`, []);
+                        for (const item of Array.isArray(kvList) ? kvList : []) {
+                            pushEmoji({ ...item, hubId: item.hubId || hid }, hubNameMap.get(hid));
+                        }
+                    }
+                }
+            } catch {}
+        }
+
+        for (const h of memoryHubs || []) {
+            if (!h) continue;
+            const isMember =
+                h.id === 'anticeil' ||
+                h.ownerId === userId ||
+                (Array.isArray(h.members) && h.members.includes(userId)) ||
+                Boolean(memoryHubMembers?.[h.id]?.[userId]);
+            if (!isMember) continue;
+            const kvList = await kvGet(`colony_emojis_${h.id}`, []);
+            const memList = memoryEmojis[h.id] || [];
+            for (const item of [...memList, ...(Array.isArray(kvList) ? kvList : [])]) {
+                pushEmoji({ ...item, hubId: item?.hubId || h.id }, h.name);
+            }
+        }
+
+        return {
+            crossColonyUnlocked,
+            plan,
+            emojis: results,
+        };
     };
 
     const createHubEmojiHandler = async (req, reply) => {
@@ -11929,6 +12035,9 @@ async function setupCommunityApi(app) {
         app.post(`${prefix}/hubs/:hubId/stickers`, createHubStickerHandler);
         app.put(`${prefix}/hubs/:hubId/stickers/:stickerId`, updateHubStickerHandler);
         app.delete(`${prefix}/hubs/:hubId/stickers/:stickerId`, deleteHubStickerHandler);
+        app.get(`${prefix}/emojis/usable`, getUsableEmojisHandler);
+        app.get(`${prefix}/colonies/emojis/usable`, getUsableEmojisHandler);
+        app.get(`${prefix}/users/me/emojis`, getUsableEmojisHandler);
         app.get(`${prefix}/hubs/:hubId/emojis`, getHubEmojisHandler);
         app.post(`${prefix}/hubs/:hubId/emojis`, createHubEmojiHandler);
         app.put(`${prefix}/hubs/:hubId/emojis/:emojiId`, updateHubEmojiHandler);

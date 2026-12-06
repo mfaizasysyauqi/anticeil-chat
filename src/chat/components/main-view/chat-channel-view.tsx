@@ -100,7 +100,7 @@ export interface ChatChannelViewProps {
   claimedGifts: Record<string, boolean>;
   setClaimedGifts: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   setIsCreateChannelOpen: (open: boolean) => void;
-  handleToggleReaction: (messageId: string, emoji: string) => void;
+  handleToggleReaction: (messageId: string, emoji: string, opts?: { isSuper?: boolean }) => void;
   setNewThreadName: (name: string) => void;
   setNewThreadInitialMsg: (msg: string) => void;
   handleEditMessage?: (messageId: string, newContent: string) => void;

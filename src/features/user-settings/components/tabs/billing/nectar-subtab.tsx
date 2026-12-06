@@ -53,6 +53,8 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
   const [currentSub, setCurrentSub] = useState<UserSubscription | null>(null);
   const [isGiftDialogOpen, setIsGiftDialogOpen] = useState(false);
   const [isSalesDialogOpen, setIsSalesDialogOpen] = useState(false);
+  const [isRewardDialogOpen, setIsRewardDialogOpen] = useState(false);
+  const [claimingChoiceId, setClaimingChoiceId] = useState<string | null>(null);
   const [salesCompany, setSalesCompany] = useState('');
   const [salesEmail, setSalesEmail] = useState('');
   const [salesTeamSize, setSalesTeamSize] = useState(() => t('50-250 anggota'));
@@ -472,7 +474,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             <div className="space-y-2 text-xs text-foreground/80">
               <div className="flex items-center gap-2">
                 <span className="text-tier-pollen-text font-black">↑</span>
-                <span>{t('Upload file hingga 50MB')}</span>
+                <span>{t('Upload file hingga 50MB & HD 720p 60fps')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span>⏳</span>
@@ -495,8 +497,12 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                 <span className="font-semibold text-tier-pollen-text">{t('100 Kredit AI Atlas / hari')}</span>
               </div>
               <div className="flex items-center gap-2">
+                <span>🎙️</span>
+                <span>{t('Copilot: Warm-up Unlimited & 3 suara Kokoro')}</span>
+              </div>
+              <div className="flex items-center gap-2">
                 <span>💧</span>
-                <span className="font-semibold text-currency-dew-text">{t('+150 Bonus Dew untuk Toko Dew')}</span>
+                <span className="font-semibold text-currency-dew-text">{t('+150 Bonus Dew (hingga 300 mnt Copilot)')}</span>
               </div>
             </div>
           </div>
@@ -601,7 +607,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               </div>
               <div className="flex items-center gap-2">
                 <span>🖵</span>
-                <span>{t('Streaming video kualitas HD 4K')}</span>
+                <span>{t('Streaming video kualitas HD 4K 60fps')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span>💎</span>
@@ -613,23 +619,42 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-primary font-bold">⚡</span>
-                <span className="font-semibold text-primary">{t('500 Kredit AI Atlas / hari & Model Pro')}</span>
+                <span className="font-semibold text-primary">{t('500 Kredit AI Atlas / hari & Model Pro (120B)')}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span>🎙️</span>
+                <span>{t('Copilot: Full suara Kokoro & diskon 15% top-up Dew')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span>💧</span>
-                <span className="font-semibold text-currency-dew-text">{t('+500 Bonus Dew untuk Toko Dew')}</span>
+                <span className="font-semibold text-currency-dew-text">{t('+500 Bonus Dew (hingga 1.000 mnt Copilot)')}</span>
               </div>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-muted/40 border border-border/50 flex items-center gap-2.5">
-              <div className="size-7 rounded-lg bg-success/20 border border-success/40 flex items-center justify-center text-sm shrink-0">
-                🔮
+            <button
+              type="button"
+              onClick={() => setIsRewardDialogOpen(true)}
+              className="w-full text-left p-2.5 rounded-xl bg-muted/40 hover:bg-muted/70 border border-border/50 hover:border-primary/40 flex items-center justify-between gap-2.5 transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="size-7 rounded-lg bg-success/20 border border-success/40 flex items-center justify-center text-sm shrink-0">
+                  🔮
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[11px] font-bold text-foreground block">{t('Free Reward Choice')}</span>
+                  <span className="text-[9px] text-muted-foreground block truncate">
+                    {currentSub?.rewardChoice?.claimedChoiceId
+                      ? t('Hadiah periode ini sudah diklaim')
+                      : currentSub?.rewardChoice?.eligible
+                        ? t('Klik untuk memilih & klaim 1 dari 3 bonus gratis')
+                        : t('3 pilihan bonus tersedia • Klik untuk lihat')}
+                  </span>
+                </div>
               </div>
-              <div>
-                <span className="text-[11px] font-bold text-foreground block">{t('Free Reward Choice')}</span>
-                <span className="text-[9px] text-muted-foreground">{t('3 pilihan bonus tersedia')}</span>
-              </div>
-            </div>
+              <span className="text-[10px] font-bold text-primary shrink-0">
+                {currentSub?.rewardChoice?.claimedChoiceId ? t('Diklaim ✓') : t('Pilih →')}
+              </span>
+            </button>
           </div>
 
           <div className="pt-5 flex flex-col gap-2">
@@ -722,7 +747,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-tier-royal-text font-black">↑</span>
-                <span>{t('Upload file tanpa batas')}</span>
+                <span>{t('Upload file tanpa batas & Streaming 4K 60fps')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span>⏳</span>
@@ -746,11 +771,15 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-tier-royal-text font-bold">⚡</span>
-                <span className="font-semibold text-tier-royal-text">{t('Kredit AI Atlas Tanpa Batas (Unlimited)')}</span>
+                <span className="font-semibold text-tier-royal-text">{t('Kredit AI Atlas Unlimited & Model Pro')}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span>🎙️</span>
+                <span>{t('Copilot: Custom Voice Cloning (2 slot) & diskon 15% Dew')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span>💧</span>
-                <span className="font-semibold text-currency-dew-text">{t('+2.500 Bonus Dew untuk Toko Dew')}</span>
+                <span className="font-semibold text-currency-dew-text">{t('+2.500 Bonus Dew (hingga 5.000 mnt Copilot)')}</span>
               </div>
             </div>
 
@@ -813,7 +842,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             },
             {
               icon: <Tv className="w-5 h-5 text-accent-cyan-text" />,
-              title: t('Bigger 500MB Uploads'),
+              title: t('Bigger 1GB+ Uploads'),
               desc: t(
                 'Upload large design archives, raw videos, and hi-res project files without external host links.',
               ),
@@ -998,6 +1027,92 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                 {t('Kirim ke Enterprise Sales')}
               </Button>
             </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isRewardDialogOpen} onOpenChange={setIsRewardDialogOpen}>
+        <DialogContent size="md">
+          <DialogHeader className="text-left space-y-1">
+            <DialogTitle className="text-base font-bold flex items-center gap-2">
+              <span>🔮</span>
+              <span>{t('Free Reward Choice (Khusus Nectar & Royal)')}</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              {t('Pilih 1 bonus ekstra gratis yang langsung masuk ke akun Anda pada periode langganan ini.')}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-2.5 pt-1">
+            {(currentSub?.rewardChoice?.choices || [
+              { id: 'extra_dew_150', title: '+150 Bonus Dew Ekstra', description: 'Tambahan 150 Dew langsung untuk Toko Dew atau Atlas Copilot.', badge: 'Dew' },
+              { id: 'extra_boost_1', title: '+1 Slot Colony Boost Gratis', description: 'Tambahkan 1 slot Boost ekstra untuk meningkatkan level Colony.', badge: 'Boost' },
+              { id: 'gold_bee_frame', title: 'Bingkai Profil Gold Bee', description: 'Buka bingkai profil eksklusif Gold Bee permanen di inventaris Anda.', badge: 'Kosmetik' },
+            ]).map((choice) => {
+              const isClaimed = currentSub?.rewardChoice?.claimedChoiceId === choice.id;
+              const alreadyClaimedOther = Boolean(
+                currentSub?.rewardChoice?.claimedChoiceId && currentSub.rewardChoice.claimedChoiceId !== choice.id,
+              );
+              const eligible = Boolean(currentSub?.rewardChoice?.eligible);
+              return (
+                <div
+                  key={choice.id}
+                  className={cn(
+                    'rounded-xl border p-3 flex items-center justify-between gap-3 transition-colors',
+                    isClaimed ? 'border-success/50 bg-success/10' : 'border-border bg-muted/20',
+                  )}
+                >
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-foreground">{t(choice.title)}</span>
+                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-primary/15 text-primary font-semibold">
+                        {t(choice.badge)}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">{t(choice.description)}</p>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={claimingChoiceId === choice.id || isClaimed || alreadyClaimedOther}
+                    onClick={async () => {
+                      if (!eligible) {
+                        setIsRewardDialogOpen(false);
+                        void handleSubscribe('nectar_boost');
+                        return;
+                      }
+                      setClaimingChoiceId(choice.id);
+                      try {
+                        const res = await subscriptionsApi.claimRewardChoice(choice.id);
+                        if (res?.subscription) {
+                          setCurrentSub(res.subscription);
+                        }
+                        if (res?.newBalance) {
+                          const curDew = res.newBalance.dew ?? res.newBalance.orbs ?? 0;
+                          window.dispatchEvent(new CustomEvent('anticeil_dew_balance_changed', { detail: { dew: curDew, orbs: curDew } }));
+                        }
+                        confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+                        toast.success(t(res?.message || 'Hadiah pilihan berhasil diklaim!'));
+                        setIsRewardDialogOpen(false);
+                      } catch (err: any) {
+                        toast.error(err?.message || t('Gagal mengklaim hadiah pilihan.'));
+                      } finally {
+                        setClaimingChoiceId(null);
+                      }
+                    }}
+                    className="h-8 text-xs font-bold shrink-0 cursor-pointer"
+                  >
+                    {isClaimed
+                      ? t('Diklaim ✓')
+                      : claimingChoiceId === choice.id
+                        ? t('Memproses...')
+                        : !eligible
+                          ? t('Upgrade Nectar')
+                          : t('Klaim Gratis')}
+                  </Button>
+                </div>
+              );
+            })}
           </div>
         </DialogContent>
       </Dialog>

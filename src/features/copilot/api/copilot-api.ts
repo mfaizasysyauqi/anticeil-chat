@@ -214,7 +214,13 @@ export const copilotApi = {
     return assertObj(res);
   },
 
-  async cloneVoice(payload: { name: string; language?: string; sampleRef?: string }): Promise<{
+  async cloneVoice(payload: {
+    name: string;
+    language?: string;
+    sampleRef?: string;
+    baseVoiceId?: string;
+    timbreStyle?: 'balanced' | 'warm' | 'crisp';
+  }): Promise<{
     ok: boolean;
     id: string;
     state: CopilotEntitlementStateDto;

@@ -28,6 +28,7 @@ import { notificationsApi } from '@/features/notifications/api/notifications-api
 import { giftsApi } from '@/features/billing/api/gifts-api';
 import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
 import { executeAtlasAgentCommand } from '@/features/atlas-agent/services/atlas-agent-service';
+import { hasSuperReactionAccess } from '@/features/billing/lib/plan-entitlements';
 import { getStoredAiConfig } from '@/features/atlas-agent/services/ai-storage';
 import type { AiSystemContext } from '@/features/atlas-agent/types';
 import { getPermissionsFromSettings, isAgeRestrictedAppOrCommand } from '@/features/user-settings/lib/permissions-evaluator';
@@ -922,13 +923,23 @@ export function useMessageActions({
   };
 
   // Toggle reaction
-  const handleToggleReaction = async (msgId: string, emoji: string) => {
+  const handleToggleReaction = async (
+    msgId: string,
+    emoji: string,
+    opts?: { isSuper?: boolean },
+  ) => {
     if (!currentUser) {
       setAuthFeatureInfo({
         title: t('Reaksi Pesan'),
         desc: t('Masuk ke Anticeil untuk memberikan reaksi emoji pada pesan.'),
       });
       setIsAuthRequiredOpen(true);
+      return;
+    }
+    const isSuper = Boolean(opts?.isSuper);
+    if (isSuper && !hasSuperReactionAccess()) {
+      toast.info(t('Super Reactions tersedia untuk pelanggan Pollen, Nectar, dan Royal Enterprise.'));
+      window.dispatchEvent(new CustomEvent('anticeil_open_user_settings', { detail: { section: 'nitro' } }));
       return;
     }
     if (!activeChannel) return;
@@ -939,6 +950,17 @@ export function useMessageActions({
       const list = prev[activeChannel.id] || [];
       const updatedList = list.map((msg) => {
         if (msg.id !== msgId) return msg;
+        if (isSuper) {
+          const superReactions = { ...(msg.superReactions || {}) };
+          const userList = superReactions[emoji] || [];
+          if (userList.includes(currentUserId)) {
+            superReactions[emoji] = userList.filter((id) => id !== currentUserId);
+            if (superReactions[emoji].length === 0) delete superReactions[emoji];
+          } else {
+            superReactions[emoji] = [...userList, currentUserId];
+          }
+          return { ...msg, superReactions };
+        }
         const reactions = { ...(msg.reactions || {}) };
         const userList = reactions[emoji] || [];
         if (userList.includes(currentUserId)) {
@@ -956,7 +978,7 @@ export function useMessageActions({
     });
 
     try {
-      await colonyApi.toggleReaction(msgId, emoji, currentUserId);
+      await colonyApi.toggleReaction(msgId, emoji, currentUserId, isSuper);
     } catch (err: any) {
       setMessagesMap((prev) => ({
         ...prev,

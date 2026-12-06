@@ -64,6 +64,31 @@ export const coloniesInvitesAssetsApi = {
   },
 
   // ── Server Emojis (DB — no dummy data) ──────────────────────────────────
+  async getUsableEmojis(): Promise<{
+    crossColonyUnlocked: boolean;
+    emojis: (DiscordEmoji & { hubId?: string; hubName?: string })[];
+  }> {
+    try {
+      const res = await api.get<{ crossColonyUnlocked?: boolean; emojis?: any[] }>('/v1/colony/emojis/usable');
+      if (res && Array.isArray(res.emojis)) {
+        return {
+          crossColonyUnlocked: Boolean(res.crossColonyUnlocked),
+          emojis: res.emojis.map((r) => ({
+            id: r.id,
+            name: r.name,
+            code: r.code,
+            url: r.url,
+            server: r.hubId || r.server || 'anticeil',
+            category: r.hubId || r.category || 'anticeil',
+            hubId: r.hubId || r.server,
+            hubName: r.hubName,
+          })),
+        };
+      }
+    } catch {}
+    return { crossColonyUnlocked: false, emojis: [] };
+  },
+
   async getServerEmojis(colonyId: string): Promise<DiscordEmoji[]> {
     try {
       const res = await api.get<any[]>(`/v1/colony/colonies/${colonyId}/emojis`);

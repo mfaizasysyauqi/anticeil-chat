@@ -22,6 +22,7 @@ import { playPreviewSound, playVoiceCue } from '@/features/user-settings/utils/s
 import { notificationsApi } from '@/features/notifications/api/notifications-api';
 import { useBadgeTelemetryHeartbeat } from '@/features/badges';
 import { isVoiceE2eeEnabled, deriveVoiceVerificationCode } from '@/lib/e2ee';
+import { resolveEffectiveStreamQuality } from '@/features/billing/lib/plan-entitlements';
 import { resolveCssVarHex } from '@/lib/color-utils';
 import { channelWatchStateCache, clearChannelWatchCache } from '../components/activities/hooks/use-youtube-player';
 import type { CallParticipant } from '../types';
@@ -1032,14 +1033,14 @@ export function useCallWebRTC({
       const next = !isScreenSharing;
       try {
         const vs = loadVoiceSettings();
+        const quality = resolveEffectiveStreamQuality(vs.streamResolution, vs.streamFps);
         await room.localParticipant.setScreenShareEnabled(next, {
           audio: true,
-          resolution:
-            vs.streamResolution === '1440p'
-              ? { width: 2560, height: 1440, frameRate: vs.streamFps || 60 }
-              : vs.streamResolution === '720p'
-                ? { width: 1280, height: 720, frameRate: vs.streamFps || 30 }
-                : { width: 1920, height: 1080, frameRate: vs.streamFps || 60 },
+          resolution: {
+            width: quality.width,
+            height: quality.height,
+            frameRate: quality.fps,
+          },
         });
         setIsScreenSharing(next);
         playVoiceCue(next ? 'screenShareStart' : 'screenShareStop');

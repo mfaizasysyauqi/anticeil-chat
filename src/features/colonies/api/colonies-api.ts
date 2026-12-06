@@ -1155,6 +1155,7 @@ export const coloniesApi = {
   },
 
   // ── Server Emojis & Stickers ──────────────────────────────────────────
+  getUsableEmojis: coloniesInvitesAssetsApi.getUsableEmojis,
   getServerEmojis: coloniesInvitesAssetsApi.getServerEmojis,
   addServerEmoji: coloniesInvitesAssetsApi.addServerEmoji,
   updateServerEmoji: coloniesInvitesAssetsApi.updateServerEmoji,

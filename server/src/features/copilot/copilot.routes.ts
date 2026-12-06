@@ -327,13 +327,24 @@ export async function copilotRoutes(app: FastifyInstance): Promise<void> {
           message: 'Batas maksimal 2 slot suara kustom Royal sudah terpakai. Hapus salah satu untuk menambah baru.',
         });
       }
-      const body = (req.body || {}) as { name?: string; language?: string; sampleRef?: string };
+      const body = (req.body || {}) as {
+        name?: string;
+        language?: string;
+        sampleRef?: string;
+        baseVoiceId?: string;
+        timbreStyle?: 'balanced' | 'warm' | 'crisp';
+      };
       const name = String(body.name || '').trim().slice(0, 60);
       if (!name) {
         return reply.status(400).send({ ok: false, message: 'Nama profil suara wajib diisi.' });
       }
+      const allowedBaseVoices = new Set(['af_heart', 'af_bella', 'af_sarah', 'am_michael', 'bm_george', 'bm_daniel']);
+      const baseVoice = allowedBaseVoices.has(String(body.baseVoiceId || '')) ? String(body.baseVoiceId) : 'bm_daniel';
+      const timbreStyle = body.timbreStyle === 'warm' || body.timbreStyle === 'crisp' ? body.timbreStyle : 'balanced';
       const id = `clone_${crypto.randomBytes(6).toString('hex')}`;
-      const embeddingRef = String(body.sampleRef || `royal_clone_${userId.slice(0, 8)}_${Date.now()}`).slice(0, 120);
+      const embeddingRef = String(
+        body.sampleRef || `clone:${baseVoice}:${timbreStyle}:${userId.slice(0, 8)}_${Date.now()}`
+      ).slice(0, 120);
       try {
         await dbQuery(
           `INSERT INTO voice_profiles (id, name, provider, required_tier, embedding_ref, owner_user_id, language, description)

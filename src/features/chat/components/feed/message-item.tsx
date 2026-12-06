@@ -72,7 +72,7 @@ export interface MessageItemProps {
   friendsList?: any[];
   claimedGifts: Record<string, boolean>;
   setClaimedGifts: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
-  onToggleReaction: (messageId: string, emoji: string) => void;
+  onToggleReaction: (messageId: string, emoji: string, opts?: { isSuper?: boolean }) => void;
   onTogglePin: (messageId: string) => void;
   onReply?: (message: ColonyMessage) => void;
   onStartThread: (initialName: string, initialContent: string) => void;
@@ -1177,12 +1177,33 @@ export function MessageItem({
                     </div>
                   )}
 
-                  {/* Reactions Row */}
-                  {msg.reactions && Object.keys(msg.reactions).length > 0 && (
+                  {/* Reactions & Super Reactions Row */}
+                  {((msg.reactions && Object.keys(msg.reactions).length > 0) ||
+                    (msg.superReactions && Object.keys(msg.superReactions).length > 0)) && (
                     <div className="flex flex-wrap gap-1.5 mt-2">
-                      {Object.entries(msg.reactions).map(([emoji, userIds]) => {
+                      {Object.entries(msg.superReactions || {}).map(([emoji, userIds]) => {
                         const isReacted = userIds.includes(currentUser?.id || 'me');
-  return (
+                        return (
+                          <button
+                            key={`super-${emoji}`}
+                            onClick={() => onToggleReaction(msg.id, emoji, { isSuper: true })}
+                            title={t('Super Reaction')}
+                            className={cn(
+                              'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs border transition-all cursor-pointer shadow-xs',
+                              isReacted
+                                ? 'bg-gradient-to-r from-amber-500/25 via-primary/25 to-fuchsia-500/25 border-primary text-foreground font-bold ring-1 ring-primary/40 animate-pulse'
+                                : 'bg-gradient-to-r from-amber-500/10 to-primary/10 border-primary/40 text-foreground/90 hover:from-amber-500/20 hover:to-primary/20',
+                            )}
+                          >
+                            <span className="text-[10px]">⚡</span>
+                            <span>{emoji}</span>
+                            <span className="text-[11px] font-bold">{userIds.length}</span>
+                          </button>
+                        );
+                      })}
+                      {Object.entries(msg.reactions || {}).map(([emoji, userIds]) => {
+                        const isReacted = userIds.includes(currentUser?.id || 'me');
+                        return (
                           <button
                             key={emoji}
                             onClick={() => onToggleReaction(msg.id, emoji)}
@@ -1203,19 +1224,26 @@ export function MessageItem({
                 </div>
 
                 {/* Discord Hover Action Bar */}
-                <div
-                  className={cn(
-                    'absolute right-3 -top-3.5 items-center bg-background border border-border/80 shadow-md rounded-md p-0.5 gap-0.5 z-10',
-                    isDeleteMenuOpen ? 'flex' : 'hidden group-hover:flex',
-                  )}
-                >
-                  <button
-                    onClick={() => onToggleReaction(msg.id, '👍')}
-                    className="p-1 hover:bg-muted rounded text-xs transition-colors"
-                    title={t('Like')}
+                  <div
+                    className={cn(
+                      'absolute right-3 -top-3.5 items-center bg-background border border-border/80 shadow-md rounded-md p-0.5 gap-0.5 z-10',
+                      isDeleteMenuOpen ? 'flex' : 'hidden group-hover:flex',
+                    )}
                   >
-                    👍
-                  </button>
+                    <button
+                      onClick={() => onToggleReaction(msg.id, '🔥', { isSuper: true })}
+                      className="px-1.5 py-1 hover:bg-primary/15 text-primary rounded text-xs font-bold transition-colors cursor-pointer"
+                      title={t('Super Reaction (Pollen+)')}
+                    >
+                      ⚡🔥
+                    </button>
+                    <button
+                      onClick={() => onToggleReaction(msg.id, '👍')}
+                      className="p-1 hover:bg-muted rounded text-xs transition-colors"
+                      title={t('Like')}
+                    >
+                      👍
+                    </button>
                   <button
                     onClick={() => onToggleReaction(msg.id, '❤️')}
                     className="p-1 hover:bg-muted rounded text-xs transition-colors"

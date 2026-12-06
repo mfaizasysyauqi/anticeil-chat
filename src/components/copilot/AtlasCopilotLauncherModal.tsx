@@ -160,6 +160,8 @@ export function AtlasCopilotLauncherModal({
   } | null>(null);
 
   const [cloneName, setCloneName] = useState('');
+  const [cloneBaseVoice, setCloneBaseVoice] = useState('bm_daniel');
+  const [cloneTimbreStyle, setCloneTimbreStyle] = useState<'balanced' | 'warm' | 'crisp'>('balanced');
   const [isCloningVoice, setIsCloningVoice] = useState(false);
 
   const planTier = state?.wallet?.planTier || 'free';
@@ -271,7 +273,12 @@ export function AtlasCopilotLauncherModal({
     if (!cloneName.trim()) return;
     setIsCloningVoice(true);
     try {
-      const res = await copilotApi.cloneVoice({ name: cloneName.trim(), language: 'en' });
+      const res = await copilotApi.cloneVoice({
+        name: cloneName.trim(),
+        language: 'en',
+        baseVoiceId: cloneBaseVoice,
+        timbreStyle: cloneTimbreStyle,
+      });
       onStateUpdated(res.state);
       onSelectVoiceId(res.id);
       setCloneName('');
@@ -621,13 +628,35 @@ export function AtlasCopilotLauncherModal({
             </div>
 
             {planTier === 'royal' && (state?.customCloneUsedSlots || 0) < 2 && (
-              <div className="flex items-center gap-2 pt-1">
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
                 <Input
                   value={cloneName}
                   onChange={(e) => setCloneName(e.target.value)}
                   placeholder={t('Nama suara custom clone (Slot Royal)...')}
-                  className="h-7 text-xs bg-background/70"
+                  className="h-7 text-xs bg-background/70 flex-1 min-w-[140px]"
                 />
+                <select
+                  value={cloneBaseVoice}
+                  onChange={(e) => setCloneBaseVoice(e.target.value)}
+                  className="h-7 px-2 rounded-md border border-border bg-background/70 text-[11px] text-foreground cursor-pointer"
+                  title={t('Basis Timbre Kokoro')}
+                >
+                  <option value="bm_daniel">Daniel (UK Exec)</option>
+                  <option value="am_michael">Michael (US Exec)</option>
+                  <option value="af_bella">Bella (US Warm)</option>
+                  <option value="af_heart">Heart (Clear Neutral)</option>
+                  <option value="bm_george">George (UK Deep)</option>
+                </select>
+                <select
+                  value={cloneTimbreStyle}
+                  onChange={(e) => setCloneTimbreStyle(e.target.value as 'balanced' | 'warm' | 'crisp')}
+                  className="h-7 px-2 rounded-md border border-border bg-background/70 text-[11px] text-foreground cursor-pointer"
+                  title={t('Karakter Kecepatan & Nada')}
+                >
+                  <option value="balanced">{t('Balanced')}</option>
+                  <option value="warm">{t('Warm (-6%)')}</option>
+                  <option value="crisp">{t('Crisp (+6%)')}</option>
+                </select>
                 <Button
                   type="button"
                   size="sm"

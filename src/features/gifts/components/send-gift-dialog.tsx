@@ -109,7 +109,7 @@ export function SendGiftDialog({
                 <div className="space-y-2 text-xs text-foreground/80">
                   <div className="flex items-center gap-2">
                     <span className="text-tier-pollen-text font-black">↑</span>
-                    <span>{t('Upload file hingga 50MB')}</span>
+                    <span>{t('Upload file hingga 50MB & HD 720p 60fps')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>😊</span>
@@ -122,6 +122,14 @@ export function SendGiftDialog({
                   <div className="flex items-center gap-2">
                     <span>🛡️</span>
                     <span>{t('Badge profil spesial Pollen')}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span>⚡</span>
+                    <span>{t('100 Kredit AI Atlas / hari')}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span>🎙️</span>
+                    <span>{t('Warm-up Unlimited + 3 suara Kokoro (+150 Dew)')}</span>
                   </div>
                 </div>
               </div>
@@ -181,7 +189,7 @@ export function SendGiftDialog({
                   </div>
                   <div className="flex items-center gap-2">
                     <span>🖵</span>
-                    <span>{t('Streaming video kualitas HD 4K')}</span>
+                    <span>{t('Streaming video kualitas HD 4K 60fps')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>💎</span>
@@ -190,6 +198,14 @@ export function SendGiftDialog({
                   <div className="flex items-center gap-2">
                     <span>👤</span>
                     <span>{t('Custom banner & avatar profil')}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span>⚡</span>
+                    <span>{t('500 Kredit AI / hari + Model Pro (120B)')}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span>🎙️</span>
+                    <span>{t('Full suara Kokoro +500 Dew (diskon 15%)')}</span>
                   </div>
                 </div>
 
@@ -256,7 +272,7 @@ export function SendGiftDialog({
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-tier-royal-text font-black">↑</span>
-                    <span>{t('Upload file tanpa batas')}</span>
+                    <span>{t('Upload file tanpa batas & Streaming 4K 60fps')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>💎</span>
@@ -268,7 +284,11 @@ export function SendGiftDialog({
                   </div>
                   <div className="flex items-center gap-2">
                     <span>⚡</span>
-                    <span>{t('Dedicated SLA & 99.9% uptime')}</span>
+                    <span>{t('Kredit AI Unlimited, Model Pro & SLA 99.9%')}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span>🎙️</span>
+                    <span>{t('Custom Voice Cloning (2 slot) & +2.500 Dew')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>👑</span>

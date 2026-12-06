@@ -11,7 +11,15 @@ import {
   requireAuthUserId,
   sharedMemoryKv,
 } from '../../infrastructure/db';
-import { creditShopItemPurchase, getEffectiveUserPlan, getMaxMessageCharsForPlan, resolveShopItemById } from '../billing/order.service';
+import {
+  creditShopItemPurchase,
+  getDailyAiCreditsLimitForPlan,
+  getEffectiveUserPlan,
+  getMaxMessageCharsForPlan,
+  hasProAiModelAccess,
+  isProAiModel,
+  resolveShopItemById,
+} from '../billing/order.service';
 import { recordBadgeTelemetry } from '../badges/badges.service';
 import { getUserPrivacyAndActivitySettings } from '../users/permissions.service';
 import { dispatchUserNotifications, recordColonyAuditLog } from './notifications-audit.service';
@@ -1778,15 +1786,14 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
   });
 
   // ── 18. AI Daily Credits & Atlas Workspace Cross-Device Sync ──
-  const dailyCreditsLimitForPlan = (plan: string) =>
-    plan === 'royal_enterprise' ? 9999 : plan === 'nectar_boost' ? 120 : plan === 'nectar_basic' ? 40 : 15;
-
   registerDual(app, 'get', '/v1/users/me/ai-credits', async (req, reply) => {
     const userId = requireAuthUserId(req, reply);
     if (!userId) return;
     const todayKey = new Date().toISOString().slice(0, 10);
     const plan = await getEffectiveUserPlan(userId).catch(() => 'free');
-    const maxDailyCredits = dailyCreditsLimitForPlan(plan);
+    const maxDailyCredits = getDailyAiCreditsLimitForPlan(plan);
+    const isUnlimited = plan === 'royal_enterprise';
+    const proModelsUnlocked = hasProAiModelAccess(plan);
     const saved = await kvGet<{ dateKey?: string; used?: number }>(`ai_credits_${userId}`, { dateKey: todayKey, used: 0 });
     const usedToday = saved?.dateKey === todayKey ? Number(saved.used || 0) : 0;
     return {
@@ -1794,35 +1801,59 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
       dateKey: todayKey,
       usedToday,
       maxDailyCredits,
-      remainingCredits: Math.max(0, maxDailyCredits - usedToday),
+      remainingCredits: isUnlimited ? 999999 : Math.max(0, maxDailyCredits - usedToday),
+      isUnlimited,
+      proModelsUnlocked,
     };
   });
 
   registerDual(app, 'post', '/v1/users/me/ai-credits/consume', async (req, reply) => {
     const userId = getReqUserId(req);
     if (!userId || userId === 'default-user') return reply.status(401).send({ error: 'Unauthorized' });
-    const amount = Math.max(1, Number((req.body as any)?.amount || 1));
+    const body = (req.body as any) || {};
+    const amount = Math.max(1, Number(body.amount || 1));
+    const modelId = typeof body.modelId === 'string' ? body.modelId : '';
+    const usingOwnApiKey = Boolean(body.usingOwnApiKey);
     const todayKey = new Date().toISOString().slice(0, 10);
     const plan = await getEffectiveUserPlan(userId).catch(() => 'free');
-    const maxDailyCredits = dailyCreditsLimitForPlan(plan);
+    const isUnlimited = plan === 'royal_enterprise';
+    const proModelsUnlocked = hasProAiModelAccess(plan);
+
+    if (modelId && isProAiModel(modelId) && !usingOwnApiKey && !proModelsUnlocked) {
+      return reply.status(403).send({
+        error: 'PRO_MODEL_REQUIRES_NECTAR',
+        message: 'Akses Model AI Pro (120B / Reasoning / Pro) membutuhkan paket Nectar VIP atau Royal Enterprise.',
+        plan,
+        proModelsUnlocked: false,
+      });
+    }
+
+    const maxDailyCredits = getDailyAiCreditsLimitForPlan(plan);
     const saved = await kvGet<{ dateKey?: string; used?: number }>(`ai_credits_${userId}`, { dateKey: todayKey, used: 0 });
     const prevUsed = saved?.dateKey === todayKey ? Number(saved.used || 0) : 0;
-    if (prevUsed + amount > maxDailyCredits) {
+    if (!isUnlimited && prevUsed + amount > maxDailyCredits) {
       return reply.status(402).send({
         error: 'AI_CREDITS_EXHAUSTED',
         message: 'Batas kredit AI harian telah habis. Upgrade ke Nectar atau Royal untuk kuota lebih besar.',
         usedToday: prevUsed,
         maxDailyCredits,
         remainingCredits: 0,
+        isUnlimited: false,
+        proModelsUnlocked,
       });
     }
-    const nextUsed = prevUsed + amount;
-    await kvSet(`ai_credits_${userId}`, { dateKey: todayKey, used: nextUsed });
+    const nextUsed = isUnlimited ? prevUsed : prevUsed + amount;
+    if (!isUnlimited) {
+      await kvSet(`ai_credits_${userId}`, { dateKey: todayKey, used: nextUsed });
+    }
     return {
       success: true,
+      plan,
       usedToday: nextUsed,
       maxDailyCredits,
-      remainingCredits: Math.max(0, maxDailyCredits - nextUsed),
+      remainingCredits: isUnlimited ? 999999 : Math.max(0, maxDailyCredits - nextUsed),
+      isUnlimited,
+      proModelsUnlocked,
     };
   });
 

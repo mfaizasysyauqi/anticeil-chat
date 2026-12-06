@@ -1,5 +1,6 @@
 import type { AiEngineConfig, AiModelOption, AiProviderId, AiSession } from '../types';
 import { translate as t } from '@/core/i18n';
+import { hasProAiModelAccess, isProAiModelId } from '@/features/billing/lib/plan-entitlements';
 
 const STORAGE_KEY_SESSIONS = 'anticeil_ai_sessions_v1';
 const STORAGE_KEY_ACTIVE_SESSION = 'anticeil_active_ai_session_id';
@@ -11,6 +12,7 @@ const STORAGE_KEY_AI_VERIFIED_MODELS = 'anticeil_ai_verified_models_v1';
 const STORAGE_KEY_AI_PROVIDER_KEYS = 'anticeil_ai_provider_keys_v1';
 
 export const DEFAULT_GROQ_API_KEY = '';
+export const DEFAULT_STANDARD_AI_MODEL = 'openai/gpt-oss-20b';
 export const DEFAULT_AI_MODEL = 'openai/gpt-oss-120b';
 
 export interface AiProviderMeta {
@@ -566,17 +568,22 @@ export function getStoredAiConfig(): AiEngineConfig {
     storedBaseUrl = localStorage.getItem(STORAGE_KEY_AI_BASE_URL) || '';
 
     if (provider === 'groq' && !storedModel) {
-      storedModel = DEFAULT_AI_MODEL;
+      storedModel = hasProAiModelAccess() ? DEFAULT_AI_MODEL : DEFAULT_STANDARD_AI_MODEL;
     }
   }
 
   const meta = getProviderMeta(provider);
   const apiKey = getStoredProviderKey(provider);
+  const hasOwnExternalKey = Boolean(apiKey && apiKey.trim().length > 0 && provider !== 'groq');
+  let resolvedModel = storedModel || (provider === 'groq' ? (hasProAiModelAccess() ? DEFAULT_AI_MODEL : DEFAULT_STANDARD_AI_MODEL) : '');
+  if (provider === 'groq' && isProAiModelId(resolvedModel) && !hasProAiModelAccess() && !hasOwnExternalKey) {
+    resolvedModel = DEFAULT_STANDARD_AI_MODEL;
+  }
 
   return {
     provider,
     apiKey,
-    model: storedModel || (provider === 'groq' ? DEFAULT_AI_MODEL : ''),
+    model: resolvedModel,
     baseUrl: storedBaseUrl || meta.defaultBaseUrl,
     temperature: 0.2,
   };

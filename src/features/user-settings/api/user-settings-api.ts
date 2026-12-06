@@ -177,7 +177,7 @@ export interface VoiceVideoSettings {
   videoBackground?: string;
   customVideoBackgroundUrl?: string;
   showStreamPreviews?: boolean;
-  streamResolution?: '720p' | '1080p' | '1440p' | 'source';
+  streamResolution?: '720p' | '1080p' | '1440p' | '2160p' | 'source';
   streamFps?: 15 | 30 | 60;
   streamAttenuation?: boolean;
   streamAttenuationStrength?: number;

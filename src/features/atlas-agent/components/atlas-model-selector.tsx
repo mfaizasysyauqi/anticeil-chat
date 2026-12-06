@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Settings2, Cpu } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -9,10 +10,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useTranslation } from '@/core/i18n';
+import { hasProAiModelAccess, isProAiModelId } from '@/features/billing/lib/plan-entitlements';
 import type { AiEngineConfig, AiProviderId } from '../types';
 import {
   AI_PROVIDERS,
   DEFAULT_AI_MODEL,
+  DEFAULT_STANDARD_AI_MODEL,
   getProviderMeta,
   getStoredAiConfig,
   getStoredProviderKey,
@@ -39,6 +42,16 @@ export function AtlasModelSelector({
 }: AtlasModelSelectorProps) {
   const { t } = useTranslation();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [hasProAccess, setHasProAccess] = useState(() => hasProAiModelAccess());
+
+  useEffect(() => {
+    const sync = () => setHasProAccess(hasProAiModelAccess());
+    window.addEventListener('anticeil_subscription_changed', sync);
+    return () => window.removeEventListener('anticeil_subscription_changed', sync);
+  }, []);
+
+  const hasCustomApiKey = Boolean(config.apiKey && config.apiKey.trim().length > 0 && config.provider !== 'groq');
+  const canUseProModels = hasProAccess || hasCustomApiKey;
 
   const verifiedModels = useMemo(
     () => getVerifiedModelsForProvider(config.provider),
@@ -51,7 +64,7 @@ export function AtlasModelSelector({
       list.unshift({ id: config.model, name: config.model, desc: '' });
     }
     if (list.length === 0 && config.provider === 'groq') {
-      list.push({ id: DEFAULT_AI_MODEL, name: DEFAULT_AI_MODEL, desc: '' });
+      list.push({ id: canUseProModels ? DEFAULT_AI_MODEL : DEFAULT_STANDARD_AI_MODEL, name: canUseProModels ? DEFAULT_AI_MODEL : DEFAULT_STANDARD_AI_MODEL, desc: '' });
     }
     if (capability === 'all') return list;
 
@@ -61,13 +74,15 @@ export function AtlasModelSelector({
       const bMatch = pattern.test(b.id) || pattern.test(b.name) ? 1 : 0;
       return bMatch - aMatch;
     });
-  }, [verifiedModels, config.model, config.provider, capability]);
+  }, [verifiedModels, config.model, config.provider, capability, canUseProModels]);
 
   const handleProviderChange = (nextProvider: AiProviderId) => {
     const meta = getProviderMeta(nextProvider);
     const savedKey = getStoredProviderKey(nextProvider);
     const models = getVerifiedModelsForProvider(nextProvider);
-    const nextModel = models[0]?.id || (nextProvider === 'groq' ? DEFAULT_AI_MODEL : '');
+    const preferredFallback = nextProvider === 'groq' ? (hasProAccess ? DEFAULT_AI_MODEL : DEFAULT_STANDARD_AI_MODEL) : '';
+    const firstNonPro = models.find((m) => !isProAiModelId(m.id));
+    const nextModel = (hasProAccess || savedKey.trim()) ? (models[0]?.id || preferredFallback) : (firstNonPro?.id || preferredFallback);
 
     saveStoredAiConfig(savedKey, nextModel, nextProvider, meta.defaultBaseUrl);
     onConfigChange(getStoredAiConfig());
@@ -82,6 +97,11 @@ export function AtlasModelSelector({
   };
 
   const handleModelChange = (nextModel: string) => {
+    if (isProAiModelId(nextModel) && !canUseProModels) {
+      toast.info(t('Model AI Pro (120B / Reasoning / Pro) tersedia untuk pelanggan Nectar VIP dan Royal Enterprise.'));
+      window.dispatchEvent(new CustomEvent('anticeil_open_user_settings', { detail: { section: 'nitro' } }));
+      return;
+    }
     saveStoredAiConfig(config.apiKey, nextModel, config.provider, config.baseUrl);
     onConfigChange(getStoredAiConfig());
   };
@@ -112,12 +132,17 @@ export function AtlasModelSelector({
               {modelOptions.map((m) => {
                 const isFast = FAST_MODEL_PATTERN.test(m.id) || FAST_MODEL_PATTERN.test(m.name);
                 const isReasoning = REASONING_MODEL_PATTERN.test(m.id) || REASONING_MODEL_PATTERN.test(m.name);
-                const tag =
-                  capability === 'fast' && isFast
-                    ? ' · Fast'
-                    : capability === 'reasoning' && isReasoning
-                      ? ' · Reasoning'
-                      : '';
+                const isPro = isProAiModelId(m.id);
+                const isLocked = isPro && !canUseProModels;
+                const tag = isLocked
+                  ? ' · 🔒 Pro (Nectar+)'
+                  : isPro
+                    ? ' · Pro'
+                    : capability === 'fast' && isFast
+                      ? ' · Fast'
+                      : capability === 'reasoning' && isReasoning
+                        ? ' · Reasoning'
+                        : '';
                 return (
                   <SelectItem key={m.id} value={m.id} className="text-xs">
                     {m.name}

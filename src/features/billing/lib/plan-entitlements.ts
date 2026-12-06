@@ -16,6 +16,74 @@ export function hasNectarThemeAccess(planId: SubscriptionPlanId = getEffectivePl
   return planId === 'nectar_boost' || planId === 'royal_enterprise';
 }
 
+export function hasCrossColonyEmojiAccess(planId: SubscriptionPlanId = getEffectivePlanId()): boolean {
+  return planId !== 'free';
+}
+
+export function hasSuperReactionAccess(planId: SubscriptionPlanId = getEffectivePlanId()): boolean {
+  return planId !== 'free';
+}
+
+const PRO_AI_MODEL_PATTERN = /(gpt-oss-120b|70b|405b|opus|sonnet|gpt-4o|\bo1\b|\bo3\b|\bo4\b|2\.5-pro|r1|large|pro\b)/i;
+
+export function isProAiModelId(modelId?: string | null): boolean {
+  const m = String(modelId || '').trim();
+  return Boolean(m) && PRO_AI_MODEL_PATTERN.test(m);
+}
+
+export function hasProAiModelAccess(planId: SubscriptionPlanId = getEffectivePlanId()): boolean {
+  return planId === 'nectar_boost' || planId === 'royal_enterprise';
+}
+
+export type EffectiveStreamResolution = '720p' | '1080p' | '1440p' | '2160p' | 'source';
+
+export function hasHighResStreamAccess(planId: SubscriptionPlanId = getEffectivePlanId()): boolean {
+  return planId === 'nectar_boost' || planId === 'royal_enterprise';
+}
+
+export function hasHighFpsStreamAccess(planId: SubscriptionPlanId = getEffectivePlanId()): boolean {
+  return planId !== 'free';
+}
+
+export function resolveEffectiveStreamQuality(
+  requestedResolution: EffectiveStreamResolution | string = '1080p',
+  requestedFps: number = 60,
+  planId: SubscriptionPlanId = getEffectivePlanId(),
+): {
+  resolution: EffectiveStreamResolution;
+  width: number;
+  height: number;
+  fps: 15 | 30 | 60;
+  maxBitrate: number;
+  wasClamped: boolean;
+} {
+  const canHighRes = hasHighResStreamAccess(planId);
+  const canHighFps = hasHighFpsStreamAccess(planId);
+  const normalizedRes = (['720p', '1080p', '1440p', '2160p', 'source'].includes(String(requestedResolution))
+    ? requestedResolution
+    : '1080p') as EffectiveStreamResolution;
+
+  const resolution: EffectiveStreamResolution = !canHighRes && normalizedRes !== '720p' ? '720p' : normalizedRes;
+  const rawFps: 15 | 30 | 60 = requestedFps <= 15 ? 15 : requestedFps >= 60 ? 60 : 30;
+  const fps: 15 | 30 | 60 = !canHighFps && rawFps > 30 ? 30 : rawFps;
+
+  const dimensions =
+    resolution === '2160p' || resolution === 'source'
+      ? { width: 3840, height: 2160, maxBitrate: 8_000_000 }
+      : resolution === '1440p'
+        ? { width: 2560, height: 1440, maxBitrate: 4_500_000 }
+        : resolution === '1080p'
+          ? { width: 1920, height: 1080, maxBitrate: 2_800_000 }
+          : { width: 1280, height: 720, maxBitrate: 1_500_000 };
+
+  return {
+    resolution,
+    ...dimensions,
+    fps,
+    wasClamped: resolution !== normalizedRes || fps !== rawFps,
+  };
+}
+
 export interface CachedSubscriptionSnapshot {
   planId: SubscriptionPlanId | string;
   planName?: string;

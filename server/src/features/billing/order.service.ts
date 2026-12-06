@@ -22,10 +22,11 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanMeta['planId'], Subscrip
     boostSlots: 0,
     dewBonus: 0,
     perks: [
-      'Akses chat standar',
+      'Akses chat standar & retensi Media DM 90 hari',
       'Upload file hingga 25MB',
-      'Voice chat 64kbps',
+      'Streaming HD 720p 30fps',
       '20 Kredit AI Atlas / hari',
+      'Atlas Copilot: 15 mnt/hari Warm-up & 1 suara Kokoro',
     ],
   },
   nectar_basic: {
@@ -36,10 +37,11 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanMeta['planId'], Subscrip
     boostSlots: 0,
     dewBonus: 150,
     perks: [
-      'Custom Emojis di semua colony',
-      'Upload file hingga 50MB',
+      'Upload file hingga 50MB & Media DM aman selama aktif',
+      'Custom Emojis di semua colony & Super Reactions tanpa batas',
       'Streaming HD 720p 60fps',
-      '100 Kredit AI Atlas / hari & lencana Pollen eksklusif',
+      '100 Kredit AI Atlas / hari & Badge Pollen',
+      'Atlas Copilot: Warm-up Unlimited, 3 suara Kokoro, +150 Dew (hingga 300 mnt)',
     ],
   },
   nectar_boost: {
@@ -50,10 +52,11 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanMeta['planId'], Subscrip
     boostSlots: 2,
     dewBonus: 500,
     perks: [
-      'Custom Emojis & Sticker global di semua colony',
-      'Upload file hingga 1GB',
-      'Streaming HD 4K 60fps',
-      '2x Colony Boost gratis tiap bulan & 500 Kredit AI Atlas / hari',
+      'Upload file hingga 1GB & Streaming HD 4K 60fps',
+      'Custom Emojis lintas colony, Super Reactions, Custom Banner & GIF',
+      '2x Colony Boost gratis, Media DM aman & Free Reward Choice',
+      '500 Kredit AI Atlas / hari + akses Model AI Pro (120B)',
+      'Atlas Copilot: Warm-up Unlimited, Full suara Kokoro, +500 Dew & diskon 15%',
     ],
   },
   royal_enterprise: {
@@ -64,11 +67,11 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanMeta['planId'], Subscrip
     boostSlots: 10,
     dewBonus: 2500,
     perks: [
-      'SSO SAML / Google Workspace & OIDC Login',
-      'Corporate Domain Capture (JIT Auto-Provisioning)',
-      'Unlimited Cloud Storage & File Upload',
-      '10x Colony Boosts gratis tiap bulan & Atlas AI Unlimited',
-      'Dedicated Enterprise SLA & Audit Log 365 Hari',
+      'Corporate SSO (SAML/OIDC) & JIT Domain + Audit Log 365 Hari',
+      'Unlimited Upload, Streaming 4K 60fps & Dedicated SLA 99.9%',
+      '10x Colony Boosts gratis, Media DM aman & Badge Sovereign Crown',
+      'Kredit AI Atlas Tanpa Batas + Model Pro',
+      'Atlas Copilot: Custom Voice Cloning (2 slot), +2.500 Dew & diskon 15%',
     ],
   },
 };
@@ -245,6 +248,58 @@ export function getMaxUploadBytesForPlan(planId?: string, colonyBoostTier = 0): 
       : 25 * 1024 * 1024;
   return Math.max(personalLimit, boostLimit);
 }
+
+export const DAILY_AI_CREDITS_BY_PLAN: Record<SubscriptionPlanMeta['planId'], number> = {
+  free: 20,
+  nectar_basic: 100,
+  nectar_boost: 500,
+  royal_enterprise: 999999,
+};
+
+export function getDailyAiCreditsLimitForPlan(planId?: string): number {
+  const normalized = getSubscriptionPlanMeta(planId).planId;
+  return DAILY_AI_CREDITS_BY_PLAN[normalized] ?? 20;
+}
+
+const PRO_AI_MODEL_PATTERN = /(gpt-oss-120b|70b|405b|opus|sonnet|gpt-4o|\bo1\b|\bo3\b|\bo4\b|2\.5-pro|r1|large|pro\b)/i;
+
+export function isProAiModel(modelId?: string | null): boolean {
+  const m = String(modelId || '').trim();
+  return Boolean(m) && PRO_AI_MODEL_PATTERN.test(m);
+}
+
+export function hasProAiModelAccess(planId?: string): boolean {
+  const normalized = getSubscriptionPlanMeta(planId).planId;
+  return normalized === 'nectar_boost' || normalized === 'royal_enterprise';
+}
+
+export interface NectarRewardChoiceOption {
+  id: 'extra_dew_150' | 'extra_boost_1' | 'gold_bee_frame';
+  title: string;
+  description: string;
+  badge: string;
+}
+
+export const NECTAR_REWARD_CHOICES: NectarRewardChoiceOption[] = [
+  {
+    id: 'extra_dew_150',
+    title: '+150 Bonus Dew Ekstra',
+    description: 'Tambahan 150 Dew langsung untuk Toko Dew atau Atlas Copilot.',
+    badge: 'Dew',
+  },
+  {
+    id: 'extra_boost_1',
+    title: '+1 Slot Colony Boost Gratis',
+    description: 'Tambahkan 1 slot Boost ekstra untuk meningkatkan level Colony.',
+    badge: 'Boost',
+  },
+  {
+    id: 'gold_bee_frame',
+    title: 'Bingkai Profil Gold Bee',
+    description: 'Buka bingkai profil eksklusif Gold Bee permanen di inventaris Anda.',
+    badge: 'Kosmetik',
+  },
+];
 
 export interface BuiltinShopMeta {
   id: string;

@@ -72,7 +72,7 @@ export function AiCreditsDialog({
                 </span>
               </div>
               <p className="text-[11px] text-muted-foreground">
-                {t('IDR 35,000/bulan • Upload 50MB & Smart Artifacts')}
+                {t('IDR 29,000/bulan • Upload 50MB, +150 Dew & Warm-up Unlimited')}
               </p>
             </div>
             <Button
@@ -98,7 +98,7 @@ export function AiCreditsDialog({
                 </span>
               </div>
               <p className="text-[11px] text-muted-foreground">
-                {t('IDR 85,000/bulan • Akses GPT-OSS 120B & 2 Colony Boosts')}
+                {t('IDR 85,000/bulan • Akses Model Pro (120B), 2 Colony Boosts & +500 Dew')}
               </p>
             </div>
             <Button
@@ -121,7 +121,7 @@ export function AiCreditsDialog({
                 </span>
               </div>
               <p className="text-[11px] text-muted-foreground">
-                {t('IDR 499,000/bulan • Tanpa batas harian & Enterprise Colony')}
+                {t('IDR 499,000/bulan • Tanpa batas harian, Custom Voice Clone, +2.500 Dew & Enterprise Colony')}
               </p>
             </div>
             <Button

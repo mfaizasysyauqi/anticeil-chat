@@ -28,13 +28,26 @@ export interface ApplicantDubAiResult {
 const KOKORO_TO_OPENAI_VOICE_MAP: Record<string, string> = {
   af_heart: 'nova',
   af_bella: 'shimmer',
+  af_sarah: 'alloy',
   am_adam: 'onyx',
   am_michael: 'echo',
   bf_emma: 'fable',
   bm_george: 'onyx',
+  bm_daniel: 'onyx',
   ff_siwis: 'alloy',
   jf_alpha: 'nova',
 };
+
+function resolveVoicePlaybackParams(embeddingRef?: string): { voiceRef: string; speed: number } {
+  const raw = String(embeddingRef || 'af_heart').trim() || 'af_heart';
+  if (!raw.startsWith('clone:')) {
+    return { voiceRef: raw, speed: 1.0 };
+  }
+  const [, baseVoiceRaw, styleRaw] = raw.split(':');
+  const voiceRef = baseVoiceRaw && KOKORO_TO_OPENAI_VOICE_MAP[baseVoiceRaw] ? baseVoiceRaw : 'bm_daniel';
+  const speed = styleRaw === 'warm' ? 0.94 : styleRaw === 'crisp' ? 1.06 : 1.0;
+  return { voiceRef, speed };
+}
 
 function sanitizeGroqLang(lang?: string): string | undefined {
   const clean = String(lang || '').trim();
@@ -263,7 +276,7 @@ export async function synthesizeKokoroSpeech(params: {
   if (!cleanText) {
     return { ttsProvider: 'browser_fallback', fallbackToBrowser: true };
   }
-  const voiceRef = params.embeddingRef || 'af_heart';
+  const { voiceRef, speed } = resolveVoicePlaybackParams(params.embeddingRef);
 
   // 1. Self-hosted / OpenAI-compatible Kokoro-82M FastAPI endpoint
   const kokoroUrl = env.ai.kokoroTtsUrl();
@@ -281,7 +294,7 @@ export async function synthesizeKokoroSpeech(params: {
           input: cleanText,
           voice: voiceRef,
           response_format: 'mp3',
-          speed: 1.0,
+          speed,
         }),
       });
       if (res.ok) {

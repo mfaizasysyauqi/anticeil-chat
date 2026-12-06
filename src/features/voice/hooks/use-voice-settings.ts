@@ -15,7 +15,7 @@ import {
 
 export type InputProfile = 'voice-isolation' | 'studio' | 'custom';
 export type NoiseSuppressionType = 'krisp' | 'standard' | 'none';
-export type StreamResolutionType = '720p' | '1080p' | '1440p' | 'source';
+export type StreamResolutionType = '720p' | '1080p' | '1440p' | '2160p' | 'source';
 export type StreamFpsType = 15 | 30 | 60;
 
 export interface VoiceSettingsState {

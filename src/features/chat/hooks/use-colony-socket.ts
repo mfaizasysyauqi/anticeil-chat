@@ -215,17 +215,23 @@ export function useColonySocket({
       id,
       channelId,
       reactions,
+      superReactions,
     }: {
       id: string;
       channelId?: string;
       reactions: Record<string, string[]>;
+      superReactions?: Record<string, string[]>;
     }) => {
       setMessagesMap((prev) => {
         const ch = channelId || activeChannelId;
         const list = prev[ch] || [];
         const updated = {
           ...prev,
-          [ch]: list.map((m) => (m.id === id ? { ...m, reactions } : m)),
+          [ch]: list.map((m) =>
+            m.id === id
+              ? { ...m, reactions, ...(superReactions ? { superReactions } : {}) }
+              : m,
+          ),
         };
         try {
           saveStoredMessages(updated);

@@ -9,6 +9,7 @@ import {
 } from 'livekit-client';
 import { api } from '@/lib/api';
 import { isVoiceE2eeEnabled } from '@/lib/e2ee';
+import { resolveEffectiveStreamQuality } from '@/features/billing/lib/plan-entitlements';
 import { loadVoiceSettings } from '../hooks/use-voice-settings';
 import { buildAudioCaptureConstraints } from '../utils/voice-media-pipeline';
 import type { CallParticipant } from '../types';
@@ -139,12 +140,15 @@ export async function connectLivekitRoom(options: ConnectLiveKitOptions): Promis
 
   const vs = loadVoiceSettings();
   const audioDefaults = buildAudioCaptureConstraints(vs, true);
+  const quality = resolveEffectiveStreamQuality(vs.streamResolution, vs.streamFps);
   const videoRes =
-    vs.streamResolution === '1440p'
-      ? VideoPresets.h1440.resolution
-      : vs.streamResolution === '720p'
-        ? VideoPresets.h720.resolution
-        : VideoPresets.h1080.resolution;
+    quality.resolution === '2160p' || quality.resolution === 'source'
+      ? { width: 3840, height: 2160 }
+      : quality.resolution === '1440p'
+        ? VideoPresets.h1440.resolution
+        : quality.resolution === '720p'
+          ? VideoPresets.h720.resolution
+          : VideoPresets.h1080.resolution;
 
   const room = new Room({
     adaptiveStream: true,
@@ -158,19 +162,14 @@ export async function connectLivekitRoom(options: ConnectLiveKitOptions): Promis
       resolution: {
         width: videoRes.width,
         height: videoRes.height,
-        frameRate: vs.streamFps || 30,
+        frameRate: quality.fps,
       },
     },
     publishDefaults: {
       videoCodec: vs.openH264 ? 'h264' : 'vp8',
       screenShareEncoding: {
-        maxBitrate:
-          vs.streamResolution === '1440p'
-            ? 4_500_000
-            : vs.streamResolution === '720p'
-              ? 1_500_000
-              : 2_800_000,
-        maxFramerate: vs.streamFps || 60,
+        maxBitrate: quality.maxBitrate,
+        maxFramerate: quality.fps,
       },
     },
     ...(keyProvider && e2eeWorker

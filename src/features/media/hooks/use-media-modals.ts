@@ -4,6 +4,7 @@ import type { DiscordEmoji, DiscordSticker } from '@/chat/anticeil-media-data';
 import { colonyApi } from '@/chat/chat-api';
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n';
+import { hasCrossColonyEmojiAccess } from '@/features/billing/lib/plan-entitlements';
 
 interface UseMediaModalsOptions {
   activeColony: Colony | undefined;
@@ -34,7 +35,7 @@ export function useMediaModals({ activeColony }: UseMediaModalsOptions) {
 
   const [isSubmittingServerMedia, setIsSubmittingServerMedia] = useState(false);
 
-  // Load Server Emojis and Stickers from DB for active server
+  // Load Server Emojis and Stickers from DB for active server (+ Cross-Colony Emojis for Pollen+)
   useEffect(() => {
     if (!activeColony?.id) {
       setServerDbEmojis([]);
@@ -45,12 +46,22 @@ export function useMediaModals({ activeColony }: UseMediaModalsOptions) {
     const loadServerMedia = async () => {
       try {
         setIsLoadingServerMedia(true);
-        const [emojis, stickers] = await Promise.all([
+        const [emojis, usable, stickers] = await Promise.all([
           colonyApi.getServerEmojis(activeColony.id),
+          colonyApi.getUsableEmojis(),
           colonyApi.getServerStickers(activeColony.id),
         ]);
         if (mounted) {
-          setServerDbEmojis(emojis || []);
+          const canCross = hasCrossColonyEmojiAccess() || usable.crossColonyUnlocked;
+          const activeList = emojis || [];
+          const seenIds = new Set(activeList.map((e) => e.id || e.code));
+          const merged = canCross
+            ? [
+                ...activeList,
+                ...usable.emojis.filter((e) => !seenIds.has(e.id || e.code)),
+              ]
+            : activeList;
+          setServerDbEmojis(merged);
           setServerDbStickers(stickers || []);
         }
       } catch (err) {

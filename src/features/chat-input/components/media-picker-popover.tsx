@@ -352,7 +352,7 @@ export function MediaPickerPopover({
                     <div className="grid grid-cols-8 gap-1.5">
                       {serverDbEmojis
                         .filter((e) => !mediaSearchQuery || e.name.toLowerCase().includes(mediaSearchQuery.toLowerCase()))
-                        .map((emoji) => (
+                        .map((emoji: any) => (
                           <button
                             key={emoji.id}
                             type="button"
@@ -362,7 +362,7 @@ export function MediaPickerPopover({
                             }}
                             onMouseEnter={() => setHoveredEmoji(emoji)}
                             className="w-10 h-10 rounded-lg hover:bg-accent/50 flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer relative group"
-                            title={emoji.code}
+                            title={emoji.hubName ? `${emoji.code} • ${emoji.hubName}` : emoji.code}
                           >
                             {emoji.url.startsWith('http') || emoji.url.startsWith('data:') ? (
                               <img src={emoji.url} alt={emoji.name} className="w-7 h-7 object-contain" />

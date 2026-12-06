@@ -1353,8 +1353,8 @@ export async function verifyChannelAccess(
     };
   }
 
-  const banned = await isUserBannedFromHub(ctx, hubId, cleanCaller);
-  if (banned) {
+  const banCheck = await isUserBannedFromHub(ctx, hubId, cleanCaller);
+  if (banCheck.banned) {
     return {
       ok: false,
       status: 403,

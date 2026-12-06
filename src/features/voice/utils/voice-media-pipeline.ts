@@ -1,5 +1,6 @@
 import type { VoiceSettingsState } from '../hooks/use-voice-settings';
 import { resolveCssVarHex } from '@/lib/color-utils';
+import { resolveEffectiveStreamQuality } from '@/features/billing/lib/plan-entitlements';
 
 export interface VideoBackgroundPreset {
   id: string;
@@ -127,13 +128,11 @@ export function buildVideoCaptureConstraints(
   vs: Partial<VoiceSettingsState>,
   useIdealDevice = true,
 ): MediaTrackConstraints {
-  const res = vs.streamResolution || '720p';
-  const width = res === '1440p' ? 2560 : res === '1080p' ? 1920 : 1280;
-  const height = res === '1440p' ? 1440 : res === '1080p' ? 1080 : 720;
+  const quality = resolveEffectiveStreamQuality(vs.streamResolution || '720p', vs.streamFps || 30);
   const constraints: MediaTrackConstraints = {
-    width: { ideal: width },
-    height: { ideal: height },
-    frameRate: { ideal: vs.streamFps === 15 ? 15 : vs.streamFps === 60 ? 60 : 30 },
+    width: { ideal: quality.width },
+    height: { ideal: quality.height },
+    frameRate: { ideal: quality.fps },
   };
   if (vs.cameraDeviceId && vs.cameraDeviceId !== 'default') {
     constraints.deviceId = useIdealDevice
@@ -167,21 +166,14 @@ export async function acquireCameraStream(
 export function buildDisplayCaptureConstraints(
   vs: Partial<VoiceSettingsState>,
 ): DisplayMediaStreamOptions {
-  const res = vs.streamResolution || '1080p';
-  const fps = vs.streamFps || 60;
+  const quality = resolveEffectiveStreamQuality(vs.streamResolution || '1080p', vs.streamFps || 60);
   const videoConstraints: any = {
     cursor: 'always',
-    frameRate: { ideal: fps },
+    frameRate: { ideal: quality.fps },
   };
-  if (res === '720p') {
-    videoConstraints.width = { max: 1280 };
-    videoConstraints.height = { max: 720 };
-  } else if (res === '1080p') {
-    videoConstraints.width = { max: 1920 };
-    videoConstraints.height = { max: 1080 };
-  } else if (res === '1440p') {
-    videoConstraints.width = { max: 2560 };
-    videoConstraints.height = { max: 1440 };
+  if (quality.resolution !== 'source') {
+    videoConstraints.width = { max: quality.width };
+    videoConstraints.height = { max: quality.height };
   }
   return {
     video: videoConstraints,

@@ -155,12 +155,23 @@ export const messagesApi = {
     messageId: string,
     emoji: string,
     userId: string,
-  ): Promise<{ id: string; channelId?: string; reactions: Record<string, string[]> }> {
+    isSuper = false,
+  ): Promise<{
+    id: string;
+    channelId?: string;
+    reactions: Record<string, string[]>;
+    superReactions?: Record<string, string[]>;
+  }> {
     try {
-      const res = await api.request<{ id: string; channelId?: string; reactions: Record<string, string[]> }>(
+      const res = await api.request<{
+        id: string;
+        channelId?: string;
+        reactions: Record<string, string[]>;
+        superReactions?: Record<string, string[]>;
+      }>(
         'POST',
         `/v1/colony/messages/${messageId}/reactions`,
-        { emoji, userId },
+        { emoji, userId, isSuper },
       );
       if (res && res.reactions) {
         return res;
@@ -174,17 +185,21 @@ export const messagesApi = {
       const msg = stored[chId].find((m) => m.id === messageId);
       if (msg) {
         targetMsg = msg;
-        const currentReactions = msg.reactions || {};
-        const users = currentReactions[emoji] || [];
+        const targetMap = isSuper ? (msg.superReactions || {}) : (msg.reactions || {});
+        const users = targetMap[emoji] || [];
         if (users.includes(userId)) {
-          currentReactions[emoji] = users.filter((u) => u !== userId);
-          if (currentReactions[emoji].length === 0) {
-            delete currentReactions[emoji];
+          targetMap[emoji] = users.filter((u) => u !== userId);
+          if (targetMap[emoji].length === 0) {
+            delete targetMap[emoji];
           }
         } else {
-          currentReactions[emoji] = [...users, userId];
+          targetMap[emoji] = [...users, userId];
         }
-        msg.reactions = currentReactions;
+        if (isSuper) {
+          msg.superReactions = targetMap;
+        } else {
+          msg.reactions = targetMap;
+        }
         break;
       }
     }
@@ -193,6 +208,7 @@ export const messagesApi = {
       id: messageId,
       channelId: targetMsg?.channelId,
       reactions: targetMsg?.reactions || {},
+      superReactions: targetMsg?.superReactions || {},
     };
   },
 

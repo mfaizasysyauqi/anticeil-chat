@@ -80,6 +80,7 @@ import {
   openUpgradeSubscription,
   type AiCreditsStatus,
 } from '../services/ai-credits-service';
+import { hasProAiModelAccess, isProAiModelId } from '@/features/billing/lib/plan-entitlements';
 import { AtlasAgentHeader } from './atlas-agent-header';
 import { AiMarkdown } from './ai-markdown';
 import { ArtifactViewer } from './artifact-viewer';
@@ -413,6 +414,12 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   }, []);
 
   const handleSelectModel = (modelId: string) => {
+    const usingOwnKey = Boolean(aiConfig.apiKey && aiConfig.apiKey.trim().length > 0 && aiConfig.provider !== 'groq');
+    if (isProAiModelId(modelId) && !hasProAiModelAccess() && !usingOwnKey) {
+      toast.info(t('Model AI Pro (120B / Reasoning / Pro) membutuhkan paket Nectar VIP atau Royal Enterprise.'));
+      openUpgradeSubscription('nectar_boost');
+      return;
+    }
     setSelectedModel(modelId);
     saveStoredAiConfig(aiConfig.apiKey, modelId, aiConfig.provider, aiConfig.baseUrl);
     setAiConfig(getStoredAiConfig());
@@ -544,8 +551,15 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     onUpdateSessionMessages(targetSession.id, updatedMessages);
     setIsLoading(true);
 
+    const usingOwnApiKey = Boolean(aiConfig.apiKey && aiConfig.apiKey.trim().length > 0 && aiConfig.provider !== 'groq');
+    if (isProAiModelId(selectedModel) && !hasProAiModelAccess() && !usingOwnApiKey) {
+      toast.info(t('Model AI Pro membutuhkan paket Nectar VIP atau Royal Enterprise.'));
+      openUpgradeSubscription('nectar_boost');
+      return;
+    }
+
     // Consume 1 AI Credit upon sending user message
-    consumeAiCredit(1);
+    consumeAiCredit(1, { modelId: selectedModel, usingOwnApiKey });
     setCreditsStatus(getAiCreditsStatus());
 
     try {
@@ -1049,6 +1063,8 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                     ) : (
                       availableModels.map((model) => {
                         const isSelected = model.id === selectedModel;
+                        const usingOwnKey = Boolean(aiConfig.apiKey && aiConfig.apiKey.trim().length > 0 && aiConfig.provider !== 'groq');
+                        const isLockedPro = isProAiModelId(model.id) && !hasProAiModelAccess() && !usingOwnKey;
                         return (
                           <DropdownMenuItem
                             key={model.id}
@@ -1060,6 +1076,11 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                                 <span className={cn('text-xs font-semibold truncate', isSelected ? 'text-primary' : 'text-foreground')}>
                                   {model.name}
                                 </span>
+                                {isLockedPro && (
+                                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-primary/15 text-primary font-bold shrink-0">
+                                    🔒 Pro (Nectar+)
+                                  </span>
+                                )}
                               </div>
                               <p className="text-[10px] text-muted-foreground line-clamp-1 mt-0.5">
                                 {model.desc}

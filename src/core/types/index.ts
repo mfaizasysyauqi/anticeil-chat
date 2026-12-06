@@ -193,6 +193,7 @@ export type ColonyMessage = {
   attachments?: ColonyAttachment[];
   poll?: DiscordPollData;
   reactions?: Record<string, string[]>; // emoji: [userId, ...]
+  superReactions?: Record<string, string[]>; // super emoji: [userId, ...]
   isPinned?: boolean;
   pinnedAt?: string | null;
   pinnedBy?: string | null;

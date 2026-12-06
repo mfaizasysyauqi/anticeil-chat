@@ -17,6 +17,21 @@ export interface SubscriptionCredit {
   createdAt: string;
 }
 
+export interface NectarRewardChoiceOption {
+  id: 'extra_dew_150' | 'extra_boost_1' | 'gold_bee_frame' | string;
+  title: string;
+  description: string;
+  badge: string;
+}
+
+export interface RewardChoiceState {
+  eligible: boolean;
+  claimedChoiceId: string | null;
+  claimedAt: string | null;
+  periodKey: string;
+  choices: NectarRewardChoiceOption[];
+}
+
 export interface UserSubscription {
   planId: 'free' | 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
   planName: string;
@@ -28,6 +43,7 @@ export interface UserSubscription {
   boostSlots: number;
   perks: string[];
   credits?: SubscriptionCredit[];
+  rewardChoice?: RewardChoiceState;
 }
 
 export interface MidtransTokenResponse {
@@ -246,6 +262,28 @@ export const subscriptionsApi = {
     const sub = await api.request<UserSubscription>('POST', '/v1/billing/subscriptions/resume', {});
     syncSubscriptionCache(sub);
     return sub;
+  },
+
+  claimRewardChoice: async (choiceId: string): Promise<{
+    success: boolean;
+    claimedChoice?: NectarRewardChoiceOption;
+    dewGranted?: number;
+    newBalance?: { dew: number; orbs?: number; currencyCode?: string };
+    subscription: UserSubscription;
+    message: string;
+  }> => {
+    const res = await api.request<{
+      success: boolean;
+      claimedChoice?: NectarRewardChoiceOption;
+      dewGranted?: number;
+      newBalance?: { dew: number; orbs?: number; currencyCode?: string };
+      subscription: UserSubscription;
+      message: string;
+    }>('POST', '/v1/billing/subscriptions/reward-choice', { choiceId });
+    if (res?.subscription) {
+      syncSubscriptionCache(res.subscription);
+    }
+    return res;
   },
 
   getCredits: async (): Promise<{ credits: SubscriptionCredit[]; availableCount: number }> => {

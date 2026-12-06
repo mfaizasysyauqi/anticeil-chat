@@ -971,17 +971,27 @@ export async function getUserBadgesSummary(userId: string): Promise<UserBadgesSu
       });
       evaluatedList.push(badge);
     } else if (def.id === 'nectar_subscriber') {
-      evaluatedList.push(
-        evaluateMultiTierBadge(def, sub.months, {
-          forceLocked: !sub.isEntitled,
-          unlockedSubtitle: (tier) =>
-            tier.threshold === 0
-              ? `${getSubscriptionPlanMeta(sub.planId).planName}`
-              : `${sub.months} ${sub.months === 1 ? 'month' : 'months'} subscribed`,
-          deterministicUnlockedAt: () => sub.firstSubscribedAt,
-          formatRemaining: (rem) => `${rem} more ${rem === 1 ? 'month' : 'months'}`,
-        })
-      );
+      const evaluated = evaluateMultiTierBadge(def, sub.months, {
+        forceLocked: !sub.isEntitled,
+        unlockedSubtitle: (tier) =>
+          tier.threshold === 0
+            ? `${getSubscriptionPlanMeta(sub.planId).planName}`
+            : `${sub.months} ${sub.months === 1 ? 'month' : 'months'} subscribed`,
+        deterministicUnlockedAt: () => sub.firstSubscribedAt,
+        formatRemaining: (rem) => `${rem} more ${rem === 1 ? 'month' : 'months'}`,
+      });
+      if (sub.isEntitled) {
+        if (sub.planId === 'royal_enterprise') {
+          evaluated.name = 'Sovereign Crown';
+          evaluated.title = 'SOVEREIGN CROWN 👑';
+          evaluated.currentTierColor = '#f59e0b';
+        } else if (sub.planId === 'nectar_basic') {
+          evaluated.name = 'Pollen Tier';
+          evaluated.title = 'POLLEN 🌼';
+          evaluated.currentTierColor = '#facc15';
+        }
+      }
+      evaluatedList.push(evaluated);
     } else if (def.id === 'colony_boosting') {
       evaluatedList.push(
         evaluateMultiTierBadge(def, boost.months, {
