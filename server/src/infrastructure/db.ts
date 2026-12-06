@@ -14,6 +14,7 @@ const principalValidationCache = new Map<
   {
     expiresAt: number;
     valid: boolean;
+    id?: string | null;
     tokenVersion?: string | null;
     email?: string | null;
     platformRole?: string | null;
@@ -119,6 +120,7 @@ export async function verifyPrincipalActive(
     }
     return {
       ...decoded,
+      id: cached.id || userId,
       email: cached.email ?? decoded.email,
       platformRole: cached.platformRole ?? decoded.platformRole,
     };
@@ -135,7 +137,8 @@ export async function verifyPrincipalActive(
       `SELECT u.id, u.status, u."platformRole", ui."tokenVersion", ui.email
        FROM "user" u
        LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
-       WHERE u.id = $1
+       WHERE u.id = $1 OR ui.id = $1
+       ORDER BY CASE WHEN u.id = $1 THEN 0 ELSE 1 END
        LIMIT 1`,
       [userId]
     );
@@ -148,6 +151,7 @@ export async function verifyPrincipalActive(
       principalValidationCache.set(userId, {
         expiresAt: now + 5_000,
         valid: true,
+        id: row.id,
         tokenVersion: row.tokenVersion,
         email: row.email,
         platformRole: row.platformRole,
@@ -158,6 +162,7 @@ export async function verifyPrincipalActive(
     principalValidationCache.set(userId, {
       expiresAt: now + 5_000,
       valid: true,
+      id: row.id,
       tokenVersion: row.tokenVersion,
       email: row.email,
       platformRole: row.platformRole,
@@ -165,6 +170,7 @@ export async function verifyPrincipalActive(
     });
     return {
       ...decoded,
+      id: row.id || userId,
       email: row.email || decoded.email,
       platformRole: row.platformRole || decoded.platformRole,
     };

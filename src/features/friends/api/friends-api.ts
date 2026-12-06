@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import { parseJwt } from '@/lib/utils';
 import { clearFriendCache } from '@/chat/chat-defaults';
 import type { FriendMember, FriendRequest } from '../types';
 
@@ -10,7 +11,11 @@ function resolveCurrentUserId(userId?: string): string | undefined {
       JSON.parse(localStorage.getItem('anticeil_current_user') || '{}')?.id ||
       JSON.parse(localStorage.getItem('user') || '{}')?.id ||
       JSON.parse(localStorage.getItem('currentUser') || '{}')?.id;
-    return uid && uid !== 'me' ? uid : undefined;
+    if (uid && uid !== 'me') return uid;
+    const token = localStorage.getItem('token') || localStorage.getItem('ap_token');
+    const payload = token ? parseJwt(token) : null;
+    const tokenUid = payload?.id || payload?.sub;
+    return tokenUid && tokenUid !== 'me' ? String(tokenUid) : undefined;
   } catch {
     return undefined;
   }
@@ -46,9 +51,7 @@ export const friendsApi = {
       if (!token) return [];
 
       const currentUserId = resolveCurrentUserId(userId);
-      if (!currentUserId) return [];
-
-      const qs = `?userId=${encodeURIComponent(currentUserId)}`;
+      const qs = currentUserId ? `?userId=${encodeURIComponent(currentUserId)}` : '';
       const data = await api.get<any[]>(`/v1/community/friends${qs}`);
       if (!Array.isArray(data)) return [];
       return data.map((f: any) => {
@@ -104,16 +107,8 @@ export const friendsApi = {
           : null;
       if (!token) return [];
 
-      const currentUserId =
-        userId ||
-        (typeof window !== 'undefined'
-          ? JSON.parse(localStorage.getItem('anticeil_current_user') || '{}')?.id ||
-            JSON.parse(localStorage.getItem('user') || '{}')?.id ||
-            JSON.parse(localStorage.getItem('currentUser') || '{}')?.id
-          : undefined);
-      if (!currentUserId || currentUserId === 'me') return [];
-
-      const qs = `?userId=${encodeURIComponent(currentUserId)}`;
+      const currentUserId = resolveCurrentUserId(userId);
+      const qs = currentUserId ? `?userId=${encodeURIComponent(currentUserId)}` : '';
       const data = await api.get<any[]>(`/v1/community/friends/requests${qs}`);
       if (!Array.isArray(data)) return [];
       return data.map((r) => {
@@ -270,8 +265,13 @@ export const friendsApi = {
     const uid = resolveCurrentUserId(userId);
     const storageKey = uid ? `anticeil_pinned_friends_${uid}` : null;
     try {
-      if (uid) {
-        const res = await api.get<string[]>(`/v1/community/friends/pinned?userId=${encodeURIComponent(uid)}`);
+      const token =
+        typeof window !== 'undefined'
+          ? localStorage.getItem('token') || localStorage.getItem('ap_token')
+          : null;
+      if (token) {
+        const qs = uid ? `?userId=${encodeURIComponent(uid)}` : '';
+        const res = await api.get<string[]>(`/v1/community/friends/pinned${qs}`);
         if (Array.isArray(res)) {
           if (storageKey) localStorage.setItem(storageKey, JSON.stringify(res.slice(0, 3)));
           return res.slice(0, 3);

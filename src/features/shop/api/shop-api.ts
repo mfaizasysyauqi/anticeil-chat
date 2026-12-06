@@ -48,7 +48,7 @@ export interface ShopBalance {
 }
 
 export const FALLBACK_SHOP_ITEMS: ShopItem[] = [
-  ...AVATAR_DECORATIONS_LIST.map((item, idx) => ({
+  ...AVATAR_DECORATIONS_LIST.filter((item) => item.id !== 'gold_bee').map((item, idx) => ({
     id: item.id,
     name: item.name,
     collection: item.isExclusiveToNectar ? 'Nectar Exclusive' : 'Anticeil Shop',
@@ -118,14 +118,25 @@ export function isShopGifItem(item: Partial<ShopItem> | null | undefined): boole
   return clean.endsWith('.gif') || clean.endsWith('.svg');
 }
 
+export const FALLBACK_HERO_COLLECTION: ShopCollection = {
+  id: 'anticeil_native_core',
+  name: 'Anticeil Native Collection',
+  tagline: 'KOLEKSI UNGGULAN',
+  subtitle: 'Dekorasi avatar, nameplate, bingkai, dan efek profil eksklusif buatan Anticeil — siap dipasang di Colony maupun DM.',
+  bannerUrl: '',
+  actionLabel: 'Lihat Koleksi',
+  items: [],
+};
+
 export const shopApi = {
   async getItems(category?: string, query?: string): Promise<ShopItem[]> {
+    const hasFilter = Boolean((category && category !== 'all') || query?.trim());
     try {
       const params: Record<string, string> = {};
       if (category && category !== 'all') params.category = category;
       if (query) params.q = query;
       const res = await api.get<any>('/v1/community/shop/items', { params });
-      if (Array.isArray(res)) {
+      if (Array.isArray(res) && (res.length > 0 || hasFilter)) {
         return res;
       }
     } catch {}
@@ -149,13 +160,21 @@ export const shopApi = {
   async getFeatured(): Promise<ShopFeaturedResponse | null> {
     try {
       const res = await api.get<any>('/v1/community/shop/featured');
-      if (res && res.heroCollection && Array.isArray(res.featuredItems)) {
-        return res;
+      if (res && (res.heroCollection || (Array.isArray(res.featuredItems) && res.featuredItems.length > 0))) {
+        return {
+          heroCollection: res.heroCollection || FALLBACK_HERO_COLLECTION,
+          collections: Array.isArray(res.collections) && res.collections.length > 0 ? res.collections : [FALLBACK_HERO_COLLECTION],
+          featuredItems: Array.isArray(res.featuredItems) && res.featuredItems.length > 0
+            ? res.featuredItems
+            : FALLBACK_SHOP_ITEMS.filter((i) => i.featured),
+        };
       }
-    } catch {
-      return null;
-    }
-    return null;
+    } catch {}
+    return {
+      heroCollection: FALLBACK_HERO_COLLECTION,
+      collections: [FALLBACK_HERO_COLLECTION],
+      featuredItems: FALLBACK_SHOP_ITEMS.filter((i) => i.featured),
+    };
   },
 
   async getBalance(): Promise<ShopBalance> {

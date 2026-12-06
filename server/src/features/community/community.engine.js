@@ -4452,6 +4452,9 @@ async function setupCommunityApi(app) {
         const userId = getReqUserId(req);
         const wantsAll = req.query?.all === 'true' || req.query?.all === true;
         const isAll = wantsAll ? await isOfficialPlatformAdmin(userId) : false;
+        const eqIds = (!isAll && userId && userId !== 'default-user')
+            ? await resolveEquivalentUserIds(ds, userId)
+            : [];
 
         if (ds && dbReady) {
             try {
@@ -4464,33 +4467,55 @@ async function setupCommunityApi(app) {
                 const countSub = `(SELECT COUNT(DISTINCT mc.user_id)::int FROM anticeil_community_members mc WHERE mc.hub_id = h.id) as members_count`;
                 if (isAll) {
                     query = `SELECT h.*, ${countSub} FROM anticeil_community_hubs h ORDER BY h.created_at ASC`;
-                } else if (userId && userId !== 'default-user') {
+                } else if (eqIds.length > 0) {
                     query = `
-                        SELECT DISTINCT h.*, 
+                        SELECT h.*,
                             ${countSub},
-                            CASE 
-                                WHEN h.owner_id = $1 THEN 'owner'
-                                WHEN m.role IS NOT NULL THEN m.role
+                            CASE
+                                WHEN h.owner_id = ANY($1::varchar[]) THEN 'owner'
+                                WHEN my_m.role IS NOT NULL THEN my_m.role
                                 ELSE 'member'
                             END as user_role
                         FROM anticeil_community_hubs h
-                        LEFT JOIN anticeil_community_members m ON m.hub_id = h.id AND m.user_id = $1
+                        LEFT JOIN LATERAL (
+                            SELECT m.role
+                            FROM anticeil_community_members m
+                            WHERE m.hub_id = h.id AND m.user_id = ANY($1::varchar[])
+                            ORDER BY CASE WHEN m.role = 'owner' THEN 0 WHEN m.role = 'admin' THEN 1 ELSE 2 END
+                            LIMIT 1
+                        ) my_m ON true
                         WHERE h.id = 'anticeil'
-                           OR h.owner_id = $1
-                           OR m.user_id = $1
+                           OR h.owner_id = ANY($1::varchar[])
+                           OR my_m.role IS NOT NULL
                         ORDER BY h.created_at ASC
                     `;
-                    params = [userId];
+                    params = [eqIds];
                 } else {
                     query = `SELECT h.*, ${countSub} FROM anticeil_community_hubs h WHERE h.id = 'anticeil' ORDER BY h.created_at ASC`;
                 }
                 const rows = await ds.query(query, params);
                 if (rows && rows.length > 0) {
-                    return rows.map(r => {
+                    const eqSet = new Set(eqIds.map(String));
+                    const mapped = rows.map(r => {
                         const realCount = Number(r.members_count || 0) > 0 ? Number(r.members_count) : (r.owner_id ? 1 : 0);
-                        const resolvedRole = r.user_role || (r.owner_id && userId && r.owner_id === userId ? 'owner' : (r.id === 'anticeil' ? 'owner' : 'member'));
+                        const isOwner = Boolean(r.owner_id && eqSet.has(String(r.owner_id)));
+                        const resolvedRole = r.user_role || (isOwner ? 'owner' : (r.id === 'anticeil' ? 'owner' : 'member'));
                         return formatHubSummary(r, realCount, resolvedRole);
                     });
+                    if (eqIds.length > 0 && memoryHubs.length > 0) {
+                        const seenIds = new Set(mapped.map(h => h.id));
+                        for (const h of memoryHubs) {
+                            if (!h || seenIds.has(h.id)) continue;
+                            const isMemMatch = isAll || eqIds.some(
+                                uid => h.ownerId === uid || (h.members && h.members.includes(uid)) || (memoryHubMembers[h.id] && memoryHubMembers[h.id][uid])
+                            );
+                            if (isMemMatch) {
+                                mapped.push(h);
+                                seenIds.add(h.id);
+                            }
+                        }
+                    }
+                    return mapped;
                 }
             } catch (e) {
                 console.error('[getHubsHandler] Error querying hubs:', e);
@@ -4507,8 +4532,11 @@ async function setupCommunityApi(app) {
                 if (Array.isArray(kvEmojis)) h.emojis = kvEmojis;
             }
             if (isAll) return memoryHubs;
-            if (userId && userId !== 'default-user') {
-                return memoryHubs.filter(h => h.id === 'anticeil' || h.ownerId === userId || (h.members && h.members.includes(userId)) || (memoryHubMembers[h.id] && memoryHubMembers[h.id][userId]));
+            if (eqIds.length > 0) {
+                return memoryHubs.filter(h =>
+                    h.id === 'anticeil' ||
+                    eqIds.some(uid => h.ownerId === uid || (h.members && h.members.includes(uid)) || (memoryHubMembers[h.id] && memoryHubMembers[h.id][uid]))
+                );
             }
             return memoryHubs.filter(h => h.id === 'anticeil');
         }
@@ -6383,9 +6411,10 @@ async function setupCommunityApi(app) {
                     });
                 }
 
+                const eqIds = await resolveEquivalentUserIds(ds, reqUserId);
                 const banRows = await ds.query(
-                    'SELECT reason FROM anticeil_community_bans WHERE hub_id = $1 AND user_id = $2 LIMIT 1',
-                    [h.id, reqUserId]
+                    'SELECT reason FROM anticeil_community_bans WHERE hub_id = $1 AND user_id = ANY($2::varchar[]) LIMIT 1',
+                    [h.id, eqIds]
                 );
                 if (banRows && banRows.length > 0) {
                     return reply.status(403).send({
@@ -6395,10 +6424,10 @@ async function setupCommunityApi(app) {
                 }
 
                 const existingMem = await ds.query(
-                    'SELECT role FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1',
-                    [h.id, reqUserId]
+                    'SELECT role FROM anticeil_community_members WHERE hub_id = $1 AND user_id = ANY($2::varchar[]) LIMIT 1',
+                    [h.id, eqIds]
                 );
-                const isOwner = Boolean(h.owner_id && h.owner_id === reqUserId);
+                const isOwner = Boolean(h.owner_id && eqIds.includes(String(h.owner_id)));
                 const isAlreadyMember = isOwner || Boolean(existingMem && existingMem.length > 0);
 
                 if (!isAlreadyMember) {
@@ -8061,23 +8090,42 @@ async function setupCommunityApi(app) {
 
     // ── FRIENDS HANDLERS ──
     const resolveEquivalentUserIds = async (ds, userId) => {
-        if (!ds || !userId || userId === 'default-user') return [String(userId || '')].filter(Boolean);
+        const cleanId = String(userId || '').trim();
+        if (!cleanId) return [];
+        if (!ds || !dbReady || cleanId === 'default-user') return [cleanId];
         try {
             const rows = await ds.query(
-                `SELECT u2.id
+                `SELECT u2.id, u1."identityId"
                  FROM "user" u1
                  JOIN "user" u2 ON u1."identityId" = u2."identityId"
                  WHERE u1.id = $1 OR u1."identityId" = $1`,
-                [String(userId)]
+                [cleanId]
             );
-            const ids = new Set([String(userId)]);
+            const ids = new Set([cleanId]);
             for (const r of rows || []) {
                 if (r?.id) ids.add(String(r.id));
+                if (r?.identityId) ids.add(String(r.identityId));
             }
             return Array.from(ids);
         } catch {
-            return [String(userId)];
+            return [cleanId];
         }
+    };
+
+    const mergeKvFriendsForIds = async (ids, existing = []) => {
+        const map = new Map();
+        const mySet = new Set(ids.map(String));
+        const pushFriend = (item) => {
+            const id = String(item?.id || '');
+            if (!id || mySet.has(id) || map.has(id)) return;
+            map.set(id, item);
+        };
+        for (const item of existing) pushFriend(item);
+        for (const uid of ids) {
+            const kvList = await kvGetFriends(uid);
+            for (const f of kvList || []) pushFriend(f);
+        }
+        return Array.from(map.values());
     };
 
     const getFriendsHandler = async (req, reply) => {
@@ -8085,9 +8133,11 @@ async function setupCommunityApi(app) {
         const userId = requireAuth(req, reply);
         if (!userId) return;
         const ds = await getDb();
+        let myIds = [String(userId)];
+        let dbFriends = null;
         if (ds && dbReady && userId && userId !== 'default-user') {
             try {
-                const myIds = await resolveEquivalentUserIds(ds, userId);
+                myIds = await resolveEquivalentUserIds(ds, userId);
                 const rows = await ds.query(`
                     SELECT DISTINCT ON (COALESCE(NULLIF(LOWER(ui.email), ''), CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END))
                         CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END as other_user_id,
@@ -8110,7 +8160,7 @@ async function setupCommunityApi(app) {
                     ORDER BY COALESCE(NULLIF(LOWER(ui.email), ''), CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END), f.created_at DESC
                 `, [myIds]);
 
-                return reply.send((rows || []).map(r => ({
+                dbFriends = (rows || []).map(r => ({
                     id: r.other_user_id,
                     name: r.real_name || 'Pengguna Anticeil',
                     username: r.real_email ? r.real_email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') : null,
@@ -8118,13 +8168,13 @@ async function setupCommunityApi(app) {
                     email: r.real_email || '',
                     status: resolvePublicPresenceStatus(r.other_user_id, userId),
                     createdAt: r.created_at
-                })));
+                }));
             } catch (e) {
                 console.error('[getFriendsHandler] Error:', e);
             }
         }
         if (userId && userId !== 'default-user') {
-            return reply.send(await kvGetFriends(userId));
+            return reply.send(await mergeKvFriendsForIds(myIds, dbFriends || []));
         }
         return reply.send([]);
     };
@@ -8536,10 +8586,12 @@ async function setupCommunityApi(app) {
         const userId = requireAuth(req, reply);
         if (!userId) return;
         const ds = await getDb();
+        let myIds = [String(userId)];
+        let friendIds = [String(friendId)];
         if (ds && dbReady && userId && userId !== 'default-user' && friendId) {
             try {
-                const myIds = await resolveEquivalentUserIds(ds, userId);
-                const friendIds = await resolveEquivalentUserIds(ds, friendId);
+                myIds = await resolveEquivalentUserIds(ds, userId);
+                friendIds = await resolveEquivalentUserIds(ds, friendId);
                 await ds.query('DELETE FROM anticeil_friends WHERE (user_id = ANY($1) AND friend_id = ANY($2)) OR (user_id = ANY($2) AND friend_id = ANY($1))', [myIds, friendIds]);
                 await ds.query('DELETE FROM anticeil_friend_requests WHERE (sender_id = ANY($1) AND receiver_id = ANY($2)) OR (sender_id = ANY($2) AND receiver_id = ANY($1))', [myIds, friendIds]);
                 if (app.io) {
@@ -8548,7 +8600,7 @@ async function setupCommunityApi(app) {
             } catch (e) {}
         }
         if (userId && userId !== 'default-user' && friendId) {
-            await removeFriendPairKv(userId, friendId);
+            await removeFriendPairKv(myIds, friendIds);
         }
         return reply.send({ success: true, friendId });
     };
@@ -8556,8 +8608,23 @@ async function setupCommunityApi(app) {
     const getPinnedFriendsHandler = async (req, reply) => {
         const userId = requireAuth(req, reply);
         if (!userId) return;
-        const pinned = await kvGet(`pinned_friends_${userId}`, []);
-        return reply.send(Array.isArray(pinned) ? pinned.slice(0, 3) : []);
+        const ds = await getDb();
+        const myIds = await resolveEquivalentUserIds(ds, userId);
+        const merged = [];
+        const seen = new Set();
+        for (const uid of myIds) {
+            const list = await kvGet(`pinned_friends_${uid}`, []);
+            if (Array.isArray(list)) {
+                for (const id of list) {
+                    const s = String(id);
+                    if (!seen.has(s)) {
+                        seen.add(s);
+                        merged.push(s);
+                    }
+                }
+            }
+        }
+        return reply.send(merged.slice(0, 3));
     };
 
     const togglePinFriendHandler = async (req, reply) => {
@@ -8618,8 +8685,15 @@ async function setupCommunityApi(app) {
     const getChatPrefsHandler = async (req, reply) => {
         const userId = requireAuth(req, reply);
         if (!userId) return;
-        const raw = await kvGet(`chat_prefs_${userId}`, DEFAULT_CHAT_PREFS);
-        return reply.send(normalizeChatPrefs(raw));
+        const ds = await getDb();
+        const myIds = await resolveEquivalentUserIds(ds, userId);
+        for (const uid of myIds) {
+            const raw = await kvGet(`chat_prefs_${uid}`, null);
+            if (raw && typeof raw === 'object') {
+                return reply.send(normalizeChatPrefs(raw));
+            }
+        }
+        return reply.send(normalizeChatPrefs(DEFAULT_CHAT_PREFS));
     };
 
     const updateChatPrefsActionHandler = async (req, reply) => {
@@ -8891,8 +8965,10 @@ async function setupCommunityApi(app) {
         const userId = requireAuth(req, reply);
         if (!userId) return;
         const ds = await getDb();
+        let myIds = [String(userId)];
         if (ds && dbReady) {
             try {
+                myIds = await resolveEquivalentUserIds(ds, userId);
                 const rows = await ds.query(`
                     SELECT 
                         si.id,
@@ -8909,9 +8985,9 @@ async function setupCommunityApi(app) {
                     JOIN anticeil_community_hubs h ON si.hub_id = h.id
                     LEFT JOIN "user" u ON si.inviter_id = u.id
                     LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
-                    WHERE si.invitee_id = $1 AND si.status = 'pending'
+                    WHERE si.invitee_id = ANY($1::varchar[]) AND si.status = 'pending'
                     ORDER BY si.created_at DESC
-                `, [userId]);
+                `, [myIds]);
 
                 return reply.send((rows || []).map(r => ({
                     id: r.id,
@@ -8929,8 +9005,18 @@ async function setupCommunityApi(app) {
                 console.error('[getServerInvitationsHandler] Error:', e);
             }
         }
-        const kvInvs = await listServerInvitesKv(userId);
-        return reply.send(kvInvs.filter(inv => inv.status === 'pending'));
+        const seen = new Set();
+        const kvInvs = [];
+        for (const uid of myIds) {
+            const list = await listServerInvitesKv(uid);
+            for (const inv of list || []) {
+                if (inv?.status === 'pending' && inv?.id && !seen.has(inv.id)) {
+                    seen.add(inv.id);
+                    kvInvs.push(inv);
+                }
+            }
+        }
+        return reply.send(kvInvs);
     };
 
     const inviteUserToHubHandler = async (req, reply) => {
@@ -10197,9 +10283,69 @@ async function setupCommunityApi(app) {
     app.all('/api/v1/webhooks/:webhookId/:token', publicWebhookIngestHandler);
 
     // ── SHOP HANDLERS (Anticeil Native Animated Cosmetics Shop) ──
-    const INITIAL_SHOP_ITEMS = [];
+    const BUILTIN_SHOP_DESCRIPTIONS = [
+        { id: 'cyber_headset', collection: 'Nectar Exclusive', badge: 'Nectar', featured: true, description: 'High-tech cybernetic neural headset with audio feedback.' },
+        { id: 'cyber_hud', collection: 'Nectar Exclusive', badge: 'Nectar', featured: true, description: 'Neon magenta tactical HUD visor with digital telemetry.' },
+        { id: 'toxic_skull', collection: 'Nectar Exclusive', badge: 'Nectar', featured: true, description: 'Radioactive green bio-aura with swirling phantom mist.' },
+        { id: 'sakura', collection: 'Nectar Exclusive', badge: 'Nectar', featured: false, description: 'Spring cherry petals fluttering in a calming pink breeze.' },
+        { id: 'flame_aura', collection: 'Nectar Exclusive', badge: 'Nectar', featured: false, description: 'Raging hellfire flames burning with relentless energy.' },
+        { id: 'angel_wings', collection: 'Nectar Exclusive', badge: 'Nectar', featured: false, description: 'Luminous divine wings radiating celestial light.' },
+        { id: 'ghost_smoke', collection: 'Anticeil Shop', featured: false, description: 'Spiritual mist whispering ancient ethereal echoes.' },
+        { id: 'electric_ring', collection: 'Anticeil Shop', featured: false, description: 'Hypercharged lightning coils circling your presence.' },
+        { id: 'galaxy_vortex', collection: 'Anticeil Shop', featured: false, description: 'Deep cosmic singularity swirling with stardust.' },
+        { id: 'rage_veins', collection: 'Anticeil Shop', featured: false, description: 'Anime fury marks burning with unbridled intensity.' },
+        { id: 'mystic_fire', collection: 'Anticeil Shop', featured: false, description: 'Spiritual flame burning cool cyan with ancient sorcery.' },
+        { id: 'silver_blade', collection: 'Anticeil Shop', featured: false, description: 'Titanium-forged metallic spiked halo with razor precision.' },
+        { id: 'manga_eyes', collection: 'Anticeil Shop', featured: true, description: 'Black & white manga eyes with screentone ink aesthetics.' },
+        { id: 'cosmic_blue', collection: 'Anticeil Shop', featured: true, description: 'Deep cosmic nebula with glowing cyan and electric star mist.' },
+        { id: 'purple_singularity', collection: 'Anticeil Shop', featured: false, description: 'Deep violet space portal swirling into infinite gravity.' },
+        { id: 'shadow_hands', collection: 'Anticeil Shop', featured: false, description: 'Eerie monochromatic shadow silhouettes reaching from darkness.' },
+        { id: 'cyber_grid', collection: 'Anticeil Shop', featured: false, description: 'Neon teal perspective grid with high-speed digital circuitry.' },
+        { id: 'golden_hive', collection: 'Anticeil Shop', featured: false, description: 'Regal golden hexagon cells shimmering with digital honey.' },
+        { id: 'crimson_neon', collection: 'Anticeil Shop', featured: false, description: 'High-voltage crimson plasma pulsing through dark circuits.' },
+        { id: 'teal_sparkles', collection: 'Nectar Exclusive', badge: 'Nectar', featured: true, description: 'Efek visual kartu profil Teal Sparkles ✨.' },
+        { id: 'fireflies', collection: 'Anticeil Shop', featured: false, description: 'Efek visual kartu profil Fireflies 🌟.' },
+        { id: 'aurora_glow', collection: 'Anticeil Shop', featured: false, description: 'Efek visual kartu profil Aurora Glow 🌌.' },
+        { id: 'teal_ring', collection: 'Anticeil Shop', featured: true, description: 'Bingkai kartu profil Teal Ring.' },
+        { id: 'gold_bee', collection: 'Anticeil Shop', featured: false, description: 'Bingkai kartu profil Gold Bee.' },
+        { id: 'cyber_matrix', collection: 'Anticeil Shop', featured: false, description: 'Bingkai kartu profil Cyber Matrix.' },
+        { id: 'sakura_blossom', collection: 'Anticeil Shop', featured: false, description: 'Bingkai kartu profil Sakura Blossom.' },
+        { id: 'dark_void', collection: 'Anticeil Shop', featured: false, description: 'Bingkai kartu profil Dark Void.' },
+        { id: 'dew_apprentice_badge', collection: 'Dew Exclusive', badge: 'Dew Exclusive', featured: true, description: 'Buka lencana profil eksklusif Dew Apprentice dan pamerkan di kartu profil Anda.' },
+    ];
 
-    const defaultShopCollections = [];
+    const INITIAL_SHOP_ITEMS = BUILTIN_SHOP_DESCRIPTIONS
+        .map((meta) => {
+            const spec = BUILTIN_SHOP_CATALOG?.[meta.id];
+            if (!spec) return null;
+            return {
+                id: spec.id,
+                name: spec.name,
+                collection: meta.collection,
+                category: spec.category,
+                description: meta.description,
+                allowDew: spec.allowDew,
+                priceIdr: spec.priceIdr,
+                priceDew: spec.priceDew,
+                priceOrbs: spec.priceDew,
+                ...(meta.badge ? { badge: meta.badge } : {}),
+                featured: Boolean(meta.featured),
+                isBuiltin: true,
+            };
+        })
+        .filter(Boolean);
+
+    const defaultShopCollections = [
+        {
+            id: 'anticeil_native_core',
+            name: 'Anticeil Native Collection',
+            tagline: 'KOLEKSI UNGGULAN',
+            subtitle: 'Dekorasi avatar, nameplate, bingkai, dan efek profil eksklusif buatan Anticeil — siap dipasang di Colony maupun DM.',
+            bannerUrl: '',
+            actionLabel: 'Lihat Koleksi',
+            items: [],
+        },
+    ];
 
     function isGifAssetUrl(url) {
         if (!url || typeof url !== 'string') return false;
@@ -10209,10 +10355,16 @@ async function setupCommunityApi(app) {
         return clean.endsWith('.gif') || clean.endsWith('.svg');
     }
 
+    function isBuiltinShopItem(item) {
+        if (!item || !item.id) return false;
+        return Boolean(item.isBuiltin || BUILTIN_SHOP_CATALOG?.[String(item.id)]);
+    }
+
     function sanitizeShopItems(items) {
         if (!Array.isArray(items)) return [];
+        const seenIds = new Set();
         return items.filter(i => {
-            if (!i) return false;
+            if (!i || !i.id || seenIds.has(i.id)) return false;
             if (
                 i.collection === 'Zenless Zone Zero' ||
                 i.collection === 'Deadpool & Wolverine' ||
@@ -10227,7 +10379,12 @@ async function setupCommunityApi(app) {
                 return false;
             }
             const assetUrl = i.gifUrl || i.bannerUrl || i.previewIcon || '';
-            return isGifAssetUrl(assetUrl);
+            // Built-in Anticeil cosmetics render natively via React/SVG components without external .gif URLs
+            if (!isBuiltinShopItem(i) && !isGifAssetUrl(assetUrl)) {
+                return false;
+            }
+            seenIds.add(i.id);
+            return true;
         });
     }
 
@@ -10261,17 +10418,35 @@ async function setupCommunityApi(app) {
         return value;
     }
 
+    async function getOrSeedShopItems() {
+        const rawStored = await kvGet('community_shop_items', null);
+        let storedItems = sanitizeShopItems(rawStored);
+        const alreadySeeded = await kvGet('community_shop_catalog_seeded_v2', false);
+
+        if (!Array.isArray(rawStored) || !alreadySeeded) {
+            const existingIds = new Set(storedItems.map(i => i.id));
+            const missingBuiltins = INITIAL_SHOP_ITEMS.filter(i => !existingIds.has(i.id));
+            if (missingBuiltins.length > 0 || !Array.isArray(rawStored)) {
+                storedItems = [...storedItems, ...missingBuiltins];
+                await kvSet('community_shop_items', storedItems);
+            }
+            if (!alreadySeeded) {
+                await kvSet('community_shop_catalog_seeded_v2', true);
+            }
+        } else if (storedItems.length !== rawStored.length) {
+            await kvSet('community_shop_items', storedItems);
+        }
+
+        return storedItems;
+    }
+
     const getShopItemsHandler = async (req, reply) => {
         const query = req.query || {};
         const cat = (query.category || '').toLowerCase().trim();
         const col = (query.collection || '').toLowerCase().trim();
         const q = (query.q || '').toLowerCase().trim();
 
-        const rawStored = await kvGet('community_shop_items', INITIAL_SHOP_ITEMS);
-        const storedItems = sanitizeShopItems(rawStored);
-        if (storedItems.length !== (rawStored && rawStored.length)) {
-            await kvSet('community_shop_items', storedItems);
-        }
+        const storedItems = await getOrSeedShopItems();
 
         let filtered = [...storedItems];
         if (cat && cat !== 'all') {
@@ -10298,7 +10473,7 @@ async function setupCommunityApi(app) {
         if (!isGifAssetUrl(primaryAsset)) {
             return reply.status(400).send({
                 success: false,
-                message: 'Semua item Shop wajib bertipe animasi GIF (.gif). Gambar statis tidak diperbolehkan.',
+                message: 'Semua item Shop wajib bertipe animasi GIF (.gif) atau SVG (.svg).',
             });
         }
         const allowDew =
@@ -10325,9 +10500,8 @@ async function setupCommunityApi(app) {
             createdAt: new Date().toISOString()
         };
 
-        const rawStored = await kvGet('community_shop_items', INITIAL_SHOP_ITEMS);
-        const storedItems = sanitizeShopItems(rawStored);
-        const updated = [newItem, ...storedItems];
+        const storedItems = await getOrSeedShopItems();
+        const updated = [newItem, ...storedItems.filter(i => i.id !== newItem.id)];
         await kvSet('community_shop_items', updated);
 
         return reply.send({
@@ -10342,8 +10516,7 @@ async function setupCommunityApi(app) {
         const adminId = await requireOfficialAdmin(req, reply);
         if (!adminId) return;
         const { itemId } = req.params || {};
-        const rawStored = await kvGet('community_shop_items', INITIAL_SHOP_ITEMS);
-        const storedItems = sanitizeShopItems(rawStored);
+        const storedItems = await getOrSeedShopItems();
         const updated = storedItems.filter(i => i.id !== itemId);
         await kvSet('community_shop_items', updated);
 
@@ -10355,8 +10528,7 @@ async function setupCommunityApi(app) {
     };
 
     const getShopFeaturedHandler = async (req, reply) => {
-        const rawStored = await kvGet('community_shop_items', INITIAL_SHOP_ITEMS);
-        const storedItems = sanitizeShopItems(rawStored);
+        const storedItems = await getOrSeedShopItems();
         const featuredItems = storedItems.filter(it => it.featured);
 
         const sanitizeCollections = (cols) => {
@@ -10373,13 +10545,14 @@ async function setupCommunityApi(app) {
             );
         };
 
-        const rawCollections = await kvGet('community_shop_collections', []);
-        const collections = sanitizeCollections(rawCollections);
+        const rawCollections = await kvGet('community_shop_collections', defaultShopCollections);
+        const sanitizedCollections = sanitizeCollections(rawCollections);
+        const collections = sanitizedCollections.length > 0 ? sanitizedCollections : defaultShopCollections;
 
         return reply.send({
             heroCollection: collections[0] || null,
             collections,
-            featuredItems
+            featuredItems: featuredItems.length > 0 ? featuredItems : storedItems.slice(0, 8)
         });
     };
 
@@ -10494,9 +10667,9 @@ async function setupCommunityApi(app) {
         }
         const { itemId, currency = 'dew', orderId } = req.body || {};
 
-        const storedItems = await kvGet('community_shop_items', INITIAL_SHOP_ITEMS);
+        const storedItems = await getOrSeedShopItems();
         const targetItem =
-            (Array.isArray(storedItems) ? storedItems : []).find(i => i.id === itemId) ||
+            storedItems.find(i => i.id === itemId) ||
             BUILTIN_SHOP_CATALOG[String(itemId)] ||
             null;
         if (!targetItem) {
@@ -10671,8 +10844,7 @@ async function setupCommunityApi(app) {
             updatedWishlist = currentWishlist.filter(i => i.id !== itemId);
             isWishlisted = false;
         } else {
-            const rawStored = await kvGet('community_shop_items', INITIAL_SHOP_ITEMS);
-            const storedItems = sanitizeShopItems(rawStored);
+            const storedItems = await getOrSeedShopItems();
             let target = storedItems.find(i => i.id === itemId) || BUILTIN_SHOP_CATALOG?.[itemId];
             if (!target && req.body && req.body.item && typeof req.body.item === 'object') {
                 target = { ...req.body.item, id: itemId };
@@ -10731,9 +10903,9 @@ async function setupCommunityApi(app) {
         const invRaw = await kvGet(`community_shop_inventory_${userId}`, []);
         const inventory = Array.isArray(invRaw) ? invRaw : [];
         const ownedRecord = inventory.find((i) => i && i.id === itemId) || null;
-        const storedItems = await kvGet('community_shop_items', INITIAL_SHOP_ITEMS);
+        const storedItems = await getOrSeedShopItems();
         const catalogRecord =
-            (Array.isArray(storedItems) ? storedItems : []).find((i) => i && i.id === itemId) ||
+            storedItems.find((i) => i && i.id === itemId) ||
             BUILTIN_SHOP_CATALOG[String(itemId)] ||
             null;
         const resolvedItem = ownedRecord || catalogRecord;

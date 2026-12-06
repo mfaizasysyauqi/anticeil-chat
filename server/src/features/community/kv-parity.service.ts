@@ -159,27 +159,40 @@ export async function setBlockedUserKv(userId: string, targetUserId: string, blo
   await kvSet(`community_blocked_${userId}`, next);
 }
 
-export async function removeFriendPairKv(userId: string, friendId: string): Promise<void> {
+export async function removeFriendPairKv(
+  userId: string | string[],
+  friendId: string | string[],
+): Promise<void> {
+  const userIds = Array.from(new Set((Array.isArray(userId) ? userId : [userId]).map(String).filter(Boolean)));
+  const friendIds = Array.from(new Set((Array.isArray(friendId) ? friendId : [friendId]).map(String).filter(Boolean)));
+  if (userIds.length === 0 || friendIds.length === 0) return;
+
+  const userSet = new Set(userIds);
+  const friendSet = new Set(friendIds);
   const globalFriends = await kvGet<any[]>('friends', []);
   if (Array.isArray(globalFriends)) {
     await kvSet(
       'friends',
       globalFriends.filter(
         (f) =>
-          !((f.userId === userId && f.friendId === friendId) || (f.userId === friendId && f.friendId === userId))
+          !((userSet.has(String(f.userId)) && friendSet.has(String(f.friendId))) ||
+            (friendSet.has(String(f.userId)) && userSet.has(String(f.friendId))))
       )
     );
   }
-  for (const [owner, peer] of [
-    [userId, friendId],
-    [friendId, userId],
-  ]) {
-    const uList = await kvGet<any[]>(`community_friends_${owner}`, []);
-    if (Array.isArray(uList)) {
-      await kvSet(
-        `community_friends_${owner}`,
-        uList.filter((f) => f?.friendId !== peer && f?.id !== peer)
-      );
+  const pairs: [string[], Set<string>][] = [
+    [userIds, friendSet],
+    [friendIds, userSet],
+  ];
+  for (const [owners, peers] of pairs) {
+    for (const owner of owners) {
+      const uList = await kvGet<any[]>(`community_friends_${owner}`, []);
+      if (Array.isArray(uList) && uList.length > 0) {
+        const filtered = uList.filter((f) => !peers.has(String(f?.friendId || f?.id || '')));
+        if (filtered.length !== uList.length) {
+          await kvSet(`community_friends_${owner}`, filtered);
+        }
+      }
     }
   }
 }

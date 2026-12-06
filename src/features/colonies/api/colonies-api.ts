@@ -168,6 +168,13 @@ export const coloniesApi = {
   // ── Hubs (Servers) & Invites ──────────────────────────────────────────
   async getColonies(userId?: string): Promise<Colony[]> {
     try {
+      const token =
+        typeof window !== 'undefined'
+          ? localStorage.getItem('token') || localStorage.getItem('ap_token')
+          : null;
+      if (!token) {
+        return loadStoredColonies();
+      }
       const user = getCurrentAuthUser();
       const currentUserId = (userId && userId !== 'undefined' && userId !== 'null')
         ? userId
@@ -176,7 +183,7 @@ export const coloniesApi = {
       if (currentUserId) params.set('userId', currentUserId);
       if (user?.email) params.set('email', user.email);
       const qs = params.toString() ? `?${params.toString()}` : '';
-      const res = await api.get<Colony[]>(`/v1/colony/colonies${qs}`);
+      const res = await api.request<Colony[]>('GET', `/v1/colony/colonies${qs}`);
       if (Array.isArray(res)) {
         saveStoredColonies(res);
         return res;

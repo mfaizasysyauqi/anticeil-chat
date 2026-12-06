@@ -112,21 +112,29 @@ export function useChatInitLoader({
       new URLSearchParams(window.location.search).get('channel') || pathChannel || null;
   }
 
-  // 1. Initial Load from Backend API
+  const lastHydratedAuthRef = useRef<string | null>(null);
+
+  // 1. Hydrate channels, colonies, friends, and unread counts on mount AND after login/account switch
   useEffect(() => {
     let mounted = true;
-    const loadData = async () => {
-      const token = authenticationSession.getToken();
-      if (!token) {
-        if (mounted) {
-          setChannels([]);
-          setMembers([]);
-          setColonies(DEFAULT_COLONIES);
-          setActiveColonyId('anticeil');
-          setActiveChannelId('');
-        }
-        return;
+    const token = authenticationSession.getToken();
+    const uid = currentUser?.id || authenticationSession.getUser()?.id || '';
+    if (!token) {
+      if (lastHydratedAuthRef.current !== 'anon') {
+        lastHydratedAuthRef.current = 'anon';
+        setChannels([]);
+        setMembers([]);
+        setColonies(DEFAULT_COLONIES);
+        setActiveColonyId('anticeil');
+        setActiveChannelId('');
       }
+      return;
+    }
+
+    const authKey = `${uid || 'token'}:${token.slice(-16)}`;
+    if (lastHydratedAuthRef.current === authKey) return;
+
+    const loadData = async () => {
       try {
         const currentProjectId = authenticationSession.getProjectId();
         const effectiveUser = currentUser || authenticationSession.getUser();
@@ -135,10 +143,11 @@ export function useChatInitLoader({
             colonyApi.getChannels(),
             colonyApi.getMembers(currentProjectId || undefined),
             colonyApi.getColonies(effectiveUser?.id),
-            friendsApi.getFriends().catch(() => []),
+            friendsApi.getFriends(effectiveUser?.id).catch(() => []),
             subscriptionsApi.getSubscription().catch(() => null),
           ]);
         if (mounted) {
+          lastHydratedAuthRef.current = authKey;
           if (subRes && typeof (subRes as any).planId === 'string') {
             setSubscriptionPlan?.((subRes as any).planId);
           } else if (subRes && typeof (subRes as any).plan === 'string') {
@@ -344,7 +353,13 @@ export function useChatInitLoader({
     };
     loadData();
 
-    // Check if user came from an invite link: /invite/:code or /messages?invite=xyz
+    return () => {
+      mounted = false;
+    };
+  }, [currentUser?.id]);
+
+  // 1a. Initial URL Invite & Activity Params
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const inviteParam =
       params.get('invite') ||
@@ -362,30 +377,12 @@ export function useChatInitLoader({
         handleJoinColony(inviteParam);
       }
     }
-
-    return () => {
-      mounted = false;
-    };
   }, []);
 
-  // 1b. Reactive Colony Sync when currentUser is populated or switched
+  // 1b. Post-login auto-join for pending invites & family links
   useEffect(() => {
     const uid = currentUser?.id || authenticationSession.getUser()?.id;
     if (!uid) return;
-    let mounted = true;
-    colonyApi.getColonies(uid).then((res) => {
-      if (mounted && Array.isArray(res) && res.length > 0) {
-        setColonies(() => {
-          const home = res.find((h) => h.id === 'anticeil') || DEFAULT_COLONIES[0];
-          const userColonies = [
-            home,
-            ...res.filter((s) => s.id !== 'anticeil' && !DUMMY_COLONY_IDS.has(s.id)),
-          ];
-          saveStoredColonies(userColonies);
-          return userColonies;
-        });
-      }
-    });
     try {
       const shouldAutoJoin = sessionStorage.getItem('anticeil_auto_join_invite') === '1';
       const pendingCode =
@@ -427,9 +424,6 @@ export function useChatInitLoader({
         }, 120);
       }
     } catch {}
-    return () => {
-      mounted = false;
-    };
   }, [currentUser?.id]);
 
   // 2. Load Messages, Pins, Notifications & Threads when Active Channel Changes

@@ -101,9 +101,10 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
         }
       }
       const jwt = parseJwt(token);
-      if (jwt && (jwt.id || jwt.email)) {
+      if (jwt && (jwt.id || jwt.sub || jwt.email)) {
         return {
           ...jwt,
+          id: jwt.id || jwt.sub,
           name: `${jwt.firstName || ''} ${jwt.lastName || ''}`.trim() || jwt.username || jwt.email,
           avatar: jwt.imageUrl || null,
           imageUrl: jwt.imageUrl || null,
@@ -487,13 +488,13 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
         setIsAuthRequiredOpen(true);
         return;
       }
-      const payload = parseJwt(token);
-      if (!payload || !payload.id) {
+      const payload = parseJwt(token) || {};
+      if (!payload.id && !payload.sub && !payload.email && token.startsWith('dev_jwt_')) {
         return;
       }
       try {
         const [user, profile]: any = await Promise.all([
-          api.get('/v1/users/me').catch(() => null),
+          api.request('GET', '/v1/users/me'),
           api.get('/v1/users/me/profile').catch(() => null),
         ]);
         if (user && (user.id || user.email)) {
@@ -510,6 +511,7 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
           const formatted = {
             ...payload,
             ...user,
+            id: user.id || payload.id || payload.sub,
             name:
               user.displayName ||
               profile?.displayName ||
@@ -539,8 +541,15 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
             }
           }
         }
-      } catch (err) {
-        // Fallback to token payload
+      } catch (err: any) {
+        if (err?.status === 401 && !token.startsWith('dev_jwt_')) {
+          localStorage.removeItem('token');
+          localStorage.removeItem('ap_token');
+          localStorage.removeItem('anticeil_current_user');
+          window.dispatchEvent(new Event('storage'));
+          setCurrentUser(null);
+          setIsAuthRequiredOpen(true);
+        }
       }
     };
 

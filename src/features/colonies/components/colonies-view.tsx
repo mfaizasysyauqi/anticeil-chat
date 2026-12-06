@@ -175,12 +175,12 @@ export function ColoniesView({
     const handleUpdate = () => fetchColonyInvitations();
     window.addEventListener('anticeil_server_invites_changed', handleUpdate);
     return () => window.removeEventListener('anticeil_server_invites_changed', handleUpdate);
-  }, [fetchColonyInvitations]);
+  }, [fetchColonyInvitations, currentUser?.id]);
 
   // Fetch real public hubs from database
   useEffect(() => {
     // Sync latest membersCount and onlineCount from database
-    colonyApi.getColonies().then((serverColonies) => {
+    colonyApi.getColonies(currentUser?.id).then((serverColonies) => {
       if (Array.isArray(serverColonies) && serverColonies.length > 0) {
         const stored = loadStoredColonies();
         let changed = false;
@@ -234,7 +234,7 @@ export function ColoniesView({
       mounted = false;
       window.removeEventListener('anticeil_colonies_changed', handleColoniesChange);
     };
-  }, [activeTab]);
+  }, [activeTab, currentUser?.id]);
 
   // Exclude default home if desired or keep all
   const myColonies = colonyList.filter((s) => s.id !== 'anticeil');

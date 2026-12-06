@@ -39,7 +39,11 @@ export const api = {
     });
     const parsed = (await res.json().catch(() => ({}))) as any;
     if (!res.ok) {
-      throw new Error(parsed?.message || parsed?.error || res.statusText || 'Permintaan gagal');
+      const err = new Error(parsed?.message || parsed?.error || res.statusText || 'Permintaan gagal') as Error & {
+        status?: number;
+      };
+      err.status = res.status;
+      throw err;
     }
     return parsed as T;
   },
