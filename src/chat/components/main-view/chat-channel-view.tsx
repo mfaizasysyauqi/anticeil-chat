@@ -8,6 +8,7 @@ import { KanbanChannelView, type KanbanCard } from '@/features/kanban';
 import { CallStage, StageView } from '@/features/voice';
 import { clearChannelWatchCache } from '@/features/voice/components/activities/hooks/use-youtube-player';
 import { MessagesFeed } from '@/features/chat';
+import { useChatTranslations } from '@/features/chat/hooks/use-chat-translations';
 import { ChatInputBar } from '@/features/chat-input';
 import { usePermissionsSettings, isIosPlatformClient } from '@/features/user-settings/lib/permissions-evaluator';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
@@ -283,6 +284,24 @@ export function ChatChannelView({
 
   // Keep chat split hidden by default so activities/video grid are never cut off
   const [colonyRoles, setColonyRoles] = React.useState<ColonyCustomRole[]>([]);
+  const {
+    roomScope,
+    targetLang: trTargetLang,
+    autoEnabled: trAutoEnabled,
+    canUseAutoTranslate: trCanAuto,
+    colonyBoostTier: trBoostTier,
+    translations: roomTranslations,
+    translatingIds: roomTranslatingIds,
+    handleToggleAutoTranslate,
+    handleChangeTargetLang,
+    handleTranslateMessage,
+    handleHideTranslation,
+  } = useChatTranslations({
+    activeChannel,
+    activeColony,
+    messages: filteredMessages,
+    currentUserId: currentUser?.id,
+  });
   React.useEffect(() => {
     if (activeColony?.id) {
       colonyApi.getRoles(activeColony.id).then((r) => {
@@ -471,6 +490,10 @@ export function ChatChannelView({
         colonies={colonies}
         friends={friends}
         members={displayMembers || members}
+        translations={roomTranslations}
+        translatingIds={roomTranslatingIds}
+        onTranslateMessage={handleTranslateMessage}
+        onHideTranslation={handleHideTranslation}
         onAddMemberToGroup={onAddMemberToGroup}
         t={t}
       />
@@ -646,6 +669,19 @@ export function ChatChannelView({
           onOpenMobileMembers={() => setIsMobileMembersOpen(true)}
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
+          translationState={
+            activeChannel
+              ? {
+                  enabled: trAutoEnabled,
+                  canAutoTranslate: trCanAuto,
+                  targetLang: trTargetLang,
+                  isColonyScope: roomScope === 'colony',
+                  colonyBoostTier: trBoostTier,
+                  onToggleAutoTranslate: handleToggleAutoTranslate,
+                  onChangeTargetLang: handleChangeTargetLang,
+                }
+              : undefined
+          }
           t={t}
         />
       )}

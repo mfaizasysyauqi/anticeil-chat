@@ -16,6 +16,7 @@ import { badgesRoutes } from './features/badges/badges.routes';
 import { overlayRoutes } from './features/overlay/overlay.routes';
 import { voiceRoutes } from './features/voice/voice.routes';
 import { attachCopilotWebSocketServer, copilotRoutes } from './features/copilot/copilot.routes';
+import { translationRoutes } from './features/chat/translation.routes';
 
 export async function buildApp() {
   const app = Fastify({
@@ -86,6 +87,7 @@ export async function buildApp() {
   await app.register(badgesRoutes);
   await app.register(overlayRoutes);
   await app.register(uploadRoutes);
+  await app.register(translationRoutes);
 
   // Complete Colony, Community, Call Engine, Shop, Quests, Atlas Agent & User Profile/Settings routes
   await app.register(familyRoutes);

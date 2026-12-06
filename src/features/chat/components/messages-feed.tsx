@@ -46,6 +46,7 @@ import { api } from '@/lib/api';
 import { friendsApi } from '@/features/friends/api/friends-api';
 import type { Colony, ColonyChannel, ColonyMessage, ColonyRole } from '@/chat/chat-types';
 import { MessageItem } from './feed/message-item';
+import type { MessageTranslationViewState } from '../hooks/use-chat-translations';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -95,6 +96,10 @@ export interface MessagesFeedProps {
     [key: string]: any;
   };
   members?: any[];
+  translations?: Record<string, MessageTranslationViewState>;
+  translatingIds?: Record<string, boolean>;
+  onTranslateMessage?: (msg: ColonyMessage) => void;
+  onHideTranslation?: (messageId: string) => void;
   t: (key: string, params?: Record<string, any>) => string;
 }
 
@@ -122,6 +127,10 @@ export function MessagesFeed({
   onAddMemberToGroup,
   friends,
   members = [],
+  translations = {},
+  translatingIds = {},
+  onTranslateMessage,
+  onHideTranslation,
   t,
 }: MessagesFeedProps) {
   const { locale } = useTranslation();
@@ -816,6 +825,10 @@ export function MessagesFeed({
                       activeCallChannelId={activeCallChannelId}
                       members={members}
                       allMessages={filteredMessages}
+                      translationEntry={translations[msg.id]}
+                      isTranslating={Boolean(translatingIds[msg.id])}
+                      onTranslateMessage={onTranslateMessage}
+                      onHideTranslation={onHideTranslation}
                       t={t}
                     />
           

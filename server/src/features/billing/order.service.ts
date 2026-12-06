@@ -22,7 +22,7 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanMeta['planId'], Subscrip
     boostSlots: 0,
     dewBonus: 0,
     perks: [
-      'Akses chat standar & retensi Media DM 90 hari',
+      'Akses chat standar, 20 Terjemahan Pesan/hari & retensi Media DM 90 hari',
       'Upload file hingga 25MB',
       'Streaming HD 720p 30fps',
       '20 Kredit AI Atlas / hari',
@@ -37,7 +37,7 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanMeta['planId'], Subscrip
     boostSlots: 0,
     dewBonus: 150,
     perks: [
-      'Upload file hingga 50MB & Media DM aman selama aktif',
+      'Upload file hingga 50MB, Media DM aman & Translate unlimited + Auto-Translate DM/Group DM',
       'Custom Emojis di semua colony & Super Reactions tanpa batas',
       'Streaming HD 720p 60fps',
       '100 Kredit AI Atlas / hari & Badge Pollen',
@@ -52,9 +52,9 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanMeta['planId'], Subscrip
     boostSlots: 2,
     dewBonus: 500,
     perks: [
-      'Upload file hingga 1GB & Streaming HD 4K 60fps',
+      'Upload 1GB, Streaming 4K 60fps & Auto-Translate DM/Group DM',
       'Custom Emojis lintas colony, Super Reactions, Custom Banner & GIF',
-      '2x Colony Boost gratis, Media DM aman & Free Reward Choice',
+      '2x Colony Boost gratis (buka Auto-Translate Colony), Media DM aman & Free Reward Choice',
       '500 Kredit AI Atlas / hari + akses Model AI Pro (120B)',
       'Atlas Copilot: Warm-up Unlimited, Full suara Kokoro, +500 Dew & diskon 15%',
     ],
@@ -68,9 +68,9 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanMeta['planId'], Subscrip
     dewBonus: 2500,
     perks: [
       'Corporate SSO (SAML/OIDC) & JIT Domain + Audit Log 365 Hari',
-      'Unlimited Upload, Streaming 4K 60fps & Dedicated SLA 99.9%',
-      '10x Colony Boosts gratis, Media DM aman & Badge Sovereign Crown',
-      'Kredit AI Atlas Tanpa Batas + Model Pro',
+      'Unlimited Upload, Streaming 4K 60fps, Auto-Translate DM & Dedicated SLA 99.9%',
+      '10x Colony Boosts gratis (buka Auto-Translate semua Colony), Media DM aman & Badge Sovereign Crown',
+      'Kredit AI Atlas Tanpa Batas + Model Pro (120B)',
       'Atlas Copilot: Custom Voice Cloning (2 slot), +2.500 Dew & diskon 15%',
     ],
   },

@@ -350,6 +350,7 @@ export function ColonyBoostSubtab({
                   t('720p 60fps Go Live streams'),
                   t('Banner Profil, Sidebar & Latar Undangan kustom (gambar statis)'),
                   t('Animated colony icon display'),
+                  t('Auto-Translate Chat real-time di hingga 2 channel'),
                   t('Media colony aman & timer hapus di-pause (+90 hari setelah berakhir)'),
                 ].map((item, idx) => (
                   <div
@@ -397,6 +398,7 @@ export function ColonyBoostSubtab({
                   t('1080p 60fps Go Live streams'),
                   t('Banner animasi (GIF) di Profil, Sidebar & Latar Undangan'),
                   t('50MB upload limit for all members'),
+                  t('Auto-Translate Chat real-time di semua channel Colony'),
                   t('Custom role icons for members'),
                 ].map((item, idx) => (
                   <div

@@ -23,7 +23,11 @@ import {
   ShieldAlert,
   Radio,
   Flag,
+  Languages,
+  Loader2,
 } from 'lucide-react';
+import { isTriviallyUntranslatableText } from '../../services/translation-service';
+import type { MessageTranslationViewState } from '../../hooks/use-chat-translations';
 import {
   Dialog,
   DialogContent,
@@ -85,6 +89,10 @@ export interface MessageItemProps {
   activeCallChannelId?: string | null;
   members?: any[];
   allMessages?: ColonyMessage[];
+  translationEntry?: MessageTranslationViewState;
+  isTranslating?: boolean;
+  onTranslateMessage?: (msg: ColonyMessage) => void;
+  onHideTranslation?: (messageId: string) => void;
   t: (key: string, params?: Record<string, any>) => string;
 }
 
@@ -411,6 +419,10 @@ export function MessageItem({
   activeCallChannelId,
   members = [],
   allMessages = [],
+  translationEntry,
+  isTranslating = false,
+  onTranslateMessage,
+  onHideTranslation,
   t,
 }: MessageItemProps) {
   const perms = usePermissionsSettings();
@@ -823,6 +835,52 @@ export function MessageItem({
                               <span className="ml-1.5 text-[10px] text-muted-foreground/70 select-none">
                                 ({t('diedit')})
                               </span>
+                            )}
+                            {onTranslateMessage &&
+                              !isOwnMessage &&
+                              msg.senderRole !== 'system' &&
+                              !translationEntry?.visible &&
+                              !isTriviallyUntranslatableText(msg.content) && (
+                                <button
+                                  type="button"
+                                  disabled={isTranslating}
+                                  onClick={() => onTranslateMessage(msg)}
+                                  className="ml-2 inline-flex items-center gap-1 text-[10px] text-muted-foreground/80 hover:text-primary transition-colors cursor-pointer select-none"
+                                >
+                                  {isTranslating ? (
+                                    <Loader2 className="w-2.5 h-2.5 animate-spin" />
+                                  ) : (
+                                    <Languages className="w-2.5 h-2.5" />
+                                  )}
+                                  <span>{isTranslating ? t('Menerjemahkan...') : t('Lihat Terjemahan')}</span>
+                                </button>
+                              )}
+                            {translationEntry?.visible && (
+                              <div className="mt-1.5 pl-2.5 border-l-2 border-primary/50 bg-primary/[0.04] rounded-r-md py-1 pr-2 space-y-0.5">
+                                <p className="text-xs text-foreground/90 leading-relaxed break-words">
+                                  {translationEntry.sameLanguage
+                                    ? t('Teks sudah dalam bahasa target.')
+                                    : translationEntry.translatedText}
+                                </p>
+                                <div className="flex items-center gap-2 text-[10px] text-muted-foreground select-none">
+                                  <span className="flex items-center gap-1">
+                                    <Languages className="w-2.5 h-2.5 text-primary" />
+                                    <span>
+                                      {t('Terjemahan ({{lang}})', {
+                                        lang: translationEntry.targetLang.toUpperCase(),
+                                      })}
+                                    </span>
+                                  </span>
+                                  <span>•</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => onHideTranslation?.(msg.id)}
+                                    className="hover:text-foreground hover:underline cursor-pointer"
+                                  >
+                                    {t('Sembunyikan')}
+                                  </button>
+                                </div>
+                              </div>
                             )}
                           </div>
                         )
@@ -1314,6 +1372,28 @@ export function MessageItem({
                   >
                     <Pin className="w-3.5 h-3.5" />
                   </button>
+
+                  {/* Translate Message Button */}
+                  {onTranslateMessage && msg.content && !isTriviallyUntranslatableText(msg.content) && (
+                    <button
+                      type="button"
+                      disabled={isTranslating}
+                      onClick={() => onTranslateMessage(msg)}
+                      className={cn(
+                        'p-1 rounded transition-colors cursor-pointer',
+                        translationEntry?.visible
+                          ? 'text-primary bg-primary/10 hover:bg-primary/20'
+                          : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                      )}
+                      title={
+                        translationEntry?.visible
+                          ? t('Sembunyikan Terjemahan')
+                          : t('Lihat Terjemahan')
+                      }
+                    >
+                      <Languages className="w-3.5 h-3.5" />
+                    </button>
+                  )}
 
                   {/* Start Thread from Message */}
                   <button
