@@ -14,6 +14,10 @@ import {
   openUpgradeSubscription,
   type AiCreditsStatus,
 } from '../services/ai-credits-service';
+import {
+  formatPlanIdr,
+  PAID_PLAN_CATALOG,
+} from '@/features/billing/lib/plan-entitlements';
 
 export interface AiCreditsDialogProps {
   open: boolean;
@@ -60,80 +64,81 @@ export function AiCreditsDialog({
           </DialogHeader>
         </div>
 
-        {/* Upgrade Tier Options Grid */}
+        {/* Upgrade Tier Options Grid derived from Single-Source PAID_PLAN_CATALOG */}
         <div className="p-5 space-y-3 max-h-[60vh] overflow-y-auto custom-scrollbar">
-          {/* 1. POLLEN */}
-          <div className="relative rounded-xl border border-border/70 hover:border-tier-pollen/60 bg-muted/20 hover:bg-muted/30 p-3.5 transition-all flex items-center justify-between gap-3 group">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-black text-tier-pollen-text">{t('POLLEN')}</span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-tier-pollen/15 text-tier-pollen-text font-semibold">
-                  {t('100 Kredit / Hari')}
-                </span>
+          {PAID_PLAN_CATALOG.map((plan) => {
+            const isNectar = plan.id === 'nectar_boost';
+            const isRoyal = plan.id === 'royal_enterprise';
+            return (
+              <div
+                key={plan.id}
+                className={
+                  isNectar
+                    ? 'relative rounded-xl border-2 border-primary bg-primary/5 p-3.5 transition-all flex items-center justify-between gap-3 shadow-md'
+                    : isRoyal
+                      ? 'relative rounded-xl border border-tier-royal/40 hover:border-tier-royal bg-tier-royal/5 p-3.5 transition-all flex items-center justify-between gap-3 group'
+                      : 'relative rounded-xl border border-border/70 hover:border-tier-pollen/60 bg-muted/20 hover:bg-muted/30 p-3.5 transition-all flex items-center justify-between gap-3 group'
+                }
+              >
+                {plan.topBadge === 'POPULAR' && (
+                  <div className="absolute -top-2.5 right-4 px-2.5 py-0.2 rounded-full bg-gradient-to-r from-tier-nectar via-tier-nectar-mid to-tier-nectar-end text-[9px] font-black uppercase text-tier-nectar-foreground shadow-xs">
+                    {t('POPULAR')}
+                  </div>
+                )}
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={
+                        isNectar
+                          ? 'text-xs font-black text-tier-nectar-text'
+                          : isRoyal
+                            ? 'text-xs font-black text-tier-royal-text'
+                            : 'text-xs font-black text-tier-pollen-text'
+                      }
+                    >
+                      {t(isNectar ? 'NECTAR VIP 🍯' : isRoyal ? 'ROYAL 👑' : 'POLLEN')}
+                    </span>
+                    <span
+                      className={
+                        isNectar
+                          ? 'text-[10px] px-1.5 py-0.2 rounded bg-primary/20 text-primary font-bold'
+                          : isRoyal
+                            ? 'text-[10px] px-1.5 py-0.2 rounded bg-tier-royal/20 text-tier-royal-text font-bold'
+                            : 'text-[10px] px-1.5 py-0.2 rounded bg-tier-pollen/15 text-tier-pollen-text font-semibold'
+                      }
+                    >
+                      {t(plan.aiCreditsTag)}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">
+                    {formatPlanIdr(plan.monthlyPriceIdr)}
+                    {t('/bulan')} • {t(plan.summaryShort)}
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  variant={isRoyal ? 'outline' : 'default'}
+                  onClick={() => handleUpgradeClick(plan.id)}
+                  className={
+                    isNectar
+                      ? 'bg-gradient-to-r from-tier-nectar via-tier-nectar-mid to-tier-nectar-end hover:opacity-95 text-tier-nectar-foreground font-bold text-xs h-8 px-3.5 rounded-lg shrink-0 shadow-sm cursor-pointer'
+                      : isRoyal
+                        ? 'border-tier-royal/40 hover:bg-tier-royal/15 text-tier-royal-text font-bold text-xs h-8 px-3 rounded-lg shrink-0 cursor-pointer'
+                        : 'bg-tier-pollen hover:bg-tier-pollen/90 text-tier-pollen-foreground font-bold text-xs h-8 px-3 rounded-lg shrink-0 cursor-pointer'
+                  }
+                >
+                  <span>{t(isNectar ? 'Upgrade' : 'Pilih')}</span>
+                  {isNectar ? (
+                    <Sparkles className="w-3.5 h-3.5 ml-1" />
+                  ) : isRoyal ? (
+                    <Crown className="w-3.5 h-3.5 ml-1" />
+                  ) : (
+                    <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                  )}
+                </Button>
               </div>
-              <p className="text-[11px] text-muted-foreground">
-                {t('IDR 29,000/bulan • Upload 50MB, +150 Dew & Warm-up Unlimited')}
-              </p>
-            </div>
-            <Button
-              size="sm"
-              onClick={() => handleUpgradeClick('nectar_basic')}
-              className="bg-tier-pollen hover:bg-tier-pollen/90 text-tier-pollen-foreground font-bold text-xs h-8 px-3 rounded-lg shrink-0 cursor-pointer"
-            >
-              <span>{t('Pilih')}</span>
-              <ArrowRight className="w-3.5 h-3.5 ml-1" />
-            </Button>
-          </div>
-
-          {/* 2. NECTAR (POPULAR) */}
-          <div className="relative rounded-xl border-2 border-primary bg-primary/5 p-3.5 transition-all flex items-center justify-between gap-3 shadow-md">
-            <div className="absolute -top-2.5 right-4 px-2.5 py-0.2 rounded-full bg-gradient-to-r from-tier-nectar via-tier-nectar-mid to-tier-nectar-end text-[9px] font-black uppercase text-tier-nectar-foreground shadow-xs">
-              {t('POPULAR')}
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-black text-tier-nectar-text">{t('NECTAR VIP 🍯')}</span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-primary/20 text-primary font-bold">
-                  {t('500 Kredit / Hari')}
-                </span>
-              </div>
-              <p className="text-[11px] text-muted-foreground">
-                {t('IDR 85,000/bulan • Akses Model Pro (120B), 2 Colony Boosts & +500 Dew')}
-              </p>
-            </div>
-            <Button
-              size="sm"
-              onClick={() => handleUpgradeClick('nectar_boost')}
-              className="bg-gradient-to-r from-tier-nectar via-tier-nectar-mid to-tier-nectar-end hover:opacity-95 text-tier-nectar-foreground font-bold text-xs h-8 px-3.5 rounded-lg shrink-0 shadow-sm cursor-pointer"
-            >
-              <span>{t('Upgrade')}</span>
-              <Sparkles className="w-3.5 h-3.5 ml-1" />
-            </Button>
-          </div>
-
-          {/* 3. ROYAL ENTERPRISE */}
-          <div className="relative rounded-xl border border-tier-royal/40 hover:border-tier-royal bg-tier-royal/5 p-3.5 transition-all flex items-center justify-between gap-3 group">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-black text-tier-royal-text">{t('ROYAL 👑')}</span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-tier-royal/20 text-tier-royal-text font-bold">
-                  {t('Unlimited')}
-                </span>
-              </div>
-              <p className="text-[11px] text-muted-foreground">
-                {t('IDR 499,000/bulan • Tanpa batas harian, Custom Voice Clone, +2.500 Dew & Enterprise Colony')}
-              </p>
-            </div>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => handleUpgradeClick('royal_enterprise')}
-              className="border-tier-royal/40 hover:bg-tier-royal/15 text-tier-royal-text font-bold text-xs h-8 px-3 rounded-lg shrink-0 cursor-pointer"
-            >
-              <span>{t('Pilih')}</span>
-              <Crown className="w-3.5 h-3.5 ml-1" />
-            </Button>
-          </div>
+            );
+          })}
         </div>
 
         {/* Footer */}

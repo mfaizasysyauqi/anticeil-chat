@@ -28,7 +28,11 @@ import { notificationsApi } from '@/features/notifications/api/notifications-api
 import { giftsApi } from '@/features/billing/api/gifts-api';
 import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
 import { executeAtlasAgentCommand } from '@/features/atlas-agent/services/atlas-agent-service';
-import { hasSuperReactionAccess } from '@/features/billing/lib/plan-entitlements';
+import {
+  formatPlanIdr,
+  getPaidPlanById,
+  hasSuperReactionAccess,
+} from '@/features/billing/lib/plan-entitlements';
 import { getStoredAiConfig } from '@/features/atlas-agent/services/ai-storage';
 import type { AiSystemContext } from '@/features/atlas-agent/types';
 import { getPermissionsFromSettings, isAgeRestrictedAppOrCommand } from '@/features/user-settings/lib/permissions-evaluator';
@@ -799,13 +803,10 @@ export function useMessageActions({
     if (activeColony?.role === 'owner') myRole = 'owner';
     else if (activeColony?.role === 'admin') myRole = 'admin';
 
-    const giftTitle = isRoyal ? 'Royal Enterprise 👑' : isNectar ? 'Nectar 🍯' : 'Pollen 🌼';
-    const giftName = isRoyal
-      ? 'Anticeil Royal Enterprise (1 Bulan)'
-      : isNectar
-      ? 'Anticeil Nectar (1 Bulan)'
-      : 'Anticeil Pollen (1 Bulan)';
-    const giftPrice = isRoyal ? 'IDR 499,000' : isNectar ? 'IDR 85,000' : 'IDR 29,000';
+    const planDef = getPaidPlanById(isRoyal ? 'royal' : isNectar ? 'nectar' : 'pollen');
+    const giftTitle = planDef.giftTitle;
+    const giftName = `Anticeil ${planDef.giftInventoryName}`;
+    const giftPrice = formatPlanIdr(planDef.monthlyPriceIdr);
 
     const proceedPostMessage = async (voucherCode?: string, gatewayName = 'Anticeil Pay') => {
       const payload: Partial<ColonyMessage> = {

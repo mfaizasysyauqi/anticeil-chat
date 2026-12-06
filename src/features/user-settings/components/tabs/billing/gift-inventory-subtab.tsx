@@ -8,36 +8,25 @@ import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { giftsApi, type GiftItem } from '@/features/billing/api/gifts-api';
 import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
+import {
+  formatPlanIdr,
+  getPaidPlanById,
+  PAID_PLAN_CATALOG,
+} from '@/features/billing/lib/plan-entitlements';
 
 const GIFT_OPTIONS = [
-  {
-    id: 'nectar_basic',
-    name: 'Pollen Pass (1 Bulan)',
-    price: 'Rp 29.000',
-    description: 'Upload 50MB, Media DM aman, 100 Kredit AI/hari, Unlimited Warm-up, 3 suara Kokoro, +150 Dew & badge Pollen 🌼.',
-    icon: '🌼',
-    badge: 'Starter Gift',
-  },
-  {
-    id: 'nectar_boost',
-    name: 'Nectar VIP Pass (1 Bulan)',
-    price: 'Rp 85.000',
-    description: 'Upload 1GB, 4K 60fps, 2x Colony Boost, 500 Kredit AI & Model Pro, +500 Dew, Full Kokoro & diskon 15% Dew.',
-    icon: '🍯',
-    badge: 'Paling Populer',
-  },
-  {
-    id: 'royal_enterprise',
-    name: 'Royal Enterprise (1 Bulan)',
-    price: 'Rp 499.000',
-    description: 'Unlimited Upload, 10x Colony Boost, AI Unlimited, SSO, Voice Cloning, +2.500 Dew & badge Sovereign Crown 👑.',
-    icon: '👑',
-    badge: 'Enterprise',
-  },
+  ...PAID_PLAN_CATALOG.map((plan) => ({
+    id: plan.id,
+    name: plan.giftInventoryName,
+    price: formatPlanIdr(plan.monthlyPriceIdr),
+    description: plan.summaryDescription,
+    icon: plan.giftEmoji,
+    badge: plan.giftInventoryBadge,
+  })),
   {
     id: 'boost_1m',
     name: '2x Colony Boost Pack (1 Bulan)',
-    price: 'Rp 65.000',
+    price: formatPlanIdr(65000),
     description: 'Berikan 2 slot Colony Boost instan untuk membuka Boost Level 1 di koloni favorit penerima.',
     icon: '💎',
     badge: 'Colony Boost',
@@ -45,8 +34,8 @@ const GIFT_OPTIONS = [
   {
     id: 'nectar_1y',
     name: 'Nectar VIP Pass (1 Tahun)',
-    price: 'Rp 850.000',
-    description: '12 bulan akses penuh Nectar VIP (hemat 17%), upload 1GB, 2x Colony Boost/bln, AI Pro, Full Kokoro & +1.500 Dew.',
+    price: formatPlanIdr(getPaidPlanById('nectar_boost').yearlyPriceIdr),
+    description: `12 bulan akses penuh Nectar VIP (hemat 17%) — ${getPaidPlanById('nectar_boost').summaryDescription}`,
     icon: '🚀',
     badge: 'Hemat 17%',
   },

@@ -36,7 +36,16 @@ import {
   type UserSubscription,
 } from '@/features/billing/api/subscriptions-api';
 import { giftsApi } from '@/features/billing/api/gifts-api';
-import { getEffectivePlanId } from '@/features/billing/lib/plan-entitlements';
+import {
+  formatPlanIdr,
+  getEffectivePlanId,
+  PAID_PLAN_CATALOG,
+  type PaidPlanId,
+} from '@/features/billing/lib/plan-entitlements';
+import {
+  PlanPerkList,
+  PlanTierHighlightBox,
+} from '@/features/billing/components/plan-perk-list';
 import { shopApi } from '@/features/shop/api/shop-api';
 import { SendGiftDialog } from '@/features/gifts';
 
@@ -67,30 +76,19 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
   const isTogglingWishlist = togglingPlanId === 'nectar_boost';
 
   const PLAN_WISHLIST_META: Record<
-    'nectar_basic' | 'nectar_boost' | 'royal_enterprise',
+    PaidPlanId,
     { name: string; description: string; priceIdr: number; priceDew: number }
-  > = {
-    nectar_basic: {
-      name: t('Pollen (Basic)'),
-      description: t('Upload file hingga 50MB, custom emoji, Super Reactions, dan 100 Kredit AI Atlas / hari.'),
-      priceIdr: 29000,
-      priceDew: 290,
-    },
-    nectar_boost: {
-      name: t('Nectar (Paket VIP)'),
-      description: t(
-        'Kapasitas upload 1GB, streaming 4K, 2 Colony Boost gratis, custom banner & avatar profil, dan 500 Kredit AI Atlas / hari.',
-      ),
-      priceIdr: 85000,
-      priceDew: 850,
-    },
-    royal_enterprise: {
-      name: t('Royal Enterprise'),
-      description: t('Corporate SSO, upload tanpa batas, 10 Colony Boosts, audit log 365 hari, dan Atlas AI Unlimited.'),
-      priceIdr: 499000,
-      priceDew: 4990,
-    },
-  };
+  > = Object.fromEntries(
+    PAID_PLAN_CATALOG.map((plan) => [
+      plan.id,
+      {
+        name: t(plan.wishlistName),
+        description: t(plan.summaryDescription),
+        priceIdr: plan.monthlyPriceIdr,
+        priceDew: plan.dewMonthlyPrice,
+      },
+    ]),
+  ) as Record<PaidPlanId, { name: string; description: string; priceIdr: number; priceDew: number }>;
 
   useEffect(() => {
     let active = true;
@@ -329,7 +327,9 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
             {t('Unlock a World of Perks with Nectar')}
           </h2>
           <p className="text-xs sm:text-sm text-tier-nectar-foreground/90 leading-relaxed font-medium">
-            {t('Mulai dari IDR 29,000 / bulan. Batalkan kapan saja.')}
+            {t('Mulai dari {{price}} / bulan. Batalkan kapan saja.', {
+              price: formatPlanIdr(PAID_PLAN_CATALOG[0].monthlyPriceIdr),
+            })}
           </p>
 
           <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
@@ -416,406 +416,218 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-        {/* TIER 1: POLLEN (BASIC) */}
-        <div className="relative rounded-2xl bg-card border border-border/80 hover:border-tier-pollen/50 p-4 sm:p-5 flex flex-col justify-between transition-all group shadow-xs hover:shadow-md">
-          {activePlanId === 'nectar_basic' && (
-            <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-success-solid text-[9px] font-black uppercase tracking-wider text-success-foreground shadow-md">
-              {t('PAKET AKTIF')}
-            </div>
-          )}
-          <div className="space-y-4">
-            <div className="flex items-start justify-between">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-base sm:text-lg font-black tracking-wide text-tier-pollen-text">{t('POLLEN')}</h3>
-                  <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-tier-pollen/15 text-tier-pollen-text border border-tier-pollen/30">
-                    {t('BASIC')}
-                  </span>
-                </div>
-                <div className="mt-1">
-                  <span className="text-lg sm:text-xl font-black text-foreground">
-                    {billingCycle === 'year' ? 'IDR 290,000' : 'IDR 29,000'}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {billingCycle === 'year' ? t('/tahun') : t('/bulan')}
-                  </span>
-                </div>
-                <span className="text-[10px] text-muted-foreground block mt-0.5">
-                  {billingCycle === 'year' ? t('Setara IDR 24,167/bulan') : t('IDR 290,000/tahun')}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleTogglePlanWishlist('nectar_basic')}
-                disabled={togglingPlanId === 'nectar_basic'}
-                title={
-                  wishlistedPlanIds.has('nectar_basic')
-                    ? t('Hapus dari Wishlist')
-                    : t('Simpan ke Wishlist')
-                }
-                className="size-10 rounded-xl bg-tier-pollen/10 border border-tier-pollen/20 hover:border-accent-pink/50 hover:bg-accent-pink/10 flex items-center justify-center text-xl shadow-2xs shrink-0 transition-colors cursor-pointer"
-              >
-                <span className={cn(wishlistedPlanIds.has('nectar_basic') ? 'hidden' : 'group-hover:hidden')}>
-                  🌼
-                </span>
-                <Heart
+        {PAID_PLAN_CATALOG.map((plan) => {
+          const isPollen = plan.id === 'nectar_basic';
+          const isNectar = plan.id === 'nectar_boost';
+          const isRoyal = plan.id === 'royal_enterprise';
+          const isCurrentPlan = activePlanId === plan.id;
+          const isWishlisted = wishlistedPlanIds.has(plan.id);
+          const displayedPrice = formatPlanIdr(
+            billingCycle === 'year' ? plan.yearlyPriceIdr : plan.monthlyPriceIdr,
+          );
+          const secondaryLine =
+            billingCycle === 'year'
+              ? t('Setara {{price}}/bulan', {
+                  price: formatPlanIdr(plan.yearlyMonthlyEquivalentIdr),
+                })
+              : `${formatPlanIdr(plan.yearlyPriceIdr)}${t('/tahun')}`;
+
+          const subscribeLabel =
+            subscribing === plan.id
+              ? t('Mengaktifkan...')
+              : isCurrentPlan
+                ? isRoyal
+                  ? t('Perpanjang Royal Enterprise 👑')
+                  : isNectar
+                    ? t('Perpanjang Nectar VIP')
+                    : t('Perpanjang Pollen')
+                : isRoyal
+                  ? t('Get Royal Enterprise 👑')
+                  : isNectar
+                    ? t('Get Nectar')
+                    : t('Get Pollen');
+
+          return (
+            <div
+              key={plan.id}
+              className={cn(
+                'relative rounded-2xl bg-card p-4 sm:p-5 flex flex-col justify-between transition-all group',
+                isNectar
+                  ? 'border-2 border-primary hover:border-primary/90 shadow-md hover:shadow-lg'
+                  : isRoyal
+                    ? 'border border-tier-royal/40 hover:border-tier-royal shadow-xs hover:shadow-md'
+                    : 'border border-border/80 hover:border-tier-pollen/50 shadow-xs hover:shadow-md',
+              )}
+            >
+              {plan.topBadge && (
+                <div
                   className={cn(
-                    'w-4 h-4 transition-transform group-hover:scale-110',
-                    wishlistedPlanIds.has('nectar_basic')
-                      ? 'block text-accent-pink-text fill-accent-pink-text'
-                      : 'hidden group-hover:block text-accent-pink-text',
+                    'absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider shadow-md flex items-center gap-1 whitespace-nowrap',
+                    isRoyal
+                      ? 'bg-linear-to-r from-tier-royal to-tier-pollen text-tier-royal-foreground'
+                      : 'bg-linear-to-r from-accent-indigo to-accent-pink text-tier-nectar-foreground',
                   )}
-                />
-              </button>
-            </div>
-
-            <div className="w-full h-px bg-border/60" />
-
-            <div className="space-y-2 text-xs text-foreground/80">
-              <div className="flex items-center gap-2">
-                <span className="text-tier-pollen-text font-black">↑</span>
-                <span>{t('Upload file hingga 50MB & HD 720p 60fps')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>⏳</span>
-                <span>{t('Media DM aman selama aktif (+90 hari setelah berakhir)')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>😊</span>
-                <span>{t('Custom emoji di mana saja')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>💥</span>
-                <span>{t('Super Reactions tanpa batas')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>🛡️</span>
-                <span>{t('Badge profil spesial Pollen')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-tier-pollen-text font-bold">⚡</span>
-                <span className="font-semibold text-tier-pollen-text">{t('100 Kredit AI Atlas / hari')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>🎙️</span>
-                <span>{t('Copilot: Warm-up Unlimited & 3 suara Kokoro')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>💧</span>
-                <span className="font-semibold text-currency-dew-text">{t('+150 Bonus Dew (hingga 300 mnt Copilot)')}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-5 flex flex-col gap-2">
-            <Button
-              onClick={() => handleSubscribe('nectar_basic')}
-              disabled={subscribing !== null}
-              className="w-full bg-tier-pollen hover:bg-tier-pollen/90 text-tier-pollen-foreground font-bold text-xs h-9 rounded-xl shadow-xs transition-all cursor-pointer"
-            >
-              {subscribing === 'nectar_basic'
-                ? t('Mengaktifkan...')
-                : activePlanId === 'nectar_basic'
-                ? t('Perpanjang Pollen')
-                : t('Get Pollen')}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={subscribing !== null}
-              onClick={() => handleGiftCheckout('pollen')}
-              className="w-full text-xs font-semibold h-8 rounded-xl border-border text-muted-foreground hover:text-foreground cursor-pointer"
-            >
-              {subscribing === 'gift_nectar_basic' ? t('Memproses Gift...') : t('Gift Pollen')}
-            </Button>
-          </div>
-        </div>
-
-        {/* TIER 2: NECTAR (POPULAR) */}
-        <div className="relative rounded-2xl bg-card border-2 border-primary hover:border-primary/90 p-4 sm:p-5 flex flex-col justify-between transition-all group shadow-md hover:shadow-lg">
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-linear-to-r from-accent-indigo to-accent-pink text-[9px] font-black uppercase tracking-wider text-tier-nectar-foreground shadow-md">
-            {t('POPULAR')}
-          </div>
-          {activePlanId === 'nectar_boost' && (
-            <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-success-solid text-[9px] font-black uppercase tracking-wider text-success-foreground shadow-md">
-              {t('PAKET AKTIF')}
-            </div>
-          )}
-
-          <div className="space-y-4">
-            <div className="flex items-start justify-between pt-1">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-base sm:text-lg font-black tracking-wide text-warning-text">{t('NECTAR')}</h3>
+                >
+                  {isRoyal && <span>👑</span>}
+                  <span>{t(plan.topBadge)}</span>
                 </div>
-                <div className="mt-1">
-                  <span className="text-lg sm:text-xl font-black text-foreground">
-                    {billingCycle === 'year' ? 'IDR 850,000' : 'IDR 85,000'}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {billingCycle === 'year' ? t('/tahun') : t('/bulan')}
-                  </span>
+              )}
+
+              {isCurrentPlan && (
+                <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-success-solid text-[9px] font-black uppercase tracking-wider text-success-foreground shadow-md">
+                  {t('PAKET AKTIF')}
                 </div>
-                <span className="text-[10px] text-muted-foreground block mt-0.5">
-                  {billingCycle === 'year' ? t('Setara IDR 70,833/bulan') : t('IDR 850,000/tahun')} •{' '}
-                  <span className="text-warning-text font-semibold">{t('Hemat 17% per tahun')}</span>
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleTogglePlanWishlist('nectar_boost')}
-                disabled={togglingPlanId === 'nectar_boost'}
-                title={
-                  wishlistedPlanIds.has('nectar_boost')
-                    ? t('Hapus dari Wishlist')
-                    : t('Simpan ke Wishlist')
-                }
-                className="size-10 rounded-xl bg-linear-to-br from-accent-indigo/20 to-accent-pink/20 border border-primary/30 hover:border-accent-pink/50 hover:bg-accent-pink/15 flex items-center justify-center text-xl shadow-2xs shrink-0 transition-colors cursor-pointer"
-              >
-                <span className={cn(wishlistedPlanIds.has('nectar_boost') ? 'hidden' : 'group-hover:hidden')}>
-                  🚀
-                </span>
-                <Heart
-                  className={cn(
-                    'w-4 h-4 transition-transform group-hover:scale-110',
-                    wishlistedPlanIds.has('nectar_boost')
-                      ? 'block text-accent-pink-text fill-accent-pink-text'
-                      : 'hidden group-hover:block text-accent-pink-text',
-                  )}
-                />
-              </button>
-            </div>
+              )}
 
-            <div className="w-full h-px bg-border/60" />
+              <div className="space-y-4">
+                <div className={cn('flex items-start justify-between', !isPollen && 'pt-1')}>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3
+                        className={cn(
+                          'text-base sm:text-lg font-black tracking-wide',
+                          isRoyal
+                            ? 'text-tier-royal-text'
+                            : isNectar
+                              ? 'text-warning-text'
+                              : 'text-tier-pollen-text',
+                        )}
+                      >
+                        {t(plan.cardTitle)}
+                      </h3>
+                      {plan.inlineBadge && (
+                        <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-tier-pollen/15 text-tier-pollen-text border border-tier-pollen/30">
+                          {t(plan.inlineBadge)}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-1 tabular-nums whitespace-nowrap">
+                      <span className="text-lg sm:text-xl font-black text-foreground">
+                        {displayedPrice}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {billingCycle === 'year' ? t('/tahun') : t('/bulan')}
+                      </span>
+                    </div>
+                    <span
+                      className={cn(
+                        'text-[10px] block mt-0.5',
+                        isRoyal ? 'text-tier-royal-text/90 font-medium' : 'text-muted-foreground',
+                      )}
+                    >
+                      {secondaryLine}
+                      {isNectar && (
+                        <>
+                          {' '}
+                          •{' '}
+                          <span className="text-warning-text font-semibold">
+                            {t('Hemat 17% per tahun')}
+                          </span>
+                        </>
+                      )}
+                      {isRoyal && ` • ${t(plan.tierSubtitle ?? 'Sovereign Colony Tier')}`}
+                    </span>
+                  </div>
 
-            <div className="space-y-2 text-xs text-foreground/80">
-              <div className="flex items-center gap-2">
-                <span className="text-primary font-black">↑</span>
-                <span>{t('Kapasitas upload file 1GB')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>⏳</span>
-                <span>{t('Media DM aman selama aktif (+90 hari setelah berakhir)')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>😊</span>
-                <span>{t('Custom emoji di mana saja')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>💥</span>
-                <span>{t('Super Reactions tanpa batas')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>🖵</span>
-                <span>{t('Streaming video kualitas HD 4K 60fps')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>💎</span>
-                <span>{t('2 Free Colony Boosts')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>👤</span>
-                <span>{t('Custom banner & avatar profil')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-primary font-bold">⚡</span>
-                <span className="font-semibold text-primary">{t('500 Kredit AI Atlas / hari & Model Pro (120B)')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>🎙️</span>
-                <span>{t('Copilot: Full suara Kokoro & diskon 15% top-up Dew')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>💧</span>
-                <span className="font-semibold text-currency-dew-text">{t('+500 Bonus Dew (hingga 1.000 mnt Copilot)')}</span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setIsRewardDialogOpen(true)}
-              className="w-full text-left p-2.5 rounded-xl bg-muted/40 hover:bg-muted/70 border border-border/50 hover:border-primary/40 flex items-center justify-between gap-2.5 transition-colors cursor-pointer"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="size-7 rounded-lg bg-success/20 border border-success/40 flex items-center justify-center text-sm shrink-0">
-                  🔮
+                  <button
+                    type="button"
+                    onClick={() => handleTogglePlanWishlist(plan.id)}
+                    disabled={togglingPlanId === plan.id}
+                    title={isWishlisted ? t('Hapus dari Wishlist') : t('Simpan ke Wishlist')}
+                    className={cn(
+                      'size-10 rounded-xl border hover:border-accent-pink/50 flex items-center justify-center text-xl shadow-2xs shrink-0 transition-colors cursor-pointer',
+                      isRoyal
+                        ? 'bg-tier-royal/15 border-tier-royal/30 hover:bg-accent-pink/15'
+                        : isNectar
+                          ? 'bg-linear-to-br from-accent-indigo/20 to-accent-pink/20 border-primary/30 hover:bg-accent-pink/15'
+                          : 'bg-tier-pollen/10 border-tier-pollen/20 hover:bg-accent-pink/10',
+                    )}
+                  >
+                    <span className={cn(isWishlisted ? 'hidden' : 'group-hover:hidden')}>
+                      {plan.emoji}
+                    </span>
+                    <Heart
+                      className={cn(
+                        'w-4 h-4 transition-transform group-hover:scale-110',
+                        isWishlisted
+                          ? 'block text-accent-pink-text fill-accent-pink-text'
+                          : 'hidden group-hover:block text-accent-pink-text',
+                      )}
+                    />
+                  </button>
                 </div>
-                <div className="min-w-0">
-                  <span className="text-[11px] font-bold text-foreground block">{t('Free Reward Choice')}</span>
-                  <span className="text-[9px] text-muted-foreground block truncate">
-                    {currentSub?.rewardChoice?.claimedChoiceId
+
+                <div className="w-full h-px bg-border/60" />
+
+                <PlanPerkList perks={plan.perks} t={t} />
+
+                <PlanTierHighlightBox
+                  planId={plan.id}
+                  t={t}
+                  rewardSubtext={
+                    currentSub?.rewardChoice?.claimedChoiceId
                       ? t('Hadiah periode ini sudah diklaim')
                       : currentSub?.rewardChoice?.eligible
                         ? t('Klik untuk memilih & klaim 1 dari 3 bonus gratis')
-                        : t('3 pilihan bonus tersedia • Klik untuk lihat')}
-                  </span>
-                </div>
-              </div>
-              <span className="text-[10px] font-bold text-primary shrink-0">
-                {currentSub?.rewardChoice?.claimedChoiceId ? t('Diklaim ✓') : t('Pilih →')}
-              </span>
-            </button>
-          </div>
-
-          <div className="pt-5 flex flex-col gap-2">
-            <Button
-              onClick={() => handleSubscribe('nectar_boost')}
-              disabled={subscribing !== null}
-              className="w-full bg-linear-to-r from-accent-indigo to-accent-pink hover:opacity-95 text-tier-nectar-foreground font-bold text-xs h-9 rounded-xl shadow-md transition-all cursor-pointer"
-            >
-              {subscribing === 'nectar_boost'
-                ? t('Mengaktifkan...')
-                : activePlanId === 'nectar_boost'
-                ? t('Perpanjang Nectar VIP')
-                : t('Get Nectar')}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={subscribing !== null}
-              onClick={() => setIsGiftDialogOpen(true)}
-              className="w-full text-xs font-semibold h-8 rounded-xl border-border text-muted-foreground hover:text-foreground cursor-pointer"
-            >
-              {t('Gift Nectar')}
-            </Button>
-          </div>
-        </div>
-
-        {/* TIER 3: ROYAL (ENTERPRISE) */}
-        <div className="relative rounded-2xl bg-card border border-tier-royal/40 hover:border-tier-royal p-4 sm:p-5 flex flex-col justify-between transition-all group shadow-xs hover:shadow-md">
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-linear-to-r from-tier-royal to-tier-pollen text-[9px] font-black uppercase tracking-wider text-tier-royal-foreground shadow-md flex items-center gap-1">
-            <span>👑</span>
-            <span>{t('ROYAL ENTERPRISE')}</span>
-          </div>
-          {activePlanId === 'royal_enterprise' && (
-            <div className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-success-solid text-[9px] font-black uppercase tracking-wider text-success-foreground shadow-md">
-              {t('PAKET AKTIF')}
-            </div>
-          )}
-
-          <div className="space-y-4">
-            <div className="flex items-start justify-between pt-1">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-base sm:text-lg font-black tracking-wide text-tier-royal-text">{t('ROYAL')}</h3>
-                </div>
-                <div className="mt-1">
-                  <span className="text-lg sm:text-xl font-black text-foreground">
-                    {billingCycle === 'year' ? 'IDR 4,990,000' : 'IDR 499,000'}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {billingCycle === 'year' ? t('/tahun') : t('/bulan')}
-                  </span>
-                </div>
-                <span className="text-[10px] text-tier-royal-text/90 font-medium block mt-0.5">
-                  {billingCycle === 'year'
-                    ? t('Setara IDR 415,833/bulan • Sovereign Tier')
-                    : t('Sovereign Colony Tier')}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleTogglePlanWishlist('royal_enterprise')}
-                disabled={togglingPlanId === 'royal_enterprise'}
-                title={
-                  wishlistedPlanIds.has('royal_enterprise')
-                    ? t('Hapus dari Wishlist')
-                    : t('Simpan ke Wishlist')
-                }
-                className="size-10 rounded-xl bg-tier-royal/15 border border-tier-royal/30 hover:border-accent-pink/50 hover:bg-accent-pink/15 flex items-center justify-center text-xl shadow-2xs shrink-0 transition-colors cursor-pointer"
-              >
-                <span className={cn(wishlistedPlanIds.has('royal_enterprise') ? 'hidden' : 'group-hover:hidden')}>
-                  👑
-                </span>
-                <Heart
-                  className={cn(
-                    'w-4 h-4 transition-transform group-hover:scale-110',
-                    wishlistedPlanIds.has('royal_enterprise')
-                      ? 'block text-accent-pink-text fill-accent-pink-text'
-                      : 'hidden group-hover:block text-accent-pink-text',
-                  )}
+                        : t('3 pilihan bonus tersedia • Klik untuk lihat')
+                  }
+                  rewardActionLabel={
+                    currentSub?.rewardChoice?.claimedChoiceId ? t('Diklaim ✓') : t('Pilih →')
+                  }
+                  onRewardClick={() => setIsRewardDialogOpen(true)}
                 />
-              </button>
-            </div>
+              </div>
 
-            <div className="w-full h-px bg-border/60" />
+              <div className="pt-5 flex flex-col gap-2">
+                <Button
+                  onClick={() => handleSubscribe(plan.id)}
+                  disabled={subscribing !== null}
+                  className={cn(
+                    'w-full font-bold text-xs h-9 rounded-xl transition-all cursor-pointer',
+                    isRoyal
+                      ? 'bg-linear-to-r from-tier-royal via-warning to-tier-pollen hover:opacity-95 text-tier-royal-foreground font-black shadow-md'
+                      : isNectar
+                        ? 'bg-linear-to-r from-accent-indigo to-accent-pink hover:opacity-95 text-tier-nectar-foreground shadow-md'
+                        : 'bg-tier-pollen hover:bg-tier-pollen/90 text-tier-pollen-foreground shadow-xs',
+                  )}
+                >
+                  {subscribeLabel}
+                </Button>
 
-            <div className="space-y-2 text-xs text-foreground/80">
-              <div className="flex items-center gap-2">
-                <span className="text-tier-royal-text font-black">★</span>
-                <span>{t('Corporate SSO & JIT Domain')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-tier-royal-text font-black">↑</span>
-                <span>{t('Upload file tanpa batas & Streaming 4K 60fps')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>⏳</span>
-                <span>{t('Media DM aman selama aktif (+90 hari setelah berakhir)')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>💎</span>
-                <span>{t('10 Free Colony Boosts')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>📋</span>
-                <span>{t('Retensi audit log 365 hari')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>⚡</span>
-                <span>{t('Dedicated SLA & 99.9% uptime')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>👑</span>
-                <span>{t('Badge profil Sovereign Crown')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-tier-royal-text font-bold">⚡</span>
-                <span className="font-semibold text-tier-royal-text">{t('Kredit AI Atlas Unlimited & Model Pro')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>🎙️</span>
-                <span>{t('Copilot: Custom Voice Cloning (2 slot) & diskon 15% Dew')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span>💧</span>
-                <span className="font-semibold text-currency-dew-text">{t('+2.500 Bonus Dew (hingga 5.000 mnt Copilot)')}</span>
-              </div>
-            </div>
-
-            <div className="p-2.5 rounded-xl bg-tier-royal/10 border border-tier-royal/25 flex items-center gap-2.5">
-              <div className="size-7 rounded-lg bg-tier-royal/20 border border-tier-royal/30 flex items-center justify-center text-sm shrink-0">
-                🏛️
-              </div>
-              <div>
-                <span className="text-[11px] font-bold text-tier-royal-text block">{t('Sovereign Team Access')}</span>
-                <span className="text-[9px] text-muted-foreground">{t('Full domain capture & SSO')}</span>
+                {isRoyal ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsSalesDialogOpen(true)}
+                    className="w-full text-xs font-semibold h-8 rounded-xl border-border text-tier-royal-text enabled:hover:text-tier-royal-text cursor-pointer"
+                  >
+                    {t('Contact Sales')}
+                  </Button>
+                ) : isNectar ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={subscribing !== null}
+                    onClick={() => setIsGiftDialogOpen(true)}
+                    className="w-full text-xs font-semibold h-8 rounded-xl border-border text-muted-foreground hover:text-foreground cursor-pointer"
+                  >
+                    {t('Gift Nectar')}
+                  </Button>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={subscribing !== null}
+                    onClick={() => handleGiftCheckout('pollen')}
+                    className="w-full text-xs font-semibold h-8 rounded-xl border-border text-muted-foreground hover:text-foreground cursor-pointer"
+                  >
+                    {subscribing === 'gift_nectar_basic' ? t('Memproses Gift...') : t('Gift Pollen')}
+                  </Button>
+                )}
               </div>
             </div>
-          </div>
-
-          <div className="pt-5 flex flex-col gap-2">
-            <Button
-              onClick={() => handleSubscribe('royal_enterprise')}
-              disabled={subscribing !== null}
-              className="w-full bg-linear-to-r from-tier-royal via-warning to-tier-pollen hover:opacity-95 text-tier-royal-foreground font-black text-xs h-9 rounded-xl shadow-md transition-all cursor-pointer"
-            >
-              {subscribing === 'royal_enterprise'
-                ? t('Mengaktifkan...')
-                : activePlanId === 'royal_enterprise'
-                ? t('Perpanjang Royal Enterprise 👑')
-                : t('Get Royal Enterprise 👑')}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsSalesDialogOpen(true)}
-              className="w-full text-xs font-semibold h-8 rounded-xl border-border text-tier-royal-text enabled:hover:text-tier-royal-text cursor-pointer"
-            >
-              {t('Contact Sales')}
-            </Button>
-          </div>
-        </div>
+          );
+        })}
       </div>
 
       {/* ── 3. DETAILED PERKS COMPARISON & HIGHLIGHTS ── */}

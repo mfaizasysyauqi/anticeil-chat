@@ -188,3 +188,150 @@ export function getPlanDisplayBadge(planId?: string): {
   }
   return null;
 }
+
+export type PaidPlanId = 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
+export type PlanGiftKey = 'pollen' | 'nectar' | 'royal';
+
+export interface PlanPerkSpec {
+  icon: string;
+  text: string;
+  emphasis?: 'pollen' | 'nectar' | 'royal' | 'dew';
+}
+
+export interface PaidPlanDefinition {
+  id: PaidPlanId;
+  giftKey: PlanGiftKey;
+  cardTitle: string;
+  displayName: string;
+  giftTitle: string;
+  wishlistName: string;
+  giftInventoryName: string;
+  giftInventoryBadge: string;
+  emoji: string;
+  giftEmoji: string;
+  topBadge?: string;
+  inlineBadge?: string;
+  tierSubtitle?: string;
+  monthlyPriceIdr: number;
+  yearlyPriceIdr: number;
+  yearlyMonthlyEquivalentIdr: number;
+  dewMonthlyPrice: number;
+  aiCreditsTag: string;
+  summaryShort: string;
+  summaryDescription: string;
+  perks: readonly PlanPerkSpec[];
+}
+
+export function formatPlanIdr(amount: number): string {
+  return `Rp ${Math.max(0, Math.round(amount)).toLocaleString('id-ID')}`;
+}
+
+export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
+  {
+    id: 'nectar_basic',
+    giftKey: 'pollen',
+    cardTitle: 'POLLEN',
+    displayName: 'Pollen',
+    giftTitle: 'POLLEN 🌼',
+    wishlistName: 'Pollen (Basic)',
+    giftInventoryName: 'Pollen Pass (1 Bulan)',
+    giftInventoryBadge: 'Starter Gift',
+    emoji: '🌼',
+    giftEmoji: '🌼',
+    inlineBadge: 'BASIC',
+    monthlyPriceIdr: 29000,
+    yearlyPriceIdr: 290000,
+    yearlyMonthlyEquivalentIdr: 24167,
+    dewMonthlyPrice: 290,
+    aiCreditsTag: '100 Kredit / Hari',
+    summaryShort: 'Upload 50MB, HD 720p, +150 Dew & Warm-up Unlimited',
+    summaryDescription:
+      'Upload file hingga 50MB & HD 720p, Media DM aman (+90 hari), custom emoji, Super Reactions, 100 Kredit AI/hari, Warm-up Unlimited, 3 suara Kokoro & +150 Dew.',
+    perks: [
+      { icon: '↑', text: 'Upload file hingga 50MB & HD 720p 60fps', emphasis: 'pollen' },
+      { icon: '⏳', text: 'Media DM aman selama aktif (+90 hari setelah berakhir)' },
+      { icon: '😊', text: 'Custom emoji di mana saja' },
+      { icon: '💥', text: 'Super Reactions tanpa batas' },
+      { icon: '🛡️', text: 'Badge profil spesial Pollen' },
+      { icon: '⚡', text: '100 Kredit AI Atlas / hari', emphasis: 'pollen' },
+      { icon: '🎙️', text: 'Copilot: Warm-up Unlimited & 3 suara Kokoro' },
+      { icon: '💧', text: '+150 Bonus Dew (hingga 300 mnt Copilot)', emphasis: 'dew' },
+    ],
+  },
+  {
+    id: 'nectar_boost',
+    giftKey: 'nectar',
+    cardTitle: 'NECTAR',
+    displayName: 'Nectar VIP',
+    giftTitle: 'NECTAR 🍯',
+    wishlistName: 'Nectar (Paket VIP)',
+    giftInventoryName: 'Nectar VIP Pass (1 Bulan)',
+    giftInventoryBadge: 'Paling Populer',
+    emoji: '🚀',
+    giftEmoji: '🍯',
+    topBadge: 'POPULAR',
+    monthlyPriceIdr: 85000,
+    yearlyPriceIdr: 850000,
+    yearlyMonthlyEquivalentIdr: 70833,
+    dewMonthlyPrice: 850,
+    aiCreditsTag: '500 Kredit / Hari',
+    summaryShort: '500 Kredit AI + Model Pro (120B), 4K 60fps, 2 Boost & +500 Dew',
+    summaryDescription:
+      'Upload 1GB, Streaming 4K 60fps, 2 Colony Boost gratis, custom banner & avatar, 500 Kredit AI/hari + Model Pro (120B), Full suara Kokoro (diskon 15%) & +500 Dew.',
+    perks: [
+      { icon: '↑', text: 'Kapasitas upload file 1GB', emphasis: 'nectar' },
+      { icon: '⏳', text: 'Media DM aman selama aktif (+90 hari setelah berakhir)' },
+      { icon: '😊', text: 'Custom emoji di mana saja' },
+      { icon: '💥', text: 'Super Reactions tanpa batas' },
+      { icon: '🖵', text: 'Streaming video kualitas HD 4K 60fps' },
+      { icon: '💎', text: '2 Free Colony Boosts' },
+      { icon: '👤', text: 'Custom banner & avatar profil' },
+      { icon: '⚡', text: '500 Kredit AI Atlas / hari & Model Pro (120B)', emphasis: 'nectar' },
+      { icon: '🎙️', text: 'Copilot: Full suara Kokoro & diskon 15% top-up Dew' },
+      { icon: '💧', text: '+500 Bonus Dew (hingga 1.000 mnt Copilot)', emphasis: 'dew' },
+    ],
+  },
+  {
+    id: 'royal_enterprise',
+    giftKey: 'royal',
+    cardTitle: 'ROYAL',
+    displayName: 'Royal Enterprise',
+    giftTitle: 'ROYAL 👑',
+    wishlistName: 'Royal Enterprise',
+    giftInventoryName: 'Royal Enterprise (1 Bulan)',
+    giftInventoryBadge: 'Enterprise',
+    emoji: '👑',
+    giftEmoji: '👑',
+    topBadge: 'ROYAL ENTERPRISE',
+    tierSubtitle: 'Sovereign Colony Tier',
+    monthlyPriceIdr: 499000,
+    yearlyPriceIdr: 4990000,
+    yearlyMonthlyEquivalentIdr: 415833,
+    dewMonthlyPrice: 4990,
+    aiCreditsTag: 'Unlimited',
+    summaryShort: 'AI Unlimited, Custom Voice Clone, Corporate SSO, +2.500 Dew & 10 Boost',
+    summaryDescription:
+      'Corporate SSO & JIT Domain, upload tanpa batas, Streaming 4K 60fps, 10 Colony Boosts, audit log 365 hari, AI Unlimited, Voice Cloning (2 slot) & +2.500 Dew.',
+    perks: [
+      { icon: '★', text: 'Corporate SSO & JIT Domain', emphasis: 'royal' },
+      { icon: '↑', text: 'Upload file tanpa batas & Streaming 4K 60fps', emphasis: 'royal' },
+      { icon: '⏳', text: 'Media DM aman selama aktif (+90 hari setelah berakhir)' },
+      { icon: '💎', text: '10 Free Colony Boosts' },
+      { icon: '📋', text: 'Retensi audit log 365 hari' },
+      { icon: '⚡', text: 'Dedicated SLA & 99.9% uptime' },
+      { icon: '👑', text: 'Badge profil Sovereign Crown' },
+      { icon: '⚡', text: 'Kredit AI Atlas Unlimited & Model Pro', emphasis: 'royal' },
+      { icon: '🎙️', text: 'Copilot: Custom Voice Cloning (2 slot) & diskon 15% Dew' },
+      { icon: '💧', text: '+2.500 Bonus Dew (hingga 5.000 mnt Copilot)', emphasis: 'dew' },
+    ],
+  },
+] as const;
+
+export function getPaidPlanById(planOrGift?: string | null): PaidPlanDefinition {
+  const raw = String(planOrGift || '').toLowerCase().trim();
+  if (raw === 'royal' || raw === 'royal_enterprise') return PAID_PLAN_CATALOG[2];
+  if (raw === 'nectar' || raw === 'nectar_boost' || raw === 'nitro' || raw === 'nectar_1y') {
+    return PAID_PLAN_CATALOG[1];
+  }
+  return PAID_PLAN_CATALOG[0];
+}

@@ -63,6 +63,7 @@ import { colonyApi } from '@/chat/chat-api';
 import { useCachedMedia } from '@/lib/media-vault';
 import { YouTubeIcon } from '@/features/voice/data/voice-activities';
 import type { ColonyAttachment, ColonyChannel, ColonyMessage, ColonyRole, DiscordPollData } from '@/chat/chat-types';
+import { formatPlanIdr, getPaidPlanById } from '@/features/billing/lib/plan-entitlements';
 
 export interface MessageItemProps {
   msg: ColonyMessage;
@@ -1116,7 +1117,13 @@ export function MessageItem({
                                         {att.name || (isRoyalGift ? t('Anticeil Royal Enterprise Gift') : t('Anticeil Nectar Gift'))}
                                       </h4>
                                       <p className="text-[10px] text-muted-foreground truncate">
-                                        {att.giftData?.price || (isRoyalGift ? 'IDR 499,000' : isNectarGift ? 'IDR 85,000' : 'IDR 29,000')} • {t('Hadiah Komunitas')}
+                                        {att.giftData?.price ||
+                                          formatPlanIdr(
+                                            getPaidPlanById(
+                                              isRoyalGift ? 'royal' : isNectarGift ? 'nectar' : 'pollen',
+                                            ).monthlyPriceIdr,
+                                          )}{' '}
+                                        • {t('Hadiah Komunitas')}
                                       </p>
                                     </div>
                                   </div>

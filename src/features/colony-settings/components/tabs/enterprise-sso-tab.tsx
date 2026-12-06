@@ -30,7 +30,11 @@ import { cn } from '@/lib/utils';
 import type { Colony, ColonyChannel } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
-import { getEffectivePlanId } from '@/features/billing/lib/plan-entitlements';
+import {
+  formatPlanIdr,
+  getEffectivePlanId,
+  getPaidPlanById,
+} from '@/features/billing/lib/plan-entitlements';
 
 interface EnterpriseSsoTabProps {
   activeColony: Colony;
@@ -276,7 +280,7 @@ export function EnterpriseSsoTab({
                 {t('Investasi Enterprise')}
               </span>
               <div className="text-sm sm:text-base font-bold text-foreground">
-                Rp 499.000{' '}
+                {formatPlanIdr(getPaidPlanById('royal_enterprise').monthlyPriceIdr)}{' '}
                 <span className="text-xs text-muted-foreground font-normal">
                   {t('/ colony / bulan')}
                 </span>
