@@ -47,25 +47,6 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
-function mapModeToTabAndToggle(mode: CopilotMode): {
-  tab: 'warm_up' | 'interview' | 'live_dub';
-  dubToggle: boolean;
-} {
-  if (mode === 'warm_up') return { tab: 'warm_up', dubToggle: false };
-  if (mode === 'live_dub') return { tab: 'live_dub', dubToggle: true };
-  if (mode === 'full_assist') return { tab: 'interview', dubToggle: true };
-  return { tab: 'interview', dubToggle: false };
-}
-
-function resolveEffectiveMode(
-  tab: 'warm_up' | 'interview' | 'live_dub',
-  dubToggle: boolean
-): CopilotMode {
-  if (tab === 'warm_up') return 'warm_up';
-  if (tab === 'live_dub') return 'live_dub';
-  return dubToggle ? 'full_assist' : 'interview';
-}
-
 export function AtlasCopilotStage({
   channel,
   participants = [],
@@ -81,13 +62,8 @@ export function AtlasCopilotStage({
 
   const [viewMode, setViewMode] = useState<'launcher' | 'hud'>('launcher');
   const [selectedPreset, setSelectedPreset] = useState<CopilotMode>(initialPreset);
-  const [activeTab, setActiveTab] = useState<'warm_up' | 'interview' | 'live_dub'>(
-    () => mapModeToTabAndToggle(initialPreset).tab
-  );
-  const [liveDubToggle, setLiveDubToggle] = useState<boolean>(
-    () => mapModeToTabAndToggle(initialPreset).dubToggle
-  );
-  const effectiveMode = resolveEffectiveMode(activeTab, liveDubToggle);
+  const [activeTab, setActiveTab] = useState<CopilotMode>(initialPreset);
+  const effectiveMode = activeTab;
 
   const [targetApp, setTargetApp] = useState<CopilotTargetApp>(() =>
     channel && !String(channel.id || '').startsWith('standalone-') ? 'colony_voice' : 'google_meet'
@@ -181,9 +157,7 @@ export function AtlasCopilotStage({
   // Update launcher choice if external preset changes
   useEffect(() => {
     setSelectedPreset(initialPreset);
-    const mapped = mapModeToTabAndToggle(initialPreset);
-    setActiveTab(mapped.tab);
-    setLiveDubToggle(mapped.dubToggle);
+    setActiveTab(initialPreset);
   }, [initialPreset]);
 
   const handleDubbedAudioOutput = useCallback(
@@ -513,10 +487,8 @@ export function AtlasCopilotStage({
   const handleLaunchMode = async (mode: CopilotMode) => {
     setIsStarting(true);
     try {
-      const mapped = mapModeToTabAndToggle(mode);
       setSelectedPreset(mode);
-      setActiveTab(mapped.tab);
-      setLiveDubToggle(mapped.dubToggle);
+      setActiveTab(mode);
 
       const started = await copilotApi.startSession({
         mode,
@@ -697,7 +669,6 @@ export function AtlasCopilotStage({
   return (
     <CopilotFloatingHud
       activeTab={activeTab}
-      liveDubToggle={liveDubToggle}
       effectiveMode={effectiveMode}
       targetApp={targetApp}
       planTier={entitlementState?.wallet?.planTier || 'free'}
@@ -720,7 +691,6 @@ export function AtlasCopilotStage({
       latestSubtitle={latestSubtitle}
       hasVirtualMicDetected={hasVirtualMic}
       onTabChange={(tab) => setActiveTab(tab)}
-      onLiveDubToggleChange={(enabled) => setLiveDubToggle(enabled)}
       onToggleStealth={() => void handleToggleStealth()}
       onOpenLauncher={() => {
         recorder.stopRecording();

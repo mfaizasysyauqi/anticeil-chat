@@ -18,14 +18,12 @@ import {
   Send,
   SlidersHorizontal,
   X,
-  Languages,
   ArrowRight,
   Loader2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
@@ -52,8 +50,7 @@ export interface CopilotDubSubtitleEntry {
 }
 
 export interface CopilotFloatingHudProps {
-  activeTab: 'warm_up' | 'interview' | 'live_dub';
-  liveDubToggle: boolean;
+  activeTab: CopilotMode;
   effectiveMode: CopilotMode;
   targetApp: CopilotTargetApp;
   planTier: string;
@@ -75,8 +72,7 @@ export interface CopilotFloatingHudProps {
   historyTurns: CopilotTurnEntry[];
   latestSubtitle: CopilotDubSubtitleEntry | null;
   hasVirtualMicDetected?: boolean;
-  onTabChange: (tab: 'warm_up' | 'interview' | 'live_dub') => void;
-  onLiveDubToggleChange: (enabled: boolean) => void;
+  onTabChange: (tab: CopilotMode) => void;
   onToggleStealth: () => void;
   onOpenLauncher: () => void;
   onOpenTopup?: () => void;
@@ -101,7 +97,6 @@ function fmtCountdown(sec: number | null | undefined): string {
 
 export function CopilotFloatingHud({
   activeTab,
-  liveDubToggle,
   effectiveMode,
   targetApp,
   dewMinutesRemaining,
@@ -122,7 +117,6 @@ export function CopilotFloatingHud({
   latestSubtitle,
   hasVirtualMicDetected,
   onTabChange,
-  onLiveDubToggleChange,
   onToggleStealth,
   onOpenLauncher,
   onOpenTopup,
@@ -167,7 +161,7 @@ export function CopilotFloatingHud({
 
   return (
     <div className="flex flex-col h-full bg-card text-foreground select-text overflow-hidden">
-      {/* HEADER: 3 Tabs + Live Dub Toggle + Quotas + Stealth */}
+      {/* HEADER: 4 Mode Tabs + Quotas + Stealth */}
       <div className={cn('border-b border-border bg-muted/40 px-3 py-2 space-y-2 shrink-0', isFloating && 'pr-16')}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
@@ -261,44 +255,29 @@ export function CopilotFloatingHud({
           </div>
         </div>
 
-        {/* 3 Single-Row Tabs + Live Dub Toggle Switch */}
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <Tabs
-            value={activeTab}
-            onValueChange={(v) => {
-              setIsCvExpandedManual(null);
-              onTabChange(v as 'warm_up' | 'interview' | 'live_dub');
-            }}
-          >
-            <TabsList className="h-8 bg-background/70 border border-border p-0.5 flex-nowrap">
-              <TabsTrigger value="warm_up" className="h-6.5 px-2.5 text-[11px] font-semibold">
-                {t('Warm-up')}
-              </TabsTrigger>
-              <TabsTrigger value="interview" className="h-6.5 px-2.5 text-[11px] font-semibold">
-                {t('Interview')}
-              </TabsTrigger>
-              <TabsTrigger value="live_dub" className="h-6.5 px-2.5 text-[11px] font-semibold">
-                {t('Live Dub')}
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-
-          {activeTab !== 'warm_up' && (
-            <label className="flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer select-none px-2 py-1 rounded-md bg-background/60 border border-border">
-              <Languages className="w-3 h-3 text-accent-cyan-text" />
-              <span className="text-muted-foreground">{t('Live Dub')}</span>
-              <Switch
-                size="sm"
-                checked={liveDubToggle}
-                onCheckedChange={(checked) => {
-                  setIsCvExpandedManual(null);
-                  onLiveDubToggleChange(checked);
-                }}
-                aria-label={t('Toggle Live Dub TTS')}
-              />
-            </label>
-          )}
-        </div>
+        {/* 4 Single-Row Mode Tabs: Warm-up, Interview, Live Dub, Full Assist */}
+        <Tabs
+          value={activeTab}
+          onValueChange={(v) => {
+            setIsCvExpandedManual(null);
+            onTabChange(v as CopilotMode);
+          }}
+        >
+          <TabsList className="h-8 w-full max-w-md flex items-center bg-background/70 border border-border p-0.5 flex-nowrap">
+            <TabsTrigger value="warm_up" className="flex-1 h-6.5 px-2 text-[11px] font-semibold">
+              {t('Warm-up')}
+            </TabsTrigger>
+            <TabsTrigger value="interview" className="flex-1 h-6.5 px-2 text-[11px] font-semibold">
+              {t('Interview')}
+            </TabsTrigger>
+            <TabsTrigger value="live_dub" className="flex-1 h-6.5 px-2 text-[11px] font-semibold">
+              {t('Live Dub')}
+            </TabsTrigger>
+            <TabsTrigger value="full_assist" className="flex-1 h-6.5 px-2 text-[11px] font-semibold">
+              {t('Full Assist')}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
       </div>
 
       {/* BODY: ZONE 1 + ZONE 2 */}

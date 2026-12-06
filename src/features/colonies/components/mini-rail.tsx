@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Users, Globe, UserPlus, Compass, LayoutGrid, Sparkles, PanelLeftOpen, Folder, FolderOpen, Pencil, Pin, Bell, BellOff } from 'lucide-react';
+import { Plus, Users, Globe, UserPlus, Compass, Sparkles, PanelLeftOpen, Folder, FolderOpen, Pencil, Pin, Bell, BellOff } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { CountBadge } from '@/components/ui/badge';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
@@ -977,63 +977,9 @@ export function MiniRail({
 
   return (
     <div id="anticeil-mini-rail" className="w-14 shrink-0 bg-sidebar border-r border-sidebar-border flex flex-col items-center select-none z-10 h-full overflow-hidden">
-      {/* 1. Fixed top buttons: AI Command Center (Logo), Hub Fitur (LayoutGrid) with symmetrical gap-2 */}
+      {/* 1. Fixed top buttons: Hub Fitur (Logo), Atlas Agent (Sparkles AI icon) with symmetrical gap-2 */}
       <div className="w-full flex flex-col items-center gap-2 pt-2 shrink-0">
-        {/* 1. Top Button: Logo Anticeil -> AI Command Center (Halaman Utama) */}
-        <div className="relative group w-full flex items-center justify-center">
-          <span
-            className={cn(
-              'absolute left-0 w-[4px] bg-foreground rounded-r-full transition-all duration-200',
-              isAiCurrentlyActive
-                ? 'h-10'
-                : 'h-0 group-hover:h-3.5 opacity-80',
-            )}
-          />
-
-          <Tooltip delayDuration={150}>
-            <TooltipTrigger asChild>
-              {(() => {
-                const isDefaultIcon = !currentAppIcon || currentAppIcon === 'default';
-                return (
-                  <button
-                    onClick={() => {
-                      if (onSelectAiCenter) {
-                        onSelectAiCenter();
-                      } else {
-                        handleSelect('ai-center');
-                      }
-                    }}
-                    className={cn(
-                      'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-[14px] overflow-hidden group/logo',
-                      isDefaultIcon
-                        ? isAiCurrentlyActive
-                          ? 'bg-primary/20 text-primary border border-primary/30 shadow-xs'
-                          : 'bg-sidebar-accent text-sidebar-foreground hover:bg-sidebar-accent/80 hover:text-foreground'
-                        : isAiCurrentlyActive
-                        ? 'ring-2 ring-primary shadow-sm scale-105'
-                        : 'hover:scale-105 hover:shadow-xs',
-                    )}
-                  >
-                    {isDefaultIcon ? (
-                      <AnticeilLogo className="size-6 transition-transform duration-200 group-hover/logo:scale-110" />
-                    ) : (
-                      <AnticeilAppIcon
-                        iconId={currentAppIcon}
-                        className="w-full h-full"
-                        rounded="rounded-[14px]"
-                      />
-                    )}
-                  </button>
-                );
-              })()}
-            </TooltipTrigger>
-            <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
-              {t('Atlas Agent')}
-            </TooltipContent>
-          </Tooltip>
-        </div>
-
-        {/* 2. Dedicated Button: Direct Messages & Home Activities (Pesan Langsung & Aktivitas) */}
+        {/* 1. Top Button: Logo Anticeil -> Hub Fitur & Pesan Langsung */}
         <div className="relative group w-full flex items-center justify-center">
           <span
             className={cn(
@@ -1048,20 +994,37 @@ export function MiniRail({
 
           <Tooltip delayDuration={150}>
             <TooltipTrigger asChild>
-              <button
-                onClick={() => handleSelect('anticeil')}
-                className={cn(
-                  'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-[14px]',
-                  isDirectMessagesActive
-                    ? 'bg-primary/20 text-primary border border-primary/30 shadow-xs'
-                    : 'bg-sidebar-accent text-muted-foreground hover:bg-sidebar-accent/80 hover:text-foreground',
-                )}
-              >
-                <LayoutGrid className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
+              {(() => {
+                const isDefaultIcon = !currentAppIcon || currentAppIcon === 'default';
+                return (
+                  <button
+                    onClick={() => handleSelect('anticeil')}
+                    className={cn(
+                      'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-[14px] group/logo',
+                      isDefaultIcon
+                        ? isDirectMessagesActive
+                          ? 'bg-primary/20 text-primary border border-primary/30 shadow-xs'
+                          : 'bg-sidebar-accent text-sidebar-foreground hover:bg-sidebar-accent/80 hover:text-foreground'
+                        : isDirectMessagesActive
+                        ? 'ring-2 ring-primary shadow-sm scale-105'
+                        : 'hover:scale-105 hover:shadow-xs',
+                    )}
+                  >
+                    {isDefaultIcon ? (
+                      <AnticeilLogo className="size-6 transition-transform duration-200 group-hover/logo:scale-110" />
+                    ) : (
+                      <AnticeilAppIcon
+                        iconId={currentAppIcon}
+                        className="w-full h-full"
+                        rounded="rounded-[14px]"
+                      />
+                    )}
 
-                {/* Discord-style bottom-right unread badge pill */}
-                <CountBadge count={mainUnread} placement="corner" className="animate-in zoom-in-75" />
-              </button>
+                    {/* Discord-style bottom-right unread badge pill */}
+                    <CountBadge count={mainUnread} placement="corner" className="animate-in zoom-in-75" />
+                  </button>
+                );
+              })()}
             </TooltipTrigger>
             <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
               {t('Hub Fitur & Pesan Langsung')}
@@ -1069,7 +1032,44 @@ export function MiniRail({
           </Tooltip>
         </div>
 
-        {/* 3. Button Expand Sidebar (Ditaruh tepat di bawah tombol 4 kotak dan di atas button switch colony/teman) */}
+        {/* 2. Dedicated AI Button: Atlas Agent */}
+        <div className="relative group w-full flex items-center justify-center">
+          <span
+            className={cn(
+              'absolute left-0 w-[4px] bg-foreground rounded-r-full transition-all duration-200',
+              isAiCurrentlyActive
+                ? 'h-10'
+                : 'h-0 group-hover:h-3.5 opacity-80',
+            )}
+          />
+
+          <Tooltip delayDuration={150}>
+            <TooltipTrigger asChild>
+              <button
+                onClick={() => {
+                  if (onSelectAiCenter) {
+                    onSelectAiCenter();
+                  } else {
+                    handleSelect('ai-center');
+                  }
+                }}
+                className={cn(
+                  'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-[14px]',
+                  isAiCurrentlyActive
+                    ? 'bg-primary/20 text-primary border border-primary/30 shadow-xs'
+                    : 'bg-sidebar-accent text-muted-foreground hover:bg-sidebar-accent/80 hover:text-foreground',
+                )}
+              >
+                <Sparkles className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
+              {t('Atlas Agent')}
+            </TooltipContent>
+          </Tooltip>
+        </div>
+
+        {/* 3. Button Expand Sidebar (Ditaruh tepat di bawah tombol AI dan di atas button switch colony/teman) */}
         {isSidebarCollapsed && onToggleCollapseSidebar && (
           <div className="relative group w-full flex items-center justify-center animate-in fade-in zoom-in-75 duration-150">
             <Tooltip delayDuration={150}>

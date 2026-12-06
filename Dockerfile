@@ -1,5 +1,5 @@
 # Stage 1: Build Frontend
-FROM oven/bun:alpine AS builder
+FROM --platform=$BUILDPLATFORM oven/bun:alpine AS builder
 
 WORKDIR /app
 
