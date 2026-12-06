@@ -140,7 +140,7 @@ const MY_APPS_STORAGE_KEY = 'anticeil_my_custom_apps';
 
 const RECENT_APPS_STORAGE_KEY = 'anticeil_recent_apps';
 const MAX_RECENT_APPS = 10;
-const DEFAULT_RECENT_IDS = ['watch-together', 'tradingview', 'chess', 'whiteboard', 'screenshare'];
+const DEFAULT_RECENT_IDS = ['atlas-copilot', 'watch-together', 'tradingview', 'chess', 'whiteboard', 'screenshare'];
 
 export function AppsView({
   channels,
@@ -580,7 +580,7 @@ export function AppsView({
   const [isLaunchDialogOpen, setIsLaunchDialogOpen] = useState(false);
 
   const featuredApp = useMemo(() => {
-    return appList.find((a) => a.id === 'watch-together') || appList[0] || ANTICEIL_APPS[0];
+    return appList.find((a) => a.id === 'atlas-copilot') || appList[0] || ANTICEIL_APPS[0];
   }, [appList]);
 
   const allCombinedApps = useMemo(() => {
