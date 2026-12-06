@@ -15,6 +15,7 @@ import { usersRoutes } from './features/users/users.routes';
 import { badgesRoutes } from './features/badges/badges.routes';
 import { overlayRoutes } from './features/overlay/overlay.routes';
 import { voiceRoutes } from './features/voice/voice.routes';
+import { attachCopilotWebSocketServer, copilotRoutes } from './features/copilot/copilot.routes';
 
 export async function buildApp() {
   const app = Fastify({
@@ -61,6 +62,7 @@ export async function buildApp() {
   } catch {}
 
   attachSocketServer(app);
+  attachCopilotWebSocketServer(app);
 
   const healthHandler = async () => ({
     ok: true,
@@ -77,6 +79,7 @@ export async function buildApp() {
   // Authoritative standalone feature modules first
   await app.register(billingRoutes);
   await app.register(voiceRoutes);
+  await app.register(copilotRoutes);
   await app.register(connectorsRoutes);
   await app.register(authRoutes);
   await app.register(usersRoutes);

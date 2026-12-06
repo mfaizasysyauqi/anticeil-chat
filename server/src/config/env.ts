@@ -142,5 +142,21 @@ export const env = {
     openrouterApiKey: () => (process.env.AP_OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || '').trim(),
     openrouterModel: () => (process.env.AP_OPENROUTER_FAST_MODEL || process.env.AP_OPENROUTER_SMART_MODEL || 'openrouter/free').trim(),
     elevenLabsApiKey: () => (process.env.ELEVENLABS_API_KEY || process.env.AP_ELEVENLABS_API_KEY || '').trim(),
+    kokoroTtsUrl: () => (process.env.KOKORO_TTS_URL || process.env.AP_KOKORO_TTS_URL || '').trim().replace(/\/+$/, ''),
+    huggingfaceToken: () => (process.env.HF_TOKEN || process.env.HUGGINGFACE_TOKEN || '').trim(),
+  },
+  copilot: {
+    dailySpendCapUsd: () => {
+      const n = Number(process.env.COPILOT_DAILY_SPEND_CAP_USD || 25);
+      return Number.isFinite(n) && n > 0 ? n : 25;
+    },
+    freeTrialSeconds: () => {
+      const n = Number(process.env.COPILOT_FREE_TRIAL_SECONDS || 240);
+      return Number.isFinite(n) && n >= 180 && n <= 300 ? n : 240;
+    },
+    freeWarmupDailySeconds: () => {
+      const n = Number(process.env.COPILOT_FREE_WARMUP_SECONDS || 900);
+      return Number.isFinite(n) && n > 0 ? n : 900;
+    },
   },
 };

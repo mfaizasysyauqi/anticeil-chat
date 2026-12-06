@@ -8,8 +8,7 @@ import { ChessGame } from './chess-game';
 import { ScreenShareView } from './screen-share-view';
 import { TradingViewChart } from './tradingview-chart';
 import { AnticeilPlatformStage } from './anticeil-platform-stage';
-import { AtlasInterviewStage } from './atlas-interview-stage';
-import { AtlasLiveDubStage } from './atlas-live-dub-stage';
+import { AtlasCopilotStage } from './atlas-copilot-stage';
 import { ColonyAppStage } from './colony-app-stage';
 
 export interface ActivityStageProps {
@@ -106,23 +105,13 @@ export function ActivityStage({
         />
       )}
 
-      {activeAppId === 'atlas-interview' && (
-        <AtlasInterviewStage
+      {(activeAppId === 'atlas-copilot' ||
+        activeAppId === 'atlas-interview' ||
+        activeAppId === 'atlas-live-dub') && (
+        <AtlasCopilotStage
           channel={channel}
-          socket={socket}
-          currentUser={currentUser}
-          currentUserName={currentUserName}
           participants={participants}
-        />
-      )}
-
-      {activeAppId === 'atlas-live-dub' && (
-        <AtlasLiveDubStage
-          channel={channel}
-          socket={socket}
-          currentUser={currentUser}
-          currentUserName={currentUserName}
-          participants={participants}
+          initialPreset={activeAppId === 'atlas-live-dub' ? 'live_dub' : 'interview'}
         />
       )}
 
@@ -138,6 +127,7 @@ export function ActivityStage({
         activeAppId !== 'flow' &&
         activeAppId !== 'anticeil-platform' &&
         activeAppId !== 'platform' &&
+        activeAppId !== 'atlas-copilot' &&
         activeAppId !== 'atlas-interview' &&
         activeAppId !== 'atlas-live-dub' && (
           <ColonyAppStage

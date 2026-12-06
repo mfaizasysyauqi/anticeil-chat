@@ -243,18 +243,18 @@ export const VOICE_APPS: VoiceAppDefinition[] = [
     howToPlay: 'Pilih jendela atau layar yang ingin Anda presentasikan, atur resolusi dan frame rate, lalu mulai sesi siaran langsung kepada semua partisipan.',
   },
   {
-    id: 'atlas-interview',
-    title: 'Atlas Interview',
-    bannerTitle: 'ATLAS INTERVIEW',
+    id: 'atlas-copilot',
+    title: 'Atlas Copilot',
+    bannerTitle: 'ATLAS COPILOT',
     developer: 'Anticeil Official',
     category: 'productivity',
-    bannerGradient: 'from-accent-cyan via-primary to-surface-elevated',
-    bannerImage: '/images/apps/atlas-interview-banner.svg',
-    iconBg: 'bg-accent-cyan/10 border border-accent-cyan/20',
+    bannerGradient: 'from-accent-cyan via-primary to-accent-teal',
+    bannerImage: '/images/apps/atlas-copilot-banner.svg',
+    iconBg: 'bg-accent-cyan/10 border border-accent-cyan/25',
     iconColor: 'text-accent-cyan-text',
-    icon: Briefcase,
-    tagline: 'Asisten wawancara real-time & saran jawaban berbasis CV...',
-    description: 'Tangkap pertanyaan interviewer secara live via mikrofon dan dapatkan poin jawaban terstruktur (STAR method) dari mesin AI Atlas.',
+    icon: Sparkles,
+    tagline: 'Suite AI 4-in-1: Warm-up, Interview Copilot, Live Dub, & Full Assist...',
+    description: 'Satu asisten terpadu untuk latihan wawancara, poin jawaban berbasis CV (<400ms), dan dubbing suara real-time ke bahasa target.',
     isRecent: true,
     isPromoted: true,
     voiceOnly: true,
@@ -262,37 +262,28 @@ export const VOICE_APPS: VoiceAppDefinition[] = [
     accentColor: 'hsl(var(--accent-cyan))',
     buttonClass: 'bg-accent-cyan hover:opacity-90 text-accent-cyan-foreground shadow-md shadow-accent-cyan/25 border-0',
     serverCount: 'Built-in AI App',
-    supportedLanguages: ['Bahasa Indonesia', 'English, US'],
-    screenshots: ['/images/apps/atlas-interview-banner.svg'],
-    overviewLong: 'Asisten wawancara real-time ala Parakeet AI yang terhubung langsung ke 25+ provider AI di Atlas Agent, lengkap dengan konteks posisi & CV kandidat.',
-    howToPlay: 'Isi konteks posisi & ringkasan CV Anda, aktifkan mikrofon (atau ketik pertanyaan), lalu dapatkan saran jawaban instan.',
-  },
-  {
-    id: 'atlas-live-dub',
-    title: 'Atlas Live Dub',
-    bannerTitle: 'ATLAS LIVE DUB',
-    developer: 'Anticeil Official',
-    category: 'productivity',
-    bannerGradient: 'from-success-solid via-accent-teal to-surface-elevated',
-    bannerImage: '/images/apps/atlas-live-dub-banner.svg',
-    iconBg: 'bg-success/10 border border-success/20',
-    iconColor: 'text-success-text',
-    icon: Languages,
-    tagline: 'Terjemahan suara real-time & auto-dub ke berbagai bahasa...',
-    description: 'Bicara dengan bahasa lokal Anda dan biarkan AI menerjemahkan serta mendubbing suara ke bahasa target secara instan.',
-    isRecent: true,
-    isPromoted: true,
-    voiceOnly: true,
-    badge: 'AI',
-    accentColor: 'hsl(var(--success))',
-    buttonClass: 'bg-success-solid hover:bg-success-solid/90 text-success-foreground shadow-md shadow-success/25 border-0',
-    serverCount: 'Built-in AI App',
-    supportedLanguages: ['Bahasa Indonesia', 'English, US', 'Japanese', 'Korean', 'Mandarin', 'Arabic'],
-    screenshots: ['/images/apps/atlas-live-dub-banner.svg'],
-    overviewLong: 'Penerjemah suara dan auto-dubbing real-time bertenaga Groq Whisper dan 25+ model LLM Atlas Agent untuk komunikasi lintas bahasa.',
-    howToPlay: 'Pilih bahasa asal & bahasa target, tekan Bicara, lalu klik Stop & Dub untuk mendengar hasil dubbing suara otomatis.',
+    supportedLanguages: ['Bahasa Indonesia', 'English, US', 'Japanese', 'French'],
+    screenshots: ['/images/apps/atlas-copilot-banner.svg'],
+    overviewLong: 'Menggabungkan Atlas Interview dan Atlas Live Dub dalam satu popup adaptif 4-preset: Warm-up lokal (gratis 15 mnt/hari), Interview (0.5 Dew/mnt), Live Dub Kokoro-82M (1.0 Dew/mnt), dan Full Assist.',
+    howToPlay: 'Buka Atlas Copilot untuk memilih salah satu dari 4 mode (Warm-up, Interview, Live Dub, Full Assist), unggah CV opsional, dan pilih aplikasi audio target.',
   },
 ];
+
+export function resolveAtlasCopilotAlias(appId?: string | null): {
+  canonicalId: string;
+  initialPreset?: 'warm_up' | 'interview' | 'live_dub' | 'full_assist';
+} {
+  if (appId === 'atlas-interview') {
+    return { canonicalId: 'atlas-copilot', initialPreset: 'interview' };
+  }
+  if (appId === 'atlas-live-dub') {
+    return { canonicalId: 'atlas-copilot', initialPreset: 'live_dub' };
+  }
+  if (appId === 'atlas-copilot') {
+    return { canonicalId: 'atlas-copilot', initialPreset: 'interview' };
+  }
+  return { canonicalId: String(appId || '') };
+}
 
 export const ANTICEIL_APPS = VOICE_APPS;
 export const DISCORD_APPS = VOICE_APPS;

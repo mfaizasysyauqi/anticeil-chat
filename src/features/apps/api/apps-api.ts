@@ -33,19 +33,22 @@ const ICON_MAP: Record<string, any> = {
   AnticeilLogo,
   flow: AnticeilLogo,
   'anticeil-flow': AnticeilLogo,
+  'atlas-copilot': Sparkles,
   Briefcase,
-  'atlas-interview': Briefcase,
+  'atlas-interview': Sparkles,
   Languages,
-  'atlas-live-dub': Languages,
+  'atlas-live-dub': Sparkles,
   Sparkles,
   Gamepad2,
   Tv,
 };
 
 function resolveAppIcon(appId: string, iconName?: string): any {
+  const normalized =
+    appId === 'atlas-interview' || appId === 'atlas-live-dub' ? 'atlas-copilot' : appId;
   if (iconName && ICON_MAP[iconName]) return ICON_MAP[iconName];
-  if (ICON_MAP[appId]) return ICON_MAP[appId];
-  const foundDef = ANTICEIL_APPS.find((d) => d.id === appId);
+  if (ICON_MAP[normalized]) return ICON_MAP[normalized];
+  const foundDef = ANTICEIL_APPS.find((d) => d.id === normalized);
   if (foundDef?.icon) return foundDef.icon;
   return Sparkles;
 }
@@ -55,7 +58,10 @@ export const appsApi = {
     try {
       const res = await api.get<any[]>('/v1/community/activities/catalog');
       if (Array.isArray(res) && res.length > 0) {
-        const mapped = res.map((item) => {
+        const filtered = res.filter(
+          (item) => item && item.id !== 'atlas-interview' && item.id !== 'atlas-live-dub'
+        );
+        const mapped = filtered.map((item) => {
           const defaultApp = ANTICEIL_APPS.find((d) => d.id === item.id);
           const resolvedIcon = resolveAppIcon(item.id, item.iconName);
 

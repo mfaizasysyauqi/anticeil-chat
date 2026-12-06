@@ -11014,17 +11014,23 @@ async function setupCommunityApi(app) {
             svg: '/images/apps/share-screen-banner.svg',
             png: '/images/apps/share-screen-banner.png',
         },
+        'atlas-copilot': {
+            title: 'Atlas Copilot — Anticeil Chat',
+            description: 'Asisten komunikasi & wawancara AI 4-in-1 (Warm-up, Interview, Live Dub, Full Assist) dengan ringkasan CV & Kokoro TTS.',
+            svg: '/images/apps/atlas-copilot-banner.svg',
+            png: '/images/apps/atlas-copilot-banner.png',
+        },
         'atlas-interview': {
-            title: 'Atlas Interview — Anticeil Chat',
-            description: 'Asisten wawancara real-time & saran jawaban berbasis CV.',
-            svg: '/images/apps/atlas-interview-banner.svg',
-            png: '/images/apps/atlas-interview-banner.png',
+            title: 'Atlas Copilot — Anticeil Chat',
+            description: 'Asisten komunikasi & wawancara AI 4-in-1 (Warm-up, Interview, Live Dub, Full Assist) dengan ringkasan CV & Kokoro TTS.',
+            svg: '/images/apps/atlas-copilot-banner.svg',
+            png: '/images/apps/atlas-copilot-banner.png',
         },
         'atlas-live-dub': {
-            title: 'Atlas Live Dub — Anticeil Chat',
-            description: 'Terjemahan suara real-time & auto-dub ke berbagai bahasa.',
-            svg: '/images/apps/atlas-live-dub-banner.svg',
-            png: '/images/apps/atlas-live-dub-banner.png',
+            title: 'Atlas Copilot — Anticeil Chat',
+            description: 'Asisten komunikasi & wawancara AI 4-in-1 (Warm-up, Interview, Live Dub, Full Assist) dengan ringkasan CV & Kokoro TTS.',
+            svg: '/images/apps/atlas-copilot-banner.svg',
+            png: '/images/apps/atlas-copilot-banner.png',
         },
     };
     const toOgRasterUrl = (rawUrl, origin = '') => {

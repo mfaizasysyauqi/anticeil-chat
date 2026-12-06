@@ -9,7 +9,7 @@ import {
   ColonyRole,
 } from '@/chat/chat-types';
 import { EXTENDED_DISCORD_APPS } from '../anticeil-media-data';
-import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
+import { ANTICEIL_APPS, resolveAtlasCopilotAlias } from '@/features/voice/data/voice-activities';
 import { gamesAppsApi } from '@/features/user-settings/api/games-apps-api';
 import { colonyApi } from '../chat-api';
 import { channelWatchStateCache, clearChannelWatchCache } from '@/features/voice/components/activities/hooks/use-youtube-player';
@@ -83,9 +83,10 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
       setSelectedActivityAppId(appId);
       setIsTemplatePopoverOpen(false);
 
+      const canonicalAppId = resolveAtlasCopilotAlias(appId).canonicalId || appId;
       const appDef =
-        ANTICEIL_APPS.find((a) => a.id === appId) ||
-        EXTENDED_DISCORD_APPS.find((a) => a.id === appId);
+        ANTICEIL_APPS.find((a) => a.id === canonicalAppId) ||
+        EXTENDED_DISCORD_APPS.find((a) => a.id === canonicalAppId);
       const isVoiceOnlyApp = Boolean((appDef as any)?.voiceOnly);
 
       // 1. Determine target channel and whether it's a DM

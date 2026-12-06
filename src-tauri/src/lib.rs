@@ -1,3 +1,5 @@
+mod copilot_bridge;
+
 #[tauri::command]
 fn minimize_window(window: tauri::WebviewWindow) {
   let _ = window.minimize();
@@ -206,7 +208,12 @@ pub fn run() {
       set_always_on_top,
       is_autostart_enabled,
       set_autostart_enabled,
-      show_native_notification
+      show_native_notification,
+      copilot_bridge::get_device_hardware_hash,
+      copilot_bridge::set_stealth_mode,
+      copilot_bridge::list_audio_devices,
+      copilot_bridge::start_system_loopback,
+      copilot_bridge::route_tts_to_virtual_mic
     ])
     .setup(|app| {
       #[cfg(desktop)]

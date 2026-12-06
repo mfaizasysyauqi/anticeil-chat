@@ -5,8 +5,7 @@ import {
   MessageSquare,
   Menu,
   Maximize2,
-  Briefcase,
-  Languages,
+  Sparkles,
   Minus,
   X,
   ShieldCheck,
@@ -30,8 +29,7 @@ import { VoiceInviteDialog } from './voice-invite-dialog';
 import { PiPCallStage } from './pip-call-stage';
 import { ActivityFilmstrip } from './activity-filmstrip';
 import { ActivityStage } from './activities/activity-stage';
-import { AtlasInterviewStage } from './activities/atlas-interview-stage';
-import { AtlasLiveDubStage } from './activities/atlas-live-dub-stage';
+import { AtlasCopilotStage } from './activities/atlas-copilot-stage';
 import { MagneticFloatingCollapseButton } from '@/components/ui/magnetic-floating-collapse-button';
 import { ActivityAppBar, YouTubeBadgeIcon } from '@/features/apps/components/activity-app-bar';
 import { useTranslation } from '@/core/i18n/i18n-context';
@@ -91,14 +89,20 @@ export function CallStage({
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const [isAppLauncherOpen, setIsAppLauncherOpen] = useState(false);
   const [isFilmstripCollapsed, setIsFilmstripCollapsed] = useState(false);
-  const isFloatingAiAppId = (
-    id: string | null | undefined,
-  ): id is 'atlas-interview' | 'atlas-live-dub' =>
-    id === 'atlas-interview' || id === 'atlas-live-dub';
+  const isFloatingAiAppId = (id: string | null | undefined): boolean =>
+    id === 'atlas-copilot' || id === 'atlas-interview' || id === 'atlas-live-dub';
 
-  const [floatingAiApp, setFloatingAiApp] = useState<'atlas-interview' | 'atlas-live-dub' | null>(() =>
-    isFloatingAiAppId(initialAppId) ? initialAppId : null,
+  const resolveFloatingPreset = (
+    id: string | null | undefined
+  ): 'warm_up' | 'interview' | 'live_dub' | 'full_assist' =>
+    id === 'atlas-live-dub' ? 'live_dub' : 'interview';
+
+  const [floatingAiApp, setFloatingAiApp] = useState<'atlas-copilot' | null>(() =>
+    isFloatingAiAppId(initialAppId) ? 'atlas-copilot' : null,
   );
+  const [floatingPreset, setFloatingPreset] = useState<
+    'warm_up' | 'interview' | 'live_dub' | 'full_assist'
+  >(() => resolveFloatingPreset(initialAppId));
   const [isFloatingPopupOpen, setIsFloatingPopupOpen] = useState(() =>
     isFloatingAiAppId(initialAppId),
   );
@@ -155,7 +159,8 @@ export function CallStage({
         ? initialAppId
         : null;
     if (incoming) {
-      setFloatingAiApp(incoming);
+      setFloatingAiApp('atlas-copilot');
+      setFloatingPreset(resolveFloatingPreset(incoming));
       setIsFloatingPopupOpen(true);
       if (activeAppId) {
         handleStopActivity();
@@ -176,20 +181,12 @@ export function CallStage({
   // Sync floating AI app presence to database
   useEffect(() => {
     if (channel.type !== 'voice') return;
-    if (floatingAiApp === 'atlas-interview') {
+    if (floatingAiApp === 'atlas-copilot') {
       void gamesAppsApi.setActiveActivity({
-        appId: 'atlas-interview',
-        title: t('Atlas Interview'),
+        appId: 'atlas-copilot',
+        title: t('Atlas Copilot'),
         subtitle: t('Di {{channel}}', { channel: channel.name }),
-        icon: '💼',
-        type: 'app',
-      });
-    } else if (floatingAiApp === 'atlas-live-dub') {
-      void gamesAppsApi.setActiveActivity({
-        appId: 'atlas-live-dub',
-        title: t('Atlas Live Dub'),
-        subtitle: t('Di {{channel}}', { channel: channel.name }),
-        icon: '🌐',
+        icon: '✨',
         type: 'app',
       });
     }
@@ -197,7 +194,8 @@ export function CallStage({
 
   const handleLaunchVoiceApp = (appId: string) => {
     if (isFloatingAiAppId(appId)) {
-      setFloatingAiApp(appId);
+      setFloatingAiApp('atlas-copilot');
+      setFloatingPreset(resolveFloatingPreset(appId));
       setIsFloatingPopupOpen(true);
       return;
     }
@@ -581,23 +579,9 @@ export function CallStage({
           onCollapse={() => setIsFloatingPopupOpen((v) => !v)}
           enableEscape={false}
           initialY={typeof window !== 'undefined' ? Math.max(100, window.innerHeight - 112) : 400}
-          icon={
-            floatingAiApp === 'atlas-interview' ? (
-              <Briefcase className="w-5 h-5 text-accent-cyan-text pointer-events-none" />
-            ) : (
-              <Languages className="w-5 h-5 text-success-text pointer-events-none" />
-            )
-          }
-          tooltipText={
-            floatingAiApp === 'atlas-interview'
-              ? t('Atlas Interview (Klik untuk buka/minimize, drag ke tepi layar)')
-              : t('Atlas Live Dub (Klik untuk buka/minimize, drag ke tepi layar)')
-          }
-          className={cn(
-            floatingAiApp === 'atlas-interview'
-              ? 'border-accent-cyan/50 hover:border-accent-cyan'
-              : 'border-success/50 hover:border-success',
-          )}
+          icon={<Sparkles className="w-5 h-5 text-accent-cyan-text pointer-events-none" />}
+          tooltipText={t('Atlas Copilot (Klik untuk buka/minimize, drag ke tepi layar)')}
+          className="border-accent-cyan/50 hover:border-accent-cyan"
         />
       )}
 
@@ -631,24 +615,12 @@ export function CallStage({
             </button>
           </div>
           <div className="flex-1 min-h-0 w-full overflow-hidden">
-            {floatingAiApp === 'atlas-interview' && (
-              <AtlasInterviewStage
-                channel={channel}
-                socket={socket}
-                currentUser={currentUser}
-                currentUserName={currentUserName}
-                participants={participants}
-              />
-            )}
-            {floatingAiApp === 'atlas-live-dub' && (
-              <AtlasLiveDubStage
-                channel={channel}
-                socket={socket}
-                currentUser={currentUser}
-                currentUserName={currentUserName}
-                participants={participants}
-              />
-            )}
+            <AtlasCopilotStage
+              channel={channel}
+              participants={participants}
+              initialPreset={floatingPreset}
+              isFloating={true}
+            />
           </div>
         </div>
       )}
