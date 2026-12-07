@@ -379,11 +379,6 @@ export function ShopItemCard({
               >
                 <Droplet className="w-3.5 h-3.5 shrink-0" />
                 <span>{item.priceDew ?? item.priceOrbs ?? 0} Dew</span>
-                {item.paidOnly && (
-                  <span className="ml-0.5 px-1.5 py-0.5 rounded bg-currency-dew-paid/15 border border-currency-dew-paid/35 text-[8px] sm:text-[9px] font-bold uppercase tracking-wider shrink-0">
-                    {t('Permanen')}
-                  </span>
-                )}
               </div>
             ) : (
               <div className="text-[11px] sm:text-xs font-bold text-foreground truncate">
