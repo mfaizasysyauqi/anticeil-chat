@@ -21,6 +21,7 @@ import {
   resolveShopItemById,
 } from '../billing/order.service';
 import { recordBadgeTelemetry } from '../badges/badges.service';
+import { consumeDewFromWallet, getUserDewBalance } from '../copilot/copilot-entitlement.service';
 import { getUserPrivacyAndActivitySettings } from '../users/permissions.service';
 import { dispatchUserNotifications, recordColonyAuditLog } from './notifications-audit.service';
 import {
@@ -1818,6 +1819,7 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     const proModelsUnlocked = hasProAiModelAccess(plan);
     const saved = await kvGet<{ dateKey?: string; used?: number }>(`ai_credits_${userId}`, { dateKey: todayKey, used: 0 });
     const usedToday = saved?.dateKey === todayKey ? Number(saved.used || 0) : 0;
+    const dewBalance = await getUserDewBalance(userId).catch(() => 0);
     return {
       plan,
       dateKey: todayKey,
@@ -1826,6 +1828,7 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
       remainingCredits: isUnlimited ? 999999 : Math.max(0, maxDailyCredits - usedToday),
       isUnlimited,
       proModelsUnlocked,
+      dewBalance,
     };
   });
 
@@ -1850,33 +1853,77 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
       });
     }
 
-    const maxDailyCredits = getDailyAiCreditsLimitForPlan(plan);
-    const saved = await kvGet<{ dateKey?: string; used?: number }>(`ai_credits_${userId}`, { dateKey: todayKey, used: 0 });
-    const prevUsed = saved?.dateKey === todayKey ? Number(saved.used || 0) : 0;
-    if (!isUnlimited && prevUsed + amount > maxDailyCredits) {
-      return reply.status(402).send({
-        error: 'AI_CREDITS_EXHAUSTED',
-        message: 'Batas kredit AI harian telah habis. Upgrade ke Nectar atau Royal untuk kuota lebih besar.',
-        usedToday: prevUsed,
+    return withGiftBalanceLock(userId, async () => {
+      const maxDailyCredits = getDailyAiCreditsLimitForPlan(plan);
+      const saved = await kvGet<{ dateKey?: string; used?: number }>(`ai_credits_${userId}`, { dateKey: todayKey, used: 0 });
+      const prevUsed = saved?.dateKey === todayKey ? Number(saved.used || 0) : 0;
+
+      if (!isUnlimited && prevUsed + amount > maxDailyCredits) {
+        if (usingOwnApiKey) {
+          const dewBalance = await getUserDewBalance(userId).catch(() => 0);
+          return {
+            success: true,
+            plan,
+            dateKey: todayKey,
+            usedToday: prevUsed,
+            maxDailyCredits,
+            remainingCredits: 0,
+            isUnlimited: false,
+            proModelsUnlocked,
+            paidWithDew: false,
+            dewSpent: 0,
+            dewBalance,
+          };
+        }
+
+        const dewRes = await consumeDewFromWallet(userId, amount);
+        if (!dewRes.ok) {
+          return reply.status(402).send({
+            error: 'AI_CREDITS_EXHAUSTED',
+            message: 'Kredit AI harian dan saldo Dew Anda tidak mencukupi. Isi saldo Dew atau upgrade paket untuk melanjutkan.',
+            usedToday: prevUsed,
+            maxDailyCredits,
+            remainingCredits: 0,
+            isUnlimited: false,
+            proModelsUnlocked,
+            dewBalance: dewRes.dewRemaining,
+          });
+        }
+
+        return {
+          success: true,
+          plan,
+          dateKey: todayKey,
+          usedToday: prevUsed,
+          maxDailyCredits,
+          remainingCredits: 0,
+          isUnlimited: false,
+          proModelsUnlocked,
+          paidWithDew: true,
+          dewSpent: amount,
+          dewBalance: dewRes.dewRemaining,
+        };
+      }
+
+      const nextUsed = isUnlimited ? prevUsed : prevUsed + amount;
+      if (!isUnlimited) {
+        await kvSet(`ai_credits_${userId}`, { dateKey: todayKey, used: nextUsed });
+      }
+      const dewBalance = await getUserDewBalance(userId).catch(() => 0);
+      return {
+        success: true,
+        plan,
+        dateKey: todayKey,
+        usedToday: nextUsed,
         maxDailyCredits,
-        remainingCredits: 0,
-        isUnlimited: false,
+        remainingCredits: isUnlimited ? 999999 : Math.max(0, maxDailyCredits - nextUsed),
+        isUnlimited,
         proModelsUnlocked,
-      });
-    }
-    const nextUsed = isUnlimited ? prevUsed : prevUsed + amount;
-    if (!isUnlimited) {
-      await kvSet(`ai_credits_${userId}`, { dateKey: todayKey, used: nextUsed });
-    }
-    return {
-      success: true,
-      plan,
-      usedToday: nextUsed,
-      maxDailyCredits,
-      remainingCredits: isUnlimited ? 999999 : Math.max(0, maxDailyCredits - nextUsed),
-      isUnlimited,
-      proModelsUnlocked,
-    };
+        paidWithDew: false,
+        dewSpent: 0,
+        dewBalance,
+      };
+    });
   });
 
   registerDual(app, 'get', '/v1/users/me/atlas-workspace', async (req, reply) => {

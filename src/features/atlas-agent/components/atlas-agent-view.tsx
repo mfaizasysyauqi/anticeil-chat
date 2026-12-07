@@ -75,6 +75,7 @@ import {
 } from './atlas-prompt-addons';
 import {
   getAiCreditsStatus,
+  setCachedDewBalance,
   syncAiCreditsFromServer,
   consumeAiCredit,
   openUpgradeSubscription,
@@ -405,10 +406,20 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     const handleCreditsUpdate = () => {
       setCreditsStatus(getAiCreditsStatus());
     };
+    const handleBalanceChange = (e: Event) => {
+      const detail = (e as CustomEvent<{ dew?: number }>).detail;
+      if (typeof detail?.dew === 'number') {
+        setCachedDewBalance(detail.dew);
+      } else {
+        setCreditsStatus(getAiCreditsStatus());
+      }
+    };
     window.addEventListener('anticeil_ai_credits_updated', handleCreditsUpdate);
+    window.addEventListener('anticeil_balance_changed', handleBalanceChange);
     window.addEventListener('storage', handleCreditsUpdate);
     return () => {
       window.removeEventListener('anticeil_ai_credits_updated', handleCreditsUpdate);
+      window.removeEventListener('anticeil_balance_changed', handleBalanceChange);
       window.removeEventListener('storage', handleCreditsUpdate);
     };
   }, []);
@@ -502,11 +513,28 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     const rawText = (promptToSend || inputPrompt).trim();
     if ((!rawText && attachedFiles.length === 0) || isLoading) return;
 
-    // Check AI credits limit before sending
+    const usingOwnApiKey = Boolean(aiConfig.apiKey && aiConfig.apiKey.trim().length > 0 && aiConfig.provider !== 'groq');
+    if (isProAiModelId(selectedModel) && !hasProAiModelAccess() && !usingOwnApiKey) {
+      toast.info(t('Model AI Pro membutuhkan paket Nectar VIP atau Royal Enterprise.'));
+      openUpgradeSubscription('nectar_boost');
+      return;
+    }
+
+    // Check AI credits or fallback Dew balance before sending
     const currentCredits = getAiCreditsStatus();
-    if (!currentCredits.canSend) {
+    if (!currentCredits.canSend && !usingOwnApiKey) {
       setIsCreditsDialogOpen(true);
-      toast.error(t('Kredit AI harian Anda telah habis. Tingkatkan paket untuk melanjutkan.'));
+      toast.error(t('Kredit AI harian dan saldo Dew Anda habis. Isi saldo Dew atau upgrade paket untuk melanjutkan.'));
+      return;
+    }
+
+    setIsLoading(true);
+    const creditResult = await consumeAiCredit(1, { modelId: selectedModel, usingOwnApiKey });
+    setCreditsStatus(creditResult.status);
+    if (!creditResult.success && !usingOwnApiKey) {
+      setIsLoading(false);
+      setIsCreditsDialogOpen(true);
+      toast.error(t('Kredit AI harian dan saldo Dew Anda habis. Isi saldo Dew atau upgrade paket untuk melanjutkan.'));
       return;
     }
 
@@ -514,7 +542,10 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     if (!targetSession && onCreateNewSession) {
       targetSession = await onCreateNewSession(rawText.slice(0, 36) || 'Berkas Lampiran');
     }
-    if (!targetSession) return;
+    if (!targetSession) {
+      setIsLoading(false);
+      return;
+    }
 
     let textToSend = rawText;
     const filesToProcess = [...attachedFiles];
@@ -549,18 +580,6 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     const currentMsgs = targetSession.messages || [];
     const updatedMessages = [...currentMsgs, userMessage];
     onUpdateSessionMessages(targetSession.id, updatedMessages);
-    setIsLoading(true);
-
-    const usingOwnApiKey = Boolean(aiConfig.apiKey && aiConfig.apiKey.trim().length > 0 && aiConfig.provider !== 'groq');
-    if (isProAiModelId(selectedModel) && !hasProAiModelAccess() && !usingOwnApiKey) {
-      toast.info(t('Model AI Pro membutuhkan paket Nectar VIP atau Royal Enterprise.'));
-      openUpgradeSubscription('nectar_boost');
-      return;
-    }
-
-    // Consume 1 AI Credit upon sending user message
-    consumeAiCredit(1, { modelId: selectedModel, usingOwnApiKey });
-    setCreditsStatus(getAiCreditsStatus());
 
     try {
       const currentConfig = {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Trash2, Code2, MessageSquare, Pencil, Pin, PinOff, Zap, Check, X } from 'lucide-react';
+import { Trash2, Code2, MessageSquare, Pencil, Pin, PinOff, Zap, Check, X, Droplet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -228,7 +228,7 @@ export function AtlasAgentHeader({
           </Tooltip>
         )}
 
-        {/* AI Credit Indicator Pill Button (Rightmost) */}
+        {/* AI Credit & Dew Indicator Pill Button (Rightmost) */}
         {creditsStatus && onOpenCreditsDialog && (
           <Tooltip delayDuration={150}>
             <TooltipTrigger asChild>
@@ -237,27 +237,41 @@ export function AtlasAgentHeader({
                 onClick={onOpenCreditsDialog}
                 className={cn(
                   "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer shadow-2xs select-none shrink-0",
-                  creditsStatus.remainingToday === 0
+                  creditsStatus.usingDewFallback
+                    ? "bg-accent-cyan/10 border-accent-cyan/40 text-currency-dew-text hover:bg-accent-cyan/20"
+                    : creditsStatus.remainingToday === 0 && !creditsStatus.isUnlimited
                     ? "bg-destructive/10 border-destructive/30 text-destructive-text hover:bg-destructive/20 animate-pulse"
-                    : creditsStatus.remainingToday <= 5
+                    : creditsStatus.remainingToday <= 5 && !creditsStatus.isUnlimited
                     ? "bg-warning/10 border-warning/30 text-warning-text hover:bg-warning/20"
                     : "bg-success/10 border-success/30 text-success-text hover:bg-success/20"
                 )}
                 title={
                   creditsStatus.isUnlimited
                     ? t('Kredit AI Tanpa Batas (Royal Enterprise)')
-                    : `${t('Sisa Kredit AI Hari Ini')}: ${creditsStatus.remainingToday}/${creditsStatus.dailyLimit} (${creditsStatus.planName}) - ${t('Klik untuk upgrade paket')}`
+                    : creditsStatus.usingDewFallback
+                    ? `${t('Kredit AI harian habis • Memakai saldo Dew (1 Dew/pesan)')} (${Math.floor(creditsStatus.dewBalance)} Dew)`
+                    : `${t('Sisa Kredit AI Hari Ini')}: ${creditsStatus.remainingToday}/${creditsStatus.dailyLimit} (${creditsStatus.planName})`
                 }
               >
-                <Zap className="w-3 h-3 shrink-0" />
+                {creditsStatus.usingDewFallback ? (
+                  <Droplet className="w-3 h-3 shrink-0" />
+                ) : (
+                  <Zap className="w-3 h-3 shrink-0" />
+                )}
                 <span className="font-mono text-[10px] sm:text-[11px]">
-                  {creditsStatus.isUnlimited ? t('Unlimited') : `${creditsStatus.remainingToday}/${creditsStatus.dailyLimit}`}
+                  {creditsStatus.isUnlimited
+                    ? t('Unlimited')
+                    : creditsStatus.usingDewFallback
+                    ? `${Math.floor(creditsStatus.dewBalance)} Dew`
+                    : `${creditsStatus.remainingToday}/${creditsStatus.dailyLimit}`}
                 </span>
               </button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
               {creditsStatus.isUnlimited
                 ? t('Kredit AI Tanpa Batas (Royal Enterprise)')
+                : creditsStatus.usingDewFallback
+                ? `${t('Kredit AI harian habis • Memakai saldo Dew (1 Dew/pesan)')} (${Math.floor(creditsStatus.dewBalance)} Dew)`
                 : `${t('Sisa Kredit AI Hari Ini')}: ${creditsStatus.remainingToday}/${creditsStatus.dailyLimit} (${creditsStatus.planName})`}
             </TooltipContent>
           </Tooltip>

@@ -131,7 +131,7 @@ export function DewTopupDialog({
             <span>{t('Isi Saldo Dew')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            {t('Top up saldo Dew langsung untuk Toko Dew maupun Atlas Copilot. Nectar & Royal mendapat diskon 15%.')}
+            {t('Isi saldo Dew universal untuk berbelanja di Toko Dew maupun memakai layanan AI/Voice Anticeil. Nectar & Royal mendapat diskon 15%.')}
           </DialogDescription>
         </DialogHeader>
 
@@ -153,8 +153,8 @@ export function DewTopupDialog({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-xs font-bold">{pack.name}</div>
-                    <div className="text-[11px] text-muted-foreground">{pack.tagline}</div>
+                    <div className="text-xs font-bold">{t(pack.name)}</div>
+                    <div className="text-[11px] text-muted-foreground">{t(pack.tagline)}</div>
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-xs font-bold text-accent-cyan-text">
@@ -180,10 +180,16 @@ export function DewTopupDialog({
                   ) : (
                     <ExternalLink className="w-3 h-3 mr-1.5" />
                   )}
-                  Mayar QRIS
+                  {t('Top Up {{amount}} Dew', { amount: pack.dewAmount })}
                 </Button>
               </div>
             ))
+          )}
+
+          {effectivePacks.length > 0 && (
+            <p className="text-[10px] text-muted-foreground text-center pt-0.5">
+              {t('Didukung oleh QRIS, E-Wallet & Transfer Bank')}
+            </p>
           )}
 
           {pendingOrder && (

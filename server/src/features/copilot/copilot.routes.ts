@@ -383,7 +383,7 @@ export async function copilotRoutes(app: FastifyInstance): Promise<void> {
       return reply.send({ ok: true, state: nextState });
     });
 
-    // Pay-as-you-go Dew Top-Up Checkout (Mayar QRIS only)
+    // Pay-as-you-go Dew Top-Up Checkout (Mayar: QRIS, E-Wallet, VA, Card)
     app.post(`${prefix}/v1/copilot/topup/checkout`, async (req, reply) => {
       const userId = requireAuthUserId(req, reply);
       if (!userId) return;

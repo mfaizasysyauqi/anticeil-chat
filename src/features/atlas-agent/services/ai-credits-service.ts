@@ -41,6 +41,27 @@ export const PLAN_CREDITS_CONFIG: Record<string, PlanCreditsConfig> = {
 };
 
 const STORAGE_KEY_AI_CREDITS = 'anticeil_ai_credits_usage';
+const STORAGE_KEY_DEW_BALANCE = 'anticeil_dew_balance_cache';
+
+export function getCachedDewBalance(): number {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_DEW_BALANCE);
+    const parsed = raw ? Number(raw) : 0;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function setCachedDewBalance(dew: number): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const safe = Math.max(0, Number.isFinite(dew) ? dew : 0);
+    localStorage.setItem(STORAGE_KEY_DEW_BALANCE, String(safe));
+    window.dispatchEvent(new CustomEvent('anticeil_ai_credits_updated'));
+  } catch {}
+}
 
 function getTodayKey(): string {
   const now = new Date();
@@ -53,6 +74,8 @@ export interface AiCreditsStatus {
   dailyLimit: number;
   usedToday: number;
   remainingToday: number;
+  dewBalance: number;
+  usingDewFallback: boolean;
   isUnlimited: boolean;
   canSend: boolean;
   percentageUsed: number;
@@ -66,6 +89,8 @@ export function getAiCreditsStatus(): AiCreditsStatus {
       dailyLimit: 20,
       usedToday: 0,
       remainingToday: 20,
+      dewBalance: 0,
+      usingDewFallback: false,
       isUnlimited: false,
       canSend: true,
       percentageUsed: 0,
@@ -93,7 +118,9 @@ export function getAiCreditsStatus(): AiCreditsStatus {
 
   const dailyLimit = config.dailyCredits;
   const remainingToday = isUnlimited ? Infinity : Math.max(0, dailyLimit - usedToday);
-  const canSend = isUnlimited || remainingToday > 0;
+  const dewBalance = getCachedDewBalance();
+  const usingDewFallback = !isUnlimited && remainingToday === 0 && dewBalance >= 1;
+  const canSend = isUnlimited || remainingToday > 0 || dewBalance >= 1;
   const percentageUsed = isUnlimited ? 0 : Math.min(100, Math.round((usedToday / dailyLimit) * 100));
 
   return {
@@ -102,6 +129,8 @@ export function getAiCreditsStatus(): AiCreditsStatus {
     dailyLimit,
     usedToday,
     remainingToday,
+    dewBalance,
+    usingDewFallback,
     isUnlimited,
     canSend,
     percentageUsed,
@@ -110,56 +139,105 @@ export function getAiCreditsStatus(): AiCreditsStatus {
 
 export async function syncAiCreditsFromServer(): Promise<AiCreditsStatus> {
   try {
-    const res = await api.get<{ dateKey?: string; usedToday?: number }>('/v1/users/me/ai-credits');
+    const res = await api.get<{ dateKey?: string; usedToday?: number; dewBalance?: number }>('/v1/users/me/ai-credits');
     if (res && typeof res.usedToday === 'number' && typeof window !== 'undefined') {
       localStorage.setItem(
         STORAGE_KEY_AI_CREDITS,
         JSON.stringify({ date: res.dateKey || getTodayKey(), used: res.usedToday }),
       );
-      window.dispatchEvent(new CustomEvent('anticeil_ai_credits_updated'));
+      if (typeof res.dewBalance === 'number') {
+        setCachedDewBalance(res.dewBalance);
+      } else {
+        window.dispatchEvent(new CustomEvent('anticeil_ai_credits_updated'));
+      }
     }
   } catch {}
   return getAiCreditsStatus();
 }
 
-export function consumeAiCredit(
+export async function consumeAiCredit(
   amount: number = 1,
   opts?: { modelId?: string; usingOwnApiKey?: boolean },
-): { success: boolean; status: AiCreditsStatus } {
+): Promise<{ success: boolean; paidWithDew?: boolean; dewBalance?: number; status: AiCreditsStatus }> {
   const current = getAiCreditsStatus();
-  if (!current.canSend) {
-    return { success: false, status: current };
-  }
+  const today = getTodayKey();
 
-  if (!current.isUnlimited) {
-    const today = getTodayKey();
-    const newUsed = current.usedToday + amount;
-    try {
+  try {
+    const res = await api.request<{
+      success?: boolean;
+      dateKey?: string;
+      usedToday?: number;
+      paidWithDew?: boolean;
+      dewBalance?: number;
+    }>('POST', '/v1/users/me/ai-credits/consume', {
+      amount,
+      ...(opts?.modelId ? { modelId: opts.modelId } : {}),
+      ...(typeof opts?.usingOwnApiKey === 'boolean' ? { usingOwnApiKey: opts.usingOwnApiKey } : {}),
+    });
+
+    if (res && typeof res.usedToday === 'number' && typeof window !== 'undefined') {
       localStorage.setItem(
         STORAGE_KEY_AI_CREDITS,
-        JSON.stringify({ date: today, used: newUsed })
+        JSON.stringify({ date: res.dateKey || today, used: res.usedToday }),
       );
+    }
+    if (typeof res?.dewBalance === 'number') {
+      setCachedDewBalance(res.dewBalance);
+      if (res.paidWithDew && typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('anticeil_balance_changed', {
+            detail: {
+              dew: res.dewBalance,
+              orbs: Math.floor(res.dewBalance),
+              currencyCode: 'IDR',
+            },
+          }),
+        );
+      }
+    } else if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('anticeil_ai_credits_updated'));
-    } catch {}
-    api
-      .post<{ dateKey?: string; usedToday?: number }>('/v1/users/me/ai-credits/consume', {
-        amount,
-        ...(opts?.modelId ? { modelId: opts.modelId } : {}),
-        ...(typeof opts?.usingOwnApiKey === 'boolean' ? { usingOwnApiKey: opts.usingOwnApiKey } : {}),
-      })
-      .then((res) => {
-        if (res && typeof res.usedToday === 'number' && typeof window !== 'undefined') {
+    }
+
+    return {
+      success: res?.success !== false,
+      paidWithDew: Boolean(res?.paidWithDew),
+      dewBalance: res?.dewBalance,
+      status: getAiCreditsStatus(),
+    };
+  } catch (err: any) {
+    if (err?.status === 402 || err?.status === 403) {
+      if (err?.status === 402) {
+        setCachedDewBalance(0);
+      }
+      return { success: false, status: getAiCreditsStatus() };
+    }
+
+    // Offline fallback only when backend is unreachable
+    if (!current.canSend && !opts?.usingOwnApiKey) {
+      return { success: false, status: current };
+    }
+    if (!current.isUnlimited && !opts?.usingOwnApiKey && typeof window !== 'undefined') {
+      if (current.remainingToday >= amount) {
+        try {
           localStorage.setItem(
             STORAGE_KEY_AI_CREDITS,
-            JSON.stringify({ date: res.dateKey || today, used: res.usedToday }),
+            JSON.stringify({ date: today, used: current.usedToday + amount }),
           );
           window.dispatchEvent(new CustomEvent('anticeil_ai_credits_updated'));
-        }
-      })
-      .catch(() => {});
+        } catch {}
+      } else if (current.dewBalance >= amount) {
+        const nextDew = Math.max(0, Number((current.dewBalance - amount).toFixed(2)));
+        setCachedDewBalance(nextDew);
+        window.dispatchEvent(
+          new CustomEvent('anticeil_balance_changed', {
+            detail: { dew: nextDew, orbs: Math.floor(nextDew), currencyCode: 'IDR' },
+          }),
+        );
+        return { success: true, paidWithDew: true, dewBalance: nextDew, status: getAiCreditsStatus() };
+      }
+    }
+    return { success: true, paidWithDew: false, status: getAiCreditsStatus() };
   }
-
-  return { success: true, status: getAiCreditsStatus() };
 }
 
 export function openUpgradeSubscription(_plan: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise' = 'nectar_boost') {

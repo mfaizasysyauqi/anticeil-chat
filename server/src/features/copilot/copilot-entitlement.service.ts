@@ -29,24 +29,24 @@ export interface DewTopupPackMeta {
 export const COPILOT_DEW_PACKS: Record<string, DewTopupPackMeta> = {
   pass_starter_30: {
     id: 'pass_starter_30',
-    name: 'Interview Pass · 30 Dew (30–60 Min)',
+    name: 'Starter · 30 Dew',
     dewAmount: 30,
     priceIdr: 19000,
-    tagline: '60 min Interview Copilot or 30 min Live Dub',
+    tagline: 'Saldo Dew untuk Toko Dew & pemakaian fitur AI/Voice Anticeil',
   },
   pass_interview_120: {
     id: 'pass_interview_120',
-    name: 'Interview Pass · 120 Dew (2–4 Hrs)',
+    name: 'Populer · 120 Dew',
     dewAmount: 120,
     priceIdr: 59000,
-    tagline: 'Most popular pay-as-you-go career interview bundle',
+    tagline: 'Paket paling populer untuk belanja kosmetik Toko Dew & layanan AI',
   },
   pass_sprint_300: {
     id: 'pass_sprint_300',
-    name: 'Interview Pass · 300 Dew (5–10 Hrs)',
+    name: 'Pro · 300 Dew',
     dewAmount: 300,
     priceIdr: 129000,
-    tagline: 'Best value for panel rounds & weekly international standups',
+    tagline: 'Nilai terbaik untuk koleksi Toko Dew & pemakaian intensif AI/Voice',
   },
 };
 
@@ -252,6 +252,32 @@ async function syncWalletDewToShopBalance(userId: string, dewBalanceSeconds: num
   });
 }
 
+export async function getUserDewBalance(userId: string): Promise<number> {
+  const wallet = await getOrSyncUserCopilotWallet(userId);
+  return Math.max(0, Number((wallet.dewBalanceSeconds / 60).toFixed(2)));
+}
+
+export async function consumeDewFromWallet(
+  userId: string,
+  dewCost: number,
+): Promise<{ ok: boolean; dewRemaining: number }> {
+  const wallet = await getOrSyncUserCopilotWallet(userId);
+  const costSeconds = Math.max(1, Math.round(dewCost * 60));
+  if (wallet.dewBalanceSeconds < costSeconds) {
+    return {
+      ok: false,
+      dewRemaining: Math.max(0, Number((wallet.dewBalanceSeconds / 60).toFixed(2))),
+    };
+  }
+  wallet.dewBalanceSeconds = Math.max(0, wallet.dewBalanceSeconds - costSeconds);
+  await saveWalletToStore(wallet);
+  await syncWalletDewToShopBalance(userId, wallet.dewBalanceSeconds);
+  return {
+    ok: true,
+    dewRemaining: Math.max(0, Number((wallet.dewBalanceSeconds / 60).toFixed(2))),
+  };
+}
+
 export async function creditCopilotDewSeconds(
   userId: string,
   addedDew: number
@@ -452,7 +478,7 @@ export async function authorizeCopilotModeStart(params: {
   return {
     allowed: false,
     code: 'INSUFFICIENT_DEW',
-    message: 'Saldo Dew habis. Isi paket Interview Pass untuk melanjutkan sesi live.',
+    message: 'Saldo Dew habis. Silakan isi saldo Dew untuk melanjutkan sesi live.',
   };
 }
 
