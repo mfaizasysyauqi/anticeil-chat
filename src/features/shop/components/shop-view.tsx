@@ -291,7 +291,7 @@ export function ShopView({
                   }}
                   className="text-xs cursor-pointer py-1.5 px-2.5 font-medium rounded-md hover:bg-muted"
                 >
-                  {t('Collabs')}
+                  {t('Featured')}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={handleShowAllCatalog}
@@ -434,7 +434,7 @@ export function ShopView({
                           }}
                           className="text-xs cursor-pointer py-1.5 px-2.5 font-medium rounded-md hover:bg-muted"
                         >
-                          {t('Collabs')}
+                          {t('Featured')}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={handleShowAllCatalog}

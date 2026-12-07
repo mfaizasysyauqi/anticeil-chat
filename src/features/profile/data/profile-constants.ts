@@ -106,11 +106,14 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
+const COSMETIC_ASSET_VERSION = '20261207_r2';
+
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
+  const q = `?v=${COSMETIC_ASSET_VERSION}`;
   return {
-    apng: `/shop/blender/${id}.apng`,
-    webp: `/shop/blender/${id}.webp`,
-    png: `/shop/blender/${id}.png`,
+    apng: `/shop/blender/${id}.apng${q}`,
+    webp: `/shop/blender/${id}.webp${q}`,
+    png: `/shop/blender/${id}.png${q}`,
   };
 }
 

@@ -317,14 +317,17 @@ export interface BuiltinShopMeta {
   previewIcon?: string;
 }
 
+const COSMETIC_ASSET_VERSION = '20261207_r2';
+
 function blenderMedia(id: string) {
+  const q = `?v=${COSMETIC_ASSET_VERSION}`;
   return {
-    animatedUrl: `/shop/blender/${id}.apng`,
-    gifUrl: `/shop/blender/${id}.apng`,
-    webpUrl: `/shop/blender/${id}.webp`,
-    staticFrameSrc: `/shop/blender/${id}.png`,
-    staticImageUrl: `/shop/blender/${id}.png`,
-    previewIcon: `/shop/blender/${id}.png`,
+    animatedUrl: `/shop/blender/${id}.apng${q}`,
+    gifUrl: `/shop/blender/${id}.apng${q}`,
+    webpUrl: `/shop/blender/${id}.webp${q}`,
+    staticFrameSrc: `/shop/blender/${id}.png${q}`,
+    staticImageUrl: `/shop/blender/${id}.png${q}`,
+    previewIcon: `/shop/blender/${id}.png${q}`,
   };
 }
 

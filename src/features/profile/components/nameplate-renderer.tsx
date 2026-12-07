@@ -45,7 +45,7 @@ export const NameplateRenderer: React.FC<NameplateRendererProps> = ({
   const effectiveImageUrl = imageUrl || (isUrl ? nameplateId : null) || builtin?.apng || null;
 
   return (
-    <div className={cn('absolute inset-0 pointer-events-none overflow-hidden rounded-lg', className)}>
+    <div className={cn('absolute inset-0 pointer-events-none overflow-hidden rounded-[inherit]', className)}>
       {effectiveImageUrl && (
         <CosmeticMedia
           src={effectiveImageUrl}
@@ -56,7 +56,7 @@ export const NameplateRenderer: React.FC<NameplateRendererProps> = ({
           active={active}
           playTrigger={playTrigger}
           alt="Nameplate Graphic"
-          className="absolute inset-0 size-full object-cover opacity-90 pointer-events-none select-none z-0"
+          className="absolute -inset-x-[1.6%] -inset-y-[5%] w-[103.2%] h-[110%] object-fill opacity-95 pointer-events-none select-none z-0"
         />
       )}
       {/* MANGA EYES */}

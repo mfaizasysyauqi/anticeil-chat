@@ -100,7 +100,7 @@ export function ShopItemCard({
                 playMode="on-active"
                 active={isCardHovered}
                 alt={item.name}
-                className="absolute inset-0 size-full object-cover opacity-95 pointer-events-none select-none group-hover:scale-105 transition-transform duration-500"
+                className="absolute -inset-x-[1.6%] -inset-y-[5%] w-[103.2%] h-[110%] object-fill opacity-95 pointer-events-none select-none z-0 group-hover:scale-105 transition-transform duration-500"
                 loading="lazy"
               />
             ) : (

@@ -121,7 +121,7 @@ export function ShopFilterContent({
             >
               {showOnlyFeatured && <Check className="w-3 h-3 stroke-[3]" />}
             </div>
-            <span className="truncate">{t('Featured / Unggulan')}</span>
+            <span className="truncate">{t('Featured')}</span>
           </button>
 
           {/* Discount / Promo */}

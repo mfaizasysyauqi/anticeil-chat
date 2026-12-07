@@ -1357,7 +1357,7 @@ export const enTranslations: Record<string, string> = {
   "Favorit": "Favorit",
   "Favorite": "Favorite",
   "Featured": "Featured",
-  "Featured / Unggulan": "Featured / Unggulan",
+  "Featured / Unggulan": "Featured",
   "File Animasi Animated Banner (GIF / SVG)": "File Animasi Animated Banner (GIF / SVG)",
   "File Animasi Avatar (GIF / SVG)": "File Animasi Avatar (GIF / SVG)",
   "File Animasi Bingkai / Avatar Decoration (GIF / SVG)": "File Animasi Bingkai / Avatar Decoration (GIF / SVG)",
