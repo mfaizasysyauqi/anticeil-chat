@@ -619,6 +619,8 @@ export function EditProfileDialog({
       setProfileNameplate(item.id);
     } else if (item.category === 'profile_effect' || (item.itemTypes && item.itemTypes.includes('profile_effect'))) {
       setProfileEffect(item.id);
+    } else if (item.category === 'profile_frame' || (item.itemTypes && item.itemTypes.includes('profile_frame'))) {
+      setProfileFrame(item.id);
     } else if (item.category === 'profile_banner' || (item.itemTypes && item.itemTypes.includes('profile_banner'))) {
       setProfileBannerUrl(item.gifUrl || item.bannerUrl || item.previewIcon || null);
     } else if (item.category === 'theme' || (item.itemTypes && item.itemTypes.includes('theme'))) {

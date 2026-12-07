@@ -2,7 +2,7 @@ import React from 'react';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { CosmeticMedia } from '@/components/ui/smart-gif-image';
 import { ProfileEffectOverlay } from '@/features/profile/components/profile-cosmetic-overlay';
-import { getProfileFrameClassName } from '@/features/profile/data/profile-constants';
+import { getBuiltinBlenderMedia, getProfileFrameClassName } from '@/features/profile/data/profile-constants';
 import { cn } from '@/lib/utils';
 
 export type ProfilePopupSkeletonSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -217,6 +217,10 @@ export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
 }) => {
   const s = SIZE_TOKENS[size];
   const hasEffect = Boolean((effectId && effectId !== 'none') || effectImageUrl);
+  const builtinFrame = getBuiltinBlenderMedia(frameId);
+  const resolvedFrameImg = frameImageUrl || builtinFrame?.apng || null;
+  const resolvedFrameWebp = frameWebpUrl || builtinFrame?.webp;
+  const resolvedFrameStatic = frameStaticUrl || builtinFrame?.png;
   const resolvedFrameClass =
     frameClassName ||
     (frameId && frameId !== 'none'
@@ -245,11 +249,11 @@ export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
       )}
 
       {/* Custom Frame Media Overlay */}
-      {frameImageUrl && (
+      {resolvedFrameImg && (
         <CosmeticMedia
-          src={frameImageUrl}
-          webpSrc={frameWebpUrl}
-          staticSrc={frameStaticUrl}
+          src={resolvedFrameImg}
+          webpSrc={resolvedFrameWebp}
+          staticSrc={resolvedFrameStatic}
           preferWebp={preferWebp}
           alt=""
           className="absolute inset-0 size-full object-cover pointer-events-none select-none z-20"

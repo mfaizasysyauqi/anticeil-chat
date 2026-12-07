@@ -53,11 +53,16 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
                 id: dec.id,
                 name: dec.name,
                 category: 'avatar_decoration',
-                collection: dec.category === 'nectar' ? 'Nectar Exclusive' : 'Community Shop',
+                collection: dec.category === 'nectar' ? 'Blender 3D · Nectar Exclusive' : 'Anticeil Blender 3D',
                 description: dec.description || '',
-                priceIdr: 35000,
-                priceDew: 180,
-                allowDew: true,
+                priceIdr: dec.isExclusiveToNectar ? 45000 : 0,
+                priceDew: dec.isExclusiveToNectar ? 0 : 180,
+                allowDew: !dec.isExclusiveToNectar,
+                animatedUrl: dec.animatedUrl,
+                gifUrl: dec.animatedUrl,
+                webpUrl: dec.webpUrl,
+                staticFrameSrc: dec.staticFrameSrc,
+                previewIcon: dec.staticFrameSrc,
               }))
             );
           }
@@ -88,11 +93,16 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
         id: d.id,
         name: d.name,
         category: 'avatar_decoration',
-        collection: 'Nectar Exclusive',
+        collection: 'Blender 3D · Nectar Exclusive',
         description: d.description,
-        priceIdr: 0,
+        priceIdr: 45000,
         priceDew: 0,
         allowDew: false,
+        animatedUrl: d.animatedUrl,
+        gifUrl: d.animatedUrl,
+        webpUrl: d.webpUrl,
+        staticFrameSrc: d.staticFrameSrc,
+        previewIcon: d.staticFrameSrc,
       }));
 
   const standardShopDecorations = shopDecorations.filter((d) => !isNectarItem(d));
@@ -104,11 +114,16 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
           id: d.id,
           name: d.name,
           category: 'avatar_decoration',
-          collection: 'Community Shop',
+          collection: 'Anticeil Blender 3D',
           description: d.description,
-          priceIdr: 35000,
+          priceIdr: 0,
           priceDew: 180,
           allowDew: true,
+          animatedUrl: d.animatedUrl,
+          gifUrl: d.animatedUrl,
+          webpUrl: d.webpUrl,
+          staticFrameSrc: d.staticFrameSrc,
+          previewIcon: d.staticFrameSrc,
         }));
 
   const hasNectarAccess = hasNectarThemeAccess();
@@ -354,6 +369,9 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
                   <AnticeilAvatarMannequin
                     size="md"
                     decorationId={item.id}
+                    decorationImageUrl={item.animatedUrl || item.gifUrl || item.previewIcon || null}
+                    decorationWebpUrl={item.webpUrl || null}
+                    decorationStaticUrl={item.staticFrameSrc || null}
                   />
                 </div>
               </button>
@@ -407,6 +425,9 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
                   <AnticeilAvatarMannequin
                     size="md"
                     decorationId={item.id}
+                    decorationImageUrl={item.animatedUrl || item.gifUrl || item.previewIcon || null}
+                    decorationWebpUrl={item.webpUrl || null}
+                    decorationStaticUrl={item.staticFrameSrc || null}
                   />
                 </div>
               </button>

@@ -445,7 +445,21 @@ export function ShopItemModal({
           <div className="relative flex flex-col items-center justify-center gap-2 z-10">
             <div className="relative flex items-center justify-center">
               <div className="absolute w-24 h-24 rounded-full bg-accent-purple/25 blur-2xl pointer-events-none" />
-              <BadgeArtwork badgeId="dew_apprentice" size="hero" />
+              {primaryMedia || webpMedia || staticMedia || videoMedia ? (
+                <CosmeticMedia
+                  src={primaryMedia}
+                  webpSrc={webpMedia}
+                  staticSrc={staticMedia}
+                  videoSrc={videoMedia}
+                  preferWebp={false}
+                  preferVideo={Boolean(videoMedia)}
+                  alt={item.name}
+                  className="size-36 object-contain drop-shadow-[0_0_18px_rgba(0,0,0,0.75)] pointer-events-none select-none"
+                  loading="eager"
+                />
+              ) : (
+                <BadgeArtwork badgeId="dew_apprentice" size="hero" />
+              )}
             </div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               {t('Profile Badge')}

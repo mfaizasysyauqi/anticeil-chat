@@ -1,3 +1,5 @@
+import { BLENDER_COSMETIC_MEDIA } from './profile-constants';
+
 export interface NameplateItem {
   id: string;
   name: string;
@@ -6,79 +8,43 @@ export interface NameplateItem {
   isExclusiveToNectar?: boolean;
   description: string;
   backgroundClass: string;
-  svgType:
-    | 'none'
-    | 'manga_eyes'
-    | 'cosmic_blue'
-    | 'purple_singularity'
-    | 'shadow_hands'
-    | 'cyber_grid'
-    | 'golden_hive'
-    | 'crimson_neon';
+  animatedUrl?: string;
+  webpUrl?: string;
+  staticFrameSrc?: string;
 }
 
 export const NAMEPLATES_LIST: NameplateItem[] = [
   {
-    id: 'manga_eyes',
-    name: 'Manga Gaze',
+    id: 'azure_circuit_plate',
+    name: 'Azure Matrix Plate',
     category: 'shop',
     isLockedInShop: true,
-    description: 'Black & white manga eyes with screentone ink aesthetics.',
-    backgroundClass: 'bg-zinc-950 border-zinc-700/60',
-    svgType: 'manga_eyes',
+    description: 'Plat titanium gelap 3D dengan inti oktahedron Azure & jejak sirkuit.',
+    backgroundClass: 'bg-[#05121d] border-sky-500/40',
+    animatedUrl: BLENDER_COSMETIC_MEDIA.azure_circuit_plate.apng,
+    webpUrl: BLENDER_COSMETIC_MEDIA.azure_circuit_plate.webp,
+    staticFrameSrc: BLENDER_COSMETIC_MEDIA.azure_circuit_plate.png,
   },
   {
-    id: 'cosmic_blue',
-    name: 'Cosmic Blue Nebula',
+    id: 'nebula_crystal_plate',
+    name: 'Void Singularity Plate',
     category: 'shop',
     isLockedInShop: true,
-    description: 'Deep cosmic nebula with glowing cyan and electric star mist.',
-    backgroundClass: 'bg-gradient-to-r from-blue-950 via-cyan-950 to-indigo-950 border-cyan-500/40',
-    svgType: 'cosmic_blue',
-  },
-  {
-    id: 'purple_singularity',
-    name: 'Void Singularity',
-    category: 'shop',
-    isLockedInShop: true,
-    description: 'Deep violet space portal swirling into infinite gravity.',
+    description: 'Nameplate obsidian void 3D dengan cincin akresi nebula berputar.',
     backgroundClass: 'bg-gradient-to-r from-purple-950 via-fuchsia-950 to-slate-950 border-purple-500/40',
-    svgType: 'purple_singularity',
+    animatedUrl: BLENDER_COSMETIC_MEDIA.nebula_crystal_plate.apng,
+    webpUrl: BLENDER_COSMETIC_MEDIA.nebula_crystal_plate.webp,
+    staticFrameSrc: BLENDER_COSMETIC_MEDIA.nebula_crystal_plate.png,
   },
   {
-    id: 'shadow_hands',
-    name: 'Phantom Shadows',
+    id: 'hive_prism_plate',
+    name: 'Golden Hive Plate',
     category: 'shop',
     isLockedInShop: true,
-    description: 'Eerie monochromatic shadow silhouettes reaching from darkness.',
-    backgroundClass: 'bg-zinc-900 border-zinc-700/60',
-    svgType: 'shadow_hands',
-  },
-  {
-    id: 'cyber_grid',
-    name: 'Cyber Matrix Grid',
-    category: 'shop',
-    isLockedInShop: true,
-    description: 'Neon teal perspective grid with high-speed digital circuitry.',
-    backgroundClass: 'bg-[#051c24] border-teal-500/40',
-    svgType: 'cyber_grid',
-  },
-  {
-    id: 'golden_hive',
-    name: 'Golden Honeycomb',
-    category: 'shop',
-    isLockedInShop: true,
-    description: 'Regal golden hexagon cells shimmering with digital honey.',
+    description: 'Panel perunggu gelap dengan prisma heksagon sarang madu emas bergelombang.',
     backgroundClass: 'bg-gradient-to-r from-amber-950 via-yellow-950 to-stone-950 border-amber-500/40',
-    svgType: 'golden_hive',
-  },
-  {
-    id: 'crimson_neon',
-    name: 'Crimson Voltage',
-    category: 'shop',
-    isLockedInShop: true,
-    description: 'High-voltage crimson plasma pulsing through dark circuits.',
-    backgroundClass: 'bg-gradient-to-r from-red-950 via-rose-950 to-zinc-950 border-red-500/40',
-    svgType: 'crimson_neon',
+    animatedUrl: BLENDER_COSMETIC_MEDIA.hive_prism_plate.apng,
+    webpUrl: BLENDER_COSMETIC_MEDIA.hive_prism_plate.webp,
+    staticFrameSrc: BLENDER_COSMETIC_MEDIA.hive_prism_plate.png,
   },
 ];

@@ -3,6 +3,7 @@ import { Ban, Store, Lock, Sparkles } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
 import { cn, formatUsername } from '@/lib/utils';
 import { SplitPaneDialog } from '@/components/ui/split-pane-dialog';
+import { CosmeticMedia } from '@/components/ui/smart-gif-image';
 import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
 import { AvatarDecorationRenderer } from './avatar-decoration-renderer';
 import { DisplayNameText } from './display-name-text';
@@ -13,6 +14,7 @@ import {
   EFFECT_OPTIONS,
   FRAME_OPTIONS,
   PROFILE_EFFECT_BG_MAP,
+  getBuiltinBlenderMedia,
   getProfileFrameClassName,
 } from '../data/profile-constants';
 
@@ -71,16 +73,24 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
     const category = isEffect ? 'profile_effect' : 'profile_frame';
     const fallbackList = (isEffect ? EFFECT_OPTIONS : FRAME_OPTIONS)
       .filter((item) => item.id !== 'none')
-      .map((item, idx) => ({
-        id: item.id,
-        name: item.label,
-        category,
-        collection: isEffect && idx === 0 ? 'Nectar Exclusive' : 'Community Shop',
-        description: '',
-        priceIdr: 35000,
-        priceDew: 140,
-        allowDew: true,
-      }));
+      .map((item, idx) => {
+        const media = getBuiltinBlenderMedia(item.id);
+        return {
+          id: item.id,
+          name: item.label,
+          category,
+          collection: !isEffect && idx === 0 ? 'Blender 3D · Nectar Exclusive' : 'Anticeil Blender 3D',
+          description: '',
+          priceIdr: 0,
+          priceDew: 140,
+          allowDew: true,
+          animatedUrl: media?.apng,
+          gifUrl: media?.apng,
+          webpUrl: media?.webp,
+          staticFrameSrc: media?.png,
+          previewIcon: media?.png,
+        };
+      });
 
     Promise.all([shopApi.getItems(category), shopApi.getInventory()]).then(([items, inv]) => {
       if (Array.isArray(items) && items.length > 0) {
@@ -138,7 +148,12 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
   const selectedItemData =
     ownedItems.find((o) => o.id === selectedId) ||
     shopItems.find((s) => s.id === selectedId);
-  const selectedMediaUrl = selectedItemData?.gifUrl || selectedItemData?.previewIcon || null;
+  const selectedMediaUrl =
+    selectedItemData?.animatedUrl ||
+    selectedItemData?.gifUrl ||
+    selectedItemData?.previewIcon ||
+    getBuiltinBlenderMedia(selectedId)?.apng ||
+    null;
 
   const handleApply = () => {
     if (!isSelectedOwned && selectedId !== 'none') {
@@ -151,7 +166,12 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
 
   const renderTile = (item: ShopItem, badgeType?: 'nectar' | 'lock') => {
     const isSelected = selectedId === item.id;
-    const itemMediaUrl = item.gifUrl || item.previewIcon || null;
+    const itemMediaUrl =
+      item.animatedUrl ||
+      item.gifUrl ||
+      item.previewIcon ||
+      getBuiltinBlenderMedia(item.id)?.apng ||
+      null;
     const bgVisual = isEffect
       ? PROFILE_EFFECT_BG_MAP[item.id] || 'bg-gradient-to-br from-primary/20 to-card'
       : 'bg-muted/30';
@@ -233,9 +253,11 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
                     imageUrl={isEffect ? selectedMediaUrl : null}
                   />
                 )}
-                {!isEffect && selectedMediaUrl && (
-                  <img
-                    src={selectedMediaUrl}
+                {!isEffect && (selectedMediaUrl || getBuiltinBlenderMedia(activeFrame)?.apng) && (
+                  <CosmeticMedia
+                    src={selectedMediaUrl || getBuiltinBlenderMedia(activeFrame)?.apng}
+                    webpSrc={selectedItemData?.webpUrl || getBuiltinBlenderMedia(activeFrame)?.webp}
+                    staticSrc={selectedItemData?.staticFrameSrc || getBuiltinBlenderMedia(activeFrame)?.png}
                     alt={selectedItemData?.name || 'Frame'}
                     className="absolute inset-0 size-full object-cover pointer-events-none z-20"
                   />

@@ -308,48 +308,51 @@ export interface BuiltinShopMeta {
   allowDew: boolean;
   priceIdr: number;
   priceDew: number;
+  animatedUrl?: string;
+  gifUrl?: string;
+  webpUrl?: string;
+  staticFrameSrc?: string;
+  staticImageUrl?: string;
+  videoUrl?: string;
+  previewIcon?: string;
+}
+
+function blenderMedia(id: string) {
+  return {
+    animatedUrl: `/shop/blender/${id}.apng`,
+    gifUrl: `/shop/blender/${id}.apng`,
+    webpUrl: `/shop/blender/${id}.webp`,
+    staticFrameSrc: `/shop/blender/${id}.png`,
+    staticImageUrl: `/shop/blender/${id}.png`,
+    videoUrl: `/shop/blender/${id}.webm`,
+    previewIcon: `/shop/blender/${id}.png`,
+  };
 }
 
 export const BUILTIN_SHOP_CATALOG: Record<string, BuiltinShopMeta> = {
-  // Exclusive IDR items (Nectar Exclusive)
-  cyber_headset: { id: 'cyber_headset', name: 'Cyber Headset', category: 'avatar_decoration', allowDew: false, priceIdr: 45000, priceDew: 0 },
-  cyber_hud: { id: 'cyber_hud', name: 'Cyberpunk HUD _23', category: 'avatar_decoration', allowDew: false, priceIdr: 45000, priceDew: 0 },
-  toxic_skull: { id: 'toxic_skull', name: 'Toxic Skull', category: 'avatar_decoration', allowDew: false, priceIdr: 45000, priceDew: 0 },
-  sakura: { id: 'sakura', name: 'Sakura Blossom', category: 'avatar_decoration', allowDew: false, priceIdr: 45000, priceDew: 0 },
-  flame_aura: { id: 'flame_aura', name: 'Inferno Flames', category: 'avatar_decoration', allowDew: false, priceIdr: 45000, priceDew: 0 },
-  angel_wings: { id: 'angel_wings', name: 'Celestial Wings', category: 'avatar_decoration', allowDew: false, priceIdr: 45000, priceDew: 0 },
+  // Exclusive IDR items (Nectar Exclusive — Blender 3D)
+  chrono_visor_3d: { id: 'chrono_visor_3d', name: 'Chrono Cyber Visor', category: 'avatar_decoration', allowDew: false, priceIdr: 45000, priceDew: 0, ...blenderMedia('chrono_visor_3d') },
+  celestial_halo_3d: { id: 'celestial_halo_3d', name: 'Seraphic Gold Halo', category: 'avatar_decoration', allowDew: false, priceIdr: 45000, priceDew: 0, ...blenderMedia('celestial_halo_3d') },
 
-  // Dew-exclusive Avatar Decorations
-  ghost_smoke: { id: 'ghost_smoke', name: 'Ghostly Smoke', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 180 },
-  electric_ring: { id: 'electric_ring', name: 'Plasma Electric Ring', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 180 },
-  galaxy_vortex: { id: 'galaxy_vortex', name: 'Galaxy Vortex', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 180 },
-  rage_veins: { id: 'rage_veins', name: 'Crimson Anger', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 180 },
-  mystic_fire: { id: 'mystic_fire', name: 'Mystical Cyan Fire', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 180 },
-  silver_blade: { id: 'silver_blade', name: 'Silver Blade Ring', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 180 },
+  // Dew-exclusive Avatar Decorations (Blender 3D)
+  plasma_vortex_3d: { id: 'plasma_vortex_3d', name: 'Plasma Vortex Ring', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 180, ...blenderMedia('plasma_vortex_3d') },
+  sakura_prism_3d: { id: 'sakura_prism_3d', name: 'Sakura Crystal Orbit', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 180, ...blenderMedia('sakura_prism_3d') },
 
-  // Dew-exclusive Nameplates
-  manga_eyes: { id: 'manga_eyes', name: 'Manga Gaze', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 160 },
-  cosmic_blue: { id: 'cosmic_blue', name: 'Cosmic Blue Nebula', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 160 },
-  purple_singularity: { id: 'purple_singularity', name: 'Void Singularity', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 160 },
-  shadow_hands: { id: 'shadow_hands', name: 'Phantom Shadows', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 160 },
-  cyber_grid: { id: 'cyber_grid', name: 'Cyber Matrix Grid', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 160 },
-  golden_hive: { id: 'golden_hive', name: 'Golden Honeycomb', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 160 },
-  crimson_neon: { id: 'crimson_neon', name: 'Crimson Voltage', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 160 },
+  // Dew-exclusive Nameplates (Blender 3D)
+  azure_circuit_plate: { id: 'azure_circuit_plate', name: 'Azure Matrix Plate', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 160, ...blenderMedia('azure_circuit_plate') },
+  nebula_crystal_plate: { id: 'nebula_crystal_plate', name: 'Void Singularity Plate', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 160, ...blenderMedia('nebula_crystal_plate') },
+  hive_prism_plate: { id: 'hive_prism_plate', name: 'Golden Hive Plate', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 160, ...blenderMedia('hive_prism_plate') },
 
-  // Dew-exclusive Profile Effects
-  teal_sparkles: { id: 'teal_sparkles', name: 'Teal Sparkles', category: 'profile_effect', allowDew: true, priceIdr: 0, priceDew: 140 },
-  fireflies: { id: 'fireflies', name: 'Fireflies', category: 'profile_effect', allowDew: true, priceIdr: 0, priceDew: 140 },
-  aurora_glow: { id: 'aurora_glow', name: 'Aurora Glow', category: 'profile_effect', allowDew: true, priceIdr: 0, priceDew: 140 },
+  // Dew-exclusive Profile Frames (Blender 3D)
+  gold_bee: { id: 'gold_bee', name: 'Golden Hive Frame', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 140, ...blenderMedia('gold_bee') },
+  obsidian_cyber_frame: { id: 'obsidian_cyber_frame', name: 'Obsidian Volt Frame', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 140, ...blenderMedia('obsidian_cyber_frame') },
 
-  // Dew-exclusive Profile Frames
-  teal_ring: { id: 'teal_ring', name: 'Teal Ring', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 140 },
-  gold_bee: { id: 'gold_bee', name: 'Gold Bee', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 140 },
-  cyber_matrix: { id: 'cyber_matrix', name: 'Cyber Matrix', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 140 },
-  sakura_blossom: { id: 'sakura_blossom', name: 'Sakura Blossom', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 140 },
-  dark_void: { id: 'dark_void', name: 'Dark Void', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 140 },
+  // Dew-exclusive Profile Effects (Blender 3D)
+  azure_shards_fx: { id: 'azure_shards_fx', name: 'Azure Shards Rain', category: 'profile_effect', allowDew: true, priceIdr: 0, priceDew: 140, ...blenderMedia('azure_shards_fx') },
+  solar_fireflies_fx: { id: 'solar_fireflies_fx', name: 'Solar Fireflies Swarm', category: 'profile_effect', allowDew: true, priceIdr: 0, priceDew: 140, ...blenderMedia('solar_fireflies_fx') },
 
-  // Dew-exclusive Profile Badges
-  dew_apprentice_badge: { id: 'dew_apprentice_badge', name: 'Dew Apprentice Badge', category: 'profile_badge', allowDew: true, priceIdr: 0, priceDew: 50 },
+  // Dew-exclusive Profile Badges (Blender 3D)
+  dew_apprentice_badge: { id: 'dew_apprentice_badge', name: 'Dew Apprentice Crest', category: 'profile_badge', allowDew: true, priceIdr: 0, priceDew: 50, ...blenderMedia('dew_apprentice_badge') },
 };
 
 export function isDewOnlyShopItem(item: any): boolean {

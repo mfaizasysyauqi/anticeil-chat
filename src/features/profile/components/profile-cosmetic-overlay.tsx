@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { CosmeticMedia } from '@/components/ui/smart-gif-image';
-import { PROFILE_EFFECT_BG_MAP, isCosmeticMediaUrl } from '../data/profile-constants';
+import { PROFILE_EFFECT_BG_MAP, getBuiltinBlenderMedia, isCosmeticMediaUrl } from '../data/profile-constants';
 
 export interface ProfileEffectOverlayProps {
   effectId?: string | null;
@@ -24,7 +24,8 @@ export const ProfileEffectOverlay: React.FC<ProfileEffectOverlayProps> = ({
     if (!imageUrl) return null;
   }
 
-  const mediaSrc = imageUrl || (isCosmeticMediaUrl(effectId) ? effectId! : null);
+  const builtin = getBuiltinBlenderMedia(effectId);
+  const mediaSrc = imageUrl || (isCosmeticMediaUrl(effectId) ? effectId! : null) || builtin?.apng || null;
   const bgClass = (effectId && PROFILE_EFFECT_BG_MAP[effectId]) || '';
 
   return (
@@ -53,8 +54,8 @@ export const ProfileEffectOverlay: React.FC<ProfileEffectOverlayProps> = ({
       {mediaSrc && (
         <CosmeticMedia
           src={mediaSrc}
-          webpSrc={webpUrl}
-          staticSrc={staticUrl}
+          webpSrc={webpUrl || builtin?.webp}
+          staticSrc={staticUrl || builtin?.png}
           preferWebp={preferWebp}
           alt="Profile Effect"
           className="absolute inset-0 size-full object-cover mix-blend-screen drop-shadow-[0_0_16px_rgba(0,0,0,0.8)] animate-in fade-in duration-300"

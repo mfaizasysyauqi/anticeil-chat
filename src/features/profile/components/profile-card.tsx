@@ -1,9 +1,11 @@
 import React from 'react';
 import { Copy, Check } from 'lucide-react';
 import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CosmeticMedia } from '@/components/ui/smart-gif-image';
 import { cn, formatUsername } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import {
+  getBuiltinBlenderMedia,
   getProfileFrameClassName,
   resolveCosmeticMediaUrl,
   resolveProfileThemeSurface,
@@ -70,10 +72,12 @@ export function ProfileCardSurface({
         <ProfileEffectOverlay effectId={profileEffect} imageUrl={effectImgUrl} />
       )}
 
-      {/* Custom Frame Image Overlay spanning full card */}
+      {/* Custom Frame Media Overlay spanning full card */}
       {profileFrame && profileFrame !== 'none' && frameImgUrl && (
-        <img
+        <CosmeticMedia
           src={frameImgUrl}
+          webpSrc={getBuiltinBlenderMedia(profileFrame)?.webp}
+          staticSrc={getBuiltinBlenderMedia(profileFrame)?.png}
           alt="Profile Frame"
           className="absolute inset-0 size-full object-cover pointer-events-none z-20"
         />

@@ -99,7 +99,7 @@ export function ShopItemCard({
                 staticSrc={staticUrl}
                 preferWebp
                 alt={item.name}
-                className="absolute inset-0 size-full object-cover opacity-80 mix-blend-screen pointer-events-none select-none group-hover:scale-105 transition-transform duration-500"
+                className="absolute inset-0 size-full object-cover opacity-95 pointer-events-none select-none group-hover:scale-105 transition-transform duration-500"
                 loading="lazy"
               />
             ) : (
@@ -230,7 +230,19 @@ export function ShopItemCard({
         <div className="h-32 sm:h-36 relative overflow-hidden bg-muted/40 border-b border-border/40 flex items-center justify-center p-3">
           <div className="absolute inset-0 bg-radial from-accent-purple/15 via-currency-dew/10 to-transparent pointer-events-none" />
           <div className="relative z-10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-            <BadgeArtwork badgeId="dew_apprentice" size="lg" />
+            {primaryUrl || webpUrl || staticUrl ? (
+              <CosmeticMedia
+                src={primaryUrl}
+                webpSrc={webpUrl}
+                staticSrc={staticUrl}
+                preferWebp
+                alt={item.name}
+                className="size-24 object-contain drop-shadow-[0_0_12px_rgba(0,0,0,0.65)] pointer-events-none select-none"
+                loading="lazy"
+              />
+            ) : (
+              <BadgeArtwork badgeId="dew_apprentice" size="lg" />
+            )}
           </div>
           <span className="absolute bottom-2 left-2 text-[8px] font-bold text-muted-foreground/60 tracking-wider">
             {t('PROFILE BADGE')}

@@ -55,11 +55,16 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                 id: np.id,
                 name: np.name,
                 category: 'nameplate',
-                collection: 'Anticeil',
+                collection: 'Anticeil Blender 3D',
                 description: np.description,
-                priceIdr: 40000,
+                priceIdr: 0,
                 priceDew: 160,
                 allowDew: true,
+                animatedUrl: np.animatedUrl,
+                gifUrl: np.animatedUrl,
+                webpUrl: np.webpUrl,
+                staticFrameSrc: np.staticFrameSrc,
+                previewIcon: np.staticFrameSrc,
               }))
             );
           }
@@ -293,7 +298,9 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
               >
                 <NameplateRenderer
                   nameplateId={plate.id}
-                  imageUrl={plate.gifUrl || plate.previewIcon}
+                  imageUrl={plate.animatedUrl || plate.gifUrl || plate.previewIcon}
+                  webpUrl={plate.webpUrl}
+                  staticUrl={plate.staticFrameSrc}
                 />
 
                 {/* Left: Discord Mock Member Pill: Anticeil Mannequin Avatar + Placeholder bar */}

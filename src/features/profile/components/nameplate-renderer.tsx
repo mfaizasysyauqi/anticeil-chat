@@ -1,6 +1,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { CosmeticMedia } from '@/components/ui/smart-gif-image';
+import { getBuiltinBlenderMedia } from '../data/profile-constants';
 
 interface NameplateRendererProps {
   nameplateId?: string | null;
@@ -34,15 +35,16 @@ export const NameplateRenderer: React.FC<NameplateRendererProps> = ({
     ))
   );
 
-  const effectiveImageUrl = imageUrl || (isUrl ? nameplateId : null);
+  const builtin = getBuiltinBlenderMedia(nameplateId);
+  const effectiveImageUrl = imageUrl || (isUrl ? nameplateId : null) || builtin?.apng || null;
 
   return (
     <div className={cn('absolute inset-0 pointer-events-none overflow-hidden rounded-lg', className)}>
       {effectiveImageUrl && (
         <CosmeticMedia
           src={effectiveImageUrl}
-          webpSrc={webpUrl}
-          staticSrc={staticUrl}
+          webpSrc={webpUrl || builtin?.webp}
+          staticSrc={staticUrl || builtin?.png}
           preferWebp={preferWebp}
           alt="Nameplate Graphic"
           className="absolute inset-0 size-full object-cover opacity-90 pointer-events-none select-none z-0"

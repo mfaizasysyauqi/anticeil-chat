@@ -99,20 +99,52 @@ export const NAMEPLATE_OPTIONS = [
   { id: 'Crimson Neon', label: '🔴 Crimson Neon', icon: '🔴' },
 ];
 
+export interface BuiltinBlenderMediaSet {
+  apng: string;
+  webp: string;
+  png: string;
+  webm: string;
+}
+
+function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
+  return {
+    apng: `/shop/blender/${id}.apng`,
+    webp: `/shop/blender/${id}.webp`,
+    png: `/shop/blender/${id}.png`,
+    webm: `/shop/blender/${id}.webm`,
+  };
+}
+
+export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
+  chrono_visor_3d: blenderMediaSet('chrono_visor_3d'),
+  celestial_halo_3d: blenderMediaSet('celestial_halo_3d'),
+  plasma_vortex_3d: blenderMediaSet('plasma_vortex_3d'),
+  sakura_prism_3d: blenderMediaSet('sakura_prism_3d'),
+  azure_circuit_plate: blenderMediaSet('azure_circuit_plate'),
+  nebula_crystal_plate: blenderMediaSet('nebula_crystal_plate'),
+  hive_prism_plate: blenderMediaSet('hive_prism_plate'),
+  gold_bee: blenderMediaSet('gold_bee'),
+  obsidian_cyber_frame: blenderMediaSet('obsidian_cyber_frame'),
+  azure_shards_fx: blenderMediaSet('azure_shards_fx'),
+  solar_fireflies_fx: blenderMediaSet('solar_fireflies_fx'),
+  dew_apprentice_badge: blenderMediaSet('dew_apprentice_badge'),
+};
+
+export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
+  if (!id || id === 'none') return null;
+  return BLENDER_COSMETIC_MEDIA[id] || null;
+}
+
 export const FRAME_OPTIONS = [
   { id: 'none', label: 'Tanpa Frame' },
-  { id: 'teal_ring', label: 'Teal Ring' },
-  { id: 'gold_bee', label: 'Gold Bee' },
-  { id: 'cyber_matrix', label: 'Cyber Matrix' },
-  { id: 'sakura_blossom', label: 'Sakura Blossom' },
-  { id: 'dark_void', label: 'Dark Void' },
+  { id: 'gold_bee', label: 'Golden Hive Frame' },
+  { id: 'obsidian_cyber_frame', label: 'Obsidian Volt Frame' },
 ];
 
 export const EFFECT_OPTIONS = [
   { id: 'none', label: 'Tanpa Efek' },
-  { id: 'teal_sparkles', label: 'Teal Sparkles ✨' },
-  { id: 'fireflies', label: 'Fireflies 🌟' },
-  { id: 'aurora_glow', label: 'Aurora Glow 🌌' },
+  { id: 'azure_shards_fx', label: 'Azure Shards Rain' },
+  { id: 'solar_fireflies_fx', label: 'Solar Fireflies Swarm' },
 ];
 
 export const THEME_OPTIONS = [
@@ -126,12 +158,10 @@ export const THEME_OPTIONS = [
 
 export const AVATAR_DECORATION_OPTIONS = [
   { id: 'none', label: 'Tanpa Dekorasi', icon: '🚫' },
-  { id: 'sakura', label: 'Sakura Petals Aura', icon: '🌸' },
-  { id: 'cyber_crown', label: 'Cyberpunk Crown', icon: '👑' },
-  { id: 'flame_aura', label: 'Inferno Flame Aura', icon: '🔥' },
-  { id: 'gold_bee', label: 'Golden Hive Halo', icon: '🍯' },
-  { id: 'dark_smoke', label: 'Midnight Dark Smoke', icon: '🌫️' },
-  { id: 'angel_wings', label: 'Celestial Wings', icon: '🪽' },
+  { id: 'chrono_visor_3d', label: 'Chrono Cyber Visor', icon: '🕶️' },
+  { id: 'celestial_halo_3d', label: 'Seraphic Gold Halo', icon: '👑' },
+  { id: 'plasma_vortex_3d', label: 'Plasma Vortex Ring', icon: '⚡' },
+  { id: 'sakura_prism_3d', label: 'Sakura Crystal Orbit', icon: '🌸' },
 ];
 
 export const DISPLAY_NAME_STYLE_OPTIONS = [
@@ -143,25 +173,18 @@ export const DISPLAY_NAME_STYLE_OPTIONS = [
 ];
 
 const FRAME_RING_MAP: Record<string, string> = {
-  teal_ring: 'ring-4 ring-sidebar-primary ring-offset-2 ring-offset-card',
   gold_bee: 'ring-4 ring-amber-400 ring-offset-2 ring-offset-card',
-  cyber_matrix: 'ring-4 ring-cyan-400 ring-offset-2 ring-offset-card animate-pulse',
-  sakura_blossom: 'ring-4 ring-pink-400 ring-offset-2 ring-offset-card',
-  dark_void: 'ring-4 ring-violet-600 ring-offset-2 ring-offset-card',
+  obsidian_cyber_frame: 'ring-4 ring-cyan-400 ring-offset-2 ring-offset-card',
 };
 
 const FRAME_CARD_BORDER_MAP: Record<string, string> = {
-  teal_ring: 'border-2 border-cyan-400/90 shadow-[0_0_24px_rgba(34,211,238,0.4)]',
   gold_bee: 'border-2 border-amber-400/90 shadow-[0_0_24px_rgba(251,191,36,0.35)]',
-  cyber_matrix: 'border-2 border-emerald-400/90 shadow-[0_0_24px_rgba(52,211,153,0.35)]',
-  sakura_blossom: 'border-2 border-pink-400/90 shadow-[0_0_24px_rgba(244,114,182,0.35)]',
-  dark_void: 'border-2 border-violet-500/90 shadow-[0_0_24px_rgba(139,92,246,0.35)]',
+  obsidian_cyber_frame: 'border-2 border-cyan-400/90 shadow-[0_0_24px_rgba(34,211,238,0.4)]',
 };
 
 export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
-  teal_sparkles: 'bg-gradient-to-b from-cyan-500/25 via-teal-500/15 to-indigo-900/35',
-  fireflies: 'bg-gradient-to-b from-amber-500/25 via-yellow-500/15 to-orange-950/35',
-  aurora_glow: 'bg-gradient-to-b from-purple-500/25 via-pink-500/20 to-emerald-900/35',
+  azure_shards_fx: 'bg-gradient-to-b from-cyan-500/15 via-transparent to-indigo-900/25',
+  solar_fireflies_fx: 'bg-gradient-to-b from-amber-500/15 via-transparent to-orange-950/25',
 };
 
 export function isCosmeticMediaUrl(val?: string | null): boolean {
@@ -181,7 +204,9 @@ export function resolveCosmeticMediaUrl(
 ): string | null {
   if (isCosmeticMediaUrl(id)) return id!;
   const mapped = customUrls?.[slot];
-  return isCosmeticMediaUrl(mapped) ? mapped! : null;
+  if (isCosmeticMediaUrl(mapped)) return mapped!;
+  const builtin = getBuiltinBlenderMedia(id);
+  return builtin ? builtin.apng : null;
 }
 
 export function getProfileFrameClassName(

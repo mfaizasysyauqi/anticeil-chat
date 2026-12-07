@@ -2,7 +2,7 @@ import { api } from '@/lib/api';
 import { translate as t } from '@/core/i18n';
 import { AVATAR_DECORATIONS_LIST } from '@/features/profile/data/avatar-decorations';
 import { NAMEPLATES_LIST } from '@/features/profile/data/nameplates';
-import { EFFECT_OPTIONS, FRAME_OPTIONS } from '@/features/profile/data/profile-constants';
+import { BLENDER_COSMETIC_MEDIA, EFFECT_OPTIONS, FRAME_OPTIONS } from '@/features/profile/data/profile-constants';
 
 export interface ShopItem {
   id: string;
@@ -57,65 +57,83 @@ export interface ShopBalance {
   currencyCode: string;
 }
 
+function spreadBlenderUrls(id: string) {
+  const m = BLENDER_COSMETIC_MEDIA[id];
+  if (!m) return {};
+  return {
+    animatedUrl: m.apng,
+    gifUrl: m.apng,
+    webpUrl: m.webp,
+    staticFrameSrc: m.png,
+    staticImageUrl: m.png,
+    videoUrl: m.webm,
+    previewIcon: m.png,
+  };
+}
+
 export const FALLBACK_SHOP_ITEMS: ShopItem[] = [
-  ...AVATAR_DECORATIONS_LIST.filter((item) => item.id !== 'gold_bee').map((item, idx) => ({
+  ...AVATAR_DECORATIONS_LIST.map((item, idx) => ({
     id: item.id,
     name: item.name,
-    collection: item.isExclusiveToNectar ? 'Nectar Exclusive' : 'Anticeil Shop',
+    collection: item.isExclusiveToNectar ? 'Blender 3D · Nectar Exclusive' : 'Anticeil Blender 3D',
     category: 'avatar_decoration' as const,
-    description: item.description || `Dekorasi avatar ${item.name} untuk profil Anticeil.`,
+    description: item.description || `Dekorasi avatar 3D ${item.name} render Blender.`,
     priceIdr: item.isExclusiveToNectar ? 45000 : 0,
     priceDew: item.isExclusiveToNectar ? 0 : 180,
     allowDew: !item.isExclusiveToNectar,
     badge: item.isExclusiveToNectar ? 'Nectar' : undefined,
-    featured: idx < 3,
+    featured: item.isExclusiveToNectar || idx === 2,
+    ...spreadBlenderUrls(item.id),
   })),
   ...NAMEPLATES_LIST.map((item, idx) => ({
     id: item.id,
     name: item.name,
-    collection: item.isExclusiveToNectar ? 'Nectar Exclusive' : 'Anticeil Shop',
+    collection: 'Anticeil Blender 3D',
     category: 'nameplate' as const,
-    description: item.description || `Nameplate ${item.name} untuk daftar anggota dan profil.`,
-    priceIdr: item.isExclusiveToNectar ? 40000 : 0,
-    priceDew: item.isExclusiveToNectar ? 0 : 160,
-    allowDew: !item.isExclusiveToNectar,
-    badge: item.isExclusiveToNectar ? 'Nectar' : undefined,
-    featured: idx < 2,
+    description: item.description,
+    priceIdr: 0,
+    priceDew: 160,
+    allowDew: true,
+    featured: idx === 0,
+    ...spreadBlenderUrls(item.id),
   })),
   ...EFFECT_OPTIONS.filter((e) => e.id !== 'none').map((item, idx) => ({
     id: item.id,
-    name: item.label.replace(/\s*[\u{1F300}-\u{1FAFF}✨🌟🌌]+$/gu, '').trim(),
-    collection: idx === 0 ? 'Nectar Exclusive' : 'Anticeil Shop',
+    name: item.label,
+    collection: 'Anticeil Blender 3D',
     category: 'profile_effect' as const,
-    description: `Efek visual kartu profil ${item.label}.`,
+    description: `Efek visual kartu profil 3D ${item.label}.`,
+    priceIdr: 0,
+    priceDew: 140,
+    allowDew: true,
+    featured: idx === 0,
+    ...spreadBlenderUrls(item.id),
+  })),
+  ...FRAME_OPTIONS.filter((f) => f.id !== 'none').map((item, idx) => ({
+    id: item.id,
+    name: item.label,
+    collection: 'Anticeil Blender 3D',
+    category: 'profile_frame' as const,
+    description: `Bingkai kartu profil 3D ${item.label}.`,
     priceIdr: 0,
     priceDew: 140,
     allowDew: true,
     badge: idx === 0 ? 'Nectar' : undefined,
     featured: idx === 0,
-  })),
-  ...FRAME_OPTIONS.filter((f) => f.id !== 'none').map((item, idx) => ({
-    id: item.id,
-    name: item.label,
-    collection: 'Anticeil Shop',
-    category: 'profile_frame' as const,
-    description: `Bingkai kartu profil ${item.label}.`,
-    priceIdr: 0,
-    priceDew: 140,
-    allowDew: true,
-    featured: idx === 0,
+    ...spreadBlenderUrls(item.id),
   })),
   {
     id: 'dew_apprentice_badge',
-    name: 'Dew Apprentice Badge',
-    collection: 'Dew Exclusive',
+    name: 'Dew Apprentice Crest',
+    collection: 'Blender 3D · Dew Exclusive',
     category: 'profile_badge' as const,
-    description: 'Buka lencana profil eksklusif Dew Apprentice dan pamerkan di kartu profil Anda.',
+    description: 'Medali kristal tetesan Dew 3D di dalam cincin perak bercahaya.',
     priceIdr: 0,
     priceDew: 50,
     allowDew: true,
     badge: 'Dew Exclusive',
     featured: true,
+    ...spreadBlenderUrls('dew_apprentice_badge'),
   },
 ];
 
@@ -155,10 +173,10 @@ export function isShopGifItem(item: Partial<ShopItem> | null | undefined): boole
 }
 
 export const FALLBACK_HERO_COLLECTION: ShopCollection = {
-  id: 'anticeil_native_core',
-  name: 'Anticeil Native Collection',
-  tagline: 'KOLEKSI UNGGULAN',
-  subtitle: 'Dekorasi avatar, nameplate, bingkai, dan efek profil eksklusif buatan Anticeil — siap dipasang di Colony maupun DM.',
+  id: 'anticeil_blender_3d',
+  name: 'Anticeil Blender 3D Collection',
+  tagline: 'KOLEKSI 3D BLENDER',
+  subtitle: 'Seluruh dekorasi avatar, nameplate, bingkai, dan efek profil kini dibuat eksklusif dengan render 3D animasi Blender Studio.',
   bannerUrl: '',
   actionLabel: 'Lihat Koleksi',
   items: [],

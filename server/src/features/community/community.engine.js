@@ -10403,36 +10403,28 @@ async function setupCommunityApi(app) {
     app.all('/v1/webhooks/:webhookId/:token', publicWebhookIngestHandler);
     app.all('/api/v1/webhooks/:webhookId/:token', publicWebhookIngestHandler);
 
-    // ── SHOP HANDLERS (Anticeil Native Animated Cosmetics Shop) ──
+    // ── SHOP HANDLERS (Anticeil Blender 3D Animated Cosmetics Shop) ──
+    const LEGACY_RETIRED_SHOP_IDS = new Set([
+        'cyber_headset', 'cyber_hud', 'toxic_skull', 'sakura', 'flame_aura', 'angel_wings',
+        'ghost_smoke', 'electric_ring', 'galaxy_vortex', 'rage_veins', 'mystic_fire', 'silver_blade',
+        'manga_eyes', 'cosmic_blue', 'purple_singularity', 'shadow_hands', 'cyber_grid', 'golden_hive', 'crimson_neon',
+        'teal_sparkles', 'fireflies', 'aurora_glow',
+        'teal_ring', 'cyber_matrix', 'sakura_blossom', 'dark_void',
+    ]);
+
     const BUILTIN_SHOP_DESCRIPTIONS = [
-        { id: 'cyber_headset', collection: 'Nectar Exclusive', badge: 'Nectar', featured: true, description: 'High-tech cybernetic neural headset with audio feedback.' },
-        { id: 'cyber_hud', collection: 'Nectar Exclusive', badge: 'Nectar', featured: true, description: 'Neon magenta tactical HUD visor with digital telemetry.' },
-        { id: 'toxic_skull', collection: 'Nectar Exclusive', badge: 'Nectar', featured: true, description: 'Radioactive green bio-aura with swirling phantom mist.' },
-        { id: 'sakura', collection: 'Nectar Exclusive', badge: 'Nectar', featured: false, description: 'Spring cherry petals fluttering in a calming pink breeze.' },
-        { id: 'flame_aura', collection: 'Nectar Exclusive', badge: 'Nectar', featured: false, description: 'Raging hellfire flames burning with relentless energy.' },
-        { id: 'angel_wings', collection: 'Nectar Exclusive', badge: 'Nectar', featured: false, description: 'Luminous divine wings radiating celestial light.' },
-        { id: 'ghost_smoke', collection: 'Anticeil Shop', featured: false, description: 'Spiritual mist whispering ancient ethereal echoes.' },
-        { id: 'electric_ring', collection: 'Anticeil Shop', featured: false, description: 'Hypercharged lightning coils circling your presence.' },
-        { id: 'galaxy_vortex', collection: 'Anticeil Shop', featured: false, description: 'Deep cosmic singularity swirling with stardust.' },
-        { id: 'rage_veins', collection: 'Anticeil Shop', featured: false, description: 'Anime fury marks burning with unbridled intensity.' },
-        { id: 'mystic_fire', collection: 'Anticeil Shop', featured: false, description: 'Spiritual flame burning cool cyan with ancient sorcery.' },
-        { id: 'silver_blade', collection: 'Anticeil Shop', featured: false, description: 'Titanium-forged metallic spiked halo with razor precision.' },
-        { id: 'manga_eyes', collection: 'Anticeil Shop', featured: true, description: 'Black & white manga eyes with screentone ink aesthetics.' },
-        { id: 'cosmic_blue', collection: 'Anticeil Shop', featured: true, description: 'Deep cosmic nebula with glowing cyan and electric star mist.' },
-        { id: 'purple_singularity', collection: 'Anticeil Shop', featured: false, description: 'Deep violet space portal swirling into infinite gravity.' },
-        { id: 'shadow_hands', collection: 'Anticeil Shop', featured: false, description: 'Eerie monochromatic shadow silhouettes reaching from darkness.' },
-        { id: 'cyber_grid', collection: 'Anticeil Shop', featured: false, description: 'Neon teal perspective grid with high-speed digital circuitry.' },
-        { id: 'golden_hive', collection: 'Anticeil Shop', featured: false, description: 'Regal golden hexagon cells shimmering with digital honey.' },
-        { id: 'crimson_neon', collection: 'Anticeil Shop', featured: false, description: 'High-voltage crimson plasma pulsing through dark circuits.' },
-        { id: 'teal_sparkles', collection: 'Nectar Exclusive', badge: 'Nectar', featured: true, description: 'Efek visual kartu profil Teal Sparkles ✨.' },
-        { id: 'fireflies', collection: 'Anticeil Shop', featured: false, description: 'Efek visual kartu profil Fireflies 🌟.' },
-        { id: 'aurora_glow', collection: 'Anticeil Shop', featured: false, description: 'Efek visual kartu profil Aurora Glow 🌌.' },
-        { id: 'teal_ring', collection: 'Anticeil Shop', featured: true, description: 'Bingkai kartu profil Teal Ring.' },
-        { id: 'gold_bee', collection: 'Anticeil Shop', featured: false, description: 'Bingkai kartu profil Gold Bee.' },
-        { id: 'cyber_matrix', collection: 'Anticeil Shop', featured: false, description: 'Bingkai kartu profil Cyber Matrix.' },
-        { id: 'sakura_blossom', collection: 'Anticeil Shop', featured: false, description: 'Bingkai kartu profil Sakura Blossom.' },
-        { id: 'dark_void', collection: 'Anticeil Shop', featured: false, description: 'Bingkai kartu profil Dark Void.' },
-        { id: 'dew_apprentice_badge', collection: 'Dew Exclusive', badge: 'Dew Exclusive', featured: true, description: 'Buka lencana profil eksklusif Dew Apprentice dan pamerkan di kartu profil Anda.' },
+        { id: 'chrono_visor_3d', collection: 'Blender 3D · Nectar Exclusive', badge: 'Nectar', featured: true, description: 'Headband titanium 3D & arc telemetri cyan holografik render Blender.' },
+        { id: 'celestial_halo_3d', collection: 'Blender 3D · Nectar Exclusive', badge: 'Nectar', featured: true, description: 'Cincin halo emas bertumpuk dengan bilah sayap kristal bergerak 3D.' },
+        { id: 'plasma_vortex_3d', collection: 'Anticeil Blender 3D', featured: true, description: 'Pusaran cincin plasma ganda cyan-violet berputar di sekeliling avatar.' },
+        { id: 'sakura_prism_3d', collection: 'Anticeil Blender 3D', featured: false, description: 'Kelopak sakura rose-gold 3D & kristal kuarsa mengorbit lembut.' },
+        { id: 'azure_circuit_plate', collection: 'Anticeil Blender 3D', featured: true, description: 'Plat titanium gelap 3D dengan inti oktahedron Azure & jejak sirkuit.' },
+        { id: 'nebula_crystal_plate', collection: 'Anticeil Blender 3D', featured: false, description: 'Nameplate obsidian void 3D dengan cincin akresi nebula berputar.' },
+        { id: 'hive_prism_plate', collection: 'Anticeil Blender 3D', featured: false, description: 'Panel perunggu gelap dengan prisma heksagon sarang madu emas bergelombang.' },
+        { id: 'gold_bee', collection: 'Anticeil Blender 3D', badge: 'Nectar', featured: true, description: 'Bingkai kartu profil emas 3D bertatah permata madu (Blender Studio).' },
+        { id: 'obsidian_cyber_frame', collection: 'Anticeil Blender 3D', featured: false, description: 'Bingkai alloy obsidian 3D dengan bracket siku & scanner laser cyan.' },
+        { id: 'azure_shards_fx', collection: 'Anticeil Blender 3D', featured: true, description: 'Efek hujan serpihan kristal es 3D berputar di tepi kartu profil.' },
+        { id: 'solar_fireflies_fx', collection: 'Anticeil Blender 3D', featured: false, description: 'Partikel bola cahaya emas & amber 3D melayang mengelilingi profil.' },
+        { id: 'dew_apprentice_badge', collection: 'Blender 3D · Dew Exclusive', badge: 'Dew Exclusive', featured: true, description: 'Medali kristal tetesan Dew 3D di dalam cincin perak bercahaya.' },
     ];
 
     const INITIAL_SHOP_ITEMS = BUILTIN_SHOP_DESCRIPTIONS
@@ -10449,6 +10441,13 @@ async function setupCommunityApi(app) {
                 priceIdr: spec.priceIdr,
                 priceDew: spec.priceDew,
                 priceOrbs: spec.priceDew,
+                animatedUrl: spec.animatedUrl,
+                gifUrl: spec.gifUrl,
+                webpUrl: spec.webpUrl,
+                staticFrameSrc: spec.staticFrameSrc,
+                staticImageUrl: spec.staticImageUrl,
+                videoUrl: spec.videoUrl,
+                previewIcon: spec.previewIcon,
                 ...(meta.badge ? { badge: meta.badge } : {}),
                 featured: Boolean(meta.featured),
                 isBuiltin: true,
@@ -10458,11 +10457,10 @@ async function setupCommunityApi(app) {
 
     const defaultShopCollections = [
         {
-            id: 'anticeil_native_core',
-            name: 'Anticeil Native Collection',
-            tagline: 'KOLEKSI UNGGULAN',
-            subtitle: 'Dekorasi avatar, nameplate, bingkai, dan efek profil eksklusif buatan Anticeil — siap dipasang di Colony maupun DM.',
-            bannerUrl: '',
+            id: 'anticeil_blender_3d',
+            name: 'Anticeil Blender 3D Collection',
+            tagline: 'KOLEKSI 3D BLENDER',
+            subtitle: 'Seluruh kosmetik dekorasi avatar, nameplate, frame, dan efek profil kini dibuat eksklusif dengan render 3D animasi Blender Studio.',
             actionLabel: 'Lihat Koleksi',
             items: [],
         },
@@ -10569,27 +10567,19 @@ async function setupCommunityApi(app) {
     async function getOrSeedShopItems() {
         const rawStored = await kvGet('community_shop_items', null);
         let storedItems = sanitizeShopItems(rawStored);
-        const alreadySeeded = await kvGet('community_shop_catalog_seeded_v3', false);
+        const alreadySeeded = await kvGet('community_shop_catalog_seeded_v4_blender', false);
 
         if (!Array.isArray(rawStored) || !alreadySeeded) {
-            const existingIds = new Set(storedItems.map(i => i.id));
-            const missingBuiltins = INITIAL_SHOP_ITEMS.filter(i => !existingIds.has(i.id));
-            storedItems = storedItems.map((item) => {
-                const builtinSpec = BUILTIN_SHOP_CATALOG?.[item?.id];
-                if (!builtinSpec) return item;
-                return {
-                    ...item,
-                    allowDew: builtinSpec.allowDew,
-                    priceIdr: builtinSpec.priceIdr,
-                    priceDew: builtinSpec.priceDew,
-                    priceOrbs: builtinSpec.priceDew,
-                };
+            // Remove retired SVG/CSS builtins while preserving user/admin custom products
+            const customItems = storedItems.filter((item) => {
+                if (!item || !item.id) return false;
+                if (LEGACY_RETIRED_SHOP_IDS.has(item.id)) return false;
+                if (BUILTIN_SHOP_CATALOG?.[item.id]) return false;
+                return !item.isBuiltin;
             });
-            if (missingBuiltins.length > 0 || !Array.isArray(rawStored)) {
-                storedItems = [...storedItems, ...missingBuiltins];
-            }
+            storedItems = [...INITIAL_SHOP_ITEMS, ...customItems];
             await kvSet('community_shop_items', storedItems);
-            await kvSet('community_shop_catalog_seeded_v3', true);
+            await kvSet('community_shop_catalog_seeded_v4_blender', true);
         } else if (storedItems.length !== rawStored.length) {
             await kvSet('community_shop_items', storedItems);
         }
@@ -10719,7 +10709,9 @@ async function setupCommunityApi(app) {
         };
 
         const rawCollections = await kvGet('community_shop_collections', defaultShopCollections);
-        const sanitizedCollections = sanitizeCollections(rawCollections);
+        const sanitizedCollections = sanitizeCollections(rawCollections).map((c) =>
+            c && c.id === 'anticeil_native_core' ? defaultShopCollections[0] : c
+        );
         const collections = sanitizedCollections.length > 0 ? sanitizedCollections : defaultShopCollections;
 
         return reply.send({
