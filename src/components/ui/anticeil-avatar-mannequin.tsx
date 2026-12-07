@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
-import { CosmeticMedia } from '@/components/ui/smart-gif-image';
+import { CosmeticMedia, type CosmeticPlayMode } from '@/components/ui/smart-gif-image';
 import { AvatarDecorationRenderer } from '@/features/profile/components/avatar-decoration-renderer';
 
 export interface AnticeilAvatarMannequinProps {
@@ -17,6 +17,9 @@ export interface AnticeilAvatarMannequinProps {
   decorationWebpUrl?: string | null;
   decorationStaticUrl?: string | null;
   preferWebp?: boolean;
+  playMode?: CosmeticPlayMode;
+  active?: boolean;
+  playTrigger?: number | string | null;
   useGradientLogo?: boolean;
   alt?: string;
 }
@@ -67,6 +70,9 @@ export const AnticeilAvatarMannequin: React.FC<AnticeilAvatarMannequinProps> = (
   decorationWebpUrl,
   decorationStaticUrl,
   preferWebp = true,
+  playMode = 'idle',
+  active = false,
+  playTrigger,
   useGradientLogo = false,
   alt = 'Anticeil Mannequin',
 }) => {
@@ -117,6 +123,9 @@ export const AnticeilAvatarMannequin: React.FC<AnticeilAvatarMannequinProps> = (
           webpUrl={decorationWebpUrl}
           staticUrl={decorationStaticUrl}
           preferWebp={preferWebp}
+          playMode={playMode}
+          active={active}
+          playTrigger={playTrigger}
         />
       )}
     </div>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
-import { CosmeticMedia } from '@/components/ui/smart-gif-image';
+import { CosmeticMedia, type CosmeticPlayMode } from '@/components/ui/smart-gif-image';
 import { getBuiltinBlenderMedia } from '../data/profile-constants';
 
 interface AvatarDecorationRendererProps {
@@ -9,6 +9,9 @@ interface AvatarDecorationRendererProps {
   webpUrl?: string | null;
   staticUrl?: string | null;
   preferWebp?: boolean;
+  playMode?: CosmeticPlayMode;
+  active?: boolean;
+  playTrigger?: number | string | null;
   className?: string;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'custom';
 }
@@ -19,6 +22,9 @@ export const AvatarDecorationRenderer: React.FC<AvatarDecorationRendererProps> =
   webpUrl,
   staticUrl,
   preferWebp = true,
+  playMode = 'idle',
+  active = false,
+  playTrigger,
   className,
 }) => {
   if ((!decorationId || decorationId === 'none') && !imageUrl) {
@@ -46,6 +52,9 @@ export const AvatarDecorationRenderer: React.FC<AvatarDecorationRendererProps> =
           webpSrc={webpUrl || builtin?.webp}
           staticSrc={staticUrl || builtin?.png}
           preferWebp={preferWebp}
+          playMode={playMode}
+          active={active}
+          playTrigger={playTrigger}
           alt="Avatar Decoration"
           className="size-full object-contain filter drop-shadow-[0_0_8px_rgba(0,0,0,0.8)]"
         />

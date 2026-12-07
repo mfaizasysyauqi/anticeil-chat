@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
-import { CosmeticMedia } from '@/components/ui/smart-gif-image';
+import { CosmeticMedia, type CosmeticPlayMode } from '@/components/ui/smart-gif-image';
 import { ProfileEffectOverlay } from '@/features/profile/components/profile-cosmetic-overlay';
 import { getBuiltinBlenderMedia, getProfileFrameClassName } from '@/features/profile/data/profile-constants';
 import { cn } from '@/lib/utils';
@@ -188,6 +188,10 @@ export interface ProfilePopupSkeletonProps {
   frameStaticUrl?: string | null;
   /** Prefer lightweight WebP animation in grid/list surfaces. */
   preferWebp?: boolean;
+  /** Play-once behavior ('on-active' on grid hover, 'always-once' on modal open). */
+  playMode?: CosmeticPlayMode;
+  active?: boolean;
+  playTrigger?: number | string | null;
   /** Responsive scale preset matching shop cards, pickers, or modal previews. */
   size?: ProfilePopupSkeletonSize;
   /** Override outer border classes (useful for empty/placeholder dashed states). */
@@ -211,6 +215,9 @@ export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
   frameWebpUrl,
   frameStaticUrl,
   preferWebp = true,
+  playMode = 'always-once',
+  active = false,
+  playTrigger,
   size = 'sm',
   frameClassName,
   className,
@@ -245,6 +252,9 @@ export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
           webpUrl={effectWebpUrl}
           staticUrl={effectStaticUrl}
           preferWebp={preferWebp}
+          playMode={playMode}
+          active={active}
+          playTrigger={playTrigger}
         />
       )}
 
@@ -255,6 +265,9 @@ export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
           webpSrc={resolvedFrameWebp}
           staticSrc={resolvedFrameStatic}
           preferWebp={preferWebp}
+          playMode={playMode}
+          active={active}
+          playTrigger={playTrigger}
           alt=""
           className="absolute inset-0 size-full object-cover pointer-events-none select-none z-20"
         />
@@ -288,7 +301,7 @@ export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
               s.avatar,
             )}
           >
-            <AnticeilLogo className="size-[55%] text-muted-foreground/55 fill-current pointer-events-none" />
+            <AnticeilLogo useGradient={false} className="size-[55%] text-muted-foreground/60 pointer-events-none" />
             <span className={cn('absolute rounded-full bg-status-online ring-card', s.statusDot)} />
           </div>
         </div>

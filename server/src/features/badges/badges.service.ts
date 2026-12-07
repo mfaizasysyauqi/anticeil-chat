@@ -187,8 +187,8 @@ export const BADGE_DEFINITIONS: BadgeDefinitionMeta[] = [
     category: 'Dew Shop',
     name: 'Dew Apprentice',
     defaultTitle: 'DEW APPRENTICE',
-    description: 'Collected from the Dew Shop as a mark of community mastery.',
-    lockedDescription: 'Go to Dew Shop and unlock this badge.',
+    description: 'Unlocked automatically after buying your first item with Dew in the Dew Shop.',
+    lockedDescription: 'Buy 1 item with Dew in the Dew Shop to unlock this badge automatically.',
     actionType: 'shop',
     actionLabel: 'Dew Shop',
     unitSingular: 'item',
@@ -744,12 +744,26 @@ export async function getUserBadgesSummary(userId: string): Promise<UserBadgesSu
   const playHours = Math.floor(stored.playtimeSeconds / 3600);
   const streamHours = Math.floor(stored.streamSeconds / 3600);
   const ageInfo = diffMonthsAndParts(account.createdAt);
-  const hasDewApprenticeItem = inventory.some(
-    (item) =>
-      item?.id === 'dew_apprentice_badge' ||
-      item?.id === 'orbs_apprentice_badge' ||
-      item?.category === 'profile_badge'
-  );
+  const firstDewPurchase = inventory.find((item) => {
+    if (!item) return false;
+    if (
+      item.id === 'dew_apprentice_badge' ||
+      item.id === 'orbs_apprentice_badge' ||
+      item.category === 'profile_badge'
+    ) {
+      return true;
+    }
+    const txId = String(item.transactionId || '');
+    if (txId.startsWith('GFT-') || item.paymentGateway === 'dew_gift') {
+      return false;
+    }
+    if (txId.startsWith('dew_') || txId.startsWith('orb_')) {
+      return true;
+    }
+    const dewPrice = Number(item.priceDew ?? item.priceOrbs ?? 0);
+    return item.allowDew !== false && dewPrice > 0 && !item.paymentGateway;
+  });
+  const hasDewApprenticeItem = Boolean(firstDewPurchase);
   const dewBalance =
     typeof balRaw?.dew === 'number'
       ? balRaw.dew
@@ -1003,15 +1017,12 @@ export async function getUserBadgesSummary(userId: string): Promise<UserBadgesSu
         })
       );
     } else if (def.id === 'dew_apprentice') {
-      const owned = inventory.find(
-        (i) => i?.id === 'dew_apprentice_badge' || i?.id === 'orbs_apprentice_badge'
-      );
-      const dateStr = formatShortDate(owned?.purchasedAt || null);
+      const dateStr = formatShortDate(firstDewPurchase?.purchasedAt || null);
       evaluatedList.push(
         evaluateSingleBadge(def, hasDewApprenticeItem, hasDewApprenticeItem ? 1 : 0, {
-          subtitle: dateStr ? `Dew Shop • Unlocked ${dateStr}` : 'Dew Shop Exclusive',
+          subtitle: dateStr ? `Dew Shop • Unlocked ${dateStr}` : 'Unlocked on 1st Dew Purchase',
           color: '#a855f7',
-          deterministicUnlockedAt: owned?.purchasedAt || null,
+          deterministicUnlockedAt: firstDewPurchase?.purchasedAt || null,
         })
       );
     } else if (def.id === 'gifting') {

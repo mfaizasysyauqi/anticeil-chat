@@ -1,6 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
-import { CosmeticMedia } from '@/components/ui/smart-gif-image';
+import { CosmeticMedia, type CosmeticPlayMode } from '@/components/ui/smart-gif-image';
 import { getBuiltinBlenderMedia } from '../data/profile-constants';
 
 interface NameplateRendererProps {
@@ -9,6 +9,9 @@ interface NameplateRendererProps {
   webpUrl?: string | null;
   staticUrl?: string | null;
   preferWebp?: boolean;
+  playMode?: CosmeticPlayMode;
+  active?: boolean;
+  playTrigger?: number | string | null;
   className?: string;
 }
 
@@ -18,6 +21,9 @@ export const NameplateRenderer: React.FC<NameplateRendererProps> = ({
   webpUrl,
   staticUrl,
   preferWebp = true,
+  playMode = 'idle',
+  active = false,
+  playTrigger,
   className,
 }) => {
   if (!nameplateId || nameplateId === 'none') {
@@ -46,6 +52,9 @@ export const NameplateRenderer: React.FC<NameplateRendererProps> = ({
           webpSrc={webpUrl || builtin?.webp}
           staticSrc={staticUrl || builtin?.png}
           preferWebp={preferWebp}
+          playMode={playMode}
+          active={active}
+          playTrigger={playTrigger}
           alt="Nameplate Graphic"
           className="absolute inset-0 size-full object-cover opacity-90 pointer-events-none select-none z-0"
         />

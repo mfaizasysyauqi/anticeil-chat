@@ -103,7 +103,7 @@ export interface BuiltinBlenderMediaSet {
   apng: string;
   webp: string;
   png: string;
-  webm: string;
+  webm?: string;
 }
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
@@ -111,23 +111,21 @@ function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
     apng: `/shop/blender/${id}.apng`,
     webp: `/shop/blender/${id}.webp`,
     png: `/shop/blender/${id}.png`,
-    webm: `/shop/blender/${id}.webm`,
   };
 }
 
 export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
-  chrono_visor_3d: blenderMediaSet('chrono_visor_3d'),
-  celestial_halo_3d: blenderMediaSet('celestial_halo_3d'),
-  plasma_vortex_3d: blenderMediaSet('plasma_vortex_3d'),
-  sakura_prism_3d: blenderMediaSet('sakura_prism_3d'),
-  azure_circuit_plate: blenderMediaSet('azure_circuit_plate'),
-  nebula_crystal_plate: blenderMediaSet('nebula_crystal_plate'),
-  hive_prism_plate: blenderMediaSet('hive_prism_plate'),
-  gold_bee: blenderMediaSet('gold_bee'),
-  obsidian_cyber_frame: blenderMediaSet('obsidian_cyber_frame'),
-  azure_shards_fx: blenderMediaSet('azure_shards_fx'),
-  solar_fireflies_fx: blenderMediaSet('solar_fireflies_fx'),
-  dew_apprentice_badge: blenderMediaSet('dew_apprentice_badge'),
+  sleepy_kitty: blenderMediaSet('sleepy_kitty'),
+  stellar_monocle: blenderMediaSet('stellar_monocle'),
+  froggy_lily: blenderMediaSet('froggy_lily'),
+  cherry_breeze: blenderMediaSet('cherry_breeze'),
+  midnight_cat_walk: blenderMediaSet('midnight_cat_walk'),
+  koi_serenity: blenderMediaSet('koi_serenity'),
+  cyber_hud_strip: blenderMediaSet('cyber_hud_strip'),
+  cozy_cat_frame: blenderMediaSet('cozy_cat_frame'),
+  gilded_botanical_frame: blenderMediaSet('gilded_botanical_frame'),
+  starlight_curtain: blenderMediaSet('starlight_curtain'),
+  golden_petals_fx: blenderMediaSet('golden_petals_fx'),
 };
 
 export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
@@ -137,14 +135,14 @@ export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaS
 
 export const FRAME_OPTIONS = [
   { id: 'none', label: 'Tanpa Frame' },
-  { id: 'gold_bee', label: 'Golden Hive Frame' },
-  { id: 'obsidian_cyber_frame', label: 'Obsidian Volt Frame' },
+  { id: 'cozy_cat_frame', label: 'Whisker Bezel' },
+  { id: 'gilded_botanical_frame', label: 'Botanical Filigree' },
 ];
 
 export const EFFECT_OPTIONS = [
   { id: 'none', label: 'Tanpa Efek' },
-  { id: 'azure_shards_fx', label: 'Azure Shards Rain' },
-  { id: 'solar_fireflies_fx', label: 'Solar Fireflies Swarm' },
+  { id: 'starlight_curtain', label: 'Prism Veil' },
+  { id: 'golden_petals_fx', label: 'Autumn Drift' },
 ];
 
 export const THEME_OPTIONS = [
@@ -158,10 +156,10 @@ export const THEME_OPTIONS = [
 
 export const AVATAR_DECORATION_OPTIONS = [
   { id: 'none', label: 'Tanpa Dekorasi', icon: '🚫' },
-  { id: 'chrono_visor_3d', label: 'Chrono Cyber Visor', icon: '🕶️' },
-  { id: 'celestial_halo_3d', label: 'Seraphic Gold Halo', icon: '👑' },
-  { id: 'plasma_vortex_3d', label: 'Plasma Vortex Ring', icon: '⚡' },
-  { id: 'sakura_prism_3d', label: 'Sakura Crystal Orbit', icon: '🌸' },
+  { id: 'sleepy_kitty', label: 'Sleepy Kitty', icon: '🐱' },
+  { id: 'stellar_monocle', label: 'Astral Loupe', icon: '🔭' },
+  { id: 'froggy_lily', label: 'Pond Sprout', icon: '🌿' },
+  { id: 'cherry_breeze', label: 'Sakura Twigs', icon: '🌸' },
 ];
 
 export const DISPLAY_NAME_STYLE_OPTIONS = [
@@ -173,18 +171,18 @@ export const DISPLAY_NAME_STYLE_OPTIONS = [
 ];
 
 const FRAME_RING_MAP: Record<string, string> = {
-  gold_bee: 'ring-4 ring-amber-400 ring-offset-2 ring-offset-card',
-  obsidian_cyber_frame: 'ring-4 ring-cyan-400 ring-offset-2 ring-offset-card',
+  cozy_cat_frame: 'ring-2 ring-slate-400/70 ring-offset-2 ring-offset-card',
+  gilded_botanical_frame: 'ring-2 ring-amber-400/80 ring-offset-2 ring-offset-card',
 };
 
 const FRAME_CARD_BORDER_MAP: Record<string, string> = {
-  gold_bee: 'border-2 border-amber-400/90 shadow-[0_0_24px_rgba(251,191,36,0.35)]',
-  obsidian_cyber_frame: 'border-2 border-cyan-400/90 shadow-[0_0_24px_rgba(34,211,238,0.4)]',
+  cozy_cat_frame: 'border border-slate-400/50 shadow-[0_0_20px_rgba(148,163,184,0.2)]',
+  gilded_botanical_frame: 'border border-amber-400/60 shadow-[0_0_20px_rgba(251,191,36,0.25)]',
 };
 
 export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
-  azure_shards_fx: 'bg-gradient-to-b from-cyan-500/15 via-transparent to-indigo-900/25',
-  solar_fireflies_fx: 'bg-gradient-to-b from-amber-500/15 via-transparent to-orange-950/25',
+  starlight_curtain: 'bg-gradient-to-b from-sky-500/10 via-transparent to-indigo-900/15',
+  golden_petals_fx: 'bg-gradient-to-b from-amber-500/10 via-transparent to-orange-950/15',
 };
 
 export function isCosmeticMediaUrl(val?: string | null): boolean {

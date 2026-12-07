@@ -10,6 +10,7 @@ import {
   extractStaticFrameFile,
 } from '@/lib/upload';
 import { api } from '@/lib/api';
+import { isOfficialDeveloperUser } from '@/lib/utils';
 import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
 import { shopApi, type ShopItem, type ShopCollection, type ShopBalance } from '../api/shop-api';
 import { emitBadgesUpdated } from '@/features/badges';
@@ -43,6 +44,7 @@ const DEFAULT_PRODUCT_FORM = {
   priceIdr: 0,
   priceDew: 160,
   allowDew: true,
+  paidOnly: false,
   previewIcon: '',
   animatedUrl: '',
   webpUrl: '',
@@ -180,9 +182,7 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
   const productFileInputRef = useRef<HTMLInputElement>(null);
 
   const [newProductForm, setNewProductForm] = useState(DEFAULT_PRODUCT_FORM);
-  const isAdmin =
-    ['admin', 'superadmin'].includes(String(currentUser?.platformRole || '').toLowerCase()) ||
-    currentUser?.email?.toLowerCase() === 'anticeil.official@gmail.com';
+  const isAdmin = isOfficialDeveloperUser(currentUser);
 
   const handleOpenCreateProduct = () => {
     if (!currentUser && requireAuth) {
@@ -241,6 +241,7 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
       priceIdr: itemCanUseDew ? 0 : (item.priceIdr || 45000),
       priceDew: itemCanUseDew ? (item.priceDew || item.priceOrbs || 160) : 0,
       allowDew: itemCanUseDew,
+      paidOnly: itemCanUseDew ? Boolean(item.paidOnly) : false,
       previewIcon: existingPrimary,
       animatedUrl: existingPrimary,
       webpUrl: existingWebp,
@@ -737,6 +738,7 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
       const payload = {
         ...newProductForm,
         allowDew: newProductForm.allowDew,
+        paidOnly: newProductForm.allowDew ? Boolean(newProductForm.paidOnly) : false,
         priceIdr: newProductForm.allowDew ? 0 : newProductForm.priceIdr,
         priceDew: newProductForm.allowDew ? newProductForm.priceDew : 0,
         priceOrbs: newProductForm.allowDew ? newProductForm.priceDew : 0,

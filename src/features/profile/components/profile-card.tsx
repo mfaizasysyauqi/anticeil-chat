@@ -78,6 +78,7 @@ export function ProfileCardSurface({
           src={frameImgUrl}
           webpSrc={getBuiltinBlenderMedia(profileFrame)?.webp}
           staticSrc={getBuiltinBlenderMedia(profileFrame)?.png}
+          playMode="always-once"
           alt="Profile Frame"
           className="absolute inset-0 size-full object-cover pointer-events-none z-20"
         />
@@ -257,6 +258,7 @@ export function ProfileCardBanner({
               avatarDecoration,
               customCosmeticUrls,
             )}
+            decorationPlayMode="always-once"
             profileFrame={profileFrame}
             size={avatarSize}
             showStatus={showStatus}
@@ -294,6 +296,7 @@ export function ProfileNameplateStrip({
       <NameplateRenderer
         nameplateId={nameplate}
         imageUrl={resolveCosmeticMediaUrl('nameplate', nameplate, customCosmeticUrls)}
+        playMode="always-once"
       />
       <span className="text-[11px] font-bold text-foreground relative z-10 truncate drop-shadow-xs">
         {displayName}

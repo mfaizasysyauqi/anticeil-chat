@@ -53,11 +53,12 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
                 id: dec.id,
                 name: dec.name,
                 category: 'avatar_decoration',
-                collection: dec.category === 'nectar' ? 'Blender 3D · Nectar Exclusive' : 'Anticeil Blender 3D',
+                collection: dec.category === 'nectar' ? 'Nectar Exclusive' : 'Anticeil Originals',
                 description: dec.description || '',
-                priceIdr: dec.isExclusiveToNectar ? 45000 : 0,
-                priceDew: dec.isExclusiveToNectar ? 0 : 180,
-                allowDew: !dec.isExclusiveToNectar,
+                priceIdr: 0,
+                priceDew: dec.priceDew,
+                allowDew: true,
+                paidOnly: Boolean(dec.paidOnly),
                 animatedUrl: dec.animatedUrl,
                 gifUrl: dec.animatedUrl,
                 webpUrl: dec.webpUrl,
@@ -93,11 +94,12 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
         id: d.id,
         name: d.name,
         category: 'avatar_decoration',
-        collection: 'Blender 3D · Nectar Exclusive',
+        collection: 'Nectar Exclusive',
         description: d.description,
-        priceIdr: 45000,
-        priceDew: 0,
-        allowDew: false,
+        priceIdr: 0,
+        priceDew: d.priceDew,
+        allowDew: true,
+        paidOnly: Boolean(d.paidOnly),
         animatedUrl: d.animatedUrl,
         gifUrl: d.animatedUrl,
         webpUrl: d.webpUrl,
@@ -114,11 +116,12 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
           id: d.id,
           name: d.name,
           category: 'avatar_decoration',
-          collection: 'Anticeil Blender 3D',
+          collection: 'Anticeil Originals',
           description: d.description,
           priceIdr: 0,
-          priceDew: 180,
+          priceDew: d.priceDew,
           allowDew: true,
+          paidOnly: Boolean(d.paidOnly),
           animatedUrl: d.animatedUrl,
           gifUrl: d.animatedUrl,
           webpUrl: d.webpUrl,
@@ -174,6 +177,8 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
             avatarUrl={avatarUrl}
             decorationId={selectedDecoration}
             decorationImageUrl={selectedDecImageUrl}
+            playMode="always-once"
+            playTrigger={selectedDecoration}
           />
         </div>
 
@@ -185,6 +190,8 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
             avatarUrl={avatarUrl}
             decorationId={selectedDecoration}
             decorationImageUrl={selectedDecImageUrl}
+            playMode="always-once"
+            playTrigger={selectedDecoration}
           />
 
           {/* 32px */}
@@ -193,6 +200,8 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
             avatarUrl={avatarUrl}
             decorationId={selectedDecoration}
             decorationImageUrl={selectedDecImageUrl}
+            playMode="always-once"
+            playTrigger={selectedDecoration}
           />
 
           {/* 24px */}
@@ -201,6 +210,8 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
             avatarUrl={avatarUrl}
             decorationId={selectedDecoration}
             decorationImageUrl={selectedDecImageUrl}
+            playMode="always-once"
+            playTrigger={selectedDecoration}
           />
 
           {/* 20px */}
@@ -210,6 +221,8 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
             avatarUrl={avatarUrl}
             decorationId={selectedDecoration}
             decorationImageUrl={selectedDecImageUrl}
+            playMode="always-once"
+            playTrigger={selectedDecoration}
           />
         </div>
       </div>
@@ -221,10 +234,10 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
             <div className="text-xs font-bold text-foreground truncate">{selectedDecData.name}</div>
             <div className="text-[10px] text-muted-foreground">
               {'priceDew' in selectedDecData && selectedDecData.priceDew
-                ? `${selectedDecData.priceDew} Dew`
+                ? `${selectedDecData.priceDew} ${(selectedDecData as { paidOnly?: boolean }).paidOnly ? t('Dew Permanen') : 'Dew'}`
                 : 'priceIdr' in selectedDecData && selectedDecData.priceIdr
                   ? `Rp ${selectedDecData.priceIdr.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}`
-                  : locale === 'en' ? 'Rp 35,000' : 'Rp 35.000'}
+                  : `200 ${t('Dew Permanen')}`}
             </div>
           </div>
           <button

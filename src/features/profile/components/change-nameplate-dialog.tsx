@@ -55,7 +55,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                 id: np.id,
                 name: np.name,
                 category: 'nameplate',
-                collection: 'Anticeil Blender 3D',
+                collection: 'Anticeil Originals',
                 description: np.description,
                 priceIdr: 0,
                 priceDew: 160,
@@ -134,6 +134,8 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
             <NameplateRenderer
               nameplateId={selectedNameplate}
               imageUrl={selectedPlateData && ('gifUrl' in selectedPlateData || 'previewIcon' in selectedPlateData) ? ((selectedPlateData as any).gifUrl || (selectedPlateData as any).previewIcon) : undefined}
+              playMode="always-once"
+              playTrigger={selectedNameplate}
             />
           )}
 

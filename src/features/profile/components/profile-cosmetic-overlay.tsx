@@ -1,6 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
-import { CosmeticMedia } from '@/components/ui/smart-gif-image';
+import { CosmeticMedia, type CosmeticPlayMode } from '@/components/ui/smart-gif-image';
 import { PROFILE_EFFECT_BG_MAP, getBuiltinBlenderMedia, isCosmeticMediaUrl } from '../data/profile-constants';
 
 export interface ProfileEffectOverlayProps {
@@ -9,6 +9,9 @@ export interface ProfileEffectOverlayProps {
   webpUrl?: string | null;
   staticUrl?: string | null;
   preferWebp?: boolean;
+  playMode?: CosmeticPlayMode;
+  active?: boolean;
+  playTrigger?: number | string | null;
   className?: string;
 }
 
@@ -18,6 +21,9 @@ export const ProfileEffectOverlay: React.FC<ProfileEffectOverlayProps> = ({
   webpUrl,
   staticUrl,
   preferWebp = true,
+  playMode = 'always-once',
+  active = false,
+  playTrigger,
   className,
 }) => {
   if (!effectId || effectId === 'none') {
@@ -57,8 +63,11 @@ export const ProfileEffectOverlay: React.FC<ProfileEffectOverlayProps> = ({
           webpSrc={webpUrl || builtin?.webp}
           staticSrc={staticUrl || builtin?.png}
           preferWebp={preferWebp}
+          playMode={playMode}
+          active={active}
+          playTrigger={playTrigger}
           alt="Profile Effect"
-          className="absolute inset-0 size-full object-cover mix-blend-screen drop-shadow-[0_0_16px_rgba(0,0,0,0.8)] animate-in fade-in duration-300"
+          className="absolute inset-0 size-full object-cover pointer-events-none select-none animate-in fade-in duration-300"
         />
       )}
     </div>

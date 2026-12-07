@@ -20,6 +20,7 @@ const {
     creditPaidDew,
     creditSeasonalDew,
     spendShopDew,
+    spendPaidDew,
 } = require("../billing/order.service");
 const { runEnterpriseDomainCapture } = require("../auth/auth.service");
 const { registerMessageMediaAttachments, enrichMessagesWithRetention, syncMediaPauseStates } = require("../media/retention.service");
@@ -10403,28 +10404,31 @@ async function setupCommunityApi(app) {
     app.all('/v1/webhooks/:webhookId/:token', publicWebhookIngestHandler);
     app.all('/api/v1/webhooks/:webhookId/:token', publicWebhookIngestHandler);
 
-    // ── SHOP HANDLERS (Anticeil Blender 3D Animated Cosmetics Shop) ──
+    // ── SHOP HANDLERS (Anticeil Animated Cosmetics Shop) ──
     const LEGACY_RETIRED_SHOP_IDS = new Set([
         'cyber_headset', 'cyber_hud', 'toxic_skull', 'sakura', 'flame_aura', 'angel_wings',
         'ghost_smoke', 'electric_ring', 'galaxy_vortex', 'rage_veins', 'mystic_fire', 'silver_blade',
         'manga_eyes', 'cosmic_blue', 'purple_singularity', 'shadow_hands', 'cyber_grid', 'golden_hive', 'crimson_neon',
         'teal_sparkles', 'fireflies', 'aurora_glow',
         'teal_ring', 'cyber_matrix', 'sakura_blossom', 'dark_void',
+        'dew_apprentice_badge', 'orbs_apprentice_badge',
+        'chrono_visor_3d', 'celestial_halo_3d', 'plasma_vortex_3d', 'sakura_prism_3d',
+        'azure_circuit_plate', 'nebula_crystal_plate', 'hive_prism_plate',
+        'gold_bee', 'obsidian_cyber_frame', 'azure_shards_fx', 'solar_fireflies_fx',
     ]);
 
     const BUILTIN_SHOP_DESCRIPTIONS = [
-        { id: 'chrono_visor_3d', collection: 'Blender 3D · Nectar Exclusive', badge: 'Nectar', featured: true, description: 'Headband titanium 3D & arc telemetri cyan holografik render Blender.' },
-        { id: 'celestial_halo_3d', collection: 'Blender 3D · Nectar Exclusive', badge: 'Nectar', featured: true, description: 'Cincin halo emas bertumpuk dengan bilah sayap kristal bergerak 3D.' },
-        { id: 'plasma_vortex_3d', collection: 'Anticeil Blender 3D', featured: true, description: 'Pusaran cincin plasma ganda cyan-violet berputar di sekeliling avatar.' },
-        { id: 'sakura_prism_3d', collection: 'Anticeil Blender 3D', featured: false, description: 'Kelopak sakura rose-gold 3D & kristal kuarsa mengorbit lembut.' },
-        { id: 'azure_circuit_plate', collection: 'Anticeil Blender 3D', featured: true, description: 'Plat titanium gelap 3D dengan inti oktahedron Azure & jejak sirkuit.' },
-        { id: 'nebula_crystal_plate', collection: 'Anticeil Blender 3D', featured: false, description: 'Nameplate obsidian void 3D dengan cincin akresi nebula berputar.' },
-        { id: 'hive_prism_plate', collection: 'Anticeil Blender 3D', featured: false, description: 'Panel perunggu gelap dengan prisma heksagon sarang madu emas bergelombang.' },
-        { id: 'gold_bee', collection: 'Anticeil Blender 3D', badge: 'Nectar', featured: true, description: 'Bingkai kartu profil emas 3D bertatah permata madu (Blender Studio).' },
-        { id: 'obsidian_cyber_frame', collection: 'Anticeil Blender 3D', featured: false, description: 'Bingkai alloy obsidian 3D dengan bracket siku & scanner laser cyan.' },
-        { id: 'azure_shards_fx', collection: 'Anticeil Blender 3D', featured: true, description: 'Efek hujan serpihan kristal es 3D berputar di tepi kartu profil.' },
-        { id: 'solar_fireflies_fx', collection: 'Anticeil Blender 3D', featured: false, description: 'Partikel bola cahaya emas & amber 3D melayang mengelilingi profil.' },
-        { id: 'dew_apprentice_badge', collection: 'Blender 3D · Dew Exclusive', badge: 'Dew Exclusive', featured: true, description: 'Medali kristal tetesan Dew 3D di dalam cincin perak bercahaya.' },
+        { id: 'sleepy_kitty', collection: 'Nectar Exclusive', badge: 'Nectar', featured: true, description: 'Kucing tidur mungil menguap sebentar lalu menyisakan kuping & ekor tenang.' },
+        { id: 'stellar_monocle', collection: 'Nectar Exclusive', badge: 'Nectar', featured: true, description: 'Busur astrolabe emas & bintang kutub berbinar sejenak di sisi avatar.' },
+        { id: 'froggy_lily', collection: 'Anticeil Originals', featured: true, description: 'Daun teratai keramik dengan tetes embun menetes lembut lalu kembali tenang.' },
+        { id: 'cherry_breeze', collection: 'Anticeil Originals', featured: false, description: 'Ranting sakura porselen melepaskan kelopak singkat sebelum kembali sunyi.' },
+        { id: 'midnight_cat_walk', collection: 'Anticeil Originals', featured: true, description: 'Jejak kaki kucing melintas singkat lalu menyisakan siluet kucing di bulan sabit.' },
+        { id: 'koi_serenity', collection: 'Anticeil Originals', featured: false, description: 'Ikan koi meluncur singkat dengan riak air halus sebelum kembali tenang.' },
+        { id: 'cyber_hud_strip', collection: 'Anticeil Originals', featured: false, description: 'Garis pemindai cyan melintas singkat lalu menyisakan aksen titanium minimalis.' },
+        { id: 'cozy_cat_frame', collection: 'Anticeil Originals', featured: true, description: 'Bingkai bezel ramping bertelinga kucing dengan kilau hangat sesaat di tepi atas.' },
+        { id: 'gilded_botanical_frame', collection: 'Nectar Exclusive', badge: 'Nectar', featured: false, description: 'Bingkai daun emas antik dengan kilau sudut lembut sesaat di pojok kartu.' },
+        { id: 'starlight_curtain', collection: 'Anticeil Originals', featured: true, description: 'Komet & kilau bintang tipis menyapu sejenak saat kartu profil dibuka.' },
+        { id: 'golden_petals_fx', collection: 'Anticeil Originals', featured: false, description: 'Hembusan daun ginkgo gugur sebentar menyisakan daun tenang di sudut bawah.' },
     ];
 
     const INITIAL_SHOP_ITEMS = BUILTIN_SHOP_DESCRIPTIONS
@@ -10438,6 +10442,7 @@ async function setupCommunityApi(app) {
                 category: spec.category,
                 description: meta.description,
                 allowDew: spec.allowDew,
+                paidOnly: Boolean(spec.paidOnly),
                 priceIdr: spec.priceIdr,
                 priceDew: spec.priceDew,
                 priceOrbs: spec.priceDew,
@@ -10457,10 +10462,10 @@ async function setupCommunityApi(app) {
 
     const defaultShopCollections = [
         {
-            id: 'anticeil_blender_3d',
-            name: 'Anticeil Blender 3D Collection',
-            tagline: 'KOLEKSI 3D BLENDER',
-            subtitle: 'Seluruh kosmetik dekorasi avatar, nameplate, frame, dan efek profil kini dibuat eksklusif dengan render 3D animasi Blender Studio.',
+            id: 'anticeil_originals',
+            name: 'Anticeil Originals Collection',
+            tagline: 'KOLEKSI EKSKLUSIF ANTICEIL',
+            subtitle: 'Koleksi dekorasi avatar, nameplate, bingkai, dan efek profil animasi eksklusif Anticeil.',
             actionLabel: 'Lihat Koleksi',
             items: [],
         },
@@ -10567,7 +10572,7 @@ async function setupCommunityApi(app) {
     async function getOrSeedShopItems() {
         const rawStored = await kvGet('community_shop_items', null);
         let storedItems = sanitizeShopItems(rawStored);
-        const alreadySeeded = await kvGet('community_shop_catalog_seeded_v4_blender', false);
+        const alreadySeeded = await kvGet('community_shop_catalog_seeded_v8_discord_play_once', false);
 
         if (!Array.isArray(rawStored) || !alreadySeeded) {
             // Remove retired SVG/CSS builtins while preserving user/admin custom products
@@ -10579,7 +10584,7 @@ async function setupCommunityApi(app) {
             });
             storedItems = [...INITIAL_SHOP_ITEMS, ...customItems];
             await kvSet('community_shop_items', storedItems);
-            await kvSet('community_shop_catalog_seeded_v4_blender', true);
+            await kvSet('community_shop_catalog_seeded_v8_discord_play_once', true);
         } else if (storedItems.length !== rawStored.length) {
             await kvSet('community_shop_items', storedItems);
         }
@@ -10646,6 +10651,7 @@ async function setupCommunityApi(app) {
             category: body.category || 'avatar_decoration',
             description: body.description || 'Eksklusif dibuat oleh komunitas.',
             allowDew,
+            paidOnly: allowDew ? Boolean(body.paidOnly) : false,
             priceIdr: resolvedPriceIdr,
             priceDew: resolvedPriceDew,
             priceOrbs: resolvedPriceDew,
@@ -10875,9 +10881,20 @@ async function setupCommunityApi(app) {
                 return reply.send({ success: true, message: 'Item sudah dimiliki di inventaris Anda.', item: alreadyInInv, alreadyOwned: true });
             }
 
-            const spend = await spendShopDew(userId, cost);
+            const usePaidOnly = Boolean(targetItem.paidOnly);
+            const spend = usePaidOnly
+                ? await spendPaidDew(userId, cost)
+                : await spendShopDew(userId, cost);
             if (!spend.ok) {
-                return reply.send({ success: false, message: 'Saldo Dew Anda tidak mencukupi untuk item ini.' });
+                return reply.send({
+                    success: false,
+                    error: spend.seasonalDewOnly ? 'PAID_DEW_REQUIRED' : 'INSUFFICIENT_DEW',
+                    message: usePaidOnly
+                        ? (spend.seasonalDewOnly
+                            ? `Item Kolektor ini khusus Dew Permanen (${spend.balance.paidDew} Dew tersedia, butuh ${cost} Dew). Dew Musiman dari Misi hanya untuk item reguler.`
+                            : `Saldo Dew Permanen Anda belum cukup (${spend.balance.paidDew} / ${cost} Dew). Top Up Dew untuk membukanya.`)
+                        : 'Saldo Dew Anda tidak mencukupi untuk item ini.',
+                });
             }
             const newBalance = spend.balance;
 
@@ -10896,8 +10913,8 @@ async function setupCommunityApi(app) {
                 item: purchasedRecord,
                 newBalance,
                 breakdown: {
-                    seasonalUsed: spend.seasonalUsed,
-                    paidUsed: spend.paidUsed,
+                    seasonalUsed: usePaidOnly ? 0 : spend.seasonalUsed,
+                    paidUsed: usePaidOnly ? cost : spend.paidUsed,
                 },
             });
         });

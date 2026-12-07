@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { getColonyInitials } from '@/features/colonies/components/colony-icon';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { AvatarDecorationRenderer } from '@/features/profile/components/avatar-decoration-renderer';
+import type { CosmeticPlayMode } from '@/components/ui/smart-gif-image';
 import { getProfileFrameClassName } from '@/features/profile/data/profile-constants';
 import {
   Tooltip,
@@ -24,6 +25,7 @@ export interface ChatAvatarProps {
   isActive?: boolean;
   avatarDecoration?: string | null;
   avatarDecorationUrl?: string | null;
+  decorationPlayMode?: CosmeticPlayMode;
   profileFrame?: string | null;
 }
 
@@ -68,9 +70,11 @@ export function ChatAvatar({
   isActive = false,
   avatarDecoration,
   avatarDecorationUrl,
+  decorationPlayMode = 'on-active',
   profileFrame,
 }: ChatAvatarProps) {
   const [imageError, setImageError] = useState(false);
+  const [isAvatarHovered, setIsAvatarHovered] = useState(false);
   const initials = getInitials(name);
   const gradient = getInitialsGradient(name);
 
@@ -120,6 +124,10 @@ export function ChatAvatar({
 
   const avatarCircle = (
     <div
+      onPointerEnter={(e) => {
+        if (e.pointerType !== 'touch') setIsAvatarHovered(true);
+      }}
+      onPointerLeave={() => setIsAvatarHovered(false)}
       className={cn(
         'relative inline-flex shrink-0 aspect-square select-none items-center justify-center',
         roundedClass,
@@ -172,7 +180,12 @@ export function ChatAvatar({
         )}
       </div>
       {((avatarDecoration && avatarDecoration !== 'none') || avatarDecorationUrl) && (
-        <AvatarDecorationRenderer decorationId={avatarDecoration} imageUrl={avatarDecorationUrl} />
+        <AvatarDecorationRenderer
+          decorationId={avatarDecoration}
+          imageUrl={avatarDecorationUrl}
+          playMode={decorationPlayMode}
+          active={decorationPlayMode === 'on-active' ? isAvatarHovered : undefined}
+        />
       )}
       {statusIndicator}
     </div>

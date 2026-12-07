@@ -6,6 +6,8 @@ export interface AvatarDecorationItem {
   category: 'nectar' | 'shop';
   isExclusiveToNectar?: boolean;
   isLockedInShop?: boolean;
+  paidOnly?: boolean;
+  priceDew: number;
   description?: string;
   gradient: string;
   animatedUrl?: string;
@@ -15,47 +17,53 @@ export interface AvatarDecorationItem {
 
 export const AVATAR_DECORATIONS_LIST: AvatarDecorationItem[] = [
   {
-    id: 'chrono_visor_3d',
-    name: 'Chrono Cyber Visor',
+    id: 'sleepy_kitty',
+    name: 'Sleepy Kitty',
     category: 'nectar',
     isExclusiveToNectar: true,
-    description: 'Headband titanium 3D & arc telemetri cyan holografik render Blender.',
-    gradient: 'from-cyan-500 to-blue-600',
-    animatedUrl: BLENDER_COSMETIC_MEDIA.chrono_visor_3d.apng,
-    webpUrl: BLENDER_COSMETIC_MEDIA.chrono_visor_3d.webp,
-    staticFrameSrc: BLENDER_COSMETIC_MEDIA.chrono_visor_3d.png,
+    paidOnly: true,
+    priceDew: 200,
+    description: 'Kucing tidur mungil menguap sebentar lalu menyisakan kuping & ekor tenang.',
+    gradient: 'from-slate-500 to-indigo-500',
+    animatedUrl: BLENDER_COSMETIC_MEDIA.sleepy_kitty.apng,
+    webpUrl: BLENDER_COSMETIC_MEDIA.sleepy_kitty.webp,
+    staticFrameSrc: BLENDER_COSMETIC_MEDIA.sleepy_kitty.png,
   },
   {
-    id: 'celestial_halo_3d',
-    name: 'Seraphic Gold Halo',
+    id: 'stellar_monocle',
+    name: 'Astral Loupe',
     category: 'nectar',
     isExclusiveToNectar: true,
-    description: 'Cincin halo emas bertumpuk dengan bilah sayap kristal bergerak 3D.',
+    paidOnly: true,
+    priceDew: 260,
+    description: 'Busur astrolabe emas & bintang kutub berbinar sejenak di sisi avatar.',
     gradient: 'from-amber-400 to-yellow-500',
-    animatedUrl: BLENDER_COSMETIC_MEDIA.celestial_halo_3d.apng,
-    webpUrl: BLENDER_COSMETIC_MEDIA.celestial_halo_3d.webp,
-    staticFrameSrc: BLENDER_COSMETIC_MEDIA.celestial_halo_3d.png,
+    animatedUrl: BLENDER_COSMETIC_MEDIA.stellar_monocle.apng,
+    webpUrl: BLENDER_COSMETIC_MEDIA.stellar_monocle.webp,
+    staticFrameSrc: BLENDER_COSMETIC_MEDIA.stellar_monocle.png,
   },
   {
-    id: 'plasma_vortex_3d',
-    name: 'Plasma Vortex Ring',
+    id: 'froggy_lily',
+    name: 'Pond Sprout',
     category: 'shop',
     isLockedInShop: true,
-    description: 'Pusaran cincin plasma ganda cyan-violet berputar di sekeliling avatar.',
-    gradient: 'from-cyan-400 to-indigo-600',
-    animatedUrl: BLENDER_COSMETIC_MEDIA.plasma_vortex_3d.apng,
-    webpUrl: BLENDER_COSMETIC_MEDIA.plasma_vortex_3d.webp,
-    staticFrameSrc: BLENDER_COSMETIC_MEDIA.plasma_vortex_3d.png,
+    priceDew: 180,
+    description: 'Daun teratai keramik dengan tetes embun menetes lembut lalu kembali tenang.',
+    gradient: 'from-emerald-400 to-teal-500',
+    animatedUrl: BLENDER_COSMETIC_MEDIA.froggy_lily.apng,
+    webpUrl: BLENDER_COSMETIC_MEDIA.froggy_lily.webp,
+    staticFrameSrc: BLENDER_COSMETIC_MEDIA.froggy_lily.png,
   },
   {
-    id: 'sakura_prism_3d',
-    name: 'Sakura Crystal Orbit',
+    id: 'cherry_breeze',
+    name: 'Sakura Twigs',
     category: 'shop',
     isLockedInShop: true,
-    description: 'Kelopak sakura rose-gold 3D & kristal kuarsa mengorbit lembut.',
+    priceDew: 180,
+    description: 'Ranting sakura porselen melepaskan kelopak singkat sebelum kembali sunyi.',
     gradient: 'from-pink-400 to-rose-500',
-    animatedUrl: BLENDER_COSMETIC_MEDIA.sakura_prism_3d.apng,
-    webpUrl: BLENDER_COSMETIC_MEDIA.sakura_prism_3d.webp,
-    staticFrameSrc: BLENDER_COSMETIC_MEDIA.sakura_prism_3d.png,
+    animatedUrl: BLENDER_COSMETIC_MEDIA.cherry_breeze.apng,
+    webpUrl: BLENDER_COSMETIC_MEDIA.cherry_breeze.webp,
+    staticFrameSrc: BLENDER_COSMETIC_MEDIA.cherry_breeze.png,
   },
 ];

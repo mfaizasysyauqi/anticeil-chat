@@ -79,7 +79,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
           id: item.id,
           name: item.label,
           category,
-          collection: !isEffect && idx === 0 ? 'Blender 3D · Nectar Exclusive' : 'Anticeil Blender 3D',
+          collection: !isEffect && idx === 0 ? 'Nectar Exclusive' : 'Anticeil Originals',
           description: '',
           priceIdr: 0,
           priceDew: 140,
@@ -207,6 +207,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
           <div className="scale-[0.54] origin-center pointer-events-none">
             <ProfilePopupSkeleton
               size="xs"
+              playMode="idle"
               effectId={isEffect ? item.id : undefined}
               effectImageUrl={isEffect ? itemMediaUrl : undefined}
               frameId={!isEffect ? item.id : undefined}
@@ -251,6 +252,8 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
                   <ProfileEffectOverlay
                     effectId={activeEffect}
                     imageUrl={isEffect ? selectedMediaUrl : null}
+                    playMode="always-once"
+                    playTrigger={selectedId}
                   />
                 )}
                 {!isEffect && (selectedMediaUrl || getBuiltinBlenderMedia(activeFrame)?.apng) && (
@@ -258,6 +261,8 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
                     src={selectedMediaUrl || getBuiltinBlenderMedia(activeFrame)?.apng}
                     webpSrc={selectedItemData?.webpUrl || getBuiltinBlenderMedia(activeFrame)?.webp}
                     staticSrc={selectedItemData?.staticFrameSrc || getBuiltinBlenderMedia(activeFrame)?.png}
+                    playMode="always-once"
+                    playTrigger={selectedId}
                     alt={selectedItemData?.name || 'Frame'}
                     className="absolute inset-0 size-full object-cover pointer-events-none z-20"
                   />

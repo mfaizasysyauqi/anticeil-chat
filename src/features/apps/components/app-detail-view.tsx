@@ -36,7 +36,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
-import { cn, sanitizeHref } from '@/lib/utils';
+import { cn, sanitizeHref, isOfficialDeveloperUser } from '@/lib/utils';
 import { YouTubeBadgeIcon } from './activity-app-bar';
 import {
   LAYOUT_PAGE_SPACING,
@@ -89,17 +89,9 @@ export function AppDetailView({
     return null;
   }, [currentUser]);
 
-  // Admin platform atau pemilik aplikasi berhak mengedit metadata aplikasi
+  // Hanya akun developer resmi (atau pembuat aplikasi kustom sendiri) yang berhak mengedit metadata aplikasi
   const { t } = useTranslation();
-  const isAuthorizedAdmin = useMemo(() => {
-    if (!effectiveUser) return false;
-    const role = String(effectiveUser.platformRole || '').toLowerCase();
-    return (
-      role === 'admin' ||
-      role === 'superadmin' ||
-      effectiveUser.email?.toLowerCase().trim() === 'anticeil.official@gmail.com'
-    );
-  }, [effectiveUser]);
+  const isAuthorizedAdmin = isOfficialDeveloperUser(effectiveUser);
 
   const [currentApp, setCurrentApp] = useState<VoiceAppDefinition>(app);
   const canEdit =

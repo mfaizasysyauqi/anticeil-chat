@@ -1,12 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Heart,
   Pencil,
   Trash2,
   Check,
-  User,
   Droplet,
 } from 'lucide-react';
+import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { Button } from '@/components/ui/button';
 import { CosmeticMedia } from '@/components/ui/smart-gif-image';
 import { AvatarDecorationRenderer } from '@/features/profile/components/avatar-decoration-renderer';
@@ -43,6 +43,7 @@ export function ShopItemCard({
   onDeleteProduct,
 }: ShopItemCardProps) {
   const { t } = useTranslation();
+  const [isCardHovered, setIsCardHovered] = useState(false);
 
   const renderCardArtwork = () => {
     const primaryUrl = item.animatedUrl || item.gifUrl || item.previewIcon;
@@ -55,12 +56,8 @@ export function ShopItemCard({
           <div className="absolute inset-0 bg-radial from-primary/10 via-transparent to-transparent pointer-events-none" />
 
           {/* Avatar Base Silhouette with Live Avatar Decoration */}
-          <div className="relative size-16 sm:size-18 rounded-full bg-secondary border-2 border-border/70 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
-            {currentUser?.avatarUrl ? (
-              <img src={currentUser.avatarUrl} alt="" className="size-full rounded-full object-cover" />
-            ) : (
-              <User className="size-8 text-muted-foreground/40" />
-            )}
+          <div className="relative size-16 sm:size-18 rounded-full bg-muted border-2 border-border/70 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
+            <AnticeilLogo useGradient={false} className="size-8 sm:size-9 text-muted-foreground/60" />
 
             {/* Layered Animated Decoration (WebP 60fps preferred in grid, Static PNG for Reduced Motion) */}
             {primaryUrl || webpUrl || staticUrl ? (
@@ -69,12 +66,14 @@ export function ShopItemCard({
                 webpSrc={webpUrl}
                 staticSrc={staticUrl}
                 preferWebp
+                playMode="on-active"
+                active={isCardHovered}
                 alt={item.name}
                 className="absolute -inset-3.5 size-[calc(100%+28px)] object-contain pointer-events-none select-none z-10 drop-shadow-[0_0_12px_rgba(0,0,0,0.8)]"
                 loading="lazy"
               />
             ) : (
-              <AvatarDecorationRenderer decorationId={item.id} />
+              <AvatarDecorationRenderer decorationId={item.id} playMode="on-active" active={isCardHovered} />
             )}
           </div>
 
@@ -98,17 +97,25 @@ export function ShopItemCard({
                 webpSrc={webpUrl}
                 staticSrc={staticUrl}
                 preferWebp
+                playMode="on-active"
+                active={isCardHovered}
                 alt={item.name}
                 className="absolute inset-0 size-full object-cover opacity-95 pointer-events-none select-none group-hover:scale-105 transition-transform duration-500"
                 loading="lazy"
               />
             ) : (
-              <NameplateRenderer nameplateId={item.id} imageUrl={item.previewIcon} webpUrl={webpUrl} staticUrl={staticUrl} />
+              <NameplateRenderer
+                nameplateId={item.id}
+                imageUrl={item.previewIcon}
+                webpUrl={webpUrl}
+                staticUrl={staticUrl}
+                playMode="on-active"
+                active={isCardHovered}
+              />
             )}
 
             <AnticeilAvatarMannequin
               size="sm"
-              avatarUrl={currentUser?.avatarUrl}
               statusDot
               statusColor="hsl(var(--status-online))"
             />
@@ -145,6 +152,8 @@ export function ShopItemCard({
               webpSrc={webpUrl}
               staticSrc={staticUrl}
               preferWebp
+              playMode="on-active"
+              active={isCardHovered}
               alt={item.name}
               className="absolute inset-0 size-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500"
               loading="lazy"
@@ -171,12 +180,14 @@ export function ShopItemCard({
                 webpSrc={webpUrl}
                 staticSrc={staticUrl}
                 preferWebp
+                playMode="on-active"
+                active={isCardHovered}
                 alt={item.name}
                 className="size-full object-cover"
                 loading="lazy"
               />
             ) : (
-              <User className="size-8 text-muted-foreground/40" />
+              <AnticeilLogo useGradient={false} className="size-8 sm:size-9 text-muted-foreground/60" />
             )}
           </div>
           <span className="absolute bottom-2 left-2 text-[8px] font-bold text-muted-foreground/60 tracking-wider">
@@ -208,6 +219,8 @@ export function ShopItemCard({
               frameWebpUrl={!isEffect ? webpUrl : undefined}
               frameStaticUrl={!isEffect ? staticUrl : undefined}
               preferWebp
+              playMode="on-active"
+              active={isCardHovered}
             />
           </div>
 
@@ -230,19 +243,7 @@ export function ShopItemCard({
         <div className="h-32 sm:h-36 relative overflow-hidden bg-muted/40 border-b border-border/40 flex items-center justify-center p-3">
           <div className="absolute inset-0 bg-radial from-accent-purple/15 via-currency-dew/10 to-transparent pointer-events-none" />
           <div className="relative z-10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-            {primaryUrl || webpUrl || staticUrl ? (
-              <CosmeticMedia
-                src={primaryUrl}
-                webpSrc={webpUrl}
-                staticSrc={staticUrl}
-                preferWebp
-                alt={item.name}
-                className="size-24 object-contain drop-shadow-[0_0_12px_rgba(0,0,0,0.65)] pointer-events-none select-none"
-                loading="lazy"
-              />
-            ) : (
-              <BadgeArtwork badgeId="dew_apprentice" size="lg" />
-            )}
+            <BadgeArtwork badgeId="dew_apprentice" size="lg" />
           </div>
           <span className="absolute bottom-2 left-2 text-[8px] font-bold text-muted-foreground/60 tracking-wider">
             {t('PROFILE BADGE')}
@@ -260,6 +261,8 @@ export function ShopItemCard({
             webpSrc={webpUrl}
             staticSrc={staticUrl}
             preferWebp
+            playMode="on-active"
+            active={isCardHovered}
             alt={item.name}
             className="absolute inset-0 size-full object-cover opacity-40 mix-blend-screen pointer-events-none select-none"
             loading="lazy"
@@ -275,6 +278,8 @@ export function ShopItemCard({
               webpSrc={webpUrl}
               staticSrc={staticUrl}
               preferWebp
+              playMode="on-active"
+              active={isCardHovered}
               alt={item.name}
               className="absolute -inset-3 size-[calc(100%+24px)] object-contain pointer-events-none select-none z-10 drop-shadow-md group-hover:scale-110 transition-transform duration-300"
               loading="lazy"
@@ -292,6 +297,12 @@ export function ShopItemCard({
   return (
     <div
       onClick={() => onOpenItemDetail(item)}
+      onPointerEnter={(e) => {
+        if (e.pointerType !== 'touch') setIsCardHovered(true);
+      }}
+      onPointerLeave={() => setIsCardHovered(false)}
+      onFocus={() => setIsCardHovered(true)}
+      onBlur={() => setIsCardHovered(false)}
       className="group rounded-xl border border-border/70 bg-card hover:bg-card/90 overflow-hidden flex flex-col justify-between transition-all duration-200 cursor-pointer shadow-xs hover:border-primary/50 relative hover:shadow-md"
     >
       {/* Top Media Area */}
@@ -363,6 +374,11 @@ export function ShopItemCard({
               <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold text-currency-dew-text truncate">
                 <Droplet className="w-3.5 h-3.5 shrink-0" />
                 <span>{item.priceDew ?? item.priceOrbs ?? 0} Dew</span>
+                {item.paidOnly && (
+                  <span className="ml-0.5 px-1.5 py-0.5 rounded bg-currency-dew/15 border border-currency-dew/30 text-[8px] sm:text-[9px] font-bold uppercase tracking-wider shrink-0">
+                    {t('Permanen')}
+                  </span>
+                )}
               </div>
             ) : (
               <div className="text-[11px] sm:text-xs font-bold text-foreground truncate">

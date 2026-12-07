@@ -10,7 +10,7 @@ import {
   Calendar,
   Smile,
   Gift,
-  Film,
+  RotateCcw,
 } from 'lucide-react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
@@ -32,7 +32,7 @@ import type { FriendMember } from '@/features/friends';
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
 import { BadgeArtwork, UserBadgeStrip, useUserBadges, openBadgesModal } from '@/features/badges';
-import { cn, formatUsername } from '@/lib/utils';
+import { cn, formatUsername, isOfficialDeveloperUser } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import type { ShopItem, ShopBalance } from '../api/shop-api';
 
@@ -76,7 +76,7 @@ export function ShopItemModal({
   const { t, locale } = useTranslation();
   const [profileData, setProfileData] = useState<UserProfileData | null>(null);
   const [useSkeletonPreview, setUseSkeletonPreview] = useState(false);
-  const [showPromoVideo, setShowPromoVideo] = useState(false);
+  const [replayCount, setReplayCount] = useState(0);
   const [isGiftPanelOpen, setIsGiftPanelOpen] = useState(false);
   const [friendsList, setFriendsList] = useState<FriendMember[]>([]);
   const [giftRecipientId, setGiftRecipientId] = useState('');
@@ -109,7 +109,7 @@ export function ShopItemModal({
 
   useEffect(() => {
     if (!open) {
-      setShowPromoVideo(false);
+      setReplayCount(0);
       setIsGiftPanelOpen(false);
       setGiftRecipientId('');
       setGiftMessage('');
@@ -123,9 +123,14 @@ export function ShopItemModal({
   if (!item) return null;
 
   const canUseDew = item.allowDew !== false && (item.priceDew ?? item.priceOrbs ?? 0) > 0;
-  const isShopAdmin =
-    ['admin', 'superadmin'].includes(String(currentUser?.platformRole || '').toLowerCase()) ||
-    currentUser?.email?.toLowerCase() === 'anticeil.official@gmail.com';
+  const itemCostDew = item.priceDew ?? item.priceOrbs ?? 0;
+  const isPaidDewOnly = Boolean(item.paidOnly);
+  const availableDewForItem = isPaidDewOnly
+    ? (balance.paidDew ?? 0)
+    : (balance.dew ?? balance.orbs ?? 0);
+  const lacksRequiredDew = canUseDew && availableDewForItem < itemCostDew;
+  const blockedBySeasonalOnly = isPaidDewOnly && lacksRequiredDew && (balance.seasonalDew ?? 0) >= itemCostDew;
+  const isShopAdmin = isOfficialDeveloperUser(currentUser);
 
   const handleSendShopGift = async () => {
     if (!giftRecipientId) {
@@ -166,7 +171,8 @@ export function ShopItemModal({
         const primaryMedia = item.animatedUrl || item.gifUrl || item.previewIcon;
         const webpMedia = item.webpUrl;
         const staticMedia = item.staticFrameSrc || item.staticImageUrl;
-        const videoMedia = item.videoUrl;
+        const playTriggerKey = `${item.id}-${replayCount}`;
+
         return (
       <div
         className={cn(
@@ -176,29 +182,19 @@ export function ShopItemModal({
             : 'h-36 sm:h-44',
         )}
       >
-        {videoMedia && (
+        {(primaryMedia || webpMedia) && item.category !== 'profile_badge' && (
           <button
             type="button"
-            onClick={() => setShowPromoVideo((prev) => !prev)}
+            onClick={() => setReplayCount((c) => c + 1)}
             className="absolute top-2.5 left-2.5 z-30 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-full bg-background/80 hover:bg-background border border-border/70 text-foreground backdrop-blur-xs shadow-xs cursor-pointer transition-colors"
+            title={t('Putar ulang efek')}
           >
-            <Film className="w-3 h-3 text-primary" />
-            <span>{showPromoVideo ? t('Lihat Manekin') : t('Video Promo')}</span>
+            <RotateCcw className="w-3 h-3 text-primary" />
+            <span>{t('Putar Efek')}</span>
           </button>
         )}
 
-        {showPromoVideo && videoMedia ? (
-          <CosmeticMedia
-            src={primaryMedia}
-            webpSrc={webpMedia}
-            staticSrc={staticMedia}
-            videoSrc={videoMedia}
-            preferVideo
-            alt={item.name}
-            className="absolute inset-0 size-full object-cover pointer-events-none select-none z-10"
-            loading="eager"
-          />
-        ) : item.category === 'avatar_decoration' ? (
+        {item.category === 'avatar_decoration' ? (
           <AnticeilAvatarMannequin
             size="xl"
             avatarUrl={currentUser?.avatar}
@@ -207,6 +203,8 @@ export function ShopItemModal({
             decorationWebpUrl={webpMedia}
             decorationStaticUrl={staticMedia}
             preferWebp={false}
+            playMode="always-once"
+            playTrigger={playTriggerKey}
           />
         ) : item.category === 'animated_avatar' ? (
           <AnticeilAvatarMannequin
@@ -215,6 +213,8 @@ export function ShopItemModal({
             avatarWebpUrl={webpMedia}
             avatarStaticUrl={staticMedia}
             preferWebp={false}
+            playMode="always-once"
+            playTrigger={playTriggerKey}
           />
         ) : item.category === 'nameplate' ? (
           <div className="relative w-full max-w-[340px] h-14 sm:h-15 rounded-2xl bg-card border border-border/80 flex items-center px-3.5 gap-3 overflow-hidden shadow-2xl z-10 select-none">
@@ -224,12 +224,21 @@ export function ShopItemModal({
                 webpSrc={webpMedia}
                 staticSrc={staticMedia}
                 preferWebp={false}
+                playMode="always-once"
+                playTrigger={playTriggerKey}
                 alt={item.name}
                 className="absolute inset-0 size-full object-cover opacity-95 pointer-events-none select-none z-0"
                 loading="eager"
               />
             ) : (
-              <NameplateRenderer nameplateId={item.id} webpUrl={webpMedia} staticUrl={staticMedia} preferWebp={false} />
+              <NameplateRenderer
+                nameplateId={item.id}
+                webpUrl={webpMedia}
+                staticUrl={staticMedia}
+                preferWebp={false}
+                playMode="always-once"
+                playTrigger={playTriggerKey}
+              />
             )}
             {/* Scrim gradient for contrast */}
             <div className="absolute inset-0 bg-gradient-to-r from-scrim/80 via-scrim/40 to-transparent pointer-events-none z-[1]" />
@@ -286,6 +295,8 @@ export function ShopItemModal({
                     frameWebpUrl={!isEffect ? webpMedia : undefined}
                     frameStaticUrl={!isEffect ? staticMedia : undefined}
                     preferWebp={false}
+                    playMode="always-once"
+                    playTrigger={playTriggerKey}
                     className="z-10 shadow-2xl"
                   />
                 </>
@@ -422,6 +433,8 @@ export function ShopItemModal({
                     webpUrl={webpMedia}
                     staticUrl={staticMedia}
                     preferWebp={false}
+                    playMode="always-once"
+                    playTrigger={playTriggerKey}
                   />
                 )}
 
@@ -432,6 +445,8 @@ export function ShopItemModal({
                     webpSrc={webpMedia}
                     staticSrc={staticMedia}
                     preferWebp={false}
+                    playMode="always-once"
+                    playTrigger={playTriggerKey}
                     alt={item.name}
                     className="absolute inset-0 size-full object-cover pointer-events-none z-20"
                     loading="eager"
@@ -445,21 +460,7 @@ export function ShopItemModal({
           <div className="relative flex flex-col items-center justify-center gap-2 z-10">
             <div className="relative flex items-center justify-center">
               <div className="absolute w-24 h-24 rounded-full bg-accent-purple/25 blur-2xl pointer-events-none" />
-              {primaryMedia || webpMedia || staticMedia || videoMedia ? (
-                <CosmeticMedia
-                  src={primaryMedia}
-                  webpSrc={webpMedia}
-                  staticSrc={staticMedia}
-                  videoSrc={videoMedia}
-                  preferWebp={false}
-                  preferVideo={Boolean(videoMedia)}
-                  alt={item.name}
-                  className="size-36 object-contain drop-shadow-[0_0_18px_rgba(0,0,0,0.75)] pointer-events-none select-none"
-                  loading="eager"
-                />
-              ) : (
-                <BadgeArtwork badgeId="dew_apprentice" size="hero" />
-              )}
+              <BadgeArtwork badgeId="dew_apprentice" size="hero" />
             </div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               {t('Profile Badge')}
@@ -467,14 +468,15 @@ export function ShopItemModal({
           </div>
         ) : (
           <div className="absolute inset-0 size-full overflow-hidden">
-            {(primaryMedia || webpMedia || staticMedia || videoMedia) && (
+            {(primaryMedia || webpMedia || staticMedia || item.videoUrl) && (
               <CosmeticMedia
                 src={primaryMedia}
                 webpSrc={webpMedia}
                 staticSrc={staticMedia}
-                videoSrc={videoMedia}
+                videoSrc={item.videoUrl}
                 preferWebp={false}
-                preferVideo={Boolean(videoMedia)}
+                playMode="always-once"
+                playTrigger={playTriggerKey}
                 alt={item.name}
                 className="absolute inset-0 size-full object-cover opacity-85 pointer-events-none select-none"
                 loading="eager"
@@ -482,8 +484,8 @@ export function ShopItemModal({
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-card/45 via-transparent to-transparent" />
             <div className="absolute bottom-3 left-4 flex items-center gap-2.5 z-10">
-              <div className="size-8 rounded-full bg-card border border-border/60 backdrop-blur-xs flex items-center justify-center p-1.5 text-foreground shrink-0">
-                <AnticeilLogo className="size-full fill-current" />
+              <div className="size-8 rounded-full bg-card border border-border/60 backdrop-blur-xs flex items-center justify-center p-1.5 text-muted-foreground shrink-0">
+                <AnticeilLogo useGradient={false} className="size-full" />
               </div>
               <div className="space-y-0.5">
                 <div className="text-xs font-bold text-scrim-foreground drop-shadow-md truncate">{t(item.name)}</div>
@@ -527,7 +529,7 @@ export function ShopItemModal({
                     key={fmt}
                     className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted/70 border border-border/60 text-[9px] font-bold text-muted-foreground tracking-wider uppercase"
                   >
-                    {fmt.includes('Promo') && <Film className="w-2.5 h-2.5 text-primary" />}
+                    {fmt.includes('Promo') && <Sparkles className="w-2.5 h-2.5 text-primary" />}
                     {fmt}
                   </span>
                 ))}
@@ -540,12 +542,19 @@ export function ShopItemModal({
         <div className="p-2.5 sm:p-3 rounded-xl bg-muted/40 border border-border/80 flex items-center justify-between gap-3">
           {canUseDew ? (
             <>
-              <div className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
-                {t('Harga Eksklusif Toko Dew')}
+              <div>
+                <div className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
+                  {isPaidDewOnly ? t('Eksklusif Dew Permanen') : t('Harga Eksklusif Toko Dew')}
+                </div>
+                {isPaidDewOnly && (
+                  <div className="text-[10px] text-currency-dew-text font-medium mt-0.5">
+                    {t('Hanya Top Up / Langganan')}
+                  </div>
+                )}
               </div>
-              <div className="text-xs sm:text-sm font-bold text-currency-dew-text flex items-center gap-1.5">
+              <div className="text-xs sm:text-sm font-bold text-currency-dew-text flex items-center gap-1.5 shrink-0">
                 <Droplet className="w-4 h-4 shrink-0" />
-                <span>{item.priceDew ?? item.priceOrbs ?? 0} Dew</span>
+                <span>{itemCostDew} {isPaidDewOnly ? t('Dew Permanen') : 'Dew'}</span>
               </div>
             </>
           ) : (
@@ -597,7 +606,7 @@ export function ShopItemModal({
                     <Button
                       size="sm"
                       variant="default"
-                      disabled={isPurchasing || (balance.dew ?? balance.orbs ?? 0) < (item.priceDew ?? item.priceOrbs ?? 0)}
+                      disabled={isPurchasing || lacksRequiredDew}
                       onClick={() => onPurchase(item, 'dew')}
                       className="w-full h-9 font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5 shadow-xs bg-primary hover:bg-primary/90 text-primary-foreground"
                     >
@@ -606,11 +615,13 @@ export function ShopItemModal({
                       ) : (
                         <>
                           <Droplet className="w-3.5 h-3.5 shrink-0" />
-                          <span className="truncate">{t('Beli')} ({item.priceDew ?? item.priceOrbs ?? 0} Dew)</span>
+                          <span className="truncate">
+                            {t('Beli')} ({itemCostDew} {isPaidDewOnly ? t('Dew Permanen') : 'Dew'})
+                          </span>
                         </>
                       )}
                     </Button>
-                    {(balance.dew ?? balance.orbs ?? 0) < (item.priceDew ?? item.priceOrbs ?? 0) && onOpenDewTopup && (
+                    {lacksRequiredDew && onOpenDewTopup && (
                       <Button
                         type="button"
                         size="sm"
@@ -619,7 +630,7 @@ export function ShopItemModal({
                         className="w-full h-8 font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5 border-currency-dew/50 text-currency-dew-text hover:bg-currency-dew/10"
                       >
                         <Droplet className="w-3.5 h-3.5 shrink-0" />
-                        <span>{t('Saldo Dew kurang — Top Up Dew')}</span>
+                        <span>{isPaidDewOnly ? t('Dew Permanen kurang — Top Up Dew') : t('Saldo Dew kurang — Top Up Dew')}</span>
                       </Button>
                     )}
                   </>
@@ -763,22 +774,44 @@ export function ShopItemModal({
                 </div>
               )}
 
-              {canUseDew && (balance.dew ?? balance.orbs ?? 0) < (item.priceDew ?? item.priceOrbs ?? 0) && (
+              {lacksRequiredDew && (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 text-[11px] text-muted-foreground bg-currency-dew/10 p-2 sm:p-2.5 rounded-xl border border-currency-dew/30">
                   <span className="leading-snug">
-                    {t('Saldo Dew belum cukup')} ({balance.dew ?? balance.orbs ?? 0} / {item.priceDew ?? item.priceOrbs ?? 0}). {t('Kumpulkan lewat Misi atau langganan Pollen/Nectar/Royal.')}
+                    {isPaidDewOnly
+                      ? blockedBySeasonalOnly
+                        ? t('Item Kolektor hanya menerima Dew Permanen ({{paid}} / {{cost}}). Dew Musiman dari Misi Anda hanya berlaku untuk item reguler.', {
+                            paid: availableDewForItem,
+                            cost: itemCostDew,
+                          })
+                        : t('Saldo Dew Permanen belum cukup ({{paid}} / {{cost}}). Isi via Top Up Dew atau langganan Pollen/Nectar/Royal.', {
+                            paid: availableDewForItem,
+                            cost: itemCostDew,
+                          })
+                      : `${t('Saldo Dew belum cukup')} (${availableDewForItem} / ${itemCostDew}). ${t('Kumpulkan lewat Misi atau langganan Pollen/Nectar/Royal.')}`}
                   </span>
-                  {onNavigateSection && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        onNavigateSection('quests');
-                      }}
-                      className="text-currency-dew-text hover:underline font-bold cursor-pointer shrink-0 self-start sm:self-auto"
-                    >
-                      {t('Buka Misi')}
-                    </button>
+                  {isPaidDewOnly ? (
+                    onOpenDewTopup && (
+                      <button
+                        type="button"
+                        onClick={onOpenDewTopup}
+                        className="text-currency-dew-text hover:underline font-bold cursor-pointer shrink-0 self-start sm:self-auto"
+                      >
+                        {t('Top Up Dew')}
+                      </button>
+                    )
+                  ) : (
+                    onNavigateSection && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onNavigateSection('quests');
+                        }}
+                        className="text-currency-dew-text hover:underline font-bold cursor-pointer shrink-0 self-start sm:self-auto"
+                      >
+                        {t('Buka Misi')}
+                      </button>
+                    )
                   )}
                 </div>
               )}

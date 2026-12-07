@@ -215,6 +215,7 @@ export function ShopAddProductModal({
                 setNewProductForm((f: any) => ({
                   ...f,
                   allowDew: checked,
+                  paidOnly: checked ? Boolean(f.paidOnly) : false,
                   priceIdr: checked ? 0 : (f.priceIdr || 45000),
                   priceDew: checked ? (f.priceDew || 160) : 0,
                 }))
@@ -224,14 +225,33 @@ export function ShopAddProductModal({
 
           <div className="grid grid-cols-1 gap-3">
             {newProductForm.allowDew ? (
-              <div>
-                <label className="text-xs font-semibold text-foreground block mb-1">{t('Harga Dew (Poin)')}</label>
-                <Input
-                  type="number"
-                  value={newProductForm.priceDew}
-                  onChange={(e) => setNewProductForm({ ...newProductForm, priceDew: Number(e.target.value), priceIdr: 0 })}
-                  className="h-8 text-xs bg-muted/40 border-border"
-                />
+              <div className="space-y-3">
+                <div>
+                  <label className="text-xs font-semibold text-foreground block mb-1">{t('Harga Dew (Poin)')}</label>
+                  <Input
+                    type="number"
+                    value={newProductForm.priceDew}
+                    onChange={(e) => setNewProductForm({ ...newProductForm, priceDew: Number(e.target.value), priceIdr: 0 })}
+                    className="h-8 text-xs bg-muted/40 border-border"
+                  />
+                </div>
+                <div className="flex items-center justify-between p-2.5 rounded-lg bg-muted/40 border border-border/70">
+                  <div>
+                    <div className="text-xs font-semibold text-foreground">{t('Khusus Dew Permanen (Kolektor)')}</div>
+                    <p className="text-[11px] text-muted-foreground">
+                      {t('Hanya bisa dibeli dengan Dew Top-Up / Langganan, bukan Dew Musiman dari Misi.')}
+                    </p>
+                  </div>
+                  <Switch
+                    checked={Boolean(newProductForm.paidOnly)}
+                    onCheckedChange={(checked) =>
+                      setNewProductForm((f: any) => ({
+                        ...f,
+                        paidOnly: checked,
+                      }))
+                    }
+                  />
+                </div>
               </div>
             ) : (
               <div>
@@ -293,7 +313,7 @@ export function ShopAddProductModal({
                 >
                   {/* Anticeil Logo Silhouette (mirroring Discord Clyde mannequin) */}
                   <div className="size-12 text-muted-foreground/45 flex items-center justify-center pointer-events-none select-none transition-colors group-hover/mannequin:text-muted-foreground/70">
-                    <AnticeilLogo className="size-full fill-current" />
+                    <AnticeilLogo useGradient={false} className="size-full" />
                   </div>
 
                   {/* Overlaid Animated Decoration / Frame */}

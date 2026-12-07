@@ -623,7 +623,7 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
       } else if (choice.id === 'gold_bee_frame') {
         await creditShopItemPurchase({
           targetUserId: userId,
-          itemId: 'gold_bee',
+          itemId: 'gilded_botanical_frame',
           orderId: `reward_${userId}_${periodKey}`,
           gateway: 'nectar_reward_choice',
         });

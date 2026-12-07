@@ -880,11 +880,15 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
       existing.previewIcon ||
       existing.bannerUrl ||
       '';
+    const paidOnly = allowDew
+      ? Boolean(body.paidOnly !== undefined ? body.paidOnly : existing.paidOnly)
+      : false;
     const updatedItem = {
       ...existing,
       ...body,
       id: itemId,
       allowDew,
+      paidOnly,
       priceIdr,
       priceDew,
       priceOrbs: priceDew,

@@ -13,6 +13,7 @@ export interface ShopItem {
   priceIdr: number;
   priceDew: number;
   allowDew?: boolean;
+  paidOnly?: boolean;
   priceOrbs?: number;
   discountPercent?: number;
   bannerUrl?: string;
@@ -66,7 +67,6 @@ function spreadBlenderUrls(id: string) {
     webpUrl: m.webp,
     staticFrameSrc: m.png,
     staticImageUrl: m.png,
-    videoUrl: m.webm,
     previewIcon: m.png,
   };
 }
@@ -75,12 +75,13 @@ export const FALLBACK_SHOP_ITEMS: ShopItem[] = [
   ...AVATAR_DECORATIONS_LIST.map((item, idx) => ({
     id: item.id,
     name: item.name,
-    collection: item.isExclusiveToNectar ? 'Blender 3D · Nectar Exclusive' : 'Anticeil Blender 3D',
+    collection: item.isExclusiveToNectar ? 'Nectar Exclusive' : 'Anticeil Originals',
     category: 'avatar_decoration' as const,
-    description: item.description || `Dekorasi avatar 3D ${item.name} render Blender.`,
-    priceIdr: item.isExclusiveToNectar ? 45000 : 0,
-    priceDew: item.isExclusiveToNectar ? 0 : 180,
-    allowDew: !item.isExclusiveToNectar,
+    description: item.description || `Dekorasi avatar ${item.name}.`,
+    priceIdr: 0,
+    priceDew: item.priceDew,
+    allowDew: true,
+    paidOnly: Boolean(item.paidOnly),
     badge: item.isExclusiveToNectar ? 'Nectar' : undefined,
     featured: item.isExclusiveToNectar || idx === 2,
     ...spreadBlenderUrls(item.id),
@@ -88,7 +89,7 @@ export const FALLBACK_SHOP_ITEMS: ShopItem[] = [
   ...NAMEPLATES_LIST.map((item, idx) => ({
     id: item.id,
     name: item.name,
-    collection: 'Anticeil Blender 3D',
+    collection: 'Anticeil Originals',
     category: 'nameplate' as const,
     description: item.description,
     priceIdr: 0,
@@ -100,41 +101,36 @@ export const FALLBACK_SHOP_ITEMS: ShopItem[] = [
   ...EFFECT_OPTIONS.filter((e) => e.id !== 'none').map((item, idx) => ({
     id: item.id,
     name: item.label,
-    collection: 'Anticeil Blender 3D',
+    collection: 'Anticeil Originals',
     category: 'profile_effect' as const,
-    description: `Efek visual kartu profil 3D ${item.label}.`,
+    description:
+      item.id === 'starlight_curtain'
+        ? 'Komet & kilau bintang tipis menyapu sejenak saat kartu profil dibuka.'
+        : 'Hembusan daun ginkgo gugur sebentar menyisakan daun tenang di sudut bawah.',
     priceIdr: 0,
     priceDew: 140,
     allowDew: true,
     featured: idx === 0,
     ...spreadBlenderUrls(item.id),
   })),
-  ...FRAME_OPTIONS.filter((f) => f.id !== 'none').map((item, idx) => ({
-    id: item.id,
-    name: item.label,
-    collection: 'Anticeil Blender 3D',
-    category: 'profile_frame' as const,
-    description: `Bingkai kartu profil 3D ${item.label}.`,
-    priceIdr: 0,
-    priceDew: 140,
-    allowDew: true,
-    badge: idx === 0 ? 'Nectar' : undefined,
-    featured: idx === 0,
-    ...spreadBlenderUrls(item.id),
-  })),
-  {
-    id: 'dew_apprentice_badge',
-    name: 'Dew Apprentice Crest',
-    collection: 'Blender 3D · Dew Exclusive',
-    category: 'profile_badge' as const,
-    description: 'Medali kristal tetesan Dew 3D di dalam cincin perak bercahaya.',
-    priceIdr: 0,
-    priceDew: 50,
-    allowDew: true,
-    badge: 'Dew Exclusive',
-    featured: true,
-    ...spreadBlenderUrls('dew_apprentice_badge'),
-  },
+  ...FRAME_OPTIONS.filter((f) => f.id !== 'none').map((item) => {
+    const isNectar = item.id === 'gilded_botanical_frame';
+    return {
+      id: item.id,
+      name: item.label,
+      collection: isNectar ? 'Nectar Exclusive' : 'Anticeil Originals',
+      category: 'profile_frame' as const,
+      description: isNectar
+        ? 'Bingkai daun emas antik dengan kilau sudut lembut sesaat di pojok kartu.'
+        : 'Bingkai bezel ramping bertelinga kucing dengan kilau hangat sesaat di tepi atas.',
+      priceIdr: 0,
+      priceDew: 140,
+      allowDew: true,
+      badge: isNectar ? 'Nectar' : undefined,
+      featured: !isNectar,
+      ...spreadBlenderUrls(item.id),
+    };
+  }),
 ];
 
 export function isShopGifItem(item: Partial<ShopItem> | null | undefined): boolean {
@@ -173,10 +169,10 @@ export function isShopGifItem(item: Partial<ShopItem> | null | undefined): boole
 }
 
 export const FALLBACK_HERO_COLLECTION: ShopCollection = {
-  id: 'anticeil_blender_3d',
-  name: 'Anticeil Blender 3D Collection',
-  tagline: 'KOLEKSI 3D BLENDER',
-  subtitle: 'Seluruh dekorasi avatar, nameplate, bingkai, dan efek profil kini dibuat eksklusif dengan render 3D animasi Blender Studio.',
+  id: 'anticeil_originals',
+  name: 'Anticeil Originals Collection',
+  tagline: 'KOLEKSI EKSKLUSIF ANTICEIL',
+  subtitle: 'Koleksi dekorasi avatar, nameplate, bingkai, dan efek profil animasi eksklusif Anticeil.',
   bannerUrl: '',
   actionLabel: 'Lihat Koleksi',
   items: [],

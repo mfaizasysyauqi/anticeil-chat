@@ -3,6 +3,27 @@ import { isAnimatedGifUrl, isVideoMediaUrl } from '@/lib/upload';
 import { cn } from '@/lib/utils';
 
 const frameZeroCache = new Map<string, string>();
+const cosmeticBlobCache = new Map<string, Blob>();
+const cosmeticBlobInflight = new Map<string, Promise<Blob | null>>();
+
+function fetchCosmeticBlob(url: string): Promise<Blob | null> {
+  const hit = cosmeticBlobCache.get(url);
+  if (hit) return Promise.resolve(hit);
+  const inflight = cosmeticBlobInflight.get(url);
+  if (inflight) return inflight;
+  const p = fetch(url)
+    .then((res) => (res.ok ? res.blob() : null))
+    .then((blob) => {
+      if (blob) cosmeticBlobCache.set(url, blob);
+      return blob;
+    })
+    .catch(() => null)
+    .finally(() => {
+      cosmeticBlobInflight.delete(url);
+    });
+  cosmeticBlobInflight.set(url, p);
+  return p;
+}
 
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
@@ -171,6 +192,8 @@ export const SmartGifImage: React.FC<SmartGifImageProps> = ({
   );
 };
 
+export type CosmeticPlayMode = 'idle' | 'on-active' | 'always-once';
+
 export interface CosmeticMediaProps {
   src?: string | null;
   webpSrc?: string | null;
@@ -178,17 +201,27 @@ export interface CosmeticMediaProps {
   videoSrc?: string | null;
   preferWebp?: boolean;
   preferVideo?: boolean;
+  /** Play-once control:
+   * - 'idle': calm static resting frame only
+   * - 'on-active': plays once from frame 0 when `active` flips true (e.g. desktop hover), then settles on static frame
+   * - 'always-once': plays once on mount / `playTrigger` change, then settles on static frame (never loops infinitely)
+   */
+  playMode?: CosmeticPlayMode;
+  active?: boolean;
+  playTrigger?: number | string | null;
+  durationMs?: number;
   alt?: string;
   className?: string;
   loading?: 'lazy' | 'eager';
 }
 
+const DEFAULT_COSMETIC_DURATION_MS = 2480;
+
 /**
- * Renders Discord-standard cosmetic media assets:
- * - APNG (.png/.apng) for full 32-bit alpha primary animation
- * - WebP (.webp) for 60fps low-memory grids/member lists/chat rows
- * - Static PNG (staticFrameSrc) or captured Frame 0 when Reduced Motion is active
- * - WebM/MP4 lightweight looping preview video for Shop promo / detail stages
+ * Renders Discord-style non-looping cosmetic media:
+ * - Shows crisp static resting PNG when idle so avatar/card visibility stays uncluttered
+ * - Replays WebP/APNG once from Frame 0 via cached Blob object URLs without extra network fetches
+ * - Automatically settles back onto staticSrc after `durationMs` (no endless AI-slop loops)
  */
 export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
   src,
@@ -197,26 +230,37 @@ export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
   videoSrc,
   preferWebp = false,
   preferVideo = false,
+  playMode = 'idle',
+  active = false,
+  playTrigger,
+  durationMs = DEFAULT_COSMETIC_DURATION_MS,
   alt = '',
   className,
   loading = 'lazy',
 }) => {
   const isReducedMotion = useReducedMotionPreference();
   const [capturedFrame, setCapturedFrame] = useState<{ key: string; frame0: string } | null>(null);
+  const [playingRunUrl, setPlayingRunUrl] = useState<string | null>(null);
 
   const animatedImgSrc = preferWebp
     ? webpSrc || src || staticSrc || null
     : src || webpSrc || staticSrc || null;
 
   const explicitVideo = isVideoMediaUrl(videoSrc) ? videoSrc : isVideoMediaUrl(animatedImgSrc) ? animatedImgSrc : null;
-  const shouldRenderVideo = Boolean(explicitVideo && !isReducedMotion && (preferVideo || isVideoMediaUrl(animatedImgSrc)));
+  const shouldPlayOnce =
+    !isReducedMotion &&
+    (playMode === 'always-once' || (playMode === 'on-active' && Boolean(active)));
+
+  const shouldRenderVideo = Boolean(
+    explicitVideo && shouldPlayOnce && (preferVideo || isVideoMediaUrl(animatedImgSrc)),
+  );
 
   const stillCandidate = staticSrc || null;
   const cachedStill = animatedImgSrc ? frameZeroCache.get(animatedImgSrc) : undefined;
   const capturedStill = capturedFrame?.key === animatedImgSrc ? capturedFrame.frame0 : undefined;
 
   useEffect(() => {
-    if (!isReducedMotion || stillCandidate || !animatedImgSrc || isVideoMediaUrl(animatedImgSrc)) return;
+    if (stillCandidate || !animatedImgSrc || isVideoMediaUrl(animatedImgSrc)) return;
     if (frameZeroCache.has(animatedImgSrc)) return;
 
     let cancelled = false;
@@ -242,7 +286,58 @@ export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [isReducedMotion, stillCandidate, animatedImgSrc]);
+  }, [stillCandidate, animatedImgSrc]);
+
+  useEffect(() => {
+    if (!shouldPlayOnce || !animatedImgSrc || isVideoMediaUrl(animatedImgSrc)) {
+      setPlayingRunUrl(null);
+      return;
+    }
+
+    let cancelled = false;
+    let objectUrl: string | null = null;
+    let timerId: number | null = null;
+
+    const startPlayback = (blob: Blob | null) => {
+      if (cancelled) return;
+      if (blob) {
+        objectUrl = URL.createObjectURL(blob);
+        setPlayingRunUrl(objectUrl);
+      } else {
+        // Fallback for data:/cross-origin assets without CORS fetch access
+        setPlayingRunUrl(animatedImgSrc);
+      }
+      timerId = window.setTimeout(() => {
+        if (!cancelled) {
+          setPlayingRunUrl(null);
+          if (objectUrl) {
+            URL.revokeObjectURL(objectUrl);
+            objectUrl = null;
+          }
+        }
+      }, durationMs);
+    };
+
+    if (animatedImgSrc.startsWith('data:') || animatedImgSrc.startsWith('blob:')) {
+      startPlayback(null);
+    } else {
+      const cached = cosmeticBlobCache.get(animatedImgSrc);
+      if (cached) {
+        startPlayback(cached);
+      } else {
+        fetchCosmeticBlob(animatedImgSrc).then((blob) => startPlayback(blob));
+      }
+    }
+
+    return () => {
+      cancelled = true;
+      if (timerId !== null) window.clearTimeout(timerId);
+      setPlayingRunUrl(null);
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [shouldPlayOnce, animatedImgSrc, playTrigger, durationMs]);
 
   if (shouldRenderVideo && explicitVideo) {
     const posterImg = stillCandidate || (!isVideoMediaUrl(animatedImgSrc) ? animatedImgSrc : null) || undefined;
@@ -252,21 +347,22 @@ export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
         poster={posterImg}
         autoPlay
         muted
-        loop
         playsInline
         preload="metadata"
-        className={className}
+        className={cn('max-w-none max-h-none', className)}
       />
     );
   }
 
-  const finalImgSrc = isReducedMotion
-    ? stillCandidate || cachedStill || capturedStill || (!isVideoMediaUrl(animatedImgSrc) ? animatedImgSrc : null)
-    : !isVideoMediaUrl(animatedImgSrc)
-      ? animatedImgSrc
-      : stillCandidate;
+  const restingSrc =
+    stillCandidate ||
+    cachedStill ||
+    capturedStill ||
+    (!isVideoMediaUrl(animatedImgSrc) ? animatedImgSrc : null);
+
+  const finalImgSrc = shouldPlayOnce && playingRunUrl ? playingRunUrl : restingSrc;
 
   if (!finalImgSrc) return null;
 
-  return <img src={finalImgSrc} alt={alt} loading={loading} className={className} />;
+  return <img src={finalImgSrc} alt={alt} loading={loading} className={cn('max-w-none max-h-none', className)} />;
 };

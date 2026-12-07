@@ -49,7 +49,7 @@ import {
   SURFACE_STYLES,
   PageSectionHeader,
 } from '@/lib/layout-constants';
-import { cn } from '@/lib/utils';
+import { cn, isOfficialDeveloperUser } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { questsApi, type QuestItem } from '../api/quests-api';
@@ -75,9 +75,7 @@ export function QuestsView({
   requireAuth,
 }: QuestsViewProps) {
   const { t, locale } = useTranslation();
-  const isAdmin =
-    ['admin', 'superadmin'].includes(String(currentUser?.platformRole || '').toLowerCase()) ||
-    currentUser?.email?.toLowerCase() === 'anticeil.official@gmail.com';
+  const isAdmin = isOfficialDeveloperUser(currentUser);
   const [activeTab, setActiveTab] = useState<'all' | 'accepted' | 'claimed'>('all');
   const [quests, setQuests] = useState<QuestItem[]>([]);
   const [claimedQuests, setClaimedQuests] = useState<QuestItem[]>([]);
