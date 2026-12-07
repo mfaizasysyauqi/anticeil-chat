@@ -582,7 +582,7 @@ export function CallControlsBar({
                             url: cs.url || null,
                             volumeOverride: typeof cs.volume === 'number' ? cs.volume : 1,
                           });
-                          if (channelId) {
+                          if (channelId && !channelId.startsWith('standalone-')) {
                             api
                               .post(`/v1/channels/${encodeURIComponent(channelId)}/soundboard`, {
                                 soundId: cs.id,
@@ -624,7 +624,7 @@ export function CallControlsBar({
                         onClick={() => {
                           setActiveSoundPlaying(snd.id);
                           void playPreviewSound(snd.id, { isSoundboard: true });
-                          if (channelId) {
+                          if (channelId && !channelId.startsWith('standalone-')) {
                             api
                               .post(`/v1/channels/${encodeURIComponent(channelId)}/soundboard`, {
                                 soundId: snd.id,

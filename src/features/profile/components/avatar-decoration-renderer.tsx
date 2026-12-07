@@ -1,9 +1,13 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { CosmeticMedia } from '@/components/ui/smart-gif-image';
 
 interface AvatarDecorationRendererProps {
   decorationId?: string | null;
   imageUrl?: string | null;
+  webpUrl?: string | null;
+  staticUrl?: string | null;
+  preferWebp?: boolean;
   className?: string;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'custom';
 }
@@ -11,6 +15,9 @@ interface AvatarDecorationRendererProps {
 export const AvatarDecorationRenderer: React.FC<AvatarDecorationRendererProps> = ({
   decorationId,
   imageUrl,
+  webpUrl,
+  staticUrl,
+  preferWebp = true,
   className,
 }) => {
   if ((!decorationId || decorationId === 'none') && !imageUrl) {
@@ -30,8 +37,11 @@ export const AvatarDecorationRenderer: React.FC<AvatarDecorationRendererProps> =
   if (resolvedImg) {
     return (
       <div className={cn('absolute -inset-[12%] size-[124%] pointer-events-none select-none z-30', className)}>
-        <img
+        <CosmeticMedia
           src={resolvedImg}
+          webpSrc={webpUrl}
+          staticSrc={staticUrl}
+          preferWebp={preferWebp}
           alt="Avatar Decoration"
           className="size-full object-contain filter drop-shadow-[0_0_8px_rgba(0,0,0,0.8)]"
         />

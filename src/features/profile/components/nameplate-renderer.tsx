@@ -1,15 +1,22 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { CosmeticMedia } from '@/components/ui/smart-gif-image';
 
 interface NameplateRendererProps {
   nameplateId?: string | null;
   imageUrl?: string | null;
+  webpUrl?: string | null;
+  staticUrl?: string | null;
+  preferWebp?: boolean;
   className?: string;
 }
 
 export const NameplateRenderer: React.FC<NameplateRendererProps> = ({
   nameplateId,
   imageUrl,
+  webpUrl,
+  staticUrl,
+  preferWebp = true,
   className,
 }) => {
   if (!nameplateId || nameplateId === 'none') {
@@ -32,8 +39,11 @@ export const NameplateRenderer: React.FC<NameplateRendererProps> = ({
   return (
     <div className={cn('absolute inset-0 pointer-events-none overflow-hidden rounded-lg', className)}>
       {effectiveImageUrl && (
-        <img
+        <CosmeticMedia
           src={effectiveImageUrl}
+          webpSrc={webpUrl}
+          staticSrc={staticUrl}
+          preferWebp={preferWebp}
           alt="Nameplate Graphic"
           className="absolute inset-0 size-full object-cover opacity-90 pointer-events-none select-none z-0"
         />

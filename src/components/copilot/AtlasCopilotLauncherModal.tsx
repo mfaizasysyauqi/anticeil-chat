@@ -7,7 +7,6 @@ import {
   Upload,
   FileText,
   Droplet,
-  Shield,
   Lock,
   Plus,
   Trash2,
@@ -19,12 +18,11 @@ import {
   Video,
   MessageSquare,
   Zap,
-  ExternalLink,
+  ChevronDown,
+  Search,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Dialog,
   DialogContent,
@@ -32,6 +30,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { DewTopupDialog } from '@/components/ui/dew-topup-dialog';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
@@ -41,6 +42,7 @@ import {
   type CopilotMode,
   type CopilotTargetApp,
   type ParsedCvSummary,
+  type VoiceProfileDto,
 } from '@/features/copilot/api/copilot-api';
 
 export interface AtlasCopilotLauncherModalProps {
@@ -127,6 +129,56 @@ function formatTimerShort(seconds: number | null | undefined): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
+function resolveVoiceMeta(voice: Pick<VoiceProfileDto, 'name' | 'embeddingRef' | 'language'>): {
+  gender: 'female' | 'male';
+  accent: string;
+} {
+  const rawRef = String(voice.embeddingRef || '');
+  const baseRef = rawRef.startsWith('clone:') ? rawRef.split(':')[1] || '' : rawRef;
+  const isMale =
+    /^[a-z]m_/i.test(baseRef) ||
+    /\b(male|adam|michael|george|daniel)\b/i.test(voice.name || '');
+
+  const prefix = baseRef.slice(0, 2).toLowerCase();
+  const accent =
+    prefix === 'af' || prefix === 'am'
+      ? 'US'
+      : prefix === 'bf' || prefix === 'bm'
+        ? 'UK'
+        : prefix === 'ff'
+          ? 'FR'
+          : prefix === 'jf'
+            ? 'JP'
+            : (voice.language || 'EN').toUpperCase();
+
+  return { gender: isMale ? 'male' : 'female', accent };
+}
+
+const DEFAULT_FALLBACK_VOICES: VoiceProfileDto[] = [
+  {
+    id: 'kokoro_af_heart',
+    name: 'Heart (US Clear Female)',
+    provider: 'kokoro_preset',
+    requiredTier: 'free',
+    embeddingRef: 'af_heart',
+    ownerUserId: null,
+    language: 'en',
+    description: 'Default crisp conversational English voice',
+    unlocked: true,
+  },
+  {
+    id: 'kokoro_am_adam',
+    name: 'Adam (US Confident Male)',
+    provider: 'kokoro_preset',
+    requiredTier: 'free',
+    embeddingRef: 'am_adam',
+    ownerUserId: null,
+    language: 'en',
+    description: 'Clear technical briefing & product pitch voice',
+    unlocked: true,
+  },
+];
+
 export function AtlasCopilotLauncherModal({
   state,
   cvProfile,
@@ -152,12 +204,9 @@ export function AtlasCopilotLauncherModal({
   const [isDragging, setIsDragging] = useState(false);
 
   const [isTopupOpen, setIsTopupOpen] = useState(false);
-  const [topupBusyPack, setTopupBusyPack] = useState<string | null>(null);
-  const [pendingOrder, setPendingOrder] = useState<{
-    orderId: string;
-    paymentId?: string;
-    paymentUrl?: string;
-  } | null>(null);
+  const [isVoiceDialogOpen, setIsVoiceDialogOpen] = useState(false);
+  const [voiceFilter, setVoiceFilter] = useState<'all' | 'free' | 'female' | 'male'>('all');
+  const [voiceSearch, setVoiceSearch] = useState('');
 
   const [cloneName, setCloneName] = useState('');
   const [cloneBaseVoice, setCloneBaseVoice] = useState('bm_daniel');
@@ -167,6 +216,37 @@ export function AtlasCopilotLauncherModal({
   const planTier = state?.wallet?.planTier || 'free';
   const dewMins = state?.dewMinutesRemaining ?? 0;
   const warmupLeft = state?.warmupSecondsRemaining;
+
+  const availableVoices =
+    state?.voices && state.voices.length > 0 ? state.voices : DEFAULT_FALLBACK_VOICES;
+
+  const sortedVoices = React.useMemo(() => {
+    const tierOrder = { free: 0, pollen: 1, nectar: 2, royal: 3 } as const;
+    return [...availableVoices].sort((a, b) => {
+      if (a.provider !== b.provider) return a.provider === 'custom_clone' ? 1 : -1;
+      return tierOrder[a.requiredTier] - tierOrder[b.requiredTier];
+    });
+  }, [availableVoices]);
+
+  const selectedVoice =
+    sortedVoices.find((v) => v.id === selectedVoiceId) || sortedVoices[0];
+  const selectedVoiceMeta = resolveVoiceMeta(selectedVoice);
+
+  const filteredDialogVoices = React.useMemo(() => {
+    const q = voiceSearch.trim().toLowerCase();
+    return sortedVoices.filter((v) => {
+      const meta = resolveVoiceMeta(v);
+      if (voiceFilter === 'free' && v.requiredTier !== 'free') return false;
+      if (voiceFilter === 'female' && meta.gender !== 'female') return false;
+      if (voiceFilter === 'male' && meta.gender !== 'male') return false;
+      if (!q) return true;
+      return (
+        v.name.toLowerCase().includes(q) ||
+        (v.description || '').toLowerCase().includes(q) ||
+        meta.accent.toLowerCase().includes(q)
+      );
+    });
+  }, [sortedVoices, voiceFilter, voiceSearch]);
 
   const handleCvFile = async (file: File) => {
     if (!file) return;
@@ -216,56 +296,6 @@ export function AtlasCopilotLauncherModal({
       toast.error(err?.message || t('Gagal memproses teks CV.'));
     } finally {
       setIsParsingCv(false);
-    }
-  };
-
-  const handleTopupCheckout = async (packId: string, gateway: 'mayar' | 'midtrans') => {
-    setTopupBusyPack(`${packId}:${gateway}`);
-    try {
-      const res = await copilotApi.topupCheckout({
-        packId,
-        gateway,
-        redirectUrl: typeof window !== 'undefined' ? window.location.href : undefined,
-      });
-      if (!res.configured) {
-        toast.info(res.message || t('Gateway pembayaran belum dikonfigurasi pada server.'));
-        return;
-      }
-      setPendingOrder({
-        orderId: res.orderId,
-        paymentId: res.paymentId,
-        paymentUrl: res.paymentUrl,
-      });
-      if (res.paymentUrl) {
-        window.open(res.paymentUrl, '_blank', 'noopener,noreferrer');
-      }
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal memulai checkout Interview Pass.'));
-    } finally {
-      setTopupBusyPack(null);
-    }
-  };
-
-  const handleVerifyPendingTopup = async () => {
-    if (!pendingOrder) return;
-    setTopupBusyPack('verify');
-    try {
-      const res = await copilotApi.topupVerify({
-        orderId: pendingOrder.orderId,
-        paymentId: pendingOrder.paymentId,
-      });
-      if (res.ok && res.status === 'settlement') {
-        if (res.state) onStateUpdated(res.state);
-        toast.success(t('Saldo Dew berhasil ditambahkan!'));
-        setPendingOrder(null);
-        setIsTopupOpen(false);
-      } else {
-        toast.info(res.message || t('Pembayaran masih menunggu penyelesaian.'));
-      }
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal memverifikasi top-up Dew.'));
-    } finally {
-      setTopupBusyPack(null);
     }
   };
 
@@ -569,7 +599,7 @@ export function AtlasCopilotLauncherModal({
             )}
           </div>
 
-          {/* Kokoro Voice Selector + Royal Cloning */}
+          {/* Kokoro Voice Selector Dropdown Trigger -> Opens Voice Template Dialog */}
           <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
@@ -579,103 +609,256 @@ export function AtlasCopilotLauncherModal({
               <span className="text-[10px] text-muted-foreground">
                 {planTier === 'royal'
                   ? t('{{used}}/2 Custom Clone aktif', { used: state?.customCloneUsedSlots || 0 })
-                  : t('Upgrade untuk Voice Pack & Clone')}
+                  : t('Gratis 1 suara cewe & 1 cowo')}
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-              {(state?.voices || []).map((v) => {
-                const active = selectedVoiceId === v.id;
-                return (
-                  <div
-                    key={v.id}
-                    className={cn(
-                      'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-xs transition-colors',
-                      active
-                        ? 'bg-accent-cyan/15 border-accent-cyan text-foreground'
-                        : v.unlocked
-                        ? 'bg-background/50 border-border hover:bg-muted/40'
-                        : 'bg-background/20 border-border/60 opacity-65'
-                    )}
-                  >
-                    <button
-                      type="button"
-                      disabled={!v.unlocked}
-                      onClick={() => onSelectVoiceId(v.id)}
-                      className="flex-1 text-left flex items-center gap-1.5 min-w-0 cursor-pointer disabled:cursor-not-allowed"
-                    >
-                      {!v.unlocked ? <Lock className="w-3 h-3 shrink-0 text-muted-foreground" /> : null}
-                      <span className="truncate font-medium">{v.name}</span>
-                    </button>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <Badge variant="outline" className="text-[9px] uppercase">
-                        {v.provider === 'custom_clone' ? 'Clone' : v.requiredTier}
-                      </Badge>
-                      {v.provider === 'custom_clone' && v.ownerUserId === state?.wallet?.userId && (
-                        <button
-                          type="button"
-                          onClick={() => void handleDeleteCloneVoice(v.id)}
-                          className="p-0.5 text-muted-foreground hover:text-destructive cursor-pointer"
-                          title={t('Hapus clone')}
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </button>
-                      )}
-                    </div>
+            <button
+              type="button"
+              onClick={() => setIsVoiceDialogOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={isVoiceDialogOpen}
+              className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border border-border bg-background/70 hover:bg-muted/50 hover:border-accent-cyan/50 transition-colors cursor-pointer text-left"
+            >
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <div className="size-8 rounded-lg bg-accent-cyan/10 border border-accent-cyan/30 flex items-center justify-center text-accent-cyan-text shrink-0">
+                  <Volume2 className="w-4 h-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="text-xs font-semibold text-foreground truncate">
+                      {selectedVoice.name}
+                    </span>
+                    <Badge variant="outline" className="text-[9px] uppercase shrink-0">
+                      {selectedVoice.provider === 'custom_clone'
+                        ? 'Clone'
+                        : selectedVoice.requiredTier}
+                    </Badge>
                   </div>
-                );
-              })}
-            </div>
-
-            {planTier === 'royal' && (state?.customCloneUsedSlots || 0) < 2 && (
-              <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <Input
-                  value={cloneName}
-                  onChange={(e) => setCloneName(e.target.value)}
-                  placeholder={t('Nama suara custom clone (Slot Royal)...')}
-                  className="h-7 text-xs bg-background/70 flex-1 min-w-[140px]"
-                />
-                <select
-                  value={cloneBaseVoice}
-                  onChange={(e) => setCloneBaseVoice(e.target.value)}
-                  className="h-7 px-2 rounded-md border border-border bg-background/70 text-[11px] text-foreground cursor-pointer"
-                  title={t('Basis Timbre Kokoro')}
-                >
-                  <option value="bm_daniel">Daniel (UK Exec)</option>
-                  <option value="am_michael">Michael (US Exec)</option>
-                  <option value="af_bella">Bella (US Warm)</option>
-                  <option value="af_heart">Heart (Clear Neutral)</option>
-                  <option value="bm_george">George (UK Deep)</option>
-                </select>
-                <select
-                  value={cloneTimbreStyle}
-                  onChange={(e) => setCloneTimbreStyle(e.target.value as 'balanced' | 'warm' | 'crisp')}
-                  className="h-7 px-2 rounded-md border border-border bg-background/70 text-[11px] text-foreground cursor-pointer"
-                  title={t('Karakter Kecepatan & Nada')}
-                >
-                  <option value="balanced">{t('Balanced')}</option>
-                  <option value="warm">{t('Warm (-6%)')}</option>
-                  <option value="crisp">{t('Crisp (+6%)')}</option>
-                </select>
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={handleAddCloneVoice}
-                  disabled={isCloningVoice || !cloneName.trim()}
-                  className="h-7 text-xs bg-accent-teal text-accent-teal-foreground hover:bg-accent-teal/90 shrink-0"
-                >
-                  {isCloningVoice ? <Loader2 className="w-3 h-3 animate-spin" /> : t('+ Clone')}
-                </Button>
+                  <p className="text-[11px] text-muted-foreground truncate mt-0.5">
+                    {selectedVoiceMeta.gender === 'male' ? t('Suara Cowo') : t('Suara Cewe')} •{' '}
+                    {selectedVoiceMeta.accent}
+                    {selectedVoice.description ? ` · ${selectedVoice.description}` : ''}
+                  </p>
+                </div>
               </div>
-            )}
+              <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
+            </button>
           </div>
         </div>
       </ScrollArea>
 
+      {/* Voice Template Picker Dialog */}
+      <Dialog open={isVoiceDialogOpen} onOpenChange={setIsVoiceDialogOpen}>
+        <DialogContent
+          size="wide"
+          overlayClassName="z-[220]"
+          className="bg-card border-border text-foreground max-w-xl z-[220]"
+        >
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-base">
+              <Volume2 className="w-4 h-4 text-accent-cyan-text" />
+              <span>{t('Pilih Template Suara Kokoro-82M')}</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              {t('Pilih karakter suara cewe atau cowo untuk Atlas Live Dub & Full Assist. Tier gratis mendapat 1 suara cewe dan 1 suara cowo.')}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3">
+            {/* Filter pills + search */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-1 flex-wrap">
+                {(
+                  [
+                    { id: 'all', label: 'Semua' },
+                    { id: 'free', label: 'Gratis' },
+                    { id: 'female', label: 'Cewe' },
+                    { id: 'male', label: 'Cowo' },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setVoiceFilter(tab.id)}
+                    className={cn(
+                      'px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer',
+                      voiceFilter === tab.id
+                        ? 'bg-accent-cyan/15 border-accent-cyan text-foreground font-semibold'
+                        : 'bg-muted/30 border-border text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    {t(tab.label)}
+                  </button>
+                ))}
+              </div>
+
+              <div className="relative sm:w-48">
+                <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Input
+                  value={voiceSearch}
+                  onChange={(e) => setVoiceSearch(e.target.value)}
+                  placeholder={t('Cari suara...')}
+                  className="h-8 pl-8 text-xs bg-background/70"
+                />
+              </div>
+            </div>
+
+            {/* Template Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[50vh] overflow-y-auto pr-1 custom-scrollbar">
+              {filteredDialogVoices.length === 0 ? (
+                <div className="col-span-full py-8 text-center text-xs text-muted-foreground">
+                  {t('Tidak ada template suara yang cocok.')}
+                </div>
+              ) : (
+                filteredDialogVoices.map((v) => {
+                  const active = selectedVoiceId === v.id;
+                  const meta = resolveVoiceMeta(v);
+                  return (
+                    <div
+                      key={v.id}
+                      onClick={() => {
+                        if (!v.unlocked) {
+                          toast.info(
+                            t('Butuh paket {{tier}} untuk membuka template suara ini.', {
+                              tier: v.requiredTier.toUpperCase(),
+                            }),
+                          );
+                          return;
+                        }
+                        onSelectVoiceId(v.id);
+                        setIsVoiceDialogOpen(false);
+                      }}
+                      className={cn(
+                        'rounded-xl border p-3 flex flex-col justify-between gap-2 transition-colors',
+                        active
+                          ? 'bg-accent-cyan/10 border-accent-cyan cursor-pointer'
+                          : v.unlocked
+                            ? 'bg-background/60 border-border hover:bg-muted/40 hover:border-border/90 cursor-pointer'
+                            : 'bg-background/30 border-border/60 opacity-75 cursor-not-allowed',
+                      )}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex items-center gap-1.5">
+                            {!v.unlocked && (
+                              <Lock className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                            )}
+                            <span className="text-xs font-semibold text-foreground leading-snug">
+                              {v.name}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                            <span>{meta.gender === 'male' ? t('Cowo') : t('Cewe')}</span>
+                            <span>•</span>
+                            <span>{meta.accent}</span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          <Badge
+                            variant="outline"
+                            className={cn(
+                              'text-[9px] uppercase',
+                              v.requiredTier === 'free' &&
+                                'border-accent-teal/40 text-accent-teal-text bg-accent-teal/10',
+                            )}
+                          >
+                            {v.provider === 'custom_clone' ? 'Clone' : v.requiredTier}
+                          </Badge>
+                          {active && <CheckCircle2 className="w-3.5 h-3.5 text-accent-cyan-text" />}
+                          {v.provider === 'custom_clone' &&
+                            v.ownerUserId === state?.wallet?.userId && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  void handleDeleteCloneVoice(v.id);
+                                }}
+                                className="p-0.5 text-muted-foreground hover:text-destructive cursor-pointer"
+                                title={t('Hapus clone')}
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            )}
+                        </div>
+                      </div>
+
+                      {v.description && (
+                        <p className="text-[11px] text-muted-foreground leading-snug">
+                          {v.description}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {planTier === 'royal' && (state?.customCloneUsedSlots || 0) < 2 && (
+              <div className="pt-2 border-t border-border/60 space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                  <span className="font-medium text-foreground">
+                    {t('Buat Custom Voice Clone (Royal)')}
+                  </span>
+                  <span>
+                    {t('{{used}}/2 Custom Clone aktif', {
+                      used: state?.customCloneUsedSlots || 0,
+                    })}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Input
+                    value={cloneName}
+                    onChange={(e) => setCloneName(e.target.value)}
+                    placeholder={t('Nama suara custom clone (Slot Royal)...')}
+                    className="h-8 text-xs bg-background/70 flex-1 min-w-[140px]"
+                  />
+                  <select
+                    value={cloneBaseVoice}
+                    onChange={(e) => setCloneBaseVoice(e.target.value)}
+                    className="h-8 px-2 rounded-md border border-border bg-background/70 text-[11px] text-foreground cursor-pointer"
+                    title={t('Basis Timbre Kokoro')}
+                  >
+                    <option value="bm_daniel">Daniel (UK Exec)</option>
+                    <option value="am_michael">Michael (US Exec)</option>
+                    <option value="am_adam">Adam (US Male)</option>
+                    <option value="af_bella">Bella (US Warm)</option>
+                    <option value="af_heart">Heart (Clear Neutral)</option>
+                    <option value="bm_george">George (UK Deep)</option>
+                  </select>
+                  <select
+                    value={cloneTimbreStyle}
+                    onChange={(e) =>
+                      setCloneTimbreStyle(e.target.value as 'balanced' | 'warm' | 'crisp')
+                    }
+                    className="h-8 px-2 rounded-md border border-border bg-background/70 text-[11px] text-foreground cursor-pointer"
+                    title={t('Karakter Kecepatan & Nada')}
+                  >
+                    <option value="balanced">{t('Balanced')}</option>
+                    <option value="warm">{t('Warm (-6%)')}</option>
+                    <option value="crisp">{t('Crisp (+6%)')}</option>
+                  </select>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleAddCloneVoice}
+                    disabled={isCloningVoice || !cloneName.trim()}
+                    className="h-8 text-xs bg-accent-teal text-accent-teal-foreground hover:bg-accent-teal/90 shrink-0 cursor-pointer"
+                  >
+                    {isCloningVoice ? <Loader2 className="w-3 h-3 animate-spin" /> : t('+ Clone')}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Footer Launch Bar */}
       <div className="border-t border-border bg-muted/30 px-4 py-3 flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground min-w-0">
-          <Shield className="w-3.5 h-3.5 text-accent-teal-text shrink-0" />
+          <Droplet className="w-3.5 h-3.5 text-currency-dew-text shrink-0" />
           <span className="truncate">
             {selectedMode === 'warm_up'
               ? t('Mode lokal 0 Dew · Kuota harian')
@@ -695,97 +878,13 @@ export function AtlasCopilotLauncherModal({
         </Button>
       </div>
 
-      {/* Pay-as-you-go Interview Pass / Dew Top-Up Dialog */}
-      <Dialog open={isTopupOpen} onOpenChange={setIsTopupOpen}>
-        <DialogContent className="bg-card border-border text-foreground max-w-md z-[220]">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base">
-              <Droplet className="w-4 h-4 text-currency-dew-text" />
-              <span>{t('Isi Saldo Dew (Interview Pass)')}</span>
-            </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground">
-              {t('Bayar per pemakaian tanpa wajib langganan bulanan. Nectar & Royal mendapat diskon 15%.')}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-2.5 py-2">
-            {(state?.topupPacks || []).map((pack) => (
-              <div
-                key={pack.id}
-                className="rounded-xl border border-border bg-muted/25 p-3 space-y-2"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="text-xs font-bold">{pack.name}</div>
-                    <div className="text-[11px] text-muted-foreground">{pack.tagline}</div>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <div className="text-xs font-bold text-accent-cyan-text">
-                      Rp {pack.finalPriceIdr.toLocaleString('id-ID')}
-                    </div>
-                    {pack.finalPriceIdr < pack.priceIdr && (
-                      <div className="text-[10px] line-through text-muted-foreground">
-                        Rp {pack.priceIdr.toLocaleString('id-ID')}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={Boolean(topupBusyPack)}
-                    onClick={() => void handleTopupCheckout(pack.id, 'mayar')}
-                    className="flex-1 h-7 text-[11px] border-accent-cyan/40 hover:bg-accent-cyan/10"
-                  >
-                    {topupBusyPack === `${pack.id}:mayar` ? (
-                      <Loader2 className="w-3 h-3 animate-spin mr-1" />
-                    ) : (
-                      <ExternalLink className="w-3 h-3 mr-1" />
-                    )}
-                    Mayar QRIS
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={Boolean(topupBusyPack)}
-                    onClick={() => void handleTopupCheckout(pack.id, 'midtrans')}
-                    className="flex-1 h-7 text-[11px] border-accent-teal/40 hover:bg-accent-teal/10"
-                  >
-                    {topupBusyPack === `${pack.id}:midtrans` ? (
-                      <Loader2 className="w-3 h-3 animate-spin mr-1" />
-                    ) : (
-                      <ExternalLink className="w-3 h-3 mr-1" />
-                    )}
-                    Midtrans Snap
-                  </Button>
-                </div>
-              </div>
-            ))}
-
-            {pendingOrder && (
-              <div className="rounded-lg border border-accent-cyan/40 bg-accent-cyan/10 p-3 flex items-center justify-between gap-2">
-                <div className="text-[11px]">
-                  <div className="font-bold">{t('Pembayaran dibuat:')} {pendingOrder.orderId}</div>
-                  <div className="text-muted-foreground">{t('Klik verifikasi setelah selesai membayar.')}</div>
-                </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={handleVerifyPendingTopup}
-                  disabled={topupBusyPack === 'verify'}
-                  className="h-7 text-xs bg-accent-cyan text-accent-cyan-foreground"
-                >
-                  {topupBusyPack === 'verify' ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : null}
-                  {t('Verifikasi')}
-                </Button>
-              </div>
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* Pay-as-you-go Dew Top-Up Dialog */}
+      <DewTopupDialog
+        open={isTopupOpen}
+        onOpenChange={setIsTopupOpen}
+        packs={state?.topupPacks}
+        onStateUpdated={onStateUpdated}
+      />
     </div>
   );
 }

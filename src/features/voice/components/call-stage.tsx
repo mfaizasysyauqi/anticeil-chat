@@ -106,7 +106,10 @@ export function CallStage({
   const [isFloatingPopupOpen, setIsFloatingPopupOpen] = useState(() =>
     isFloatingAiAppId(initialAppId),
   );
+  const isStandaloneChannel =
+    channel.colonyId === 'standalone' || String(channel.id || '').startsWith('standalone-');
   const prevVoiceChannelIdRef = React.useRef<string>(channel.id);
+  const prevInitialAppIdRef = React.useRef<string | null | undefined>(initialAppId);
 
   // WebRTC & Media hook
   const {
@@ -150,33 +153,40 @@ export function CallStage({
     onActivityChange,
   });
 
-  // Keep Atlas Interview & Atlas Live Dub as floating overlay pop-up so they
-  // never replace the main call/screen-share stage or get replaced by other activities.
+  const isFloatingStageBypass = channel.type === 'voice' && isFloatingAiAppId(activeAppId);
+  const stageAppId = isFloatingStageBypass ? null : activeAppId;
+  const stageActiveApp = isFloatingStageBypass ? null : currentActiveApp;
+
+  // Keep Atlas Copilot as a floating overlay pop-up so it automatically opens in
+  // the Voice Channel without replacing the main call stage or remounting CallStage.
   useEffect(() => {
+    const initialChanged = prevInitialAppIdRef.current !== initialAppId;
+    prevInitialAppIdRef.current = initialAppId;
     const incoming = isFloatingAiAppId(activeAppId)
       ? activeAppId
-      : isFloatingAiAppId(initialAppId)
+      : initialChanged && isFloatingAiAppId(initialAppId)
         ? initialAppId
         : null;
     if (incoming) {
       setFloatingAiApp('atlas-copilot');
       setFloatingPreset(resolveFloatingPreset(incoming));
       setIsFloatingPopupOpen(true);
-      if (activeAppId) {
-        handleStopActivity();
-      }
     }
-  }, [activeAppId, initialAppId, handleStopActivity]);
+  }, [activeAppId, initialAppId]);
 
   // Automatically close floating AI app when leaving or switching away from the voice channel
   useEffect(() => {
-    if (channel.type !== 'voice' || channel.id !== prevVoiceChannelIdRef.current) {
+    const switchedChannel = channel.id !== prevVoiceChannelIdRef.current;
+    if (channel.type !== 'voice' || switchedChannel) {
       prevVoiceChannelIdRef.current = channel.id;
+      if (channel.type === 'voice' && (isFloatingAiAppId(initialAppId) || isFloatingAiAppId(activeAppId))) {
+        return;
+      }
       setFloatingAiApp(null);
       setIsFloatingPopupOpen(false);
       void gamesAppsApi.setActiveActivity(null);
     }
-  }, [channel.id, channel.type]);
+  }, [channel.id, channel.type, initialAppId, activeAppId]);
 
   // Sync floating AI app presence to database
   useEffect(() => {
@@ -185,12 +195,12 @@ export function CallStage({
       void gamesAppsApi.setActiveActivity({
         appId: 'atlas-copilot',
         title: t('Atlas Copilot'),
-        subtitle: t('Di {{channel}}', { channel: channel.name }),
+        subtitle: isStandaloneChannel ? t('Mode Standalone') : t('Di {{channel}}', { channel: channel.name }),
         icon: '✨',
         type: 'app',
       });
     }
-  }, [floatingAiApp, channel.type, channel.name, t]);
+  }, [floatingAiApp, channel.type, channel.name, isStandaloneChannel, t]);
 
   const handleLaunchVoiceApp = (appId: string) => {
     if (isFloatingAiAppId(appId)) {
@@ -237,8 +247,8 @@ export function CallStage({
       <PiPCallStage
         channel={channel}
         totalInCall={totalInCall}
-        activeAppId={activeAppId}
-        currentActiveApp={currentActiveApp}
+        activeAppId={stageAppId}
+        currentActiveApp={stageActiveApp}
         isScreenSharing={isScreenSharing}
         screenStream={screenStream}
         screenSharePeer={screenSharePeer}
@@ -261,9 +271,9 @@ export function CallStage({
   return (
     <div className="w-full h-full flex-1 min-h-0 flex flex-col bg-background text-foreground select-none relative overflow-hidden group/stage">
       {/* Discord Top Stage App Bar */}
-      {!isTheaterMode && activeAppId !== null && currentActiveApp ? (
+      {!isTheaterMode && stageAppId !== null && stageActiveApp ? (
         <ActivityAppBar
-          app={currentActiveApp}
+          app={stageActiveApp}
           onClose={() => {
             handleStopActivity();
             if (channel.type !== 'voice') {
@@ -301,74 +311,100 @@ export function CallStage({
                   type="button"
                   className={cn(
                     'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border transition-colors cursor-pointer shrink-0',
-                    isVoiceE2eeActive
-                      ? 'border-success/40 text-success-text bg-transparent hover:border-success/70'
-                      : voiceTransportMode === 'dtls_srtp'
-                        ? 'border-info/35 text-info-text bg-transparent hover:border-info/60'
-                        : 'border-border text-muted-foreground bg-transparent hover:border-foreground/40',
+                    isStandaloneChannel
+                      ? 'border-accent-cyan/40 text-accent-cyan-text bg-accent-cyan/10 hover:border-accent-cyan/70'
+                      : isVoiceE2eeActive
+                        ? 'border-success/40 text-success-text bg-transparent hover:border-success/70'
+                        : voiceTransportMode === 'dtls_srtp'
+                          ? 'border-info/35 text-info-text bg-transparent hover:border-info/60'
+                          : 'border-border text-muted-foreground bg-transparent hover:border-foreground/40',
                   )}
                   title={
-                    isVoiceE2eeActive
-                      ? t('Voice & Video End-to-End Encrypted (DAVE Protocol)')
-                      : voiceTransportMode === 'dtls_srtp'
-                        ? t('Media terenkripsi transport DTLS-SRTP (DAVE E2EE aktif pada LiveKit SFU)')
-                        : t('Voice E2EE Dinonaktifkan')
+                    isStandaloneChannel
+                      ? t('Mode Standalone — berjalan di luar voice channel mana pun')
+                      : isVoiceE2eeActive
+                        ? t('Voice & Video End-to-End Encrypted (DAVE Protocol)')
+                        : voiceTransportMode === 'dtls_srtp'
+                          ? t('Media terenkripsi transport DTLS-SRTP (DAVE E2EE aktif pada LiveKit SFU)')
+                          : t('Voice E2EE Dinonaktifkan')
                   }
                 >
-                  {isVoiceE2eeActive || voiceTransportMode === 'dtls_srtp' ? (
+                  {isStandaloneChannel ? (
+                    <Sparkles className="w-3 h-3 shrink-0" />
+                  ) : isVoiceE2eeActive || voiceTransportMode === 'dtls_srtp' ? (
                     <ShieldCheck className="w-3 h-3 shrink-0" />
                   ) : (
                     <ShieldOff className="w-3 h-3 shrink-0" />
                   )}
                   <span className="hidden sm:inline">
-                    {isVoiceE2eeActive ? 'DAVE E2EE' : voiceTransportMode === 'dtls_srtp' ? 'DTLS-SRTP' : t('E2EE Off')}
+                    {isStandaloneChannel
+                      ? t('Standalone')
+                      : isVoiceE2eeActive
+                        ? 'DAVE E2EE'
+                        : voiceTransportMode === 'dtls_srtp'
+                          ? 'DTLS-SRTP'
+                          : t('E2EE Off')}
                   </span>
                 </button>
               </PopoverTrigger>
               <PopoverContent align="start" className="w-72 p-3.5 space-y-2.5 text-xs">
-                <div className="flex items-center gap-2 font-bold text-foreground">
-                  {isVoiceE2eeActive ? (
-                    <ShieldCheck className="w-4 h-4 text-success-text shrink-0" />
-                  ) : voiceTransportMode === 'dtls_srtp' ? (
-                    <ShieldCheck className="w-4 h-4 text-info-text shrink-0" />
-                  ) : (
-                    <ShieldOff className="w-4 h-4 text-muted-foreground shrink-0" />
-                  )}
-                  <span>
-                    {isVoiceE2eeActive
-                      ? t('Voice & Video E2EE Aktif (DAVE)')
-                      : voiceTransportMode === 'dtls_srtp'
-                        ? t('Enkripsi Transport DTLS-SRTP')
-                        : t('Voice E2EE Nonaktif')}
-                  </span>
-                </div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  {isVoiceE2eeActive
-                    ? t('Audio, video, dan screen share terenkripsi ujung-ke-ujung. Pesan teks tetap tidak memakai E2EE agar sistem moderasi dan bot tetap berjalan.')
-                    : voiceTransportMode === 'dtls_srtp'
-                      ? t('Koneksi WebRTC peer-to-peer ini terenkripsi transport DTLS-SRTP. Frame E2EE penuh (DAVE Protocol) aktif otomatis pada saluran LiveKit SFU.')
-                      : t('Aktifkan Voice End-to-end Encryption di Data & Privasi untuk mengenkripsi panggilan suara & video.')}
-                </p>
-                {isVoiceE2eeActive && voiceVerificationCode && (
-                  <div className="p-2.5 rounded-lg border border-border bg-muted/30 space-y-1.5">
-                    <div className="flex items-center justify-between text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-                      <span>{t('Kode Verifikasi Panggilan')}</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          navigator.clipboard?.writeText(voiceVerificationCode);
-                          toast.success(t('Kode verifikasi suara disalin!'));
-                        }}
-                        className="inline-flex items-center gap-1 text-primary hover:underline cursor-pointer"
-                      >
-                        <Copy className="w-2.5 h-2.5" />
-                        {t('Salin')}
-                      </button>
+                {isStandaloneChannel ? (
+                  <>
+                    <div className="flex items-center gap-2 font-bold text-foreground">
+                      <Sparkles className="w-4 h-4 text-accent-cyan-text shrink-0" />
+                      <span>{t('Mode Standalone (Non-Channel)')}</span>
                     </div>
-                    <div className="font-mono text-[11px] font-bold text-foreground tracking-wider break-words">
-                      {voiceVerificationCode}
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                      {t('Anda menggunakan panggung voice secara standalone tanpa bergabung ke voice channel Colony mana pun. Kamera, mikrofon, screen share, dan Atlas Copilot tetap aktif secara lokal.')}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-2 font-bold text-foreground">
+                      {isVoiceE2eeActive ? (
+                        <ShieldCheck className="w-4 h-4 text-success-text shrink-0" />
+                      ) : voiceTransportMode === 'dtls_srtp' ? (
+                        <ShieldCheck className="w-4 h-4 text-info-text shrink-0" />
+                      ) : (
+                        <ShieldOff className="w-4 h-4 text-muted-foreground shrink-0" />
+                      )}
+                      <span>
+                        {isVoiceE2eeActive
+                          ? t('Voice & Video E2EE Aktif (DAVE)')
+                          : voiceTransportMode === 'dtls_srtp'
+                            ? t('Enkripsi Transport DTLS-SRTP')
+                            : t('Voice E2EE Nonaktif')}
+                      </span>
                     </div>
-                  </div>
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                      {isVoiceE2eeActive
+                        ? t('Audio, video, dan screen share terenkripsi ujung-ke-ujung. Pesan teks tetap tidak memakai E2EE agar sistem moderasi dan bot tetap berjalan.')
+                        : voiceTransportMode === 'dtls_srtp'
+                          ? t('Koneksi WebRTC peer-to-peer ini terenkripsi transport DTLS-SRTP. Frame E2EE penuh (DAVE Protocol) aktif otomatis pada saluran LiveKit SFU.')
+                          : t('Aktifkan Voice End-to-end Encryption di Data & Privasi untuk mengenkripsi panggilan suara & video.')}
+                    </p>
+                    {isVoiceE2eeActive && voiceVerificationCode && (
+                      <div className="p-2.5 rounded-lg border border-border bg-muted/30 space-y-1.5">
+                        <div className="flex items-center justify-between text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                          <span>{t('Kode Verifikasi Panggilan')}</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(voiceVerificationCode);
+                              toast.success(t('Kode verifikasi suara disalin!'));
+                            }}
+                            className="inline-flex items-center gap-1 text-primary hover:underline cursor-pointer"
+                          >
+                            <Copy className="w-2.5 h-2.5" />
+                            {t('Salin')}
+                          </button>
+                        </div>
+                        <div className="font-mono text-[11px] font-bold text-foreground tracking-wider break-words">
+                          {voiceVerificationCode}
+                        </div>
+                      </div>
+                    )}
+                  </>
                 )}
               </PopoverContent>
             </Popover>
@@ -413,6 +449,8 @@ export function CallStage({
                     onClick={() => {
                       if (onToggleChat) {
                         onToggleChat();
+                      } else if (isStandaloneChannel) {
+                        toast.info(t('Mode Standalone: tidak terhubung ke channel mana pun.'));
                       } else if (onToggleActivity) {
                         onToggleActivity();
                       } else {
@@ -439,7 +477,7 @@ export function CallStage({
       ) : null}
 
       {/* Main Call Stage Content */}
-      {activeAppId !== null && currentActiveApp ? (
+      {stageAppId !== null && stageActiveApp ? (
         <div
           className={cn(
             'flex-1 min-h-0 flex flex-col overflow-hidden bg-background relative w-full h-full rounded-none border-0',
@@ -455,8 +493,9 @@ export function CallStage({
 
           <div className="flex-1 min-h-0 w-full flex flex-col overflow-hidden relative rounded-none border-0">
             <ActivityStage
-              activeAppId={activeAppId}
-              currentActiveApp={currentActiveApp}
+              key={stageAppId}
+              activeAppId={stageAppId}
+              currentActiveApp={stageActiveApp}
               channel={channel}
               activeColony={activeColony}
               currentUserName={currentUserName}
@@ -512,7 +551,7 @@ export function CallStage({
       <CallControlsBar
         isTextChannel={channel.type !== 'voice'}
         channelId={channel.id}
-        socket={socket}
+        socket={isStandaloneChannel ? null : socket}
         participants={participants}
         currentUser={currentUser}
         currentUserName={currentUserName}
@@ -520,8 +559,8 @@ export function CallStage({
         isMuted={isMuted}
         isVideoOff={isVideoOff}
         isScreenSharing={isScreenSharing}
-        activeAppId={activeAppId}
-        currentActiveApp={currentActiveApp}
+        activeAppId={stageAppId}
+        currentActiveApp={stageActiveApp}
         isChatOpen={isChatOpen}
         onToggleMute={handleToggleMute}
         onToggleVideo={handleToggleVideo}
@@ -552,8 +591,8 @@ export function CallStage({
       <ActivityLauncherDialog
         open={isAppLauncherOpen}
         onOpenChange={setIsAppLauncherOpen}
-        activeAppId={activeAppId}
-        currentActiveApp={currentActiveApp}
+        activeAppId={stageAppId}
+        currentActiveApp={stageActiveApp}
         onLaunchApp={handleLaunchVoiceApp}
         onStopActivity={handleStopActivity}
         isUpgradeModalOpen={isUpgradeModalOpen}
@@ -607,6 +646,11 @@ export function CallStage({
               onClick={() => {
                 setFloatingAiApp(null);
                 setIsFloatingPopupOpen(false);
+                if (isFloatingAiAppId(activeAppId)) {
+                  handleStopActivity();
+                } else {
+                  void gamesAppsApi.setActiveActivity(null);
+                }
               }}
               className="w-7 h-7 rounded-lg bg-muted/80 hover:bg-destructive/20 text-muted-foreground hover:text-destructive flex items-center justify-center cursor-pointer transition-colors"
               title={t('Tutup Aplikasi')}

@@ -611,10 +611,10 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
           window.location.hash = '#apps';
           window.dispatchEvent(new CustomEvent('anticeil_navigate_view', { detail: 'apps' }));
         }
-        toast.success(t('Halaman Aplikasi & Aktivitas dibuka! 🚀'));
+        toast.success(t('Halaman Aplikasi dibuka! 🚀'));
         updateToolCallStatus(messageId, toolCall.id, 'executed', {
           success: true,
-          message: t('Halaman Aplikasi & Aktivitas berhasil dibuka.'),
+          message: t('Halaman Aplikasi berhasil dibuka.'),
         });
         return;
       }
@@ -1284,7 +1284,7 @@ function ToolExecutionCard({
             <div>
               <span className="text-xs font-bold text-foreground">
                 {args.appId === 'apps-view' || args.appId === 'apps'
-                  ? t('Buka: Aplikasi & Aktivitas')
+                  ? t('Buka: Aplikasi')
                   : t('Luncurkan Aplikasi: {{appName}}', { appName: args.appName || args.appId })}
               </span>
               <span className="block text-[10px] text-muted-foreground">

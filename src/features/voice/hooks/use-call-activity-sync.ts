@@ -52,14 +52,20 @@ export function useCallActivitySync({
           if (!isHost && joinPolicy?.shareMyActivity === false) {
             return;
           }
+          const isLocal =
+            (data.fromSocketId && data.fromSocketId === socket.id) ||
+            (data.fromUserId && data.fromUserId === currentUserId);
+          const isPersonalFloatingAi =
+            appId === 'atlas-copilot' ||
+            appId === 'atlas-interview' ||
+            appId === 'atlas-live-dub';
+          if (!isLocal && isPersonalFloatingAi) {
+            return;
+          }
           const isDifferentApp = appId !== activeAppIdRef.current;
           setActiveAppId(appId);
           onToggleActivity?.(true);
           onActivityChange?.(appId);
-
-          const isLocal =
-            (data.fromSocketId && data.fromSocketId === socket.id) ||
-            (data.fromUserId && data.fromUserId === currentUserId);
 
           if (!isLocal && !isSync && isDifferentApp) {
             toast.info(t('{{app}} aktif di panggung panggilan! 🚀', { app: appName || appId }), {

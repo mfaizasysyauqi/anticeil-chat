@@ -16,6 +16,7 @@ const MIME_MAP: Record<string, string> = {
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
   png: 'image/png',
+  apng: 'image/apng',
   webp: 'image/webp',
   gif: 'image/gif',
   svg: 'image/svg+xml',

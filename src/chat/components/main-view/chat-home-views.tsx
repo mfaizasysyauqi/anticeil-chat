@@ -172,7 +172,9 @@ export const ChatHomeViews: React.FC<ChatHomeViewsProps> = ({
     setActiveChannelId('');
     setHomeView?.('apps');
 
-    const isVoiceOnlyApp = ANTICEIL_APPS.some((a) => a.id === appId && a.voiceOnly);
+    const isVoiceOnlyApp = ANTICEIL_APPS.some(
+      (a) => a.id === appId && a.voiceOnly && !a.supportsStandalone,
+    );
     if (isVoiceOnlyApp) {
       if (typeof window !== 'undefined') {
         window.dispatchEvent(

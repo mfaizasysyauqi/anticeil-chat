@@ -2,8 +2,12 @@ import React, { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import type { ColonyChannel } from '@/chat/chat-types';
-import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+import {
+  resolveAtlasCopilotAlias,
+  type VoiceAppDefinition,
+} from '@/features/voice/data/voice-activities';
 import { ActivityStage } from '@/features/voice/components/activities/activity-stage';
+import { CallStage } from '@/features/voice/components/call-stage';
 import { MagneticFloatingCollapseButton } from '@/components/ui/magnetic-floating-collapse-button';
 import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { useBadgeTelemetryHeartbeat } from '@/features/badges';
@@ -30,6 +34,10 @@ export function StandaloneAppStage({
 }: StandaloneAppStageProps) {
   const { t } = useTranslation();
   const [isTheaterMode, setIsTheaterMode] = useState(false);
+  const [isPiP, setIsPiP] = useState(false);
+
+  const canonicalAppId = resolveAtlasCopilotAlias(app.id).canonicalId || app.id;
+  const isVoiceStageStandalone = canonicalAppId === 'atlas-copilot';
 
   useBadgeTelemetryHeartbeat({
     active: Boolean(app?.id),
@@ -47,17 +55,37 @@ export function StandaloneAppStage({
   const standaloneChannel: ColonyChannel = {
     id: `standalone-${app.id}`,
     name: app.title,
-    type: 'text',
+    type: isVoiceStageStandalone ? 'voice' : 'text',
     category: 'CHANNELS',
     colonyId: 'standalone',
     description: t('Sesi Standalone {{app}}', { app: app.title }),
   };
 
+  if (isVoiceStageStandalone) {
+    return (
+      <div className="flex-1 flex flex-col h-full min-h-0 bg-background overflow-hidden select-none relative rounded-none border-0">
+        <CallStage
+          channel={standaloneChannel}
+          activeColony={null}
+          currentUser={currentUser}
+          isPlusOrAbove={true}
+          socket={socket || null}
+          isCallActive={true}
+          isPiP={isPiP}
+          initialAppId={app.id}
+          onTogglePiP={() => setIsPiP((p) => !p)}
+          onEndCall={onClose}
+          onOpenMobileChannels={onOpenSidebar}
+        />
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
         'flex-1 flex flex-col h-full min-h-0 bg-background overflow-hidden select-none relative rounded-none border-0',
-        isTheaterMode && 'fixed inset-0 z-50 w-screen h-screen'
+        isTheaterMode && 'fixed inset-0 z-50 w-screen h-screen',
       )}
     >
       {/* Floating magnetic snap-to-edge collapse button when in theater mode */}

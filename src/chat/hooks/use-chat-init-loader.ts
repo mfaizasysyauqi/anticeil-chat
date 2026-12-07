@@ -413,7 +413,7 @@ export function useChatInitLoader({
           cleanUrl.searchParams.delete('family_code');
           if (window.location.pathname.toLowerCase().startsWith('/family-pair')) {
             cleanUrl.searchParams.delete('code');
-            cleanUrl.pathname = '/ai';
+            cleanUrl.pathname = '/applications';
           }
           window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search);
         }

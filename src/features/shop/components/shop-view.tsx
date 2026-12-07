@@ -36,6 +36,7 @@ import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
 import { DewBalancePopover } from '@/components/ui/dew-balance-popover';
+import { DewTopupDialog } from '@/components/ui/dew-topup-dialog';
 import { FilterToggleButton } from '@/components/ui/filter-toggle-button';
 import { TopBarTabButton } from '@/components/ui/top-bar-tab-button';
 import { TopBarActionButton, TopBarIconButton } from '@/components/ui/top-bar-action-button';
@@ -168,6 +169,8 @@ export function ShopView({
     isCreatingProduct,
     productImageFile,
     productImagePreview,
+    extraMediaFiles,
+    extraMediaPreviews,
     productFileInputRef,
     newProductForm,
     setNewProductForm,
@@ -196,10 +199,13 @@ export function ShopView({
     toggleTheme,
     toggleColor,
     handleResetFilters,
+    handleShowAllCatalog,
     handleOpenCreateProduct,
     handleOpenEditProduct,
     handleProductFileChange,
     handleRemoveProductImage,
+    handleExtraMediaFileChange,
+    handleRemoveExtraMedia,
     handleToggleWishlist,
     handlePurchase,
     handleEquip,
@@ -207,6 +213,20 @@ export function ShopView({
     handleDeleteProduct,
     handleOpenItemDetail,
   } = useShopView({ currentUser, requireAuth });
+
+  const [isDewTopupOpen, setIsDewTopupOpen] = React.useState(false);
+
+  const handleOpenDewTopup = () => {
+    if (!currentUser && requireAuth) {
+      requireAuth(
+        () => setIsDewTopupOpen(true),
+        t('Top Up Dew'),
+        t('Masuk ke Anticeil untuk mengisi ulang saldo Dew Anda.'),
+      );
+      return;
+    }
+    setIsDewTopupOpen(true);
+  };
 
   return (
     <div className="flex-1 flex flex-col h-full min-h-0 bg-background overflow-hidden select-none">
@@ -274,11 +294,7 @@ export function ShopView({
                   {t('Collabs')}
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onClick={() => {
-                    setActiveTab('all');
-                    setBrowseCategory(null);
-                    setSelectedTypes([]);
-                  }}
+                  onClick={handleShowAllCatalog}
                   className="text-xs cursor-pointer py-1.5 px-2.5 font-semibold text-primary rounded-md hover:bg-primary/10"
                 >
                   {t('Shop All')}
@@ -318,7 +334,7 @@ export function ShopView({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-72 sm:w-80 bg-card/95 backdrop-blur-md border-border text-foreground z-[160] p-1.5 space-y-1 shadow-2xl">
                 <DropdownMenuLabel className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-2 py-1">
-                  {t('Aplikasi & Aktivitas Anticeil')}
+                  {t('Aplikasi Anticeil')}
                 </DropdownMenuLabel>
                 {appShops.map((app) => (
                   <DropdownMenuItem
@@ -421,12 +437,7 @@ export function ShopView({
                           {t('Collabs')}
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                          onClick={() => {
-                            setActiveTab('all');
-                            setBrowseCategory(null);
-                            setSelectedTypes([]);
-                            setIsMoreOpen(false);
-                          }}
+                          onClick={handleShowAllCatalog}
                           className="text-xs cursor-pointer py-1.5 px-2.5 font-semibold text-primary rounded-md hover:bg-primary/10"
                         >
                           {t('Shop All')}
@@ -483,7 +494,7 @@ export function ShopView({
                     {expandedMoreSubmenu === 'app_shops' && (
                       <div className="pl-2 pr-1 py-1 space-y-0.5 border-l-2 border-primary/30 ml-2 my-0.5">
                         <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-2 py-1">
-                          {t('Aplikasi & Aktivitas Anticeil')}
+                          {t('Aplikasi Anticeil')}
                         </div>
                         {appShops.map((app) => (
                           <DropdownMenuItem
@@ -535,6 +546,7 @@ export function ShopView({
           {/* Currency Pill with Dew Popover */}
           <DewBalancePopover
             dewBalance={balance?.dew ?? balance?.orbs ?? 0}
+            onTopup={handleOpenDewTopup}
             actionLabel={t('Dapatkan Dew dari Quests')}
             actionIcon={<Target className="w-3.5 h-3.5 shrink-0" />}
             onAction={() => {
@@ -615,7 +627,7 @@ export function ShopView({
 
             <Button
               size="lg"
-              onClick={() => setActiveTab('featured')}
+              onClick={handleShowAllCatalog}
               className="w-full sm:w-auto font-bold h-10 px-6 gap-2 cursor-pointer z-10 shadow-lg shrink-0 justify-center"
             >
               <span>{heroCollection.actionLabel || t('Lihat Koleksi')}</span>
@@ -638,13 +650,22 @@ export function ShopView({
                 {t('Tukarkan Dew dengan Item Eksklusif')}
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                {t('Dew didapatkan dari menyelesaikan Misi atau bonus berlangganan Pollen, Nectar & Royal — item Toko Dew hanya dapat ditukar dengan Dew!')}
+                {t('Dew didapatkan lewat Top Up langsung, menyelesaikan Misi, atau bonus berlangganan Pollen, Nectar & Royal — item Toko Dew hanya dapat ditukar dengan Dew!')}
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5 z-10 shrink-0 w-full sm:w-auto">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 z-10 shrink-0 w-full sm:w-auto">
               <Button
                 size="sm"
+                onClick={handleOpenDewTopup}
+                className="w-full sm:w-auto font-bold h-9 px-4 gap-1.5 cursor-pointer shadow-md bg-currency-dew hover:opacity-90 text-currency-dew-foreground justify-center"
+              >
+                <Droplet className="w-3.5 h-3.5" />
+                <span>{t('Top Up Dew')}</span>
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
                 onClick={() => {
                   if (onNavigateSection) {
                     onNavigateSection('quests');
@@ -652,7 +673,7 @@ export function ShopView({
                     window.location.pathname = '/quests';
                   }
                 }}
-                className="w-full sm:w-auto font-bold h-9 px-4 gap-1.5 cursor-pointer shadow-md bg-currency-dew hover:opacity-90 text-currency-dew-foreground justify-center"
+                className="w-full sm:w-auto font-semibold h-9 px-4 gap-1.5 cursor-pointer border-border bg-background/70 hover:bg-accent justify-center"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{t('Dapatkan Dew dari Quests')}</span>
@@ -751,7 +772,7 @@ export function ShopView({
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => setActiveTab('all')}
+                  onClick={handleShowAllCatalog}
                   className="w-fit text-xs font-semibold h-7 px-3 cursor-pointer relative z-10"
                 >
                   <span>{col.actionLabel || t('Lihat Koleksi')}</span>
@@ -808,7 +829,10 @@ export function ShopView({
         onOpenEditProduct={handleOpenEditProduct}
         onDeleteProduct={handleDeleteProduct}
         onNavigateSection={onNavigateSection}
+        onOpenDewTopup={handleOpenDewTopup}
       />
+
+      <DewTopupDialog open={isDewTopupOpen} onOpenChange={setIsDewTopupOpen} />
 
       {/* ── 4. Reusable Dialog: Wishlist Modal ── */}
       <ShopWishlistModal
@@ -838,10 +862,14 @@ export function ShopView({
         setNewProductForm={setNewProductForm}
         productImagePreview={productImagePreview}
         productImageFile={productImageFile}
+        extraMediaFiles={extraMediaFiles}
+        extraMediaPreviews={extraMediaPreviews}
         isCreatingProduct={isCreatingProduct}
         onSaveProduct={handleSaveProduct}
         onProductFileChange={handleProductFileChange}
         onRemoveProductImage={handleRemoveProductImage}
+        onExtraMediaFileChange={handleExtraMediaFileChange}
+        onRemoveExtraMedia={handleRemoveExtraMedia}
         productFileInputRef={productFileInputRef}
       />
     </div>

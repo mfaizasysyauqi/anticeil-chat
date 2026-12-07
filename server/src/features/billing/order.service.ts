@@ -26,7 +26,7 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanMeta['planId'], Subscrip
       'Upload file hingga 25MB',
       'Streaming HD 720p 30fps',
       '20 Kredit AI Atlas / hari',
-      'Atlas Copilot: 15 mnt/hari Warm-up & 1 suara Kokoro',
+      'Atlas Copilot: 15 mnt/hari Warm-up & 2 suara Kokoro (Cewe/Cowo)',
     ],
   },
   nectar_basic: {

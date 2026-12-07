@@ -1,125 +1,225 @@
 import React from 'react';
+import { Check, Crown, Flower2, Heart, Sparkles, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { PaidPlanId, PlanPerkSpec } from '@/features/billing/lib/plan-entitlements';
+import type {
+  PaidPlanDefinition,
+  PaidPlanId,
+  PlanPerkSpec,
+} from '@/features/billing/lib/plan-entitlements';
 
-const EMPHASIS_ICON_CLASS: Record<NonNullable<PlanPerkSpec['emphasis']>, string> = {
-  pollen: 'text-tier-pollen-text font-bold',
-  nectar: 'text-primary font-bold',
-  royal: 'text-tier-royal-text font-bold',
-  dew: 'text-currency-dew-text font-bold',
+const TIER_CHECK_CLASS: Record<PaidPlanId, string> = {
+  nectar_basic: 'text-info-text',
+  nectar_boost: 'text-info-text',
+  royal_enterprise: 'text-foreground/80',
 };
 
-const EMPHASIS_TEXT_CLASS: Record<NonNullable<PlanPerkSpec['emphasis']>, string> = {
-  pollen: 'font-semibold text-tier-pollen-text',
-  nectar: 'font-semibold text-primary',
-  royal: 'font-semibold text-tier-royal-text',
-  dew: 'font-semibold text-currency-dew-text',
+const TIER_ICONS: Record<PaidPlanId, LucideIcon> = {
+  nectar_basic: Flower2,
+  nectar_boost: Sparkles,
+  royal_enterprise: Crown,
 };
 
 export function PlanPerkList({
   perks,
+  tierId,
   t,
 }: {
   perks: readonly PlanPerkSpec[];
+  tierId?: PaidPlanId;
   t: (key: string, params?: Record<string, any>) => string;
 }) {
+  const checkClass = tierId ? TIER_CHECK_CLASS[tierId] : 'text-info-text';
+
   return (
-    <div className="space-y-2 text-xs text-foreground/80">
+    <ul className="space-y-2 text-[11.5px] text-foreground/85">
       {perks.map((perk) => (
-        <div key={perk.text} className="flex items-start gap-2">
-          <span
-            className={cn(
-              'shrink-0 leading-snug',
-              perk.emphasis ? EMPHASIS_ICON_CLASS[perk.emphasis] : undefined,
-            )}
-          >
-            {perk.icon}
-          </span>
-          <span
-            className={cn(
-              'leading-snug',
-              perk.emphasis ? EMPHASIS_TEXT_CLASS[perk.emphasis] : undefined,
-            )}
-          >
-            {t(perk.text)}
-          </span>
-        </div>
+        <li key={perk.text} className="flex items-start gap-2">
+          <Check className={cn('w-3.5 h-3.5 shrink-0 mt-0.5', checkClass)} strokeWidth={2} />
+          <span className="leading-snug">{t(perk.text)}</span>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
-export function PlanTierHighlightBox({
-  planId,
-  t,
-  rewardSubtext,
-  rewardActionLabel,
-  onRewardClick,
-}: {
-  planId: PaidPlanId;
+export interface PlanTierCardProps {
+  plan: PaidPlanDefinition;
+  price: string;
+  priceSuffix: string;
+  subtitle: React.ReactNode;
+  primaryLabel: string;
+  onPrimaryClick: () => void;
+  primaryDisabled?: boolean;
+  isCurrentPlan?: boolean;
+  isWishlisted?: boolean;
+  wishlistDisabled?: boolean;
+  wishlistTitle?: string;
+  onWishlistToggle?: () => void;
+  secondaryAction?: React.ReactNode;
   t: (key: string, params?: Record<string, any>) => string;
-  rewardSubtext?: string;
-  rewardActionLabel?: string;
-  onRewardClick?: () => void;
-}) {
-  if (planId === 'nectar_boost') {
-    const content = (
-      <div className="flex items-center justify-between gap-2.5 w-full">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="size-7 rounded-lg bg-success/20 border border-success/40 flex items-center justify-center text-sm shrink-0">
-            🔮
+}
+
+export function PlanTierCard({
+  plan,
+  price,
+  priceSuffix,
+  subtitle,
+  primaryLabel,
+  onPrimaryClick,
+  primaryDisabled = false,
+  isCurrentPlan = false,
+  isWishlisted = false,
+  wishlistDisabled = false,
+  wishlistTitle,
+  onWishlistToggle,
+  secondaryAction,
+  t,
+}: PlanTierCardProps) {
+  const isPollen = plan.id === 'nectar_basic';
+  const isNectar = plan.id === 'nectar_boost';
+  const isRoyal = plan.id === 'royal_enterprise';
+  const TierIcon = TIER_ICONS[plan.id];
+
+  const shellClass = isNectar
+    ? 'border-info/40 bg-primary/[0.05]'
+    : isRoyal
+      ? 'border-border bg-card'
+      : 'border-border/80 bg-card';
+
+  const iconWrapClass = isNectar
+    ? 'bg-primary/15 border-info/35 text-info-text'
+    : isRoyal
+      ? 'bg-muted/60 border-border text-foreground'
+      : 'bg-muted/40 border-border/80 text-info-text';
+
+  const ctaClass = isNectar
+    ? 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs'
+    : isRoyal
+      ? 'bg-foreground hover:bg-foreground/90 text-background shadow-xs'
+      : 'bg-secondary hover:bg-secondary/80 text-secondary-foreground border border-border/70';
+
+  const iconContent = (
+    <>
+      <TierIcon
+        className={cn(
+          'w-4 h-4',
+          onWishlistToggle && (isWishlisted ? 'hidden' : 'group-hover/wish:hidden'),
+        )}
+        strokeWidth={1.65}
+      />
+      {onWishlistToggle && (
+        <Heart
+          className={cn(
+            'w-4 h-4 transition-transform group-hover/wish:scale-110',
+            isWishlisted
+              ? 'block text-accent-pink-text fill-accent-pink-text'
+              : 'hidden group-hover/wish:block text-accent-pink-text',
+          )}
+        />
+      )}
+    </>
+  );
+
+  return (
+    <div
+      className={cn(
+        'rounded-2xl border p-5 flex flex-col justify-between transition-colors',
+        shellClass,
+      )}
+    >
+      <div className="flex-1 flex flex-col">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2 min-h-[36px]">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {isPollen ? (
+                <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                  {plan.badgeLabel}
+                </span>
+              ) : (
+                <span
+                  className={cn(
+                    'text-[10px] font-mono px-2.5 py-0.5 rounded-full border whitespace-nowrap',
+                    isNectar
+                      ? 'bg-primary/15 text-info-text border-info/35'
+                      : 'bg-muted/60 text-foreground/85 border-border',
+                  )}
+                >
+                  {t(plan.badgeLabel)}
+                </span>
+              )}
+
+              {isCurrentPlan && (
+                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full border bg-success/15 text-success-text border-success/35 whitespace-nowrap">
+                  {t('PAKET AKTIF')}
+                </span>
+              )}
+            </div>
+
+            {onWishlistToggle ? (
+              <button
+                type="button"
+                onClick={onWishlistToggle}
+                disabled={wishlistDisabled}
+                title={wishlistTitle}
+                className={cn(
+                  'group/wish size-9 rounded-xl border flex items-center justify-center shrink-0 transition-colors cursor-pointer hover:border-accent-pink/50 hover:bg-accent-pink/10',
+                  iconWrapClass,
+                )}
+              >
+                {iconContent}
+              </button>
+            ) : (
+              <div
+                className={cn(
+                  'size-9 rounded-xl border flex items-center justify-center shrink-0',
+                  iconWrapClass,
+                )}
+              >
+                {iconContent}
+              </div>
+            )}
           </div>
-          <div className="min-w-0 text-left">
-            <span className="text-[11px] font-bold text-foreground block">
-              {t('Free Reward Choice')}
-            </span>
-            <span className="text-[9px] text-muted-foreground block truncate">
-              {rewardSubtext ?? t('3 pilihan bonus tersedia')}
-            </span>
+
+          <div>
+            <h3
+              className={cn(
+                'text-base font-bold tracking-tight',
+                isNectar ? 'text-info-text' : 'text-foreground',
+              )}
+            >
+              {t(plan.landingTitle)}
+            </h3>
+
+            <div className="mt-1 flex items-baseline gap-1 tabular-nums whitespace-nowrap">
+              <span className="text-2xl font-bold tracking-tight text-foreground">{price}</span>
+              <span className="text-xs text-muted-foreground">{priceSuffix}</span>
+            </div>
+
+            <p className="mt-1.5 text-xs text-muted-foreground leading-snug min-h-[32px]">
+              {subtitle}
+            </p>
           </div>
         </div>
-        {rewardActionLabel && (
-          <span className="text-[10px] font-bold text-primary shrink-0">{rewardActionLabel}</span>
-        )}
-      </div>
-    );
 
-    if (onRewardClick) {
-      return (
+        <div className="my-4 w-full h-px bg-border/60" />
+
+        <PlanPerkList perks={plan.perks} tierId={plan.id} t={t} />
+      </div>
+
+      <div className="pt-6 mt-auto flex flex-col gap-2">
         <button
           type="button"
-          onClick={onRewardClick}
-          className="w-full text-left p-2.5 rounded-xl bg-muted/40 hover:bg-muted/70 border border-border/50 hover:border-primary/40 flex items-center transition-colors cursor-pointer"
+          onClick={onPrimaryClick}
+          disabled={primaryDisabled}
+          className={cn(
+            'w-full h-9 px-4 rounded-xl text-xs font-semibold transition-colors active:scale-[0.99] disabled:opacity-50 cursor-pointer',
+            ctaClass,
+          )}
         >
-          {content}
+          {primaryLabel}
         </button>
-      );
-    }
-
-    return (
-      <div className="p-2.5 rounded-xl bg-muted/40 border border-border/50 flex items-center">
-        {content}
+        {secondaryAction}
       </div>
-    );
-  }
-
-  if (planId === 'royal_enterprise') {
-    return (
-      <div className="p-2.5 rounded-xl bg-tier-royal/10 border border-tier-royal/25 flex items-center gap-2.5">
-        <div className="size-7 rounded-lg bg-tier-royal/20 border border-tier-royal/30 flex items-center justify-center text-sm shrink-0">
-          🏛️
-        </div>
-        <div>
-          <span className="text-[11px] font-bold text-tier-royal-text block">
-            {t('Sovereign Team Access')}
-          </span>
-          <span className="text-[9px] text-muted-foreground">
-            {t('Full domain capture & SSO')}
-          </span>
-        </div>
-      </div>
-    );
-  }
-
-  return null;
+    </div>
+  );
 }

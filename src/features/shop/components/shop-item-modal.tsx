@@ -10,6 +10,7 @@ import {
   Calendar,
   Smile,
   Gift,
+  Film,
 } from 'lucide-react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
@@ -18,6 +19,8 @@ import { Button } from '@/components/ui/button';
 import { CommunityAvatar } from '@/chat/chat-avatar';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
+import { CosmeticMedia } from '@/components/ui/smart-gif-image';
+import { detectShopMediaFormat } from '@/lib/upload';
 import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { NameplateRenderer } from '@/features/profile/components/nameplate-renderer';
@@ -49,6 +52,7 @@ export interface ShopItemModalProps {
   onOpenEditProduct: (item: ShopItem) => void;
   onDeleteProduct: (e: React.MouseEvent, itemId: string) => void;
   onNavigateSection?: (section: string) => void;
+  onOpenDewTopup?: () => void;
 }
 
 export function ShopItemModal({
@@ -67,10 +71,12 @@ export function ShopItemModal({
   onOpenEditProduct,
   onDeleteProduct,
   onNavigateSection,
+  onOpenDewTopup,
 }: ShopItemModalProps) {
   const { t, locale } = useTranslation();
   const [profileData, setProfileData] = useState<UserProfileData | null>(null);
   const [useSkeletonPreview, setUseSkeletonPreview] = useState(false);
+  const [showPromoVideo, setShowPromoVideo] = useState(false);
   const [isGiftPanelOpen, setIsGiftPanelOpen] = useState(false);
   const [friendsList, setFriendsList] = useState<FriendMember[]>([]);
   const [giftRecipientId, setGiftRecipientId] = useState('');
@@ -103,6 +109,7 @@ export function ShopItemModal({
 
   useEffect(() => {
     if (!open) {
+      setShowPromoVideo(false);
       setIsGiftPanelOpen(false);
       setGiftRecipientId('');
       setGiftMessage('');
@@ -151,7 +158,13 @@ export function ShopItemModal({
       bodyClassName="p-0 space-y-0"
       className="sm:max-w-md"
     >
-      {/* Header Preview Banner with Real Animated Cosmetic in Action */}
+      {/* Header Preview Banner with Real Animated Cosmetic / Promo Video in Action */}
+      {(() => {
+        const primaryMedia = item.animatedUrl || item.gifUrl || item.previewIcon;
+        const webpMedia = item.webpUrl;
+        const staticMedia = item.staticFrameSrc || item.staticImageUrl;
+        const videoMedia = item.videoUrl;
+        return (
       <div
         className={cn(
           'relative bg-muted/30 flex items-center justify-center p-4 sm:p-5 border-b border-border/60 overflow-hidden shrink-0',
@@ -160,28 +173,60 @@ export function ShopItemModal({
             : 'h-36 sm:h-44',
         )}
       >
-        {item.category === 'avatar_decoration' ? (
+        {videoMedia && (
+          <button
+            type="button"
+            onClick={() => setShowPromoVideo((prev) => !prev)}
+            className="absolute top-2.5 left-2.5 z-30 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-full bg-background/80 hover:bg-background border border-border/70 text-foreground backdrop-blur-xs shadow-xs cursor-pointer transition-colors"
+          >
+            <Film className="w-3 h-3 text-primary" />
+            <span>{showPromoVideo ? t('Lihat Manekin') : t('Video Promo')}</span>
+          </button>
+        )}
+
+        {showPromoVideo && videoMedia ? (
+          <CosmeticMedia
+            src={primaryMedia}
+            webpSrc={webpMedia}
+            staticSrc={staticMedia}
+            videoSrc={videoMedia}
+            preferVideo
+            alt={item.name}
+            className="absolute inset-0 size-full object-cover pointer-events-none select-none z-10"
+            loading="eager"
+          />
+        ) : item.category === 'avatar_decoration' ? (
           <AnticeilAvatarMannequin
             size="xl"
             avatarUrl={currentUser?.avatar}
             decorationId={item.id}
-            decorationImageUrl={item.gifUrl || item.previewIcon}
+            decorationImageUrl={primaryMedia}
+            decorationWebpUrl={webpMedia}
+            decorationStaticUrl={staticMedia}
+            preferWebp={false}
           />
         ) : item.category === 'animated_avatar' ? (
           <AnticeilAvatarMannequin
             size="xl"
-            avatarUrl={item.gifUrl || item.previewIcon || currentUser?.avatar}
+            avatarUrl={primaryMedia || currentUser?.avatar}
+            avatarWebpUrl={webpMedia}
+            avatarStaticUrl={staticMedia}
+            preferWebp={false}
           />
         ) : item.category === 'nameplate' ? (
           <div className="relative w-full max-w-[340px] h-14 sm:h-15 rounded-2xl bg-card border border-border/80 flex items-center px-3.5 gap-3 overflow-hidden shadow-2xl z-10 select-none">
-            {item.gifUrl || item.previewIcon ? (
-              <img
-                src={item.gifUrl || item.previewIcon}
+            {primaryMedia || webpMedia || staticMedia ? (
+              <CosmeticMedia
+                src={primaryMedia}
+                webpSrc={webpMedia}
+                staticSrc={staticMedia}
+                preferWebp={false}
                 alt={item.name}
                 className="absolute inset-0 size-full object-cover opacity-95 pointer-events-none select-none z-0"
+                loading="eager"
               />
             ) : (
-              <NameplateRenderer nameplateId={item.id} />
+              <NameplateRenderer nameplateId={item.id} webpUrl={webpMedia} staticUrl={staticMedia} preferWebp={false} />
             )}
             {/* Scrim gradient for contrast */}
             <div className="absolute inset-0 bg-gradient-to-r from-scrim/80 via-scrim/40 to-transparent pointer-events-none z-[1]" />
@@ -210,7 +255,7 @@ export function ShopItemModal({
         ) : item.category === 'profile_effect' || item.category === 'profile_frame' ? (
           (() => {
             const isEffect = item.category === 'profile_effect';
-            const mediaSrc = item.gifUrl || item.previewIcon;
+            const mediaSrc = primaryMedia;
             const showSkeleton = useSkeletonPreview || !currentUser?.id;
 
             const previewToggle = currentUser?.id ? (
@@ -231,8 +276,13 @@ export function ShopItemModal({
                     size="lg"
                     effectId={isEffect ? item.id : undefined}
                     effectImageUrl={isEffect ? mediaSrc : undefined}
+                    effectWebpUrl={isEffect ? webpMedia : undefined}
+                    effectStaticUrl={isEffect ? staticMedia : undefined}
                     frameId={!isEffect ? item.id : undefined}
                     frameImageUrl={!isEffect ? mediaSrc : undefined}
+                    frameWebpUrl={!isEffect ? webpMedia : undefined}
+                    frameStaticUrl={!isEffect ? staticMedia : undefined}
+                    preferWebp={false}
                     className="z-10 shadow-2xl"
                   />
                 </>
@@ -363,15 +413,25 @@ export function ShopItemModal({
 
                 {/* Full-card Profile Effect Ambient / Media Overlay (DRY Shared Component) */}
                 {isEffect && (
-                  <ProfileEffectOverlay effectId={item.id} imageUrl={mediaSrc} />
+                  <ProfileEffectOverlay
+                    effectId={item.id}
+                    imageUrl={mediaSrc}
+                    webpUrl={webpMedia}
+                    staticUrl={staticMedia}
+                    preferWebp={false}
+                  />
                 )}
 
                 {/* Custom Frame Media Overlay */}
-                {item.category === 'profile_frame' && mediaSrc && (
-                  <img
+                {item.category === 'profile_frame' && (mediaSrc || webpMedia || staticMedia) && (
+                  <CosmeticMedia
                     src={mediaSrc}
+                    webpSrc={webpMedia}
+                    staticSrc={staticMedia}
+                    preferWebp={false}
                     alt={item.name}
                     className="absolute inset-0 size-full object-cover pointer-events-none z-20"
+                    loading="eager"
                   />
                 )}
                 </div>
@@ -390,11 +450,17 @@ export function ShopItemModal({
           </div>
         ) : (
           <div className="absolute inset-0 size-full overflow-hidden">
-            {(item.gifUrl || item.previewIcon) && (
-              <img
-                src={item.gifUrl || item.previewIcon}
+            {(primaryMedia || webpMedia || staticMedia || videoMedia) && (
+              <CosmeticMedia
+                src={primaryMedia}
+                webpSrc={webpMedia}
+                staticSrc={staticMedia}
+                videoSrc={videoMedia}
+                preferWebp={false}
+                preferVideo={Boolean(videoMedia)}
                 alt={item.name}
                 className="absolute inset-0 size-full object-cover opacity-85 pointer-events-none select-none"
+                loading="eager"
               />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-card/45 via-transparent to-transparent" />
@@ -410,6 +476,8 @@ export function ShopItemModal({
           </div>
         )}
       </div>
+        );
+      })()}
 
       {/* Content Details */}
       <div className="p-4 sm:p-5 space-y-3.5 sm:space-y-4">
@@ -427,6 +495,28 @@ export function ShopItemModal({
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
             {t(item.description)}
           </p>
+          {(() => {
+            const badges = [
+              detectShopMediaFormat(item.animatedUrl || item.gifUrl || item.previewIcon, null, 'primary'),
+              item.webpUrl ? 'WebP 60fps' : null,
+              item.staticFrameSrc || item.staticImageUrl ? 'PNG Reduced Motion' : null,
+              item.videoUrl ? `${detectShopMediaFormat(item.videoUrl, null, 'video') || 'VIDEO'} Promo` : null,
+            ].filter(Boolean) as string[];
+            if (badges.length === 0) return null;
+            return (
+              <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                {badges.map((fmt) => (
+                  <span
+                    key={fmt}
+                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted/70 border border-border/60 text-[9px] font-bold text-muted-foreground tracking-wider uppercase"
+                  >
+                    {fmt.includes('Promo') && <Film className="w-2.5 h-2.5 text-primary" />}
+                    {fmt}
+                  </span>
+                ))}
+              </div>
+            );
+          })()}
         </div>
 
         {/* Pricing Box (Single Currency: Dew Only or IDR Only) */}
@@ -486,22 +576,36 @@ export function ShopItemModal({
               {/* Purchase Button (Dew Only OR IDR Only) */}
               <div className="grid grid-cols-1 gap-2">
                 {canUseDew ? (
-                  <Button
-                    size="sm"
-                    variant="default"
-                    disabled={isPurchasing || (balance.dew ?? balance.orbs ?? 0) < (item.priceDew ?? item.priceOrbs ?? 0)}
-                    onClick={() => onPurchase(item, 'dew')}
-                    className="w-full h-9 font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5 shadow-xs bg-primary hover:bg-primary/90 text-primary-foreground"
-                  >
-                    {isPurchasing ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <>
+                  <>
+                    <Button
+                      size="sm"
+                      variant="default"
+                      disabled={isPurchasing || (balance.dew ?? balance.orbs ?? 0) < (item.priceDew ?? item.priceOrbs ?? 0)}
+                      onClick={() => onPurchase(item, 'dew')}
+                      className="w-full h-9 font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5 shadow-xs bg-primary hover:bg-primary/90 text-primary-foreground"
+                    >
+                      {isPurchasing ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <>
+                          <Droplet className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">{t('Beli')} ({item.priceDew ?? item.priceOrbs ?? 0} Dew)</span>
+                        </>
+                      )}
+                    </Button>
+                    {(balance.dew ?? balance.orbs ?? 0) < (item.priceDew ?? item.priceOrbs ?? 0) && onOpenDewTopup && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={onOpenDewTopup}
+                        className="w-full h-8 font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5 border-currency-dew/50 text-currency-dew-text hover:bg-currency-dew/10"
+                      >
                         <Droplet className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">{t('Beli')} ({item.priceDew ?? item.priceOrbs ?? 0} Dew)</span>
-                      </>
+                        <span>{t('Saldo Dew kurang — Top Up Dew')}</span>
+                      </Button>
                     )}
-                  </Button>
+                  </>
                 ) : (
                   <Button
                     size="sm"

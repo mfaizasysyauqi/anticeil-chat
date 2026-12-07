@@ -80,6 +80,10 @@ export function useCallWebRTC({
   const livekitRoomRef = useRef<Room | null>(null);
   const [isLivekitE2eeActive, setIsLivekitE2eeActive] = useState(false);
 
+  const isStandaloneChannel =
+    channel.colonyId === 'standalone' || String(channel.id || '').startsWith('standalone-');
+  const roomSocket = isStandaloneChannel ? null : socket;
+
   const colonyId = activeColony?.id || channel.colonyId || 'anticeil';
   const inviteCode = activeColony?.inviteCode || activeColony?.id || channel.colonyId || '';
 
@@ -91,12 +95,18 @@ export function useCallWebRTC({
   const activeAppIdRef = useRef<string | null>(activeAppId);
   activeAppIdRef.current = activeAppId;
 
-  // Dynamically generate invite URL (specific canonical channel route)
+  // Dynamically generate invite URL (specific canonical channel route or standalone activity route)
   const callInviteUrl = useMemo(() => {
     if (typeof window === 'undefined') return '';
+    if (isStandaloneChannel) {
+      const targetActivity = activeAppId || String(channel.id || '').replace(/^standalone-/, '');
+      return targetActivity
+        ? `${window.location.origin}/applications?activity=${encodeURIComponent(targetActivity)}`
+        : `${window.location.origin}/applications`;
+    }
     const base = `${window.location.origin}/channels/${encodeURIComponent(colonyId)}/${encodeURIComponent(channel.id)}?invite=${encodeURIComponent(inviteCode)}`;
     return activeAppId ? `${base}&activity=${encodeURIComponent(activeAppId)}` : base;
-  }, [colonyId, channel.id, inviteCode, activeAppId]);
+  }, [isStandaloneChannel, colonyId, channel.id, inviteCode, activeAppId]);
 
   useEffect(() => {
     setActiveAppId(initialAppId || null);
@@ -148,7 +158,7 @@ export function useCallWebRTC({
     // If switching to a new activity, explicitly auto-stop the old activity first
     if (activeAppId && activeAppId !== appId) {
       clearChannelWatchCache(channel.id);
-      socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
+      roomSocket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
         channelId: channel.id,
         action: 'ACTIVITY_STOP',
         payload: { previousAppId: activeAppId },
@@ -160,7 +170,7 @@ export function useCallWebRTC({
     onActivityChange?.(appId);
 
     const app = DISCORD_APPS.find((a) => a.id === appId);
-    socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
+    roomSocket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId: channel.id,
       action: 'ACTIVITY_LAUNCH',
       payload: {
@@ -175,7 +185,7 @@ export function useCallWebRTC({
 
   const handleStopActivity = () => {
     clearChannelWatchCache(channel.id);
-    if (typeof window !== 'undefined') {
+    if (!isStandaloneChannel && typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.delete('activity');
       window.history.replaceState(null, '', url.pathname + (url.search ? url.search : ''));
@@ -188,12 +198,14 @@ export function useCallWebRTC({
     setActiveAppId(null);
     onToggleActivity?.(false);
     onActivityChange?.(null);
-    socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
+    roomSocket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId: channel.id,
       action: 'ACTIVITY_STOP',
       payload: {},
     });
-    toast.info(t('Aktivitas dihentikan, kembali ke tampilan kamera utama.'));
+    if (!isStandaloneChannel) {
+      toast.info(t('Aktivitas dihentikan, kembali ke tampilan kamera utama.'));
+    }
   };
 
   // Audio meters, processed gain & background canvas handles
@@ -658,6 +670,7 @@ export function useCallWebRTC({
       if (entrancePlayedRef.current === channel.id) return;
       entrancePlayedRef.current = channel.id;
       playVoiceCue('voiceConnected');
+      if (isStandaloneChannel) return;
 
       const vs = loadVoiceSettings();
       const colonySound = vs.entranceSoundsByColony?.[colonyId];
@@ -681,6 +694,21 @@ export function useCallWebRTC({
     };
 
     const initCall = async () => {
+      if (isStandaloneChannel) {
+        const stream = await startLocalMedia();
+        if (cancelled) {
+          stream?.getTracks().forEach((tr) => tr.stop());
+          return;
+        }
+        localMediaStream = stream;
+        cleanupMesh = () => {
+          localMediaStream?.getTracks().forEach((tr) => tr.stop());
+          setLocalStream(null);
+        };
+        announceJoinAndEntrance();
+        return;
+      }
+
       const shouldUseSfu =
         !channel.isDirectMessage &&
         !channel.isGroupDm &&
@@ -932,7 +960,7 @@ export function useCallWebRTC({
     setIsScreenSharing,
     peerConnections,
     channel,
-    socket,
+    socket: roomSocket,
     participants,
   });
 
@@ -1067,7 +1095,7 @@ export function useCallWebRTC({
 
   // Activity Socket Sync Events
   useCallActivitySync({
-    socket,
+    socket: roomSocket,
     channelId: channel.id,
     colonyId,
     activeAppIdRef,

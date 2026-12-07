@@ -56,6 +56,16 @@ export const DEFAULT_KOKORO_PRESETS: VoiceProfileRecord[] = [
     description: 'Default crisp conversational English voice',
   },
   {
+    id: 'kokoro_am_adam',
+    name: 'Adam (US Confident Male)',
+    provider: 'kokoro_preset',
+    requiredTier: 'free',
+    embeddingRef: 'am_adam',
+    ownerUserId: null,
+    language: 'en',
+    description: 'Clear technical briefing & product pitch voice',
+  },
+  {
     id: 'kokoro_af_bella',
     name: 'Bella (US Warm Female)',
     provider: 'kokoro_preset',
@@ -64,16 +74,6 @@ export const DEFAULT_KOKORO_PRESETS: VoiceProfileRecord[] = [
     ownerUserId: null,
     language: 'en',
     description: 'Polished empathetic tone for interviews & standups',
-  },
-  {
-    id: 'kokoro_am_adam',
-    name: 'Adam (US Confident Male)',
-    provider: 'kokoro_preset',
-    requiredTier: 'pollen',
-    embeddingRef: 'am_adam',
-    ownerUserId: null,
-    language: 'en',
-    description: 'Clear technical briefing & product pitch voice',
   },
   {
     id: 'kokoro_am_michael',

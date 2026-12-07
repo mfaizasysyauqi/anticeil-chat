@@ -1135,7 +1135,7 @@ export function ChatInputBar({
                 if (open && !currentUser && requireAuth) {
                   requireAuth(
                     () => setIsTemplatePopoverOpen(true),
-                    t('Aplikasi & Aktivitas'),
+                    t('Aplikasi'),
                     t('Masuk ke Anticeil untuk meluncurkan aktivitas bersama.'),
                   );
                   return;

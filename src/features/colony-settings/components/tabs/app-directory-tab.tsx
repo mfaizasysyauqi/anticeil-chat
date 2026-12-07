@@ -432,7 +432,7 @@ export function AppDirectoryTab({
           </div>
         )}
 
-        {/* Shortcut to Aplikasi & Aktivitas */}
+        {/* Shortcut to Aplikasi */}
         {onNavigateToApps && (
           <div className="pt-2 border-t border-border">
             <SettingsButton
@@ -446,7 +446,7 @@ export function AppDirectoryTab({
             >
               <div className="flex items-center gap-2">
                 <Rocket className="w-4 h-4 shrink-0" />
-                <span>{t('Buka Aplikasi & Aktivitas')}</span>
+                <span>{t('Buka Aplikasi')}</span>
               </div>
               <ExternalLink className="w-3 h-3 shrink-0 opacity-70" />
             </SettingsButton>

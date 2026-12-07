@@ -220,6 +220,7 @@ export interface PaidPlanDefinition {
   id: PaidPlanId;
   giftKey: PlanGiftKey;
   cardTitle: string;
+  landingTitle: string;
   displayName: string;
   giftTitle: string;
   wishlistName: string;
@@ -227,6 +228,8 @@ export interface PaidPlanDefinition {
   giftInventoryBadge: string;
   emoji: string;
   giftEmoji: string;
+  badgeLabel: string;
+  tagline: string;
   topBadge?: string;
   inlineBadge?: string;
   tierSubtitle?: string;
@@ -249,6 +252,7 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     id: 'nectar_basic',
     giftKey: 'pollen',
     cardTitle: 'POLLEN',
+    landingTitle: 'Pollen',
     displayName: 'Pollen',
     giftTitle: 'POLLEN 🌼',
     wishlistName: 'Pollen (Basic)',
@@ -256,6 +260,8 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     giftInventoryBadge: 'Starter Gift',
     emoji: '🌼',
     giftEmoji: '🌼',
+    badgeLabel: 'BASIC',
+    tagline: 'Siap untuk rangkaian interview perdana & chat premium',
     inlineBadge: 'BASIC',
     monthlyPriceIdr: 29000,
     yearlyPriceIdr: 290000,
@@ -280,6 +286,7 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     id: 'nectar_boost',
     giftKey: 'nectar',
     cardTitle: 'NECTAR',
+    landingTitle: 'Nectar',
     displayName: 'Nectar VIP',
     giftTitle: 'NECTAR 🍯',
     wishlistName: 'Nectar (Paket VIP)',
@@ -287,6 +294,8 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     giftInventoryBadge: 'Paling Populer',
     emoji: '🚀',
     giftEmoji: '🍯',
+    badgeLabel: 'Paling Populer',
+    tagline: 'Paling hemat untuk final round, kreator & komunitas',
     topBadge: 'POPULAR',
     monthlyPriceIdr: 85000,
     yearlyPriceIdr: 850000,
@@ -312,6 +321,7 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     id: 'royal_enterprise',
     giftKey: 'royal',
     cardTitle: 'ROYAL',
+    landingTitle: 'Royal Enterprise',
     displayName: 'Royal Enterprise',
     giftTitle: 'ROYAL 👑',
     wishlistName: 'Royal Enterprise',
@@ -319,6 +329,8 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     giftInventoryBadge: 'Enterprise',
     emoji: '👑',
     giftEmoji: '👑',
+    badgeLabel: 'Pro & Team',
+    tagline: 'Untuk eksekutif, konsultan & tim Colony Enterprise',
     topBadge: 'ROYAL ENTERPRISE',
     tierSubtitle: 'Sovereign Colony Tier',
     monthlyPriceIdr: 499000,

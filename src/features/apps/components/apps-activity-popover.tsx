@@ -97,7 +97,7 @@ export function AppsActivityPopover({
     <button
       type="button"
       className="w-6 h-6 text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
-      title={t('Aplikasi & Aktivitas')}
+      title={t('Aplikasi')}
     >
       {/* Discord 4-shapes Activity icon */}
       <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
@@ -120,7 +120,7 @@ export function AppsActivityPopover({
         <div className="pb-3 flex items-center justify-between border-b border-border/40 shrink-0 gap-2">
           <div className="text-sm font-bold flex items-center gap-2">
             <Gamepad2 className="w-4 h-4 text-primary" />
-            <span>{t('Aplikasi & Aktivitas')}</span>
+            <span>{t('Aplikasi')}</span>
           </div>
           {activeAppId && onStopActivity && (
             <Button
@@ -146,7 +146,7 @@ export function AppsActivityPopover({
             type="text"
             value={appsSearchQuery}
             onChange={(e) => setAppsSearchQuery(e.target.value)}
-            placeholder={t('Cari Aplikasi & Aktivitas...')}
+            placeholder={t('Cari Aplikasi...')}
             className="w-full bg-muted/60 border border-border rounded-lg pl-9 pr-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
           />
         </div>

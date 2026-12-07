@@ -1,5 +1,6 @@
 import React from 'react';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
+import { CosmeticMedia } from '@/components/ui/smart-gif-image';
 import { ProfileEffectOverlay } from '@/features/profile/components/profile-cosmetic-overlay';
 import { getProfileFrameClassName } from '@/features/profile/data/profile-constants';
 import { cn } from '@/lib/utils';
@@ -171,12 +172,22 @@ const SIZE_TOKENS: Record<ProfilePopupSkeletonSize, SizeTokens> = {
 export interface ProfilePopupSkeletonProps {
   /** Profile effect preset ID or URL rendered across the skeleton container. */
   effectId?: string | null;
-  /** Custom uploaded image/GIF URL for the profile effect overlay. */
+  /** Custom uploaded image/APNG/GIF URL for the profile effect overlay. */
   effectImageUrl?: string | null;
+  /** Optional Animated WebP variant for high-density grids. */
+  effectWebpUrl?: string | null;
+  /** Optional static PNG fallback for Reduced Motion. */
+  effectStaticUrl?: string | null;
   /** Profile frame preset ID applied to the outer card frame. */
   frameId?: string | null;
-  /** Custom uploaded image/GIF URL overlaid on the card frame. */
+  /** Custom uploaded image/APNG/GIF URL overlaid on the card frame. */
   frameImageUrl?: string | null;
+  /** Optional Animated WebP variant for the frame overlay. */
+  frameWebpUrl?: string | null;
+  /** Optional static PNG fallback for the frame overlay. */
+  frameStaticUrl?: string | null;
+  /** Prefer lightweight WebP animation in grid/list surfaces. */
+  preferWebp?: boolean;
   /** Responsive scale preset matching shop cards, pickers, or modal previews. */
   size?: ProfilePopupSkeletonSize;
   /** Override outer border classes (useful for empty/placeholder dashed states). */
@@ -193,8 +204,13 @@ export interface ProfilePopupSkeletonProps {
 export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
   effectId,
   effectImageUrl,
+  effectWebpUrl,
+  effectStaticUrl,
   frameId,
   frameImageUrl,
+  frameWebpUrl,
+  frameStaticUrl,
+  preferWebp = true,
   size = 'sm',
   frameClassName,
   className,
@@ -219,13 +235,22 @@ export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
     >
       {/* Profile Effect Overlay */}
       {hasEffect && (
-        <ProfileEffectOverlay effectId={effectId} imageUrl={effectImageUrl} />
+        <ProfileEffectOverlay
+          effectId={effectId}
+          imageUrl={effectImageUrl}
+          webpUrl={effectWebpUrl}
+          staticUrl={effectStaticUrl}
+          preferWebp={preferWebp}
+        />
       )}
 
       {/* Custom Frame Media Overlay */}
       {frameImageUrl && (
-        <img
+        <CosmeticMedia
           src={frameImageUrl}
+          webpSrc={frameWebpUrl}
+          staticSrc={frameStaticUrl}
+          preferWebp={preferWebp}
           alt=""
           className="absolute inset-0 size-full object-cover pointer-events-none select-none z-20"
         />

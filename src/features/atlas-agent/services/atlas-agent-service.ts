@@ -12,7 +12,7 @@ export const ATLAS_AGENT_TOOLS = [
     function: {
       name: 'launch_application',
       description:
-        'Buka atau luncurkan aplikasi aktivitas Anticeil (YouTube Watch Together, Jamspace Whiteboard, Anticeil Chess, Share Screen, TradingView) atau buka halaman daftar Applications & Activities.',
+        'Buka atau luncurkan aplikasi Anticeil (Atlas Copilot, YouTube Watch Together, Jamspace Whiteboard, Anticeil Chess, Share Screen, TradingView) atau buka halaman daftar Aplikasi.',
       parameters: {
         type: 'object',
         properties: {
@@ -20,7 +20,7 @@ export const ATLAS_AGENT_TOOLS = [
             type: 'string',
             enum: ['watch-together', 'jamspace-whiteboard', 'whiteboard', 'anticeil-chess', 'chess', 'share-screen', 'screenshare', 'tradingview', 'anticeil-flow', 'anticeil-platform', 'apps-view'],
             description:
-              'ID aplikasi: "watch-together" untuk YouTube Watch Together, "whiteboard" atau "jamspace-whiteboard" untuk Jamspace Whiteboard, "chess" atau "anticeil-chess" untuk Anticeil Chess, "screenshare" atau "share-screen" untuk Berbagi Layar, "tradingview" untuk TradingView, "anticeil-flow" untuk Anticeil Flow, "apps-view" untuk membuka halaman daftar Aplikasi & Aktivitas.',
+              'ID aplikasi: "watch-together" untuk YouTube Watch Together, "whiteboard" atau "jamspace-whiteboard" untuk Jamspace Whiteboard, "chess" atau "anticeil-chess" untuk Anticeil Chess, "screenshare" atau "share-screen" untuk Berbagi Layar, "tradingview" untuk TradingView, "anticeil-flow" untuk Anticeil Flow, "apps-view" untuk membuka halaman daftar Aplikasi.',
           },
           appName: {
             type: 'string',
@@ -151,7 +151,7 @@ ${friendsList || 'Tidak ada teman'}
 ${appsList || 'Tidak ada aplikasi'}
 
 PEDOMAN:
-- Jika pengguna meminta membuka daftar atau halaman Aplikasi & Aktivitas (Applications & Activities / Apps), panggil tool launch_application dengan appId "apps-view" dan appName "Aplikasi & Aktivitas".
+- Jika pengguna meminta membuka daftar atau halaman Aplikasi (Applications / Apps), panggil tool launch_application dengan appId "apps-view" dan appName "Aplikasi".
 - Jika pengguna meminta membuka aplikasi tertentu (YouTube, Whiteboard, Chess, Share Screen, TradingView), panggil tool launch_application dengan appId yang sesuai.
 - Jika pengguna meminta mengirim/membalas DM ke teman, panggil tool send_direct_message.
 - Jika pengguna meminta mengirim pesan ke saluran di suatu colony, panggil tool send_colony_channel_message.
@@ -455,7 +455,7 @@ Artifacts mendukung preview interaktif, inspeksi kode, serta unduh langsung.`,
     };
   }
 
-  // 0. Check Applications & Activities view navigation
+  // 0. Check Aplikasi view navigation
   if (
     prompt.includes('applications') ||
     prompt.includes('activities') ||
@@ -472,19 +472,19 @@ Artifacts mendukung preview interaktif, inspeksi kode, serta unduh langsung.`,
         name: 'launch_application',
         arguments: JSON.stringify({
           appId: 'apps-view',
-          appName: 'Aplikasi & Aktivitas',
+          appName: 'Aplikasi',
           mode: 'navigation',
         }),
       },
       parsedArgs: {
         appId: 'apps-view',
-        appName: 'Aplikasi & Aktivitas',
+        appName: 'Aplikasi',
         mode: 'navigation',
       },
       status: 'pending',
     });
     return {
-      replyText: 'Siap! Membuka halaman **Aplikasi & Aktivitas** untuk Anda.',
+      replyText: 'Siap! Membuka halaman **Aplikasi** untuk Anda.',
       toolCalls,
     };
   }

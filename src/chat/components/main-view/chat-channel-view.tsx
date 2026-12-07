@@ -770,7 +770,7 @@ export function ChatChannelView({
             className="w-full min-h-[50%] overflow-hidden flex flex-col"
           >
             <CallStage
-              key={`${activeChannel?.id}-${selectedActivityAppId || 'stage'}`}
+              key={activeChannel?.id || 'stage'}
               channel={activeChannel!}
               activeColony={activeColony}
               currentUser={currentUser}

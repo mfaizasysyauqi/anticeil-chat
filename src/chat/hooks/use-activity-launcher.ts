@@ -84,6 +84,10 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
       setIsTemplatePopoverOpen(false);
 
       const canonicalAppId = resolveAtlasCopilotAlias(appId).canonicalId || appId;
+      const isFloatingAiApp =
+        canonicalAppId === 'atlas-copilot' ||
+        canonicalAppId === 'atlas-interview' ||
+        canonicalAppId === 'atlas-live-dub';
       const appDef =
         ANTICEIL_APPS.find((a) => a.id === canonicalAppId) ||
         EXTENDED_DISCORD_APPS.find((a) => a.id === canonicalAppId);
@@ -168,14 +172,16 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
         }
       }
 
-      // Enforce strictly 1 active activity: auto-close / leave any previous activity
-      if (activeCallChannelId) {
+      // Enforce strictly 1 active stage activity: avoid emitting ACTIVITY_STOP on the destination
+      // channel when launching a personal floating AI overlay into the current voice channel.
+      const isSameVoiceDest = Boolean(voiceDest && activeCallChannelId === voiceDest.id);
+      if (activeCallChannelId && (!isSameVoiceDest || !isFloatingAiApp)) {
         socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
           channelId: activeCallChannelId,
           action: 'ACTIVITY_STOP',
           payload: { previousAppId: selectedActivityAppId },
         });
-        if (voiceDest && activeCallChannelId !== voiceDest.id) {
+        if (voiceDest && !isSameVoiceDest) {
           socket?.emit('COMMUNITY_VOICE_CALL_LEAVE', { channelId: activeCallChannelId });
         }
         clearChannelWatchCache(activeCallChannelId);
@@ -203,11 +209,13 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
         setIsActivityOpen(true);
         setIsCallPiP(false);
 
-        socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
-          channelId: voiceDest.id,
-          action: 'START_ACTIVITY',
-          payload: { appId },
-        });
+        if (!isFloatingAiApp) {
+          socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
+            channelId: voiceDest.id,
+            action: 'START_ACTIVITY',
+            payload: { appId },
+          });
+        }
 
         void gamesAppsApi.setActiveActivity({
           appId,

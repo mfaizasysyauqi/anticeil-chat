@@ -56,14 +56,14 @@ export function useUrlSync({
       if (
         pathname === '/ai' ||
         pathname === '/ai-center' ||
-        pathname === '/command-center' ||
-        pathname === '/' ||
-        pathname === ''
+        pathname === '/command-center'
       ) {
         setHomeView?.('ai');
         setActiveColonyId?.('anticeil');
         setActiveChannelId?.('');
       } else if (
+        pathname === '/' ||
+        pathname === '' ||
         pathname === '/applications' ||
         pathname === '/applications&activities' ||
         pathname === '/apps' ||
@@ -145,14 +145,14 @@ export function useUrlSync({
         if (
           pathname === '/ai' ||
           pathname === '/ai-center' ||
-          pathname === '/command-center' ||
-          pathname === '/' ||
-          pathname === ''
+          pathname === '/command-center'
         ) {
           setHomeView?.('ai');
           setActiveColonyId?.('anticeil');
           setActiveChannelId?.('');
         } else if (
+          pathname === '/' ||
+          pathname === '' ||
           pathname === '/applications' ||
           pathname === '/applications&activities' ||
           pathname === '/apps' ||
@@ -233,7 +233,7 @@ export function useUrlSync({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      let targetPath = '/ai';
+      let targetPath = '/applications';
 
       if (activeColonyId && activeColonyId !== 'anticeil') {
         targetPath = `/channels/${activeColonyId}${activeChannelId ? '/' + activeChannelId : ''}`;

@@ -317,7 +317,7 @@ export const subscriptionsApi = {
   },
 
   /**
-   * Unified Mayar -> Midtrans Snap payment runner to keep all checkout flows 100% DRY.
+   * Unified Mayar payment runner to keep all checkout flows 100% DRY (Mayar-only).
    */
   runGatewayCheckout: async <TVerify extends { success?: boolean; message?: string } = MidtransVerifyResponse>(opts: {
     mayarPayload: {
@@ -334,13 +334,13 @@ export const subscriptionsApi = {
       price?: number;
       allowDew?: boolean;
     };
-    createMidtransToken: () => Promise<{
+    createMidtransToken?: () => Promise<{
       snapToken: string;
       redirectUrl?: string;
       orderId: string;
       clientKey?: string;
     }>;
-    verifyMidtransPayment: (orderId: string) => Promise<TVerify>;
+    verifyMidtransPayment?: (orderId: string) => Promise<TVerify>;
     onVerified: (verifyRes: TVerify | undefined, gateway: 'Mayar' | 'Midtrans') => Promise<void> | void;
     onDone?: () => void;
     mayarOpenMessage?: string;
@@ -364,60 +364,7 @@ export const subscriptionsApi = {
       return;
     }
 
-    const tokenRes = await opts.createMidtransToken();
-    if (!tokenRes?.snapToken) {
-      const safeRedirect = sanitizeHref(tokenRes?.redirectUrl);
-      if (safeRedirect) {
-        window.open(safeRedirect, '_blank', 'noopener,noreferrer');
-        toast.info(
-          opts.redirectMessage ||
-            t('Selesaikan pembayaran di tab baru, lalu cek status transaksi di tab Tagihan.'),
-        );
-        return;
-      }
-      throw new Error(t('Gagal mendapatkan token pembayaran dari gateway.'));
-    }
-
-    await loadMidtransSnap(tokenRes.clientKey || DEFAULT_MIDTRANS_CLIENT_KEY);
-
-    if (typeof window !== 'undefined' && (window as any).snap) {
-      (window as any).snap.pay(tokenRes.snapToken, {
-        onSuccess: async () => {
-          const toastId = `midtrans-verify-${tokenRes.orderId}`;
-          toast.loading(opts.verifyLoadingMessage || t('Memverifikasi pembayaran...'), { id: toastId });
-          try {
-            const verifyRes = await opts.verifyMidtransPayment(tokenRes.orderId);
-            if (!verifyRes?.success) {
-              throw new Error(verifyRes?.message || t('Pembayaran belum terverifikasi.'));
-            }
-            toast.dismiss(toastId);
-            await opts.onVerified(verifyRes, 'Midtrans');
-          } catch (err: any) {
-            toast.dismiss(toastId);
-            toast.error(err?.message || t('Gagal memverifikasi pembayaran Midtrans'));
-          }
-        },
-        onPending: () => {
-          toast.info(
-            opts.pendingMessage ||
-              t('Pembayaran pending. Silakan selesaikan pembayaran di QRIS atau Virtual Account Anda.'),
-          );
-        },
-        onError: () => {
-          toast.error(opts.errorMessage || t('Pembayaran gagal atau dibatalkan.'));
-        },
-        onClose: () => {
-          opts.onDone?.();
-        },
-      });
-    } else if (sanitizeHref(tokenRes.redirectUrl)) {
-      window.open(sanitizeHref(tokenRes.redirectUrl)!, '_blank', 'noopener,noreferrer');
-      toast.info(
-        opts.redirectMessage ||
-          t('Selesaikan pembayaran di tab baru, lalu cek status transaksi di tab Tagihan.'),
-      );
-    } else {
-      throw new Error(t('Gateway pembayaran tidak dapat dimuat di browser ini.'));
-    }
+    opts.onDone?.();
+    throw new Error(t('Gateway pembayaran Mayar belum dikonfigurasi pada server.'));
   },
 };

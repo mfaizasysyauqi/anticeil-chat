@@ -48,13 +48,6 @@ function sanitizeTargetApp(raw?: string): CopilotTargetApp {
   return ALLOWED_TARGET_APPS.has(t) ? t : 'colony_voice';
 }
 
-function getMidtransServerConfig() {
-  const serverKey = (process.env.AP_MIDTRANS_SERVER_KEY || process.env.MIDTRANS_SERVER_KEY || '').trim();
-  const clientKey = (process.env.AP_MIDTRANS_CLIENT_KEY || process.env.VITE_MIDTRANS_CLIENT_KEY || '').trim();
-  const isProduction = process.env.AP_MIDTRANS_IS_PRODUCTION === 'true';
-  return { serverKey, clientKey, isProduction };
-}
-
 export async function copilotRoutes(app: FastifyInstance): Promise<void> {
   void ensureCopilotTables();
 
@@ -338,7 +331,7 @@ export async function copilotRoutes(app: FastifyInstance): Promise<void> {
       if (!name) {
         return reply.status(400).send({ ok: false, message: 'Nama profil suara wajib diisi.' });
       }
-      const allowedBaseVoices = new Set(['af_heart', 'af_bella', 'af_sarah', 'am_michael', 'bm_george', 'bm_daniel']);
+      const allowedBaseVoices = new Set(['af_heart', 'af_bella', 'af_sarah', 'am_adam', 'am_michael', 'bm_george', 'bm_daniel']);
       const baseVoice = allowedBaseVoices.has(String(body.baseVoiceId || '')) ? String(body.baseVoiceId) : 'bm_daniel';
       const timbreStyle = body.timbreStyle === 'warm' || body.timbreStyle === 'crisp' ? body.timbreStyle : 'balanced';
       const id = `clone_${crypto.randomBytes(6).toString('hex')}`;
@@ -390,14 +383,14 @@ export async function copilotRoutes(app: FastifyInstance): Promise<void> {
       return reply.send({ ok: true, state: nextState });
     });
 
-    // Pay-as-you-go Interview Pass / Dew Top-Up Checkout (Mayar QRIS / Midtrans Snap)
+    // Pay-as-you-go Dew Top-Up Checkout (Mayar QRIS only)
     app.post(`${prefix}/v1/copilot/topup/checkout`, async (req, reply) => {
       const userId = requireAuthUserId(req, reply);
       if (!userId) return;
-      const body = (req.body || {}) as { packId?: string; gateway?: 'mayar' | 'midtrans'; redirectUrl?: string };
+      const body = (req.body || {}) as { packId?: string; redirectUrl?: string };
       const pack = COPILOT_DEW_PACKS[String(body.packId || '')];
       if (!pack) {
-        return reply.status(400).send({ ok: false, message: 'Paket Interview Pass / Dew tidak ditemukan.' });
+        return reply.status(400).send({ ok: false, message: 'Paket Dew tidak ditemukan.' });
       }
       const state = await buildCopilotEntitlementState(userId);
       const amountIdr =
@@ -409,92 +402,39 @@ export async function copilotRoutes(app: FastifyInstance): Promise<void> {
       const profile = await getDbUserProfile(userId);
       const userName = profile?.name || 'Anticeil Member';
       const userEmail = profile?.email || `${userId}@anticeil.local`;
-      const gateway = body.gateway === 'midtrans' ? 'midtrans' : 'mayar';
 
-      if (gateway === 'mayar') {
-        if (!mayarService.isConfigured()) {
-          return reply.send({ ok: false, configured: false, gateway: 'mayar', orderId, message: 'Mayar gateway belum dikonfigurasi.' });
-        }
-        const redirectUrl = resolveAllowedRedirectUrl(
-          body.redirectUrl,
-          `/?copilotTopupOrder=${encodeURIComponent(orderId)}`
-        );
-        const link = await mayarService.createPaymentLink({
-          name: userName,
-          email: userEmail,
-          amount: amountIdr,
-          redirectUrl,
-          description: `${pack.name} (${orderId})`,
-        });
-        await kvSet(`copilot_topup_order_${orderId}`, {
-          orderId,
-          userId,
-          packId: pack.id,
-          dewAmount: pack.dewAmount,
-          amountIdr,
-          gateway: 'mayar',
-          paymentId: link.id,
-          status: 'pending',
-          createdAt: new Date().toISOString(),
-        });
-        return reply.send({
-          ok: true,
-          configured: true,
-          gateway: 'mayar',
-          orderId,
-          paymentId: link.id,
-          paymentUrl: link.link,
-          amountIdr,
-          dewAmount: pack.dewAmount,
-        });
+      if (!mayarService.isConfigured()) {
+        return reply.send({ ok: false, configured: false, gateway: 'mayar', orderId, message: 'Mayar gateway belum dikonfigurasi.' });
       }
-
-      const mt = getMidtransServerConfig();
-      if (!mt.serverKey) {
-        return reply.send({ ok: false, configured: false, gateway: 'midtrans', orderId, message: 'Midtrans gateway belum dikonfigurasi.' });
-      }
-      const endpoint = mt.isProduction
-        ? 'https://app.midtrans.com/snap/v1/transactions'
-        : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
-      const snapRes = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Basic ${Buffer.from(`${mt.serverKey}:`).toString('base64')}`,
-        },
-        body: JSON.stringify({
-          transaction_details: { order_id: orderId, gross_amount: amountIdr },
-          item_details: [{ id: pack.id, price: amountIdr, quantity: 1, name: pack.name.slice(0, 50) }],
-          customer_details: { first_name: userName, email: userEmail },
-        }),
+      const redirectUrl = resolveAllowedRedirectUrl(
+        body.redirectUrl,
+        `/?copilotTopupOrder=${encodeURIComponent(orderId)}`
+      );
+      const link = await mayarService.createPaymentLink({
+        name: userName,
+        email: userEmail,
+        amount: amountIdr,
+        redirectUrl,
+        description: `${pack.name} (${orderId})`,
       });
-      const snapData = (await snapRes.json()) as any;
-      if (!snapRes.ok || !snapData?.token) {
-        return reply.status(502).send({
-          ok: false,
-          configured: true,
-          gateway: 'midtrans',
-          message: snapData?.error_messages?.[0] || 'Gagal membuat transaksi Midtrans',
-        });
-      }
       await kvSet(`copilot_topup_order_${orderId}`, {
         orderId,
         userId,
         packId: pack.id,
         dewAmount: pack.dewAmount,
         amountIdr,
-        gateway: 'midtrans',
+        gateway: 'mayar',
+        paymentId: link.id,
         status: 'pending',
         createdAt: new Date().toISOString(),
       });
       return reply.send({
         ok: true,
         configured: true,
-        gateway: 'midtrans',
+        gateway: 'mayar',
         orderId,
-        snapToken: snapData.token,
-        clientKey: mt.clientKey,
-        paymentUrl: snapData.redirect_url || '',
+        paymentId: link.id,
+        paymentUrl: link.link,
         amountIdr,
         dewAmount: pack.dewAmount,
       });
@@ -519,25 +459,10 @@ export async function copilotRoutes(app: FastifyInstance): Promise<void> {
       }
 
       let isPaid = false;
-      if (orderRec.gateway === 'mayar') {
-        const pid = String(body.paymentId || orderRec.paymentId || '').trim();
-        if (pid && mayarService.isConfigured()) {
-          const st = await mayarService.getPaymentStatus(pid);
-          isPaid = st.isPaid;
-        }
-      } else if (orderRec.gateway === 'midtrans') {
-        const mt = getMidtransServerConfig();
-        if (mt.serverKey) {
-          const url = mt.isProduction
-            ? `https://api.midtrans.com/v2/${encodeURIComponent(orderId)}/status`
-            : `https://api.sandbox.midtrans.com/v2/${encodeURIComponent(orderId)}/status`;
-          const stRes = await fetch(url, {
-            headers: { Authorization: `Basic ${Buffer.from(`${mt.serverKey}:`).toString('base64')}` },
-          });
-          const stJson = (await stRes.json()) as any;
-          const tx = String(stJson?.transaction_status || '').toLowerCase();
-          isPaid = tx === 'settlement' || tx === 'capture';
-        }
+      const pid = String(body.paymentId || orderRec.paymentId || '').trim();
+      if (pid && mayarService.isConfigured()) {
+        const st = await mayarService.getPaymentStatus(pid);
+        isPaid = st.isPaid;
       }
 
       if (!isPaid) {

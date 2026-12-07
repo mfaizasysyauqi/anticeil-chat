@@ -109,7 +109,7 @@ function getAppVisualInfo(appId?: string, fallbackIdentifier?: string): AppVisua
     return {
       name: 'Watch Together',
       bg: 'bg-qr-bg',
-      gradient: 'from-destructive-solid via-destructive/80 to-scrim border-destructive/30',
+      gradient: 'from-destructive-solid via-destructive-800 via-70% to-destructive-950 border-destructive/35',
       type: 'youtube',
     };
   }
@@ -117,7 +117,7 @@ function getAppVisualInfo(appId?: string, fallbackIdentifier?: string): AppVisua
     return {
       name: 'TradingView Charts',
       bg: 'bg-brand-tradingview-surface',
-      gradient: 'from-brand-tradingview-surface via-scrim/90 to-scrim border-info/30',
+      gradient: 'from-brand-tradingview-surface via-info-900/75 via-70% to-info-950 border-info/30',
       type: 'tradingview',
     };
   }
@@ -125,7 +125,7 @@ function getAppVisualInfo(appId?: string, fallbackIdentifier?: string): AppVisua
     return {
       name: 'Jamspace Whiteboard',
       bg: 'bg-info-solid',
-      gradient: 'from-info-solid via-accent-indigo to-scrim border-info/30',
+      gradient: 'from-info-solid via-info-800 via-70% to-info-950 border-info/35',
       type: 'whiteboard',
     };
   }
@@ -133,7 +133,7 @@ function getAppVisualInfo(appId?: string, fallbackIdentifier?: string): AppVisua
     return {
       name: 'Anticeil Chess',
       bg: 'bg-warning-solid',
-      gradient: 'from-warning-solid via-accent-orange to-scrim border-warning/30',
+      gradient: 'from-warning-solid via-warning-800 via-70% to-warning-950 border-warning/35',
       type: 'chess',
     };
   }
@@ -141,7 +141,7 @@ function getAppVisualInfo(appId?: string, fallbackIdentifier?: string): AppVisua
     return {
       name: 'Share Screen',
       bg: 'bg-accent-purple',
-      gradient: 'from-accent-purple via-accent-indigo to-scrim border-accent-purple/30',
+      gradient: 'from-accent-purple via-accent-indigo via-70% to-info-950 border-accent-purple/35',
       type: 'screenshare',
     };
   }
@@ -149,7 +149,7 @@ function getAppVisualInfo(appId?: string, fallbackIdentifier?: string): AppVisua
     return {
       name: 'Anticeil Flow',
       bg: 'bg-primary',
-      gradient: 'from-primary via-accent-indigo to-scrim border-primary/30',
+      gradient: 'from-primary via-accent-indigo via-70% to-info-950 border-primary/35',
       type: 'platform',
     };
   }
@@ -157,7 +157,7 @@ function getAppVisualInfo(appId?: string, fallbackIdentifier?: string): AppVisua
     return {
       name: 'Wordle',
       bg: 'bg-success-solid',
-      gradient: 'from-success-solid via-accent-teal to-scrim border-success/30',
+      gradient: 'from-success-solid via-success-800 via-70% to-success-950 border-success/35',
       type: 'wordle',
     };
   }

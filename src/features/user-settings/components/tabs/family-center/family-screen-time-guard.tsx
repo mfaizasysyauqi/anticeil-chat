@@ -110,7 +110,7 @@ export function FamilyScreenTimeGuard() {
             variant="destructive"
             onClick={() => {
               authenticationSession.clearSession();
-              window.location.href = '/ai';
+              window.location.href = '/applications';
             }}
             className="h-9 px-3.5 text-xs font-semibold cursor-pointer gap-1.5"
           >

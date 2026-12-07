@@ -423,37 +423,47 @@ export function AppDetailView({
                   </Button>
                 )}
 
-                <Button
-                  size="default"
-                  variant={currentApp.voiceOnly ? 'default' : 'outline'}
-                  onClick={() => onOpenSendToChannel(currentApp)}
-                  className={
-                    currentApp.voiceOnly
-                      ? 'h-11 sm:h-10 px-5 sm:px-6 font-bold text-sm gap-2 cursor-pointer shadow-md transition-transform active:scale-95 justify-center shrink-0 w-full sm:w-auto'
-                      : 'h-11 sm:h-10 px-4 font-semibold text-sm gap-2 cursor-pointer bg-card hover:bg-accent border-border text-foreground justify-center shrink-0 shadow-xs w-full sm:w-auto'
-                  }
-                  title={
-                    currentApp.voiceOnly
-                      ? 'Aplikasi ini hanya dapat dijalankan di Voice Channel'
-                      : 'Buka atau kirim undangan aktivitas ke saluran colony'
-                  }
-                >
-                  <Radio className={currentApp.voiceOnly ? 'w-4 h-4' : 'w-4 h-4 text-primary'} />
-                  <span>{currentApp.voiceOnly ? 'Buka di Voice Channel' : 'Buka di Saluran'}</span>
-                </Button>
+                {(() => {
+                  const canLaunchStandalone =
+                    !currentApp.voiceOnly || Boolean(currentApp.supportsStandalone);
+                  return (
+                    <>
+                      <Button
+                        size="default"
+                        variant={canLaunchStandalone ? 'outline' : 'default'}
+                        onClick={() => onOpenSendToChannel(currentApp)}
+                        className={
+                          !canLaunchStandalone
+                            ? 'h-11 sm:h-10 px-5 sm:px-6 font-bold text-sm gap-2 cursor-pointer shadow-md transition-transform active:scale-95 justify-center shrink-0 w-full sm:w-auto'
+                            : 'h-11 sm:h-10 px-4 font-semibold text-sm gap-2 cursor-pointer bg-card hover:bg-accent border-border text-foreground justify-center shrink-0 shadow-xs w-full sm:w-auto'
+                        }
+                        title={
+                          currentApp.voiceOnly && currentApp.supportsStandalone
+                            ? t('Buka di Voice Channel atau pilih Luncurkan untuk mode standalone')
+                            : currentApp.voiceOnly
+                              ? t('Aplikasi ini hanya dapat dijalankan di Voice Channel')
+                              : t('Buka atau kirim undangan aktivitas ke saluran colony')
+                        }
+                      >
+                        <Radio className={!canLaunchStandalone ? 'w-4 h-4' : 'w-4 h-4 text-primary'} />
+                        <span>{currentApp.voiceOnly ? t('Buka di Voice Channel') : t('Buka di Saluran')}</span>
+                      </Button>
 
-                {!currentApp.voiceOnly && (
-                  <Button
-                    size="default"
-                    variant="default"
-                    onClick={() => onLaunchStandalone(currentApp)}
-                    className="h-11 sm:h-10 px-5 sm:px-6 font-bold text-sm gap-2 cursor-pointer shadow-md transition-transform active:scale-95 justify-center shrink-0 w-full sm:w-auto"
-                    title={t('Mulai dan jalankan aktivitas ini')}
-                  >
-                    <Play className="w-4 h-4 fill-current shrink-0" />
-                    <span>{t('Luncurkan')}</span>
-                  </Button>
-                )}
+                      {canLaunchStandalone && (
+                        <Button
+                          size="default"
+                          variant="default"
+                          onClick={() => onLaunchStandalone(currentApp)}
+                          className="h-11 sm:h-10 px-5 sm:px-6 font-bold text-sm gap-2 cursor-pointer shadow-md transition-transform active:scale-95 justify-center shrink-0 w-full sm:w-auto"
+                          title={t('Mulai dan jalankan aktivitas ini secara standalone')}
+                        >
+                          <Play className="w-4 h-4 fill-current shrink-0" />
+                          <span>{t('Luncurkan')}</span>
+                        </Button>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             </div>
           </div>

@@ -278,7 +278,11 @@ export function ActivityDestinationDialog({
           ) : (
             <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-primary/10 border border-primary/20 text-xs text-primary font-medium">
               <Volume2 className="w-4 h-4 shrink-0" />
-              <span>{t('Aplikasi ini hanya dapat dijalankan di Saluran Suara (Voice Channel).')}</span>
+              <span>
+                {app.supportsStandalone
+                  ? t('Pilih Voice Channel untuk membuka bersama panggilan, atau klik Buka Standalone tanpa channel.')
+                  : t('Aplikasi ini hanya dapat dijalankan di Saluran Suara (Voice Channel).')}
+              </span>
             </div>
           )}
 
@@ -470,7 +474,7 @@ export function ActivityDestinationDialog({
 
           {/* ── Action Buttons ──────────────────────────────────────── */}
           <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-2">
-            {onLaunchStandalone && !isVoiceOnly ? (
+            {onLaunchStandalone && (!isVoiceOnly || app.supportsStandalone) ? (
               <Button
                 type="button"
                 variant="outline"

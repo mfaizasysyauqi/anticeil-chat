@@ -55,6 +55,7 @@ export interface VoiceAppDefinition {
   isInServer?: boolean;
   isPromoted?: boolean;
   voiceOnly?: boolean;
+  supportsStandalone?: boolean;
   badge?: string;
   accentColor: string;
   buttonClass?: string;
@@ -93,6 +94,7 @@ export const VOICE_APPS: VoiceAppDefinition[] = [
     isRecent: true,
     isPromoted: true,
     voiceOnly: true,
+    supportsStandalone: true,
     badge: 'AI',
     accentColor: 'hsl(var(--accent-cyan))',
     buttonClass: 'bg-accent-cyan hover:opacity-90 text-accent-cyan-foreground shadow-md shadow-accent-cyan/25 border-0',

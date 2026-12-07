@@ -355,7 +355,7 @@ export function BillingHistorySubtab() {
           <div>
             <h3 className="text-sm font-bold text-foreground">{t('Payment Methods')}</h3>
             <div className="text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
-              <span>{t('Country/Region: Indonesia (Mayar & Midtrans Gateway)')}</span>
+              <span>{t('Country/Region: Indonesia (Mayar Gateway)')}</span>
               <Info className="w-3 h-3 text-muted-foreground" />
             </div>
           </div>
@@ -441,7 +441,7 @@ export function BillingHistorySubtab() {
           <div>
             <h3 className="text-sm font-bold text-foreground">{t('Transaction History')}</h3>
             <p className="text-xs text-muted-foreground">
-              {t('Daftar riwayat pembayaran dari gateway Mayar & Midtrans.')}
+              {t('Daftar riwayat pembayaran dari gateway Mayar.')}
             </p>
           </div>
 

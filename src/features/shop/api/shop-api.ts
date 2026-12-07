@@ -19,6 +19,11 @@ export interface ShopItem {
   previewIcon?: string;
   gifUrl?: string;
   badge?: string;
+  animatedUrl?: string;
+  webpUrl?: string;
+  staticFrameSrc?: string;
+  staticImageUrl?: string;
+  videoUrl?: string;
   itemTypes?: string[];
   featured?: boolean;
   purchasedAt?: string;
@@ -111,11 +116,37 @@ export const FALLBACK_SHOP_ITEMS: ShopItem[] = [
 
 export function isShopGifItem(item: Partial<ShopItem> | null | undefined): boolean {
   if (!item) return false;
-  const asset = (item.gifUrl || (item as any).bannerUrl || item.previewIcon || '').trim().toLowerCase();
+  const asset = (
+    item.animatedUrl ||
+    item.gifUrl ||
+    item.webpUrl ||
+    (item as any).bannerUrl ||
+    item.previewIcon ||
+    item.videoUrl ||
+    ''
+  )
+    .trim()
+    .toLowerCase();
   if (!asset) return false;
-  if (asset.startsWith('data:image/gif') || asset.startsWith('data:image/svg+xml')) return true;
+  if (
+    asset.startsWith('data:image/gif') ||
+    asset.startsWith('data:image/apng') ||
+    asset.startsWith('data:image/png') ||
+    asset.startsWith('data:image/webp') ||
+    asset.startsWith('data:video/webm') ||
+    asset.startsWith('data:video/mp4')
+  ) {
+    return true;
+  }
   const clean = asset.split('?')[0].split('#')[0];
-  return clean.endsWith('.gif') || clean.endsWith('.svg');
+  return (
+    clean.endsWith('.gif') ||
+    clean.endsWith('.apng') ||
+    clean.endsWith('.png') ||
+    clean.endsWith('.webp') ||
+    clean.endsWith('.webm') ||
+    clean.endsWith('.mp4')
+  );
 }
 
 export const FALLBACK_HERO_COLLECTION: ShopCollection = {

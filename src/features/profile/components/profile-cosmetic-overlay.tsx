@@ -1,16 +1,23 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { CosmeticMedia } from '@/components/ui/smart-gif-image';
 import { PROFILE_EFFECT_BG_MAP, isCosmeticMediaUrl } from '../data/profile-constants';
 
 export interface ProfileEffectOverlayProps {
   effectId?: string | null;
   imageUrl?: string | null;
+  webpUrl?: string | null;
+  staticUrl?: string | null;
+  preferWebp?: boolean;
   className?: string;
 }
 
 export const ProfileEffectOverlay: React.FC<ProfileEffectOverlayProps> = ({
   effectId,
   imageUrl,
+  webpUrl,
+  staticUrl,
+  preferWebp = true,
   className,
 }) => {
   if (!effectId || effectId === 'none') {
@@ -44,8 +51,11 @@ export const ProfileEffectOverlay: React.FC<ProfileEffectOverlayProps> = ({
         <div className="absolute inset-0 bg-gradient-to-tr from-success/20 via-accent-purple/25 to-accent-pink/25 animate-pulse" />
       )}
       {mediaSrc && (
-        <img
+        <CosmeticMedia
           src={mediaSrc}
+          webpSrc={webpUrl}
+          staticSrc={staticUrl}
+          preferWebp={preferWebp}
           alt="Profile Effect"
           className="absolute inset-0 size-full object-cover mix-blend-screen drop-shadow-[0_0_16px_rgba(0,0,0,0.8)] animate-in fade-in duration-300"
         />

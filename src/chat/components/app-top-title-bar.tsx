@@ -216,7 +216,7 @@ export function AppTopTitleBar({
   } else if (isFriendsView || homeView === 'friends') {
     title = t('Teman');
     IconNode = <Users className="size-3.5 text-muted-foreground shrink-0" />;
-  } else if (homeView === 'apps') {
+  } else if (homeView === 'apps' || (!homeView && !activeChannel)) {
     title = t('Aplikasi');
     IconNode = <Rocket className="size-3.5 text-muted-foreground shrink-0" />;
   } else if (homeView === 'colonies' || homeView === 'servers') {

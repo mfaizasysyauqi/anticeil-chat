@@ -88,7 +88,7 @@ export const MiniRailWrapper: React.FC<MiniRailWrapperProps> = ({
       homeView={homeView}
       isSidebarCollapsed={isSidebarCollapsed}
       onToggleCollapseSidebar={onToggleCollapseSidebar}
-      isAiActive={activeColonyId === 'anticeil' && (homeView === 'ai' || !homeView) && !activeChannelId}
+      isAiActive={activeColonyId === 'anticeil' && homeView === 'ai' && !activeChannelId}
       onSelectAiCenter={() => {
         setActiveColonyId('anticeil');
         setActiveChannelId('');

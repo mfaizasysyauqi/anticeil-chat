@@ -403,7 +403,7 @@ export function MiniRail({
 
   const isAiCurrentlyActive =
     Boolean(isAiActive) ||
-    (currentActiveId === 'anticeil' && (homeView === 'ai' || !homeView) && !activeChannelId);
+    (currentActiveId === 'anticeil' && homeView === 'ai' && !activeChannelId);
 
   const activeFriendSelected =
     isFriendsMode &&
@@ -979,7 +979,7 @@ export function MiniRail({
     <div id="anticeil-mini-rail" className="w-14 shrink-0 bg-sidebar border-r border-sidebar-border flex flex-col items-center select-none z-10 h-full overflow-hidden">
       {/* 1. Fixed top buttons: Hub Fitur (Logo), Atlas Agent (Sparkles AI icon) with symmetrical gap-2 */}
       <div className="w-full flex flex-col items-center gap-2 pt-2 shrink-0">
-        {/* 1. Top Button: Logo Anticeil -> Hub Fitur & Pesan Langsung */}
+        {/* 1. Top Button: Logo Anticeil -> Hub Fitur */}
         <div className="relative group w-full flex items-center justify-center">
           <span
             className={cn(
@@ -1027,7 +1027,7 @@ export function MiniRail({
               })()}
             </TooltipTrigger>
             <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
-              {t('Hub Fitur & Pesan Langsung')}
+              {t('Hub Fitur')}
             </TooltipContent>
           </Tooltip>
         </div>

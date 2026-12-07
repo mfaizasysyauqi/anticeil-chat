@@ -8,6 +8,10 @@ import {
   Check,
   Sparkles,
   Droplet,
+  Zap,
+  Image as ImageIcon,
+  Film,
+  X,
 } from 'lucide-react';
 import { MediumDialog } from '@/components/ui/medium-dialog';
 import { Button } from '@/components/ui/button';
@@ -17,9 +21,48 @@ import { FormDropdown } from '@/components/ui/select';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
 import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
+import { CosmeticMedia } from '@/components/ui/smart-gif-image';
 import { useTranslation } from '@/core/i18n';
+import { detectShopMediaFormat } from '@/lib/upload';
 import { ITEM_TYPE_OPTIONS } from '../data/shop-constants';
 import type { ShopItem } from '../api/shop-api';
+import type { ShopExtraMediaSlot } from '../hooks/use-shop-view';
+
+interface DiscordMediaSlotConfig {
+  key: ShopExtraMediaSlot;
+  titleKey: string;
+  descKey: string;
+  accept: string;
+  badgeText: string;
+  Icon: React.ComponentType<{ className?: string }>;
+}
+
+const DISCORD_MEDIA_SLOTS: DiscordMediaSlotConfig[] = [
+  {
+    key: 'webp',
+    titleKey: 'Animated WebP (.webp)',
+    descKey: '60 fps hemat memori untuk katalog & member list',
+    accept: 'image/webp,.webp',
+    badgeText: 'WEBP',
+    Icon: Zap,
+  },
+  {
+    key: 'staticPng',
+    titleKey: 'PNG Statis (.png)',
+    descKey: 'Thumbnail & fallback Reduced Motion (auto Frame 0)',
+    accept: 'image/png,.png',
+    badgeText: 'PNG',
+    Icon: ImageIcon,
+  },
+  {
+    key: 'video',
+    titleKey: 'Video Promo (.webm / .mp4)',
+    descKey: 'Pratinjau penuh & banner toko di detail item',
+    accept: 'video/webm,.webm,video/mp4,.mp4',
+    badgeText: 'WEBM/MP4',
+    Icon: Film,
+  },
+];
 
 export interface ShopAddProductModalProps {
   open: boolean;
@@ -29,10 +72,14 @@ export interface ShopAddProductModalProps {
   setNewProductForm: React.Dispatch<React.SetStateAction<any>>;
   productImagePreview: string | null;
   productImageFile: File | null;
+  extraMediaFiles: Record<ShopExtraMediaSlot, File | null>;
+  extraMediaPreviews: Record<ShopExtraMediaSlot, string>;
   isCreatingProduct: boolean;
   onSaveProduct: (e: React.FormEvent) => void;
   onProductFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onRemoveProductImage: () => void;
+  onExtraMediaFileChange: (slot: ShopExtraMediaSlot, e: React.ChangeEvent<HTMLInputElement>) => void;
+  onRemoveExtraMedia: (slot: ShopExtraMediaSlot) => void;
   productFileInputRef: React.RefObject<HTMLInputElement | null>;
 }
 
@@ -44,13 +91,18 @@ export function ShopAddProductModal({
   setNewProductForm,
   productImagePreview,
   productImageFile,
+  extraMediaFiles,
+  extraMediaPreviews,
   isCreatingProduct,
   onSaveProduct,
   onProductFileChange,
   onRemoveProductImage,
+  onExtraMediaFileChange,
+  onRemoveExtraMedia,
   productFileInputRef,
 }: ShopAddProductModalProps) {
   const { t } = useTranslation();
+  const primaryFormatBadge = detectShopMediaFormat(productImagePreview, productImageFile?.name, 'primary');
 
   const currentCategoryValue = (() => {
     const raw = String(newProductForm.category || '').toLowerCase();
@@ -195,25 +247,32 @@ export function ShopAddProductModal({
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-foreground block mb-1.5">
-              {newProductForm.category === 'avatar_decoration'
-                ? t('File Animasi Bingkai / Avatar Decoration (GIF / SVG)')
-                : newProductForm.category === 'nameplate'
-                ? t('File Animasi Nameplate / Strip Profil (GIF / SVG)')
-                : newProductForm.category === 'profile_effect'
-                ? t('File Animasi Efek Profil / Profile Effect (GIF / SVG)')
-                : newProductForm.category === 'profile_frame'
-                ? t('File Animasi Bingkai Profil / Profile Frame (GIF / SVG)')
-                : newProductForm.category === 'profile_banner'
-                ? t('File Animasi Animated Banner (GIF / SVG)')
-                : newProductForm.category === 'animated_avatar'
-                ? t('File Animasi Avatar (GIF / SVG)')
-                : t('File Animasi GIF / SVG (Upload ke Cloudflare R2)')}
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <label className="text-xs font-semibold text-foreground">
+                {newProductForm.category === 'avatar_decoration'
+                  ? t('Aset Utama Avatar Decoration (APNG / WebP / GIF / SVG)')
+                  : newProductForm.category === 'nameplate'
+                  ? t('Aset Utama Nameplate (APNG / WebP / GIF / SVG)')
+                  : newProductForm.category === 'profile_effect'
+                  ? t('Aset Utama Profile Effect (APNG / WebP / GIF / SVG)')
+                  : newProductForm.category === 'profile_frame'
+                  ? t('Aset Utama Profile Frame (APNG / WebP / GIF / SVG)')
+                  : newProductForm.category === 'profile_banner'
+                  ? t('Aset Utama Animated Banner (APNG / WebP / GIF / SVG)')
+                  : newProductForm.category === 'animated_avatar'
+                  ? t('Aset Utama Animated Avatar (APNG / WebP / GIF / SVG)')
+                  : t('Aset Utama Kolektibel (APNG / WebP / GIF / SVG)')}
+              </label>
+              {primaryFormatBadge && (
+                <span className="px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/25 text-[10px] font-bold uppercase tracking-wider shrink-0">
+                  {primaryFormatBadge}
+                </span>
+              )}
+            </div>
             <input
               ref={productFileInputRef}
               type="file"
-              accept="image/gif,.gif,image/svg+xml,.svg"
+              accept="image/apng,image/png,.apng,.png,image/webp,.webp,image/gif,.gif,image/svg+xml,.svg"
               onChange={onProductFileChange}
               className="hidden"
             />
@@ -239,8 +298,10 @@ export function ShopAddProductModal({
 
                   {/* Overlaid Animated Decoration / Frame */}
                   {productImagePreview ? (
-                    <img
+                    <CosmeticMedia
                       src={productImagePreview}
+                      webpSrc={extraMediaPreviews.webp || undefined}
+                      staticSrc={extraMediaPreviews.staticPng || undefined}
                       alt={t('Avatar Decoration Preview')}
                       className="absolute -inset-4 sm:-inset-4.5 size-[calc(100%+32px)] sm:size-[calc(100%+36px)] object-contain pointer-events-none select-none z-20 drop-shadow-[0_0_16px_rgba(0,0,0,0.9)] animate-in fade-in zoom-in-95 duration-200"
                     />
@@ -288,7 +349,7 @@ export function ShopAddProductModal({
                     className="h-7 text-xs gap-1.5 border-dashed border-primary/50 text-primary hover:bg-primary/10 cursor-pointer"
                   >
                     <UploadCloud className="w-3.5 h-3.5" />
-                    <span>{t('Pilih File Dekorasi (GIF / SVG)')}</span>
+                    <span>{t('Pilih Aset Utama (APNG / WebP / GIF)')}</span>
                   </Button>
                 )}
               </div>
@@ -308,8 +369,10 @@ export function ShopAddProductModal({
                 >
                   {/* Background Graphic / Animation of the Nameplate */}
                   {productImagePreview ? (
-                    <img
+                    <CosmeticMedia
                       src={productImagePreview}
+                      webpSrc={extraMediaPreviews.webp || undefined}
+                      staticSrc={extraMediaPreviews.staticPng || undefined}
                       alt={t('Nameplate Preview')}
                       className="absolute inset-0 size-full object-cover pointer-events-none select-none z-0 opacity-95 animate-in fade-in duration-200"
                     />
@@ -370,7 +433,7 @@ export function ShopAddProductModal({
                     className="h-7 text-xs gap-1.5 border-dashed border-primary/50 text-primary hover:bg-primary/10 cursor-pointer"
                   >
                     <UploadCloud className="w-3.5 h-3.5" />
-                    <span>{t('Pilih File Nameplate (GIF / SVG)')}</span>
+                    <span>{t('Pilih Aset Nameplate (APNG / WebP / GIF)')}</span>
                   </Button>
                 )}
               </div>
@@ -396,8 +459,20 @@ export function ShopAddProductModal({
                     effectImageUrl={
                       newProductForm.category === 'profile_effect' ? productImagePreview : null
                     }
+                    effectWebpUrl={
+                      newProductForm.category === 'profile_effect' ? extraMediaPreviews.webp || null : null
+                    }
+                    effectStaticUrl={
+                      newProductForm.category === 'profile_effect' ? extraMediaPreviews.staticPng || null : null
+                    }
                     frameImageUrl={
                       newProductForm.category === 'profile_frame' ? productImagePreview : null
+                    }
+                    frameWebpUrl={
+                      newProductForm.category === 'profile_frame' ? extraMediaPreviews.webp || null : null
+                    }
+                    frameStaticUrl={
+                      newProductForm.category === 'profile_frame' ? extraMediaPreviews.staticPng || null : null
                     }
                     frameClassName={
                       !productImagePreview
@@ -450,8 +525,8 @@ export function ShopAddProductModal({
                     <UploadCloud className="w-3.5 h-3.5" />
                     <span>
                       {newProductForm.category === 'profile_frame'
-                        ? t('Pilih File Bingkai Profil (GIF / SVG)')
-                        : t('Pilih File Efek Profil (GIF / SVG)')}
+                        ? t('Pilih Bingkai Profil (APNG / WebP / GIF)')
+                        : t('Pilih Efek Profil (APNG / WebP / GIF)')}
                     </span>
                   </Button>
                 )}
@@ -459,8 +534,12 @@ export function ShopAddProductModal({
             ) : productImagePreview ? (
               <div className="relative group rounded-xl border border-border/80 bg-muted/20 overflow-hidden p-2">
                 <div className="relative w-full h-28 rounded-lg overflow-hidden bg-scrim/70 flex items-center justify-center p-2">
-                  <img
+                  <CosmeticMedia
                     src={productImagePreview}
+                    webpSrc={extraMediaPreviews.webp || undefined}
+                    staticSrc={extraMediaPreviews.staticPng || undefined}
+                    videoSrc={extraMediaPreviews.video || undefined}
+                    preferVideo={Boolean(extraMediaPreviews.video)}
                     alt={t('Product Preview')}
                     className="max-h-full max-w-full object-contain"
                   />
@@ -489,7 +568,7 @@ export function ShopAddProductModal({
                 </div>
                 <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground px-1">
                   <span className="truncate max-w-[240px]">
-                    {productImageFile ? productImageFile.name : t('File animasi tersimpan')}
+                    {productImageFile ? productImageFile.name : t('Aset animasi tersimpan')}
                   </span>
                   <span className="text-[10px] text-success-text font-medium shrink-0">
                     {productImageFile ? t('Pratinjau lokal • disimpan ke R2') : t('Tersimpan di Cloudflare R2')}
@@ -507,14 +586,93 @@ export function ShopAddProductModal({
                 </div>
                 <div className="text-center">
                   <p className="text-xs font-medium text-foreground">
-                    {t('Klik untuk upload file animasi GIF atau SVG')}
+                    {t('Klik untuk upload aset utama APNG, WebP, GIF, atau SVG')}
                   </p>
                   <p className="text-[10px] text-muted-foreground">
-                    {t('Format GIF / SVG (transparan / animasi). Pratinjau lokal sebelum disimpan ke Cloudflare R2.')}
+                    {t('APNG (.png/.apng) alpha 24/32-bit, WebP (.webp), GIF, atau SVG. Frame 0 diekstrak otomatis ke PNG statis.')}
                   </p>
                 </div>
               </button>
             )}
+          </div>
+
+          {/* ── Discord Collectible Companion Formats (WebP 60fps, PNG Reduced Motion, WebM/MP4 Promo) ── */}
+          <div className="rounded-xl border border-border/80 bg-muted/15 p-3 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                {t('Varian Media Format Discord (Opsional)')}
+              </span>
+              <span className="text-[10px] text-muted-foreground/80">
+                {t('APNG + WebP 60fps + PNG Statis + Video')}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {DISCORD_MEDIA_SLOTS.map((slot) => {
+                const preview = extraMediaPreviews[slot.key];
+                const file = extraMediaFiles[slot.key];
+                const SlotIcon = slot.Icon;
+                const inputId = `shop-extra-media-${slot.key}`;
+                const badge = detectShopMediaFormat(preview, file?.name, slot.key === 'staticPng' ? 'static' : slot.key) || slot.badgeText;
+
+                return (
+                  <div
+                    key={slot.key}
+                    className="rounded-lg border border-border/70 bg-card/70 p-2 flex flex-col justify-between gap-2"
+                  >
+                    <div className="flex items-start justify-between gap-1.5">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1 text-[11px] font-semibold text-foreground">
+                          <SlotIcon className="w-3.5 h-3.5 text-primary shrink-0" />
+                          <span className="truncate">{t(slot.titleKey)}</span>
+                        </div>
+                        <p className="text-[10px] text-muted-foreground leading-snug mt-0.5 line-clamp-2">
+                          {t(slot.descKey)}
+                        </p>
+                      </div>
+                      <span className="px-1.5 py-0.5 rounded bg-muted text-[9px] font-bold text-muted-foreground shrink-0">
+                        {badge}
+                      </span>
+                    </div>
+
+                    <input
+                      id={inputId}
+                      type="file"
+                      accept={slot.accept}
+                      onChange={(e) => onExtraMediaFileChange(slot.key, e)}
+                      className="hidden"
+                    />
+
+                    {preview ? (
+                      <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-border/50">
+                        <label
+                          htmlFor={inputId}
+                          className="text-[10px] font-medium text-primary hover:underline truncate cursor-pointer flex-1"
+                          title={file ? file.name : preview}
+                        >
+                          {file ? file.name : t('Terpasang • Ganti')}
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => onRemoveExtraMedia(slot.key)}
+                          className="p-1 rounded hover:bg-destructive/15 text-muted-foreground hover:text-destructive transition-colors cursor-pointer shrink-0"
+                          title={t('Hapus')}
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ) : (
+                      <label
+                        htmlFor={inputId}
+                        className="mt-auto w-full py-1.5 px-2 rounded-md border border-dashed border-border hover:border-primary/60 bg-muted/30 hover:bg-primary/5 text-[10px] font-semibold text-muted-foreground hover:text-primary flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                      >
+                        <UploadCloud className="w-3 h-3" />
+                        <span>{t('Unggah')}</span>
+                      </label>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
           <div>

@@ -1,16 +1,22 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
+import { CosmeticMedia } from '@/components/ui/smart-gif-image';
 import { AvatarDecorationRenderer } from '@/features/profile/components/avatar-decoration-renderer';
 
 export interface AnticeilAvatarMannequinProps {
   className?: string;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   avatarUrl?: string | null;
+  avatarWebpUrl?: string | null;
+  avatarStaticUrl?: string | null;
   statusDot?: boolean;
   statusColor?: string;
   decorationId?: string | null;
   decorationImageUrl?: string | null;
+  decorationWebpUrl?: string | null;
+  decorationStaticUrl?: string | null;
+  preferWebp?: boolean;
   useGradientLogo?: boolean;
   alt?: string;
 }
@@ -52,10 +58,15 @@ export const AnticeilAvatarMannequin: React.FC<AnticeilAvatarMannequinProps> = (
   className,
   size = 'md',
   avatarUrl,
+  avatarWebpUrl,
+  avatarStaticUrl,
   statusDot = false,
   statusColor = 'hsl(var(--status-online))',
   decorationId,
   decorationImageUrl,
+  decorationWebpUrl,
+  decorationStaticUrl,
+  preferWebp = true,
   useGradientLogo = false,
   alt = 'Anticeil Mannequin',
 }) => {
@@ -72,7 +83,14 @@ export const AnticeilAvatarMannequin: React.FC<AnticeilAvatarMannequinProps> = (
       {/* Inner avatar circular clipping with themed surface */}
       <div className="size-full rounded-full overflow-hidden bg-muted border border-border/60 flex items-center justify-center">
         {avatarUrl ? (
-          <img src={avatarUrl} alt={alt} className="size-full object-cover" />
+          <CosmeticMedia
+            src={avatarUrl}
+            webpSrc={avatarWebpUrl}
+            staticSrc={avatarStaticUrl}
+            preferWebp={preferWebp}
+            alt={alt}
+            className="size-full object-cover"
+          />
         ) : (
           <div className={cn('text-muted-foreground/60 flex items-center justify-center pointer-events-none select-none', config.logo)}>
             <AnticeilLogo className="size-full fill-current" useGradient={useGradientLogo} />
@@ -93,7 +111,13 @@ export const AnticeilAvatarMannequin: React.FC<AnticeilAvatarMannequinProps> = (
 
       {/* Optional Overlaid Avatar Decoration */}
       {((decorationId && decorationId !== 'none') || decorationImageUrl) && (
-        <AvatarDecorationRenderer decorationId={decorationId} imageUrl={decorationImageUrl} />
+        <AvatarDecorationRenderer
+          decorationId={decorationId}
+          imageUrl={decorationImageUrl}
+          webpUrl={decorationWebpUrl}
+          staticUrl={decorationStaticUrl}
+          preferWebp={preferWebp}
+        />
       )}
     </div>
   );

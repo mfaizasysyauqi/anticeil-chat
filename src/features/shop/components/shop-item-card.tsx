@@ -8,6 +8,7 @@ import {
   Droplet,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { CosmeticMedia } from '@/components/ui/smart-gif-image';
 import { AvatarDecorationRenderer } from '@/features/profile/components/avatar-decoration-renderer';
 import { NameplateRenderer } from '@/features/profile/components/nameplate-renderer';
 import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
@@ -44,7 +45,9 @@ export function ShopItemCard({
   const { t } = useTranslation();
 
   const renderCardArtwork = () => {
-    const gifUrl = item.gifUrl || item.previewIcon;
+    const primaryUrl = item.animatedUrl || item.gifUrl || item.previewIcon;
+    const webpUrl = item.webpUrl;
+    const staticUrl = item.staticFrameSrc || item.staticImageUrl;
 
     if (item.category === 'avatar_decoration') {
       return (
@@ -59,10 +62,13 @@ export function ShopItemCard({
               <User className="size-8 text-muted-foreground/40" />
             )}
 
-            {/* Layered Animated Frame GIF or Vector/SVG Renderer */}
-            {gifUrl ? (
-              <img
-                src={gifUrl}
+            {/* Layered Animated Decoration (WebP 60fps preferred in grid, Static PNG for Reduced Motion) */}
+            {primaryUrl || webpUrl || staticUrl ? (
+              <CosmeticMedia
+                src={primaryUrl}
+                webpSrc={webpUrl}
+                staticSrc={staticUrl}
+                preferWebp
                 alt={item.name}
                 className="absolute -inset-3.5 size-[calc(100%+28px)] object-contain pointer-events-none select-none z-10 drop-shadow-[0_0_12px_rgba(0,0,0,0.8)]"
                 loading="lazy"
@@ -86,15 +92,18 @@ export function ShopItemCard({
 
           {/* Discord/Anticeil Chat Row Preview */}
           <div className="w-[92%] h-13 rounded-xl bg-card border border-border/60 p-2 flex items-center gap-2.5 relative overflow-hidden shadow-lg group-hover:border-primary/50 transition-colors">
-            {gifUrl ? (
-              <img
-                src={gifUrl}
+            {primaryUrl || webpUrl || staticUrl ? (
+              <CosmeticMedia
+                src={primaryUrl}
+                webpSrc={webpUrl}
+                staticSrc={staticUrl}
+                preferWebp
                 alt={item.name}
                 className="absolute inset-0 size-full object-cover opacity-80 mix-blend-screen pointer-events-none select-none group-hover:scale-105 transition-transform duration-500"
                 loading="lazy"
               />
             ) : (
-              <NameplateRenderer nameplateId={item.id} imageUrl={item.previewIcon} />
+              <NameplateRenderer nameplateId={item.id} imageUrl={item.previewIcon} webpUrl={webpUrl} staticUrl={staticUrl} />
             )}
 
             <AnticeilAvatarMannequin
@@ -127,12 +136,15 @@ export function ShopItemCard({
     }
 
     if (item.category === 'profile_banner') {
-      const bannerUrl = (item as any).bannerUrl || gifUrl;
+      const bannerUrl = (item as any).bannerUrl || primaryUrl;
       return (
         <div className="h-32 sm:h-36 relative overflow-hidden bg-muted/40 border-b border-border/40">
-          {bannerUrl ? (
-            <img
+          {bannerUrl || webpUrl || staticUrl ? (
+            <CosmeticMedia
               src={bannerUrl}
+              webpSrc={webpUrl}
+              staticSrc={staticUrl}
+              preferWebp
               alt={item.name}
               className="absolute inset-0 size-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500"
               loading="lazy"
@@ -153,9 +165,12 @@ export function ShopItemCard({
         <div className="h-32 sm:h-36 p-3 relative flex items-center justify-center bg-muted/40 border-b border-border/40 overflow-hidden">
           <div className="absolute inset-0 bg-radial from-accent-purple/10 via-transparent to-transparent pointer-events-none" />
           <div className="relative size-16 sm:size-18 rounded-full bg-secondary border-2 border-border/70 overflow-hidden flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
-            {gifUrl ? (
-              <img
-                src={gifUrl}
+            {primaryUrl || webpUrl || staticUrl ? (
+              <CosmeticMedia
+                src={primaryUrl}
+                webpSrc={webpUrl}
+                staticSrc={staticUrl}
+                preferWebp
                 alt={item.name}
                 className="size-full object-cover"
                 loading="lazy"
@@ -185,9 +200,14 @@ export function ShopItemCard({
             <ProfilePopupSkeleton
               size="sm"
               effectId={isEffect ? item.id : undefined}
-              effectImageUrl={isEffect ? gifUrl : undefined}
+              effectImageUrl={isEffect ? primaryUrl : undefined}
+              effectWebpUrl={isEffect ? webpUrl : undefined}
+              effectStaticUrl={isEffect ? staticUrl : undefined}
               frameId={!isEffect ? item.id : undefined}
-              frameImageUrl={!isEffect ? gifUrl : undefined}
+              frameImageUrl={!isEffect ? primaryUrl : undefined}
+              frameWebpUrl={!isEffect ? webpUrl : undefined}
+              frameStaticUrl={!isEffect ? staticUrl : undefined}
+              preferWebp
             />
           </div>
 
@@ -199,7 +219,7 @@ export function ShopItemCard({
                 : 'left-2 text-muted-foreground/60',
             )}
           >
-            {isEffect ? (gifUrl ? t('OVERLAY') : t('PROFILE EFFECT')) : t('PROFILE FRAME')}
+            {isEffect ? (primaryUrl ? t('OVERLAY') : t('PROFILE EFFECT')) : t('PROFILE FRAME')}
           </span>
         </div>
       );
@@ -222,9 +242,12 @@ export function ShopItemCard({
     // Bundle / Fallback
     return (
       <div className="h-32 sm:h-36 relative overflow-hidden bg-muted/40 border-b border-border/40 flex items-center justify-center p-3">
-        {gifUrl && (
-          <img
-            src={gifUrl}
+        {(primaryUrl || webpUrl || staticUrl) && (
+          <CosmeticMedia
+            src={primaryUrl}
+            webpSrc={webpUrl}
+            staticSrc={staticUrl}
+            preferWebp
             alt={item.name}
             className="absolute inset-0 size-full object-cover opacity-40 mix-blend-screen pointer-events-none select-none"
             loading="lazy"
@@ -234,9 +257,12 @@ export function ShopItemCard({
 
         <div className="relative size-14 rounded-full bg-card border border-border/60 flex items-center justify-center z-10 shadow-lg">
           <span className="text-muted-foreground/50 text-sm font-bold">❄</span>
-          {gifUrl && (
-            <img
-              src={gifUrl}
+          {(primaryUrl || webpUrl || staticUrl) && (
+            <CosmeticMedia
+              src={primaryUrl}
+              webpSrc={webpUrl}
+              staticSrc={staticUrl}
+              preferWebp
               alt={item.name}
               className="absolute -inset-3 size-[calc(100%+24px)] object-contain pointer-events-none select-none z-10 drop-shadow-md group-hover:scale-110 transition-transform duration-300"
               loading="lazy"
@@ -245,7 +271,7 @@ export function ShopItemCard({
         </div>
 
         <span className="absolute bottom-2 left-2 text-[8px] font-bold text-muted-foreground/60 tracking-wider">
-          {t('3PC BUNDLE .GIF')}
+          {t('3PC BUNDLE')}
         </span>
       </div>
     );

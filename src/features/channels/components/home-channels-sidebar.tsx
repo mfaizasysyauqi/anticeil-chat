@@ -87,7 +87,7 @@ export function HomeChannelsSidebar({
   currentUser,
   activeChannelId,
   setActiveChannelId,
-  homeView = 'friends',
+  homeView = 'apps',
   setHomeView,
   messageRequestsCount = 0,
   unreadNotificationsCount = 0,
@@ -190,7 +190,7 @@ export function HomeChannelsSidebar({
       <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2 pb-16 custom-scrollbar">
         {/* Navigation buttons */}
         <div className="space-y-0.5 mb-3">
-          {/* 1. Aplikasi & Aktivitas (Launcher utama) */}
+          {/* 1. Aplikasi (Launcher utama) */}
           <button
             onClick={() => {
               setActiveChannelId('');
@@ -199,7 +199,7 @@ export function HomeChannelsSidebar({
             }}
             className={cn(
               'w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-all text-left cursor-pointer group',
-              !activeChannelId && homeView === 'apps'
+              !activeChannelId && (homeView === 'apps' || !homeView)
                 ? 'bg-accent text-accent-foreground font-semibold shadow-2xs'
                 : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
             )}
@@ -207,7 +207,7 @@ export function HomeChannelsSidebar({
             <Rocket
               className={cn(
                 'w-4 h-4 shrink-0 transition-colors',
-                !activeChannelId && homeView === 'apps'
+                !activeChannelId && (homeView === 'apps' || !homeView)
                   ? 'text-primary'
                   : 'text-muted-foreground group-hover:text-foreground',
               )}

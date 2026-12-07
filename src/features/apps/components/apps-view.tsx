@@ -63,7 +63,11 @@ import {
 } from '@/lib/layout-constants';
 import { cn } from '@/lib/utils';
 import { resolveCssVarHex } from '@/lib/color-utils';
-import { ANTICEIL_APPS, type VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+import {
+  ANTICEIL_APPS,
+  resolveAtlasCopilotAlias,
+  type VoiceAppDefinition,
+} from '@/features/voice/data/voice-activities';
 import { clearChannelWatchCache } from '@/features/voice/components/activities/hooks/use-youtube-player';
 import { appsApi } from '../api/apps-api';
 import { webhooksApi, type ColonyWebhook } from '@/features/webhooks/api/webhooks-api';
@@ -381,7 +385,12 @@ export function AppsView({
     if (typeof window !== 'undefined') {
       const param = new URLSearchParams(window.location.search).get('activity');
       if (param) {
-        return ANTICEIL_APPS.find((a) => a.id === param) || null;
+        const canonical = resolveAtlasCopilotAlias(param).canonicalId || param;
+        return (
+          ANTICEIL_APPS.find((a) => a.id === param) ||
+          ANTICEIL_APPS.find((a) => a.id === canonical) ||
+          null
+        );
       }
     }
     return null;
@@ -415,7 +424,7 @@ export function AppsView({
           ANTICEIL_APPS.find((a) => a.id === targetId) ||
           null;
         if (app) {
-          if (app.voiceOnly) {
+          if (app.voiceOnly && !app.supportsStandalone) {
             setSelectedAppForLaunch(app);
             setIsLaunchDialogOpen(true);
             return;
@@ -657,12 +666,13 @@ export function AppsView({
       ? appList.find((a) => a.id === appOrId) || ANTICEIL_APPS.find((a) => a.id === appOrId) || null
       : appOrId;
     if (app) {
-      if (app.voiceOnly) {
+      if (app.voiceOnly && !app.supportsStandalone) {
         handleOpenSendToChannel(app);
         return;
       }
       trackRecentApp(app.id);
-      if (activeCallChannelId && socket) {
+      const isFloatingAi = resolveAtlasCopilotAlias(app.id).canonicalId === 'atlas-copilot';
+      if (activeCallChannelId && socket && !isFloatingAi) {
         socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
           channelId: activeCallChannelId,
           action: 'ACTIVITY_STOP',
@@ -1063,7 +1073,7 @@ export function AppsView({
                           footer={
                             <>
                               <div className="flex items-center gap-1">
-                                {!app.voiceOnly && (
+                                {(!app.voiceOnly || app.supportsStandalone) && (
                                   <Button
                                     size="sm"
                                     onClick={() => handleLaunchStandalone(app)}
@@ -1075,7 +1085,7 @@ export function AppsView({
                                 )}
                                 <Button
                                   size="sm"
-                                  variant={app.voiceOnly ? 'default' : 'outline'}
+                                  variant={app.voiceOnly && !app.supportsStandalone ? 'default' : 'outline'}
                                   onClick={() => handleOpenSendToChannel(app)}
                                   className="h-7 px-2.5 text-[11px] font-medium cursor-pointer"
                                 >

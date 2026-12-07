@@ -12,10 +12,7 @@ import {
   formatPlanIdr,
   PAID_PLAN_CATALOG,
 } from '@/features/billing/lib/plan-entitlements';
-import {
-  PlanPerkList,
-  PlanTierHighlightBox,
-} from '@/features/billing/components/plan-perk-list';
+import { PlanTierCard } from '@/features/billing/components/plan-perk-list';
 
 export interface SendGiftDialogProps {
   open: boolean;
@@ -82,123 +79,27 @@ export function SendGiftDialog({
             </div>
           </div>
 
-          {/* 3-Column Gift Cards rendered 1:1 from Single-Source PAID_PLAN_CATALOG */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5 items-stretch">
+          {/* 3-Column Gift Cards styled consistently with the landing page */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
             {PAID_PLAN_CATALOG.map((plan) => {
-              const isPollen = plan.id === 'nectar_basic';
-              const isNectar = plan.id === 'nectar_boost';
-              const isRoyal = plan.id === 'royal_enterprise';
-
-              const ctaLabel = isRoyal
-                ? t('Kirim Hadiah Royal 👑')
-                : isNectar
-                  ? t('Kirim Hadiah Nectar')
-                  : t('Kirim Hadiah Pollen');
+              const ctaLabel =
+                plan.id === 'royal_enterprise'
+                  ? t('Kirim Hadiah Royal Enterprise')
+                  : plan.id === 'nectar_boost'
+                    ? t('Kirim Hadiah Nectar')
+                    : t('Kirim Hadiah Pollen');
 
               return (
-                <div
+                <PlanTierCard
                   key={plan.id}
-                  className={cn(
-                    'relative rounded-2xl bg-card p-4 sm:p-5 flex flex-col justify-between transition-all group',
-                    isNectar
-                      ? 'border-2 border-primary hover:border-primary/90 shadow-md hover:shadow-lg'
-                      : isRoyal
-                        ? 'border border-tier-royal/40 hover:border-tier-royal shadow-xs hover:shadow-md'
-                        : 'border border-border/80 hover:border-tier-pollen/50 shadow-xs hover:shadow-md',
-                  )}
-                >
-                  {plan.topBadge && (
-                    <div
-                      className={cn(
-                        'absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider shadow-md flex items-center gap-1 whitespace-nowrap',
-                        isRoyal
-                          ? 'bg-gradient-to-r from-tier-royal to-tier-pollen text-tier-royal-foreground'
-                          : 'bg-gradient-to-r from-tier-nectar to-tier-nectar-end text-tier-nectar-foreground',
-                      )}
-                    >
-                      {isRoyal && <span>👑</span>}
-                      <span>{t(plan.topBadge)}</span>
-                    </div>
-                  )}
-
-                  <div className="space-y-4">
-                    <div className={cn('flex items-start justify-between', !isPollen && 'pt-1')}>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3
-                            className={cn(
-                              'text-base sm:text-lg font-black tracking-wide',
-                              isRoyal
-                                ? 'text-tier-royal-text'
-                                : isNectar
-                                  ? 'text-tier-nectar-text'
-                                  : 'text-tier-pollen-text',
-                            )}
-                          >
-                            {t(plan.giftTitle)}
-                          </h3>
-                          {plan.inlineBadge && (
-                            <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-tier-pollen/15 text-tier-pollen-text border border-tier-pollen/30">
-                              {t(plan.inlineBadge)}
-                            </span>
-                          )}
-                        </div>
-                        <div className="mt-1 tabular-nums whitespace-nowrap">
-                          <span className="text-lg font-black text-foreground">
-                            {formatPlanIdr(plan.monthlyPriceIdr)}
-                          </span>
-                          <span className="text-xs text-muted-foreground">
-                            {t('/bulan')}
-                          </span>
-                        </div>
-                        <span
-                          className={cn(
-                            'text-[10px] block mt-0.5',
-                            isRoyal ? 'text-tier-royal-text font-medium' : 'text-muted-foreground',
-                          )}
-                        >
-                          {isRoyal
-                            ? `${formatPlanIdr(plan.yearlyPriceIdr)}${t('/tahun')} • ${t(plan.tierSubtitle ?? 'Sovereign Colony Tier')}`
-                            : `${formatPlanIdr(plan.yearlyPriceIdr)}${t('/tahun')}`}
-                        </span>
-                      </div>
-
-                      <div
-                        className={cn(
-                          'size-10 rounded-xl border flex items-center justify-center text-xl shadow-2xs shrink-0',
-                          isRoyal
-                            ? 'bg-tier-royal/15 border-tier-royal/30'
-                            : isNectar
-                              ? 'bg-gradient-to-br from-tier-nectar/20 to-tier-nectar-end/20 border-primary/30'
-                              : 'bg-tier-pollen/10 border-tier-pollen/20',
-                        )}
-                      >
-                        {plan.giftKey === 'nectar' ? '🚀' : plan.giftEmoji}
-                      </div>
-                    </div>
-
-                    <div className="w-full h-px bg-border/60" />
-
-                    <PlanPerkList perks={plan.perks} t={t} />
-
-                    <PlanTierHighlightBox planId={plan.id} t={t} />
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => onSendGift(plan.giftKey)}
-                    className={cn(
-                      'mt-6 w-full py-2.5 rounded-xl text-xs transition-all active:scale-95 cursor-pointer',
-                      isRoyal
-                        ? 'bg-gradient-to-r from-tier-royal to-tier-pollen hover:opacity-95 text-tier-royal-foreground font-black shadow-md'
-                        : isNectar
-                          ? 'bg-gradient-to-r from-tier-nectar to-tier-nectar-end hover:opacity-95 text-tier-nectar-foreground font-bold shadow-md'
-                          : 'bg-tier-pollen hover:opacity-90 text-tier-pollen-foreground font-bold shadow-xs',
-                    )}
-                  >
-                    {ctaLabel}
-                  </button>
-                </div>
+                  plan={plan}
+                  price={formatPlanIdr(plan.monthlyPriceIdr)}
+                  priceSuffix={t('/bulan')}
+                  subtitle={t(plan.tagline)}
+                  primaryLabel={ctaLabel}
+                  onPrimaryClick={() => onSendGift(plan.giftKey)}
+                  t={t}
+                />
               );
             })}
           </div>

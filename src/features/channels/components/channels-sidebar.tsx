@@ -69,7 +69,7 @@ export interface ChannelsSidebarProps {
 
 export function ChannelsSidebar(props: ChannelsSidebarProps) {
   const { isHome, userBottomDock, homeView, activeChannelId, currentUser, requireAuth } = props;
-  const isAiActive = isHome && (homeView === 'ai' || !homeView) && !activeChannelId;
+  const isAiActive = isHome && homeView === 'ai' && !activeChannelId;
 
   return (
     <div className="flex flex-col h-full bg-sidebar select-none flex-1 min-w-0 overflow-hidden">

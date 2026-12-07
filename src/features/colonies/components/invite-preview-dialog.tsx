@@ -94,7 +94,7 @@ export function InvitePreviewDialog({
       const url = new URL(window.location.href);
       if (url.pathname.toLowerCase().startsWith('/invite') || url.searchParams.has('invite')) {
         url.searchParams.delete('invite');
-        const targetPath = url.pathname.toLowerCase().startsWith('/invite') ? '/ai' : url.pathname;
+        const targetPath = url.pathname.toLowerCase().startsWith('/invite') ? '/applications' : url.pathname;
         window.history.replaceState({}, '', targetPath + (url.search ? url.search : ''));
       }
     } catch {}

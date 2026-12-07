@@ -861,6 +861,22 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     const priceIdr = allowDew
       ? 0
       : Number(body.priceIdr ?? existing.priceIdr ?? 45000);
+    const staticSrc =
+      body.staticFrameSrc !== undefined
+        ? body.staticFrameSrc || undefined
+        : body.staticImageUrl !== undefined
+          ? body.staticImageUrl || undefined
+          : existing.staticFrameSrc || existing.staticImageUrl;
+    const primaryAsset =
+      body.animatedUrl ||
+      body.gifUrl ||
+      body.previewIcon ||
+      body.bannerUrl ||
+      existing.animatedUrl ||
+      existing.gifUrl ||
+      existing.previewIcon ||
+      existing.bannerUrl ||
+      '';
     const updatedItem = {
       ...existing,
       ...body,
@@ -869,6 +885,12 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
       priceIdr,
       priceDew,
       priceOrbs: priceDew,
+      animatedUrl: primaryAsset || existing.animatedUrl,
+      gifUrl: body.gifUrl ?? primaryAsset ?? existing.gifUrl,
+      webpUrl: body.webpUrl !== undefined ? body.webpUrl || undefined : existing.webpUrl,
+      staticFrameSrc: staticSrc,
+      staticImageUrl: staticSrc,
+      videoUrl: body.videoUrl !== undefined ? body.videoUrl || undefined : existing.videoUrl,
     };
     if (idx !== -1) {
       items[idx] = updatedItem;

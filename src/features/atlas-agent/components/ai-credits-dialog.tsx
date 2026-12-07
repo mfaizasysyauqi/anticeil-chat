@@ -1,5 +1,5 @@
 import React from 'react';
-import { Zap, Sparkles, Crown, Check, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Zap, Sparkles, Crown, ArrowRight, ShieldCheck } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -74,39 +74,27 @@ export function AiCreditsDialog({
                 key={plan.id}
                 className={
                   isNectar
-                    ? 'relative rounded-xl border-2 border-primary bg-primary/5 p-3.5 transition-all flex items-center justify-between gap-3 shadow-md'
-                    : isRoyal
-                      ? 'relative rounded-xl border border-tier-royal/40 hover:border-tier-royal bg-tier-royal/5 p-3.5 transition-all flex items-center justify-between gap-3 group'
-                      : 'relative rounded-xl border border-border/70 hover:border-tier-pollen/60 bg-muted/20 hover:bg-muted/30 p-3.5 transition-all flex items-center justify-between gap-3 group'
+                    ? 'rounded-xl border border-info/40 bg-primary/[0.05] p-3.5 transition-colors flex items-center justify-between gap-3'
+                    : 'rounded-xl border border-border/80 hover:border-border bg-card p-3.5 transition-colors flex items-center justify-between gap-3'
                 }
               >
-                {plan.topBadge === 'POPULAR' && (
-                  <div className="absolute -top-2.5 right-4 px-2.5 py-0.2 rounded-full bg-gradient-to-r from-tier-nectar via-tier-nectar-mid to-tier-nectar-end text-[9px] font-black uppercase text-tier-nectar-foreground shadow-xs">
-                    {t('POPULAR')}
-                  </div>
-                )}
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span
                       className={
                         isNectar
-                          ? 'text-xs font-black text-tier-nectar-text'
-                          : isRoyal
-                            ? 'text-xs font-black text-tier-royal-text'
-                            : 'text-xs font-black text-tier-pollen-text'
+                          ? 'text-xs font-bold text-info-text'
+                          : 'text-xs font-bold text-foreground'
                       }
                     >
-                      {t(isNectar ? 'NECTAR VIP 🍯' : isRoyal ? 'ROYAL 👑' : 'POLLEN')}
+                      {t(plan.landingTitle)}
                     </span>
-                    <span
-                      className={
-                        isNectar
-                          ? 'text-[10px] px-1.5 py-0.2 rounded bg-primary/20 text-primary font-bold'
-                          : isRoyal
-                            ? 'text-[10px] px-1.5 py-0.2 rounded bg-tier-royal/20 text-tier-royal-text font-bold'
-                            : 'text-[10px] px-1.5 py-0.2 rounded bg-tier-pollen/15 text-tier-pollen-text font-semibold'
-                      }
-                    >
+                    {isNectar && (
+                      <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-primary/15 text-info-text border border-info/35">
+                        {t('Paling Populer')}
+                      </span>
+                    )}
+                    <span className="text-[10px] px-1.5 py-0.2 rounded bg-muted text-muted-foreground font-medium">
                       {t(plan.aiCreditsTag)}
                     </span>
                   </div>
@@ -117,14 +105,14 @@ export function AiCreditsDialog({
                 </div>
                 <Button
                   size="sm"
-                  variant={isRoyal ? 'outline' : 'default'}
+                  variant={isNectar ? 'default' : 'outline'}
                   onClick={() => handleUpgradeClick(plan.id)}
                   className={
                     isNectar
-                      ? 'bg-gradient-to-r from-tier-nectar via-tier-nectar-mid to-tier-nectar-end hover:opacity-95 text-tier-nectar-foreground font-bold text-xs h-8 px-3.5 rounded-lg shrink-0 shadow-sm cursor-pointer'
+                      ? 'bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-8 px-3.5 rounded-lg shrink-0 cursor-pointer'
                       : isRoyal
-                        ? 'border-tier-royal/40 hover:bg-tier-royal/15 text-tier-royal-text font-bold text-xs h-8 px-3 rounded-lg shrink-0 cursor-pointer'
-                        : 'bg-tier-pollen hover:bg-tier-pollen/90 text-tier-pollen-foreground font-bold text-xs h-8 px-3 rounded-lg shrink-0 cursor-pointer'
+                        ? 'bg-foreground hover:bg-foreground/90 text-background border-foreground font-semibold text-xs h-8 px-3 rounded-lg shrink-0 cursor-pointer'
+                        : 'border-border text-foreground hover:bg-muted font-semibold text-xs h-8 px-3 rounded-lg shrink-0 cursor-pointer'
                   }
                 >
                   <span>{t(isNectar ? 'Upgrade' : 'Pilih')}</span>

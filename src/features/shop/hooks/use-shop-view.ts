@@ -1,7 +1,14 @@
 import React, { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
-import { uploadMediaToR2 } from '@/lib/upload';
+import {
+  uploadMediaToR2,
+  isAnimatedShopAssetFile,
+  isWebpAssetFile,
+  isStaticPngFile,
+  isShopVideoFile,
+  extractStaticFrameFile,
+} from '@/lib/upload';
 import { api } from '@/lib/api';
 import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
 import { shopApi, type ShopItem, type ShopCollection, type ShopBalance } from '../api/shop-api';
@@ -14,6 +21,20 @@ export interface UseShopViewOptions {
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
 }
 
+export type ShopExtraMediaSlot = 'webp' | 'staticPng' | 'video';
+
+const EMPTY_EXTRA_MEDIA_FILES: Record<ShopExtraMediaSlot, File | null> = {
+  webp: null,
+  staticPng: null,
+  video: null,
+};
+
+const EMPTY_EXTRA_MEDIA_PREVIEWS: Record<ShopExtraMediaSlot, string> = {
+  webp: '',
+  staticPng: '',
+  video: '',
+};
+
 const DEFAULT_PRODUCT_FORM = {
   name: '',
   collection: 'Anticeil Cyber Core',
@@ -23,6 +44,10 @@ const DEFAULT_PRODUCT_FORM = {
   priceDew: 400,
   allowDew: true,
   previewIcon: '',
+  animatedUrl: '',
+  webpUrl: '',
+  staticFrameSrc: '',
+  videoUrl: '',
   badge: 'Baru',
   featured: true,
 };
@@ -150,6 +175,8 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
   const [isCreatingProduct, setIsCreatingProduct] = useState(false);
   const [productImageFile, setProductImageFile] = useState<File | null>(null);
   const [productImagePreview, setProductImagePreview] = useState<string>('');
+  const [extraMediaFiles, setExtraMediaFiles] = useState<Record<ShopExtraMediaSlot, File | null>>(EMPTY_EXTRA_MEDIA_FILES);
+  const [extraMediaPreviews, setExtraMediaPreviews] = useState<Record<ShopExtraMediaSlot, string>>(EMPTY_EXTRA_MEDIA_PREVIEWS);
   const productFileInputRef = useRef<HTMLInputElement>(null);
 
   const [newProductForm, setNewProductForm] = useState(DEFAULT_PRODUCT_FORM);
@@ -173,6 +200,8 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
     setEditingProduct(null);
     setProductImageFile(null);
     setProductImagePreview('');
+    setExtraMediaFiles(EMPTY_EXTRA_MEDIA_FILES);
+    setExtraMediaPreviews(EMPTY_EXTRA_MEDIA_PREVIEWS);
     setNewProductForm(DEFAULT_PRODUCT_FORM);
     setIsAddProductOpen(true);
   };
@@ -192,8 +221,17 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
     }
     setEditingProduct(item);
     setProductImageFile(null);
-    const existingMedia = item.previewIcon || item.gifUrl || '';
-    setProductImagePreview(existingMedia);
+    const existingPrimary = item.animatedUrl || item.previewIcon || item.gifUrl || '';
+    const existingWebp = item.webpUrl || '';
+    const existingStatic = item.staticFrameSrc || item.staticImageUrl || '';
+    const existingVideo = item.videoUrl || '';
+    setProductImagePreview(existingPrimary);
+    setExtraMediaFiles(EMPTY_EXTRA_MEDIA_FILES);
+    setExtraMediaPreviews({
+      webp: existingWebp,
+      staticPng: existingStatic,
+      video: existingVideo,
+    });
     const itemCanUseDew = item.allowDew !== false && (item.priceDew ?? item.priceOrbs ?? 0) > 0;
     setNewProductForm({
       name: item.name,
@@ -203,7 +241,11 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
       priceIdr: itemCanUseDew ? 0 : (item.priceIdr || 45000),
       priceDew: itemCanUseDew ? (item.priceDew || item.priceOrbs || 400) : 0,
       allowDew: itemCanUseDew,
-      previewIcon: existingMedia,
+      previewIcon: existingPrimary,
+      animatedUrl: existingPrimary,
+      webpUrl: existingWebp,
+      staticFrameSrc: existingStatic,
+      videoUrl: existingVideo,
       badge: item.badge || 'Baru',
       featured: Boolean(item.featured),
     });
@@ -213,25 +255,58 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
   const handleProductFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const lowerName = file.name.toLowerCase();
-    const isGif = file.type === 'image/gif' || lowerName.endsWith('.gif');
-    const isSvg = file.type === 'image/svg+xml' || lowerName.endsWith('.svg');
-    if (!isGif && !isSvg) {
-      toast.error(t('Hanya file animasi GIF (.gif) atau SVG (.svg) yang diperbolehkan untuk item Shop'));
+    if (!isAnimatedShopAssetFile(file)) {
+      toast.error(t('Gunakan format animasi Discord: APNG (.png / .apng), WebP (.webp), GIF (.gif), atau SVG (.svg)'));
       e.target.value = '';
       return;
     }
     setProductImageFile(file);
     setProductImagePreview(URL.createObjectURL(file));
+
+    if (!extraMediaFiles.staticPng && !extraMediaPreviews.staticPng) {
+      void extractStaticFrameFile(file).then((staticFile) => {
+        if (!staticFile) return;
+        setExtraMediaFiles((prev) => (prev.staticPng ? prev : { ...prev, staticPng: staticFile }));
+        setExtraMediaPreviews((prev) => (prev.staticPng ? prev : { ...prev, staticPng: URL.createObjectURL(staticFile) }));
+      });
+    }
   };
 
   const handleRemoveProductImage = () => {
     setProductImageFile(null);
     setProductImagePreview('');
-    setNewProductForm((f) => ({ ...f, previewIcon: '' }));
+    setNewProductForm((f) => ({ ...f, previewIcon: '', animatedUrl: '' }));
     if (productFileInputRef.current) {
       productFileInputRef.current.value = '';
     }
+  };
+
+  const handleExtraMediaFileChange = (slot: ShopExtraMediaSlot, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const validators: Record<ShopExtraMediaSlot, { check: (f: File) => boolean; msg: string }> = {
+      webp: { check: isWebpAssetFile, msg: t('File optimasi harus berformat WebP (.webp)') },
+      staticPng: { check: isStaticPngFile, msg: t('Fallback statis / Reduced Motion harus berformat PNG (.png)') },
+      video: { check: isShopVideoFile, msg: t('Video preview / promo harus berformat WebM (.webm) atau MP4 (.mp4)') },
+    };
+    if (!validators[slot].check(file)) {
+      toast.error(validators[slot].msg);
+      e.target.value = '';
+      return;
+    }
+    setExtraMediaFiles((prev) => ({ ...prev, [slot]: file }));
+    setExtraMediaPreviews((prev) => ({ ...prev, [slot]: URL.createObjectURL(file) }));
+  };
+
+  const handleRemoveExtraMedia = (slot: ShopExtraMediaSlot) => {
+    const fieldMap: Record<ShopExtraMediaSlot, 'webpUrl' | 'staticFrameSrc' | 'videoUrl'> = {
+      webp: 'webpUrl',
+      staticPng: 'staticFrameSrc',
+      video: 'videoUrl',
+    };
+    setExtraMediaFiles((prev) => ({ ...prev, [slot]: null }));
+    setExtraMediaPreviews((prev) => ({ ...prev, [slot]: '' }));
+    setNewProductForm((prev) => ({ ...prev, [fieldMap[slot]]: '' }));
   };
 
   const fetchShopData = async () => {
@@ -343,6 +418,17 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
     setShowOnlyDiscount(false);
     setSelectedColor(null);
     setSelectedThemes([]);
+  };
+
+  const handleShowAllCatalog = () => {
+    setActiveTab('all');
+    setBrowseCategory(null);
+    setSelectedApp(null);
+    setSearchQuery('');
+    handleResetFilters();
+    setIsFilterDrawerOpen(false);
+    setIsBrowseOpen(false);
+    setIsMoreOpen(false);
   };
 
   const filteredItems = useMemo(() => {
@@ -629,17 +715,24 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
       return;
     }
     if (!productImageFile && !productImagePreview.trim()) {
-      toast.error(t('Silakan unggah file animasi GIF atau SVG produk'));
+      toast.error(t('Silakan unggah aset utama APNG / WebP / GIF / SVG produk'));
       return;
     }
 
     setIsCreatingProduct(true);
     try {
-      let finalPreviewUrl = newProductForm.previewIcon || productImagePreview;
-      if (productImageFile) {
-        const uploadRes = await uploadMediaToR2(productImageFile, `shop_${Date.now()}`);
-        if (uploadRes.url) finalPreviewUrl = uploadRes.url;
-      }
+      const ts = Date.now();
+      const [primaryRes, webpRes, staticRes, videoRes] = await Promise.all([
+        productImageFile ? uploadMediaToR2(productImageFile, `shop_primary_${ts}`) : Promise.resolve(null),
+        extraMediaFiles.webp ? uploadMediaToR2(extraMediaFiles.webp, `shop_webp_${ts}`) : Promise.resolve(null),
+        extraMediaFiles.staticPng ? uploadMediaToR2(extraMediaFiles.staticPng, `shop_static_${ts}`) : Promise.resolve(null),
+        extraMediaFiles.video ? uploadMediaToR2(extraMediaFiles.video, `shop_video_${ts}`) : Promise.resolve(null),
+      ]);
+
+      const finalPreviewUrl = primaryRes?.url || newProductForm.previewIcon || productImagePreview;
+      const finalWebpUrl = webpRes?.url || newProductForm.webpUrl || extraMediaPreviews.webp || '';
+      const finalStaticUrl = staticRes?.url || newProductForm.staticFrameSrc || extraMediaPreviews.staticPng || '';
+      const finalVideoUrl = videoRes?.url || newProductForm.videoUrl || extraMediaPreviews.video || '';
 
       const payload = {
         ...newProductForm,
@@ -648,7 +741,13 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
         priceDew: newProductForm.allowDew ? newProductForm.priceDew : 0,
         priceOrbs: newProductForm.allowDew ? newProductForm.priceDew : 0,
         previewIcon: finalPreviewUrl,
+        animatedUrl: finalPreviewUrl,
         gifUrl: finalPreviewUrl,
+        ...(newProductForm.category === 'profile_banner' ? { bannerUrl: finalPreviewUrl } : {}),
+        webpUrl: finalWebpUrl,
+        staticFrameSrc: finalStaticUrl,
+        staticImageUrl: finalStaticUrl,
+        videoUrl: finalVideoUrl,
       };
 
       if (editingProduct) {
@@ -660,6 +759,8 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
           setEditingProduct(null);
           setProductImageFile(null);
           setProductImagePreview('');
+          setExtraMediaFiles(EMPTY_EXTRA_MEDIA_FILES);
+          setExtraMediaPreviews(EMPTY_EXTRA_MEDIA_PREVIEWS);
           if (activeModalItem?.id === editingProduct.id) {
             setActiveModalItem(res.item);
           }
@@ -675,6 +776,8 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
           setEditingProduct(null);
           setProductImageFile(null);
           setProductImagePreview('');
+          setExtraMediaFiles(EMPTY_EXTRA_MEDIA_FILES);
+          setExtraMediaPreviews(EMPTY_EXTRA_MEDIA_PREVIEWS);
           setNewProductForm(DEFAULT_PRODUCT_FORM);
         } else {
           toast.error(res.message || t('Gagal menambahkan produk'));
@@ -766,6 +869,8 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
     isCreatingProduct,
     productImageFile,
     productImagePreview,
+    extraMediaFiles,
+    extraMediaPreviews,
     productFileInputRef,
     newProductForm,
     setNewProductForm,
@@ -794,10 +899,13 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
     toggleTheme,
     toggleColor,
     handleResetFilters,
+    handleShowAllCatalog,
     handleOpenCreateProduct,
     handleOpenEditProduct,
     handleProductFileChange,
     handleRemoveProductImage,
+    handleExtraMediaFileChange,
+    handleRemoveExtraMedia,
     handleToggleWishlist,
     handlePurchase,
     handleEquip,

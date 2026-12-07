@@ -132,7 +132,13 @@ async function setupCommunityApi(app) {
     const isAnimatedGifMedia = (val) => {
         if (!val || typeof val !== 'string') return false;
         const clean = val.trim().toLowerCase();
-        return clean.startsWith('data:image/gif') || clean.split('?')[0].endsWith('.gif');
+        const pathOnly = clean.split('?')[0].split('#')[0];
+        return (
+            clean.startsWith('data:image/gif') ||
+            clean.startsWith('data:image/apng') ||
+            pathOnly.endsWith('.gif') ||
+            pathOnly.endsWith('.apng')
+        );
     };
     // Guard against duplicate routes and automatically mirror /v1/* <-> /api/v1/*
     const registeredMethods = new Set();
@@ -10453,12 +10459,30 @@ async function setupCommunityApi(app) {
         },
     ];
 
-    function isGifAssetUrl(url) {
+    function isShopMediaAssetUrl(url) {
         if (!url || typeof url !== 'string') return false;
         const lower = url.trim().toLowerCase();
-        if (lower.startsWith('data:image/gif') || lower.startsWith('data:image/svg+xml')) return true;
+        if (
+            lower.startsWith('data:image/apng') ||
+            lower.startsWith('data:image/png') ||
+            lower.startsWith('data:image/webp') ||
+            lower.startsWith('data:image/gif') ||
+            lower.startsWith('data:image/svg+xml') ||
+            lower.startsWith('data:video/webm') ||
+            lower.startsWith('data:video/mp4')
+        ) {
+            return true;
+        }
         const clean = lower.split('?')[0].split('#')[0];
-        return clean.endsWith('.gif') || clean.endsWith('.svg');
+        return (
+            clean.endsWith('.apng') ||
+            clean.endsWith('.png') ||
+            clean.endsWith('.webp') ||
+            clean.endsWith('.gif') ||
+            clean.endsWith('.svg') ||
+            clean.endsWith('.webm') ||
+            clean.endsWith('.mp4')
+        );
     }
 
     function isBuiltinShopItem(item) {
@@ -10484,9 +10508,18 @@ async function setupCommunityApi(app) {
             ) {
                 return false;
             }
-            const assetUrl = i.gifUrl || i.bannerUrl || i.previewIcon || '';
-            // Built-in Anticeil cosmetics render natively via React/SVG components without external .gif URLs
-            if (!isBuiltinShopItem(i) && !isGifAssetUrl(assetUrl)) {
+            const assetUrl =
+                i.animatedUrl ||
+                i.gifUrl ||
+                i.webpUrl ||
+                i.bannerUrl ||
+                i.previewIcon ||
+                i.staticFrameSrc ||
+                i.staticImageUrl ||
+                i.videoUrl ||
+                '';
+            // Built-in Anticeil cosmetics render natively without requiring external URLs
+            if (!isBuiltinShopItem(i) && !isShopMediaAssetUrl(assetUrl)) {
                 return false;
             }
             seenIds.add(i.id);
@@ -10575,11 +10608,20 @@ async function setupCommunityApi(app) {
         const adminId = await requireOfficialAdmin(req, reply);
         if (!adminId) return;
         const body = req.body || {};
-        const primaryAsset = body.gifUrl || body.bannerUrl || body.previewIcon || '';
-        if (!isGifAssetUrl(primaryAsset)) {
+        const primaryAsset =
+            body.animatedUrl ||
+            body.gifUrl ||
+            body.webpUrl ||
+            body.bannerUrl ||
+            body.previewIcon ||
+            body.staticFrameSrc ||
+            body.staticImageUrl ||
+            body.videoUrl ||
+            '';
+        if (!isShopMediaAssetUrl(primaryAsset)) {
             return reply.status(400).send({
                 success: false,
-                message: 'Semua item Shop wajib bertipe animasi GIF (.gif) atau SVG (.svg).',
+                message: 'Format item Shop wajib berupa APNG (.png/.apng), WebP (.webp), PNG (.png), WebM/MP4, atau GIF/SVG.',
             });
         }
         const allowDew =
@@ -10587,6 +10629,8 @@ async function setupCommunityApi(app) {
             (body.allowDew !== false && Number(body.priceDew ?? body.priceOrbs ?? 0) > 0);
         const resolvedPriceDew = allowDew ? (Number(body.priceDew) || Number(body.priceOrbs) || 500) : 0;
         const resolvedPriceIdr = allowDew ? 0 : (Number(body.priceIdr) || 45000);
+        const staticSrc = body.staticFrameSrc || body.staticImageUrl || undefined;
+        const animatedSrc = body.animatedUrl || body.gifUrl || primaryAsset;
         const newItem = {
             id: body.id || `shop_custom_${Date.now()}`,
             name: body.name || 'Custom Product',
@@ -10598,7 +10642,12 @@ async function setupCommunityApi(app) {
             priceDew: resolvedPriceDew,
             priceOrbs: resolvedPriceDew,
             discountPercent: body.discountPercent ? Number(body.discountPercent) : undefined,
-            gifUrl: body.gifUrl || primaryAsset,
+            animatedUrl: animatedSrc,
+            gifUrl: animatedSrc,
+            webpUrl: body.webpUrl || undefined,
+            staticFrameSrc: staticSrc,
+            staticImageUrl: staticSrc,
+            videoUrl: body.videoUrl || undefined,
             bannerUrl: body.bannerUrl || primaryAsset,
             previewIcon: body.previewIcon || primaryAsset,
             badge: body.badge || 'Baru',
@@ -11051,9 +11100,13 @@ async function setupCommunityApi(app) {
 
         const cat = String(resolvedItem?.category || slot || '').toLowerCase();
         const mediaUrl =
+            resolvedItem?.animatedUrl ||
             resolvedItem?.gifUrl ||
+            resolvedItem?.webpUrl ||
             resolvedItem?.bannerUrl ||
             resolvedItem?.previewIcon ||
+            resolvedItem?.staticFrameSrc ||
+            resolvedItem?.staticImageUrl ||
             null;
         const isMediaUrl = Boolean(
             mediaUrl &&
@@ -11121,7 +11174,14 @@ async function setupCommunityApi(app) {
             if (bundleItems.length > 0) {
                 for (const piece of bundleItems) {
                     const pCat = String(piece?.category || '').toLowerCase();
-                    const pMedia = piece?.gifUrl || piece?.bannerUrl || piece?.previewIcon;
+                    const pMedia =
+                        piece?.animatedUrl ||
+                        piece?.gifUrl ||
+                        piece?.webpUrl ||
+                        piece?.bannerUrl ||
+                        piece?.previewIcon ||
+                        piece?.staticFrameSrc ||
+                        piece?.staticImageUrl;
                     if (pCat === 'avatar_decoration' && piece?.id) {
                         patch.avatarDecoration = piece.id;
                         if (pMedia) customUrls.avatarDecoration = pMedia;
@@ -13146,7 +13206,15 @@ async function setupCommunityApi(app) {
                 const inv = await kvGet(`community_shop_inventory_${currentUserId}`, []);
                 const ownedUrls = new Set(
                     (Array.isArray(inv) ? inv : [])
-                        .flatMap((i) => [i?.gifUrl, i?.bannerUrl, i?.previewIcon])
+                        .flatMap((i) => [
+                            i?.animatedUrl,
+                            i?.gifUrl,
+                            i?.webpUrl,
+                            i?.staticFrameSrc,
+                            i?.staticImageUrl,
+                            i?.bannerUrl,
+                            i?.previewIcon,
+                        ])
                         .filter(Boolean),
                 );
                 const existing = await loadUserProfilePayload(ds, currentUserId);

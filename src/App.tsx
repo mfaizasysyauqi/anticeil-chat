@@ -117,7 +117,7 @@ function AppContent() {
     >
       <div className="flex-1 min-w-0 h-full overflow-hidden flex flex-col">
         <Routes>
-          <Route path="/" element={<Navigate to="/ai" replace />} />
+          <Route path="/" element={<Navigate to="/applications" replace />} />
           <Route path="/ai" element={<CommunityPage />} />
           <Route path="/ai-center" element={<Navigate to="/ai" replace />} />
           <Route path="/command-center" element={<Navigate to="/ai" replace />} />
@@ -142,7 +142,7 @@ function AppContent() {
           <Route path="/family-pair" element={<CommunityPage />} />
           <Route path="/channels/@me/:channelId?" element={<CommunityPage />} />
           <Route path="/channels/:colonyId?/:channelId?" element={<CommunityPage />} />
-          <Route path="*" element={<Navigate to="/ai" replace />} />
+          <Route path="*" element={<Navigate to="/applications" replace />} />
         </Routes>
       </div>
 

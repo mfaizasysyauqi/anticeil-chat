@@ -26,10 +26,10 @@ export function useChatViewModes({
     try {
       if (typeof window !== 'undefined') {
         const p = window.location.pathname.toLowerCase();
-        if (p === '/' || p === '/ai' || p === '/ai-center' || p === '/command-center') return 'ai';
+        if (p === '/ai' || p === '/ai-center' || p === '/command-center') return 'ai';
         if (p === '/quests' || p === '/quest') return 'quests';
         if (p === '/shop') return 'shop';
-        if (p === '/applications' || p === '/applications&activities' || p === '/apps' || p === '/app-directory') return 'apps';
+        if (p === '/' || p === '/applications' || p === '/applications&activities' || p === '/apps' || p === '/app-directory') return 'apps';
         if (p === '/friends') return 'friends';
         if (p === '/calendar') return 'calendar';
         if (p === '/calls') return 'calls';
@@ -39,7 +39,7 @@ export function useChatViewModes({
         if (p === '/assignments') return 'assignments';
       }
     } catch {}
-    return 'ai';
+    return 'apps';
   });
 
   const [railMode, setRailMode] = useState<'servers' | 'friends'>(() => {
@@ -142,14 +142,14 @@ export function useChatViewModes({
     });
   };
 
-  const isAiCommandCenterView = isHome && !activeChannel && (homeView === 'ai' || !homeView);
+  const isAiCommandCenterView = isHome && !activeChannel && homeView === 'ai';
   const isFriendsView = isHome && !activeChannel && homeView === 'friends';
   const isMessageRequestsView = isHome && !activeChannel && homeView === 'message-requests';
   const isNotificationsView = isHome && !activeChannel && homeView === 'notifications';
   const isCalendarView = isHome && !activeChannel && homeView === 'calendar';
   const isAssignmentsView = isHome && !activeChannel && homeView === 'assignments';
   const isCallsView = isHome && !activeChannel && homeView === 'calls';
-  const isAppsView = isHome && !activeChannel && homeView === 'apps';
+  const isAppsView = isHome && !activeChannel && (homeView === 'apps' || !homeView);
   const isShopView = isHome && !activeChannel && homeView === 'shop';
   const isQuestsView = isHome && !activeChannel && homeView === 'quests';
   const isColoniesView = isHome && !activeChannel && (homeView === 'colonies' || homeView === 'servers');
