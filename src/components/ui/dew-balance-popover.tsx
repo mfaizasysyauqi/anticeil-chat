@@ -82,7 +82,7 @@ export function DewBalancePopover({
           <div className="p-2.5 rounded-lg bg-muted/40 border border-border text-xs space-y-2">
             <div className="flex justify-between items-start gap-2">
               <div className="min-w-0">
-                <div className="font-bold text-currency-dew-text flex items-center gap-1.5">
+                <div className="font-bold text-currency-dew-paid-text flex items-center gap-1.5">
                   <Droplet className="w-3.5 h-3.5 shrink-0" />
                   <span>{t('Dew Permanen')}</span>
                 </div>
@@ -90,15 +90,16 @@ export function DewBalancePopover({
                   {t('Tanpa masa berlaku · Toko, Copilot & AI')}
                 </div>
               </div>
-              <span className="font-bold shrink-0">{effectivePaidDew.toLocaleString()}</span>
+              <span className="font-bold text-currency-dew-paid-text shrink-0">{effectivePaidDew.toLocaleString()}</span>
             </div>
             <div className="h-px bg-border/60" />
             <div className="flex justify-between items-start gap-2">
               <div className="min-w-0">
-                <div className="font-bold text-warning-text flex items-center gap-1.5 flex-wrap">
+                <div className="font-bold text-currency-dew-text flex items-center gap-1.5 flex-wrap">
+                  <Droplet className="w-3.5 h-3.5 shrink-0" />
                   <span>{t('Dew Musiman')}</span>
                   {seasonLabel && (
-                    <span className="text-[9px] px-1.5 py-0.2 rounded bg-warning/15 border border-warning/30 font-mono">
+                    <span className="text-[9px] px-1.5 py-0.2 rounded bg-currency-dew/15 border border-currency-dew/30 font-mono">
                       {seasonLabel}
                     </span>
                   )}
@@ -109,7 +110,7 @@ export function DewBalancePopover({
                     : t('Khusus Toko Dew · Reset tiap 3 bulan')}
                 </div>
               </div>
-              <span className="font-bold text-warning-text shrink-0">{effectiveSeasonalDew.toLocaleString()}</span>
+              <span className="font-bold text-currency-dew-text shrink-0">{effectiveSeasonalDew.toLocaleString()}</span>
             </div>
           </div>
           <div className="px-1.5 py-0.5 text-[10px] text-muted-foreground leading-relaxed">
@@ -118,7 +119,7 @@ export function DewBalancePopover({
           <DropdownMenuSeparator className="bg-border" />
           <DropdownMenuItem
             onClick={handleTopupClick}
-            className="text-xs cursor-pointer text-currency-dew-text font-bold flex items-center justify-between"
+            className="text-xs cursor-pointer text-currency-dew-paid-text font-bold flex items-center justify-between"
           >
             <span>{t('Top Up Dew')}</span>
             <Plus className="w-3.5 h-3.5 shrink-0" />

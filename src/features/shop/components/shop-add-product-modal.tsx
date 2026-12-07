@@ -237,7 +237,11 @@ export function ShopAddProductModal({
                 </div>
                 <div className="flex items-center justify-between p-2.5 rounded-lg bg-muted/40 border border-border/70">
                   <div>
-                    <div className="text-xs font-semibold text-foreground">{t('Khusus Dew Permanen (Kolektor)')}</div>
+                    <div
+                      className={`text-xs font-semibold ${newProductForm.paidOnly ? 'text-currency-dew-paid-text' : 'text-foreground'}`}
+                    >
+                      {t('Khusus Dew Permanen (Kolektor)')}
+                    </div>
                     <p className="text-[11px] text-muted-foreground">
                       {t('Hanya bisa dibeli dengan Dew Top-Up / Langganan, bukan Dew Musiman dari Misi.')}
                     </p>

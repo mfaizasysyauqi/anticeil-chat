@@ -205,7 +205,7 @@ export function CopilotFloatingHud({
               <button
                 type="button"
                 onClick={onOpenTopup || onOpenLauncher}
-                className="px-2 py-0.5 rounded-md bg-accent-cyan/10 hover:bg-accent-cyan/20 border border-accent-cyan/40 text-[10px] font-bold text-currency-dew-text flex items-center gap-1 cursor-pointer"
+                className="px-2 py-0.5 rounded-md bg-currency-dew-paid/10 hover:bg-currency-dew-paid/20 border border-currency-dew-paid/40 text-[10px] font-bold text-currency-dew-paid-text flex items-center gap-1 cursor-pointer"
                 title={t('Saldo Dew — klik untuk isi ulang')}
               >
                 <Droplet className="w-3 h-3" />

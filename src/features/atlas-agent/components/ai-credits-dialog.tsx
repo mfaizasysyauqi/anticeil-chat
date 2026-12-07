@@ -85,14 +85,14 @@ export function AiCreditsDialog({
 
         {/* Dew Wallet Pay-As-You-Go + Plan Upgrades */}
         <div className="p-5 space-y-3 max-h-[60vh] overflow-y-auto custom-scrollbar">
-          <div className="rounded-xl border border-accent-cyan/40 bg-accent-cyan/[0.06] p-3.5 flex items-center justify-between gap-3">
+          <div className="rounded-xl border border-currency-dew-paid/40 bg-currency-dew-paid/[0.06] p-3.5 flex items-center justify-between gap-3">
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-bold text-currency-dew-text flex items-center gap-1.5">
+                <span className="text-xs font-bold text-currency-dew-paid-text flex items-center gap-1.5">
                   <Droplet className="w-3.5 h-3.5 shrink-0" />
                   {t('Gunakan Dew Permanen')}
                 </span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-accent-cyan/15 text-currency-dew-text border border-accent-cyan/30 font-bold">
+                <span className="text-[10px] px-1.5 py-0.2 rounded bg-currency-dew-paid/15 text-currency-dew-paid-text border border-currency-dew-paid/30 font-bold">
                   {Math.floor(status.dewBalance).toLocaleString()} Dew
                 </span>
               </div>
@@ -100,7 +100,7 @@ export function AiCreditsDialog({
                 {t('Otomatis terpakai 1 Dew/pesan saat kredit harian habis — tanpa perlu langganan.')}
               </p>
               {status.seasonalDewBalance > 0 && status.dewBalance < 1 && (
-                <p className="text-[10px] text-warning-text">
+                <p className="text-[10px] text-currency-dew-text">
                   {t('Catatan: {{seasonal}} Dew Musiman dari Misi hanya dapat dipakai di Toko Dew.', {
                     seasonal: Math.floor(status.seasonalDewBalance).toLocaleString(),
                   })}
@@ -111,7 +111,7 @@ export function AiCreditsDialog({
               type="button"
               size="sm"
               onClick={() => setIsTopupOpen(true)}
-              className="bg-accent-cyan hover:bg-accent-cyan/90 text-accent-cyan-foreground font-semibold text-xs h-8 px-3 rounded-lg shrink-0 cursor-pointer"
+              className="bg-currency-dew-paid hover:bg-currency-dew-paid/90 text-currency-dew-paid-foreground font-semibold text-xs h-8 px-3 rounded-lg shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 mr-1" />
               <span>{t('Top Up Dew')}</span>

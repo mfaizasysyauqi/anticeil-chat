@@ -376,7 +376,7 @@ export function AtlasCopilotLauncherModal({
               type="button"
               onClick={() => setIsTopupOpen(true)}
               title={t('Saldo Dew Permanen (Klik untuk Top Up)')}
-              className="px-2.5 py-1 rounded-md bg-accent-cyan/10 hover:bg-accent-cyan/20 border border-accent-cyan/40 text-[11px] font-bold flex items-center gap-1 text-currency-dew-text cursor-pointer transition-colors"
+              className="px-2.5 py-1 rounded-md bg-currency-dew-paid/10 hover:bg-currency-dew-paid/20 border border-currency-dew-paid/40 text-[11px] font-bold flex items-center gap-1 text-currency-dew-paid-text cursor-pointer transition-colors"
             >
               <Droplet className="w-3 h-3 shrink-0" />
               <span>{dewMins.toLocaleString()} Dew</span>
@@ -386,7 +386,7 @@ export function AtlasCopilotLauncherModal({
         </div>
 
         {(state?.seasonalDewBalance ?? 0) > 0 && dewMins < 1 && (
-          <div className="mt-2 px-2.5 py-1.5 rounded-md bg-warning/10 border border-warning/30 text-[11px] text-warning-text">
+          <div className="mt-2 px-2.5 py-1.5 rounded-md bg-currency-dew/10 border border-currency-dew/30 text-[11px] text-currency-dew-text">
             {t('Anda memiliki {{seasonal}} Dew Musiman (Misi) khusus untuk Toko Dew. Atlas Copilot menggunakan Dew Permanen.', {
               seasonal: (state?.seasonalDewBalance ?? 0).toLocaleString(),
             })}
@@ -867,7 +867,7 @@ export function AtlasCopilotLauncherModal({
       {/* Footer Launch Bar */}
       <div className="border-t border-border bg-muted/30 px-4 py-3 flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground min-w-0">
-          <Droplet className="w-3.5 h-3.5 text-currency-dew-text shrink-0" />
+          <Droplet className="w-3.5 h-3.5 text-currency-dew-paid-text shrink-0" />
           <span className="truncate">
             {selectedMode === 'warm_up'
               ? t('Mode lokal 0 Dew · Kuota harian')

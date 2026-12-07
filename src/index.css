@@ -207,6 +207,10 @@ body {
   --color-currency-dew-text: hsl(var(--currency-dew-text));
   --color-currency-dew-foreground: hsl(var(--currency-dew-foreground));
 
+  --color-currency-dew-paid: hsl(var(--currency-dew-paid));
+  --color-currency-dew-paid-text: hsl(var(--currency-dew-paid-text));
+  --color-currency-dew-paid-foreground: hsl(var(--currency-dew-paid-foreground));
+
   --color-tier-pollen: hsl(var(--tier-pollen));
   --color-tier-pollen-text: hsl(var(--tier-pollen-text));
   --color-tier-pollen-foreground: hsl(var(--tier-pollen-foreground));
@@ -736,6 +740,10 @@ body {
     --currency-dew-text: 192 91% 32%;
     --currency-dew-foreground: 0 0% 100%;
 
+    --currency-dew-paid: 43 96% 46%;
+    --currency-dew-paid-text: 32 95% 37%;
+    --currency-dew-paid-foreground: 0 0% 0%;
+
     --tier-pollen: 45 93% 47%;
     --tier-pollen-text: 32 95% 38%;
     --tier-pollen-foreground: 0 0% 0%;
@@ -864,6 +872,10 @@ body {
     --currency-dew: 188 94% 48%;
     --currency-dew-text: 188 95% 58%;
     --currency-dew-foreground: 0 0% 0%;
+
+    --currency-dew-paid: 45 96% 58%;
+    --currency-dew-paid-text: 48 96% 65%;
+    --currency-dew-paid-foreground: 0 0% 0%;
 
     --tier-pollen: 45 93% 56%;
     --tier-pollen-text: 48 96% 62%;

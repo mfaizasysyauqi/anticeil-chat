@@ -371,11 +371,16 @@ export function ShopItemCard({
         <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-1.5 sm:gap-2">
           <div className="min-w-0">
             {item.allowDew !== false && (item.priceDew ?? item.priceOrbs ?? 0) > 0 ? (
-              <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold text-currency-dew-text truncate">
+              <div
+                className={cn(
+                  'flex items-center gap-1 text-[11px] sm:text-xs font-bold truncate',
+                  item.paidOnly ? 'text-currency-dew-paid-text' : 'text-currency-dew-text',
+                )}
+              >
                 <Droplet className="w-3.5 h-3.5 shrink-0" />
                 <span>{item.priceDew ?? item.priceOrbs ?? 0} Dew</span>
                 {item.paidOnly && (
-                  <span className="ml-0.5 px-1.5 py-0.5 rounded bg-currency-dew/15 border border-currency-dew/30 text-[8px] sm:text-[9px] font-bold uppercase tracking-wider shrink-0">
+                  <span className="ml-0.5 px-1.5 py-0.5 rounded bg-currency-dew-paid/15 border border-currency-dew-paid/35 text-[8px] sm:text-[9px] font-bold uppercase tracking-wider shrink-0">
                     {t('Permanen')}
                   </span>
                 )}

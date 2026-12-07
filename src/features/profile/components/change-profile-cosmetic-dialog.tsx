@@ -7,7 +7,7 @@ import { CosmeticMedia } from '@/components/ui/smart-gif-image';
 import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
 import { AvatarDecorationRenderer } from './avatar-decoration-renderer';
 import { DisplayNameText } from './display-name-text';
-import { ProfileEffectOverlay } from './profile-cosmetic-overlay';
+import { ProfileEffectOverlay, ProfileFrameOverlay } from './profile-cosmetic-overlay';
 import { shopApi, type ShopItem } from '@/features/shop/api/shop-api';
 import { hasNectarThemeAccess } from '@/features/billing/lib/plan-entitlements';
 import {
@@ -203,7 +203,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
           <span className="h-3" />
         )}
 
-        <div className="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden my-0.5">
+        <div className="flex-1 min-h-0 w-full flex items-center justify-center overflow-visible my-0.5">
           <div className="scale-[0.54] origin-center pointer-events-none">
             <ProfilePopupSkeleton
               size="xs"
@@ -244,7 +244,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
             <div className="flex items-center justify-center h-full">
               <div
                 className={cn(
-                  'relative w-full max-w-[260px] rounded-2xl bg-card overflow-hidden shadow-xl transition-all',
+                  'relative w-full max-w-[260px] rounded-2xl bg-card overflow-visible shadow-xl transition-all',
                   frameCls,
                 )}
               >
@@ -256,17 +256,18 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
                     playTrigger={selectedId}
                   />
                 )}
-                {!isEffect && (selectedMediaUrl || getBuiltinBlenderMedia(activeFrame)?.apng) && (
-                  <CosmeticMedia
-                    src={selectedMediaUrl || getBuiltinBlenderMedia(activeFrame)?.apng}
-                    webpSrc={selectedItemData?.webpUrl || getBuiltinBlenderMedia(activeFrame)?.webp}
-                    staticSrc={selectedItemData?.staticFrameSrc || getBuiltinBlenderMedia(activeFrame)?.png}
+                {!isEffect && (
+                  <ProfileFrameOverlay
+                    frameId={activeFrame}
+                    imageUrl={selectedMediaUrl}
+                    webpUrl={selectedItemData?.webpUrl}
+                    staticUrl={selectedItemData?.staticFrameSrc}
                     playMode="always-once"
                     playTrigger={selectedId}
                     alt={selectedItemData?.name || 'Frame'}
-                    className="absolute inset-0 size-full object-cover pointer-events-none z-20"
                   />
                 )}
+                <div className="relative z-10 overflow-hidden rounded-[inherit]">
                 {/* Banner */}
                 <div
                   className="h-20 w-full bg-cover bg-center"
@@ -307,6 +308,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
                   >
                     {t('Example Button')}
                   </button>
+                </div>
                 </div>
               </div>
             </div>

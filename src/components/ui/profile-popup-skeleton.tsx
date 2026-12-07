@@ -1,7 +1,7 @@
 import React from 'react';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { CosmeticMedia, type CosmeticPlayMode } from '@/components/ui/smart-gif-image';
-import { ProfileEffectOverlay } from '@/features/profile/components/profile-cosmetic-overlay';
+import { ProfileEffectOverlay, ProfileFrameOverlay } from '@/features/profile/components/profile-cosmetic-overlay';
 import { getBuiltinBlenderMedia, getProfileFrameClassName } from '@/features/profile/data/profile-constants';
 import { cn } from '@/lib/utils';
 
@@ -238,7 +238,7 @@ export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
     <div
       aria-hidden="true"
       className={cn(
-        'relative bg-card overflow-hidden select-none text-left',
+        'relative bg-card overflow-visible select-none text-left',
         s.card,
         resolvedFrameClass,
         className,
@@ -259,20 +259,19 @@ export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
       )}
 
       {/* Custom Frame Media Overlay */}
-      {resolvedFrameImg && (
-        <CosmeticMedia
-          src={resolvedFrameImg}
-          webpSrc={resolvedFrameWebp}
-          staticSrc={resolvedFrameStatic}
-          preferWebp={preferWebp}
-          playMode={playMode}
-          active={active}
-          playTrigger={playTrigger}
-          alt=""
-          className="absolute inset-0 size-full object-cover pointer-events-none select-none z-20"
-        />
-      )}
+      <ProfileFrameOverlay
+        frameId={frameId}
+        imageUrl={resolvedFrameImg}
+        webpUrl={resolvedFrameWebp}
+        staticUrl={resolvedFrameStatic}
+        preferWebp={preferWebp}
+        playMode={playMode}
+        active={active}
+        playTrigger={playTrigger}
+      />
 
+      {/* Clipped inner card surface (keeps rounded corners while outer frame ears stay uncropped) */}
+      <div className="relative z-10 overflow-hidden rounded-[inherit]">
       {/* 1. Top Banner + Bottom Fade + Left Title/Handle + Right Avatar */}
       <div
         className={cn(
@@ -388,6 +387,7 @@ export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
           <div className={cn('bg-muted/60 border border-border/50 shrink-0', s.actionSquare)} />
           <div className={cn('bg-muted/60 border border-border/50 shrink-0', s.actionSquare)} />
         </div>
+      </div>
       </div>
     </div>
   );

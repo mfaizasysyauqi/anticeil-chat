@@ -238,7 +238,7 @@ export function AtlasAgentHeader({
                 className={cn(
                   "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer shadow-2xs select-none shrink-0",
                   creditsStatus.usingDewFallback
-                    ? "bg-accent-cyan/10 border-accent-cyan/40 text-currency-dew-text hover:bg-accent-cyan/20"
+                    ? "bg-currency-dew-paid/10 border-currency-dew-paid/40 text-currency-dew-paid-text hover:bg-currency-dew-paid/20"
                     : creditsStatus.remainingToday === 0 && !creditsStatus.isUnlimited
                     ? "bg-destructive/10 border-destructive/30 text-destructive-text hover:bg-destructive/20 animate-pulse"
                     : creditsStatus.remainingToday <= 5 && !creditsStatus.isUnlimited

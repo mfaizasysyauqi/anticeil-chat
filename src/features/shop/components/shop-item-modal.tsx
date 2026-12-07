@@ -24,7 +24,7 @@ import { detectShopMediaFormat } from '@/lib/upload';
 import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { NameplateRenderer } from '@/features/profile/components/nameplate-renderer';
-import { ProfileEffectOverlay } from '@/features/profile/components/profile-cosmetic-overlay';
+import { ProfileEffectOverlay, ProfileFrameOverlay } from '@/features/profile/components/profile-cosmetic-overlay';
 import { getProfileFrameClassName } from '@/features/profile/data/profile-constants';
 import { profileApi, type UserProfileData } from '@/features/profile/api/profile-api';
 import { friendsApi } from '@/features/friends/api/friends-api';
@@ -332,10 +332,38 @@ export function ShopItemModal({
                 {previewToggle}
                 <div
                   className={cn(
-                    'relative w-full max-w-[290px] sm:max-w-[310px] rounded-2xl bg-card overflow-hidden z-10 select-none',
+                    'relative w-full max-w-[290px] sm:max-w-[310px] rounded-2xl bg-card overflow-visible z-10 select-none',
                     frameClass,
                   )}
                 >
+                {/* Full-card Profile Effect Ambient / Media Overlay (DRY Shared Component) */}
+                {isEffect && (
+                  <ProfileEffectOverlay
+                    effectId={item.id}
+                    imageUrl={mediaSrc}
+                    webpUrl={webpMedia}
+                    staticUrl={staticMedia}
+                    preferWebp={false}
+                    playMode="always-once"
+                    playTrigger={playTriggerKey}
+                  />
+                )}
+
+                {/* Custom Frame Media Overlay */}
+                {item.category === 'profile_frame' && (
+                  <ProfileFrameOverlay
+                    frameId={item.id}
+                    imageUrl={mediaSrc}
+                    webpUrl={webpMedia}
+                    staticUrl={staticMedia}
+                    preferWebp={false}
+                    playMode="always-once"
+                    playTrigger={playTriggerKey}
+                    alt={item.name}
+                  />
+                )}
+
+                <div className="relative z-10 overflow-hidden rounded-[inherit]">
                 {/* 1. Header Banner (Matching UserProfileDialog: Name & @handle Left + Avatar Right) */}
                 <div
                   className="h-24 w-full relative bg-cover bg-center overflow-hidden flex flex-col justify-end shrink-0"
@@ -424,34 +452,7 @@ export function ShopItemModal({
                     </div>
                   </div>
                 </div>
-
-                {/* Full-card Profile Effect Ambient / Media Overlay (DRY Shared Component) */}
-                {isEffect && (
-                  <ProfileEffectOverlay
-                    effectId={item.id}
-                    imageUrl={mediaSrc}
-                    webpUrl={webpMedia}
-                    staticUrl={staticMedia}
-                    preferWebp={false}
-                    playMode="always-once"
-                    playTrigger={playTriggerKey}
-                  />
-                )}
-
-                {/* Custom Frame Media Overlay */}
-                {item.category === 'profile_frame' && (mediaSrc || webpMedia || staticMedia) && (
-                  <CosmeticMedia
-                    src={mediaSrc}
-                    webpSrc={webpMedia}
-                    staticSrc={staticMedia}
-                    preferWebp={false}
-                    playMode="always-once"
-                    playTrigger={playTriggerKey}
-                    alt={item.name}
-                    className="absolute inset-0 size-full object-cover pointer-events-none z-20"
-                    loading="eager"
-                  />
-                )}
+                </div>
                 </div>
               </>
             );
@@ -547,12 +548,17 @@ export function ShopItemModal({
                   {isPaidDewOnly ? t('Eksklusif Dew Permanen') : t('Harga Eksklusif Toko Dew')}
                 </div>
                 {isPaidDewOnly && (
-                  <div className="text-[10px] text-currency-dew-text font-medium mt-0.5">
+                  <div className="text-[10px] text-currency-dew-paid-text font-medium mt-0.5">
                     {t('Hanya Top Up / Langganan')}
                   </div>
                 )}
               </div>
-              <div className="text-xs sm:text-sm font-bold text-currency-dew-text flex items-center gap-1.5 shrink-0">
+              <div
+                className={cn(
+                  'text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0',
+                  isPaidDewOnly ? 'text-currency-dew-paid-text' : 'text-currency-dew-text',
+                )}
+              >
                 <Droplet className="w-4 h-4 shrink-0" />
                 <span>{itemCostDew} {isPaidDewOnly ? t('Dew Permanen') : 'Dew'}</span>
               </div>
@@ -627,7 +633,12 @@ export function ShopItemModal({
                         size="sm"
                         variant="outline"
                         onClick={onOpenDewTopup}
-                        className="w-full h-8 font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5 border-currency-dew/50 text-currency-dew-text hover:bg-currency-dew/10"
+                        className={cn(
+                          'w-full h-8 font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5',
+                          isPaidDewOnly
+                            ? 'border-currency-dew-paid/50 text-currency-dew-paid-text hover:bg-currency-dew-paid/10'
+                            : 'border-currency-dew/50 text-currency-dew-text hover:bg-currency-dew/10',
+                        )}
                       >
                         <Droplet className="w-3.5 h-3.5 shrink-0" />
                         <span>{isPaidDewOnly ? t('Dew Permanen kurang — Top Up Dew') : t('Saldo Dew kurang — Top Up Dew')}</span>
@@ -775,7 +786,14 @@ export function ShopItemModal({
               )}
 
               {lacksRequiredDew && (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 text-[11px] text-muted-foreground bg-currency-dew/10 p-2 sm:p-2.5 rounded-xl border border-currency-dew/30">
+                <div
+                  className={cn(
+                    'flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 text-[11px] text-muted-foreground p-2 sm:p-2.5 rounded-xl border',
+                    isPaidDewOnly
+                      ? 'bg-currency-dew-paid/10 border-currency-dew-paid/30'
+                      : 'bg-currency-dew/10 border-currency-dew/30',
+                  )}
+                >
                   <span className="leading-snug">
                     {isPaidDewOnly
                       ? blockedBySeasonalOnly
@@ -794,7 +812,7 @@ export function ShopItemModal({
                       <button
                         type="button"
                         onClick={onOpenDewTopup}
-                        className="text-currency-dew-text hover:underline font-bold cursor-pointer shrink-0 self-start sm:self-auto"
+                        className="text-currency-dew-paid-text hover:underline font-bold cursor-pointer shrink-0 self-start sm:self-auto"
                       >
                         {t('Top Up Dew')}
                       </button>

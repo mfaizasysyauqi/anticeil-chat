@@ -134,7 +134,7 @@ export function DewTopupDialog({
       <DialogContent className="bg-card border-border text-foreground max-w-md z-[220]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
-            <Droplet className="w-4 h-4 text-currency-dew-text" />
+            <Droplet className="w-4 h-4 text-currency-dew-paid-text" />
             <span>{t('Isi Saldo Dew')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
@@ -145,7 +145,7 @@ export function DewTopupDialog({
         <div className="space-y-2.5 py-2">
           {isLoadingPacks && effectivePacks.length === 0 ? (
             <div className="py-8 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-              <Loader2 className="w-4 h-4 animate-spin text-currency-dew-text" />
+              <Loader2 className="w-4 h-4 animate-spin text-currency-dew-paid-text" />
               <span>{t('Memuat paket Dew...')}</span>
             </div>
           ) : effectivePacks.length === 0 ? (
@@ -164,7 +164,7 @@ export function DewTopupDialog({
                     <div className="text-[11px] text-muted-foreground">{t(pack.tagline)}</div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-xs font-bold text-accent-cyan-text">
+                    <div className="text-xs font-bold text-currency-dew-paid-text">
                       Rp {pack.finalPriceIdr.toLocaleString('id-ID')}
                     </div>
                     {pack.finalPriceIdr < pack.priceIdr && (
@@ -180,7 +180,7 @@ export function DewTopupDialog({
                   variant="outline"
                   disabled={Boolean(topupBusyPack)}
                   onClick={() => void handleTopupCheckout(pack.id)}
-                  className="w-full h-8 text-[11px] font-semibold border-accent-cyan/40 hover:bg-accent-cyan/10 cursor-pointer"
+                  className="w-full h-8 text-[11px] font-semibold border-currency-dew-paid/40 hover:bg-currency-dew-paid/10 text-currency-dew-paid-text cursor-pointer"
                 >
                   {topupBusyPack === pack.id ? (
                     <Loader2 className="w-3 h-3 animate-spin mr-1.5" />
@@ -200,7 +200,7 @@ export function DewTopupDialog({
           )}
 
           {pendingOrder && (
-            <div className="rounded-lg border border-accent-cyan/40 bg-accent-cyan/10 p-3 flex items-center justify-between gap-2">
+            <div className="rounded-lg border border-currency-dew-paid/40 bg-currency-dew-paid/10 p-3 flex items-center justify-between gap-2">
               <div className="text-[11px]">
                 <div className="font-bold">
                   {t('Pembayaran dibuat:')} {pendingOrder.orderId}
@@ -214,7 +214,7 @@ export function DewTopupDialog({
                 size="sm"
                 onClick={() => void handleVerifyPendingTopup()}
                 disabled={topupBusyPack === 'verify'}
-                className="h-7 text-xs bg-accent-cyan text-accent-cyan-foreground cursor-pointer"
+                className="h-7 text-xs bg-currency-dew-paid text-currency-dew-paid-foreground cursor-pointer"
               >
                 {topupBusyPack === 'verify' ? (
                   <Loader2 className="w-3 h-3 animate-spin mr-1" />

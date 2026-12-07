@@ -15,7 +15,7 @@ import {
 import { NAMEPLATES_LIST } from '../data/nameplates';
 import { DisplayNameText } from './display-name-text';
 import { NameplateRenderer } from './nameplate-renderer';
-import { ProfileEffectOverlay } from './profile-cosmetic-overlay';
+import { ProfileEffectOverlay, ProfileFrameOverlay } from './profile-cosmetic-overlay';
 
 export interface ProfileCardSurfaceProps extends React.HTMLAttributes<HTMLDivElement> {
   profileFrame?: string | null;
@@ -59,7 +59,7 @@ export function ProfileCardSurface({
       {...rest}
       style={{ ...surface.customCardStyle, ...style }}
       className={cn(
-        'relative rounded-2xl text-foreground shadow-2xl overflow-hidden transition-all flex flex-col select-none outline-hidden',
+        'relative rounded-2xl text-foreground shadow-2xl overflow-visible transition-all flex flex-col select-none outline-hidden',
         profileFrame && profileFrame !== 'none'
           ? getProfileFrameClassName(profileFrame, 'border')
           : 'border border-border/80',
@@ -73,26 +73,19 @@ export function ProfileCardSurface({
       )}
 
       {/* Custom Frame Media Overlay spanning full card */}
-      {profileFrame && profileFrame !== 'none' && frameImgUrl && (
-        <CosmeticMedia
-          src={frameImgUrl}
-          webpSrc={getBuiltinBlenderMedia(profileFrame)?.webp}
-          staticSrc={getBuiltinBlenderMedia(profileFrame)?.png}
-          playMode="always-once"
-          alt="Profile Frame"
-          className="absolute inset-0 size-full object-cover pointer-events-none z-20"
-        />
-      )}
+      <ProfileFrameOverlay frameId={profileFrame} imageUrl={frameImgUrl} />
 
-      {scrollable ? (
-        <div className="relative z-10 flex-1 overflow-y-auto custom-scrollbar flex flex-col min-h-0">
-          {children}
-        </div>
-      ) : (
-        <div className="relative z-10 flex flex-col">{children}</div>
-      )}
+      <div className="relative z-10 flex-1 flex flex-col min-h-0 overflow-hidden rounded-[inherit]">
+        {scrollable ? (
+          <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col min-h-0">
+            {children}
+          </div>
+        ) : (
+          <div className="flex flex-col">{children}</div>
+        )}
 
-      {footer && <div className="relative z-10 shrink-0">{footer}</div>}
+        {footer && <div className="shrink-0">{footer}</div>}
+      </div>
     </div>
   );
 }

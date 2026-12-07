@@ -232,7 +232,14 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
         <div className="w-full max-w-[260px] p-2.5 rounded-xl bg-card border border-primary/30 flex items-center justify-between gap-2 shadow-xs">
           <div className="min-w-0">
             <div className="text-xs font-bold text-foreground truncate">{selectedDecData.name}</div>
-            <div className="text-[10px] text-muted-foreground">
+            <div
+              className={cn(
+                'text-[10px] font-medium',
+                (selectedDecData as { paidOnly?: boolean }).paidOnly || !('priceDew' in selectedDecData && selectedDecData.priceDew)
+                  ? 'text-currency-dew-paid-text'
+                  : 'text-currency-dew-text',
+              )}
+            >
               {'priceDew' in selectedDecData && selectedDecData.priceDew
                 ? `${selectedDecData.priceDew} ${(selectedDecData as { paidOnly?: boolean }).paidOnly ? t('Dew Permanen') : 'Dew'}`
                 : 'priceIdr' in selectedDecData && selectedDecData.priceIdr

@@ -35,7 +35,7 @@ export const ProfileEffectOverlay: React.FC<ProfileEffectOverlayProps> = ({
   const bgClass = (effectId && PROFILE_EFFECT_BG_MAP[effectId]) || '';
 
   return (
-    <div className={cn('absolute inset-0 pointer-events-none select-none z-20 overflow-hidden', bgClass, className)}>
+    <div className={cn('absolute inset-0 pointer-events-none select-none z-30 overflow-hidden rounded-[inherit]', bgClass, className)}>
       {!mediaSrc && effectId === 'teal_sparkles' && (
         <>
           <span className="absolute top-[12%] left-[16%] size-1.5 rounded-full bg-accent-cyan shadow-[0_0_8px_hsl(var(--accent-cyan))] animate-pulse" />
@@ -67,9 +67,71 @@ export const ProfileEffectOverlay: React.FC<ProfileEffectOverlayProps> = ({
           active={active}
           playTrigger={playTrigger}
           alt="Profile Effect"
-          className="absolute inset-0 size-full object-cover pointer-events-none select-none animate-in fade-in duration-300"
+          className="absolute inset-0 size-full object-fill pointer-events-none select-none animate-in fade-in duration-300"
         />
       )}
+    </div>
+  );
+};
+
+const FRAME_INSET_CLASS_MAP: Record<string, string> = {
+  cozy_cat_frame: '-top-[4.5%] -bottom-[1.6%] -inset-x-[2%] w-[104%] h-[106.1%]',
+};
+
+const DEFAULT_FRAME_INSET_CLASS = '-inset-[1.4%] w-[102.8%] h-[102.8%]';
+
+export interface ProfileFrameOverlayProps {
+  frameId?: string | null;
+  imageUrl?: string | null;
+  webpUrl?: string | null;
+  staticUrl?: string | null;
+  preferWebp?: boolean;
+  playMode?: CosmeticPlayMode;
+  active?: boolean;
+  playTrigger?: number | string | null;
+  alt?: string;
+  className?: string;
+}
+
+export const ProfileFrameOverlay: React.FC<ProfileFrameOverlayProps> = ({
+  frameId,
+  imageUrl,
+  webpUrl,
+  staticUrl,
+  preferWebp = true,
+  playMode = 'always-once',
+  active = false,
+  playTrigger,
+  alt = 'Profile Frame',
+  className,
+}) => {
+  if (!frameId || frameId === 'none') {
+    if (!imageUrl) return null;
+  }
+
+  const builtin = getBuiltinBlenderMedia(frameId);
+  const mediaSrc = imageUrl || (isCosmeticMediaUrl(frameId) ? frameId! : null) || builtin?.apng || null;
+  const resolvedWebp = webpUrl || builtin?.webp;
+  const resolvedStatic = staticUrl || builtin?.png;
+
+  if (!mediaSrc && !resolvedWebp && !resolvedStatic) return null;
+
+  const insetClass = (frameId && FRAME_INSET_CLASS_MAP[frameId]) || DEFAULT_FRAME_INSET_CLASS;
+
+  return (
+    <div className={cn('absolute pointer-events-none select-none z-40', insetClass, className)}>
+      <CosmeticMedia
+        src={mediaSrc}
+        webpSrc={resolvedWebp}
+        staticSrc={resolvedStatic}
+        preferWebp={preferWebp}
+        playMode={playMode}
+        active={active}
+        playTrigger={playTrigger}
+        alt={alt}
+        loading="eager"
+        className="size-full object-fill pointer-events-none select-none"
+      />
     </div>
   );
 };
