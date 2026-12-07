@@ -12,16 +12,18 @@ import {
   sharedMemoryKv,
 } from '../../infrastructure/db';
 import {
+  creditPaidDew,
   creditShopItemPurchase,
   getDailyAiCreditsLimitForPlan,
   getEffectiveUserPlan,
   getMaxMessageCharsForPlan,
   hasProAiModelAccess,
   isProAiModel,
+  loadUserDewBalance,
   resolveShopItemById,
+  spendPaidDew,
 } from '../billing/order.service';
 import { recordBadgeTelemetry } from '../badges/badges.service';
-import { consumeDewFromWallet, getUserDewBalance } from '../copilot/copilot-entitlement.service';
 import { getUserPrivacyAndActivitySettings } from '../users/permissions.service';
 import { dispatchUserNotifications, recordColonyAuditLog } from './notifications-audit.service';
 import {
@@ -1819,7 +1821,7 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     const proModelsUnlocked = hasProAiModelAccess(plan);
     const saved = await kvGet<{ dateKey?: string; used?: number }>(`ai_credits_${userId}`, { dateKey: todayKey, used: 0 });
     const usedToday = saved?.dateKey === todayKey ? Number(saved.used || 0) : 0;
-    const dewBalance = await getUserDewBalance(userId).catch(() => 0);
+    const bal = await loadUserDewBalance(userId).catch(() => null);
     return {
       plan,
       dateKey: todayKey,
@@ -1828,7 +1830,12 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
       remainingCredits: isUnlimited ? 999999 : Math.max(0, maxDailyCredits - usedToday),
       isUnlimited,
       proModelsUnlocked,
-      dewBalance,
+      dewBalance: bal?.paidDew ?? 0,
+      seasonalDew: bal?.seasonalDew ?? 0,
+      totalDew: bal?.dew ?? 0,
+      seasonKey: bal?.seasonKey,
+      seasonLabel: bal?.seasonLabel,
+      seasonEndsAt: bal?.seasonEndsAt,
     };
   });
 
@@ -1860,7 +1867,7 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
 
       if (!isUnlimited && prevUsed + amount > maxDailyCredits) {
         if (usingOwnApiKey) {
-          const dewBalance = await getUserDewBalance(userId).catch(() => 0);
+          const bal = await loadUserDewBalance(userId).catch(() => null);
           return {
             success: true,
             plan,
@@ -1872,21 +1879,30 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
             proModelsUnlocked,
             paidWithDew: false,
             dewSpent: 0,
-            dewBalance,
+            dewBalance: bal?.paidDew ?? 0,
+            seasonalDew: bal?.seasonalDew ?? 0,
+            totalDew: bal?.dew ?? 0,
+            seasonKey: bal?.seasonKey,
+            seasonLabel: bal?.seasonLabel,
+            seasonEndsAt: bal?.seasonEndsAt,
           };
         }
 
-        const dewRes = await consumeDewFromWallet(userId, amount);
+        const dewRes = await spendPaidDew(userId, amount);
         if (!dewRes.ok) {
           return reply.status(402).send({
             error: 'AI_CREDITS_EXHAUSTED',
-            message: 'Kredit AI harian dan saldo Dew Anda tidak mencukupi. Isi saldo Dew atau upgrade paket untuk melanjutkan.',
+            message: dewRes.seasonalDewOnly
+              ? 'Kredit AI harian habis. Dew Musiman dari Misi hanya untuk Toko Dew — isi Dew Permanen atau upgrade paket untuk melanjutkan.'
+              : 'Kredit AI harian dan saldo Dew Permanen Anda tidak mencukupi. Isi saldo Dew atau upgrade paket untuk melanjutkan.',
             usedToday: prevUsed,
             maxDailyCredits,
             remainingCredits: 0,
             isUnlimited: false,
             proModelsUnlocked,
-            dewBalance: dewRes.dewRemaining,
+            dewBalance: dewRes.balance.paidDew,
+            seasonalDew: dewRes.balance.seasonalDew,
+            seasonalDewOnly: dewRes.seasonalDewOnly,
           });
         }
 
@@ -1901,7 +1917,12 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
           proModelsUnlocked,
           paidWithDew: true,
           dewSpent: amount,
-          dewBalance: dewRes.dewRemaining,
+          dewBalance: dewRes.balance.paidDew,
+          seasonalDew: dewRes.balance.seasonalDew,
+          totalDew: dewRes.balance.dew,
+          seasonKey: dewRes.balance.seasonKey,
+          seasonLabel: dewRes.balance.seasonLabel,
+          seasonEndsAt: dewRes.balance.seasonEndsAt,
         };
       }
 
@@ -1909,7 +1930,7 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
       if (!isUnlimited) {
         await kvSet(`ai_credits_${userId}`, { dateKey: todayKey, used: nextUsed });
       }
-      const dewBalance = await getUserDewBalance(userId).catch(() => 0);
+      const bal = await loadUserDewBalance(userId).catch(() => null);
       return {
         success: true,
         plan,
@@ -1921,7 +1942,12 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
         proModelsUnlocked,
         paidWithDew: false,
         dewSpent: 0,
-        dewBalance,
+        dewBalance: bal?.paidDew ?? 0,
+        seasonalDew: bal?.seasonalDew ?? 0,
+        totalDew: bal?.dew ?? 0,
+        seasonKey: bal?.seasonKey,
+        seasonLabel: bal?.seasonLabel,
+        seasonEndsAt: bal?.seasonEndsAt,
       };
     });
   });
@@ -1981,18 +2007,15 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
         });
       }
       return withGiftBalanceLock(senderId, async () => {
-        const balanceKey = `community_shop_balance_${senderId}`;
-        const bal = await kvGet<any>(balanceKey, { dew: 0, currencyCode: 'IDR' });
-        const currentDew = Number(bal?.dew ?? bal?.orbs ?? 0);
-        if (currentDew < costDew) {
+        const spend = await spendPaidDew(senderId, costDew);
+        if (!spend.ok) {
           return reply.status(400).send({
             error: 'INSUFFICIENT_DEW',
-            message: `Saldo Dew tidak cukup (${currentDew} DEW, dibutuhkan ${costDew} DEW).`,
+            message: spend.seasonalDewOnly
+              ? `Kirim hadiah Toko memakai Dew Permanen (${spend.balance.paidDew} DEW, dibutuhkan ${costDew} DEW). Dew Musiman hanya untuk belanja pribadi.`
+              : `Saldo Dew Permanen tidak cukup (${spend.balance.paidDew} DEW, dibutuhkan ${costDew} DEW).`,
           });
         }
-
-        const nextDew = currentDew - costDew;
-        await kvSet(balanceKey, { ...bal, dew: nextDew, orbs: nextDew });
 
         const orderId = `GFT-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`;
         const creditResult = await creditShopItemPurchase({
@@ -2002,7 +2025,7 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
           gateway: 'dew_gift',
         });
         if (creditResult.alreadyOwned) {
-          await kvSet(balanceKey, { ...bal, dew: currentDew, orbs: currentDew });
+          await creditPaidDew(senderId, costDew);
           return reply.status(409).send({ message: 'Penerima sudah memiliki item ini di inventarisnya.' });
         }
 
@@ -2038,12 +2061,12 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
           summary: `${senderName} mengirimkan hadiah "${item.name}"${note ? ` dengan catatan: "${note}"` : '!'}`,
         }).catch(() => {});
 
-        const finalBal = await kvGet<any>(balanceKey, { dew: nextDew, currencyCode: 'IDR' });
         return {
           success: true,
           gift: giftRecord,
           item: creditResult.item || item,
-          remainingDew: Number(finalBal?.dew ?? 0),
+          remainingDew: spend.balance.paidDew,
+          newBalance: spend.balance,
         };
       });
     });

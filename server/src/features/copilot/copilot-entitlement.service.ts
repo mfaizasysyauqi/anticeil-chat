@@ -1,7 +1,13 @@
 import crypto from 'crypto';
 import { env } from '../../config/env';
 import { dbQuery, getDbUserProfile, kvGet, kvSet } from '../../infrastructure/db';
-import { getEffectiveUserPlan } from '../billing/order.service';
+import {
+  creditPaidDew,
+  getEffectiveUserPlan,
+  loadUserDewBalance,
+  setPaidDewFromWalletSeconds,
+  spendPaidDew,
+} from '../billing/order.service';
 import {
   DEFAULT_KOKORO_PRESETS,
   ensureCopilotTables,
@@ -165,19 +171,12 @@ export async function getOrSyncUserCopilotWallet(
   userId: string,
   deviceHashRaw?: string | null
 ): Promise<UserCopilotWalletRecord> {
-  const effectiveSub = await getEffectiveUserPlan(userId).catch(() => 'free' as const);
+  const [effectiveSub, dewBal] = await Promise.all([
+    getEffectiveUserPlan(userId).catch(() => 'free' as const),
+    loadUserDewBalance(userId),
+  ]);
   const planTier = mapSubscriptionToCopilotTier(effectiveSub);
-
-  const shopBal = await kvGet<{ dew?: number; orbs?: number; currencyCode?: string } | null>(
-    `community_shop_balance_${userId}`,
-    null
-  );
-  const shopDew =
-    typeof shopBal?.dew === 'number'
-      ? shopBal.dew
-      : typeof shopBal?.orbs === 'number'
-      ? shopBal.orbs
-      : 0;
+  const paidDewSeconds = Math.max(0, Math.round(dewBal.paidDew * 60));
 
   let wallet = await getWalletFromStore(userId);
   const deviceHash = normalizeDeviceHash(deviceHashRaw) || wallet?.deviceHash || null;
@@ -186,7 +185,7 @@ export async function getOrSyncUserCopilotWallet(
   if (!wallet) {
     wallet = {
       userId,
-      dewBalanceSeconds: Math.max(0, Math.round(shopDew * 60)),
+      dewBalanceSeconds: paidDewSeconds,
       warmupSecondsUsedToday: 0,
       warmupResetAt: getNextUtcMidnightIso(),
       planTier,
@@ -197,6 +196,7 @@ export async function getOrSyncUserCopilotWallet(
     };
   } else {
     wallet.planTier = planTier;
+    wallet.dewBalanceSeconds = paidDewSeconds;
     if (deviceHash && !wallet.deviceHash) {
       wallet.deviceHash = deviceHash;
     }
@@ -209,10 +209,6 @@ export async function getOrSyncUserCopilotWallet(
     if (wallet.trialCooldownUntil && new Date(wallet.trialCooldownUntil).getTime() <= now.getTime()) {
       wallet.trialSecondsUsed = 0;
       wallet.trialCooldownUntil = null;
-    }
-    // Sync higher shop dew credit into seconds (e.g. mission claim or billing bonus)
-    if (shopBal && Math.round(shopDew * 60) > wallet.dewBalanceSeconds + 59) {
-      wallet.dewBalanceSeconds = Math.round(shopDew * 60);
     }
   }
 
@@ -237,44 +233,20 @@ export async function getOrSyncUserCopilotWallet(
   return saveWalletToStore(wallet);
 }
 
-async function syncWalletDewToShopBalance(userId: string, dewBalanceSeconds: number): Promise<void> {
-  const prev = await kvGet<Record<string, any>>(`community_shop_balance_${userId}`, {
-    dew: 0,
-    orbs: 0,
-    currencyCode: 'IDR',
-  });
-  const nextDew = Math.max(0, Number((dewBalanceSeconds / 60).toFixed(2)));
-  await kvSet(`community_shop_balance_${userId}`, {
-    ...prev,
-    dew: nextDew,
-    orbs: Math.floor(nextDew),
-    currencyCode: prev?.currencyCode || 'IDR',
-  });
-}
-
 export async function getUserDewBalance(userId: string): Promise<number> {
-  const wallet = await getOrSyncUserCopilotWallet(userId);
-  return Math.max(0, Number((wallet.dewBalanceSeconds / 60).toFixed(2)));
+  const bal = await loadUserDewBalance(userId);
+  return bal.paidDew;
 }
 
 export async function consumeDewFromWallet(
   userId: string,
   dewCost: number,
-): Promise<{ ok: boolean; dewRemaining: number }> {
-  const wallet = await getOrSyncUserCopilotWallet(userId);
-  const costSeconds = Math.max(1, Math.round(dewCost * 60));
-  if (wallet.dewBalanceSeconds < costSeconds) {
-    return {
-      ok: false,
-      dewRemaining: Math.max(0, Number((wallet.dewBalanceSeconds / 60).toFixed(2))),
-    };
-  }
-  wallet.dewBalanceSeconds = Math.max(0, wallet.dewBalanceSeconds - costSeconds);
-  await saveWalletToStore(wallet);
-  await syncWalletDewToShopBalance(userId, wallet.dewBalanceSeconds);
+): Promise<{ ok: boolean; dewRemaining: number; seasonalDewOnly?: boolean }> {
+  const res = await spendPaidDew(userId, dewCost);
   return {
-    ok: true,
-    dewRemaining: Math.max(0, Number((wallet.dewBalanceSeconds / 60).toFixed(2))),
+    ok: res.ok,
+    dewRemaining: res.balance.paidDew,
+    seasonalDewOnly: res.seasonalDewOnly,
   };
 }
 
@@ -282,17 +254,17 @@ export async function creditCopilotDewSeconds(
   userId: string,
   addedDew: number
 ): Promise<UserCopilotWalletRecord> {
-  const wallet = await getOrSyncUserCopilotWallet(userId);
-  const deltaSeconds = Math.max(0, Math.round(addedDew * 60));
-  wallet.dewBalanceSeconds += deltaSeconds;
-  await saveWalletToStore(wallet);
-  await syncWalletDewToShopBalance(userId, wallet.dewBalanceSeconds);
-  return wallet;
+  await creditPaidDew(userId, addedDew);
+  return getOrSyncUserCopilotWallet(userId);
 }
 
 export interface CopilotEntitlementState {
   wallet: UserCopilotWalletRecord;
   dewMinutesRemaining: number;
+  seasonalDewBalance: number;
+  seasonKey: string;
+  seasonLabel: string;
+  seasonEndsAt: string;
   warmupDailyLimitSeconds: number | null;
   warmupSecondsRemaining: number | null;
   freeTrialLimitSeconds: number;
@@ -311,8 +283,11 @@ export async function buildCopilotEntitlementState(
   userId: string,
   deviceHashRaw?: string | null
 ): Promise<CopilotEntitlementState> {
-  const wallet = await getOrSyncUserCopilotWallet(userId, deviceHashRaw);
-  const voicesRaw = await listVoiceProfilesForUser(userId);
+  const [wallet, dewBal, voicesRaw] = await Promise.all([
+    getOrSyncUserCopilotWallet(userId, deviceHashRaw),
+    loadUserDewBalance(userId),
+    listVoiceProfilesForUser(userId),
+  ]);
   const customVoices = voicesRaw.filter((v) => v.provider === 'custom_clone' && v.ownerUserId === userId);
 
   const freeWarmupLimit = env.copilot.freeWarmupDailySeconds();
@@ -336,6 +311,10 @@ export async function buildCopilotEntitlementState(
   return {
     wallet,
     dewMinutesRemaining: Number((wallet.dewBalanceSeconds / 60).toFixed(2)),
+    seasonalDewBalance: dewBal.seasonalDew,
+    seasonKey: dewBal.seasonKey,
+    seasonLabel: dewBal.seasonLabel,
+    seasonEndsAt: dewBal.seasonEndsAt,
     warmupDailyLimitSeconds,
     warmupSecondsRemaining,
     freeTrialLimitSeconds,
@@ -560,7 +539,7 @@ export async function meterCopilotHeartbeat(params: {
   if (wallet.dewBalanceSeconds > 0) {
     wallet.dewBalanceSeconds = Math.max(0, wallet.dewBalanceSeconds - dewSecCost);
     await saveWalletToStore(wallet);
-    await syncWalletDewToShopBalance(params.userId, wallet.dewBalanceSeconds);
+    await setPaidDewFromWalletSeconds(params.userId, wallet.dewBalanceSeconds);
     if (session) {
       session.dewDeducted = Number((Number(session.dewDeducted || 0) + dewDelta).toFixed(4));
     }

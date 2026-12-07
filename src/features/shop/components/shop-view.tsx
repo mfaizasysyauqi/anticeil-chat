@@ -546,6 +546,10 @@ export function ShopView({
           {/* Currency Pill with Dew Popover */}
           <DewBalancePopover
             dewBalance={balance?.dew ?? balance?.orbs ?? 0}
+            paidDew={balance?.paidDew}
+            seasonalDew={balance?.seasonalDew}
+            seasonLabel={balance?.seasonLabel}
+            seasonEndsAt={balance?.seasonEndsAt}
             onTopup={handleOpenDewTopup}
             actionLabel={t('Dapatkan Dew dari Quests')}
             actionIcon={<Target className="w-3.5 h-3.5 shrink-0" />}

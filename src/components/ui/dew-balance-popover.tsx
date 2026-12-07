@@ -13,6 +13,10 @@ import { useTranslation } from '@/core/i18n';
 
 export interface DewBalancePopoverProps {
   dewBalance: number;
+  paidDew?: number;
+  seasonalDew?: number;
+  seasonLabel?: string;
+  seasonEndsAt?: string;
   actionLabel: string;
   actionIcon: React.ReactNode;
   onAction: () => void;
@@ -21,13 +25,28 @@ export interface DewBalancePopoverProps {
 
 export function DewBalancePopover({
   dewBalance,
+  paidDew,
+  seasonalDew,
+  seasonLabel,
+  seasonEndsAt,
   actionLabel,
   actionIcon,
   onAction,
   onTopup,
 }: DewBalancePopoverProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [internalTopupOpen, setInternalTopupOpen] = useState(false);
+
+  const effectivePaidDew = typeof paidDew === 'number' ? paidDew : dewBalance;
+  const effectiveSeasonalDew = typeof seasonalDew === 'number' ? seasonalDew : 0;
+  const formattedResetDate = seasonEndsAt
+    ? new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-US', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'Asia/Jakarta',
+      }).format(new Date(seasonEndsAt))
+    : '';
 
   const handleTopupClick = () => {
     if (onTopup) {
@@ -54,22 +73,47 @@ export function DewBalancePopover({
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="end"
-          className="w-60 bg-card border-border text-foreground z-[160] p-2 space-y-1 shadow-xl"
+          className="w-72 bg-card border-border text-foreground z-[160] p-2.5 space-y-1.5 shadow-xl"
         >
-          <DropdownMenuLabel className="text-[11px] font-bold text-muted-foreground">
-            {t('Saldo Dew Anda')}
+          <DropdownMenuLabel className="text-[11px] font-bold text-muted-foreground px-1 py-0.5 flex items-center justify-between">
+            <span>{t('Saldo Dew Anda')}</span>
+            <span className="font-mono text-currency-dew-text">{dewBalance.toLocaleString()} Dew</span>
           </DropdownMenuLabel>
-          <div className="p-2.5 rounded-lg bg-muted/40 border border-border text-xs">
-            <div className="flex justify-between items-center font-bold">
-              <span className="text-currency-dew-text flex items-center gap-1.5">
-                <Droplet className="w-3.5 h-3.5 shrink-0" />
-                <span>{t('Saldo Dew:')}</span>
-              </span>
-              <span>{dewBalance.toLocaleString()}</span>
+          <div className="p-2.5 rounded-lg bg-muted/40 border border-border text-xs space-y-2">
+            <div className="flex justify-between items-start gap-2">
+              <div className="min-w-0">
+                <div className="font-bold text-currency-dew-text flex items-center gap-1.5">
+                  <Droplet className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t('Dew Permanen')}</span>
+                </div>
+                <div className="text-[10px] text-muted-foreground mt-0.5">
+                  {t('Tanpa masa berlaku · Toko, Copilot & AI')}
+                </div>
+              </div>
+              <span className="font-bold shrink-0">{effectivePaidDew.toLocaleString()}</span>
+            </div>
+            <div className="h-px bg-border/60" />
+            <div className="flex justify-between items-start gap-2">
+              <div className="min-w-0">
+                <div className="font-bold text-warning-text flex items-center gap-1.5 flex-wrap">
+                  <span>{t('Dew Musiman')}</span>
+                  {seasonLabel && (
+                    <span className="text-[9px] px-1.5 py-0.2 rounded bg-warning/15 border border-warning/30 font-mono">
+                      {seasonLabel}
+                    </span>
+                  )}
+                </div>
+                <div className="text-[10px] text-muted-foreground mt-0.5">
+                  {formattedResetDate
+                    ? t('Khusus Toko Dew · Reset {{date}}', { date: formattedResetDate })
+                    : t('Khusus Toko Dew · Reset tiap 3 bulan')}
+                </div>
+              </div>
+              <span className="font-bold text-warning-text shrink-0">{effectiveSeasonalDew.toLocaleString()}</span>
             </div>
           </div>
-          <div className="px-2.5 py-1 text-[11px] text-muted-foreground leading-relaxed">
-            {t('Dew didapatkan lewat Top Up langsung, menyelesaikan Misi, atau bonus berlangganan Pollen, Nectar & Royal.')}
+          <div className="px-1.5 py-0.5 text-[10px] text-muted-foreground leading-relaxed">
+            {t('Belanja di Toko Dew otomatis memakai Dew Musiman dulu, lalu Dew Permanen.')}
           </div>
           <DropdownMenuSeparator className="bg-border" />
           <DropdownMenuItem

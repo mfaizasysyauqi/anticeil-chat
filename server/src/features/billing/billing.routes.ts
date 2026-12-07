@@ -13,12 +13,14 @@ import {
   fulfillBillingOrder,
   getSubscriptionPlanMeta,
   isDewOnlyShopItem,
+  loadUserDewBalance,
   NECTAR_REWARD_CHOICES,
   recordBillingTransaction,
   resolveBillingUserId,
   resolveOrderPricingAndMeta,
   SUBSCRIPTION_PLANS,
   updateBillingTransactionStatus,
+  type UserDewBalance,
 } from './order.service';
 
 interface SubscriptionCreditRow {
@@ -601,15 +603,12 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
       }
 
       let dewGranted = 0;
-      let newBalance: { dew: number; orbs: number; currencyCode: string } | undefined;
+      let newBalance: UserDewBalance | undefined;
 
       if (choice.id === 'extra_dew_150') {
-        const wallet = await creditCopilotDewSeconds(userId, 150);
-        const bal = await kvGet<any>(`community_shop_balance_${userId}`, null);
+        await creditCopilotDewSeconds(userId, 150);
         dewGranted = 150;
-        const dewTotal =
-          typeof bal?.dew === 'number' ? bal.dew : Math.floor((wallet?.dewBalanceSeconds || 0) / 60);
-        newBalance = { dew: dewTotal, orbs: dewTotal, currencyCode: bal?.currencyCode || 'IDR' };
+        newBalance = await loadUserDewBalance(userId);
       } else if (choice.id === 'extra_boost_1') {
         await persistUserSubscriptionState(userId, {
           planId: current.planId,
@@ -1178,17 +1177,13 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
           }
           if (txRows[0].status === 'settlement') {
             const credited = await kvGet<{ dewGranted?: number } | null>(`mayar_dew_credited_${resolvedOrderId}`, null);
-            const bal = await kvGet<any>(`community_shop_balance_${targetUserId}`, null);
-            const currentDew = typeof bal?.dew === 'number' ? bal.dew : typeof bal?.orbs === 'number' ? bal.orbs : undefined;
+            const newBalance = await loadUserDewBalance(targetUserId);
             return reply.send({
               success: true,
               status: 'settlement',
               plan: planId,
               dewGranted: credited?.dewGranted || 0,
-              newBalance:
-                typeof currentDew === 'number'
-                  ? { dew: currentDew, orbs: currentDew, currencyCode: bal?.currencyCode || 'IDR' }
-                  : undefined,
+              newBalance,
               message: 'Pembayaran Mayar sudah terverifikasi!',
             });
           }
@@ -1693,11 +1688,13 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
         canceledAt: null,
         renewsAt: renewDate.toISOString(),
       });
-      await creditSubscriptionDewBonus(userId, targetPlanId, giftRow.id);
+      const giftDewCredit = await creditSubscriptionDewBonus(userId, targetPlanId, giftRow.id);
 
       return reply.send({
         success: true,
         gift: giftPayload,
+        dewGranted: giftDewCredit.dewGranted,
+        newBalance: giftDewCredit.newBalance,
         message: `Selamat! Hadiah "${giftRow.title}" berhasil diklaim dan paket Anda aktif!`,
       });
     });

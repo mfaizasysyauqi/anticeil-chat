@@ -98,12 +98,19 @@ export function DewTopupDialog({
       if (res.ok && res.status === 'settlement') {
         if (res.state) {
           onStateUpdated?.(res.state);
-          const nextDew = res.state.dewMinutesRemaining;
+          const nextPaid = res.state.dewMinutesRemaining;
+          const nextSeasonal = res.state.seasonalDewBalance ?? 0;
+          const nextTotal = Math.round((nextPaid + nextSeasonal) * 100) / 100;
           window.dispatchEvent(
             new CustomEvent('anticeil_balance_changed', {
               detail: {
-                dew: nextDew,
-                orbs: Math.floor(nextDew),
+                dew: nextTotal,
+                paidDew: nextPaid,
+                seasonalDew: nextSeasonal,
+                seasonKey: res.state.seasonKey,
+                seasonLabel: res.state.seasonLabel,
+                seasonEndsAt: res.state.seasonEndsAt,
+                orbs: Math.floor(nextTotal),
                 currencyCode: 'IDR',
               },
             }),
@@ -131,7 +138,7 @@ export function DewTopupDialog({
             <span>{t('Isi Saldo Dew')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            {t('Isi saldo Dew universal untuk berbelanja di Toko Dew maupun memakai layanan AI/Voice Anticeil. Nectar & Royal mendapat diskon 15%.')}
+            {t('Top up Dew Permanen (tidak kedaluwarsa) untuk Toko Dew, Atlas Copilot, maupun Atlas Agent. Nectar & Royal mendapat diskon 15%.')}
           </DialogDescription>
         </DialogHeader>
 

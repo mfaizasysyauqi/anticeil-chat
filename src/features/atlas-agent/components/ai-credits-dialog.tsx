@@ -90,7 +90,7 @@ export function AiCreditsDialog({
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-bold text-currency-dew-text flex items-center gap-1.5">
                   <Droplet className="w-3.5 h-3.5 shrink-0" />
-                  {t('Gunakan Saldo Dew')}
+                  {t('Gunakan Dew Permanen')}
                 </span>
                 <span className="text-[10px] px-1.5 py-0.2 rounded bg-accent-cyan/15 text-currency-dew-text border border-accent-cyan/30 font-bold">
                   {Math.floor(status.dewBalance).toLocaleString()} Dew
@@ -99,6 +99,13 @@ export function AiCreditsDialog({
               <p className="text-[11px] text-muted-foreground">
                 {t('Otomatis terpakai 1 Dew/pesan saat kredit harian habis — tanpa perlu langganan.')}
               </p>
+              {status.seasonalDewBalance > 0 && status.dewBalance < 1 && (
+                <p className="text-[10px] text-warning-text">
+                  {t('Catatan: {{seasonal}} Dew Musiman dari Misi hanya dapat dipakai di Toko Dew.', {
+                    seasonal: Math.floor(status.seasonalDewBalance).toLocaleString(),
+                  })}
+                </p>
+              )}
             </div>
             <Button
               type="button"

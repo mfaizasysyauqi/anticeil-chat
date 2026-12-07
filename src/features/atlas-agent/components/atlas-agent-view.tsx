@@ -76,6 +76,7 @@ import {
 import {
   getAiCreditsStatus,
   setCachedDewBalance,
+  setCachedSeasonalDew,
   syncAiCreditsFromServer,
   consumeAiCredit,
   openUpgradeSubscription,
@@ -407,8 +408,13 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
       setCreditsStatus(getAiCreditsStatus());
     };
     const handleBalanceChange = (e: Event) => {
-      const detail = (e as CustomEvent<{ dew?: number }>).detail;
-      if (typeof detail?.dew === 'number') {
+      const detail = (e as CustomEvent<{ dew?: number; paidDew?: number; seasonalDew?: number }>).detail;
+      if (typeof detail?.seasonalDew === 'number') {
+        setCachedSeasonalDew(detail.seasonalDew);
+      }
+      if (typeof detail?.paidDew === 'number') {
+        setCachedDewBalance(detail.paidDew);
+      } else if (typeof detail?.dew === 'number') {
         setCachedDewBalance(detail.dew);
       } else {
         setCreditsStatus(getAiCreditsStatus());

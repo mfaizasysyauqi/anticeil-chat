@@ -20,6 +20,10 @@ export interface QuestsHeaderProps {
   acceptedCount?: number;
   claimedCount?: number;
   dewBalance?: number;
+  paidDew?: number;
+  seasonalDew?: number;
+  seasonLabel?: string;
+  seasonEndsAt?: string;
   searchQuery?: string;
   onSearchChange?: (q: string) => void;
   isAdmin?: boolean;
@@ -39,6 +43,10 @@ export function QuestsHeader({
   acceptedCount = 0,
   claimedCount = 0,
   dewBalance = 0,
+  paidDew,
+  seasonalDew,
+  seasonLabel,
+  seasonEndsAt,
   searchQuery,
   onSearchChange,
   isAdmin,
@@ -94,6 +102,10 @@ export function QuestsHeader({
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <DewBalancePopover
           dewBalance={dewBalance}
+          paidDew={paidDew}
+          seasonalDew={seasonalDew}
+          seasonLabel={seasonLabel}
+          seasonEndsAt={seasonEndsAt}
           actionLabel={t('Gunakan Dew di Toko')}
           actionIcon={<Store className="w-3.5 h-3.5 shrink-0" />}
           onAction={() => {

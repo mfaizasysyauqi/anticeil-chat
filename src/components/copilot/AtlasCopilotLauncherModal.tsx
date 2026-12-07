@@ -375,6 +375,7 @@ export function AtlasCopilotLauncherModal({
             <button
               type="button"
               onClick={() => setIsTopupOpen(true)}
+              title={t('Saldo Dew Permanen (Klik untuk Top Up)')}
               className="px-2.5 py-1 rounded-md bg-accent-cyan/10 hover:bg-accent-cyan/20 border border-accent-cyan/40 text-[11px] font-bold flex items-center gap-1 text-currency-dew-text cursor-pointer transition-colors"
             >
               <Droplet className="w-3 h-3 shrink-0" />
@@ -383,6 +384,14 @@ export function AtlasCopilotLauncherModal({
             </button>
           </div>
         </div>
+
+        {(state?.seasonalDewBalance ?? 0) > 0 && dewMins < 1 && (
+          <div className="mt-2 px-2.5 py-1.5 rounded-md bg-warning/10 border border-warning/30 text-[11px] text-warning-text">
+            {t('Anda memiliki {{seasonal}} Dew Musiman (Misi) khusus untuk Toko Dew. Atlas Copilot menggunakan Dew Permanen.', {
+              seasonal: (state?.seasonalDewBalance ?? 0).toLocaleString(),
+            })}
+          </div>
+        )}
 
         {state?.circuitBreaker?.tripped && planTier === 'free' && (
           <div className="mt-2 px-2.5 py-1.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-300">

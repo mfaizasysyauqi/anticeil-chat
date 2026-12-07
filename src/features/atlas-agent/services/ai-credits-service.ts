@@ -42,6 +42,7 @@ export const PLAN_CREDITS_CONFIG: Record<string, PlanCreditsConfig> = {
 
 const STORAGE_KEY_AI_CREDITS = 'anticeil_ai_credits_usage';
 const STORAGE_KEY_DEW_BALANCE = 'anticeil_dew_balance_cache';
+const STORAGE_KEY_SEASONAL_DEW = 'anticeil_seasonal_dew_cache';
 
 export function getCachedDewBalance(): number {
   if (typeof window === 'undefined') return 0;
@@ -63,6 +64,25 @@ export function setCachedDewBalance(dew: number): void {
   } catch {}
 }
 
+export function getCachedSeasonalDew(): number {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_SEASONAL_DEW);
+    const parsed = raw ? Number(raw) : 0;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function setCachedSeasonalDew(seasonalDew: number): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const safe = Math.max(0, Number.isFinite(seasonalDew) ? seasonalDew : 0);
+    localStorage.setItem(STORAGE_KEY_SEASONAL_DEW, String(safe));
+  } catch {}
+}
+
 function getTodayKey(): string {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -75,6 +95,7 @@ export interface AiCreditsStatus {
   usedToday: number;
   remainingToday: number;
   dewBalance: number;
+  seasonalDewBalance: number;
   usingDewFallback: boolean;
   isUnlimited: boolean;
   canSend: boolean;
@@ -90,6 +111,7 @@ export function getAiCreditsStatus(): AiCreditsStatus {
       usedToday: 0,
       remainingToday: 20,
       dewBalance: 0,
+      seasonalDewBalance: 0,
       usingDewFallback: false,
       isUnlimited: false,
       canSend: true,
@@ -119,6 +141,7 @@ export function getAiCreditsStatus(): AiCreditsStatus {
   const dailyLimit = config.dailyCredits;
   const remainingToday = isUnlimited ? Infinity : Math.max(0, dailyLimit - usedToday);
   const dewBalance = getCachedDewBalance();
+  const seasonalDewBalance = getCachedSeasonalDew();
   const usingDewFallback = !isUnlimited && remainingToday === 0 && dewBalance >= 1;
   const canSend = isUnlimited || remainingToday > 0 || dewBalance >= 1;
   const percentageUsed = isUnlimited ? 0 : Math.min(100, Math.round((usedToday / dailyLimit) * 100));
@@ -130,6 +153,7 @@ export function getAiCreditsStatus(): AiCreditsStatus {
     usedToday,
     remainingToday,
     dewBalance,
+    seasonalDewBalance,
     usingDewFallback,
     isUnlimited,
     canSend,
@@ -139,12 +163,20 @@ export function getAiCreditsStatus(): AiCreditsStatus {
 
 export async function syncAiCreditsFromServer(): Promise<AiCreditsStatus> {
   try {
-    const res = await api.get<{ dateKey?: string; usedToday?: number; dewBalance?: number }>('/v1/users/me/ai-credits');
+    const res = await api.get<{
+      dateKey?: string;
+      usedToday?: number;
+      dewBalance?: number;
+      seasonalDew?: number;
+    }>('/v1/users/me/ai-credits');
     if (res && typeof res.usedToday === 'number' && typeof window !== 'undefined') {
       localStorage.setItem(
         STORAGE_KEY_AI_CREDITS,
         JSON.stringify({ date: res.dateKey || getTodayKey(), used: res.usedToday }),
       );
+      if (typeof res.seasonalDew === 'number') {
+        setCachedSeasonalDew(res.seasonalDew);
+      }
       if (typeof res.dewBalance === 'number') {
         setCachedDewBalance(res.dewBalance);
       } else {
@@ -169,6 +201,11 @@ export async function consumeAiCredit(
       usedToday?: number;
       paidWithDew?: boolean;
       dewBalance?: number;
+      seasonalDew?: number;
+      totalDew?: number;
+      seasonKey?: string;
+      seasonLabel?: string;
+      seasonEndsAt?: string;
     }>('POST', '/v1/users/me/ai-credits/consume', {
       amount,
       ...(opts?.modelId ? { modelId: opts.modelId } : {}),
@@ -181,14 +218,26 @@ export async function consumeAiCredit(
         JSON.stringify({ date: res.dateKey || today, used: res.usedToday }),
       );
     }
+    if (typeof res?.seasonalDew === 'number') {
+      setCachedSeasonalDew(res.seasonalDew);
+    }
     if (typeof res?.dewBalance === 'number') {
       setCachedDewBalance(res.dewBalance);
       if (res.paidWithDew && typeof window !== 'undefined') {
+        const nextTotal =
+          typeof res.totalDew === 'number'
+            ? res.totalDew
+            : res.dewBalance + (typeof res.seasonalDew === 'number' ? res.seasonalDew : current.seasonalDewBalance);
         window.dispatchEvent(
           new CustomEvent('anticeil_balance_changed', {
             detail: {
-              dew: res.dewBalance,
-              orbs: Math.floor(res.dewBalance),
+              dew: nextTotal,
+              paidDew: res.dewBalance,
+              seasonalDew: res.seasonalDew ?? current.seasonalDewBalance,
+              seasonKey: res.seasonKey,
+              seasonLabel: res.seasonLabel,
+              seasonEndsAt: res.seasonEndsAt,
+              orbs: Math.floor(nextTotal),
               currencyCode: 'IDR',
             },
           }),
@@ -227,10 +276,17 @@ export async function consumeAiCredit(
         } catch {}
       } else if (current.dewBalance >= amount) {
         const nextDew = Math.max(0, Number((current.dewBalance - amount).toFixed(2)));
+        const nextTotal = Math.round((nextDew + current.seasonalDewBalance) * 100) / 100;
         setCachedDewBalance(nextDew);
         window.dispatchEvent(
           new CustomEvent('anticeil_balance_changed', {
-            detail: { dew: nextDew, orbs: Math.floor(nextDew), currencyCode: 'IDR' },
+            detail: {
+              dew: nextTotal,
+              paidDew: nextDew,
+              seasonalDew: current.seasonalDewBalance,
+              orbs: Math.floor(nextTotal),
+              currencyCode: 'IDR',
+            },
           }),
         );
         return { success: true, paidWithDew: true, dewBalance: nextDew, status: getAiCreditsStatus() };

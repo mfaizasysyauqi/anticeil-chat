@@ -49,6 +49,11 @@ export interface ShopFeaturedResponse {
 export interface ShopBalance {
   dew: number;
   orbs?: number;
+  paidDew?: number;
+  seasonalDew?: number;
+  seasonKey?: string;
+  seasonLabel?: string;
+  seasonEndsAt?: string;
   currencyCode: string;
 }
 
@@ -216,6 +221,11 @@ export const shopApi = {
         return {
           dew,
           orbs: dew,
+          paidDew: typeof res.paidDew === 'number' ? res.paidDew : undefined,
+          seasonalDew: typeof res.seasonalDew === 'number' ? res.seasonalDew : undefined,
+          seasonKey: typeof res.seasonKey === 'string' ? res.seasonKey : undefined,
+          seasonLabel: typeof res.seasonLabel === 'string' ? res.seasonLabel : undefined,
+          seasonEndsAt: typeof res.seasonEndsAt === 'string' ? res.seasonEndsAt : undefined,
           currencyCode: res.currencyCode || 'IDR',
         };
       }

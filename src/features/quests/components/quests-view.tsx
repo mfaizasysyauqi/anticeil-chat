@@ -424,7 +424,11 @@ export function QuestsView({
           window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: res.newBalance }));
         } else {
           setBalance((prev) => {
-            const next = { ...prev, dew: prev.dew + quest.rewardDew };
+            const next = {
+              ...prev,
+              dew: prev.dew + quest.rewardDew,
+              seasonalDew: (prev.seasonalDew ?? 0) + quest.rewardDew,
+            };
             window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: next }));
             return next;
           });
@@ -799,6 +803,10 @@ export function QuestsView({
         acceptedCount={acceptedCount}
         claimedCount={claimedQuests.length}
         dewBalance={balance?.dew ?? 0}
+        paidDew={balance?.paidDew}
+        seasonalDew={balance?.seasonalDew}
+        seasonLabel={balance?.seasonLabel}
+        seasonEndsAt={balance?.seasonEndsAt}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         isAdmin={isAdmin}

@@ -51,6 +51,10 @@ export interface CopilotEntitlementStateDto {
     updatedAt: string;
   };
   dewMinutesRemaining: number;
+  seasonalDewBalance?: number;
+  seasonKey?: string;
+  seasonLabel?: string;
+  seasonEndsAt?: string;
   warmupDailyLimitSeconds: number | null;
   warmupSecondsRemaining: number | null;
   freeTrialLimitSeconds: number;

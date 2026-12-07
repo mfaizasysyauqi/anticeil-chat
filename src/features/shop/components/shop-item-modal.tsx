@@ -134,11 +134,14 @@ export function ShopItemModal({
     }
     setIsSendingGift(true);
     try {
-      await api.post('/v1/community/shop/gift', {
+      const giftRes = await api.post<{ newBalance?: ShopBalance }>('/v1/community/shop/gift', {
         itemId: item.id,
         recipientId: giftRecipientId,
         note: giftMessage.trim(),
       });
+      if (giftRes?.newBalance) {
+        window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: giftRes.newBalance }));
+      }
       toast.success(t('Hadiah "{{name}}" berhasil dikirim!', { name: item.name }));
       setIsGiftPanelOpen(false);
       setGiftMessage('');
@@ -698,6 +701,11 @@ export function ShopItemModal({
                   <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
                     <Gift className="w-3.5 h-3.5 text-primary" />
                     <span>{t('Kirim Hadiah ke Teman')}</span>
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">
+                    {t('Menggunakan Dew Permanen ({{paid}} Dew tersedia).', {
+                      paid: (balance.paidDew ?? balance.dew ?? 0).toLocaleString(),
+                    })}
                   </div>
                   <select
                     value={giftRecipientId}

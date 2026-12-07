@@ -11,7 +11,16 @@ const {
     isOfficialPlatformAdmin,
     assertSafeExternalHttpUrl,
 } = require("../../infrastructure/db");
-const { BUILTIN_SHOP_CATALOG, isDewOnlyShopItem, getEffectiveUserPlan, getMaxMessageCharsForPlan } = require("../billing/order.service");
+const {
+    BUILTIN_SHOP_CATALOG,
+    isDewOnlyShopItem,
+    getEffectiveUserPlan,
+    getMaxMessageCharsForPlan,
+    loadUserDewBalance,
+    creditPaidDew,
+    creditSeasonalDew,
+    spendShopDew,
+} = require("../billing/order.service");
 const { runEnterpriseDomainCapture } = require("../auth/auth.service");
 const { registerMessageMediaAttachments, enrichMessagesWithRetention, syncMediaPauseStates } = require("../media/retention.service");
 const {
@@ -10724,33 +10733,8 @@ async function setupCommunityApi(app) {
     const getShopBalanceHandler = async (req, reply) => {
         const userId = requireAuth(req, reply);
         if (!userId) return;
-        const balanceKey = `community_shop_balance_${userId}`;
-        const stored = await kvGet(balanceKey, null);
-        let currentDew = 0;
-        if (stored && typeof stored.dew === 'number') {
-            const claimed = await kvGet(`community_quests_claimed_${userId}`, []);
-            if (stored.dew === 1500 && (!claimed || claimed.length === 0)) {
-                currentDew = 0;
-                await kvSet(balanceKey, { dew: 0, orbs: 0, currencyCode: stored.currencyCode || 'IDR' });
-            } else {
-                currentDew = stored.dew;
-            }
-        } else if (stored && typeof stored.orbs === 'number') {
-            const claimed = await kvGet(`community_quests_claimed_${userId}`, []);
-            if (stored.orbs === 1500 && (!claimed || claimed.length === 0)) {
-                currentDew = 0;
-                await kvSet(balanceKey, { dew: 0, orbs: 0, currencyCode: stored.currencyCode || 'IDR' });
-            } else {
-                currentDew = stored.orbs;
-            }
-        } else {
-            currentDew = 0;
-        }
-        return reply.send({
-            dew: currentDew,
-            orbs: currentDew,
-            currencyCode: stored?.currencyCode || 'IDR'
-        });
+        const balance = await loadUserDewBalance(userId);
+        return reply.send(balance);
     };
 
     const topupShopBalanceHandler = async (req, reply) => {
@@ -10761,29 +10745,15 @@ async function setupCommunityApi(app) {
             return reply.status(403).send({
                 success: false,
                 error: 'ADMIN_ONLY',
-                message: 'Dew diperoleh dari Misi atau bonus langganan Pollen/Nectar/Royal.',
+                message: 'Dew diperoleh dari Misi (Dew Musiman) atau Top Up & bonus langganan Pollen/Nectar/Royal (Dew Permanen).',
             });
         }
-        const ds = await getDb();
         const { amount = 500 } = req.body || {};
         const safeAmount = Math.max(1, Math.min(50000, Math.round(Number(amount) || 0)));
-        const balanceKey = `community_shop_balance_${userId}`;
-        const stored = await kvGet(balanceKey, { dew: 0, currencyCode: 'IDR' });
-        let prevDew = typeof stored.dew === 'number' ? stored.dew : (typeof stored.orbs === 'number' ? stored.orbs : 0);
-        if (prevDew === 1500) {
-            const claimed = await kvGet(`community_quests_claimed_${userId}`, []);
-            if (!claimed || claimed.length === 0) prevDew = 0;
-        }
-        const currentDew = prevDew + safeAmount;
-        const newBalance = {
-            dew: currentDew,
-            orbs: currentDew,
-            currencyCode: stored.currencyCode || 'IDR'
-        };
-        await kvSet(balanceKey, newBalance);
+        const newBalance = await creditPaidDew(userId, safeAmount);
         return reply.send({
             success: true,
-            message: `Berhasil menambahkan +${safeAmount} Dew ke saldo Anda! 💧`,
+            message: `Berhasil menambahkan +${safeAmount} Dew Permanen ke saldo Anda! 💧`,
             balance: newBalance
         });
     };
@@ -10892,20 +10862,9 @@ async function setupCommunityApi(app) {
         }
 
         return withUserEconomyLock(userId, async () => {
-            const balanceKey = `community_shop_balance_${userId}`;
-            const stored = await kvGet(balanceKey, { dew: 0, currencyCode: 'IDR' });
-            let currentDew = typeof stored.dew === 'number' ? stored.dew : (typeof stored.orbs === 'number' ? stored.orbs : 0);
-            if (currentDew === 1500) {
-                const claimed = await kvGet(`community_quests_claimed_${userId}`, []);
-                if (!claimed || claimed.length === 0) currentDew = 0;
-            }
             const cost = Number(targetItem.priceDew || targetItem.priceOrbs || 0);
             if (!cost || cost <= 0) {
                 return reply.status(400).send({ success: false, message: 'Harga Dew item tidak valid.' });
-            }
-
-            if (currentDew < cost) {
-                return reply.send({ success: false, message: 'Saldo Dew Anda tidak mencukupi untuk item ini.' });
             }
 
             const freshInv = await kvGet(invKey, []);
@@ -10915,13 +10874,11 @@ async function setupCommunityApi(app) {
                 return reply.send({ success: true, message: 'Item sudah dimiliki di inventaris Anda.', item: alreadyInInv, alreadyOwned: true });
             }
 
-            const updatedDew = currentDew - cost;
-            const newBalance = {
-                dew: updatedDew,
-                orbs: updatedDew,
-                currencyCode: stored.currencyCode || 'IDR'
-            };
-            await kvSet(balanceKey, newBalance);
+            const spend = await spendShopDew(userId, cost);
+            if (!spend.ok) {
+                return reply.send({ success: false, message: 'Saldo Dew Anda tidak mencukupi untuk item ini.' });
+            }
+            const newBalance = spend.balance;
 
             const purchasedRecord = {
                 ...targetItem,
@@ -10936,7 +10893,11 @@ async function setupCommunityApi(app) {
                 success: true,
                 message: `Berhasil membeli ${targetItem.name}! 🎉`,
                 item: purchasedRecord,
-                newBalance
+                newBalance,
+                breakdown: {
+                    seasonalUsed: spend.seasonalUsed,
+                    paidUsed: spend.paidUsed,
+                },
             });
         });
     };
@@ -11949,21 +11910,8 @@ async function setupCommunityApi(app) {
             };
             await kvSet(stateKey, userQuestsState);
 
-            // Increase User Dew Balance
-            const balanceKey = `community_shop_balance_${userId}`;
-            const rawBal = await kvGet(balanceKey, { dew: 0, currencyCode: 'IDR' });
-            let currentDew = typeof rawBal.dew === 'number' ? rawBal.dew : (typeof rawBal.orbs === 'number' ? rawBal.orbs : 0);
-            if (currentDew === 1500) {
-                const claimed = await kvGet(`community_quests_claimed_${userId}`, []);
-                if (!claimed || claimed.length === 0) currentDew = 0;
-            }
-            const newDew = currentDew + target.rewardDew;
-            const newBalance = {
-                dew: newDew,
-                orbs: newDew,
-                currencyCode: rawBal.currencyCode || 'IDR',
-            };
-            await kvSet(balanceKey, newBalance);
+            // Increase Seasonal Dew Balance (Toko Dew personal only, resets quarterly)
+            const newBalance = await creditSeasonalDew(userId, target.rewardDew);
 
             // Save into claimed history
             const claimedKey = `community_quests_claimed_${userId}`;
@@ -11976,7 +11924,7 @@ async function setupCommunityApi(app) {
 
             return reply.send({
                 success: true,
-                message: `Selamat! Anda berhasil mengklaim +${target.rewardDew} Dew dari quest "${target.title}"! 💧🎉`,
+                message: `Selamat! Anda berhasil mengklaim +${target.rewardDew} Dew Musiman (${newBalance.seasonLabel}) dari quest "${target.title}"! 💧🎉`,
                 rewardDew: target.rewardDew,
                 newBalance,
                 quest: { ...target, ...userQuestsState[questId] },

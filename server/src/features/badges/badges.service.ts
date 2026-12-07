@@ -1,6 +1,6 @@
 import { env } from '../../config/env';
 import { dbQuery, kvGet, kvSet } from '../../infrastructure/db';
-import { ensureBillingTables, getSubscriptionPlanMeta } from '../billing/order.service';
+import { ensureBillingTables, getSubscriptionPlanMeta, loadUserDewBalance } from '../billing/order.service';
 
 export type BadgeId =
   | 'account_age'
@@ -728,7 +728,7 @@ export async function getUserBadgesSummary(userId: string): Promise<UserBadgesSu
     kvGet<any[]>(`community_quests_claimed_${cleanUserId}`, []),
     kvGet<any[]>(`community_shop_inventory_${cleanUserId}`, []),
     kvGet<any[]>(`community_games_${cleanUserId}`, []),
-    kvGet<any>(`community_shop_balance_${cleanUserId}`, { dew: 0 }),
+    loadUserDewBalance(cleanUserId),
   ]);
 
   const claimedQuests = Array.isArray(claimedQuestsRaw) ? claimedQuestsRaw : [];
