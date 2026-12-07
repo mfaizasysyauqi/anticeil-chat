@@ -18,7 +18,7 @@ export interface SubscriptionCredit {
 }
 
 export interface NectarRewardChoiceOption {
-  id: 'extra_dew_150' | 'extra_boost_1' | 'gold_bee_frame' | string;
+  id: 'extra_dew_80' | 'extra_dew_150' | 'extra_boost_1' | 'gold_bee_frame' | string;
   title: string;
   description: string;
   badge: string;

@@ -35,13 +35,13 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanMeta['planId'], Subscrip
     monthlyPriceIdr: 29000,
     yearlyPriceIdr: 290000,
     boostSlots: 0,
-    dewBonus: 150,
+    dewBonus: 50,
     perks: [
       'Upload file hingga 50MB, Media DM aman & Translate unlimited + Auto-Translate DM/Group DM',
       'Custom Emojis di semua colony & Super Reactions tanpa batas',
       'Streaming HD 720p 60fps',
       '100 Kredit AI Atlas / hari & Badge Pollen',
-      'Atlas Copilot: Warm-up Unlimited, 3 suara Kokoro, +150 Dew (hingga 300 mnt)',
+      'Atlas Copilot: Warm-up Unlimited, 3 suara Kokoro & +50 Bonus Dew (hingga 100 mnt)',
     ],
   },
   nectar_boost: {
@@ -50,13 +50,13 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanMeta['planId'], Subscrip
     monthlyPriceIdr: 85000,
     yearlyPriceIdr: 850000,
     boostSlots: 2,
-    dewBonus: 500,
+    dewBonus: 200,
     perks: [
       'Upload 1GB, Streaming 4K 60fps & Auto-Translate DM/Group DM',
       'Custom Emojis lintas colony, Super Reactions, Custom Banner & GIF',
       '2x Colony Boost gratis (buka Auto-Translate Colony), Media DM aman & Free Reward Choice',
       '500 Kredit AI Atlas / hari + akses Model AI Pro (120B)',
-      'Atlas Copilot: Warm-up Unlimited, Full suara Kokoro, +500 Dew & diskon 15%',
+      'Atlas Copilot: Warm-up Unlimited, Full suara Kokoro, +200 Bonus Dew & diskon 15%',
     ],
   },
   royal_enterprise: {
@@ -65,13 +65,13 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanMeta['planId'], Subscrip
     monthlyPriceIdr: 499000,
     yearlyPriceIdr: 4990000,
     boostSlots: 10,
-    dewBonus: 2500,
+    dewBonus: 1000,
     perks: [
       'Corporate SSO (SAML/OIDC) & JIT Domain + Audit Log 365 Hari',
       'Unlimited Upload, Streaming 4K 60fps, Auto-Translate DM & Dedicated SLA 99.9%',
       '10x Colony Boosts gratis (buka Auto-Translate semua Colony), Media DM aman & Badge Sovereign Crown',
       'Kredit AI Atlas Tanpa Batas + Model Pro (120B)',
-      'Atlas Copilot: Custom Voice Cloning (2 slot), +2.500 Dew & diskon 15%',
+      'Atlas Copilot: Custom Voice Cloning (2 slot), +1.000 Bonus Dew & diskon 15%',
     ],
   },
 };
@@ -192,10 +192,10 @@ export async function ensureBillingTables(): Promise<void> {
 }
 
 export const PLAN_DEW_REWARDS: Record<string, number> = {
-  nectar_basic: 150,
-  nectar_boost: 500,
-  nectar_1y: 1500,
-  royal_enterprise: 2500,
+  nectar_basic: 50,
+  nectar_boost: 200,
+  nectar_1y: 1800,
+  royal_enterprise: 1000,
 };
 
 export async function getEffectiveUserPlan(
@@ -274,7 +274,7 @@ export function hasProAiModelAccess(planId?: string): boolean {
 }
 
 export interface NectarRewardChoiceOption {
-  id: 'extra_dew_150' | 'extra_boost_1' | 'gold_bee_frame';
+  id: 'extra_dew_80' | 'extra_dew_150' | 'extra_boost_1' | 'gold_bee_frame';
   title: string;
   description: string;
   badge: string;
@@ -282,9 +282,9 @@ export interface NectarRewardChoiceOption {
 
 export const NECTAR_REWARD_CHOICES: NectarRewardChoiceOption[] = [
   {
-    id: 'extra_dew_150',
-    title: '+150 Bonus Dew Ekstra',
-    description: 'Tambahan 150 Dew langsung untuk Toko Dew atau Atlas Copilot.',
+    id: 'extra_dew_80',
+    title: '+80 Bonus Dew Ekstra',
+    description: 'Tambahan 80 Dew Permanen langsung untuk Toko Dew, Atlas Copilot, atau Atlas Agent.',
     badge: 'Dew',
   },
   {
@@ -320,36 +320,36 @@ export const BUILTIN_SHOP_CATALOG: Record<string, BuiltinShopMeta> = {
   angel_wings: { id: 'angel_wings', name: 'Celestial Wings', category: 'avatar_decoration', allowDew: false, priceIdr: 45000, priceDew: 0 },
 
   // Dew-exclusive Avatar Decorations
-  ghost_smoke: { id: 'ghost_smoke', name: 'Ghostly Smoke', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 450 },
-  electric_ring: { id: 'electric_ring', name: 'Plasma Electric Ring', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 450 },
-  galaxy_vortex: { id: 'galaxy_vortex', name: 'Galaxy Vortex', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 450 },
-  rage_veins: { id: 'rage_veins', name: 'Crimson Anger', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 450 },
-  mystic_fire: { id: 'mystic_fire', name: 'Mystical Cyan Fire', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 450 },
-  silver_blade: { id: 'silver_blade', name: 'Silver Blade Ring', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 450 },
+  ghost_smoke: { id: 'ghost_smoke', name: 'Ghostly Smoke', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 180 },
+  electric_ring: { id: 'electric_ring', name: 'Plasma Electric Ring', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 180 },
+  galaxy_vortex: { id: 'galaxy_vortex', name: 'Galaxy Vortex', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 180 },
+  rage_veins: { id: 'rage_veins', name: 'Crimson Anger', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 180 },
+  mystic_fire: { id: 'mystic_fire', name: 'Mystical Cyan Fire', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 180 },
+  silver_blade: { id: 'silver_blade', name: 'Silver Blade Ring', category: 'avatar_decoration', allowDew: true, priceIdr: 0, priceDew: 180 },
 
   // Dew-exclusive Nameplates
-  manga_eyes: { id: 'manga_eyes', name: 'Manga Gaze', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 400 },
-  cosmic_blue: { id: 'cosmic_blue', name: 'Cosmic Blue Nebula', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 400 },
-  purple_singularity: { id: 'purple_singularity', name: 'Void Singularity', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 400 },
-  shadow_hands: { id: 'shadow_hands', name: 'Phantom Shadows', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 400 },
-  cyber_grid: { id: 'cyber_grid', name: 'Cyber Matrix Grid', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 400 },
-  golden_hive: { id: 'golden_hive', name: 'Golden Honeycomb', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 400 },
-  crimson_neon: { id: 'crimson_neon', name: 'Crimson Voltage', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 400 },
+  manga_eyes: { id: 'manga_eyes', name: 'Manga Gaze', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 160 },
+  cosmic_blue: { id: 'cosmic_blue', name: 'Cosmic Blue Nebula', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 160 },
+  purple_singularity: { id: 'purple_singularity', name: 'Void Singularity', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 160 },
+  shadow_hands: { id: 'shadow_hands', name: 'Phantom Shadows', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 160 },
+  cyber_grid: { id: 'cyber_grid', name: 'Cyber Matrix Grid', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 160 },
+  golden_hive: { id: 'golden_hive', name: 'Golden Honeycomb', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 160 },
+  crimson_neon: { id: 'crimson_neon', name: 'Crimson Voltage', category: 'nameplate', allowDew: true, priceIdr: 0, priceDew: 160 },
 
   // Dew-exclusive Profile Effects
-  teal_sparkles: { id: 'teal_sparkles', name: 'Teal Sparkles', category: 'profile_effect', allowDew: true, priceIdr: 0, priceDew: 350 },
-  fireflies: { id: 'fireflies', name: 'Fireflies', category: 'profile_effect', allowDew: true, priceIdr: 0, priceDew: 350 },
-  aurora_glow: { id: 'aurora_glow', name: 'Aurora Glow', category: 'profile_effect', allowDew: true, priceIdr: 0, priceDew: 350 },
+  teal_sparkles: { id: 'teal_sparkles', name: 'Teal Sparkles', category: 'profile_effect', allowDew: true, priceIdr: 0, priceDew: 140 },
+  fireflies: { id: 'fireflies', name: 'Fireflies', category: 'profile_effect', allowDew: true, priceIdr: 0, priceDew: 140 },
+  aurora_glow: { id: 'aurora_glow', name: 'Aurora Glow', category: 'profile_effect', allowDew: true, priceIdr: 0, priceDew: 140 },
 
   // Dew-exclusive Profile Frames
-  teal_ring: { id: 'teal_ring', name: 'Teal Ring', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 350 },
-  gold_bee: { id: 'gold_bee', name: 'Gold Bee', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 350 },
-  cyber_matrix: { id: 'cyber_matrix', name: 'Cyber Matrix', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 350 },
-  sakura_blossom: { id: 'sakura_blossom', name: 'Sakura Blossom', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 350 },
-  dark_void: { id: 'dark_void', name: 'Dark Void', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 350 },
+  teal_ring: { id: 'teal_ring', name: 'Teal Ring', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 140 },
+  gold_bee: { id: 'gold_bee', name: 'Gold Bee', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 140 },
+  cyber_matrix: { id: 'cyber_matrix', name: 'Cyber Matrix', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 140 },
+  sakura_blossom: { id: 'sakura_blossom', name: 'Sakura Blossom', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 140 },
+  dark_void: { id: 'dark_void', name: 'Dark Void', category: 'profile_frame', allowDew: true, priceIdr: 0, priceDew: 140 },
 
   // Dew-exclusive Profile Badges
-  dew_apprentice_badge: { id: 'dew_apprentice_badge', name: 'Dew Apprentice Badge', category: 'profile_badge', allowDew: true, priceIdr: 0, priceDew: 120 },
+  dew_apprentice_badge: { id: 'dew_apprentice_badge', name: 'Dew Apprentice Badge', category: 'profile_badge', allowDew: true, priceIdr: 0, priceDew: 50 },
 };
 
 export function isDewOnlyShopItem(item: any): boolean {

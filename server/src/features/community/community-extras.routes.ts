@@ -859,7 +859,7 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     const allowDew =
       body.allowDew !== undefined ? Boolean(body.allowDew) : existing.allowDew !== false;
     const priceDew = allowDew
-      ? Number(body.priceDew ?? body.priceOrbs ?? existing.priceDew ?? 500)
+      ? Number(body.priceDew ?? body.priceOrbs ?? existing.priceDew ?? 160)
       : 0;
     const priceIdr = allowDew
       ? 0

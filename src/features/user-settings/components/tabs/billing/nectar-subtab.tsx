@@ -182,7 +182,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
       if (updated) setCurrentSub(updated);
       const resolvedDew =
         bonusDew ??
-        (plan === 'royal_enterprise' ? 2500 : plan === 'nectar_boost' ? 500 : 150);
+        (plan === 'royal_enterprise' ? 1000 : plan === 'nectar_boost' ? 200 : 50);
       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
       toast.success(
         plan === 'royal_enterprise'
@@ -742,7 +742,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
 
           <div className="space-y-2.5 pt-1">
             {(currentSub?.rewardChoice?.choices || [
-              { id: 'extra_dew_150', title: '+150 Bonus Dew Ekstra', description: 'Tambahan 150 Dew langsung untuk Toko Dew atau Atlas Copilot.', badge: 'Dew' },
+              { id: 'extra_dew_80', title: '+80 Bonus Dew Ekstra', description: 'Tambahan 80 Dew Permanen langsung untuk Toko Dew, Atlas Copilot, atau Atlas Agent.', badge: 'Dew' },
               { id: 'extra_boost_1', title: '+1 Slot Colony Boost Gratis', description: 'Tambahkan 1 slot Boost ekstra untuk meningkatkan level Colony.', badge: 'Boost' },
               { id: 'gold_bee_frame', title: 'Bingkai Profil Gold Bee', description: 'Buka bingkai profil eksklusif Gold Bee permanen di inventaris Anda.', badge: 'Kosmetik' },
             ]).map((choice) => {
@@ -785,8 +785,7 @@ export function NectarSubtab({ theme }: NectarSubtabProps) {
                           setCurrentSub(res.subscription);
                         }
                         if (res?.newBalance) {
-                          const curDew = res.newBalance.dew ?? res.newBalance.orbs ?? 0;
-                          window.dispatchEvent(new CustomEvent('anticeil_dew_balance_changed', { detail: { dew: curDew, orbs: curDew } }));
+                          window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: res.newBalance }));
                         }
                         confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
                         toast.success(t(res?.message || 'Hadiah pilihan berhasil diklaim!'));

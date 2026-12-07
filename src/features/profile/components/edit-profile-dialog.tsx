@@ -592,8 +592,8 @@ export function EditProfileDialog({
         category: 'avatar_decoration',
         collection: 'Kustom Anticeil',
         description: `Item kustom wishlist: ${name}`,
-        priceDew: 250,
-        priceOrbs: 250,
+        priceDew: 160,
+        priceOrbs: 160,
         priceIdr: 35000,
         previewIcon: '✨',
       });

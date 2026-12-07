@@ -78,7 +78,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
         collection: isEffect && idx === 0 ? 'Nectar Exclusive' : 'Community Shop',
         description: '',
         priceIdr: 35000,
-        priceDew: 350,
+        priceDew: 140,
         allowDew: true,
       }));
 

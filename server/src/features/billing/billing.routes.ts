@@ -605,9 +605,9 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
       let dewGranted = 0;
       let newBalance: UserDewBalance | undefined;
 
-      if (choice.id === 'extra_dew_150') {
-        await creditCopilotDewSeconds(userId, 150);
-        dewGranted = 150;
+      if (choice.id === 'extra_dew_80' || choice.id === 'extra_dew_150') {
+        await creditCopilotDewSeconds(userId, 80);
+        dewGranted = 80;
         newBalance = await loadUserDewBalance(userId);
       } else if (choice.id === 'extra_boost_1') {
         await persistUserSubscriptionState(userId, {

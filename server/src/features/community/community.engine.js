@@ -10569,18 +10569,27 @@ async function setupCommunityApi(app) {
     async function getOrSeedShopItems() {
         const rawStored = await kvGet('community_shop_items', null);
         let storedItems = sanitizeShopItems(rawStored);
-        const alreadySeeded = await kvGet('community_shop_catalog_seeded_v2', false);
+        const alreadySeeded = await kvGet('community_shop_catalog_seeded_v3', false);
 
         if (!Array.isArray(rawStored) || !alreadySeeded) {
             const existingIds = new Set(storedItems.map(i => i.id));
             const missingBuiltins = INITIAL_SHOP_ITEMS.filter(i => !existingIds.has(i.id));
+            storedItems = storedItems.map((item) => {
+                const builtinSpec = BUILTIN_SHOP_CATALOG?.[item?.id];
+                if (!builtinSpec) return item;
+                return {
+                    ...item,
+                    allowDew: builtinSpec.allowDew,
+                    priceIdr: builtinSpec.priceIdr,
+                    priceDew: builtinSpec.priceDew,
+                    priceOrbs: builtinSpec.priceDew,
+                };
+            });
             if (missingBuiltins.length > 0 || !Array.isArray(rawStored)) {
                 storedItems = [...storedItems, ...missingBuiltins];
-                await kvSet('community_shop_items', storedItems);
             }
-            if (!alreadySeeded) {
-                await kvSet('community_shop_catalog_seeded_v2', true);
-            }
+            await kvSet('community_shop_items', storedItems);
+            await kvSet('community_shop_catalog_seeded_v3', true);
         } else if (storedItems.length !== rawStored.length) {
             await kvSet('community_shop_items', storedItems);
         }
@@ -10636,7 +10645,7 @@ async function setupCommunityApi(app) {
         const allowDew =
             body.allowDew === true ||
             (body.allowDew !== false && Number(body.priceDew ?? body.priceOrbs ?? 0) > 0);
-        const resolvedPriceDew = allowDew ? (Number(body.priceDew) || Number(body.priceOrbs) || 500) : 0;
+        const resolvedPriceDew = allowDew ? (Number(body.priceDew) || Number(body.priceOrbs) || 160) : 0;
         const resolvedPriceIdr = allowDew ? 0 : (Number(body.priceIdr) || 45000);
         const staticSrc = body.staticFrameSrc || body.staticImageUrl || undefined;
         const animatedSrc = body.animatedUrl || body.gifUrl || primaryAsset;
@@ -10972,7 +10981,7 @@ async function setupCommunityApi(app) {
                     category: req.body.category || 'avatar_decoration',
                     collection: req.body.collection || 'Anticeil Custom',
                     description: req.body.description || `Item wishlist: ${req.body.name}`,
-                    priceDew: Number(req.body.priceDew) || 400,
+                    priceDew: Number(req.body.priceDew) || 160,
                     priceIdr: Number(req.body.priceIdr) || 40000,
                     previewIcon: req.body.previewIcon || '✨'
                 };
@@ -11723,7 +11732,7 @@ async function setupCommunityApi(app) {
             promoter: body.promoter || 'Anticeil Community',
             coverUrl: body.coverUrl || 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=800&auto=format&fit=crop&q=80',
             badge: body.badge || 'Misi Baru',
-            rewardDew: Number(body.rewardDew) || 200,
+            rewardDew: Number(body.rewardDew) || 50,
             rewardIcon: '💧',
             target: Number(body.target) || 1,
             unit: body.unit || 'kali',

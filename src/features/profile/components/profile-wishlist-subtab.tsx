@@ -190,7 +190,7 @@ export function ProfileWishlistSubtab({
                     {item.name}
                   </div>
                   <div className="text-[10px] text-muted-foreground truncate font-medium">
-                    💧 {item.priceDew || item.priceOrbs || 500} Dew
+                    💧 {item.priceDew || item.priceOrbs || 160} Dew
                   </div>
                 </div>
                 <Button

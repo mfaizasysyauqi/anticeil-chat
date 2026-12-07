@@ -216,7 +216,7 @@ export function ShopAddProductModal({
                   ...f,
                   allowDew: checked,
                   priceIdr: checked ? 0 : (f.priceIdr || 45000),
-                  priceDew: checked ? (f.priceDew || 400) : 0,
+                  priceDew: checked ? (f.priceDew || 160) : 0,
                 }))
               }
             />

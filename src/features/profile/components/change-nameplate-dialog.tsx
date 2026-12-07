@@ -58,7 +58,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                 collection: 'Anticeil',
                 description: np.description,
                 priceIdr: 40000,
-                priceDew: 400,
+                priceDew: 160,
                 allowDew: true,
               }))
             );

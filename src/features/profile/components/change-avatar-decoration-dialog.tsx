@@ -56,7 +56,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
                 collection: dec.category === 'nectar' ? 'Nectar Exclusive' : 'Community Shop',
                 description: dec.description || '',
                 priceIdr: 35000,
-                priceDew: 350,
+                priceDew: 180,
                 allowDew: true,
               }))
             );
@@ -107,7 +107,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
           collection: 'Community Shop',
           description: d.description,
           priceIdr: 35000,
-          priceDew: 350,
+          priceDew: 180,
           allowDew: true,
         }));
 

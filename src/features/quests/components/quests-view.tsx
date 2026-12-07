@@ -145,7 +145,7 @@ export function QuestsView({
     promoter: 'Anticeil Activities',
     coverUrl: '',
     badge: t('Baru'),
-    rewardDew: 300,
+    rewardDew: 50,
     target: 5,
     unit: t('kali'),
     actionLabel: t('Mulai'),
@@ -175,7 +175,7 @@ export function QuestsView({
       promoter: 'Anticeil Community',
       coverUrl: '',
       badge: t('Baru'),
-      rewardDew: 300,
+      rewardDew: 50,
       target: 5,
       unit: t('kali'),
       actionLabel: t('Mulai'),
@@ -207,7 +207,7 @@ export function QuestsView({
       promoter: quest.promoter,
       coverUrl: quest.coverUrl || '',
       badge: quest.badge || '',
-      rewardDew: quest.rewardDew || 100,
+      rewardDew: quest.rewardDew || 50,
       target: quest.target || 1,
       unit: quest.unit || 'kali',
       actionLabel: quest.actionLabel || 'Mulai',
@@ -472,7 +472,7 @@ export function QuestsView({
       list = list.filter((q) => (q.status || 'not_started') === filterStatus);
     }
     if (showOnlyHighReward) {
-      list = list.filter((q) => (q.rewardDew || 0) >= 250);
+      list = list.filter((q) => (q.rewardDew || 0) >= 75);
     }
     if (showOnlyFeatured) {
       list = list.filter((q) => Boolean(q.badge));
@@ -758,7 +758,7 @@ export function QuestsView({
                 {showOnlyHighReward && <Check className="w-3 h-3 stroke-[3]" />}
               </div>
               <span className="truncate flex items-center gap-1.5">
-                <span>{t('Hadiah Dew Tinggi (≥ 250)')}</span>
+                <span>{t('Hadiah Dew Tinggi (≥ 75)')}</span>
                 <span>💧</span>
               </span>
             </button>

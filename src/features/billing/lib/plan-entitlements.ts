@@ -266,11 +266,11 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     monthlyPriceIdr: 29000,
     yearlyPriceIdr: 290000,
     yearlyMonthlyEquivalentIdr: 24167,
-    dewMonthlyPrice: 290,
+    dewMonthlyPrice: 120,
     aiCreditsTag: '100 Kredit / Hari',
-    summaryShort: 'Upload 50MB, HD 720p, Auto-Translate DM, +150 Dew & Warm-up Unlimited',
+    summaryShort: 'Upload 50MB, HD 720p, Auto-Translate DM, +50 Dew & Warm-up Unlimited',
     summaryDescription:
-      'Upload file hingga 50MB & Streaming HD 720p 60fps, Translate unlimited & Auto-Translate DM/Group DM, Media DM aman (+90 hari), Emoji kustom & Super Reactions, Badge Pollen, 100 Kredit AI Atlas/hari, Warm-up Unlimited, 3 suara Kokoro & +150 Bonus Dew.',
+      'Upload file hingga 50MB & Streaming HD 720p 60fps, Translate unlimited & Auto-Translate DM/Group DM, Media DM aman (+90 hari), Emoji kustom & Super Reactions, Badge Pollen, 100 Kredit AI Atlas/hari, Warm-up Unlimited, 3 suara Kokoro & +50 Bonus Dew.',
     perks: [
       { icon: '↑', text: 'Upload file hingga 50MB & Streaming HD 720p 60fps', emphasis: 'pollen' },
       { icon: '🌐', text: 'Translate pesan unlimited & Auto-Translate DM / Group DM', emphasis: 'pollen' },
@@ -279,7 +279,7 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
       { icon: '🛡️', text: 'Badge profil spesial Pollen' },
       { icon: '⚡', text: '100 Kredit AI Atlas / hari', emphasis: 'pollen' },
       { icon: '🎙️', text: 'Copilot: Warm-up Unlimited & 3 suara profesional Kokoro' },
-      { icon: '💧', text: '+150 Bonus Dew / bln (hingga 300 mnt Live Dub / Interview)', emphasis: 'dew' },
+      { icon: '💧', text: '+50 Bonus Dew / bln (hingga 100 mnt Live Dub / Interview)', emphasis: 'dew' },
     ],
   },
   {
@@ -300,11 +300,11 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     monthlyPriceIdr: 85000,
     yearlyPriceIdr: 850000,
     yearlyMonthlyEquivalentIdr: 70833,
-    dewMonthlyPrice: 850,
+    dewMonthlyPrice: 340,
     aiCreditsTag: '500 Kredit / Hari',
-    summaryShort: '500 Kredit AI + Model Pro, 4K 60fps, Auto-Translate DM, 2 Boost & +500 Dew',
+    summaryShort: '500 Kredit AI + Model Pro, 4K 60fps, Auto-Translate DM, 2 Boost & +200 Dew',
     summaryDescription:
-      'Upload 1GB & Streaming HD 4K 60fps, Translate unlimited + Auto-Translate DM + 2 Boost Colony, Media DM aman (+90 hari), Emoji kustom & Super Reactions, Banner/Avatar/GIF, 500 Kredit AI/hari + Model Pro (120B), Warm-up Unlimited, Full Kokoro + diskon 15% Dew & +500 Bonus Dew.',
+      'Upload 1GB & Streaming HD 4K 60fps, Translate unlimited + Auto-Translate DM + 2 Boost Colony, Media DM aman (+90 hari), Emoji kustom & Super Reactions, Banner/Avatar/GIF, 500 Kredit AI/hari + Model Pro (120B), Warm-up Unlimited, Full Kokoro + diskon 15% Dew & +200 Bonus Dew.',
     perks: [
       { icon: '↑', text: 'Upload file hingga 1GB & Streaming HD 4K 60fps', emphasis: 'nectar' },
       { icon: '🌐', text: 'Translate unlimited, Auto-Translate DM + 2 Boost Colony (Auto-Translate Colony)', emphasis: 'nectar' },
@@ -314,7 +314,7 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
       { icon: '👤', text: 'Banner, avatar & animasi GIF profil kustom + Badge Nectar' },
       { icon: '⚡', text: '500 Kredit AI Atlas / hari & Akses Model Pro (120B)', emphasis: 'nectar' },
       { icon: '🎙️', text: 'Copilot: Warm-up Unlimited, Full suara Kokoro (US/UK/Exec) & diskon 15% Dew' },
-      { icon: '💧', text: '+500 Bonus Dew / bln (hingga 1.000 mnt Live Dub / Interview)', emphasis: 'dew' },
+      { icon: '💧', text: '+200 Bonus Dew / bln (hingga 400 mnt Live Dub / Interview)', emphasis: 'dew' },
     ],
   },
   {
@@ -336,11 +336,11 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     monthlyPriceIdr: 499000,
     yearlyPriceIdr: 4990000,
     yearlyMonthlyEquivalentIdr: 415833,
-    dewMonthlyPrice: 4990,
+    dewMonthlyPrice: 2000,
     aiCreditsTag: 'Unlimited',
-    summaryShort: 'AI Unlimited, Auto-Translate DM + 10 Boost, Custom Voice Clone, SSO & +2.500 Dew',
+    summaryShort: 'AI Unlimited, Auto-Translate DM + 10 Boost, Custom Voice Clone, SSO & +1.000 Dew',
     summaryDescription:
-      'Corporate SSO (SAML/OIDC) & JIT Domain, Upload tanpa batas & Streaming HD 4K 60fps, Translate unlimited + Auto-Translate DM + 10 Colony Boosts, Media DM aman (+90 hari), Emoji kustom & Super Reactions, Audit Log 365 hari, SLA 99.9%, Kredit AI Unlimited + Model Pro (120B), Voice Cloning (2 slot) & +2.500 Bonus Dew.',
+      'Corporate SSO (SAML/OIDC) & JIT Domain, Upload tanpa batas & Streaming HD 4K 60fps, Translate unlimited + Auto-Translate DM + 10 Colony Boosts, Media DM aman (+90 hari), Emoji kustom & Super Reactions, Audit Log 365 hari, SLA 99.9%, Kredit AI Unlimited + Model Pro (120B), Voice Cloning (2 slot) & +1.000 Bonus Dew.',
     perks: [
       { icon: '★', text: 'Corporate SSO (SAML/OIDC), JIT Domain & Sovereign Team Access', emphasis: 'royal' },
       { icon: '↑', text: 'Upload file tanpa batas & Streaming HD 4K 60fps', emphasis: 'royal' },
@@ -350,7 +350,7 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
       { icon: '📋', text: 'Retensi Audit Log 365 hari, Dedicated SLA 99.9% & Badge Sovereign Crown' },
       { icon: '⚡', text: 'Kredit AI Atlas Unlimited & Akses Model Pro (120B)', emphasis: 'royal' },
       { icon: '🎙️', text: 'Copilot: Warm-up Unlimited, Custom Voice Cloning (2 slot) & diskon 15% Dew' },
-      { icon: '💧', text: '+2.500 Bonus Dew / bln (hingga 5.000 mnt Live Dub / Interview)', emphasis: 'dew' },
+      { icon: '💧', text: '+1.000 Bonus Dew / bln (hingga 2.000 mnt Live Dub / Interview)', emphasis: 'dew' },
     ],
   },
 ] as const;

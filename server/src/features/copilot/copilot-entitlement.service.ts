@@ -35,24 +35,24 @@ export interface DewTopupPackMeta {
 export const COPILOT_DEW_PACKS: Record<string, DewTopupPackMeta> = {
   pass_starter_30: {
     id: 'pass_starter_30',
-    name: 'Starter · 30 Dew',
-    dewAmount: 30,
+    name: 'Starter · 60 Dew',
+    dewAmount: 60,
     priceIdr: 19000,
-    tagline: 'Saldo Dew untuk Toko Dew & pemakaian fitur AI/Voice Anticeil',
+    tagline: 'Dew Permanen untuk Toko Dew, 60–120 mnt Copilot, atau Atlas Agent',
   },
   pass_interview_120: {
     id: 'pass_interview_120',
-    name: 'Populer · 120 Dew',
-    dewAmount: 120,
+    name: 'Populer · 240 Dew',
+    dewAmount: 240,
     priceIdr: 59000,
     tagline: 'Paket paling populer untuk belanja kosmetik Toko Dew & layanan AI',
   },
   pass_sprint_300: {
     id: 'pass_sprint_300',
-    name: 'Pro · 300 Dew',
-    dewAmount: 300,
+    name: 'Pro · 550 Dew',
+    dewAmount: 550,
     priceIdr: 129000,
-    tagline: 'Nilai terbaik untuk koleksi Toko Dew & pemakaian intensif AI/Voice',
+    tagline: 'Kurs Dew terbaik untuk koleksi Toko Dew & pemakaian intensif AI/Voice',
   },
 };
 

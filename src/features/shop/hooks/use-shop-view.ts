@@ -41,7 +41,7 @@ const DEFAULT_PRODUCT_FORM = {
   category: 'avatar_decoration' as ShopItem['category'],
   description: '',
   priceIdr: 0,
-  priceDew: 400,
+  priceDew: 160,
   allowDew: true,
   previewIcon: '',
   animatedUrl: '',
@@ -239,7 +239,7 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
       category: item.category,
       description: item.description,
       priceIdr: itemCanUseDew ? 0 : (item.priceIdr || 45000),
-      priceDew: itemCanUseDew ? (item.priceDew || item.priceOrbs || 400) : 0,
+      priceDew: itemCanUseDew ? (item.priceDew || item.priceOrbs || 160) : 0,
       allowDew: itemCanUseDew,
       previewIcon: existingPrimary,
       animatedUrl: existingPrimary,
@@ -501,9 +501,9 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
       );
     }
     if (sortBy === 'price_asc') {
-      list.sort((a, b) => (a.priceIdr || (a.priceDew || 0) * 100) - (b.priceIdr || (b.priceDew || 0) * 100));
+      list.sort((a, b) => (a.priceIdr || (a.priceDew || 0) * 250) - (b.priceIdr || (b.priceDew || 0) * 250));
     } else if (sortBy === 'price_desc') {
-      list.sort((a, b) => (b.priceIdr || (b.priceDew || 0) * 100) - (a.priceIdr || (a.priceDew || 0) * 100));
+      list.sort((a, b) => (b.priceIdr || (b.priceDew || 0) * 250) - (a.priceIdr || (a.priceDew || 0) * 250));
     } else if (sortBy === 'name_asc') {
       list.sort((a, b) => a.name.localeCompare(b.name));
     }
