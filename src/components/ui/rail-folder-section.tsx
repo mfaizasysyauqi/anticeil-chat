@@ -305,7 +305,7 @@ export function RecentItemsStrip<T>({
                 >
                   <X className="w-2.5 h-2.5" />
                 </button>
-                <div className="size-14 rounded-2xl border border-border/80 bg-card/80 group-hover:border-primary/50 group-hover:scale-105 transition-all flex items-center justify-center overflow-hidden shadow-xs">
+                <div className="size-14 rounded-full border border-border/80 bg-card/80 group-hover:border-primary/50 group-hover:scale-105 transition-all flex items-center justify-center overflow-hidden shadow-xs">
                   {item.renderIcon()}
                 </div>
                 <span className="text-[11px] font-medium text-foreground/90 group-hover:text-foreground truncate w-full text-center">
