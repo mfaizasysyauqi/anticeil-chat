@@ -177,11 +177,19 @@ export const profileApi = {
     try {
       const endpoint = userId ? `/v1/users/${userId}/profile` : '/v1/users/me/profile';
       const data = await api.get<UserProfileData>(endpoint);
-      if (data && (data.bio !== undefined || data.bannerColor || data.statusThought !== undefined)) {
+      // Process response if it has any meaningful data (including displayNameStyle)
+      if (data && (data.bio !== undefined || data.bannerColor || data.statusThought !== undefined || data.displayNameStyle || data.widgets?.displayNameStyle)) {
         const resolvedUid = userId || getCurrentUserIdFromStorage();
         const styleVal = data.displayNameStyle || data.widgets?.displayNameStyle;
         if (resolvedUid && styleVal) setUserDisplayNameStyle(resolvedUid, styleVal);
         if (!userId) localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(data));
+        return data;
+      }
+      // Even if the condition above fails, return the data if it exists (for other users' profiles)
+      if (data && userId) {
+        const resolvedUid = userId;
+        const styleVal = data.displayNameStyle || data.widgets?.displayNameStyle;
+        if (resolvedUid && styleVal) setUserDisplayNameStyle(resolvedUid, styleVal);
         return data;
       }
     } catch {}

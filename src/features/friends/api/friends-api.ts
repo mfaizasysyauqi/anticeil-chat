@@ -92,6 +92,7 @@ export const friendsApi = {
           status: u.status || f.status || 'online',
           note: u.note ?? f.note,
           personalizedNoteHidden: Boolean(u.personalizedNoteHidden ?? f.personalizedNoteHidden),
+          displayNameStyle: u.displayNameStyle || f.displayNameStyle || u.widgets?.displayNameStyle,
         };
       });
     } catch {
@@ -186,6 +187,7 @@ export const friendsApi = {
         avatar: u.imageUrl || u.profileImageUrl || u.avatar || u.picture || null,
         email: u.email || '',
         status: 'online' as const,
+        displayNameStyle: u.displayNameStyle || u.widgets?.displayNameStyle,
       };
     };
 
@@ -320,6 +322,7 @@ export const friendsApi = {
         avatar: u.avatar || null,
         status: 'offline',
         blockedAt: u.blockedAt,
+        displayNameStyle: u.displayNameStyle || u.widgets?.displayNameStyle,
       }));
     } catch {
       return [];
