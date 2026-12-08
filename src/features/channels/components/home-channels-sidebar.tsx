@@ -3,6 +3,7 @@ import {
   Search,
   Users,
   Compass,
+  Globe,
   Mail,
   Calendar,
   Backpack,
@@ -20,6 +21,7 @@ import {
   Trash2,
   Pin,
   PinOff,
+  Map as MapIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CountBadge } from '@/components/ui/badge';
@@ -229,7 +231,7 @@ export function HomeChannelsSidebar({
                 : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
             )}
           >
-            <Compass
+            <Globe
               className={cn(
                 'w-4 h-4 shrink-0 transition-colors',
                 !activeChannelId && homeView === 'colonies'
@@ -384,7 +386,7 @@ export function HomeChannelsSidebar({
                 : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
             )}
           >
-            <Compass
+            <MapIcon
               className={cn(
                 'w-4 h-4 shrink-0 transition-colors',
                 !activeChannelId && homeView === 'quests'
