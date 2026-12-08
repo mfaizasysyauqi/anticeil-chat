@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { CosmeticMedia, type CosmeticPlayMode } from '@/components/ui/smart-gif-image';
-import { PROFILE_EFFECT_BG_MAP, getBuiltinBlenderMedia, isCosmeticMediaUrl } from '../data/profile-constants';
+import { PROFILE_EFFECT_BG_MAP, getBuiltinBlenderMedia, hasCustomCosmeticMedia, isCosmeticMediaUrl } from '../data/profile-constants';
 
 export interface ProfileEffectOverlayProps {
   effectId?: string | null;
@@ -110,13 +110,23 @@ export const ProfileFrameOverlay: React.FC<ProfileFrameOverlayProps> = ({
   }
 
   const builtin = getBuiltinBlenderMedia(frameId);
-  const mediaSrc = imageUrl || (isCosmeticMediaUrl(frameId) ? frameId! : null) || builtin?.apng || null;
+
+  // Keep the resting state on the same artwork as the hover animation. The animated
+  // file wins for playback (database media stays authoritative), the resting image is
+  // frame 0 of that same file via CosmeticMedia's `preferAnimatedStill`, and a stale
+  // database still is only the pre-capture fallback - the builtin PNG wins there
+  // because it is pixel-identical to frame 0 of the bundled animation.
+  const mediaSrc = imageUrl || builtin?.apng || (isCosmeticMediaUrl(frameId) ? frameId! : null);
   const resolvedWebp = webpUrl || builtin?.webp;
-  const resolvedStatic = staticUrl || builtin?.png;
+  const resolvedStatic = builtin?.png || staticUrl;
 
   if (!mediaSrc && !resolvedWebp && !resolvedStatic) return null;
 
   const insetClass = (frameId && FRAME_INSET_CLASS_MAP[frameId]) || DEFAULT_FRAME_INSET_CLASS;
+
+  // Bundled artwork already rests on a still that is pixel-identical to frame 0, so the
+  // capture only pays for itself when a database upload replaced part of the set.
+  const restOnAnimatedFrameZero = hasCustomCosmeticMedia(builtin, { imageUrl, webpUrl, staticUrl });
 
   return (
     <div className={cn('absolute pointer-events-none select-none z-40', insetClass, className)}>
@@ -130,6 +140,7 @@ export const ProfileFrameOverlay: React.FC<ProfileFrameOverlayProps> = ({
         playTrigger={playTrigger}
         alt={alt}
         loading="eager"
+        preferAnimatedStill={restOnAnimatedFrameZero}
         className="size-full object-fill pointer-events-none select-none"
       />
     </div>

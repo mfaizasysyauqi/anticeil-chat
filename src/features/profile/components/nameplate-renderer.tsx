@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { CosmeticMedia, type CosmeticPlayMode } from '@/components/ui/smart-gif-image';
-import { getBuiltinBlenderMedia } from '../data/profile-constants';
+import { getBuiltinBlenderMedia, hasCustomCosmeticMedia } from '../data/profile-constants';
 
 interface NameplateRendererProps {
   nameplateId?: string | null;
@@ -55,6 +55,7 @@ export const NameplateRenderer: React.FC<NameplateRendererProps> = ({
           playMode={playMode}
           active={active}
           playTrigger={playTrigger}
+          preferAnimatedStill={hasCustomCosmeticMedia(builtin, { imageUrl, webpUrl, staticUrl })}
           alt="Nameplate Graphic"
           className="absolute -inset-x-[1.6%] -inset-y-[5%] w-[103.2%] h-[110%] object-fill opacity-95 pointer-events-none select-none z-0"
         />

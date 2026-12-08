@@ -210,6 +210,23 @@ export function resolveCosmeticMediaUrl(
   return builtin ? builtin.apng : null;
 }
 
+/**
+ * True when a cosmetic renders media that is not one of its bundled Blender exports
+ * (for example a database-uploaded still or animation). Only then can the resting
+ * still and the animated file disagree, so only then is it worth capturing frame 0.
+ */
+export function hasCustomCosmeticMedia(
+  builtin: BuiltinBlenderMediaSet | null | undefined,
+  urls: { imageUrl?: string | null; webpUrl?: string | null; staticUrl?: string | null },
+): boolean {
+  const { imageUrl, webpUrl, staticUrl } = urls;
+  return Boolean(
+    (imageUrl && imageUrl !== builtin?.apng) ||
+      (webpUrl && webpUrl !== builtin?.webp) ||
+      (staticUrl && staticUrl !== builtin?.png),
+  );
+}
+
 export function getProfileFrameClassName(
   frameId?: string | null,
   variant: 'ring' | 'border' = 'ring',

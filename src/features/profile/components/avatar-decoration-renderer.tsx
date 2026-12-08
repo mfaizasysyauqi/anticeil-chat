@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { CosmeticMedia, type CosmeticPlayMode } from '@/components/ui/smart-gif-image';
-import { getBuiltinBlenderMedia } from '../data/profile-constants';
+import { getBuiltinBlenderMedia, hasCustomCosmeticMedia } from '../data/profile-constants';
 
 interface AvatarDecorationRendererProps {
   decorationId?: string | null;
@@ -55,6 +55,7 @@ export const AvatarDecorationRenderer: React.FC<AvatarDecorationRendererProps> =
           playMode={playMode}
           active={active}
           playTrigger={playTrigger}
+          preferAnimatedStill={hasCustomCosmeticMedia(builtin, { imageUrl, webpUrl, staticUrl })}
           alt="Avatar Decoration"
           className="size-full object-contain filter drop-shadow-[0_0_8px_rgba(0,0,0,0.8)]"
         />
