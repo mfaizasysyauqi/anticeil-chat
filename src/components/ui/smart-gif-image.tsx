@@ -213,6 +213,14 @@ export interface CosmeticMediaProps {
   alt?: string;
   className?: string;
   loading?: 'lazy' | 'eager';
+  /**
+   * Rest the idle image on frame 0 of the animated file instead of `staticSrc`.
+   * Keeps the resting state pixel-identical to the first animated frame (same crop,
+   * same corner radius) when the separate static export is stale or differently framed.
+   * `staticSrc` stays as the pre-capture fallback, so a blocked canvas capture (CORS)
+   * degrades to the old behaviour instead of a blank frame.
+   */
+  preferAnimatedStill?: boolean;
 }
 
 const DEFAULT_COSMETIC_DURATION_MS = 2480;
@@ -237,6 +245,7 @@ export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
   alt = '',
   className,
   loading = 'lazy',
+  preferAnimatedStill = false,
 }) => {
   const isReducedMotion = useReducedMotionPreference();
   const [capturedFrame, setCapturedFrame] = useState<{ key: string; frame0: string } | null>(null);
@@ -256,16 +265,25 @@ export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
   );
 
   const stillCandidate = staticSrc || null;
-  const cachedStill = animatedImgSrc ? frameZeroCache.get(animatedImgSrc) : undefined;
-  const capturedStill = capturedFrame?.key === animatedImgSrc ? capturedFrame.frame0 : undefined;
+  // Frame 0 is captured from the lossless source when one exists (APNG), not from the
+  // lossy WebP used for playback, so the resting image keeps the PNG's fidelity.
+  const captureSrc =
+    animatedImgSrc && !isVideoMediaUrl(animatedImgSrc)
+      ? src && !isVideoMediaUrl(src)
+        ? src
+        : animatedImgSrc
+      : null;
+  const cachedStill = captureSrc ? frameZeroCache.get(captureSrc) : undefined;
+  const capturedStill = capturedFrame?.key === captureSrc ? capturedFrame.frame0 : undefined;
 
   useEffect(() => {
-    if (stillCandidate || !animatedImgSrc || isVideoMediaUrl(animatedImgSrc)) return;
-    if (frameZeroCache.has(animatedImgSrc)) return;
+    if (!captureSrc) return;
+    if (stillCandidate && !preferAnimatedStill) return;
+    if (frameZeroCache.has(captureSrc)) return;
 
     let cancelled = false;
     const probe = new Image();
-    if (!animatedImgSrc.startsWith('data:') && !animatedImgSrc.startsWith('blob:')) {
+    if (!captureSrc.startsWith('data:') && !captureSrc.startsWith('blob:')) {
       probe.crossOrigin = 'anonymous';
     }
     probe.onload = () => {
@@ -278,15 +296,15 @@ export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
         if (!ctx) return;
         ctx.drawImage(probe, 0, 0);
         const frame0 = canvas.toDataURL('image/png');
-        frameZeroCache.set(animatedImgSrc, frame0);
-        if (!cancelled) setCapturedFrame({ key: animatedImgSrc, frame0 });
+        frameZeroCache.set(captureSrc, frame0);
+        if (!cancelled) setCapturedFrame({ key: captureSrc, frame0 });
       } catch {}
     };
-    probe.src = animatedImgSrc;
+    probe.src = captureSrc;
     return () => {
       cancelled = true;
     };
-  }, [stillCandidate, animatedImgSrc]);
+  }, [stillCandidate, captureSrc, preferAnimatedStill]);
 
   useEffect(() => {
     if (!shouldPlayOnce || !animatedImgSrc || isVideoMediaUrl(animatedImgSrc)) {
@@ -354,11 +372,10 @@ export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
     );
   }
 
-  const restingSrc =
-    stillCandidate ||
-    cachedStill ||
-    capturedStill ||
-    (!isVideoMediaUrl(animatedImgSrc) ? animatedImgSrc : null);
+  const animatedFrameZero = cachedStill || capturedStill;
+  const restingSrc = preferAnimatedStill
+    ? animatedFrameZero || stillCandidate || (!isVideoMediaUrl(animatedImgSrc) ? animatedImgSrc : null)
+    : stillCandidate || animatedFrameZero || (!isVideoMediaUrl(animatedImgSrc) ? animatedImgSrc : null);
 
   const finalImgSrc = shouldPlayOnce && playingRunUrl ? playingRunUrl : restingSrc;
 
