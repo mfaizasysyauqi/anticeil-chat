@@ -15,8 +15,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set PKG_CONFIG_PATH globally
-        run: |
-          echo "PKG_CONFIG_PATH=/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig" >> $GITHUB_ENV
+        run: echo "PKG_CONFIG_PATH=/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig" >> $GITHUB_ENV
 
       - name: Install system dependencies
         run: |
@@ -87,11 +86,7 @@ jobs:
 
       - name: Build Tauri app
         working-directory: src-tauri
-        run: |
-          export PKG_CONFIG_PATH=/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig
-          echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH"
-          pkg-config --list-all | grep -E "glib-2.0|gobject-2.0|gtk-3.0|webkit2gtk" || true
-          cargo build --release
+        run: cargo build --release
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
