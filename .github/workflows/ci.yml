@@ -14,6 +14,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set PKG_CONFIG_PATH globally
+        run: |
+          echo "PKG_CONFIG_PATH=/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig" >> $GITHUB_ENV
+
       - name: Install system dependencies
         run: |
           sudo apt-get update
@@ -54,10 +58,7 @@ jobs:
             gir1.2-soup-3.0
 
       - name: Verify pkg-config path
-        env:
-          PKG_CONFIG_PATH: /usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig
         run: |
-          export PKG_CONFIG_PATH=/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig
           echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH"
           ls -la /usr/lib/x86_64-linux-gnu/pkgconfig/ | head -20
           pkg-config --version
@@ -86,8 +87,6 @@ jobs:
 
       - name: Build Tauri app
         working-directory: src-tauri
-        env:
-          PKG_CONFIG_PATH: /usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig
         run: |
           export PKG_CONFIG_PATH=/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig
           echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH"
