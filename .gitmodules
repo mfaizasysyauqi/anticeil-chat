@@ -1,3 +1,6 @@
 [submodule "anticeil"]
 	path = anticeil
 	url = https://github.com/mfaizasysyauqi/anticeil.git
+[submodule "anticeil-chat"]
+	path = anticeil-chat
+	url = https://github.com/mfaizasysyauqi/anticeil-chat.git
