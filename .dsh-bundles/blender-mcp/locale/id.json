@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Jembatan Blender MCP",
+    "description": "Menjalankan uvx mcp-for-blender sebagai server MCP stdio agar agen bisa memeriksa dan mengubah scene Blender yang sedang terbuka.",
+    "detail": "docs/DETAIL.md"
+  }
+}

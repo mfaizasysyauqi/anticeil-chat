@@ -1,0 +1,19 @@
+{
+  "folders": [
+    {
+      "name": "Anticeil Flow (Main)",
+      "path": "./anticeil"
+    },
+    {
+      "name": "Anticeil Chat",
+      "path": "./anticeil-chat"
+    },
+    {
+      "name": "Anticeil Browser Runner",
+      "path": "./anticeil-browser-runner"
+    }
+  ],
+  "settings": {
+    "typescript.tsdk": "anticeil/node_modules/typescript/lib"
+  }
+}

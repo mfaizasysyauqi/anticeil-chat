@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Blender MCP bridge",
+    "description": "Runs uvx mcp-for-blender as a stdio MCP server so the agent can inspect and edit the open Blender scene.",
+    "detail": "docs/DETAIL.md"
+  }
+}

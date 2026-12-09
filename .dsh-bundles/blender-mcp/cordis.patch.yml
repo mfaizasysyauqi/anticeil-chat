@@ -1,0 +1,12 @@
+- insert:
+    - id: mcp-blender
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: blender
+        transport: stdio
+        command: 'C:/Users/ACER/AppData/Local/hermes/bin/uvx.EXE'
+        args:
+          - mcp-for-blender
+        startupTimeoutMs: 120000
+        toolCallTimeoutMs: 180000
+        failOnStartupError: false
