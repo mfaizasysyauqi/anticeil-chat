@@ -55,6 +55,13 @@ jobs:
             gir1.2-webkit2-4.1 \
             gir1.2-soup-3.0
 
+      - name: Verify pkg-config path
+        run: |
+          echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH"
+          ls -la /usr/lib/x86_64-linux-gnu/pkgconfig/ | head -20
+          pkg-config --version
+          pkg-config --list-all | grep -E "glib-2.0|gobject-2.0|gtk-3.0|webkit2gtk" || true
+
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -78,6 +85,8 @@ jobs:
 
       - name: Build Tauri app
         working-directory: src-tauri
+        env:
+          PKG_CONFIG_PATH: /usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig
         run: cargo build --release
 
       - name: Upload artifact
