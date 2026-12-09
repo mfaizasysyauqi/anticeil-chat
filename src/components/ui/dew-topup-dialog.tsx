@@ -1,0 +1,230 @@
+import React, { useEffect, useState } from 'react';
+import { Droplet, ExternalLink, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { useTranslation } from '@/core/i18n';
+import {
+  copilotApi,
+  type CopilotEntitlementStateDto,
+  type DewTopupPackDto,
+} from '@/features/copilot/api/copilot-api';
+
+export interface DewTopupDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  packs?: DewTopupPackDto[];
+  onStateUpdated?: (state: CopilotEntitlementStateDto) => void;
+}
+
+export function DewTopupDialog({
+  open,
+  onOpenChange,
+  packs,
+  onStateUpdated,
+}: DewTopupDialogProps) {
+  const { t } = useTranslation();
+  const [loadedPacks, setLoadedPacks] = useState<DewTopupPackDto[]>([]);
+  const [isLoadingPacks, setIsLoadingPacks] = useState(false);
+  const [topupBusyPack, setTopupBusyPack] = useState<string | null>(null);
+  const [pendingOrder, setPendingOrder] = useState<{
+    orderId: string;
+    paymentId?: string;
+    paymentUrl?: string;
+  } | null>(null);
+
+  const effectivePacks = packs && packs.length > 0 ? packs : loadedPacks;
+
+  useEffect(() => {
+    if (!open || (packs && packs.length > 0)) return;
+    let active = true;
+    setIsLoadingPacks(true);
+    void copilotApi
+      .getState()
+      .then((st) => {
+        if (!active || !st) return;
+        setLoadedPacks(st.topupPacks || []);
+        onStateUpdated?.(st);
+      })
+      .finally(() => {
+        if (active) setIsLoadingPacks(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [open, packs, onStateUpdated]);
+
+  const handleTopupCheckout = async (packId: string) => {
+    setTopupBusyPack(packId);
+    try {
+      const res = await copilotApi.topupCheckout({
+        packId,
+        gateway: 'mayar',
+        redirectUrl: typeof window !== 'undefined' ? window.location.href : undefined,
+      });
+      if (!res.configured) {
+        toast.info(res.message || t('Gateway pembayaran belum dikonfigurasi pada server.'));
+        return;
+      }
+      setPendingOrder({
+        orderId: res.orderId,
+        paymentId: res.paymentId,
+        paymentUrl: res.paymentUrl,
+      });
+      if (res.paymentUrl) {
+        window.open(res.paymentUrl, '_blank', 'noopener,noreferrer');
+      }
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal memulai checkout top-up Dew.'));
+    } finally {
+      setTopupBusyPack(null);
+    }
+  };
+
+  const handleVerifyPendingTopup = async () => {
+    if (!pendingOrder) return;
+    setTopupBusyPack('verify');
+    try {
+      const res = await copilotApi.topupVerify({
+        orderId: pendingOrder.orderId,
+        paymentId: pendingOrder.paymentId,
+      });
+      if (res.ok && res.status === 'settlement') {
+        if (res.state) {
+          onStateUpdated?.(res.state);
+          const nextPaid = res.state.dewMinutesRemaining;
+          const nextSeasonal = res.state.seasonalDewBalance ?? 0;
+          const nextTotal = Math.round((nextPaid + nextSeasonal) * 100) / 100;
+          window.dispatchEvent(
+            new CustomEvent('anticeil_balance_changed', {
+              detail: {
+                dew: nextTotal,
+                paidDew: nextPaid,
+                seasonalDew: nextSeasonal,
+                seasonKey: res.state.seasonKey,
+                seasonLabel: res.state.seasonLabel,
+                seasonEndsAt: res.state.seasonEndsAt,
+                orbs: Math.floor(nextTotal),
+                currencyCode: 'IDR',
+              },
+            }),
+          );
+        }
+        toast.success(t('Saldo Dew berhasil ditambahkan!'));
+        setPendingOrder(null);
+        onOpenChange(false);
+      } else {
+        toast.info(res.message || t('Pembayaran masih menunggu penyelesaian.'));
+      }
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal memverifikasi top-up Dew.'));
+    } finally {
+      setTopupBusyPack(null);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="bg-card border-border text-foreground max-w-md z-[220]">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-base">
+            <Droplet className="w-4 h-4 text-currency-dew-paid-text" />
+            <span>{t('Isi Saldo Dew')}</span>
+          </DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            {t('Top up Dew Permanen (tidak kedaluwarsa) untuk Toko Dew, Atlas Copilot, maupun Atlas Agent. Nectar & Royal mendapat diskon 15%.')}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-2.5 py-2">
+          {isLoadingPacks && effectivePacks.length === 0 ? (
+            <div className="py-8 flex items-center justify-center gap-2 text-xs text-muted-foreground">
+              <Loader2 className="w-4 h-4 animate-spin text-currency-dew-paid-text" />
+              <span>{t('Memuat paket Dew...')}</span>
+            </div>
+          ) : effectivePacks.length === 0 ? (
+            <div className="py-6 text-center text-xs text-muted-foreground">
+              {t('Paket top-up Dew belum tersedia.')}
+            </div>
+          ) : (
+            effectivePacks.map((pack) => (
+              <div
+                key={pack.id}
+                className="rounded-xl border border-border bg-muted/25 p-3 space-y-2"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-bold">{t(pack.name)}</div>
+                    <div className="text-[11px] text-muted-foreground">{t(pack.tagline)}</div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-xs font-bold text-currency-dew-paid-text">
+                      Rp {pack.finalPriceIdr.toLocaleString('id-ID')}
+                    </div>
+                    {pack.finalPriceIdr < pack.priceIdr && (
+                      <div className="text-[10px] line-through text-muted-foreground">
+                        Rp {pack.priceIdr.toLocaleString('id-ID')}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={Boolean(topupBusyPack)}
+                  onClick={() => void handleTopupCheckout(pack.id)}
+                  className="w-full h-8 text-[11px] font-semibold border-currency-dew-paid/40 hover:bg-currency-dew-paid/10 text-currency-dew-paid-text cursor-pointer"
+                >
+                  {topupBusyPack === pack.id ? (
+                    <Loader2 className="w-3 h-3 animate-spin mr-1.5" />
+                  ) : (
+                    <ExternalLink className="w-3 h-3 mr-1.5" />
+                  )}
+                  {t('Top Up {{amount}} Dew', { amount: pack.dewAmount })}
+                </Button>
+              </div>
+            ))
+          )}
+
+          {effectivePacks.length > 0 && (
+            <p className="text-[10px] text-muted-foreground text-center pt-0.5">
+              {t('Didukung oleh QRIS, E-Wallet & Transfer Bank')}
+            </p>
+          )}
+
+          {pendingOrder && (
+            <div className="rounded-lg border border-currency-dew-paid/40 bg-currency-dew-paid/10 p-3 flex items-center justify-between gap-2">
+              <div className="text-[11px]">
+                <div className="font-bold">
+                  {t('Pembayaran dibuat:')} {pendingOrder.orderId}
+                </div>
+                <div className="text-muted-foreground">
+                  {t('Klik verifikasi setelah selesai membayar.')}
+                </div>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => void handleVerifyPendingTopup()}
+                disabled={topupBusyPack === 'verify'}
+                className="h-7 text-xs bg-currency-dew-paid text-currency-dew-paid-foreground cursor-pointer"
+              >
+                {topupBusyPack === 'verify' ? (
+                  <Loader2 className="w-3 h-3 animate-spin mr-1" />
+                ) : null}
+                {t('Verifikasi')}
+              </Button>
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

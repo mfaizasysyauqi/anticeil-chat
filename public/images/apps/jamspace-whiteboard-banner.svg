@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="wb-bg" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070a14" />
+      <stop offset="55%" stop-color="#0e172e" />
+      <stop offset="100%" stop-color="#070a12" />
+    </linearGradient>
+    <radialGradient id="wb-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(560 250) rotate(12) scale(480 290)">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="wb-fade" x1="0" y1="420" x2="0" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070a12" stop-opacity="0" />
+      <stop offset="100%" stop-color="#070a12" stop-opacity="0.94" />
+    </linearGradient>
+    <pattern id="wb-dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="13" cy="13" r="1.2" fill="#94a3b8" fill-opacity="0.2" />
+    </pattern>
+    <filter id="wb-shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000000" flood-opacity="0.58" />
+    </filter>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#wb-bg)" />
+  <rect width="1200" height="675" fill="url(#wb-dots)" />
+  <rect width="1200" height="675" fill="url(#wb-glow)" />
+
+  <!-- Top Floating Whiteboard Toolbar -->
+  <g filter="url(#wb-shadow)">
+    <rect x="404" y="48" width="392" height="44" rx="22" fill="#0f172a" fill-opacity="0.92" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1" />
+    <rect x="424" y="57" width="28" height="26" rx="8" fill="#2563eb" fill-opacity="0.3" stroke="#3b82f6" stroke-opacity="0.5" stroke-width="1" />
+    <path d="M433 74 L443 64 L446 67 L436 77 H433 Z" fill="#93c5fd" />
+    <rect x="464" y="61" width="18" height="18" rx="4" stroke="#94a3b8" stroke-width="1.6" />
+    <circle cx="506" cy="70" r="9" stroke="#94a3b8" stroke-width="1.6" />
+    <path d="M532 76 L546 62 M546 62 H538 M546 62 V70" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="566" y1="58" x2="566" y2="82" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1" />
+    <circle cx="590" cy="70" r="7" fill="#38bdf8" />
+    <circle cx="614" cy="70" r="7" fill="#a855f7" />
+    <circle cx="638" cy="70" r="7" fill="#10b981" />
+    <circle cx="662" cy="70" r="7" fill="#f59e0b" />
+    <line x1="684" y1="58" x2="684" y2="82" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1" />
+    <rect x="702" y="60" width="76" height="20" rx="10" fill="#10b981" fill-opacity="0.16" stroke="#10b981" stroke-opacity="0.4" stroke-width="1" />
+    <circle cx="716" cy="70" r="3.5" fill="#10b981" />
+    <rect x="726" y="67.5" width="40" height="5" rx="2.5" fill="#6ee7b7" />
+  </g>
+
+  <!-- Wireframe Box 1 (Left) -->
+  <g filter="url(#wb-shadow)">
+    <rect x="176" y="146" width="232" height="148" rx="16" fill="#141e33" fill-opacity="0.92" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="0" />
+    <rect x="196" y="168" width="110" height="10" rx="5" fill="#f1f5f9" fill-opacity="0.9" />
+    <rect x="196" y="190" width="188" height="44" rx="8" fill="#0f172a" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1" />
+    <rect x="210" y="206" width="120" height="8" rx="4" fill="#38bdf8" fill-opacity="0.6" />
+    <rect x="196" y="248" width="84" height="24" rx="8" fill="#2563eb" fill-opacity="0.28" />
+    <rect x="292" y="248" width="92" height="24" rx="8" fill="#ffffff" fill-opacity="0.05" />
+  </g>
+
+  <!-- Connector Arrow 1 -> 2 -->
+  <path d="M 412 220 C 462 220, 462 220, 512 220" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+  <polygon points="510,214 520,220 510,226" fill="#38bdf8" />
+
+  <!-- Center Sketch / Freehand Curve Card -->
+  <g filter="url(#wb-shadow)">
+    <rect x="524" y="128" width="278" height="236" rx="18" fill="#11192c" fill-opacity="0.92" stroke="#60a5fa" stroke-opacity="0.4" stroke-width="1.4" />
+    <!-- Selection Handles -->
+    <rect x="520" y="124" width="8" height="8" rx="2" fill="#38bdf8" />
+    <rect x="798" y="124" width="8" height="8" rx="2" fill="#38bdf8" />
+    <rect x="520" y="360" width="8" height="8" rx="2" fill="#38bdf8" />
+    <rect x="798" y="360" width="8" height="8" rx="2" fill="#38bdf8" />
+    <!-- Freehand Brush Stroke -->
+    <path d="M558 286 C 584 210, 622 308, 662 222 C 696 150, 728 268, 768 188" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" fill="none" />
+    <path d="M558 318 C 608 294, 678 332, 762 288" stroke="#a855f7" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.85" />
+  </g>
+
+  <!-- Sticky Note Card (Right) -->
+  <g filter="url(#wb-shadow)" transform="rotate(2.5 930 220)">
+    <rect x="848" y="144" width="196" height="176" rx="14" fill="#1e1b2e" stroke="#a855f7" stroke-opacity="0.48" stroke-width="1.4" />
+    <rect x="868" y="168" width="94" height="9" rx="4.5" fill="#e9d5ff" fill-opacity="0.9" />
+    <rect x="868" y="192" width="152" height="7" rx="3.5" fill="#cbd5e1" fill-opacity="0.55" />
+    <rect x="868" y="210" width="136" height="7" rx="3.5" fill="#cbd5e1" fill-opacity="0.45" />
+    <rect x="868" y="228" width="112" height="7" rx="3.5" fill="#cbd5e1" fill-opacity="0.35" />
+    <rect x="868" y="274" width="64" height="22" rx="11" fill="#a855f7" fill-opacity="0.22" />
+  </g>
+
+  <!-- Collaborator Cursor 1 -->
+  <g>
+    <polygon points="468,314 468,334 475,328 484,328" fill="#10b981" stroke="#ffffff" stroke-width="1.2" />
+    <rect x="480" y="328" width="76" height="22" rx="11" fill="#10b981" />
+    <rect x="492" y="336" width="52" height="6" rx="3" fill="#064e3b" />
+  </g>
+
+  <!-- Collaborator Cursor 2 -->
+  <g>
+    <polygon points="824,352 824,372 831,366 840,366" fill="#f59e0b" stroke="#ffffff" stroke-width="1.2" />
+    <rect x="836" y="366" width="68" height="22" rx="11" fill="#f59e0b" />
+    <rect x="848" y="374" width="44" height="6" rx="3" fill="#451a03" />
+  </g>
+
+  <rect y="420" width="1200" height="255" fill="url(#wb-fade)" />
+</svg>

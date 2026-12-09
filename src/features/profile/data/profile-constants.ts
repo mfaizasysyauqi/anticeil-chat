@@ -1,0 +1,258 @@
+import type React from 'react';
+import {
+  getContrastCssVars,
+  isLightColor,
+  mixHexColors,
+} from './display-name-styles';
+
+export type UserPresenceStatus = 'online' | 'idle' | 'dnd' | 'offline';
+export type UserProfileDialogMode = 'self' | 'peer';
+export type ProfileDialogAnchor = 'bottom-left' | 'top-right' | 'center';
+
+export interface OpenUserProfilePopupDetail {
+  userId: string;
+  member?: any;
+  anchor?: ProfileDialogAnchor;
+  toggle?: boolean;
+  source?: 'dm-header' | 'member-list' | 'chat';
+}
+
+export function openUserProfilePopup(detail: OpenUserProfilePopupDetail) {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('anticeil:open-user-profile', { detail }));
+  }
+}
+
+export interface ProfileThemeSurface {
+  isCustomGradient: boolean;
+  customPrimaryColor: string | null;
+  customAccentColor: string | null;
+  customCardStyle: React.CSSProperties | undefined;
+  isLightBannerText: boolean;
+  isLightUpperBody: boolean;
+  isLightBioZone: boolean;
+  isLightLowerBody: boolean;
+}
+
+export function resolveProfileThemeSurface(
+  profileTheme?: string | null,
+  bannerUrl?: string | null,
+  bannerColor?: string | null,
+): ProfileThemeSurface {
+  const isCustomGradient = Boolean(
+    profileTheme?.startsWith('custom:') || profileTheme?.startsWith('linear-gradient'),
+  );
+  const customColors = profileTheme?.match(/#[0-9a-fA-F]{3,8}/g) || [];
+  const customPrimaryColor = customColors[0] || null;
+  const customAccentColor = customColors[customColors.length - 1] || customPrimaryColor;
+
+  const sampleGradientLight = (tPos: number): boolean => {
+    if (!customPrimaryColor || !customAccentColor) return false;
+    return Boolean(isLightColor(mixHexColors(customPrimaryColor, customAccentColor, tPos)));
+  };
+
+  const bannerZoneBg =
+    isCustomGradient && customPrimaryColor && customAccentColor
+      ? bannerUrl
+        ? mixHexColors(customPrimaryColor, customAccentColor, 0.2)
+        : mixHexColors(
+            mixHexColors(customPrimaryColor, customAccentColor, 0.2),
+            bannerColor || customPrimaryColor,
+            0.2,
+          )
+      : !bannerUrl && bannerColor
+        ? bannerColor
+        : null;
+
+  const isLightBannerText = bannerZoneBg ? Boolean(isLightColor(bannerZoneBg)) : false;
+  const isLightUpperBody = isCustomGradient ? sampleGradientLight(0.45) : false;
+  const isLightBioZone = isCustomGradient ? sampleGradientLight(0.68) : false;
+  const isLightLowerBody = isCustomGradient ? sampleGradientLight(0.86) : false;
+
+  const customCardStyle = isCustomGradient
+    ? ({
+        background: profileTheme?.startsWith('custom:')
+          ? `linear-gradient(to bottom, ${profileTheme.replace('custom:', '')})`
+          : profileTheme,
+        ...getContrastCssVars(isLightUpperBody),
+      } as React.CSSProperties)
+    : undefined;
+
+  return {
+    isCustomGradient,
+    customPrimaryColor,
+    customAccentColor,
+    customCardStyle,
+    isLightBannerText,
+    isLightUpperBody,
+    isLightBioZone,
+    isLightLowerBody,
+  };
+}
+
+export const NAMEPLATE_OPTIONS = [
+  { id: 'none', label: 'Default (Tanpa Nameplate)', icon: '🏷️' },
+  { id: 'Cyber Teal', label: '⚡ Cyber Teal', icon: '⚡' },
+  { id: 'Pixel Hive', label: '👾 Pixel Hive', icon: '👾' },
+  { id: 'Midnight Void', label: '🌌 Midnight Void', icon: '🌌' },
+  { id: 'Golden Honey', label: '🍯 Golden Honey', icon: '🍯' },
+  { id: 'Crimson Neon', label: '🔴 Crimson Neon', icon: '🔴' },
+];
+
+export interface BuiltinBlenderMediaSet {
+  apng: string;
+  webp: string;
+  png: string;
+  webm?: string;
+}
+
+const COSMETIC_ASSET_VERSION = '20261207_r2';
+
+function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
+  const q = `?v=${COSMETIC_ASSET_VERSION}`;
+  return {
+    apng: `/shop/blender/${id}.apng${q}`,
+    webp: `/shop/blender/${id}.webp${q}`,
+    png: `/shop/blender/${id}.png${q}`,
+  };
+}
+
+export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
+  sleepy_kitty: blenderMediaSet('sleepy_kitty'),
+  stellar_monocle: blenderMediaSet('stellar_monocle'),
+  froggy_lily: blenderMediaSet('froggy_lily'),
+  cherry_breeze: blenderMediaSet('cherry_breeze'),
+  midnight_cat_walk: blenderMediaSet('midnight_cat_walk'),
+  koi_serenity: blenderMediaSet('koi_serenity'),
+  cyber_hud_strip: blenderMediaSet('cyber_hud_strip'),
+  cozy_cat_frame: blenderMediaSet('cozy_cat_frame'),
+  gilded_botanical_frame: blenderMediaSet('gilded_botanical_frame'),
+  starlight_curtain: blenderMediaSet('starlight_curtain'),
+  golden_petals_fx: blenderMediaSet('golden_petals_fx'),
+};
+
+export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
+  if (!id || id === 'none') return null;
+  return BLENDER_COSMETIC_MEDIA[id] || null;
+}
+
+export const FRAME_OPTIONS = [
+  { id: 'none', label: 'Tanpa Frame' },
+  { id: 'cozy_cat_frame', label: 'Whisker Bezel' },
+  { id: 'gilded_botanical_frame', label: 'Botanical Filigree' },
+];
+
+export const EFFECT_OPTIONS = [
+  { id: 'none', label: 'Tanpa Efek' },
+  { id: 'starlight_curtain', label: 'Prism Veil' },
+  { id: 'golden_petals_fx', label: 'Autumn Drift' },
+];
+
+export const THEME_OPTIONS = [
+  { id: 'teal', label: 'Teal Mint', gradient: 'from-sidebar-primary/80 to-emerald-600/80' },
+  { id: 'charcoal', label: 'Charcoal Dark', gradient: 'from-zinc-700/80 to-zinc-900/80' },
+  { id: 'cyber', label: 'Cyber Neon', gradient: 'from-cyan-600/80 to-blue-700/80' },
+  { id: 'emerald', label: 'Emerald Forest', gradient: 'from-emerald-600/80 to-teal-800/80' },
+  { id: 'purple', label: 'Midnight Purple', gradient: 'from-purple-600/80 to-indigo-800/80' },
+  { id: 'amber', label: 'Sunset Amber', gradient: 'from-amber-600/80 to-rose-700/80' },
+];
+
+export const AVATAR_DECORATION_OPTIONS = [
+  { id: 'none', label: 'Tanpa Dekorasi', icon: '🚫' },
+  { id: 'sleepy_kitty', label: 'Sleepy Kitty', icon: '🐱' },
+  { id: 'stellar_monocle', label: 'Astral Loupe', icon: '🔭' },
+  { id: 'froggy_lily', label: 'Pond Sprout', icon: '🌿' },
+  { id: 'cherry_breeze', label: 'Sakura Twigs', icon: '🌸' },
+];
+
+export const DISPLAY_NAME_STYLE_OPTIONS = [
+  { id: 'default', label: 'Default' },
+  { id: 'cyber', label: 'Cyberpunk Neon' },
+  { id: 'retro', label: 'Retro Serif' },
+  { id: 'gradient', label: 'Teal Gradient' },
+  { id: 'mono', label: 'Terminal Mono' },
+];
+
+const FRAME_RING_MAP: Record<string, string> = {
+  cozy_cat_frame: 'ring-2 ring-slate-400/70 ring-offset-2 ring-offset-card',
+  gilded_botanical_frame: 'ring-2 ring-amber-400/80 ring-offset-2 ring-offset-card',
+};
+
+const FRAME_CARD_BORDER_MAP: Record<string, string> = {
+  cozy_cat_frame: 'border border-slate-400/50 shadow-[0_0_20px_rgba(148,163,184,0.2)]',
+  gilded_botanical_frame: 'border border-amber-400/60 shadow-[0_0_20px_rgba(251,191,36,0.25)]',
+};
+
+export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
+  starlight_curtain: 'bg-gradient-to-b from-sky-500/10 via-transparent to-indigo-900/15',
+  golden_petals_fx: 'bg-gradient-to-b from-amber-500/10 via-transparent to-orange-950/15',
+};
+
+export function isCosmeticMediaUrl(val?: string | null): boolean {
+  if (!val || typeof val !== 'string') return false;
+  return (
+    val.startsWith('http://') ||
+    val.startsWith('https://') ||
+    val.startsWith('data:image') ||
+    val.startsWith('/')
+  );
+}
+
+export function resolveCosmeticMediaUrl(
+  slot: 'avatarDecoration' | 'nameplate' | 'profileEffect' | 'profileFrame',
+  id?: string | null,
+  customUrls?: Record<string, string> | null,
+): string | null {
+  if (isCosmeticMediaUrl(id)) return id!;
+  const mapped = customUrls?.[slot];
+  if (isCosmeticMediaUrl(mapped)) return mapped!;
+  const builtin = getBuiltinBlenderMedia(id);
+  return builtin ? builtin.apng : null;
+}
+
+/**
+ * True when a cosmetic renders media that is not one of its bundled Blender exports
+ * (for example a database-uploaded still or animation). Only then can the resting
+ * still and the animated file disagree, so only then is it worth capturing frame 0.
+ */
+export function hasCustomCosmeticMedia(
+  builtin: BuiltinBlenderMediaSet | null | undefined,
+  urls: { imageUrl?: string | null; webpUrl?: string | null; staticUrl?: string | null },
+): boolean {
+  const { imageUrl, webpUrl, staticUrl } = urls;
+  return Boolean(
+    (imageUrl && imageUrl !== builtin?.apng) ||
+      (webpUrl && webpUrl !== builtin?.webp) ||
+      (staticUrl && staticUrl !== builtin?.png),
+  );
+}
+
+export type FrameShape = 'circle' | 'squircle' | 'rounded-square';
+
+export function getProfileFrameClassName(
+  frameId?: string | null,
+  variant: 'ring' | 'border' = 'ring',
+  shape?: FrameShape
+): string {
+  if (!frameId || frameId === 'none') return '';
+  
+  const baseStyle = variant === 'border'
+    ? FRAME_CARD_BORDER_MAP[frameId] || 'border-2 border-primary/80 shadow-[0_0_20px_hsl(var(--primary)/0.3)]'
+    : FRAME_RING_MAP[frameId] || '';
+  
+  // Apply shape-specific border radius overrides
+  if (variant === 'border' && shape) {
+    const shapeRadiusMap: Record<FrameShape, string> = {
+      'circle': 'rounded-full',
+      'squircle': 'rounded-xl',
+      'rounded-square': 'rounded-xl',
+    };
+    const shapeRadius = shapeRadiusMap[shape];
+    if (shapeRadius) {
+      // Replace any existing rounded-* classes with the shape-specific one
+      return baseStyle.replace(/rounded-(full|xl|2xl|lg|md|sm|\[.*?\])/g, '').trim() + ' ' + shapeRadius;
+    }
+  }
+  
+  return baseStyle;
+}

@@ -1,0 +1,222 @@
+import React, { useMemo } from 'react';
+import { Users, UserPlus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty';
+import { useTranslation } from '@/core/i18n';
+import { formatUsername } from '@/lib/utils';
+import { PageSectionHeader } from '@/components/ui/page-section-header';
+import { CommunityAvatar } from '@/chat/chat-avatar';
+import {
+  useRailFolders,
+  useRecentItemIds,
+  FolderSectionHeader,
+  RecentItemsStrip,
+} from '@/components/ui/rail-folder-section';
+import { FriendItem } from './friend-item';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import type { ChatPrefs, ChatPrefsAction, MuteDuration } from '@/features/chat/api/chat-prefs-api';
+import type { FriendMember, FriendsTab } from '../types';
+
+interface FriendsListProps {
+  friendsTab: FriendsTab;
+  friendsSearchQuery: string;
+  onSearchChange: (query: string) => void;
+  filteredFriends: FriendMember[];
+  allFriends?: FriendMember[];
+  currentUserId?: string;
+  pinnedFriendIds?: string[];
+  prefs?: ChatPrefs;
+  onStartDM: (member: FriendMember) => void;
+  onSwitchToAddTab: () => void;
+  onTogglePinFriend?: (friendId: string) => void;
+  onDeleteFriend?: (friendId: string) => void;
+  onBlockUser?: (member: FriendMember) => void;
+  onPrefsAction?: (targetId: string, action: ChatPrefsAction, duration?: MuteDuration) => void;
+  onToggleListItem?: (listId: string, targetId: string) => void;
+  onOpenNewList?: (targetId: string) => void;
+  onClearChat?: (member: FriendMember) => void;
+}
+
+export function FriendsList({
+  friendsTab,
+  friendsSearchQuery,
+  filteredFriends,
+  allFriends = [],
+  currentUserId,
+  pinnedFriendIds = [],
+  prefs,
+  onStartDM,
+  onSwitchToAddTab,
+  onTogglePinFriend,
+  onDeleteFriend,
+  onBlockUser,
+  onPrefsAction,
+  onToggleListItem,
+  onOpenNewList,
+  onClearChat,
+}: FriendsListProps) {
+  const { t } = useTranslation();
+  const uid = currentUserId || 'guest';
+
+  const {
+    folders: friendFolders,
+    collapsedSectionIds,
+    toggleCollapse,
+    saveFolderName,
+  } = useRailFolders('anticeil_friend_folders', 'anticeil_friend_folders_changed');
+
+  const { recentIds, recordRecent, removeRecent } = useRecentItemIds(
+    `anticeil_recent_friends_${uid}`,
+    'anticeil_recent_friends_updated',
+    10,
+  );
+
+  const handleOpenDm = (member: FriendMember) => {
+    recordRecent(member.id);
+    onStartDM(member);
+  };
+
+  const recentStripItems = useMemo(() => {
+    const source = allFriends.length > 0 ? allFriends : filteredFriends;
+    return recentIds
+      .map((id) => source.find((f) => f.id === id))
+      .filter((f): f is FriendMember => Boolean(f))
+      .map((f) => ({
+        id: f.id,
+        label: <DisplayNameText name={f.name} userId={f.id} displayNameStyle={f.displayNameStyle} />,
+        tooltip: f.username ? `${f.name} (${formatUsername(f.username)})` : f.name,
+        data: f,
+        renderIcon: () => (
+          <CommunityAvatar
+            name={f.name}
+            imageUrl={f.avatar}
+            size={44}
+            status={f.status as 'online' | 'idle' | 'dnd' | 'offline' | undefined}
+            showStatus={true}
+          />
+        ),
+      }));
+  }, [recentIds, allFriends, filteredFriends]);
+
+  const isSearching = Boolean(friendsSearchQuery.trim());
+  const folderSections = !isSearching
+    ? friendFolders
+        .map((folder) => ({
+          folder,
+          friends: folder.itemIds
+            .map((id) => filteredFriends.find((f) => f.id === id))
+            .filter((f): f is FriendMember => Boolean(f)),
+        }))
+        .filter((sec) => sec.friends.length > 0)
+    : [];
+  const folderedIds = new Set(folderSections.flatMap((s) => s.friends.map((f) => f.id)));
+  const unfolderedFriends = filteredFriends.filter((f) => !folderedIds.has(f.id));
+
+  const renderFriendItems = (items: FriendMember[]) => (
+    <div className="space-y-0.5">
+      {items.map((member) => (
+        <FriendItem
+          key={member.id}
+          member={member}
+          isPinned={pinnedFriendIds.includes(member.id)}
+          prefs={prefs}
+          onStartDM={handleOpenDm}
+          onTogglePinFriend={onTogglePinFriend}
+          onDeleteFriend={onDeleteFriend}
+          onBlockUser={onBlockUser}
+          onPrefsAction={onPrefsAction}
+          onToggleListItem={onToggleListItem}
+          onOpenNewList={onOpenNewList}
+          onClearChat={onClearChat}
+        />
+      ))}
+    </div>
+  );
+
+  return (
+    <div className="w-full space-y-6">
+      {!isSearching && (
+        <RecentItemsStrip
+          title={t('Teman yang Dibuka Sebelumnya')}
+          description={t('Diurutkan dari yang paling baru dibuka')}
+          items={recentStripItems}
+          onSelect={handleOpenDm}
+          onRemove={removeRecent}
+          removeTitle={t('Hapus dari riwayat')}
+        />
+      )}
+
+      {filteredFriends.length === 0 ? (
+        <div>
+          <PageSectionHeader
+            icon={Users}
+            title={friendsTab === 'online' ? t('Online') : t('Semua Teman')}
+            count={0}
+            className="mb-3"
+          />
+          <EmptyState
+            icon={<Users className="w-8 h-8 stroke-[1.8] text-primary/80" />}
+            title={
+              friendsTab === 'online'
+                ? t('Tidak ada teman online')
+                : t('Belum ada teman')
+            }
+            description={
+              friendsTab === 'online'
+                ? t('Saat teman Anda online, mereka akan muncul di sini.')
+                : t('Tambahkan teman untuk mulai mengobrol dan berkolaborasi!')
+            }
+            action={
+              friendsTab !== 'online' ? (
+                <Button
+                  size="sm"
+                  onClick={onSwitchToAddTab}
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-8 text-xs cursor-pointer shadow-2xs"
+                >
+                  <UserPlus className="w-3.5 h-3.5 mr-1.5" /> {t('Tambah Teman')}
+                </Button>
+              ) : undefined
+            }
+          />
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {folderSections.map(({ folder, friends: fMembers }) => {
+            const isCollapsed = Boolean(collapsedSectionIds[folder.id]);
+            return (
+              <div key={folder.id} className="space-y-2.5">
+                <FolderSectionHeader
+                  folder={folder}
+                  count={fMembers.length}
+                  isCollapsed={isCollapsed}
+                  onToggleCollapse={() => toggleCollapse(folder.id)}
+                  onRename={(newName) => saveFolderName(folder.id, newName)}
+                  t={t}
+                />
+                {!isCollapsed && renderFriendItems(fMembers)}
+              </div>
+            );
+          })}
+
+          {(unfolderedFriends.length > 0 || folderSections.length === 0) && (
+            <div>
+              <PageSectionHeader
+                icon={Users}
+                title={
+                  folderSections.length > 0
+                    ? t('Teman Lainnya')
+                    : friendsTab === 'online'
+                    ? t('Online')
+                    : t('Semua Teman')
+                }
+                count={unfolderedFriends.length}
+                className="mb-3"
+              />
+              {renderFriendItems(unfolderedFriends)}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

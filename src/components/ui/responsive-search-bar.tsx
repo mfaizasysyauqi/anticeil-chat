@@ -1,0 +1,124 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { Search, X } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { TopBarIconButton } from '@/components/ui/top-bar-action-button';
+import { cn } from '@/lib/utils';
+import { useTranslation } from '@/core/i18n';
+
+export interface ResponsiveSearchBarProps {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  className?: string;
+  inputWidth?: string;
+  id?: string;
+}
+
+export function ResponsiveSearchBar({
+  value,
+  onChange,
+  placeholder,
+  className,
+  inputWidth = 'w-36 sm:w-44 md:w-48',
+  id,
+}: ResponsiveSearchBarProps) {
+  const { t } = useTranslation();
+  const resolvedPlaceholder = placeholder ?? t('Cari...');
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isMobileOpen) {
+      inputRef.current?.focus();
+    }
+  }, [isMobileOpen]);
+
+  // Handle escape to close mobile search
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Escape') {
+      if (value) {
+        onChange('');
+      } else {
+        setIsMobileOpen(false);
+      }
+    }
+  };
+
+  return (
+    <div className={cn('flex items-center shrink-0', className)}>
+      {/* ── Desktop View (Always Visible on lg+) ────────── */}
+      <div className={cn('hidden lg:flex relative items-center', inputWidth)}>
+        <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+        <Input
+          id={id}
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder={resolvedPlaceholder}
+          className="h-7 pl-7 pr-7 text-xs bg-muted/40 border-border hover:bg-muted/60 focus:bg-background transition-colors"
+        />
+        {value && (
+          <button
+            type="button"
+            onClick={() => onChange('')}
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-0.5 rounded transition-colors cursor-pointer"
+            title={t('Hapus pencarian')}
+          >
+            <X className="w-3 h-3" />
+          </button>
+        )}
+      </div>
+
+      {/* ── Mobile & Tablet View (< lg): Icon Button that toggles search overlay ── */}
+      <div className="lg:hidden flex items-center">
+        {!isMobileOpen ? (
+          <TopBarIconButton
+            active={Boolean(value)}
+            onClick={() => setIsMobileOpen(true)}
+            title={resolvedPlaceholder}
+            aria-label={resolvedPlaceholder}
+          >
+            <Search className="w-3.5 h-3.5" />
+            {value && (
+              <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-primary" />
+            )}
+          </TopBarIconButton>
+        ) : (
+          <div className="fixed inset-x-0 top-7 h-12 bg-background border-b border-border z-50 flex items-center px-3.5 sm:px-4 md:px-5 gap-2 animate-in fade-in slide-in-from-top-1 duration-150 shadow-md">
+            <Search className="w-4 h-4 text-muted-foreground shrink-0 ml-1" />
+            <Input
+              ref={inputRef}
+              type="text"
+              value={value}
+              onChange={(e) => onChange(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={resolvedPlaceholder}
+              className="h-8 text-xs bg-muted/50 border-border flex-1 focus-visible:ring-1 focus-visible:ring-primary"
+            />
+            {value && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => onChange('')}
+                className="h-7 w-7 text-muted-foreground hover:text-foreground cursor-pointer"
+                title={t('Hapus teks')}
+              >
+                <X className="w-3.5 h-3.5" />
+              </Button>
+            )}
+            <TopBarIconButton
+              onClick={() => setIsMobileOpen(false)}
+              title={t('Tutup (ESC)')}
+              aria-label={t('Tutup')}
+            >
+              <X className="w-4 h-4" />
+            </TopBarIconButton>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

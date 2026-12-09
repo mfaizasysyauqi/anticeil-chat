@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#051a14"/>
+      <stop offset="50%" stop-color="#0b3329"/>
+      <stop offset="100%" stop-color="#071117"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.3" cy="0.4" r="0.55">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.75" cy="0.55" r="0.5">
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wave" x1="150" y1="337" x2="1050" y2="337" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.2"/>
+      <stop offset="50%" stop-color="#10b981" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.25"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect width="1200" height="675" fill="url(#glow1)"/>
+  <rect width="1200" height="675" fill="url(#glow2)"/>
+
+  <!-- Subtle orbital rings representing global voice translation -->
+  <g stroke="#34d399" stroke-opacity="0.14" stroke-width="1.5">
+    <circle cx="600" cy="337" r="150"/>
+    <circle cx="600" cy="337" r="245"/>
+    <ellipse cx="600" cy="337" rx="340" ry="130"/>
+    <ellipse cx="600" cy="337" rx="130" ry="340"/>
+  </g>
+
+  <!-- Dual Voice Dubbing Waves -->
+  <path d="M120 337 C220 220, 320 455, 420 337 C520 220, 620 455, 720 337 C820 220, 920 455, 1080 337"
+        stroke="url(#wave)" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M120 337 C220 430, 320 245, 420 337 C520 430, 620 245, 720 337 C820 430, 920 245, 1080 337"
+        stroke="#2dd4bf" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round" fill="none"/>
+
+  <!-- Left & Right Voice Nodes -->
+  <g>
+    <circle cx="330" cy="337" r="46" fill="#064e3b" fill-opacity="0.8" stroke="#34d399" stroke-width="2"/>
+    <circle cx="870" cy="337" r="46" fill="#0f3d3e" fill-opacity="0.8" stroke="#2dd4bf" stroke-width="2"/>
+    <line x1="395" y1="337" x2="805" y2="337" stroke="#6ee7b7" stroke-opacity="0.45" stroke-dasharray="8 8" stroke-width="2"/>
+  </g>
+</svg>

@@ -1,0 +1,117 @@
+import React from 'react';
+import { ANTICEIL_APPS, type VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+
+// Discord-style 1:1 Filter Definitions
+export const ITEM_TYPE_OPTIONS = [
+  { id: 'avatar_decoration', label: 'Avatar Decorations' },
+  { id: 'nameplate', label: 'Nameplates' },
+  { id: 'profile_banner', label: 'Animated Banners' },
+  { id: 'animated_avatar', label: 'Animated Avatars' },
+  { id: 'profile_effect', label: 'Profile Effects' },
+  { id: 'profile_frame', label: 'Profile Frames' },
+  { id: 'bundle', label: 'Bundles' },
+];
+
+export const COLOR_OPTIONS = [
+  { id: 'purple', label: 'Purple', hex: '#8b5cf6', keywords: ['purple', 'violet', 'magenta', 'indigo', 'ungu'] },
+  { id: 'blue', label: 'Blue', hex: '#3b82f6', keywords: ['blue', 'cyan', 'azure', 'biru', 'sian', 'neon', 'aurora'] },
+  { id: 'green', label: 'Green', hex: '#22c55e', keywords: ['green', 'emerald', 'mint', 'hijau', 'zamrud', 'forest'] },
+  { id: 'brown', label: 'Brown', hex: '#92400e', keywords: ['brown', 'amber', 'bronze', 'cokelat', 'wood'] },
+  { id: 'yellow', label: 'Yellow', hex: '#eab308', keywords: ['yellow', 'gold', 'kuning', 'emas', 'sun', 'starlight'] },
+  { id: 'orange', label: 'Orange', hex: '#f97316', keywords: ['orange', 'sunset', 'oranye', 'fire', 'api'] },
+  { id: 'red', label: 'Red', hex: '#ef4444', keywords: ['red', 'crimson', 'ruby', 'merah', 'blood', 'rose'] },
+  { id: 'pink', label: 'Pink', hex: '#ec4899', keywords: ['pink', 'sakura', 'merah muda', 'blush', 'cozy'] },
+  { id: 'white', label: 'White', hex: '#f8fafc', keywords: ['white', 'putih', 'silver', 'pearl', 'clear', 'light'] },
+  { id: 'dark', label: 'Dark / Black', hex: '#18181b', keywords: ['dark', 'black', 'obsidian', 'void', 'gelap', 'hitam', 'shadow', 'matrix', 'cyber'] },
+];
+
+export const THEME_OPTIONS = [
+  { id: 'anime', label: 'Anime', icon: '🌸', keywords: ['anime', 'sakura', 'zen', 'manga', 'miyabi', 'kawaii'] },
+  { id: 'gaming', label: 'Gaming', icon: '🎮', keywords: ['gaming', 'game', 'arcade', 'pixel', 'retro', '8bit'] },
+  { id: 'cute_cozy', label: 'Cute & Cozy', icon: '☕', keywords: ['cute', 'cozy', 'sweet', 'warm', 'pastel'] },
+  { id: 'sci_fi', label: 'Sci-Fi', icon: '🪐', keywords: ['sci-fi', 'cyber', 'void', 'matrix', 'neon', 'core', 'future'] },
+  { id: 'food_drinks', label: 'Food & Drinks', icon: '🍔', keywords: ['food', 'drink', 'tea', 'boba', 'coffee'] },
+  { id: 'fantasy', label: 'Fantasy', icon: '🧙', keywords: ['fantasy', 'magic', 'celestial', 'crown', 'astral', 'myth'] },
+  { id: 'animals_pets', label: 'Animals & Pets', icon: '🐾', keywords: ['animal', 'pet', 'cat', 'dog', 'fox', 'bunny', 'bear'] },
+  { id: 'nature', label: 'Nature', icon: '🍃', keywords: ['nature', 'forest', 'aurora', 'borealis', 'sakura', 'leaf', 'alam'] },
+  { id: 'movies_tv', label: 'Movies & TV', icon: '🎬', keywords: ['movie', 'tv', 'cinema', 'show', 'film'] },
+  { id: 'dark_moody', label: 'Dark & Moody', icon: '🥀', keywords: ['dark', 'moody', 'void', 'obsidian', 'night', 'shadow', 'gothic'] },
+];
+
+export interface AppShopEntry {
+  id: string;
+  name: string;
+  icon: React.ElementType;
+  tag: string;
+  tagColor: string;
+  iconBg: string;
+  query: string;
+}
+
+const CATEGORY_TAG_META: Record<string, { tag: string; tagColor: string }> = {
+  game: { tag: 'Game', tagColor: 'bg-warning/15 text-warning-text border-warning/25' },
+  entertainment: { tag: 'Hiburan', tagColor: 'bg-destructive/15 text-destructive-text border-destructive/25' },
+  productivity: { tag: 'Produktivitas', tagColor: 'bg-info/15 text-info-text border-info/25' },
+  dev: { tag: 'Dev', tagColor: 'bg-accent-purple/15 text-accent-purple-text border-accent-purple/25' },
+};
+
+const APP_TAG_OVERRIDES: Record<string, { tag: string; tagColor: string; iconBg?: string; query?: string }> = {
+  'watch-together': {
+    tag: 'Video',
+    tagColor: 'bg-destructive/15 text-destructive-text border-destructive/25',
+    iconBg: 'bg-destructive/10 border-destructive/20 text-brand-youtube',
+    query: 'watch',
+  },
+  whiteboard: {
+    tag: 'Board',
+    tagColor: 'bg-info/15 text-info-text border-info/25',
+    iconBg: 'bg-info/10 border-info/20 text-info-text',
+    query: 'whiteboard',
+  },
+  tradingview: {
+    tag: 'Charts',
+    tagColor: 'bg-info/15 text-info-text border-info/25',
+    iconBg: 'bg-brand-tradingview-surface border-info/30 text-brand-tradingview',
+  },
+  chess: {
+    tag: 'Game',
+    tagColor: 'bg-warning/15 text-warning-text border-warning/25',
+    iconBg: 'bg-warning/10 border-warning/20 text-warning-text',
+  },
+  screenshare: {
+    tag: 'Utilitas',
+    tagColor: 'bg-accent-purple/15 text-accent-purple-text border-accent-purple/25',
+    iconBg: 'bg-accent-purple/10 border-accent-purple/20 text-accent-purple-text',
+  },
+  'anticeil-flow': {
+    tag: 'Official',
+    tagColor: 'bg-primary/15 text-primary border-primary/25',
+    iconBg: 'bg-primary/10 border-primary/20 text-primary',
+    query: 'flow',
+  },
+};
+
+export function mapAppsToShopItems(apps: VoiceAppDefinition[]): AppShopEntry[] {
+  return apps.map((app) => {
+    const override = APP_TAG_OVERRIDES[app.id];
+    const catMeta = CATEGORY_TAG_META[app.category] || CATEGORY_TAG_META.productivity;
+    const badgeTag = app.badge === 'AI' ? 'AI' : override?.tag || catMeta.tag;
+    const badgeColor =
+      app.badge === 'AI'
+        ? 'bg-success/15 text-success-text border-success/25'
+        : override?.tagColor || catMeta.tagColor;
+
+    return {
+      id: app.id,
+      name: app.title,
+      icon: app.icon,
+      tag: badgeTag,
+      tagColor: badgeColor,
+      iconBg: override?.iconBg || `${app.iconBg || 'bg-primary/10'} ${app.iconColor || 'text-primary'} border-border/60`,
+      query: override?.query || app.title.toLowerCase(),
+    };
+  });
+}
+
+// Automatically derived from ANTICEIL_APPS (synced with Applications directory)
+export const APP_SHOPS_ITEMS: AppShopEntry[] = mapAppsToShopItems(ANTICEIL_APPS);
