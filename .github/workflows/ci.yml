@@ -103,5 +103,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: anticeil-chat
-          path: src-tauri/target/release/anticeil
+          path: src-tauri/target/release/app
           retention-days: 7

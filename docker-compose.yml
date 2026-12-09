@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: anticeil-chat
+    restart: unless-stopped
+    # Tauri apps need a display server; for headless CI use xvfb
+    # environment:
+    #   - DISPLAY=:99
+    # command: ["xvfb-run", "-a", "/app/anticeil-chat"]
+    # Note: This is a desktop app wrapper for https://app.anticeil.com
+    # Production deployment should use Tauri's native installers (.deb, .AppImage, .msi)
+    # This docker-compose is for CI artifact building only
