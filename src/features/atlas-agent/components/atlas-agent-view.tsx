@@ -1033,6 +1033,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                   )
                 }
                 onOpenManageModal={(section) => setManageModalSection(section)}
+                onOpenCreditsDialog={() => setIsCreditsDialogOpen(true)}
                 recentFiles={recentFiles}
                 onPickRecentFile={(fileName) => {
                   setInputPrompt((prev) => (prev ? `${prev} [Berkas: ${fileName}]` : `Analisis berkas ${fileName}: `));

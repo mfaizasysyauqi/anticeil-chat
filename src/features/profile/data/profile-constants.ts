@@ -227,13 +227,32 @@ export function hasCustomCosmeticMedia(
   );
 }
 
+export type FrameShape = 'circle' | 'squircle' | 'rounded-square';
+
 export function getProfileFrameClassName(
   frameId?: string | null,
   variant: 'ring' | 'border' = 'ring',
+  shape?: FrameShape
 ): string {
   if (!frameId || frameId === 'none') return '';
-  if (variant === 'border') {
-    return FRAME_CARD_BORDER_MAP[frameId] || 'border-2 border-primary/80 shadow-[0_0_20px_hsl(var(--primary)/0.3)]';
+  
+  const baseStyle = variant === 'border'
+    ? FRAME_CARD_BORDER_MAP[frameId] || 'border-2 border-primary/80 shadow-[0_0_20px_hsl(var(--primary)/0.3)]'
+    : FRAME_RING_MAP[frameId] || '';
+  
+  // Apply shape-specific border radius overrides
+  if (variant === 'border' && shape) {
+    const shapeRadiusMap: Record<FrameShape, string> = {
+      'circle': 'rounded-full',
+      'squircle': 'rounded-xl',
+      'rounded-square': 'rounded-xl',
+    };
+    const shapeRadius = shapeRadiusMap[shape];
+    if (shapeRadius) {
+      // Replace any existing rounded-* classes with the shape-specific one
+      return baseStyle.replace(/rounded-(full|xl|2xl|lg|md|sm|\[.*?\])/g, '').trim() + ' ' + shapeRadius;
+    }
   }
-  return FRAME_RING_MAP[frameId] || '';
+  
+  return baseStyle;
 }

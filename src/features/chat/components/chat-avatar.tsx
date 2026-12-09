@@ -140,7 +140,7 @@ export function ChatAvatar({
           'w-full h-full aspect-square overflow-hidden flex items-center justify-center',
           hasImage ? 'bg-sidebar-accent' : isActive ? 'bg-transparent' : 'bg-sidebar-accent',
           roundedClass,
-          getProfileFrameClassName(profileFrame),
+          getProfileFrameClassName(profileFrame, 'border', variant === 'squircle' ? 'squircle' : 'circle'),
         )}
         style={{ width: `${size}px`, height: `${size}px`, minWidth: `${size}px`, minHeight: `${size}px` }}
       >
