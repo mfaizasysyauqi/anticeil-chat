@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Socket } from 'socket.io-client';
 import { Trash2, Users, Palette } from 'lucide-react';
 import { Excalidraw } from '@excalidraw/excalidraw';
-import '@excalidraw/excalidraw/index.css';
 import { ColonyChannel } from '@/chat/chat-types';
 import { resolveCssVarHex } from '@/lib/color-utils';
 import { toast } from 'sonner';
