@@ -1,8 +1,0 @@
-{
-  "extends": "./anticeil/tsconfig.base.json",
-  "compilerOptions": {
-    "baseUrl": "./anticeil",
-    "skipLibCheck": true,
-    "skipDefaultLibCheck": true
-  }
-}
