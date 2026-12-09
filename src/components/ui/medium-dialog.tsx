@@ -6,9 +6,9 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogClose,
   type DialogSize,
 } from '@/components/ui/dialog';
-import { Dialog as DialogPrimitive } from 'radix-ui';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/core/i18n';
 import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
@@ -124,14 +124,14 @@ export function MediumDialog({
               </DialogTitle>
             </div>
             {showCloseButton && (
-              <DialogPrimitive.Close
+              <DialogClose
                 className="size-7 rounded-lg flex items-center justify-center text-muted-foreground/80 hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer shrink-0 -mr-1"
                 title={t('Tutup')}
                 aria-label={t('Tutup')}
               >
                 <X className="size-4" />
                 <span className="sr-only">{t('Tutup')}</span>
-              </DialogPrimitive.Close>
+              </DialogClose>
             )}
           </div>
           {description && (
