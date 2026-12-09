@@ -1,0 +1,33 @@
+import {
+  UpdateMeResponse,
+  UserWithMetaInformation,
+} from '@activepieces/shared';
+
+import { api } from '@/lib/api';
+
+export const userApi = {
+  getUserById(id: string) {
+    return api.get<UserWithMetaInformation>(`/v1/users/${id}`);
+  },
+  updateMe(profilePicture?: File): Promise<UpdateMeResponse> {
+    const formData = new FormData();
+    if (profilePicture) {
+      formData.append('profilePicture', profilePicture);
+    }
+
+    return api.any<UpdateMeResponse>('/v1/users/me', {
+      method: 'POST',
+      data: formData,
+    });
+  },
+  deleteProfilePicture(): Promise<{ success: boolean }> {
+    return api.delete<{ success: boolean }>('/v1/users/me/profile-picture');
+  },
+  updateUsername(username: string): Promise<{ username: string; usernameUpdatedAt: string | null }> {
+    return api.patch('/v1/users/me/username', { username });
+  },
+  updateName(payload: { name?: string; firstName?: string; lastName?: string } | string): Promise<UpdateMeResponse> {
+    const body = typeof payload === 'string' ? { name: payload } : payload;
+    return api.patch('/v1/users/me/name', body);
+  },
+};

@@ -1,0 +1,78 @@
+import { t } from 'i18next';
+import { BookOpen, CircleHelp, FileText, History, ShieldCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+import {
+  DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+} from '@/components/ui/dropdown-menu';
+
+export const HelpAndFeedback = () => {
+  return (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger className="flex items-center w-full text-left px-2 py-1.5 text-sm rounded-sm cursor-pointer">
+        <CircleHelp className="w-4 h-4 mr-2" />
+        {t('Help & Feedback')}
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent className="w-[220px]">
+        <DropdownMenuItem asChild>
+          <Link
+            to="/docs"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex justify-between w-full"
+          >
+            <div className="flex items-center gap-2">
+              <BookOpen className="size-4" />
+              <span>{t('Documentation')}</span>
+            </div>
+          </Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem asChild>
+          <Link
+            to="/docs/legal/terms"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex justify-between w-full"
+          >
+            <div className="flex items-center gap-2">
+              <FileText className="size-4" />
+              <span>{t('Terms of Service')}</span>
+            </div>
+          </Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem asChild>
+          <Link
+            to="/docs/legal/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex justify-between w-full"
+          >
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="size-4" />
+              <span>{t('Privacy Policy')}</span>
+            </div>
+          </Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem asChild>
+          <Link
+            to="https://github.com/mfaizasysyauqi/anticeil/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex justify-between w-full"
+          >
+            <div className="flex items-center gap-2">
+              <History className="size-4" />
+              <span>{t('Changelog')}</span>
+            </div>
+          </Link>
+        </DropdownMenuItem>
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  );
+};

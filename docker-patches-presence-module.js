@@ -1,0 +1,1933 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.presenceModule = void 0;
+const fp = require("fastify-plugin");
+const core_utils_1 = require("@activepieces/core-utils");
+const shared_1 = require("@activepieces/shared");
+const user_service_1 = require("../../../user/user-service");
+const websockets_service_1 = require("../../websockets.service");
+const collaborative_resource_1 = require("../collaborative-resource");
+const presence_service_1 = require("./presence.service");
+
+// Fallbacks for custom Anticeil realtime websocket events that may not exist in base image's @activepieces/shared
+const MOVE_CURSOR_EVENT = (shared_1.WebsocketServerEvent && shared_1.WebsocketServerEvent.MOVE_CURSOR) || 'MOVE_CURSOR';
+const CURSOR_UPDATED_EVENT = (shared_1.WebsocketClientEvent && shared_1.WebsocketClientEvent.CURSOR_UPDATED) || 'CURSOR_UPDATED';
+const FLOW_UPDATED_EVENT = (shared_1.WebsocketClientEvent && shared_1.WebsocketClientEvent.FLOW_UPDATED) || 'FLOW_UPDATED';
+
+const presenceModule = async (app) => {
+    await setupCommunityApi(app);
+    // Hook on Fastify responses: when a flow is updated via HTTP POST /api/v1/flows/:id, broadcast FLOW_UPDATED
+    app.addHook('onSend', async (request, reply, payload) => {
+        if (request.method === 'POST' && typeof request.url === 'string' && request.url.includes('/flows/') && reply.statusCode < 300) {
+            try {
+                const data = typeof payload === 'string' ? JSON.parse(payload) : payload;
+                if (data && data.id && data.version) {
+                    const projectId = request.projectId || (request.principal && request.principal.projectId);
+                    if (projectId) {
+                        websockets_service_1.websocketService.to(projectId).emit(FLOW_UPDATED_EVENT, {
+                            flowId: data.id,
+                            version: data.version,
+                        });
+                    }
+                }
+            } catch (e) {
+                // Ignore parse errors on non-json responses
+            }
+        }
+        return payload;
+    });
+
+    websockets_service_1.websocketService.addListener(shared_1.PrincipalType.USER, shared_1.WebsocketServerEvent.JOIN_PRESENCE, (socket) => {
+        return async (data, principal, projectId, callback) => {
+            const request = shared_1.PresenceRequest.safeParse(data);
+            if (!request.success) {
+                callback?.({ users: [] });
+                return;
+            }
+            const { resourceId } = request.data;
+            try {
+                const resource = await collaborative_resource_1.collaborativeResource.resolve({ resourceId, projectId });
+                if ((0, core_utils_1.isNil)(resource)) {
+                    app.log.warn({ resourceId, user: { id: principal.id }, project: { id: projectId } }, '[JOIN_PRESENCE] Denied: resource does not belong to this project');
+                    callback?.({ users: [] });
+                    return;
+                }
+                const user = await (0, user_service_1.userService)(app.log).getMetaInformation({ id: principal.id });
+                const displayName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Collaborator';
+                socket.data.userDisplayName = displayName;
+                socket.data.userEmail = user.email || '';
+                socket.data.userImageUrl = user.imageUrl ?? null;
+
+                await (0, presence_service_1.presenceService)(app.log).join({
+                    resourceId,
+                    projectId,
+                    userId: principal.id,
+                    userDisplayName: displayName,
+                    userEmail: user.email,
+                    userImageUrl: user.imageUrl ?? null,
+                });
+                socket.data.presenceResourceId = resourceId;
+                const users = await (0, presence_service_1.presenceService)(app.log).getActiveUsers({ resourceId, projectId });
+                websockets_service_1.websocketService.to(projectId).emit(shared_1.WebsocketClientEvent.PRESENCE_UPDATED, {
+                    resourceId,
+                    users,
+                });
+                registerPresenceDisconnectHandler({ socket, userId: principal.id, projectId, app });
+                callback?.({ users });
+            }
+            catch (error) {
+                app.log.error({ error }, '[JOIN_PRESENCE] Failed to join presence');
+                callback?.({ users: [] });
+            }
+        };
+    });
+
+    websockets_service_1.websocketService.addListener(shared_1.PrincipalType.USER, shared_1.WebsocketServerEvent.LEAVE_PRESENCE, (socket) => {
+        return async (data, principal, projectId) => {
+            const request = shared_1.PresenceRequest.safeParse(data);
+            if (!request.success) {
+                return;
+            }
+            const { resourceId } = request.data;
+            try {
+                await (0, presence_service_1.presenceService)(app.log).leave({
+                    resourceId,
+                    projectId,
+                    userId: principal.id,
+                });
+                socket.data.presenceResourceId = null;
+                const users = await (0, presence_service_1.presenceService)(app.log).getActiveUsers({ resourceId, projectId });
+                websockets_service_1.websocketService.to(projectId).emit(shared_1.WebsocketClientEvent.PRESENCE_UPDATED, {
+                    resourceId,
+                    users,
+                });
+                // Also clear cursor when leaving resource
+                socket.to(projectId).emit(CURSOR_UPDATED_EVENT, {
+                    resourceId,
+                    userId: principal.id,
+                    userDisplayName: '',
+                    x: null,
+                    y: null,
+                    socketId: socket.id,
+                    clientId: socket.data.clientId ?? socket.id,
+                });
+            }
+            catch (error) {
+                app.log.error({ error }, '[LEAVE_PRESENCE] Failed to leave presence');
+            }
+        };
+    });
+
+    // Realtime cursor movement listener
+    websockets_service_1.websocketService.addListener(shared_1.PrincipalType.USER, MOVE_CURSOR_EVENT, (socket) => {
+        return async (data, principal, projectId) => {
+            if (!data || typeof data !== 'object') {
+                return;
+            }
+            const { resourceId, x, y, selectedStep, clientId } = data;
+            if (!resourceId) {
+                return;
+            }
+            try {
+                if (!socket.data.userDisplayName) {
+                    try {
+                        const user = await (0, user_service_1.userService)(app.log).getMetaInformation({ id: principal.id });
+                        socket.data.userDisplayName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Collaborator';
+                        socket.data.userEmail = user.email || '';
+                        socket.data.userImageUrl = user.imageUrl ?? null;
+                    } catch (e) {
+                        socket.data.userDisplayName = 'Collaborator';
+                    }
+                }
+                if (clientId) {
+                    socket.data.clientId = clientId;
+                }
+                socket.data.presenceResourceId = resourceId;
+                const displayName = socket.data.userDisplayName || 'Collaborator';
+
+                // Broadcast cursor position and selected step to other collaborators in the project room
+                socket.to(projectId).emit(CURSOR_UPDATED_EVENT, {
+                    resourceId,
+                    userId: principal.id,
+                    userDisplayName: displayName,
+                    userEmail: socket.data.userEmail,
+                    userImageUrl: socket.data.userImageUrl,
+                    x: typeof x === 'number' ? x : null,
+                    y: typeof y === 'number' ? y : null,
+                    selectedStep: selectedStep ?? null,
+                    socketId: socket.id,
+                    clientId: clientId ?? socket.id,
+                });
+            }
+            catch (error) {
+                app.log.error({ error }, '[MOVE_CURSOR] Failed to broadcast cursor');
+            }
+        };
+    });
+
+    // Realtime workflow modification broadcast listener
+    websockets_service_1.websocketService.addListener(shared_1.PrincipalType.USER, FLOW_UPDATED_EVENT, (socket) => {
+        return async (data, principal, projectId) => {
+            if (!data || typeof data !== 'object') {
+                return;
+            }
+            try {
+                // Forward the updated flow version to all other open tabs/collaborators in this project
+                socket.to(projectId).emit(FLOW_UPDATED_EVENT, data);
+            }
+            catch (error) {
+                app.log.error({ error }, '[FLOW_UPDATED] Failed to broadcast flow update');
+            }
+        };
+    });
+};
+exports.presenceModule = fp(presenceModule);
+
+function registerPresenceDisconnectHandler({ socket, userId, projectId, app }) {
+    if (socket.data.presenceDisconnectRegistered) {
+        return;
+    }
+    socket.data.presenceDisconnectRegistered = true;
+    socket.once('disconnect', async () => {
+        const presenceResourceId = socket.data.presenceResourceId;
+        if (typeof presenceResourceId === 'string') {
+            try {
+                await (0, presence_service_1.presenceService)(app.log).leave({
+                    resourceId: presenceResourceId,
+                    projectId,
+                    userId,
+                });
+                const users = await (0, presence_service_1.presenceService)(app.log).getActiveUsers({ resourceId: presenceResourceId, projectId });
+                websockets_service_1.websocketService.to(projectId).emit(shared_1.WebsocketClientEvent.PRESENCE_UPDATED, {
+                    resourceId: presenceResourceId,
+                    users,
+                });
+            } catch (err) {
+                // Ignore disconnect errors
+            }
+
+            // Clear cursor position for disconnected user
+            websockets_service_1.websocketService.to(projectId).emit(CURSOR_UPDATED_EVENT, {
+                resourceId: presenceResourceId,
+                userId,
+                userDisplayName: '',
+                x: null,
+                y: null,
+                socketId: socket.id,
+                clientId: socket.data.clientId ?? socket.id,
+            });
+        }
+    });
+}
+
+// ==========================================
+// ANTICEIL COMMUNITY API & REALTIME ENGINE
+// ==========================================
+async function setupCommunityApi(app) {
+    let dbReady = false;
+    const memoryChannels = [];
+    const memoryMessages = {};
+    const members = [];
+    const memoryHubs = [];
+    const memoryHubMembers = {};
+    const memoryRoles = {};
+    const memoryInvites = {};
+    const memoryBans = {};
+    const memoryAuditLog = {};
+    const activeCallRooms = {};
+
+    function getPlatformId(req) {
+        if (req.principal && req.principal.platform && req.principal.platform.id) {
+            return req.principal.platform.id;
+        }
+        try {
+            const auth = req.headers && req.headers.authorization;
+            if (auth && auth.startsWith('Bearer ')) {
+                const parts = auth.substring(7).split('.');
+                if (parts.length === 3) {
+                    const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString());
+                    if (payload && payload.platform && payload.platform.id) return payload.platform.id;
+                    if (payload && payload.platformId) return payload.platformId;
+                }
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    async function resolvePlatformId(req, ds) {
+        if (req?.body?.platformId) return req.body.platformId;
+        if (req?.query?.platformId) return req.query.platformId;
+        if (req?.headers?.['x-platform-id']) return req.headers['x-platform-id'];
+        const fromToken = getPlatformId(req);
+        if (fromToken) return fromToken;
+        if (ds) {
+            try {
+                const rows = await ds.query('SELECT id FROM "platform" LIMIT 1');
+                if (rows && rows[0] && rows[0].id) return rows[0].id;
+                const ch = await ds.query('SELECT platform_id FROM anticeil_community_channels WHERE platform_id IS NOT NULL LIMIT 1');
+                if (ch && ch[0] && ch[0].platform_id) return ch[0].platform_id;
+            } catch (e) {}
+        }
+        return 'anticeil-platform';
+    }
+
+    async function getDb() {
+        try {
+            const { databaseConnection } = require("../../../database/database-connection");
+            return databaseConnection();
+        } catch (e) {
+            return null;
+        }
+    }
+
+    async function ensureTables() {
+        if (dbReady) return;
+        const ds = await getDb();
+        if (!ds) return;
+        try {
+            await ds.query(`
+                CREATE TABLE IF NOT EXISTS anticeil_community_channels (
+                    id VARCHAR(128) PRIMARY KEY,
+                    name VARCHAR(128) NOT NULL,
+                    description TEXT DEFAULT '',
+                    category VARCHAR(64) DEFAULT 'CHANNELS',
+                    hub_id VARCHAR(64) DEFAULT 'anticeil',
+                    is_direct_message BOOLEAN DEFAULT FALSE,
+                    dm_user_id VARCHAR(128),
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                );
+
+                CREATE TABLE IF NOT EXISTS anticeil_community_messages (
+                    id VARCHAR(128) PRIMARY KEY,
+                    channel_id VARCHAR(128) NOT NULL,
+                    sender_id VARCHAR(128) NOT NULL,
+                    sender_name VARCHAR(256) NOT NULL,
+                    sender_email VARCHAR(256) NOT NULL,
+                    sender_avatar TEXT,
+                    sender_role VARCHAR(64) DEFAULT 'member',
+                    content TEXT NOT NULL,
+                    attachments TEXT DEFAULT '[]',
+                    reactions TEXT DEFAULT '{}',
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                );
+
+                CREATE TABLE IF NOT EXISTS anticeil_community_hubs (
+                    id VARCHAR(128) PRIMARY KEY,
+                    name VARCHAR(128) NOT NULL,
+                    description TEXT DEFAULT '',
+                    icon_type VARCHAR(64) DEFAULT 'code',
+                    initials VARCHAR(16) DEFAULT 'SV',
+                    icon_url TEXT,
+                    invite_code VARCHAR(64),
+                    color VARCHAR(64) DEFAULT 'bg-indigo-600',
+                    tags TEXT DEFAULT '[]',
+                    emojis TEXT DEFAULT '[]',
+                    boosts_count INT DEFAULT 0,
+                    boost_tier INT DEFAULT 0,
+                    platform_id VARCHAR(128),
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                );
+
+                CREATE TABLE IF NOT EXISTS anticeil_community_members (
+                    id VARCHAR(128) PRIMARY KEY,
+                    hub_id VARCHAR(128) NOT NULL,
+                    user_id VARCHAR(128) NOT NULL,
+                    role VARCHAR(64) DEFAULT 'member',
+                    role_label VARCHAR(128) DEFAULT 'Anggota',
+                    platform_id VARCHAR(128),
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                );
+
+                CREATE TABLE IF NOT EXISTS anticeil_community_roles (
+                    id VARCHAR(128) PRIMARY KEY,
+                    hub_id VARCHAR(128) NOT NULL,
+                    name VARCHAR(128) NOT NULL,
+                    color VARCHAR(32) DEFAULT '#6366f1',
+                    permissions TEXT DEFAULT '[]',
+                    position INT DEFAULT 0,
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                );
+
+                CREATE TABLE IF NOT EXISTS anticeil_community_invites (
+                    id VARCHAR(128) PRIMARY KEY,
+                    hub_id VARCHAR(128) NOT NULL,
+                    code VARCHAR(64) UNIQUE NOT NULL,
+                    inviter_name VARCHAR(256) DEFAULT 'Admin',
+                    max_uses INT DEFAULT 0,
+                    uses INT DEFAULT 0,
+                    expires_at TIMESTAMP WITH TIME ZONE,
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                );
+
+                CREATE TABLE IF NOT EXISTS anticeil_community_bans (
+                    id VARCHAR(128) PRIMARY KEY,
+                    hub_id VARCHAR(128) NOT NULL,
+                    user_id VARCHAR(128) NOT NULL,
+                    user_name VARCHAR(256),
+                    user_email VARCHAR(256),
+                    reason TEXT DEFAULT '',
+                    banned_by_name VARCHAR(256) DEFAULT 'Admin',
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                );
+
+                CREATE TABLE IF NOT EXISTS anticeil_community_audit_log (
+                    id VARCHAR(128) PRIMARY KEY,
+                    hub_id VARCHAR(128) NOT NULL,
+                    action VARCHAR(64) NOT NULL,
+                    actor_name VARCHAR(256) DEFAULT 'Admin',
+                    target_name VARCHAR(256) DEFAULT '',
+                    details TEXT DEFAULT '{}',
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                );
+            `);
+
+            // Add columns for existing databases
+            try {
+                await ds.query(`
+                    ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS platform_id VARCHAR(128);
+                    CREATE INDEX IF NOT EXISTS idx_acc_platform ON anticeil_community_channels (platform_id);
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS tags TEXT DEFAULT '[]';
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS emojis TEXT DEFAULT '[]';
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS boosts_count INT DEFAULT 0;
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS boost_tier INT DEFAULT 0;
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS icon_url TEXT;
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS platform_id VARCHAR(128);
+                `);
+            } catch (alterErr) {}
+
+            // Seed default hub if none exists
+            try {
+                const count = await ds.query('SELECT count(*) as c FROM anticeil_community_hubs');
+                if (count && count[0] && Number(count[0].c) === 0) {
+                    await ds.query(`
+                        INSERT INTO anticeil_community_hubs (id, name, description, icon_type, initials, invite_code, color, tags, emojis, boosts_count, boost_tier)
+                        VALUES ('anticeil', 'Pesan Langsung', 'Saluran pesan langsung untuk obrolan pribadi dengan rekan tim.', 'logo', 'DM', 'ANTICEIL', 'bg-indigo-600', '["komunitas","anticeil"]', '[{"id":"1","name":"rocket","char":"🚀"},{"id":"2","name":"fire","char":"🔥"}]', 0, 0)
+                        ON CONFLICT (id) DO NOTHING
+                    `);
+                }
+            } catch (seedErr) {}
+
+            // Migrate legacy un-isolated data (no platform_id) to current platform so nothing gets deleted
+            try {
+                const defaultPlat = await resolvePlatformId({}, ds);
+                await ds.query(`UPDATE anticeil_community_channels SET platform_id = $1 WHERE platform_id IS NULL`, [defaultPlat]);
+                await ds.query(`UPDATE anticeil_community_hubs SET platform_id = $1 WHERE platform_id IS NULL`, [defaultPlat]);
+            } catch (cleanErr) {}
+
+            dbReady = true;
+        } catch (err) {
+            app.log.warn({ err }, '[Community API] Database initialization warning, using in-memory');
+        }
+    }
+
+    ensureTables().catch(() => {});
+
+    // --- CHANNELS HANDLERS ---
+    const getChannelsHandler = async (req) => {
+        await ensureTables();
+        const ds = await getDb();
+        const hubId = req.query?.hubId;
+        const platformId = await resolvePlatformId(req, ds);
+        if (ds && dbReady) {
+            try {
+                let rows;
+                if (hubId) {
+                    rows = await ds.query('SELECT * FROM anticeil_community_channels WHERE (platform_id = $1 OR platform_id IS NULL) AND hub_id = $2 ORDER BY created_at ASC', [platformId, hubId]);
+                } else {
+                    rows = await ds.query('SELECT * FROM anticeil_community_channels WHERE (platform_id = $1 OR platform_id IS NULL) ORDER BY created_at ASC', [platformId]);
+                }
+                
+                // If a specific server has no channels yet, auto-create its default general channel
+                if (hubId && hubId !== 'anticeil' && (!rows || rows.length === 0)) {
+                    const defaultChId = `ch-${Date.now().toString(36)}-general`;
+                    const defaultChannel = {
+                        id: defaultChId,
+                        name: 'general',
+                        description: 'Saluran obrolan umum',
+                        category: 'CHANNELS',
+                        hub_id: hubId,
+                        is_direct_message: false,
+                        platform_id: platformId
+                    };
+                    try {
+                        await ds.query(
+                            'INSERT INTO anticeil_community_channels (id, name, description, category, hub_id, is_direct_message, platform_id) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (id) DO NOTHING',
+                            [defaultChannel.id, defaultChannel.name, defaultChannel.description, defaultChannel.category, defaultChannel.hub_id, false, platformId]
+                        );
+                        rows = [defaultChannel];
+                    } catch (e) {}
+                }
+
+                return (rows || []).map(r => ({
+                    id: r.id,
+                    name: r.name,
+                    description: r.description || '',
+                    category: r.category || 'CHANNELS',
+                    hubId: r.hub_id || 'anticeil',
+                    isDirectMessage: Boolean(r.is_direct_message),
+                    dmUserId: r.dm_user_id || undefined
+                }));
+            } catch (e) {}
+        }
+        let filtered = memoryChannels.filter(c => !hubId || c.hubId === hubId);
+        if (hubId && hubId !== 'anticeil' && filtered.length === 0) {
+            const gen = {
+                id: `ch-${Date.now().toString(36)}-general`,
+                name: 'general',
+                description: 'Saluran obrolan umum',
+                category: 'CHANNELS',
+                hubId: hubId,
+                isDirectMessage: false
+            };
+            memoryChannels.push(gen);
+            filtered = [gen];
+        }
+        return filtered;
+    };
+
+    const createChannelHandler = async (req, reply) => {
+        await ensureTables();
+        const { name, description = '', category = 'CHANNELS', hubId = 'anticeil' } = req.body || {};
+        if (!name) {
+            return reply.status(400).send({ message: 'Channel name is required' });
+        }
+        const ds = await getDb();
+        const platformId = await resolvePlatformId(req, ds);
+        const cleanName = name.toLowerCase().replace(/[^a-z0-9-_]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || `channel-${Date.now()}`;
+        const id = `ch-${Date.now().toString(36)}-${cleanName.substring(0, 20)}`;
+        const newChannel = {
+            id,
+            name: cleanName,
+            description,
+            category,
+            hubId,
+            isDirectMessage: false
+        };
+
+        if (ds && dbReady) {
+            try {
+                await ds.query(
+                    'INSERT INTO anticeil_community_channels (id, name, description, category, hub_id, is_direct_message, platform_id) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (id) DO UPDATE SET name=$2, description=$3',
+                    [id, cleanName, description, category, hubId, false, platformId]
+                );
+            } catch (e) {}
+        }
+        memoryChannels.push(newChannel);
+        if (app.io) {
+            app.io.emit('COMMUNITY_CHANNEL_CREATED', newChannel);
+        }
+        return newChannel;
+    };
+
+    const updateChannelHandler = async (req, reply) => {
+        await ensureTables();
+        const { id } = req.params;
+        const { name, description } = req.body || {};
+        const ds = await getDb();
+        let updatedChannel = null;
+        if (ds && dbReady) {
+            try {
+                const platformId = await resolvePlatformId(req, ds);
+                const res = await ds.query(
+                    'UPDATE anticeil_community_channels SET name = COALESCE($1, name), description = COALESCE($2, description), updated_at = NOW() WHERE id = $3 AND (platform_id = $4 OR platform_id IS NULL) RETURNING *',
+                    [name, description, id, platformId]
+                );
+                if (res && res[0]) {
+                    updatedChannel = {
+                        id: res[0].id,
+                        name: res[0].name,
+                        description: res[0].description,
+                        category: res[0].category,
+                        hubId: res[0].hub_id,
+                        isDirectMessage: Boolean(res[0].is_direct_message)
+                    };
+                }
+            } catch (e) {}
+        }
+        const memIdx = memoryChannels.findIndex(c => c.id === id);
+        if (memIdx >= 0) {
+            if (name) memoryChannels[memIdx].name = name;
+            if (description !== undefined) memoryChannels[memIdx].description = description;
+            if (!updatedChannel) {
+                updatedChannel = {
+                    id,
+                    name: memoryChannels[memIdx].name,
+                    description: memoryChannels[memIdx].description,
+                    category: memoryChannels[memIdx].category,
+                    hubId: memoryChannels[memIdx].hub_id
+                };
+            }
+        }
+        if (app.io && updatedChannel) {
+            app.io.emit('COMMUNITY_CHANNEL_UPDATED', updatedChannel);
+        }
+        return updatedChannel || { id, name, description };
+    };
+
+    const deleteChannelHandler = async (req) => {
+        await ensureTables();
+        const { id } = req.params;
+        const ds = await getDb();
+        if (ds && dbReady) {
+            try {
+                const platformId = await resolvePlatformId(req, ds);
+                await ds.query('DELETE FROM anticeil_community_messages WHERE channel_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_community_channels WHERE id = $1 AND (platform_id = $2 OR platform_id IS NULL)', [id, platformId]);
+            } catch (e) {}
+        }
+        const memIdx = memoryChannels.findIndex(c => c.id === id);
+        if (memIdx >= 0) memoryChannels.splice(memIdx, 1);
+        delete memoryMessages[id];
+
+        if (app.io) {
+            app.io.emit('COMMUNITY_CHANNEL_DELETED', { id });
+        }
+        return { success: true, id };
+    };
+
+    // --- MESSAGES HANDLERS ---
+    const getMessagesHandler = async (req) => {
+        await ensureTables();
+        const { channelId } = req.params;
+        const ds = await getDb();
+        if (ds && dbReady) {
+            try {
+                const rows = await ds.query(
+                    'SELECT * FROM anticeil_community_messages WHERE channel_id = $1 ORDER BY created_at ASC LIMIT 200',
+                    [channelId]
+                );
+                return (rows || []).map(r => ({
+                    id: r.id,
+                    channelId: r.channel_id,
+                    senderId: r.sender_id,
+                    senderName: r.sender_name,
+                    senderEmail: r.sender_email,
+                    senderAvatar: r.sender_avatar || null,
+                    senderRole: r.sender_role || 'member',
+                    content: r.content,
+                    createdAt: (r.created_at instanceof Date) ? r.created_at.toISOString() : String(r.created_at),
+                    attachments: typeof r.attachments === 'string' ? JSON.parse(r.attachments || '[]') : (r.attachments || []),
+                    reactions: typeof r.reactions === 'string' ? JSON.parse(r.reactions || '{}') : (r.reactions || {})
+                }));
+            } catch (e) {}
+        }
+        return memoryMessages[channelId] || [];
+    };
+
+    const createMessageHandler = async (req, reply) => {
+        await ensureTables();
+        const { channelId } = req.params;
+        const body = req.body || {};
+        if (!body.content && (!body.attachments || body.attachments.length === 0)) {
+            return reply.status(400).send({ message: 'Content or attachment is required' });
+        }
+        const id = `msg-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+        const newMessage = {
+            id,
+            channelId,
+            senderId: body.senderId || 'anon-user',
+            senderName: body.senderName || 'Pengguna Anticeil',
+            senderEmail: body.senderEmail || 'user@anticeil.com',
+            senderAvatar: body.senderAvatar || null,
+            senderRole: body.senderRole || 'member',
+            content: body.content || '',
+            createdAt: new Date().toISOString(),
+            attachments: body.attachments || [],
+            reactions: {}
+        };
+
+        const ds = await getDb();
+        if (ds && dbReady) {
+            try {
+                await ds.query(
+                    'INSERT INTO anticeil_community_messages (id, channel_id, sender_id, sender_name, sender_email, sender_avatar, sender_role, content, attachments, reactions, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)',
+                    [
+                        id,
+                        channelId,
+                        newMessage.senderId,
+                        newMessage.senderName,
+                        newMessage.senderEmail,
+                        newMessage.senderAvatar,
+                        newMessage.senderRole,
+                        newMessage.content,
+                        JSON.stringify(newMessage.attachments),
+                        JSON.stringify(newMessage.reactions),
+                        newMessage.createdAt
+                    ]
+                );
+            } catch (e) {}
+        }
+        if (!memoryMessages[channelId]) memoryMessages[channelId] = [];
+        memoryMessages[channelId].push(newMessage);
+
+        if (app.io) {
+            app.io.emit('COMMUNITY_CHAT_MESSAGE', newMessage);
+        }
+        return newMessage;
+    };
+
+    const deleteMessageHandler = async (req) => {
+        await ensureTables();
+        const { id } = req.params;
+        let channelId = null;
+        const ds = await getDb();
+        if (ds && dbReady) {
+            try {
+                const found = await ds.query('SELECT channel_id FROM anticeil_community_messages WHERE id = $1', [id]);
+                if (found && found[0]) {
+                    channelId = found[0].channel_id;
+                }
+                await ds.query('DELETE FROM anticeil_community_messages WHERE id = $1', [id]);
+            } catch (e) {}
+        }
+        for (const ch in memoryMessages) {
+            const idx = memoryMessages[ch].findIndex(m => m.id === id);
+            if (idx >= 0) {
+                channelId = ch;
+                memoryMessages[ch].splice(idx, 1);
+                break;
+            }
+        }
+        if (app.io) {
+            app.io.emit('COMMUNITY_MESSAGE_DELETED', { id, channelId });
+        }
+        return { success: true, id, channelId };
+    };
+
+    const toggleReactionHandler = async (req) => {
+        await ensureTables();
+        const { id } = req.params;
+        const { emoji, userId = 'me' } = req.body || {};
+        let reactions = {};
+        let channelId = null;
+        const ds = await getDb();
+        if (ds && dbReady) {
+            try {
+                const found = await ds.query('SELECT channel_id, reactions FROM anticeil_community_messages WHERE id = $1', [id]);
+                if (found && found[0]) {
+                    channelId = found[0].channel_id;
+                    const raw = found[0].reactions;
+                    reactions = typeof raw === 'string' ? JSON.parse(raw || '{}') : (raw || {});
+                }
+            } catch (e) {}
+        }
+        if (!channelId) {
+            for (const ch in memoryMessages) {
+                const msg = memoryMessages[ch].find(m => m.id === id);
+                if (msg) {
+                    channelId = ch;
+                    reactions = { ...(msg.reactions || {}) };
+                    break;
+                }
+            }
+        }
+        if (emoji) {
+            const list = reactions[emoji] || [];
+            if (list.includes(userId)) {
+                reactions[emoji] = list.filter(u => u !== userId);
+                if (reactions[emoji].length === 0) delete reactions[emoji];
+            } else {
+                reactions[emoji] = [...list, userId];
+            }
+        }
+        if (ds && dbReady) {
+            try {
+                await ds.query('UPDATE anticeil_community_messages SET reactions = $1 WHERE id = $2', [JSON.stringify(reactions), id]);
+            } catch (e) {}
+        }
+        if (channelId && memoryMessages[channelId]) {
+            const msg = memoryMessages[channelId].find(m => m.id === id);
+            if (msg) msg.reactions = reactions;
+        }
+        if (app.io) {
+            app.io.emit('COMMUNITY_REACTION_UPDATED', { id, channelId, reactions });
+        }
+        return { id, channelId, reactions };
+    };
+
+    // --- MEMBERS HANDLER ---
+    const getMembersHandler = async (req) => {
+        const ds = await getDb();
+        const platformId = await resolvePlatformId(req, ds);
+        let projectId = req.query?.projectId;
+        if (!projectId && req.principal?.projectId) {
+            projectId = req.principal.projectId;
+        }
+        if (!projectId) {
+            try {
+                const auth = req.headers && req.headers.authorization;
+                if (auth && auth.startsWith('Bearer ')) {
+                    const parts = auth.substring(7).split('.');
+                    if (parts.length === 3) {
+                        const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString());
+                        if (payload && payload.projectId) projectId = payload.projectId;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        if (ds) {
+            try {
+                const users = await ds.query(`
+                    SELECT 
+                        u.id, 
+                        u."platformRole", 
+                        ui."firstName", 
+                        ui."lastName", 
+                        ui.email, 
+                        ui."imageUrl",
+                        pm_info."projectRoleName"
+                    FROM "user" u
+                    LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
+                    LEFT JOIN LATERAL (
+                        SELECT pr.name as "projectRoleName"
+                        FROM "project_member" pm
+                        LEFT JOIN "project_role" pr ON pm."projectRoleId" = pr.id
+                        WHERE pm."userId" = u.id AND (pm."projectId" = $2 OR $2 IS NULL)
+                        ORDER BY 
+                            CASE 
+                                WHEN pr.name = 'Admin' THEN 1
+                                WHEN pr.name = 'Editor' THEN 2
+                                WHEN pr.name = 'Viewer' THEN 3
+                                ELSE 4
+                            END ASC
+                        LIMIT 1
+                    ) pm_info ON true
+                    WHERE u."platformId" = $1 OR $1 IS NULL
+                    ORDER BY 
+                        CASE 
+                            WHEN u."platformRole" = 'ADMIN' THEN 1
+                            WHEN u."platformRole" = 'OPERATOR' THEN 2
+                            WHEN pm_info."projectRoleName" = 'Admin' THEN 3
+                            WHEN pm_info."projectRoleName" = 'Editor' THEN 4
+                            WHEN pm_info."projectRoleName" = 'Viewer' THEN 5
+                            ELSE 6
+                        END ASC,
+                        ui."firstName" ASC
+                    LIMIT 200
+                `, [platformId, projectId || null]);
+
+                return (users || []).map(u => {
+                    let role = 'member';
+                    let roleLabel = 'Anggota Platform';
+
+                    if (u.platformRole === 'ADMIN') {
+                        role = 'platform_admin';
+                        roleLabel = 'Admin Platform';
+                    } else if (u.platformRole === 'OPERATOR') {
+                        role = 'platform_operator';
+                        roleLabel = 'Operator Platform';
+                    } else if (u.projectRoleName === 'Admin') {
+                        role = 'project_admin';
+                        roleLabel = 'Admin Proyek';
+                    } else if (u.projectRoleName === 'Editor') {
+                        role = 'project_editor';
+                        roleLabel = 'Editor Proyek';
+                    } else if (u.projectRoleName === 'Viewer') {
+                        role = 'project_viewer';
+                        roleLabel = 'Viewer Proyek';
+                    }
+
+                    return {
+                        id: u.id,
+                        name: `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email || 'User',
+                        email: u.email || '',
+                        avatar: u.imageUrl || null,
+                        role,
+                        roleLabel,
+                        platformRole: u.platformRole,
+                        projectRole: u.projectRoleName || null,
+                        status: 'online'
+                    };
+                });
+            } catch (e) {
+                return [];
+            }
+        }
+        return [];
+    };
+
+    // --- BOT WEBHOOK HANDLER (For external automations, Activepieces Pieces, cURL, GitHub Actions) ---
+    const botWebhookHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const body = req.body || {};
+        const content = typeof body.content === 'string' ? body.content.trim() : (body.message ? String(body.message).trim() : '');
+        const attachments = Array.isArray(body.attachments) ? body.attachments : [];
+
+        if (!content && attachments.length === 0) {
+            return reply.status(400).send({
+                success: false,
+                message: 'Pesan kosong: harus menyertakan "content" teks atau "attachments".',
+                documentation: 'Kirim POST JSON ke /api/v1/community/webhook atau /api/v1/messages/webhook',
+                examplePayload: {
+                    content: "Halo dari Activepieces automation! 🚀",
+                    channel: "general",
+                    botName: "Anticeil Bot",
+                    botAvatar: "https://api.dicebear.com/7.x/bottts/svg?seed=AnticeilBot"
+                }
+            });
+        }
+
+        console.log('[Anticeil Bot Webhook] Incoming webhook call:', {
+            query: req.query,
+            body: {
+                channel: body.channel,
+                channelId: body.channelId,
+                hubId: body.hubId,
+                botName: body.botName,
+                content: content ? `${content.substring(0, 40)}...` : '<empty>'
+            }
+        });
+
+        const platformId = await resolvePlatformId(req, ds);
+        const queryChannelId = req.query?.channelId;
+        const queryHubId = req.query?.hubId;
+        const rawTargetId = (queryChannelId && (!body.channelId || body.channelId === 'general'))
+            ? queryChannelId
+            : (body.channelId || queryChannelId);
+        const rawTargetName = (body.channel && body.channel !== 'general') ? body.channel : (req.query?.channel || body.channel || rawTargetId);
+        const hubId = (queryHubId && (!body.hubId || body.hubId === 'anticeil'))
+            ? queryHubId
+            : (body.hubId || queryHubId || 'anticeil');
+        let targetChannel = null;
+
+        if (ds && dbReady) {
+            try {
+                // Step A: If channelId is provided, find by exact ID first (primary key is globally unique)
+                if (rawTargetId) {
+                    let rows = await ds.query(
+                        'SELECT * FROM anticeil_community_channels WHERE id = $1 LIMIT 1',
+                        [rawTargetId]
+                    );
+                    if (rows && rows[0]) {
+                        targetChannel = rows[0];
+                    }
+                }
+
+                // Step B: If not found by ID, try finding by channel name
+                if (!targetChannel && (rawTargetName || rawTargetId)) {
+                    const cleanSearchName = String(rawTargetName || rawTargetId).replace(/^#/, '').toLowerCase().trim().replace(/[^a-z0-9-_]/g, '-');
+                    const rawCleanName = String(rawTargetName || rawTargetId).replace(/^#/, '').toLowerCase().trim();
+
+                    if (hubId) {
+                        let rows = await ds.query(
+                            'SELECT * FROM anticeil_community_channels WHERE hub_id = $1 AND (LOWER(name) = $2 OR LOWER(name) = $3 OR id = $4) LIMIT 1',
+                            [hubId, cleanSearchName, rawCleanName, rawTargetId || '']
+                        );
+                        if (rows && rows[0]) {
+                            targetChannel = rows[0];
+                        }
+                    }
+
+                    // Step C: Fallback search by name across all channels
+                    if (!targetChannel) {
+                        let rows = await ds.query(
+                            'SELECT * FROM anticeil_community_channels WHERE LOWER(name) = $1 OR LOWER(name) = $2 OR id = $3 LIMIT 1',
+                            [cleanSearchName, rawCleanName, rawTargetId || '']
+                        );
+                        if (rows && rows[0]) {
+                            targetChannel = rows[0];
+                        }
+                    }
+                }
+            } catch (e) {
+                app.log.error({ e }, '[Bot Webhook] Error resolving channel from DB');
+            }
+        }
+
+        // Check memoryChannels if not found in db
+        if (!targetChannel) {
+            const cleanTarget = String(rawTargetName || rawTargetId || '').replace(/^#/, '').toLowerCase().trim();
+            targetChannel = memoryChannels.find(c =>
+                (rawTargetId && c.id === rawTargetId) ||
+                (cleanTarget && c.name.toLowerCase() === cleanTarget)
+            );
+        }
+
+        // 2. Prevent duplicate channels: Only auto-create if NO channel matches anywhere
+        if (!targetChannel) {
+            const rawName = String(rawTargetName || rawTargetId || 'general').replace(/^#/, '').trim() || 'general';
+            const cleanName = rawName.toLowerCase().replace(/[^a-z0-9-_]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'general';
+
+            // Check if ANY channel exists with this name (e.g. general, alerts, etc.)
+            if (ds && dbReady) {
+                try {
+                    let existingRows = await ds.query(
+                        'SELECT * FROM anticeil_community_channels WHERE LOWER(name) = $1 OR id = $2 ORDER BY created_at ASC LIMIT 1',
+                        [cleanName, rawName]
+                    );
+                    if (existingRows && existingRows[0]) {
+                        targetChannel = existingRows[0];
+                    }
+                } catch (e) {}
+            }
+            if (!targetChannel) {
+                targetChannel = memoryChannels.find(c => c.name.toLowerCase() === cleanName || c.id === rawName);
+            }
+
+            // Still not found? Only now create a new channel
+            if (!targetChannel) {
+                const newChannelId = `ch-${cleanName}-${Date.now().toString(36)}`;
+                
+                const newChannelObj = {
+                    id: newChannelId,
+                    name: cleanName,
+                    description: `Saluran bot otomatis untuk #${cleanName}`,
+                    category: 'CHANNELS',
+                    hub_id: hubId,
+                    is_direct_message: false,
+                    platform_id: platformId
+                };
+
+                if (ds && dbReady) {
+                    try {
+                        await ds.query(
+                            'INSERT INTO anticeil_community_channels (id, name, description, category, hub_id, is_direct_message, platform_id) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (id) DO NOTHING',
+                            [newChannelObj.id, newChannelObj.name, newChannelObj.description, newChannelObj.category, newChannelObj.hub_id, false, platformId]
+                        );
+                    } catch (e) {}
+                }
+
+                const formattedNewChannel = {
+                    id: newChannelObj.id,
+                    name: newChannelObj.name,
+                    description: newChannelObj.description,
+                    category: newChannelObj.category,
+                    hubId: newChannelObj.hub_id,
+                    isDirectMessage: false
+                };
+
+                memoryChannels.push(formattedNewChannel);
+                targetChannel = formattedNewChannel;
+                console.log('[Anticeil Bot Webhook] Channel did not exist, created new channel:', newChannelId, cleanName);
+
+                if (app.io) {
+                    app.io.emit('COMMUNITY_CHANNEL_CREATED', formattedNewChannel);
+                }
+            }
+        }
+
+        console.log('[Anticeil Bot Webhook] Target channel resolved to:', {
+            id: targetChannel.id,
+            name: targetChannel.name,
+            hubId: targetChannel.hubId || targetChannel.hub_id || 'anticeil'
+        });
+
+        const channelId = targetChannel.id;
+        const botName = String(body.botName || body.senderName || 'Anticeil Bot').trim();
+        const cleanBotSlug = botName.toLowerCase().replace(/[^a-z0-9-_]/g, '-').slice(0, 30) || 'automasi';
+        const botId = `bot-${cleanBotSlug}`;
+        const msgId = `msg-bot-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        const nowIso = new Date().toISOString();
+
+        const newMessage = {
+            id: msgId,
+            channelId,
+            senderId: botId,
+            senderName: botName,
+            senderEmail: body.senderEmail || `${cleanBotSlug}@anticeil.internal`,
+            senderAvatar: body.botAvatar || body.senderAvatar || null,
+            senderRole: 'bot',
+            content,
+            createdAt: nowIso,
+            attachments,
+            reactions: {}
+        };
+
+        if (ds && dbReady) {
+            try {
+                await ds.query(
+                    'INSERT INTO anticeil_community_messages (id, channel_id, sender_id, sender_name, sender_email, sender_avatar, sender_role, content, attachments, reactions, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)',
+                    [
+                        newMessage.id,
+                        newMessage.channelId,
+                        newMessage.senderId,
+                        newMessage.senderName,
+                        newMessage.senderEmail,
+                        newMessage.senderAvatar,
+                        newMessage.senderRole,
+                        newMessage.content,
+                        JSON.stringify(newMessage.attachments),
+                        JSON.stringify(newMessage.reactions),
+                        newMessage.createdAt
+                    ]
+                );
+            } catch (e) {
+                app.log.error({ e }, '[Bot Webhook] Failed to insert message to DB');
+            }
+        }
+
+        if (!memoryMessages[channelId]) memoryMessages[channelId] = [];
+        memoryMessages[channelId].push(newMessage);
+
+        if (app.io) {
+            app.io.emit('COMMUNITY_CHAT_MESSAGE', newMessage);
+        }
+
+        return reply.status(201).send({
+            success: true,
+            channel: {
+                id: targetChannel.id,
+                name: targetChannel.name,
+                hubId: targetChannel.hubId || targetChannel.hub_id || 'anticeil'
+            },
+            message: newMessage
+        });
+    };
+
+    // --- AUDIT LOG HELPER ---
+    async function recordAuditLog(ds, hubId, action, actorName, targetName = '', details = {}) {
+        const id = `audit-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+        const detailsStr = typeof details === 'string' ? details : JSON.stringify(details || {});
+        const entry = {
+            id,
+            hubId,
+            action,
+            actorName: actorName || 'Admin',
+            targetName: targetName || '',
+            details: typeof details === 'object' ? details : {},
+            createdAt: new Date().toISOString()
+        };
+        if (ds && dbReady) {
+            try {
+                await ds.query(
+                    'INSERT INTO anticeil_community_audit_log (id, hub_id, action, actor_name, target_name, details, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+                    [id, hubId, action, entry.actorName, entry.targetName, detailsStr, entry.createdAt]
+                );
+            } catch (e) {}
+        }
+        if (!memoryAuditLog[hubId]) memoryAuditLog[hubId] = [];
+        memoryAuditLog[hubId].unshift(entry);
+        if (memoryAuditLog[hubId].length > 100) memoryAuditLog[hubId].pop();
+        if (app.io) {
+            app.io.emit('COMMUNITY_AUDIT_LOG_ENTRY', entry);
+        }
+        return entry;
+    }
+
+    // --- HUBS (SERVERS) HANDLERS ---
+    const getHubsHandler = async (req) => {
+        await ensureTables();
+        const ds = await getDb();
+        const platformId = await resolvePlatformId(req, ds);
+        if (ds && dbReady) {
+            try {
+                const rows = await ds.query(
+                    'SELECT * FROM anticeil_community_hubs WHERE (platform_id = $1 OR platform_id IS NULL) ORDER BY created_at ASC',
+                    [platformId]
+                );
+                if (rows && rows.length > 0) {
+                    return rows.map(r => ({
+                        id: r.id,
+                        name: r.name,
+                        iconType: r.icon_type || 'code',
+                        initials: r.initials || (r.name || 'SV').slice(0, 2).toUpperCase(),
+                        description: r.description || '',
+                        inviteCode: r.invite_code,
+                        color: r.color || 'bg-indigo-600',
+                        iconUrl: r.icon_url || null,
+                        role: 'owner',
+                        tags: r.tags ? (typeof r.tags === 'string' ? JSON.parse(r.tags) : r.tags) : ['komunitas'],
+                        emojis: r.emojis ? (typeof r.emojis === 'string' ? JSON.parse(r.emojis) : r.emojis) : [],
+                        boostsCount: Number(r.boosts_count || 0),
+                        boostTier: Number(r.boost_tier || 0)
+                    }));
+                }
+            } catch (e) {}
+        }
+        if (memoryHubs.length > 0) return memoryHubs;
+        return [{
+            id: 'anticeil',
+            name: 'Pesan Langsung',
+            iconType: 'logo',
+            initials: 'DM',
+            description: 'Saluran pesan langsung untuk obrolan pribadi dengan rekan tim.',
+            role: 'owner',
+            color: 'bg-indigo-600',
+            tags: ['komunitas', 'anticeil'],
+            emojis: [{ id: '1', name: 'rocket', char: '🚀' }],
+            boostsCount: 0,
+            boostTier: 0
+        }];
+    };
+
+    const createHubHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const platformId = await resolvePlatformId(req, ds);
+        const { name, description = '', color = 'bg-indigo-600', icon = 'code', iconUrl = null, tags = [], emojis = [] } = req.body || {};
+        if (!name) return reply.status(400).send({ message: 'Nama server wajib diisi' });
+
+        const id = req.body?.id || `hub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const initials = (name || 'SV').slice(0, 2).toUpperCase();
+        const inviteCode = Math.random().toString(36).slice(2, 8).toUpperCase();
+        const hub = {
+            id,
+            name,
+            description,
+            iconType: icon || 'code',
+            initials,
+            inviteCode,
+            color,
+            iconUrl,
+            role: 'owner',
+            tags: tags.length ? tags : ['komunitas'],
+            emojis: emojis.length ? emojis : [{ id: '1', name: 'rocket', char: '🚀' }],
+            boostsCount: 0,
+            boostTier: 0,
+            platformId
+        };
+
+        const defaultChannelId = `ch-${Date.now().toString(36)}-general`;
+        const defaultChannel = {
+            id: defaultChannelId,
+            name: 'general',
+            description: `Saluran obrolan umum untuk server ${name}`,
+            category: 'CHANNELS',
+            hubId: id,
+            isDirectMessage: false,
+            platformId
+        };
+
+        if (ds && dbReady) {
+            try {
+                await ds.query(
+                    'INSERT INTO anticeil_community_hubs (id, name, description, icon_type, initials, icon_url, invite_code, color, tags, emojis, boosts_count, boost_tier, platform_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)',
+                    [hub.id, hub.name, hub.description, hub.iconType, hub.initials, hub.iconUrl, hub.inviteCode, hub.color, JSON.stringify(hub.tags), JSON.stringify(hub.emojis), 0, 0, platformId]
+                );
+                await ds.query(
+                    'INSERT INTO anticeil_community_channels (id, name, description, category, hub_id, is_direct_message, platform_id) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (id) DO NOTHING',
+                    [defaultChannel.id, defaultChannel.name, defaultChannel.description, defaultChannel.category, defaultChannel.hubId, false, platformId]
+                );
+            } catch (e) {}
+        }
+        memoryHubs.push(hub);
+        memoryChannels.push(defaultChannel);
+        await recordAuditLog(ds, id, 'HUB_CREATED', req.principal?.name || 'Admin', name);
+        if (app.io) {
+            app.io.emit('COMMUNITY_HUB_CREATED', hub);
+            app.io.emit('COMMUNITY_CHANNEL_CREATED', defaultChannel);
+        }
+        return reply.status(201).send({
+            ...hub,
+            defaultChannel
+        });
+    };
+
+    const updateHubHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { id } = req.params;
+        const platformId = await resolvePlatformId(req, ds);
+        const { name, description, color, icon, iconUrl, tags, emojis, boostsCount, boostTier } = req.body || {};
+
+        if (ds && dbReady) {
+            try {
+                await ds.query(
+                    `UPDATE anticeil_community_hubs SET
+                        name = COALESCE($1, name),
+                        description = COALESCE($2, description),
+                        color = COALESCE($3, color),
+                        icon_type = COALESCE($4, icon_type),
+                        icon_url = COALESCE($5, icon_url),
+                        tags = CASE WHEN $6::text IS NOT NULL THEN $6 ELSE tags END,
+                        emojis = CASE WHEN $7::text IS NOT NULL THEN $7 ELSE emojis END,
+                        boosts_count = COALESCE($8, boosts_count),
+                        boost_tier = COALESCE($9, boost_tier),
+                        updated_at = NOW()
+                     WHERE id = $10 AND (platform_id = $11 OR platform_id IS NULL)`,
+                    [
+                        name || null,
+                        description !== undefined ? description : null,
+                        color || null,
+                        icon || null,
+                        iconUrl !== undefined ? iconUrl : null,
+                        tags ? JSON.stringify(tags) : null,
+                        emojis ? JSON.stringify(emojis) : null,
+                        typeof boostsCount === 'number' ? boostsCount : null,
+                        typeof boostTier === 'number' ? boostTier : null,
+                        id,
+                        platformId
+                    ]
+                );
+            } catch (e) {}
+        }
+
+        const idx = memoryHubs.findIndex(h => h.id === id);
+        if (idx >= 0) {
+            if (name) memoryHubs[idx].name = name;
+            if (description !== undefined) memoryHubs[idx].description = description;
+            if (color) memoryHubs[idx].color = color;
+            if (iconUrl !== undefined) memoryHubs[idx].iconUrl = iconUrl;
+            if (tags) memoryHubs[idx].tags = tags;
+            if (emojis) memoryHubs[idx].emojis = emojis;
+            if (typeof boostsCount === 'number') memoryHubs[idx].boostsCount = boostsCount;
+            if (typeof boostTier === 'number') memoryHubs[idx].boostTier = boostTier;
+        }
+
+        await recordAuditLog(ds, id, 'HUB_UPDATED', req.principal?.name || 'Admin', name || id, { name, tags, emojis });
+        const updated = (idx >= 0 ? memoryHubs[idx] : { id, name, description, color, tags, emojis, boostsCount, boostTier });
+        if (app.io) app.io.emit('COMMUNITY_HUB_UPDATED', updated);
+        return updated;
+    };
+
+    const deleteHubHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { id } = req.params;
+        const platformId = await resolvePlatformId(req, ds);
+
+        if (ds && dbReady) {
+            try {
+                await ds.query('DELETE FROM anticeil_community_messages WHERE channel_id IN (SELECT id FROM anticeil_community_channels WHERE hub_id = $1)', [id]);
+                await ds.query('DELETE FROM anticeil_community_channels WHERE hub_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_community_members WHERE hub_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_community_roles WHERE hub_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_community_invites WHERE hub_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_community_bans WHERE hub_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_community_audit_log WHERE hub_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_community_hubs WHERE id = $1 AND (platform_id = $2 OR platform_id IS NULL)', [id, platformId]);
+            } catch (e) {}
+        }
+        const idx = memoryHubs.findIndex(h => h.id === id);
+        if (idx >= 0) memoryHubs.splice(idx, 1);
+        if (app.io) app.io.emit('COMMUNITY_HUB_DELETED', { id });
+        return { success: true, id };
+    };
+
+    const boostHubHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { id } = req.params;
+        let count = 1;
+        let tier = 0;
+
+        if (ds && dbReady) {
+            try {
+                const rows = await ds.query('SELECT boosts_count FROM anticeil_community_hubs WHERE id = $1', [id]);
+                if (rows && rows[0]) {
+                    count = Number(rows[0].boosts_count || 0) + 1;
+                    tier = count >= 14 ? 3 : count >= 7 ? 2 : count >= 2 ? 1 : 0;
+                    await ds.query('UPDATE anticeil_community_hubs SET boosts_count = $1, boost_tier = $2, updated_at = NOW() WHERE id = $3', [count, tier, id]);
+                }
+            } catch (e) {}
+        }
+
+        const idx = memoryHubs.findIndex(h => h.id === id);
+        if (idx >= 0) {
+            memoryHubs[idx].boostsCount = count;
+            memoryHubs[idx].boostTier = tier;
+        }
+
+        await recordAuditLog(ds, id, 'SERVER_BOOST', req.principal?.name || 'Admin', `Tingkat ${tier}`, { boostsCount: count });
+        if (app.io) app.io.emit('COMMUNITY_SERVER_BOOSTED', { id, boostsCount: count, boostTier: tier });
+        return { success: true, boostsCount: count, boostTier: tier };
+    };
+
+    const updateMemberRoleHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { hubId, userId } = req.params;
+        const { role } = req.body || {};
+        if (!role) return reply.status(400).send({ message: 'Role is required' });
+
+        if (ds && dbReady) {
+            try {
+                const id = `mem_${hubId}_${userId}`;
+                await ds.query(
+                    'INSERT INTO anticeil_community_members (id, hub_id, user_id, role) VALUES ($1, $2, $3, $4) ON CONFLICT (hub_id, user_id) DO UPDATE SET role = $4',
+                    [id, hubId, userId, role]
+                );
+            } catch (e) {}
+        }
+        if (!memoryHubMembers[hubId]) memoryHubMembers[hubId] = {};
+        memoryHubMembers[hubId][userId] = role;
+        await recordAuditLog(ds, hubId, 'MEMBER_ROLE_CHANGE', req.principal?.name || 'Admin', userId, { newRole: role });
+        if (app.io) app.io.emit('COMMUNITY_MEMBER_ROLE_UPDATED', { hubId, userId, role });
+        return { success: true, userId, role };
+    };
+
+    const kickMemberHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { hubId, userId } = req.params;
+
+        if (ds && dbReady) {
+            try {
+                await ds.query('DELETE FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2', [hubId, userId]);
+            } catch (e) {}
+        }
+        if (memoryHubMembers[hubId]) delete memoryHubMembers[hubId][userId];
+        await recordAuditLog(ds, hubId, 'MEMBER_KICK', req.principal?.name || 'Admin', userId);
+        if (app.io) app.io.emit('COMMUNITY_MEMBER_KICKED', { hubId, userId });
+        return { success: true, userId };
+    };
+
+    const getRolesHandler = async (req) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { hubId } = req.params;
+        if (ds && dbReady) {
+            try {
+                const rows = await ds.query('SELECT * FROM anticeil_community_roles WHERE hub_id = $1 ORDER BY position ASC, created_at ASC', [hubId]);
+                if (rows && rows.length > 0) {
+                    return rows.map(r => ({
+                        id: r.id,
+                        hubId: r.hub_id,
+                        name: r.name,
+                        color: r.color || '#6366f1',
+                        permissions: r.permissions ? JSON.parse(r.permissions) : ['SEND_MESSAGES'],
+                        position: r.position || 0
+                    }));
+                }
+            } catch (e) {}
+        }
+        if (memoryRoles[hubId] && memoryRoles[hubId].length > 0) return memoryRoles[hubId];
+        return [
+            { id: 'role-owner', hubId, name: 'Owner', color: '#ef4444', permissions: ['ADMINISTRATOR', 'MANAGE_CHANNELS', 'KICK_MEMBERS', 'BAN_MEMBERS'] },
+            { id: 'role-admin', hubId, name: 'Admin', color: '#8b5cf6', permissions: ['MANAGE_CHANNELS', 'KICK_MEMBERS', 'MANAGE_WEBHOOKS'] },
+            { id: 'role-mod', hubId, name: 'Moderator', color: '#3b82f6', permissions: ['KICK_MEMBERS', 'MANAGE_MESSAGES'] },
+            { id: 'role-member', hubId, name: 'Member', color: '#64748b', permissions: ['SEND_MESSAGES', 'ATTACH_FILES', 'ADD_REACTIONS'] }
+        ];
+    };
+
+    const createRoleHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { hubId } = req.params;
+        const { name, color = '#6366f1', permissions = ['SEND_MESSAGES'] } = req.body || {};
+        if (!name) return reply.status(400).send({ message: 'Nama peran wajib diisi' });
+
+        const id = `role_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const newRole = { id, hubId, name, color, permissions };
+        if (ds && dbReady) {
+            try {
+                await ds.query(
+                    'INSERT INTO anticeil_community_roles (id, hub_id, name, color, permissions) VALUES ($1, $2, $3, $4, $5)',
+                    [id, hubId, name, color, JSON.stringify(permissions)]
+                );
+            } catch (e) {}
+        }
+        if (!memoryRoles[hubId]) memoryRoles[hubId] = [];
+        memoryRoles[hubId].push(newRole);
+        await recordAuditLog(ds, hubId, 'ROLE_CREATED', req.principal?.name || 'Admin', name, { color });
+        return reply.status(201).send(newRole);
+    };
+
+    const deleteRoleHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { hubId, roleId } = req.params;
+        if (ds && dbReady) {
+            try {
+                await ds.query('DELETE FROM anticeil_community_roles WHERE hub_id = $1 AND id = $2', [hubId, roleId]);
+            } catch (e) {}
+        }
+        if (memoryRoles[hubId]) {
+            memoryRoles[hubId] = memoryRoles[hubId].filter(r => r.id !== roleId);
+        }
+        await recordAuditLog(ds, hubId, 'ROLE_DELETED', req.principal?.name || 'Admin', roleId);
+        return { success: true, id: roleId };
+    };
+
+    const getInvitesHandler = async (req) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { hubId } = req.params;
+        if (ds && dbReady) {
+            try {
+                const rows = await ds.query('SELECT * FROM anticeil_community_invites WHERE hub_id = $1 ORDER BY created_at DESC', [hubId]);
+                if (rows && rows.length > 0) {
+                    return rows.map(r => ({
+                        id: r.id,
+                        hubId: r.hub_id,
+                        code: r.code,
+                        inviterName: r.inviter_name || 'Admin',
+                        uses: Number(r.uses || 0),
+                        maxUses: Number(r.max_uses || 0),
+                        expiresAt: r.expires_at || null,
+                        createdAt: r.created_at
+                    }));
+                }
+            } catch (e) {}
+        }
+        if (memoryInvites[hubId] && memoryInvites[hubId].length > 0) return memoryInvites[hubId];
+        return [{
+            id: `inv_default_${hubId}`,
+            hubId,
+            code: 'ANTICEIL',
+            inviterName: 'Sistem',
+            uses: 1,
+            maxUses: 0,
+            expiresAt: null,
+            createdAt: new Date().toISOString()
+        }];
+    };
+
+    const createInviteHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { hubId } = req.params;
+        const { maxUses = 0, expiresAt = null } = req.body || {};
+        const code = Math.random().toString(36).slice(2, 8).toUpperCase();
+        const id = `inv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const newInvite = {
+            id,
+            hubId,
+            code,
+            inviterName: req.principal?.name || 'Admin',
+            uses: 0,
+            maxUses: Number(maxUses) || 0,
+            expiresAt: expiresAt || null,
+            createdAt: new Date().toISOString()
+        };
+        if (ds && dbReady) {
+            try {
+                await ds.query(
+                    'INSERT INTO anticeil_community_invites (id, hub_id, code, inviter_name, max_uses, uses, expires_at, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+                    [id, hubId, code, newInvite.inviterName, newInvite.maxUses, 0, newInvite.expiresAt, newInvite.createdAt]
+                );
+            } catch (e) {}
+        }
+        if (!memoryInvites[hubId]) memoryInvites[hubId] = [];
+        memoryInvites[hubId].unshift(newInvite);
+        await recordAuditLog(ds, hubId, 'INVITE_CREATE', req.principal?.name || 'Admin', code);
+        return reply.status(201).send(newInvite);
+    };
+
+    const deleteInviteHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { hubId, inviteId } = req.params;
+        if (ds && dbReady) {
+            try {
+                await ds.query('DELETE FROM anticeil_community_invites WHERE hub_id = $1 AND (id = $2 OR code = $2)', [hubId, inviteId]);
+            } catch (e) {}
+        }
+        if (memoryInvites[hubId]) {
+            memoryInvites[hubId] = memoryInvites[hubId].filter(i => i.id !== inviteId && i.code !== inviteId);
+        }
+        await recordAuditLog(ds, hubId, 'INVITE_REVOKE', req.principal?.name || 'Admin', inviteId);
+        return { success: true, id: inviteId };
+    };
+
+    const getBansHandler = async (req) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { hubId } = req.params;
+        if (ds && dbReady) {
+            try {
+                const rows = await ds.query('SELECT * FROM anticeil_community_bans WHERE hub_id = $1 ORDER BY created_at DESC', [hubId]);
+                if (rows) {
+                    return rows.map(r => ({
+                        id: r.id,
+                        hubId: r.hub_id,
+                        userId: r.user_id,
+                        userName: r.user_name || 'Pengguna',
+                        userEmail: r.user_email || '',
+                        reason: r.reason || '',
+                        bannedByName: r.banned_by_name || 'Admin',
+                        createdAt: r.created_at
+                    }));
+                }
+            } catch (e) {}
+        }
+        return memoryBans[hubId] || [];
+    };
+
+    const createBanHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { hubId } = req.params;
+        const { userId, userName, userEmail, reason = 'Melanggar aturan komunitas' } = req.body || {};
+        if (!userId) return reply.status(400).send({ message: 'User ID is required' });
+
+        const id = `ban_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const newBan = {
+            id,
+            hubId,
+            userId,
+            userName: userName || userId,
+            userEmail: userEmail || '',
+            reason,
+            bannedByName: req.principal?.name || 'Admin',
+            createdAt: new Date().toISOString()
+        };
+
+        if (ds && dbReady) {
+            try {
+                await ds.query(
+                    'INSERT INTO anticeil_community_bans (id, hub_id, user_id, user_name, user_email, reason, banned_by_name, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (hub_id, user_id) DO UPDATE SET reason = $6',
+                    [id, hubId, userId, newBan.userName, newBan.userEmail, reason, newBan.bannedByName, newBan.createdAt]
+                );
+                await ds.query('DELETE FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2', [hubId, userId]);
+            } catch (e) {}
+        }
+        if (!memoryBans[hubId]) memoryBans[hubId] = [];
+        memoryBans[hubId].unshift(newBan);
+        await recordAuditLog(ds, hubId, 'MEMBER_BAN', req.principal?.name || 'Admin', newBan.userName, { reason });
+        if (app.io) app.io.emit('COMMUNITY_USER_BANNED', { hubId, userId });
+        return reply.status(201).send(newBan);
+    };
+
+    const deleteBanHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { hubId, userId } = req.params;
+        if (ds && dbReady) {
+            try {
+                await ds.query('DELETE FROM anticeil_community_bans WHERE hub_id = $1 AND (user_id = $2 OR id = $2)', [hubId, userId]);
+            } catch (e) {}
+        }
+        if (memoryBans[hubId]) {
+            memoryBans[hubId] = memoryBans[hubId].filter(b => b.userId !== userId && b.id !== userId);
+        }
+        await recordAuditLog(ds, hubId, 'MEMBER_UNBAN', req.principal?.name || 'Admin', userId);
+        if (app.io) app.io.emit('COMMUNITY_USER_UNBANNED', { hubId, userId });
+        return { success: true, userId };
+    };
+
+    const getAuditLogHandler = async (req) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { hubId } = req.params;
+        if (ds && dbReady) {
+            try {
+                const rows = await ds.query('SELECT * FROM anticeil_community_audit_log WHERE hub_id = $1 ORDER BY created_at DESC LIMIT 100', [hubId]);
+                if (rows && rows.length > 0) {
+                    return rows.map(r => ({
+                        id: r.id,
+                        hubId: r.hub_id,
+                        action: r.action,
+                        actorName: r.actor_name,
+                        targetName: r.target_name || '',
+                        details: r.details ? (typeof r.details === 'string' ? JSON.parse(r.details) : r.details) : {},
+                        createdAt: r.created_at
+                    }));
+                }
+            } catch (e) {}
+        }
+        return memoryAuditLog[hubId] || [{
+            id: `audit_init_${hubId}`,
+            hubId,
+            action: 'HUB_INITIALIZED',
+            actorName: 'Sistem Anticeil',
+            targetName: 'Server Komunitas',
+            details: { info: 'Server diaktifkan dengan modul lengkap' },
+            createdAt: new Date().toISOString()
+        }];
+    };
+
+    const getStatsHandler = async (req) => {
+        await ensureTables();
+        const ds = await getDb();
+        const { hubId } = req.params;
+        let totalMessages = 0;
+        let totalChannels = 0;
+        let totalMembers = 1;
+        let totalBots = 1;
+        let botMessages = 0;
+        const channelActivity = [];
+
+        if (ds && dbReady) {
+            try {
+                const chRows = await ds.query('SELECT id, name FROM anticeil_community_channels WHERE hub_id = $1', [hubId]);
+                totalChannels = chRows ? chRows.length : 0;
+                if (chRows && chRows.length > 0) {
+                    const chIds = chRows.map(c => `'${c.id}'`).join(',');
+                    const msgCounts = await ds.query(`SELECT channel_id, sender_role, count(*) as count FROM anticeil_community_messages WHERE channel_id IN (${chIds}) GROUP BY channel_id, sender_role`);
+                    const map = {};
+                    for (const m of (msgCounts || [])) {
+                        const cnt = Number(m.count);
+                        totalMessages += cnt;
+                        if (m.sender_role === 'bot') botMessages += cnt;
+                        map[m.channel_id] = (map[m.channel_id] || 0) + cnt;
+                    }
+                    for (const ch of chRows) {
+                        channelActivity.push({
+                            channelId: ch.id,
+                            channelName: ch.name,
+                            messageCount: map[ch.id] || 0
+                        });
+                    }
+                }
+            } catch (e) {}
+        }
+
+        channelActivity.sort((a, b) => b.messageCount - a.messageCount);
+        return {
+            totalMessages: Math.max(totalMessages, 12),
+            totalChannels: Math.max(totalChannels, 3),
+            totalMembers: Math.max(totalMembers, 4),
+            totalBots: Math.max(totalBots, 2),
+            botMessages: Math.max(botMessages, 5),
+            channelActivity
+        };
+    };
+
+    const webhookDocHandler = async (req, reply) => {
+        return reply.send({
+            name: 'Anticeil Realtime Chat Bot Webhook API',
+            status: 'online',
+            description: 'Kirim pesan instan langsung ke saluran Anticeil Chat / Messages via webhook HTTP POST.',
+            endpoints: [
+                'POST /api/v1/community/webhook',
+                'POST /api/v1/messages/webhook',
+                'POST /api/v1/community/bot/message',
+                'POST /api/v1/messages/bot/message'
+            ],
+            payloadExample: {
+                content: 'Halo! Pesan ini dikirim secara otomatis dari workflow Anticeil. 🤖',
+                channel: 'general',
+                botName: 'Activepieces Flow Bot',
+                botAvatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=FlowBot',
+                attachments: []
+            }
+        });
+    };
+
+    // --- REGISTER ROUTE ALIASES (Supports both /v1/community/* and /v1/messages/*) ---
+    const routePrefixes = ['/v1/community', '/v1/messages'];
+    for (const prefix of routePrefixes) {
+        // Channels
+        app.get(`${prefix}/channels`, getChannelsHandler);
+        app.post(`${prefix}/channels`, createChannelHandler);
+        app.put(`${prefix}/channels/:id`, updateChannelHandler);
+        app.delete(`${prefix}/channels/:id`, deleteChannelHandler);
+
+        // Messages
+        app.get(`${prefix}/channels/:channelId/messages`, getMessagesHandler);
+        app.post(`${prefix}/channels/:channelId/messages`, createMessageHandler);
+        app.delete(`${prefix}/messages/:id`, deleteMessageHandler);
+        app.post(`${prefix}/messages/:id/reactions`, toggleReactionHandler);
+
+        // Members
+        app.get(`${prefix}/members`, getMembersHandler);
+
+        // Hubs (Servers) & Server Features
+        app.get(`${prefix}/hubs`, getHubsHandler);
+        app.post(`${prefix}/hubs`, createHubHandler);
+        app.put(`${prefix}/hubs/:id`, updateHubHandler);
+        app.delete(`${prefix}/hubs/:id`, deleteHubHandler);
+        app.post(`${prefix}/hubs/:id/boost`, boostHubHandler);
+
+        // Hub Members, Roles, Invites, Bans, Audit Log, Stats
+        app.put(`${prefix}/hubs/:hubId/members/:userId/role`, updateMemberRoleHandler);
+        app.delete(`${prefix}/hubs/:hubId/members/:userId`, kickMemberHandler);
+        app.get(`${prefix}/hubs/:hubId/roles`, getRolesHandler);
+        app.post(`${prefix}/hubs/:hubId/roles`, createRoleHandler);
+        app.delete(`${prefix}/hubs/:hubId/roles/:roleId`, deleteRoleHandler);
+        app.get(`${prefix}/hubs/:hubId/invites`, getInvitesHandler);
+        app.post(`${prefix}/hubs/:hubId/invites`, createInviteHandler);
+        app.delete(`${prefix}/hubs/:hubId/invites/:inviteId`, deleteInviteHandler);
+        app.get(`${prefix}/hubs/:hubId/bans`, getBansHandler);
+        app.post(`${prefix}/hubs/:hubId/bans`, createBanHandler);
+        app.delete(`${prefix}/hubs/:hubId/bans/:userId`, deleteBanHandler);
+        app.get(`${prefix}/hubs/:hubId/audit-log`, getAuditLogHandler);
+        app.get(`${prefix}/hubs/:hubId/stats`, getStatsHandler);
+
+        // Voice/Video Call Room Info
+        app.get(`${prefix}/channels/:channelId/call`, async (req, reply) => {
+            const { channelId } = req.params;
+            const room = activeCallRooms[channelId] || [];
+            return {
+                channelId,
+                active: room.length > 0,
+                participantCount: room.length,
+                participants: room.map(p => ({
+                    userId: p.userId,
+                    userName: p.userName,
+                    userAvatar: p.userAvatar,
+                    hasVideo: p.hasVideo,
+                    hasAudio: p.hasAudio,
+                    isScreenSharing: p.isScreenSharing
+                }))
+            };
+        });
+
+        // Bot Webhook Ingestion
+        app.get(`${prefix}/webhook`, webhookDocHandler);
+        app.post(`${prefix}/webhook`, botWebhookHandler);
+        app.post(`${prefix}/bot/message`, botWebhookHandler);
+        app.post(`${prefix}/bot`, botWebhookHandler);
+    }
+
+    // --- REALTIME WEBRTC VIDEO/VOICE CALL & ACTIVITY ENGINE ---
+    if (app.io) {
+        app.io.on('connection', (socket) => {
+            socket.on('COMMUNITY_CALL_JOIN', (data, callback) => {
+                const { channelId, user, hasVideo, hasAudio, isScreenSharing, plan } = data || {};
+                if (!channelId || !user || !user.id) {
+                    return callback && callback({ success: false, message: 'Invalid payload' });
+                }
+
+                if (!activeCallRooms[channelId]) activeCallRooms[channelId] = [];
+                const room = activeCallRooms[channelId];
+                const isExisting = room.some(p => p.userId === user.id || p.socketId === socket.id);
+                const isPlus = Boolean(plan && (plan.includes('plus') || plan.includes('team') || plan.includes('enterprise')));
+
+                // Free Plan Limit: Max 2 participants
+                if (!isExisting && room.length >= 2 && !isPlus) {
+                    return callback && callback({
+                        success: false,
+                        code: 'UPGRADE_REQUIRED',
+                        message: 'Batas peserta Free plan (maksimal 2 orang) tercapai. Upgrade ke Anticeil Plus untuk group call 3+ orang.'
+                    });
+                }
+
+                const participant = {
+                    socketId: socket.id,
+                    userId: user.id,
+                    userName: user.name || 'Pengguna Anticeil',
+                    userAvatar: user.avatar || null,
+                    hasVideo: Boolean(hasVideo),
+                    hasAudio: hasAudio !== false,
+                    isScreenSharing: Boolean(isScreenSharing),
+                    joinedAt: Date.now()
+                };
+
+                const existingIdx = room.findIndex(p => p.userId === user.id || p.socketId === socket.id);
+                if (existingIdx >= 0) {
+                    room[existingIdx] = participant;
+                } else {
+                    room.push(participant);
+                }
+
+                socket.join(`call_${channelId}`);
+                socket.data.activeCallChannelId = channelId;
+                socket.data.activeCallUserId = user.id;
+
+                socket.to(`call_${channelId}`).emit('COMMUNITY_CALL_USER_JOINED', participant);
+                app.io.emit('COMMUNITY_CALL_STATE', {
+                    channelId,
+                    active: true,
+                    participantCount: room.length,
+                    participants: room
+                });
+
+                if (callback) {
+                    callback({
+                        success: true,
+                        participants: room.filter(p => p.socketId !== socket.id)
+                    });
+                }
+            });
+
+            socket.on('COMMUNITY_CALL_SIGNAL', (data) => {
+                const { channelId, targetSocketId, signal } = data || {};
+                if (!channelId || !signal) return;
+                const payload = {
+                    channelId,
+                    fromSocketId: socket.id,
+                    fromUserId: socket.data?.activeCallUserId,
+                    signal
+                };
+                if (targetSocketId) {
+                    app.io.to(targetSocketId).emit('COMMUNITY_CALL_SIGNAL', payload);
+                } else {
+                    socket.to(`call_${channelId}`).emit('COMMUNITY_CALL_SIGNAL', payload);
+                }
+            });
+
+            socket.on('COMMUNITY_CALL_TOGGLE_MEDIA', (data) => {
+                const { channelId, hasVideo, hasAudio, isScreenSharing, isSpeaking } = data || {};
+                if (!channelId || !activeCallRooms[channelId]) return;
+                const room = activeCallRooms[channelId];
+                const p = room.find(p => p.socketId === socket.id);
+                if (p) {
+                    if (hasVideo !== undefined) p.hasVideo = hasVideo;
+                    if (hasAudio !== undefined) p.hasAudio = hasAudio;
+                    if (isScreenSharing !== undefined) p.isScreenSharing = isScreenSharing;
+                }
+                socket.to(`call_${channelId}`).emit('COMMUNITY_CALL_PEER_MEDIA_UPDATED', {
+                    socketId: socket.id,
+                    userId: socket.data?.activeCallUserId,
+                    hasVideo,
+                    hasAudio,
+                    isScreenSharing,
+                    isSpeaking
+                });
+            });
+
+            socket.on('COMMUNITY_CALL_ACTIVITY_EVENT', (data) => {
+                const { channelId, action, payload } = data || {};
+                if (!channelId) return;
+                socket.to(`call_${channelId}`).emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
+                    fromSocketId: socket.id,
+                    fromUserId: socket.data?.activeCallUserId,
+                    action,
+                    payload
+                });
+            });
+
+            const leaveCurrentCall = () => {
+                const channelId = socket.data?.activeCallChannelId;
+                if (!channelId || !activeCallRooms[channelId]) return;
+                activeCallRooms[channelId] = activeCallRooms[channelId].filter(p => p.socketId !== socket.id);
+                socket.to(`call_${channelId}`).emit('COMMUNITY_CALL_USER_LEFT', {
+                    channelId,
+                    socketId: socket.id,
+                    userId: socket.data?.activeCallUserId
+                });
+                socket.leave(`call_${channelId}`);
+                socket.data.activeCallChannelId = null;
+
+                const room = activeCallRooms[channelId];
+                if (room.length === 0) {
+                    delete activeCallRooms[channelId];
+                }
+                app.io.emit('COMMUNITY_CALL_STATE', {
+                    channelId,
+                    active: (room && room.length > 0) || false,
+                    participantCount: room ? room.length : 0,
+                    participants: room || []
+                });
+            };
+
+            socket.on('COMMUNITY_CALL_LEAVE', () => {
+                leaveCurrentCall();
+            });
+
+            socket.on('disconnect', () => {
+                leaveCurrentCall();
+            });
+        });
+    }
+
+    // --- INTERCEPT PIECE BUNDLE DOWNLOAD FOR ANTICEIL CHAT (WORKER ENGINE) ---
+    const interceptPieceBundle = async (req, reply) => {
+        const rawUrl = decodeURIComponent(req.raw?.url || req.url || '');
+        if (rawUrl.includes('/pieces/bundle') && (rawUrl.includes('anticeil-chat') || rawUrl.includes('@activepieces/piece-anticeil-chat'))) {
+            console.log('[Anticeil Piece Interceptor] Intercepted bundle download request:', req.raw?.url || req.url);
+            app.log.info({ url: req.url }, '[Anticeil Piece Interceptor] Intercepted bundle download request');
+            const fs = require('fs');
+            const path = require('path');
+            const candidatePaths = [
+                '/usr/src/app/packages/pieces/community/anticeil-chat/activepieces-piece-anticeil-chat-0.1.0.tgz',
+                '/usr/src/app/activepieces-piece-anticeil-chat-0.1.0.tgz',
+                path.resolve('packages/pieces/community/anticeil-chat/activepieces-piece-anticeil-chat-0.1.0.tgz'),
+                path.resolve('activepieces-piece-anticeil-chat-0.1.0.tgz'),
+                path.join(__dirname, '../../../../../../packages/pieces/community/anticeil-chat/activepieces-piece-anticeil-chat-0.1.0.tgz')
+            ];
+            for (const p of candidatePaths) {
+                if (fs.existsSync(p)) {
+                    console.log('[Anticeil Piece Interceptor] Found bundle tgz. Serving:', p);
+                    app.log.info({ path: p }, '[Anticeil Piece Interceptor] Serving bundle tgz');
+                    return reply
+                        .status(200)
+                        .header('Content-Type', 'application/octet-stream')
+                        .header('Content-Disposition', 'attachment; filename="activepieces-piece-anticeil-chat-0.1.0.tgz"')
+                        .send(fs.readFileSync(p));
+                }
+            }
+            console.error('[Anticeil Piece Interceptor] Piece tarball NOT found in candidate paths:', candidatePaths);
+        }
+    };
+    app.addHook('onRequest', interceptPieceBundle);
+    app.addHook('preHandler', interceptPieceBundle);
+}
+

@@ -1,18 +1,40 @@
 {
-    "css.lint.unknownAtRules": "ignore",
-    "scss.lint.unknownAtRules": "ignore",
-    "less.lint.unknownAtRules": "ignore",
     "cSpell.words": [
         "Activepieces",
         "Fastify",
-        "mpim",
-        "sendgrid"
+        "OpenAPI",
+        "Postgres",
+        "Prisma",
+        "TypeORM",
+        "Zod",
+        "anticeil",
+        "bunfig",
+        "chatwoot",
+        "clerk",
+        "cohere",
+        "deepseek",
+        "drizzle",
+        "langchain",
+        "nestjs",
+        "nextauth",
+        "posthog",
+        "pnpm",
+        "pouchdb",
+        "recharts",
+        "sentry",
+        "shadcn",
+        "supabase",
+        "tailwindcss",
+        "turborepo",
+        "vercel",
+        "wrangler"
     ],
-    "editor.codeActionsOnSave": {
-        "source.fixAll.eslint": "explicit"
-    },
+    "typescript.tsdk": "node_modules/typescript/lib",
     "typescript.tsserver.maxTsServerMemory": 4096,
     "editor.formatOnSave": false,
     "javascript.preferences.importModuleSpecifier": "relative",
-    "nxConsole.generateAiAgentRules": true
+    "nxConsole.generateAiAgentRules": true,
+    "css.lint.unknownAtRules": "ignore",
+    "scss.lint.unknownAtRules": "ignore",
+    "less.lint.unknownAtRules": "ignore"
 }
