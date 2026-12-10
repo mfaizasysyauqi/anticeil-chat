@@ -53,7 +53,6 @@ WORKDIR /app
 
 # Copy frontend source and build
 COPY package*.json ./
-COPY bun.lock ./
 COPY vite.config.ts ./
 COPY tsconfig*.json ./
 COPY tailwind.config.* ./
@@ -62,7 +61,7 @@ COPY index.html ./
 COPY src/ ./src/
 COPY public/ ./public/
 
-RUN bun install --frozen-lockfile && bun run build
+RUN bun install && bun run build
 
 # Copy Tauri source and build
 COPY src-tauri/ ./src-tauri/
