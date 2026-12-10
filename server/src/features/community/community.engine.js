@@ -6,6 +6,8 @@ const { env } = require("../../config/env");
 const {
     getDbAdapter,
     sharedMemoryKv,
+    kvGet: sharedKvGet,
+    kvSet: sharedKvSet,
     getReqUserId: verifiedGetReqUserId,
     decodePrincipalFromHeader: verifiedDecodePrincipal,
     isOfficialPlatformAdmin,
@@ -10554,34 +10556,14 @@ async function setupCommunityApi(app) {
         });
     }
 
-    const memoryKv = sharedMemoryKv;
     async function kvGet(key, defaultValue) {
         await ensureTables();
-        const ds = await getDb();
-        if (ds && dbReady) {
-            try {
-                const rows = await ds.query('SELECT value FROM anticeil_key_value WHERE key = $1 LIMIT 1', [key]);
-                if (rows && rows.length > 0 && rows[0].value) {
-                    return typeof rows[0].value === 'string' ? JSON.parse(rows[0].value) : rows[0].value;
-                }
-            } catch (e) {}
-        }
-        return memoryKv.has(key) ? memoryKv.get(key) : defaultValue;
+        return sharedKvGet(key, defaultValue);
     }
 
     async function kvSet(key, value) {
         await ensureTables();
-        memoryKv.set(key, value);
-        const ds = await getDb();
-        if (ds && dbReady) {
-            try {
-                await ds.query(
-                    'INSERT INTO anticeil_key_value (key, value, updated_at) VALUES ($1, $2, NOW()) ON CONFLICT (key) DO UPDATE SET value = $2, updated_at = NOW()',
-                    [key, JSON.stringify(value)]
-                );
-            } catch (e) {}
-        }
-        return value;
+        return sharedKvSet(key, value);
     }
 
     async function getOrSeedShopItems() {
