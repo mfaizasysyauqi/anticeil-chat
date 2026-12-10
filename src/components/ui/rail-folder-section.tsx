@@ -3,6 +3,7 @@ import { Folder, ChevronDown, ChevronRight, Pencil, Check, X, Clock } from 'luci
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { PageSectionHeader } from '@/components/ui/page-section-header';
+import { cn } from '@/lib/utils';
 
 export interface RailFolderItem {
   id: string;
