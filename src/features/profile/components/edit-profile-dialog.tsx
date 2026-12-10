@@ -28,12 +28,10 @@ import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequ
 import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
 import type { Colony } from '@/chat/chat-types';
 import { FRAME_OPTIONS, EFFECT_OPTIONS } from '../data/profile-constants';
-import { ProfileBoardSubtab } from './profile-board-subtab';
-import { ProfileActivitySubtab } from './profile-activity-subtab';
-import { ProfileWishlistSubtab } from './profile-wishlist-subtab';
 import { ConnectGithubDialog } from './connect-github-dialog';
 import { EditProfileSubDialogs } from './edit-profile-subdialogs';
 import { NectarLockedSection } from './nectar-locked-section';
+import { EditProfileTabsColumn } from './edit-profile-tabs-column';
 import { AvatarDecorationRenderer } from './avatar-decoration-renderer';
 import { NameplateRenderer } from './nameplate-renderer';
 import { NAMEPLATES_LIST } from '../data/nameplates';
@@ -1143,124 +1141,26 @@ export function EditProfileDialog({
             </div>
           </div>
 
-          {/* COLUMN 3: RIGHT AREA PROFILE TABS (BOARD | ACTIVITY | WISHLIST) */}
-          <div
-            className={cn(
-              'flex-1 min-w-0 min-h-0 md:h-full overflow-y-auto custom-scrollbar overflow-x-hidden space-y-4 flex-col',
-              LAYOUT_DIALOG_SPACING.PANE_PADDING,
-              activeViewMode === 'widgets' ? 'flex' : 'hidden',
-              activeViewMode === 'widgets' ? 'md:flex md:order-1 xl:order-none' : 'md:hidden',
-              'xl:flex',
-              'w-full md:w-1/2 xl:flex-1',
-              'border-b-0 md:border-r xl:border-r-0 border-border/60'
-            )}
-          >
-            {/* Tablet 2-Way Tab Switcher (md to < xl) */}
-            <div className="hidden md:flex xl:hidden items-center p-1 bg-muted/60 rounded-xl gap-1 border border-border/50 shrink-0">
-              <button
-                type="button"
-                onClick={() => setActiveViewMode('edit')}
-                className={cn(
-                  'flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer',
-                  activeViewMode !== 'widgets'
-                    ? 'bg-card text-foreground shadow-xs border border-border/80'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <Pencil className="w-3.5 h-3.5" />
-                <span>{t('Edit Profil')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveViewMode('widgets')}
-                className={cn(
-                  'flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer',
-                  activeViewMode === 'widgets'
-                    ? 'bg-card text-foreground shadow-xs border border-border/80'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <Layers className="w-3.5 h-3.5" />
-                <span>{t('Widget & Tab')}</span>
-              </button>
-            </div>
-
-            {/* Top Navigation Tabs */}
-            <div className="flex items-center border-b border-border/60 gap-6 text-xs font-bold pb-2">
-              <button
-                type="button"
-                onClick={() => setProfileSubTab('board')}
-                className={cn(
-                  'pb-2 transition-colors relative cursor-pointer',
-                  profileSubTab === 'board'
-                    ? 'text-sidebar-primary border-b-2 border-sidebar-primary'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {t('Board')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setProfileSubTab('activity')}
-                className={cn(
-                  'pb-2 transition-colors relative cursor-pointer',
-                  profileSubTab === 'activity'
-                    ? 'text-sidebar-primary border-b-2 border-sidebar-primary'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {t('Activity')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setProfileSubTab('wishlist')}
-                className={cn(
-                  'pb-2 transition-colors relative cursor-pointer',
-                  profileSubTab === 'wishlist'
-                    ? 'text-sidebar-primary border-b-2 border-sidebar-primary'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {t('Wishlist')}
-              </button>
-            </div>
-
-            {/* TAB 1: BOARD */}
-            {profileSubTab === 'board' && (
-              <ProfileBoardSubtab
-                profileWidgets={profileWidgets}
-                persistWidgets={persistWidgets}
-                userColoniesList={userColoniesList}
-              />
-            )}
-
-            {/* TAB 2: ACTIVITY */}
-            {profileSubTab === 'activity' && (
-              <ProfileActivitySubtab
-                profileWidgets={profileWidgets}
-                persistWidgets={persistWidgets}
-                userConnections={userConnections}
-                onOpenConnectModal={() => {
-                  setIsConnectModalOpen(true);
-                }}
-              />
-            )}
-
-            {/* TAB 3: WISHLIST (Fullstack Shop Integration) */}
-            {profileSubTab === 'wishlist' && (
-              <ProfileWishlistSubtab
-                wishlistItems={wishlistItems}
-                catalogItems={catalogItems}
-                newCustomWishlistInput={newCustomWishlistInput}
-                setNewCustomWishlistInput={setNewCustomWishlistInput}
-                onPreviewShopItem={handlePreviewShopItem}
-                onRemoveFromWishlist={handleRemoveFromWishlist}
-                onToggleWishlist={handleToggleWishlist}
-                onAddCustomWishlist={handleAddCustomWishlist}
-                onOpenShop={handleOpenShop}
-              />
-            )}
-          </div>
+          <EditProfileTabsColumn
+            activeViewMode={activeViewMode}
+            setActiveViewMode={setActiveViewMode}
+            profileSubTab={profileSubTab}
+            setProfileSubTab={setProfileSubTab}
+            profileWidgets={profileWidgets}
+            persistWidgets={persistWidgets}
+            userColoniesList={userColoniesList}
+            userConnections={userConnections}
+            onOpenConnectModal={() => setIsConnectModalOpen(true)}
+            wishlistItems={wishlistItems}
+            catalogItems={catalogItems}
+            newCustomWishlistInput={newCustomWishlistInput}
+            setNewCustomWishlistInput={setNewCustomWishlistInput}
+            onPreviewShopItem={handlePreviewShopItem}
+            onRemoveFromWishlist={handleRemoveFromWishlist}
+            onToggleWishlist={handleToggleWishlist}
+            onAddCustomWishlist={handleAddCustomWishlist}
+            onOpenShop={handleOpenShop}
+          />
         </div>
 
         {/* Reusable Save Bar: Only shown when there are unsaved changes */}

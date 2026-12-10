@@ -1,0 +1,170 @@
+import type { ComponentProps } from 'react';
+import { Layers, Pencil } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
+import { useTranslation } from '@/core/i18n';
+import { ProfileBoardSubtab } from './profile-board-subtab';
+import { ProfileActivitySubtab } from './profile-activity-subtab';
+import { ProfileWishlistSubtab } from './profile-wishlist-subtab';
+
+type BoardProps = ComponentProps<typeof ProfileBoardSubtab>;
+type ActivityProps = ComponentProps<typeof ProfileActivitySubtab>;
+type WishlistProps = ComponentProps<typeof ProfileWishlistSubtab>;
+type ProfileSubTab = 'board' | 'activity' | 'wishlist';
+type ViewMode = 'edit' | 'preview' | 'widgets';
+
+export interface EditProfileTabsColumnProps {
+  activeViewMode: ViewMode;
+  setActiveViewMode: (mode: ViewMode) => void;
+  profileSubTab: ProfileSubTab;
+  setProfileSubTab: (tab: ProfileSubTab) => void;
+  profileWidgets: BoardProps['profileWidgets'];
+  persistWidgets: BoardProps['persistWidgets'];
+  userColoniesList: BoardProps['userColoniesList'];
+  userConnections: ActivityProps['userConnections'];
+  onOpenConnectModal: () => void;
+  wishlistItems: WishlistProps['wishlistItems'];
+  catalogItems: WishlistProps['catalogItems'];
+  newCustomWishlistInput: WishlistProps['newCustomWishlistInput'];
+  setNewCustomWishlistInput: WishlistProps['setNewCustomWishlistInput'];
+  onPreviewShopItem: WishlistProps['onPreviewShopItem'];
+  onRemoveFromWishlist: WishlistProps['onRemoveFromWishlist'];
+  onToggleWishlist: WishlistProps['onToggleWishlist'];
+  onAddCustomWishlist: WishlistProps['onAddCustomWishlist'];
+  onOpenShop: WishlistProps['onOpenShop'];
+}
+
+export function EditProfileTabsColumn({
+  activeViewMode,
+  setActiveViewMode,
+  profileSubTab,
+  setProfileSubTab,
+  profileWidgets,
+  persistWidgets,
+  userColoniesList,
+  userConnections,
+  onOpenConnectModal,
+  wishlistItems,
+  catalogItems,
+  newCustomWishlistInput,
+  setNewCustomWishlistInput,
+  onPreviewShopItem,
+  onRemoveFromWishlist,
+  onToggleWishlist,
+  onAddCustomWishlist,
+  onOpenShop,
+}: EditProfileTabsColumnProps) {
+  const { t } = useTranslation();
+  return (
+    <div
+      className={cn(
+        'flex-1 min-w-0 min-h-0 md:h-full overflow-y-auto custom-scrollbar overflow-x-hidden space-y-4 flex-col',
+        LAYOUT_DIALOG_SPACING.PANE_PADDING,
+        activeViewMode === 'widgets' ? 'flex' : 'hidden',
+        activeViewMode === 'widgets' ? 'md:flex md:order-1 xl:order-none' : 'md:hidden',
+        'xl:flex',
+        'w-full md:w-1/2 xl:flex-1',
+        'border-b-0 md:border-r xl:border-r-0 border-border/60'
+      )}
+    >
+      <div className="hidden md:flex xl:hidden items-center p-1 bg-muted/60 rounded-xl gap-1 border border-border/50 shrink-0">
+        <button
+          type="button"
+          onClick={() => setActiveViewMode('edit')}
+          className={cn(
+            'flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer',
+            activeViewMode !== 'widgets'
+              ? 'bg-card text-foreground shadow-xs border border-border/80'
+              : 'text-muted-foreground hover:text-foreground'
+          )}
+        >
+          <Pencil className="w-3.5 h-3.5" />
+          <span>{t('Edit Profil')}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveViewMode('widgets')}
+          className={cn(
+            'flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer',
+            activeViewMode === 'widgets'
+              ? 'bg-card text-foreground shadow-xs border border-border/80'
+              : 'text-muted-foreground hover:text-foreground'
+          )}
+        >
+          <Layers className="w-3.5 h-3.5" />
+          <span>{t('Widget & Tab')}</span>
+        </button>
+      </div>
+
+      <div className="flex items-center border-b border-border/60 gap-6 text-xs font-bold pb-2">
+        <button
+          type="button"
+          onClick={() => setProfileSubTab('board')}
+          className={cn(
+            'pb-2 transition-colors relative cursor-pointer',
+            profileSubTab === 'board'
+              ? 'text-sidebar-primary border-b-2 border-sidebar-primary'
+              : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          {t('Board')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setProfileSubTab('activity')}
+          className={cn(
+            'pb-2 transition-colors relative cursor-pointer',
+            profileSubTab === 'activity'
+              ? 'text-sidebar-primary border-b-2 border-sidebar-primary'
+              : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          {t('Activity')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setProfileSubTab('wishlist')}
+          className={cn(
+            'pb-2 transition-colors relative cursor-pointer',
+            profileSubTab === 'wishlist'
+              ? 'text-sidebar-primary border-b-2 border-sidebar-primary'
+              : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          {t('Wishlist')}
+        </button>
+      </div>
+
+      {profileSubTab === 'board' && (
+        <ProfileBoardSubtab
+          profileWidgets={profileWidgets}
+          persistWidgets={persistWidgets}
+          userColoniesList={userColoniesList}
+        />
+      )}
+
+      {profileSubTab === 'activity' && (
+        <ProfileActivitySubtab
+          profileWidgets={profileWidgets}
+          persistWidgets={persistWidgets}
+          userConnections={userConnections}
+          onOpenConnectModal={onOpenConnectModal}
+        />
+      )}
+
+      {profileSubTab === 'wishlist' && (
+        <ProfileWishlistSubtab
+          wishlistItems={wishlistItems}
+          catalogItems={catalogItems}
+          newCustomWishlistInput={newCustomWishlistInput}
+          setNewCustomWishlistInput={setNewCustomWishlistInput}
+          onPreviewShopItem={onPreviewShopItem}
+          onRemoveFromWishlist={onRemoveFromWishlist}
+          onToggleWishlist={onToggleWishlist}
+          onAddCustomWishlist={onAddCustomWishlist}
+          onOpenShop={onOpenShop}
+        />
+      )}
+    </div>
+  );
+}
