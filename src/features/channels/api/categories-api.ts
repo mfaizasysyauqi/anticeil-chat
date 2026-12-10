@@ -149,22 +149,33 @@ export const categoriesApi = {
       name: name.trim().toUpperCase(),
     };
     saveStoredColonyCategory(newCat);
-    // Fire-and-forget sync to fullstack backend
-    api.post('/v1/colony/categories', newCat).catch((err) => console.warn('Failed to sync category to backend', err));
+    api.request('POST', '/v1/colony/categories', newCat).catch((err) => {
+      console.warn('Failed to sync category to backend', err);
+      deleteStoredColonyCategory(newCat.id, colonyId);
+      window.dispatchEvent(new CustomEvent('anticeil_categories_changed', { detail: colonyId }));
+    });
     return newCat;
   },
 
   updateCategory(category: ColonyCategory): void {
+    const previous = loadStoredColonyCategories(category.colonyId).find((c) => c.id === category.id);
     saveStoredColonyCategory(category);
-    // Fire-and-forget sync to fullstack backend
-    api.put(`/v1/colony/categories/${category.id}`, category).catch((err) => console.warn('Failed to sync updated category to backend', err));
+    api.request('PUT', `/v1/colony/categories/${category.id}`, category).catch((err) => {
+      console.warn('Failed to sync updated category to backend', err);
+      if (previous) saveStoredColonyCategory(previous);
+    });
   },
 
   deleteCategory(categoryId: string, colonyId: string): void {
+    const previous = loadStoredColonyCategories(colonyId).find((c) => c.id === categoryId);
     deleteStoredColonyCategory(categoryId, colonyId);
-    // Fire-and-forget sync to fullstack backend
     api
-      .delete(`/v1/colony/categories/${encodeURIComponent(categoryId)}`, { params: { colonyId } })
-      .catch((err) => console.warn('Failed to sync deleted category to backend', err));
+      .request('DELETE', `/v1/colony/categories/${encodeURIComponent(categoryId)}`, undefined, {
+        params: { colonyId },
+      })
+      .catch((err) => {
+        console.warn('Failed to sync deleted category to backend', err);
+        if (previous) saveStoredColonyCategory(previous);
+      });
   },
 };
