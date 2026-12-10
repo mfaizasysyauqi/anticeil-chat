@@ -1,6 +1,5 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { uploadMediaToR2 } from '@/lib/upload';
-import { Pencil, Eye, X, Layers } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
 import { cn } from '@/lib/utils';
@@ -25,9 +24,12 @@ import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
 import { hasNectarThemeAccess } from '@/features/billing/lib/plan-entitlements';
 import type { Colony } from '@/chat/chat-types';
 import { ConnectGithubDialog } from './connect-github-dialog';
+import { compressAndLoadImage } from '../utils/profile-image-utils';
+import { useProfileWishlist } from '../hooks/use-profile-wishlist';
 import { EditProfileSubDialogs } from './edit-profile-subdialogs';
 import { EditProfileTabsColumn } from './edit-profile-tabs-column';
 import { EditProfileFormColumn } from './edit-profile-form-column';
+import { EditProfileChrome } from './edit-profile-chrome';
 import {
   serializeDisplayNameStyle,
   FONT_OPTIONS,
@@ -149,49 +151,6 @@ export function EditProfileDialog({
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const bannerInputRef = useRef<HTMLInputElement>(null);
 
-  const compressAndLoadImage = (
-    file: File,
-    maxWidth: number,
-    maxHeight: number,
-    onSuccess: (dataUrl: string) => void,
-  ) => {
-    if (!file.type.startsWith('image/')) {
-      toast.error(t('Silakan pilih file gambar (PNG, JPG, WebP)'));
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let { width, height } = img;
-        if (width > maxWidth || height > maxHeight) {
-          const ratio = Math.min(maxWidth / width, maxHeight / height);
-          width = Math.round(width * ratio);
-          height = Math.round(height * ratio);
-        }
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/webp', 0.85);
-          onSuccess(dataUrl);
-        } else {
-          onSuccess(e.target?.result as string);
-        }
-
-        // Upload to Cloudflare R2 and upgrade url if available
-        uploadMediaToR2(file).then((remote) => {
-          if (remote.isRemote && remote.url) {
-            onSuccess(remote.url);
-          }
-        });
-      };
-      img.src = e.target?.result as string;
-    };
-    reader.readAsDataURL(file);
-  };
 
   // Helper to persist widgets changes immediately to backend
   const persistWidgets = async (updatedWidgets: UserProfileWidgets) => {
@@ -493,85 +452,16 @@ export function EditProfileDialog({
   };
 
   // Real Wishlist Handlers
-  const handleToggleWishlist = async (itemId: string, itemTitle?: string) => {
-    const matchedItem =
-      catalogItems.find((c) => c.id === itemId) ||
-      wishlistItems.find((w) => w.id === itemId);
-    const wasWishlisted = wishlistItems.some((w) => w.id === itemId);
-
-    // Optimistic update
-    const optimisticList = wasWishlisted
-      ? wishlistItems.filter((w) => w.id !== itemId)
-      : matchedItem
-      ? [...wishlistItems, matchedItem]
-      : [...wishlistItems, { id: itemId, name: itemTitle || itemId } as any];
-    setWishlistItems(optimisticList);
-
-    try {
-      const res = await shopApi.toggleWishlist(itemId, matchedItem);
-      if (res.success) {
-        const nextList = res.wishlist || (await shopApi.getWishlist());
-        setWishlistItems(nextList);
-        setProfileWidgets((prev) => ({ ...prev, wishlist: nextList as any }));
-        window.dispatchEvent(new CustomEvent('anticeil_wishlist_updated', { detail: nextList }));
-        if (res.isWishlisted) {
-          toast.success(t('{{name}} ditambahkan ke Wishlist! ❤️', { name: itemTitle || 'Item' }));
-        } else {
-          toast.info(t('{{name}} dihapus dari Wishlist', { name: itemTitle || 'Item' }));
-        }
-      } else {
-        setWishlistItems(wishlistItems);
-        toast.error(t('Gagal memperbarui Wishlist. Pastikan Anda sudah masuk.'));
-      }
-    } catch {
-      setWishlistItems(wishlistItems);
-      toast.error(t('Gagal memperbarui Wishlist'));
-    }
-  };
-
-  const handleRemoveFromWishlist = async (itemId: string) => {
-    try {
-      const res = await shopApi.toggleWishlist(itemId);
-      if (res.success) {
-        const nextList = res.wishlist || (await shopApi.getWishlist());
-        setWishlistItems(nextList);
-        setProfileWidgets((prev) => ({ ...prev, wishlist: nextList as any }));
-        toast.info(t('Item dihapus dari Wishlist'));
-      }
-    } catch {
-      toast.error(t('Gagal menghapus item dari Wishlist'));
-    }
-  };
-
-  const handleAddCustomWishlist = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newCustomWishlistInput.trim()) return;
-    const name = newCustomWishlistInput.trim();
-    try {
-      const res = await shopApi.createItem({
-        name,
-        category: 'avatar_decoration',
-        collection: 'Kustom Anticeil',
-        description: `Item kustom wishlist: ${name}`,
-        priceDew: 160,
-        priceOrbs: 160,
-        priceIdr: 35000,
-        previewIcon: '✨',
-      });
-      if (res && res.item) {
-        const toggleRes = await shopApi.toggleWishlist(res.item.id);
-        const nextList = toggleRes.wishlist || (await shopApi.getWishlist());
-        setWishlistItems(nextList);
-        setProfileWidgets((prev) => ({ ...prev, wishlist: nextList as any }));
-        const freshCatalog = await shopApi.getItems();
-        setCatalogItems(freshCatalog);
-        setNewCustomWishlistInput('');
-        toast.success(t('Item "{{name}}" berhasil ditambahkan ke Wishlist! 🎁', { name }));
-      }
-    } catch {
-      toast.error(t('Gagal menambahkan item kustom'));
-    }
-  };
+  const { handleToggleWishlist, handleRemoveFromWishlist, handleAddCustomWishlist } =
+    useProfileWishlist({
+      catalogItems,
+      setCatalogItems,
+      wishlistItems,
+      setWishlistItems,
+      setProfileWidgets,
+      newCustomWishlistInput,
+      setNewCustomWishlistInput,
+    });
 
   const handlePreviewShopItem = (item: ShopItem) => {
     if (item.category === 'avatar_decoration' || (item.itemTypes && item.itemTypes.includes('avatar_decoration'))) {
@@ -676,77 +566,11 @@ export function EditProfileDialog({
         <DialogTitle className="sr-only">{t('Edit Profiles')}</DialogTitle>
 
         <div className="flex-1 w-full h-full min-h-0 flex flex-col overflow-hidden relative">
-        {/* Mobile Header (< md) */}
-        <div className="flex md:hidden items-center justify-between px-4 py-2.5 border-b border-border/60 bg-card shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-bold text-foreground">{t('Edit Profil')}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            className="size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            title={t('Tutup')}
-            aria-label={t('Tutup')}
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Mobile 3-Way Navigation Tab Switcher (< md) */}
-        <div className="flex md:hidden items-center px-3 py-2 bg-muted/40 border-b border-border/60 gap-1 shrink-0">
-          <button
-            type="button"
-            onClick={() => setActiveViewMode('edit')}
-            className={cn(
-              'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer',
-              activeViewMode === 'edit'
-                ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-xs'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
-            )}
-          >
-            <Pencil className="w-3.5 h-3.5" />
-            <span>{t('Edit')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveViewMode('preview')}
-            className={cn(
-              'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer',
-              activeViewMode === 'preview'
-                ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-xs'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
-            )}
-          >
-            <Eye className="w-3.5 h-3.5" />
-            <span>{t('Pratinjau')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveViewMode('widgets')}
-            className={cn(
-              'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer',
-              activeViewMode === 'widgets'
-                ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-xs'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
-            )}
-          >
-            <Layers className="w-3.5 h-3.5" />
-            <span>{t('Widget')}</span>
-          </button>
-        </div>
-
-        {/* Close Button Top-Right (>= md) */}
-        <div className="hidden md:flex absolute top-3.5 right-4 z-50">
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            className="size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            title={t('Tutup')}
-            aria-label={t('Tutup')}
-          >
-            <X className="w-4 h-4 stroke-[2.2]" />
-          </button>
-        </div>
+        <EditProfileChrome
+          activeViewMode={activeViewMode}
+          setActiveViewMode={setActiveViewMode}
+          onClose={() => onOpenChange(false)}
+        />
 
         {/* Main Profile Editor Body (Responsive: Mobile 1-Col | Tablet 2-Col | Desktop 3-Col) */}
         <div className="flex-1 w-full min-h-0 overflow-hidden flex flex-col md:flex-row">
