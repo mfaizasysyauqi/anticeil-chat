@@ -15,7 +15,7 @@ import {
   FolderOpen,
   MoreVertical,
   FolderInput,
-  Grid2x2Plus,
+  LayoutGrid,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -321,7 +321,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
                 }
                 className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent cursor-pointer shrink-0"
               >
-                <Grid2x2Plus className="w-4 h-4" />
+                <LayoutGrid className="w-4 h-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="right" className="text-xs">
