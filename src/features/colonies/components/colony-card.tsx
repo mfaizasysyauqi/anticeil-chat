@@ -78,7 +78,7 @@ export function ColonyCard({
       onFocus={() => setIsCardHovered(true)}
       onBlur={() => setIsCardHovered(false)}
       className={cn(
-        'relative overflow-hidden p-4 rounded-xl border border-border/80 bg-card hover:border-sidebar-primary/50 transition-all flex flex-col justify-between gap-3.5 shadow-xs group hover:shadow-md cursor-pointer',
+        'relative overflow-hidden p-4 rounded-[14px] border border-border/80 bg-card hover:border-sidebar-primary/50 transition-all flex flex-col justify-between gap-3.5 shadow-xs group hover:shadow-md cursor-pointer',
         hasBanner && 'border-scrim-border',
         className
       )}
