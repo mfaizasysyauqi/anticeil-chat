@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Anticeil",
+  "productName": "Anticeil Chat",
   "version": "1.0.0",
   "identifier": "com.anticeil.chat",
   "build": {
@@ -14,7 +14,6 @@
       {
         "label": "main",
         "title": "Anticeil Chat",
-        "create": false,
         "width": 1280,
         "height": 800,
         "minWidth": 860,
@@ -23,12 +22,11 @@
         "fullscreen": false,
         "decorations": false,
         "shadow": true,
-        "dragDropEnabled": false,
-        "url": "https://app.anticeil.com"
+        "dragDropEnabled": false
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self' data: blob: https: wss:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https: wss:;"
     }
   },
   "bundle": {

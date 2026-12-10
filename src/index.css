@@ -49,7 +49,7 @@ body {
 @utility container {
   margin-inline: auto;
   padding-inline: 2rem;
-  @media (width >= --theme(--breakpoint-sm)) {
+  @media (width >= 40rem) {
     max-width: none;
   }
   @media (width >= 1400px) {
@@ -1201,13 +1201,13 @@ body {
   transform: scale(0.71);
   width: 140.85%; /* 1/0.71 */
 }
-@media (width >= theme(--breakpoint-sm)) {
+@media (width >= 40rem) {
   .auth-anim-canvas {
     transform: scale(0.85);
     width: 117.65%; /* 1/0.85 */
   }
 }
-@media (width >= theme(--breakpoint-md)) {
+@media (width >= 48rem) {
   .auth-anim-canvas {
     transform: scale(1);
     width: 100%;
