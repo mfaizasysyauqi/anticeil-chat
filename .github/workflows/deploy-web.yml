@@ -1,4 +1,4 @@
-name: Build & Deploy Web App
+name: Build & Deploy Web + Tauri App
 
 on:
   push:
@@ -12,16 +12,11 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
+  packages: write
 
 jobs:
-  build:
-    name: Build Web App
+  build-web:
+    name: Build Web Frontend
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -38,38 +33,15 @@ jobs:
       - name: Build frontend
         run: bun run build
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+      - name: Build & push web Docker image
+        uses: docker/build-push-action@v5
         with:
-          name: anticeil-chat-web
-          path: dist
-          retention-days: 7
-
-  deploy:
-    name: Deploy to Cloudflare Pages
-    needs: build
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/*' || github.ref == 'refs/heads/deploy/*')
-    runs-on: ubuntu-latest
-    environment:
-      name: cloudflare-pages
-      url: ${{ steps.deploy.outputs.url }}
-    steps:
-      - name: Download artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: anticeil-chat-web
-          path: dist
-
-      - name: Deploy to Cloudflare Pages
-        id: deploy
-        uses: cloudflare/pages-action@v1
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          projectName: anticeil-chat
-          directory: dist
-          branch: ${{ github.ref_name }}
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          context: .
+          file: ./Dockerfile.web
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/anticeil-chat-web:latest
+            ghcr.io/${{ github.repository_owner }}/anticeil-chat-web:${{ github.sha }}
 
   build-tauri:
     name: Build Tauri Desktop App
@@ -141,58 +113,160 @@ jobs:
         working-directory: src-tauri
         run: cargo build --release
 
-      - name: Upload Tauri artifact
-        uses: actions/upload-artifact@v4
+      - name: Build & push Tauri Docker image
+        uses: docker/build-push-action@v5
         with:
-          name: anticeil-chat-tauri
-          path: src-tauri/target/release/app
-          retention-days: 7
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/anticeil-chat:latest
+            ghcr.io/${{ github.repository_owner }}/anticeil-chat:${{ github.sha }}
 
-  deploy-tauri:
-    name: Deploy Tauri to Oracle VM
-    needs: build-tauri
+  deploy:
+    name: Deploy to Oracle VM via Cloudflare Tunnel
+    needs: [build-web, build-tauri]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/*' || github.ref == 'refs/heads/deploy/*')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download Tauri artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: anticeil-chat-tauri
-          path: src-tauri/target/release/
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Set image name (lowercase)
-        id: image
-        run: echo "name=ghcr.io/$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/anticeil-chat" >> $GITHUB_OUTPUT
-
-      - name: Build & push Docker image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          push: true
-          tags: |
-            ${{ steps.image.outputs.name }}:latest
-            ${{ steps.image.outputs.name }}:${{ github.sha }}
-
-      - name: Deploy Tauri to Oracle VM via SSH
+      - name: Deploy to Oracle VM via SSH
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.ORACLE_HOST }}
           username: ${{ secrets.ORACLE_USER }}
           key: ${{ secrets.ORACLE_SSH_KEY }}
           script: |
+            set -e
             cd ${{ secrets.DEPLOY_DIR }}
-            echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-            docker pull ${{ steps.image.outputs.name }}:latest
-            docker tag ${{ steps.image.outputs.name }}:latest anticeil-chat:latest
-            docker compose up -d --no-build app worker
+
+            # Login to GHCR
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+            # Pull latest images
+            docker pull ghcr.io/${{ github.repository_owner }}/anticeil-chat-web:latest || true
+            docker pull ghcr.io/${{ github.repository_owner }}/anticeil-chat:latest || true
+
+            # Tag images locally
+            docker tag ghcr.io/${{ github.repository_owner }}/anticeil-chat-web:latest anticeil-chat-web:latest || true
+            docker tag ghcr.io/${{ github.repository_owner }}/anticeil-chat:latest anticeil-chat:latest || true
+
+            # Ensure docker-compose.yml has both chat-web and chat services
+            cat << 'EOF' > docker-compose.yml
+            services:
+              app:
+                image: anticeil:latest
+                container_name: activepieces-app
+                restart: unless-stopped
+                ports:
+                  - '8080:80'
+                depends_on:
+                  - postgres
+                  - redis
+                env_file: .env
+                environment:
+                  - AP_CONTAINER_TYPE=APP
+                  - AP_INTERNAL_URL=http://app
+                volumes:
+                  - ./cache:/usr/src/app/cache
+                networks:
+                  - activepieces
+
+              worker:
+                image: anticeil:latest
+                restart: unless-stopped
+                depends_on:
+                  - app
+                env_file: .env
+                environment:
+                  - AP_CONTAINER_TYPE=WORKER
+                  - AP_INTERNAL_URL=http://app
+                deploy:
+                  replicas: 5
+                volumes:
+                  - ./cache:/usr/src/app/cache
+                networks:
+                  - activepieces
+
+              chat-web:
+                image: anticeil-chat-web:latest
+                container_name: anticeil-chat-web
+                restart: unless-stopped
+                ports:
+                  - '3005:80'
+                networks:
+                  - activepieces
+
+              chat:
+                image: anticeil-chat:latest
+                container_name: anticeil-chat
+                restart: unless-stopped
+                ports:
+                  - '3006:3005'
+                networks:
+                  - activepieces
+
+              postgres:
+                image: 'pgvector/pgvector:0.8.0-pg14'
+                container_name: postgres
+                restart: unless-stopped
+                env_file: .env
+                environment:
+                  - 'POSTGRES_DB=${AP_POSTGRES_DATABASE}'
+                  - 'POSTGRES_PASSWORD=${AP_POSTGRES_PASSWORD}'
+                  - 'POSTGRES_USER=${AP_POSTGRES_USERNAME}'
+                volumes:
+                  - postgres_data:/var/lib/postgresql/data
+                networks:
+                  - activepieces
+
+              redis:
+                image: 'redis:7.0.7'
+                container_name: redis
+                restart: unless-stopped
+                volumes:
+                  - 'redis_data:/data'
+                networks:
+                  - activepieces
+
+              livekit:
+                image: 'livekit/livekit-server:latest'
+                container_name: anticeil-livekit
+                restart: unless-stopped
+                mem_limit: 2g
+                command: --config /etc/livekit.yaml
+                ports:
+                  - '7880:7880'
+                  - '7881:7881'
+                  - '50000-50200:50000-50200/udp'
+                environment:
+                  - 'LIVEKIT_KEYS=${LIVEKIT_API_KEY:-devkey}: ${LIVEKIT_API_SECRET:-secret}'
+                volumes:
+                  - './livekit.yaml:/etc/livekit.yaml:ro'
+                networks:
+                  - activepieces
+
+            volumes:
+              postgres_data:
+              redis_data:
+            networks:
+              activepieces:
+            EOF
+
+            # Stop old containers
+            docker compose stop chat-web chat || true
+
+            # Start new containers
+            docker compose up -d --force-recreate chat-web chat
+
+            # Wait and check
+            sleep 5
+            docker compose ps
+            docker logs anticeil-chat-web --tail 20 || true
+
+            # Cleanup
             docker image prune -f
+
+            echo "Deployment complete! Web: chat.anticeil.com, Tauri: desktop app"
