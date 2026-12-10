@@ -10,29 +10,23 @@ const STORAGE_KEY_AI_VERIFIED_MODELS = 'anticeil_ai_verified_models_v1';
 const STORAGE_KEY_AI_PROVIDER_KEYS = 'anticeil_ai_provider_keys_v1';
 
 export const DEFAULT_GROQ_API_KEY = '';
-export const DEFAULT_AI_MODEL = 'openai/gpt-oss-120b';
-export const DEFAULT_STANDARD_AI_MODEL = 'openai/gpt-oss-20b';
+export const DEFAULT_AI_MODEL = 'openrouter/meta/muse-ember-1.1:free';
+export const DEFAULT_STANDARD_AI_MODEL = 'openrouter/meta/muse-ember-1.1:free';
 export const DEFAULT_AI_PROVIDER: AiProviderId = 'openrouter';
 export const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
 export const ATLAS_AI_PROXY_PATH = '/v1/atlas/ai/chat';
+export const ATLAS_AI_GATEWAY_LABEL = 'OmniRoute';
 
 export const STANDARD_AI_MODELS: AiModelOption[] = [
   {
-    id: 'openai/gpt-oss-20b',
-    name: 'GPT-OSS 20B',
-    desc: 'Cepat dan hemat untuk percakapan sehari-hari',
+    id: 'openrouter/meta/muse-ember-1.1:free',
+    name: 'Muse Ember 1.1',
+    desc: 'Model OmniRoute untuk percakapan dan tool call',
     provider: 'openrouter',
   },
 ];
 
-export const PRO_AI_MODELS: AiModelOption[] = [
-  {
-    id: 'openai/gpt-oss-120b',
-    name: 'GPT-OSS 120B',
-    desc: 'Model Pro untuk reasoning dan tool call kompleks',
-    provider: 'openrouter',
-  },
-];
+export const PRO_AI_MODELS: AiModelOption[] = [];
 
 export function getPlanAiModels(): AiModelOption[] {
   return hasProAiModelAccess() ? [...PRO_AI_MODELS, ...STANDARD_AI_MODELS] : [...STANDARD_AI_MODELS];

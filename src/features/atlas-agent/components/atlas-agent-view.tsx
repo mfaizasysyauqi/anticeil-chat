@@ -24,7 +24,7 @@ import type {
   SendDirectMessageArgs,
   SendColonyChannelMessageArgs,
 } from '../types';
-import { getStoredAiConfig, saveStoredAiModel, getAvailableModelsForConfig, DEFAULT_AI_MODEL } from '../services/ai-storage';
+import { ATLAS_AI_GATEWAY_LABEL, getStoredAiConfig, saveStoredAiModel, getAvailableModelsForConfig, DEFAULT_AI_MODEL } from '../services/ai-storage';
 import { useTranslation } from '@/core/i18n';
 import { executeAtlasAgentCommand } from '../services/atlas-agent-service';
 import { api } from '@/lib/api';
@@ -1033,7 +1033,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" side="top" sideOffset={8} className="w-72 p-1.5 max-h-80 overflow-y-auto">
                     <DropdownMenuLabel className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1">
-                      OpenRouter ({availableModels.length})
+                      {ATLAS_AI_GATEWAY_LABEL} ({availableModels.length})
                     </DropdownMenuLabel>
                     {availableModels.length === 0 ? (
                       <div className="px-2 py-3 text-xs text-muted-foreground">

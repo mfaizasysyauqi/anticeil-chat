@@ -41,16 +41,30 @@ jobs:
 
       - name: Build & restart on the VM
         uses: appleboy/ssh-action@v1
+        env:
+          AP_OMNIROUTE_API_KEY: ${{ secrets.AP_OMNIROUTE_API_KEY }}
         with:
           host: ${{ secrets.ORACLE_HOST }}
           username: ${{ secrets.ORACLE_USER }}
           key: ${{ secrets.ORACLE_SSH_KEY }}
+          envs: AP_OMNIROUTE_API_KEY
           command_timeout: 20m
           script: |
             set -e
+            upsert_env_file() {
+              local file="$1" k="$2" v="$3"
+              [ -z "$v" ] && return 0
+              grep -v "^${k}=" "$file" > "${file}.tmp" || true
+              printf '%s=%s\n' "$k" "$v" >> "${file}.tmp"
+              mv "${file}.tmp" "$file"
+            }
             cd ~/anticeil/api-build
             docker build -f Dockerfile.api -t anticeil-chat-api:latest .
             cd ${{ secrets.DEPLOY_DIR }}
+            GW=$(docker network inspect anticeil_activepieces --format '{{range .IPAM.Config}}{{.Gateway}}{{end}}')
+            touch .env.chat-api
+            upsert_env_file ".env.chat-api" "AP_OMNIROUTE_API_KEY" "$AP_OMNIROUTE_API_KEY"
+            upsert_env_file ".env.chat-api" "AP_OMNIROUTE_BASE_URL" "http://${GW}:20129/v1"
             docker stop anticeil-chat-api 2>/dev/null || true
             docker rm anticeil-chat-api 2>/dev/null || true
             docker run -d \
@@ -94,17 +108,31 @@ jobs:
 
       - name: Build & restart on the VM
         uses: appleboy/ssh-action@v1
+        env:
+          AP_OMNIROUTE_API_KEY: ${{ secrets.AP_OMNIROUTE_API_KEY }}
         with:
           host: ${{ secrets.ORACLE_HOST }}
           username: ${{ secrets.ORACLE_USER }}
           key: ${{ secrets.ORACLE_SSH_KEY }}
+          envs: AP_OMNIROUTE_API_KEY
           command_timeout: 20m
           script: |
             set -e
+            upsert_env_file() {
+              local file="$1" k="$2" v="$3"
+              [ -z "$v" ] && return 0
+              grep -v "^${k}=" "$file" > "${file}.tmp" || true
+              printf '%s=%s\n' "$k" "$v" >> "${file}.tmp"
+              mv "${file}.tmp" "$file"
+            }
             cd ~/anticeil/api-build-dev
             docker build -f Dockerfile.api -t anticeil-chat-api:dev .
             cd ${{ secrets.DEPLOY_DIR }}
             docker network inspect anticeil_chat_dev_net >/dev/null 2>&1 || docker network create anticeil_chat_dev_net
+            GW=$(docker network inspect anticeil_chat_dev_net --format '{{range .IPAM.Config}}{{.Gateway}}{{end}}')
+            touch .env.chat-api.dev
+            upsert_env_file ".env.chat-api.dev" "AP_OMNIROUTE_API_KEY" "$AP_OMNIROUTE_API_KEY"
+            upsert_env_file ".env.chat-api.dev" "AP_OMNIROUTE_BASE_URL" "http://${GW}:20129/v1"
             docker stop anticeil-chat-api-dev 2>/dev/null || true
             docker rm anticeil-chat-api-dev 2>/dev/null || true
             docker run -d \

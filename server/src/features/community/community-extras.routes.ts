@@ -2001,8 +2001,8 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     if (!modelId) return reply.status(400).send({ error: 'MODEL_REQUIRED', message: 'Model AI wajib dipilih.' });
     const messages = Array.isArray(body.messages) ? body.messages : [];
     if (messages.length === 0) return reply.status(400).send({ error: 'MESSAGES_REQUIRED', message: 'Pesan tidak boleh kosong.' });
-    const openrouterKey = env.ai.openrouterApiKey();
-    if (!openrouterKey) {
+    const omnirouteKey = env.ai.omnirouteApiKey();
+    if (!omnirouteKey) {
       return reply.status(503).send({ error: 'AI_NOT_CONFIGURED', message: 'Layanan AI belum dikonfigurasi oleh admin.' });
     }
 
@@ -2013,11 +2013,11 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     const temperature = typeof body.temperature === 'number' ? Math.max(0, Math.min(2, body.temperature)) : 0.2;
 
     try {
-      const upstream = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      const upstream = await fetch(`${env.ai.omnirouteBaseUrl()}/chat/completions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${openrouterKey}`,
+          Authorization: `Bearer ${omnirouteKey}`,
           'HTTP-Referer': env.frontendUrl,
           'X-Title': 'Anticeil Atlas Agent',
         },
