@@ -98,6 +98,9 @@ export interface ChatChannelViewProps {
   replyingToMessage?: ColonyMessage | null;
   setReplyingToMessage?: React.Dispatch<React.SetStateAction<ColonyMessage | null>>;
   filteredMessages: ColonyMessage[];
+  hasMoreOlderMessages?: boolean;
+  isLoadingOlderMessages?: boolean;
+  onLoadOlderMessages?: () => Promise<number>;
   claimedGifts: Record<string, boolean>;
   setClaimedGifts: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   setIsCreateChannelOpen: (open: boolean) => void;
@@ -221,6 +224,9 @@ export function ChatChannelView({
   replyingToMessage,
   setReplyingToMessage,
   filteredMessages,
+  hasMoreOlderMessages,
+  isLoadingOlderMessages,
+  onLoadOlderMessages,
   claimedGifts,
   setClaimedGifts,
   setIsCreateChannelOpen,
@@ -467,6 +473,9 @@ export function ChatChannelView({
         activeChannel={activeChannel}
         channelPaddingClass={isSplit ? 'px-3 sm:px-4' : CHANNEL_HORIZONTAL_PADDING}
         filteredMessages={filteredMessages}
+        hasMoreOlderMessages={hasMoreOlderMessages}
+        isLoadingOlderMessages={isLoadingOlderMessages}
+        onLoadOlderMessages={onLoadOlderMessages}
         currentUser={currentUser}
         claimedGifts={claimedGifts}
         setClaimedGifts={setClaimedGifts}

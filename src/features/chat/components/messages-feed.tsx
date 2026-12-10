@@ -1,7 +1,7 @@
 import React from 'react';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { openUserProfilePopup } from '@/features/profile/data/profile-constants';
-import { Hash, Plus, MessageSquare, Trash2, Check, Pencil, Volume2, Megaphone, UserPlus, Search } from 'lucide-react';
+import { Hash, Plus, MessageSquare, Trash2, Check, Pencil, Volume2, Megaphone, UserPlus, Search, ChevronUp, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -48,6 +48,9 @@ export interface MessagesFeedProps {
   activeChannel: ColonyChannel | null;
   channelPaddingClass?: string;
   filteredMessages: ColonyMessage[];
+  hasMoreOlderMessages?: boolean;
+  isLoadingOlderMessages?: boolean;
+  onLoadOlderMessages?: () => Promise<number>;
   currentUser: any;
   claimedGifts: Record<string, boolean>;
   setClaimedGifts: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
@@ -84,6 +87,9 @@ export function MessagesFeed({
   activeChannel,
   channelPaddingClass = 'px-4 lg:px-6',
   filteredMessages,
+  hasMoreOlderMessages = false,
+  isLoadingOlderMessages = false,
+  onLoadOlderMessages,
   currentUser,
   claimedGifts,
   setClaimedGifts,
@@ -111,6 +117,25 @@ export function MessagesFeed({
   t,
 }: MessagesFeedProps) {
   const { locale } = useTranslation();
+  const feedRef = React.useRef<HTMLDivElement>(null);
+  const pendingScrollRestoreRef = React.useRef<{ scrollHeight: number; scrollTop: number } | null>(null);
+
+  React.useLayoutEffect(() => {
+    const pending = pendingScrollRestoreRef.current;
+    const el = feedRef.current;
+    if (!pending || !el) return;
+    pendingScrollRestoreRef.current = null;
+    el.scrollTop = el.scrollHeight - pending.scrollHeight + pending.scrollTop;
+  }, [filteredMessages]);
+
+  const handleLoadOlderClick = async () => {
+    const el = feedRef.current;
+    if (!el || !onLoadOlderMessages || isLoadingOlderMessages) return;
+    pendingScrollRestoreRef.current = { scrollHeight: el.scrollHeight, scrollTop: el.scrollTop };
+    const added = await onLoadOlderMessages();
+    if (!added) pendingScrollRestoreRef.current = null;
+  };
+
   const isGroupDm = Boolean(
     activeChannel?.isGroupDm ||
     activeChannel?.id?.startsWith('gdm-') ||
@@ -496,6 +521,7 @@ export function MessagesFeed({
   };
   return (
     <div
+      ref={feedRef}
       className={cn(
         'flex-1 min-h-0 overflow-y-auto py-4 space-y-4 custom-scrollbar',
         channelPaddingClass === CHANNEL_HORIZONTAL_PADDING
@@ -735,6 +761,26 @@ export function MessagesFeed({
           )}
 
           <Separator className="my-4 bg-border/40" />
+
+          {filteredMessages.length > 0 && hasMoreOlderMessages && (
+            <div className="flex justify-center pb-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={isLoadingOlderMessages}
+                onClick={handleLoadOlderClick}
+                className="text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer"
+              >
+                {isLoadingOlderMessages ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <ChevronUp className="w-3.5 h-3.5" />
+                )}
+                {isLoadingOlderMessages ? t('Memuat pesan lama...') : t('Muat pesan lama')}
+              </Button>
+            </div>
+          )}
 
           {/* Message List */}
           {filteredMessages.length === 0 ? (
