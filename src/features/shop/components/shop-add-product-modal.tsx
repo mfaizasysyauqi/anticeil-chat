@@ -203,7 +203,7 @@ export function ShopAddProductModal({
                 <Droplet className="w-3.5 h-3.5 text-currency-dew-text shrink-0" />
                 <span>{t('Eksklusif Toko Dew (Beli dengan Dew)')}</span>
               </label>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-2xs text-muted-foreground">
                 {newProductForm.allowDew
                   ? t('Item ini hanya dapat dibeli menggunakan saldo Dew (tidak memakai IDR).')
                   : t('Item ini hanya dapat dibeli menggunakan uang asli (IDR).')}
@@ -242,7 +242,7 @@ export function ShopAddProductModal({
                     >
                       {t('Khusus Dew Permanen (Kolektor)')}
                     </div>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-2xs text-muted-foreground">
                       {t('Hanya bisa dibeli dengan Dew Top-Up / Langganan, bukan Dew Musiman dari Misi.')}
                     </p>
                   </div>
@@ -288,7 +288,7 @@ export function ShopAddProductModal({
                   : t('Aset Utama Kolektibel (APNG / WebP / GIF / SVG)')}
               </label>
               {primaryFormatBadge && (
-                <span className="px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/25 text-[10px] font-bold uppercase tracking-wider shrink-0">
+                <span className="px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/25 text-xss font-bold uppercase tracking-wider shrink-0">
                   {primaryFormatBadge}
                 </span>
               )}
@@ -304,7 +304,7 @@ export function ShopAddProductModal({
             {/* ── Discord-Style Mannequin Avatar Preview for Avatar Decorations ── */}
             {newProductForm.category === 'avatar_decoration' ? (
               <div className="rounded-xl border border-border/80 bg-gradient-to-b from-card/80 to-muted/20 p-3.5 flex flex-col items-center justify-center space-y-2.5">
-                <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                <div className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-primary" />
                   <span>{t('Pratinjau Manekin Avatar')}</span>
                 </div>
@@ -334,7 +334,7 @@ export function ShopAddProductModal({
                   )}
                 </div>
 
-                <p className="text-[10px] text-muted-foreground text-center max-w-[280px] leading-tight">
+                <p className="text-xss text-muted-foreground text-center max-w-[280px] leading-tight">
                   {productImagePreview
                     ? t('Bingkai dekorasi dipasang mengelilingi avatar manekin logo Anticeil.')
                     : t('Klik lingkaran manekin atau tombol di bawah untuk upload animasi bingkai avatar.')}
@@ -380,7 +380,7 @@ export function ShopAddProductModal({
             ) : newProductForm.category === 'nameplate' ? (
               /* ── Discord-Style Mannequin Capsule Preview for Nameplates ── */
               <div className="rounded-xl border border-border/80 bg-gradient-to-b from-card/80 to-muted/20 p-3.5 flex flex-col items-center justify-center space-y-3">
-                <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                <div className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-primary" />
                   <span>{t('Pratinjau Manekin Nameplate')}</span>
                 </div>
@@ -418,7 +418,7 @@ export function ShopAddProductModal({
                   <div className="w-28 sm:w-36 h-4 sm:h-4.5 rounded-full bg-scrim-foreground/20 backdrop-blur-md z-10" />
                 </div>
 
-                <p className="text-[10px] text-muted-foreground text-center max-w-[300px] leading-tight">
+                <p className="text-xss text-muted-foreground text-center max-w-[300px] leading-tight">
                   {productImagePreview
                     ? t('Desain nameplate terpasang pada strip profil dengan manekin logo Anticeil.')
                     : t('Klik strip manekin di atas atau tombol di bawah untuk upload desain nameplate.')}
@@ -464,7 +464,7 @@ export function ShopAddProductModal({
             ) : newProductForm.category === 'profile_effect' || newProductForm.category === 'profile_frame' ? (
               /* ── Anticeil Profile Popup Skeleton Container for Profile Effects & Frames ── */
               <div className="rounded-xl border border-border/80 bg-gradient-to-b from-card/80 to-muted/20 p-3.5 flex flex-col items-center justify-center space-y-3">
-                <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                <div className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-primary" />
                   <span>
                     {newProductForm.category === 'profile_frame'
@@ -506,7 +506,7 @@ export function ShopAddProductModal({
                   />
                 </div>
 
-                <p className="text-[10px] text-muted-foreground text-center max-w-[300px] leading-tight">
+                <p className="text-xss text-muted-foreground text-center max-w-[300px] leading-tight">
                   {productImagePreview
                     ? newProductForm.category === 'profile_frame'
                       ? t('Bingkai profil terpasang pada template pop-up profil Anticeil.')
@@ -590,11 +590,11 @@ export function ShopAddProductModal({
                     </Button>
                   </div>
                 </div>
-                <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground px-1">
+                <div className="mt-1.5 flex items-center justify-between text-2xs text-muted-foreground px-1">
                   <span className="truncate max-w-[240px]">
                     {productImageFile ? productImageFile.name : t('Aset animasi tersimpan')}
                   </span>
-                  <span className="text-[10px] text-success-text font-medium shrink-0">
+                  <span className="text-xss text-success-text font-medium shrink-0">
                     {productImageFile ? t('Pratinjau lokal • disimpan ke R2') : t('Tersimpan di Cloudflare R2')}
                   </span>
                 </div>
@@ -612,7 +612,7 @@ export function ShopAddProductModal({
                   <p className="text-xs font-medium text-foreground">
                     {t('Klik untuk upload aset utama APNG, WebP, GIF, atau SVG')}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-xss text-muted-foreground">
                     {t('APNG (.png/.apng) alpha 24/32-bit, WebP (.webp), GIF, atau SVG. Frame 0 diekstrak otomatis ke PNG statis.')}
                   </p>
                 </div>
@@ -623,10 +623,10 @@ export function ShopAddProductModal({
           {/* ── Discord Collectible Companion Formats (WebP 60fps, PNG Reduced Motion, WebM/MP4 Promo) ── */}
           <div className="rounded-xl border border-border/80 bg-muted/15 p-3 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t('Varian Media Format Discord (Opsional)')}
               </span>
-              <span className="text-[10px] text-muted-foreground/80">
+              <span className="text-xss text-muted-foreground/80">
                 {t('APNG + WebP 60fps + PNG Statis + Video')}
               </span>
             </div>
@@ -645,11 +645,11 @@ export function ShopAddProductModal({
                   >
                     <div className="flex items-start justify-between gap-1.5">
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1 text-[11px] font-semibold text-foreground">
+                        <div className="flex items-center gap-1 text-2xs font-semibold text-foreground">
                           <SlotIcon className="w-3.5 h-3.5 text-primary shrink-0" />
                           <span className="truncate">{t(slot.titleKey)}</span>
                         </div>
-                        <p className="text-[10px] text-muted-foreground leading-snug mt-0.5 line-clamp-2">
+                        <p className="text-xss text-muted-foreground leading-snug mt-0.5 line-clamp-2">
                           {t(slot.descKey)}
                         </p>
                       </div>
@@ -670,7 +670,7 @@ export function ShopAddProductModal({
                       <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-border/50">
                         <label
                           htmlFor={inputId}
-                          className="text-[10px] font-medium text-primary hover:underline truncate cursor-pointer flex-1"
+                          className="text-xss font-medium text-primary hover:underline truncate cursor-pointer flex-1"
                           title={file ? file.name : preview}
                         >
                           {file ? file.name : t('Terpasang • Ganti')}
@@ -687,7 +687,7 @@ export function ShopAddProductModal({
                     ) : (
                       <label
                         htmlFor={inputId}
-                        className="mt-auto w-full py-1.5 px-2 rounded-md border border-dashed border-border hover:border-primary/60 bg-muted/30 hover:bg-primary/5 text-[10px] font-semibold text-muted-foreground hover:text-primary flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                        className="mt-auto w-full py-1.5 px-2 rounded-md border border-dashed border-border hover:border-primary/60 bg-muted/30 hover:bg-primary/5 text-xss font-semibold text-muted-foreground hover:text-primary flex items-center justify-center gap-1 cursor-pointer transition-colors"
                       >
                         <UploadCloud className="w-3 h-3" />
                         <span>{t('Unggah')}</span>

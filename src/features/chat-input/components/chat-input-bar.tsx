@@ -655,7 +655,7 @@ export function ChatInputBar({
                       />
                       {att.isSpoiler && (
                         <div className="absolute inset-0 bg-scrim/60 flex items-center justify-center">
-                          <span className="text-[10px] font-black tracking-wider px-2 py-0.5 rounded bg-scrim text-scrim-foreground border border-scrim-border select-none">
+                          <span className="text-xss font-black tracking-wider px-2 py-0.5 rounded bg-scrim text-scrim-foreground border border-scrim-border select-none">
                             {t('SPOILER')}
                           </span>
                         </div>
@@ -666,7 +666,7 @@ export function ChatInputBar({
                       <Film className="w-8 h-8 text-muted-foreground" />
                       {att.isSpoiler && (
                         <div className="absolute inset-0 bg-scrim/85 flex items-center justify-center">
-                          <span className="text-[10px] font-black tracking-wider px-2 py-0.5 rounded bg-scrim text-scrim-foreground border border-scrim-border">
+                          <span className="text-xss font-black tracking-wider px-2 py-0.5 rounded bg-scrim text-scrim-foreground border border-scrim-border">
                             {t('SPOILER')}
                           </span>
                         </div>
@@ -704,7 +704,7 @@ export function ChatInputBar({
                         {att.name}
                       </span>
                       {att.size && (
-                        <span className="text-[10px] text-muted-foreground shrink-0 leading-tight">
+                        <span className="text-xss text-muted-foreground shrink-0 leading-tight">
                           {att.size}
                         </span>
                       )}

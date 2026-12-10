@@ -194,7 +194,7 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
               <div className="text-xs font-bold text-foreground">
                 {status === 'scanned' ? t('Perangkat Terdeteksi!') : t('Mengotorisasi akun...')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t('Menghubungkan sesi desktop dengan perangkat mobile Anda.')}
               </div>
             </div>
@@ -209,7 +209,7 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
               <div className="text-xs font-bold text-success-text">
                 {t('Login Berhasil!')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t('Mengarahkan ke Anticeil...')}
               </div>
             </div>
@@ -224,7 +224,7 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
               <div className="text-xs font-bold text-foreground">
                 {t('Kode QR Kedaluwarsa')}
               </div>
-              <p className="text-[10px] text-muted-foreground max-w-[180px] leading-tight">
+              <p className="text-xss text-muted-foreground max-w-[180px] leading-tight">
                 {t('Kode disegarkan berkala untuk menjaga keamanan akun Anda.')}
               </p>
               <Button
@@ -245,7 +245,7 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
       <div className="flex items-center justify-center gap-2">
         <Badge
           variant="outline"
-          className={`text-[11px] py-0.5 px-2.5 gap-1.5 font-medium border-border/80 ${
+          className={`text-2xs py-0.5 px-2.5 gap-1.5 font-medium border-border/80 ${
             timeLeft < 30 ? 'text-destructive border-destructive/40' : 'text-muted-foreground'
           }`}
         >
@@ -256,7 +256,7 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
           <button
             type="button"
             onClick={generateNewTicket}
-            className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors cursor-pointer"
+            className="text-2xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors cursor-pointer"
             title={t('Segarkan Kode QR')}
           >
             <RefreshCw className="size-3" />
@@ -267,25 +267,25 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
 
       {/* 3-Step Scan Instructions */}
       <div className="w-full bg-card/50 border border-border/70 rounded-xl p-3 text-left space-y-2">
-        <div className="text-[11px] font-bold text-foreground flex items-center gap-1.5">
+        <div className="text-2xs font-bold text-foreground flex items-center gap-1.5">
           <Smartphone className="size-3.5 text-primary" />
           <span>{t('Cara Masuk dengan QR Code:')}</span>
         </div>
-        <div className="space-y-1.5 text-[11px] text-muted-foreground">
+        <div className="space-y-1.5 text-2xs text-muted-foreground">
           <div className="flex items-start gap-2">
-            <span className="size-4 rounded-full bg-primary/20 text-primary font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+            <span className="size-4 rounded-full bg-primary/20 text-primary font-bold text-xss flex items-center justify-center shrink-0 mt-0.5">
               1
             </span>
             <span>{t('Buka kamera ponsel atau aplikasi Anticeil di ponsel Anda')}</span>
           </div>
           <div className="flex items-start gap-2">
-            <span className="size-4 rounded-full bg-primary/20 text-primary font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+            <span className="size-4 rounded-full bg-primary/20 text-primary font-bold text-xss flex items-center justify-center shrink-0 mt-0.5">
               2
             </span>
             <span>{t('Arahkan kamera ke kode QR ini')}</span>
           </div>
           <div className="flex items-start gap-2">
-            <span className="size-4 rounded-full bg-primary/20 text-primary font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+            <span className="size-4 rounded-full bg-primary/20 text-primary font-bold text-xss flex items-center justify-center shrink-0 mt-0.5">
               3
             </span>
             <span>{t('Konfirmasi otorisasi untuk masuk secara instan')}</span>
@@ -301,7 +301,7 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
           variant="outline"
           disabled={!ticketId || status === 'expired' || status === 'success' || isGenerating}
           onClick={handleCopyAuthLink}
-          className="w-full h-8 text-[11px] font-semibold border-primary/30 hover:border-primary hover:bg-primary/10 text-primary transition-all cursor-pointer flex items-center justify-center gap-1.5"
+          className="w-full h-8 text-2xs font-semibold border-primary/30 hover:border-primary hover:bg-primary/10 text-primary transition-all cursor-pointer flex items-center justify-center gap-1.5"
         >
           <ExternalLink className="size-3.5" />
           <span>{t('Salin Tautan Otorisasi Perangkat')}</span>
@@ -311,7 +311,7 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
           <button
             type="button"
             onClick={onSwitchToSso}
-            className="text-[11px] text-muted-foreground hover:text-foreground transition-colors cursor-pointer underline underline-offset-4"
+            className="text-2xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer underline underline-offset-4"
           >
             {t('Atau masuk menggunakan Google / SSO Perusahaan →')}
           </button>

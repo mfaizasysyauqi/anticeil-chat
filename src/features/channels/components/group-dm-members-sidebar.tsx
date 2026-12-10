@@ -173,12 +173,12 @@ export function GroupDmMembersSidebar({
                       className="text-xs font-semibold text-foreground truncate"
                     />
                     {isMe && (
-                      <span className="text-[10px] text-muted-foreground font-normal">
+                      <span className="text-xss text-muted-foreground font-normal">
                         ({t('Anda')})
                       </span>
                     )}
                   </div>
-                  <span className="text-[10px] text-muted-foreground truncate flex items-center gap-1">
+                  <span className="text-xss text-muted-foreground truncate flex items-center gap-1">
                     {owner ? (
                       <span className="inline-flex items-center gap-0.5 text-warning-text font-medium">
                         <Shield className="w-2.5 h-2.5 fill-warning/20" /> {t('Owner')}

@@ -254,7 +254,7 @@ export function UserBottomDock({
                   <span className="text-xs sm:text-[13px] font-bold text-foreground leading-tight truncate group-hover:text-primary transition-colors">
                     {t(currentAppTitle)}
                   </span>
-                  <span className="text-[11px] text-muted-foreground truncate leading-tight mt-0.5">
+                  <span className="text-2xs text-muted-foreground truncate leading-tight mt-0.5">
                     {activeCallChannelName || t('general')} / {activeColonyName || t('Pesan Langsung')}
                   </span>
                 </div>
@@ -287,10 +287,10 @@ export function UserBottomDock({
             <div className="flex items-center gap-2 min-w-0">
               <Radio className="w-3.5 h-3.5 text-success-text animate-pulse shrink-0" />
               <div className="flex flex-col min-w-0 text-left">
-                <span className="text-[11px] font-bold text-success-text transition-colors leading-tight">
+                <span className="text-2xs font-bold text-success-text transition-colors leading-tight">
                   {isActivityChannel ? t('Aktivitas Berjalan') : t('Voice Terhubung')}
                 </span>
-                <span className="text-[10px] text-muted-foreground truncate">
+                <span className="text-xss text-muted-foreground truncate">
                   {activeCallChannelName || t('Panggilan')} / {activeColonyName || t('Workspace')}
                 </span>
               </div>
@@ -395,7 +395,7 @@ export function UserBottomDock({
                 displayNameStyle={currentUser?.displayNameStyle}
                 className="text-xs font-semibold truncate leading-tight text-foreground group-hover/user:text-primary transition-colors"
               />
-              <span className="text-[10px] text-muted-foreground font-mono leading-tight mt-0.5 truncate">
+              <span className="text-xss text-muted-foreground font-mono leading-tight mt-0.5 truncate">
                 {currentUser?.username
                   ? formatUsername(currentUser.username)
                   : currentUser?.email

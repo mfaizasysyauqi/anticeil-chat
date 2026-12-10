@@ -391,10 +391,10 @@ export function AccountTab({
                     {/* Display Name row */}
                     <div className="p-4 flex items-center justify-between gap-4">
                       <div className="min-w-0 flex-1 space-y-1">
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2 flex-wrap">
+                        <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2 flex-wrap">
                           <span>{t('Display Name')}</span>
                           {isDisplayNameCooldownActive && (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-warning/15 text-warning-text text-[10px] font-semibold normal-case">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-warning/15 text-warning-text text-xss font-semibold normal-case">
                               <Clock className="w-2.5 h-2.5" />
                               {t('Masa tunggu 14 hari')}
                             </span>
@@ -402,7 +402,7 @@ export function AccountTab({
                         </div>
                         <DisplayNameText as="div" name={currentUserName} userId={currentUser?.id} className="text-xs font-semibold text-foreground" />
                         {isDisplayNameCooldownActive && (
-                          <div className="text-[11px] text-muted-foreground flex items-center gap-2 flex-wrap">
+                          <div className="text-2xs text-muted-foreground flex items-center gap-2 flex-wrap">
                             <span>
                               {t('Dapat diubah ke nama baru dalam {{remaining}}.', {
                                 remaining: formatCooldownLabel(displayNameCooldownEndIso),
@@ -450,7 +450,7 @@ export function AccountTab({
                           autoFocus
                         />
                         {isDisplayNameCooldownActive && (
-                          <div className="p-2.5 rounded-lg bg-warning/10 border border-warning/25 text-[11px] text-warning-text leading-relaxed">
+                          <div className="p-2.5 rounded-lg bg-warning/10 border border-warning/25 text-2xs text-warning-text leading-relaxed">
                             {canRevertDisplayName && previousDisplayName
                               ? t(
                                   'Nama tampilan baru saja diubah. Selama 14 hari ke depan Anda hanya dapat mengembalikannya ke "{{name}}" (setelah dikembalikan, tunggu 14 hari dari perubahan terakhir).',
@@ -463,7 +463,7 @@ export function AccountTab({
                           </div>
                         )}
                         <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-xss text-muted-foreground">
                             {t('Nama Tampilan mengikuti cooldown 14 hari sendiri (terpisah dari Username).')}
                           </span>
                           <div className="flex items-center gap-2">
@@ -498,10 +498,10 @@ export function AccountTab({
                     {/* Username row */}
                     <div className="p-4 flex items-center justify-between gap-4">
                       <div className="min-w-0 flex-1 space-y-1">
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2 flex-wrap">
+                        <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2 flex-wrap">
                           <span>{t('Username')}</span>
                           {isUsernameCooldownActive && (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-warning/15 text-warning-text text-[10px] font-semibold normal-case">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-warning/15 text-warning-text text-xss font-semibold normal-case">
                               <Clock className="w-2.5 h-2.5" />
                               {t('Masa tunggu 14 hari')}
                             </span>
@@ -511,7 +511,7 @@ export function AccountTab({
                           {formatUsername(effectiveIdentity?.username || suggestedUsername)}
                         </div>
                         {(isUsernameCooldownActive || heldUsernames.length > 0) && (
-                          <div className="text-[11px] text-muted-foreground space-y-1 pt-0.5">
+                          <div className="text-2xs text-muted-foreground space-y-1 pt-0.5">
                             {isUsernameCooldownActive && (
                               <div>
                                 {t('Ganti ke username baru tersedia dalam {{remaining}}.', {
@@ -580,7 +580,7 @@ export function AccountTab({
                         {usernameAvail && (
                           <div
                             className={cn(
-                              'text-[11px] font-medium flex items-center gap-1.5',
+                              'text-2xs font-medium flex items-center gap-1.5',
                               usernameAvail.status === 'available' || usernameAvail.status === 'revert_available'
                                 ? 'text-success-text'
                                 : usernameAvail.status === 'checking'
@@ -593,7 +593,7 @@ export function AccountTab({
                           </div>
                         )}
                         {isUsernameCooldownActive && (
-                          <div className="p-2.5 rounded-lg bg-warning/10 border border-warning/25 text-[11px] text-warning-text leading-relaxed">
+                          <div className="p-2.5 rounded-lg bg-warning/10 border border-warning/25 text-2xs text-warning-text leading-relaxed">
                             {canRevertUsername && previousUsername
                               ? t(
                                   'Username baru dapat dibuat setelah {{remaining}}. Selama periode penahanan 14 hari, Anda hanya dapat langsung mengembalikan ke {{handle}} (setelah dikembalikan, tunggu 14 hari dari perubahan terakhir).',
@@ -609,7 +609,7 @@ export function AccountTab({
                           </div>
                         )}
                         <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-xss text-muted-foreground">
                             {t('3-32 karakter (a-z, 0-9, _). Username lama ditahan 14 hari sebelum dilepas ke publik.')}
                           </span>
                           <Button
@@ -638,7 +638,7 @@ export function AccountTab({
                     {/* Email row */}
                     <div className="p-4 flex items-center justify-between gap-4">
                       <div>
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                        <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                           {t('Email')}
                         </div>
                         <div className="text-xs font-mono text-foreground mt-0.5 flex items-center gap-2">
@@ -647,7 +647,7 @@ export function AccountTab({
                             <button
                               type="button"
                               onClick={() => setIsEmailRevealed(!isEmailRevealed)}
-                              className="text-primary hover:underline text-[11px] font-semibold cursor-pointer"
+                              className="text-primary hover:underline text-2xs font-semibold cursor-pointer"
                             >
                               {isEmailRevealed ? t('Hide') : t('Reveal')}
                             </button>
@@ -672,7 +672,7 @@ export function AccountTab({
                     {isEditingEmail && (
                       <form onSubmit={handleEmailSubmit} className="p-4 bg-muted/20 space-y-3">
                         <div className="space-y-1">
-                          <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                          <label className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
                             {t('Email Baru')}
                           </label>
                           <Input
@@ -685,7 +685,7 @@ export function AccountTab({
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                          <label className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
                             {t('Password Akun (Konfirmasi)')}
                           </label>
                           <Input
@@ -733,7 +733,7 @@ export function AccountTab({
                     {/* Phone Number row */}
                     <div className="p-4 flex items-center justify-between gap-4">
                       <div>
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                        <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                           {t('Phone Number')}
                         </div>
                         <div className="text-xs font-mono text-foreground mt-0.5 flex items-center gap-2">
@@ -748,7 +748,7 @@ export function AccountTab({
                             <button
                               type="button"
                               onClick={() => setIsPhoneRevealed(!isPhoneRevealed)}
-                              className="text-primary hover:underline text-[11px] font-semibold cursor-pointer"
+                              className="text-primary hover:underline text-2xs font-semibold cursor-pointer"
                             >
                               {isPhoneRevealed ? t('Hide') : t('Reveal')}
                             </button>
@@ -851,7 +851,7 @@ export function AccountTab({
                           <div className="text-xs font-semibold text-foreground">
                             {t('Age Group')}
                           </div>
-                          <div className="text-[11px] text-muted-foreground">
+                          <div className="text-2xs text-muted-foreground">
                             {effectiveIdentity?.ageGroup === 'teen'
                               ? t('Akun Anda berada di kategori remaja (<18) dengan perlindungan keamanan Family Center.')
                               : t(
@@ -885,7 +885,7 @@ export function AccountTab({
                           <div className="text-xs font-semibold text-foreground">
                             {t('Account Standing')}
                           </div>
-                          <div className="text-[11px] text-muted-foreground">
+                          <div className="text-2xs text-muted-foreground">
                             {t(
                               "Thank you for upholding Anticeil's Terms of Service and Community Guidelines. If you have a violation, it will appear here.",
                             )}
@@ -935,12 +935,12 @@ export function AccountTab({
                         <div className="text-xs font-semibold text-foreground flex items-center gap-2">
                           <span>{t('Set up Family Center')}</span>
                           {familyConnections.length > 0 && (
-                            <span className="px-1.5 py-0.5 text-[10px] bg-success/20 text-success-text font-semibold rounded-full">
+                            <span className="px-1.5 py-0.5 text-xss bg-success/20 text-success-text font-semibold rounded-full">
                               {familyConnections.length} {t('Terhubung')}
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-muted-foreground leading-relaxed max-w-lg">
+                        <div className="text-2xs text-muted-foreground leading-relaxed max-w-lg">
                           {t(
                             "Stay informed about your teen's experience on Anticeil. See their activity, manage key safety settings, and start better conversations together.",
                           )}
@@ -960,7 +960,7 @@ export function AccountTab({
                         <div className="text-xs font-semibold text-foreground">
                           {t('Disable your account')}
                         </div>
-                        <div className="text-[11px] text-muted-foreground">
+                        <div className="text-2xs text-muted-foreground">
                           {t('Temporarily disable your account.')}
                         </div>
                       </div>
@@ -981,7 +981,7 @@ export function AccountTab({
                         <div className="text-xs font-semibold text-destructive">
                           {t('Close your account')}
                         </div>
-                        <div className="text-[11px] text-muted-foreground">
+                        <div className="text-2xs text-muted-foreground">
                           {t('Permanently close your account.')}
                         </div>
                       </div>
@@ -1067,7 +1067,7 @@ export function AccountTab({
                 </DialogHeader>
 
                 <div className="space-y-2 my-2">
-                  <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block">
+                  <label className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider block">
                     {t('Konfirmasi Password Akun')}
                   </label>
                   <Input

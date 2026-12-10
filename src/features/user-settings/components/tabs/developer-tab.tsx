@@ -50,7 +50,7 @@ export function DeveloperTab(_props: DeveloperTabProps) {
       <div className="flex items-center justify-between gap-4 py-3 border-b border-border/40">
         <div className="space-y-0.5 pr-4">
           <div className="text-xs font-semibold text-foreground">{t('Developer Mode')}</div>
-          <div className="text-[11px] text-muted-foreground leading-relaxed">
+          <div className="text-2xs text-muted-foreground leading-relaxed">
             {t('Aktifkan untuk menampilkan tab Aplikasi Saya (Developer Portal) dan fitur pengembang di')}{' '}
             <a
               href="https://anticeil.com/docs"

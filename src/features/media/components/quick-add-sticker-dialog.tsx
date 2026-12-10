@@ -75,7 +75,7 @@ export function QuickAddStickerDialog({
 
           {quickStickerUrl.trim() && (
             <div className="flex flex-col items-center justify-center p-3 rounded-xl bg-muted/40 border border-border">
-              <span className="text-[11px] text-muted-foreground mb-2">{t('Preview Stiker:')}</span>
+              <span className="text-2xs text-muted-foreground mb-2">{t('Preview Stiker:')}</span>
               <img
                 src={quickStickerUrl}
                 alt="Preview"

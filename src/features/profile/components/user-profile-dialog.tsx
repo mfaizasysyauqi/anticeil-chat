@@ -745,7 +745,7 @@ function UserProfileDialogContent({
                       <span className="w-2 h-2 rounded-full bg-primary shrink-0" />
                     )}
                   </span>
-                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                  <span className="flex items-center gap-1.5 text-2xs text-muted-foreground">
                     {typeof badgesSummary?.unlockedCount === 'number' && (
                       <span>{badgesSummary.unlockedCount}</span>
                     )}
@@ -789,7 +789,7 @@ function UserProfileDialogContent({
                       size="sm"
                       onClick={handleSaveThought}
                       disabled={isSavingThought}
-                      className="h-6 px-2 text-[10px] bg-primary text-primary-foreground font-semibold shrink-0 cursor-pointer"
+                      className="h-6 px-2 text-xss bg-primary text-primary-foreground font-semibold shrink-0 cursor-pointer"
                     >
                       {isSavingThought ? '...' : t('Simpan')}
                     </Button>
@@ -990,7 +990,7 @@ function UserProfileDialogContent({
                     {profileData.currentActivity.title}
                   </div>
                   {profileData.currentActivity.subtitle && (
-                    <div className="text-[11px] text-muted-foreground truncate">
+                    <div className="text-2xs text-muted-foreground truncate">
                       {profileData.currentActivity.subtitle}
                     </div>
                   )}
@@ -1008,9 +1008,9 @@ function UserProfileDialogContent({
                     href={sanitizeHref(conn.profileUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-card/70 border border-border/50 text-[11px] font-medium text-foreground hover:bg-accent transition-colors"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-card/70 border border-border/50 text-2xs font-medium text-foreground hover:bg-accent transition-colors"
                   >
-                    <span className="uppercase text-[10px] font-bold text-primary">
+                    <span className="uppercase text-xss font-bold text-primary">
                       {conn.platformName || conn.platformId}
                     </span>
                     <span className="truncate max-w-[140px]">
@@ -1044,7 +1044,7 @@ function UserProfileDialogContent({
                         }
                       }}
                       className={cn(
-                        'flex items-center gap-1.5 px-2 py-1 rounded-md bg-card/60 border border-border/40 text-[11px] text-foreground font-medium truncate max-w-[150px]',
+                        'flex items-center gap-1.5 px-2 py-1 rounded-md bg-card/60 border border-border/40 text-2xs text-foreground font-medium truncate max-w-[150px]',
                         onSelectColony && 'hover:bg-accent cursor-pointer transition-colors',
                       )}
                       title={c.name}
@@ -1054,7 +1054,7 @@ function UserProfileDialogContent({
                     </button>
                   ))}
                   {actualColonies.length > 6 && (
-                    <span className="text-[11px] text-muted-foreground self-center px-1">
+                    <span className="text-2xs text-muted-foreground self-center px-1">
                       +{actualColonies.length - 6} {t('lainnya')}
                     </span>
                   )}
@@ -1088,7 +1088,7 @@ function UserProfileDialogContent({
                           <div className="text-xs font-semibold text-foreground truncate">
                             {hub.name}
                           </div>
-                          <div className="text-[10px] text-muted-foreground">
+                          <div className="text-xss text-muted-foreground">
                             {hub.membersCount || 1} {t('anggota')}
                           </div>
                         </div>
@@ -1106,7 +1106,7 @@ function UserProfileDialogContent({
                   rows={2}
                   className="w-full resize-none bg-background/50 border border-border/40 rounded-lg p-2 text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-hidden focus:border-primary transition-colors"
                 />
-                <p className="text-[10px] text-muted-foreground/65">
+                <p className="text-xss text-muted-foreground/65">
                   {t('Hanya Anda yang dapat melihat catatan ini.')}
                 </p>
               </ProfileSectionBox>

@@ -75,7 +75,7 @@ export function DewBalancePopover({
           align="end"
           className="w-72 bg-card border-border text-foreground z-[160] p-2.5 space-y-1.5 shadow-xl"
         >
-          <DropdownMenuLabel className="text-[11px] font-bold text-muted-foreground px-1 py-0.5 flex items-center justify-between">
+          <DropdownMenuLabel className="text-2xs font-bold text-muted-foreground px-1 py-0.5 flex items-center justify-between">
             <span>{t('Saldo Dew Anda')}</span>
             <span className="font-mono text-currency-dew-text">{dewBalance.toLocaleString()} Dew</span>
           </DropdownMenuLabel>
@@ -86,7 +86,7 @@ export function DewBalancePopover({
                   <Droplet className="w-3.5 h-3.5 shrink-0" />
                   <span>{t('Dew Permanen')}</span>
                 </div>
-                <div className="text-[10px] text-muted-foreground mt-0.5">
+                <div className="text-xss text-muted-foreground mt-0.5">
                   {t('Tanpa masa berlaku · Toko, Copilot & AI')}
                 </div>
               </div>
@@ -104,7 +104,7 @@ export function DewBalancePopover({
                     </span>
                   )}
                 </div>
-                <div className="text-[10px] text-muted-foreground mt-0.5">
+                <div className="text-xss text-muted-foreground mt-0.5">
                   {formattedResetDate
                     ? t('Khusus Toko Dew · Reset {{date}}', { date: formattedResetDate })
                     : t('Khusus Toko Dew · Reset tiap 3 bulan')}
@@ -113,7 +113,7 @@ export function DewBalancePopover({
               <span className="font-bold text-currency-dew-text shrink-0">{effectiveSeasonalDew.toLocaleString()}</span>
             </div>
           </div>
-          <div className="px-1.5 py-0.5 text-[10px] text-muted-foreground leading-relaxed">
+          <div className="px-1.5 py-0.5 text-xss text-muted-foreground leading-relaxed">
             {t('Belanja di Toko Dew otomatis memakai Dew Musiman dulu, lalu Dew Permanen.')}
           </div>
           <DropdownMenuSeparator className="bg-border" />

@@ -233,7 +233,7 @@ export function AccountTwoFactorModal({
                   <div className="text-xs font-bold text-success-text">
                     {t('2FA Sedang Aktif')}
                   </div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-2xs text-muted-foreground">
                     {t('Akun Anda dilindungi dengan kode verifikasi 6 digit.')}
                   </div>
                 </div>
@@ -251,7 +251,7 @@ export function AccountTwoFactorModal({
                   <Key className="w-4 h-4 text-primary" />
                   <span>{t('Lihat Kode Cadangan (Backup Codes)')}</span>
                 </div>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-2xs text-muted-foreground">
                   {status.backupCodesRemaining} {t('tersedia')}
                 </span>
               </Button>
@@ -279,7 +279,7 @@ export function AccountTwoFactorModal({
                   <div className="text-xs font-bold text-foreground">
                     {t('Aplikasi Autentikator')}
                   </div>
-                  <div className="text-[11px] text-muted-foreground leading-relaxed">
+                  <div className="text-2xs text-muted-foreground leading-relaxed">
                     {t(
                       'Gunakan aplikasi seperti Google Authenticator, Microsoft Authenticator, atau Authy di ponsel Anda untuk menghasilkan kode keamanan saat masuk.',
                     )}
@@ -317,7 +317,7 @@ export function AccountTwoFactorModal({
                 </div>
 
                 <div className="space-y-2 flex-1 min-w-0">
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-2xs text-muted-foreground">
                     {t('Atau masukkan kunci rahasia berikut secara manual:')}
                   </div>
                   <div className="flex items-center gap-1.5 p-2 rounded-lg bg-muted/60 border border-border">

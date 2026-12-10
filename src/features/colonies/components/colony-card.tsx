@@ -142,7 +142,7 @@ export function ColonyCard({
             </div>
             <p
               className={cn(
-                'text-[11px] line-clamp-2 mt-0.5 leading-relaxed',
+                'text-2xs line-clamp-2 mt-0.5 leading-relaxed',
                 hasBanner ? 'text-scrim-muted drop-shadow-xs' : 'text-muted-foreground',
               )}
             >
@@ -171,7 +171,7 @@ export function ColonyCard({
               <span
                 key={idx}
                 className={cn(
-                  'text-[10px] px-2 py-0.5 rounded-md font-mono',
+                  'text-xss px-2 py-0.5 rounded-md font-mono',
                   hasBanner
                     ? 'bg-scrim/75 text-scrim-muted border border-scrim-border backdrop-blur-xs'
                     : 'bg-secondary text-muted-foreground',
@@ -192,7 +192,7 @@ export function ColonyCard({
       >
         <div
           className={cn(
-            'text-[10px] flex items-center gap-2 font-medium',
+            'text-xss flex items-center gap-2 font-medium',
             hasBanner ? 'text-scrim-muted' : 'text-muted-foreground',
           )}
         >

@@ -57,7 +57,7 @@ export const YouTubeVideoCard: React.FC<YouTubeVideoCardProps> = ({
         )}
 
         {video.duration && (
-          <span className="absolute bottom-1.5 right-1.5 bg-scrim text-scrim-foreground text-[10px] font-semibold px-1.5 py-0.5 rounded">
+          <span className="absolute bottom-1.5 right-1.5 bg-scrim text-scrim-foreground text-xss font-semibold px-1.5 py-0.5 rounded">
             {video.duration}
           </span>
         )}
@@ -67,10 +67,10 @@ export const YouTubeVideoCard: React.FC<YouTubeVideoCardProps> = ({
         <p className="text-xs font-semibold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
           {video.title}
         </p>
-        <span className="text-[11px] text-muted-foreground mt-1 truncate">
+        <span className="text-2xs text-muted-foreground mt-1 truncate">
           {video.channel}
         </span>
-        <span className="text-[11px] text-muted-foreground mt-0.5">
+        <span className="text-2xs text-muted-foreground mt-0.5">
           {[video.views, video.uploadedAt].filter(Boolean).join(' • ')}
         </span>
       </div>

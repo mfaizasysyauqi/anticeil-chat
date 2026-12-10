@@ -807,7 +807,7 @@ export function MessagesFeed({
                         <div className="absolute inset-0 flex items-center">
                           <div className="w-full border-t border-border/40" />
                         </div>
-                        <span className="relative px-3 py-0.5 text-[11px] font-bold text-muted-foreground/80 bg-background rounded-full border border-border/40 shadow-2xs">
+                        <span className="relative px-3 py-0.5 text-2xs font-bold text-muted-foreground/80 bg-background rounded-full border border-border/40 shadow-2xs">
                           {formatDateDivider(msg.createdAt, t, locale)}
                         </span>
                       </div>
@@ -820,7 +820,7 @@ export function MessagesFeed({
                         id="anticeil-unread-divider"
                       >
                         <div className="w-full border-t border-destructive/80" />
-                        <span className="absolute right-4 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-destructive-foreground bg-destructive-solid rounded-full shadow-xs leading-none">
+                        <span className="absolute right-4 px-2.5 py-0.5 text-xss font-black uppercase tracking-wider text-destructive-foreground bg-destructive-solid rounded-full shadow-xs leading-none">
                           {t('BARU')}
                         </span>
                       </div>

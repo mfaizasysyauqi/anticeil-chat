@@ -75,7 +75,7 @@ export const VoiceDiagnosticsSection: React.FC<VoiceDiagnosticsSectionProps> = (
             <div className="text-xs font-bold text-foreground">
               {t('Show Diagnostic Settings')}
             </div>
-            <div className="text-[11px] text-muted-foreground mt-0.5">
+            <div className="text-2xs text-muted-foreground mt-0.5">
               {t(
                 'Settings that collect technical data for Anticeil Support to analyze, such as debug logging and audio recording',
               )}
@@ -96,7 +96,7 @@ export const VoiceDiagnosticsSection: React.FC<VoiceDiagnosticsSectionProps> = (
                 <div className="text-xs font-bold text-foreground">
                   {t('Debug Logging')}
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-2xs text-muted-foreground">
                   {t('Mencatat log koneksi WebRTC secara detail ke console')}
                 </div>
               </div>
@@ -122,7 +122,7 @@ export const VoiceDiagnosticsSection: React.FC<VoiceDiagnosticsSectionProps> = (
                 <div className="text-xs font-bold text-foreground">
                   {t('WebRTC High Priority QoS')}
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-2xs text-muted-foreground">
                   {t('Mengaktifkan DSCP Expedited Forwarding packet tagging')}
                 </div>
               </div>
@@ -134,7 +134,7 @@ export const VoiceDiagnosticsSection: React.FC<VoiceDiagnosticsSectionProps> = (
                 <div className="text-xs font-bold text-foreground">
                   {t('Diagnostic Packet Capture')}
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-2xs text-muted-foreground">
                   {t('Simpan dump statistik RTC untuk investigasi masalah jaringan')}
                 </div>
               </div>
@@ -145,7 +145,7 @@ export const VoiceDiagnosticsSection: React.FC<VoiceDiagnosticsSectionProps> = (
             </div>
 
             <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-3">
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-2xs text-muted-foreground">
                 {t('Diagnostic Telemetry Ready')}
               </span>
               <Button
@@ -169,7 +169,7 @@ export const VoiceDiagnosticsSection: React.FC<VoiceDiagnosticsSectionProps> = (
           <div className="text-xs font-bold text-foreground">
             {t('Reset all Voice & Video settings')}
           </div>
-          <div className="text-[11px] text-muted-foreground mt-0.5">
+          <div className="text-2xs text-muted-foreground mt-0.5">
             {t('Return to the default set of Voice & Video settings.')}
           </div>
         </div>

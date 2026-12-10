@@ -60,12 +60,12 @@ export function PendingRequestsTab({
                       : t('Permintaan Terkirim')}
                   </span>
                   {req.note && (
-                    <span className="mt-1 inline-block text-[11px] text-foreground/85 bg-muted/60 border border-border/50 rounded-md px-2 py-0.5 italic truncate max-w-md">
+                    <span className="mt-1 inline-block text-2xs text-foreground/85 bg-muted/60 border border-border/50 rounded-md px-2 py-0.5 italic truncate max-w-md">
                       "{req.note}"
                     </span>
                   )}
                   {!req.note && req.personalizedNoteHidden && req.direction === 'incoming' && (
-                    <span className="mt-1 inline-block text-[10px] text-muted-foreground/80 italic">
+                    <span className="mt-1 inline-block text-xss text-muted-foreground/80 italic">
                       {t('Pesan perkenalan disembunyikan oleh pengaturan Izin Pesan.')}
                     </span>
                   )}
@@ -105,7 +105,7 @@ export function PendingRequestsTab({
                   </>
                 ) : (
                   <>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-warning/10 text-warning-text border border-warning/20">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-2xs font-semibold bg-warning/10 text-warning-text border border-warning/20">
                       <Clock className="w-3 h-3" />
                       <span>{t('Menunggu')}</span>
                     </span>

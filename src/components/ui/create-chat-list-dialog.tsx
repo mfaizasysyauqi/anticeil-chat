@@ -138,7 +138,7 @@ export function CreateChatListDialog({
                     />
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-semibold truncate">{item.name}</div>
-                      <div className="text-[10px] text-muted-foreground flex items-center gap-1 truncate">
+                      <div className="text-xss text-muted-foreground flex items-center gap-1 truncate">
                         {item.kind === 'colony' ? (
                           <Compass className="w-2.5 h-2.5 shrink-0" />
                         ) : (

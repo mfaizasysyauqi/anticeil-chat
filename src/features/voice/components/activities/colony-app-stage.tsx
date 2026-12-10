@@ -59,7 +59,7 @@ export function ColonyAppStage({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-foreground capitalize">{appTitle}</h2>
-                <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary border-primary/30">
+                <Badge variant="outline" className="text-xss bg-primary/10 text-primary border-primary/30">
                   {t('COLONY APP')}
                 </Badge>
               </div>
@@ -80,11 +80,11 @@ export function ColonyAppStage({
               ? t(installedApp.description)
               : t('Aplikasi ini belum memiliki panggung interaktif di #{{channel}}.', { channel: channel.name })}
           </p>
-          <p className="text-[11px] text-muted-foreground/80 max-w-md leading-relaxed">
+          <p className="text-2xs text-muted-foreground/80 max-w-md leading-relaxed">
             {t('Saat ini aplikasi hanya mendukung pengelolaan izin dan perintah slash. Tampilan panggung khusus belum tersedia.')}
           </p>
           {participants.length > 0 && (
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-2xs text-muted-foreground">
               {t('{{count}} peserta di saluran ini', { count: participants.length })}
             </p>
           )}
@@ -93,7 +93,7 @@ export function ColonyAppStage({
               {installedApp.slashCommands.slice(0, 6).map((cmd) => (
                 <span
                   key={cmd}
-                  className="px-2 py-0.5 rounded-md bg-muted/60 border border-border text-[11px] font-mono text-muted-foreground"
+                  className="px-2 py-0.5 rounded-md bg-muted/60 border border-border text-2xs font-mono text-muted-foreground"
                 >
                   {cmd}
                 </span>

@@ -181,7 +181,7 @@ export function ProfileCardBanner({
             {typeof pronouns === 'string' && pronouns ? (
               <span
                 className={cn(
-                  'text-[11px] font-medium shrink-0',
+                  'text-2xs font-medium shrink-0',
                   isLightBannerText ? 'text-qr-fg/75' : 'text-scrim-muted',
                 )}
               >
@@ -204,7 +204,7 @@ export function ProfileCardBanner({
                 }
               }}
               className={cn(
-                'inline-flex items-center gap-1 text-[11px] font-mono mt-0.5 transition-colors group/copy',
+                'inline-flex items-center gap-1 text-2xs font-mono mt-0.5 transition-colors group/copy',
                 onCopyUsername && 'cursor-pointer',
                 isLightBannerText
                   ? 'text-qr-fg/80 hover:text-qr-fg'
@@ -283,7 +283,7 @@ export function ProfileNameplateStrip({
         imageUrl={resolveCosmeticMediaUrl('nameplate', nameplate, customCosmeticUrls)}
         playMode="always-once"
       />
-      <span className="text-[11px] font-bold text-foreground relative z-10 truncate drop-shadow-xs">
+      <span className="text-2xs font-bold text-foreground relative z-10 truncate drop-shadow-xs">
         {displayName}
       </span>
       <span className="ml-auto text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-background/70 text-foreground/80 border border-border/60 relative z-10 shrink-0">
@@ -316,7 +316,7 @@ export function ProfileSectionBox({
         className,
       )}
     >
-      <div className="flex items-center justify-between text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+      <div className="flex items-center justify-between text-xss font-bold text-muted-foreground uppercase tracking-wider">
         <span>{title}</span>
         {right}
       </div>

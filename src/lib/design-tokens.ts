@@ -10,11 +10,11 @@ export const TEXT_STYLES = {
   // Section Headers & Categorization Labels
   SECTION_TITLE: 'text-xs font-bold text-foreground uppercase tracking-wider',
   SECTION_MUTED: 'text-xs font-bold text-muted-foreground uppercase tracking-wider',
-  SECTION_LABEL: 'text-[11px] font-bold text-muted-foreground/80 uppercase tracking-wider',
+  SECTION_LABEL: 'text-2xs font-bold text-muted-foreground/80 uppercase tracking-wider',
   
   // Badges & Tag Labels
-  BADGE_LABEL: 'text-[10px] font-bold uppercase tracking-wider',
-  BADGE_CHIP: 'text-[10px] px-2 py-0.5 rounded-md font-mono font-medium',
+  BADGE_LABEL: 'text-xss font-bold uppercase tracking-wider',
+  BADGE_CHIP: 'text-xss px-2 py-0.5 rounded-md font-mono font-medium',
   
   // Hero & Page Headings
   HERO_TITLE: 'text-xl sm:text-2xl md:text-3xl font-black text-foreground tracking-tight',
@@ -24,18 +24,18 @@ export const TEXT_STYLES = {
   
   // Card Typography
   CARD_TITLE: 'text-xs sm:text-sm font-bold text-foreground truncate',
-  CARD_DESC: 'text-[11px] sm:text-xs text-muted-foreground line-clamp-2 leading-relaxed',
-  COUNTER_LABEL: 'text-[11px] font-semibold text-muted-foreground',
+  CARD_DESC: 'text-2xs sm:text-xs text-muted-foreground line-clamp-2 leading-relaxed',
+  COUNTER_LABEL: 'text-2xs font-semibold text-muted-foreground',
   
   // General Body Text
   BODY_REGULAR: 'text-xs sm:text-sm text-foreground',
   BODY_MUTED: 'text-xs text-muted-foreground',
-  MUTED_XS: 'text-[11px] text-muted-foreground',
-  MUTED_2XS: 'text-[10px] text-muted-foreground',
+  MUTED_XS: 'text-2xs text-muted-foreground',
+  MUTED_2XS: 'text-xss text-muted-foreground',
   
   // Form & Input Labels
   LABEL_INPUT: 'text-xs font-semibold text-foreground block mb-1',
-  LABEL_HINT: 'text-[11px] text-muted-foreground mt-1',
+  LABEL_HINT: 'text-2xs text-muted-foreground mt-1',
   
   // Status & Accents
   STATUS_SUCCESS: 'text-success-text font-bold flex items-center gap-1',

@@ -143,11 +143,11 @@ export function CreateOrJoinColonyDialog({
                     ) : (
                       <div className="flex flex-col items-center justify-center text-muted-foreground group-hover/avatar:text-primary transition-colors">
                         <Camera className="size-6 mb-1 text-primary opacity-80 group-hover/avatar:opacity-100" />
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-primary/80 group-hover/avatar:text-primary">{t('Unggah')}</span>
+                        <span className="text-xss font-bold uppercase tracking-wider text-primary/80 group-hover/avatar:text-primary">{t('Unggah')}</span>
                       </div>
                     )}
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-1.5">{t('Pilih ikon atau logo untuk colony Anda (opsional)')}</p>
+                  <p className="text-2xs text-muted-foreground mt-1.5">{t('Pilih ikon atau logo untuk colony Anda (opsional)')}</p>
                 </div>
 
                 <div className="grid gap-1.5">
@@ -189,7 +189,7 @@ export function CreateOrJoinColonyDialog({
                       <Globe className={cn('size-4 shrink-0', isColonyPublic ? 'text-primary' : 'text-muted-foreground')} />
                       <div className="min-w-0">
                         <div className="text-xs font-bold leading-tight">{t('Publik')}</div>
-                        <div className="text-[10px] text-muted-foreground leading-tight line-clamp-1">{t('Muncul di Jelajahi')}</div>
+                        <div className="text-xss text-muted-foreground leading-tight line-clamp-1">{t('Muncul di Jelajahi')}</div>
                       </div>
                     </button>
 
@@ -206,7 +206,7 @@ export function CreateOrJoinColonyDialog({
                       <Lock className={cn('size-4 shrink-0', !isColonyPublic ? 'text-primary' : 'text-muted-foreground')} />
                       <div className="min-w-0">
                         <div className="text-xs font-bold leading-tight">{t('Privat')}</div>
-                        <div className="text-[10px] text-muted-foreground leading-tight line-clamp-1">{t('Hanya via tautan/kode')}</div>
+                        <div className="text-xss text-muted-foreground leading-tight line-clamp-1">{t('Hanya via tautan/kode')}</div>
                       </div>
                     </button>
                   </div>
@@ -243,7 +243,7 @@ export function CreateOrJoinColonyDialog({
                   className="text-xs focus-visible:ring-primary/40 focus-visible:border-primary/80"
                   autoFocus
                 />
-                <p className="text-[11px] text-muted-foreground mt-0.5">
+                <p className="text-2xs text-muted-foreground mt-0.5">
                   {t('Tempel link undangan anggota atau kode template (tpl-...) untuk menduplikasi blueprint channel & peran komunitas.')}
                 </p>
               </div>

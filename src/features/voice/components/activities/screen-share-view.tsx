@@ -117,7 +117,7 @@ export function ScreenShareView({
               {t('Mulai Bagikan Layar Sekarang')}
             </Button>
 
-            <div className="flex items-center justify-center gap-2 text-[10px] text-muted-foreground pt-1">
+            <div className="flex items-center justify-center gap-2 text-xss text-muted-foreground pt-1">
               <ShieldCheck className="size-3.5 text-primary" />
               <span>
                 {isVoiceE2eeEnabled()

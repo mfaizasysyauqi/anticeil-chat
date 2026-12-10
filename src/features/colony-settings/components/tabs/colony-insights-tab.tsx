@@ -232,7 +232,7 @@ export function ColonyInsightsTab({
         {/* 1. Communicators */}
         <SettingsCard padding="md" className="hover:border-primary/40 space-y-2 group">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+            <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
               {t('Communicators')}
             </span>
             <div className="w-7 h-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
@@ -248,7 +248,7 @@ export function ColonyInsightsTab({
               {overview.communicatorsTrend}
             </span>
           </div>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-xss text-muted-foreground">
             {t('Anggota aktif mengirim pesan')}
           </p>
         </SettingsCard>
@@ -256,7 +256,7 @@ export function ColonyInsightsTab({
         {/* 2. New Member Retention */}
         <SettingsCard padding="md" className="hover:border-primary/40 space-y-2 group">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+            <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
               {t('Member Retention')}
             </span>
             <div className="w-7 h-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
@@ -272,7 +272,7 @@ export function ColonyInsightsTab({
               {overview.memberRetentionTrend}
             </span>
           </div>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-xss text-muted-foreground">
             {t('Bertahan setelah minggu pertama')}
           </p>
         </SettingsCard>
@@ -280,7 +280,7 @@ export function ColonyInsightsTab({
         {/* 3. Welcome Screen Completion */}
         <SettingsCard padding="md" className="hover:border-primary/40 space-y-2 group">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+            <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
               {t('Onboarding Flow')}
             </span>
             <div className="w-7 h-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
@@ -296,7 +296,7 @@ export function ColonyInsightsTab({
               {overview.welcomeCompletionTrend}
             </span>
           </div>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-xss text-muted-foreground">
             {t('Menyelesaikan alur onboarding')}
           </p>
         </SettingsCard>
@@ -304,7 +304,7 @@ export function ColonyInsightsTab({
         {/* 4. Announcement Views */}
         <SettingsCard padding="md" className="hover:border-primary/40 space-y-2 group">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+            <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
               {t('Announcement Views')}
             </span>
             <div className="w-7 h-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
@@ -320,7 +320,7 @@ export function ColonyInsightsTab({
               {overview.announcementViewsTrend}
             </span>
           </div>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-xss text-muted-foreground">
             {t('Total tayangan saluran pengumuman')}
           </p>
         </SettingsCard>
@@ -371,7 +371,7 @@ export function ColonyInsightsTab({
               <h3 className="text-sm font-bold text-foreground">
                 {t('Tren Aktivitas Pesan & Percakapan Harian')}
               </h3>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-2xs text-muted-foreground">
                 {t('Rata-rata')} <span className="font-semibold text-foreground">{avgDailyMsgs}</span> {t('pesan / hari selama')} {days} {t('hari terakhir')}
               </p>
             </div>
@@ -383,7 +383,7 @@ export function ColonyInsightsTab({
               <span className="font-bold text-primary">
                 {tx('{{count}} pesan', { count: hoveredDay.messages })}
               </span>
-              <span className="text-muted-foreground text-[10px] ml-1.5">
+              <span className="text-muted-foreground text-xss ml-1.5">
                 ({tx('{{count}} chatter', { count: hoveredDay.activeMembers })})
               </span>
             </div>
@@ -414,7 +414,7 @@ export function ColonyInsightsTab({
                   />
                   {/* Tooltip bubble on hover */}
                   {isHovered && (
-                    <div className="absolute -top-10 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap rounded-md bg-popover px-2 py-1 text-[10px] font-semibold text-popover-foreground shadow-lg border border-border">
+                    <div className="absolute -top-10 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap rounded-md bg-popover px-2 py-1 text-xss font-semibold text-popover-foreground shadow-lg border border-border">
                       {tx('{{count}} pesan', { count: day.messages })}
                     </div>
                   )}
@@ -424,7 +424,7 @@ export function ColonyInsightsTab({
           </div>
 
           {/* Date Axis labels */}
-          <div className="flex justify-between text-[10px] text-muted-foreground pt-2 px-1">
+          <div className="flex justify-between text-xss text-muted-foreground pt-2 px-1">
             <span>{dailyActivity[0]?.date || t('Awal Periode')}</span>
             <span>{dailyActivity[Math.floor(dailyActivity.length / 2)]?.date || t('Tengah')}</span>
             <span>{dailyActivity[dailyActivity.length - 1]?.date || t('Hari Ini')}</span>
@@ -443,11 +443,11 @@ export function ColonyInsightsTab({
                 {t('Jam Puncak Komunitas')}
               </h3>
             </div>
-            <SettingsBadge tone="primary" className="text-[11px] rounded-md">
+            <SettingsBadge tone="primary" className="text-2xs rounded-md">
               {insights?.peakHoursSummary || t('19:00 - 22:00 WIB')}
             </SettingsBadge>
           </div>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-2xs text-muted-foreground">
             {t('Distribusi pesan berdasarkan jam dalam 24 jam (paling ramai di malam hari).')}
           </p>
 
@@ -475,7 +475,7 @@ export function ColonyInsightsTab({
               );
             })}
           </div>
-          <div className="flex justify-between text-[10px] text-muted-foreground px-1">
+          <div className="flex justify-between text-xss text-muted-foreground px-1">
             <span>00:00</span>
             <span>06:00</span>
             <span>12:00</span>
@@ -493,7 +493,7 @@ export function ColonyInsightsTab({
                 {t('Saluran Paling Aktif')}
               </h3>
             </div>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-2xs text-muted-foreground">
               {insights?.channelBreakdown?.length || 0} {t('saluran')}
             </span>
           </div>
@@ -516,10 +516,10 @@ export function ColonyInsightsTab({
                       <span className="truncate">{ch.channelName}</span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-muted-foreground text-[11px]">
+                      <span className="text-muted-foreground text-2xs">
                         {ch.messageCount} {t('pesan')}
                       </span>
-                      <span className="font-semibold text-foreground text-[11px]">
+                      <span className="font-semibold text-foreground text-2xs">
                         {ch.percent}%
                       </span>
                     </div>
@@ -556,7 +556,7 @@ export function ColonyInsightsTab({
             {/* Quick Summary Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <SettingsCard padding="sm">
-                <span className="text-[10px] text-muted-foreground font-semibold uppercase block">
+                <span className="text-xss text-muted-foreground font-semibold uppercase block">
                   {t('Total Pesan Dikirim')}
                 </span>
                 <span className="text-lg font-bold text-foreground">
@@ -564,7 +564,7 @@ export function ColonyInsightsTab({
                 </span>
               </SettingsCard>
               <SettingsCard padding="sm">
-                <span className="text-[10px] text-muted-foreground font-semibold uppercase block">
+                <span className="text-xss text-muted-foreground font-semibold uppercase block">
                   {t('Communicators Unik')}
                 </span>
                 <span className="text-lg font-bold text-foreground">
@@ -572,7 +572,7 @@ export function ColonyInsightsTab({
                 </span>
               </SettingsCard>
               <SettingsCard padding="sm">
-                <span className="text-[10px] text-muted-foreground font-semibold uppercase block">
+                <span className="text-xss text-muted-foreground font-semibold uppercase block">
                   {t('Waktu Aktif Puncak')}
                 </span>
                 <span className="text-lg font-bold text-primary">
@@ -590,7 +590,7 @@ export function ColonyInsightsTab({
                 {(insights?.channelBreakdown || []).map((ch, idx) => (
                   <SettingsListRow key={ch.channelId} interactive className="p-2.5 text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold text-muted-foreground w-4">
+                      <span className="text-xss font-bold text-muted-foreground w-4">
                         #{idx + 1}
                       </span>
                       <span className="font-semibold text-foreground">{ch.channelName}</span>

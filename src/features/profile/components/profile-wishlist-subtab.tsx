@@ -79,7 +79,7 @@ export function ProfileWishlistSubtab({
               <Heart className="w-3.5 h-3.5 text-accent-pink-text fill-current" />
               {t('Item Favorit Anda')}
             </span>
-            <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 font-semibold">
+            <Badge variant="secondary" className="text-xss px-1.5 py-0 h-4 font-semibold">
               {wishlistItems.length} {t('Item')}
             </Badge>
           </div>
@@ -96,7 +96,7 @@ export function ProfileWishlistSubtab({
                     <div className="text-xs font-bold text-foreground truncate">
                       {item.name}
                     </div>
-                    <div className="text-[10px] text-muted-foreground flex items-center gap-2">
+                    <div className="text-xss text-muted-foreground flex items-center gap-2">
                       <span className="font-medium text-sidebar-primary">{item.collection || item.category}</span>
                       {(item.priceDew || item.priceOrbs) && (
                         <span>• 💧 {(item.priceDew || item.priceOrbs || 0).toLocaleString()} Dew</span>
@@ -109,7 +109,7 @@ export function ProfileWishlistSubtab({
                     size="sm"
                     variant="tealGhost"
                     onClick={() => onPreviewShopItem(item)}
-                    className="h-7 px-2.5 text-[11px] font-semibold cursor-pointer"
+                    className="h-7 px-2.5 text-2xs font-semibold cursor-pointer"
                   >
                     {t('Preview')}
                   </Button>
@@ -189,7 +189,7 @@ export function ProfileWishlistSubtab({
                   <div className="text-xs font-bold text-foreground truncate" title={item.name}>
                     {item.name}
                   </div>
-                  <div className="text-[10px] text-muted-foreground truncate font-medium">
+                  <div className="text-xss text-muted-foreground truncate font-medium">
                     💧 {item.priceDew || item.priceOrbs || 160} Dew
                   </div>
                 </div>
@@ -197,7 +197,7 @@ export function ProfileWishlistSubtab({
                   size="sm"
                   variant="tealGhost"
                   onClick={() => onPreviewShopItem(item)}
-                  className="mt-2 h-6 text-[10px] w-full font-semibold cursor-pointer"
+                  className="mt-2 h-6 text-xss w-full font-semibold cursor-pointer"
                 >
                   {t('Preview')}
                 </Button>

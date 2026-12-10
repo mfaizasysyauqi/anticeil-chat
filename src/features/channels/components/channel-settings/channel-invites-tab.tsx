@@ -422,7 +422,7 @@ export function ChannelInvitesTab({
             <SettingsCard padding="sm" className="flex items-start justify-between gap-3">
               <div className="space-y-1 flex-1">
                 <div className="text-xs font-bold text-foreground">{t('Pause Invites')}</div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                <p className="text-2xs text-muted-foreground leading-relaxed">
                   {t('Temporarily stop new members from joining this colony via invite or vanity links.')}
                 </p>
               </div>
@@ -436,7 +436,7 @@ export function ChannelInvitesTab({
             <SettingsCard padding="sm" className="flex items-start justify-between gap-3">
               <div className="space-y-1 flex-1">
                 <div className="text-xs font-bold text-foreground">{t('Pause DMs')}</div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                <p className="text-2xs text-muted-foreground leading-relaxed">
                   {t('Temporarily stop new direct messages from being sent between members in your colony. Friends can still DM each other, moderators can still DM members, and your Apps can still DM members.')}
                 </p>
               </div>
@@ -510,7 +510,7 @@ export function ChannelInvitesTab({
                           userId={member.id}
                           className="text-xs font-bold text-foreground truncate block"
                         />
-                        <span className="text-[10px] text-muted-foreground truncate block">
+                        <span className="text-xss text-muted-foreground truncate block">
                           {member.customStatus || member.email || member.role || t('Member')}
                         </span>
                       </div>
@@ -532,7 +532,7 @@ export function ChannelInvitesTab({
           </div>
 
           <div className="pt-2 border-t border-border/60 space-y-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
+            <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block">
               {t('Or, send a colony invite link to a friend')}
             </span>
             <div className="flex items-center gap-2">
@@ -552,7 +552,7 @@ export function ChannelInvitesTab({
               </SettingsButton>
             </div>
 
-            <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-0.5">
+            <div className="flex items-center justify-between text-xss text-muted-foreground pt-0.5">
               <span>{t('Your invite link expires in {{label}}.', { label: customExpiryLabel })}</span>
               <button
                 type="button"

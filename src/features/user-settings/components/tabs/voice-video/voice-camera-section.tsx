@@ -195,7 +195,7 @@ export function VoiceCameraSection({
               muted
               className="w-full h-full object-cover -scale-x-100"
             />
-            <div className="absolute top-3 left-3 bg-scrim/85 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-semibold text-scrim-foreground flex items-center gap-1.5 border border-scrim-border">
+            <div className="absolute top-3 left-3 bg-scrim/85 backdrop-blur-md px-2.5 py-1 rounded-full text-xss font-semibold text-scrim-foreground flex items-center gap-1.5 border border-scrim-border">
               <span className="size-2 rounded-full bg-success animate-pulse" />
               <span>{t('Camera Active Preview')}</span>
             </div>
@@ -209,7 +209,7 @@ export function VoiceCameraSection({
           <div className="text-xs font-bold text-foreground">
             {t('Always preview video')}
           </div>
-          <div className="text-[11px] text-muted-foreground">
+          <div className="text-2xs text-muted-foreground">
             {t('Pops up preview modal every time you turn on video')}
           </div>
         </div>
@@ -227,7 +227,7 @@ export function VoiceCameraSection({
           onChange={(val) => updateSetting('cameraDeviceId', val)}
           options={cameraOptions}
         />
-        <p className="text-[11px] text-muted-foreground mt-1">
+        <p className="text-2xs text-muted-foreground mt-1">
           {t('Looking for more camera options? Check out your')}{' '}
           <a
             href="https://docs.anticeil.com/docs/features/voice"
@@ -244,7 +244,7 @@ export function VoiceCameraSection({
       {/* Video Background Picker Grid */}
       <div className="space-y-3 pt-2">
         <div className="flex items-center justify-between">
-          <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
+          <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block">
             {t('Video Background')}
           </label>
           <input
@@ -258,7 +258,7 @@ export function VoiceCameraSection({
             <button
               type="button"
               onClick={() => customFileInputRef.current?.click()}
-              className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+              className="text-2xs font-semibold text-primary hover:underline cursor-pointer"
             >
               {t('Upload Custom Background')}
             </button>
@@ -313,7 +313,7 @@ export function VoiceCameraSection({
                   </span>
                 )}
                 {bg.isVideo && (
-                  <span className="absolute top-2 right-2 bg-scrim/85 backdrop-blur-xs text-scrim-foreground text-[10px] size-5 rounded-full flex items-center justify-center">
+                  <span className="absolute top-2 right-2 bg-scrim/85 backdrop-blur-xs text-scrim-foreground text-xss size-5 rounded-full flex items-center justify-center">
                     ▶
                   </span>
                 )}
@@ -324,7 +324,7 @@ export function VoiceCameraSection({
                 )}
                 <span
                   className={cn(
-                    'relative z-10 text-[11px] font-bold text-left',
+                    'relative z-10 text-2xs font-bold text-left',
                     bg.grad || hasCustomImg ? 'text-scrim-foreground drop-shadow-md' : 'text-foreground',
                   )}
                 >

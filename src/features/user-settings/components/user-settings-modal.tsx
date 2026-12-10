@@ -232,7 +232,7 @@ export function UserSettingsModal({
             icon: <User className="w-4 h-4" />,
             badge:
               pendingFamilyCount > 0 ? (
-                <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-destructive-solid text-destructive-foreground">
+                <span className="px-1.5 py-0.5 text-xss font-bold rounded-full bg-destructive-solid text-destructive-foreground">
                   {pendingFamilyCount}
                 </span>
               ) : undefined,
@@ -512,7 +512,7 @@ export function UserSettingsModal({
                 <span className="text-sm font-bold text-foreground truncate leading-tight">
                   <DisplayNameText name={currentUserName} userId={currentUser?.id} />
                 </span>
-                <div className="flex items-center gap-1 text-[11px] text-muted-foreground group-hover:text-foreground font-medium transition-colors mt-0.5">
+                <div className="flex items-center gap-1 text-2xs text-muted-foreground group-hover:text-foreground font-medium transition-colors mt-0.5">
                   <span className="group-hover:underline">{t('Edit Profiles')}</span>
                   <Pencil className="w-2.5 h-2.5 shrink-0 opacity-70 group-hover:opacity-100" />
                 </div>

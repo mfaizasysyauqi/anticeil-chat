@@ -124,7 +124,7 @@ export function CallParticipantGrid({
                 />
               </div>
             )}
-            <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-scrim/85 backdrop-blur-xs flex items-center gap-1 text-[10px] font-semibold text-scrim-foreground border border-scrim-border">
+            <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-scrim/85 backdrop-blur-xs flex items-center gap-1 text-xss font-semibold text-scrim-foreground border border-scrim-border">
               <DisplayNameText name={currentUserName} userId={currentUser?.id} className="truncate max-w-[90px]" />
               {isMuted ? <MicOff className="w-2.5 h-2.5 text-destructive-text" /> : <Mic className="w-2.5 h-2.5 text-success-text" />}
             </div>
@@ -155,11 +155,11 @@ export function CallParticipantGrid({
                   <DisplayNameText
                     name={peer.userName}
                     userId={peer.userId}
-                    className="text-[10px] text-muted-foreground font-medium truncate max-w-[90px]"
+                    className="text-xss text-muted-foreground font-medium truncate max-w-[90px]"
                   />
                 </div>
               )}
-              <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-scrim/85 backdrop-blur-xs flex items-center gap-1 text-[10px] font-semibold text-scrim-foreground border border-scrim-border">
+              <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-scrim/85 backdrop-blur-xs flex items-center gap-1 text-xss font-semibold text-scrim-foreground border border-scrim-border">
                 <DisplayNameText name={peer.userName} userId={peer.userId} className="truncate max-w-[90px]" />
                 {!peer.hasAudio ? <MicOff className="w-2.5 h-2.5 text-destructive-text" /> : <Mic className="w-2.5 h-2.5 text-success-text" />}
               </div>
@@ -216,7 +216,7 @@ export function CallParticipantGrid({
           </div>
 
           {isScreenSharing && (
-            <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-primary text-[10px] font-bold text-primary-foreground flex items-center gap-1 z-10 shadow-xs">
+            <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-primary text-xss font-bold text-primary-foreground flex items-center gap-1 z-10 shadow-xs">
               <Monitor className="w-3 h-3" /> {t('Berbagi Layar')}
             </div>
           )}
@@ -307,7 +307,7 @@ export function CallParticipantGrid({
             </div>
 
             {peer.isScreenSharing && (
-              <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-primary text-[10px] font-bold text-primary-foreground flex items-center gap-1 z-10">
+              <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-primary text-xss font-bold text-primary-foreground flex items-center gap-1 z-10">
                 <Monitor className="w-3 h-3" /> {t('Berbagi Layar')}
               </div>
             )}

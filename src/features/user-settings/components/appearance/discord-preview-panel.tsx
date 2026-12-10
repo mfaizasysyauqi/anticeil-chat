@@ -131,7 +131,7 @@ export function DiscordPreviewPanel({
                   <h4 className="text-xs font-bold text-card-foreground leading-tight">
                     {t('Create your own theme')}
                   </h4>
-                  <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
+                  <p className="text-2xs text-muted-foreground mt-0.5 leading-snug">
                     {t('Style your space with endless color combinations.')}
                   </p>
                 </div>
@@ -151,7 +151,7 @@ export function DiscordPreviewPanel({
             <div className="space-y-3 pt-2">
               <div>
                 <div className="text-xs font-bold text-sidebar-foreground">{t('Color Themes')}</div>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
+                <p className="text-2xs text-muted-foreground mt-0.5">
                   {t('Get Nectar and make Anticeil yours with unique colors.')}
                 </p>
               </div>
@@ -194,12 +194,12 @@ export function DiscordPreviewPanel({
                       {t('Limited Time App Icon')}
                     </div>
                     {limitedIcons[0]?.badge && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 uppercase tracking-wide shrink-0">
+                      <span className="text-xss font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 uppercase tracking-wide shrink-0">
                         {limitedIcons[0].badge}
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
+                  <p className="text-2xs text-muted-foreground mt-0.5 leading-relaxed">
                     {t('Limited-time promotional Anticeil app icon.')}
                   </p>
                 </div>

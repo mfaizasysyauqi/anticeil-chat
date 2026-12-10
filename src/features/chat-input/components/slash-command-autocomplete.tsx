@@ -85,12 +85,12 @@ export function SlashCommandAutocomplete({
       <div className="px-3.5 py-2 border-b border-border/60 bg-card/70 flex items-center justify-between text-xs font-bold text-muted-foreground">
         <div className="flex items-center gap-2">
           <Terminal className="w-3.5 h-3.5 text-primary" />
-          <span className="uppercase tracking-wider text-[11px]">
+          <span className="uppercase tracking-wider text-2xs">
             {t('Daftar Perintah Slash Command')} ({filteredCommands.length})
           </span>
         </div>
-        <span className="text-[10px] text-muted-foreground/80 font-normal">
-          {t('Gunakan')} <kbd className="px-1 py-0.5 rounded bg-muted/60 text-[10px] font-mono">↑</kbd> <kbd className="px-1 py-0.5 rounded bg-muted/60 text-[10px] font-mono">↓</kbd> {t('dan')} <kbd className="px-1 py-0.5 rounded bg-muted/60 text-[10px] font-mono">Tab</kbd> / <kbd className="px-1 py-0.5 rounded bg-muted/60 text-[10px] font-mono">Enter</kbd>
+        <span className="text-xss text-muted-foreground/80 font-normal">
+          {t('Gunakan')} <kbd className="px-1 py-0.5 rounded bg-muted/60 text-xss font-mono">↑</kbd> <kbd className="px-1 py-0.5 rounded bg-muted/60 text-xss font-mono">↓</kbd> {t('dan')} <kbd className="px-1 py-0.5 rounded bg-muted/60 text-xss font-mono">Tab</kbd> / <kbd className="px-1 py-0.5 rounded bg-muted/60 text-xss font-mono">Enter</kbd>
         </span>
       </div>
 
@@ -118,7 +118,7 @@ export function SlashCommandAutocomplete({
                     <span className="font-mono text-xs font-bold text-info-text">
                       {item.command}
                     </span>
-                    <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                    <span className="text-xss text-muted-foreground flex items-center gap-1">
                       <span>•</span>
                       <span>{item.botName}</span>
                     </span>
@@ -126,13 +126,13 @@ export function SlashCommandAutocomplete({
                       {t('Bot')}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground truncate max-w-md">
+                  <p className="text-2xs text-muted-foreground truncate max-w-md">
                     {t(item.description)}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1 text-[11px] text-muted-foreground shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-1 text-2xs text-muted-foreground shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                 <span>{t('Pilih')}</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </div>

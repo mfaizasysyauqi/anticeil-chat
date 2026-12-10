@@ -63,7 +63,7 @@ export function ActiveNowSidebar({
                     displayNameStyle={f.displayNameStyle}
                     className="text-xs font-semibold text-foreground group-hover:text-primary truncate"
                   />
-                  <span className="text-[10px] text-muted-foreground truncate">
+                  <span className="text-xss text-muted-foreground truncate">
                     {act.title}
                   </span>
                 </div>
@@ -75,11 +75,11 @@ export function ActiveNowSidebar({
                   {act.icon || '🚀'}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[11px] font-bold text-foreground truncate">
+                  <div className="text-2xs font-bold text-foreground truncate">
                     {act.title}
                   </div>
                   {act.subtitle && (
-                    <div className="text-[10px] text-muted-foreground truncate">
+                    <div className="text-xss text-muted-foreground truncate">
                       {act.subtitle}
                     </div>
                   )}

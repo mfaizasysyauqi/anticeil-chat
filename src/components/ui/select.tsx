@@ -100,7 +100,7 @@ function SelectLabel({
   return (
     <SelectPrimitive.Label
       data-slot="select-label"
-      className={cn('px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider', className)}
+      className={cn('px-2.5 py-1.5 text-2xs font-semibold text-muted-foreground uppercase tracking-wider', className)}
       {...props}
     />
   );

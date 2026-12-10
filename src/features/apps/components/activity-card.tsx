@@ -131,16 +131,16 @@ export function ActivityCard({
       {/* Body Content below banner */}
       <div className="px-2.5 sm:px-4 -mt-4 sm:-mt-5 pt-0 pb-3 sm:pb-4 flex-1 flex flex-col justify-between gap-2.5">
         <div>
-          <span className="block pr-11 sm:pr-14 text-[10px] sm:text-xs leading-tight text-muted-foreground/80 font-medium capitalize truncate">
+          <span className="block pr-11 sm:pr-14 text-xss sm:text-xs leading-tight text-muted-foreground/80 font-medium capitalize truncate">
             {categoryLabel}
           </span>
 
-          <p className="text-[10px] sm:text-xs text-muted-foreground line-clamp-2 leading-relaxed mt-0.5 sm:mt-1">
+          <p className="text-xss sm:text-xs text-muted-foreground line-clamp-2 leading-relaxed mt-0.5 sm:mt-1">
             {app.description}
           </p>
 
           {showLaunchUrl && app.launchUrl && (
-            <div className="mt-2 text-[10px] font-mono text-muted-foreground/80 bg-muted/40 px-2 py-1 rounded truncate flex items-center gap-1.5">
+            <div className="mt-2 text-xss font-mono text-muted-foreground/80 bg-muted/40 px-2 py-1 rounded truncate flex items-center gap-1.5">
               <ExternalLink className="w-3 h-3 shrink-0 text-primary" />
               <span className="truncate">{app.launchUrl}</span>
             </div>

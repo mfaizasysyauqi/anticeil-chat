@@ -164,7 +164,7 @@ export function AddFriendTab({
               {t('Hasil Pencarian')} ({searchResults.length})
             </h3>
             {searchResults.length > 0 && (
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-2xs text-muted-foreground">
                 {t('Pilih pengguna di bawah untuk mengirim permintaan pertemanan')}
               </span>
             )}
@@ -204,7 +204,7 @@ export function AddFriendTab({
                           userId={user.id}
                           className="text-xs font-semibold text-foreground truncate"
                         />
-                        <p className="text-[11px] text-muted-foreground truncate">
+                        <p className="text-2xs text-muted-foreground truncate">
                           {formatUsername(user.username || user.email?.split('@')[0] || user.id.slice(0, 8))}
                         </p>
                       </div>
@@ -212,16 +212,16 @@ export function AddFriendTab({
 
                     <div className="shrink-0">
                       {isMe ? (
-                        <span className="text-[11px] font-medium text-muted-foreground/70 px-2.5 py-1 bg-muted/40 rounded-md border border-border/40">
+                        <span className="text-2xs font-medium text-muted-foreground/70 px-2.5 py-1 bg-muted/40 rounded-md border border-border/40">
                           {t('Akun Anda')}
                         </span>
                       ) : isFriend ? (
-                        <span className="text-[11px] font-medium text-primary px-3 py-1 bg-primary/10 rounded-md border border-primary/20 flex items-center gap-1.5">
+                        <span className="text-2xs font-medium text-primary px-3 py-1 bg-primary/10 rounded-md border border-primary/20 flex items-center gap-1.5">
                           <Check className="w-3.5 h-3.5" />
                           {t('Sudah Berteman')}
                         </span>
                       ) : isPending ? (
-                        <span className="text-[11px] font-medium text-warning-text px-3 py-1 bg-warning/10 rounded-md border border-warning/20 flex items-center gap-1.5">
+                        <span className="text-2xs font-medium text-warning-text px-3 py-1 bg-warning/10 rounded-md border border-warning/20 flex items-center gap-1.5">
                           <UserCheck className="w-3.5 h-3.5" />
                           {t('Permintaan Terkirim')}
                         </span>

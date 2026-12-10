@@ -330,7 +330,7 @@ export function ColonyChannelsSidebar({
             <div className="space-y-4">
               {colonyChannels.length === 0 ? (
                 <div className="px-2.5 py-4 text-center">
-                  <p className="text-[11px] text-muted-foreground/60 leading-relaxed mb-2">
+                  <p className="text-2xs text-muted-foreground/60 leading-relaxed mb-2">
                     {t('Belum ada channel')}
                   </p>
                   <Button
@@ -384,7 +384,7 @@ export function ColonyChannelsSidebar({
                             uncategorized: !prev?.uncategorized,
                           }))
                         }
-                        className="px-2 mb-1 flex items-center justify-between text-[11px] font-bold text-muted-foreground/80 hover:text-foreground tracking-wider uppercase cursor-pointer select-none group/cat"
+                        className="px-2 mb-1 flex items-center justify-between text-2xs font-bold text-muted-foreground/80 hover:text-foreground tracking-wider uppercase cursor-pointer select-none group/cat"
                       >
                         <div className="flex items-center gap-1 min-w-0">
                           <ChevronDown
@@ -394,7 +394,7 @@ export function ColonyChannelsSidebar({
                             )}
                           />
                           <span className="truncate">{t('Tanpa Kategori')}</span>
-                          <span className="text-[10px] text-muted-foreground/60 shrink-0">
+                          <span className="text-xss text-muted-foreground/60 shrink-0">
                             ({uncategorizedChannels.length})
                           </span>
                         </div>
@@ -450,7 +450,7 @@ export function ColonyChannelsSidebar({
                         }
                       }}
                       className={cn(
-                        'border border-dashed border-primary/50 bg-primary/5 rounded-md py-2 px-3 text-center text-[11px] text-primary font-medium mb-2 transition-all animate-pulse',
+                        'border border-dashed border-primary/50 bg-primary/5 rounded-md py-2 px-3 text-center text-2xs text-primary font-medium mb-2 transition-all animate-pulse',
                         dragOverCategoryId === '__uncategorized__' && 'ring-2 ring-primary/80 bg-primary/15',
                       )}
                     >

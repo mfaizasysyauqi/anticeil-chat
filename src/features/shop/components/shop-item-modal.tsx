@@ -186,7 +186,7 @@ export function ShopItemModal({
           <button
             type="button"
             onClick={() => setReplayCount((c) => c + 1)}
-            className="absolute top-2.5 left-2.5 z-30 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-full bg-background/80 hover:bg-background border border-border/70 text-foreground backdrop-blur-xs shadow-xs cursor-pointer transition-colors"
+            className="absolute top-2.5 left-2.5 z-30 inline-flex items-center gap-1 text-xss font-semibold px-2 py-1 rounded-full bg-background/80 hover:bg-background border border-border/70 text-foreground backdrop-blur-xs shadow-xs cursor-pointer transition-colors"
             title={t('Putar ulang efek')}
           >
             <RotateCcw className="w-3 h-3 text-primary" />
@@ -258,7 +258,7 @@ export function ShopItemModal({
                   <DisplayNameText name={currentUser.name} userId={currentUser.id} className="truncate" />
                   <span className="text-[8px] px-1.5 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold shrink-0">{t('NAMECARD')}</span>
                 </div>
-                <p className="text-[10px] text-scrim-muted leading-none truncate">{t('Pratinjau tampilan namecard di chat')}</p>
+                <p className="text-xss text-scrim-muted leading-none truncate">{t('Pratinjau tampilan namecard di chat')}</p>
               </div>
             ) : (
               <div className="w-28 sm:w-36 h-4 sm:h-4.5 rounded-full bg-scrim-foreground/20 backdrop-blur-md z-10" />
@@ -274,7 +274,7 @@ export function ShopItemModal({
               <button
                 type="button"
                 onClick={() => setUseSkeletonPreview((prev) => !prev)}
-                className="absolute top-2.5 right-2.5 z-30 text-[10px] font-semibold px-2 py-1 rounded-full bg-background/80 hover:bg-background border border-border/70 text-foreground backdrop-blur-xs shadow-xs cursor-pointer transition-colors"
+                className="absolute top-2.5 right-2.5 z-30 text-xss font-semibold px-2 py-1 rounded-full bg-background/80 hover:bg-background border border-border/70 text-foreground backdrop-blur-xs shadow-xs cursor-pointer transition-colors"
               >
                 {useSkeletonPreview ? t('Profil Saya') : t('Template')}
               </button>
@@ -389,12 +389,12 @@ export function ShopItemModal({
                           className="text-sm font-black text-foreground leading-tight truncate tracking-tight"
                         />
                         {pronouns && (
-                          <span className="text-[10px] text-muted-foreground font-normal shrink-0">
+                          <span className="text-xss text-muted-foreground font-normal shrink-0">
                             ({pronouns})
                           </span>
                         )}
                       </div>
-                      <div className="text-[10px] text-muted-foreground font-mono truncate mt-0.5">
+                      <div className="text-xss text-muted-foreground font-mono truncate mt-0.5">
                         {formatUsername(resolvedHandle)}
                       </div>
                     </div>
@@ -418,7 +418,7 @@ export function ShopItemModal({
                   <UserBadgeStrip badges={badgesSummary?.badges || []} size="xs" />
 
                   {/* Custom Status Thought Pill */}
-                  <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-card/60 border border-border/50 text-[10px] text-foreground">
+                  <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-card/60 border border-border/50 text-xss text-foreground">
                     <Smile className="w-3 h-3 text-primary shrink-0" />
                     <span className="truncate italic">"{resolvedThought}"</span>
                   </div>
@@ -431,11 +431,11 @@ export function ShopItemModal({
                       {t('TENTANG SAYA')}
                     </div>
                     {resolvedBio ? (
-                      <p className="text-[10px] text-muted-foreground/90 bg-card/40 p-1.5 rounded-md border border-border/40 line-clamp-2">
+                      <p className="text-xss text-muted-foreground/90 bg-card/40 p-1.5 rounded-md border border-border/40 line-clamp-2">
                         {resolvedBio}
                       </p>
                     ) : (
-                      <p className="text-[10px] text-muted-foreground/60 italic">
+                      <p className="text-xss text-muted-foreground/60 italic">
                         {t('Belum ada bio yang ditulis.')}
                       </p>
                     )}
@@ -446,7 +446,7 @@ export function ShopItemModal({
                     <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
                       {t('Anggota Sejak')}
                     </div>
-                    <div className="flex items-center gap-1.5 text-[10px] text-foreground/90">
+                    <div className="flex items-center gap-1.5 text-xss text-foreground/90">
                       <Calendar className="w-3 h-3 text-primary shrink-0" />
                       <span>{memberSinceFormatted}</span>
                     </div>
@@ -463,7 +463,7 @@ export function ShopItemModal({
               <div className="absolute w-24 h-24 rounded-full bg-accent-purple/25 blur-2xl pointer-events-none" />
               <BadgeArtwork badgeId="dew_apprentice" size="hero" />
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
               {t('Profile Badge')}
             </span>
           </div>
@@ -490,7 +490,7 @@ export function ShopItemModal({
               </div>
               <div className="space-y-0.5">
                 <div className="text-xs font-bold text-scrim-foreground drop-shadow-md truncate">{t(item.name)}</div>
-                <div className="text-[10px] text-scrim-muted">{t('Overlay animasi latar profil')}</div>
+                <div className="text-xss text-scrim-muted">{t('Overlay animasi latar profil')}</div>
               </div>
             </div>
           </div>
@@ -503,7 +503,7 @@ export function ShopItemModal({
       <div className="p-4 sm:p-5 space-y-3.5 sm:space-y-4">
         <div>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-bold text-primary uppercase tracking-wider truncate">
+            <span className="text-xss font-bold text-primary uppercase tracking-wider truncate">
               {t(item.collection || 'ANTICEIL NATIVE')}
             </span>
             {item.badge && (
@@ -544,11 +544,11 @@ export function ShopItemModal({
           {canUseDew ? (
             <>
               <div>
-                <div className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
+                <div className="text-xss text-muted-foreground font-semibold uppercase tracking-wider">
                   {isPaidDewOnly ? t('Eksklusif Dew Permanen') : t('Harga Eksklusif Toko Dew')}
                 </div>
                 {isPaidDewOnly && (
-                  <div className="text-[10px] text-currency-dew-paid-text font-medium mt-0.5">
+                  <div className="text-xss text-currency-dew-paid-text font-medium mt-0.5">
                     {t('Hanya Top Up / Langganan')}
                   </div>
                 )}
@@ -565,7 +565,7 @@ export function ShopItemModal({
             </>
           ) : (
             <>
-              <div className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
+              <div className="text-xss text-muted-foreground font-semibold uppercase tracking-wider">
                 {t('Harga Resmi')}
               </div>
               <div className="text-xs sm:text-sm font-bold text-foreground">
@@ -738,7 +738,7 @@ export function ShopItemModal({
                     <Gift className="w-3.5 h-3.5 text-primary" />
                     <span>{t('Kirim Hadiah ke Teman')}</span>
                   </div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-2xs text-muted-foreground">
                     {t('Menggunakan Dew Permanen ({{paid}} Dew tersedia).', {
                       paid: (balance.paidDew ?? balance.dew ?? 0).toLocaleString(),
                     })}
@@ -788,7 +788,7 @@ export function ShopItemModal({
               {lacksRequiredDew && (
                 <div
                   className={cn(
-                    'flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 text-[11px] text-muted-foreground p-2 sm:p-2.5 rounded-xl border',
+                    'flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 text-2xs text-muted-foreground p-2 sm:p-2.5 rounded-xl border',
                     isPaidDewOnly
                       ? 'bg-currency-dew-paid/10 border-currency-dew-paid/30'
                       : 'bg-currency-dew/10 border-currency-dew/30',

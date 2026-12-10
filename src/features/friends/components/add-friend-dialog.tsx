@@ -398,7 +398,7 @@ export function AddFriendDialog({
                     t('Akun Saya')
                   )}
                 </p>
-                <p className="text-[11px] text-muted-foreground">{formatUsername(myHandle)}</p>
+                <p className="text-2xs text-muted-foreground">{formatUsername(myHandle)}</p>
               </div>
               <Button
                 type="button"
@@ -426,7 +426,7 @@ export function AddFriendDialog({
               ) : (
                 <div className="w-full p-3 rounded-xl bg-muted/40 border border-border text-center space-y-1.5">
                   <CameraOff className="w-6 h-6 mx-auto text-muted-foreground" />
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">{scanError}</p>
+                  <p className="text-2xs text-muted-foreground leading-relaxed">{scanError}</p>
                 </div>
               )}
 
@@ -484,13 +484,13 @@ export function AddFriendDialog({
                 <AlertCircle className="w-6 h-6 text-muted-foreground/60" />
               </div>
               <h4 className="text-xs font-semibold text-foreground mb-1">{t('Pengguna Tidak Ditemukan')}</h4>
-              <p className="text-[11px] max-w-xs leading-relaxed text-muted-foreground/80">
+              <p className="text-2xs max-w-xs leading-relaxed text-muted-foreground/80">
                 {t('Tidak ada pengguna yang cocok dengan nama atau username')} "{searchedQuery || query}". {t('Coba periksa kembali ejaannya.')}
               </p>
             </div>
           ) : hasSearched && searchResults.length > 0 ? (
             <div className="space-y-1.5">
-              <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-1 pb-1">
+              <p className="text-2xs font-bold text-muted-foreground uppercase tracking-wider px-1 pb-1">
                 {t('Hasil Pencarian')} ({searchResults.length})
               </p>
               {searchResults.map((user) => {
@@ -518,7 +518,7 @@ export function AddFriendDialog({
                           userId={user.id}
                           className="text-xs font-semibold text-foreground truncate"
                         />
-                        <p className="text-[11px] text-muted-foreground truncate">
+                        <p className="text-2xs text-muted-foreground truncate">
                           {formatUsername(user.username || user.email?.split('@')[0] || user.id.slice(0, 8))}
                         </p>
                       </div>
@@ -526,16 +526,16 @@ export function AddFriendDialog({
 
                     <div className="shrink-0">
                       {isMe ? (
-                        <span className="text-[11px] font-medium text-muted-foreground/70 px-2 py-1 bg-muted/40 rounded border border-border/40">
+                        <span className="text-2xs font-medium text-muted-foreground/70 px-2 py-1 bg-muted/40 rounded border border-border/40">
                           {t('Akun Anda')}
                         </span>
                       ) : isFriend ? (
-                        <span className="text-[11px] font-medium text-primary px-2.5 py-1 bg-primary/10 rounded border border-primary/20 flex items-center gap-1">
+                        <span className="text-2xs font-medium text-primary px-2.5 py-1 bg-primary/10 rounded border border-primary/20 flex items-center gap-1">
                           <Check className="w-3 h-3" />
                           {t('Teman')}
                         </span>
                       ) : isPending ? (
-                        <span className="text-[11px] font-medium text-warning-text px-2.5 py-1 bg-warning/10 rounded border border-warning/20 flex items-center gap-1">
+                        <span className="text-2xs font-medium text-warning-text px-2.5 py-1 bg-warning/10 rounded border border-warning/20 flex items-center gap-1">
                           <UserCheck className="w-3 h-3" />
                           {t('Terkirim')}
                         </span>
@@ -567,7 +567,7 @@ export function AddFriendDialog({
                 <Sparkles className="w-5 h-5" />
               </div>
               <p className="text-xs font-semibold text-foreground mb-0.5">{t('Mulai Mencari Teman')}</p>
-              <p className="text-[11px] max-w-xs leading-relaxed text-muted-foreground/80">
+              <p className="text-2xs max-w-xs leading-relaxed text-muted-foreground/80">
                 {t('Ketik nama pengguna atau nama lengkap teman di kolom pencarian di atas, lalu tekan Enter atau klik Cari.')}
               </p>
             </div>

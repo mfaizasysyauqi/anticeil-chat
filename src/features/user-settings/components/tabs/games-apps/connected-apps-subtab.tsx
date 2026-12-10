@@ -351,7 +351,7 @@ export function ConnectedAppsSubtab({
                         <div className="text-sm font-bold text-foreground">
                           {app.name}
                         </div>
-                        <div className="text-[11px] text-muted-foreground mt-0.5">
+                        <div className="text-2xs text-muted-foreground mt-0.5">
                           {t('Authorized on')} {app.authorizedDate}
                         </div>
                       </div>
@@ -459,7 +459,7 @@ export function ConnectedAppsSubtab({
                         <span className="text-xs font-semibold text-foreground">
                           {t('Permissions')}
                         </span>
-                        <div className="text-[11px] text-muted-foreground mt-0.5">
+                        <div className="text-2xs text-muted-foreground mt-0.5">
                           {app.permissionsCount} {t('Permissions enabled')}
                         </div>
                       </div>

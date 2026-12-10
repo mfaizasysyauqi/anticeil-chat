@@ -203,7 +203,7 @@ export function ColonyTagsTab({
           <SettingsField
             label={t('Nama Colony Tag')}
             action={
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-2xs text-muted-foreground">
                 {t('Maksimal 4 karakter huruf & angka.')}
               </span>
             }
@@ -401,7 +401,7 @@ export function ColonyTagsTab({
         {/* RIGHT COLUMN: LIVE CHAT PREVIEW */}
         <div className="w-full sm:w-80 shrink-0 sticky top-2">
           <SettingsCard padding="md" className="rounded-2xl overflow-hidden">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-3 px-1">
+            <div className="text-xss font-bold uppercase tracking-wider text-muted-foreground mb-3 px-1">
               {t('Pratinjau Obrolan Live')}
             </div>
 
@@ -414,7 +414,7 @@ export function ColonyTagsTab({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2">
                     <span className="text-xs font-bold text-destructive">Roka</span>
-                    <span className="text-[10px] text-muted-foreground">14:20</span>
+                    <span className="text-xss text-muted-foreground">14:20</span>
                   </div>
                   <div className="text-xs text-muted-foreground mt-0.5">
                     {t('anyone down for aram')}
@@ -430,7 +430,7 @@ export function ColonyTagsTab({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2">
                     <span className="text-xs font-bold text-success">hongo</span>
-                    <span className="text-[10px] text-muted-foreground">14:21</span>
+                    <span className="text-xss text-muted-foreground">14:21</span>
                   </div>
                   <div className="text-xs text-muted-foreground mt-0.5">
                     {t('count me in')}
@@ -450,7 +450,7 @@ export function ColonyTagsTab({
                     <span className="text-xs font-extrabold text-primary">Lily</span>
 
                     {/* LIVE SERVER TAG BADGE */}
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[5px] bg-transparent border border-border text-[10px] font-bold">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[5px] bg-transparent border border-border text-xss font-bold">
                       {activeBadge.icon(selectedColor, 'w-3.5 h-3.5')}
                       <span
                         className="tracking-wider uppercase font-black"
@@ -460,7 +460,7 @@ export function ColonyTagsTab({
                       </span>
                     </span>
 
-                    <span className="text-[10px] text-muted-foreground ml-auto">14:22</span>
+                    <span className="text-xss text-muted-foreground ml-auto">14:22</span>
                   </div>
                   <div className="text-xs text-foreground font-medium mt-0.5">
                     {t('check out our new server tag!')}
@@ -476,7 +476,7 @@ export function ColonyTagsTab({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2">
                     <span className="text-xs font-bold text-foreground">sharon</span>
-                    <span className="text-[10px] text-muted-foreground">14:22</span>
+                    <span className="text-xss text-muted-foreground">14:22</span>
                   </div>
                   <div className="text-xs text-muted-foreground mt-0.5">
                     {t('woah look at that badge!')}

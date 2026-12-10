@@ -162,7 +162,7 @@ export function AccountStandingView({
                   </div>
                   <span
                     className={cn(
-                      'text-[11px] mt-2 font-semibold select-none',
+                      'text-2xs mt-2 font-semibold select-none',
                       active ? 'text-foreground font-bold' : 'text-muted-foreground/60',
                     )}
                   >
@@ -188,7 +188,7 @@ export function AccountStandingView({
                   <div className="text-xs font-semibold text-foreground">
                     {standing.twoFactorEnabled ? t('Autentikasi 2 Faktor Aktif') : t('Autentikasi 2 Faktor Belum Aktif')}
                   </div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-2xs text-muted-foreground">
                     {standing.activeBanCount === 0
                       ? t('Tidak ada pembatasan atau pelanggaran colony aktif.')
                       : t('{{count}} catatan pembatasan colony tercatat.', {
@@ -197,7 +197,7 @@ export function AccountStandingView({
                   </div>
                 </div>
               </div>
-              <span className="text-[10px] font-mono text-muted-foreground">
+              <span className="text-xss font-mono text-muted-foreground">
                 {standing.accountStatus.toUpperCase()}
               </span>
             </div>
@@ -208,9 +208,9 @@ export function AccountStandingView({
                   <div key={inc.id} className="p-3 flex items-center justify-between text-xs">
                     <div>
                       <span className="font-semibold text-foreground">{inc.colonyName}</span>
-                      <div className="text-[11px] text-muted-foreground">{inc.reason}</div>
+                      <div className="text-2xs text-muted-foreground">{inc.reason}</div>
                     </div>
-                    <span className="text-[10px] text-muted-foreground font-mono">
+                    <span className="text-xss text-muted-foreground font-mono">
                       {new Date(inc.createdAt).toLocaleDateString(
                         locale === 'en' ? 'en-US' : 'id-ID',
                       )}

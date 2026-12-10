@@ -123,7 +123,7 @@ export function AiPromptCard({
             <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground/50 group-hover:text-primary opacity-0 group-hover:opacity-100 -translate-x-0.5 translate-y-0.5 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-200" />
           </div>
         </div>
-        <p className="text-[11px] text-muted-foreground leading-relaxed line-clamp-2 mt-0.5 group-hover:text-muted-foreground/90 transition-colors">
+        <p className="text-2xs text-muted-foreground leading-relaxed line-clamp-2 mt-0.5 group-hover:text-muted-foreground/90 transition-colors">
           {description ? t(description) : description}
         </p>
       </div>

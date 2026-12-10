@@ -43,7 +43,7 @@ export function ActivityLauncherDialog({
           <div className="absolute top-4 right-4 w-9 h-9 rounded-full bg-scrim/50 backdrop-blur-md flex items-center justify-center">
             <Sparkles className="w-5 h-5 text-warning-300 animate-spin-slow" />
           </div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-scrim/60 text-scrim-foreground backdrop-blur-md w-fit mb-1 border border-scrim-border">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-2xs font-bold bg-scrim/60 text-scrim-foreground backdrop-blur-md w-fit mb-1 border border-scrim-border">
             <Crown className="w-3.5 h-3.5 text-warning-300" /> ANTICEIL NECTAR
           </span>
           <h3 className="text-xl font-extrabold text-tier-nectar-foreground tracking-tight">

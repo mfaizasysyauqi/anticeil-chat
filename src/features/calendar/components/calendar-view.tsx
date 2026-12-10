@@ -256,7 +256,7 @@ export function CalendarView({
             >
               <span>{t('Agenda')}</span>
               {filteredEvents.length > 0 && (
-                <span className="text-[10px] text-muted-foreground/70">({filteredEvents.length})</span>
+                <span className="text-xss text-muted-foreground/70">({filteredEvents.length})</span>
               )}
             </button>
           </div>
@@ -294,7 +294,7 @@ export function CalendarView({
                   variant="ghost"
                   size="xs"
                   onClick={handleToday}
-                  className="hidden sm:inline-flex text-[11px] font-semibold text-muted-foreground hover:text-foreground px-1.5 py-0.5 h-6 rounded hover:bg-muted ml-0.5"
+                  className="hidden sm:inline-flex text-2xs font-semibold text-muted-foreground hover:text-foreground px-1.5 py-0.5 h-6 rounded hover:bg-muted ml-0.5"
                 >
                   {t('Hari Ini')}
                 </Button>
@@ -382,7 +382,7 @@ export function CalendarView({
                   </p>
                 </div>
                 {selectedDate.isSame(dayjs(), 'day') && (
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-success/15 text-success-text border border-success/30">
+                  <span className="text-2xs font-semibold px-2 py-0.5 rounded-full bg-success/15 text-success-text border border-success/30">
                     {t('Hari Ini')}
                   </span>
                 )}
@@ -431,7 +431,7 @@ export function CalendarView({
                             <h3 className="text-xs font-bold text-foreground line-clamp-1">
                               {ev.title}
                             </h3>
-                            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-0.5">
+                            <div className="flex items-center gap-1.5 text-2xs text-muted-foreground mt-0.5">
                               <Clock className="w-3 h-3" />
                               <span>{dayjs(ev.startTime).format('HH:mm')} WIB</span>
                               {ev.hubName && (
@@ -486,7 +486,7 @@ export function CalendarView({
                       )}
 
                       {ev.attendees && ev.attendees.length > 0 && (
-                        <div className="flex items-center gap-2 pt-1 border-t border-border/40 text-[11px] text-muted-foreground">
+                        <div className="flex items-center gap-2 pt-1 border-t border-border/40 text-2xs text-muted-foreground">
                           <Users className="w-3 h-3" />
                           <span>{t('Peserta:')}</span>
                           <div className="flex -space-x-1.5 overflow-hidden">
@@ -553,7 +553,7 @@ export function CalendarView({
                           <h3 className="text-sm font-bold text-foreground">{ev.title}</h3>
                           <span
                             className={cn(
-                              'text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider',
+                              'text-xss font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider',
                               ev.type === 'meeting'
                                 ? 'bg-info/15 text-info-text'
                                 : ev.type === 'task'

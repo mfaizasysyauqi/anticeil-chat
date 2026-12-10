@@ -122,7 +122,7 @@ export function ShopItemCard({
             />
 
             <div className="min-w-0 z-10 space-y-0.5">
-              <div className="text-[11px] font-bold text-foreground drop-shadow-sm flex items-center gap-1.5 leading-none">
+              <div className="text-2xs font-bold text-foreground drop-shadow-sm flex items-center gap-1.5 leading-none">
                 <DisplayNameText name={currentUser?.name || 'Anticeil Official'} userId={currentUser?.id} className="truncate" />
                 {item.badge && (
                   <span className="text-[8px] px-1 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold">
@@ -355,13 +355,13 @@ export function ShopItemCard({
       {/* Card Body */}
       <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5 sm:gap-3">
         <div>
-          <span className="text-[9px] sm:text-[10px] font-semibold text-primary block uppercase tracking-wider truncate mb-0.5">
+          <span className="text-[9px] sm:text-xss font-semibold text-primary block uppercase tracking-wider truncate mb-0.5">
             {t(item.collection || 'ANTICEIL NATIVE')}
           </span>
           <h4 className="text-xs font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
             {t(item.name)}
           </h4>
-          <p className="text-[10px] sm:text-[11px] text-muted-foreground line-clamp-2 mt-0.5 sm:mt-1 leading-relaxed">
+          <p className="text-xss sm:text-2xs text-muted-foreground line-clamp-2 mt-0.5 sm:mt-1 leading-relaxed">
             {t(item.description)}
           </p>
         </div>
@@ -372,7 +372,7 @@ export function ShopItemCard({
             {item.allowDew !== false && (item.priceDew ?? item.priceOrbs ?? 0) > 0 ? (
               <div
                 className={cn(
-                  'flex items-center gap-1 text-[11px] sm:text-xs font-bold truncate',
+                  'flex items-center gap-1 text-2xs sm:text-xs font-bold truncate',
                   item.paidOnly ? 'text-currency-dew-paid-text' : 'text-currency-dew-text',
                 )}
               >
@@ -380,14 +380,14 @@ export function ShopItemCard({
                 <span>{item.priceDew ?? item.priceOrbs ?? 0} Dew</span>
               </div>
             ) : (
-              <div className="text-[11px] sm:text-xs font-bold text-foreground truncate">
+              <div className="text-2xs sm:text-xs font-bold text-foreground truncate">
                 IDR {(item.priceIdr ?? 0).toLocaleString('id-ID')}
               </div>
             )}
           </div>
 
           {isOwned ? (
-            <span className="h-7 px-2 sm:px-2.5 rounded-[4px] bg-success/15 border border-success/30 text-success-text text-[9px] sm:text-[10px] font-bold flex items-center gap-1 shrink-0">
+            <span className="h-7 px-2 sm:px-2.5 rounded-[4px] bg-success/15 border border-success/30 text-success-text text-[9px] sm:text-xss font-bold flex items-center gap-1 shrink-0">
               <Check className="w-3 h-3 stroke-[3]" />
               <span>{t('Dimiliki')}</span>
             </span>

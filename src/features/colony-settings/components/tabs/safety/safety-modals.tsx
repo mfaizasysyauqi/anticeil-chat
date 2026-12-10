@@ -130,7 +130,7 @@ export function SafetyModals({
                 <span className="text-xs font-semibold text-foreground block">
                   {t('Require CAPTCHA for suspicious joins')}
                 </span>
-                <span className="text-[11px] text-muted-foreground block">
+                <span className="text-2xs text-muted-foreground block">
                   {t('Wajibkan verifikasi Cloudflare Turnstile saat mendeteksi aktivitas join mencurigakan.')}
                 </span>
               </div>
@@ -145,7 +145,7 @@ export function SafetyModals({
                 <span className="text-xs font-semibold text-foreground block">
                   {t('Automated Raid Alerts to moderators')}
                 </span>
-                <span className="text-[11px] text-muted-foreground block">
+                <span className="text-2xs text-muted-foreground block">
                   {t('Kirim notifikasi instan ke admin jika laju join melebihi ambang batas normal.')}
                 </span>
               </div>
@@ -160,7 +160,7 @@ export function SafetyModals({
                 <span className="text-xs font-semibold text-foreground block">
                   {t('Auto-pause invites during sudden influx')}
                 </span>
-                <span className="text-[11px] text-muted-foreground block">
+                <span className="text-2xs text-muted-foreground block">
                   {t('Jeda seluruh tautan undangan secara otomatis jika terdeteksi serangan raid.')}
                 </span>
               </div>
@@ -205,7 +205,7 @@ export function SafetyModals({
                 <span className="text-xs font-semibold text-foreground block">
                   {t('Scan direct messages for explicit media')}
                 </span>
-                <span className="text-[11px] text-muted-foreground block">
+                <span className="text-2xs text-muted-foreground block">
                   {t('Pindai gambar atau video eksplisit dalam obrolan sesama anggota colony.')}
                 </span>
               </div>
@@ -220,7 +220,7 @@ export function SafetyModals({
                 <span className="text-xs font-semibold text-foreground block">
                   {t('Block messages containing known spam phrases')}
                 </span>
-                <span className="text-[11px] text-muted-foreground block">
+                <span className="text-2xs text-muted-foreground block">
                   {t('Blokir pesan yang cocok dengan database spam dan penipuan phishing.')}
                 </span>
               </div>
@@ -235,7 +235,7 @@ export function SafetyModals({
                 <span className="text-xs font-semibold text-foreground block">
                   {t('Rate limit rapid messages from new members')}
                 </span>
-                <span className="text-[11px] text-muted-foreground block">
+                <span className="text-2xs text-muted-foreground block">
                   {t('Terapkan cooldown pesan otomatis untuk anggota baru (di bawah 10 menit bergabung).')}
                 </span>
               </div>
@@ -250,7 +250,7 @@ export function SafetyModals({
                 <span className="text-xs font-semibold text-foreground block">
                   {t('Warn members before opening unverified links')}
                 </span>
-                <span className="text-[11px] text-muted-foreground block">
+                <span className="text-2xs text-muted-foreground block">
                   {t('Tampilkan popup peringatan keamanan saat pengguna mengklik link di luar domain resmi.')}
                 </span>
               </div>
@@ -265,7 +265,7 @@ export function SafetyModals({
                 <span className="text-xs font-semibold text-foreground block">
                   {t('Filter suspicious invite links in chat')}
                 </span>
-                <span className="text-[11px] text-muted-foreground block">
+                <span className="text-2xs text-muted-foreground block">
                   {t('Cegah anggota mempromosikan atau mengirim link invite colony lain tanpa izin.')}
                 </span>
               </div>
@@ -310,7 +310,7 @@ export function SafetyModals({
                 <span className="text-xs font-semibold text-foreground block">
                   {t('Block commonly flagged words')}
                 </span>
-                <span className="text-[11px] text-muted-foreground block">
+                <span className="text-2xs text-muted-foreground block">
                   {t('Blokir kata-kata kasar dan hinaan yang sering dilaporkan komunitas.')}
                 </span>
               </div>
@@ -325,7 +325,7 @@ export function SafetyModals({
                 <span className="text-xs font-semibold text-foreground block">
                   {t('Block severe profanity and hate speech')}
                 </span>
-                <span className="text-[11px] text-muted-foreground block">
+                <span className="text-2xs text-muted-foreground block">
                   {t('Deteksi otomatis ujaran kebencian, diskriminasi, dan ancaman.')}
                 </span>
               </div>
@@ -340,7 +340,7 @@ export function SafetyModals({
                 <span className="text-xs font-semibold text-foreground block">
                   {t('Block spam content & repeated character flooding')}
                 </span>
-                <span className="text-[11px] text-muted-foreground block">
+                <span className="text-2xs text-muted-foreground block">
                   {t('Cegah pengiriman teks berulang-ulang atau pemanjangan karakter secara masif.')}
                 </span>
               </div>
@@ -355,7 +355,7 @@ export function SafetyModals({
                 <span className="text-xs font-semibold text-foreground block">
                   {t('Block mentions of @everyone by non-admins')}
                 </span>
-                <span className="text-[11px] text-muted-foreground block">
+                <span className="text-2xs text-muted-foreground block">
                   {t('Cegah ping massal yang mengganggu seluruh colony.')}
                 </span>
               </div>
@@ -396,7 +396,7 @@ export function SafetyModals({
                   <SettingsBadge
                     key={kw}
                     tone="foreground"
-                    className="rounded-md px-2 py-0.5 text-[11px]"
+                    className="rounded-md px-2 py-0.5 text-2xs"
                   >
                     <span>{kw}</span>
                     <button
@@ -446,7 +446,7 @@ export function SafetyModals({
                 <span className="text-xs font-semibold text-foreground block">
                   {t('Restrict @everyone role mention permission')}
                 </span>
-                <span className="text-[11px] text-muted-foreground block">
+                <span className="text-2xs text-muted-foreground block">
                   {t('Hanya moderator dan admin yang diizinkan melakukan mention @everyone.')}
                 </span>
               </div>
@@ -461,7 +461,7 @@ export function SafetyModals({
                 <span className="text-xs font-semibold text-foreground block">
                   {t('Disable attachment uploads for unverified accounts')}
                 </span>
-                <span className="text-[11px] text-muted-foreground block">
+                <span className="text-2xs text-muted-foreground block">
                   {t('Cegah akun tamu atau akun tanpa verifikasi mengunggah file media.')}
                 </span>
               </div>
@@ -476,7 +476,7 @@ export function SafetyModals({
                 <span className="text-xs font-semibold text-foreground block">
                   {t('Require 2FA for moderation actions')}
                 </span>
-                <span className="text-[11px] text-muted-foreground block">
+                <span className="text-2xs text-muted-foreground block">
                   {t('Wajibkan autentikasi dua faktor untuk kick, ban, dan modifikasi peran.')}
                 </span>
               </div>

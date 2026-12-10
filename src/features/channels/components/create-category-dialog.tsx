@@ -49,7 +49,7 @@ export function CreateCategoryDialog({
         <form onSubmit={onSubmit}>
           <DialogBody className="space-y-4 py-2">
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
+              <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
                 {t('NAMA KATEGORI')}
               </label>
               <Input

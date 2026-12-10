@@ -178,7 +178,7 @@ export function TradingViewChart({
               type="button"
               onClick={() => setTimeframe(tf)}
               className={cn(
-                'px-1.5 py-0.5 rounded font-mono text-[11px] transition-colors cursor-pointer',
+                'px-1.5 py-0.5 rounded font-mono text-2xs transition-colors cursor-pointer',
                 timeframe === tf
                   ? 'bg-accent text-accent-foreground font-bold'
                   : 'text-muted-foreground hover:text-foreground',
@@ -190,7 +190,7 @@ export function TradingViewChart({
           <button
             type="button"
             onClick={() => setIsFullscreen((v) => !v)}
-            className="ml-1 px-2 py-0.5 rounded bg-secondary hover:bg-secondary/80 text-secondary-foreground text-[11px] font-semibold cursor-pointer"
+            className="ml-1 px-2 py-0.5 rounded bg-secondary hover:bg-secondary/80 text-secondary-foreground text-2xs font-semibold cursor-pointer"
           >
             {isFullscreen ? t('Keluar') : t('Layar Penuh')}
           </button>

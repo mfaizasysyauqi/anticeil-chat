@@ -111,7 +111,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
           <h3 className="text-base font-bold text-foreground mb-1">
             {t('How Anticeil Uses My Data')}
           </h3>
-          <p className="text-[11px] text-muted-foreground leading-relaxed mb-4">
+          <p className="text-2xs text-muted-foreground leading-relaxed mb-4">
             {t('Anticeil perlu menyimpan dan memproses sebagian data untuk memberikan layanan dasar, seperti pesan, colony yang kamu ikuti, dan pesan langsung (DM).')}
           </p>
         </div>
@@ -121,7 +121,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
             <div className="text-xs font-semibold text-foreground">
               {t('Gunakan data untuk membuat Anticeil bekerja')}
             </div>
-            <div className="text-[11px] text-muted-foreground leading-relaxed">
+            <div className="text-2xs text-muted-foreground leading-relaxed">
               {t('Anticeil perlu menyimpan dan memproses data ini agar dapat memberikan layanan dasar.')}
             </div>
           </div>
@@ -131,7 +131,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
               <div className="text-xs font-semibold text-foreground">
                 {t('Gunakan data untuk meningkatkan Anticeil')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t('Izinkan Anticeil menggunakan dan memproses informasi Anda untuk memahami dan meningkatkan layanan.')}
               </div>
             </div>
@@ -146,7 +146,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
               <div className="text-xs font-semibold text-foreground">
                 {t('Gunakan data untuk mempersonalisasi Anticeil')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t('Izinkan Anticeil menggunakan informasi seperti siapa yang Anda ajak bicara untuk mempersonalisasi pengalaman.')}
               </div>
             </div>
@@ -162,7 +162,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
               <div className="text-xs font-semibold text-foreground mb-2">
                 {t('Safe Direct Messaging')}
               </div>
-              <div className="text-[11px] text-muted-foreground leading-relaxed mb-3">
+              <div className="text-2xs text-muted-foreground leading-relaxed mb-3">
                 {t('Otomatis memindai pesan langsung untuk mendeteksi konten eksplisit atau mencurigakan.')}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -183,7 +183,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
                     )}
                   >
                     <div className="text-xs">{opt.label}</div>
-                    <div className="text-[10px] opacity-75">{opt.desc}</div>
+                    <div className="text-xss opacity-75">{opt.desc}</div>
                   </button>
                 ))}
               </div>
@@ -195,7 +195,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
             <div className="text-xs font-semibold text-foreground mb-1">
               {t('Minta data saya')}
             </div>
-            <div className="text-[11px] text-muted-foreground mb-3">
+            <div className="text-2xs text-muted-foreground mb-3">
               {t('Jika Anda membutuhkan salinan data pribadi dari seluruh riwayat akun Anda, Anda bisa mendapatkannya di sini.')}
             </div>
             <Button
@@ -230,7 +230,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
           <h3 className="text-base font-bold text-foreground mb-1">
             {t('Profile Privacy')}
           </h3>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
+          <p className="text-2xs text-muted-foreground leading-relaxed">
             {t('Kontrol siapa yang dapat melihat profil Anda — termasuk bio dan akun yang terhubung.')}
           </p>
         </div>
@@ -241,7 +241,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
               <div className="text-xs font-semibold text-foreground">
                 {t('Visibilitas Detail Profil')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t('Tentukan siapa yang dapat melihat bio, status kustom, dan informasi profil Anda.')}
               </div>
             </div>
@@ -284,7 +284,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
                       <Icon className="w-3.5 h-3.5 shrink-0" />
                       <span>{opt.label}</span>
                     </div>
-                    <div className="text-[10px] opacity-75 font-normal">{opt.desc}</div>
+                    <div className="text-xss opacity-75 font-normal">{opt.desc}</div>
                   </button>
                 );
               })}
@@ -296,7 +296,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
               <div className="text-xs font-semibold text-foreground">
                 {t('Tampilkan Akun Terhubung di Profil')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t('Perlihatkan layanan terhubung seperti GitHub di kartu profil Anda.')}
               </div>
             </div>
@@ -313,7 +313,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
               <div className="text-xs font-semibold text-foreground">
                 {t('Tampilkan Aktivitas Terkini di Profil')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t('Tampilkan status aplikasi atau aktivitas berjalan pada kartu profil Anda.')}
               </div>
             </div>
@@ -330,7 +330,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
               <div className="text-xs font-semibold text-foreground">
                 {t('Sembunyikan Email & Nomor Telepon')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t('Pastikan email dan nomor telepon Anda tidak terlihat saat pengguna lain membuka dialog profil Anda.')}
               </div>
             </div>
@@ -345,7 +345,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
               <div className="text-xs font-semibold text-foreground">
                 {t('Izinkan DM dari anggota colony')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t('Anggota colony yang sama dapat mengirim pesan langsung ke akun Anda.')}
               </div>
             </div>
@@ -367,7 +367,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
                 <Shield className="w-4 h-4 text-primary shrink-0" />
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-foreground truncate">{t('Izin Pesan')}</div>
-                  <div className="text-[10px] text-muted-foreground truncate">{t('Atur DM per colony & filter spam')}</div>
+                  <div className="text-xss text-muted-foreground truncate">{t('Atur DM per colony & filter spam')}</div>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
@@ -381,7 +381,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
                 <Users className="w-4 h-4 text-success-text shrink-0" />
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-foreground truncate">{t('Privasi Aktivitas')}</div>
-                  <div className="text-[10px] text-muted-foreground truncate">{t('Atur visibilitas game & voice joining')}</div>
+                  <div className="text-xss text-muted-foreground truncate">{t('Atur visibilitas game & voice joining')}</div>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
@@ -399,7 +399,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
           <h3 className="text-base font-bold text-foreground mb-1">
             {t('Voice End-to-end Encryption')}
           </h3>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
+          <p className="text-2xs text-muted-foreground leading-relaxed">
             {t('Panggilan suara, video, dan Go Live di Anticeil menggunakan enkripsi E2EE penuh (DAVE Protocol), sedangkan pesan teks tidak memakai E2EE demi keamanan moderasi dan pencarian.')}
           </p>
         </div>
@@ -410,14 +410,14 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
               <div className="text-xs font-semibold text-foreground">
                 {t('Aktifkan Enkripsi Suara & Video (DAVE E2EE)')}
               </div>
-              <div className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">
+              <div className="text-2xs text-muted-foreground leading-relaxed mt-0.5">
                 {t('Mengamankan audio, video, dan screen share di DM, Group DM, serta Voice Channel dengan enkripsi ujung-ke-ujung dan kode verifikasi peserta.')}
               </div>
             </div>
             <Switch checked={voiceE2eeActive} onCheckedChange={handleToggleE2ee} />
           </div>
 
-          <div className="p-4 space-y-2.5 text-[11px]">
+          <div className="p-4 space-y-2.5 text-2xs">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="font-semibold text-foreground">{t('Text Channel (Server)')}</div>
@@ -425,7 +425,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
                   {t('Dienkripsi dalam perjalanan (TLS) dan di server (at rest), dapat diakses oleh sistem AutoMod, moderasi colony, & bot.')}
                 </div>
               </div>
-              <span className="shrink-0 font-mono text-[10px] px-2 py-0.5 rounded border border-border text-muted-foreground">
+              <span className="shrink-0 font-mono text-xss px-2 py-0.5 rounded border border-border text-muted-foreground">
                 {t('Tanpa E2EE')}
               </span>
             </div>
@@ -437,7 +437,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
                   {t('Disimpan di server tanpa E2EE untuk kebutuhan moderasi, pelaporan penyalahgunaan (Trust & Safety), pencarian riwayat pesan, dan sinkronisasi multi-perangkat.')}
                 </div>
               </div>
-              <span className="shrink-0 font-mono text-[10px] px-2 py-0.5 rounded border border-border text-muted-foreground">
+              <span className="shrink-0 font-mono text-xss px-2 py-0.5 rounded border border-border text-muted-foreground">
                 {t('Tanpa E2EE')}
               </span>
             </div>
@@ -450,7 +450,7 @@ export function PrivacyTab({ onNavigateSection }: PrivacyTabProps) {
                 </div>
               </div>
               <span className={cn(
-                'shrink-0 font-mono text-[10px] px-2 py-0.5 rounded border',
+                'shrink-0 font-mono text-xss px-2 py-0.5 rounded border',
                 voiceE2eeActive
                   ? 'border-success/40 text-success-text'
                   : 'border-border text-muted-foreground',

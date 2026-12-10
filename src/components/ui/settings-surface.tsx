@@ -217,7 +217,7 @@ export function SettingsBanner({
 }
 
 const settingsBadgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-full border bg-transparent px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap shrink-0',
+  'inline-flex items-center gap-1 rounded-full border bg-transparent px-2 py-0.5 text-xss font-semibold whitespace-nowrap shrink-0',
   {
     variants: {
       tone: {

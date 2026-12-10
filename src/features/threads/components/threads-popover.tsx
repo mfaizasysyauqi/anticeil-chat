@@ -154,11 +154,11 @@ export function ThreadsPopover({
                       <span className="text-xs font-bold text-foreground group-hover:text-primary transition-colors truncate">
                         {th.name}
                       </span>
-                      <span className="text-[10px] text-muted-foreground shrink-0 font-mono">
+                      <span className="text-xss text-muted-foreground shrink-0 font-mono">
                         {dayjs(th.lastMessageAt).locale(locale === 'en' ? 'en' : 'id').fromNow()}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 mt-0.5 text-[10px] text-muted-foreground">
+                    <div className="flex items-center gap-2 mt-0.5 text-xss text-muted-foreground">
                       <span>{t('Oleh {{name}}', { name: th.creatorName })}</span>
                       <span>•</span>
                       <span className="bg-muted px-1.5 py-0.5 rounded-full font-mono text-[9px] text-muted-foreground">

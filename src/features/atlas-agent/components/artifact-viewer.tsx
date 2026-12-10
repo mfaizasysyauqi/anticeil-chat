@@ -300,7 +300,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
           <span className="font-semibold text-xs truncate text-foreground max-w-[160px] sm:max-w-[240px]">
             {artifact.title || t('Artifact')}
           </span>
-          <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-muted text-muted-foreground border border-border shrink-0">
+          <span className="px-1.5 py-0.5 rounded text-xss font-mono font-bold bg-muted text-muted-foreground border border-border shrink-0">
             .{fileExtension}
           </span>
         </div>
@@ -422,14 +422,14 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
           /* Code View with Line Numbers */
           <div className="h-full flex overflow-auto custom-scrollbar font-mono text-xs select-text">
             {/* Line numbers gutter */}
-            <div className="py-4 pl-3 pr-3 text-right bg-muted text-muted-foreground/60 select-none border-r border-border shrink-0 text-[11px] leading-relaxed">
+            <div className="py-4 pl-3 pr-3 text-right bg-muted text-muted-foreground/60 select-none border-r border-border shrink-0 text-2xs leading-relaxed">
               {lines.map((_, i) => (
                 <div key={i}>{i + 1}</div>
               ))}
             </div>
 
             {/* Code text */}
-            <pre className="p-4 overflow-x-auto flex-1 leading-relaxed text-foreground text-[11px]">
+            <pre className="p-4 overflow-x-auto flex-1 leading-relaxed text-foreground text-2xs">
               <code>{artifact.content}</code>
             </pre>
           </div>

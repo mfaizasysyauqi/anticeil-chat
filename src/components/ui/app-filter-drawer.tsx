@@ -39,7 +39,7 @@ export function AppFilterDrawer({
       <button
         type="button"
         onClick={onReset}
-        className="text-[11px] text-primary hover:underline font-semibold flex items-center gap-1 cursor-pointer normal-case tracking-normal shrink-0 mr-1"
+        className="text-2xs text-primary hover:underline font-semibold flex items-center gap-1 cursor-pointer normal-case tracking-normal shrink-0 mr-1"
       >
         <RotateCcw className="w-3 h-3" />
         <span>{t('Reset')}</span>

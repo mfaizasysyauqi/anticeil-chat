@@ -165,7 +165,7 @@ export function CreateChannelDialog({
             <DialogBody className="space-y-3.5 py-2">
               {/* 1. CHANNEL TYPE */}
               <div>
-                <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
+                <label className="text-xss font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
                   {t('CHANNEL TYPE')}
                 </label>
                 <div className="space-y-1.5">
@@ -210,7 +210,7 @@ export function CreateChannelDialog({
                           >
                             {title}
                           </div>
-                          <div className="text-[11px] text-muted-foreground leading-tight truncate">
+                          <div className="text-2xs text-muted-foreground leading-tight truncate">
                             {description}
                           </div>
                         </div>
@@ -222,7 +222,7 @@ export function CreateChannelDialog({
 
               {/* 1.5 CATEGORY SELECTION */}
               <div>
-                <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
+                <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
                   {t('KATEGORI')}
                 </label>
                 <Select
@@ -251,7 +251,7 @@ export function CreateChannelDialog({
 
               {/* 2. CHANNEL NAME */}
               <div>
-                <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
+                <label className="text-xss font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
                   {t('CHANNEL NAME')}
                 </label>
                 <div className="relative">
@@ -286,7 +286,7 @@ export function CreateChannelDialog({
                       <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                         {t('Private Channel')}
                       </div>
-                      <p className="text-[11px] text-muted-foreground leading-tight">
+                      <p className="text-2xs text-muted-foreground leading-tight">
                         {t('Only selected members and roles will be able to view this channel.')}
                       </p>
                     </div>
@@ -318,19 +318,19 @@ export function CreateChannelDialog({
                     className="pl-8.5 bg-muted/40 border-border text-xs h-9 rounded-lg"
                   />
                 </div>
-                <span className="text-[10px] text-muted-foreground block">
+                <span className="text-xss text-muted-foreground block">
                   {t('Add individual members by starting with @, or type a role name')}
                 </span>
               </div>
 
               {/* Roles List */}
               <div className="space-y-2 pt-1">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
+                <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block">
                   {t('Roles')}
                 </span>
                 <div className="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar">
                   {filteredRoles.length === 0 ? (
-                    <div className="p-3 rounded-xl border border-dashed border-border text-center text-[11px] text-muted-foreground">
+                    <div className="p-3 rounded-xl border border-dashed border-border text-center text-2xs text-muted-foreground">
                       {t('Belum ada peran tambahan di colony ini. Anda dapat melewati langkah ini.')}
                     </div>
                   ) : filteredRoles.map((role) => {
@@ -359,7 +359,7 @@ export function CreateChannelDialog({
                             {role.name}
                           </span>
                         </div>
-                        <span className="text-[10px] font-semibold text-muted-foreground px-2 py-0.5 rounded bg-muted">
+                        <span className="text-xss font-semibold text-muted-foreground px-2 py-0.5 rounded bg-muted">
                           {t('Role')}
                         </span>
                       </div>

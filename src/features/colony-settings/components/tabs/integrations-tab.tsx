@@ -370,7 +370,7 @@ export function IntegrationsTab({
                           </SettingsBadge>
                         )}
                       </div>
-                      <span className="text-[11px] text-muted-foreground truncate block font-mono">
+                      <span className="text-2xs text-muted-foreground truncate block font-mono">
                         #{wh.channelName || channels.find((c) => c.id === wh.channelId)?.name || 'general'}
                       </span>
                     </div>
@@ -585,14 +585,14 @@ export function IntegrationsTab({
                           <span className={cn('w-1.5 h-1.5 rounded-full', isEnabled ? 'bg-success' : 'bg-muted-foreground')} />
                           {isEnabled ? t('Active') : t('Disabled')}
                         </SettingsBadge>
-                        <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                        <span className="inline-flex items-center gap-1 text-xss text-muted-foreground">
                           <Hash className="w-3 h-3" />
                           {scopeCount === 0
                             ? t('All Channels')
                             : t('{{count}} saluran', { count: scopeCount })}
                         </span>
                       </div>
-                      <p className="text-[11px] text-muted-foreground truncate max-w-md mt-0.5">
+                      <p className="text-2xs text-muted-foreground truncate max-w-md mt-0.5">
                         {app.description}
                       </p>
                     </div>

@@ -63,11 +63,11 @@ export function ArtifactCard({ artifact, onClick, isActive }: ArtifactCardProps)
             <span className="font-semibold text-xs text-foreground truncate max-w-[240px] sm:max-w-[340px]">
               {artifact.title || t('Untitled Artifact')}
             </span>
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider bg-muted text-muted-foreground border border-border shrink-0">
+            <span className="px-1.5 py-0.5 rounded text-xss font-bold tracking-wider bg-muted text-muted-foreground border border-border shrink-0">
               {getTypeLabel()}
             </span>
           </div>
-          <span className="text-[11px] text-muted-foreground/70 truncate flex items-center gap-1.5 mt-0.5">
+          <span className="text-2xs text-muted-foreground/70 truncate flex items-center gap-1.5 mt-0.5">
             <span>{t('{{count}} baris', { count: lineCount })}</span>
             <span>•</span>
             <span className="text-primary/90 font-medium group-hover:underline">{t('Klik untuk membuka')}</span>

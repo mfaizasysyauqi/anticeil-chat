@@ -262,7 +262,7 @@ export function ShopView({
                 </TopBarTabButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-72 sm:w-80 bg-card/95 backdrop-blur-md border-border text-foreground z-[160] p-1.5 space-y-1 shadow-2xl">
-                <DropdownMenuLabel className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-2 py-1">
+                <DropdownMenuLabel className="text-xss font-bold text-muted-foreground uppercase tracking-wider px-2 py-1">
                   {t('Aplikasi Anticeil')}
                 </DropdownMenuLabel>
                 {appShops.map((app) => (
@@ -422,7 +422,7 @@ export function ShopView({
                     </button>
                     {expandedMoreSubmenu === 'app_shops' && (
                       <div className="pl-2 pr-1 py-1 space-y-0.5 border-l-2 border-primary/30 ml-2 my-0.5">
-                        <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-2 py-1">
+                        <div className="text-xss font-bold text-muted-foreground uppercase tracking-wider px-2 py-1">
                           {t('Aplikasi Anticeil')}
                         </div>
                         {appShops.map((app) => (
@@ -547,7 +547,7 @@ export function ShopView({
         {!searchQuery && (activeTab === 'all' || activeTab === 'featured') && heroCollection && items.length > 0 && (
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary/20 via-card to-background border border-primary/20 p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 shadow-xl">
             <div className="space-y-2 max-w-xl z-10">
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/20 text-primary border border-primary/30">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xss font-bold bg-primary/20 text-primary border border-primary/30">
                 <Sparkles className="w-3 h-3" /> {heroCollection.tagline || t('KOLEKSI UNGGULAN')}
               </span>
               <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
@@ -576,7 +576,7 @@ export function ShopView({
         {!searchQuery && activeTab === 'dew' && items.length > 0 && (
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-currency-dew/20 via-card to-background border border-currency-dew/30 p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 shadow-xl">
             <div className="space-y-2 max-w-xl z-10">
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-currency-dew/20 text-currency-dew-text border border-currency-dew/30">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xss font-bold bg-currency-dew/20 text-currency-dew-text border border-currency-dew/30">
                 <Droplets className="w-3 h-3" /> {t('DEW & SALDO POIN')}
               </span>
               <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
@@ -655,11 +655,11 @@ export function ShopView({
                       )
                     : t('Semua Item Shop')}
                 </h3>
-                <span className="text-[11px] font-semibold text-muted-foreground">
+                <span className="text-2xs font-semibold text-muted-foreground">
                   ({filteredItems.length})
                 </span>
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-2xs text-muted-foreground">
                 {t('Dekorasi avatar, efek kartu profil, dan nameplate eksklusif Anticeil.')}
               </p>
             </div>
@@ -698,7 +698,7 @@ export function ShopView({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-card via-card/85 to-transparent pointer-events-none" />
                 <div className="space-y-1 relative z-10">
-                  <span className="text-[10px] font-bold uppercase text-primary tracking-wider">{col.tagline}</span>
+                  <span className="text-xss font-bold uppercase text-primary tracking-wider">{col.tagline}</span>
                   <h3 className="text-base font-bold text-foreground uppercase">{col.name}</h3>
                   <p className="text-xs text-muted-foreground line-clamp-2">{col.subtitle}</p>
                 </div>

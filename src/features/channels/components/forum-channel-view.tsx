@@ -152,12 +152,12 @@ export function ForumChannelView({
                 size={28}
               />
               <DisplayNameText name={activeThread.creatorName} userId={activeThread.creatorId} className="text-xs font-bold text-foreground" />
-              <span className="text-[10px] text-muted-foreground font-mono">
+              <span className="text-xss text-muted-foreground font-mono">
                 {dayjs(activeThread.createdAt || (activeThread as any).created).format('DD MMM YYYY, HH:mm')}
               </span>
               <Badge
                 variant="outline"
-                className="text-[10px] py-0 px-1.5 text-primary border-primary/40 bg-primary/10"
+                className="text-xss py-0 px-1.5 text-primary border-primary/40 bg-primary/10"
               >
                 {t('OP')}
               </Badge>
@@ -172,7 +172,7 @@ export function ForumChannelView({
 
           {/* Replies List */}
           <div className="space-y-3 pt-2">
-            <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+            <div className="text-2xs font-bold text-muted-foreground uppercase tracking-wider">
               {t('Balasan')} ({Math.max(0, threadMessages.length - 1)})
             </div>
 
@@ -195,7 +195,7 @@ export function ForumChannelView({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <DisplayNameText name={msg.senderName} userId={msg.senderId} className="text-xs font-bold text-foreground" />
-                      <span className="text-[10px] text-muted-foreground font-mono">
+                      <span className="text-xss text-muted-foreground font-mono">
                         {dayjs(msg.createdAt).format('HH:mm')}
                       </span>
                     </div>
@@ -315,7 +315,7 @@ export function ForumChannelView({
             </div>
 
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
+              <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-1">
                 {t('Title')}
               </label>
               <Input
@@ -329,7 +329,7 @@ export function ForumChannelView({
             </div>
 
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
+              <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-1">
                 {t('Message')}
               </label>
               <textarea
@@ -423,7 +423,7 @@ export function ForumChannelView({
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2.5 text-[11px] text-muted-foreground pt-2 border-t border-border/50">
+                <div className="flex items-center gap-2.5 text-2xs text-muted-foreground pt-2 border-t border-border/50">
                   <div className="flex items-center gap-1.5 text-foreground font-medium">
                     <MessagesSquare className="w-3.5 h-3.5 text-primary" />
                     <span>{post.messageCount || 0}</span>

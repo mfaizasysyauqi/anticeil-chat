@@ -210,7 +210,7 @@ export function ActivityDestinationDialog({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold text-scrim-muted uppercase tracking-wider">
+                <span className="text-xss font-bold text-scrim-muted uppercase tracking-wider">
                   {app.developer}
                 </span>
               </div>
@@ -226,7 +226,7 @@ export function ActivityDestinationDialog({
           {/* ── Target Type Switcher ───────────────────────────────── */}
           {!isVoiceOnly ? (
             <div>
-              <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
+              <label className="text-xss font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
                 {t('Pilih Tempat Peluncuran')}
               </label>
               <div className="grid grid-cols-2 gap-2 p-1 bg-muted/50 rounded-xl border border-border/60">
@@ -280,9 +280,9 @@ export function ActivityDestinationDialog({
                 <>
                   {/* Step 1: Choose Server */}
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-semibold text-muted-foreground flex items-center justify-between">
+                    <label className="text-2xs font-semibold text-muted-foreground flex items-center justify-between">
                       <span>{t('1. Pilih Colony')}</span>
-                      <span className="text-[10px] font-mono text-muted-foreground/70">
+                      <span className="text-xss font-mono text-muted-foreground/70">
                         {t('{{count}} Server', { count: availableServers.length })}
                       </span>
                     </label>
@@ -301,7 +301,7 @@ export function ActivityDestinationDialog({
                                 : 'bg-muted/30 border-border/50 hover:bg-muted/70 text-muted-foreground'
                             )}
                           >
-                            <div className="size-6 rounded-md bg-secondary border border-border flex items-center justify-center text-[11px] font-bold text-foreground shrink-0">
+                            <div className="size-6 rounded-md bg-secondary border border-border flex items-center justify-center text-2xs font-bold text-foreground shrink-0">
                               {hub.iconUrl ? (
                                 <img src={hub.iconUrl} alt={hub.name} className="w-full h-full rounded-md object-cover" />
                               ) : (
@@ -320,9 +320,9 @@ export function ActivityDestinationDialog({
 
                   {/* Step 2: Choose Channel in Selected Server */}
                   <div className="space-y-1.5 pt-1 border-t border-border/50">
-                    <label className="text-[11px] font-semibold text-muted-foreground flex items-center justify-between">
+                    <label className="text-2xs font-semibold text-muted-foreground flex items-center justify-between">
                       <span>{t('2. Pilih Saluran di {{colony}}', { colony: selectedColony?.name || '' })}</span>
-                      <span className="text-[10px] text-primary font-semibold">
+                      <span className="text-xss text-primary font-semibold">
                         {t('Disarankan: Saluran Suara')}
                       </span>
                     </label>
@@ -429,13 +429,13 @@ export function ActivityDestinationDialog({
                         <div className="flex items-center gap-2.5 min-w-0">
                           <Avatar className="w-7 h-7 shrink-0">
                             <AvatarImage src={member.avatar || undefined} />
-                            <AvatarFallback className="text-[10px] font-bold bg-secondary text-secondary-foreground">
+                            <AvatarFallback className="text-xss font-bold bg-secondary text-secondary-foreground">
                               {(member.name || 'U').slice(0, 2).toUpperCase()}
                             </AvatarFallback>
                           </Avatar>
                           <div className="truncate">
                             <DisplayNameText name={member.name} userId={member.id} className="text-xs font-semibold text-foreground block truncate" />
-                            <span className="text-[10px] text-muted-foreground block truncate">
+                            <span className="text-xss text-muted-foreground block truncate">
                               {member.username ? formatUsername(member.username) : member.email || t('Teman Anticeil')}
                             </span>
                           </div>

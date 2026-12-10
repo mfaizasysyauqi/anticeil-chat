@@ -66,7 +66,7 @@ export function AtlasModelSelector({
   return (
     <div className="flex items-center gap-1.5 flex-wrap">
       <Select value={config.model} onValueChange={handleModelChange}>
-        <SelectTrigger className="h-7 w-[180px] text-[11px] bg-background border-border">
+        <SelectTrigger className="h-7 w-[180px] text-2xs bg-background border-border">
           <Cpu className="w-3 h-3 mr-1 text-primary shrink-0" />
           <SelectValue placeholder={t('Pilih Model')} />
         </SelectTrigger>

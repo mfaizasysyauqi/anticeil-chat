@@ -163,7 +163,7 @@ export function FamilyActivityDashboard({
                       : 'bg-muted/30 border-border text-muted-foreground hover:text-foreground',
                   )}
                 >
-                  <span className="size-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center">
+                  <span className="size-5 rounded-full bg-primary/20 text-primary text-xss font-bold flex items-center justify-center">
                     {teen.name.replace('@', '').slice(0, 2).toUpperCase()}
                   </span>
                   <span className="truncate max-w-[140px]">{teen.name}</span>
@@ -195,7 +195,7 @@ export function FamilyActivityDashboard({
               type="button"
               onClick={() => onChangeDays(d)}
               className={cn(
-                'px-2.5 py-1 rounded-md text-[11px] font-semibold border cursor-pointer transition-colors',
+                'px-2.5 py-1 rounded-md text-2xs font-semibold border cursor-pointer transition-colors',
                 days === d
                   ? 'bg-primary text-primary-foreground border-primary'
                   : 'bg-muted/30 border-border text-muted-foreground hover:text-foreground',
@@ -209,7 +209,7 @@ export function FamilyActivityDashboard({
             size="sm"
             variant="outline"
             onClick={onShowGuide}
-            className="h-7 px-2.5 text-[11px] gap-1 cursor-pointer"
+            className="h-7 px-2.5 text-2xs gap-1 cursor-pointer"
           >
             <Info className="w-3.5 h-3.5" />
             <span>{t('Panduan')}</span>
@@ -220,7 +220,7 @@ export function FamilyActivityDashboard({
             variant="outline"
             onClick={onRefresh}
             disabled={isLoading}
-            className="h-7 px-2.5 text-[11px] gap-1 cursor-pointer"
+            className="h-7 px-2.5 text-2xs gap-1 cursor-pointer"
           >
             <RefreshCw className={cn('w-3.5 h-3.5', isLoading && 'animate-spin')} />
           </Button>
@@ -235,7 +235,7 @@ export function FamilyActivityDashboard({
             <div className="text-xs font-bold text-success-text">
               {t('Privasi Pesan & Berbagi Transparan')}
             </div>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-2xs text-muted-foreground leading-relaxed">
               {activity?.transparentNotice ||
                 t('Wali dan remaja melihat ringkasan yang persis sama. Isi pesan chat, voice, dan video call tidak pernah ditampilkan.')}
             </p>
@@ -254,7 +254,7 @@ export function FamilyActivityDashboard({
                 size="sm"
                 variant="outline"
                 onClick={() => onOpenControls(activity.member.id)}
-                className="h-6 px-2 text-[10px] font-semibold gap-1 cursor-pointer"
+                className="h-6 px-2 text-xss font-semibold gap-1 cursor-pointer"
               >
                 <Sliders className="w-3 h-3" />
                 <span>{t('Atur Kontrol')}</span>
@@ -262,7 +262,7 @@ export function FamilyActivityDashboard({
             )}
           </div>
 
-          <div className="space-y-1.5 text-[11px] text-muted-foreground">
+          <div className="space-y-1.5 text-2xs text-muted-foreground">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1">
                 <Clock className="w-3 h-3" />
@@ -331,7 +331,7 @@ export function FamilyActivityDashboard({
                 <span className="text-base font-extrabold text-foreground">{card.value}</span>
               </div>
               <div className="text-xs font-bold text-foreground truncate">{card.label}</div>
-              <div className="text-[10px] text-muted-foreground truncate">{card.hint}</div>
+              <div className="text-xss text-muted-foreground truncate">{card.hint}</div>
             </button>
           );
         })}
@@ -349,7 +349,7 @@ export function FamilyActivityDashboard({
               size="sm"
               variant="teal"
               onClick={onOpenReportModal}
-              className="h-7 px-2.5 text-[11px] font-bold gap-1 cursor-pointer"
+              className="h-7 px-2.5 text-2xs font-bold gap-1 cursor-pointer"
             >
               <Plus className="w-3 h-3" />
               <span>{t('Bagikan Laporan Keamanan')}</span>
@@ -369,11 +369,11 @@ export function FamilyActivityDashboard({
                     <div className="min-w-0">
                       <div className="font-bold text-foreground truncate">{f.name}</div>
                       {f.username && (
-                        <div className="text-[11px] text-muted-foreground truncate">{formatUsername(f.username)}</div>
+                        <div className="text-2xs text-muted-foreground truncate">{formatUsername(f.username)}</div>
                       )}
                     </div>
                   </div>
-                  <span className="text-[11px] text-muted-foreground shrink-0">
+                  <span className="text-2xs text-muted-foreground shrink-0">
                     {formatDateTime(f.addedAt)}
                   </span>
                 </div>
@@ -387,7 +387,7 @@ export function FamilyActivityDashboard({
               activity!.colonies.map((c) => (
                 <div key={c.id} className="p-3.5 flex items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="size-8 rounded-[10px] bg-secondary border border-border flex items-center justify-center font-bold text-[11px] overflow-hidden shrink-0">
+                    <div className="size-8 rounded-[10px] bg-secondary border border-border flex items-center justify-center font-bold text-2xs overflow-hidden shrink-0">
                       {c.iconUrl ? (
                         <img src={c.iconUrl} alt={c.name} className="w-full h-full object-cover" />
                       ) : (
@@ -396,13 +396,13 @@ export function FamilyActivityDashboard({
                     </div>
                     <div className="min-w-0">
                       <div className="font-bold text-foreground truncate">{c.name}</div>
-                      <div className="text-[11px] text-muted-foreground">
+                      <div className="text-2xs text-muted-foreground">
                         {c.membersCount} {t('anggota')} • {c.recentMessageCount} {t('pesan di periode ini')}
                       </div>
                     </div>
                   </div>
                   {c.isRecentJoin && (
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-success/15 text-success-text font-semibold shrink-0">
+                    <span className="text-xss px-2 py-0.5 rounded-full bg-success/15 text-success-text font-semibold shrink-0">
                       {t('Baru Bergabung')}
                     </span>
                   )}
@@ -420,12 +420,12 @@ export function FamilyActivityDashboard({
                     <AvatarChip name={p.name} avatarUrl={p.avatarUrl} />
                     <div className="min-w-0">
                       <div className="font-bold text-foreground truncate">{p.name}</div>
-                      <div className="text-[11px] text-muted-foreground">
+                      <div className="text-2xs text-muted-foreground">
                         {p.messageCount} {t('pesan')} • {p.callCount} {t('panggilan')} ({p.callMinutes} {t('mnt')})
                       </div>
                     </div>
                   </div>
-                  <span className="text-[11px] text-muted-foreground shrink-0">
+                  <span className="text-2xs text-muted-foreground shrink-0">
                     {formatDateTime(p.lastInteractionAt)}
                   </span>
                 </div>
@@ -459,7 +459,7 @@ export function FamilyActivityDashboard({
                 <div key={p.id} className="p-3.5 flex items-center justify-between gap-3 text-xs">
                   <div className="min-w-0">
                     <div className="font-bold text-foreground truncate">{p.title}</div>
-                    <div className="text-[11px] text-muted-foreground">
+                    <div className="text-2xs text-muted-foreground">
                       {formatDateTime(p.purchasedAt)} • {p.isSubscription ? t('Langganan') : t('Toko / Hadiah')}
                     </div>
                   </div>
@@ -478,11 +478,11 @@ export function FamilyActivityDashboard({
                 <div key={g.id} className="p-3.5 flex items-center justify-between gap-3 text-xs">
                   <div className="min-w-0">
                     <div className="font-bold text-foreground truncate">{g.title}</div>
-                    <div className="text-[11px] text-muted-foreground">
+                    <div className="text-2xs text-muted-foreground">
                       {t('Dari')}: {g.senderName}
                     </div>
                   </div>
-                  <span className="text-[11px] text-muted-foreground shrink-0">
+                  <span className="text-2xs text-muted-foreground shrink-0">
                     {formatDateTime(g.receivedAt)}
                   </span>
                 </div>
@@ -497,12 +497,12 @@ export function FamilyActivityDashboard({
                 <div key={r.id} className="p-3.5 space-y-1 text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-foreground">{r.targetSummary}</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-destructive/15 text-destructive-text font-semibold uppercase">
+                    <span className="text-xss px-2 py-0.5 rounded-full bg-destructive/15 text-destructive-text font-semibold uppercase">
                       {r.category}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground">{r.reason}</p>
-                  <div className="text-[10px] text-muted-foreground/70">{formatDateTime(r.createdAt)}</div>
+                  <p className="text-2xs text-muted-foreground">{r.reason}</p>
+                  <div className="text-xss text-muted-foreground/70">{formatDateTime(r.createdAt)}</div>
                 </div>
               ))
             ))}
@@ -514,7 +514,7 @@ export function FamilyActivityDashboard({
 
 function AvatarChip({ name, avatarUrl }: { name: string; avatarUrl?: string | null }) {
   return (
-    <div className="size-8 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center text-[11px] font-bold text-primary overflow-hidden shrink-0">
+    <div className="size-8 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center text-2xs font-bold text-primary overflow-hidden shrink-0">
       {avatarUrl ? (
         <img src={avatarUrl} alt={name} className="w-full h-full object-cover" />
       ) : (

@@ -279,7 +279,7 @@ export function TwoPaneSettingsDialog({
               {groups.map((group, groupIdx) => (
                 <div key={group.key || group.title || groupIdx} className="space-y-0.5">
                   {group.title && (
-                    <div className="text-[10px] md:text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-2.5 py-1">
+                    <div className="text-xss md:text-2xs font-bold text-muted-foreground uppercase tracking-wider px-2.5 py-1">
                       {group.title}
                     </div>
                   )}
@@ -356,7 +356,7 @@ export function TwoPaneSettingsDialog({
                                     type="button"
                                     onClick={() => handleSelectSubItem(item, sub)}
                                     className={cn(
-                                      'w-full text-left pl-5 pr-2 py-1.5 md:py-1 text-xs md:text-[11px] rounded-md transition-colors cursor-pointer relative',
+                                      'w-full text-left pl-5 pr-2 py-1.5 md:py-1 text-xs md:text-2xs rounded-md transition-colors cursor-pointer relative',
                                       isSubActive
                                         ? 'text-foreground font-bold'
                                         : 'text-muted-foreground/70 hover:text-foreground font-medium',

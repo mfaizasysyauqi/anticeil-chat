@@ -183,7 +183,7 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
                     className="w-5 h-5 rounded-[6px] object-cover shrink-0 border border-scrim-border"
                   />
                 ) : activeColony ? (
-                  <div className="w-5 h-5 rounded-[6px] bg-sidebar-accent border border-sidebar-border/60 flex items-center justify-center shrink-0 text-[10px] font-semibold text-foreground">
+                  <div className="w-5 h-5 rounded-[6px] bg-sidebar-accent border border-sidebar-border/60 flex items-center justify-center shrink-0 text-xss font-semibold text-foreground">
                     {getColonyInitials(activeColony.name)}
                   </div>
                 ) : null}
@@ -345,7 +345,7 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
             </Button>
           </TooltipTrigger>
           <TooltipContent side="right" className="text-xs">
-            {t('Tutup Sidebar')} <kbd className="ml-1 text-[10px] text-muted-foreground font-mono">Ctrl+B</kbd>
+            {t('Tutup Sidebar')} <kbd className="ml-1 text-xss text-muted-foreground font-mono">Ctrl+B</kbd>
           </TooltipContent>
         </Tooltip>
       )}
@@ -368,7 +368,7 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
                   <div className="text-xs font-semibold text-foreground">
                     {t('Bagikan aktivitas saya di colony ini')}
                   </div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-2xs text-muted-foreground">
                     {t('Izinkan status aktivitas game dan streaming Anda terlihat oleh anggota colony ini.')}
                   </div>
                 </div>
@@ -393,7 +393,7 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
                   <div className="text-xs font-semibold text-foreground">
                     {t('Izinkan Gabung Aktivitas di colony ini')}
                   </div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-2xs text-muted-foreground">
                     {t('Aktifkan atau matikan bergabung langsung ke aktivitas game dari saluran suara colony ini.')}
                   </div>
                 </div>
@@ -418,7 +418,7 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
                   <div className="text-xs font-semibold text-foreground">
                     {t('Izinkan DM dari anggota colony ini')}
                   </div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-2xs text-muted-foreground">
                     {t('Izinkan pesan langsung masuk dari anggota lain di colony ini.')}
                   </div>
                 </div>

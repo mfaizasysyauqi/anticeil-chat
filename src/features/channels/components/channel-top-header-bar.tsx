@@ -195,12 +195,12 @@ export function ChannelTopHeaderBar({
             </span>
           )}
           {activeChannel?.isGroupDm && activeChannel?.dmUserIds && activeChannel.dmUserIds.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-bold shrink-0 whitespace-nowrap">
+            <span className="px-1.5 py-0.5 rounded-full bg-primary/15 text-primary text-xss font-bold shrink-0 whitespace-nowrap">
               {activeChannel.dmUserIds.length} {t('Anggota')}
             </span>
           )}
           {activeChannel?.isPrivate && (
-            <span className="px-1.5 py-0.5 rounded bg-warning/10 border border-warning/20 text-warning-text text-[10px] font-semibold flex items-center gap-1 shrink-0 whitespace-nowrap">
+            <span className="px-1.5 py-0.5 rounded bg-warning/10 border border-warning/20 text-warning-text text-xss font-semibold flex items-center gap-1 shrink-0 whitespace-nowrap">
               <Lock className="w-2.5 h-2.5" /> {t('Private')}
             </span>
           )}
@@ -403,7 +403,7 @@ export function ChannelTopHeaderBar({
                     aria-label={t('Terjemahan Otomatis')}
                   >
                     <Languages className="w-4 h-4 shrink-0" />
-                    <span className="hidden lg:inline text-[11px] font-bold">
+                    <span className="hidden lg:inline text-2xs font-bold">
                       {translationState.enabled
                         ? `Auto ${translationState.targetLang.toUpperCase()}`
                         : translationState.targetLang.toUpperCase()}
@@ -429,11 +429,11 @@ export function ChannelTopHeaderBar({
                   <span className="text-xs font-bold text-foreground">
                     {t('Terjemahan Chat')}
                   </span>
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                  <span className="text-xss font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
                     {translationState.targetLang.toUpperCase()}
                   </span>
                 </div>
-                <p className="text-[11px] text-muted-foreground leading-snug">
+                <p className="text-2xs text-muted-foreground leading-snug">
                   {translationState.isColonyScope
                     ? translationState.colonyBoostTier >= 1
                       ? t('Colony Boost aktif: semua anggota mendapat Auto-Translate.')
@@ -465,7 +465,7 @@ export function ChannelTopHeaderBar({
 
               <DropdownMenuSeparator />
 
-              <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="px-2 py-1 text-xss font-semibold uppercase tracking-wider text-muted-foreground">
                 {t('Bahasa Target')}
               </div>
               <div className="max-h-44 overflow-y-auto">

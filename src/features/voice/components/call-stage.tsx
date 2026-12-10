@@ -299,7 +299,7 @@ export function CallStage({
                 <button
                   type="button"
                   className={cn(
-                    'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border transition-colors cursor-pointer shrink-0',
+                    'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xss font-semibold border transition-colors cursor-pointer shrink-0',
                     isStandaloneChannel
                       ? 'border-accent-cyan/40 text-accent-cyan-text bg-accent-cyan/10 hover:border-accent-cyan/70'
                       : isVoiceE2eeActive
@@ -343,7 +343,7 @@ export function CallStage({
                       <Sparkles className="w-4 h-4 text-accent-cyan-text shrink-0" />
                       <span>{t('Mode Standalone (Non-Channel)')}</span>
                     </div>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    <p className="text-2xs text-muted-foreground leading-relaxed">
                       {t('Anda menggunakan panggung voice secara standalone tanpa bergabung ke voice channel Colony mana pun. Kamera, mikrofon, screen share, dan Atlas Copilot tetap aktif secara lokal.')}
                     </p>
                   </>
@@ -365,7 +365,7 @@ export function CallStage({
                             : t('Voice E2EE Nonaktif')}
                       </span>
                     </div>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    <p className="text-2xs text-muted-foreground leading-relaxed">
                       {isVoiceE2eeActive
                         ? t('Audio, video, dan screen share terenkripsi ujung-ke-ujung. Pesan teks tetap tidak memakai E2EE agar sistem moderasi dan bot tetap berjalan.')
                         : voiceTransportMode === 'dtls_srtp'
@@ -374,7 +374,7 @@ export function CallStage({
                     </p>
                     {isVoiceE2eeActive && voiceVerificationCode && (
                       <div className="p-2.5 rounded-lg border border-border bg-muted/30 space-y-1.5">
-                        <div className="flex items-center justify-between text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                        <div className="flex items-center justify-between text-xss font-semibold text-muted-foreground uppercase tracking-wider">
                           <span>{t('Kode Verifikasi Panggilan')}</span>
                           <button
                             type="button"
@@ -388,7 +388,7 @@ export function CallStage({
                             {t('Salin')}
                           </button>
                         </div>
-                        <div className="font-mono text-[11px] font-bold text-foreground tracking-wider break-words">
+                        <div className="font-mono text-2xs font-bold text-foreground tracking-wider break-words">
                           {voiceVerificationCode}
                         </div>
                       </div>

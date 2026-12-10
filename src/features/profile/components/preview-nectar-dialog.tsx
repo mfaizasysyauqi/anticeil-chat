@@ -125,7 +125,7 @@ export function PreviewNectarDialog({
 
               {/* 1. Display Name Style Card */}
               <div className="space-y-1">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Display Name Style')}
                 </span>
                 <button
@@ -144,7 +144,7 @@ export function PreviewNectarDialog({
 
               {/* 2. Profile Theme Card (Dual color gradient box) */}
               <div className="space-y-1">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Profile Theme')}
                 </span>
                 <div
@@ -182,7 +182,7 @@ export function PreviewNectarDialog({
 
               {/* 3. Profile Banner Card */}
               <div className="space-y-1">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Profile Banner')}
                 </span>
                 <button
@@ -195,7 +195,7 @@ export function PreviewNectarDialog({
                   }}
                 >
                   <div className="absolute inset-0 bg-scrim/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <span className="text-[11px] font-bold text-scrim-foreground bg-scrim/85 px-2.5 py-1 rounded-full">
+                    <span className="text-2xs font-bold text-scrim-foreground bg-scrim/85 px-2.5 py-1 rounded-full">
                       {t('Ubah Banner')}
                     </span>
                   </div>
@@ -204,7 +204,7 @@ export function PreviewNectarDialog({
 
               {/* 4. Animated Avatar Card */}
               <div className="space-y-1">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Animated Avatar')}
                 </span>
                 <button
@@ -350,20 +350,20 @@ export function PreviewNectarDialog({
                             <div className="text-xs font-bold text-foreground truncate">
                               {liveActivity.title}
                             </div>
-                            <div className="text-[10px] text-muted-foreground truncate">
+                            <div className="text-xss text-muted-foreground truncate">
                               {liveActivity.subtitle || t('Sedang aktif')}
                             </div>
                           </div>
                         </div>
-                        <span className="text-[10px] text-success-text font-semibold shrink-0">{t('Aktif')}</span>
+                        <span className="text-xss text-success-text font-semibold shrink-0">{t('Aktif')}</span>
                       </div>
                     ) : (
-                      <div className="p-3 rounded-xl bg-muted/30 border border-border/60 text-center text-[11px] text-muted-foreground">
+                      <div className="p-3 rounded-xl bg-muted/30 border border-border/60 text-center text-2xs text-muted-foreground">
                         {t('Belum ada aktivitas game atau aplikasi yang sedang berjalan.')}
                       </div>
                     )
                   ) : activeTab === 'wishlist' ? (
-                    <div className="p-3 rounded-xl bg-muted/30 border border-border/60 space-y-1.5 text-[11px] text-muted-foreground">
+                    <div className="p-3 rounded-xl bg-muted/30 border border-border/60 space-y-1.5 text-2xs text-muted-foreground">
                       <div className="font-bold text-foreground">{t('Keuntungan Nectar')}</div>
                       <div>• {t('Banner Profil HD, Frame & Efek Khusus')}</div>
                       <div>• {t('Upload hingga 500MB & Video HD')}</div>
@@ -373,7 +373,7 @@ export function PreviewNectarDialog({
                   {/* About Me */}
                   {activeTab === 'board' && (
                     <div className="space-y-1">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      <div className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
                         {t('About Me')}
                       </div>
                       <p className="text-xs text-foreground leading-snug line-clamp-3">
@@ -383,7 +383,7 @@ export function PreviewNectarDialog({
                   )}
 
                   {/* Member Since & Connected platforms */}
-                  <div className="pt-2 border-t border-border flex items-center justify-between text-[11px] text-muted-foreground font-medium">
+                  <div className="pt-2 border-t border-border flex items-center justify-between text-2xs text-muted-foreground font-medium">
                     <div className="flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
                       <span>{t('Anggota Anticeil')}</span>

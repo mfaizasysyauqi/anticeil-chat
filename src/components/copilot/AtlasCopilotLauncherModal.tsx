@@ -345,17 +345,17 @@ export function AtlasCopilotLauncherModal({
                 <h2 className="text-sm font-bold tracking-tight truncate">{t('Atlas Copilot')}</h2>
                 <Badge
                   variant="outline"
-                  className="text-[10px] uppercase font-bold border-accent-cyan/40 text-accent-cyan-text bg-accent-cyan/10"
+                  className="text-xss uppercase font-bold border-accent-cyan/40 text-accent-cyan-text bg-accent-cyan/10"
                 >
                   {planTier}
                 </Badge>
                 {state?.ssoEnabled && (
-                  <Badge variant="outline" className="text-[10px] border-accent-teal/40 text-accent-teal-text">
+                  <Badge variant="outline" className="text-xss border-accent-teal/40 text-accent-teal-text">
                     SSO
                   </Badge>
                 )}
               </div>
-              <p className="text-[11px] text-muted-foreground truncate">
+              <p className="text-2xs text-muted-foreground truncate">
                 {t('Pilih mode untuk membuka popup adaptif & pipeline audio terpadu')}
               </p>
             </div>
@@ -363,7 +363,7 @@ export function AtlasCopilotLauncherModal({
 
           <div className="flex items-center gap-1.5 flex-wrap">
             <div
-              className="px-2 py-1 rounded-md bg-muted/60 border border-border text-[11px] font-semibold flex items-center gap-1 text-accent-teal-text"
+              className="px-2 py-1 rounded-md bg-muted/60 border border-border text-2xs font-semibold flex items-center gap-1 text-accent-teal-text"
               title={t('Sisa kuota gratis Warm-up hari ini')}
             >
               <Sparkles className="w-3 h-3 shrink-0" />
@@ -376,7 +376,7 @@ export function AtlasCopilotLauncherModal({
               type="button"
               onClick={() => setIsTopupOpen(true)}
               title={t('Saldo Dew Permanen (Klik untuk Top Up)')}
-              className="px-2.5 py-1 rounded-md bg-currency-dew-paid/10 hover:bg-currency-dew-paid/20 border border-currency-dew-paid/40 text-[11px] font-bold flex items-center gap-1 text-currency-dew-paid-text cursor-pointer transition-colors"
+              className="px-2.5 py-1 rounded-md bg-currency-dew-paid/10 hover:bg-currency-dew-paid/20 border border-currency-dew-paid/40 text-2xs font-bold flex items-center gap-1 text-currency-dew-paid-text cursor-pointer transition-colors"
             >
               <Droplet className="w-3 h-3 shrink-0" />
               <span>{dewMins.toLocaleString()} Dew</span>
@@ -386,7 +386,7 @@ export function AtlasCopilotLauncherModal({
         </div>
 
         {(state?.seasonalDewBalance ?? 0) > 0 && dewMins < 1 && (
-          <div className="mt-2 px-2.5 py-1.5 rounded-md bg-currency-dew/10 border border-currency-dew/30 text-[11px] text-currency-dew-text">
+          <div className="mt-2 px-2.5 py-1.5 rounded-md bg-currency-dew/10 border border-currency-dew/30 text-2xs text-currency-dew-text">
             {t('Anda memiliki {{seasonal}} Dew Musiman (Misi) khusus untuk Toko Dew. Atlas Copilot menggunakan Dew Permanen.', {
               seasonal: (state?.seasonalDewBalance ?? 0).toLocaleString(),
             })}
@@ -394,7 +394,7 @@ export function AtlasCopilotLauncherModal({
         )}
 
         {state?.circuitBreaker?.tripped && planTier === 'free' && (
-          <div className="mt-2 px-2.5 py-1.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-300">
+          <div className="mt-2 px-2.5 py-1.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-2xs text-amber-300">
             {t('Trafik uji coba gratis sedang padat — paket Dew tetap prioritas instan.')}
           </div>
         )}
@@ -404,7 +404,7 @@ export function AtlasCopilotLauncherModal({
         <div className={cn('space-y-4', isCompact ? 'p-3' : 'p-5 max-w-4xl mx-auto')}>
           {/* 4 Preset Mode Cards */}
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">
+            <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
               {t('1. Pilih Preset Mode (4 in 1)')}
             </div>
             <div className={cn('grid gap-2.5', isCompact ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2')}>
@@ -444,7 +444,7 @@ export function AtlasCopilotLauncherModal({
                       <Badge
                         variant="outline"
                         className={cn(
-                          'text-[10px] shrink-0 font-semibold',
+                          'text-xss shrink-0 font-semibold',
                           card.mode === 'warm_up'
                             ? 'border-accent-teal/40 text-accent-teal-text'
                             : 'border-accent-cyan/30 text-accent-cyan-text'
@@ -453,7 +453,7 @@ export function AtlasCopilotLauncherModal({
                         {costText}
                       </Badge>
                     </div>
-                    <p className="text-[11px] text-muted-foreground leading-snug">{t(card.descKey)}</p>
+                    <p className="text-2xs text-muted-foreground leading-snug">{t(card.descKey)}</p>
                   </button>
                 );
               })}
@@ -462,7 +462,7 @@ export function AtlasCopilotLauncherModal({
 
           {/* Target App Selector */}
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">
+            <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
               {t('2. Target Aplikasi Audio / Meeting')}
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -492,13 +492,13 @@ export function AtlasCopilotLauncherModal({
           {/* CV Dropzone & Target Role */}
           <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t('3. Konteks CV & Posisi Target (Opsional untuk Live Dub)')}
               </div>
               <button
                 type="button"
                 onClick={() => setShowPasteCv((v) => !v)}
-                className="text-[11px] font-semibold text-accent-cyan-text hover:underline cursor-pointer"
+                className="text-2xs font-semibold text-accent-cyan-text hover:underline cursor-pointer"
               >
                 {showPasteCv ? t('Tutup input teks') : t('Tempel teks CV')}
               </button>
@@ -577,16 +577,16 @@ export function AtlasCopilotLauncherModal({
                         <FileText className="w-3.5 h-3.5 text-accent-cyan-text shrink-0" />
                         <span className="truncate">{cvProfile.fileName || cvProfile.headline}</span>
                       </span>
-                      <span className="text-[10px] text-accent-teal-text font-semibold shrink-0 flex items-center gap-1">
+                      <span className="text-xss text-accent-teal-text font-semibold shrink-0 flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3" />
                         {t('Siap (<400ms)')}
                       </span>
                     </div>
-                    <p className="text-[11px] text-muted-foreground line-clamp-2">{cvProfile.summaryText}</p>
+                    <p className="text-2xs text-muted-foreground line-clamp-2">{cvProfile.summaryText}</p>
                     {cvProfile.skills.length > 0 && (
                       <div className="flex flex-wrap gap-1 pt-0.5">
                         {cvProfile.skills.slice(0, 6).map((s) => (
-                          <Badge key={s} variant="secondary" className="text-[10px] px-1.5 py-0">
+                          <Badge key={s} variant="secondary" className="text-xss px-1.5 py-0">
                             {s}
                           </Badge>
                         ))}
@@ -599,7 +599,7 @@ export function AtlasCopilotLauncherModal({
                     <span className="text-xs font-medium text-foreground">
                       {t('Drop CV PDF / DOCX / TXT di sini atau klik untuk pilih')}
                     </span>
-                    <span className="text-[10px]">
+                    <span className="text-xss">
                       {t('Diekstrak menjadi ringkasan JSON ringkas agar respons copilot super cepat')}
                     </span>
                   </div>
@@ -611,11 +611,11 @@ export function AtlasCopilotLauncherModal({
           {/* Kokoro Voice Selector Dropdown Trigger -> Opens Voice Template Dialog */}
           <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+              <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                 <Volume2 className="w-3.5 h-3.5 text-accent-cyan-text" />
                 {t('Suara Output Kokoro-82M TTS')}
               </span>
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xss text-muted-foreground">
                 {planTier === 'royal'
                   ? t('{{used}}/2 Custom Clone aktif', { used: state?.customCloneUsedSlots || 0 })
                   : t('Gratis 1 suara cewe & 1 cowo')}
@@ -644,7 +644,7 @@ export function AtlasCopilotLauncherModal({
                         : selectedVoice.requiredTier}
                     </Badge>
                   </div>
-                  <p className="text-[11px] text-muted-foreground truncate mt-0.5">
+                  <p className="text-2xs text-muted-foreground truncate mt-0.5">
                     {selectedVoiceMeta.gender === 'male' ? t('Suara Cowo') : t('Suara Cewe')} •{' '}
                     {selectedVoiceMeta.accent}
                     {selectedVoice.description ? ` · ${selectedVoice.description}` : ''}
@@ -691,7 +691,7 @@ export function AtlasCopilotLauncherModal({
                     type="button"
                     onClick={() => setVoiceFilter(tab.id)}
                     className={cn(
-                      'px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer',
+                      'px-2.5 py-1 rounded-lg text-2xs font-medium border transition-colors cursor-pointer',
                       voiceFilter === tab.id
                         ? 'bg-accent-cyan/15 border-accent-cyan text-foreground font-semibold'
                         : 'bg-muted/30 border-border text-muted-foreground hover:text-foreground',
@@ -757,7 +757,7 @@ export function AtlasCopilotLauncherModal({
                               {v.name}
                             </span>
                           </div>
-                          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                          <div className="flex items-center gap-1.5 text-xss text-muted-foreground">
                             <span>{meta.gender === 'male' ? t('Cowo') : t('Cewe')}</span>
                             <span>•</span>
                             <span>{meta.accent}</span>
@@ -794,7 +794,7 @@ export function AtlasCopilotLauncherModal({
                       </div>
 
                       {v.description && (
-                        <p className="text-[11px] text-muted-foreground leading-snug">
+                        <p className="text-2xs text-muted-foreground leading-snug">
                           {v.description}
                         </p>
                       )}
@@ -806,7 +806,7 @@ export function AtlasCopilotLauncherModal({
 
             {planTier === 'royal' && (state?.customCloneUsedSlots || 0) < 2 && (
               <div className="pt-2 border-t border-border/60 space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                <div className="flex items-center justify-between text-2xs text-muted-foreground">
                   <span className="font-medium text-foreground">
                     {t('Buat Custom Voice Clone (Royal)')}
                   </span>
@@ -826,7 +826,7 @@ export function AtlasCopilotLauncherModal({
                   <select
                     value={cloneBaseVoice}
                     onChange={(e) => setCloneBaseVoice(e.target.value)}
-                    className="h-8 px-2 rounded-md border border-border bg-background/70 text-[11px] text-foreground cursor-pointer"
+                    className="h-8 px-2 rounded-md border border-border bg-background/70 text-2xs text-foreground cursor-pointer"
                     title={t('Basis Timbre Kokoro')}
                   >
                     <option value="bm_daniel">Daniel (UK Exec)</option>
@@ -841,7 +841,7 @@ export function AtlasCopilotLauncherModal({
                     onChange={(e) =>
                       setCloneTimbreStyle(e.target.value as 'balanced' | 'warm' | 'crisp')
                     }
-                    className="h-8 px-2 rounded-md border border-border bg-background/70 text-[11px] text-foreground cursor-pointer"
+                    className="h-8 px-2 rounded-md border border-border bg-background/70 text-2xs text-foreground cursor-pointer"
                     title={t('Karakter Kecepatan & Nada')}
                   >
                     <option value="balanced">{t('Balanced')}</option>
@@ -866,7 +866,7 @@ export function AtlasCopilotLauncherModal({
 
       {/* Footer Launch Bar */}
       <div className="border-t border-border bg-muted/30 px-4 py-3 flex items-center justify-between gap-3 shrink-0">
-        <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground min-w-0">
+        <div className="flex items-center gap-1.5 text-2xs text-muted-foreground min-w-0">
           <Droplet className="w-3.5 h-3.5 text-currency-dew-paid-text shrink-0" />
           <span className="truncate">
             {selectedMode === 'warm_up'

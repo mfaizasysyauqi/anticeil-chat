@@ -138,7 +138,7 @@ export function ChannelOverviewTab({
         <SettingsCard padding="md" className="flex items-center gap-4">
           <GroupDmAvatar name={name} imageUrl={groupAvatar} size={64} />
           <div className="space-y-2 flex-1 min-w-0">
-            <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+            <div className="text-2xs font-bold text-muted-foreground uppercase tracking-wider">
               {t('Avatar Group DM')}
             </div>
             <div className="flex items-center gap-2 flex-wrap">
@@ -343,7 +343,7 @@ export function ChannelOverviewTab({
           />
         </div>
         <div className="flex justify-end">
-          <span className="text-[10px] text-muted-foreground font-mono">
+          <span className="text-xss text-muted-foreground font-mono">
             {1024 - topic.length}
           </span>
         </div>
@@ -372,12 +372,12 @@ export function ChannelOverviewTab({
                 onChange={(e) => setBitrate?.(Number(e.target.value) * 1000)}
                 className="w-full h-1.5 bg-transparent border border-border rounded-lg appearance-none cursor-pointer accent-primary"
               />
-              <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
+              <div className="flex justify-between text-xss text-muted-foreground font-mono">
                 <span>8kbps</span>
                 <span>{maxBitrateKbps}kbps</span>
               </div>
             </div>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-2xs text-muted-foreground leading-relaxed">
               {t(
                 '8kbps - {{max}}kbps. Audio di atas 96kbps membutuhkan Colony Boost Level 1 (128kbps), Level 2 (256kbps), atau Level 3 (384kbps).',
                 { max: `${maxBitrateKbps}kbps` }
@@ -407,12 +407,12 @@ export function ChannelOverviewTab({
                 onChange={(e) => setUserLimit?.(Number(e.target.value))}
                 className="w-full h-1.5 bg-transparent border border-border rounded-lg appearance-none cursor-pointer accent-primary"
               />
-              <div className="flex justify-between text-[10px] text-muted-foreground">
+              <div className="flex justify-between text-xss text-muted-foreground">
                 <span>{t('Default (25)')}</span>
                 <span>{COLONY_LIMITS.MAX_VOICE_USERS} {t('Pengguna')}</span>
               </div>
             </div>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-2xs text-muted-foreground leading-relaxed">
               {t(
                 'Membatasi jumlah pengguna yang dapat terhubung ke saluran suara ini secara bersamaan (maksimal 25 pengguna untuk kestabilan WebRTC Mesh).'
               )}
@@ -488,7 +488,7 @@ export function ChannelOverviewTab({
                   </div>
                   <div className="space-y-0.5">
                     <div className="text-xs font-bold text-foreground">{opt.title}</div>
-                    <div className="text-[11px] text-muted-foreground leading-snug">{opt.desc}</div>
+                    <div className="text-2xs text-muted-foreground leading-snug">{opt.desc}</div>
                   </div>
                 </SettingsChoiceCard>
               );
@@ -504,7 +504,7 @@ export function ChannelOverviewTab({
             <div className="text-xs font-bold text-foreground">
               {t('Announcement Channel')}
             </div>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-2xs text-muted-foreground leading-relaxed">
               {t('Users can follow this channel in their own colonies. Posts you "Publish" from this channel will appear in those colonies.')}{' '}
               <span className="text-primary hover:underline cursor-pointer">{t('Learn more.')}</span>
             </p>
@@ -519,7 +519,7 @@ export function ChannelOverviewTab({
         </div>
 
         <SettingsBanner tone="info" icon={<Info className="w-4 h-4" />}>
-          <span className="text-[11px]">
+          <span className="text-2xs">
             {t('By creating an announcement channel, your colony profile will be visible to others outside your colony members. You can control Profile privacy in Colony Settings > Profile.')}
           </span>
         </SettingsBanner>

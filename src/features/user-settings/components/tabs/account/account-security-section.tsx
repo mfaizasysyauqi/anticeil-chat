@@ -91,7 +91,7 @@ export function AccountSecuritySection({
         {isEditingPassword && (
           <form onSubmit={handlePasswordSubmit} className="p-4 bg-muted/20 space-y-3">
             <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <label className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
                 {t('Password Saat Ini')}
               </label>
               <Input
@@ -104,7 +104,7 @@ export function AccountSecuritySection({
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <label className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
                 {t('Password Baru')}
               </label>
               <Input
@@ -119,7 +119,7 @@ export function AccountSecuritySection({
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <label className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
                 {t('Konfirmasi Password Baru')}
               </label>
               <Input
@@ -174,7 +174,7 @@ export function AccountSecuritySection({
               <div className="text-xs font-semibold text-foreground">
                 {t('Multi-Factor Authentication')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t('Amankan akun Anda dengan aplikasi autentikator tambahan.')}
               </div>
             </div>
@@ -203,7 +203,7 @@ export function AccountSecuritySection({
               <div className="text-xs font-semibold text-foreground">
                 {t('Logged-in Devices')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t('Kelola perangkat yang sedang masuk ke akun Anda.')}
               </div>
             </div>

@@ -154,7 +154,7 @@ export function ShopFilterContent({
             <button
               type="button"
               onClick={() => setSelectedColor(null)}
-              className="text-[10px] text-muted-foreground hover:text-foreground cursor-pointer"
+              className="text-xss text-muted-foreground hover:text-foreground cursor-pointer"
             >
               {t('Clear')}
             </button>
@@ -208,7 +208,7 @@ export function ShopFilterContent({
             <button
               type="button"
               onClick={() => setSelectedThemes([])}
-              className="text-[10px] text-muted-foreground hover:text-foreground cursor-pointer"
+              className="text-xss text-muted-foreground hover:text-foreground cursor-pointer"
             >
               {t('Clear')}
             </button>
@@ -223,7 +223,7 @@ export function ShopFilterContent({
                 type="button"
                 onClick={() => toggleTheme(th.id)}
                 className={cn(
-                  'h-8 px-2 rounded-md border text-[11px] font-medium flex items-center gap-1.5 truncate transition-all cursor-pointer select-none text-left',
+                  'h-8 px-2 rounded-md border text-2xs font-medium flex items-center gap-1.5 truncate transition-all cursor-pointer select-none text-left',
                   isSelected
                     ? 'bg-primary/20 border-primary text-primary font-bold shadow-xs'
                     : 'bg-muted/30 border-border/60 text-foreground/80 hover:bg-muted/70 hover:text-foreground'

@@ -92,15 +92,15 @@ export function AiCreditsDialog({
                   <Droplet className="w-3.5 h-3.5 shrink-0" />
                   {t('Gunakan Dew Permanen')}
                 </span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-currency-dew-paid/15 text-currency-dew-paid-text border border-currency-dew-paid/30 font-bold">
+                <span className="text-xss px-1.5 py-0.2 rounded bg-currency-dew-paid/15 text-currency-dew-paid-text border border-currency-dew-paid/30 font-bold">
                   {Math.floor(status.dewBalance).toLocaleString()} Dew
                 </span>
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-2xs text-muted-foreground">
                 {t('Otomatis terpakai 1 Dew/pesan saat kredit harian habis — tanpa perlu langganan.')}
               </p>
               {status.seasonalDewBalance > 0 && status.dewBalance < 1 && (
-                <p className="text-[10px] text-currency-dew-text">
+                <p className="text-xss text-currency-dew-text">
                   {t('Catatan: {{seasonal}} Dew Musiman dari Misi hanya dapat dipakai di Toko Dew.', {
                     seasonal: Math.floor(status.seasonalDewBalance).toLocaleString(),
                   })}
@@ -141,15 +141,15 @@ export function AiCreditsDialog({
                       {t(plan.landingTitle)}
                     </span>
                     {isNectar && (
-                      <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-primary/15 text-info-text border border-info/35">
+                      <span className="text-xss font-mono px-2 py-0.2 rounded-full bg-primary/15 text-info-text border border-info/35">
                         {t('Paling Populer')}
                       </span>
                     )}
-                    <span className="text-[10px] px-1.5 py-0.2 rounded bg-muted text-muted-foreground font-medium">
+                    <span className="text-xss px-1.5 py-0.2 rounded bg-muted text-muted-foreground font-medium">
                       {t(plan.aiCreditsTag)}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-2xs text-muted-foreground">
                     {formatPlanIdr(plan.monthlyPriceIdr)}
                     {t('/bulan')} • {t(plan.summaryShort)}
                   </p>
@@ -182,7 +182,7 @@ export function AiCreditsDialog({
 
         {/* Footer */}
         <div className="px-5 py-3 bg-muted/30 border-t border-border/40 flex items-center justify-between">
-          <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+          <span className="text-xss text-muted-foreground flex items-center gap-1">
             <ShieldCheck className="w-3 h-3 text-success-text" />
             {t('Reset harian pukul 00:00 WIB')}
           </span>

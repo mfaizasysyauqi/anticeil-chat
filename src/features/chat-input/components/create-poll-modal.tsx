@@ -161,7 +161,7 @@ export function CreatePollModal({
         <form onSubmit={handleSubmit} className="px-5 py-4 space-y-4">
           {/* 1. Question Input */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
               {t('Question')}
             </label>
             <div className="relative">
@@ -172,7 +172,7 @@ export function CreatePollModal({
                 rows={2}
                 className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/70 outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-none transition-all"
               />
-              <div className="text-right text-[10px] text-muted-foreground font-medium mt-0.5">
+              <div className="text-right text-xss text-muted-foreground font-medium mt-0.5">
                 {question.length} / 300
               </div>
             </div>
@@ -180,7 +180,7 @@ export function CreatePollModal({
 
           {/* 2. Answers Section */}
           <div className="space-y-2">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
               {t('Answers')}
             </label>
 
@@ -213,7 +213,7 @@ export function CreatePollModal({
                       align="start"
                       className="w-56 p-2 bg-popover border border-border text-popover-foreground rounded-xl shadow-xl z-50"
                     >
-                      <div className="text-[10px] font-bold text-muted-foreground uppercase px-1 mb-1.5">
+                      <div className="text-xss font-bold text-muted-foreground uppercase px-1 mb-1.5">
                         {t('Pilih Emoji')}
                       </div>
                       <div className="grid grid-cols-6 gap-1">
@@ -232,7 +232,7 @@ export function CreatePollModal({
                         <button
                           type="button"
                           onClick={(e) => handleClearEmoji(i, e)}
-                          className="mt-2 w-full text-center text-[11px] text-destructive hover:underline pt-1 border-t border-border cursor-pointer"
+                          className="mt-2 w-full text-center text-2xs text-destructive hover:underline pt-1 border-t border-border cursor-pointer"
                         >
                           {t('Hapus Emoji')}
                         </button>
@@ -282,7 +282,7 @@ export function CreatePollModal({
 
           {/* 3. Duration Selector */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
               {t('Duration')}
             </label>
             <Select

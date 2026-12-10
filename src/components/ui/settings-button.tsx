@@ -26,7 +26,7 @@ export const settingsButtonVariants = cva(
       size: {
         default: 'h-9 px-3.5 text-xs',
         sm: 'h-8 px-3 text-xs',
-        xs: 'h-7 px-2.5 text-[11px]',
+        xs: 'h-7 px-2.5 text-2xs',
         icon: 'size-8 p-0',
         'icon-sm': 'size-7 p-0',
       },

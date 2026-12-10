@@ -235,7 +235,7 @@ export function SystemTab({ activeSection: _activeSection = 'system' }: SystemTa
                 >
                   <div>
                     <div className="text-xs font-semibold text-foreground">{t('Start Anticeil minimized')}</div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5">
+                    <div className="text-2xs text-muted-foreground mt-0.5">
                       {t('Start Anticeil in the background, out of your way.')}
                     </div>
                   </div>
@@ -253,7 +253,7 @@ export function SystemTab({ activeSection: _activeSection = 'system' }: SystemTa
                 <div className="flex items-center justify-between py-2 border-b border-border/50">
                   <div>
                     <div className="text-xs font-semibold text-foreground">{t('Minimize Anticeil to System Tray')}</div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5">
+                    <div className="text-2xs text-muted-foreground mt-0.5">
                       {t('Clicking X minimizes Anticeil instead of closing it completely.')}
                     </div>
                   </div>
@@ -270,7 +270,7 @@ export function SystemTab({ activeSection: _activeSection = 'system' }: SystemTa
                 <div className="flex items-center justify-between gap-4 py-2 border-b border-border/50">
                   <div>
                     <div className="text-xs font-semibold text-foreground">{t('Enable Hardware Acceleration')}</div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
+                    <div className="text-2xs text-muted-foreground mt-0.5 leading-relaxed">
                       {t(
                         "Uses your GPU to make Anticeil run more smoothly. Turn this off if you're experiencing visual glitches like frame drops in games or performance problems.",
                       )}
@@ -293,7 +293,7 @@ export function SystemTab({ activeSection: _activeSection = 'system' }: SystemTa
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <h2 className="text-xl font-bold text-foreground">{t('Custom Keybinds')}</h2>
-                  <p className="text-[11px] text-muted-foreground mt-1 max-w-xl">
+                  <p className="text-2xs text-muted-foreground mt-1 max-w-xl">
                     {t(
                       'Keybinds are custom keyboard shortcuts that let you perform specific actions in Anticeil without needing to click through menus.',
                     )}
@@ -363,7 +363,7 @@ export function SystemTab({ activeSection: _activeSection = 'system' }: SystemTa
 
               {/* Custom Keybinds Table */}
               <div className="space-y-3">
-                <div className="grid grid-cols-12 gap-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-1">
+                <div className="grid grid-cols-12 gap-3 text-xss font-bold uppercase tracking-wider text-muted-foreground px-1">
                   <div className="col-span-6">{t('Keybind Action')}</div>
                   <div className="col-span-5">{t('Keybind')}</div>
                   <div className="col-span-1 text-right">{t('')}</div>
@@ -488,7 +488,7 @@ export function SystemTab({ activeSection: _activeSection = 'system' }: SystemTa
                 <span className="text-xs font-bold text-foreground">
                   {t('Show Keyboard Shortcuts List')}
                 </span>
-                <kbd className={cn(SURFACE_STYLES.KBD_KEY, 'px-2.5 py-1 text-[11px]')}>
+                <kbd className={cn(SURFACE_STYLES.KBD_KEY, 'px-2.5 py-1 text-2xs')}>
                   CTRL /
                 </kbd>
               </div>
@@ -580,7 +580,7 @@ export function SystemTab({ activeSection: _activeSection = 'system' }: SystemTa
                 <div key={cat.title} className={cn('space-y-2', idx > 0 && 'pt-2')}>
                   <div className="text-xs font-bold text-foreground">{t(cat.title)}</div>
                   {cat.subtitle && (
-                    <div className="text-[11px] text-muted-foreground">{t(cat.subtitle)}</div>
+                    <div className="text-2xs text-muted-foreground">{t(cat.subtitle)}</div>
                   )}
                   <div className={cn(SURFACE_STYLES.CARD_SETTING, 'divide-y divide-border/50 overflow-hidden')}>
                     {cat.rows.map((row, i) => (
@@ -603,7 +603,7 @@ export function SystemTab({ activeSection: _activeSection = 'system' }: SystemTa
               <div className={cn('flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4', SURFACE_STYLES.CARD_SETTING)}>
                 <div>
                   <div className="text-xs font-bold text-foreground">{t('Anticeil System Helper')}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5 max-w-lg leading-relaxed">
+                  <div className="text-2xs text-muted-foreground mt-0.5 max-w-lg leading-relaxed">
                     {t(
                       "Improves Anticeil's functionality across games and apps. Helps ensure things like keybinds and other features work reliably.",
                     )}{' '}
@@ -647,14 +647,14 @@ export function SystemTab({ activeSection: _activeSection = 'system' }: SystemTa
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-border/70 bg-card">
                 <div>
                   <div className="text-xs font-bold text-foreground">{t('Capture Performance Trace')}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5 max-w-lg leading-relaxed">
+                  <div className="text-2xs text-muted-foreground mt-0.5 max-w-lg leading-relaxed">
                     {t(
                       'Record 30 seconds of performance data and save it to a file you can attach to a support ticket.',
                     )}
                   </div>
                   {isCapturingTrace && (
                     <div className="mt-2.5 space-y-1">
-                      <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
+                      <div className="flex justify-between text-xss text-muted-foreground font-mono">
                         <span>{t('Merekam trace data...')}</span>
                         <span>{traceProgress}%</span>
                       </div>

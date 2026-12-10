@@ -181,7 +181,7 @@ export function EmptyState({
           data-slot="empty-description"
           className={cn(
             'text-muted-foreground leading-relaxed',
-            compact ? 'text-[11px] max-w-xs' : 'text-xs max-w-sm sm:max-w-md',
+            compact ? 'text-2xs max-w-xs' : 'text-xs max-w-sm sm:max-w-md',
           )}
         >
           {description}

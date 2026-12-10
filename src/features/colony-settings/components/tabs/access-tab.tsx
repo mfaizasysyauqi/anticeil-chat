@@ -267,7 +267,7 @@ export function AccessTab({
       <SettingsPageHeader
         title={t('Access & Membership')}
         badge={
-          <SettingsBadge tone="primary" className="text-[11px] font-mono">
+          <SettingsBadge tone="primary" className="text-2xs font-mono">
             {t('Gatekeeper')}
           </SettingsBadge>
         }
@@ -334,7 +334,7 @@ export function AccessTab({
                 {opt.badge > 0 && (
                   <SettingsBadge
                     tone="primary"
-                    className="absolute -top-2 right-2 bg-background text-[10px] font-bold"
+                    className="absolute -top-2 right-2 bg-background text-xss font-bold"
                   >
                     {opt.badge}
                   </SettingsBadge>
@@ -359,7 +359,7 @@ export function AccessTab({
                     <h4 className="text-xs font-bold text-foreground">
                       {opt.title}
                     </h4>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed mt-1">
+                    <p className="text-2xs text-muted-foreground leading-relaxed mt-1">
                       {opt.desc}
                     </p>
                   </div>
@@ -437,7 +437,7 @@ export function AccessTab({
                         type="button"
                         onClick={() => handleToggleQuestionRequired(q.id)}
                         className={cn(
-                          'text-[10px] px-2 py-0.5 rounded border bg-transparent transition-colors cursor-pointer',
+                          'text-xss px-2 py-0.5 rounded border bg-transparent transition-colors cursor-pointer',
                           q.required
                             ? 'border-primary/60 text-primary font-semibold'
                             : 'border-border text-muted-foreground hover:text-foreground',
@@ -517,7 +517,7 @@ export function AccessTab({
                       <div className="flex items-center gap-2.5 min-w-0">
                         <Avatar className="w-8 h-8 border border-border shrink-0">
                           <AvatarImage src={app.userAvatar || undefined} />
-                          <AvatarFallback className="text-[11px] font-bold bg-transparent border border-primary/50 text-primary">
+                          <AvatarFallback className="text-2xs font-bold bg-transparent border border-primary/50 text-primary">
                             {app.userName.substring(0, 2).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
@@ -526,11 +526,11 @@ export function AccessTab({
                             <span className="text-xs font-bold text-foreground truncate">
                               {app.userName}
                             </span>
-                            <span className="text-[10px] text-muted-foreground font-mono">
+                            <span className="text-xss text-muted-foreground font-mono">
                               {tx('ID: {{id}}', { id: app.userId.substring(0, 8) })}
                             </span>
                           </div>
-                          <span className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5">
+                          <span className="text-xss text-muted-foreground flex items-center gap-1 mt-0.5">
                             <Clock className="w-3 h-3 inline" />
                             {new Date(app.createdAt).toLocaleString(locale === 'en' ? 'en-US' : 'id-ID', {
                               dateStyle: 'medium',
@@ -581,12 +581,12 @@ export function AccessTab({
 
                     {app.answers && Object.keys(app.answers).length > 0 && (
                       <div className="p-2.5 rounded-lg bg-transparent border border-border/60 space-y-1.5 text-xs">
-                        <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">
+                        <span className="text-xss font-semibold text-muted-foreground uppercase tracking-wider block">
                           {t('Jawaban Seleksi:')}
                         </span>
                         {Object.entries(app.answers).map(([key, val]) => (
                           <div key={key} className="space-y-0.5">
-                            <p className="text-[11px] text-muted-foreground font-medium">
+                            <p className="text-2xs text-muted-foreground font-medium">
                               {key}:
                             </p>
                             <p className="text-xs text-foreground pl-2 border-l border-primary/50 leading-relaxed">
@@ -673,7 +673,7 @@ export function AccessTab({
             </div>
 
             <div className="space-y-1.5">
-              <span className="text-[11px] font-semibold text-muted-foreground">
+              <span className="text-2xs font-semibold text-muted-foreground">
                 {t('Example rules:')}
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -682,7 +682,7 @@ export function AccessTab({
                     key={example}
                     type="button"
                     onClick={() => handleAddRule(example)}
-                    className="text-[11px] px-2.5 py-1 rounded-md border border-border bg-transparent hover:border-foreground/45 text-foreground transition-colors cursor-pointer"
+                    className="text-2xs px-2.5 py-1 rounded-md border border-border bg-transparent hover:border-foreground/45 text-foreground transition-colors cursor-pointer"
                   >
                     + {example}
                   </button>

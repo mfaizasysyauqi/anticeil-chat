@@ -221,7 +221,7 @@ export function RegisteredGamesSubtab({
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                  <div className="text-2xs text-muted-foreground mt-0.5">
                     {t('Last played')} {game.lastPlayed}
                   </div>
                 </div>
@@ -265,7 +265,7 @@ export function RegisteredGamesSubtab({
 
         {/* Related Settings Card */}
         <div className="pt-4 space-y-2">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
             {t('Related Settings')}
           </div>
           <div
@@ -280,7 +280,7 @@ export function RegisteredGamesSubtab({
                 <div className="text-xs font-bold text-foreground">
                   {t('Activity Privacy')}
                 </div>
-                <div className="text-[11px] text-muted-foreground mt-0.5">
+                <div className="text-2xs text-muted-foreground mt-0.5">
                   {t(
                     'Control who sees activity information from games and connected apps I use.',
                   )}

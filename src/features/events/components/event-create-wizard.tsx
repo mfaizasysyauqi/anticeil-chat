@@ -117,7 +117,7 @@ export function EventCreateWizard({
               )}
             />
           </div>
-          <div className="flex justify-between text-[11px] font-semibold text-muted-foreground">
+          <div className="flex justify-between text-2xs font-semibold text-muted-foreground">
             <span className={step === 1 ? 'text-primary font-bold' : ''}>{t('Location')}</span>
             <span className={step === 2 ? 'text-primary font-bold' : ''}>{t('Event Info')}</span>
             <span className={step === 3 ? 'text-primary font-bold' : ''}>{t('Review')}</span>
@@ -215,7 +215,7 @@ export function EventCreateWizard({
                   <Volume2 className="w-4 h-4 text-muted-foreground" />
                   <span>{t('Voice Channel')}</span>
                 </div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                <p className="text-2xs text-muted-foreground leading-relaxed">
                   {t('Hang out with voice, video, screenshare, and Go Live.')}
                 </p>
               </div>
@@ -244,7 +244,7 @@ export function EventCreateWizard({
                   <MapPin className="w-4 h-4 text-muted-foreground" />
                   <span>{t('Somewhere Else')}</span>
                 </div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                <p className="text-2xs text-muted-foreground leading-relaxed">
                   {t('Text channel, external link, or in-person location.')}
                 </p>
               </div>
@@ -253,7 +253,7 @@ export function EventCreateWizard({
             {/* Sub-inputs based on selection */}
             {locationType === 'voice' ? (
               <div className="space-y-1.5 pt-1">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Select a channel')} <span className="text-destructive-text">*</span>
                 </label>
                 <Select value={selectedChannelId} onValueChange={setSelectedChannelId}>
@@ -280,7 +280,7 @@ export function EventCreateWizard({
               </div>
             ) : (
               <div className="space-y-1.5 pt-1">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Enter a location')} <span className="text-destructive-text">*</span>
                 </label>
                 <Input
@@ -305,7 +305,7 @@ export function EventCreateWizard({
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t('Event Topic')} <span className="text-destructive-text">*</span>
               </label>
               <Input
@@ -318,7 +318,7 @@ export function EventCreateWizard({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Start Date')} <span className="text-destructive-text">*</span>
                 </label>
                 <Input
@@ -329,7 +329,7 @@ export function EventCreateWizard({
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Start Time')} <span className="text-destructive-text">*</span>
                 </label>
                 <Input
@@ -342,7 +342,7 @@ export function EventCreateWizard({
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t('Description')}
               </label>
               <textarea

@@ -23,7 +23,7 @@ export function ProfileConnectorsSection({
           <span className="text-xs font-bold text-foreground">
             {t('Konektor')}
           </span>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-2xs text-muted-foreground">
             {t('Hubungkan akun GitHub Anda yang terverifikasi.')}
           </p>
         </div>

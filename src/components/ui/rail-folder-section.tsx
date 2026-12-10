@@ -216,7 +216,7 @@ export function FolderSectionHeader({
             <span className="text-xs font-bold uppercase tracking-wider text-foreground group-hover:text-primary transition-colors">
               {folder.name || t('Folder')}
             </span>
-            <span className="text-[11px] font-semibold text-muted-foreground">
+            <span className="text-2xs font-semibold text-muted-foreground">
               ({count})
             </span>
             {isCollapsed ? (
@@ -314,7 +314,7 @@ export function RecentItemsStrip<T>({
                 )}>
                   {item.renderIcon()}
                 </div>
-                <span className="text-[11px] font-medium text-foreground/90 group-hover:text-foreground truncate w-full text-center">
+                <span className="text-2xs font-medium text-foreground/90 group-hover:text-foreground truncate w-full text-center">
                   {item.label}
                 </span>
               </div>

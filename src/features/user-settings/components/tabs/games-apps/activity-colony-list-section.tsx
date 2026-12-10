@@ -78,7 +78,7 @@ export function ActivityColonyListSection({
             <div className="text-xs font-bold text-foreground truncate">
               {server.name}
             </div>
-            <div className="text-[11px] text-muted-foreground">
+            <div className="text-2xs text-muted-foreground">
               {server.members.toLocaleString()} {t('members')}
             </div>
           </div>
@@ -101,7 +101,7 @@ export function ActivityColonyListSection({
         <div className="text-xs font-semibold text-foreground mt-2">
           {t('Automatically share my activity when joining a colony')}
         </div>
-        <div className="text-[11px] text-muted-foreground mt-0.5">
+        <div className="text-2xs text-muted-foreground mt-0.5">
           {t('Your activity is always shared with your friends.')}
         </div>
       </div>
@@ -222,7 +222,7 @@ export function ActivityColonyListSection({
                         count: secondaryActivityServers.length,
                       })}
                 </div>
-                <div className="text-[11px] text-muted-foreground mt-0.5">
+                <div className="text-2xs text-muted-foreground mt-0.5">
                   {secondaryActivityServers.slice(0, 3).map((s) => s.name).join(', ')}
                   {secondaryActivityServers.length > 3
                     ? `, +${secondaryActivityServers.length - 3} ${t('lainnya')}`
@@ -251,7 +251,7 @@ export function ActivityColonyListSection({
 
       {/* Related Settings Card leading to Data & Privacy */}
       <div className="pt-2 space-y-2">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
           {t('Related Settings')}
         </div>
         <div
@@ -266,7 +266,7 @@ export function ActivityColonyListSection({
               <div className="text-xs font-bold text-foreground">
                 {t('Data & Privacy')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t('Manage your data, personalization, and discovery options')}
               </div>
             </div>

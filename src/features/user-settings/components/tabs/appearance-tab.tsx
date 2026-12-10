@@ -196,7 +196,7 @@ export function AppearanceTab({
               <div className="flex items-center justify-between gap-4 py-1">
                 <div>
                   <div className="text-xs font-bold text-foreground">{t('Same as Device Theme')}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                  <div className="text-2xs text-muted-foreground mt-0.5">
                     {t("Match your device's light or dark mode.")}
                   </div>
                 </div>
@@ -217,7 +217,7 @@ export function AppearanceTab({
 
               {/* Default Themes */}
               <div className="space-y-3 pt-1">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Default Themes')}
                 </div>
                 <div className="flex items-center gap-3">
@@ -259,7 +259,7 @@ export function AppearanceTab({
                           <span className="text-sm font-bold text-muted-foreground">{item.icon}</span>
                         ) : null}
                         {isSelected && (
-                          <span className="absolute -top-1.5 -right-1.5 size-4 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[10px] font-bold shadow-md ring-2 ring-background z-30 pointer-events-none">
+                          <span className="absolute -top-1.5 -right-1.5 size-4 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xss font-bold shadow-md ring-2 ring-background z-30 pointer-events-none">
                             ✓
                           </span>
                         )}
@@ -279,7 +279,7 @@ export function AppearanceTab({
                     <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5">
                       {t('Make your Anticeil look *juuusst* right')}
                     </h4>
-                    <p className="text-[11px] text-muted-foreground mt-0.5 max-w-sm">
+                    <p className="text-2xs text-muted-foreground mt-0.5 max-w-sm">
                       {t('Create your own custom theme to make Anticeil uniquely yours. Only with Nectar.')}
                     </p>
                   </div>
@@ -302,7 +302,7 @@ export function AppearanceTab({
                       <span>{t('Color Themes')}</span>
                       <Zap className="w-3.5 h-3.5 text-primary" />
                     </div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5">
+                    <div className="text-2xs text-muted-foreground mt-0.5">
                       {t('Unlock more themes with')}{' '}
                       <button
                         type="button"
@@ -398,7 +398,7 @@ export function AppearanceTab({
 
               {/* Related Settings card */}
               <div className="space-y-2 pt-1">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Related Settings')}
                 </div>
                 <div
@@ -418,7 +418,7 @@ export function AppearanceTab({
                       <div className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">
                         {t('Accessibility')}
                       </div>
-                      <div className="text-[11px] text-muted-foreground">
+                      <div className="text-2xs text-muted-foreground">
                         {t('Change saturation of colors, enable high-contrast mode, and more')}
                       </div>
                     </div>
@@ -433,7 +433,7 @@ export function AppearanceTab({
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-xl font-bold text-foreground">{t('App Icon')}</h2>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                  <div className="text-2xs text-muted-foreground mt-0.5">
                     {t('Change the Anticeil in-app icon, only with Nectar.')}
                   </div>
                 </div>
@@ -505,7 +505,7 @@ export function AppearanceTab({
 
               {/* Media display options */}
               <div className="space-y-3">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Show images, videos, and lolcats...')}
                 </div>
                 <div className="space-y-2">
@@ -560,7 +560,7 @@ export function AppearanceTab({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-2 border-b border-border/50">
                 <div className="flex-1">
                   <div className="text-xs font-semibold text-foreground">{t('Show spoiler content')}</div>
-                  <div className="text-[11px] text-muted-foreground">{t('Pilih kapan konten spoiler disembunyikan')}</div>
+                  <div className="text-2xs text-muted-foreground">{t('Pilih kapan konten spoiler disembunyikan')}</div>
                 </div>
                 <div className="w-full sm:w-56 shrink-0">
                   <FormDropdown
@@ -594,7 +594,7 @@ export function AppearanceTab({
                 <div className="flex items-center justify-between py-2 border-b border-border/50">
                   <div>
                     <div className="text-xs font-semibold text-foreground">{t('Show user avatars')}</div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5">
+                    <div className="text-2xs text-muted-foreground mt-0.5">
                       {t('To hide avatars, go to Accessibility and select Compact under Chat Message Display.')}
                     </div>
                   </div>
@@ -614,7 +614,7 @@ export function AppearanceTab({
                         {t('BETA')}
                       </span>
                     </div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5">
+                    <div className="text-2xs text-muted-foreground mt-0.5">
                       {t('Your Favorites stay saved, even if you toggle this off. Learn more.')}
                     </div>
                   </div>
@@ -630,7 +630,7 @@ export function AppearanceTab({
 
               {/* Related Settings card */}
               <div className="space-y-2 pt-1">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Related Settings')}
                 </div>
                 <div
@@ -650,7 +650,7 @@ export function AppearanceTab({
                       <div className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">
                         {t('Accessibility')}
                       </div>
-                      <div className="text-[11px] text-muted-foreground">
+                      <div className="text-2xs text-muted-foreground">
                         {t('Adjust the visual density of chat messages and UI')}
                       </div>
                     </div>
@@ -681,7 +681,7 @@ export function AppearanceTab({
               </div>
 
               <div className="space-y-3">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('By default, searching in DMs...')}
                 </div>
                 <div className="space-y-2">

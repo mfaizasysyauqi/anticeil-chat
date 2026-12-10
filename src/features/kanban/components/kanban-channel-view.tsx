@@ -234,11 +234,11 @@ export function KanbanChannelView({
           <div>
             <h1 className="text-sm font-bold text-foreground flex items-center gap-2">
               #{activeChannel.name}
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/15 text-primary">
+              <span className="text-xss font-semibold px-2 py-0.5 rounded-full bg-primary/15 text-primary">
                 {t('Kanban Board')}
               </span>
             </h1>
-            <p className="text-[11px] text-muted-foreground truncate hidden xs:block">
+            <p className="text-2xs text-muted-foreground truncate hidden xs:block">
               {activeChannel.description || t('Papan kerja kolaboratif untuk manajemen tugas tim')}
             </p>
           </div>
@@ -273,7 +273,7 @@ export function KanbanChannelView({
         </div>
 
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
-          <span className="text-[11px] font-semibold text-muted-foreground mr-1 hidden sm:inline">
+          <span className="text-2xs font-semibold text-muted-foreground mr-1 hidden sm:inline">
             {t('Prioritas:')}
           </span>
           {[
@@ -346,7 +346,7 @@ export function KanbanChannelView({
                 <div className="p-3 border-b border-border flex items-center justify-between bg-muted/30">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-foreground">{t(col.title)}</span>
-                    <span className={cn('text-[10px] font-bold px-1.5 py-0.5 rounded-full border', col.color)}>
+                    <span className={cn('text-xss font-bold px-1.5 py-0.5 rounded-full border', col.color)}>
                       {columnCards.length}
                     </span>
                   </div>
@@ -401,7 +401,7 @@ export function KanbanChannelView({
                             {card.dueDate && (
                               <div
                                 className={cn(
-                                  'flex items-center gap-1 text-[10px] font-medium',
+                                  'flex items-center gap-1 text-xss font-medium',
                                   isOverdue ? 'text-destructive-text font-bold' : 'text-muted-foreground'
                                 )}
                               >
@@ -419,7 +419,7 @@ export function KanbanChannelView({
 
                           {/* Description */}
                           {card.description && (
-                            <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed">
+                            <p className="text-2xs text-muted-foreground line-clamp-2 leading-relaxed">
                               {card.description}
                             </p>
                           )}
@@ -447,7 +447,7 @@ export function KanbanChannelView({
                                 imageUrl={card.assigneeAvatar}
                                 size={20}
                               />
-                              <span className="text-[11px] text-muted-foreground truncate max-w-[100px]">
+                              <span className="text-2xs text-muted-foreground truncate max-w-[100px]">
                                 {card.assigneeName}
                               </span>
                             </div>

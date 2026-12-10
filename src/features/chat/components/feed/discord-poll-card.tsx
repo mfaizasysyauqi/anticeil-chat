@@ -243,7 +243,7 @@ export function DiscordPollCard({
       {/* Footer Info & Actions */}
       <div className="pt-1 flex items-center justify-between text-xs text-muted-foreground">
         {/* Left Stats */}
-        <span className="font-medium text-[11px] text-muted-foreground">
+        <span className="font-medium text-2xs text-muted-foreground">
           {totalVotes} {totalVotes === 1 ? t('vote') : t('votes')} • {timeLeftText}
         </span>
 

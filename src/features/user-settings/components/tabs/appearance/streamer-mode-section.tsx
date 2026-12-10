@@ -46,7 +46,7 @@ export function StreamerModeSection({
         <div className="flex items-center justify-between py-2 border-b border-border/50">
           <div>
             <div className="text-xs font-bold text-foreground">{t('Enable Streamer Mode')}</div>
-            <div className="text-[11px] text-muted-foreground mt-0.5">
+            <div className="text-2xs text-muted-foreground mt-0.5">
               {t("Streamer Mode hides your personal info so others watching your stream can't see it.")}
             </div>
           </div>
@@ -63,7 +63,7 @@ export function StreamerModeSection({
 
       {/* If Streamer Mode is enabled... */}
       <div className="space-y-3 pt-2">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
           {t('If Streamer Mode is enabled...')}
         </div>
         <div className="space-y-2">
@@ -100,7 +100,7 @@ export function StreamerModeSection({
           <div className="text-xs font-bold text-foreground">
             {t('Hide Anticeil Window from Screen Capture')}
           </div>
-          <div className="text-[11px] text-muted-foreground mt-0.5">
+          <div className="text-2xs text-muted-foreground mt-0.5">
             {t('Hides most Anticeil windows from most screen capture software.')}
           </div>
         </div>

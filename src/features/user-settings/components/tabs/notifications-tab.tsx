@@ -103,7 +103,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                     <div className="text-xs font-semibold text-foreground">
                       {t('Enable Desktop Notifications')}
                     </div>
-                    <div className="text-[11px] text-muted-foreground leading-relaxed">
+                    <div className="text-2xs text-muted-foreground leading-relaxed">
                       {t("If you're looking for per-channel or per-colony notifications, right-click the desired colony icon and select Notification Settings.")}
                     </div>
                   </div>
@@ -121,7 +121,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                     <div className="text-xs font-semibold text-foreground">
                       {t('Enable Taskbar Flashing')}
                     </div>
-                    <div className="text-[11px] text-muted-foreground leading-relaxed">
+                    <div className="text-2xs text-muted-foreground leading-relaxed">
                       {t('Flashes the app in your taskbar when you have new notifications.')}
                     </div>
                   </div>
@@ -137,7 +137,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
 
               {/* Notify me when... */}
               <div className="space-y-2 pt-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Notify me when...')}
                 </div>
 
@@ -245,7 +245,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                     <button
                       type="button"
                       onClick={() => playPreviewSound('message')}
-                      className="text-[11px] text-primary hover:underline font-semibold cursor-pointer block"
+                      className="text-2xs text-primary hover:underline font-semibold cursor-pointer block"
                     >
                       {t('Preview Sound')}
                     </button>
@@ -268,7 +268,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                     <button
                       type="button"
                       onClick={() => playPreviewSound('message')}
-                      className="text-[11px] text-primary hover:underline font-semibold cursor-pointer block"
+                      className="text-2xs text-primary hover:underline font-semibold cursor-pointer block"
                     >
                       {t('Preview Sound')}
                     </button>
@@ -291,7 +291,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                     <button
                       type="button"
                       onClick={() => playPreviewSound('ring')}
-                      className="text-[11px] text-primary hover:underline font-semibold cursor-pointer block"
+                      className="text-2xs text-primary hover:underline font-semibold cursor-pointer block"
                     >
                       {t('Preview Sound')}
                     </button>
@@ -311,7 +311,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                     <div className="text-xs font-semibold text-foreground">
                       {t('Disable All Notification Sounds')}
                     </div>
-                    <div className="text-[11px] text-muted-foreground leading-relaxed">
+                    <div className="text-2xs text-muted-foreground leading-relaxed">
                       {t('Disables all notification sounds, including voice & video sound effects. Your individual sound preferences will be saved and restored if you turn this on.')}
                     </div>
                   </div>
@@ -327,7 +327,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
 
               {/* Related Settings card */}
               <div className="space-y-2 pt-1">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Related Settings')}
                 </div>
                 <button
@@ -343,7 +343,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                       <div className="text-xs font-bold text-foreground">
                         {t('Voice & Video')}
                       </div>
-                      <div className="text-[11px] text-muted-foreground">
+                      <div className="text-2xs text-muted-foreground">
                         {t("Enable/disable sounds that play when you're in a call, like Mute, Unmute, Deafen, and more.")}
                       </div>
                     </div>
@@ -367,7 +367,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                   <div className="text-xs font-semibold text-foreground">
                     {t('Enable Unread Message Badge')}
                   </div>
-                  <div className="text-[11px] text-muted-foreground leading-relaxed">
+                  <div className="text-2xs text-muted-foreground leading-relaxed">
                     {t('Shows a red badge on the app icon when you have unread messages.')}
                   </div>
                 </div>
@@ -396,7 +396,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                     <div className="text-xs font-semibold text-foreground">
                       {t('Communication Emails')}
                     </div>
-                    <div className="text-[11px] text-muted-foreground leading-relaxed">
+                    <div className="text-2xs text-muted-foreground leading-relaxed">
                       {t('Receive emails for missed calls, messages, and message digests.')}
                     </div>
                   </div>
@@ -414,7 +414,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                     <div className="text-xs font-semibold text-foreground">
                       {t('Social Emails')}
                     </div>
-                    <div className="text-[11px] text-muted-foreground leading-relaxed">
+                    <div className="text-2xs text-muted-foreground leading-relaxed">
                       {t('Receive emails for friend requests, new friend suggestions, and events in your colony.')}
                     </div>
                   </div>
@@ -432,7 +432,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                     <div className="text-xs font-semibold text-foreground">
                       {t('Announcements and Update Emails')}
                     </div>
-                    <div className="text-[11px] text-muted-foreground leading-relaxed">
+                    <div className="text-2xs text-muted-foreground leading-relaxed">
                       {t('Receive emails about product updates, our newest features, improvements and bug fixes.')}
                     </div>
                   </div>
@@ -450,7 +450,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                     <div className="text-xs font-semibold text-foreground">
                       {t('Tip Emails')}
                     </div>
-                    <div className="text-[11px] text-muted-foreground leading-relaxed">
+                    <div className="text-2xs text-muted-foreground leading-relaxed">
                       {t('Receive emails with helpful advice on how to use Anticeil and information on lesser known features.')}
                     </div>
                   </div>
@@ -468,7 +468,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                     <div className="text-xs font-semibold text-foreground">
                       {t('Recommendations Emails')}
                     </div>
-                    <div className="text-[11px] text-muted-foreground leading-relaxed">
+                    <div className="text-2xs text-muted-foreground leading-relaxed">
                       {t('Receive emails with recommended colonies and suggested events.')}
                     </div>
                   </div>
@@ -525,7 +525,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                     <div className="text-xs font-semibold text-foreground">
                       {t('Show Advanced Notification Settings')}
                     </div>
-                    <div className="text-[11px] text-muted-foreground leading-relaxed">
+                    <div className="text-2xs text-muted-foreground leading-relaxed">
                       {t('Mobile notification delay, allow playback and usage of /tts command, and more')}
                     </div>
                   </div>
@@ -546,7 +546,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                         <div className="text-xs font-semibold text-foreground">
                           {t('Push Notification Inactive Timeout')}
                         </div>
-                        <div className="text-[11px] text-muted-foreground leading-relaxed">
+                        <div className="text-2xs text-muted-foreground leading-relaxed">
                           {t('Anticeil delays push notifications to your mobile device when you are active on desktop.')}
                         </div>
                       </div>
@@ -577,7 +577,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                         <div className="text-xs font-semibold text-foreground">
                           {t('Text-to-Speech (TTS) Notifications')}
                         </div>
-                        <div className="text-[11px] text-muted-foreground leading-relaxed">
+                        <div className="text-2xs text-muted-foreground leading-relaxed">
                           {t('Choose when Anticeil should read out incoming messages using speech synthesis.')}
                         </div>
                       </div>
@@ -606,7 +606,7 @@ export function NotificationsTab({ onNavigateSection }: NotificationsTabProps) {
                         <div className="text-xs font-semibold text-foreground">
                           {t('Allow playback and usage of /tts command')}
                         </div>
-                        <div className="text-[11px] text-muted-foreground leading-relaxed">
+                        <div className="text-2xs text-muted-foreground leading-relaxed">
                           {t('Allows colony members and friends to trigger speech playback using /tts.')}
                         </div>
                       </div>

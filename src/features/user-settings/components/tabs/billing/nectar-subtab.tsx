@@ -344,7 +344,7 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
           </h3>
           {activePlanId !== 'free' && (
             <div className="flex flex-wrap items-center gap-2 mt-0.5">
-              <p className="text-[11px] text-success-text font-semibold">
+              <p className="text-2xs text-success-text font-semibold">
                 {t('Paket aktif saat ini:')}{' '}
                 {activePlanId === 'royal_enterprise'
                   ? 'Royal Enterprise'
@@ -357,7 +357,7 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
                   <button
                     type="button"
                     onClick={() => setIsRewardDialogOpen(true)}
-                    className="text-[11px] font-medium text-info-text hover:underline cursor-pointer"
+                    className="text-2xs font-medium text-info-text hover:underline cursor-pointer"
                   >
                     • {t('Free Reward Choice')}:{' '}
                     {currentSub.rewardChoice.claimedChoiceId ? t('Diklaim ✓') : t('Pilih →')}
@@ -559,7 +559,7 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
               <div className="text-xs font-bold text-foreground">
                 {perk.title}
               </div>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-2xs text-muted-foreground leading-relaxed">
                 {perk.desc}
               </p>
             </div>
@@ -573,7 +573,7 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
           <div className="text-xs font-bold text-foreground">
             {t('Looking to gift a friend?')}
           </div>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
+          <p className="text-2xs text-muted-foreground mt-0.5">
             {t(
               'Spread the joy and surprise someone with a monthly or yearly Nectar pass.',
             )}
@@ -612,7 +612,7 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
           </DialogHeader>
           <div className="space-y-3 pt-1">
             <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-foreground">{t('Nama Perusahaan / Organisasi')}</label>
+              <label className="text-2xs font-semibold text-foreground">{t('Nama Perusahaan / Organisasi')}</label>
               <Input
                 value={salesCompany}
                 onChange={(e) => setSalesCompany(e.target.value)}
@@ -622,7 +622,7 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-foreground">{t('Email Kantor')}</label>
+                <label className="text-2xs font-semibold text-foreground">{t('Email Kantor')}</label>
                 <Input
                   type="email"
                   value={salesEmail}
@@ -632,7 +632,7 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-foreground">{t('Estimasi Ukuran Tim')}</label>
+                <label className="text-2xs font-semibold text-foreground">{t('Estimasi Ukuran Tim')}</label>
                 <Input
                   value={salesTeamSize}
                   onChange={(e) => setSalesTeamSize(e.target.value)}
@@ -642,7 +642,7 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
               </div>
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-foreground">{t('Kebutuhan Khusus (Opsional)')}</label>
+              <label className="text-2xs font-semibold text-foreground">{t('Kebutuhan Khusus (Opsional)')}</label>
               <Input
                 value={salesNotes}
                 onChange={(e) => setSalesNotes(e.target.value)}
@@ -745,11 +745,11 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
                   <div className="space-y-0.5 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-foreground">{t(choice.title)}</span>
-                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-primary/15 text-primary font-semibold">
+                      <span className="text-xss px-1.5 py-0.2 rounded bg-primary/15 text-primary font-semibold">
                         {t(choice.badge)}
                       </span>
                     </div>
-                    <p className="text-[11px] text-muted-foreground">{t(choice.description)}</p>
+                    <p className="text-2xs text-muted-foreground">{t(choice.description)}</p>
                   </div>
                   <Button
                     type="button"

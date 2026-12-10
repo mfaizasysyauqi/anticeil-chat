@@ -171,7 +171,7 @@ export function ColonyEventsModal({
             </Button>
           </div>
 
-          <p className="text-[11px] text-muted-foreground/70 text-left">
+          <p className="text-2xs text-muted-foreground/70 text-left">
             {t('Your invite link expires in 7 days.')}
           </p>
         </div>
@@ -252,7 +252,7 @@ export function ColonyEventsModal({
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary text-primary-foreground uppercase tracking-wider">
+                    <span className="px-1.5 py-0.5 rounded text-xss font-bold bg-primary text-primary-foreground uppercase tracking-wider">
                       {t('NEW')}
                     </span>
                     <span className="text-xs font-semibold text-primary">{timeLabel}</span>
@@ -263,7 +263,7 @@ export function ColonyEventsModal({
                       imageUrl={currentUser?.avatar}
                       size={20}
                     />
-                    <div className="flex items-center gap-1 text-[11px]">
+                    <div className="flex items-center gap-1 text-2xs">
                       <Users className="w-3.5 h-3.5" />
                       <span>{interestedEventIds.has(ev.id) ? 2 : 1}</span>
                     </div>

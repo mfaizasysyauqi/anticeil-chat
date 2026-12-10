@@ -137,7 +137,7 @@ export function DmSearchDialog({
       bodyClassName="p-0 space-y-0"
       size="md"
       footer={
-        <p className="text-[11px] text-muted-foreground w-full text-left">
+        <p className="text-2xs text-muted-foreground w-full text-left">
           <span className="text-primary font-semibold">{t('Tip:')}</span>{' '}
           {t('Ketik nama anggota untuk mencari dan memulai percakapan langsung.')}
         </p>
@@ -188,7 +188,7 @@ export function DmSearchDialog({
             {/* Existing DM Channels */}
             {filteredDms.length > 0 && (
               <div>
-                <div className="px-4 py-1.5 text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wider">
+                <div className="px-4 py-1.5 text-xss font-bold text-muted-foreground/70 uppercase tracking-wider">
                   {t('Percakapan Sebelumnya')}
                 </div>
                 {filteredDms.map(({ dm, isGroup, member, displayName }) => (
@@ -230,7 +230,7 @@ export function DmSearchDialog({
                         )}
                       </span>
                       {member?.customStatus && (
-                        <span className="text-[10px] text-muted-foreground truncate">
+                        <span className="text-xss text-muted-foreground truncate">
                           {member.customStatus}
                         </span>
                       )}
@@ -243,7 +243,7 @@ export function DmSearchDialog({
             {/* New DM - members without existing conversation */}
             {filteredMembers.length > 0 && (
               <div>
-                <div className="px-4 py-1.5 text-[10px] font-bold text-muted-foreground/70 uppercase tracking-wider">
+                <div className="px-4 py-1.5 text-xss font-bold text-muted-foreground/70 uppercase tracking-wider">
                   {t('Mulai Percakapan Baru')}
                 </div>
                 {filteredMembers.map((member) => (
@@ -268,7 +268,7 @@ export function DmSearchDialog({
                         <DisplayNameText name={member.name} userId={member.id} />
                       </span>
                       {member.customStatus && (
-                        <span className="text-[10px] text-muted-foreground truncate">
+                        <span className="text-xss text-muted-foreground truncate">
                           {member.customStatus}
                         </span>
                       )}

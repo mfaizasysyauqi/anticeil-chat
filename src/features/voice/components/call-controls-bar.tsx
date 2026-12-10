@@ -563,7 +563,7 @@ export function CallControlsBar({
                     <Sparkles className="w-4 h-4 text-primary" />
                     <span className="text-xs font-bold text-foreground">{t('Soundboard Suara')}</span>
                   </div>
-                  <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
+                  <span className="text-xss text-muted-foreground uppercase tracking-wider font-semibold">
                     {t('{{count}} Efek', { count: SOUNDBOARD_EFFECTS.length + colonySounds.length })}
                   </span>
                 </div>
@@ -610,7 +610,7 @@ export function CallControlsBar({
                         </span>
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-foreground truncate">{cs.name}</p>
-                          <p className="text-[10px] text-muted-foreground truncate">{t('Colony')}</p>
+                          <p className="text-xss text-muted-foreground truncate">{t('Colony')}</p>
                         </div>
                       </button>
                     );
@@ -650,7 +650,7 @@ export function CallControlsBar({
                         </span>
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-foreground truncate">{t(snd.name)}</p>
-                          <p className="text-[10px] text-muted-foreground truncate">{t(snd.desc)}</p>
+                          <p className="text-xss text-muted-foreground truncate">{t(snd.desc)}</p>
                         </div>
                       </button>
                     );
@@ -713,7 +713,7 @@ export function CallControlsBar({
                   <div className="flex items-center justify-between flex-1 min-w-0">
                     <span>{t('Aktivitas & Games')}</span>
                     {activeAppId !== null && (
-                      <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded font-bold">
+                      <span className="text-xss bg-primary/20 text-primary px-1.5 py-0.5 rounded font-bold">
                         {t('Aktif')}
                       </span>
                     )}

@@ -860,7 +860,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                     </div>
                   )}
 
-                  <span className="text-[10px] text-muted-foreground px-1">
+                  <span className="text-xss text-muted-foreground px-1">
                     {new Date(msg.createdAt).toLocaleTimeString([], {
                       hour: '2-digit',
                       minute: '2-digit',
@@ -965,7 +965,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                   >
                     <Paperclip className="w-3.5 h-3.5 text-primary shrink-0" />
                     <span className="max-w-[140px] truncate font-medium">{file.name}</span>
-                    <span className="text-[10px] text-muted-foreground">({formatFileSize(file.size)})</span>
+                    <span className="text-xss text-muted-foreground">({formatFileSize(file.size)})</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveFile(idx)}
@@ -1038,14 +1038,14 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                       className="flex items-center gap-1 px-2 sm:px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/60 rounded-full border border-border/60 transition-colors cursor-pointer select-none"
                       title={t('Ganti Model AI')}
                     >
-                      <span className="max-w-[70px] sm:max-w-[150px] truncate text-[11px] sm:text-xs">
+                      <span className="max-w-[70px] sm:max-w-[150px] truncate text-2xs sm:text-xs">
                         {availableModels.find((m) => m.id === selectedModel)?.name.replace(' Versatile', '').replace(' Instant', '') || selectedModel}
                       </span>
                       <ChevronDown className="w-3.5 h-3.5 opacity-70 shrink-0" />
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" side="top" sideOffset={8} className="w-72 p-1.5 max-h-80 overflow-y-auto">
-                    <DropdownMenuLabel className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1">
+                    <DropdownMenuLabel className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1">
                       {ATLAS_AI_GATEWAY_LABEL} ({availableModels.length})
                     </DropdownMenuLabel>
                     {availableModels.length === 0 ? (
@@ -1073,7 +1073,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                                   </span>
                                 )}
                               </div>
-                              <p className="text-[10px] text-muted-foreground line-clamp-1 mt-0.5">
+                              <p className="text-xss text-muted-foreground line-clamp-1 mt-0.5">
                                 {model.desc}
                               </p>
                             </div>
@@ -1257,7 +1257,7 @@ function ToolExecutionCard({
                   ? t('Buka: Aplikasi')
                   : t('Luncurkan Aplikasi: {{appName}}', { appName: args.appName || args.appId })}
               </span>
-              <span className="block text-[10px] text-muted-foreground">
+              <span className="block text-xss text-muted-foreground">
                 {args.appId === 'apps-view' || args.appId === 'apps'
                   ? t('Katalog & eksplorasi aplikasi resmi Anticeil')
                   : t('Mode: Standalone Workspace (Layar Penuh Mandiri)')}
@@ -1266,7 +1266,7 @@ function ToolExecutionCard({
           </div>
 
           {isExecuted && (
-            <span className="flex items-center gap-1 text-[11px] font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
+            <span className="flex items-center gap-1 text-2xs font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
               <CheckCircle2 className="w-3.5 h-3.5" /> {t('Diluncurkan')}
             </span>
           )}
@@ -1306,14 +1306,14 @@ function ToolExecutionCard({
               <span className="text-xs font-bold text-foreground">
                 {t('Kirim Pesan ke Saluran #{{channel}}', { channel: args.channelName })}
               </span>
-              <span className="block text-[10px] text-muted-foreground">
+              <span className="block text-xss text-muted-foreground">
                 {t('Colony:')} {args.colonyName}
               </span>
             </div>
           </div>
 
           {isExecuted && (
-            <span className="flex items-center gap-1 text-[11px] font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
+            <span className="flex items-center gap-1 text-2xs font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
               <CheckCircle2 className="w-3.5 h-3.5" /> {t('Terkirim')}
             </span>
           )}
@@ -1358,14 +1358,14 @@ function ToolExecutionCard({
               <span className="text-xs font-bold text-foreground">
                 {t('Kirim Pesan Langsung (DM)')}
               </span>
-              <span className="block text-[10px] text-muted-foreground">
+              <span className="block text-xss text-muted-foreground">
                 {t('Penerima:')} {args.recipient}
               </span>
             </div>
           </div>
 
           {isExecuted && (
-            <span className="flex items-center gap-1 text-[11px] font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
+            <span className="flex items-center gap-1 text-2xs font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
               <CheckCircle2 className="w-3.5 h-3.5" /> {t('Terkirim')}
             </span>
           )}
@@ -1410,20 +1410,20 @@ function ToolExecutionCard({
                 {t('Aksi GitHub MCP ({{action}})', { action: args.action || 'query' })}
               </span>
               {(args.owner || args.repo) && (
-                <span className="block text-[10px] text-muted-foreground">
+                <span className="block text-xss text-muted-foreground">
                   {[args.owner, args.repo].filter(Boolean).join('/')}
                 </span>
               )}
             </div>
           </div>
           {isExecuted && (
-            <span className="flex items-center gap-1 text-[11px] font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
+            <span className="flex items-center gap-1 text-2xs font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
               <CheckCircle2 className="w-3.5 h-3.5" /> {t('Dijalankan')}
             </span>
           )}
         </div>
         {toolCall.result?.message && (
-          <pre className="p-2 rounded bg-background border border-border/40 text-[11px] font-mono text-foreground/90 whitespace-pre-wrap max-h-40 overflow-y-auto">
+          <pre className="p-2 rounded bg-background border border-border/40 text-2xs font-mono text-foreground/90 whitespace-pre-wrap max-h-40 overflow-y-auto">
             {toolCall.result.message}
           </pre>
         )}

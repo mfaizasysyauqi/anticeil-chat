@@ -163,7 +163,7 @@ export function ColonyTemplateTab({
             </SettingsButton>
           </div>
           {activeColony.templateSettings?.lastSyncedAt && (
-            <p className="text-[10px] text-muted-foreground italic pt-0.5">
+            <p className="text-xss text-muted-foreground italic pt-0.5">
               {t('Terakhir disinkronkan:')}{' '}
               {new Date(activeColony.templateSettings.lastSyncedAt).toLocaleString('id-ID')}
             </p>
@@ -196,7 +196,7 @@ export function ColonyTemplateTab({
       {/* Snapshot Preview Card */}
       <SettingsCard padding="lg" className="space-y-4">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+          <span className="text-2xs font-bold text-muted-foreground uppercase tracking-wider block">
             {t('Komposisi Blueprint Colony')}
           </span>
           <SettingsBadge tone="primary">
@@ -213,7 +213,7 @@ export function ColonyTemplateTab({
               <span className="text-sm font-bold text-foreground block">
                 {textChannels.length}
               </span>
-              <span className="text-[10px] text-muted-foreground">{t('Saluran Teks')}</span>
+              <span className="text-xss text-muted-foreground">{t('Saluran Teks')}</span>
             </div>
           </SettingsCard>
 
@@ -225,7 +225,7 @@ export function ColonyTemplateTab({
               <span className="text-sm font-bold text-foreground block">
                 {voiceChannels.length}
               </span>
-              <span className="text-[10px] text-muted-foreground">{t('Saluran Suara')}</span>
+              <span className="text-xss text-muted-foreground">{t('Saluran Suara')}</span>
             </div>
           </SettingsCard>
 
@@ -237,13 +237,13 @@ export function ColonyTemplateTab({
               <span className="text-sm font-bold text-foreground block">
                 {otherChannels.length}
               </span>
-              <span className="text-[10px] text-muted-foreground">{t('Forum & Kanban')}</span>
+              <span className="text-xss text-muted-foreground">{t('Forum & Kanban')}</span>
             </div>
           </SettingsCard>
         </div>
 
         <div className="pt-2 space-y-1.5">
-          <span className="text-[11px] font-semibold text-muted-foreground block">
+          <span className="text-2xs font-semibold text-muted-foreground block">
             {t('Pratinjau Saluran yang Tersemat dalam Templat:')}
           </span>
           <div className="max-h-40 overflow-y-auto space-y-1 pr-1 custom-scrollbar">
@@ -262,7 +262,7 @@ export function ColonyTemplateTab({
                   )}
                   <span className="truncate">{ch.name}</span>
                 </div>
-                <span className="text-[10px] text-muted-foreground font-mono uppercase">
+                <span className="text-xss text-muted-foreground font-mono uppercase">
                   {ch.category || t('CHANNELS')}
                 </span>
               </div>

@@ -347,7 +347,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
         </div>
 
         {!enableFamilyTab && (
-          <span className="text-[11px] px-2 py-0.5 rounded-full bg-warning/15 text-warning-text font-semibold">
+          <span className="text-2xs px-2 py-0.5 rounded-full bg-warning/15 text-warning-text font-semibold">
             {t('Tab Family Center dinonaktifkan')}
           </span>
         )}
@@ -383,7 +383,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
         >
           <span>{t('My Family')}</span>
           {pendingIncoming.length > 0 && (
-            <span className="px-1.5 py-0.2 text-[10px] rounded-full bg-destructive-solid text-destructive-foreground font-bold">
+            <span className="px-1.5 py-0.2 text-xss rounded-full bg-destructive-solid text-destructive-foreground font-bold">
               {pendingIncoming.length}
             </span>
           )}
@@ -514,7 +514,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                     <Shield className="w-4 h-4" />
                   </div>
                   <h3 className="text-xs font-bold text-foreground">{t('Messages stay private')}</h3>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  <p className="text-2xs text-muted-foreground leading-relaxed">
                     {t('You can see who your teen is talking to, while still respecting their privacy.')}
                   </p>
                 </div>
@@ -524,7 +524,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                     <Eye className="w-4 h-4" />
                   </div>
                   <h3 className="text-xs font-bold text-foreground">{t('Transparent sharing')}</h3>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  <p className="text-2xs text-muted-foreground leading-relaxed">
                     {t("You and your teen see the exact same information, so you're on the same page.")}
                   </p>
                 </div>
@@ -534,7 +534,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                     <QrCode className="w-4 h-4" />
                   </div>
                   <h3 className="text-xs font-bold text-foreground">{t('Easily connect')}</h3>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  <p className="text-2xs text-muted-foreground leading-relaxed">
                     {t('Setup is as simple as using your phone to scan the QR code your teen shows you.')}
                   </p>
                 </div>
@@ -546,7 +546,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                   <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
                     {t('What connected guardians can see')}
                   </h3>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed mt-1">
+                  <p className="text-2xs text-muted-foreground leading-relaxed mt-1">
                     {t(
                       "Our goal is to help you stay informed about your teen's Anticeil activity so you can have meaningful conversations and support them as they navigate digital spaces. We provide insights into how your teen uses Anticeil, and your teen sees the same information, to encourage open dialogue. We allow you to see:",
                     )}
@@ -567,7 +567,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                       <row.icon className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
                       <div>
                         <div className="text-xs font-semibold text-foreground">{row.title}</div>
-                        <div className="text-[11px] text-muted-foreground">{row.desc}</div>
+                        <div className="text-2xs text-muted-foreground">{row.desc}</div>
                       </div>
                     </div>
                   ))}
@@ -580,7 +580,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                   <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
                     {t('What guardians can manage')}
                   </h3>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed mt-1">
+                  <p className="text-2xs text-muted-foreground leading-relaxed mt-1">
                     {t('Guardians can set up safeguards to give their teens the best experience on Anticeil while being safe.')}
                   </p>
                 </div>
@@ -595,7 +595,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                       <row.icon className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
                       <div>
                         <div className="text-xs font-semibold text-foreground">{row.title}</div>
-                        <div className="text-[11px] text-muted-foreground">{row.desc}</div>
+                        <div className="text-2xs text-muted-foreground">{row.desc}</div>
                       </div>
                     </div>
                   ))}
@@ -613,7 +613,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                   </div>
                   <div>
                     <div className="text-xs font-bold text-destructive-text">{t('What your teen writes or says')}</div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5">
+                    <div className="text-2xs text-muted-foreground mt-0.5">
                       {t("You will not see the contents of your teens' messages or calls.")}
                     </div>
                   </div>
@@ -638,7 +638,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                   <div key={req.id} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-0.5">
                       <div className="text-xs font-bold text-foreground">{req.name}</div>
-                      <div className="text-[11px] text-muted-foreground">
+                      <div className="text-2xs text-muted-foreground">
                         {req.requestedRole === 'guardian'
                           ? t('Ingin terhubung sebagai Wali Family Center akun Anda.')
                           : t('Mengundang Anda terhubung sebagai akun Remaja mereka.')}
@@ -673,7 +673,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                   <div key={req.id} className="p-3.5 flex items-center justify-between gap-3">
                     <div className="space-y-0.5">
                       <div className="text-xs font-bold text-foreground">{req.name}</div>
-                      <div className="text-[11px] text-muted-foreground">
+                      <div className="text-2xs text-muted-foreground">
                         {t('Menunggu persetujuan dari {{name}}...', { name: req.name })}
                       </div>
                     </div>
@@ -728,7 +728,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                     </span>
                     <div>
                       <div className="text-xs font-bold text-foreground">{step.title}</div>
-                      <div className="text-[11px] text-muted-foreground">{step.desc}</div>
+                      <div className="text-2xs text-muted-foreground">{step.desc}</div>
                     </div>
                   </div>
                 ))}
@@ -794,22 +794,22 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                         </div>
                         <div className="min-w-0">
                           <div className="text-xs font-bold text-foreground truncate">{teen.name}</div>
-                          <div className="text-[11px] text-muted-foreground">
+                          <div className="text-2xs text-muted-foreground">
                             {t('Terhubung sejak {{date}}', { date: teen.pairedAt })}
                           </div>
                           <div className="flex flex-wrap gap-1 mt-1">
                             {teen.screenTime?.enabled && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold">
+                              <span className="text-xss px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold">
                                 {t('Waktu Layar')} ({teen.screenTime.dailyLimitMinutes}{t('m')})
                               </span>
                             )}
                             {teen.spendingCap?.enabled && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-warning/15 text-warning-text font-semibold">
+                              <span className="text-xss px-1.5 py-0.5 rounded bg-warning/15 text-warning-text font-semibold">
                                 {t('Batas')} Rp {teen.spendingCap.monthlyCapIdr.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}
                               </span>
                             )}
                             {teen.safeguards?.lockSensitiveFilters && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-success/15 text-success-text font-semibold">
+                              <span className="text-xss px-1.5 py-0.5 rounded bg-success/15 text-success-text font-semibold">
                                 {t('Filter Terkunci')}
                               </span>
                             )}
@@ -871,7 +871,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                       </div>
                       <div>
                         <div className="text-xs font-bold text-foreground">{g.name}</div>
-                        <div className="text-[11px] text-muted-foreground">
+                        <div className="text-2xs text-muted-foreground">
                           {t('Terhubung sebagai Wali sejak {{date}}', { date: g.pairedAt })}
                         </div>
                       </div>
@@ -915,7 +915,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
             <div className="flex items-center justify-between gap-4 py-2 border-b border-border/50">
               <div className="space-y-0.5 max-w-lg">
                 <div className="text-xs font-semibold text-foreground">{t('Enable Family Center tab')}</div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                <p className="text-2xs text-muted-foreground leading-relaxed">
                   {t(
                     'This will show you the Family Center tab. Here you can pair with your family members to create a safe, yet privacy conscious environment for your family!',
                   )}
@@ -927,13 +927,13 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
             <div className="flex items-center justify-between gap-4 py-2 border-b border-border/50">
               <div className="space-y-0.5 max-w-lg">
                 <div className="text-xs font-semibold text-foreground">{t('Receive Activity Summary emails')}</div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                <p className="text-2xs text-muted-foreground leading-relaxed">
                   {t(
                     "You will receive a weekly email summarizing your teen(s)' recent activity. We recommend keeping this setting on.",
                   )}
                 </p>
                 {lastDigestSentAt && (
-                  <p className="text-[10px] text-muted-foreground/80">
+                  <p className="text-xss text-muted-foreground/80">
                     {t('Ringkasan terakhir dibuat')}:{' '}
                     {new Date(lastDigestSentAt).toLocaleString('id-ID')}
                   </p>
@@ -948,7 +948,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                   <Mail className="w-3.5 h-3.5 text-primary" />
                   <span>{t('Ringkasan Aktivitas Mingguan Wali')}</span>
                 </div>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   {t('Lihat pratinjau atau kirim ringkasan 7 hari terakhir dari seluruh akun remaja yang terhubung.')}
                 </p>
               </div>
@@ -1135,7 +1135,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                   type="button"
                   onClick={() => setReportCategory(c.id)}
                   className={cn(
-                    'px-2.5 py-1 rounded-md text-[11px] font-semibold border cursor-pointer',
+                    'px-2.5 py-1 rounded-md text-2xs font-semibold border cursor-pointer',
                     reportCategory === c.id
                       ? 'bg-primary text-primary-foreground border-primary'
                       : 'bg-muted/30 border-border text-muted-foreground',
@@ -1193,7 +1193,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
         confirmLabel={t('Mengerti')}
         onConfirm={() => setShowLearnMoreDialog(false)}
       >
-        <ul className="space-y-1.5 text-[11px] text-muted-foreground list-disc pl-4">
+        <ul className="space-y-1.5 text-2xs text-muted-foreground list-disc pl-4">
           <li>{t('Kedua pihak melihat dasbor ringkasan aktivitas yang 100% sama.')}</li>
           <li>{t('Koneksi hanya aktif setelah penerima menyetujui permintaan secara eksplisit.')}</li>
           <li>{t('Isi pesan chat pribadi, DM, maupun rekaman panggilan tidak pernah ditampilkan.')}</li>
@@ -1235,7 +1235,7 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
                   <div className="font-bold text-foreground">
                     {item.teen.name} ({formatUsername(item.teen.username)})
                   </div>
-                  <div className="grid grid-cols-2 gap-1.5 text-[11px] text-muted-foreground">
+                  <div className="grid grid-cols-2 gap-1.5 text-2xs text-muted-foreground">
                     <span>• {item.totals.newFriendsCount} {t('teman baru')}</span>
                     <span>• {item.totals.activeColoniesCount} {t('colony aktif')}</span>
                     <span>• {item.totals.messagedOrCalledCount} {t('kontak DM/call')}</span>

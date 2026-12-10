@@ -154,7 +154,7 @@ export function GroupDmAvatar({
     typeof size === 'number'
       ? ''
       : size === 'xs'
-      ? 'size-5 text-[10px]'
+      ? 'size-5 text-xss'
       : size === 'sm'
       ? 'size-7 text-xs'
       : size === 'lg'
@@ -193,7 +193,7 @@ export function GroupDmAvatar({
             typeof size === 'number' && size >= 64
               ? 'text-2xl font-bold'
               : typeof size === 'number' && size <= 22
-              ? 'text-[10px] font-semibold'
+              ? 'text-xss font-semibold'
               : initials.length >= 3
               ? 'text-xs'
               : 'text-sm font-semibold',

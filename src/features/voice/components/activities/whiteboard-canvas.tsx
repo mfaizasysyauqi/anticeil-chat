@@ -258,7 +258,7 @@ export function WhiteboardCanvas({
                     className="absolute right-0 top-11 z-30 w-52 p-2.5 rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl space-y-2.5"
                     onMouseLeave={() => setShowBgPicker(false)}
                   >
-                    <div className="text-[11px] font-semibold text-foreground">
+                    <div className="text-2xs font-semibold text-foreground">
                       {t('Warna Latar Kanvas')}
                     </div>
                     <div className="grid grid-cols-4 gap-1.5">
@@ -281,7 +281,7 @@ export function WhiteboardCanvas({
                       ))}
                     </div>
                     <label
-                      className="flex items-center justify-between gap-2 pt-1.5 border-t border-border text-[11px] text-muted-foreground cursor-pointer"
+                      className="flex items-center justify-between gap-2 pt-1.5 border-t border-border text-2xs text-muted-foreground cursor-pointer"
                     >
                       <span>{t('Warna Kustom')}</span>
                       <input

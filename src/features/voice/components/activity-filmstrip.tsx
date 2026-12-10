@@ -56,7 +56,7 @@ export function ActivityFilmstrip({
       {/* Collapse / Expand Toggle Pill (Discord Style) */}
       <button
         onClick={onToggleFilmstrip}
-        className="h-5 px-3 -mb-1 rounded-full bg-card hover:bg-muted text-foreground/80 hover:text-foreground text-[10px] font-semibold flex items-center gap-1.5 transition-all border border-border shadow-md cursor-pointer z-20"
+        className="h-5 px-3 -mb-1 rounded-full bg-card hover:bg-muted text-foreground/80 hover:text-foreground text-xss font-semibold flex items-center gap-1.5 transition-all border border-border shadow-md cursor-pointer z-20"
         title={isFilmstripCollapsed ? t('Tampilkan Kamera Peserta') : t('Sembunyikan Kamera Peserta')}
       >
         {isFilmstripCollapsed ? (
@@ -95,7 +95,7 @@ export function ActivityFilmstrip({
                       : 'ring-1 ring-border',
                   )}
                 />
-                <DisplayNameText name={currentUserName} userId={currentUser?.id} className="text-[9px] sm:text-[10px] text-muted-foreground font-medium truncate max-w-[75px] sm:max-w-[90px]" />
+                <DisplayNameText name={currentUserName} userId={currentUser?.id} className="text-[9px] sm:text-xss text-muted-foreground font-medium truncate max-w-[75px] sm:max-w-[90px]" />
               </div>
             )}
             {/* Bottom tag */}
@@ -133,7 +133,7 @@ export function ActivityFilmstrip({
                         : 'ring-1 ring-border',
                     )}
                   />
-                  <DisplayNameText name={peer.userName} userId={peer.userId} className="text-[9px] sm:text-[10px] text-muted-foreground font-medium truncate max-w-[75px] sm:max-w-[90px]" />
+                  <DisplayNameText name={peer.userName} userId={peer.userId} className="text-[9px] sm:text-xss text-muted-foreground font-medium truncate max-w-[75px] sm:max-w-[90px]" />
                 </div>
               )}
               {/* Bottom tag */}
@@ -163,7 +163,7 @@ export function ActivityFilmstrip({
             <div className="h-16 sm:h-20 md:h-24 px-3 sm:px-4 rounded-xl bg-card border border-dashed border-border flex items-center gap-2.5 sm:gap-3 shrink-0">
               <div className="flex flex-col">
                 <span className="text-xs font-semibold text-foreground">{t('Anda sendirian di panggung')}</span>
-                <span className="text-[10px] text-muted-foreground">{t('Undang rekan tim untuk menikmati aktivitas bersama')}</span>
+                <span className="text-xss text-muted-foreground">{t('Undang rekan tim untuk menikmati aktivitas bersama')}</span>
               </div>
               <Button
                 size="sm"

@@ -113,7 +113,7 @@ export function CommunityWelcomeDialog({
         {/* Header Hero Banner */}
         <div className="relative p-6 bg-gradient-to-br from-sidebar-primary/20 via-background to-success/10 border-b border-border/60 shrink-0">
           {previewMode && (
-            <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-sidebar-primary/20 border border-sidebar-primary/50 text-sidebar-primary text-[10px] font-bold tracking-wide uppercase">
+            <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-sidebar-primary/20 border border-sidebar-primary/50 text-sidebar-primary text-xss font-bold tracking-wide uppercase">
               {t('Mode Preview')}
             </div>
           )}
@@ -129,7 +129,7 @@ export function CommunityWelcomeDialog({
                 <h2 className="text-lg font-black text-foreground truncate">
                   {activeColony.name}
                 </h2>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sidebar-primary/15 text-sidebar-primary border border-sidebar-primary/30">
+                <span className="text-xss font-bold px-2 py-0.5 rounded-md bg-sidebar-primary/15 text-sidebar-primary border border-sidebar-primary/30">
                   {t('Komunitas Resmi')}
                 </span>
               </div>
@@ -227,7 +227,7 @@ export function CommunityWelcomeDialog({
                       <div className="text-xs font-bold text-foreground truncate">
                         {ch.name}
                       </div>
-                      <div className="text-[10px] text-muted-foreground truncate">
+                      <div className="text-xss text-muted-foreground truncate">
                         {ch.description || t('Saluran umum')}
                       </div>
                     </div>

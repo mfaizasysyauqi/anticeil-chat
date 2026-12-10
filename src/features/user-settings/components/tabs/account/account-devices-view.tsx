@@ -181,7 +181,7 @@ export function AccountDevicesView({
                   <span className="text-sm font-bold text-foreground">
                     {currentSession.deviceName}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-success/10 text-success-text border border-success/30">
+                  <span className="inline-flex items-center gap-1 text-xss font-bold px-2 py-0.5 rounded-full bg-success/10 text-success-text border border-success/30">
                     <span className="size-1.5 rounded-full bg-success animate-pulse" />
                     {t('Perangkat Ini')}
                   </span>
@@ -190,11 +190,11 @@ export function AccountDevicesView({
                   <span className="font-medium text-foreground/90">
                     {currentSession.browser}
                   </span>
-                  <span className="flex items-center gap-1 text-[11px]">
+                  <span className="flex items-center gap-1 text-2xs">
                     <MapPin className="w-3 h-3 text-muted-foreground shrink-0" />
                     {currentSession.location} ({currentSession.ipAddress})
                   </span>
-                  <span className="flex items-center gap-1 text-[11px]">
+                  <span className="flex items-center gap-1 text-2xs">
                     <Clock className="w-3 h-3 text-muted-foreground shrink-0" />
                     {currentSession.lastActive}
                   </span>
@@ -243,7 +243,7 @@ export function AccountDevicesView({
             <div className="text-xs font-bold text-foreground">
               {t('Tidak ada perangkat lain yang sedang masuk')}
             </div>
-            <div className="text-[11px] text-muted-foreground">
+            <div className="text-2xs text-muted-foreground">
               {t('Akun Anda saat ini hanya aktif di perangkat ini saja.')}
             </div>
           </div>
@@ -262,15 +262,15 @@ export function AccountDevicesView({
                     <div className="text-xs font-bold text-foreground">
                       {session.deviceName}
                     </div>
-                    <div className="text-[11px] text-muted-foreground flex items-center gap-3 flex-wrap">
+                    <div className="text-2xs text-muted-foreground flex items-center gap-3 flex-wrap">
                       <span className="font-medium text-foreground/80">
                         {session.browser}
                       </span>
-                      <span className="flex items-center gap-1 text-[11px]">
+                      <span className="flex items-center gap-1 text-2xs">
                         <MapPin className="w-3 h-3 text-muted-foreground shrink-0" />
                         {session.location} ({session.ipAddress})
                       </span>
-                      <span className="flex items-center gap-1 text-[11px]">
+                      <span className="flex items-center gap-1 text-2xs">
                         <Clock className="w-3 h-3 text-muted-foreground shrink-0" />
                         {session.lastActive}
                       </span>

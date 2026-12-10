@@ -276,7 +276,7 @@ export function EnterpriseSsoTab({
           {/* Pricing & CTA Action Row */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-warning/30">
             <div>
-              <span className="text-[11px] sm:text-xs text-muted-foreground">
+              <span className="text-2xs sm:text-xs text-muted-foreground">
                 {t('Investasi Enterprise')}
               </span>
               <div className="text-sm sm:text-base font-bold text-foreground">
@@ -372,7 +372,7 @@ export function EnterpriseSsoTab({
                       )}
                     />
                   </div>
-                  <span className="text-[10px] text-muted-foreground mt-1 truncate block">
+                  <span className="text-xss text-muted-foreground mt-1 truncate block">
                     {t(p.desc)}
                   </span>
                 </SettingsChoiceCard>
@@ -385,7 +385,7 @@ export function EnterpriseSsoTab({
         <SettingsField
           label={t('Domain Email Perusahaan yang Diizinkan')}
           action={
-            <span className="text-[11px] text-muted-foreground font-mono">
+            <span className="text-2xs text-muted-foreground font-mono">
               {domains.length} {t('domain terdaftar')}
             </span>
           }
@@ -458,17 +458,17 @@ export function EnterpriseSsoTab({
                 <Globe className="h-4 w-4 text-warning shrink-0" />
                 <span>{t('Verifikasi Kepemilikan Domain (DNS TXT Record)')}</span>
               </div>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-2xs text-muted-foreground leading-relaxed">
                 {t('Cegah domain hijacking dengan memverifikasi kepemilikan DNS domain Anda.')}
               </p>
             </div>
             {domainVerified ? (
-              <SettingsBadge tone="success" className="text-[11px] self-start sm:self-auto">
+              <SettingsBadge tone="success" className="text-2xs self-start sm:self-auto">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 {t('Terverifikasi')}
               </SettingsBadge>
             ) : (
-              <SettingsBadge tone="warning" className="text-[11px] self-start sm:self-auto">
+              <SettingsBadge tone="warning" className="text-2xs self-start sm:self-auto">
                 <Clock className="h-3.5 w-3.5" />
                 {t('Menunggu Verifikasi')}
               </SettingsBadge>
@@ -477,18 +477,18 @@ export function EnterpriseSsoTab({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 pt-1 text-xs">
             <div className="p-2.5 rounded-lg bg-transparent border border-border">
-              <span className="text-[10px] text-muted-foreground block">{t('Tipe Record')}</span>
+              <span className="text-xss text-muted-foreground block">{t('Tipe Record')}</span>
               <span className="font-mono font-semibold text-foreground">TXT</span>
             </div>
             <div className="p-2.5 rounded-lg bg-transparent border border-border">
-              <span className="text-[10px] text-muted-foreground block">{t('Host / Name')}</span>
+              <span className="text-xss text-muted-foreground block">{t('Host / Name')}</span>
               <span className="font-mono font-semibold text-foreground">{t('@ atau _anticeil')}</span>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2.5 rounded-lg bg-transparent border border-border">
             <div className="flex-1 min-w-0">
-              <span className="text-[10px] text-muted-foreground block">{t('Nilai TXT Record')}</span>
+              <span className="text-xss text-muted-foreground block">{t('Nilai TXT Record')}</span>
               <span className="font-mono text-xs text-foreground truncate block select-all">
                 {verificationToken}
               </span>

@@ -127,7 +127,7 @@ export function FormDropdown({
                     <div className="flex flex-col text-left min-w-0">
                       <span className="truncate">{option.label}</span>
                       {option.description && (
-                        <span className="text-[10px] text-muted-foreground font-normal leading-tight">
+                        <span className="text-xss text-muted-foreground font-normal leading-tight">
                           {option.description}
                         </span>
                       )}
@@ -135,7 +135,7 @@ export function FormDropdown({
                   </div>
 
                   {option.badge && (
-                    <span className="shrink-0 text-[10px]">{option.badge}</span>
+                    <span className="shrink-0 text-xss">{option.badge}</span>
                   )}
                 </div>
               </SelectItem>
@@ -145,10 +145,10 @@ export function FormDropdown({
       </Select>
 
       {description && !error && (
-        <p className="text-[11px] text-muted-foreground leading-normal">{description}</p>
+        <p className="text-2xs text-muted-foreground leading-normal">{description}</p>
       )}
       {error && (
-        <p className="text-[11px] text-destructive leading-normal">{error}</p>
+        <p className="text-2xs text-destructive leading-normal">{error}</p>
       )}
     </div>
   );

@@ -189,7 +189,7 @@ export function InvitePreviewDialog({
               <ColonyIcon hub={colony} className="w-full h-full rounded-xl" />
             </div>
             <div className="min-w-0 flex-1 pt-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground truncate">
+              <p className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground truncate">
                 {preview?.inviterName
                   ? `${preview.inviterName} ${t('mengundang Anda bergabung')}`
                   : t('Undangan Colony')}
@@ -212,11 +212,11 @@ export function InvitePreviewDialog({
               <Users className="w-3.5 h-3.5 text-success-text" />
               {colony.membersCount || 1} {t('Anggota')}
             </span>
-            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-muted/40 border border-border/50 font-mono text-[11px] max-w-full truncate">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-muted/40 border border-border/50 font-mono text-2xs max-w-full truncate">
               {preview?.code || inviteCode}
             </span>
             {preview?.alreadyMember && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success/15 border border-success/30 text-success-text font-semibold text-[11px]">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success/15 border border-success/30 text-success-text font-semibold text-2xs">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 {t('Sudah Bergabung')}
               </span>

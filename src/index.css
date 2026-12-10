@@ -275,6 +275,7 @@ body {
   --radius-xs: calc(var(--radius) - 8px);
   --radius-xss: calc(var(--radius) - 10px);
 
+  --text-2xs: 0.6875rem;
   --text-xss: 0.65rem;
   --text-3xl: 1.75rem;
   --text-4xl: 2rem;

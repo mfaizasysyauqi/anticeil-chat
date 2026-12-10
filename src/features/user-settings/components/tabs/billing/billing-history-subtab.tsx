@@ -342,7 +342,7 @@ export function BillingHistorySubtab() {
             size="sm"
             variant="outline"
             onClick={() => void loadBillingData()}
-            className="h-7 text-[11px] border-destructive/30 text-destructive-text hover:bg-destructive/15 cursor-pointer"
+            className="h-7 text-2xs border-destructive/30 text-destructive-text hover:bg-destructive/15 cursor-pointer"
           >
             {t('Coba Lagi')}
           </Button>
@@ -354,7 +354,7 @@ export function BillingHistorySubtab() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <h3 className="text-sm font-bold text-foreground">{t('Payment Methods')}</h3>
-            <div className="text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
+            <div className="text-2xs text-muted-foreground flex items-center gap-1 mt-0.5">
               <span>{t('Country/Region: Indonesia (Mayar Gateway)')}</span>
               <Info className="w-3 h-3 text-muted-foreground" />
             </div>
@@ -370,7 +370,7 @@ export function BillingHistorySubtab() {
           ) : savedPaymentMethods.length === 0 ? (
             <div>
               <div className="text-xs font-bold text-foreground">{t('No payment method saved')}</div>
-              <div className="text-[11px] text-muted-foreground mt-0.5">
+              <div className="text-2xs text-muted-foreground mt-0.5">
                 {t('Simpan metode pembayaran Anda agar transaksi langganan lebih cepat.')}
               </div>
             </div>
@@ -391,7 +391,7 @@ export function BillingHistorySubtab() {
                           </span>
                         )}
                       </div>
-                      <div className="text-[10px] text-muted-foreground font-mono truncate">{pm.details}</div>
+                      <div className="text-xss text-muted-foreground font-mono truncate">{pm.details}</div>
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
@@ -400,7 +400,7 @@ export function BillingHistorySubtab() {
                         type="button"
                         onClick={() => void handleSetDefaultPaymentMethod(pm.id)}
                         disabled={updatingPmId === pm.id}
-                        className="px-2 py-1 rounded-lg text-[10px] font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer inline-flex items-center gap-1"
+                        className="px-2 py-1 rounded-lg text-xss font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer inline-flex items-center gap-1"
                         title={t('Jadikan metode utama')}
                       >
                         <Star className="w-3 h-3" />
@@ -497,7 +497,7 @@ export function BillingHistorySubtab() {
                 ? t('Tidak ada transaksi yang sesuai dengan pencarian.')
                 : t("You haven't made any transactions yet.")}
             </div>
-            <div className="text-[11px] text-muted-foreground">
+            <div className="text-2xs text-muted-foreground">
               {t('Semua transaksi pembelian paket Nectar atau Colony Boost akan tercatat di sini.')}
             </div>
           </div>
@@ -558,11 +558,11 @@ export function BillingHistorySubtab() {
                         </Badge>
                       </div>
 
-                      <div className="text-[11px] text-muted-foreground flex flex-wrap items-center gap-2">
+                      <div className="text-2xs text-muted-foreground flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() => handleCopy(tx.id)}
-                          className="font-mono text-[10px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1 cursor-pointer"
+                          className="font-mono text-xss text-muted-foreground hover:text-foreground inline-flex items-center gap-1 cursor-pointer"
                           title={t('Salin ID Transaksi')}
                         >
                           <span>{tx.id}</span>
@@ -660,7 +660,7 @@ export function BillingHistorySubtab() {
             <DialogTitle className="text-sm font-bold text-foreground">
               {t('Tambah Metode Pembayaran')}
             </DialogTitle>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-2xs text-muted-foreground">
               {t('Data disimpan aman untuk mempercepat penagihan & identifikasi transaksi akun Anda.')}
             </p>
           </DialogHeader>
@@ -668,7 +668,7 @@ export function BillingHistorySubtab() {
           <form onSubmit={handleSavePaymentMethod} className="space-y-4 text-xs">
             {/* Type tabs */}
             <div className="space-y-1.5">
-              <div className="text-[11px] font-semibold text-muted-foreground">{t('Jenis Metode')}</div>
+              <div className="text-2xs font-semibold text-muted-foreground">{t('Jenis Metode')}</div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {[
                   { id: 'e-wallet' as const, label: 'E-Wallet / QRIS' },
@@ -694,7 +694,7 @@ export function BillingHistorySubtab() {
 
             {/* Provider selection */}
             <div className="space-y-1.5">
-              <div className="text-[11px] font-semibold text-muted-foreground">{t('Penyedia Layanan')}</div>
+              <div className="text-2xs font-semibold text-muted-foreground">{t('Penyedia Layanan')}</div>
               <div className="flex flex-wrap gap-1.5">
                 {PROVIDERS_BY_TYPE[methodType].map((prov) => (
                   <button
@@ -702,7 +702,7 @@ export function BillingHistorySubtab() {
                     type="button"
                     onClick={() => setMethodProvider(prov)}
                     className={cn(
-                      'px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors',
+                      'px-2.5 py-1 rounded-lg border text-2xs font-semibold cursor-pointer transition-colors',
                       methodProvider === prov
                         ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border bg-muted/25 text-muted-foreground hover:text-foreground',
@@ -716,7 +716,7 @@ export function BillingHistorySubtab() {
 
             {/* Account identifier */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground block">
+              <label className="text-2xs font-semibold text-muted-foreground block">
                 {methodType === 'card'
                   ? t('4 Digit Terakhir / Nomor Kartu (akan dimasking)')
                   : methodType === 'bank_transfer'
@@ -740,7 +740,7 @@ export function BillingHistorySubtab() {
 
             {/* Custom Label */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground block">
+              <label className="text-2xs font-semibold text-muted-foreground block">
                 {t('Nama Label (Opsional)')}
               </label>
               <Input
@@ -800,11 +800,11 @@ export function BillingHistorySubtab() {
                   <DialogTitle className="text-sm font-bold text-foreground">
                     {t('Bukti Pembayaran Resmi')}
                   </DialogTitle>
-                  <div className="text-[10px] text-muted-foreground font-mono">Anticeil Technologies Inc.</div>
+                  <div className="text-xss text-muted-foreground font-mono">Anticeil Technologies Inc.</div>
                 </div>
               </div>
               {receiptStatus && (
-                <Badge variant="outline" className={cn('text-[10px] font-bold border', receiptStatus.className)}>
+                <Badge variant="outline" className={cn('text-xss font-bold border', receiptStatus.className)}>
                   {t(receiptStatus.invoiceBadge)}
                 </Badge>
               )}
@@ -816,14 +816,14 @@ export function BillingHistorySubtab() {
               {/* Invoice Meta Grid */}
               <div className="p-3.5 rounded-xl bg-muted/30 border border-border/50 grid grid-cols-2 gap-3">
                 <div>
-                  <div className="text-[10px] text-muted-foreground">{t('Nomor Invoice')}</div>
+                  <div className="text-xss text-muted-foreground">{t('Nomor Invoice')}</div>
                   <div className="font-mono font-bold text-foreground mt-0.5 break-all">
                     {selectedTxForReceipt.invoiceNumber ||
                       `INV-${selectedTxForReceipt.id.replace(/^trx_/i, '').toUpperCase()}`}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-muted-foreground">{t('Tanggal Transaksi')}</div>
+                  <div className="text-xss text-muted-foreground">{t('Tanggal Transaksi')}</div>
                   <div className="font-medium text-foreground mt-0.5">
                     {new Date(selectedTxForReceipt.date).toLocaleDateString(
                       locale === 'en' ? 'en-US' : 'id-ID',
@@ -838,18 +838,18 @@ export function BillingHistorySubtab() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-muted-foreground">{t('Metode Pembayaran')}</div>
+                  <div className="text-xss text-muted-foreground">{t('Metode Pembayaran')}</div>
                   <div className="font-medium text-foreground mt-0.5">{selectedTxForReceipt.paymentMethod}</div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-muted-foreground">{t('Payment Gateway')}</div>
+                  <div className="text-xss text-muted-foreground">{t('Payment Gateway')}</div>
                   <div className="font-medium text-foreground mt-0.5">
                     {selectedTxForReceipt.gateway || t('Anticeil Billing')}
                   </div>
                 </div>
                 {(selectedTxForReceipt.customerName || selectedTxForReceipt.customerEmail) && (
                   <div className="col-span-2 pt-1 border-t border-border/40">
-                    <div className="text-[10px] text-muted-foreground">{t('Ditagihkan Kepada')}</div>
+                    <div className="text-xss text-muted-foreground">{t('Ditagihkan Kepada')}</div>
                     <div className="font-medium text-foreground mt-0.5">
                       {selectedTxForReceipt.customerName}
                       {selectedTxForReceipt.customerEmail ? ` (${selectedTxForReceipt.customerEmail})` : ''}
@@ -860,9 +860,9 @@ export function BillingHistorySubtab() {
 
               {/* Items Breakdown */}
               <div className="space-y-2">
-                <div className="text-[11px] font-bold text-foreground">{t('Rincian Pembelian')}</div>
+                <div className="text-2xs font-bold text-foreground">{t('Rincian Pembelian')}</div>
                 <div className="border border-border/50 rounded-xl overflow-hidden divide-y divide-border/40">
-                  <div className="p-2.5 flex items-center justify-between text-muted-foreground font-semibold text-[11px] bg-muted/20">
+                  <div className="p-2.5 flex items-center justify-between text-muted-foreground font-semibold text-2xs bg-muted/20">
                     <span>{t('Item Deskripsi')}</span>
                     <span>{t('Subtotal')}</span>
                   </div>

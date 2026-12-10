@@ -233,7 +233,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
             <div className="text-xs font-bold text-foreground truncate">{selectedDecData.name}</div>
             <div
               className={cn(
-                'text-[10px] font-medium',
+                'text-xss font-medium',
                 (selectedDecData as { paidOnly?: boolean }).paidOnly || !('priceDew' in selectedDecData && selectedDecData.priceDew)
                   ? 'text-currency-dew-paid-text'
                   : 'text-currency-dew-text',
@@ -249,7 +249,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
           <button
             type="button"
             onClick={handleShopRedirect}
-            className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-primary text-primary-foreground hover:opacity-90 transition-opacity flex items-center gap-1 cursor-pointer shrink-0"
+            className="px-2.5 py-1 rounded-lg text-xss font-bold bg-primary text-primary-foreground hover:opacity-90 transition-opacity flex items-center gap-1 cursor-pointer shrink-0"
           >
             <ShoppingBag className="w-3 h-3" />
             <span>{t('Beli')}</span>
@@ -309,7 +309,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
             )}
           >
             <Ban className="w-7 h-7 text-muted-foreground" />
-            <span className="text-[11px] font-semibold text-foreground">{t('None')}</span>
+            <span className="text-2xs font-semibold text-foreground">{t('None')}</span>
           </button>
 
           {/* Shop Button */}
@@ -319,7 +319,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
             className="w-20 h-20 rounded-xl flex flex-col items-center justify-center gap-1.5 cursor-pointer border border-border/70 bg-card hover:bg-muted/60 transition-colors"
           >
             <Store className="w-7 h-7 text-muted-foreground" />
-            <span className="text-[11px] font-semibold text-foreground">{t('Shop')}</span>
+            <span className="text-2xs font-semibold text-foreground">{t('Shop')}</span>
           </button>
 
           {/* User's Owned Decorations from Database */}
@@ -346,7 +346,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
                     decorationImageUrl={owned.gifUrl || owned.previewIcon || null}
                   />
                 </div>
-                <span className="text-[10px] font-bold text-foreground truncate w-full text-center">
+                <span className="text-xss font-bold text-foreground truncate w-full text-center">
                   {owned.name}
                 </span>
               </button>
@@ -408,7 +408,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
           <button
             type="button"
             onClick={handleShopRedirect}
-            className="text-[11px] font-semibold text-primary hover:underline cursor-pointer flex items-center gap-1"
+            className="text-2xs font-semibold text-primary hover:underline cursor-pointer flex items-center gap-1"
           >
             <Store className="w-3 h-3" />
             {t('Buka Shop Katalog')}

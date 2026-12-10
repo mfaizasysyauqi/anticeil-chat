@@ -320,20 +320,20 @@ export function GameOverlaySubtab({
 
           {reportsHistory.length > 0 && (
             <div className="pt-2 border-t border-border/50 space-y-1.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <div className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
                 {t('Riwayat Laporan Anda')} ({reportsHistory.length})
               </div>
               <div className="space-y-1 max-h-28 overflow-y-auto custom-scrollbar">
                 {reportsHistory.slice(0, 3).map((rep) => (
                   <div
                     key={rep.id}
-                    className="flex items-center justify-between gap-2 text-[11px] bg-muted/40 rounded-lg px-2.5 py-1.5"
+                    className="flex items-center justify-between gap-2 text-2xs bg-muted/40 rounded-lg px-2.5 py-1.5"
                   >
                     <span className="truncate font-medium text-foreground">
                       <span className="font-mono text-primary mr-1.5">#{rep.id}</span>
                       {rep.title}
                     </span>
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-success/15 text-success-text text-[10px] font-bold uppercase shrink-0">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-success/15 text-success-text text-xss font-bold uppercase shrink-0">
                       <CheckCircle2 className="w-2.5 h-2.5" />
                       {rep.status}
                     </span>
@@ -351,7 +351,7 @@ export function GameOverlaySubtab({
               <div className="text-xs font-semibold text-foreground">
                 {t('Toggle Overlay Lock')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t('Tekan shortcut ini kapan saja untuk membuka atau mengunci Overlay HUD.')}
               </div>
             </div>
@@ -423,7 +423,7 @@ export function GameOverlaySubtab({
               <div className="text-xs font-semibold text-foreground">
                 {t('Transparansi Overlay')} ({opacity}%)
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t('Atur tingkat kejernihan latar widget saat Overlay tampil di layar.')}
               </div>
             </div>
@@ -443,7 +443,7 @@ export function GameOverlaySubtab({
               <div className="text-xs font-semibold text-foreground">
                 {t('Enable overlay clickable regions')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t(
                   'Allows areas of the overlay (ie notifications) to be clickable while the overlay is locked.',
                 )}
@@ -532,7 +532,7 @@ export function GameOverlaySubtab({
                 <div className="text-xs font-semibold text-foreground">
                   {w.label}
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-2xs text-muted-foreground">
                   {w.desc}
                 </div>
               </div>
@@ -557,7 +557,7 @@ export function GameOverlaySubtab({
             <span className="text-xs font-semibold text-foreground">
               {t('Reset Default Layout')}
             </span>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-2xs text-muted-foreground">
               {t('Kembalikan posisi widget yang digeser, transparansi, dan visibilitas ke bawaan.')}
             </p>
           </div>
@@ -657,7 +657,7 @@ export function GameOverlaySubtab({
                 <div className="text-xs font-semibold text-foreground">
                   {n.label}
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-2xs text-muted-foreground">
                   {n.desc}
                 </div>
               </div>

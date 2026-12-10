@@ -134,7 +134,7 @@ export function ChannelNotificationDropdown({
                     {t(opt.title)}
                   </span>
                   {opt.subtitle && (
-                    <span className="text-[10px] text-muted-foreground block">
+                    <span className="text-xss text-muted-foreground block">
                       {t(opt.subtitle)}
                     </span>
                   )}

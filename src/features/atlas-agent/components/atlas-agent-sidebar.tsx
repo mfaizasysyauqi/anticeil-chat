@@ -229,14 +229,14 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
     <div className="flex flex-col flex-1 min-h-0 bg-sidebar select-none overflow-hidden">
       {/* Header: Search form and Collapse button (Matches Hub Fitur exactly) */}
       <div className="h-12 border-b border-sidebar-border px-2 flex items-center justify-between gap-1.5 font-semibold shadow-2xs shrink-0 bg-sidebar z-10">
-        <div className="flex-1 min-w-0 h-7 px-2 flex items-center gap-1.5 rounded-[4px] bg-muted/60 focus-within:bg-muted text-foreground text-[11px] transition-colors border border-border">
+        <div className="flex-1 min-w-0 h-7 px-2 flex items-center gap-1.5 rounded-[4px] bg-muted/60 focus-within:bg-muted text-foreground text-2xs transition-colors border border-border">
           <Search className="w-3 h-3 shrink-0 opacity-60 text-muted-foreground" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('Cari riwayat perintah...')}
-            className="w-full bg-transparent border-0 outline-none p-0 text-foreground placeholder:text-muted-foreground text-[11px]"
+            className="w-full bg-transparent border-0 outline-none p-0 text-foreground placeholder:text-muted-foreground text-2xs"
           />
           {searchQuery && (
             <button
@@ -264,7 +264,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
               </Button>
             </TooltipTrigger>
             <TooltipContent side="right" className="text-xs">
-              {t('Tutup Sidebar')} <kbd className="ml-1 text-[10px] text-muted-foreground font-mono">Ctrl+B</kbd>
+              {t('Tutup Sidebar')} <kbd className="ml-1 text-xss text-muted-foreground font-mono">Ctrl+B</kbd>
             </TooltipContent>
           </Tooltip>
         )}
@@ -312,7 +312,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
         {/* Proyek Section (Max 5: up to 3 pinned + newest remaining) */}
         {visibleSidebarProjects.length > 0 && (
           <div className="mb-2">
-            <span className="px-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+            <span className="px-2 text-xss font-bold text-muted-foreground uppercase tracking-wider">
               {t('Proyek')} ({filteredProjects.length})
             </span>
             <div className="space-y-0.5 mt-1">
@@ -335,7 +335,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
                   setModalProjectSearch('');
                   setIsAllProjectsOpen(true);
                 }}
-                className="mt-1 w-full flex items-center justify-center px-2.5 py-1.5 rounded-md text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors cursor-pointer text-center"
+                className="mt-1 w-full flex items-center justify-center px-2.5 py-1.5 rounded-md text-2xs font-medium text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors cursor-pointer text-center"
               >
                 <span className="truncate">{t('Tampilkan semua proyek')}</span>
               </button>
@@ -346,7 +346,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
         {/* Pinned Section */}
         {pinnedSessions.length > 0 && (
           <div className="mb-2">
-            <span className="px-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+            <span className="px-2 text-xss font-bold text-muted-foreground uppercase tracking-wider">
               {t('Disematkan')}
             </span>
             <div className="space-y-0.5 mt-1">
@@ -370,7 +370,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
 
         {/* Regular Sessions Section */}
         <div>
-          <span className="px-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+          <span className="px-2 text-xss font-bold text-muted-foreground uppercase tracking-wider">
             {t('Riwayat Percakapan ({{count}})', { count: regularSessions.length })}
           </span>
 
@@ -389,7 +389,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
               <p className="text-xs font-semibold text-foreground mb-1">
                 {t('Belum Ada Riwayat')}
               </p>
-              <p className="text-[11px] text-muted-foreground mb-3 max-w-[180px] leading-relaxed">
+              <p className="text-2xs text-muted-foreground mb-3 max-w-[180px] leading-relaxed">
                 {t('Belum ada riwayat perintah AI.')}
               </p>
               <Button
@@ -432,7 +432,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
         bodyClassName="p-0 space-y-0"
         footer={
           <div className="w-full flex items-center justify-between gap-2">
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-2xs text-muted-foreground">
               {pinnedProjectIds.length}/{MAX_PINNED_PROJECTS} {t('proyek disematkan')}
             </span>
             <Button
@@ -494,7 +494,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
                     <div className="min-w-0 flex-1">
                       <div className="truncate">{proj.name}</div>
                       {proj.description && (
-                        <div className="text-[11px] text-muted-foreground truncate">
+                        <div className="text-2xs text-muted-foreground truncate">
                           {proj.description}
                         </div>
                       )}
@@ -581,7 +581,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
                   <p className="text-xs font-medium text-foreground">
                     {t('Belum ada percakapan di proyek ini')}
                   </p>
-                  <p className="text-[11px] text-muted-foreground max-w-[280px] mx-auto">
+                  <p className="text-2xs text-muted-foreground max-w-[280px] mx-auto">
                     {t('Klik titik tiga pada Riwayat Percakapan lalu pilih "Masukan ke dalam proyek".')}
                   </p>
                 </div>

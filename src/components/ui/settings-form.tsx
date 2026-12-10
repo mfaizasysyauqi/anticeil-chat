@@ -15,7 +15,7 @@ export function SettingsFormLabel({
   return (
     <label
       className={cn(
-        'text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1 select-none',
+        'text-2xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1 select-none',
         className,
       )}
       {...props}
@@ -61,10 +61,10 @@ export function SettingsField({
       )}
       {children}
       {error ? (
-        <p className="text-[11px] text-destructive leading-relaxed">{error}</p>
+        <p className="text-2xs text-destructive leading-relaxed">{error}</p>
       ) : (
         hint && (
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
+          <p className="text-2xs text-muted-foreground leading-relaxed">
             {hint}
           </p>
         )

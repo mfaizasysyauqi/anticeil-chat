@@ -197,7 +197,7 @@ export function ProfileBoardSubtab({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="text-xs font-bold text-foreground">{t('Your Widgets')}</span>
-          <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 font-semibold">
+          <Badge variant="secondary" className="text-xss px-1.5 py-0 h-4 font-semibold">
             {[
               profileWidgets.customNote ? 1 : 0,
               profileWidgets.interests ? 1 : 0,
@@ -365,7 +365,7 @@ export function ProfileBoardSubtab({
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <div className="w-16">
-                <label className="text-[10px] text-muted-foreground block mb-1">
+                <label className="text-xss text-muted-foreground block mb-1">
                   {t('Emoji')}
                 </label>
                 <Input
@@ -376,7 +376,7 @@ export function ProfileBoardSubtab({
                 />
               </div>
               <div className="flex-1">
-                <label className="text-[10px] text-muted-foreground block mb-1">
+                <label className="text-xss text-muted-foreground block mb-1">
                   {t('Judul Catatan')}
                 </label>
                 <Input
@@ -389,7 +389,7 @@ export function ProfileBoardSubtab({
               </div>
             </div>
             <div>
-              <label className="text-[10px] text-muted-foreground block mb-1">
+              <label className="text-xss text-muted-foreground block mb-1">
                 {t('Isi Catatan')}
               </label>
               <Input
@@ -446,7 +446,7 @@ export function ProfileBoardSubtab({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <label className="text-[10px] text-muted-foreground block mb-1">
+              <label className="text-xss text-muted-foreground block mb-1">
                 {t('Nama Label')}
               </label>
               <Input
@@ -458,7 +458,7 @@ export function ProfileBoardSubtab({
               />
             </div>
             <div>
-              <label className="text-[10px] text-muted-foreground block mb-1">
+              <label className="text-xss text-muted-foreground block mb-1">
                 {t('URL Tautan')}
               </label>
               <Input
@@ -584,7 +584,7 @@ export function ProfileBoardSubtab({
               <span className="text-xs font-bold text-foreground">
                 {profileWidgets.interests.title || t('Minat & Keahlian')}
               </span>
-              <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4">
+              <Badge variant="secondary" className="text-xss px-1.5 py-0 h-4">
                 {profileWidgets.interests.tags.length}
               </Badge>
             </div>
@@ -650,7 +650,7 @@ export function ProfileBoardSubtab({
               <span className="text-xs font-bold text-foreground">
                 {profileWidgets.socialLinks.title || t('Tautan & Jejaring')}
               </span>
-              <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4">
+              <Badge variant="secondary" className="text-xss px-1.5 py-0 h-4">
                 {profileWidgets.socialLinks.links.length}
               </Badge>
             </div>
@@ -737,7 +737,7 @@ export function ProfileBoardSubtab({
                 variant="squircle"
               />
               <div className="min-w-0 flex-1 space-y-1">
-                <div className="text-[10px] text-muted-foreground uppercase font-semibold">
+                <div className="text-xss text-muted-foreground uppercase font-semibold">
                   {t('Colony Unggulan')}
                 </div>
                 {userColoniesList.filter((c) => c.id !== 'anticeil').length > 0 ? (
@@ -786,7 +786,7 @@ export function ProfileBoardSubtab({
               <div className="text-xs font-bold text-foreground">
                 {t('Belum ada widget di Board')}
               </div>
-              <p className="text-[11px] text-muted-foreground max-w-sm mx-auto leading-relaxed">
+              <p className="text-2xs text-muted-foreground max-w-sm mx-auto leading-relaxed">
                 {t(
                   'Tambahkan catatan kustom, daftar minat & keahlian, atau tautan profil Anda untuk mempercantik kartu profil Anticeil.'
                 )}

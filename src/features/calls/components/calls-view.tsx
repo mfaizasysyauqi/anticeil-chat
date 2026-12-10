@@ -133,7 +133,7 @@ export function CallsView({
           >
             <span>{t('Terlewat')}</span>
             {missedCount > 0 && (
-              <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-destructive-solid text-destructive-foreground">
+              <span className="text-xss font-mono font-bold px-1.5 py-0.2 rounded-full bg-destructive-solid text-destructive-foreground">
                 {missedCount}
               </span>
             )}
@@ -227,7 +227,7 @@ export function CallsView({
 
                   <div className="w-full">
                     <DisplayNameText name={f.name} userId={f.id} className="text-xs font-bold text-foreground truncate block" />
-                    <span className="text-[10px] text-muted-foreground truncate block capitalize">
+                    <span className="text-xss text-muted-foreground truncate block capitalize">
                       {f.status || t('Offline')}
                     </span>
                   </div>
@@ -237,7 +237,7 @@ export function CallsView({
                       size="sm"
                       variant="outline"
                       onClick={() => onStartCall(f, false)}
-                      className="flex-1 h-7 px-0 text-[11px] gap-1 cursor-pointer hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all"
+                      className="flex-1 h-7 px-0 text-2xs gap-1 cursor-pointer hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all"
                       title={t('Panggilan Suara')}
                     >
                       <Phone className="w-3 h-3" />
@@ -246,7 +246,7 @@ export function CallsView({
                       size="sm"
                       variant="outline"
                       onClick={() => onStartCall(f, true)}
-                      className="flex-1 h-7 px-0 text-[11px] gap-1 cursor-pointer hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all"
+                      className="flex-1 h-7 px-0 text-2xs gap-1 cursor-pointer hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all"
                       title={t('Panggilan Video')}
                     >
                       <Video className="w-3 h-3" />
@@ -264,7 +264,7 @@ export function CallsView({
             <h2 className={cn(TEXT_STYLES.SECTION_MUTED, 'flex items-center gap-2')}>
               <span>{t('Riwayat Panggilan Terakhir ({{count}})', { count: filteredCalls.length })}</span>
               {filterDate && (
-                <span className="text-[10px] normal-case font-normal text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">
+                <span className="text-xss normal-case font-normal text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">
                   {t('Filter: {{date}}', {
                     date: dayjs(filterDate).locale(locale === 'en' ? 'en' : 'id').format('DD MMM YYYY'),
                   })}
@@ -272,7 +272,7 @@ export function CallsView({
               )}
             </h2>
             {filteredCalls.length > 0 && (
-              <span className="text-[11px] text-muted-foreground font-medium">
+              <span className="text-2xs text-muted-foreground font-medium">
                 {t('Halaman {{page}} dari {{total}}', { page: safePage, total: totalPages })}
               </span>
             )}
@@ -304,7 +304,7 @@ export function CallsView({
                     <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
                       {group.title}
                     </span>
-                    <span className="text-[10px] text-muted-foreground font-mono">
+                    <span className="text-xss text-muted-foreground font-mono">
                       ({group.items.length})
                     </span>
                     <div className="h-px bg-border/60 flex-1 ml-2" />
@@ -437,7 +437,7 @@ export function CallsView({
 
                                 {/* Clear Badge identifying Colony vs Friend */}
                                 {isColonyCall ? (
-                                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sidebar-accent text-foreground border border-sidebar-border flex items-center gap-1.5 shrink-0">
+                                  <span className="text-xss font-semibold px-2 py-0.5 rounded-full bg-sidebar-accent text-foreground border border-sidebar-border flex items-center gap-1.5 shrink-0">
                                     <div className="size-3.5 rounded-[4px] bg-sidebar-accent border border-sidebar-border/40 flex items-center justify-center shrink-0 overflow-hidden text-[8px] font-bold">
                                       {colonyIcon ? (
                                         <img src={colonyIcon} alt={colonyName} className="size-3.5 object-cover rounded-[4px]" />
@@ -448,14 +448,14 @@ export function CallsView({
                                     <span className="truncate max-w-[120px]">{colonyName}</span>
                                   </span>
                                 ) : (
-                                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border flex items-center gap-1 shrink-0">
+                                  <span className="text-xss font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border flex items-center gap-1 shrink-0">
                                     <User className="w-3 h-3 text-primary" />
                                     <span>{t('DM Langsung')}</span>
                                   </span>
                                 )}
 
                                 {call.isVideo && (
-                                  <span className="text-[10px] text-info-text font-semibold px-1.5 py-0.2 rounded bg-info/10 flex items-center gap-1 shrink-0">
+                                  <span className="text-xss text-info-text font-semibold px-1.5 py-0.2 rounded bg-info/10 flex items-center gap-1 shrink-0">
                                     <Video className="w-2.5 h-2.5" /> {t('Video')}
                                   </span>
                                 )}
@@ -530,7 +530,7 @@ export function CallsView({
               {/* Pagination Bar */}
               {totalPages > 1 && (
                 <div className="flex items-center justify-between pt-4 border-t border-border/60 text-xs">
-                  <span className="text-muted-foreground text-[11px]">
+                  <span className="text-muted-foreground text-2xs">
                     {t('Menampilkan {{start}}-{{end}} dari {{total}} panggilan', {
                       start: (safePage - 1) * PAGE_SIZE + 1,
                       end: Math.min(safePage * PAGE_SIZE, filteredCalls.length),

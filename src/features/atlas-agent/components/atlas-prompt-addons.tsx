@@ -164,7 +164,7 @@ export function AtlasPromptPlusMenu({
             </div>
             <div className="max-h-56 overflow-y-auto space-y-0.5">
               {filteredFiles.length === 0 ? (
-                <div className="px-2.5 py-3 text-center text-[11px] text-muted-foreground">
+                <div className="px-2.5 py-3 text-center text-2xs text-muted-foreground">
                   {t('Belum ada berkas tersimpan')}
                 </div>
               ) : (
@@ -236,7 +236,7 @@ export function AtlasAddonsDialogs({
           label: t('Connect Apps'),
           icon: <Plug className="w-4 h-4 shrink-0" />,
           badge: connectedApps.length > 0 ? (
-            <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4">
+            <Badge variant="secondary" className="text-xss px-1.5 py-0 h-4">
               {connectedApps.length}
             </Badge>
           ) : undefined,
@@ -380,13 +380,13 @@ export function AtlasAddonsDialogs({
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-semibold text-foreground truncate">{app.name}</span>
                           {isConnected && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-success/15 text-success-text border border-success/30">
+                            <span className="inline-flex items-center gap-1 text-xss font-medium px-1.5 py-0.5 rounded-full bg-success/15 text-success-text border border-success/30">
                               <span className="size-1.5 rounded-full bg-success" />
                               {t('OAuth Aktif')}
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-muted-foreground line-clamp-1">{subtitle}</div>
+                        <div className="text-2xs text-muted-foreground line-clamp-1">{subtitle}</div>
                       </div>
                     </div>
                     <Button

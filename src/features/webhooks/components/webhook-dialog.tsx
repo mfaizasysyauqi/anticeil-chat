@@ -116,7 +116,7 @@ export function WebhookDialog({
                   <Input
                     readOnly
                     value={serverId}
-                    className="font-mono text-[11px] bg-muted/40 select-all h-8"
+                    className="font-mono text-2xs bg-muted/40 select-all h-8"
                   />
                   <Button
                     type="button"
@@ -165,7 +165,7 @@ export function WebhookDialog({
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold flex items-center justify-between">
                   <span>{t('URL Webhook Masuk')}</span>
-                  <Badge variant="outline" className="text-[10px] text-primary bg-primary/5">
+                  <Badge variant="outline" className="text-xss text-primary bg-primary/5">
                     {t('Otomatis')}
                   </Badge>
                 </label>
@@ -173,7 +173,7 @@ export function WebhookDialog({
                   <Input
                     readOnly
                     value={webhookUrl}
-                    className="font-mono text-[11px] bg-muted/40 select-all"
+                    className="font-mono text-2xs bg-muted/40 select-all"
                   />
                   <Button
                     type="button"
@@ -199,7 +199,7 @@ export function WebhookDialog({
                     )}
                   </Button>
                 </div>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   {t('Tempel URL ini pada field Webhook URL di Flow Builder atau piece Anticeil Chat.')}
                 </p>
               </div>
@@ -214,7 +214,7 @@ export function WebhookDialog({
                     <Input
                       readOnly
                       value={channelId}
-                      className="font-mono text-[11px] bg-muted/40 select-all h-8"
+                      className="font-mono text-2xs bg-muted/40 select-all h-8"
                     />
                     <Button
                       type="button"
@@ -246,7 +246,7 @@ export function WebhookDialog({
                     <Input
                       readOnly
                       value={serverId}
-                      className="font-mono text-[11px] bg-muted/40 select-all h-8"
+                      className="font-mono text-2xs bg-muted/40 select-all h-8"
                     />
                     <Button
                       type="button"
@@ -309,7 +309,7 @@ export function WebhookDialog({
                     {isTestingWebhook ? t('Mengirim...') : t('Kirim Pesan Tes')}
                   </Button>
                 </div>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   {t('Kirim pesan simulasi bot langsung ke saluran')} <strong>#{channelName}</strong> {t('untuk memastikan webhook terhubung.')}
                 </p>
               </div>

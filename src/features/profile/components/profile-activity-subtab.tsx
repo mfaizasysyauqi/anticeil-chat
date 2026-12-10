@@ -63,7 +63,7 @@ export function ProfileActivitySubtab({
           <div className="text-xs font-bold text-foreground">
             {t('Tampilkan Aktivitas Saat Ini')}
           </div>
-          <div className="text-[11px] text-muted-foreground leading-snug">
+          <div className="text-2xs text-muted-foreground leading-snug">
             {t(
               'Tampilkan aplikasi yang sedang Anda jalankan atau layanan terhubung secara otomatis kepada teman Anda.'
             )}
@@ -111,7 +111,7 @@ export function ProfileActivitySubtab({
                   <span className="truncate">{resolvedActivity.title}</span>
                   <CheckCircle2 className="w-3.5 h-3.5 text-success-text shrink-0" />
                 </div>
-                <div className="text-[11px] text-muted-foreground truncate">
+                <div className="text-2xs text-muted-foreground truncate">
                   {resolvedActivity.subtitle ||
                     (resolvedActivity.type === 'app'
                       ? t('Sedang berjalan di Applications')
@@ -125,7 +125,7 @@ export function ProfileActivitySubtab({
                 href={sanitizeHref(resolvedActivity.profileUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[11px] text-primary hover:underline flex items-center gap-1 shrink-0"
+                className="text-2xs text-primary hover:underline flex items-center gap-1 shrink-0"
               >
                 <span>{t('Profil')}</span>
                 <ExternalLink className="w-3 h-3" />
@@ -142,7 +142,7 @@ export function ProfileActivitySubtab({
             <h3 className="text-xs font-bold text-foreground">
               {t('Belum ada aktivitas otomatis')}
             </h3>
-            <p className="text-[11px] text-muted-foreground max-w-sm mx-auto leading-relaxed">
+            <p className="text-2xs text-muted-foreground max-w-sm mx-auto leading-relaxed">
               {t(
                 'Aktivitas muncul otomatis saat Anda membuka aplikasi di Applications / Voice Channel atau menghubungkan layanan terverifikasi di bawah.'
               )}

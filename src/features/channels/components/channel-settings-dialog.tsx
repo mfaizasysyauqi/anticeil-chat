@@ -298,7 +298,7 @@ export function ChannelSettingsDialog({
             <div className="text-xs font-bold text-foreground truncate">
               {channel.name}
             </div>
-            <div className="text-[10px] text-muted-foreground truncate uppercase font-semibold">
+            <div className="text-xss text-muted-foreground truncate uppercase font-semibold">
               {channelTypeLabel}
             </div>
           </div>

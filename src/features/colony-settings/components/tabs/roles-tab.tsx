@@ -300,7 +300,7 @@ export function RolesTab({
               <span className="text-xs font-bold text-foreground block">
                 {t('Default Permissions')}
               </span>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-2xs text-muted-foreground">
                 @everyone • {t('applies to all colony members')}
               </span>
             </div>
@@ -313,7 +313,7 @@ export function RolesTab({
         {/* Custom Roles List */}
         {serverRoles.length > 0 && (
           <div className="space-y-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
+            <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block">
               {t('Peran Khusus')} ({serverRoles.length})
             </span>
             <SettingsListCard>
@@ -334,7 +334,7 @@ export function RolesTab({
                     </span>
                   </div>
                   <div className="flex items-center gap-3 text-muted-foreground">
-                    <span className="text-[11px]">
+                    <span className="text-2xs">
                       {members.filter((m) => m.role === role.name.toLowerCase()).length}{' '}
                       {t('anggota')}
                     </span>

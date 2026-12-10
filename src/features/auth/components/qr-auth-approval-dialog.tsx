@@ -118,7 +118,7 @@ export function QrAuthApprovalDialog() {
               <div className="text-xs font-bold text-foreground truncate">
                 {currentUser.name || currentUser.username || t('Pengguna')}
               </div>
-              <div className="text-[11px] text-muted-foreground truncate">
+              <div className="text-2xs text-muted-foreground truncate">
                 {currentUser.email || t('Akun Anticeil')}
               </div>
             </div>

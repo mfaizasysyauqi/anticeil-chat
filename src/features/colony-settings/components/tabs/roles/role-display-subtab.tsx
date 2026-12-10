@@ -96,7 +96,7 @@ export function RoleDisplaySubtab({
                   <span className="font-bold text-foreground">
                     {t('Make certain roles magical')}
                   </span>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-2xs text-muted-foreground">
                     {t('Unlock new role styles with Boosting.')}
                   </p>
                 </div>
@@ -182,7 +182,7 @@ export function RoleDisplaySubtab({
 
             {/* Live Message Preview */}
             <SettingsCard padding="md" className="space-y-3">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+              <span className="text-xss font-bold uppercase tracking-wider text-muted-foreground block">
                 {t('Role Preview')}
               </span>
               <div className="flex items-start gap-3 p-2.5 rounded-lg border border-border/60 bg-transparent">
@@ -197,7 +197,7 @@ export function RoleDisplaySubtab({
                     >
                       {roleName || activeRole?.name || t('Anggota Colony')}
                     </span>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xss text-muted-foreground">
                       {new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
@@ -243,7 +243,7 @@ export function RoleDisplaySubtab({
                 <span className="text-xs font-bold text-foreground block">
                   {t('Display role members separately from online members')}
                 </span>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-2xs text-muted-foreground">
                   {t('Menampilkan anggota peran ini dalam kategori khusus di daftar anggota.')}
                 </span>
               </div>
@@ -256,7 +256,7 @@ export function RoleDisplaySubtab({
                 <span className="text-xs font-bold text-foreground block">
                   {t('Allow anyone to @mention this role')}
                 </span>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-2xs text-muted-foreground">
                   {t(
                     'Members with the "Mention @everyone, @here, and All Roles" permission will always be able to ping this role.',
                   )}

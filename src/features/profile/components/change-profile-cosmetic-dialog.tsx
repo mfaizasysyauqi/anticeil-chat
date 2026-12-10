@@ -215,7 +215,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
           </div>
         </div>
 
-        <span className="text-[10px] font-semibold text-foreground truncate w-full text-center z-10">
+        <span className="text-xss font-semibold text-foreground truncate w-full text-center z-10">
           {item.name}
         </span>
       </button>
@@ -318,7 +318,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
       <div className="space-y-4">
         {/* Your Effects / Frames */}
         <div className="space-y-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
             {isEffect ? t('Your Effects') : t('Your Frames')}
           </span>
           <div className="grid grid-cols-3 gap-2">
@@ -333,7 +333,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
               )}
             >
               <Ban className="w-5 h-5 text-muted-foreground" />
-              <span className="text-[11px] font-semibold text-foreground">{t('None')}</span>
+              <span className="text-2xs font-semibold text-foreground">{t('None')}</span>
             </button>
 
             <button
@@ -342,7 +342,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
               className="aspect-square rounded-xl border border-border bg-card hover:bg-muted/60 p-2 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer"
             >
               <Store className="w-5 h-5 text-muted-foreground" />
-              <span className="text-[11px] font-semibold text-foreground">{t('Shop')}</span>
+              <span className="text-2xs font-semibold text-foreground">{t('Shop')}</span>
             </button>
 
             {ownedItems.map((item) => renderTile(item))}
@@ -352,7 +352,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
         {/* Exclusive to Nectar (for Effects) */}
         {nectarItems.length > 0 && (
           <div className="space-y-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
               {t('Exclusive to Nectar')}
             </span>
             <div className="grid grid-cols-3 gap-2">
@@ -364,7 +364,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
         {/* See What's in Shop */}
         {catalogItems.length > 0 && (
           <div className="space-y-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
               {t("See What's in Shop")}
             </span>
             <div className="grid grid-cols-3 gap-2">

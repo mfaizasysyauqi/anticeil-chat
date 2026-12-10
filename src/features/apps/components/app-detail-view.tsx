@@ -468,28 +468,28 @@ export function AppDetailView({
             <div className="p-3 rounded-xl bg-card/60 border border-border/60 flex items-center gap-2.5">
               <Users className="w-4 h-4 text-primary shrink-0" />
               <div className="min-w-0">
-                <span className="text-[10px] uppercase font-semibold text-muted-foreground block truncate">{t('Colony')}</span>
+                <span className="text-xss uppercase font-semibold text-muted-foreground block truncate">{t('Colony')}</span>
                 <span className="text-xs font-bold text-foreground block truncate">{colonyCountLabel}</span>
               </div>
             </div>
             <div className="p-3 rounded-xl bg-card/60 border border-border/60 flex items-center gap-2.5">
               <Gamepad2 className="w-4 h-4 text-success-text shrink-0" />
               <div className="min-w-0">
-                <span className="text-[10px] uppercase font-semibold text-muted-foreground block truncate">{t('Kategori')}</span>
+                <span className="text-xss uppercase font-semibold text-muted-foreground block truncate">{t('Kategori')}</span>
                 <span className="text-xs font-bold text-foreground block truncate">{categoryLabel}</span>
               </div>
             </div>
             <div className="p-3 rounded-xl bg-card/60 border border-border/60 flex items-center gap-2.5">
               <ShieldCheck className="w-4 h-4 text-info-text shrink-0" />
               <div className="min-w-0">
-                <span className="text-[10px] uppercase font-semibold text-muted-foreground block truncate">{t('Pengembang')}</span>
+                <span className="text-xss uppercase font-semibold text-muted-foreground block truncate">{t('Pengembang')}</span>
                 <span className="text-xs font-bold text-foreground block truncate">{t(currentApp.developer)}</span>
               </div>
             </div>
             <div className="p-3 rounded-xl bg-card/60 border border-border/60 flex items-center gap-2.5">
               <Globe className="w-4 h-4 text-warning-text shrink-0" />
               <div className="min-w-0">
-                <span className="text-[10px] uppercase font-semibold text-muted-foreground block truncate">{t('Bahasa')}</span>
+                <span className="text-xss uppercase font-semibold text-muted-foreground block truncate">{t('Bahasa')}</span>
                 <span className="text-xs font-bold text-foreground block truncate">
                   {currentApp.supportedLanguages?.[0] || 'ID, EN'}
                 </span>
@@ -613,10 +613,10 @@ export function AppDetailView({
                             <h4 className="text-xs sm:text-sm font-bold text-foreground group-hover:text-primary transition-colors truncate">
                               {rel.title}
                             </h4>
-                            <span className="text-[10px] text-muted-foreground/80 font-medium capitalize mt-0.5">
+                            <span className="text-xss text-muted-foreground/80 font-medium capitalize mt-0.5">
                               {relCategoryLabel}
                             </span>
-                            <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed mt-1">
+                            <p className="text-2xs text-muted-foreground line-clamp-2 leading-relaxed mt-1">
                               {rel.description}
                             </p>
                           </div>

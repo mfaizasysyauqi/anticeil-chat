@@ -74,13 +74,13 @@ export function ChessSidebarPanel({
           </div>
           <div>
             <h3 className="font-bold text-sm tracking-tight text-foreground">{t('Anticeil Chess')}</h3>
-            <p className="text-[10px] text-muted-foreground">{t('Multiplayer Voice Activity')}</p>
+            <p className="text-xss text-muted-foreground">{t('Multiplayer Voice Activity')}</p>
           </div>
         </div>
         <Badge
           variant="outline"
           className={cn(
-            'text-[10px] uppercase font-bold',
+            'text-xss uppercase font-bold',
             isCheckmate
               ? 'bg-destructive/20 text-destructive-text border-destructive/30'
               : isCheck
@@ -100,7 +100,7 @@ export function ChessSidebarPanel({
 
       {/* Mode Selector (PvP Realtime vs Local Bot) */}
       <div className="space-y-1">
-        <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+        <label className="text-xss font-semibold text-muted-foreground uppercase tracking-wider">
           {t('Mode Permainan')}
         </label>
         <div className="grid grid-cols-2 gap-1.5 p-1 bg-muted/60 rounded-lg border border-border">
@@ -150,7 +150,7 @@ export function ChessSidebarPanel({
       {gameMode === 'pvp' && (
         <div className="space-y-2 p-2.5 rounded-lg bg-muted/40 border border-border/80">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+            <span className="text-xss font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
               <UserCheck className="size-3" />
               {t('Kursi Pemain')}
             </span>
@@ -164,7 +164,7 @@ export function ChessSidebarPanel({
                   payload: { isFreePlay: next },
                 });
               }}
-              className="text-[10px] text-muted-foreground hover:text-foreground underline cursor-pointer"
+              className="text-xss text-muted-foreground hover:text-foreground underline cursor-pointer"
             >
               {isFreePlay ? t('Bebas (Siapa Saja)') : t('Terkunci')}
             </button>
@@ -176,7 +176,7 @@ export function ChessSidebarPanel({
               size="sm"
               onClick={() => claimSeat('white')}
               className={cn(
-                'h-7 text-[11px] gap-1 justify-start px-2 cursor-pointer',
+                'h-7 text-2xs gap-1 justify-start px-2 cursor-pointer',
                 whitePlayer?.id === myId
                   ? 'border-primary text-primary bg-primary/10'
                   : 'bg-background border-border text-foreground',
@@ -190,7 +190,7 @@ export function ChessSidebarPanel({
               size="sm"
               onClick={() => claimSeat('black')}
               className={cn(
-                'h-7 text-[11px] gap-1 justify-start px-2 cursor-pointer',
+                'h-7 text-2xs gap-1 justify-start px-2 cursor-pointer',
                 blackPlayer?.id === myId
                   ? 'border-primary text-primary bg-primary/10'
                   : 'bg-background border-border text-foreground',
@@ -206,7 +206,7 @@ export function ChessSidebarPanel({
       {/* Bot Difficulty Selector if vs-bot */}
       {gameMode === 'vs-bot' && (
         <div className="space-y-1">
-          <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+          <label className="text-xss font-semibold text-muted-foreground uppercase tracking-wider">
             {t('Tingkat Kesulitan Bot')}
           </label>
           <div className="grid grid-cols-3 gap-1">
@@ -215,7 +215,7 @@ export function ChessSidebarPanel({
                 key={diff}
                 onClick={() => setBotDifficulty(diff)}
                 className={cn(
-                  'py-1 text-[11px] font-bold rounded capitalize border transition-all cursor-pointer',
+                  'py-1 text-2xs font-bold rounded capitalize border transition-all cursor-pointer',
                   botDifficulty === diff
                     ? 'bg-secondary text-secondary-foreground border-border'
                     : 'bg-muted/40 text-muted-foreground border-border/80 hover:text-foreground',
@@ -230,7 +230,7 @@ export function ChessSidebarPanel({
 
       {/* Move History Notation */}
       <div className="space-y-1 flex-1 min-h-0 flex flex-col">
-        <div className="flex items-center justify-between text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+        <div className="flex items-center justify-between text-xss font-semibold text-muted-foreground uppercase tracking-wider">
           <span className="flex items-center gap-1">
             <ListOrdered className="size-3" />
             {t('Riwayat Langkah')}

@@ -178,7 +178,7 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
             size="sm"
             variant="outline"
             onClick={() => void loadSubscriptionData()}
-            className="h-7 text-[11px] border-destructive/30 text-destructive-text hover:bg-destructive/15 cursor-pointer"
+            className="h-7 text-2xs border-destructive/30 text-destructive-text hover:bg-destructive/15 cursor-pointer"
           >
             {t('Coba Lagi')}
           </Button>
@@ -222,7 +222,7 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
               <button
                 type="button"
                 onClick={() => onNavigateSection?.('boost')}
-                className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-info/10 text-info-text border border-info/30 cursor-pointer hover:bg-info/20 transition-colors"
+                className="inline-flex items-center gap-1.5 text-2xs font-semibold px-3 py-1 rounded-full bg-info/10 text-info-text border border-info/30 cursor-pointer hover:bg-info/20 transition-colors"
               >
                 <Gem className="w-3.5 h-3.5" />
                 <span>{t('{{count}} Slot Colony Boost Tersedia', { count: sub?.boostSlots ?? 0 })}</span>
@@ -255,19 +255,19 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
                   <div className="text-sm font-bold text-foreground flex flex-wrap items-center gap-2">
                     <span>{sub.planName}</span>
                     {sub.status === 'active' ? (
-                      <Badge variant="outline" className="text-[10px] px-2 py-0 bg-success/15 text-success-text border-success/30">
+                      <Badge variant="outline" className="text-xss px-2 py-0 bg-success/15 text-success-text border-success/30">
                         {t('Aktif')}
                       </Badge>
                     ) : sub.status === 'canceled' ? (
-                      <Badge variant="outline" className="text-[10px] px-2 py-0 bg-warning/15 text-warning-text border-warning/30">
+                      <Badge variant="outline" className="text-xss px-2 py-0 bg-warning/15 text-warning-text border-warning/30">
                         {t('Akan Berakhir')}
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="text-[10px] px-2 py-0 bg-destructive/15 text-destructive-text border-destructive/30">
+                      <Badge variant="outline" className="text-xss px-2 py-0 bg-destructive/15 text-destructive-text border-destructive/30">
                         {sub.status}
                       </Badge>
                     )}
-                    <Badge variant="outline" className="text-[10px] px-2 py-0 text-muted-foreground">
+                    <Badge variant="outline" className="text-xss px-2 py-0 text-muted-foreground">
                       {sub.billingCycle === 'year' ? t('Tahunan') : t('Bulanan')}
                     </Badge>
                   </div>
@@ -333,7 +333,7 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
                 <button
                   type="button"
                   onClick={() => onNavigateSection?.('boost')}
-                  className="text-[11px] font-bold text-primary hover:underline cursor-pointer"
+                  className="text-2xs font-bold text-primary hover:underline cursor-pointer"
                 >
                   {t('Kelola Boost')}
                 </button>
@@ -417,11 +417,11 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
                   <div className="space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs font-bold text-foreground">{credit.planName}</span>
-                      <Badge variant="outline" className="text-[10px] px-2 py-0 bg-success/15 text-success-text border-success/30">
+                      <Badge variant="outline" className="text-xss px-2 py-0 bg-success/15 text-success-text border-success/30">
                         {credit.remainingDays} {t('Hari Tersedia')}
                       </Badge>
                     </div>
-                    <div className="text-[11px] text-muted-foreground flex flex-wrap items-center gap-2">
+                    <div className="text-2xs text-muted-foreground flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1">
                         <Clock className="w-3 h-3" />
                         <span>
@@ -462,11 +462,11 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
                   <div key={credit.id} className="px-4 py-3 flex items-center justify-between gap-3 text-xs opacity-75">
                     <div>
                       <div className="font-semibold text-foreground">{credit.planName}</div>
-                      <div className="text-[11px] text-muted-foreground">
+                      <div className="text-2xs text-muted-foreground">
                         {credit.durationDays} {t('Hari')} • {credit.sourceCode || credit.source}
                       </div>
                     </div>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-xss">
                       {credit.status === 'consumed' ? t('Sudah Digunakan') : credit.status}
                     </Badge>
                   </div>

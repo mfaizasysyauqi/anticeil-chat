@@ -188,7 +188,7 @@ export function ProfilePreviewCard({
             {/* Status Cloud Bubble */}
             <div
               onClick={() => setIsEditingStatusThought(true)}
-              className="px-3 py-1 rounded-full bg-secondary/90 border border-border/80 text-[11px] text-foreground flex items-center gap-1.5 hover:border-sidebar-primary/60 cursor-pointer shadow-sm group transition-colors"
+              className="px-3 py-1 rounded-full bg-secondary/90 border border-border/80 text-2xs text-foreground flex items-center gap-1.5 hover:border-sidebar-primary/60 cursor-pointer shadow-sm group transition-colors"
               title={t('Klik untuk mengubah status')}
             >
               <span>💭</span>
@@ -200,7 +200,7 @@ export function ProfilePreviewCard({
                   onBlur={() => setIsEditingStatusThought(false)}
                   onKeyDown={(e) => e.key === 'Enter' && setIsEditingStatusThought(false)}
                   autoFocus
-                  className="w-24 bg-transparent border-b border-sidebar-primary text-[11px] text-foreground focus:outline-none"
+                  className="w-24 bg-transparent border-b border-sidebar-primary text-2xs text-foreground focus:outline-none"
                 />
               ) : (
                 <span className={cn('truncate max-w-[140px]', !profileStatusThought && 'text-muted-foreground/70 italic')}>
@@ -318,7 +318,7 @@ export function ProfilePreviewCard({
               <Sparkles className="w-3.5 h-3.5 text-sidebar-primary" />
               <span>{t('Tingkatkan Tampilan Profil Anda')}</span>
             </div>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-2xs text-muted-foreground leading-relaxed">
               {t('Buka lencana profil khusus, tema kustom, banner animasi, dan avatar dinamis dengan Nectar.')}
             </p>
             <Button
@@ -328,7 +328,7 @@ export function ProfilePreviewCard({
                 onNavigateSection?.('nitro');
                 toast.success(t('Navigasi ke Nectar Showcase!'));
               }}
-              className="w-full text-[11px] h-7 font-bold cursor-pointer mt-1"
+              className="w-full text-2xs h-7 font-bold cursor-pointer mt-1"
             >
               {t('Dapatkan Nectar')}
             </Button>
@@ -339,7 +339,7 @@ export function ProfilePreviewCard({
             className="mt-4 pt-3 border-t border-border/60 space-y-2"
             style={surface.isCustomGradient ? getContrastCssVars(surface.isLightBioZone) : undefined}
           >
-            <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            <div className="flex items-center justify-between text-2xs font-bold uppercase tracking-wider text-muted-foreground">
               <span>{t('Tentang Saya')}</span>
               <Pencil
                 className="w-3 h-3 hover:text-sidebar-primary cursor-pointer transition-colors"
@@ -378,7 +378,7 @@ export function ProfilePreviewCard({
             style={surface.isCustomGradient ? getContrastCssVars(surface.isLightLowerBody) : undefined}
           >
           <div className="mt-3 pt-3 border-t border-border/40 space-y-1">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <div className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
               {t('Anggota Sejak')}
             </div>
             <div className="text-xs text-foreground font-medium">
@@ -389,7 +389,7 @@ export function ProfilePreviewCard({
           {/* Connections (Real connected accounts from user-settings) */}
           {visibleConnections.length > 0 ? (
             <div className="mt-3 pt-3 border-t border-border/40 space-y-1.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <div className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
                 {t('Konektor')}
               </div>
               <div className="space-y-1.5">
@@ -405,7 +405,7 @@ export function ProfilePreviewCard({
                       <span className="text-xs font-semibold text-foreground truncate">
                         {conn.accountName}
                       </span>
-                      <span className="text-[10px] text-muted-foreground truncate">
+                      <span className="text-xss text-muted-foreground truncate">
                         {conn.platformName}
                       </span>
                     </div>
@@ -416,10 +416,10 @@ export function ProfilePreviewCard({
             </div>
           ) : (
             <div className="mt-3 pt-3 border-t border-border/40 space-y-1">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <div className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
                 {t('Konektor')}
               </div>
-              <p className="text-[11px] text-muted-foreground/60 italic">
+              <p className="text-2xs text-muted-foreground/60 italic">
                 {t('Belum ada akun eksternal yang dihubungkan.')}
               </p>
             </div>

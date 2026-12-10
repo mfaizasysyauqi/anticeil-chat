@@ -62,7 +62,7 @@ export function FriendsHeader({
           >
             <span>{t('Teman Saya')}</span>
             {allCount > 0 && (
-              <span className="text-[10px] text-muted-foreground/70">({allCount})</span>
+              <span className="text-xss text-muted-foreground/70">({allCount})</span>
             )}
           </button>
 
@@ -77,7 +77,7 @@ export function FriendsHeader({
           >
             <span>{t('Online')}</span>
             {onlineCount > 0 && (
-              <span className="text-[10px] text-muted-foreground/70">({onlineCount})</span>
+              <span className="text-xss text-muted-foreground/70">({onlineCount})</span>
             )}
           </button>
 
@@ -92,7 +92,7 @@ export function FriendsHeader({
           >
             <span>{t('Group DM')}</span>
             {groupDmCount > 0 && (
-              <span className="text-[10px] text-muted-foreground/70">({groupDmCount})</span>
+              <span className="text-xss text-muted-foreground/70">({groupDmCount})</span>
             )}
           </button>
 

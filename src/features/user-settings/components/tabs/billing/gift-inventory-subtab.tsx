@@ -235,7 +235,7 @@ export function GiftInventorySubtab() {
                   <span className="text-2xl select-none">{badge.icon}</span>
                   <div>
                     <div className="text-xs font-bold text-foreground">{badge.tier}</div>
-                    <div className="text-[10px] text-muted-foreground">
+                    <div className="text-xss text-muted-foreground">
                       {t('{{count}}x Gift', { count: badge.required })}
                     </div>
                   </div>
@@ -245,7 +245,7 @@ export function GiftInventorySubtab() {
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-border/50">
-            <p className="text-[11px] text-muted-foreground leading-relaxed max-w-md">
+            <p className="text-2xs text-muted-foreground leading-relaxed max-w-md">
               {t('Badge Anda meningkat secara bertahap seiring banyaknya hadiah yang Anda kirimkan ke komunitas.')}
             </p>
             <Button
@@ -276,7 +276,7 @@ export function GiftInventorySubtab() {
         {gifts.length === 0 ? (
           <div className="rounded-2xl border border-border bg-card p-10 text-center space-y-1.5 shadow-xs">
             <div className="text-xs font-bold text-foreground">{t('Belum ada hadiah')}</div>
-            <div className="text-[11px] text-muted-foreground">
+            <div className="text-2xs text-muted-foreground">
               {t('Ingin berbagi kebahagiaan? Beli hadiah Nectar dan bagikan kodenya ke teman Anda!')}
             </div>
             <Button
@@ -303,11 +303,11 @@ export function GiftInventorySubtab() {
                     <div className="text-xs font-bold text-foreground flex items-center gap-2 flex-wrap">
                       <span>{g.title}</span>
                       {g.redeemed ? (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
+                        <span className="text-xss font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
                           {t('Telah Diklaim')}
                         </span>
                       ) : (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sidebar-primary/20 text-sidebar-primary border border-sidebar-primary/40">
+                        <span className="text-xss font-semibold px-2 py-0.5 rounded-full bg-sidebar-primary/20 text-sidebar-primary border border-sidebar-primary/40">
                           {t('Tersedia / Siap Dibagikan')}
                         </span>
                       )}
@@ -343,7 +343,7 @@ export function GiftInventorySubtab() {
                       </Button>
                     </>
                   )}
-                  <div className="text-[10px] text-muted-foreground text-right pl-2 border-l border-border/60">
+                  <div className="text-xss text-muted-foreground text-right pl-2 border-l border-border/60">
                     {new Date(g.createdAt).toLocaleDateString(
                       locale === 'en' ? 'en-US' : 'id-ID',
                       {
@@ -376,7 +376,7 @@ export function GiftInventorySubtab() {
         overlayClassName="z-[80]"
         bodyClassName="space-y-3"
         footer={
-          <div className="w-full flex items-center justify-between gap-3 text-[11px] text-muted-foreground">
+          <div className="w-full flex items-center justify-between gap-3 text-2xs text-muted-foreground">
             <span>🔒 {t('Didukung oleh QRIS, E-Wallet & Transfer Bank')}</span>
             <Button
               type="button"
@@ -402,11 +402,11 @@ export function GiftInventorySubtab() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-xs font-bold text-foreground">{t(opt.name)}</span>
-                  <span className="text-[10px] bg-sidebar-primary/20 text-sidebar-primary font-semibold px-2 py-0.5 rounded-md whitespace-nowrap shrink-0">
+                  <span className="text-xss bg-sidebar-primary/20 text-sidebar-primary font-semibold px-2 py-0.5 rounded-md whitespace-nowrap shrink-0">
                     {t(opt.badge)}
                   </span>
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
+                <p className="text-2xs text-muted-foreground mt-1 leading-relaxed">
                   {t(opt.description)}
                 </p>
                 <div className="text-xs font-bold text-sidebar-primary mt-1.5">{opt.price}</div>

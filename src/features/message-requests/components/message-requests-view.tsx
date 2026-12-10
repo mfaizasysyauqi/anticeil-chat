@@ -92,7 +92,7 @@ export function MessageRequestsView({
             >
               <span>{tab.label}</span>
               {tab.count > 0 && (
-                <span className="text-[10px] text-muted-foreground/80">({tab.count})</span>
+                <span className="text-xss text-muted-foreground/80">({tab.count})</span>
               )}
             </button>
           ))}
@@ -140,11 +140,11 @@ export function MessageRequestsView({
                         </span>
                       )}
                       {(!item.isContact || item.mutualServers === 0) && (
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-warning/10 text-warning-text border border-warning/20">
+                        <span className="text-xss font-semibold px-1.5 py-0.5 rounded bg-warning/10 text-warning-text border border-warning/20">
                           {t('Luar Kontak')}
                         </span>
                       )}
-                      <span className="text-[11px] text-muted-foreground/60">{item.date}</span>
+                      <span className="text-2xs text-muted-foreground/60">{item.date}</span>
                     </div>
                     <div className="text-xs text-muted-foreground/75 mt-0.5 flex items-center gap-1.5">
                       <span>

@@ -108,7 +108,7 @@ export function VoiceStreamingSection({
           <div className="text-xs font-bold text-foreground">
             {t('Show Stream Previews')}
           </div>
-          <div className="text-[11px] text-muted-foreground">
+          <div className="text-2xs text-muted-foreground">
             {t('Allows others to see a preview of your stream before they join.')}
           </div>
         </div>
@@ -129,7 +129,7 @@ export function VoiceStreamingSection({
             <div className="text-xs font-bold text-foreground">
               {t('Show Advanced Stream Settings')}
             </div>
-            <div className="text-[11px] text-muted-foreground mt-0.5">
+            <div className="text-2xs text-muted-foreground mt-0.5">
               {t('Stream Attenuation, Stream Attenuation Strength, and more')}
             </div>
           </div>
@@ -148,7 +148,7 @@ export function VoiceStreamingSection({
                 <div className="text-xs font-bold text-foreground">
                   {t('Stream Attenuation')}
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-2xs text-muted-foreground">
                   {t('Menurunkan volume game saat Anda berbicara saat live stream')}
                 </div>
               </div>
@@ -168,7 +168,7 @@ export function VoiceStreamingSection({
                 <span className="font-bold text-foreground">
                   {t('Stream Attenuation Strength')}
                 </span>
-                <span className="text-[11px] text-muted-foreground font-mono">
+                <span className="text-2xs text-muted-foreground font-mono">
                   {streamAttenuationStrength}%
                 </span>
               </div>
@@ -190,7 +190,7 @@ export function VoiceStreamingSection({
                 <div className="text-xs font-bold text-foreground">
                   {t('Hardware Acceleration for Screen Capture')}
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-2xs text-muted-foreground">
                   {t('Menggunakan akselerasi GPU untuk screen sharing tanpa lag')}
                 </div>
               </div>
@@ -205,7 +205,7 @@ export function VoiceStreamingSection({
                 <div className="text-xs font-bold text-foreground">
                   {t('Use OpenH264 Video Codec by Cisco')}
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-2xs text-muted-foreground">
                   {t('Codec kompresi video standar berkinerja tinggi')}
                 </div>
               </div>

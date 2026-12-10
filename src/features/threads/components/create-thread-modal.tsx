@@ -66,7 +66,7 @@ export function CreateThreadModal({
 
         <form onSubmit={handleSubmit} className="space-y-3.5 mt-2">
           <div>
-            <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
+            <label className="text-2xs font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
               {t('NAMA THREAD')} <span className="text-destructive-text">*</span>
             </label>
             <Input
@@ -81,7 +81,7 @@ export function CreateThreadModal({
           </div>
 
           <div>
-            <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
+            <label className="text-2xs font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
               {t('PESAN AWAL (OPSIONAL)')}
             </label>
             <textarea

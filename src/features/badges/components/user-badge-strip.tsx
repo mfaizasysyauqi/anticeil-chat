@@ -64,7 +64,7 @@ export function UserBadgeStrip({
             </TooltipTrigger>
             <TooltipContent side="top" className="text-xs font-semibold space-y-0.5">
               <div className="text-foreground">{badge.title}</div>
-              <div className="text-[10px] text-muted-foreground font-normal">{badge.subtitle}</div>
+              <div className="text-xss text-muted-foreground font-normal">{badge.subtitle}</div>
             </TooltipContent>
           </Tooltip>
         );

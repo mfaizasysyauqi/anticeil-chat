@@ -401,7 +401,7 @@ export function ColoniesView({
             >
               <span>{t('Colony Saya')}</span>
               {myColonies.length > 0 && (
-                <span className="text-[10px] text-muted-foreground/70">({myColonies.length})</span>
+                <span className="text-xss text-muted-foreground/70">({myColonies.length})</span>
               )}
             </button>
 
@@ -451,7 +451,7 @@ export function ColoniesView({
                 <div className="text-xs font-bold text-foreground">
                   {t('Punya Tautan atau Kode Undangan?')}
                 </div>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   {t('Masukkan kode atau tautan colony untuk langsung bergabung.')}
                 </p>
               </div>
@@ -717,14 +717,14 @@ export function ColoniesView({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <h3 className="text-sm font-bold text-foreground truncate">{(inv.colonyName || inv.serverName || t('Colony'))}</h3>
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shrink-0">
+                          <span className="text-xss font-bold px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shrink-0">
                             {t('Undangan Masuk')}
                           </span>
                         </div>
                         <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5 leading-relaxed">
                           {inv.colonyDescription || t('Komunitas Anticeil untuk kolaborasi dan obrolan santai.')}
                         </p>
-                        <div className="flex items-center gap-1.5 mt-2 text-[11px] text-muted-foreground">
+                        <div className="flex items-center gap-1.5 mt-2 text-2xs text-muted-foreground">
                           {inv.inviterAvatar && (
                             <img src={inv.inviterAvatar} alt={inv.inviterName} className="w-4 h-4 rounded-full object-cover" />
                           )}
@@ -738,7 +738,7 @@ export function ColoniesView({
                     </div>
 
                     <div className="pt-3 border-t border-border/50 flex items-center justify-between">
-                      <span className="text-[11px] text-muted-foreground flex items-center gap-1.5 font-medium">
+                      <span className="text-2xs text-muted-foreground flex items-center gap-1.5 font-medium">
                         <Users className="w-3 h-3" />
                         <span>
                           {inv.membersCount

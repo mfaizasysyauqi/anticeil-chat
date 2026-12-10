@@ -221,7 +221,7 @@ export function ColonySettingsDialog({
               <div className="text-xs font-bold text-foreground truncate">
                 {activeColony?.name || t('Colony')}
               </div>
-              <div className="text-[10px] text-muted-foreground truncate">
+              <div className="text-xss text-muted-foreground truncate">
                 {members.length} {t('Anggota')}
               </div>
             </div>

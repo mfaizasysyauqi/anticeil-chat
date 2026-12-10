@@ -244,7 +244,7 @@ export function MediaPickerPopover({
               <button
                 type="button"
                 onClick={() => setSelectedGifCategory(null)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] bg-primary/10 hover:bg-primary/20 text-primary font-bold px-2 py-0.5 rounded cursor-pointer transition-colors"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xss bg-primary/10 hover:bg-primary/20 text-primary font-bold px-2 py-0.5 rounded cursor-pointer transition-colors"
                 title={t('Kembali ke semua kategori')}
               >
                 {t('← Semua')}
@@ -322,7 +322,7 @@ export function MediaPickerPopover({
                 {/* 1. Server Custom Emojis (DB) */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                       {t('{{colony}} — Kustom ({{count}})', {
                         colony: activeColony?.name || 'Colony',
                         count: serverDbEmojis.length,
@@ -331,7 +331,7 @@ export function MediaPickerPopover({
                     <button
                       type="button"
                       onClick={onOpenQuickAddEmoji}
-                      className="text-[10px] text-foreground/80 hover:text-foreground hover:underline font-semibold flex items-center gap-1 cursor-pointer"
+                      className="text-xss text-foreground/80 hover:text-foreground hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                     >
                       <Plus className="w-3 h-3" /> {t('Tambah')}
                     </button>
@@ -377,7 +377,7 @@ export function MediaPickerPopover({
 
                 {/* 2. Standard Unicode Emojis */}
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block mb-2">
+                  <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-2">
                     {t('Standard Emojis')}
                   </span>
                   <div className="grid grid-cols-8 gap-1.5">
@@ -407,7 +407,7 @@ export function MediaPickerPopover({
             {activeMediaTab === 'stickers' && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                     {t('{{colony}} — Stiker ({{count}})', {
                       colony: activeColony?.name || 'Colony',
                       count: serverDbStickers.length,
@@ -416,7 +416,7 @@ export function MediaPickerPopover({
                   <button
                     type="button"
                     onClick={onOpenQuickAddSticker}
-                    className="text-[10px] text-foreground/80 hover:text-foreground hover:underline font-semibold flex items-center gap-1 cursor-pointer"
+                    className="text-xss text-foreground/80 hover:text-foreground hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3 h-3" /> {t('Tambah')}
                   </button>
@@ -455,7 +455,7 @@ export function MediaPickerPopover({
                             className="w-16 h-16 object-contain filter drop-shadow group-hover:scale-110 transition-transform"
                             loading="lazy"
                           />
-                          <span className="text-[10px] font-medium text-foreground/90 truncate max-w-full">
+                          <span className="text-xss font-medium text-foreground/90 truncate max-w-full">
                             {sticker.name}
                           </span>
                         </button>
@@ -493,7 +493,7 @@ export function MediaPickerPopover({
                         >
                           <img src={gif.url} alt={gif.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                           <div className="absolute inset-0 bg-gradient-to-t from-scrim via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
-                            <span className="text-[10px] font-semibold text-scrim-foreground truncate">{gif.title}</span>
+                            <span className="text-xss font-semibold text-scrim-foreground truncate">{gif.title}</span>
                           </div>
                         </button>
                       ))}
@@ -526,7 +526,7 @@ export function MediaPickerPopover({
                         >
                           <img src={gif.url} alt={gif.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                           <div className="absolute inset-0 bg-gradient-to-t from-scrim via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
-                            <span className="text-[10px] font-semibold text-scrim-foreground truncate">{gif.title}</span>
+                            <span className="text-xss font-semibold text-scrim-foreground truncate">{gif.title}</span>
                           </div>
                         </button>
                       ))}
@@ -580,10 +580,10 @@ export function MediaPickerPopover({
                   <span className="text-xl">{hoveredEmoji.url}</span>
                 )}
                 <span className="font-mono text-foreground font-semibold">{hoveredEmoji.code}</span>
-                <span className="text-[10px] text-muted-foreground">({hoveredEmoji.server})</span>
+                <span className="text-xss text-muted-foreground">({hoveredEmoji.server})</span>
               </div>
             ) : (
-              <span className="text-[11px] text-muted-foreground">{t('Arahkan kursor ke emoji untuk melihat preview')}</span>
+              <span className="text-2xs text-muted-foreground">{t('Arahkan kursor ke emoji untuk melihat preview')}</span>
             )
           )}
           {activeMediaTab === 'stickers' && (
@@ -591,14 +591,14 @@ export function MediaPickerPopover({
               <div className="flex items-center gap-2">
                 <img src={hoveredSticker.url} alt={hoveredSticker.name} className="w-6 h-6 object-contain" />
                 <span className="text-foreground font-semibold">{hoveredSticker.name}</span>
-                <span className="text-[10px] text-muted-foreground">({hoveredSticker.server})</span>
+                <span className="text-xss text-muted-foreground">({hoveredSticker.server})</span>
               </div>
             ) : (
-              <span className="text-[11px] text-muted-foreground">{t('Arahkan kursor ke stiker untuk melihat detail')}</span>
+              <span className="text-2xs text-muted-foreground">{t('Arahkan kursor ke stiker untuk melihat detail')}</span>
             )
           )}
           {activeMediaTab === 'gifs' && (
-            <div className="flex items-center justify-between w-full text-[11px]">
+            <div className="flex items-center justify-between w-full text-2xs">
               <span>
                 {t('Katalog')} <strong className="text-foreground">{t('GIF Anticeil')}</strong>
               </span>

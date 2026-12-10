@@ -38,7 +38,7 @@ export function SettingToggleRow({
           {badge}
         </div>
         {description && (
-          <div className="text-[11px] text-muted-foreground leading-relaxed">
+          <div className="text-2xs text-muted-foreground leading-relaxed">
             {description}
           </div>
         )}
@@ -82,7 +82,7 @@ export function SettingCard({
               <h3 className="text-xs font-bold text-foreground truncate">{title}</h3>
             )}
             {description && (
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-2xs text-muted-foreground leading-relaxed">
                 {description}
               </p>
             )}

@@ -117,17 +117,17 @@ export function CommunityOverviewTab({
             <SettingsCard padding="sm" className="space-y-1">
               <Sparkles className="w-4 h-4 text-primary" />
               <div className="text-xs font-semibold text-foreground">{t('Onboarding & Rules')}</div>
-              <p className="text-[11px] text-muted-foreground">{t('Sambut anggota baru dengan alur aturan dan pilihan channel otomatis.')}</p>
+              <p className="text-2xs text-muted-foreground">{t('Sambut anggota baru dengan alur aturan dan pilihan channel otomatis.')}</p>
             </SettingsCard>
             <SettingsCard padding="sm" className="space-y-1">
               <LineChart className="w-4 h-4 text-success" />
               <div className="text-xs font-semibold text-foreground">{t('Colony Insights')}</div>
-              <p className="text-[11px] text-muted-foreground">{t('Pantau pertumbuhan anggota, retensi, dan aktivitas harian.')}</p>
+              <p className="text-2xs text-muted-foreground">{t('Pantau pertumbuhan anggota, retensi, dan aktivitas harian.')}</p>
             </SettingsCard>
             <SettingsCard padding="sm" className="space-y-1">
               <Shield className="w-4 h-4 text-warning" />
               <div className="text-xs font-semibold text-foreground">{t('Safety Setup')}</div>
-              <p className="text-[11px] text-muted-foreground">{t('Perlindungan moderasi dan screening anggota untuk komunitas besar.')}</p>
+              <p className="text-2xs text-muted-foreground">{t('Perlindungan moderasi dan screening anggota untuk komunitas besar.')}</p>
             </SettingsCard>
           </div>
 
@@ -239,7 +239,7 @@ export function CommunityOverviewTab({
           <h3 className="text-xs font-bold text-foreground">
             {t('Rules or guidelines channel')}
           </h3>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
+          <p className="text-2xs text-muted-foreground leading-relaxed">
             {t(
               'Please select the channel that hosts your rules. This channel will by default start from the top and will feature a special header.'
             )}
@@ -270,12 +270,12 @@ export function CommunityOverviewTab({
           <h3 className="text-xs font-bold text-foreground">
             {t('Community Updates Channel')}
           </h3>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
+          <p className="text-2xs text-muted-foreground leading-relaxed">
             {t(
               'This is the channel where Anticeil will send relevant updates for Community admins and moderators. As some info might be sensitive, we recommend selecting a role-restricted channel.'
             )}
           </p>
-          <span className="text-[10px] text-muted-foreground/80 block mt-1">
+          <span className="text-xss text-muted-foreground/80 block mt-1">
             {t("Optional. Without a moderator channel, raid alerts and lockdown notices won't be delivered.")}
           </span>
         </div>
@@ -310,7 +310,7 @@ export function CommunityOverviewTab({
           <h3 className="text-xs font-bold text-foreground">
             {t('Safety Notifications Channel')}
           </h3>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
+          <p className="text-2xs text-muted-foreground leading-relaxed">
             {t(
               'This is the channel where Anticeil will send you important safety updates about your colony. As some info might be sensitive, we recommend selecting a role-restricted channel.'
             )}
@@ -347,7 +347,7 @@ export function CommunityOverviewTab({
           <h3 className="text-xs font-bold text-foreground">
             {t('Colony Primary Language')}
           </h3>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
+          <p className="text-2xs text-muted-foreground leading-relaxed">
             {t('This helps Anticeil customize features for you and your members.')}
           </p>
         </div>
@@ -386,7 +386,7 @@ export function CommunityOverviewTab({
           <h3 className="text-xs font-bold text-foreground">
             {t('Colony Description')}
           </h3>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
+          <p className="text-2xs text-muted-foreground leading-relaxed">
             {t(
               "Describe your community. This description will be displayed in external embeds of this colony's invite link."
             )}
@@ -408,7 +408,7 @@ export function CommunityOverviewTab({
           <h3 className="text-xs font-bold text-foreground">
             {t('Disable Community')}
           </h3>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
+          <p className="text-2xs text-muted-foreground leading-relaxed">
             {t(
               'This will remove specific features for Community Colonies, like Colony Discovery and Colony Insights.'
             )}

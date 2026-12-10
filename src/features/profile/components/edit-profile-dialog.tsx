@@ -812,7 +812,7 @@ export function EditProfileDialog({
             <div className="space-y-4">
               {/* 1. Nameplate Card matching Discord */}
               <div className="space-y-1.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Nameplate')}
                 </span>
                 <div
@@ -849,7 +849,7 @@ export function EditProfileDialog({
 
                 {/* 2. Avatar & Frame Decoration */}
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                     {t('Avatar & Decoration')}
                   </span>
                   <input
@@ -935,7 +935,7 @@ export function EditProfileDialog({
                       {/* Random Shop Decoration Name Tag when hovered */}
                       {hoveredShopDecoration && (
                         <div className="absolute bottom-1.5 inset-x-2 text-center pointer-events-none z-30">
-                          <span className="text-[10px] font-bold text-scrim-foreground bg-scrim/90 px-2 py-0.5 rounded-full border border-scrim-border truncate inline-block max-w-[90%] shadow-xs animate-in fade-in zoom-in-95 duration-150">
+                          <span className="text-xss font-bold text-scrim-foreground bg-scrim/90 px-2 py-0.5 rounded-full border border-scrim-border truncate inline-block max-w-[90%] shadow-xs animate-in fade-in zoom-in-95 duration-150">
                             {hoveredShopDecoration.name}
                           </span>
                         </div>
@@ -946,7 +946,7 @@ export function EditProfileDialog({
 
                 {/* 3. Banner Color & Image */}
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                     {t('Banner Color & Image')}
                   </span>
                   <input
@@ -1005,7 +1005,7 @@ export function EditProfileDialog({
 
                 {/* 4. Profile Effect & Frame (Discord 2-Card Picker) */}
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                     {t('Profile Effect & Frame')}
                   </span>
                   <div className="grid grid-cols-2 gap-2.5">
@@ -1095,7 +1095,7 @@ export function EditProfileDialog({
 
                   {/* 2. Display Name Style */}
                   <div className="space-y-1.5">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                       {t('Display Name Style')}
                     </span>
                     <button
@@ -1116,7 +1116,7 @@ export function EditProfileDialog({
 
                   {/* 3. Profile Theme (Dual Color Gradient Box) */}
                   <div className="space-y-1.5 relative">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                       {t('Profile Theme')}
                     </span>
                     <div
@@ -1162,7 +1162,7 @@ export function EditProfileDialog({
 
                   {/* 4. Profile Banner */}
                   <div className="space-y-1.5">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                       {t('Profile Banner')}
                     </span>
                     <button
@@ -1178,7 +1178,7 @@ export function EditProfileDialog({
                       }}
                     >
                       <div className="absolute inset-0 bg-scrim/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <span className="text-[11px] font-bold text-scrim-foreground bg-scrim/85 px-3 py-1 rounded-full">
+                        <span className="text-2xs font-bold text-scrim-foreground bg-scrim/85 px-3 py-1 rounded-full">
                           {t('Ubah Banner')}
                         </span>
                       </div>
@@ -1187,7 +1187,7 @@ export function EditProfileDialog({
 
                   {/* 5. Animated Avatar */}
                   <div className="space-y-1.5">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                       {t('Animated Avatar')}
                     </span>
                     <button

@@ -192,7 +192,7 @@ export function StickersTab({
       <div className="relative pl-6 pt-2 space-y-8 before:absolute before:left-2.5 before:top-4 before:bottom-4 before:w-px before:bg-border">
         {/* TIER 0: FREE SLOTS */}
         <div className="relative space-y-3">
-          <div className="absolute -left-6 top-1 size-5 rounded-full border border-primary bg-background text-primary flex items-center justify-center text-[10px] font-bold">
+          <div className="absolute -left-6 top-1 size-5 rounded-full border border-primary bg-background text-primary flex items-center justify-center text-xss font-bold">
             ✓
           </div>
 
@@ -250,7 +250,7 @@ export function StickersTab({
                                 if (e.key === 'Enter') void handleRenameSticker(sticker);
                                 if (e.key === 'Escape') setEditingStickerId(null);
                               }}
-                              className="h-6 px-1.5 text-[10px]"
+                              className="h-6 px-1.5 text-xss"
                               autoFocus
                             />
                             <button
@@ -271,7 +271,7 @@ export function StickersTab({
                             </button>
                           </div>
                         ) : (
-                          <span className="text-[10px] font-medium text-foreground truncate max-w-full px-1">
+                          <span className="text-xss font-medium text-foreground truncate max-w-full px-1">
                             {sticker.name}
                           </span>
                         )}
@@ -317,7 +317,7 @@ export function StickersTab({
 
         {/* TIER 1 */}
         <div className="relative space-y-3">
-          <div className="absolute -left-6 top-1 size-5 rounded-full border border-border bg-background text-muted-foreground flex items-center justify-center text-[10px]">
+          <div className="absolute -left-6 top-1 size-5 rounded-full border border-border bg-background text-muted-foreground flex items-center justify-center text-xss">
             💎
           </div>
 
@@ -349,7 +349,7 @@ export function StickersTab({
 
         {/* TIER 2 */}
         <div className="relative space-y-3">
-          <div className="absolute -left-6 top-1 size-5 rounded-full border border-border bg-background text-muted-foreground flex items-center justify-center text-[10px]">
+          <div className="absolute -left-6 top-1 size-5 rounded-full border border-border bg-background text-muted-foreground flex items-center justify-center text-xss">
             💎
           </div>
 
@@ -381,7 +381,7 @@ export function StickersTab({
 
         {/* TIER 3 */}
         <div className="relative space-y-3">
-          <div className="absolute -left-6 top-1 size-5 rounded-full border border-border bg-background text-muted-foreground flex items-center justify-center text-[10px]">
+          <div className="absolute -left-6 top-1 size-5 rounded-full border border-border bg-background text-muted-foreground flex items-center justify-center text-xss">
             💎
           </div>
 

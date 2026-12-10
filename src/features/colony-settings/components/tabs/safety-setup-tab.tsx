@@ -553,7 +553,7 @@ export function SafetySetupTab({
               {incidents.length} {t('kejadian')}
             </SettingsBadge>
           </div>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-xss text-muted-foreground">
             {t('Realtime Socket Updates')}
           </span>
         </div>
@@ -594,7 +594,7 @@ export function SafetySetupTab({
                           {inc.action}
                         </SettingsBadge>
                       </div>
-                      <p className="text-[11px] text-muted-foreground truncate">
+                      <p className="text-2xs text-muted-foreground truncate">
                         {details.matchedKeyword || details.keyword
                           ? t('Kata/Pemicu: "{{keyword}}"', { keyword: details.matchedKeyword || details.keyword })
                           : details.reason
@@ -606,7 +606,7 @@ export function SafetySetupTab({
                     </div>
                   </div>
 
-                  <span className="text-[10px] text-muted-foreground shrink-0 font-mono">
+                  <span className="text-xss text-muted-foreground shrink-0 font-mono">
                     {new Date(inc.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </SettingsListRow>
@@ -654,15 +654,15 @@ export function SafetySetupTab({
                       <SettingsBadge tone={isOpen ? 'destructive' : 'default'}>
                         {rep.status}
                       </SettingsBadge>
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-xss text-muted-foreground">
                         {t('Dilaporkan oleh')} {rep.reporterName || rep.reporterId}
                       </span>
                     </div>
-                    <p className="text-[11px] text-warning-text font-medium">
+                    <p className="text-2xs text-warning-text font-medium">
                       {t('Alasan')}: {rep.reason}
                     </p>
                     {rep.contentSnapshot && (
-                      <p className="text-[11px] text-muted-foreground bg-muted/40 px-2.5 py-1.5 rounded-md border border-border/50 break-words">
+                      <p className="text-2xs text-muted-foreground bg-muted/40 px-2.5 py-1.5 rounded-md border border-border/50 break-words">
                         "{rep.contentSnapshot}"
                       </p>
                     )}

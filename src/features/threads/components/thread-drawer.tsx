@@ -70,7 +70,7 @@ export function ThreadDrawer({
             </div>
             <div className="min-w-0">
               <h3 className="text-sm font-bold text-foreground truncate">{activeThread?.name}</h3>
-              <p className="text-[11px] text-muted-foreground truncate">
+              <p className="text-2xs text-muted-foreground truncate">
                 {t('Thread dimulai oleh')} <DisplayNameText name={activeThread?.creatorName || t('Member')} userId={activeThread?.creatorId} />
               </p>
             </div>
@@ -88,7 +88,7 @@ export function ThreadDrawer({
         <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">
           {/* Thread starter banner */}
           <div className="p-3.5 rounded-xl bg-card border border-border space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
+            <span className="text-xss font-bold uppercase tracking-wider text-primary">
               {t('Awal dari Thread')}
             </span>
             <h4 className="text-sm font-bold text-foreground">{activeThread?.name}</h4>
@@ -113,7 +113,7 @@ export function ThreadDrawer({
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <DisplayNameText name={tMsg.senderName} userId={tMsg.senderId} className="text-xs font-semibold text-foreground" />
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xss text-muted-foreground">
                       {dayjs(tMsg.createdAt).format('HH:mm')}
                     </span>
                   </div>

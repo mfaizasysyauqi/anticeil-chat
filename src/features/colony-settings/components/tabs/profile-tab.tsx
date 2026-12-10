@@ -338,7 +338,7 @@ export function ProfileTab({
             onOpen={() => toast.info(t('Pilih warna kustom atau preset gradien di sebelah kiri untuk banner Colony Anda.'))}
             className="w-full"
           />
-          <p className="text-[11px] text-muted-foreground mt-2 text-center">
+          <p className="text-2xs text-muted-foreground mt-2 text-center">
             {t('Pratinjau langsung sesuai tampilan card di halaman Colony')}
           </p>
         </div>

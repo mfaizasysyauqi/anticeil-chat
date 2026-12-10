@@ -296,7 +296,7 @@ export function AppTopTitleBar({
             </button>
           </div>
         )}
-        <span className="text-[10px] font-bold tracking-wider uppercase text-muted-foreground/60 select-none">
+        <span className="text-xss font-bold tracking-wider uppercase text-muted-foreground/60 select-none">
           Anticeil
         </span>
       </div>
@@ -305,7 +305,7 @@ export function AppTopTitleBar({
       <div className="flex-1 flex items-center justify-center min-w-0 px-1 sm:px-2">
         <div className="flex items-center gap-1.5 max-w-full truncate py-0.5 px-1.5 sm:px-2 rounded hover:bg-muted/30 transition-colors">
           {IconNode}
-          <span className="text-[11px] font-semibold text-foreground/80 hover:text-foreground tracking-tight truncate">
+          <span className="text-2xs font-semibold text-foreground/80 hover:text-foreground tracking-tight truncate">
             {title}
           </span>
         </div>

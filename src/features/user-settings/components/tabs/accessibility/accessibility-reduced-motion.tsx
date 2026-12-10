@@ -43,7 +43,7 @@ export function AccessibilityReducedMotion({
         <div className="flex items-center justify-between py-2 border-b border-border/50">
           <div>
             <div className="text-xs font-bold text-foreground">{t('Enable Reduced Motion')}</div>
-            <div className="text-[11px] text-muted-foreground mt-0.5">
+            <div className="text-2xs text-muted-foreground mt-0.5">
               {t('Reduce the amount and intensity of animations, hover effects, and other moving effects. Learn more.')}
             </div>
           </div>
@@ -62,9 +62,9 @@ export function AccessibilityReducedMotion({
       <div className="space-y-2 pt-2">
         <div className="flex items-center justify-between text-xs">
           <span className="font-bold text-foreground">{t('Minimum notification duration')}</span>
-          <span className="text-[11px] text-success-text font-mono font-bold">{notificationDuration}s</span>
+          <span className="text-2xs text-success-text font-mono font-bold">{notificationDuration}s</span>
         </div>
-        <div className="text-[11px] text-muted-foreground">
+        <div className="text-2xs text-muted-foreground">
           {t('Keep pop up notifications on screen for at least this long. Notifications that already stay longer are unaffected.')}
         </div>
         <div className="pt-2">
@@ -77,7 +77,7 @@ export function AccessibilityReducedMotion({
             onChange={(e) => setNotificationDuration(Number(e.target.value))}
             className="w-full h-2 bg-muted/60 rounded-lg appearance-none cursor-pointer accent-primary"
           />
-          <div className="flex justify-between text-[10px] text-muted-foreground font-mono mt-1">
+          <div className="flex justify-between text-xss text-muted-foreground font-mono mt-1">
             <span className="text-success-text font-bold">3s</span>
             <span>5s</span>
             <span>10s</span>
@@ -141,7 +141,7 @@ export function AccessibilityReducedMotion({
                 </div>
                 <div>
                   <div className="text-xs font-bold text-foreground">{t(st.title)}</div>
-                  {st.desc && <div className="text-[11px] text-muted-foreground mt-0.5">{t(st.desc)}</div>}
+                  {st.desc && <div className="text-2xs text-muted-foreground mt-0.5">{t(st.desc)}</div>}
                 </div>
               </div>
             );

@@ -265,7 +265,7 @@ export function InboxPopover({
                 title={t('Tandai semua telah dibaca')}
               >
                 <CheckCheck className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline text-[11px] font-medium">{t('Tandai Dibaca')}</span>
+                <span className="hidden sm:inline text-2xs font-medium">{t('Tandai Dibaca')}</span>
               </Button>
             )}
             {notifications.length > 0 && (
@@ -396,12 +396,12 @@ export function InboxPopover({
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-1">
                           <DisplayNameText name={n.actorName} userId={n.actorId} className="text-xs font-bold text-foreground truncate" />
-                          <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+                          <span className="text-xss text-muted-foreground whitespace-nowrap">
                             {dayjs(n.createdAt).fromNow()}
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-1.5 text-[10px] text-primary font-medium mt-0.5">
+                        <div className="flex items-center gap-1.5 text-xss text-primary font-medium mt-0.5">
                           <span className="truncate">{n.hubName || t('Colony')}</span>
                           <span>•</span>
                           <span className="truncate">#{n.channelName || 'general'}</span>
@@ -490,12 +490,12 @@ export function InboxPopover({
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-1">
                           <DisplayNameText name={n.actorName} userId={n.actorId} className="text-xs font-bold text-foreground truncate" />
-                          <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+                          <span className="text-xss text-muted-foreground whitespace-nowrap">
                             {dayjs(n.createdAt).fromNow()}
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-1.5 text-[10px] text-info-text font-medium mt-0.5">
+                        <div className="flex items-center gap-1.5 text-xss text-info-text font-medium mt-0.5">
                           <span className="truncate">{n.hubName || t('Colony')}</span>
                           <span>•</span>
                           <span className="truncate">#{n.channelName || 'general'}</span>
@@ -531,7 +531,7 @@ export function InboxPopover({
                 <button
                   onClick={() => setCallsFilter('all')}
                   className={cn(
-                    'px-2 py-0.5 rounded-[4px] text-[11px] font-semibold cursor-pointer transition-colors',
+                    'px-2 py-0.5 rounded-[4px] text-2xs font-semibold cursor-pointer transition-colors',
                     callsFilter === 'all'
                       ? 'bg-accent text-accent-foreground font-bold'
                       : 'text-muted-foreground hover:text-foreground'
@@ -542,7 +542,7 @@ export function InboxPopover({
                 <button
                   onClick={() => setCallsFilter('missed')}
                   className={cn(
-                    'px-2 py-0.5 rounded-[4px] text-[11px] font-semibold cursor-pointer transition-colors flex items-center gap-1',
+                    'px-2 py-0.5 rounded-[4px] text-2xs font-semibold cursor-pointer transition-colors flex items-center gap-1',
                     callsFilter === 'missed'
                       ? 'bg-accent text-accent-foreground font-bold'
                       : 'text-muted-foreground hover:text-foreground'
@@ -624,7 +624,7 @@ export function InboxPopover({
                                   isMissed ? 'text-destructive-text' : 'text-foreground'
                                 )}
                               />
-                              <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground mt-0.5">
+                              <div className="flex items-center gap-1.5 text-xss text-muted-foreground mt-0.5">
                                 <span>
                                   {isMissed
                                     ? t('Panggilan Terlewat')
@@ -691,7 +691,7 @@ export function InboxPopover({
                   {/* Calendar Events Section */}
                   {calendarEvents.length > 0 && (
                     <div className="space-y-1.5">
-                      <div className="flex items-center gap-1.5 px-1 text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                      <div className="flex items-center gap-1.5 px-1 text-2xs font-bold text-muted-foreground uppercase tracking-wider">
                         <Calendar className="w-3.5 h-3.5 text-primary" />
                         <span>{t('Agenda Mendatang')} ({calendarEvents.length})</span>
                       </div>
@@ -704,7 +704,7 @@ export function InboxPopover({
                             <span className="text-xs font-semibold text-foreground truncate block">
                               {ev.title}
                             </span>
-                            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground mt-0.5">
+                            <div className="flex items-center gap-1.5 text-xss text-muted-foreground mt-0.5">
                               <Clock className="w-3 h-3 text-primary" />
                               <span>{dayjs(ev.startTime).format('DD MMM, HH:mm')}</span>
                               {ev.channelName && (
@@ -723,7 +723,7 @@ export function InboxPopover({
                   {/* Assignments Section */}
                   {assignments.length > 0 && (
                     <div className="space-y-1.5 pt-1">
-                      <div className="flex items-center gap-1.5 px-1 text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                      <div className="flex items-center gap-1.5 px-1 text-2xs font-bold text-muted-foreground uppercase tracking-wider">
                         <ListTodo className="w-3.5 h-3.5 text-success-text" />
                         <span>{t('Tugas Saya')} ({assignments.length})</span>
                       </div>
@@ -744,7 +744,7 @@ export function InboxPopover({
                                 {asg.title}
                               </span>
                               {asg.dueDate && (
-                                <span className="text-[10px] text-muted-foreground block mt-0.5">
+                                <span className="text-xss text-muted-foreground block mt-0.5">
                                   {t('Tenggat')}: {dayjs(asg.dueDate).format('DD MMM YYYY')}
                                 </span>
                               )}

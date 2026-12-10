@@ -190,7 +190,7 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
           {isLimitSet ? (
             <span
               className={cn(
-                'px-1.5 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 shrink-0 font-mono transition-colors',
+                'px-1.5 py-0.5 rounded text-xss font-bold flex items-center gap-1 shrink-0 font-mono transition-colors',
                 isFull
                   ? 'bg-destructive/15 text-destructive-text border border-destructive/30'
                   : callCount > 0
@@ -209,7 +209,7 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
               </span>
             </span>
           ) : callCount > 0 ? (
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-success/20 text-success-text flex items-center gap-1 shrink-0 animate-pulse">
+            <span className="px-1.5 py-0.5 rounded text-xss font-bold bg-success/20 text-success-text flex items-center gap-1 shrink-0 animate-pulse">
               <Radio className="w-2.5 h-2.5" />
               {callCount}
             </span>
@@ -278,12 +278,12 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
                       : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
                   )}
                 >
-                  <span className="text-muted-foreground/50 text-[11px] font-mono leading-none">
+                  <span className="text-muted-foreground/50 text-2xs font-mono leading-none">
                     └──
                   </span>
                   <span className="truncate flex-1">{th.name}</span>
                   {th.messageCount > 0 && (
-                    <span className="text-[10px] text-muted-foreground/60 font-mono px-1 rounded bg-muted/40">
+                    <span className="text-xss text-muted-foreground/60 font-mono px-1 rounded bg-muted/40">
                       {th.messageCount}
                     </span>
                   )}

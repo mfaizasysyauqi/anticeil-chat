@@ -39,12 +39,12 @@ export function ColonyHeroCard({
           </div>
           <div className="space-y-1.5 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sidebar-primary/20 text-sidebar-primary border border-sidebar-primary/40 flex items-center gap-1">
+              <span className="text-xss font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sidebar-primary/20 text-sidebar-primary border border-sidebar-primary/40 flex items-center gap-1">
                 <TrendingUp className="w-3 h-3" />
                 {t('Colony Pilihan Komunitas')}
               </span>
               {colony.verified && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-success/20 text-success-text border border-success/30 flex items-center gap-1">
+                <span className="text-xss font-bold px-2 py-0.5 rounded-full bg-success/20 text-success-text border border-success/30 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3" />
                   {t('Terverifikasi')}
                 </span>
@@ -60,7 +60,7 @@ export function ColonyHeroCard({
                     : colony.description)
                 : t('Komunitas resmi Anticeil untuk kolaborasi kreatif dan obrolan.')}
             </p>
-            <div className="flex items-center gap-3 pt-1 text-[11px] text-muted-foreground">
+            <div className="flex items-center gap-3 pt-1 text-2xs text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <span className="size-2 rounded-full bg-success animate-pulse" />
                 <span>{typeof colony.onlineCount === 'number' ? colony.onlineCount : (typeof colony.membersCount === 'number' ? Math.max(1, colony.membersCount) : 1)} {t('Online')}</span>

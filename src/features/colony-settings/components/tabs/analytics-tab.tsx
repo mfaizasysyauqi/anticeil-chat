@@ -258,7 +258,7 @@ export function AnalyticsTab({
             }
           />
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="text-[11px] text-muted-foreground mr-1">
+            <span className="text-2xs text-muted-foreground mr-1">
               {t('Uji kirim ke saluran ini:')}
             </span>
             {(
@@ -274,7 +274,7 @@ export function AnalyticsTab({
                 size="xs"
                 disabled={Boolean(isTestingMsg)}
                 onClick={() => void handleSendTestSystemMessage(btn.kind)}
-                className="h-7 gap-1.5 text-[11px]"
+                className="h-7 gap-1.5 text-2xs"
               >
                 {btn.kind === 'boost' ? (
                   <Sparkles className="w-3 h-3 text-accent-pink-text" />
@@ -358,7 +358,7 @@ export function AnalyticsTab({
                 {t('Only @mentions')}
               </span>
             </label>
-            <p className="text-[11px] text-muted-foreground pl-7">
+            <p className="text-2xs text-muted-foreground pl-7">
               {t(
                 'We highly recommend setting this to only @mentions for a Community Colony.',
               )}
@@ -407,7 +407,7 @@ export function AnalyticsTab({
           )}
         </p>
         {voiceChannels.length === 0 && (
-          <p className="text-[11px] text-warning-text">
+          <p className="text-2xs text-warning-text">
             {t('Belum ada saluran suara di colony ini. Buat saluran suara terlebih dahulu untuk mengaktifkan pemindahan AFK otomatis.')}
           </p>
         )}
@@ -448,7 +448,7 @@ export function AnalyticsTab({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <SettingsCard padding="sm">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-semibold text-muted-foreground">
+              <span className="text-xss font-semibold text-muted-foreground">
                 {t('Pesan')}
               </span>
               <MessageSquare className="w-3.5 h-3.5 text-primary" />
@@ -460,7 +460,7 @@ export function AnalyticsTab({
 
           <SettingsCard padding="sm">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-semibold text-muted-foreground">
+              <span className="text-xss font-semibold text-muted-foreground">
                 {t('Saluran')}
               </span>
               <Hash className="w-3.5 h-3.5 text-success" />
@@ -472,7 +472,7 @@ export function AnalyticsTab({
 
           <SettingsCard padding="sm">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-semibold text-muted-foreground">
+              <span className="text-xss font-semibold text-muted-foreground">
                 {t('Anggota')}
               </span>
               <Users className="w-3.5 h-3.5 text-primary" />
@@ -484,7 +484,7 @@ export function AnalyticsTab({
 
           <SettingsCard padding="sm">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-semibold text-muted-foreground">
+              <span className="text-xss font-semibold text-muted-foreground">
                 {t('Bot Webhook')}
               </span>
               <Bot className="w-3.5 h-3.5 text-primary" />

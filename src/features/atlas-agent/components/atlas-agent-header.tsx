@@ -254,7 +254,7 @@ export function AtlasAgentHeader({
             ) : (
               <Zap className="w-3 h-3 shrink-0" />
             )}
-            <span className="font-mono text-[10px] sm:text-[11px]">
+            <span className="font-mono text-xss sm:text-2xs">
               {creditsStatus.isUnlimited
                 ? t('Unlimited')
                 : creditsStatus.usingDewFallback

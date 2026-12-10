@@ -856,7 +856,7 @@ export function AppsView({
             <div className="relative z-10 flex items-center justify-between gap-4 w-full">
               {/* Left: Info */}
               <div className="space-y-2 max-w-2xl min-w-0 flex-1">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary text-primary-foreground shadow-sm">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xss font-bold bg-primary text-primary-foreground shadow-sm">
                   <Flame className="w-3 h-3 fill-current" /> {t('UNGGULAN')}
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-black text-scrim-foreground tracking-tight drop-shadow-md group-hover:text-primary transition-colors">
@@ -953,14 +953,14 @@ export function AppsView({
                           </div>
 
                           {/* App Title Label */}
-                          <span className="text-[11px] font-semibold text-foreground/90 group-hover:text-primary transition-colors truncate max-w-[70px] sm:max-w-[76px] text-center mt-1.5 drop-shadow-2xs">
+                          <span className="text-2xs font-semibold text-foreground/90 group-hover:text-primary transition-colors truncate max-w-[70px] sm:max-w-[76px] text-center mt-1.5 drop-shadow-2xs">
                             {app.title}
                           </span>
                         </div>
                       </TooltipTrigger>
                       <TooltipContent side="bottom" className="text-xs font-semibold p-2">
                         <p className="font-bold text-foreground">{app.title}</p>
-                        <p className="text-[10px] text-muted-foreground font-normal max-w-[200px]">{app.tagline || app.description}</p>
+                        <p className="text-xss text-muted-foreground font-normal max-w-[200px]">{app.tagline || app.description}</p>
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
@@ -1031,7 +1031,7 @@ export function AppsView({
                                   <Button
                                     size="sm"
                                     onClick={() => handleLaunchStandalone(app)}
-                                    className="h-7 px-2.5 text-[11px] font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1 cursor-pointer"
+                                    className="h-7 px-2.5 text-2xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1 cursor-pointer"
                                   >
                                     <Play className="w-3 h-3" />
                                     <span>{t('Uji Coba')}</span>
@@ -1041,7 +1041,7 @@ export function AppsView({
                                   size="sm"
                                   variant={app.voiceOnly && !app.supportsStandalone ? 'default' : 'outline'}
                                   onClick={() => handleOpenSendToChannel(app)}
-                                  className="h-7 px-2.5 text-[11px] font-medium cursor-pointer"
+                                  className="h-7 px-2.5 text-2xs font-medium cursor-pointer"
                                 >
                                   <span>{app.voiceOnly ? t('Buka di Voice') : t('Kirim')}</span>
                                 </Button>
@@ -1123,7 +1123,7 @@ export function AppsView({
                                   {t('Bot / Webhook')}
                                 </Badge>
                               </div>
-                              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground flex-wrap">
+                              <div className="flex items-center gap-1.5 text-2xs text-muted-foreground flex-wrap">
                                 <span className="font-medium text-foreground/80 truncate">{wh.colonyName || t('Colony')}</span>
                                 <span>•</span>
                                 <span className="truncate">#{wh.channelName || 'general'}</span>
@@ -1143,7 +1143,7 @@ export function AppsView({
                                   navigator.clipboard.writeText(fullUrl);
                                   toast.success(t('URL Webhook berhasil disalin!'));
                                 }}
-                                className="h-7 px-2.5 text-[11px] font-medium gap-1 cursor-pointer"
+                                className="h-7 px-2.5 text-2xs font-medium gap-1 cursor-pointer"
                               >
                                 <Copy className="w-3 h-3" />
                                 <span>{t('Salin URL')}</span>
@@ -1163,7 +1163,7 @@ export function AppsView({
                                     toast.error(t('Gagal mengirim tes webhook'));
                                   }
                                 }}
-                                className="h-7 px-2.5 text-[11px] font-medium gap-1 cursor-pointer"
+                                className="h-7 px-2.5 text-2xs font-medium gap-1 cursor-pointer"
                               >
                                 <Send className="w-3 h-3" />
                                 <span>{t('Tes')}</span>

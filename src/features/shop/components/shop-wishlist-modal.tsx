@@ -86,7 +86,7 @@ export function ShopWishlistModal({
               {renderModalItemVisual(item)}
               <div className="min-w-0">
                 <div className="text-xs font-bold text-foreground truncate">{item.name}</div>
-                <div className="text-[10px] text-muted-foreground truncate">{item.collection}</div>
+                <div className="text-xss text-muted-foreground truncate">{item.collection}</div>
               </div>
             </div>
             <div className="flex items-center gap-2.5 shrink-0">

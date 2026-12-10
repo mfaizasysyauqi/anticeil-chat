@@ -216,7 +216,7 @@ export function EmojisTab({
         }
       />
 
-      <p className="text-[11px] text-muted-foreground leading-relaxed">
+      <p className="text-2xs text-muted-foreground leading-relaxed">
         {t(
           'If you want to upload multiple emojis or skip the editor, drag and drop the file(s) onto this page. The emojis will be named using the file name.',
         )}
@@ -243,7 +243,7 @@ export function EmojisTab({
           </p>
 
           <div className="mt-5 flex flex-wrap gap-2 justify-center">
-            <span className="text-[10px] text-muted-foreground self-center mr-1">
+            <span className="text-xss text-muted-foreground self-center mr-1">
               {t('Atau pilih cepat:')}
             </span>
             {[
@@ -261,7 +261,7 @@ export function EmojisTab({
                 className="px-2.5 py-1 rounded-lg border border-border bg-transparent hover:border-primary/60 text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <span>{p.char}</span>
-                <span className="text-[10px] text-muted-foreground font-mono">
+                <span className="text-xss text-muted-foreground font-mono">
                   :{p.name}:
                 </span>
               </button>
@@ -274,7 +274,7 @@ export function EmojisTab({
             <span>
               {t('EMOJI')} ({serverEmojis.length}/{maxEmojiSlots})
             </span>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-2xs text-muted-foreground">
               {Math.max(0, maxEmojiSlots - serverEmojis.length)} {t('slots remaining')}
             </span>
           </div>
@@ -334,7 +334,7 @@ export function EmojisTab({
                         <span className="text-xs font-mono font-bold text-foreground">
                           :{em.name}:
                         </span>
-                        <div className="text-[10px] text-muted-foreground">
+                        <div className="text-xss text-muted-foreground">
                           {t('Uploaded by')} {activeColony.name || t('Member')}
                         </div>
                       </>

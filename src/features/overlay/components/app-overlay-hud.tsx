@@ -188,7 +188,7 @@ function DraggableWidgetCard({
       <div
         onPointerDown={handlePointerDown}
         className={cn(
-          'flex items-center justify-between gap-2 px-3 py-2 border-b border-border/50 text-[11px] font-bold tracking-wide text-muted-foreground',
+          'flex items-center justify-between gap-2 px-3 py-2 border-b border-border/50 text-2xs font-bold tracking-wide text-muted-foreground',
           !lockedMode && 'cursor-grab active:cursor-grabbing hover:text-foreground',
         )}
       >
@@ -622,17 +622,17 @@ export function AppOverlayController({
         <div className="fixed inset-0 z-[74] bg-backdrop backdrop-blur-[2px]">
           <div className="fixed top-3 left-1/2 -translate-x-1/2 z-[76] w-[min(96vw,740px)] rounded-2xl border border-border bg-popover/95 px-3.5 py-2 shadow-2xl flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 text-[10px] font-bold uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 text-xss font-bold uppercase tracking-wider">
                 <Sparkles className="w-3 h-3" />
                 <span>{overlay.enableLegacyOverlay && !overlay.enableOverlay ? t('Legacy Overlay') : t('App Overlay')}</span>
               </span>
-              <span className="text-[11px] text-muted-foreground hidden sm:inline">
+              <span className="text-2xs text-muted-foreground hidden sm:inline">
                 {t('Seret widget untuk mengatur posisi')}
               </span>
             </div>
 
             <div className="flex items-center gap-2.5 flex-wrap">
-              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <div className="flex items-center gap-1.5 text-2xs text-muted-foreground">
                 <span>{opacity}%</span>
                 <input
                   type="range"
@@ -651,7 +651,7 @@ export function AppOverlayController({
                   size="sm"
                   variant={overlay.alwaysOnTopDesktop ? 'default' : 'outline'}
                   onClick={() => updateOverlay({ alwaysOnTopDesktop: !overlay.alwaysOnTopDesktop })}
-                  className="h-7 px-2.5 text-[11px] cursor-pointer"
+                  className="h-7 px-2.5 text-2xs cursor-pointer"
                 >
                   {t('Always on Top')}
                 </Button>
@@ -662,7 +662,7 @@ export function AppOverlayController({
                 size="sm"
                 variant="secondary"
                 onClick={() => setIsUnlocked(false)}
-                className="h-7 px-2.5 text-[11px] font-semibold gap-1.5 cursor-pointer"
+                className="h-7 px-2.5 text-2xs font-semibold gap-1.5 cursor-pointer"
               >
                 <Lock className="w-3 h-3" />
                 <span>{overlay.overlayLockKeybind}</span>
@@ -744,7 +744,7 @@ export function AppOverlayController({
                       {p.userAvatar ? (
                         <img src={p.userAvatar} alt={name} className="size-full object-cover" />
                       ) : (
-                        <span className="text-[11px] font-bold text-foreground">
+                        <span className="text-2xs font-bold text-foreground">
                           {name.charAt(0).toUpperCase()}
                         </span>
                       )}
@@ -844,11 +844,11 @@ export function AppOverlayController({
           <div className="space-y-2.5">
             <div className="max-h-40 overflow-y-auto custom-scrollbar space-y-1.5 pr-1">
               {isOverlayDmHidden ? (
-                <div className="text-[11px] text-warning-text/90 italic py-4 text-center px-2">
+                <div className="text-2xs text-warning-text/90 italic py-4 text-center px-2">
                   {t('DM disembunyikan di dalam overlay game sesuai pengaturan Game Terhubung.')}
                 </div>
               ) : recentChannelMessages.length === 0 ? (
-                <div className="text-[11px] text-muted-foreground italic py-4 text-center">
+                <div className="text-2xs text-muted-foreground italic py-4 text-center">
                   {t('Belum ada pesan di channel ini.')}
                 </div>
               ) : (
@@ -905,7 +905,7 @@ export function AppOverlayController({
                   <div className="text-xs font-bold text-foreground truncate">
                     {runningAppMeta?.title || liveActivity?.title}
                   </div>
-                  <div className="text-[11px] text-muted-foreground truncate">
+                  <div className="text-2xs text-muted-foreground truncate">
                     {runningAppMeta?.tagline || liveActivity?.subtitle || activeColony?.name || t('Sedang berjalan')}
                   </div>
                 </div>
@@ -918,7 +918,7 @@ export function AppOverlayController({
                       setIsUnlocked(false);
                       onReturnToCall();
                     }}
-                    className="h-7 px-2.5 text-[11px] shrink-0 cursor-pointer"
+                    className="h-7 px-2.5 text-2xs shrink-0 cursor-pointer"
                   >
                     <ExternalLink className="w-3 h-3 mr-1" />
                     {t('Buka')}
@@ -935,7 +935,7 @@ export function AppOverlayController({
                     <span className="truncate font-medium">
                       {g.icon || '🎮'} {g.name}
                     </span>
-                    <span className="text-[10px] text-muted-foreground shrink-0">{g.lastPlayed}</span>
+                    <span className="text-xss text-muted-foreground shrink-0">{g.lastPlayed}</span>
                   </div>
                 ))}
               </div>
@@ -954,7 +954,7 @@ export function AppOverlayController({
                   setIsUnlocked(false);
                   onOpenRegisteredGames();
                 }}
-                className="w-full h-7 text-[11px] cursor-pointer"
+                className="w-full h-7 text-2xs cursor-pointer"
               >
                 {t('Kelola Game Terdaftar')}
               </Button>
@@ -984,7 +984,7 @@ export function AppOverlayController({
                   className="flex items-center justify-between text-xs bg-muted/40 rounded-lg px-2.5 py-1.5"
                 >
                   <DisplayNameText name={p.userName || t('Peserta')} userId={p.userId} className="truncate font-medium" />
-                  <span className="text-[10px] text-accent-cyan-text font-bold">{t('CAM ON')}</span>
+                  <span className="text-xss text-accent-cyan-text font-bold">{t('CAM ON')}</span>
                 </div>
               ))}
               {onReturnToCall && (
@@ -996,7 +996,7 @@ export function AppOverlayController({
                     setIsUnlocked(false);
                     onReturnToCall();
                   }}
-                  className="w-full h-7 text-[11px] cursor-pointer"
+                  className="w-full h-7 text-2xs cursor-pointer"
                 >
                   {t('Buka Panggung Video')}
                 </Button>
@@ -1031,7 +1031,7 @@ export function AppOverlayController({
                   className="flex items-center justify-between text-xs bg-muted/40 rounded-lg px-2.5 py-1.5"
                 >
                   <DisplayNameText name={p.userName || t('Streamer')} userId={p.userId} className="truncate font-medium" />
-                  <span className="text-[10px] text-destructive-text font-extrabold uppercase">{t('LIVE')}</span>
+                  <span className="text-xss text-destructive-text font-extrabold uppercase">{t('LIVE')}</span>
                 </div>
               ))}
               {onReturnToCall && (
@@ -1043,7 +1043,7 @@ export function AppOverlayController({
                     setIsUnlocked(false);
                     onReturnToCall();
                   }}
-                  className="w-full h-7 text-[11px] cursor-pointer"
+                  className="w-full h-7 text-2xs cursor-pointer"
                 >
                   {t('Tonton Stream')}
                 </Button>
@@ -1082,7 +1082,7 @@ export function AppOverlayController({
               <Bell className="w-4 h-4 text-primary shrink-0 mt-0.5" />
               <div className="min-w-0 flex-1">
                 <div className="text-xs font-bold text-foreground truncate">{n.title}</div>
-                <div className="text-[11px] text-muted-foreground line-clamp-2">{n.body}</div>
+                <div className="text-2xs text-muted-foreground line-clamp-2">{n.body}</div>
               </div>
               {(clickableLocked || isUnlocked) && (
                 <button

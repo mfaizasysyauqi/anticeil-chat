@@ -496,7 +496,7 @@ export function MiniRail({
           }}
           className="space-y-2"
         >
-          <div className="text-[11px] font-semibold text-muted-foreground">
+          <div className="text-2xs font-semibold text-muted-foreground">
             {t('Ubah Nama Folder')}
           </div>
           <Input
@@ -517,12 +517,12 @@ export function MiniRail({
               type="button"
               variant="ghost"
               size="sm"
-              className="h-6 px-2 text-[11px]"
+              className="h-6 px-2 text-2xs"
               onClick={() => setRenamingFolderId(null)}
             >
               {t('Batal')}
             </Button>
-            <Button type="submit" size="sm" className="h-6 px-2 text-[11px]">
+            <Button type="submit" size="sm" className="h-6 px-2 text-2xs">
               {t('Simpan')}
             </Button>
           </div>
@@ -828,7 +828,7 @@ export function MiniRail({
           <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
             <div>
               <div className="font-bold">{f.name}</div>
-              <div className="text-[10px] text-muted-foreground capitalize">
+              <div className="text-xss text-muted-foreground capitalize">
                 {f.isGroupDm ? t('Group DM') : t(f.status || 'Offline')}
               </div>
             </div>
@@ -933,7 +933,7 @@ export function MiniRail({
           <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
             <div>
               <div>{srv.name}</div>
-              <div className="text-[10px] text-muted-foreground">
+              <div className="text-xss text-muted-foreground">
                 {isColonyMuted ? t('Dibisukan · ') : ''}
                 {t('Klik kanan: Pengaturan Notifikasi')}
               </div>
@@ -1053,7 +1053,7 @@ export function MiniRail({
                 </button>
               </TooltipTrigger>
               <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
-                {t('Buka Sidebar')} <kbd className="ml-1 text-[10px] text-muted-foreground font-mono">Ctrl+B</kbd>
+                {t('Buka Sidebar')} <kbd className="ml-1 text-xss text-muted-foreground font-mono">Ctrl+B</kbd>
               </TooltipContent>
             </Tooltip>
           </div>
@@ -1239,7 +1239,7 @@ export function MiniRail({
                     <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs max-w-[220px]">
                       <div>
                         <div className="font-bold line-clamp-3">{folderTooltipText}</div>
-                        <div className="text-[10px] text-muted-foreground mt-0.5">
+                        <div className="text-xss text-muted-foreground mt-0.5">
                           {t('Klik untuk membuka, klik kanan untuk membongkar')}
                         </div>
                       </div>
@@ -1290,7 +1290,7 @@ export function MiniRail({
                   <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
                     <div>
                       <div className="font-bold">{folder.name || t('Folder')}</div>
-                      <div className="text-[10px] text-muted-foreground">
+                      <div className="text-xss text-muted-foreground">
                         {t('Klik untuk menutup folder, klik kanan untuk membongkar')}
                       </div>
                     </div>
@@ -1334,7 +1334,7 @@ export function MiniRail({
                   <div className="text-xs font-semibold text-foreground">
                     {t('Bisukan Colony')}
                   </div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-2xs text-muted-foreground">
                     {t('Sembunyikan notifikasi pesan baru kecuali @mention langsung.')}
                   </div>
                 </div>
@@ -1357,7 +1357,7 @@ export function MiniRail({
 
               {colonyNotifForm.isMuted && (
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                     {t('Durasi Bisukan')}
                   </label>
                   <Select
@@ -1390,7 +1390,7 @@ export function MiniRail({
               )}
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Tingkat Notifikasi')}
                 </label>
                 <Select

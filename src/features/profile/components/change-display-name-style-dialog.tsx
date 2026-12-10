@@ -123,7 +123,7 @@ export function ChangeDisplayNameStyleDialog({
               >
                 {currentUserName}
               </div>
-              <div className="text-[11px] text-muted-foreground font-mono">
+              <div className="text-2xs text-muted-foreground font-mono">
                 @{currentUserName.toLowerCase().replace(/\s+/g, '')}
               </div>
             </div>
@@ -137,7 +137,7 @@ export function ChangeDisplayNameStyleDialog({
               {avatarUrl ? (
                 <img src={avatarUrl} alt="Avatar" className="size-full object-cover" />
               ) : (
-                <div className="size-full flex items-center justify-center text-[10px] font-bold text-foreground">
+                <div className="size-full flex items-center justify-center text-xss font-bold text-foreground">
                   {currentUserName.slice(0, 1).toUpperCase()}
                 </div>
               )}
@@ -152,7 +152,7 @@ export function ChangeDisplayNameStyleDialog({
                 </span>
                 <span className="text-[9px] text-muted-foreground font-mono">10:49</span>
               </div>
-              <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
+              <p className="text-2xs text-muted-foreground mt-0.5 leading-snug">
                 {t('does anyone read this?')}
               </p>
             </div>
@@ -170,8 +170,8 @@ export function ChangeDisplayNameStyleDialog({
       </div>
 
       {/* Note & Theme Toggle */}
-      <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1">
-        <p className="max-w-[80%] leading-tight text-[10px]">
+      <div className="flex items-center justify-between text-2xs text-muted-foreground pt-1">
+        <p className="max-w-[80%] leading-tight text-xss">
           {t(
             'Note: Display name colors and effects will not appear in colonies. Styles may also look different across Anticeil and light/dark mode.'
           )}

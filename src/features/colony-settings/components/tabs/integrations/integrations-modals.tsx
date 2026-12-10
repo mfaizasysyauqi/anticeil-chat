@@ -128,7 +128,7 @@ export function IntegrationsGuideDialog({
             <p className="text-muted-foreground leading-relaxed">
               {t('Kirim permintaan POST berformat JSON dengan field content, username, dan opsional embeds. Gunakan tombol Buat Ulang Token bila URL bocor — URL lama langsung ditolak.')}
             </p>
-            <pre className="p-2.5 rounded-lg bg-muted/50 border border-border text-[11px] font-mono overflow-x-auto text-foreground">
+            <pre className="p-2.5 rounded-lg bg-muted/50 border border-border text-2xs font-mono overflow-x-auto text-foreground">
               {curlSnippet}
             </pre>
           </SettingsCard>
@@ -330,7 +330,7 @@ export function CreateWebhookDialog({
               <div className="flex items-center justify-between rounded-lg border border-border p-3">
                 <div>
                   <div className="text-xs font-semibold text-foreground">{t('Status Webhook')}</div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-2xs text-muted-foreground">
                     {enabled ? t('Aktif menerima payload POST') : t('Dijeda — permintaan masuk ditolak (403)')}
                   </div>
                 </div>
@@ -347,7 +347,7 @@ export function CreateWebhookDialog({
                   }
                 >
                   <div className="space-y-2">
-                    <SettingsInput value={displayUrl} readOnly className="font-mono text-[11px]" />
+                    <SettingsInput value={displayUrl} readOnly className="font-mono text-2xs" />
                     <div className="flex items-center gap-2">
                       <SettingsButton
                         type="button"
@@ -598,7 +598,7 @@ export function FollowedChannelsDialog({
                           </SettingsBadge>
                         )}
                       </div>
-                      <div className="text-[11px] text-muted-foreground truncate">
+                      <div className="text-2xs text-muted-foreground truncate">
                         {item.sourceColonyName} → #{item.targetChannelName || item.targetChannelId}
                       </div>
                     </div>
@@ -613,7 +613,7 @@ export function FollowedChannelsDialog({
                               void handleUpdateFollow(item.id, { targetChannelId: val, targetChannelName: tgt?.name });
                             }}
                           >
-                            <SettingsSelectTrigger className="h-8 text-[11px]">
+                            <SettingsSelectTrigger className="h-8 text-2xs">
                               <SelectValue />
                             </SettingsSelectTrigger>
                             <SettingsSelectContent>
@@ -868,7 +868,7 @@ function CreatorIntegrationModal({
                       <SettingsBadge tone="success">{t('Terverifikasi')}</SettingsBadge>
                     )}
                   </div>
-                  <div className="text-[11px] text-muted-foreground truncate">
+                  <div className="text-2xs text-muted-foreground truncate">
                     {t('{{count}} anggota disinkronkan', { count: configState?.syncedMembersCount ?? 0 })}
                     {isTwitch && typeof configState?.syncedEmotesCount === 'number'
                       ? ` • ${t('{{count}} emote colony', { count: configState.syncedEmotesCount })}`
@@ -881,7 +881,7 @@ function CreatorIntegrationModal({
                   href={sanitizeHref(configState?.channelUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[11px] font-semibold text-primary hover:underline shrink-0"
+                  className="text-2xs font-semibold text-primary hover:underline shrink-0"
                 >
                   {t('Buka Kanal')}
                 </a>
@@ -964,7 +964,7 @@ function CreatorIntegrationModal({
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <div className="text-xs font-semibold text-foreground">{t('Sinkronkan Emote Twitch ke Colony')}</div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-2xs text-muted-foreground">
                     {t('Impor emote publik kanal Twitch atau tambahkan emote kustom secara langsung.')}
                   </div>
                 </div>
@@ -1136,7 +1136,7 @@ export function ManageBotPermissionsDialog({
                     <Terminal className="w-3.5 h-3.5 text-primary" />
                     <span>{t('Daftar Perintah Slash')}</span>
                   </SettingsFormLabel>
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-2xs text-muted-foreground">
                     {t('Tersedia di obrolan via "/"')}
                   </span>
                 </div>
@@ -1169,7 +1169,7 @@ export function ManageBotPermissionsDialog({
                     <SettingsListRow key={perm.id} className="p-3 gap-3 hover:bg-foreground/[0.02]">
                       <div className="space-y-0.5">
                         <span className="text-xs font-bold text-foreground block">{t(perm.label)}</span>
-                        <span className="text-[11px] text-muted-foreground block">{t(perm.desc)}</span>
+                        <span className="text-2xs text-muted-foreground block">{t(perm.desc)}</span>
                       </div>
                       <Switch
                         checked={isChecked}

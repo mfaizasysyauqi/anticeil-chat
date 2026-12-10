@@ -182,7 +182,7 @@ export const YouTubePlaylistView: React.FC<YouTubePlaylistViewProps> = ({
               }
             }}
           />
-          <span className="absolute inset-0 bg-scrim/60 flex items-center justify-center text-[10px] font-bold text-scrim-foreground tracking-wide">
+          <span className="absolute inset-0 bg-scrim/60 flex items-center justify-center text-xss font-bold text-scrim-foreground tracking-wide">
             {t('Playing')}
           </span>
         </div>
@@ -190,7 +190,7 @@ export const YouTubePlaylistView: React.FC<YouTubePlaylistViewProps> = ({
           <p className="text-xs font-semibold text-foreground truncate">
             {ytVideos.find((v) => v.id === activeVideoId)?.title || t('Now Playing')}
           </p>
-          <p className="text-[11px] text-muted-foreground truncate">
+          <p className="text-2xs text-muted-foreground truncate">
             {ytVideos.find((v) => v.id === activeVideoId)?.channel || 'YouTube'}
           </p>
           <div className="flex items-center gap-1.5 mt-1.5">
@@ -200,7 +200,7 @@ export const YouTubePlaylistView: React.FC<YouTubePlaylistViewProps> = ({
               size={18}
               showStatus={false}
             />
-            <span className="text-[11px] text-muted-foreground truncate">{currentUserName}</span>
+            <span className="text-2xs text-muted-foreground truncate">{currentUserName}</span>
           </div>
         </div>
       </div>
@@ -290,7 +290,7 @@ export const YouTubePlaylistView: React.FC<YouTubePlaylistViewProps> = ({
                 }}
               />
               {isCurrentItem ? (
-                <span className="absolute inset-0 bg-scrim/70 flex items-center justify-center text-[10px] font-bold text-scrim-foreground tracking-wide">
+                <span className="absolute inset-0 bg-scrim/70 flex items-center justify-center text-xss font-bold text-scrim-foreground tracking-wide">
                   {t('Playing')}
                 </span>
               ) : item.duration ? (
@@ -310,7 +310,7 @@ export const YouTubePlaylistView: React.FC<YouTubePlaylistViewProps> = ({
               >
                 {item.title}
               </p>
-              <p className="text-[11px] text-muted-foreground truncate">{item.channel}</p>
+              <p className="text-2xs text-muted-foreground truncate">{item.channel}</p>
               <div className="flex items-center gap-1.5 mt-1.5">
                 <CommunityAvatar
                   name={item.addedBy || 'User'}
@@ -322,7 +322,7 @@ export const YouTubePlaylistView: React.FC<YouTubePlaylistViewProps> = ({
                   size={18}
                   showStatus={false}
                 />
-                <span className="text-[11px] text-muted-foreground truncate">
+                <span className="text-2xs text-muted-foreground truncate">
                   {item.addedBy}
                 </span>
               </div>

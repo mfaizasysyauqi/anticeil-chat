@@ -186,7 +186,7 @@ export function AppFormModal({
               type="url"
               className="bg-background font-mono text-xs"
             />
-            <span className="text-[10px] text-muted-foreground block">
+            <span className="text-xss text-muted-foreground block">
               {t('Dapat berupa URL web app yang akan dijalankan langsung di layar panggung Anticeil.')}
             </span>
           </div>

@@ -69,7 +69,7 @@ export function CalendarMonthGrid({
                   {item.dayNumber}
                 </span>
                 {dayEvents.length > 0 && (
-                  <span className="text-[10px] font-mono font-semibold px-1 rounded bg-primary/20 text-primary">
+                  <span className="text-xss font-mono font-semibold px-1 rounded bg-primary/20 text-primary">
                     {dayEvents.length}
                   </span>
                 )}
@@ -81,7 +81,7 @@ export function CalendarMonthGrid({
                   <div
                     key={ev.id}
                     className={cn(
-                      'text-[10px] truncate px-1.5 py-0.5 rounded font-medium',
+                      'text-xss truncate px-1.5 py-0.5 rounded font-medium',
                       ev.type === 'meeting'
                         ? 'bg-info/15 text-info-text border border-info/30'
                         : ev.type === 'task'

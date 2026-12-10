@@ -530,7 +530,7 @@ export function QuestsView({
             </div>
           )}
 
-          <span className="absolute bottom-2.5 left-2.5 text-[9px] sm:text-[10px] font-semibold text-muted-foreground uppercase tracking-wider truncate max-w-[70%]">
+          <span className="absolute bottom-2.5 left-2.5 text-[9px] sm:text-xss font-semibold text-muted-foreground uppercase tracking-wider truncate max-w-[70%]">
             {quest.promoter}
           </span>
         </div>
@@ -541,7 +541,7 @@ export function QuestsView({
             <h4 className="text-xs sm:text-sm font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
               {quest.title}
             </h4>
-            <p className="text-[11px] sm:text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+            <p className="text-2xs sm:text-xs text-muted-foreground line-clamp-2 leading-relaxed">
               {quest.subtitle}
             </p>
           </div>
@@ -553,22 +553,22 @@ export function QuestsView({
                 💧
               </div>
               <div className="min-w-0">
-                <div className="text-[11px] sm:text-xs font-black text-currency-dew-text truncate">
+                <div className="text-2xs sm:text-xs font-black text-currency-dew-text truncate">
                   {t('Claim {{amount}} Dew', { amount: quest.rewardDew })}
                 </div>
-                <div className="text-[9px] sm:text-[10px] font-semibold text-muted-foreground truncate">
+                <div className="text-[9px] sm:text-xss font-semibold text-muted-foreground truncate">
                   {t('Free-to-Play Currency')}
                 </div>
               </div>
             </div>
-            <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0">
+            <span className="text-[9px] sm:text-xss font-bold px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0">
               1.0x
             </span>
           </div>
 
           {/* Progress Bar */}
           <div className="space-y-1 pt-1">
-            <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-muted-foreground">
+            <div className="flex items-center justify-between text-xss sm:text-2xs font-medium text-muted-foreground">
               <span className="truncate mr-1">
                 {quest.progress} / {quest.target} {quest.unit}
               </span>
@@ -837,10 +837,10 @@ export function QuestsView({
               <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary/25 via-card to-background border border-primary/30 p-4 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6 shadow-xl">
                 <div className="space-y-2 sm:space-y-2.5 max-w-xl z-10">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/20 text-primary border border-primary/30">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xss font-bold bg-primary/20 text-primary border border-primary/30">
                       <Sparkles className="w-3 h-3" /> {heroQuest.badge || t('QUEST UNGGULAN')}
                     </span>
-                    <span className="text-[11px] font-semibold text-muted-foreground">
+                    <span className="text-2xs font-semibold text-muted-foreground">
                       {heroQuest.promoter}
                     </span>
                   </div>
@@ -994,7 +994,7 @@ export function QuestsView({
                       className="rounded-xl border border-success/30 bg-card p-4 space-y-3 shadow-xs relative overflow-hidden"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="text-[10px] font-bold text-success-text uppercase tracking-wider flex items-center gap-1">
+                        <span className="text-xss font-bold text-success-text uppercase tracking-wider flex items-center gap-1">
                           <Check className="w-3.5 h-3.5 stroke-[3]" />
                           <span>{t('SELESAI & DIKLAIM')}</span>
                         </span>
@@ -1010,7 +1010,7 @@ export function QuestsView({
                         </p>
                       </div>
 
-                      <div className="pt-2 border-t border-border/40 text-[10px] text-muted-foreground flex items-center justify-between">
+                      <div className="pt-2 border-t border-border/40 text-xss text-muted-foreground flex items-center justify-between">
                         <span>{quest.promoter}</span>
                         <span>
                           {quest.claimedAt
@@ -1232,11 +1232,11 @@ export function QuestsView({
                       </Button>
                     </div>
                   </div>
-                  <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground px-1">
+                  <div className="mt-1.5 flex items-center justify-between text-2xs text-muted-foreground px-1">
                     <span className="truncate max-w-[240px]">
                       {questCoverFile ? questCoverFile.name : t('Gambar tersimpan')}
                     </span>
-                    <span className="text-[10px] text-success-text font-medium shrink-0">
+                    <span className="text-xss text-success-text font-medium shrink-0">
                       {questCoverFile ? t('Pratinjau lokal • disimpan ke R2') : t('Tersimpan di Cloudflare R2')}
                     </span>
                   </div>
@@ -1254,7 +1254,7 @@ export function QuestsView({
                     <p className="text-xs font-medium text-foreground">
                       {t('Klik untuk upload file gambar cover')}
                     </p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-xss text-muted-foreground">
                       {t('Format JPG, PNG, WebP, GIF. Pratinjau lokal sebelum disimpan ke Cloudflare R2.')}
                     </p>
                   </div>

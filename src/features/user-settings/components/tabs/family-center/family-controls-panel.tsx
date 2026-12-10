@@ -157,10 +157,10 @@ export function FamilyControlsPanel({
             </div>
             <div>
               <h4 className="text-sm font-bold text-foreground">{t('Batas Waktu Layar (Screen Time Limits)')}</h4>
-              <p className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">
+              <p className="text-2xs text-muted-foreground leading-relaxed mt-0.5">
                 {t('Batasi durasi penggunaan harian dan atur jam istirahat malam agar remaja seimbang di dunia nyata.')}
               </p>
-              <div className="text-[11px] font-semibold text-primary mt-1">
+              <div className="text-2xs font-semibold text-primary mt-1">
                 {t('Penggunaan hari ini')}: {usedToday} {t('menit')}
               </div>
             </div>
@@ -205,7 +205,7 @@ export function FamilyControlsPanel({
                     }
                     className="w-20 h-7 text-xs"
                   />
-                  <span className="text-[11px] text-muted-foreground">{t('menit')}</span>
+                  <span className="text-2xs text-muted-foreground">{t('menit')}</span>
                 </div>
               </div>
             </div>
@@ -237,7 +237,7 @@ export function FamilyControlsPanel({
             <div className="flex items-center justify-between gap-4 pt-1">
               <div>
                 <div className="text-xs font-semibold text-foreground">{t('Jam Istirahat / Tidur Terjadwal')}</div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-2xs text-muted-foreground">
                   {t('Kunci akses Anticeil secara otomatis pada rentang jam istirahat.')}
                 </div>
               </div>
@@ -250,7 +250,7 @@ export function FamilyControlsPanel({
             {screenTime.bedtimeEnabled && (
               <div className="flex items-center gap-3 flex-wrap">
                 <div className="space-y-1">
-                  <span className="text-[11px] text-muted-foreground">{t('Mulai Kunci')}</span>
+                  <span className="text-2xs text-muted-foreground">{t('Mulai Kunci')}</span>
                   <Input
                     type="time"
                     value={screenTime.bedtimeStart}
@@ -259,7 +259,7 @@ export function FamilyControlsPanel({
                   />
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[11px] text-muted-foreground">{t('Buka Kembali')}</span>
+                  <span className="text-2xs text-muted-foreground">{t('Buka Kembali')}</span>
                   <Input
                     type="time"
                     value={screenTime.bedtimeEnd}
@@ -282,10 +282,10 @@ export function FamilyControlsPanel({
             </div>
             <div>
               <h4 className="text-sm font-bold text-foreground">{t('Batas Pengeluaran Bulanan (Spending Cap)')}</h4>
-              <p className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">
+              <p className="text-2xs text-muted-foreground leading-relaxed mt-0.5">
                 {t('Tetapkan anggaran bulanan pembelian Shop, Hadiah, dan Boost untuk akun remaja. Tidak termasuk langganan berkala.')}
               </p>
-              <div className="text-[11px] font-semibold text-warning-text mt-1">
+              <div className="text-2xs font-semibold text-warning-text mt-1">
                 {t('Terpakai bulan ini')}: Rp {monthlySpent.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}
               </div>
             </div>
@@ -352,7 +352,7 @@ export function FamilyControlsPanel({
           </div>
           <div>
             <h4 className="text-sm font-bold text-foreground">{t('Pengaturan Akun & Keamanan Remaja')}</h4>
-            <p className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">
+            <p className="text-2xs text-muted-foreground leading-relaxed mt-0.5">
               {t('Kunci filter keamanan di akun remaja agar tidak dapat dilonggarkan secara sepihak tanpa persetujuan Wali.')}
             </p>
           </div>
@@ -398,7 +398,7 @@ export function FamilyControlsPanel({
           <div key={item.key} className="flex items-center justify-between gap-4 py-1.5">
             <div className="space-y-0.5">
               <div className="text-xs font-semibold text-foreground">{item.title}</div>
-              <div className="text-[11px] text-muted-foreground">{item.desc}</div>
+              <div className="text-2xs text-muted-foreground">{item.desc}</div>
             </div>
             <Switch
               checked={safeguards[item.key]}

@@ -140,7 +140,7 @@ export function HomeChannelsSidebar({
       <div className="h-12 border-b border-sidebar-border px-2 flex items-center justify-between gap-1.5 font-semibold shadow-2xs shrink-0 bg-sidebar z-10">
         <button
           onClick={onOpenDmSearch}
-          className="flex-1 min-w-0 h-7 px-2 flex items-center gap-1.5 rounded-[4px] bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground text-[11px] transition-colors cursor-pointer border border-border"
+          className="flex-1 min-w-0 h-7 px-2 flex items-center gap-1.5 rounded-[4px] bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground text-2xs transition-colors cursor-pointer border border-border"
         >
           <Search className="w-3 h-3 shrink-0 opacity-60" />
           <span className="truncate">{t('Cari atau mulai percakapan...')}</span>
@@ -159,7 +159,7 @@ export function HomeChannelsSidebar({
               </Button>
             </TooltipTrigger>
             <TooltipContent side="right" className="text-xs">
-              {t('Tutup Sidebar')} <kbd className="ml-1 text-[10px] text-muted-foreground font-mono">Ctrl+B</kbd>
+              {t('Tutup Sidebar')} <kbd className="ml-1 text-xss text-muted-foreground font-mono">Ctrl+B</kbd>
             </TooltipContent>
           </Tooltip>
         )}
@@ -376,7 +376,7 @@ export function HomeChannelsSidebar({
         </div>
 
         {/* Direct Messages Header */}
-        <div className="px-2 mb-1.5 flex items-center justify-between text-[11px] font-bold text-muted-foreground/80 tracking-wider uppercase">
+        <div className="px-2 mb-1.5 flex items-center justify-between text-2xs font-bold text-muted-foreground/80 tracking-wider uppercase">
           <span>{t('Pesan Langsung')}</span>
           <Tooltip delayDuration={150}>
             <TooltipTrigger asChild>
@@ -397,14 +397,14 @@ export function HomeChannelsSidebar({
         {(() => {
           if (!currentUser) {
             return (
-              <div className="px-2.5 py-3 text-[11px] text-muted-foreground/60 leading-relaxed text-center">
+              <div className="px-2.5 py-3 text-2xs text-muted-foreground/60 leading-relaxed text-center">
                 <p>{t('Belum ada pesan langsung.')}</p>
                 <button
                   onClick={() => {
                     setActiveChannelId('');
                     setFriendsTab('all');
                   }}
-                  className="mt-1.5 text-primary hover:underline font-semibold cursor-pointer block mx-auto text-[11px]"
+                  className="mt-1.5 text-primary hover:underline font-semibold cursor-pointer block mx-auto text-2xs"
                 >
                   {t('Buka Halaman Teman →')}
                 </button>
@@ -455,14 +455,14 @@ export function HomeChannelsSidebar({
 
           if (validDms.length === 0) {
             return (
-              <div className="px-2.5 py-3 text-[11px] text-muted-foreground/60 leading-relaxed text-center">
+              <div className="px-2.5 py-3 text-2xs text-muted-foreground/60 leading-relaxed text-center">
                 <p>{t('Belum ada pesan langsung.')}</p>
                 <button
                   onClick={() => {
                     setActiveChannelId('');
                     setFriendsTab('all');
                   }}
-                  className="mt-1.5 text-primary hover:underline font-semibold cursor-pointer block mx-auto text-[11px]"
+                  className="mt-1.5 text-primary hover:underline font-semibold cursor-pointer block mx-auto text-2xs"
                 >
                   {t('Buka Halaman Teman →')}
                 </button>
@@ -649,7 +649,7 @@ export function HomeChannelsSidebar({
                       />
                     )}
                     {activeCallCounts[dm.id] && activeCallCounts[dm.id] > 0 ? (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-success/20 text-success-text flex items-center gap-1 shrink-0 animate-pulse">
+                      <span className="px-1.5 py-0.5 rounded text-xss font-bold bg-success/20 text-success-text flex items-center gap-1 shrink-0 animate-pulse">
                         <Radio className="w-2.5 h-2.5" />
                         {activeCallCounts[dm.id]}
                       </span>

@@ -908,7 +908,7 @@ export function ChatChannelView({
                     >
                       {tx('Obrolan #{{name}}', { name: activeChannel?.name || '' })}
                     </span>
-                    <span className="text-[10px] text-muted-foreground font-medium hidden sm:inline shrink-0">
+                    <span className="text-xss text-muted-foreground font-medium hidden sm:inline shrink-0">
                       {t('(Tarik pembatas untuk ubah ukuran • min 50% • max 70%)')}
                     </span>
                   </div>

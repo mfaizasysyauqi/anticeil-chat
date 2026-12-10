@@ -125,7 +125,7 @@ export function NotificationsView({
             >
               <span>{t('Semua')}</span>
               {visibleNotifications.length > 0 && (
-                <span className="text-[10px] text-muted-foreground/80">({visibleNotifications.length})</span>
+                <span className="text-xss text-muted-foreground/80">({visibleNotifications.length})</span>
               )}
             </button>
 
@@ -140,7 +140,7 @@ export function NotificationsView({
             >
               <span>@Mentions</span>
               {mentionsCount > 0 && (
-                <span className="text-[10px] text-muted-foreground/80">({mentionsCount})</span>
+                <span className="text-xss text-muted-foreground/80">({mentionsCount})</span>
               )}
             </button>
 
@@ -242,15 +242,15 @@ export function NotificationsView({
                               : (item.title?.replace(new RegExp(`^@?${item.actorName}\\s*`, 'i'), '').replace(new RegExp(`\\s*#${item.channelName}$`, 'i'), '') || t('mengirim notifikasi'))}
                       </span>
                       {item.channelName && (
-                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-muted text-muted-foreground">
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xss font-medium bg-muted text-muted-foreground">
                           #{item.channelName}
                         </span>
                       )}
                       {item.hubName && item.hubName.toLowerCase() !== 'anticeil' && (
-                        <span className="text-[10px] text-muted-foreground/60">• {item.hubName}</span>
+                        <span className="text-xss text-muted-foreground/60">• {item.hubName}</span>
                       )}
                     </div>
-                    <span className="text-[11px] text-muted-foreground/60 shrink-0">
+                    <span className="text-2xs text-muted-foreground/60 shrink-0">
                       {formatNotificationDate(item.createdAt)}
                     </span>
                   </div>

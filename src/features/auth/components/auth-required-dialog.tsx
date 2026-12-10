@@ -234,7 +234,7 @@ export function AuthRequiredDialog({
               <button
                 type="button"
                 onClick={() => setAuthTab('qr')}
-                className="w-full pt-1 text-center text-[11px] text-muted-foreground hover:text-foreground transition-colors cursor-pointer underline underline-offset-4"
+                className="w-full pt-1 text-center text-2xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer underline underline-offset-4"
               >
                 {t('Atau masuk dengan Scan Kode QR →')}
               </button>
@@ -255,7 +255,7 @@ export function AuthRequiredDialog({
           {isDevLoginEnabled && (
             <div className="w-full pt-2 mt-1 border-t border-warning/20 text-center space-y-2">
               <div className="flex items-center justify-center gap-1.5">
-                <span className="text-[10px] font-bold text-warning-text uppercase tracking-wider flex items-center gap-1">
+                <span className="text-xss font-bold text-warning-text uppercase tracking-wider flex items-center gap-1">
                   <Bot className="size-3" />
                   <span>{t('AI Testing / Dev Bypass')}</span>
                 </span>
@@ -274,7 +274,7 @@ export function AuthRequiredDialog({
                       onClose();
                       onDevMockLogin?.(idx);
                     }}
-                    className="h-8 px-1.5 text-[10px] font-semibold flex items-center justify-center gap-1 border-border hover:border-warning/50 hover:bg-warning/10 cursor-pointer"
+                    className="h-8 px-1.5 text-xss font-semibold flex items-center justify-center gap-1 border-border hover:border-warning/50 hover:bg-warning/10 cursor-pointer"
                     title={t('Masuk sebagai {{name}}', { name: usr.name })}
                   >
                     <span className="truncate">{usr.firstName} {usr.lastName}</span>
@@ -285,7 +285,7 @@ export function AuthRequiredDialog({
           )}
 
           {/* Footer note */}
-          <div className="pt-1.5 border-t border-border/50 w-full flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/75 text-center">
+          <div className="pt-1.5 border-t border-border/50 w-full flex items-center justify-center gap-1.5 text-2xs text-muted-foreground/75 text-center">
             <Sparkles className="size-3 text-warning-text" />
             <span>{t('Gratis & langsung terhubung ke seluruh fitur')}</span>
           </div>

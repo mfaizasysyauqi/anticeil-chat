@@ -132,13 +132,13 @@ export function PlanTierCard({
           <div className="flex items-center justify-between gap-2 min-h-[36px]">
             <div className="flex items-center gap-1.5 flex-wrap">
               {isPollen ? (
-                <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                <span className="text-xss font-mono uppercase tracking-wider text-muted-foreground">
                   {plan.badgeLabel}
                 </span>
               ) : (
                 <span
                   className={cn(
-                    'text-[10px] font-mono px-2.5 py-0.5 rounded-full border whitespace-nowrap',
+                    'text-xss font-mono px-2.5 py-0.5 rounded-full border whitespace-nowrap',
                     isNectar
                       ? 'bg-primary/15 text-info-text border-info/35'
                       : 'bg-muted/60 text-foreground/85 border-border',
@@ -149,7 +149,7 @@ export function PlanTierCard({
               )}
 
               {isCurrentPlan && (
-                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full border bg-success/15 text-success-text border-success/35 whitespace-nowrap">
+                <span className="text-xss font-mono uppercase px-2 py-0.5 rounded-full border bg-success/15 text-success-text border-success/35 whitespace-nowrap">
                   {t('PAKET AKTIF')}
                 </span>
               )}

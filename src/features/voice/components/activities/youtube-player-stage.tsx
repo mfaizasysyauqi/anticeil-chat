@@ -507,7 +507,7 @@ export function YouTubePlayerStage({
                         name: channel?.name || t('General Voice'),
                       })}
                     </h3>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-2xs text-muted-foreground">
                       {t('Video {{current}}/{{total}}', {
                         current: Math.max(
                           1,
@@ -593,7 +593,7 @@ export function YouTubePlayerStage({
           <div className="flex items-center justify-between shrink-0">
             <div>
               <h3 className="text-sm font-bold text-foreground">{t('Daftar Putar')}</h3>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-2xs text-muted-foreground">
                 {t('{{count}} video dalam antrean', { count: ytPlaylist.length })}
               </p>
             </div>

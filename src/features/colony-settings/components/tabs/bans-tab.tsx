@@ -249,11 +249,11 @@ export function BansTab({
                       userId={ban.userId}
                       className="text-xs font-bold text-foreground truncate"
                     />
-                    <span className="text-[10px] text-muted-foreground font-mono">
+                    <span className="text-xss text-muted-foreground font-mono">
                       {t('ID: {{id}}', { id: ban.userId })}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground truncate mt-0.5">
+                  <p className="text-2xs text-muted-foreground truncate mt-0.5">
                     <span className="font-semibold text-foreground/80">
                       {t('Reason')}:
                     </span>{' '}

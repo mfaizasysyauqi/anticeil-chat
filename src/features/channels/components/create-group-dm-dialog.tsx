@@ -230,7 +230,7 @@ export function CreateGroupDmDialog({
       {/* Group Name (Shown when at least 1 friend selected) */}
       {selectedIds.length > 0 && (
         <div className="px-4 py-2.5 border-b border-border/50 bg-background">
-          <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">
+          <label className="text-2xs font-bold text-muted-foreground uppercase tracking-wider block mb-1">
             {t('Nama Grup (Opsional)')}
           </label>
           <Input
@@ -276,7 +276,7 @@ export function CreateGroupDmDialog({
                 ? t('Belum ada teman di daftar kontak Anda')
                 : t('Tidak ada teman yang cocok')}
             </p>
-            <p className="text-[11px] text-muted-foreground mt-1 max-w-[280px] mx-auto">
+            <p className="text-2xs text-muted-foreground mt-1 max-w-[280px] mx-auto">
               {availableFriends.length === 0
                 ? t('Tambahkan teman terlebih dahulu melalui menu Teman untuk mulai mengobrol bersama dalam grup.')
                 : t('Coba periksa ejaan nama atau kata kunci pencarian Anda.')}
@@ -310,7 +310,7 @@ export function CreateGroupDmDialog({
                       userId={friend.id}
                       className="text-xs font-semibold text-foreground truncate"
                     />
-                    <span className="text-[11px] text-muted-foreground truncate">
+                    <span className="text-2xs text-muted-foreground truncate">
                       {friend.username ? formatUsername(friend.username) : t('Teman')}
                     </span>
                   </div>

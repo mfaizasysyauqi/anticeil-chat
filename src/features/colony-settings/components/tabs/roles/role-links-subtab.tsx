@@ -59,7 +59,7 @@ export function RoleLinksSubtab({
 
       {requirements.length > 0 && (
         <div className="space-y-2 pt-2">
-          <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+          <span className="text-2xs font-bold text-muted-foreground uppercase tracking-wider block">
             {t('Active Requirements')} ({requirements.length})
           </span>
           <SettingsListCard>
@@ -71,7 +71,7 @@ export function RoleLinksSubtab({
                     <span className="text-xs font-bold text-foreground block">
                       {req.platform}
                     </span>
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-2xs text-muted-foreground">
                       {req.condition}
                     </span>
                   </div>
@@ -128,7 +128,7 @@ export function RoleLinksSubtab({
                 className="p-2.5 rounded-lg border border-border bg-transparent hover:border-primary/60 text-xs font-semibold text-left transition-colors cursor-pointer"
               >
                 <span className="text-foreground block">{p.name}</span>
-                <span className="text-[10px] text-muted-foreground truncate block">
+                <span className="text-xss text-muted-foreground truncate block">
                   {p.cond}
                 </span>
               </button>

@@ -141,7 +141,7 @@ export function RoleMembersSubtab({
                     userId={m.id}
                     className="text-xs font-bold text-foreground block"
                   />
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-xss text-muted-foreground">
                     @{m.name.toLowerCase().replace(/\s+/g, '_')}
                   </span>
                 </div>

@@ -47,7 +47,7 @@ export function ChatBoxAppearanceSection({
             <div className="text-xs font-semibold text-foreground">
               {t('Automatically convert emoticons in your messages to emoji')}
             </div>
-            <div className="text-[11px] text-muted-foreground mt-0.5">
+            <div className="text-2xs text-muted-foreground mt-0.5">
               {t('For example, when you type :) Anticeil will convert it to 🙂')}
             </div>
           </div>

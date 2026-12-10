@@ -263,7 +263,7 @@ export function SoundboardTab({
           <span>
             {t('SOUNDS')} ({allSounds.length}/48)
           </span>
-          <span className="text-[11px] text-muted-foreground">
+          <span className="text-2xs text-muted-foreground">
             {48 - allSounds.length} {t('slots remaining')}
           </span>
         </div>
@@ -329,7 +329,7 @@ export function SoundboardTab({
                         <span className="text-xs font-bold text-foreground block truncate">
                           {snd.name}
                         </span>
-                        <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                        <span className="text-xss text-muted-foreground flex items-center gap-1">
                           <Volume2 className="w-3 h-3" />
                           {isPlaying ? (
                             <span className="text-primary font-semibold">

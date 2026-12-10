@@ -469,7 +469,7 @@ export function ChannelIntegrationsTab({
           </div>
 
           <div className="pt-1">
-            <h4 className="text-[11px] font-bold text-muted-foreground tracking-wider uppercase">
+            <h4 className="text-2xs font-bold text-muted-foreground tracking-wider uppercase">
               {t('Posting to #{{name}}', { name: channel.name })}
             </h4>
           </div>
@@ -518,7 +518,7 @@ export function ChannelIntegrationsTab({
                           <span className="text-sm font-bold text-foreground block truncate">
                             {currentName || 'Spidey Bot'}
                           </span>
-                          <span className="text-[11px] text-muted-foreground flex items-center gap-1.5 mt-0.5">
+                          <span className="text-2xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
                             <Clock className="w-3 h-3 shrink-0" />
                             {t('Created on {{date}} by {{author}}', {
                               date: formatDate(hook.createdAt),
@@ -562,7 +562,7 @@ export function ChannelIntegrationsTab({
                                 <Camera className="w-3.5 h-3.5" />
                               </div>
                             </div>
-                            <span className="text-[10px] text-muted-foreground mt-2 font-medium">
+                            <span className="text-xss text-muted-foreground mt-2 font-medium">
                               {t('Minimum Size: 128x128')}
                             </span>
                           </div>
@@ -604,7 +604,7 @@ export function ChannelIntegrationsTab({
                         <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
                           <div className="text-xs">
                             <span className="font-semibold text-foreground block">{t('Status Webhook')}</span>
-                            <span className="text-[11px] text-muted-foreground">
+                            <span className="text-2xs text-muted-foreground">
                               {(edits.enabled !== undefined ? edits.enabled : hook.enabled !== false)
                                 ? t('Aktif menerima payload masuk')
                                 : t('Dijeda sementara')}

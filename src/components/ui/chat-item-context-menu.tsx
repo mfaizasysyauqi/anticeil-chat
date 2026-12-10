@@ -111,7 +111,7 @@ export function ChatItemContextMenu({
             <Bell className="w-4 h-4 shrink-0" />
             <div className="flex flex-col min-w-0">
               <span>{t('Bunyikan Notifikasi')}</span>
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xss text-muted-foreground">
                 {formatMuteLabel(mutedEntry, t)}
               </span>
             </div>

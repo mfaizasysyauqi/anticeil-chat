@@ -151,7 +151,7 @@ export function VoiceAudioSection({
             <span className="font-bold text-foreground">
               {t('Microphone Volume')}
             </span>
-            <span className="text-[11px] text-muted-foreground font-mono">
+            <span className="text-2xs text-muted-foreground font-mono">
               {settings.inputVolume}%
             </span>
           </div>
@@ -170,7 +170,7 @@ export function VoiceAudioSection({
             <span className="font-bold text-foreground">
               {t('Speaker Volume')}
             </span>
-            <span className="text-[11px] text-muted-foreground font-mono">
+            <span className="text-2xs text-muted-foreground font-mono">
               {settings.outputVolume}%
             </span>
           </div>
@@ -243,7 +243,7 @@ export function VoiceAudioSection({
             })}
           </div>
         </div>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-2xs text-muted-foreground">
           {t('Need help? Check out our')}{' '}
           <a
             href="https://docs.anticeil.com/docs/features/voice"
@@ -262,7 +262,7 @@ export function VoiceAudioSection({
 
       {/* Input Profile */}
       <div className="space-y-3">
-        <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
+        <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block">
           {t('Input Profile')}
         </label>
         <div role="radiogroup" aria-label={t('Input Profile')} className="space-y-2.5">
@@ -294,7 +294,7 @@ export function VoiceAudioSection({
                 </div>
                 <div className="flex-1">
                   <div className="text-xs font-bold text-foreground">{prof.title}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">{prof.desc}</div>
+                  <div className="text-2xs text-muted-foreground mt-0.5">{prof.desc}</div>
                 </div>
               </button>
             );
@@ -309,7 +309,7 @@ export function VoiceAudioSection({
             <div className="text-xs font-bold text-foreground">
               {t('Automatically Adjust Input Sensitivity')}
             </div>
-            <div className="text-[11px] text-muted-foreground mt-0.5 max-w-xl leading-relaxed">
+            <div className="text-2xs text-muted-foreground mt-0.5 max-w-xl leading-relaxed">
               {t(
                 'Controls how much sound Anticeil transmits from your mic. Speak to test your mic — if the meter is filled, Anticeil is transmitting your beautiful voice.',
               )}
@@ -341,7 +341,7 @@ export function VoiceAudioSection({
             settings.autoSensitivity && 'opacity-50 pointer-events-none',
           )}
         >
-          <div className="flex items-center justify-between text-[11px]">
+          <div className="flex items-center justify-between text-2xs">
             <span className="font-semibold text-muted-foreground">
               {t('Input Sensitivity Threshold')}
             </span>
@@ -369,7 +369,7 @@ export function VoiceAudioSection({
           <div className="text-xs font-bold text-foreground">
             {t('Noise Suppression')}
           </div>
-          <div className="text-[11px] text-muted-foreground mt-0.5">
+          <div className="text-2xs text-muted-foreground mt-0.5">
             {t('Reduces background noise from your mic. Powered by')}{' '}
             <span className="text-primary font-semibold">Krisp</span>.
           </div>
@@ -399,7 +399,7 @@ export function VoiceAudioSection({
           <div className="text-xs font-bold text-foreground">
             {t('Echo Cancellation')}
           </div>
-          <div className="text-[11px] text-muted-foreground">
+          <div className="text-2xs text-muted-foreground">
             {t('Mencegah feedback suara dari speaker masuk kembali ke mikrofon Anda.')}
           </div>
         </div>
@@ -416,7 +416,7 @@ export function VoiceAudioSection({
             <div className="text-xs font-bold text-foreground">
               {t('Push to Talk')}
             </div>
-            <div className="text-[11px] text-muted-foreground">
+            <div className="text-2xs text-muted-foreground">
               {t('Mikrofon hanya akan aktif saat tombol pintasan ditekan.')}
             </div>
           </div>
@@ -429,7 +429,7 @@ export function VoiceAudioSection({
         {settings.pushToTalk && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 p-3.5 rounded-xl bg-muted/20 border border-border/60">
             <div className="space-y-1.5">
-              <div className="text-[11px] font-bold text-foreground">
+              <div className="text-2xs font-bold text-foreground">
                 {t('Push to Talk Keybind')}
               </div>
               <button
@@ -454,7 +454,7 @@ export function VoiceAudioSection({
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px]">
+              <div className="flex items-center justify-between text-2xs">
                 <span className="font-bold text-foreground">
                   {t('Release Delay')}
                 </span>
@@ -489,7 +489,7 @@ export function VoiceAudioSection({
             <div className="text-xs font-bold text-foreground">
               {t('Show Advanced Voice Settings')}
             </div>
-            <div className="text-[11px] text-muted-foreground mt-0.5">
+            <div className="text-2xs text-muted-foreground mt-0.5">
               {t(
                 'Automatic Gain Control, Advanced Voice Activity, Bypass System Audio Input Processing, and more',
               )}
@@ -510,7 +510,7 @@ export function VoiceAudioSection({
                 <div className="text-xs font-bold text-foreground">
                   {t('Automatic Gain Control')}
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-2xs text-muted-foreground">
                   {t('Menstabilkan volume mikrofon secara dinamis')}
                 </div>
               </div>
@@ -525,7 +525,7 @@ export function VoiceAudioSection({
                 <div className="text-xs font-bold text-foreground">
                   {t('Advanced Voice Activity')}
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-2xs text-muted-foreground">
                   {t('Pendeteksian aktivitas suara cerdas')}
                 </div>
               </div>
@@ -540,7 +540,7 @@ export function VoiceAudioSection({
                 <div className="text-xs font-bold text-foreground">
                   {t('Bypass System Audio Input Processing')}
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-2xs text-muted-foreground">
                   {t('Langsung memproses audio mentah tanpa filter OS')}
                 </div>
               </div>
@@ -555,7 +555,7 @@ export function VoiceAudioSection({
                 <div className="text-xs font-bold text-foreground">
                   {t('Quality of Service High Packet Priority')}
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-2xs text-muted-foreground">
                   {t('Memprioritaskan paket suara WebRTC di jaringan router')}
                 </div>
               </div>

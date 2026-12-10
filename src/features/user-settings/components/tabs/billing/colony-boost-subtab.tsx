@@ -230,11 +230,11 @@ export function ColonyBoostSubtab({
                       ? t('Langganan Pollen Aktif')
                       : t('Slot Colony Boost')}
                   </span>
-                  <span className="text-[10px] font-black px-1.5 py-0.2 rounded-full bg-info/20 text-info-text">
+                  <span className="text-xss font-black px-1.5 py-0.2 rounded-full bg-info/20 text-info-text">
                     {userSub?.boostSlots ?? 0} {t('Slot Tersedia')}
                   </span>
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-2xs text-muted-foreground">
                   {(userSub?.boostSlots ?? 0) > 0
                     ? t('Anda dapat meningkatkan colony favorit Anda sekarang!')
                     : t('Berlangganan Nectar (2 slot) atau Royal Enterprise (10 slot), atau beli slot boost langsung.')}
@@ -249,7 +249,7 @@ export function ColonyBoostSubtab({
                   setTargetColonyForBoost(null);
                   setIsBuyBoostDialogOpen(true);
                 }}
-                className="bg-info-solid hover:bg-info-solid/90 text-info-foreground font-bold text-[11px] h-7 px-3 rounded-xl shadow-xs cursor-pointer flex items-center gap-1.5"
+                className="bg-info-solid hover:bg-info-solid/90 text-info-foreground font-bold text-2xs h-7 px-3 rounded-xl shadow-xs cursor-pointer flex items-center gap-1.5"
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
                 <span>{t('Beli Slot Boost')}</span>
@@ -313,7 +313,7 @@ export function ColonyBoostSubtab({
                   <Gem className="w-4 h-4 fill-current" />
                   LEVEL 1
                 </span>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-info/10 text-info-text border border-info/20">
+                <span className="text-2xs font-bold px-2 py-0.5 rounded-full bg-info/10 text-info-text border border-info/20">
                   {t('2 Boosts')}
                 </span>
               </div>
@@ -360,7 +360,7 @@ export function ColonyBoostSubtab({
                   <Gem className="w-4 h-4 fill-current" />
                   LEVEL 2
                 </span>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-accent-purple/15 text-accent-purple-text border border-accent-purple/30">
+                <span className="text-2xs font-bold px-2 py-0.5 rounded-full bg-accent-purple/15 text-accent-purple-text border border-accent-purple/30">
                   {t('7 Boosts')}
                 </span>
               </div>
@@ -407,7 +407,7 @@ export function ColonyBoostSubtab({
                   <Gem className="w-4 h-4 fill-current" />
                   LEVEL 3
                 </span>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-warning/10 text-warning-text border border-warning/20">
+                <span className="text-2xs font-bold px-2 py-0.5 rounded-full bg-warning/10 text-warning-text border border-warning/20">
                   {t('14 Boosts')}
                 </span>
               </div>
@@ -458,7 +458,7 @@ export function ColonyBoostSubtab({
               <div className="text-xs font-bold text-foreground">
                 {t('Belum ada Colony yang diikuti')}
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-2xs text-muted-foreground">
                 {t('Buat atau gabung ke sebuah Colony terlebih dahulu untuk menerapkan Colony Boost.')}
               </p>
             </div>
@@ -479,11 +479,11 @@ export function ColonyBoostSubtab({
                         <span className="text-xs font-bold text-foreground">
                           {colony.name}
                         </span>
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-info/10 text-info-text border border-info/20">
+                        <span className="text-xss font-bold px-1.5 py-0.5 rounded bg-info/10 text-info-text border border-info/20">
                           {t('Level {{level}}', { level: colony.boostTier || 0 })}
                         </span>
                       </div>
-                      <div className="text-[11px] text-muted-foreground mt-0.5">
+                      <div className="text-2xs text-muted-foreground mt-0.5">
                         {userBoostCount} {t('boosts aktif bulan ini')}
                       </div>
                     </div>
@@ -662,11 +662,11 @@ export function ColonyBoostSubtab({
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-foreground">{t(pack.name)}</span>
-                      <span className="text-[10px] font-black px-1.5 py-0.2 rounded-full bg-info/20 text-info-text">
+                      <span className="text-xss font-black px-1.5 py-0.2 rounded-full bg-info/20 text-info-text">
                         {t(pack.badge)}
                       </span>
                     </div>
-                    <div className="text-[11px] text-muted-foreground">{t(pack.desc)}</div>
+                    <div className="text-2xs text-muted-foreground">{t(pack.desc)}</div>
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-xs font-black text-foreground font-mono">

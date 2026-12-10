@@ -218,7 +218,7 @@ export function ActivityPrivacySubtab({
               <div className="text-xs font-semibold text-foreground">
                 {t('Share my activity')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t(
                   'Share activity information from games and connected apps I use, including when and how I engage.',
                 )}
@@ -243,7 +243,7 @@ export function ActivityPrivacySubtab({
               <div className="text-xs font-semibold text-foreground">
                 {t('Share when I come online')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t(
                   'Allow friends to receive a push notification when you come online.',
                 )}
@@ -268,7 +268,7 @@ export function ActivityPrivacySubtab({
               <div className="text-xs font-semibold text-foreground">
                 {t('Share when I start streaming')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t(
                   'Allow members that you interact with the most to get a notification when you start streaming in small colonies.',
                 )}
@@ -291,7 +291,7 @@ export function ActivityPrivacySubtab({
 
         {/* Related Settings Card leading to Registered Games */}
         <div className="pt-2 space-y-2">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
             {t('Related Settings')}
           </div>
           <div
@@ -306,7 +306,7 @@ export function ActivityPrivacySubtab({
                 <div className="text-xs font-bold text-foreground">
                   {t('Registered App')}
                 </div>
-                <div className="text-[11px] text-muted-foreground mt-0.5">
+                <div className="text-2xs text-muted-foreground mt-0.5">
                   {registeredGames.length > 0
                     ? t(
                         'Saat ini terdapat {{count}} game/aplikasi terdaftar (termasuk {{name}}). Kelola izin per aplikasi di sini.',
@@ -357,7 +357,7 @@ export function ActivityPrivacySubtab({
           <h2 className="text-xl font-bold text-foreground">
             {t('Activity Joining')}
           </h2>
-          <div className="text-[11px] text-muted-foreground mt-1">
+          <div className="text-2xs text-muted-foreground mt-1">
             {t(
               "Some games allow users to join the game you're playing when viewing your activity.",
             )}
@@ -371,7 +371,7 @@ export function ActivityPrivacySubtab({
               <div className="text-xs font-semibold text-foreground">
                 {t('Allow friends to join my game')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t('Allows friends to join without sending a request.')}
               </div>
             </div>
@@ -394,7 +394,7 @@ export function ActivityPrivacySubtab({
               <div className="text-xs font-semibold text-foreground">
                 {t('Allow voice channel participants to join my game')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t(
                   'Allow anyone in a shared voice channel to join my game without sending a request. This feature only works in non-Community enabled colonies.',
                 )}
@@ -418,7 +418,7 @@ export function ActivityPrivacySubtab({
         </div>
 
         {/* Footer Note */}
-        <div className="text-[11px] text-muted-foreground leading-relaxed pt-2">
+        <div className="text-2xs text-muted-foreground leading-relaxed pt-2">
           {t(
             'Looking for per-colony controls? Navigate to the colony, select the dropdown menu next to the colony name, then select Privacy Settings. From there, you can toggle on or off Activity Joining for just that colony.',
           )}

@@ -115,7 +115,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
 
   const renderGuardianLockBadge = (locked: boolean) =>
     locked ? (
-      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-warning/15 text-warning-text text-[10px] font-semibold shrink-0">
+      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-warning/15 text-warning-text text-xss font-semibold shrink-0">
         <Lock className="w-2.5 h-2.5" />
         {t('Dikunci Wali')}
       </span>
@@ -137,7 +137,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
               <div className="text-xs font-bold text-foreground">
                 {t('Beberapa pengaturan dilindungi oleh Kontrol Wali Family Center')}
               </div>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-2xs text-muted-foreground leading-relaxed">
                 {t('Wali terhubung Anda mengaktifkan pembatasan keamanan akun. Opsi bertanda terkunci tidak dapat dilemahkan.')}
               </p>
             </div>
@@ -303,7 +303,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
         </div>
 
         {/* Explanatory note below filter card */}
-        <p className="text-[11px] text-muted-foreground leading-relaxed px-1">
+        <p className="text-2xs text-muted-foreground leading-relaxed px-1">
           {contentFilterTab === 'mature'
             ? t('Helps detect image-based media that may contain sexually explicit or suggestive material involving adults.')
             : t('Helps detect image-based media that may contain gore, intense violence, or disturbing visual content.')}
@@ -317,7 +317,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
                 <span>{t('Allow access to age-restricted commands from apps in DMs')}</span>
                 {renderGuardianLockBadge(isAgeRestrictedLocked)}
               </div>
-              <div className="text-[11px] text-muted-foreground leading-relaxed">
+              <div className="text-2xs text-muted-foreground leading-relaxed">
                 {t('Allows people 18+ to access commands marked as age-restricted in DMs. Applies to all apps.')}
               </div>
             </div>
@@ -338,7 +338,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
                 <span>{t('Allow access to age-restricted colonies on iOS')}</span>
                 {renderGuardianLockBadge(isAgeRestrictedLocked)}
               </div>
-              <div className="text-[11px] text-muted-foreground leading-relaxed">
+              <div className="text-2xs text-muted-foreground leading-relaxed">
                 {t('Access age-restricted colonies (18+) on iOS devices, after joining them on desktop.')}
               </div>
             </div>
@@ -356,7 +356,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
 
         {/* Related Settings card */}
         <div className="space-y-2 pt-1">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
             {t('Related Settings')}
           </div>
           <button
@@ -372,7 +372,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
                 <div className="text-xs font-bold text-foreground">
                   {t('Appearance')}
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-2xs text-muted-foreground">
                   {t('Show/hide media in chat, spoiler content')}
                 </div>
               </div>
@@ -487,7 +487,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
                     <span className="flex items-center justify-between gap-2 w-full">
                       <span className="truncate max-w-[140px]">{col.name}</span>
                       {hasOverride && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/15 text-primary font-semibold">
+                        <span className="text-xss px-1.5 py-0.5 rounded bg-primary/15 text-primary font-semibold">
                           {effectiveAllowed ? t('Aktif') : t('Diblokir')}
                         </span>
                       )}
@@ -531,7 +531,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
                           setColonyDmOverrides(next);
                           persistPermissions({ colonyDmOverrides: next });
                         }}
-                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted hover:bg-muted/80 text-[10px] font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted hover:bg-muted/80 text-xss font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                         title={t('Kembalikan ke pengaturan default global')}
                       >
                         <RotateCcw className="w-2.5 h-2.5" />
@@ -540,7 +540,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
                     )}
                     {renderGuardianLockBadge(isDmsLocked)}
                   </div>
-                  <div className="text-[11px] text-muted-foreground leading-relaxed">
+                  <div className="text-2xs text-muted-foreground leading-relaxed">
                     {selectedColony
                       ? t('Izinkan anggota colony {{name}} mengirimi Anda pesan langsung (DM).', {
                           name: selectedColony.name,
@@ -572,7 +572,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
               <div className="text-xs font-semibold text-foreground">
                 {t('Message requests')}
               </div>
-              <div className="text-[11px] text-muted-foreground leading-relaxed">
+              <div className="text-2xs text-muted-foreground leading-relaxed">
                 {t('Filter messages from colony members you may not know.')}{' '}
                 <button
                   type="button"
@@ -609,7 +609,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
         </div>
 
         <div className="space-y-3">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
             {t('Allow Friend Requests from...')}
           </div>
 
@@ -640,7 +640,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
                     {renderGuardianLockBadge(lockedEveryone)}
                   </div>
                   {item.desc && (
-                    <div className="text-[11px] text-muted-foreground leading-relaxed">
+                    <div className="text-2xs text-muted-foreground leading-relaxed">
                       {item.desc}
                     </div>
                   )}
@@ -669,7 +669,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
             <div className="text-xs font-semibold text-foreground">
               {t('Show personalized messages')}
             </div>
-            <div className="text-[11px] text-muted-foreground leading-relaxed">
+            <div className="text-2xs text-muted-foreground leading-relaxed">
               {t('Show personalized messages on incoming friend requests. If you accept, the message will still appear in your DMs.')}
             </div>
           </div>
@@ -708,7 +708,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
             <div className="text-xs font-semibold text-foreground">
               {t('Allow friends from games to send direct messages and invites')}
             </div>
-            <div className="text-[11px] text-muted-foreground leading-relaxed">
+            <div className="text-2xs text-muted-foreground leading-relaxed">
               {t("Let friends from connected games send DMs and invite me to play games, even when the game we play isn't open.")}
             </div>
           </div>
@@ -727,7 +727,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
             <div className="text-xs font-semibold text-foreground">
               {t('Show Direct Messages in games')}
             </div>
-            <div className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">
+            <div className="text-2xs text-muted-foreground leading-relaxed mt-0.5">
               {t('Read and respond to DMs directly from game chats.')}
             </div>
           </div>
@@ -782,7 +782,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
 
         {/* Related Settings card */}
         <div className="space-y-2 pt-1">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
             {t('Related Settings')}
           </div>
           <button
@@ -804,7 +804,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
                 <div className="text-xs font-bold text-foreground">
                   {t('Authorized Apps')}
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-2xs text-muted-foreground">
                   {t('Manage your games in Authorized Apps')}
                 </div>
               </div>
@@ -835,14 +835,14 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
         onConfirm={() => setInfoModalType(null)}
       >
         {infoModalType === 'content-filter' ? (
-          <ul className="space-y-1.5 text-[11px] text-muted-foreground list-disc pl-4">
+          <ul className="space-y-1.5 text-2xs text-muted-foreground list-disc pl-4">
             <li>{t('Tampilkan: Media langsung terlihat seperti obrolan biasa.')}</li>
             <li>{t('Blur: Media diburamkan dengan tombol konfirmasi klik sebelum terlihat.')}</li>
             <li>{t('Blokir: Media disembunyikan sepenuhnya dan tidak dimuat ke layar Anda.')}</li>
             <li>{t('Jika akun terhubung dengan Family Center, pengaturan minimum dikunci oleh Wali.')}</li>
           </ul>
         ) : (
-          <ul className="space-y-1.5 text-[11px] text-muted-foreground list-disc pl-4">
+          <ul className="space-y-1.5 text-2xs text-muted-foreground list-disc pl-4">
             <li>{t('Saat aktif, pesan pertama dari anggota colony bukan teman akan masuk ke tab Permintaan Pesan.')}</li>
             <li>{t('Pesan mencurigakan/spam otomatis disaring ke folder Spam sesuai pengaturan Filter Spam Anda.')}</li>
             <li>{t('Anda juga dapat mengatur izin DM secara terpisah untuk masing-masing colony di pemilih di atas.')}</li>

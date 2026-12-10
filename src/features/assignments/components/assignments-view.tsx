@@ -186,7 +186,7 @@ export function AssignmentsView({
                   {typeof tab.count === 'number' && tab.count > 0 && (
                     <span
                       className={cn(
-                        'text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full',
+                        'text-xss font-mono font-bold px-1.5 py-0.2 rounded-full',
                         tab.isDanger
                           ? 'bg-destructive-solid text-destructive-foreground'
                           : active
@@ -342,7 +342,7 @@ export function AssignmentsView({
                         </span>
 
                         {/* Status Column Pill */}
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-muted/60 text-muted-foreground border border-border/50">
+                        <span className="text-xss font-semibold px-2 py-0.5 rounded bg-muted/60 text-muted-foreground border border-border/50">
                           {item.columnId === 'todo'
                             ? 'To Do'
                             : item.columnId === 'in_progress'

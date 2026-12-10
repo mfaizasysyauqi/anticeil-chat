@@ -851,7 +851,7 @@ export function StageView({
                           </div>
                           <DisplayNameText name={member.name} userId={member.id} className="text-xs text-muted-foreground group-hover:text-foreground transition-colors truncate max-w-[70px]" />
                           {canPromote && member.isHandRaised && member.id !== currentUser?.id && (
-                            <span className="text-[10px] font-bold text-primary">
+                            <span className="text-xss font-bold text-primary">
                               {t('Jadikan Pembicara')}
                             </span>
                           )}
@@ -1092,7 +1092,7 @@ export function StageView({
                       <div className="flex items-center justify-between flex-1 min-w-0">
                         <span>{isScreenSharing ? t('Hentikan Berbagi Layar') : t('Bagikan Layar')}</span>
                         {isScreenSharing && (
-                          <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded font-bold">
+                          <span className="text-xss bg-primary/20 text-primary px-1.5 py-0.5 rounded font-bold">
                             {t('Aktif')}
                           </span>
                         )}
@@ -1113,7 +1113,7 @@ export function StageView({
                       <div className="flex items-center justify-between flex-1 min-w-0">
                         <span>{t('Musik Latar')}</span>
                         {isMusicPlaying && (
-                          <span className="text-[10px] bg-success/20 text-success-text px-1.5 py-0.5 rounded font-bold">
+                          <span className="text-xss bg-success/20 text-success-text px-1.5 py-0.5 rounded font-bold">
                             {t('Memutar')}
                           </span>
                         )}
@@ -1158,7 +1158,7 @@ export function StageView({
                     className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium cursor-pointer text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
                   >
                     <span>{t('Notification Settings')}</span>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xss text-muted-foreground">
                       {stageNotifMode === 'all'
                         ? t('All messages')
                         : stageNotifMode === 'muted'

@@ -308,7 +308,7 @@ export function ShareProfileDialog({
                     <div className="text-xs font-semibold text-foreground truncate">
                       {dest.name}
                     </div>
-                    <div className="text-[11px] text-muted-foreground truncate">
+                    <div className="text-2xs text-muted-foreground truncate">
                       {dest.subtitle}
                     </div>
                   </div>

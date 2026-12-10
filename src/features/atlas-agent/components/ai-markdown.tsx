@@ -58,7 +58,7 @@ function CodeBlock({ language, code, onOpenAsArtifact }: CodeBlockProps) {
 
   return (
     <div className="my-2.5 rounded-xl border border-border/80 bg-surface-elevated overflow-hidden shadow-md text-xs">
-      <div className="flex items-center justify-between px-3 py-1.5 bg-muted/40 border-b border-border/50 text-muted-foreground text-[11px] font-mono select-none">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-muted/40 border-b border-border/50 text-muted-foreground text-2xs font-mono select-none">
         <span className="uppercase font-semibold tracking-wider text-primary">{language || 'code'}</span>
         <div className="flex items-center gap-2.5">
           {canBeArtifact && onOpenAsArtifact && (
@@ -82,7 +82,7 @@ function CodeBlock({ language, code, onOpenAsArtifact }: CodeBlockProps) {
             </button>
         </div>
       </div>
-      <pre className="p-3 overflow-x-auto custom-scrollbar font-mono text-[11px] leading-relaxed text-foreground">
+      <pre className="p-3 overflow-x-auto custom-scrollbar font-mono text-2xs leading-relaxed text-foreground">
         <code>{code}</code>
       </pre>
     </div>
@@ -180,7 +180,7 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
       parts.push(
         <code
           key={`code-${match.index}`}
-          className="px-1.5 py-0.5 rounded-md bg-muted font-mono text-[11px] text-primary border border-border/40 inline-block align-baseline font-medium"
+          className="px-1.5 py-0.5 rounded-md bg-muted font-mono text-2xs text-primary border border-border/40 inline-block align-baseline font-medium"
         >
           {inner}
         </code>
@@ -201,7 +201,7 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
       parts.push(
         <code
           key={`c-${match.index}`}
-          className="px-1.5 py-0.5 rounded-md bg-muted font-mono text-[11px] text-primary border border-border/40 inline-block align-baseline font-medium"
+          className="px-1.5 py-0.5 rounded-md bg-muted font-mono text-2xs text-primary border border-border/40 inline-block align-baseline font-medium"
         >
           {token.slice(1, -1)}
         </code>
@@ -236,7 +236,7 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
       parts.push(
         <span
           key={`mention-${match.index}`}
-          className="px-1.5 py-0.5 rounded-md bg-primary/15 text-primary font-medium text-[11px] inline-flex items-center align-baseline hover:bg-primary/25 transition-colors"
+          className="px-1.5 py-0.5 rounded-md bg-primary/15 text-primary font-medium text-2xs inline-flex items-center align-baseline hover:bg-primary/25 transition-colors"
         >
           {token}
         </span>
@@ -245,7 +245,7 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
       parts.push(
         <span
           key={`channel-${match.index}`}
-          className="px-1.5 py-0.5 rounded-md bg-muted text-foreground/90 font-medium text-[11px] inline-flex items-center align-baseline border border-border/40"
+          className="px-1.5 py-0.5 rounded-md bg-muted text-foreground/90 font-medium text-2xs inline-flex items-center align-baseline border border-border/40"
         >
           {token}
         </span>

@@ -74,7 +74,7 @@ export function RolePermissionsSubtab({
             <div key={perm.key} className="flex items-start justify-between gap-4 py-1">
               <div>
                 <span className="text-xs font-bold text-foreground block">{t(perm.name)}</span>
-                <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">{t(perm.desc)}</p>
+                <p className="text-2xs text-muted-foreground mt-0.5 leading-relaxed">{t(perm.desc)}</p>
               </div>
               <Switch checked={Boolean(permissions[perm.key])} onCheckedChange={() => togglePermission(perm.key)} />
             </div>
@@ -112,7 +112,7 @@ export function RolePermissionsSubtab({
               <span className="text-xs font-bold text-destructive">{t('Administrator')}</span>
               <Switch checked={Boolean(permissions.administrator)} onCheckedChange={() => togglePermission('administrator')} />
             </div>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-2xs text-muted-foreground leading-relaxed">
               {t('Members with this permission will have every permission and will also bypass all channel specific permissions or restrictions. This is a dangerous permission to grant.')}
             </p>
           </SettingsCard>

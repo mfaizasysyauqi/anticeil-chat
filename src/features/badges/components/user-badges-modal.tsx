@@ -304,7 +304,7 @@ function UserBadgesModalContent({
                 {unlockedBadges.length > 0 ? (
                   renderTileGrid(unlockedBadges)
                 ) : (
-                  <div className="rounded-xl border border-dashed border-border/70 p-3 text-center text-[11px] text-muted-foreground">
+                  <div className="rounded-xl border border-dashed border-border/70 p-3 text-center text-2xs text-muted-foreground">
                     {t('No badges unlocked yet. Complete milestones below to earn your first badge!')}
                   </div>
                 )}
@@ -362,7 +362,7 @@ function UserBadgesModalContent({
 
                 {/* Live Profile Preview Pill */}
                 <div className="rounded-xl border border-border/70 bg-muted/30 p-3.5 space-y-2">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <div className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
                     {t('Profile Preview')}
                   </div>
                   {previewCustomizedBadges.some((b) => b.visibleOnProfile) ? (
@@ -401,7 +401,7 @@ function UserBadgesModalContent({
                               <div className="text-xs font-bold text-foreground truncate">
                                 {b.title}
                               </div>
-                              <div className="text-[11px] text-muted-foreground truncate">
+                              <div className="text-2xs text-muted-foreground truncate">
                                 {b.category} • {b.subtitle}
                               </div>
                             </div>
@@ -518,7 +518,7 @@ function UserBadgesModalContent({
                       <span>•</span>
                       <span
                         className={cn(
-                          'inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-extrabold tracking-wider',
+                          'inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xss font-extrabold tracking-wider',
                           rarityInfo.className,
                         )}
                       >
@@ -573,7 +573,7 @@ function UserBadgesModalContent({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-0.5 min-w-0">
                     {activeBadge.id === 'legacy_account' && activeBadge.unlocked && (
-                      <div className="text-[11px] font-semibold text-muted-foreground">
+                      <div className="text-2xs font-semibold text-muted-foreground">
                         {t('Legacy Badge')}
                       </div>
                     )}
@@ -625,7 +625,7 @@ function UserBadgesModalContent({
                         >
                           {tier.name}
                         </div>
-                        <div className="inline-flex items-center gap-1 text-[11px] text-muted-foreground leading-none">
+                        <div className="inline-flex items-center gap-1 text-2xs text-muted-foreground leading-none">
                           {!tier.unlocked && <Lock className="w-2.5 h-2.5 shrink-0" />}
                           <span>{tier.requirementLabel}</span>
                         </div>

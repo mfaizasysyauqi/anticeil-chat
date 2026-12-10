@@ -51,7 +51,7 @@ export function OverlayVoiceWidgetSection({
           <h2 className="text-xl font-bold text-foreground">
             {t('Voice Widget')}
           </h2>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-muted/40 px-2 py-0.5 rounded">
+          <span className="text-xss font-bold uppercase tracking-wider text-muted-foreground bg-muted/40 px-2 py-0.5 rounded">
             {t('Live Preview')}
           </span>
         </div>
@@ -74,7 +74,7 @@ export function OverlayVoiceWidgetSection({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <span className="font-bold text-foreground text-[11px]">
+                  <span className="font-bold text-foreground text-2xs">
                     {displayName.charAt(0).toUpperCase()}
                   </span>
                 )}
@@ -145,7 +145,7 @@ export function OverlayVoiceWidgetSection({
 
             {/* Bottom Pill: Voice Channel & Pin */}
             <div className="flex items-center justify-between pt-1 border-t border-border/50">
-              <span className="text-[11px] font-bold text-muted-foreground tracking-wide">
+              <span className="text-2xs font-bold text-muted-foreground tracking-wide">
                 {t('Voice Channel')}
               </span>
               <button

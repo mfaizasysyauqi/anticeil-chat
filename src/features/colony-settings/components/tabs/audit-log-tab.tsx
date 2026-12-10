@@ -396,7 +396,7 @@ export function AuditLogTab({
         actions={
           <div className="flex items-end gap-2.5 flex-wrap">
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
                 {t('Cari Log')}
               </span>
               <div className="relative">
@@ -411,7 +411,7 @@ export function AuditLogTab({
             </div>
 
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
                 {t('Filter by User')}
               </span>
               <Select value={selectedUserFilter} onValueChange={setSelectedUserFilter}>
@@ -432,7 +432,7 @@ export function AuditLogTab({
             </div>
 
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
                 {t('Filter by Action')}
               </span>
               <Select value={selectedActionFilter} onValueChange={setSelectedActionFilter}>
@@ -578,7 +578,7 @@ export function AuditLogTab({
                           <span className="text-muted-foreground">{log.diffSuffix}</span>
                         )}
                       </p>
-                      <span className="text-[10px] text-muted-foreground block mt-0.5">
+                      <span className="text-xss text-muted-foreground block mt-0.5">
                         {log.timestamp}
                       </span>
                     </div>
@@ -599,11 +599,11 @@ export function AuditLogTab({
                   <div className="px-4 pb-3.5 pt-2.5 border-t border-border/60 bg-muted/10 text-xs space-y-2 animate-in fade-in-50">
                     {changesList.length > 0 && (
                       <div className="space-y-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                        <span className="text-xss font-bold uppercase tracking-wider text-muted-foreground block">
                           {t('Perubahan Field')}:
                         </span>
                         {changesList.map((ch, idx) => (
-                          <div key={`${ch.field}-${idx}`} className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                          <div key={`${ch.field}-${idx}`} className="flex flex-wrap items-center gap-1.5 text-2xs">
                             <span className="text-primary font-semibold">{ch.label || ch.field}:</span>
                             {ch.oldValue !== null && ch.oldValue !== undefined && (
                               <>
@@ -623,11 +623,11 @@ export function AuditLogTab({
 
                     {detailEntries.length > 0 && (
                       <div className="space-y-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                        <span className="text-xss font-bold uppercase tracking-wider text-muted-foreground block">
                           {t('Audit Entry Details')}:
                         </span>
                         {detailEntries.map(([k, v]) => (
-                          <div key={k} className="flex items-start gap-2 text-[11px]">
+                          <div key={k} className="flex items-start gap-2 text-2xs">
                             <span className="text-primary shrink-0 font-semibold">{k}:</span>
                             <span className="text-foreground/80 break-all">
                               {typeof v === 'object' ? JSON.stringify(v) : String(v)}

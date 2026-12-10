@@ -65,7 +65,7 @@ export function ChatListFilterBar({
         className={pillClass(activeFilter === 'unread')}
       >
         <span>{t('Belum Dibaca')}</span>
-        {unreadCount > 0 && <span className="text-[10px] opacity-80">{unreadCount}</span>}
+        {unreadCount > 0 && <span className="text-xss opacity-80">{unreadCount}</span>}
       </button>
 
       <button
@@ -74,7 +74,7 @@ export function ChatListFilterBar({
         className={pillClass(activeFilter === 'favourites')}
       >
         <span>{t('Favorit')}</span>
-        {favouritesCount > 0 && <span className="text-[10px] opacity-80">{favouritesCount}</span>}
+        {favouritesCount > 0 && <span className="text-xss opacity-80">{favouritesCount}</span>}
       </button>
 
       <button
@@ -83,7 +83,7 @@ export function ChatListFilterBar({
         className={pillClass(activeFilter === 'archived')}
       >
         <span>{t('Diarsipkan')}</span>
-        {archivedCount > 0 && <span className="text-[10px] opacity-80">{archivedCount}</span>}
+        {archivedCount > 0 && <span className="text-xss opacity-80">{archivedCount}</span>}
       </button>
 
       {showBlockedFilter && (
@@ -93,7 +93,7 @@ export function ChatListFilterBar({
           className={pillClass(activeFilter === 'blocked')}
         >
           <span>{t('Diblokir')}</span>
-          {blockedCount > 0 && <span className="text-[10px] opacity-80">{blockedCount}</span>}
+          {blockedCount > 0 && <span className="text-xss opacity-80">{blockedCount}</span>}
         </button>
       )}
 
@@ -107,7 +107,7 @@ export function ChatListFilterBar({
             className={cn(pillClass(isActive), 'group pr-2')}
           >
             <span className="truncate max-w-[120px]">{list.name}</span>
-            {count > 0 && <span className="text-[10px] opacity-80">{count}</span>}
+            {count > 0 && <span className="text-xss opacity-80">{count}</span>}
             {onDeleteList && (
               <button
                 type="button"

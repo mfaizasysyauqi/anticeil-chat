@@ -264,7 +264,7 @@ export function OnboardingTab({
                 <span className="text-xs text-foreground font-medium">
                   {questions[0]?.options?.[0]?.label || t('📚 Diskusi dan belajar bersama rekan')}
                 </span>
-                <span className="size-4 rounded-full border border-primary text-primary flex items-center justify-center text-[10px]">
+                <span className="size-4 rounded-full border border-primary text-primary flex items-center justify-center text-xss">
                   ✓
                 </span>
               </SettingsChoiceCard>
@@ -275,7 +275,7 @@ export function OnboardingTab({
                 <span className="size-4 rounded-full border border-border" />
               </SettingsChoiceCard>
             </div>
-            <p className="text-[10px] text-muted-foreground pt-1">
+            <p className="text-xss text-muted-foreground pt-1">
               {t('Opsi ini otomatis membuka saluran terkait bagi anggota baru.')}
             </p>
           </SettingsCard>
@@ -433,7 +433,7 @@ export function OnboardingTab({
                   <HelpCircle className="w-3.5 h-3.5 text-primary" />
                   <span>{t('Pertanyaan Preferensi Anggota')}</span>
                 </label>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-xss text-muted-foreground">
                   {questions.length} {t('Pertanyaan')}
                 </span>
               </div>
@@ -457,7 +457,7 @@ export function OnboardingTab({
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {q.options.map((opt) => (
-                        <SettingsBadge key={opt.id} tone="foreground" className="text-[11px]">
+                        <SettingsBadge key={opt.id} tone="foreground" className="text-2xs">
                           {opt.label}
                         </SettingsBadge>
                       ))}
@@ -494,7 +494,7 @@ export function OnboardingTab({
                 </label>
                 <label
                   htmlFor="require-rules-checkbox"
-                  className="flex items-center gap-1.5 cursor-pointer text-[11px] text-muted-foreground"
+                  className="flex items-center gap-1.5 cursor-pointer text-2xs text-muted-foreground"
                 >
                   <SettingsCheckbox
                     id="require-rules-checkbox"

@@ -138,7 +138,7 @@ export function YouTubeHostPopover({
                   </span>
                 </div>
                 {isMeHost ? (
-                  <span className="px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground font-bold text-[10px] tracking-wide shrink-0 shadow-xs">
+                  <span className="px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground font-bold text-xss tracking-wide shrink-0 shadow-xs">
                     {t('HOST')}
                   </span>
                 ) : (
@@ -178,7 +178,7 @@ export function YouTubeHostPopover({
                       </span>
                     </div>
                     {isRemoteHost ? (
-                      <span className="px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground font-bold text-[10px] tracking-wide shrink-0 shadow-xs">
+                      <span className="px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground font-bold text-xss tracking-wide shrink-0 shadow-xs">
                         {t('HOST')}
                       </span>
                     ) : isMeHost ? (

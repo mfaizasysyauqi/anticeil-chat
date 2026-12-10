@@ -69,7 +69,7 @@ export const VoiceSoundboardSection: React.FC<VoiceSoundboardSectionProps> = ({
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs">
           <span className="font-bold text-foreground">{t('Soundboard Volume')}</span>
-          <span className="text-[11px] text-muted-foreground font-mono">
+          <span className="text-2xs text-muted-foreground font-mono">
             {soundboardVolume}%
           </span>
         </div>
@@ -81,7 +81,7 @@ export const VoiceSoundboardSection: React.FC<VoiceSoundboardSectionProps> = ({
           onChange={(e) => setSoundboardVolume(Number(e.target.value))}
           className="w-full h-2 bg-muted/60 rounded-lg appearance-none cursor-pointer accent-primary"
         />
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-2xs text-muted-foreground">
           {t('Control how loud sounds are for you personally.')}{' '}
           <a
             href="https://docs.anticeil.com/docs/features/voice"
@@ -98,7 +98,7 @@ export const VoiceSoundboardSection: React.FC<VoiceSoundboardSectionProps> = ({
       <div className="space-y-3 pt-2">
         <div>
           <div className="text-xs font-bold text-foreground">{t('Entrance Sounds')}</div>
-          <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
+          <p className="text-2xs text-muted-foreground mt-0.5 leading-relaxed">
             {t(
               'Choose a Soundboard sound to automatically play whenever you join a voice channel. Right-click on a voice channel to join without playing your entrance sound.',
             )}
@@ -116,7 +116,7 @@ export const VoiceSoundboardSection: React.FC<VoiceSoundboardSectionProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+            <label className="text-xss font-bold uppercase tracking-wider text-muted-foreground block">
               {t('Choose a sound')}
             </label>
             <button
@@ -135,7 +135,7 @@ export const VoiceSoundboardSection: React.FC<VoiceSoundboardSectionProps> = ({
 
         {isChoosingEntranceSound && (
           <div className="p-3 rounded-xl border border-border/80 bg-card space-y-2 shadow-md">
-            <div className="text-[11px] font-bold text-muted-foreground">
+            <div className="text-2xs font-bold text-muted-foreground">
               {t('Pilih Suara Masuk (Entrance Sound):')}
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">

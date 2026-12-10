@@ -131,7 +131,7 @@ export function AppsActivityPopover({
                 onStopActivity();
                 onOpenChange(false);
               }}
-              className="h-7 px-2.5 text-[11px] font-semibold gap-1 cursor-pointer"
+              className="h-7 px-2.5 text-2xs font-semibold gap-1 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
               <span>{t('Hentikan Aktivitas')}</span>
@@ -217,7 +217,7 @@ export function AppsActivityPopover({
                         <span className="text-xs font-bold text-foreground group-hover:text-primary transition-colors block truncate">
                           {cApp.name}
                         </span>
-                        <span className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
+                        <span className="text-2xs text-muted-foreground line-clamp-1 mt-0.5">
                           {cApp.category || t('Aplikasi Colony')}
                         </span>
                       </div>
@@ -268,11 +268,11 @@ export function AppsActivityPopover({
                             <span className="text-xs font-bold text-foreground group-hover:text-primary transition-colors block truncate">
                               {app.title}
                             </span>
-                            <span className="text-[10px] text-muted-foreground shrink-0 font-medium">
+                            <span className="text-xss text-muted-foreground shrink-0 font-medium">
                               {isActive ? t('Aktif') : app.developer}
                             </span>
                           </div>
-                          <span className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
+                          <span className="text-2xs text-muted-foreground line-clamp-1 mt-0.5">
                             {app.description}
                           </span>
                         </div>

@@ -30,8 +30,6 @@ export interface ChatPageContentProps {
   t: (key: string, params?: Record<string, any>) => string;
 }
 
-const LockedFeatureGuard: any = ({ children }: any) => <>{children}</>;
-
 export const ChatPageContent: React.FC<ChatPageContentProps> = ({
   sidebarWidth,
   isResizingSidebar,
@@ -73,15 +71,7 @@ export const ChatPageContent: React.FC<ChatPageContentProps> = ({
   );
 
   return (
-    <LockedFeatureGuard
-      locked={false}
-      lockTier="Plus"
-      lockTitle={t('Unlock Chat & Collaboration')}
-      lockDescription={t(
-        'Berkomunikasi secara real-time, berbagi template otomatisasi instan, dan kolaborasi terpadu dengan rekan tim kerja Anda. Buka fitur ini dengan upgrade ke paket Plus (hingga 5 pengguna) atau Team.',
-      )}
-    >
-      <TooltipProvider delayDuration={200}>
+    <TooltipProvider delayDuration={200}>
         <div
           className="flex flex-col h-full w-full overflow-hidden bg-background"
           data-sidebar-collapsed={isDesktopSidebarCollapsed ? 'true' : 'false'}
@@ -135,6 +125,5 @@ export const ChatPageContent: React.FC<ChatPageContentProps> = ({
           </div>
         </div>
       </TooltipProvider>
-    </LockedFeatureGuard>
   );
 };

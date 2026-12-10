@@ -29,7 +29,7 @@ export function SettingsTableContainer({
     >
       {children}
       {footer && (
-        <div className="py-2.5 px-4 border-t border-border/60 bg-transparent text-[11px] text-muted-foreground flex items-center justify-between gap-2">
+        <div className="py-2.5 px-4 border-t border-border/60 bg-transparent text-2xs text-muted-foreground flex items-center justify-between gap-2">
           {footer}
         </div>
       )}
@@ -57,7 +57,7 @@ export function SettingsTableHeader({
     <thead
       data-slot="settings-table-header"
       className={cn(
-        'bg-transparent text-[11px] font-bold uppercase tracking-wider text-muted-foreground border-b border-border [&_tr]:border-b-0',
+        'bg-transparent text-2xs font-bold uppercase tracking-wider text-muted-foreground border-b border-border [&_tr]:border-b-0',
         className,
       )}
       {...props}
@@ -99,7 +99,7 @@ export function SettingsTableHead({
   return (
     <TableHead
       className={cn(
-        'py-3 px-4 text-left align-middle text-[11px] font-bold uppercase tracking-wider text-muted-foreground first:pl-4 last:pr-4 [&:has([role=checkbox])]:pl-4 [&:has([role=checkbox])]:pr-2',
+        'py-3 px-4 text-left align-middle text-2xs font-bold uppercase tracking-wider text-muted-foreground first:pl-4 last:pr-4 [&:has([role=checkbox])]:pl-4 [&:has([role=checkbox])]:pr-2',
         className,
       )}
       {...props}

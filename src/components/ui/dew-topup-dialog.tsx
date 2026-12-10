@@ -161,14 +161,14 @@ export function DewTopupDialog({
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="text-xs font-bold">{t(pack.name)}</div>
-                    <div className="text-[11px] text-muted-foreground">{t(pack.tagline)}</div>
+                    <div className="text-2xs text-muted-foreground">{t(pack.tagline)}</div>
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-xs font-bold text-currency-dew-paid-text">
                       Rp {pack.finalPriceIdr.toLocaleString('id-ID')}
                     </div>
                     {pack.finalPriceIdr < pack.priceIdr && (
-                      <div className="text-[10px] line-through text-muted-foreground">
+                      <div className="text-xss line-through text-muted-foreground">
                         Rp {pack.priceIdr.toLocaleString('id-ID')}
                       </div>
                     )}
@@ -180,7 +180,7 @@ export function DewTopupDialog({
                   variant="outline"
                   disabled={Boolean(topupBusyPack)}
                   onClick={() => void handleTopupCheckout(pack.id)}
-                  className="w-full h-8 text-[11px] font-semibold border-currency-dew-paid/40 hover:bg-currency-dew-paid/10 text-currency-dew-paid-text cursor-pointer"
+                  className="w-full h-8 text-2xs font-semibold border-currency-dew-paid/40 hover:bg-currency-dew-paid/10 text-currency-dew-paid-text cursor-pointer"
                 >
                   {topupBusyPack === pack.id ? (
                     <Loader2 className="w-3 h-3 animate-spin mr-1.5" />
@@ -194,14 +194,14 @@ export function DewTopupDialog({
           )}
 
           {effectivePacks.length > 0 && (
-            <p className="text-[10px] text-muted-foreground text-center pt-0.5">
+            <p className="text-xss text-muted-foreground text-center pt-0.5">
               {t('Didukung oleh QRIS, E-Wallet & Transfer Bank')}
             </p>
           )}
 
           {pendingOrder && (
             <div className="rounded-lg border border-currency-dew-paid/40 bg-currency-dew-paid/10 p-3 flex items-center justify-between gap-2">
-              <div className="text-[11px]">
+              <div className="text-2xs">
                 <div className="font-bold">
                   {t('Pembayaran dibuat:')} {pendingOrder.orderId}
                 </div>

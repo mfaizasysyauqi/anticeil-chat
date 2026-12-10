@@ -154,7 +154,7 @@ export function AudioDeviceMenu({
                 <span className="font-semibold text-foreground text-xs">
                   {isInput ? t('Input Device') : t('Output Device')}
                 </span>
-                <span className="text-[11px] text-muted-foreground truncate">
+                <span className="text-2xs text-muted-foreground truncate">
                   {getSelectedDeviceLabel()}
                 </span>
               </div>
@@ -175,7 +175,7 @@ export function AudioDeviceMenu({
                 >
                   <div className="flex flex-col min-w-0 pr-2">
                     <span className="font-medium text-xs text-foreground truncate">{t('System Default')}</span>
-                    <span className="text-[10px] text-muted-foreground truncate">{defaultSubtitle}</span>
+                    <span className="text-xss text-muted-foreground truncate">{defaultSubtitle}</span>
                   </div>
                   <div className={cn(
                     "size-4 rounded-full border flex items-center justify-center shrink-0 ml-2 transition-all",
@@ -211,7 +211,7 @@ export function AudioDeviceMenu({
                     >
                       <div className="flex flex-col min-w-0 pr-2">
                         <span className="font-medium text-xs text-foreground truncate">{title}</span>
-                        {subtitle && <span className="text-[10px] text-muted-foreground truncate">{subtitle}</span>}
+                        {subtitle && <span className="text-xss text-muted-foreground truncate">{subtitle}</span>}
                       </div>
                       <div className={cn(
                         "size-4 rounded-full border flex items-center justify-center shrink-0 ml-2 transition-all",
@@ -241,7 +241,7 @@ export function AudioDeviceMenu({
                   <span className="font-semibold text-foreground text-xs">
                     {t('Input Profile')}
                   </span>
-                  <span className="text-[11px] text-muted-foreground truncate">
+                  <span className="text-2xs text-muted-foreground truncate">
                     {getProfileLabel(settings.inputProfile)}
                   </span>
                 </div>
@@ -284,7 +284,7 @@ export function AudioDeviceMenu({
           <div className="p-2 space-y-2">
             <div className="flex items-center justify-between text-xs font-semibold text-foreground">
               <span>{isInput ? t('Input Volume') : t('Output Volume')}</span>
-              <span className="text-[10px] font-mono text-muted-foreground">{currentVolume}%</span>
+              <span className="text-xss font-mono text-muted-foreground">{currentVolume}%</span>
             </div>
             <input
               type="range"

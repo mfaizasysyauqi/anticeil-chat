@@ -567,29 +567,29 @@ export function AppDirectoryTab({
                                 <span className="text-xs font-bold text-foreground block truncate group-hover:text-primary transition-colors">
                                   {app.name}
                                 </span>
-                                <span className="text-[10px] text-muted-foreground truncate block">
+                                <span className="text-xss text-muted-foreground truncate block">
                                   {app.author}
                                 </span>
                               </div>
                             </div>
 
-                            <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed">
+                            <p className="text-2xs text-muted-foreground line-clamp-2 leading-relaxed">
                               {t(app.description)}
                             </p>
                           </div>
 
                           {/* Action status button */}
                           <div className="pt-2 border-t border-border/60 flex items-center justify-between">
-                            <span className="text-[10px] font-semibold text-muted-foreground">
+                            <span className="text-xss font-semibold text-muted-foreground">
                               {t(app.category)}
                             </span>
                             {installed ? (
-                              <SettingsBadge tone="success" className="rounded-md text-[11px]">
+                              <SettingsBadge tone="success" className="rounded-md text-2xs">
                                 <Check className="w-3 h-3" />
                                 {t('Installed')}
                               </SettingsBadge>
                             ) : (
-                              <span className="text-[11px] font-semibold text-primary group-hover:underline flex items-center gap-0.5">
+                              <span className="text-2xs font-semibold text-primary group-hover:underline flex items-center gap-0.5">
                                 {t('View App')}
                                 <ChevronRight className="w-3 h-3" />
                               </span>
@@ -692,20 +692,20 @@ export function AppDirectoryTab({
                           {/* Slash Commands & Channel Scope pill */}
                           <div className="flex flex-wrap items-center gap-2 pt-1">
                             {app.slashCommands && app.slashCommands.length > 0 && (
-                              <div className="flex items-center gap-1 text-[11px] text-primary font-mono">
+                              <div className="flex items-center gap-1 text-2xs text-primary font-mono">
                                 <Terminal className="w-3 h-3 text-muted-foreground" />
                                 <span>{app.slashCommands[0]}</span>
                                 {app.slashCommands.length > 1 && (
-                                  <span className="text-[10px] text-muted-foreground">
+                                  <span className="text-xss text-muted-foreground">
                                     {t('+{{count}} lainnya', { count: app.slashCommands.length - 1 })}
                                   </span>
                                 )}
                               </div>
                             )}
 
-                            <span className="text-[10px] text-muted-foreground">•</span>
+                            <span className="text-xss text-muted-foreground">•</span>
 
-                            <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                            <div className="flex items-center gap-1 text-xss text-muted-foreground">
                               <Hash className="w-3 h-3" />
                               <span>
                                 {allowedChannelsCount === 0
@@ -795,7 +795,7 @@ export function AppDirectoryTab({
                       </p>
                     </div>
                     <div className="flex items-center justify-between pt-2 border-t border-border/60">
-                      <span className="text-[11px] font-mono text-muted-foreground truncate">
+                      <span className="text-2xs font-mono text-muted-foreground truncate">
                         {c.customInviteVanity ? `.gg/${c.customInviteVanity}` : c.inviteCode || c.id}
                       </span>
                       <SettingsButton
@@ -956,7 +956,7 @@ export function AppDirectoryTab({
                     <Terminal className="w-3.5 h-3.5" />
                     <span>{t('Slash Commands')}</span>
                   </div>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-xss text-muted-foreground">
                     {t('Klik perintah untuk menyalin')}
                   </span>
                 </div>
@@ -966,7 +966,7 @@ export function AppDirectoryTab({
                       key={cmd}
                       type="button"
                       onClick={() => copyToClipboard(cmd)}
-                      className="px-2.5 py-1 rounded-md bg-transparent border border-border hover:border-primary/60 text-[11px] text-primary font-mono transition-colors cursor-pointer flex items-center gap-1.5"
+                      className="px-2.5 py-1 rounded-md bg-transparent border border-border hover:border-primary/60 text-2xs text-primary font-mono transition-colors cursor-pointer flex items-center gap-1.5"
                     >
                       <span>{cmd}</span>
                       <Copy className="w-3 h-3 text-muted-foreground/60" />

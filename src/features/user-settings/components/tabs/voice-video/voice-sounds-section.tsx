@@ -79,7 +79,7 @@ export const VoiceSoundsSection: React.FC<VoiceSoundsSectionProps> = ({
               <button
                 type="button"
                 onClick={() => playPreviewSound(item.key)}
-                className="text-[11px] text-primary hover:underline font-semibold cursor-pointer block mt-0.5"
+                className="text-2xs text-primary hover:underline font-semibold cursor-pointer block mt-0.5"
               >
                 {t('Preview Sound')}
               </button>
@@ -98,7 +98,7 @@ export const VoiceSoundsSection: React.FC<VoiceSoundsSectionProps> = ({
         >
           <div>
             <div className="text-xs font-bold text-foreground">{t('Show 18 more sounds')}</div>
-            <div className="text-[11px] text-muted-foreground mt-0.5">
+            <div className="text-2xs text-muted-foreground mt-0.5">
               {t('Camera On, Camera Off, Voice Disconnected, and more')}
             </div>
           </div>
@@ -119,7 +119,7 @@ export const VoiceSoundsSection: React.FC<VoiceSoundsSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => playPreviewSound(snd.sound)}
-                    className="text-[10px] text-primary hover:underline font-medium cursor-pointer"
+                    className="text-xss text-primary hover:underline font-medium cursor-pointer"
                   >
                     {t('Preview Sound')}
                   </button>
@@ -136,7 +136,7 @@ export const VoiceSoundsSection: React.FC<VoiceSoundsSectionProps> = ({
 
       {/* Related Settings card */}
       <div className="space-y-2 pt-2">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
           {t('Related Settings')}
         </div>
         <button
@@ -157,7 +157,7 @@ export const VoiceSoundsSection: React.FC<VoiceSoundsSectionProps> = ({
               <div className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">
                 {t('Notifications')}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-2xs text-muted-foreground">
                 {t('Enable/disable sounds for new messages and incoming calls.')}
               </div>
             </div>

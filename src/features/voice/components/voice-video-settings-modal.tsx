@@ -54,7 +54,7 @@ export function VoiceVideoSettingsModal({
         {/* Left Navigation Sidebar */}
         <div className={cn('w-full md:w-56 bg-muted/40 border-b md:border-b-0 md:border-r border-border flex flex-col justify-between shrink-0', LAYOUT_DIALOG_SPACING.SIDEBAR_PADDING)}>
           <div className="space-y-4">
-            <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-2">
+            <div className="text-2xs font-bold text-muted-foreground uppercase tracking-wider px-2">
               {t('Voice & Video')}
             </div>
             <div className="space-y-1">
@@ -95,7 +95,7 @@ export function VoiceVideoSettingsModal({
           </div>
 
           <div className="pt-4 border-t border-border">
-            <span className="text-[10px] text-muted-foreground/70 leading-tight">
+            <span className="text-xss text-muted-foreground/70 leading-tight">
               {t('WebRTC Audio/Video Engine • Anticeil Native')}
             </span>
           </div>
@@ -186,7 +186,7 @@ export function VoiceVideoSettingsModal({
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="text-xs font-bold text-foreground">{t('Mic Test')}</h4>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   {t('Having mic issues? Test your microphone directly in real-time.')}
                 </p>
               </div>
@@ -231,7 +231,7 @@ export function VoiceVideoSettingsModal({
 
           {/* Input Profile (Voice Isolation, Studio, Custom) */}
           <div className="space-y-3">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
               {t('Input Profile')}
             </label>
             <div className="space-y-2">
@@ -246,7 +246,7 @@ export function VoiceVideoSettingsModal({
               >
                 <div>
                   <div className="text-xs font-bold text-foreground">{t('Voice Isolation')}</div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-2xs text-muted-foreground">
                     {t('Just your beautiful voice: let Anticeil cut through background noise.')}
                   </div>
                 </div>
@@ -269,7 +269,7 @@ export function VoiceVideoSettingsModal({
               >
                 <div>
                   <div className="text-xs font-bold text-foreground">{t('Studio')}</div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-2xs text-muted-foreground">
                     {t('Pure audio: open mic with lossless processing for podcasts & instruments.')}
                   </div>
                 </div>
@@ -292,7 +292,7 @@ export function VoiceVideoSettingsModal({
               >
                 <div>
                   <div className="text-xs font-bold text-foreground">{t('Custom')}</div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-2xs text-muted-foreground">
                     {t('Advanced mode: give me all the sliders, sensitivity dials, and toggles.')}
                   </div>
                 </div>
@@ -315,7 +315,7 @@ export function VoiceVideoSettingsModal({
                   <Sparkles className="w-3.5 h-3.5 text-warning-text" />
                   <span>{t('Noise Suppression')}</span>
                 </h4>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   {t('Reduces background noise and keyboard clicks from your microphone. Powered by Krisp Engine.')}
                 </p>
               </div>
@@ -337,7 +337,7 @@ export function VoiceVideoSettingsModal({
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="text-xs font-bold text-foreground">{t('Echo Cancellation')}</h4>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   {t("Prevents speaker audio feedback loops when you aren't wearing headphones.")}
                 </p>
               </div>
@@ -351,7 +351,7 @@ export function VoiceVideoSettingsModal({
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="text-xs font-bold text-foreground">{t('Push to Talk')}</h4>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   {t('Hold a key to transmit your voice instead of automatic voice activation.')}
                 </p>
               </div>

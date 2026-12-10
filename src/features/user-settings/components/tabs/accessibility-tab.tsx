@@ -176,9 +176,9 @@ export function AccessibilityTab({
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-foreground">{t('Text size in chat')}</span>
-                  <span className="text-[11px] text-success-text font-mono font-bold">{chatFontSize}px</span>
+                  <span className="text-2xs text-success-text font-mono font-bold">{chatFontSize}px</span>
                 </div>
-                <div className="text-[11px] text-muted-foreground">{t('Adjust the size of the chat font.')}</div>
+                <div className="text-2xs text-muted-foreground">{t('Adjust the size of the chat font.')}</div>
                 <div className="pt-2">
                   <input
                     type="range"
@@ -193,7 +193,7 @@ export function AccessibilityTab({
                     }}
                     className="w-full h-2 bg-muted/60 rounded-lg appearance-none cursor-pointer accent-primary"
                   />
-                  <div className="flex justify-between text-[10px] text-muted-foreground font-mono mt-1">
+                  <div className="flex justify-between text-xss text-muted-foreground font-mono mt-1">
                     <span>12px</span>
                     <span>14px</span>
                     <span>15px</span>
@@ -209,7 +209,7 @@ export function AccessibilityTab({
               <div className="flex items-center justify-between gap-4 py-2 border-b border-border/50">
                 <div>
                   <div className="text-xs font-bold text-foreground">{t('Always underline links')}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                  <div className="text-2xs text-muted-foreground mt-0.5">
                     {t('Make links stand out more.')}
                   </div>
                 </div>
@@ -226,7 +226,7 @@ export function AccessibilityTab({
               <div className="flex items-center justify-between gap-4 py-2 border-b border-border/50">
                 <div>
                   <div className="text-xs font-bold text-foreground">{t('Display Name Styles')}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                  <div className="text-2xs text-muted-foreground mt-0.5">
                     {t('Enable display name styles — including font, effect, and color — across Anticeil.')}
                   </div>
                 </div>
@@ -250,7 +250,7 @@ export function AccessibilityTab({
               <div className="space-y-3">
                 <div>
                   <div className="text-xs font-bold text-foreground">{t('UI Density')}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                  <div className="text-2xs text-muted-foreground mt-0.5">
                     {t('Adjust the space between colony, channel, and member lists.')}
                   </div>
                 </div>
@@ -294,7 +294,7 @@ export function AccessibilityTab({
               <div className="space-y-3 pt-2">
                 <div>
                   <div className="text-xs font-bold text-foreground">{t('Chat Message Display')}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                  <div className="text-2xs text-muted-foreground mt-0.5">
                     {t('Change the appearance of chat messages.')}
                   </div>
                 </div>
@@ -330,7 +330,7 @@ export function AccessibilityTab({
                         </div>
                         <div>
                           <div className="text-xs font-bold text-foreground">{m.title}</div>
-                          <div className="text-[11px] text-muted-foreground mt-0.5">{m.desc}</div>
+                          <div className="text-2xs text-muted-foreground mt-0.5">{m.desc}</div>
                         </div>
                       </div>
                     );
@@ -342,9 +342,9 @@ export function AccessibilityTab({
               <div className="space-y-2 pt-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-foreground">{t('Space Between Message Groups')}</span>
-                  <span className="text-[11px] text-success-text font-mono font-bold">{spaceMessageGroups}px</span>
+                  <span className="text-2xs text-success-text font-mono font-bold">{spaceMessageGroups}px</span>
                 </div>
-                <div className="text-[11px] text-muted-foreground">{t('Adjust the spacing between message groups.')}</div>
+                <div className="text-2xs text-muted-foreground">{t('Adjust the spacing between message groups.')}</div>
                 <div className="pt-2">
                   <input
                     type="range"
@@ -359,7 +359,7 @@ export function AccessibilityTab({
                     }}
                     className="w-full h-2 bg-muted/60 rounded-lg appearance-none cursor-pointer accent-primary"
                   />
-                  <div className="flex justify-between text-[10px] text-muted-foreground font-mono mt-1">
+                  <div className="flex justify-between text-xss text-muted-foreground font-mono mt-1">
                     <span>0px</span>
                     <span>4px</span>
                     <span>8px</span>
@@ -373,9 +373,9 @@ export function AccessibilityTab({
               <div className="space-y-2 pt-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-foreground">{t('Zoom level')}</span>
-                  <span className="text-[11px] text-success-text font-mono font-bold">{zoomLevel}%</span>
+                  <span className="text-2xs text-success-text font-mono font-bold">{zoomLevel}%</span>
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-2xs text-muted-foreground">
                   {t('Adjust the size of the interface. You can also change this with ctrl +/-.')}
                 </div>
                 <div className="pt-2">
@@ -392,7 +392,7 @@ export function AccessibilityTab({
                     }}
                     className="w-full h-2 bg-muted/60 rounded-lg appearance-none cursor-pointer accent-primary"
                   />
-                  <div className="flex justify-between text-[10px] text-muted-foreground font-mono mt-1">
+                  <div className="flex justify-between text-xss text-muted-foreground font-mono mt-1">
                     <span>50</span>
                     <span>67</span>
                     <span>75</span>
@@ -419,9 +419,9 @@ export function AccessibilityTab({
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-foreground">{t('Saturation')}</span>
-                  <span className="text-[11px] text-success-text font-mono font-bold">{saturationLevel}%</span>
+                  <span className="text-2xs text-success-text font-mono font-bold">{saturationLevel}%</span>
                 </div>
-                <div className="text-[11px] text-muted-foreground leading-relaxed">
+                <div className="text-2xs text-muted-foreground leading-relaxed">
                   {t(
                     'Reduce the saturation of colors within the app, for those with color sensitivities. This does not affect the saturation of images, videos, role colors or other user content.',
                   )}
@@ -440,7 +440,7 @@ export function AccessibilityTab({
                     }}
                     className="w-full h-2 bg-muted/60 rounded-lg appearance-none cursor-pointer accent-primary"
                   />
-                  <div className="flex justify-between text-[10px] text-muted-foreground font-mono mt-1">
+                  <div className="flex justify-between text-xss text-muted-foreground font-mono mt-1">
                     <span>0%</span>
                     <span>20%</span>
                     <span>40%</span>
@@ -456,7 +456,7 @@ export function AccessibilityTab({
                 <div className="flex items-center justify-between py-2 border-b border-border/50">
                   <div>
                     <div className="text-xs font-bold text-foreground">{t('Apply saturation setting to custom colors')}</div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5">
+                    <div className="text-2xs text-muted-foreground mt-0.5">
                       {t('Apply the above setting to custom color choices, like role colors.')}
                     </div>
                   </div>
@@ -472,7 +472,7 @@ export function AccessibilityTab({
                 <div className="flex items-center justify-between py-2 border-b border-border/50">
                   <div>
                     <div className="text-xs font-bold text-foreground">{t('Enable High Contrast Mode')}</div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5">
+                    <div className="text-2xs text-muted-foreground mt-0.5">
                       {t('Enhance visibility with bold colors and sharp contrast.')}
                     </div>
                   </div>
@@ -488,7 +488,7 @@ export function AccessibilityTab({
                 <div className="flex items-center justify-between py-2 border-b border-border/50">
                   <div>
                     <div className="text-xs font-bold text-foreground">{t('Sync contrast settings')}</div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5">
+                    <div className="text-2xs text-muted-foreground mt-0.5">
                       {t("This allows Anticeil to use your computer's contrast theme. Learn more about contrast settings.")}
                     </div>
                   </div>
@@ -506,7 +506,7 @@ export function AccessibilityTab({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-2 border-b border-border/50">
                 <div className="flex-1">
                   <div className="text-xs font-bold text-foreground">{t('Role Colors')}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                  <div className="text-2xs text-muted-foreground mt-0.5">
                     {t('Choose how you would like role colors to be displayed.')}
                   </div>
                 </div>
@@ -531,7 +531,7 @@ export function AccessibilityTab({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-2 border-b border-border/50">
                 <div className="flex-1">
                   <div className="text-xs font-bold text-foreground">{t('Official Messages')}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                  <div className="text-2xs text-muted-foreground mt-0.5">
                     {t('Choose how official developer messages look on verified colonies that support it.')}
                   </div>
                 </div>
@@ -556,7 +556,7 @@ export function AccessibilityTab({
               <div className="flex items-center justify-between gap-4 py-2 border-b border-border/50">
                 <div>
                   <div className="text-xs font-bold text-foreground">{t('Show on/off indicators')}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                  <div className="text-2xs text-muted-foreground mt-0.5">
                     {t('On forms, menus and settings, on/off toggles will have icons.')}
                   </div>
                 </div>
@@ -571,7 +571,7 @@ export function AccessibilityTab({
 
               {/* Related Settings card */}
               <div className="space-y-2 pt-1">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Related Settings')}
                 </div>
                 <div
@@ -591,7 +591,7 @@ export function AccessibilityTab({
                       <div className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">
                         {t('Appearance')}
                       </div>
-                      <div className="text-[11px] text-muted-foreground">
+                      <div className="text-2xs text-muted-foreground">
                         {t('Change your app theme')}
                       </div>
                     </div>
@@ -645,9 +645,9 @@ export function AccessibilityTab({
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-foreground">{t('Text-to-Speech rate')}</span>
-                  <span className="text-[11px] text-success-text font-mono font-bold">x{ttsRate.toFixed(1)}</span>
+                  <span className="text-2xs text-success-text font-mono font-bold">x{ttsRate.toFixed(1)}</span>
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-2xs text-muted-foreground">
                   {t('Control the speed at which text is read aloud when using Speak Message or other text to speech features.')}
                 </div>
                 <div className="pt-2">
@@ -664,7 +664,7 @@ export function AccessibilityTab({
                     }}
                     className="w-full h-2 bg-muted/60 rounded-lg appearance-none cursor-pointer accent-primary"
                   />
-                  <div className="flex justify-between text-[10px] text-muted-foreground font-mono mt-1">
+                  <div className="flex justify-between text-xss text-muted-foreground font-mono mt-1">
                     <span>{t('Slower')}</span>
                     <span className="text-success-text font-bold">x1.0</span>
                     <span>{t('Faster')}</span>
@@ -687,7 +687,7 @@ export function AccessibilityTab({
                 <div className="flex items-center justify-between py-2 border-b border-border/50">
                   <div>
                     <div className="text-xs font-semibold text-foreground">{t('Show image descriptions')}</div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5">
+                    <div className="text-2xs text-muted-foreground mt-0.5">
                       {t('Image descriptions are used to describe images for screen readers.')}
                     </div>
                   </div>
@@ -703,7 +703,7 @@ export function AccessibilityTab({
                 <div className="flex items-center justify-between py-2 border-b border-border/50">
                   <div>
                     <div className="text-xs font-semibold text-foreground">{t('Use the legacy chat input')}</div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5">
+                    <div className="text-2xs text-muted-foreground mt-0.5">
                       {t('Disables most chat features but may work better with screen readers.')}
                     </div>
                   </div>

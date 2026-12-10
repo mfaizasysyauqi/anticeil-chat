@@ -191,21 +191,21 @@ export function CopilotFloatingHud({
             {/* Warm-up timer OR Dew balance / Trial countdown */}
             {effectiveMode === 'warm_up' ? (
               <div
-                className="px-2 py-0.5 rounded-md bg-accent-teal/10 border border-accent-teal/40 text-[10px] font-bold text-accent-teal-text flex items-center gap-1"
+                className="px-2 py-0.5 rounded-md bg-accent-teal/10 border border-accent-teal/40 text-xss font-bold text-accent-teal-text flex items-center gap-1"
                 title={t('Sisa kuota harian Warm-up')}
               >
                 <Sparkles className="w-3 h-3" />
                 <span>{warmupSecondsRemaining === null ? '∞' : fmtCountdown(warmupSecondsRemaining)}</span>
               </div>
             ) : isTrialSession && dewMinutesRemaining <= 0 ? (
-              <div className="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-[10px] font-bold text-amber-300">
+              <div className="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-xss font-bold text-amber-300">
                 {t('Trial')} {fmtCountdown(freeTrialRemainingSeconds)}
               </div>
             ) : (
               <button
                 type="button"
                 onClick={onOpenTopup || onOpenLauncher}
-                className="px-2 py-0.5 rounded-md bg-currency-dew-paid/10 hover:bg-currency-dew-paid/20 border border-currency-dew-paid/40 text-[10px] font-bold text-currency-dew-paid-text flex items-center gap-1 cursor-pointer"
+                className="px-2 py-0.5 rounded-md bg-currency-dew-paid/10 hover:bg-currency-dew-paid/20 border border-currency-dew-paid/40 text-xss font-bold text-currency-dew-paid-text flex items-center gap-1 cursor-pointer"
                 title={t('Saldo Dew — klik untuk isi ulang')}
               >
                 <Droplet className="w-3 h-3" />
@@ -218,7 +218,7 @@ export function CopilotFloatingHud({
               type="button"
               onClick={onToggleStealth}
               className={cn(
-                'h-6 px-1.5 rounded-md border text-[10px] font-semibold flex items-center gap-1 cursor-pointer transition-colors',
+                'h-6 px-1.5 rounded-md border text-xss font-semibold flex items-center gap-1 cursor-pointer transition-colors',
                 stealthEnabled
                   ? 'bg-accent-teal/15 border-accent-teal/40 text-accent-teal-text'
                   : 'bg-muted/60 border-border text-muted-foreground hover:text-foreground'
@@ -264,16 +264,16 @@ export function CopilotFloatingHud({
           }}
         >
           <TabsList className="h-8 w-full max-w-md flex items-center bg-background/70 border border-border p-0.5 flex-nowrap">
-            <TabsTrigger value="warm_up" className="flex-1 h-6.5 px-2 text-[11px] font-semibold">
+            <TabsTrigger value="warm_up" className="flex-1 h-6.5 px-2 text-2xs font-semibold">
               {t('Warm-up')}
             </TabsTrigger>
-            <TabsTrigger value="interview" className="flex-1 h-6.5 px-2 text-[11px] font-semibold">
+            <TabsTrigger value="interview" className="flex-1 h-6.5 px-2 text-2xs font-semibold">
               {t('Interview')}
             </TabsTrigger>
-            <TabsTrigger value="live_dub" className="flex-1 h-6.5 px-2 text-[11px] font-semibold">
+            <TabsTrigger value="live_dub" className="flex-1 h-6.5 px-2 text-2xs font-semibold">
               {t('Live Dub')}
             </TabsTrigger>
-            <TabsTrigger value="full_assist" className="flex-1 h-6.5 px-2 text-[11px] font-semibold">
+            <TabsTrigger value="full_assist" className="flex-1 h-6.5 px-2 text-2xs font-semibold">
               {t('Full Assist')}
             </TabsTrigger>
           </TabsList>
@@ -287,7 +287,7 @@ export function CopilotFloatingHud({
           <div className="rounded-xl border border-border bg-muted/25 p-3 space-y-2" aria-live="polite">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-accent-cyan-text">
+                <span className="text-xss font-bold uppercase tracking-wider text-accent-cyan-text">
                   {activeTab === 'warm_up' ? t('AI Mock Interviewer') : t('Pertanyaan Pewawancara (ID)')}
                 </span>
                 {latestQuestion?.latencyMs ? (
@@ -303,7 +303,7 @@ export function CopilotFloatingHud({
                     type="button"
                     onClick={onRequestNextWarmup}
                     disabled={isProcessing}
-                    className="px-2 py-0.5 rounded bg-accent-teal/15 hover:bg-accent-teal/25 border border-accent-teal/40 text-[10px] font-bold text-accent-teal-text cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-accent-teal/15 hover:bg-accent-teal/25 border border-accent-teal/40 text-xss font-bold text-accent-teal-text cursor-pointer"
                   >
                     {t('Pertanyaan Berikutnya')}
                   </button>
@@ -313,7 +313,7 @@ export function CopilotFloatingHud({
                     type="button"
                     onClick={() => setShowOriginalEn((v) => !v)}
                     className={cn(
-                      'px-1.5 py-0.5 rounded border text-[10px] font-bold cursor-pointer',
+                      'px-1.5 py-0.5 rounded border text-xss font-bold cursor-pointer',
                       showOriginalEn
                         ? 'bg-accent-cyan/15 border-accent-cyan text-accent-cyan-text'
                         : 'bg-background/60 border-border text-muted-foreground hover:text-foreground'
@@ -331,12 +331,12 @@ export function CopilotFloatingHud({
                   {latestQuestion.translatedQuestionId || latestQuestion.originalQuestion}
                 </p>
                 {showOriginalEn && latestQuestion.originalQuestion && (
-                  <p className="text-[11px] text-muted-foreground italic border-l-2 border-accent-cyan/40 pl-2">
+                  <p className="text-2xs text-muted-foreground italic border-l-2 border-accent-cyan/40 pl-2">
                     {latestQuestion.originalQuestion}
                   </p>
                 )}
                 {latestQuestion.warmupFeedback && (
-                  <div className="rounded-lg bg-accent-teal/10 border border-accent-teal/30 px-2.5 py-1.5 text-[11px] text-accent-teal-text">
+                  <div className="rounded-lg bg-accent-teal/10 border border-accent-teal/30 px-2.5 py-1.5 text-2xs text-accent-teal-text">
                     <span className="font-bold">{t('Feedback:')} </span>
                     {latestQuestion.warmupFeedback}
                   </div>
@@ -359,7 +359,7 @@ export function CopilotFloatingHud({
               className="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-muted/30 cursor-pointer"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-accent-cyan-text truncate">
+                <span className="text-xss font-bold uppercase tracking-wider text-accent-cyan-text truncate">
                   {t('Poin Jawaban Berbasis CV')}
                 </span>
                 {effectiveMode === 'live_dub' && !showCvZone && (
@@ -415,7 +415,7 @@ export function CopilotFloatingHud({
                     </div>
                   ))
                 ) : (
-                  <p className="text-[11px] text-muted-foreground py-1">
+                  <p className="text-2xs text-muted-foreground py-1">
                     {t('2–3 poin jawaban ringkas (<400ms) yang disesuaikan dengan CV Anda akan muncul di sini.')}
                   </p>
                 )}
@@ -433,7 +433,7 @@ export function CopilotFloatingHud({
             className="rounded-lg border border-accent-teal/35 bg-accent-teal/10 px-2.5 py-2 space-y-1"
             aria-live="polite"
           >
-            <div className="flex items-center justify-between gap-2 text-[10px]">
+            <div className="flex items-center justify-between gap-2 text-xss">
               <span className="font-bold text-accent-teal-text flex items-center gap-1">
                 <Volume2 className="w-3 h-3" />
                 {t('Subtitle Dubbing Keluar')} ({targetApp.replace('_', ' ')})
@@ -446,14 +446,14 @@ export function CopilotFloatingHud({
             </div>
             {latestSubtitle ? (
               <div className="text-xs space-y-0.5">
-                <div className="text-[11px] text-muted-foreground flex items-center gap-1 truncate">
+                <div className="text-2xs text-muted-foreground flex items-center gap-1 truncate">
                   <span>{latestSubtitle.sourceText}</span>
                   <ArrowRight className="w-3 h-3 shrink-0" />
                 </div>
                 <div className="font-semibold text-foreground">{latestSubtitle.translatedText}</div>
               </div>
             ) : (
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-2xs text-muted-foreground">
                 {t('Bicara bahasa Indonesia — suara terjemahan Inggris Kokoro-82M siap dikirim.')}
               </p>
             )}
@@ -476,7 +476,7 @@ export function CopilotFloatingHud({
                   type="button"
                   onClick={() => onChangeSource(src.id)}
                   className={cn(
-                    'h-7 px-2 rounded-md border text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors',
+                    'h-7 px-2 rounded-md border text-2xs font-semibold flex items-center gap-1 cursor-pointer transition-colors',
                     selected
                       ? 'bg-accent-cyan/15 border-accent-cyan text-accent-cyan-text'
                       : 'bg-background/60 border-border text-muted-foreground hover:text-foreground'
@@ -502,7 +502,7 @@ export function CopilotFloatingHud({
               type="button"
               onClick={onToggleAutoVad}
               className={cn(
-                'h-7 px-2 rounded-md border text-[10px] font-bold cursor-pointer',
+                'h-7 px-2 rounded-md border text-xss font-bold cursor-pointer',
                 autoVad
                   ? 'bg-accent-teal/15 border-accent-teal/40 text-accent-teal-text'
                   : 'bg-background/60 border-border text-muted-foreground'
@@ -531,7 +531,7 @@ export function CopilotFloatingHud({
               size="sm"
               onClick={() => onToggleRecording()}
               className={cn(
-                'h-7 px-3 text-[11px] font-bold cursor-pointer',
+                'h-7 px-3 text-2xs font-bold cursor-pointer',
                 isRecording
                   ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
                   : 'bg-accent-cyan text-accent-cyan-foreground hover:bg-accent-cyan/90'
@@ -555,7 +555,7 @@ export function CopilotFloatingHud({
             <button
               type="button"
               onClick={() => setManualRole((r) => (r === 'interviewer' ? 'applicant' : 'interviewer'))}
-              className="h-7 px-2 rounded-md border border-border bg-background/70 text-[10px] font-bold shrink-0 cursor-pointer hover:border-accent-cyan"
+              className="h-7 px-2 rounded-md border border-border bg-background/70 text-xss font-bold shrink-0 cursor-pointer hover:border-accent-cyan"
               title={t('Klik untuk tukar pembicara teks manual')}
             >
               {manualRole === 'interviewer' ? t('Pewawancara') : t('Saya')}

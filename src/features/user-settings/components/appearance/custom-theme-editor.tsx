@@ -158,7 +158,7 @@ export function CustomThemeEditor({
           <Plus className="size-3.5" />
           <span>{t('Add Color')}</span>
           {config.colors.length > 1 && (
-            <span className="text-[10px] text-muted-foreground font-mono">
+            <span className="text-xss text-muted-foreground font-mono">
               ({config.colors.length}/{MAX_CUSTOM_THEME_COLORS})
             </span>
           )}

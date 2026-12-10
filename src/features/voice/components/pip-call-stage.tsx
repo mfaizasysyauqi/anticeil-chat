@@ -195,7 +195,7 @@ export function PiPCallStage({
           <span className="text-xs font-semibold text-foreground truncate max-w-[150px]">
             {channel.name}
           </span>
-          <span className="text-[10px] text-muted-foreground">({totalInCall})</span>
+          <span className="text-xss text-muted-foreground">({totalInCall})</span>
         </button>
         <div className="flex items-center gap-1">
           <Button
@@ -228,13 +228,13 @@ export function PiPCallStage({
               <span className="text-2xl filter drop-shadow">📺</span>
               <span className="text-xs font-bold text-foreground tracking-wide">{currentActiveApp.title}</span>
             </div>
-            <p className="text-[10px] text-muted-foreground px-2 line-clamp-1">
+            <p className="text-xss text-muted-foreground px-2 line-clamp-1">
               {t('Aktivitas bersama sedang berjalan')}
             </p>
             <button
               type="button"
               onClick={onTogglePiP}
-              className="mt-2 px-3 py-1 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-[10px] font-bold transition-all shadow-md hover:scale-105 active:scale-95 cursor-pointer"
+              className="mt-2 px-3 py-1 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xss font-bold transition-all shadow-md hover:scale-105 active:scale-95 cursor-pointer"
             >
               {t('Buka Aktivitas')}
             </button>
@@ -297,7 +297,7 @@ export function PiPCallStage({
               </div>
             )}
             {/* Status Pill Bottom-Left */}
-            <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-card/85 backdrop-blur-xs flex items-center gap-1.5 text-[10px] font-semibold text-foreground border border-border z-10">
+            <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-card/85 backdrop-blur-xs flex items-center gap-1.5 text-xss font-semibold text-foreground border border-border z-10">
               <DisplayNameText name={peer.userName} userId={peer.userId} className="truncate max-w-[120px]" />
               {!peer.hasAudio ? (
                 <MicOff className="w-2.5 h-2.5 text-destructive-text" />
@@ -342,7 +342,7 @@ export function PiPCallStage({
             </div>
           )}
           {/* Status Pill Bottom-Left */}
-          <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-card/85 backdrop-blur-xs flex items-center gap-1.5 text-[10px] font-semibold text-foreground border border-border z-10">
+          <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-card/85 backdrop-blur-xs flex items-center gap-1.5 text-xss font-semibold text-foreground border border-border z-10">
             <span className="truncate max-w-[120px]">{t('{{name}} (Anda)', { name: currentUserName })}</span>
             {isMuted ? (
               <MicOff className="w-2.5 h-2.5 text-destructive-text" />

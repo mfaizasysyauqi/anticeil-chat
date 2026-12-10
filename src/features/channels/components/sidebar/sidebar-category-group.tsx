@@ -73,7 +73,7 @@ export const SidebarCategoryGroup: React.FC<SidebarCategoryGroupProps> = ({
         <ContextMenuTrigger asChild>
           <div
             onClick={onToggleCollapse}
-            className="px-2 mb-1 flex items-center justify-between text-[11px] font-bold text-muted-foreground/80 hover:text-foreground tracking-wider uppercase cursor-pointer select-none group/cat"
+            className="px-2 mb-1 flex items-center justify-between text-2xs font-bold text-muted-foreground/80 hover:text-foreground tracking-wider uppercase cursor-pointer select-none group/cat"
           >
             <div className="flex items-center gap-1 min-w-0">
               <ChevronDown
@@ -83,7 +83,7 @@ export const SidebarCategoryGroup: React.FC<SidebarCategoryGroupProps> = ({
                 )}
               />
               <span className="truncate">{cat.name}</span>
-              <span className="text-[10px] text-muted-foreground/60 shrink-0">
+              <span className="text-xss text-muted-foreground/60 shrink-0">
                 ({catChannels.length})
               </span>
             </div>
@@ -221,7 +221,7 @@ export const SidebarCategoryGroup: React.FC<SidebarCategoryGroupProps> = ({
       {!isCollapsed && (
         <div className="space-y-0.5">
           {catChannels.length === 0 ? (
-            <div className="px-3 py-1 text-[11px] text-muted-foreground/50 italic">
+            <div className="px-3 py-1 text-2xs text-muted-foreground/50 italic">
               {t('Belum ada channel')}
             </div>
           ) : (

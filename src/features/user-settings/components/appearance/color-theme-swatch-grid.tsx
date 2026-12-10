@@ -65,7 +65,7 @@ export function ColorThemeSwatchGrid({
         {isCustomSelected && (
           <span
             className={cn(
-              'absolute -top-1.5 -right-1.5 size-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[11px] font-bold shadow-md ring-2 z-30 pointer-events-none',
+              'absolute -top-1.5 -right-1.5 size-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-2xs font-bold shadow-md ring-2 z-30 pointer-events-none',
               badgeRingClassName,
             )}
           >
@@ -106,7 +106,7 @@ export function ColorThemeSwatchGrid({
             {isSelected && (
               <span
                 className={cn(
-                  'absolute -top-1.5 -right-1.5 size-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[11px] font-bold shadow-md ring-2 z-30 pointer-events-none',
+                  'absolute -top-1.5 -right-1.5 size-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-2xs font-bold shadow-md ring-2 z-30 pointer-events-none',
                   badgeRingClassName,
                 )}
               >

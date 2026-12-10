@@ -588,7 +588,7 @@ export function ChessGame({
         {/* Top Player Info Bar */}
         <div
           style={{ width: boardDimension, maxWidth: '100%' }}
-          className="flex items-center justify-between py-1 px-2.5 mb-1.5 rounded-lg bg-card border border-border text-[11px] sm:text-xs shrink-0 shadow-xs transition-all"
+          className="flex items-center justify-between py-1 px-2.5 mb-1.5 rounded-lg bg-card border border-border text-2xs sm:text-xs shrink-0 shadow-xs transition-all"
         >
           <div className="flex items-center gap-1.5 truncate">
             <span
@@ -601,7 +601,7 @@ export function ChessGame({
             />
             <span className="font-semibold text-foreground truncate">{topPlayerLabel}</span>
             {isBotThinking && (
-              <span className="text-[10px] text-warning-text animate-pulse font-mono shrink-0">
+              <span className="text-xss text-warning-text animate-pulse font-mono shrink-0">
                 {t('[berpikir...]')}
               </span>
             )}
@@ -644,7 +644,7 @@ export function ChessGame({
         {/* Bottom Player Info Bar */}
         <div
           style={{ width: boardDimension, maxWidth: '100%' }}
-          className="flex items-center justify-between py-1 px-2.5 mt-1.5 rounded-lg bg-card border border-border text-[11px] sm:text-xs shrink-0 shadow-xs transition-all"
+          className="flex items-center justify-between py-1 px-2.5 mt-1.5 rounded-lg bg-card border border-border text-2xs sm:text-xs shrink-0 shadow-xs transition-all"
         >
           <div className="flex items-center gap-1.5 truncate">
             <span
@@ -681,7 +681,7 @@ export function ChessGame({
                   toast.info(t('Mode Lawan Bot AI aktif'));
                 }}
                 className={cn(
-                  'flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer',
+                  'flex items-center gap-1 px-2 py-1 rounded-md text-2xs font-semibold transition-all cursor-pointer',
                   gameMode === 'vs-bot'
                     ? 'bg-warning/20 text-warning-text border border-warning/30'
                     : 'text-muted-foreground hover:text-foreground',
@@ -702,7 +702,7 @@ export function ChessGame({
                   });
                 }}
                 className={cn(
-                  'flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer',
+                  'flex items-center gap-1 px-2 py-1 rounded-md text-2xs font-semibold transition-all cursor-pointer',
                   gameMode === 'pvp'
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground',
@@ -721,7 +721,7 @@ export function ChessGame({
                     type="button"
                     onClick={() => setBotDifficulty(diff)}
                     className={cn(
-                      'px-1.5 py-0.5 text-[10px] font-medium rounded transition-all cursor-pointer',
+                      'px-1.5 py-0.5 text-xss font-medium rounded transition-all cursor-pointer',
                       botDifficulty === diff
                         ? 'bg-secondary text-secondary-foreground font-bold'
                         : 'text-muted-foreground hover:text-foreground',
@@ -740,7 +740,7 @@ export function ChessGame({
               <Badge
                 variant="outline"
                 className={cn(
-                  'text-[10px] px-1.5 py-0 font-bold',
+                  'text-xss px-1.5 py-0 font-bold',
                   isCheckmate
                     ? 'bg-destructive/20 text-destructive-text border-destructive/30'
                     : isCheck
@@ -754,7 +754,7 @@ export function ChessGame({
                   ? t('Skak! ({{turn}})', { turn })
                   : t('Giliran: {{turn}}', { turn })}
               </Badge>
-              <span className="text-[10px] text-muted-foreground font-mono">
+              <span className="text-xss text-muted-foreground font-mono">
                 {t('{{count}} langkah', { count: moveHistory.length })}
               </span>
             </div>
@@ -764,7 +764,7 @@ export function ChessGame({
                 variant="outline"
                 size="sm"
                 onClick={() => setOrientation((prev) => (prev === 'white' ? 'black' : 'white'))}
-                className="h-7 px-2 text-[11px] bg-card border-border hover:bg-muted cursor-pointer"
+                className="h-7 px-2 text-2xs bg-card border-border hover:bg-muted cursor-pointer"
               >
                 <RefreshCw className="size-3 mr-1" />
                 {t('Putar')}
@@ -774,7 +774,7 @@ export function ChessGame({
                 size="sm"
                 onClick={undoMove}
                 disabled={isGameOver || moveHistory.length === 0 || isBotThinking}
-                className="h-7 px-2 text-[11px] bg-card border-border hover:bg-muted cursor-pointer"
+                className="h-7 px-2 text-2xs bg-card border-border hover:bg-muted cursor-pointer"
               >
                 <Flag className="size-3 mr-1" />
                 {t('Undo')}
@@ -783,7 +783,7 @@ export function ChessGame({
                 variant="outline"
                 size="sm"
                 onClick={resetGame}
-                className="h-7 px-2 text-[11px] bg-card border-border hover:bg-muted cursor-pointer"
+                className="h-7 px-2 text-2xs bg-card border-border hover:bg-muted cursor-pointer"
               >
                 <RotateCcw className="size-3 mr-1" />
                 {t('Reset')}
@@ -802,7 +802,7 @@ export function ChessGame({
 
         {/* Mobile / Tablet Collapsible Move History */}
         {isHistoryExpanded && (
-          <div className="xl:hidden w-full max-h-24 overflow-y-auto bg-card border border-border rounded-lg p-2 mt-1 text-[11px] font-mono custom-scrollbar">
+          <div className="xl:hidden w-full max-h-24 overflow-y-auto bg-card border border-border rounded-lg p-2 mt-1 text-2xs font-mono custom-scrollbar">
             <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
               {moveHistory.map((mv, idx) => {
                 if (idx % 2 === 0) {

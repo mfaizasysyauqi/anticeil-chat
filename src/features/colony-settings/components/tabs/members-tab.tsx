@@ -352,7 +352,7 @@ export function MembersTab({
                               </SettingsBadge>
                             )}
                           </div>
-                          <span className="text-[10px] text-muted-foreground block truncate">
+                          <span className="text-xss text-muted-foreground block truncate">
                             @{m.name.toLowerCase().replace(/\s+/g, '_')}
                           </span>
                         </div>

@@ -178,7 +178,7 @@ export function SelectImageDialog({
                 <h2 className="text-base font-bold tracking-tight text-foreground">
                   {t('Choose a GIF')}
                 </h2>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   {canUploadGif
                     ? t('Unggah GIF kustom atau pilih item animasi dari Shop.')
                     : t('Pilih animasi GIF milik Anda dari Shop.')}
@@ -190,7 +190,7 @@ export function SelectImageDialog({
               <h2 className="text-base font-bold tracking-tight text-foreground">
                 {isAvatar ? t('Select an Image') : t('Select Profile Banner')}
               </h2>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-2xs text-muted-foreground">
                 {isAvatar
                   ? canUploadGif
                     ? t('Unggah foto atau GIF kustom (Nectar/Royal aktif), atau pilih dari avatar terbaru Anda.')
@@ -242,7 +242,7 @@ export function SelectImageDialog({
                   <span className="text-xs font-bold text-foreground">
                     {canUploadGif ? t('Upload Image / GIF') : t('Upload Image')}
                   </span>
-                  <span className="text-[10px] text-muted-foreground text-center leading-tight">
+                  <span className="text-xss text-muted-foreground text-center leading-tight">
                     {canUploadGif
                       ? t('PNG, JPG, WebP, GIF')
                       : t('PNG/JPG/WebP gratis')}
@@ -287,7 +287,7 @@ export function SelectImageDialog({
                   <h3 className="text-xs font-bold text-foreground">
                     {isAvatar ? t('Recent Avatars') : t('Recent Banners')}
                   </h3>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-2xs text-muted-foreground">
                     {isAvatar
                       ? t('Access your 6 most recent avatar uploads.')
                       : t('Access your 6 most recent banner uploads.')}
@@ -358,7 +358,7 @@ export function SelectImageDialog({
                     <p className="text-xs font-bold text-foreground">
                       {t('Upload GIF Kustom (Nectar / Royal)')}
                     </p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-2xs text-muted-foreground">
                       {t('Unggah file .gif langsung dari perangkat Anda tanpa batas item Shop.')}
                     </p>
                   </div>
@@ -427,7 +427,7 @@ export function SelectImageDialog({
                     <p className="text-xs font-bold text-foreground">
                       {isAvatar ? t('Belum Ada Animated Avatar Shop') : t('Belum Ada Animated Banner Shop')}
                     </p>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    <p className="text-2xs text-muted-foreground leading-relaxed">
                       {canUploadGif
                         ? t('Anda dapat langsung mengunggah GIF kustom lewat tombol di atas, atau menelusuri koleksi animasi tambahan di Shop.')
                         : isAvatar

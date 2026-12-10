@@ -109,7 +109,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
 
   const previewContent = (
     <div className="w-full">
-      <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-3 px-1">
+      <div className="text-2xs font-bold text-muted-foreground uppercase tracking-wider mb-3 px-1">
         {t('Preview Member List')}
       </div>
 
@@ -218,7 +218,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
             )}
           >
             <Ban className="w-7 h-7 text-muted-foreground" />
-            <span className="text-[11px] font-semibold text-foreground">{t('None')}</span>
+            <span className="text-2xs font-semibold text-foreground">{t('None')}</span>
           </button>
 
           {/* Shop Button */}
@@ -228,7 +228,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
             className="w-20 h-20 rounded-xl flex flex-col items-center justify-center gap-1.5 cursor-pointer border border-border/70 bg-card hover:bg-muted/60 transition-colors"
           >
             <Store className="w-7 h-7 text-muted-foreground" />
-            <span className="text-[11px] font-semibold text-foreground">{t('Shop')}</span>
+            <span className="text-2xs font-semibold text-foreground">{t('Shop')}</span>
           </button>
 
           {/* User's Owned Nameplates from Database */}
@@ -251,7 +251,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                   nameplateId={owned.id}
                   imageUrl={owned.gifUrl || owned.previewIcon}
                 />
-                <span className="text-[10px] font-bold text-foreground truncate w-full text-center relative z-10">
+                <span className="text-xss font-bold text-foreground truncate w-full text-center relative z-10">
                   {owned.name}
                 </span>
                 <span className="text-[9px] text-success-text font-semibold relative z-10">
@@ -272,7 +272,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
           <button
             type="button"
             onClick={handleShopRedirect}
-            className="text-[11px] font-semibold text-primary hover:underline cursor-pointer flex items-center gap-1"
+            className="text-2xs font-semibold text-primary hover:underline cursor-pointer flex items-center gap-1"
           >
             <Store className="w-3 h-3" />
             {t('Buka Shop Katalog')}
@@ -317,13 +317,13 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                 {/* Right: Lock with price or Owned badge */}
                 <div className="relative z-10 flex items-center gap-1.5 shrink-0 pointer-events-none">
                   {isOwned ? (
-                    <span className="text-[10px] font-bold text-success-text bg-success/15 px-2 py-0.5 rounded-full border border-success/30">
+                    <span className="text-xss font-bold text-success-text bg-success/15 px-2 py-0.5 rounded-full border border-success/30">
                       {t('Dimiliki')}
                     </span>
                   ) : (
                     <div className="flex items-center gap-1 bg-scrim/80 backdrop-blur-xs px-2 py-0.5 rounded-full border border-scrim-border text-scrim-muted">
                       <Lock className="w-2.5 h-2.5 text-scrim-muted" />
-                      <span className="text-[10px] font-bold text-scrim-foreground">
+                      <span className="text-xss font-bold text-scrim-foreground">
                         {plate.priceDew ? `${plate.priceDew} Dew` : `Rp ${plate.priceIdr?.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}`}
                       </span>
                     </div>

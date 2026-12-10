@@ -43,7 +43,7 @@ export function SendGiftDialog({
               <DialogTitle className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2 truncate">
                 <span>{t('Send a Gift')}</span>
               </DialogTitle>
-              <p className="text-[11px] text-muted-foreground truncate">
+              <p className="text-2xs text-muted-foreground truncate">
                 {t('Kirim hadiah langganan ke teman dan komunitas dengan pembayaran instan')}
               </p>
             </div>
@@ -68,12 +68,12 @@ export function SendGiftDialog({
               </div>
               <div>
                 <h4 className="text-xs font-bold text-foreground">{t('Beri Kejutan Spesial untuk Teman Anda')}</h4>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   {t('Pilih paket hadiah di bawah ini. Kode voucher instan akan digenerate otomatis setelah pembayaran selesai.')}
                 </p>
               </div>
             </div>
-            <div className="text-[10px] text-muted-foreground font-semibold px-2.5 py-1 rounded-md bg-muted/50 border border-border/60 shrink-0">
+            <div className="text-xss text-muted-foreground font-semibold px-2.5 py-1 rounded-md bg-muted/50 border border-border/60 shrink-0">
               {t('🔒 QRIS • GoPay • Virtual Account')}
             </div>
           </div>
@@ -113,7 +113,7 @@ export function SendGiftDialog({
               </span>
             </div>
 
-            <span className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+            <span className="text-2xs text-muted-foreground flex items-center gap-1.5">
               <span>{t('🔒 Pembayaran Resmi & Terverifikasi')}</span>
             </span>
           </div>

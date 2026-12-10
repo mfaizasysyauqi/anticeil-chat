@@ -264,7 +264,7 @@ export function BoostTab({
                 <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
                   {t('Jadwal Reset Bulanan per Boost & Level')}
                 </h3>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   {t('Setiap boost berlaku 1 bulan dari tanggal aktivasi. Ketika boost berakhir, level dihitung ulang dari sisa boost yang masih aktif.')}
                 </p>
               </div>
@@ -294,7 +294,7 @@ export function BoostTab({
                       day: item.billingDayOfMonth,
                     })}
                   </div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-2xs text-muted-foreground">
                     {t('Mulai')}{' '}
                     {new Date(item.startedAt).toLocaleDateString(
                       locale === 'en' ? 'en-US' : 'id-ID',
@@ -413,7 +413,7 @@ export function BoostTab({
               {/* Dynamic Boost Goal Bar attached under header */}
               {showBoostProgressBar && (
                 <div className="px-2.5 py-2 bg-sidebar-accent/60 border-b border-sidebar-border transition-all">
-                  <div className="flex items-center justify-between text-[10px] mb-1">
+                  <div className="flex items-center justify-between text-xss mb-1">
                     <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-info-text to-accent-indigo-text">
                       {t('Boost Goal')}
                     </span>
@@ -439,11 +439,11 @@ export function BoostTab({
               {/* Real Sidebar Items & Channels */}
               <div className="p-2 space-y-2.5 overflow-hidden flex-1 text-xs">
                 <div className="space-y-0.5 text-muted-foreground">
-                  <div className="flex items-center gap-2 px-1.5 py-1 rounded text-[11px] font-semibold">
+                  <div className="flex items-center gap-2 px-1.5 py-1 rounded text-2xs font-semibold">
                     <Calendar className="w-3.5 h-3.5 shrink-0" />
                     <span>{t('0 Events')}</span>
                   </div>
-                  <div className="flex items-center gap-2 px-1.5 py-1 rounded text-[11px] font-semibold">
+                  <div className="flex items-center gap-2 px-1.5 py-1 rounded text-2xs font-semibold">
                     <Gem className="w-3.5 h-3.5 shrink-0" />
                     <span>{t('Colony Boosts')}</span>
                   </div>
@@ -453,7 +453,7 @@ export function BoostTab({
                   <div className="px-1.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground/70">
                     {t('TEXT CHANNELS')} (1)
                   </div>
-                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-sidebar-accent text-foreground text-[11px] font-semibold">
+                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-sidebar-accent text-foreground text-2xs font-semibold">
                     <Hash className="w-3.5 h-3.5 text-primary shrink-0" />
                     <span>general</span>
                   </div>
@@ -463,7 +463,7 @@ export function BoostTab({
                   <div className="px-1.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground/70">
                     {t('VOICE CHANNELS')} (1)
                   </div>
-                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-md text-muted-foreground text-[11px] font-medium">
+                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-md text-muted-foreground text-2xs font-medium">
                     <Volume2 className="w-3.5 h-3.5 shrink-0" />
                     <span>General</span>
                   </div>

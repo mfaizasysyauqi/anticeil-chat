@@ -36,9 +36,9 @@ export function AccessibilityPreview({
 
   return (
     <div className="space-y-2">
-      <div className="text-[11px] leading-none font-bold uppercase tracking-wider text-muted-foreground flex items-center justify-between select-none">
+      <div className="text-2xs leading-none font-bold uppercase tracking-wider text-muted-foreground flex items-center justify-between select-none">
         <span>{t('Preview')}</span>
-        <span className="text-[10px] text-success-text font-mono font-medium">
+        <span className="text-xss text-success-text font-mono font-medium">
           {chatFontSize}px · {saturationLevel}%
         </span>
       </div>
@@ -94,7 +94,7 @@ export function AccessibilityPreview({
                     )}
                     <DisplayNameText name={displayName} userId={currentUser?.id} />
                   </span>
-                  <span className="text-[10px] text-muted-foreground shrink-0 font-mono">
+                  <span className="text-xss text-muted-foreground shrink-0 font-mono">
                     13.33
                   </span>
                 </div>
@@ -103,11 +103,11 @@ export function AccessibilityPreview({
                 </div>
                 {/* Reactions */}
                 <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-                  <span className="px-2 py-0.5 rounded-lg bg-muted/70 border border-primary/40 text-[11px] font-bold text-foreground flex items-center gap-1 shadow-2xs">
+                  <span className="px-2 py-0.5 rounded-lg bg-muted/70 border border-primary/40 text-2xs font-bold text-foreground flex items-center gap-1 shadow-2xs">
                     <span>🪕</span>
                     <span>3</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded-lg bg-muted/70 border border-border/70 text-[11px] font-semibold text-muted-foreground flex items-center gap-1 shadow-2xs">
+                  <span className="px-2 py-0.5 rounded-lg bg-muted/70 border border-border/70 text-2xs font-semibold text-muted-foreground flex items-center gap-1 shadow-2xs">
                     <span>📦</span>
                     <span>1</span>
                   </span>
@@ -152,7 +152,7 @@ export function AccessibilityPreview({
                     )}
                     <DisplayNameText name={displayName} userId={currentUser?.id} />
                   </span>
-                  <span className="text-[10px] text-muted-foreground shrink-0 font-mono">
+                  <span className="text-xss text-muted-foreground shrink-0 font-mono">
                     13.33
                   </span>
                 </div>
@@ -177,19 +177,19 @@ export function AccessibilityPreview({
           <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-2.5 sm:gap-3 shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t border-border/40 sm:border-0">
             <div className="flex items-center gap-1.5 select-none">
               <div
-                className="size-5 rounded-full bg-success-solid flex items-center justify-center text-[10px] font-bold text-success-foreground shadow-xs"
+                className="size-5 rounded-full bg-success-solid flex items-center justify-center text-xss font-bold text-success-foreground shadow-xs"
                 title={t('Online')}
               >
                 🟢
               </div>
               <div
-                className="size-5 rounded-full bg-warning-solid flex items-center justify-center text-[10px] font-bold text-warning-foreground shadow-xs"
+                className="size-5 rounded-full bg-warning-solid flex items-center justify-center text-xss font-bold text-warning-foreground shadow-xs"
                 title={t('Idle')}
               >
                 🌙
               </div>
               <div
-                className="size-5 rounded-full bg-destructive-solid flex items-center justify-center text-[10px] font-bold text-destructive-foreground shadow-xs"
+                className="size-5 rounded-full bg-destructive-solid flex items-center justify-center text-xss font-bold text-destructive-foreground shadow-xs"
                 title={t('Do Not Disturb')}
               >
                 ⛔

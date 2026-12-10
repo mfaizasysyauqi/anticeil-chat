@@ -110,7 +110,7 @@ export function VoiceInviteDialog({
         <span className="flex items-center gap-1.5 truncate">
           <span>{activeColony?.name || t('Colony')} • #{channel.name}</span>
           {currentActiveApp && (
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary/15 text-primary border border-primary/20 shrink-0">
+            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xss font-semibold bg-primary/15 text-primary border border-primary/20 shrink-0">
               🎮 {currentActiveApp.title}
             </span>
           )}
@@ -137,7 +137,7 @@ export function VoiceInviteDialog({
 
         {/* Reusable Input + Button */}
         <div className="space-y-1.5">
-          <label className="text-[11px] font-semibold text-muted-foreground tracking-wide">
+          <label className="text-2xs font-semibold text-muted-foreground tracking-wide">
             {t('Link Panggilan Langsung')}
           </label>
           <div className="flex items-center gap-2">
@@ -166,7 +166,7 @@ export function VoiceInviteDialog({
 
         {/* Quick Share Buttons */}
         <div className="space-y-1.5 pt-0.5">
-          <label className="text-[11px] font-semibold text-muted-foreground tracking-wide">
+          <label className="text-2xs font-semibold text-muted-foreground tracking-wide">
             {t('Atau Bagikan Cepat Melalui')}
           </label>
           <div className="grid grid-cols-2 gap-2">

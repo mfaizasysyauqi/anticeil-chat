@@ -94,7 +94,7 @@ export function QuickAddEmojiDialog({
 
           {/* Quick Pick Samples */}
           <div>
-            <label className="text-[11px] font-semibold text-muted-foreground mb-1.5 block">{t('Pilih Cepat Simbol:')}</label>
+            <label className="text-2xs font-semibold text-muted-foreground mb-1.5 block">{t('Pilih Cepat Simbol:')}</label>
             <div className="flex gap-2">
               {['🚀', '⚡', '🤖', '🔥', '🎉', '💡', '🏆', '💎'].map((sym) => (
                 <button
