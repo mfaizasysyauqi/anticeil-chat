@@ -8,7 +8,6 @@ import {
   Heart,
   Star,
   ShieldCheck,
-  Play,
   CreditCard,
   ShoppingBag,
 } from 'lucide-react';
@@ -259,30 +258,6 @@ export function ColonyBoostSubtab({
           </div>
         </div>
 
-        {/* Video Mockup Thumbnail Card */}
-        <div
-          onClick={() =>
-            toast.success(
-              t('Memutar panduan interaktif: Cara kerja Colony Boost.'),
-            )
-          }
-          className="w-full lg:w-72 h-36 rounded-2xl bg-linear-to-br from-accent-indigo via-accent-purple to-info border border-accent-purple/30 p-3.5 flex flex-col justify-between text-scrim-foreground relative overflow-hidden shadow-xl cursor-pointer group hover:border-accent-purple/60 transition-all shrink-0"
-        >
-          <div className="absolute inset-0 bg-scrim group-hover:bg-scrim/80 transition-colors" />
-          <div className="relative z-10 flex items-center justify-between">
-            <span className="text-[11px] font-bold text-scrim-foreground/90">
-              {t('How do Boosts work?')}
-            </span>
-            <Gem className="w-4 h-4 text-info" />
-          </div>
-          {/* Centered Play Button */}
-          <div className="relative z-10 size-11 rounded-full bg-scrim-foreground/20 group-hover:bg-scrim-foreground/30 backdrop-blur-md border border-scrim-border flex items-center justify-center mx-auto text-scrim-foreground shadow-lg transition-transform group-hover:scale-110">
-            <Play className="w-5 h-5 fill-current ml-0.5" />
-          </div>
-          <div className="relative z-10 text-[10px] text-scrim-muted font-mono text-center">
-            {t('2:14 • Tutorial Video')}
-          </div>
-        </div>
       </div>
 
       {/* ── 2. PROMO BANNER: GET 2 BOOSTS WITH NECTAR ── */}
