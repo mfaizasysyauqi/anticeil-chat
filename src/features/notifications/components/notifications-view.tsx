@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/ui/empty';
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
+import { InlineFetchError } from '@/components/custom/inline-fetch-error';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import type { NotificationItem, NotificationsTab } from '../types';
@@ -31,6 +32,8 @@ function formatNotificationDate(dateStr?: string) {
 
 interface NotificationsViewProps {
   notifications: NotificationItem[];
+  loadError?: boolean;
+  onRetry?: () => void;
   onMarkAllAsRead: () => void;
   onMarkAsRead: (id: string) => void;
   onJumpToMessage: (item: NotificationItem) => void;
@@ -42,6 +45,8 @@ interface NotificationsViewProps {
 
 export function NotificationsView({
   notifications,
+  loadError = false,
+  onRetry,
   onMarkAllAsRead,
   onMarkAsRead,
   onJumpToMessage,
@@ -181,6 +186,9 @@ export function NotificationsView({
       <div className="flex-1 min-h-0 overflow-y-auto max-lg:scrollbar-none custom-scrollbar">
         <div className={cn(LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, verticalPadding, 'space-y-2.5')}>
         {filteredNotifications.length === 0 ? (
+          loadError ? (
+            <InlineFetchError onRetry={onRetry} />
+          ) : (
           <EmptyState
             icon={<BellOff className="w-8 h-8 stroke-[1.8] text-primary" />}
             title={
@@ -194,6 +202,7 @@ export function NotificationsView({
               'Semua pembaruan obrolan, mention, dan undangan aktivitas akan terkumpul rapi di sini.'
             )}
           />
+          )
         ) : (
           <div className="space-y-2.5">
             {filteredNotifications.map((item) => (

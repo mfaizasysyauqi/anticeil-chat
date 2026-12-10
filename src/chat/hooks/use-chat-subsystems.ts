@@ -45,6 +45,8 @@ export function useChatSubsystems({
   // 5. Notifications
   const {
     notifications,
+    loadError: notificationsLoadError,
+    refetch: refetchNotifications,
     handleMarkAsRead: handleMarkNotificationRead,
     handleMarkAllAsRead: handleMarkAllNotificationsRead,
   } = useNotifications([], currentUser?.id);
@@ -128,6 +130,8 @@ export function useChatSubsystems({
     handleIgnoreMessageRequest,
     handleReportSpamMessageRequest,
     notifications,
+    notificationsLoadError,
+    refetchNotifications,
     handleMarkNotificationRead,
     handleMarkAllNotificationsRead,
     unreadNotifCount,

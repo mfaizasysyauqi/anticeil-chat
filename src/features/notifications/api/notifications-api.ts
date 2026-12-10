@@ -52,15 +52,11 @@ export function loadColonyNotifCache(
 
 export const notificationsApi = {
   getNotifications: async (userId?: string): Promise<NotificationItem[]> => {
-    try {
-      const url = userId
-        ? `/v1/community/notifications?userId=${encodeURIComponent(userId)}`
-        : '/v1/community/notifications';
-      const data = await api.get<NotificationItem[]>(url);
-      return Array.isArray(data) ? data : [];
-    } catch {
-      return [];
-    }
+    const url = userId
+      ? `/v1/community/notifications?userId=${encodeURIComponent(userId)}`
+      : '/v1/community/notifications';
+    const data = await api.get<NotificationItem[]>(url);
+    return Array.isArray(data) ? data : [];
   },
 
   markAsRead: async (id: string): Promise<{ success: boolean; id: string }> => {

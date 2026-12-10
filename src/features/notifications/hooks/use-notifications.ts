@@ -24,10 +24,12 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
   const [notifications, setNotifications] = useState<NotificationItem[]>(initialData);
   const [activeTab, setActiveTab] = useState<NotificationsTab>('all');
   const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   const fetchNotifications = useCallback(async () => {
     if (!resolvedUserId) {
       setNotifications([]);
+      setLoadError(false);
       return;
     }
     setIsLoading(true);
@@ -35,9 +37,10 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
       const data = await notificationsApi.getNotifications(resolvedUserId);
       if (Array.isArray(data)) {
         setNotifications(data.filter((n) => belongsToUser(n, resolvedUserId)));
+        setLoadError(false);
       }
     } catch {
-      // Keep optimistic
+      setLoadError(true);
     } finally {
       setIsLoading(false);
     }
@@ -127,6 +130,7 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
     activeTab,
     setActiveTab,
     isLoading,
+    loadError,
     unreadCount,
     handleMarkAsRead,
     handleMarkAllAsRead,

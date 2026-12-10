@@ -4090,6 +4090,7 @@ export const idTranslations: Record<string, string> = {
   "Tidak ada teman yang sedang online saat ini.": "Tidak ada teman yang sedang online saat ini.",
   "Tidak ada transaksi yang sesuai dengan pencarian.": "Tidak ada transaksi yang sesuai dengan pencarian.",
   "Tidak Ada Undangan Tertunda": "Tidak Ada Undangan Tertunda",
+  "Tidak dapat memuat data. Periksa koneksi Anda.": "Tidak dapat memuat data. Periksa koneksi Anda.",
   "Tidak dapat mengakses kamera. Pastikan izin kamera aktif.": "Tidak dapat mengakses kamera. Pastikan izin kamera aktif.",
   "tidak ditemukan": "tidak ditemukan",
   "Tidak Pernah": "Tidak Pernah",

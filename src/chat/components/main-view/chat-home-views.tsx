@@ -28,6 +28,8 @@ export interface ChatHomeViewsProps {
   onOpenSidebar?: () => void;
   isNotificationsView: boolean;
   notifications: NotificationItem[];
+  notificationsLoadError?: boolean;
+  refetchNotifications?: () => void;
   handleMarkAllNotificationsRead: () => void;
   handleMarkNotificationRead: (id: string) => void;
   handleJumpToNotification: (n: NotificationItem) => void;
@@ -88,6 +90,8 @@ export const ChatHomeViews: React.FC<ChatHomeViewsProps> = ({
   onOpenSidebar,
   isNotificationsView,
   notifications,
+  notificationsLoadError,
+  refetchNotifications,
   handleMarkAllNotificationsRead,
   handleMarkNotificationRead,
   handleJumpToNotification,
@@ -269,6 +273,8 @@ export const ChatHomeViews: React.FC<ChatHomeViewsProps> = ({
     return (
       <NotificationsView
         notifications={notifications}
+        loadError={notificationsLoadError}
+        onRetry={refetchNotifications}
         onMarkAllAsRead={handleMarkAllNotificationsRead}
         onMarkAsRead={handleMarkNotificationRead}
         onJumpToMessage={handleJumpToNotification}

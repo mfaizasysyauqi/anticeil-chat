@@ -4090,6 +4090,7 @@ export const enTranslations: Record<string, string> = {
   "Tidak ada teman yang sedang online saat ini.": "There are no friends online at this time.",
   "Tidak ada transaksi yang sesuai dengan pencarian.": "No transactions match your search.",
   "Tidak Ada Undangan Tertunda": "No Pending Invites",
+  "Tidak dapat memuat data. Periksa koneksi Anda.": "Could not load data. Check your connection.",
   "Tidak dapat mengakses kamera. Pastikan izin kamera aktif.": "Cannot access camera. Please ensure camera permission is enabled.",
   "tidak ditemukan": "not found",
   "Tidak Pernah": "Never",
