@@ -59,7 +59,6 @@ COPY tailwind.config.* ./
 COPY postcss.config.* ./
 COPY index.html ./
 COPY src/ ./src/
-COPY public/ ./public/
 
 RUN npm ci && npm run build
 
