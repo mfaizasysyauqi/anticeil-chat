@@ -3253,36 +3253,40 @@ async function setupCommunityApi(app) {
     };
 
     // --- CHANNEL & COLONY NOTIFICATIONS HANDLERS ---
-    const getChannelNotificationsHandler = async (req) => {
+    const getChannelNotificationsHandler = async (req, reply) => {
         await ensureTables();
         const { channelId } = req.params;
-        const userId = req.query?.userId || getReqUserId(req);
+        const userId = getReqUserId(req);
+        if (!userId) return reply.status(401).send({ error: 'UNAUTHORIZED', message: 'Autentikasi diperlukan.' });
         const ds = await getDb();
         return getChannelNotificationPref(ds, dbReady, userId, channelId);
     };
 
-    const updateChannelNotificationsHandler = async (req) => {
+    const updateChannelNotificationsHandler = async (req, reply) => {
         await ensureTables();
         const { channelId } = req.params;
-        const userId = req.body?.userId || getReqUserId(req);
+        const userId = getReqUserId(req);
+        if (!userId) return reply.status(401).send({ error: 'UNAUTHORIZED', message: 'Autentikasi diperlukan.' });
         const ds = await getDb();
         return setChannelNotificationPref(ds, dbReady, app, userId, channelId, req.body || {});
     };
 
-    const getColonyNotificationsHandler = async (req) => {
+    const getColonyNotificationsHandler = async (req, reply) => {
         await ensureTables();
         const ds = await getDb();
         const colonyId = req.params?.hubId || req.params?.colonyId || req.params?.id;
-        const userId = req.query?.userId || getReqUserId(req);
+        const userId = getReqUserId(req);
+        if (!userId) return reply.status(401).send({ error: 'UNAUTHORIZED', message: 'Autentikasi diperlukan.' });
         const hub = await loadHubRecordById(ds, colonyId);
         const eng = normalizeEngagementSettings(hub?.engagementSettings);
         return getColonyNotificationPref(userId, colonyId, eng.defaultNotifications);
     };
 
-    const updateColonyNotificationsHandler = async (req) => {
+    const updateColonyNotificationsHandler = async (req, reply) => {
         await ensureTables();
         const colonyId = req.params?.hubId || req.params?.colonyId || req.params?.id;
-        const userId = req.body?.userId || getReqUserId(req);
+        const userId = getReqUserId(req);
+        if (!userId) return reply.status(401).send({ error: 'UNAUTHORIZED', message: 'Autentikasi diperlukan.' });
         return setColonyNotificationPref(app, userId, colonyId, req.body || {});
     };
 
@@ -3895,7 +3899,8 @@ async function setupCommunityApi(app) {
 
     const markChannelReadHandler = async (req, reply) => {
         await ensureTables();
-        const userId = req.body?.userId || req.query?.userId || getReqUserId(req);
+        const userId = getReqUserId(req);
+        if (!userId) return reply.status(401).send({ error: 'UNAUTHORIZED', message: 'Autentikasi diperlukan.' });
         const { channelId } = req.params;
         const ds = await getDb();
         if (ds && dbReady) {
@@ -3920,7 +3925,8 @@ async function setupCommunityApi(app) {
 
     const getUnreadCountsHandler = async (req, reply) => {
         await ensureTables();
-        const userId = req.query?.userId || getReqUserId(req);
+        const userId = getReqUserId(req);
+        if (!userId) return reply.status(401).send({ error: 'UNAUTHORIZED', message: 'Autentikasi diperlukan.' });
         const ds = await getDb();
         const counts = {
             anticeil: 0,
@@ -8929,7 +8935,7 @@ async function setupCommunityApi(app) {
 
     const getMutualColoniesHandler = async (req, reply) => {
         await ensureTables();
-        const currentUserId = req.query?.userId || getReqUserId(req);
+        const currentUserId = getReqUserId(req);
         const { targetUserId } = req.params || {};
         if (!currentUserId || currentUserId === 'default-user' || !targetUserId) {
             return reply.send([]);
@@ -8975,7 +8981,7 @@ async function setupCommunityApi(app) {
     // ── BLOCK / UNBLOCK HANDLERS ──
     const getBlockedUsersHandler = async (req, reply) => {
         await ensureTables();
-        const userId = req.query?.userId || getReqUserId(req);
+        const userId = getReqUserId(req);
         const ds = await getDb();
         if (ds && dbReady && userId && userId !== 'default-user') {
             try {
@@ -9013,7 +9019,7 @@ async function setupCommunityApi(app) {
 
     const blockUserHandler = async (req, reply) => {
         await ensureTables();
-        const userId = req.body?.userId || req.query?.userId || getReqUserId(req);
+        const userId = getReqUserId(req);
         const targetUserId = req.body?.targetUserId;
         if (!targetUserId) {
             return reply.status(400).send({ message: 'targetUserId wajib diisi' });
@@ -9058,7 +9064,7 @@ async function setupCommunityApi(app) {
 
     const unblockUserHandler = async (req, reply) => {
         await ensureTables();
-        const userId = req.query?.userId || req.body?.userId || getReqUserId(req);
+        const userId = getReqUserId(req);
         const { targetUserId } = req.params;
         const ds = await getDb();
         if (ds && dbReady && userId && userId !== 'default-user' && targetUserId) {

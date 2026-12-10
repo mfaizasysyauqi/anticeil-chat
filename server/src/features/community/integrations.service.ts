@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { dbQuery, kvGet, kvSet, sharedMemoryKv } from '../../infrastructure/db';
+import { assertSafeExternalHttpUrl, dbQuery, kvGet, kvSet, sharedMemoryKv } from '../../infrastructure/db';
 
 export type CreatorProvider = 'twitch' | 'youtube';
 
@@ -1107,7 +1107,9 @@ export async function verifyCreatorChannelPublic(
   } catch {}
 
   try {
-    const htmlRes = await fetch(normalized.channelUrl, {
+    const safeChannelUrl = await assertSafeExternalHttpUrl(normalized.channelUrl).catch(() => null);
+    if (!safeChannelUrl) return { verifiedOnline: false, emotes: [] };
+    const htmlRes = await fetch(safeChannelUrl, {
       headers: { 'User-Agent': 'Anticeil-Colony/1.0' },
       signal: AbortSignal.timeout(2500),
     });
