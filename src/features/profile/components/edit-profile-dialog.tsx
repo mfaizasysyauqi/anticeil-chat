@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { uploadMediaToR2 } from '@/lib/upload';
-import { Pencil, Zap, Eye, X, Plus, Gamepad2, Trash2, Image as ImageIcon, Layers } from 'lucide-react';
+import { Pencil, Eye, X, Layers } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
 import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
 import { cn } from '@/lib/utils';
 import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
@@ -24,17 +23,11 @@ import { coloniesApi } from '@/features/colonies/api/colonies-api';
 import { shopApi, type ShopItem } from '@/features/shop/api/shop-api';
 import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
 import { hasNectarThemeAccess } from '@/features/billing/lib/plan-entitlements';
-import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
-import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
 import type { Colony } from '@/chat/chat-types';
-import { FRAME_OPTIONS, EFFECT_OPTIONS } from '../data/profile-constants';
 import { ConnectGithubDialog } from './connect-github-dialog';
 import { EditProfileSubDialogs } from './edit-profile-subdialogs';
-import { NectarLockedSection } from './nectar-locked-section';
 import { EditProfileTabsColumn } from './edit-profile-tabs-column';
-import { AvatarDecorationRenderer } from './avatar-decoration-renderer';
-import { NameplateRenderer } from './nameplate-renderer';
-import { NAMEPLATES_LIST } from '../data/nameplates';
+import { EditProfileFormColumn } from './edit-profile-form-column';
 import {
   serializeDisplayNameStyle,
   FONT_OPTIONS,
@@ -757,335 +750,47 @@ export function EditProfileDialog({
 
         {/* Main Profile Editor Body (Responsive: Mobile 1-Col | Tablet 2-Col | Desktop 3-Col) */}
         <div className="flex-1 w-full min-h-0 overflow-hidden flex flex-col md:flex-row">
-          {/* COLUMN 1: LEFT AREA (Edit Form) */}
-          <div
-            className={cn(
-              'flex-1 min-h-0 md:flex-initial md:h-full bg-background/30 overflow-y-auto custom-scrollbar overflow-x-hidden space-y-4 flex-col',
-              LAYOUT_DIALOG_SPACING.COMPACT_PANE_PADDING,
-              activeViewMode === 'edit' || (activeViewMode !== 'widgets' && activeViewMode !== 'preview') ? 'flex' : 'hidden',
-              activeViewMode !== 'widgets' ? 'md:flex' : 'md:hidden',
-              'xl:flex',
-              'w-full md:w-1/2 xl:w-[320px] 2xl:w-[360px]',
-              'border-b-0 md:border-r border-border/60'
-            )}
-          >
-            {/* Tablet 2-Way Tab Switcher (md to < xl) */}
-            <div className="hidden md:flex xl:hidden items-center p-1 bg-muted/60 rounded-xl gap-1 border border-border/50 shrink-0">
-              <button
-                type="button"
-                onClick={() => setActiveViewMode('edit')}
-                className={cn(
-                  'flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer',
-                  activeViewMode !== 'widgets'
-                    ? 'bg-card text-foreground shadow-xs border border-border/80'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <Pencil className="w-3.5 h-3.5" />
-                <span>{t('Edit Profil')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveViewMode('widgets')}
-                className={cn(
-                  'flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer',
-                  activeViewMode === 'widgets'
-                    ? 'bg-card text-foreground shadow-xs border border-border/80'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <Layers className="w-3.5 h-3.5" />
-                <span>{t('Widget & Tab')}</span>
-              </button>
-            </div>
-
-            <div className="space-y-4">
-              {/* 1. Nameplate Card matching Discord */}
-              <div className="space-y-1.5">
-                <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
-                  {t('Nameplate')}
-                </span>
-                <div
-                  onClick={() => setIsNameplateDialogOpen(true)}
-                  className="h-14 rounded-xl border border-border bg-muted/40 hover:border-primary/70 px-4 flex items-center justify-between cursor-pointer group transition-all relative overflow-hidden"
-                  title={t('Change Nameplate')}
-                >
-                  {/* Nameplate background if active */}
-                  {profileNameplate && profileNameplate !== 'none' && (
-                    <NameplateRenderer nameplateId={profileNameplate} />
-                  )}
-
-                  {/* Left avatar placeholder & pill bar */}
-                  <div className="flex items-center gap-3 relative z-10 pointer-events-none">
-                    <div className="size-8 rounded-full bg-secondary border border-border flex items-center justify-center relative">
-                      <Gamepad2 className="w-4 h-4 text-muted-foreground" />
-                      <div className="absolute bottom-0 right-0 size-2 rounded-full bg-status-offline border border-card" />
-                    </div>
-                    {profileNameplate && profileNameplate !== 'none' ? (
-                      <span className="font-bold text-xs text-scrim-foreground drop-shadow-sm">
-                        {NAMEPLATES_LIST.find((n) => n.id === profileNameplate)?.name || profileNameplate}
-                      </span>
-                    ) : (
-                      <div className="w-24 sm:w-32 h-3 rounded-full bg-muted-foreground/25" />
-                    )}
-                  </div>
-
-                  {/* Right circle plus icon */}
-                  <div className="size-7 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center border border-border group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all relative z-10">
-                    <Plus className="w-4 h-4" />
-                  </div>
-                </div>
-              </div>
-
-                {/* 2. Avatar & Frame Decoration */}
-                <div className="space-y-1.5">
-                  <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
-                    {t('Avatar & Decoration')}
-                  </span>
-                  <input
-                    type="file"
-                    ref={avatarInputRef}
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        compressAndLoadImage(file, 256, 256, (dataUrl) => {
-                          setProfileAvatarUrl(dataUrl);
-                          toast.success(t('Foto avatar dipilih!'));
-                        });
-                      }
-                    }}
-                  />
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {/* Left Card: Avatar */}
-                    <div
-                      onClick={() => {
-                        setSelectImageMode('avatar');
-                        setIsSelectImageOpen(true);
-                      }}
-                      className="aspect-square rounded-xl border border-border bg-muted/40 hover:border-primary/70 flex items-center justify-center cursor-pointer group relative transition-all"
-                      title={t('Pilih Avatar')}
-                    >
-                      <div className="size-16 sm:size-18 rounded-full overflow-hidden border border-border/80 bg-muted/40 flex items-center justify-center text-xl shadow-inner relative group-hover:scale-105 transition-transform">
-                        {activeAvatar ? (
-                          <img
-                            src={activeAvatar}
-                            alt="Avatar"
-                            className="size-full object-cover"
-                          />
-                        ) : (
-                          <div className="size-full flex items-center justify-center bg-sidebar-primary/20 text-sidebar-primary font-bold text-base select-none">
-                            {currentUserName ? currentUserName.slice(0, 2).toUpperCase() : 'U'}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Right Card: Decoration with smoky ring & (+) badge */}
-                    <div
-                      onClick={() => setIsAvatarDecorationDialogOpen(true)}
-                      onMouseEnter={handleHoverDecorationBox}
-                      onMouseLeave={() => setHoveredShopDecoration(null)}
-                      className="aspect-square rounded-xl border border-border bg-muted/40 hover:border-primary/70 flex items-center justify-center cursor-pointer group relative transition-all"
-                      title={hoveredShopDecoration ? t('Contoh Toko: {{name}}', { name: hoveredShopDecoration.name }) : t('Pilih Dekorasi Avatar')}
-                    >
-                      <div className="relative size-16 sm:size-18 rounded-full flex items-center justify-center">
-                        {effectiveDecoration && effectiveDecoration !== 'none' ? (
-                          <>
-                            <div className="size-full rounded-full bg-muted border border-border/50 flex items-center justify-center overflow-hidden">
-                              <AnticeilAvatarMannequin
-                                size="md"
-                                statusDot={false}
-                                className="size-full"
-                              />
-                            </div>
-                            <AvatarDecorationRenderer decorationId={effectiveDecoration} />
-                          </>
-                        ) : (
-                          <div className="relative size-full rounded-full flex items-center justify-center">
-                            <div className="size-full rounded-full bg-muted border border-border/50 flex items-center justify-center overflow-hidden">
-                              <AnticeilAvatarMannequin
-                                size="md"
-                                statusDot={false}
-                                className="size-full"
-                              />
-                            </div>
-
-                            {/* Plus badge in the center only when no decoration */}
-                            <div className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none">
-                              <div className="size-7 rounded-full bg-secondary border border-border text-secondary-foreground flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all">
-                                <Plus className="w-4 h-4" />
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Random Shop Decoration Name Tag when hovered */}
-                      {hoveredShopDecoration && (
-                        <div className="absolute bottom-1.5 inset-x-2 text-center pointer-events-none z-30">
-                          <span className="text-xss font-bold text-scrim-foreground bg-scrim/90 px-2 py-0.5 rounded-full border border-scrim-border truncate inline-block max-w-[90%] shadow-xs animate-in fade-in zoom-in-95 duration-150">
-                            {hoveredShopDecoration.name}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* 3. Banner Color & Image */}
-                <div className="space-y-1.5">
-                  <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
-                    {t('Banner Color & Image')}
-                  </span>
-                  <input
-                    type="file"
-                    ref={bannerInputRef}
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        compressAndLoadImage(file, 800, 300, (dataUrl) => {
-                          setProfileBannerUrl(dataUrl);
-                          toast.success(t('Foto banner dipilih!'));
-                        });
-                      }
-                    }}
-                  />
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={profileBannerColor}
-                      onChange={(e) => setProfileBannerColor(e.target.value)}
-                      className="size-8 rounded-lg border border-border cursor-pointer bg-transparent"
-                    />
-                    <input
-                      type="text"
-                      value={profileBannerColor}
-                      onChange={(e) => setProfileBannerColor(e.target.value)}
-                      className="w-20 text-xs p-1.5 rounded-lg border border-border/80 bg-card text-foreground font-mono"
-                    />
-                    <Button
-                      size="sm"
-                      variant="tealOutline"
-                      onClick={() => {
-                        setSelectImageMode('banner');
-                        setIsSelectImageOpen(true);
-                      }}
-                      className="flex-1 text-xs h-8 font-semibold cursor-pointer"
-                    >
-                      <ImageIcon className="w-3.5 h-3.5 mr-1" />
-                      {t('Pilih Banner')}
-                    </Button>
-                    {profileBannerUrl && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setProfileBannerUrl(null)}
-                        className="h-8 px-2 text-destructive hover:bg-destructive/10"
-                        title={t('Hapus Gambar Banner')}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
-                    )}
-                  </div>
-                </div>
-
-                {/* 4. Profile Effect & Frame (Discord 2-Card Picker) */}
-                <div className="space-y-1.5">
-                  <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
-                    {t('Profile Effect & Frame')}
-                  </span>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {/* Profile Effect Card */}
-                    <button
-                      type="button"
-                      onClick={() => setIsProfileEffectDialogOpen(true)}
-                      title={t('Change Profile Effect')}
-                      className="relative aspect-square rounded-xl bg-muted/40 border border-border hover:border-primary/70 p-2 flex items-center justify-center overflow-hidden transition-all cursor-pointer group"
-                    >
-                      <div className="opacity-85 group-hover:opacity-100 transition-opacity">
-                        <ProfilePopupSkeleton size="xs" effectId={profileEffect} />
-                      </div>
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
-                        <div className="size-7 rounded-full bg-background/90 border border-border text-foreground flex items-center justify-center shadow-md group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all">
-                          <Plus className="w-4 h-4" />
-                        </div>
-                      </div>
-                      {profileEffect && profileEffect !== 'none' && (
-                        <span className="absolute bottom-1.5 inset-x-1.5 text-[9px] font-bold text-center text-primary bg-background/90 border border-primary/30 rounded-full px-1.5 py-0.5 truncate z-20">
-                          {EFFECT_OPTIONS.find((e) => e.id === profileEffect)?.label || profileEffect}
-                        </span>
-                      )}
-                    </button>
-
-                    {/* Profile Frame Card */}
-                    <button
-                      type="button"
-                      onClick={() => setIsProfileFrameDialogOpen(true)}
-                      title={t('Change Profile Frame')}
-                      className="relative aspect-square rounded-xl bg-muted/40 border border-border hover:border-primary/70 p-2 flex items-center justify-center overflow-hidden transition-all cursor-pointer group"
-                    >
-                      <div className="opacity-85 group-hover:opacity-100 transition-opacity">
-                        <ProfilePopupSkeleton
-                          size="xs"
-                          frameId={profileFrame}
-                          frameClassName={
-                            !profileFrame || profileFrame === 'none'
-                              ? 'border border-dashed border-border/80'
-                              : undefined
-                          }
-                        />
-                      </div>
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
-                        <div className="size-7 rounded-full bg-background/90 border border-border text-foreground flex items-center justify-center shadow-md group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all">
-                          <Plus className="w-4 h-4" />
-                        </div>
-                      </div>
-                      {profileFrame && profileFrame !== 'none' && (
-                        <span className="absolute bottom-1.5 inset-x-1.5 text-[9px] font-bold text-center text-primary bg-background/90 border border-primary/30 rounded-full px-1.5 py-0.5 truncate z-20">
-                          {FRAME_OPTIONS.find((f) => f.id === profileFrame)?.label || profileFrame}
-                        </span>
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <NectarLockedSection
-                  currentUserName={currentUserName}
-                  displayNameStyle={displayNameStyle}
-                  appTheme={appTheme}
-                  themePrimary={themePrimary}
-                  themeAccent={themeAccent}
-                  profileBannerColor={profileBannerColor}
-                  profileBannerUrl={profileBannerUrl}
-                  profileAvatarUrl={profileAvatarUrl}
-                  onNectarCta={handleNectarCta}
-                  onPreviewNectar={() => setIsPreviewNectarOpen(true)}
-                  onOpenNameStyle={() => setIsNameStyleDialogOpen(true)}
-                  onOpenThemeColor={(target) => {
-                    setThemeColorPickerTarget(target);
-                    setIsThemeColorPickerOpen(true);
-                  }}
-                  onSelectImage={(mode) => {
-                    setSelectImageMode(mode);
-                    setIsSelectImageOpen(true);
-                  }}
-                />
-
-                {/* 6. Unlock / Get Nectar button */}
-                <Button
-                  type="button"
-                  onClick={handleNectarCta}
-                  className="w-full h-9 rounded-xl font-bold text-xs bg-gradient-to-r from-primary via-tier-nectar to-tier-nectar-end hover:opacity-95 text-tier-nectar-foreground shadow-lg cursor-pointer flex items-center justify-center gap-1.5 transition-all hover:scale-[1.02]"
-                >
-                  <Zap className="w-4 h-4 fill-current" />
-                  <span>{t('Get Nectar')}</span>
-                </Button>
-              </div>
-          </div>
+          <EditProfileFormColumn
+            activeViewMode={activeViewMode}
+            setActiveViewMode={setActiveViewMode}
+            profileNameplate={profileNameplate}
+            onOpenNameplate={() => setIsNameplateDialogOpen(true)}
+            avatarInputRef={avatarInputRef}
+            bannerInputRef={bannerInputRef}
+            compressAndLoadImage={compressAndLoadImage}
+            setProfileAvatarUrl={setProfileAvatarUrl}
+            setProfileBannerUrl={setProfileBannerUrl}
+            setProfileBannerColor={setProfileBannerColor}
+            profileBannerColor={profileBannerColor}
+            profileBannerUrl={profileBannerUrl}
+            profileAvatarUrl={profileAvatarUrl}
+            activeAvatar={activeAvatar}
+            currentUserName={currentUserName}
+            onSelectImage={(mode) => {
+              setSelectImageMode(mode);
+              setIsSelectImageOpen(true);
+            }}
+            onOpenAvatarDecoration={() => setIsAvatarDecorationDialogOpen(true)}
+            onHoverDecorationEnter={handleHoverDecorationBox}
+            onHoverDecorationLeave={() => setHoveredShopDecoration(null)}
+            hoveredShopDecorationName={hoveredShopDecoration?.name ?? null}
+            effectiveDecoration={effectiveDecoration}
+            onOpenProfileEffect={() => setIsProfileEffectDialogOpen(true)}
+            onOpenProfileFrame={() => setIsProfileFrameDialogOpen(true)}
+            profileEffect={profileEffect}
+            profileFrame={profileFrame}
+            displayNameStyle={displayNameStyle}
+            appTheme={appTheme}
+            themePrimary={themePrimary}
+            themeAccent={themeAccent}
+            onNectarCta={handleNectarCta}
+            onPreviewNectar={() => setIsPreviewNectarOpen(true)}
+            onOpenNameStyle={() => setIsNameStyleDialogOpen(true)}
+            onOpenThemeColor={(target) => {
+              setThemeColorPickerTarget(target);
+              setIsThemeColorPickerOpen(true);
+            }}
+          />
 
           {/* COLUMN 2: MIDDLE AREA LIVE PROFILE CARD PREVIEW */}
           <div
