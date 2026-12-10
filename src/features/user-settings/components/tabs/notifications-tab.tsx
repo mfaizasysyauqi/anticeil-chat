@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Bell, Play, ChevronDown, Check, Mic, ChevronRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { ChevronDown, Mic, ChevronRight } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';

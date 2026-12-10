@@ -1,26 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  HelpCircle,
-  Hash,
-  Users,
-  Sparkles,
-  Store,
-  Compass,
-  Calendar,
-  Backpack,
-  PhoneCall,
-  Bell,
-  Mail,
-  Rocket,
-  Volume2,
-  Columns3,
-  Minus,
-  Square,
-  X,
-  ArrowLeft,
-  ArrowRight,
-  RotateCw,
-} from 'lucide-react';
+import { HelpCircle, Hash, Users, Store, Compass, Calendar, Backpack, PhoneCall, Bell, Mail, Rocket, Volume2, Columns3, Minus, Square, X, ArrowLeft, ArrowRight, RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { InboxPopover } from '@/features/inbox';

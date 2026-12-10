@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Users, UserPlus, LogOut, X, Shield, MessageSquare, Search, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,10 +10,9 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { openUserProfilePopup } from '@/features/profile/data/profile-constants';
 import { cn, formatUsername } from '@/lib/utils';
-import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
 import type { ColonyChannel, ColonyMember } from '@/chat/chat-types';
 
 export interface GroupDmMembersSidebarProps {

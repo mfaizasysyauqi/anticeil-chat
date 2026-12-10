@@ -33,7 +33,7 @@ import {
   SettingsSelectTrigger,
   SettingsSelectContent,
 } from '@/components/ui/settings-ui';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { getSocket } from '@/providers/socket-provider';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import type { Colony, CommunityAuditEntry, ColonyMember } from '@/chat/chat-types';

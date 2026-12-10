@@ -1,8 +1,8 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { Search, Users } from 'lucide-react';
 import { MediumDialog } from '@/components/ui/medium-dialog';
 import { Input } from '@/components/ui/input';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
 import type { ColonyChannel, ColonyMember } from '@/chat/chat-types';
 

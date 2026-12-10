@@ -7,7 +7,7 @@ import { useTranslation } from '@/core/i18n';
 import { connectLivekitRoom } from '../services/livekit-room';
 import { useCallMediaToggles } from './use-call-media-toggles';
 import { useCallActivitySync } from './use-call-activity-sync';
-import { DISCORD_APPS, DiscordAppDefinition } from '../data/voice-activities';
+import { DISCORD_APPS } from '../data/voice-activities';
 import { api } from '@/lib/api';
 import { loadVoiceSettings, type VoiceSettingsState } from './use-voice-settings';
 import {
@@ -24,7 +24,7 @@ import { useBadgeTelemetryHeartbeat } from '@/features/badges';
 import { isVoiceE2eeEnabled, deriveVoiceVerificationCode } from '@/lib/e2ee';
 import { resolveEffectiveStreamQuality } from '@/features/billing/lib/plan-entitlements';
 import { resolveCssVarHex } from '@/lib/color-utils';
-import { channelWatchStateCache, clearChannelWatchCache } from '../components/activities/hooks/use-youtube-player';
+import { clearChannelWatchCache } from '../components/activities/hooks/use-youtube-player';
 import type { CallParticipant } from '../types';
 import type { ColonyChannel, Colony } from '@/chat/chat-types';
 
@@ -297,7 +297,7 @@ export function useCallWebRTC({
   // 2. WebRTC Peer Connection Factory
   const createPeerConnection = (
     targetSocketId: string,
-    peerInfo: CallParticipant,
+    _peerInfo: CallParticipant,
     isInitiator: boolean,
     currentLocalStream: MediaStream | null,
   ): RTCPeerConnection => {
@@ -343,7 +343,6 @@ export function useCallWebRTC({
 
     pc.ontrack = (event) => {
       const track = event.track;
-      const remoteStream = event.streams[0] || new MediaStream([track]);
       setParticipants((prev) =>
         prev.map((p) => {
           if (p.socketId === targetSocketId) {

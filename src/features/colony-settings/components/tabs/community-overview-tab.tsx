@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Globe,
   X,
@@ -38,7 +38,6 @@ export function CommunityOverviewTab({
   channels = [],
   onUpdateColony,
   onNavigateSection,
-  onClose,
   t,
 }: CommunityOverviewTabProps) {
   const comm = activeColony.communitySettings || {};

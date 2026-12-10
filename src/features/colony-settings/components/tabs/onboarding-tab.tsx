@@ -1,19 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Sparkles,
-  ChevronLeft,
-  ChevronRight,
-  Check,
-  Hash,
-  Volume2,
-  Users,
-  Settings,
-  Plus,
-  Trash2,
-  Eye,
-  HelpCircle,
-  ShieldCheck,
-} from 'lucide-react';
+import { Sparkles, ChevronLeft, ChevronRight, Hash, Settings, Plus, Trash2, Eye, HelpCircle, ShieldCheck } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -35,7 +21,7 @@ import {
   SettingsTextarea,
   SettingsToggleCard,
 } from '@/components/ui/settings-ui';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { Colony, ColonyChannel, ColonyOnboarding, ColonyOnboardingQuestion } from '@/chat/chat-types';

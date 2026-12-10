@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { loadVoiceSettings } from '../hooks/use-voice-settings';
 import { isGlobalDeafenedState } from '@/features/user-settings/utils/sound-preview';

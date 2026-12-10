@@ -43,7 +43,7 @@ interface ColonyTagsTabProps {
 
 export function ColonyTagsTab({
   activeColony,
-  serverTags,
+  serverTags: _serverTags,
   setServerTags,
   onUpdateColony,
   onNavigateSection,

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import type { ColonyChannel, ColonyChannelType } from '@/chat/chat-types';
 import { COLONY_LIMITS } from '@/core/types';
 import { colonyApi } from '@/chat/chat-api';

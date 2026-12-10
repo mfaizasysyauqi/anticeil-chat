@@ -1,17 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Mic,
-  Headphones,
-  Settings,
-  ChevronRight,
-  ChevronDown,
-  Volume2,
-  Video,
-  Check,
-  Radio,
-  Sliders,
-  ExternalLink,
-} from 'lucide-react';
+import { Settings, ChevronRight } from 'lucide-react';
 import {
   Popover,
   PopoverContent,

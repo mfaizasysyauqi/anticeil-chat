@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Activity as ActivityIcon, CheckCircle2, ExternalLink } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { sanitizeHref } from '@/lib/utils';

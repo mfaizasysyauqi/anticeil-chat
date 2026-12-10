@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { Socket } from 'socket.io-client';
 import { Trash2, Users, Palette } from 'lucide-react';
 import { Excalidraw } from '@excalidraw/excalidraw';
@@ -90,7 +90,7 @@ export function WhiteboardCanvas({
       if (data.channelId && data.channelId !== channel.id) return;
 
       if (data.action === 'EXCALIDRAW_SYNC') {
-        const { elements, senderId, senderName } = data.payload || {};
+        const { elements, senderId, senderName: _senderName } = data.payload || {};
         if (senderId && (senderId === currentUser?.id || senderId === socket.id)) return;
 
         if (Array.isArray(elements) && excalidrawAPI) {

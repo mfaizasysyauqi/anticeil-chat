@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Palette, SlidersHorizontal, ChevronRight, Zap
 } from 'lucide-react';
@@ -43,7 +43,7 @@ function loadInitialAppearance(): AppearanceSettings {
 }
 
 export function AppearanceTab({
-  theme,
+  theme: _theme,
   setTheme,
   onNavigateSection,
 }: AppearanceTabProps) {

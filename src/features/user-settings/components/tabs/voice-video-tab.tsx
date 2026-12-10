@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from '@/core/i18n';
 import { useVoiceSettings } from '@/features/voice/hooks/use-voice-settings';
 import { toast } from 'sonner';

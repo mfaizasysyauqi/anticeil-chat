@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Mic,
   MicOff,
@@ -16,7 +16,7 @@ import {
   ScreenShare,
   Sparkles,
 } from 'lucide-react';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from './display-name-text';
 import { Button } from '@/components/ui/button';
 import { cn, formatUsername } from '@/lib/utils';
@@ -167,7 +167,7 @@ export function UserBottomDock({
   setIsDeafened,
   onOpenSettings,
   onOpenEditProfile,
-  onLogout,
+  onLogout: _onLogout,
   onGoogleSignIn,
   onOpenLoginDialog,
   activeCallChannelId,

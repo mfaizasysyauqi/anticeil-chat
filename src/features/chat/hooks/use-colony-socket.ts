@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { translate as t, getActiveLocale } from '@/core/i18n';
 import { type ColonyMessage, type ColonyChannel, type Colony, resolveChannelType } from '@/chat/chat-types';
-import { saveStoredChannels, saveStoredMessages, loadStoredMessages, saveStoredDmChannels, saveStoredColonies, setClosedDmId, clearFriendCache } from '@/chat/chat-defaults';
+import { saveStoredChannels, saveStoredMessages, saveStoredDmChannels, saveStoredColonies, setClosedDmId, clearFriendCache } from '@/chat/chat-defaults';
 import {
   showMessageNotification,
   playNotificationAudio,

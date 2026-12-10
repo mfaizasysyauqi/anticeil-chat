@@ -1,13 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  User, Check, ChevronLeft, ShieldCheck, ShieldAlert,
-  Smartphone, Key, Ban, ExternalLink, Pencil, Search,
-  Lock, Trash2, Globe, Clock, Shield, ChevronRight, Laptop, Info, X, UserCheck, CheckCircle2, Users,
-  Loader2, AlertTriangle, RotateCcw
-} from 'lucide-react';
+import { Clock, ChevronRight, Info, X, UserCheck, CheckCircle2, Users, Loader2, AlertTriangle, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
 import {
   Dialog,
   DialogContent,
@@ -16,7 +10,6 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { CommunityAvatar } from '@/chat/chat-avatar';
 import { cn, formatUsername } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
@@ -66,7 +59,7 @@ export function AccountTab({
   onSaveUsername,
   isSavingUsername = false,
   onNavigateSection,
-  onOpenEditProfile,
+  onOpenEditProfile: _onOpenEditProfile,
   open = true,
   onLogout,
 }: AccountTabProps) {

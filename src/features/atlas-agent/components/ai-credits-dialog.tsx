@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Zap, Sparkles, Crown, ArrowRight, ShieldCheck, Droplet, Plus } from 'lucide-react';
 import {
   Dialog,

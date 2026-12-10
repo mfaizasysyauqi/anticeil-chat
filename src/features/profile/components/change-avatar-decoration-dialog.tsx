@@ -3,7 +3,6 @@ import { Ban, Store, Lock, Sparkles, ShoppingBag } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
 import { cn } from '@/lib/utils';
 import { AVATAR_DECORATIONS_LIST } from '../data/avatar-decorations';
-import { AvatarDecorationRenderer } from './avatar-decoration-renderer';
 import { SplitPaneDialog } from '@/components/ui/split-pane-dialog';
 import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
 import { shopApi, type ShopItem } from '@/features/shop/api/shop-api';
@@ -25,14 +24,14 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
   currentDecoration = 'none',
   onApply,
   avatarUrl,
-  userName = 'User',
+  userName: _userName = 'User',
   onOpenShop,
 }) => {
   const { t, locale } = useTranslation();
   const [selectedDecoration, setSelectedDecoration] = useState<string>(currentDecoration);
   const [shopDecorations, setShopDecorations] = useState<ShopItem[]>([]);
   const [ownedDecorations, setOwnedDecorations] = useState<ShopItem[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [_isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (open) {

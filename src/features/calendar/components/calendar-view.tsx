@@ -1,23 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Calendar as CalendarIcon,
-  ChevronLeft,
-  ChevronRight,
-  Plus,
-  Video,
-  CheckSquare,
-  Clock,
-  Sparkles,
-  Menu,
-  Users,
-  Compass,
-  Filter,
-  ChevronDown,
-  Check,
-  Pencil,
-  Trash2,
-  ExternalLink,
-} from 'lucide-react';
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Plus, Video, CheckSquare, Clock, Sparkles, Users, Compass, Filter, Check, Pencil, Trash2, ExternalLink } from 'lucide-react';
 import dayjs from 'dayjs';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty';
@@ -25,7 +7,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { TopBarActionButton, TopBarIconButton } from '@/components/ui/top-bar-action-button';
 import { PageSectionHeader } from '@/components/ui/page-section-header';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
-import { InboxPopover } from '@/features/inbox';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
@@ -44,7 +25,7 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import type { CalendarEvent, CalendarViewMode, CalendarFilterType } from '../types';
 import type { Colony, ColonyChannel } from '@/chat/chat-types';
 import { useTranslation } from '@/core/i18n';
@@ -185,7 +166,6 @@ export function CalendarView({
 
   // Calendar calculations
   const startOfMonth = currentDate.startOf('month');
-  const endOfMonth = currentDate.endOf('month');
   const daysInMonth = currentDate.daysInMonth();
   const startDayOfWeek = (startOfMonth.day() + 6) % 7; // Monday = 0
 

@@ -16,7 +16,7 @@ export interface UseThreadManagerOptions {
 
 export function useThreadManager({
   activeChannel,
-  activeChannelId,
+  activeChannelId: _activeChannelId,
   currentUser,
   t,
 }: UseThreadManagerOptions) {

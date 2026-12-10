@@ -16,7 +16,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 import { MediumDialog } from '@/components/ui/medium-dialog';
 import { Button } from '@/components/ui/button';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
 import { CosmeticMedia } from '@/components/ui/smart-gif-image';

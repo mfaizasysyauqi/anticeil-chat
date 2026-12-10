@@ -6,14 +6,7 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
-import {
-  SettingsPageHeader,
-  SettingsButton,
-  SettingsCard,
-  SettingsListCard,
-  SettingsListRow,
-  SettingsBadge,
-} from '@/components/ui/settings-ui';
+import { SettingsPageHeader, SettingsButton, SettingsCard, SettingsListCard, SettingsListRow } from '@/components/ui/settings-ui';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { resolveCssVarHex } from '@/lib/color-utils';
@@ -257,12 +250,6 @@ export function RolesTab({
     setActiveRoleId(null);
     toast.success(t('Peran telah dihapus.'));
   };
-
-  // 16 Standard Discord Role Colors
-  const discordRoleColors = [
-    '#1abc9c', '#2ecc71', '#3498db', '#9b59b6', '#e91e63', '#f1c40f', '#e67e22', '#e74c3c',
-    '#11806a', '#1f8b4c', '#206694', '#71368a', '#ad1457', '#c27c0e', '#a84300', '#992d22',
-  ];
 
   // ==========================================
   // VIEW 1: MAIN OVERVIEW

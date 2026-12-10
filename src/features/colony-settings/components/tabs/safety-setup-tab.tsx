@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   ShieldAlert,
   MessageSquare,
@@ -41,7 +41,7 @@ interface SafetySetupTabProps {
 export function SafetySetupTab({
   activeColony,
   onUpdateColony,
-  onClose,
+  onClose: _onClose,
   t,
 }: SafetySetupTabProps) {
   const safety = activeColony.safetySettings || {};

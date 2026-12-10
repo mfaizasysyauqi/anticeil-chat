@@ -29,7 +29,7 @@ export function EmojisTab({
 }: EmojisTabProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [_isLoading, _setIsLoading] = useState(false);
   const [editingEmojiId, setEditingEmojiId] = useState<string | null>(null);
   const [editingEmojiName, setEditingEmojiName] = useState('');
 

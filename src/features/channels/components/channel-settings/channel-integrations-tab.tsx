@@ -1,16 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import {
-  ChevronDown,
-  ChevronUp,
-  Clock,
-  Copy,
-  Check,
-  Camera,
-  ExternalLink,
-  Hash,
-  RefreshCw,
-  Send,
-} from 'lucide-react';
+import { ChevronDown, ChevronUp, Clock, Copy, Check, Camera, Hash, RefreshCw, Send } from 'lucide-react';
 import {
   SettingsPageHeader,
   SettingsButton,
@@ -27,14 +16,6 @@ import {
   SelectItem,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
 import type { Colony, ColonyChannel } from '@/chat/chat-types';

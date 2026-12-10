@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Colony, ColonyChannel, ColonyId, ColonyMember } from '../chat-types';
-import { DEFAULT_COLONIES, loadStoredColonies, loadStoredDmChannels, DEFAULT_CHANNELS } from '../chat-defaults';
+import { loadStoredColonies, loadStoredDmChannels, DEFAULT_CHANNELS } from '../chat-defaults';
 
 interface UseColonyDataOptions {
   /** Called when "anticeil_open_create_colony" event fires */

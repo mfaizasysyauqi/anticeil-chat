@@ -1,9 +1,9 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Search, Users, X, Check, Loader2 } from 'lucide-react';
 import { MediumDialog } from '@/components/ui/medium-dialog';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { cn, formatUsername } from '@/lib/utils';
 import { friendsApi } from '@/features/friends/api/friends-api';
 

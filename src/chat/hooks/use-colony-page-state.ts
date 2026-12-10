@@ -13,7 +13,7 @@ import {
   useChannelPinsNotifications,
 } from '@/features/channels';
 import { renderFormattedMessage, useColonySocket } from '@/features/chat';
-import { processFileInput, processFilesBatch } from '@/features/chat-input';
+import { processFilesBatch } from '@/features/chat-input';
 import { useChatModalsState } from './use-chat-modals-state';
 import { useChatSubsystems } from './use-chat-subsystems';
 import { useActivityLauncher } from './use-activity-launcher';
@@ -243,7 +243,7 @@ export function useColonyPageState(): ChatPageContentProps {
     homeView,
     setHomeView,
     railMode,
-    setRailMode,
+    setRailMode: _setRailMode,
     handleToggleRailMode,
     collapsedCategories,
     setCollapsedCategories,
@@ -330,8 +330,8 @@ export function useColonyPageState(): ChatPageContentProps {
     setIsPinnedPopoverOpen,
     pinnedMessages,
     setPinnedMessages,
-    isNotificationDropdownOpen,
-    setIsNotificationDropdownOpen,
+    isNotificationDropdownOpen: _isNotificationDropdownOpen,
+    setIsNotificationDropdownOpen: _setIsNotificationDropdownOpen,
     channelNotification,
     setChannelNotification,
     handleUpdateNotification,

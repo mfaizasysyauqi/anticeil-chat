@@ -1,31 +1,9 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import {
-  Compass,
-  Check,
-  Sparkles,
-  Menu,
-  ChevronDown,
-  ArrowRight,
-  ExternalLink,
-  Flame,
-  Award,
-  Clock,
-  Play,
-  RotateCcw,
-  SlidersHorizontal,
-  Plus,
-  Pencil,
-  Trash2,
-  Loader2,
-  UploadCloud,
-  Image as ImageIcon,
-} from 'lucide-react';
+import { Check, Sparkles, ChevronDown, ArrowRight, Flame, Award, Clock, Play, Plus, Pencil, Trash2, Loader2, UploadCloud } from 'lucide-react';
 import { uploadMediaToR2 } from '@/lib/upload';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { QuestsEmptyState } from './quests-empty-state';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { TopBarTabButton } from '@/components/ui/top-bar-tab-button';
 import { QuestsHeader } from './quests-header';
 import { emitBadgesUpdated } from '@/features/badges';
 import {
@@ -39,16 +17,7 @@ import { AppFilterDrawer } from '@/components/ui/app-filter-drawer';
 import { FilterToggleButton } from '@/components/ui/filter-toggle-button';
 import { Input } from '@/components/ui/input';
 import { FormDropdown } from '@/components/ui/form-dropdown';
-import {
-  CHANNEL_HORIZONTAL_PADDING,
-  CHANNEL_VERTICAL_PADDING,
-  LAYOUT_PAGE_SPACING,
-  TEXT_STYLES,
-  BUTTON_STYLES,
-  DIALOG_STYLES,
-  SURFACE_STYLES,
-  PageSectionHeader,
-} from '@/lib/layout-constants';
+import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING, BUTTON_STYLES, SURFACE_STYLES, PageSectionHeader } from '@/lib/layout-constants';
 import { cn, isOfficialDeveloperUser } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
@@ -80,7 +49,7 @@ export function QuestsView({
   const [quests, setQuests] = useState<QuestItem[]>([]);
   const [claimedQuests, setClaimedQuests] = useState<QuestItem[]>([]);
   const [balance, setBalance] = useState<ShopBalance>({ dew: 0, currencyCode: 'IDR' });
-  const [isLoading, setIsLoading] = useState(false);
+  const [_isLoading, setIsLoading] = useState(false);
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'suggested' | 'reward_desc' | 'alphabetical'>('suggested');
   const [searchQuery, setSearchQuery] = useState('');

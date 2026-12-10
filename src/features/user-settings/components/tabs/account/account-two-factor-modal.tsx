@@ -1,15 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  ShieldCheck,
-  Key,
-  Copy,
-  Check,
-  Download,
-  AlertTriangle,
-  RefreshCw,
-  QrCode,
-  Lock,
-} from 'lucide-react';
+import { ShieldCheck, Key, Copy, Check, Download, AlertTriangle, RefreshCw, QrCode } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -19,7 +9,6 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import {

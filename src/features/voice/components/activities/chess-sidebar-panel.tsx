@@ -1,16 +1,6 @@
 import React from 'react';
 import { Socket } from 'socket.io-client';
-import {
-  RotateCcw,
-  Bot,
-  Users,
-  Trophy,
-  RefreshCw,
-  Flag,
-  UserCheck,
-  ListOrdered,
-  Sparkles,
-} from 'lucide-react';
+import { RotateCcw, Bot, Users, Trophy, RefreshCw, Flag, UserCheck, ListOrdered } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';

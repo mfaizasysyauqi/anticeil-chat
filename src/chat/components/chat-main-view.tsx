@@ -1,4 +1,3 @@
-import React from 'react';
 import { ChatHomeViews, ChatHomeViewsProps } from './main-view/chat-home-views';
 import { ChatChannelView, ChatChannelViewProps } from './main-view/chat-channel-view';
 

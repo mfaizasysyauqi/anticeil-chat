@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Trash2, Code2, MessageSquare, Pencil, Pin, PinOff, Zap, Check, X, Droplet, AlertTriangle } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Trash2, Code2, MessageSquare, Pencil, Pin, PinOff, Zap, Check, X, Droplet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -44,7 +44,7 @@ export function AtlasAgentHeader({
   onTogglePin,
   onRename,
   creditsStatus,
-  onOpenCreditsDialog,
+  onOpenCreditsDialog: _onOpenCreditsDialog,
 }: AtlasAgentHeaderProps) {
   const { t } = useTranslation();
 

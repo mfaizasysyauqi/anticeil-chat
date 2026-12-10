@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Ban, Store, Lock, ShoppingBag, Sparkles } from 'lucide-react';
+import { Ban, Store, Lock, ShoppingBag } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
 import { cn } from '@/lib/utils';
 import { NAMEPLATES_LIST } from '../data/nameplates';
 import { NameplateRenderer } from './nameplate-renderer';
-import { AvatarDecorationRenderer } from './avatar-decoration-renderer';
 import { SplitPaneDialog } from '@/components/ui/split-pane-dialog';
 import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
 import { shopApi, type ShopItem } from '@/features/shop/api/shop-api';
@@ -34,7 +33,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
   const [selectedNameplate, setSelectedNameplate] = useState<string>(currentNameplate);
   const [shopNameplates, setShopNameplates] = useState<ShopItem[]>([]);
   const [ownedNameplates, setOwnedNameplates] = useState<ShopItem[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [_isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (open) {

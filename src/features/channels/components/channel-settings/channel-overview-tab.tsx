@@ -1,21 +1,6 @@
 import React from 'react';
 import { COLONY_LIMITS } from '@/core/types';
-import {
-  Hash,
-  Volume2,
-  MessagesSquare,
-  Columns3,
-  Megaphone,
-  Podcast,
-  Bold,
-  Italic,
-  Underline,
-  Strikethrough,
-  Eye,
-  Smile,
-  Info,
-  Radio,
-} from 'lucide-react';
+import { Hash, Volume2, MessagesSquare, Columns3, Megaphone, Podcast, Bold, Italic, Underline, Strikethrough, Eye, Smile, Info } from 'lucide-react';
 import {
   Select,
   SelectItem,

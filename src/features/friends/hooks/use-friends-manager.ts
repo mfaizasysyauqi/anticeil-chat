@@ -17,7 +17,7 @@ export function useFriendsManager({
   displayMembers,
   currentUser,
   members,
-  dmChannels,
+  dmChannels: _dmChannels,
   t,
 }: UseFriendsManagerOptions) {
   const [friendsTab, setFriendsTab] = useState<FriendsTab>('all');

@@ -1,4 +1,3 @@
-import React from 'react';
 import { X, Gift } from 'lucide-react';
 import {
   Dialog,

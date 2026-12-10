@@ -1,17 +1,9 @@
 import React from 'react';
 import { Copy, Check } from 'lucide-react';
-import { CommunityAvatar } from '@/chat/chat-avatar';
-import { CosmeticMedia } from '@/components/ui/smart-gif-image';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { cn, formatUsername } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
-import {
-  getBuiltinBlenderMedia,
-  getProfileFrameClassName,
-  resolveCosmeticMediaUrl,
-  resolveProfileThemeSurface,
-  type ProfileThemeSurface,
-  type UserPresenceStatus,
-} from '../data/profile-constants';
+import { getProfileFrameClassName, resolveCosmeticMediaUrl, resolveProfileThemeSurface, type ProfileThemeSurface, type UserPresenceStatus } from '../data/profile-constants';
 import { NAMEPLATES_LIST } from '../data/nameplates';
 import { DisplayNameText } from './display-name-text';
 import { NameplateRenderer } from './nameplate-renderer';

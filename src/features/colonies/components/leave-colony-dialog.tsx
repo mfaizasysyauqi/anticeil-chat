@@ -1,4 +1,3 @@
-import React from 'react';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import type { Colony } from '@/chat/chat-types';
 

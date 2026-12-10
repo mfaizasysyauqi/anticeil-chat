@@ -2,7 +2,7 @@ import { api } from '@/lib/api';
 import type { ColonyMember } from '@/chat/chat-types';
 
 export const membersApi = {
-  async getMembers(projectId?: string, colonyId?: string): Promise<ColonyMember[]> {
+  async getMembers(_projectId?: string, colonyId?: string): Promise<ColonyMember[]> {
     try {
       // 1. If a specific colonyId is given, fetch ONLY that colony's real members (never fall back to all platform users)
       if (colonyId && colonyId !== 'anticeil') {

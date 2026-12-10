@@ -1,29 +1,9 @@
 import React from 'react';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { openUserProfilePopup } from '@/features/profile/data/profile-constants';
-import {
-  Hash,
-  Plus,
-  Pin,
-  MessageSquare,
-  Reply,
-  Trash2,
-  Paperclip,
-  Check,
-  ExternalLink,
-  Layers,
-  Pencil,
-  Volume2,
-  Megaphone,
-  UserPlus,
-  Search,
-} from 'lucide-react';
-import { Link } from 'react-router-dom';
-import confetti from 'canvas-confetti';
+import { Hash, Plus, MessageSquare, Trash2, Check, Pencil, Volume2, Megaphone, UserPlus, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Input } from '@/components/ui/input';
 import {
@@ -36,15 +16,12 @@ import {
 } from '@/components/ui/dialog';
 import { cn, formatUsername } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
-import { RoleBadge } from '@/features/members';
-import { renderFormattedMessage, DecryptedMessageText } from '../utils/format-message';
-import { colonyApi } from '@/chat/chat-api';
 import { useTranslation } from '@/core/i18n';
 import { api } from '@/lib/api';
 import { friendsApi } from '@/features/friends/api/friends-api';
-import type { Colony, ColonyChannel, ColonyMessage, ColonyRole } from '@/chat/chat-types';
+import type { Colony, ColonyChannel, ColonyMessage } from '@/chat/chat-types';
 import { MessageItem } from './feed/message-item';
 import type { MessageTranslationViewState } from '../hooks/use-chat-translations';
 import dayjs from 'dayjs';
@@ -771,8 +748,6 @@ export function MessagesFeed({
                 unreadCount > 0 ? Math.max(0, filteredMessages.length - unreadCount) : -1;
 
               return filteredMessages.map((msg, index) => {
-                const activityAtt = msg.attachments?.find((a) => a.type === 'activity');
-                const act = activityAtt?.activityData;
                 const prevMsg = index > 0 ? filteredMessages[index - 1] : null;
                 const isNewDay =
                   !prevMsg || !dayjs(msg.createdAt).isSame(dayjs(prevMsg.createdAt), 'day');

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Key, Laptop, ChevronRight, Loader2, Lock } from 'lucide-react';
+import { Key, Laptop, ChevronRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/core/i18n';

@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   ArrowLeft,
   Maximize2,
@@ -11,7 +10,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { ColonyChannel } from '@/chat/chat-types';
 import { cn } from '@/lib/utils';
 import { DiscordAppDefinition } from '../data/voice-activities';

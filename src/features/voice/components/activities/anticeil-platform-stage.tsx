@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Socket } from 'socket.io-client';
 import type { ColonyChannel } from '@/chat/chat-types';
 import { getPlatformSsoUrl } from '../../utils/platform-sso';

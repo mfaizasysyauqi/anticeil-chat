@@ -1,29 +1,11 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import {
-  Plus,
-  Users,
-  Search,
-  ExternalLink,
-  Menu,
-  Sparkles,
-  Compass,
-  ArrowRight,
-  Shield,
-  Layers,
-  Inbox,
-  Check,
-  X,
-  Loader2,
-  Link as LinkIcon,
-  Hash,
-} from 'lucide-react';
+import { Plus, Users, Compass, Layers, Inbox, Check, X, Loader2, Link as LinkIcon } from 'lucide-react';
 import {
   useRailFolders,
   useRecentItemIds,
   FolderSectionHeader,
   RecentItemsStrip,
 } from '@/components/ui/rail-folder-section';
-import { Separator } from '@/components/ui/separator';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty';
@@ -33,20 +15,9 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
-import { InboxPopover } from '@/features/inbox';
-import {
-  CHANNEL_HORIZONTAL_PADDING,
-  CHANNEL_VERTICAL_PADDING,
-  LAYOUT_PAGE_SPACING,
-  TEXT_STYLES,
-  BUTTON_STYLES,
-  DIALOG_STYLES,
-  SURFACE_STYLES,
-  PageSectionHeader,
-} from '@/lib/layout-constants';
+import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING, SURFACE_STYLES, PageSectionHeader } from '@/lib/layout-constants';
 import { cn, formatUsername } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
-import { CommunityAvatar } from '@/chat/chat-avatar';
 import type { Colony } from '@/chat/chat-types';
 import {
   loadStoredColonyInvitations,
@@ -57,8 +28,7 @@ import {
 } from '@/lib/colony';
 import { chatApi, colonyApi } from '@/chat/chat-api';
 import { extractInviteCode } from '../api/colonies-api';
-import { ColonyIcon, ColonyAvatar } from './colony-icon';
-import type { RailFolder } from './mini-rail';
+import { ColonyAvatar } from './colony-icon';
 import { ColonyCard } from './colony-card';
 import { ColoniesExploreTab } from './colonies-explore-tab';
 import { ChatListFilterBar, type ChatListFilter } from '@/components/ui/chat-list-filter-bar';

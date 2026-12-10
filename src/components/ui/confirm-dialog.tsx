@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { SmallDialog, type SmallDialogProps } from './small-dialog';
 
 export type ConfirmDialogProps = SmallDialogProps;

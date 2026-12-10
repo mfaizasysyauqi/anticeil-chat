@@ -3,7 +3,6 @@ import { Ban, Store, Lock, Sparkles } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
 import { cn, formatUsername } from '@/lib/utils';
 import { SplitPaneDialog } from '@/components/ui/split-pane-dialog';
-import { CosmeticMedia } from '@/components/ui/smart-gif-image';
 import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
 import { AvatarDecorationRenderer } from './avatar-decoration-renderer';
 import { DisplayNameText } from './display-name-text';
@@ -52,11 +51,11 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
   username,
   avatarUrl,
   avatarDecoration,
-  nameplate,
+  nameplate: _nameplate,
   bannerColor,
   bannerUrl,
-  themePrimary,
-  themeAccent,
+  themePrimary: _themePrimary,
+  themeAccent: _themeAccent,
   profileEffect,
   profileFrame,
   onOpenShop,

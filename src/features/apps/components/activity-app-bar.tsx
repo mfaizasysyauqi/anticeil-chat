@@ -1,13 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Share2,
-  Maximize2,
-  X,
-  Check,
-  Sparkles,
-  Menu,
-  MessageSquare,
-} from 'lucide-react';
+import { Share2, Maximize2, X, Check, Menu, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Tooltip,

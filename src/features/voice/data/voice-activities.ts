@@ -26,16 +26,7 @@ export function TradingViewIcon({ className = 'w-4 h-4' }: { className?: string 
   );
 }
 
-import {
-  Tv,
-  Palette,
-  Crown,
-  ScreenShare,
-  Gamepad2,
-  Sparkles,
-  Briefcase,
-  Languages,
-} from 'lucide-react';
+import { Palette, Crown, ScreenShare, Sparkles } from 'lucide-react';
 
 export interface VoiceAppDefinition {
   id: string;

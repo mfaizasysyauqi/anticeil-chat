@@ -1,5 +1,5 @@
 import React from 'react';
-import { Hash, Volume2, MessagesSquare, Columns3, Megaphone, Podcast } from 'lucide-react';
+import { Hash, Volume2, MessagesSquare, Megaphone, Podcast } from 'lucide-react';
 import {
   Dialog,
   DialogContent,

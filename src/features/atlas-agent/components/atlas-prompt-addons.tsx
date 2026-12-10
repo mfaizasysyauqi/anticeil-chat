@@ -1,16 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import {
-  Plus,
-  FilePlus2,
-  Folder,
-  FolderPlus,
-  SlidersHorizontal,
-  FileText,
-  Search,
-  Plug,
-  Check,
-  AlertTriangle,
-} from 'lucide-react';
+import { Plus, FilePlus2, Folder, FolderPlus, FileText, Search, Plug, Check, AlertTriangle } from 'lucide-react';
 import { PlatformLogo } from '@/features/user-settings/components/platform-logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

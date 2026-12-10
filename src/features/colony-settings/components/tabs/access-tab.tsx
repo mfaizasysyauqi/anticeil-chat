@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Lock,
   Mail,
@@ -50,7 +50,7 @@ const EXAMPLE_RULES = [
 export function AccessTab({
   activeColony,
   onUpdateColony,
-  onClose,
+  onClose: _onClose,
   t,
 }: AccessTabProps) {
   const { t: tx, locale } = useTranslation();

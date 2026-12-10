@@ -58,9 +58,9 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { RoleBadge } from '@/features/members';
-import { renderFormattedMessage, DecryptedMessageText } from '../../utils/format-message';
+import { DecryptedMessageText } from '../../utils/format-message';
 import { VoiceNotePlayer } from './voice-note-player';
 import { DiscordPollCard } from './discord-poll-card';
 import { colonyApi } from '@/chat/chat-api';
@@ -1004,11 +1004,6 @@ export function MessageItem({
                               const itemActInfo = getAppVisualInfo(itemAct.appId, itemAct.icon || itemAct.name);
                               const gradientClass = itemActInfo.gradient;
 
-                              const currentUserName =
-                                `${currentUser?.firstName || ''} ${currentUser?.lastName || ''}`.trim() ||
-                                currentUser?.name ||
-                                currentUser?.email?.split('@')[0] ||
-                                '';
                               const isActivityCurrentlyActive = Boolean(
                                 activeActivityAppId &&
                                 (activeActivityAppId === itemAct.appId ||

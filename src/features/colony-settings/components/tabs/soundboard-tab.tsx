@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Volume2, Play, Pause, Trash2, Pencil, Check, X } from 'lucide-react';
 import {
   SettingsPageHeader,

@@ -3,7 +3,7 @@ import { Check, ListPlus, Search, Users, Compass } from 'lucide-react';
 import { MediumDialog } from '@/components/ui/medium-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 

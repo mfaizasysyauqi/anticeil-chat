@@ -1,17 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Socket } from 'socket.io-client';
-import {
-  Play,
-  ChevronRight,
-  ChevronLeft,
-  Flame,
-  Maximize2,
-  Minimize2,
-  ListVideo,
-  Search,
-  X,
-  Loader2,
-} from 'lucide-react';
+import { Flame, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
@@ -29,7 +18,6 @@ import { useYouTubeSearch } from './hooks/use-youtube-search';
 import { YouTubeHostPopover } from './youtube-host-popover';
 import { YouTubeSearchBar } from './youtube-search-bar';
 import { YouTubeVideoCard } from './youtube-video-card';
-import { YouTubePlaylistView } from './youtube-playlist-view';
 import { YouTubePlayerStage } from './youtube-player-stage';
 
 export type { YouTubeVideoItem, ChannelWatchStateCache };
@@ -61,7 +49,7 @@ export function YouTubeWatchTogether({
   const [ytSearchQuery, setYtSearchQuery] = useState('');
   const [submittedSearchQuery, setSubmittedSearchQuery] = useState('');
   const [searchTriggerCount, setSearchTriggerCount] = useState(0);
-  const [ytCategory, setYtCategory] = useState<string>('semua');
+  const [ytCategory, _setYtCategory] = useState<string>('semua');
   const [isExpandedVideo, setIsExpandedVideo] = useState(false);
   const [isExpandedPlaylistOpen, setIsExpandedPlaylistOpen] = useState(false);
   const [mobileTab, setMobileTab] = useState<'browse' | 'playlist'>('browse');
@@ -109,16 +97,16 @@ export function YouTubeWatchTogether({
 
   const {
     playerRef,
-    currentTime,
+    currentTime: _currentTime,
     setCurrentTime,
-    duration,
-    setDuration,
+    duration: _duration,
+    setDuration: _setDuration,
     isPlaying,
     setIsPlaying,
-    isScrubbing,
-    setIsScrubbing,
-    isPlayerReady,
-    setIsPlayerReady,
+    isScrubbing: _isScrubbing,
+    setIsScrubbing: _setIsScrubbing,
+    isPlayerReady: _isPlayerReady,
+    setIsPlayerReady: _setIsPlayerReady,
     needsUserGesture,
     setNeedsUserGesture,
     ignoreLocalStateChangeUntilRef,
@@ -126,11 +114,11 @@ export function YouTubeWatchTogether({
     lastKnownTimeRef,
     initialSeekTimeRef,
     handleUnlockAutoplay,
-    handleSeekChange,
-    handleSeekStart,
-    handleSeekCommit,
+    handleSeekChange: _handleSeekChange,
+    handleSeekStart: _handleSeekStart,
+    handleSeekCommit: _handleSeekCommit,
     handleJumpRelative,
-    handleTogglePlayPause,
+    handleTogglePlayPause: _handleTogglePlayPause,
   } = useYouTubePlayer({
     channelId: channel.id,
     activeVideoId,
@@ -171,7 +159,7 @@ export function YouTubeWatchTogether({
   isPlayingRef.current = isPlaying;
 
   // Search hook
-  const { ytVideos, setYtVideos, ytIsSearching, ytSearchError, isLoadingMore, hasMore, loadMore } = useYouTubeSearch({
+  const { ytVideos, setYtVideos: _setYtVideos, ytIsSearching, ytSearchError, isLoadingMore, hasMore, loadMore } = useYouTubeSearch({
     submittedSearchQuery,
     ytCategory,
     searchTriggerCount,

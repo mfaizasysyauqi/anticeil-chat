@@ -1,22 +1,5 @@
 import React from 'react';
-import {
-  Menu,
-  Volume2,
-  MessagesSquare,
-  Columns3,
-  Hash,
-  Megaphone,
-  Podcast,
-  Lock,
-  Users,
-  UserRound,
-  Search,
-  Phone,
-  Video,
-  Settings,
-  Languages,
-  Check,
-} from 'lucide-react';
+import { Volume2, MessagesSquare, Columns3, Hash, Megaphone, Podcast, Lock, Users, UserRound, Phone, Video, Settings, Languages, Check } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,

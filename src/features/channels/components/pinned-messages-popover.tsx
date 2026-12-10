@@ -1,8 +1,7 @@
-import React from 'react';
 import { Pin, X, CornerDownRight, Sparkles } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { ColonyMessage } from '@/chat/chat-types';
 import { useTranslation } from '@/core/i18n';
 import { cn } from '@/lib/utils';

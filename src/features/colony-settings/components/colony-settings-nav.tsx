@@ -1,28 +1,4 @@
-import React from 'react';
-import {
-  Globe,
-  Tag,
-  BarChart3,
-  Zap,
-  Smile,
-  Sticker,
-  Volume2,
-  Users,
-  KeyRound,
-  UserPlus,
-  Webhook,
-  ScrollText,
-  Ban,
-  Trash2,
-  ShieldCheck,
-  ShieldAlert,
-  Compass,
-  LineChart,
-  Layers,
-  Sparkles,
-  Building2,
-  Crown,
-} from 'lucide-react';
+import { Globe, Tag, BarChart3, Zap, Smile, Sticker, Volume2, Users, KeyRound, UserPlus, Webhook, ScrollText, Ban, ShieldCheck, ShieldAlert, Compass, LineChart, Layers, Sparkles, Building2, Crown } from 'lucide-react';
 import type { SettingsNavGroup } from '@/components/ui/two-pane-settings-dialog';
 
 interface BuildColonyNavGroupsOptions {

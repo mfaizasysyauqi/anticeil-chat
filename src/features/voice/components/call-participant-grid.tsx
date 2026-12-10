@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   Monitor,
   MonitorOff,
@@ -8,7 +7,7 @@ import {
   Shapes,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { LocalVideoView, RemoteVideoView, ScreenVideoView } from './video-views';

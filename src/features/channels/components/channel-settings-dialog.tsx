@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Trash2, Hash, Shield, Volume2, MessagesSquare, Columns3, Megaphone, Podcast, UserPlus, Webhook } from 'lucide-react';
 import { TwoPaneSettingsDialog, SettingsNavGroup } from '@/components/ui/two-pane-settings-dialog';
 import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
@@ -40,7 +40,7 @@ export function ChannelSettingsDialog({
   onClose,
   onUpdateChannel,
   onDeleteChannel,
-  onOpenWebhooks,
+  onOpenWebhooks: _onOpenWebhooks,
   categories = [],
   roles = [],
   members = [],
@@ -65,7 +65,7 @@ export function ChannelSettingsDialog({
   const [userLimit, setUserLimit] = useState(0);
   const [bitrate, setBitrate] = useState(64000);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [hasCopiedInvite, setHasCopiedInvite] = useState(false);
+  const [_hasCopiedInvite, _setHasCopiedInvite] = useState(false);
 
   // Baseline state representing saved values to accurately detect changes
   const [baseline, setBaseline] = useState(() => ({

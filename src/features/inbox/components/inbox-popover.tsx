@@ -1,36 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import {
-  Inbox,
-  CheckCheck,
-  Check,
-  AtSign,
-  Phone,
-  PhoneIncoming,
-  PhoneOutgoing,
-  PhoneMissed,
-  Video,
-  Calendar,
-  ListTodo,
-  ArrowRight,
-  X,
-  Clock,
-  Sparkles,
-  Volume2,
-  Gamepad2,
-  MessageSquare,
-  Heart,
-  UserCheck,
-  Trash2,
-} from 'lucide-react';
+import { Inbox, CheckCheck, Check, AtSign, Phone, PhoneIncoming, PhoneOutgoing, PhoneMissed, Video, Calendar, ListTodo, ArrowRight, X, Clock, Sparkles, Gamepad2, MessageSquare, Heart, UserCheck, Trash2 } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { CountBadge } from '@/components/ui/badge';
 import { LAYOUT_SIZES } from '@/lib/layout-constants';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
-import { EmptyState } from '@/components/ui/empty';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { CommunityAvatar } from '@/chat/chat-avatar';
-import { getColonyInitials } from '@/features/colonies/components/colony-icon';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { useNotifications, type NotificationItem } from '@/features/notifications';
 import { useCallLogs, type CallLogItem } from '@/features/calls';
 import { useCalendarEvents, type CalendarEvent } from '@/features/calendar';
@@ -74,7 +50,6 @@ export function InboxPopover({
   onJumpToNotification,
   callLogs: propCallLogs,
   friends = [],
-  colonies = [],
   onStartCall,
   calendarEvents: propCalendarEvents,
   assignments: propAssignments,

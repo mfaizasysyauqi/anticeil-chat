@@ -1,4 +1,4 @@
-import { ColonyChannel, Colony, ColonyMember, ColonyMessage } from './chat-types';
+import { ColonyChannel, ColonyMember, ColonyMessage } from './chat-types';
 export { DEFAULT_COLONIES, DUMMY_COLONY_IDS, loadStoredColonies, saveStoredColonies } from '@/lib/colony';
 
 export const DEFAULT_CHANNELS: ColonyChannel[] = [];

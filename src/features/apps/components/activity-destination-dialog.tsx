@@ -1,24 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import {
-  MessageSquare,
-  Server,
-  Volume2,
-  Hash,
-  Play,
-  Search,
-  Check,
-  Users,
-  Compass,
-  Sparkles,
-  Laptop,
-} from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
+import { MessageSquare, Server, Volume2, Hash, Play, Search, Check, Laptop } from 'lucide-react';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';

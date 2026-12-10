@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  SlidersHorizontal, Check, Info, ChevronDown, ChevronRight, Palette, Play
-} from 'lucide-react';
+import { ChevronRight, Palette, Play } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { FormDropdown } from '@/components/ui/form-dropdown';
@@ -35,7 +33,7 @@ function loadInitialAccessibility(): AccessibilitySettings {
 }
 
 export function AccessibilityTab({
-  theme,
+  theme: _theme,
   onNavigateSection,
   currentUser,
   currentUserName,

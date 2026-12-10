@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
-import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { userSettingsApi } from '../../api/user-settings-api';

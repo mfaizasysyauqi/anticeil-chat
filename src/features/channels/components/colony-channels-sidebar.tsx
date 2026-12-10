@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ChevronDown,
   Plus,
@@ -261,7 +261,7 @@ export function ColonyChannelsSidebar({
   };
 
   const handleCollapseAll = () => {
-    setCollapsedCategories((prev: any) => {
+    setCollapsedCategories((_prev: any) => {
       const next: any = { uncategorized: true };
       colonyCategories.forEach((c) => {
         next[c.id] = true;

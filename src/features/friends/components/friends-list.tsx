@@ -1,11 +1,11 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { Users, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty';
 import { useTranslation } from '@/core/i18n';
 import { formatUsername } from '@/lib/utils';
 import { PageSectionHeader } from '@/components/ui/page-section-header';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import {
   useRailFolders,
   useRecentItemIds,

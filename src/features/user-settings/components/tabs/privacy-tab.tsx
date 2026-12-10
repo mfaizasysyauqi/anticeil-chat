@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Shield, Lock, Download, Loader2, ChevronRight, Users, Globe, LockKeyhole } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Shield, Download, Loader2, ChevronRight, Users, Globe, LockKeyhole } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';

@@ -1,31 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import {
-  Sparkles,
-  Send,
-  Bot,
-  User,
-  Settings2,
-  Trash2,
-  Menu,
-  CheckCircle2,
-  AlertCircle,
-  Play,
-  ArrowRight,
-  Loader2,
-  Share2,
-  MessageCircle,
-  Plus,
-  Paperclip,
-  X,
-  ChevronDown,
-  Check,
-  Zap,
-  Folder,
-  SlidersHorizontal,
-} from 'lucide-react';
+import { Send, Settings2, CheckCircle2, Play, Loader2, Paperclip, X, ChevronDown, Check, Folder, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { EmptyIconBadge } from '@/components/ui/empty';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -48,15 +24,7 @@ import type {
   SendDirectMessageArgs,
   SendColonyChannelMessageArgs,
 } from '../types';
-import {
-  getStoredAiConfig,
-  saveStoredSessions,
-  getStoredSessions,
-  saveStoredAiConfig,
-  getAvailableModelsForConfig,
-  getProviderMeta,
-  DEFAULT_AI_MODEL,
-} from '../services/ai-storage';
+import { getStoredAiConfig, saveStoredAiConfig, getAvailableModelsForConfig, getProviderMeta, DEFAULT_AI_MODEL } from '../services/ai-storage';
 import { useTranslation } from '@/core/i18n';
 import { executeAtlasAgentCommand } from '../services/atlas-agent-service';
 import { api } from '@/lib/api';
@@ -148,8 +116,8 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     onOpenApps,
     onSendMessageToChannel,
     onSendDirectMessage,
-    onNavigateToChannel,
-    onNavigateToDM,
+    onNavigateToChannel: _onNavigateToChannel,
+    onNavigateToDM: _onNavigateToDM,
     requireAuth,
   } = props;
   const [inputPrompt, setInputPrompt] = useState('');
@@ -1223,7 +1191,6 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
       toast.success(t('Proyek "{{name}}" dibuat', { name }));
     }}
     manageModalSection={manageModalSection}
-    onChangeManageSection={setManageModalSection}
     connectedApps={connectedApps}
     connectingAppId={connectingAppId}
     githubAccount={githubAccount}
@@ -1261,7 +1228,6 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         setConnectingAppId(null);
       }
     }}
-    manageModalSection={manageModalSection}
     onCloseManageModal={() => setManageModalSection(null)}
   />
 </div>

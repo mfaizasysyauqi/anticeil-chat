@@ -1,28 +1,5 @@
-import React, { useMemo, useState, useEffect } from 'react';
-import {
-  Search,
-  Users,
-  Compass,
-  Globe,
-  Mail,
-  Calendar,
-  Backpack,
-  Store,
-  Rocket,
-  Plus,
-  MessageSquare,
-  Radio,
-  X,
-  PanelLeftClose,
-  MoreVertical,
-  LogOut,
-  UserMinus,
-  ShieldBan,
-  Trash2,
-  Pin,
-  PinOff,
-  Map as MapIcon,
-} from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Search, Users, Globe, Mail, Calendar, Backpack, Store, Rocket, Plus, Radio, X, PanelLeftClose, MoreVertical, LogOut, UserMinus, ShieldBan, Trash2, Pin, PinOff, Map as MapIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CountBadge } from '@/components/ui/badge';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
@@ -45,7 +22,7 @@ import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { friendsApi } from '@/features/friends/api/friends-api';
 import { cn } from '@/lib/utils';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import type { ColonyChannel, ColonyMember } from '@/chat/chat-types';
@@ -92,7 +69,7 @@ export function HomeChannelsSidebar({
   homeView = 'apps',
   setHomeView,
   messageRequestsCount = 0,
-  unreadNotificationsCount = 0,
+  unreadNotificationsCount: _unreadNotificationsCount = 0,
   unreadCounts,
   coloniesUnreadCount = 0,
   setFriendsTab,

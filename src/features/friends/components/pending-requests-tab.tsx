@@ -1,6 +1,5 @@
-import React from 'react';
 import { Inbox, UserCheck, UserX, X, Clock } from 'lucide-react';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { EmptyState } from '@/components/ui/empty';
 import { useTranslation } from '@/core/i18n';

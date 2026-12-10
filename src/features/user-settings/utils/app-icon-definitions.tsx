@@ -1,4 +1,3 @@
-import React from 'react';
 import { AnticeilLogo, ANTICEIL_LOGO_PATH } from '@/components/ui/anticeil-logo';
 import { cn } from '@/lib/utils';
 

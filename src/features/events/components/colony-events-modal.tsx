@@ -1,18 +1,5 @@
-import React, { useState } from 'react';
-import {
-  Calendar as CalendarIcon,
-  MapPin,
-  Volume2,
-  ChevronDown,
-  Upload,
-  Check,
-  Share2,
-  X,
-  Users,
-  Copy,
-  Clock,
-  Sparkles,
-} from 'lucide-react';
+import { useState } from 'react';
+import { Calendar as CalendarIcon, MapPin, Volume2, Check, Users, Sparkles } from 'lucide-react';
 import dayjs from 'dayjs';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -21,14 +8,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import type { Colony, ColonyChannel } from '@/chat/chat-types';
 import type { CalendarEvent } from '@/features/calendar/types';
 import { calendarApi } from '@/features/calendar/api/calendar-api';

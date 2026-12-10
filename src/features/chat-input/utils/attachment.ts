@@ -27,18 +27,7 @@ export function getUploadLimitForPlan(plan: SubscriptionPlanId | string, colonyB
 }
 
 // ─── Client-side upload rate limiter (sliding window) ───
-const RATE_LIMIT_WINDOW_MS = 60_000; // 60 seconds
-const RATE_LIMIT_MAX = 5;            // max 5 uploads per window
 const uploadTimestamps: number[] = [];
-
-function isRateLimited(): boolean {
-  const now = Date.now();
-  // Purge expired entries
-  while (uploadTimestamps.length > 0 && now - uploadTimestamps[0] > RATE_LIMIT_WINDOW_MS) {
-    uploadTimestamps.shift();
-  }
-  return uploadTimestamps.length >= RATE_LIMIT_MAX;
-}
 
 function recordUpload(): void {
   uploadTimestamps.push(Date.now());

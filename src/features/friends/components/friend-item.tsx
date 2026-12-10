@@ -1,6 +1,5 @@
-import React from 'react';
 import { Pin, BellOff, Heart } from 'lucide-react';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { ChatItemContextMenu } from '@/components/ui/chat-item-context-menu';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import {

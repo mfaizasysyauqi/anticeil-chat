@@ -1,24 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import {
-  LineChart,
-  Info,
-  ExternalLink,
-  Users,
-  MessageSquare,
-  TrendingUp,
-  Eye,
-  CheckCircle,
-  RefreshCw,
-  Download,
-  Clock,
-  Flame,
-  BarChart2,
-  Calendar,
-  Sparkles,
-  Volume2,
-  Hash,
-  MessagesSquare,
-} from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { LineChart, ExternalLink, Users, TrendingUp, Eye, CheckCircle, RefreshCw, Download, Clock, Flame, BarChart2, Sparkles, Volume2, Hash, MessagesSquare } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -52,7 +33,7 @@ export type ServerInsightsTabProps = ColonyInsightsTabProps;
 
 export function ColonyInsightsTab({
   activeColony,
-  channels = [],
+  channels: _channels = [],
   t,
 }: ColonyInsightsTabProps) {
   const { t: tx } = useTranslation();

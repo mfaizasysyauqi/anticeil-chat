@@ -1,35 +1,11 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import {
-  Columns3,
-  Plus,
-  Search,
-  Filter,
-  Calendar,
-  Clock,
-  MoreVertical,
-  CheckCircle2,
-  Trash2,
-  ArrowRight,
-  ArrowLeft,
-  Tag,
-  Menu,
-  AlertCircle,
-  Loader2,
-  ChevronDown,
-  Check,
-} from 'lucide-react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { Columns3, Plus, Search, Calendar, Trash2, ArrowRight, ArrowLeft, Tag, AlertCircle, Loader2 } from 'lucide-react';
 import dayjs from 'dayjs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import type { KanbanCard, KanbanColumn, KanbanPriority } from '../types';
 import type { ColonyChannel, Colony, ColonyMember } from '@/chat/chat-types';
 import { assignmentsApi } from '@/features/assignments/api/assignments-api';

@@ -1,4 +1,4 @@
-import { useMemo, useEffect } from 'react';
+import { useMemo } from 'react';
 import type { ColonyChannel, ColonyMember, ColonyRole, Colony } from '../chat-types';
 import { getDmChannelId, saveStoredDmChannels, setClosedDmId } from '../chat-defaults';
 import { api } from '@/lib/api';

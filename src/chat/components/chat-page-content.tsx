@@ -5,20 +5,7 @@ import { ChatMobileDrawers } from './chat-mobile-drawers';
 import { ChatContentContainer, type ChatContentContainerProps } from './chat-content-container';
 import { ChatModalsCoordinator, type ChatModalsCoordinatorProps } from './chat-modals-coordinator';
 import { AppTopTitleBar } from './app-top-title-bar';
-import {
-  MiniRailWrapper,
-  type MiniRailWrapperProps,
-  ColonyRailWrapper,
-  type ColonyRailWrapperProps,
-  ChannelsSidebarWrapper,
-  type ChannelsSidebarWrapperProps,
-  UserBottomDockWrapper,
-  type UserBottomDockWrapperProps,
-  FriendsMainPageWrapper,
-  type FriendsMainPageWrapperProps,
-  MembersSidebarContentWrapper,
-  type MembersSidebarContentWrapperProps,
-} from './chat-sidebar-views';
+import { MiniRailWrapper, type ColonyRailWrapperProps, ChannelsSidebarWrapper, type ChannelsSidebarWrapperProps, UserBottomDockWrapper, type UserBottomDockWrapperProps, FriendsMainPageWrapper, type FriendsMainPageWrapperProps, MembersSidebarContentWrapper, type MembersSidebarContentWrapperProps } from './chat-sidebar-views';
 
 export interface ChatPageContentProps {
   sidebarWidth: number;

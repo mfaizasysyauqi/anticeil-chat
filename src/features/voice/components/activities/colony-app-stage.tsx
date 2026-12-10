@@ -1,24 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Socket } from 'socket.io-client';
-import {
-  Sparkles,
-  Bot,
-  Terminal,
-  Play,
-  RotateCcw,
-  Users,
-  CheckCircle,
-  ExternalLink,
-  Flame,
-} from 'lucide-react';
+import { Sparkles, Terminal, Play, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { CommunityAvatar } from '@/chat/chat-avatar';
 import { ColonyChannel, Colony } from '@/chat/chat-types';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
-import { cn } from '@/lib/utils';
 
 export interface ColonyAppStageProps {
   appId: string;
@@ -36,7 +24,7 @@ export function ColonyAppStage({
   activeColony,
   socket,
   currentUserName = 'Pemain',
-  currentUser,
+  currentUser: _currentUser,
   participants = [],
 }: ColonyAppStageProps) {
   const { t } = useTranslation();
@@ -45,7 +33,7 @@ export function ColonyAppStage({
     t('[NET] WebRTC audio stream disinkronkan dengan panggung aktivitas'),
     t('[INFO] Semua peserta channel otomatis terhubung ke sesi live'),
   ]);
-  const [activeMembers, setActiveMembers] = useState<string[]>([currentUserName]);
+  const [activeMembers, _setActiveMembers] = useState<string[]>([currentUserName]);
 
   // Shared live interaction state synced via socket
   const [interactionCount, setInteractionCount] = useState(0);

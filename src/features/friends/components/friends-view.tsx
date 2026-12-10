@@ -1,10 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { ShieldBan, Users, MessageSquare, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { ChatListFilterBar, type ChatListFilter } from '@/components/ui/chat-list-filter-bar';
 import { CreateChatListDialog } from '@/components/ui/create-chat-list-dialog';
 import { useChatPrefs } from '@/features/chat/api/chat-prefs-api';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { cn, formatUsername } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { ScrollArea } from '@/components/ui/scroll-area';

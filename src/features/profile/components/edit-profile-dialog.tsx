@@ -1,24 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { uploadMediaToR2 } from '@/lib/upload';
-import {
-  ChevronDown,
-  Pencil,
-  Zap,
-  Eye,
-  X,
-  Plus,
-  Gamepad2,
-  ExternalLink,
-  Check,
-  Trash2,
-  Image as ImageIcon,
-  Layers,
-  Lock,
-} from 'lucide-react';
+import { Pencil, Zap, Eye, X, Plus, Gamepad2, Trash2, Image as ImageIcon, Layers, Lock } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
-import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
@@ -43,14 +28,7 @@ import { hasNectarThemeAccess } from '@/features/billing/lib/plan-entitlements';
 import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
 import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
 import type { Colony } from '@/chat/chat-types';
-import {
-  NAMEPLATE_OPTIONS,
-  FRAME_OPTIONS,
-  EFFECT_OPTIONS,
-  THEME_OPTIONS,
-  AVATAR_DECORATION_OPTIONS,
-  DISPLAY_NAME_STYLE_OPTIONS,
-} from '../data/profile-constants';
+import { FRAME_OPTIONS, EFFECT_OPTIONS } from '../data/profile-constants';
 import { ProfileBoardSubtab } from './profile-board-subtab';
 import { ProfileActivitySubtab } from './profile-activity-subtab';
 import { ProfileWishlistSubtab } from './profile-wishlist-subtab';
@@ -176,7 +154,7 @@ export function EditProfileDialog({
   const [ownedItemIds, setOwnedItemIds] = useState<string[]>([]);
   const [shopAvatarDecorations, setShopAvatarDecorations] = useState<ShopItem[]>([]);
   const [hoveredShopDecoration, setHoveredShopDecoration] = useState<ShopItem | null>(null);
-  const [isLoadingWishlist, setIsLoadingWishlist] = useState(false);
+  const [_isLoadingWishlist, setIsLoadingWishlist] = useState(false);
   const [newCustomWishlistInput, setNewCustomWishlistInput] = useState('');
 
   // Account Connections (GitHub OAuth)
@@ -686,7 +664,6 @@ export function EditProfileDialog({
   const activeName = currentUserName;
   const activeBannerColor = profileBannerColor;
   const activeBannerUrl = profileBannerUrl;
-  const activeBio = profileBioText;
 
   const applyCosmeticWithUrl = (
     slot: 'avatarDecoration' | 'nameplate' | 'profileEffect' | 'profileFrame',
@@ -1457,22 +1434,6 @@ export function EditProfileDialog({
         {/* Quick Connect GitHub OAuth Dialog */}
         {isConnectModalOpen && (() => {
           const connectedGithub = userConnections.find((c) => c.platformId === 'github');
-          const applyCosmeticWithUrl = (
-    slot: 'avatarDecoration' | 'nameplate' | 'profileEffect' | 'profileFrame',
-    newId: string,
-  ) => {
-    const matched = catalogItems.find((c) => c.id === newId);
-    const mediaUrl = matched?.gifUrl || (matched as any)?.bannerUrl || matched?.previewIcon || null;
-    setProfileWidgets((prev) => {
-      const nextCustom = { ...(prev.customCosmeticUrls || {}) };
-      if (newId === 'none' || !mediaUrl) {
-        delete nextCustom[slot];
-      } else {
-        nextCustom[slot] = mediaUrl;
-      }
-      return { ...prev, customCosmeticUrls: nextCustom };
-    });
-  };
 
   return (
             <div className="fixed inset-0 z-[80] bg-backdrop backdrop-blur-xs flex items-center justify-center p-4">

@@ -1,13 +1,9 @@
-import React from 'react';
 import { Plus, Store } from 'lucide-react';
 import { DewBalancePopover } from '@/components/ui/dew-balance-popover';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { TopBarTabButton } from '@/components/ui/top-bar-tab-button';
 import { TopBarActionButton } from '@/components/ui/top-bar-action-button';
 import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
-import { InboxPopover } from '@/features/inbox';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';

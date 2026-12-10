@@ -1,39 +1,6 @@
 import React from 'react';
-import {
-  Heart,
-  Sparkles,
-  ChevronRight,
-  ChevronDown,
-  ShoppingBag,
-  Store,
-  Coins,
-  Gem,
-  Droplet,
-  Target,
-  Droplets,
-  Check,
-  Flame,
-  ArrowRight,
-  X,
-  Loader2,
-  Plus,
-  Pencil,
-  Trash2,
-  Menu,
-  SlidersHorizontal,
-  RotateCcw,
-  UploadCloud,
-  Image as ImageIcon,
-  Video,
-  Crown,
-  Gamepad2,
-  Palette,
-  User,
-} from 'lucide-react';
+import { Heart, Sparkles, ChevronDown, ShoppingBag, Droplet, Target, Droplets, Flame, ArrowRight, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
-import { Separator } from '@/components/ui/separator';
 import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
 import { DewBalancePopover } from '@/components/ui/dew-balance-popover';
 import { DewTopupDialog } from '@/components/ui/dew-topup-dialog';
@@ -41,52 +8,14 @@ import { FilterToggleButton } from '@/components/ui/filter-toggle-button';
 import { TopBarTabButton } from '@/components/ui/top-bar-tab-button';
 import { TopBarActionButton, TopBarIconButton } from '@/components/ui/top-bar-action-button';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
-import { InboxPopover } from '@/features/inbox';
 import { ShopEmptyState } from './shop-empty-state';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { AppFilterDrawer } from '@/components/ui/app-filter-drawer';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  FormDropdown,
-} from '@/components/ui/select';
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuLabel,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
-} from '@/components/ui/dropdown-menu';
-import {
-  CHANNEL_HORIZONTAL_PADDING,
-  CHANNEL_VERTICAL_PADDING,
-  LAYOUT_PAGE_SPACING,
-  TEXT_STYLES,
-  BUTTON_STYLES,
-  DIALOG_STYLES,
-  SURFACE_STYLES,
-  PageSectionHeader,
-} from '@/lib/layout-constants';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel } from '@/components/ui/dropdown-menu';
+import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING, SURFACE_STYLES, PageSectionHeader } from '@/lib/layout-constants';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
-import { toast } from 'sonner';
-import { uploadMediaToR2 } from '@/lib/upload';
-import { shopApi, type ShopItem, type ShopCollection, type ShopBalance, FALLBACK_SHOP_ITEMS } from '../api/shop-api';
-import { api } from '@/lib/api';
-import { loadMidtransSnap } from '@/features/billing/api/subscriptions-api';
 import {
   ITEM_TYPE_OPTIONS,
   COLOR_OPTIONS,
@@ -122,7 +51,7 @@ export function ShopView({
   onOpenSidebar,
   horizontalPadding = CHANNEL_HORIZONTAL_PADDING,
   verticalPadding = CHANNEL_VERTICAL_PADDING,
-  onOpenProfile,
+  onOpenProfile: _onOpenProfile,
   onNavigateSection,
   requireAuth,
 }: ShopViewProps) {
@@ -155,7 +84,7 @@ export function ShopView({
     heroCollection,
     balance,
     wishlist,
-    isLoading,
+    isLoading: _isLoading,
     activeModalItem,
     setActiveModalItem,
     isPurchasing,

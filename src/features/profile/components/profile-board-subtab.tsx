@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { FormDropdown } from '@/components/ui/form-dropdown';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { sanitizeHref } from '@/lib/utils';

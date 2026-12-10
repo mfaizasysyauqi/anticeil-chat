@@ -12,7 +12,7 @@ import { EXTENDED_DISCORD_APPS } from '../anticeil-media-data';
 import { ANTICEIL_APPS, resolveAtlasCopilotAlias } from '@/features/voice/data/voice-activities';
 import { gamesAppsApi } from '@/features/user-settings/api/games-apps-api';
 import { colonyApi } from '../chat-api';
-import { channelWatchStateCache, clearChannelWatchCache } from '@/features/voice/components/activities/hooks/use-youtube-player';
+import { clearChannelWatchCache } from '@/features/voice/components/activities/hooks/use-youtube-player';
 
 export interface UseActivityLauncherOptions {
   channels: ColonyChannel[];

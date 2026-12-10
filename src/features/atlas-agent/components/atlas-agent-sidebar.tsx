@@ -1,22 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import {
-  Sparkles,
-  Plus,
-  MessageSquare,
-  Search,
-  Trash2,
-  Pin,
-  Bot,
-  Pencil,
-  Check,
-  X,
-  PanelLeftClose,
-  Folder,
-  FolderOpen,
-  MoreVertical,
-  FolderInput,
-  LayoutGrid,
-} from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { Sparkles, Plus, MessageSquare, Search, Trash2, Pin, Pencil, Check, X, PanelLeftClose, Folder, FolderOpen, MoreVertical, FolderInput, LayoutGrid } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MediumDialog } from '@/components/ui/medium-dialog';
@@ -30,7 +13,6 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
 } from '@/components/ui/dropdown-menu';
-import { EmptyIconBadge } from '@/components/ui/empty';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
@@ -94,11 +76,8 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
   const onTogglePinSession = props.onTogglePinSession || contextValue?.handleTogglePinSession || (() => {});
   const projects = props.projects || contextValue?.projects || [];
   const activeProjectId = props.activeProjectId ?? contextValue?.activeProjectId ?? null;
-  const onSelectProject = props.onSelectProject || contextValue?.setActiveProjectId || (() => {});
   const onRenameProject = props.onRenameProject || contextValue?.handleRenameProject || (() => {});
   const onDeleteProject = props.onDeleteProject || contextValue?.handleDeleteProject || (() => {});
-  const onOpenGroqSettings = props.onOpenGroqSettings || (() => contextValue?.setIsGroqSettingsOpen(true));
-  const onSelectPromptPreset = props.onSelectPromptPreset;
   const currentUser = props.currentUser;
   const requireAuth = props.requireAuth;
 

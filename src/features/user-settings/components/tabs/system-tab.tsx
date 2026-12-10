@@ -1,10 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import {
-  Laptop, Key, AlertCircle, RefreshCw, Check, Trash2, Plus, Pencil, ExternalLink, Info, ChevronDown
-} from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { AlertCircle, Trash2, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Input } from '@/components/ui/input';
 import { FormDropdown } from '@/components/ui/form-dropdown';
 import { SURFACE_STYLES } from '@/lib/design-tokens';
 import { cn } from '@/lib/utils';
@@ -33,7 +30,7 @@ function loadInitialSystem(): SystemSettings {
   return DEFAULT_SYSTEM_SETTINGS;
 }
 
-export function SystemTab({ activeSection = 'system' }: SystemTabProps) {
+export function SystemTab({ activeSection: _activeSection = 'system' }: SystemTabProps) {
   const { t } = useTranslation();
   const [initial] = useState<SystemSettings>(loadInitialSystem);
 

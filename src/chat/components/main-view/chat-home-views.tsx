@@ -11,7 +11,7 @@ import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
 import { ColoniesView } from '@/features/colonies';
 import { ShopView } from '@/features/shop';
 import { QuestsView } from '@/features/quests';
-import { AtlasAgentView, AiCommandCenterView } from '@/features/atlas-agent';
+import { AiCommandCenterView } from '@/features/atlas-agent';
 import { messagesApi } from '@/features/chat/api/messages-api';
 import type { ColonyChannel, Colony, ColonyMember } from '../../chat-types';
 

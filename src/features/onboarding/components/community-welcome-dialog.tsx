@@ -1,30 +1,12 @@
-import React, { useState } from 'react';
-import {
-  Sparkles,
-  CheckCircle2,
-  Check,
-  Hash,
-  Volume2,
-  ShieldCheck,
-  ChevronRight,
-  PartyPopper,
-  AlertCircle,
-  HelpCircle,
-} from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/components/ui/dialog';
+import { useState } from 'react';
+import { Sparkles, Check, Hash, Volume2, ShieldCheck, ChevronRight, HelpCircle } from 'lucide-react';
+import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import type { Colony, ColonyChannel, ColonyOnboarding } from '@/chat/chat-types';
+import type { Colony, ColonyChannel } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 
 interface CommunityWelcomeDialogProps {

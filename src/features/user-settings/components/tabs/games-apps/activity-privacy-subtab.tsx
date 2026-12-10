@@ -1,15 +1,6 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import {
-  Gamepad2,
-  Users,
-  Shield,
-  Search,
-  ChevronDown,
-  ChevronRight,
-} from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { useState, useMemo, useEffect } from 'react';
+import { Gamepad2, ChevronRight } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { loadStoredColonies } from '@/lib/colony';

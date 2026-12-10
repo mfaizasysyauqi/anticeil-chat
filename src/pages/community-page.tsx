@@ -1,4 +1,3 @@
-import React from 'react';
 import { ChatPageContent } from '@/chat/components/chat-page-content';
 import { useColonyPageState } from '@/chat/hooks/use-colony-page-state';
 import { AtlasAgentProvider } from '@/features/atlas-agent';

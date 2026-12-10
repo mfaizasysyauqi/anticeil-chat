@@ -45,7 +45,7 @@ export function useYouTubeSyncSocket(options: UseYouTubeSyncSocketOptions) {
     lastSeekTimestampRef,
     lastKnownTimeRef,
     initialSeekTimeRef,
-    isMeHostRef,
+    isMeHostRef: _isMeHostRef,
     ytPlaylistRef,
     hostUserIdRef,
     hostUserNameRef,

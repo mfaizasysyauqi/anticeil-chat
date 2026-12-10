@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronDown, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { useTranslation } from '@/core/i18n';
 
 export interface YouTubeHostPopoverProps {

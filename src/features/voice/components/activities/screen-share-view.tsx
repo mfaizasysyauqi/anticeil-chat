@@ -1,10 +1,8 @@
-import React, { useRef, useEffect } from 'react';
+import { useRef, useEffect } from 'react';
 import { ScreenShare, StopCircle, Maximize2, Monitor, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
-import { cn } from '@/lib/utils';
 import { isVoiceE2eeEnabled } from '@/lib/e2ee';
 import { ColonyChannel } from '@/chat/chat-types';
 
@@ -21,7 +19,7 @@ export function ScreenShareView({
   channel,
   isScreenSharing,
   screenStream,
-  currentUserName,
+  currentUserName: _currentUserName,
   onToggleScreenShare,
   onStopActivity,
 }: ScreenShareViewProps) {

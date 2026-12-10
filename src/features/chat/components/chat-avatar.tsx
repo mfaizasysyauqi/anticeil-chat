@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { getColonyInitials } from '@/features/colonies/components/colony-icon';
-import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { AvatarDecorationRenderer } from '@/features/profile/components/avatar-decoration-renderer';
 import type { CosmeticPlayMode } from '@/components/ui/smart-gif-image';
 import { getProfileFrameClassName } from '@/features/profile/data/profile-constants';
@@ -59,7 +58,7 @@ function getInitials(name: string): string {
 
 export function ChatAvatar({
   name,
-  email,
+  email: _email,
   imageUrl,
   size = 36,
   status,

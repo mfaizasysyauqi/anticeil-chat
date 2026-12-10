@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Users, Globe, UserPlus, Compass, Sparkles, PanelLeftOpen, Folder, FolderOpen, Pencil, Pin, Bell, BellOff } from 'lucide-react';
+import { Plus, Users, Globe, UserPlus, Sparkles, PanelLeftOpen, Folder, FolderOpen, Pencil, Pin, Bell, BellOff } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { CountBadge } from '@/components/ui/badge';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
@@ -15,12 +15,11 @@ import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import { AnticeilAppIcon } from '@/features/user-settings/utils/app-icon-definitions';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
-import { type Colony, DEFAULT_COLONIES } from '@/lib/colony';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { type Colony } from '@/lib/colony';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { ServerIcon, ColonyAvatar, GroupDmAvatar } from './colony-icon';
 import { friendsApi } from '@/features/friends/api/friends-api';
 import { toast } from 'sonner';
-import { loadStoredDmChannels } from '@/chat/chat-defaults';
 
 export interface RailFolder {
   id: string;
@@ -88,35 +87,6 @@ function sumServerUnread(counts: Record<string, number | string> | undefined, se
   return formatUnreadBadge(total);
 }
 
-/** Sum all DM/friend unread counts */
-function sumFriendUnread(counts: Record<string, number | string> | undefined, friends: any[]): string | null {
-  if (!counts) return null;
-  let total = 0;
-  const countedKeys = new Set<string>();
-
-  for (const f of friends) {
-    const directKey = f.id;
-    const dmKey = `dm-${f.id}`;
-    const v = counts[directKey] ?? counts[dmKey];
-    if (counts[directKey] !== undefined) countedKeys.add(directKey);
-    if (counts[dmKey] !== undefined) countedKeys.add(dmKey);
-    if (v) {
-      const n = typeof v === 'string' ? parseInt(v, 10) || 0 : v;
-      total += n;
-    }
-  }
-
-  // Also catch any other 'dm-*' unread keys
-  for (const [k, v] of Object.entries(counts)) {
-    if (k.startsWith('dm-') && !countedKeys.has(k)) {
-      const n = typeof v === 'string' ? parseInt(v, 10) || 0 : v;
-      total += n;
-    }
-  }
-
-  return formatUnreadBadge(total);
-}
-
 export function MiniRail({
   currentUser,
   servers,
@@ -128,7 +98,7 @@ export function MiniRail({
   onSelectHub,
   onOpenCreateServer,
   onOpenCreateHub,
-  platformName,
+  platformName: _platformName,
   renderServerIcon,
   renderHubIcon,
   railMode,
@@ -234,7 +204,6 @@ export function MiniRail({
     return <ServerIcon hub={srv} isActive={active} />;
   };
 
-  const mainServer = serverList.find((s) => s.id === 'anticeil') || serverList[0];
   const otherServers = serverList.filter((s) => s.id !== 'anticeil');
 
   // Derive friends: use explicit friends list + active dmChannels only (no colony member / bot fallback)

@@ -11,7 +11,7 @@ export function parseArtifactsFromMessage(rawContent: string): {
   // Regex to match <antArtifact ...>...</antArtifact> or <artifact ...>...</artifact>
   const artifactTagRegex = /<(?:antArtifact|artifact)\s+([^>]*?)>([\s\S]*?)(?:<\/(?:antArtifact|artifact)>|$)/gi;
 
-  const cleanContent = rawContent.replace(artifactTagRegex, (match, attrsStr, body) => {
+  const cleanContent = rawContent.replace(artifactTagRegex, (_match, attrsStr, body) => {
     // Helper to safely extract attribute values
     const extractAttr = (name: string): string => {
       const regex = new RegExp(`${name}=(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i');

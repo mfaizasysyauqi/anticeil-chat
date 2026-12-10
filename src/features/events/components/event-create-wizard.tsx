@@ -1,12 +1,5 @@
-import React, { useState } from 'react';
-import {
-  Volume2,
-  MapPin,
-  Calendar as CalendarIcon,
-  Clock,
-  Sparkles,
-  Upload,
-} from 'lucide-react';
+import { useState } from 'react';
+import { Volume2, MapPin, Calendar as CalendarIcon } from 'lucide-react';
 import dayjs from 'dayjs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { CommunityAvatar } from '@/chat/chat-avatar';
 import { MediumDialog } from '@/components/ui/medium-dialog';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
@@ -41,7 +33,7 @@ export function EventCreateWizard({
   voiceChannels,
   onCancel,
   onFinish,
-  currentUser,
+  currentUser: _currentUser,
 }: EventCreateWizardProps) {
   const { t } = useTranslation();
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -56,7 +48,7 @@ export function EventCreateWizard({
   const [startTime, setStartTime] = useState(
     dayjs().add(1, 'hour').minute(0).format('HH:mm')
   );
-  const [frequency, setFrequency] = useState('none');
+  const [_frequency, _setFrequency] = useState('none');
   const [description, setDescription] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 

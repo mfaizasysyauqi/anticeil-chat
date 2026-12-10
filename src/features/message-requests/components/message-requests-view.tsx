@@ -1,13 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Mail, Check, X } from 'lucide-react';
-import { Separator } from '@/components/ui/separator';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
-import { InboxPopover } from '@/features/inbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn, formatUsername } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING, PageSectionHeader } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import type { MessageRequestItem, MessageRequestsTab } from '../types';
 import { MessageRequestsEmptyState } from './message-requests-empty-state';
 

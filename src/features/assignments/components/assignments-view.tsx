@@ -1,31 +1,13 @@
 import React, { useState } from 'react';
-import {
-  Backpack,
-  CheckCircle2,
-  Circle,
-  Calendar,
-  AlertCircle,
-  Clock,
-  Search,
-  ExternalLink,
-  Menu,
-  Tag,
-  ArrowRight,
-  Filter,
-  Trash2,
-  Pencil,
-  Check,
-} from 'lucide-react';
+import { Backpack, CheckCircle2, Circle, Calendar, AlertCircle, ExternalLink, Filter, Trash2, Pencil, Check } from 'lucide-react';
 import dayjs from 'dayjs';
 import confetti from 'canvas-confetti';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
-import { Separator } from '@/components/ui/separator';
 import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
 import { TopBarIconButton } from '@/components/ui/top-bar-action-button';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
-import { InboxPopover } from '@/features/inbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Dialog,
@@ -49,7 +31,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
-import { CommunityAvatar } from '@/chat/chat-avatar';
 import type { AssignmentItem, AssignmentTab } from '../types';
 import type { Colony } from '@/chat/chat-types';
 import { useTranslation } from '@/core/i18n';

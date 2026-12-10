@@ -1,4 +1,3 @@
-import React from 'react';
 import { Crown, Check, Sparkles } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';

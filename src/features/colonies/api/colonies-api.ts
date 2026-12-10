@@ -2,7 +2,7 @@ import { getColonyInitials } from '../components/colony-icon';
 import { api } from '@/lib/api';
 import { translate as t } from '@/core/i18n';
 import { resolveCssVarHex } from '@/lib/color-utils';
-import type { ServerInvitation, ColonyInvitation, ColonyOnboarding, ColonyTemplateSettings, ColonySafetySettings, ColonyAccessSettings, ColonyApplication, ColonyApp } from '@/lib/colony';
+import type { ColonyOnboarding, ColonySafetySettings, ColonyAccessSettings, ColonyApplication, ColonyApp } from '@/lib/colony';
 import {
   loadStoredChannels,
   loadStoredColonies,
@@ -29,7 +29,6 @@ import type {
   ColonyRole,
   ColonyMember,
 } from '@/chat/chat-types';
-import type { DiscordEmoji, DiscordSticker } from '@/chat/anticeil-media-data';
 import { membersApi } from '@/features/members/api/members-api';
 import { coloniesInvitesAssetsApi } from './colonies-invites-assets-api';
 
@@ -1120,7 +1119,7 @@ export const coloniesApi = {
   },
 
   async inviteMemberByUsername(
-    colonyId: string,
+    _colonyId: string,
     username: string,
   ): Promise<{ found: boolean; alreadyMember?: boolean; user?: ColonyMember }> {
     const members = await membersApi.getMembers();

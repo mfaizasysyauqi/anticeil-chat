@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Dices, Moon, Plus, RotateCcw, Sun, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { HsvColorPicker } from '@/components/ui/hsv-color-picker';

@@ -31,7 +31,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { colonyApi } from '@/chat/chat-api';
 import { buildInviteUrl } from '@/features/colonies/api/colonies-api';
 import type { Colony, CommunityInvite } from '@/chat/chat-types';

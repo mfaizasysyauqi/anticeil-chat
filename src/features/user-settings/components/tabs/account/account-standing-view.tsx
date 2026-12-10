@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronLeft, Check, ShieldAlert, AlertTriangle, Ban, ShieldCheck } from 'lucide-react';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { securityApi, type AccountStandingResponse } from '../../../api/security-api';

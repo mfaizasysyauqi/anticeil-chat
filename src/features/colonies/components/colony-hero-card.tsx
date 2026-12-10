@@ -1,4 +1,3 @@
-import React from 'react';
 import { Users, TrendingUp, ShieldCheck, ChevronRight, Loader2, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';

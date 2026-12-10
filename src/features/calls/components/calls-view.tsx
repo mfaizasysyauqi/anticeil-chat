@@ -1,42 +1,15 @@
-import React, { useState, useMemo } from 'react';
-import {
-  Phone,
-  PhoneCall,
-  PhoneIncoming,
-  PhoneOutgoing,
-  PhoneMissed,
-  Video,
-  Menu,
-  Clock,
-  Search,
-  Users,
-  Volume2,
-  User,
-  Calendar,
-  X,
-  Trash2,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { Phone, PhoneCall, PhoneIncoming, PhoneOutgoing, PhoneMissed, Video, Users, Volume2, User, Calendar, X, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty';
-import { Separator } from '@/components/ui/separator';
 import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
-import {
-  CHANNEL_HORIZONTAL_PADDING,
-  CHANNEL_VERTICAL_PADDING,
-  LAYOUT_PAGE_SPACING,
-  TEXT_STYLES,
-  BUTTON_STYLES,
-  DIALOG_STYLES,
-  SURFACE_STYLES,
-} from '@/lib/layout-constants';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING, TEXT_STYLES } from '@/lib/layout-constants';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { getColonyInitials } from '@/features/colonies/components/colony-icon';
 import type { CallLogItem, CallsTab } from '../types';
 import type { FriendMember } from '@/features/friends';

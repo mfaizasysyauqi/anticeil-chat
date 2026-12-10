@@ -1,6 +1,5 @@
-import React from 'react';
 import { ExternalLink } from 'lucide-react';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { useTranslation } from '@/core/i18n';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/lib/layout-constants';
 import { cn, sanitizeHref } from '@/lib/utils';

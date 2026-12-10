@@ -1,4 +1,3 @@
-import React from 'react';
 import { Lock, Palette } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';

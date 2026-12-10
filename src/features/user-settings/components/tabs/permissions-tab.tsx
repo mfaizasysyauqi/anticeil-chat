@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { ShieldAlert, Check, ExternalLink, Globe, ChevronRight, Gamepad2, Link2, Eye, EyeOff, Ban, Palette, Lock, RotateCcw } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { ShieldAlert, Globe, ChevronRight, Gamepad2, Link2, Eye, EyeOff, Ban, Palette, Lock, RotateCcw } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { SmallDialog } from '@/components/ui/small-dialog';

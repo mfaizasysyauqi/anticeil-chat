@@ -1,7 +1,7 @@
-import React, { useMemo, useEffect, useRef } from 'react';
+import { useMemo, useEffect, useRef } from 'react';
 import { useTranslation } from '@/core/i18n';
 import { cn } from '@/lib/utils';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import type { ColonyMember, ColonyCustomRole } from '@/chat/chat-types';
 
 export type MentionOptionType = 'member' | 'special' | 'role';

@@ -1,28 +1,12 @@
-import React, { useState } from 'react';
-import {
-  Bell,
-  BellOff,
-  AtSign,
-  MessageSquare,
-  Gamepad2,
-  CheckCheck,
-  Check,
-  ArrowRight,
-  Menu,
-  Heart,
-  Sparkles,
-  UserCheck,
-  Video,
-  Trash2,
-} from 'lucide-react';
-import { Separator } from '@/components/ui/separator';
+import { useState } from 'react';
+import { Bell, BellOff, AtSign, MessageSquare, Gamepad2, CheckCheck, Check, ArrowRight, Heart, Sparkles, UserCheck, Video } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { EmptyState } from '@/components/ui/empty';
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import type { NotificationItem, NotificationsTab } from '../types';
 
 function formatNotificationDate(dateStr?: string) {

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Socket } from 'socket.io-client';
 import { ColonyChannel, Colony } from '@/chat/chat-types';
 import { DiscordAppDefinition } from '../../data/voice-activities';
@@ -29,13 +28,13 @@ export interface ActivityStageProps {
 
 export function ActivityStage({
   activeAppId,
-  currentActiveApp,
+  currentActiveApp: _currentActiveApp,
   channel,
   activeColony,
   currentUserName,
   currentUser,
   participants,
-  totalInCall,
+  totalInCall: _totalInCall,
   socket,
   onStopActivity,
   isScreenSharing,

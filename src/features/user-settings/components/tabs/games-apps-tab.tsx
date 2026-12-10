@@ -1,4 +1,3 @@
-import React from 'react';
 import type { SettingsSection } from '../../types';
 import {
   RegisteredGamesSubtab,

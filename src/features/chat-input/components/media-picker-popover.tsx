@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Smile, TrendingUp, Search, Plus, Loader2, Compass } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Smile, TrendingUp, Plus, Loader2, Compass } from 'lucide-react';
 import {
   Popover,
   PopoverContent,

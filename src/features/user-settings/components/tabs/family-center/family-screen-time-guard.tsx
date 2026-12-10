@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Clock, ShieldAlert, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useSocket } from '@/providers/socket-provider';

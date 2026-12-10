@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Layers,
   Copy,
@@ -45,7 +45,7 @@ export function ColonyTemplateTab({
     activeColony.templateSettings?.description ||
       t('Templat resmi untuk {{colony}}, lengkap dengan struktur channel, permission, dan peran.', { colony: activeColony.name })
   );
-  const [templateCode, setTemplateCode] = useState(
+  const [templateCode, _setTemplateCode] = useState(
     activeColony.templateSettings?.code || `tpl-${activeColony.id.substring(0, 6)}`
   );
   const [isCopied, setIsCopied] = useState(false);

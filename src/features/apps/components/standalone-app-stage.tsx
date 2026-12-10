@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import type { ColonyChannel } from '@/chat/chat-types';

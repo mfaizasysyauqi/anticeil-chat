@@ -1,27 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
-import {
-  Paperclip,
-  X,
-  Plus,
-  Gift,
-  Send,
-  Upload,
-  MessageSquarePlus,
-  BarChart2,
-  LayoutGrid,
-  CalendarPlus,
-  Mic,
-  Sparkles,
-  Eye,
-  EyeOff,
-  Pencil,
-  Trash2,
-  FileText,
-  Film,
-  Music,
-  AtSign,
-  Clock,
-} from 'lucide-react';
+import { X, Plus, Gift, Send, Upload, MessageSquarePlus, BarChart2, LayoutGrid, CalendarPlus, Mic, Sparkles, Eye, EyeOff, Pencil, Trash2, FileText, Film, Music, AtSign, Clock } from 'lucide-react';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { SmallDialog } from '@/components/ui/small-dialog';
 import { Button } from '@/components/ui/button';
@@ -46,8 +24,8 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { DecryptedMessageText } from '@/features/chat/utils/format-message';
-import { MAX_MESSAGE_CHARS, getCurrentMaxMessageChars } from '../utils/text-limit';
-import { getCurrentUserPlan, processFilesBatch, MAX_UPLOAD_FILES_LIMIT } from '../utils/attachment';
+import { getCurrentMaxMessageChars } from '../utils/text-limit';
+import { processFilesBatch } from '../utils/attachment';
 import type { ColonyChannel, Colony, ColonyMember, ColonyCustomRole } from '@/chat/chat-types';
 import type { DiscordEmoji, DiscordSticker, DiscordGifItem } from '@/chat/anticeil-media-data';
 import { useTranslation } from '@/core/i18n';
@@ -393,9 +371,7 @@ export function ChatInputBar({
     return () => window.removeEventListener('anticeil_subscription_changed', bump);
   }, []);
 
-  const userPlan = getCurrentUserPlan();
   const maxMessageChars = getCurrentMaxMessageChars();
-  const isNectar = userPlan === 'nectar_boost' || userPlan === 'royal_enterprise';
 
   const [isTooManyUploadsOpen, setIsTooManyUploadsOpen] = useState(false);
   const [isDraggingOver, setIsDraggingOver] = useState(false);

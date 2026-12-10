@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Copy,
   Check,
@@ -41,7 +41,7 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { colonyApi } from '@/chat/chat-api';
 import { buildInviteUrl } from '@/features/colonies/api/colonies-api';
 import { useTranslation } from '@/core/i18n';

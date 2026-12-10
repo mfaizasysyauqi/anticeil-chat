@@ -8,7 +8,7 @@ import {
   SettingsListRow,
   SettingsCard,
 } from '@/components/ui/settings-ui';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { colonyApi } from '@/chat/chat-api';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';

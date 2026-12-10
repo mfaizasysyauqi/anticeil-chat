@@ -1,22 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import {
-  Zap,
-  Gift,
-  Check,
-  Sparkles,
-  ExternalLink,
-  Heart,
-  Smile,
-  Flame,
-  Tv,
-  User,
-  MonitorPlay,
-  Video,
-  Crown,
-  Building2,
-  ShieldCheck,
-  Copy,
-} from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Zap, Gift, Sparkles, Heart, Smile, Flame, Tv, User, MonitorPlay, Video, Building2, Copy } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -52,7 +35,7 @@ export interface NectarSubtabProps {
 
 export type NitroSubtabProps = NectarSubtabProps;
 
-export function NectarSubtab({ theme }: NectarSubtabProps) {
+export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
   const { t } = useTranslation();
   const [subscribing, setSubscribing] = useState<string | null>(null);
   const [billingCycle, setBillingCycle] = useState<'month' | 'year'>('month');

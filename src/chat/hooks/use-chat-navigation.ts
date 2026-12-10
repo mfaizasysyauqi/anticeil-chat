@@ -19,7 +19,7 @@ export function useChatNavigation({
   activeChannelId,
   currentUser,
   members,
-  activeCallChannelId,
+  activeCallChannelId: _activeCallChannelId,
   setActiveCallChannelId,
   setIsCallPiP,
 }: UseChatNavigationProps) {

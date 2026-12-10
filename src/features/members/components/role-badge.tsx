@@ -1,4 +1,3 @@
-import React from 'react';
 import { Crown, Shield, Bot } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { ColonyRole } from '@/chat/chat-types';

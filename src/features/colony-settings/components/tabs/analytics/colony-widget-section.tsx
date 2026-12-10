@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Copy, Check, RefreshCw, ExternalLink } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import {

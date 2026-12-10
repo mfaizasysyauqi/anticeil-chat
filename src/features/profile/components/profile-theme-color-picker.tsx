@@ -1,4 +1,3 @@
-import React from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';

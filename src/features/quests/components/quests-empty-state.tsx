@@ -1,4 +1,3 @@
-import React from 'react';
 import { Compass, Clock, Trophy, Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty';

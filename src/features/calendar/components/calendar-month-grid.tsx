@@ -1,4 +1,3 @@
-import React from 'react';
 import dayjs from 'dayjs';
 import { useTranslation } from '@/core/i18n';
 import { cn } from '@/lib/utils';

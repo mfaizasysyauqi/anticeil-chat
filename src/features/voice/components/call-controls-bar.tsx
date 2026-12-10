@@ -30,7 +30,7 @@ import {
   PopoverTrigger,
   PopoverContent,
 } from '@/components/ui/popover';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { cn } from '@/lib/utils';
 import { api } from '@/lib/api';
 import { getSocket } from '@/providers/socket-provider';
@@ -121,7 +121,7 @@ export function CallControlsBar({
   onLaunchApp,
   onStopActivity,
   activeColony,
-  onCopyCallLink,
+  onCopyCallLink: _onCopyCallLink,
   onEndCall,
   onTogglePiP,
   onToggleFullscreen,

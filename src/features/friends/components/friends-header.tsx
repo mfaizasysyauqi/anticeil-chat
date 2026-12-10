@@ -1,11 +1,7 @@
-import React from 'react';
-import { Users, Menu, Plus } from 'lucide-react';
-import { Separator } from '@/components/ui/separator';
-import { Button } from '@/components/ui/button';
+import { Users, Plus } from 'lucide-react';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { TopBarActionButton, TopBarIconButton } from '@/components/ui/top-bar-action-button';
 import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
-import { InboxPopover } from '@/features/inbox';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
@@ -36,7 +32,7 @@ export function FriendsHeader({
   allCount,
   groupDmCount = 0,
   pendingCount,
-  blockedCount = 0,
+  blockedCount: _blockedCount = 0,
   searchQuery = '',
   onSearchChange,
   onOpenDmSearch,

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Gift, CheckCircle, Package, Copy, ExternalLink, Share2, Check, Sparkles } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Gift, Package, Copy, Share2, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MediumDialog } from '@/components/ui/medium-dialog';

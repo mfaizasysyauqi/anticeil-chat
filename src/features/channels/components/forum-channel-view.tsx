@@ -21,7 +21,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { renderFormattedMessage } from '@/features/chat';
 import dayjs from 'dayjs';
 import { useTranslation } from '@/core/i18n';

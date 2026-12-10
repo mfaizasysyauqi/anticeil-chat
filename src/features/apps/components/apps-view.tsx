@@ -1,48 +1,12 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import {
-  Rocket,
-  Play,
-  Gamepad2,
-  Tv,
-  Sparkles,
-  Menu,
-  Flame,
-  Radio,
-  Clock,
-  X,
-  Plus,
-  Lock,
-  Globe,
-  Trash2,
-  ExternalLink,
-  ShieldCheck,
-  Code2,
-  CheckCircle2,
-  HelpCircle,
-  Pencil,
-  MoreVertical,
-  Bot,
-  Copy,
-  Send,
-  Webhook,
-} from 'lucide-react';
+import { Rocket, Play, Gamepad2, Tv, Sparkles, Flame, Clock, X, Plus, Lock, Globe, Trash2, Code2, Pencil, MoreVertical, Bot, Copy, Send, Webhook } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Separator } from '@/components/ui/separator';
 import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
 import { TopBarTabButton } from '@/components/ui/top-bar-tab-button';
 import { EmptyState } from '@/components/ui/empty';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/components/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -51,16 +15,7 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { toast } from 'sonner';
-import {
-  CHANNEL_HORIZONTAL_PADDING,
-  CHANNEL_VERTICAL_PADDING,
-  LAYOUT_PAGE_SPACING,
-  TEXT_STYLES,
-  BUTTON_STYLES,
-  DIALOG_STYLES,
-  SURFACE_STYLES,
-  PageSectionHeader,
-} from '@/lib/layout-constants';
+import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING, SURFACE_STYLES, PageSectionHeader } from '@/lib/layout-constants';
 import { cn } from '@/lib/utils';
 import { resolveCssVarHex } from '@/lib/color-utils';
 import {
@@ -76,7 +31,6 @@ import { ActivityDestinationDialog } from './activity-destination-dialog';
 import { StandaloneAppStage } from './standalone-app-stage';
 import { AppDetailView } from './app-detail-view';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
-import { InboxPopover } from '@/features/inbox';
 import { useTranslation } from '@/core/i18n';
 import { userSettingsApi } from '@/features/user-settings/api/user-settings-api';
 import { uploadMediaToR2 } from '@/lib/upload';

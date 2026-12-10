@@ -1,15 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import {
-  ArrowUpDown,
-  MoreVertical,
-  Plus,
-  Crown,
-  Trash2,
-  UserX,
-  Ban,
-  Check,
-  Clock,
-} from 'lucide-react';
+import { ArrowUpDown, MoreVertical, Plus, Crown, UserX, Ban, Check, Clock } from 'lucide-react';
 import {
   SettingsPageHeader,
   SettingsButton,
@@ -44,7 +34,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { SmallDialog } from '@/components/ui/small-dialog';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { colonyApi } from '@/chat/chat-api';
 import { api } from '@/lib/api';
 import { getSocket } from '@/providers/socket-provider';

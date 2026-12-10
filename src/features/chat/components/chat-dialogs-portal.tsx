@@ -1,7 +1,5 @@
 import React from 'react';
-import { toast } from 'sonner';
 import type { Colony, ColonyChannel, ColonyMember } from '@/chat/chat-types';
-import { colonyApi } from '@/chat/chat-api';
 import { SendGiftDialog } from '@/features/gifts';
 import { QuickAddEmojiDialog, QuickAddStickerDialog, type useMediaModals } from '@/features/media';
 import {
@@ -27,7 +25,8 @@ import {
 } from '@/features/channels';
 
 import { CreateThreadModal, ThreadDrawer } from '@/features/threads';
-import { CallStage, UserSettingsModal } from '@/features/voice';
+import { CallStage } from '@/features/voice';
+import { UserSettingsModal } from '@/features/user-settings';
 import { clearChannelWatchCache } from '@/features/voice/components/activities/hooks/use-youtube-player';
 import { AuthRequiredDialog, QrAuthApprovalDialog } from '@/features/auth';
 import { EditProfileDialog } from '@/features/profile';
@@ -166,8 +165,8 @@ export function ChatDialogsPortal({
   handleOpenUserSettings,
   isEditProfileOpen,
   setIsEditProfileOpen,
-  handleOpenEditProfile,
   currentUserName,
+
   isMuted = false,
   setIsMuted,
   isDeafened = false,

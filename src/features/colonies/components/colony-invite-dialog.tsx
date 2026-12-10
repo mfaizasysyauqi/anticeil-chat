@@ -1,16 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  UserPlus,
-  AtSign,
-  UserCheck,
-  AlertCircle,
-  Share2,
-  Copy,
-  Check,
-  Search,
-  Loader2,
-  Users,
-} from 'lucide-react';
+import { UserPlus, UserCheck, AlertCircle, Share2, Copy, Check, Search, Loader2, Users } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -24,7 +13,7 @@ import { EmptyState } from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { formatUsername } from '@/lib/utils';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { friendsApi } from '@/features/friends/api/friends-api';
 import { buildInviteUrl } from '../api/colonies-api';
 import type { Colony, ColonyMember } from '@/chat/chat-types';

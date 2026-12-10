@@ -1,20 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Socket } from 'socket.io-client';
-import {
-  Volume2,
-  MessageSquare,
-  Menu,
-  Maximize2,
-  Sparkles,
-  Minus,
-  X,
-  ShieldCheck,
-  ShieldOff,
-  Copy,
-} from 'lucide-react';
+import { Volume2, MessageSquare, Menu, Sparkles, Minus, X, ShieldCheck, ShieldOff, Copy } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CommunityAvatar } from '@/chat/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { ColonyChannel, Colony } from '@/chat/chat-types';
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';

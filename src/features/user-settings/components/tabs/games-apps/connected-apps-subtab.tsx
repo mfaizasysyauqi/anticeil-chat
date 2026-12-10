@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Check,
   Search,
@@ -36,7 +36,7 @@ export interface ConnectedAppsSubtabProps {
 }
 
 export function ConnectedAppsSubtab({
-  currentUserName,
+  currentUserName: _currentUserName,
 }: ConnectedAppsSubtabProps) {
   const { t } = useTranslation();
 

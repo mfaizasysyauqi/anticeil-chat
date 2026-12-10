@@ -5,17 +5,7 @@ import { subscriptionsApi } from '@/features/billing';
 import { extractInviteCode, getSafeStoredPendingInvite } from '@/features/colonies/api/colonies-api';
 import { autoDownloadChannelMedia } from '@/lib/media-vault';
 import { friendsApi } from '@/features/friends';
-import {
-  DEFAULT_COLONIES,
-  DUMMY_COLONY_IDS,
-  loadStoredColonies,
-  saveStoredColonies,
-  getDmChannelId,
-  loadStoredDmChannels,
-  saveStoredDmChannels,
-  getClosedDmIds,
-  setClosedDmId,
-} from '../chat-defaults';
+import { DEFAULT_COLONIES, DUMMY_COLONY_IDS, saveStoredColonies, getDmChannelId, loadStoredDmChannels, saveStoredDmChannels, getClosedDmIds, setClosedDmId } from '../chat-defaults';
 import type {
   Colony,
   ColonyChannel,
@@ -82,7 +72,7 @@ export function useChatInitLoader({
   activeChannelId,
   colonyChannels,
   members,
-  activeCallCounts,
+  activeCallCounts: _activeCallCounts,
   setChannels,
   setMembers,
   setColonies,

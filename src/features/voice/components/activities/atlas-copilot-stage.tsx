@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { toast } from 'sonner';
 import type { ColonyChannel } from '@/chat/chat-types';
 import type { CallParticipant } from '../../types';
