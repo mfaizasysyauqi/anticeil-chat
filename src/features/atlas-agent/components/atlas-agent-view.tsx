@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Send, Settings2, CheckCircle2, Play, Loader2, Paperclip, X, ChevronDown, Check, Folder, SlidersHorizontal } from 'lucide-react';
+import { Send, CheckCircle2, Play, Loader2, Paperclip, X, ChevronDown, Check, Folder, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import {
@@ -24,7 +24,7 @@ import type {
   SendDirectMessageArgs,
   SendColonyChannelMessageArgs,
 } from '../types';
-import { getStoredAiConfig, saveStoredAiConfig, getAvailableModelsForConfig, getProviderMeta, DEFAULT_AI_MODEL } from '../services/ai-storage';
+import { getStoredAiConfig, saveStoredAiModel, getAvailableModelsForConfig, DEFAULT_AI_MODEL } from '../services/ai-storage';
 import { useTranslation } from '@/core/i18n';
 import { executeAtlasAgentCommand } from '../services/atlas-agent-service';
 import { api } from '@/lib/api';
@@ -34,7 +34,6 @@ import {
   getActiveUserId,
   getGitHubConnectorStatus,
 } from '@/lib/github-oauth';
-import { AiSettingsDialog } from './ai-settings-dialog';
 import { AiCreditsDialog } from './ai-credits-dialog';
 import {
   AtlasPromptPlusMenu,
@@ -46,7 +45,6 @@ import {
   setCachedDewBalance,
   setCachedSeasonalDew,
   syncAiCreditsFromServer,
-  consumeAiCredit,
   openUpgradeSubscription,
   type AiCreditsStatus,
 } from '../services/ai-credits-service';
@@ -122,7 +120,6 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   } = props;
   const [inputPrompt, setInputPrompt] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -261,8 +258,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   }, [activeSessionId, latestArtifact]);
 
   const [aiConfig, setAiConfig] = useState(() => getStoredAiConfig());
-  const availableModels = useMemo(() => getAvailableModelsForConfig(aiConfig), [aiConfig]);
-  const activeProviderMeta = getProviderMeta(aiConfig.provider);
+  const availableModels = useMemo(() => getAvailableModelsForConfig(), [aiConfig]);
   const [selectedModel, setSelectedModel] = useState<string>(() => aiConfig.model || DEFAULT_AI_MODEL);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [localProjects, setLocalProjects] = useState<AtlasProject[]>(() => {
@@ -400,14 +396,13 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   }, []);
 
   const handleSelectModel = (modelId: string) => {
-    const usingOwnKey = Boolean(aiConfig.apiKey && aiConfig.apiKey.trim().length > 0 && aiConfig.provider !== 'groq');
-    if (isProAiModelId(modelId) && !hasProAiModelAccess() && !usingOwnKey) {
+    if (isProAiModelId(modelId) && !hasProAiModelAccess()) {
       toast.info(t('Model AI Pro (120B / Reasoning / Pro) membutuhkan paket Nectar VIP atau Royal Enterprise.'));
       openUpgradeSubscription('nectar_boost');
       return;
     }
     setSelectedModel(modelId);
-    saveStoredAiConfig(aiConfig.apiKey, modelId, aiConfig.provider, aiConfig.baseUrl);
+    saveStoredAiModel(modelId);
     setAiConfig(getStoredAiConfig());
     const found = availableModels.find((m) => m.id === modelId);
     toast.success(t('Model aktif diubah ke {{model}}', { model: found?.name || modelId }));
@@ -488,8 +483,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     const rawText = (promptToSend || inputPrompt).trim();
     if ((!rawText && attachedFiles.length === 0) || isLoading) return;
 
-    const usingOwnApiKey = Boolean(aiConfig.apiKey && aiConfig.apiKey.trim().length > 0 && aiConfig.provider !== 'groq');
-    if (isProAiModelId(selectedModel) && !hasProAiModelAccess() && !usingOwnApiKey) {
+    if (isProAiModelId(selectedModel) && !hasProAiModelAccess()) {
       toast.info(t('Model AI Pro membutuhkan paket Nectar VIP atau Royal Enterprise.'));
       openUpgradeSubscription('nectar_boost');
       return;
@@ -497,21 +491,13 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
 
     // Check AI credits or fallback Dew balance before sending
     const currentCredits = getAiCreditsStatus();
-    if (!currentCredits.canSend && !usingOwnApiKey) {
+    if (!currentCredits.canSend) {
       setIsCreditsDialogOpen(true);
       toast.error(t('Kredit AI harian dan saldo Dew Anda habis. Isi saldo Dew atau upgrade paket untuk melanjutkan.'));
       return;
     }
 
     setIsLoading(true);
-    const creditResult = await consumeAiCredit(1, { modelId: selectedModel, usingOwnApiKey });
-    setCreditsStatus(creditResult.status);
-    if (!creditResult.success && !usingOwnApiKey) {
-      setIsLoading(false);
-      setIsCreditsDialogOpen(true);
-      toast.error(t('Kredit AI harian dan saldo Dew Anda habis. Isi saldo Dew atau upgrade paket untuk melanjutkan.'));
-      return;
-    }
 
     let targetSession = activeSession;
     if (!targetSession && onCreateNewSession) {
@@ -567,6 +553,11 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         context: systemContext,
         config: currentConfig,
       });
+
+      if (response.errorStatus === 402 || response.errorStatus === 403) {
+        setIsCreditsDialogOpen(true);
+      }
+      syncAiCreditsFromServer().then(setCreditsStatus).catch(() => {});
 
       const { artifacts } = parseArtifactsFromMessage(response.replyText);
 
@@ -1035,24 +1026,23 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                       title={t('Ganti Model AI')}
                     >
                       <span className="max-w-[70px] sm:max-w-[150px] truncate text-[11px] sm:text-xs">
-                        {availableModels.find((m) => m.id === selectedModel)?.name.replace(' Versatile', '').replace(' Instant', '') || selectedModel || activeProviderMeta.shortName}
+                        {availableModels.find((m) => m.id === selectedModel)?.name.replace(' Versatile', '').replace(' Instant', '') || selectedModel}
                       </span>
                       <ChevronDown className="w-3.5 h-3.5 opacity-70 shrink-0" />
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" side="top" sideOffset={8} className="w-72 p-1.5 max-h-80 overflow-y-auto">
                     <DropdownMenuLabel className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1">
-                      {activeProviderMeta.name} ({availableModels.length})
+                      OpenRouter ({availableModels.length})
                     </DropdownMenuLabel>
                     {availableModels.length === 0 ? (
                       <div className="px-2 py-3 text-xs text-muted-foreground">
-                        {t('Belum ada model terverifikasi. Buka Pengaturan Kunci API untuk cek model.')}
+                        {t('Belum ada model yang tersedia untuk paket Anda.')}
                       </div>
                     ) : (
                       availableModels.map((model) => {
                         const isSelected = model.id === selectedModel;
-                        const usingOwnKey = Boolean(aiConfig.apiKey && aiConfig.apiKey.trim().length > 0 && aiConfig.provider !== 'groq');
-                        const isLockedPro = isProAiModelId(model.id) && !hasProAiModelAccess() && !usingOwnKey;
+                        const isLockedPro = isProAiModelId(model.id) && !hasProAiModelAccess();
                         return (
                           <DropdownMenuItem
                             key={model.id}
@@ -1081,11 +1071,11 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                     )}
                     <DropdownMenuSeparator className="my-1" />
                     <DropdownMenuItem
-                      onClick={() => setIsSettingsOpen(true)}
+                      onClick={() => setIsCreditsDialogOpen(true)}
                       className="flex items-center gap-2 p-2 rounded-lg cursor-pointer text-xs text-muted-foreground hover:text-foreground"
                     >
-                      <Settings2 className="w-3.5 h-3.5 shrink-0" />
-                      <span>{t('Pengaturan Kunci API...')}</span>
+                      <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                      <span>{t('Lihat Kredit AI')}</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -1153,17 +1143,6 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
       <div className="fixed inset-0 z-50 cursor-col-resize select-none" />
     )}
   </div>
-
-  {/* AI Engine Settings Dialog */}
-  <AiSettingsDialog
-    isOpen={isSettingsOpen}
-    onClose={() => setIsSettingsOpen(false)}
-    onConfigSaved={() => {
-      const updated = getStoredAiConfig();
-      setAiConfig(updated);
-      setSelectedModel(updated.model || '');
-    }}
-  />
 
   {/* AI Credits Exhausted / Upgrade Modal */}
   <AiCreditsDialog

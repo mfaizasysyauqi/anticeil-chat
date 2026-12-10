@@ -1,19 +1,42 @@
 import type { AiEngineConfig, AiModelOption, AiProviderId, AiSession } from '../types';
 import { translate as t } from '@/core/i18n';
-import { hasProAiModelAccess, isProAiModelId } from '@/features/billing/lib/plan-entitlements';
+import { hasProAiModelAccess } from '@/features/billing/lib/plan-entitlements';
 
 const STORAGE_KEY_SESSIONS = 'anticeil_ai_sessions_v1';
 const STORAGE_KEY_ACTIVE_SESSION = 'anticeil_active_ai_session_id';
 const STORAGE_KEY_GROQ_KEY = 'anticeil_groq_api_key';
 const STORAGE_KEY_AI_MODEL = 'anticeil_groq_model';
-const STORAGE_KEY_AI_PROVIDER = 'anticeil_ai_provider_v1';
-const STORAGE_KEY_AI_BASE_URL = 'anticeil_ai_base_url_v1';
 const STORAGE_KEY_AI_VERIFIED_MODELS = 'anticeil_ai_verified_models_v1';
 const STORAGE_KEY_AI_PROVIDER_KEYS = 'anticeil_ai_provider_keys_v1';
 
 export const DEFAULT_GROQ_API_KEY = '';
-export const DEFAULT_STANDARD_AI_MODEL = 'openai/gpt-oss-20b';
 export const DEFAULT_AI_MODEL = 'openai/gpt-oss-120b';
+export const DEFAULT_STANDARD_AI_MODEL = 'openai/gpt-oss-20b';
+export const DEFAULT_AI_PROVIDER: AiProviderId = 'openrouter';
+export const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
+export const ATLAS_AI_PROXY_PATH = '/v1/atlas/ai/chat';
+
+export const STANDARD_AI_MODELS: AiModelOption[] = [
+  {
+    id: 'openai/gpt-oss-20b',
+    name: 'GPT-OSS 20B',
+    desc: 'Cepat dan hemat untuk percakapan sehari-hari',
+    provider: 'openrouter',
+  },
+];
+
+export const PRO_AI_MODELS: AiModelOption[] = [
+  {
+    id: 'openai/gpt-oss-120b',
+    name: 'GPT-OSS 120B',
+    desc: 'Model Pro untuk reasoning dan tool call kompleks',
+    provider: 'openrouter',
+  },
+];
+
+export function getPlanAiModels(): AiModelOption[] {
+  return hasProAiModelAccess() ? [...PRO_AI_MODELS, ...STANDARD_AI_MODELS] : [...STANDARD_AI_MODELS];
+}
 
 export interface AiProviderMeta {
   id: AiProviderId;
@@ -354,9 +377,8 @@ export function saveVerifiedModelsForProvider(provider: AiProviderId, models: Ai
   } catch {}
 }
 
-export function getAvailableModelsForConfig(config?: AiEngineConfig): AiModelOption[] {
-  const active = config || getStoredAiConfig();
-  return getVerifiedModelsForProvider(active.provider);
+export function getAvailableModelsForConfig(): AiModelOption[] {
+  return getPlanAiModels();
 }
 
 const NON_CHAT_MODEL_PATTERN =
@@ -555,54 +577,27 @@ export function setActiveSessionId(id: string | null): void {
 }
 
 export function getStoredAiConfig(): AiEngineConfig {
-  let provider: AiProviderId = 'groq';
-  let storedModel = DEFAULT_AI_MODEL;
-  let storedBaseUrl = '';
-
+  const allowed = getPlanAiModels();
+  let storedModel = '';
   if (typeof window !== 'undefined') {
-    const savedProvider = localStorage.getItem(STORAGE_KEY_AI_PROVIDER) as AiProviderId | null;
-    if (savedProvider && AI_PROVIDERS.some((p) => p.id === savedProvider)) {
-      provider = savedProvider;
-    }
     storedModel = localStorage.getItem(STORAGE_KEY_AI_MODEL) || '';
-    storedBaseUrl = localStorage.getItem(STORAGE_KEY_AI_BASE_URL) || '';
-
-    if (provider === 'groq' && !storedModel) {
-      storedModel = hasProAiModelAccess() ? DEFAULT_AI_MODEL : DEFAULT_STANDARD_AI_MODEL;
-    }
   }
-
-  const meta = getProviderMeta(provider);
-  const apiKey = getStoredProviderKey(provider);
-  const hasOwnExternalKey = Boolean(apiKey && apiKey.trim().length > 0 && provider !== 'groq');
-  let resolvedModel = storedModel || (provider === 'groq' ? (hasProAiModelAccess() ? DEFAULT_AI_MODEL : DEFAULT_STANDARD_AI_MODEL) : '');
-  if (provider === 'groq' && isProAiModelId(resolvedModel) && !hasProAiModelAccess() && !hasOwnExternalKey) {
-    resolvedModel = DEFAULT_STANDARD_AI_MODEL;
-  }
+  const resolvedModel = allowed.some((m) => m.id === storedModel)
+    ? storedModel
+    : allowed[0]?.id || DEFAULT_STANDARD_AI_MODEL;
 
   return {
-    provider,
-    apiKey,
+    provider: DEFAULT_AI_PROVIDER,
+    apiKey: '',
     model: resolvedModel,
-    baseUrl: storedBaseUrl || meta.defaultBaseUrl,
+    baseUrl: OPENROUTER_BASE_URL,
     temperature: 0.2,
   };
 }
 
-export function saveStoredAiConfig(
-  apiKey: string,
-  model: string,
-  provider?: AiProviderId,
-  baseUrl?: string,
-): void {
+export function saveStoredAiModel(model: string): void {
   if (typeof window === 'undefined') return;
-  const activeProvider = provider || getStoredAiConfig().provider;
-  localStorage.setItem(STORAGE_KEY_AI_PROVIDER, activeProvider);
-  saveStoredProviderKey(activeProvider, apiKey);
   localStorage.setItem(STORAGE_KEY_AI_MODEL, model.trim());
-  if (baseUrl !== undefined) {
-    localStorage.setItem(STORAGE_KEY_AI_BASE_URL, baseUrl.trim());
-  }
 }
 
 export function createNewSession(initialTitle?: string): AiSession {

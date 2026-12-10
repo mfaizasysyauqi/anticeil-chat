@@ -4,7 +4,7 @@ import type {
   AiEngineConfig,
   AiToolCall,
 } from '../types';
-import { getProviderMeta } from './ai-storage';
+import { ATLAS_AI_PROXY_PATH, DEFAULT_STANDARD_AI_MODEL, getProviderMeta } from './ai-storage';
 
 export const ATLAS_AGENT_TOOLS = [
   {
@@ -773,11 +773,11 @@ export async function executeAtlasAgentCommand({
   config: AiEngineConfig;
   systemPromptOverride?: string;
   disableTools?: boolean;
-}): Promise<{ replyText: string; toolCalls: AiToolCall[] }> {
+}): Promise<{ replyText: string; toolCalls: AiToolCall[]; errorStatus?: number }> {
   const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user');
   const userPrompt = lastUserMsg?.content || '';
 
-  const provider = config.provider || 'groq';
+  const provider = config.provider || 'openrouter';
   const meta = getProviderMeta(provider);
   const cleanKey = (config.apiKey || '').trim();
   const cleanBase = (config.baseUrl || meta.defaultBaseUrl).trim().replace(/\/+$/, '');
@@ -794,7 +794,7 @@ export async function executeAtlasAgentCommand({
     return parseIntentLocally(userPrompt, context);
   }
 
-  if (provider !== 'groq' && provider !== 'openai_compatible' && !cleanKey) {
+  if (provider !== 'groq' && provider !== 'openai_compatible' && provider !== 'openrouter' && !cleanKey) {
     return {
       replyText: `API Key untuk **${meta.name}** belum dikonfigurasi. Silakan buka Pengaturan Kunci API untuk mengisi kunci dan menguji model.`,
       toolCalls: [],
@@ -881,23 +881,41 @@ export async function executeAtlasAgentCommand({
       ...recentMessages,
     ];
 
-    let activeModel = config.model || (provider === 'groq' ? 'openai/gpt-oss-120b' : '');
+    let activeModel = config.model || DEFAULT_STANDARD_AI_MODEL;
     if (provider === 'groq' && activeModel === 'llama-3.3-70b-versatile') {
       activeModel = 'openai/gpt-oss-120b';
     }
 
+    const useServerProxy = !cleanKey;
+    const proxyOrigin =
+      typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL
+        ? String(import.meta.env.VITE_API_URL).replace(/\/+$/, '')
+        : typeof window !== 'undefined'
+          ? window.location.origin
+          : '';
+    const authToken =
+      typeof window !== 'undefined'
+        ? localStorage.getItem('token') || localStorage.getItem('ap_token') || ''
+        : '';
+
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
     };
-    if (cleanKey) {
+    if (useServerProxy) {
+      if (authToken) headers.Authorization = `Bearer ${authToken}`;
+    } else if (cleanKey) {
       headers.Authorization = `Bearer ${cleanKey}`;
     }
-    if (provider === 'openrouter') {
+    if (!useServerProxy && provider === 'openrouter') {
       headers['HTTP-Referer'] = typeof window !== 'undefined' ? window.location.origin : 'https://app.anticeil.com';
       headers['X-Title'] = 'Anticeil Atlas Agent';
     }
 
-    let response = await fetch(`${cleanBase}/chat/completions`, {
+    const endpoint = useServerProxy
+      ? `${proxyOrigin}/api${ATLAS_AI_PROXY_PATH}`
+      : `${cleanBase}/chat/completions`;
+
+    let response = await fetch(endpoint, {
       method: 'POST',
       headers,
       body: JSON.stringify({
@@ -934,6 +952,7 @@ export async function executeAtlasAgentCommand({
       return {
         replyText: errJson?.error?.message || `Gagal menghubungi ${meta.name} (HTTP ${response.status}).`,
         toolCalls: [],
+        errorStatus: response.status,
       };
     }
 

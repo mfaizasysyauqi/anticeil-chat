@@ -1,6 +1,7 @@
 import dns from 'dns/promises';
 import crypto from 'crypto';
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
+import { env } from '../../config/env';
 import {
   dbQuery,
   getDbUserProfile,
@@ -71,6 +72,140 @@ function registerDual(
       (app[method] as any)(fullUrl, handler);
     }
   }
+}
+
+type AiCreditConsumeResult =
+  | { ok: true; payload: Record<string, any> }
+  | { ok: false; status: number; payload: Record<string, any> };
+
+async function consumeAiCredits(params: {
+  userId: string;
+  amount: number;
+  modelId: string;
+  usingOwnApiKey: boolean;
+}): Promise<AiCreditConsumeResult> {
+  const { userId, amount, modelId, usingOwnApiKey } = params;
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const plan = await getEffectiveUserPlan(userId).catch(() => 'free' as const);
+  const isUnlimited = plan === 'royal_enterprise';
+  const proModelsUnlocked = hasProAiModelAccess(plan);
+
+  if (modelId && isProAiModel(modelId) && !usingOwnApiKey && !proModelsUnlocked) {
+    return {
+      ok: false,
+      status: 403,
+      payload: {
+        error: 'PRO_MODEL_REQUIRES_NECTAR',
+        message: 'Akses Model AI Pro (120B / Reasoning / Pro) membutuhkan paket Nectar VIP atau Royal Enterprise.',
+        plan,
+        proModelsUnlocked: false,
+      },
+    };
+  }
+
+  return withGiftBalanceLock(userId, async () => {
+    const maxDailyCredits = getDailyAiCreditsLimitForPlan(plan);
+    const saved = await kvGet<{ dateKey?: string; used?: number }>(`ai_credits_${userId}`, { dateKey: todayKey, used: 0 });
+    const prevUsed = saved?.dateKey === todayKey ? Number(saved.used || 0) : 0;
+
+    if (!isUnlimited && prevUsed + amount > maxDailyCredits) {
+      if (usingOwnApiKey) {
+        const bal = await loadUserDewBalance(userId).catch(() => null);
+        return {
+          ok: true,
+          payload: {
+            success: true,
+            plan,
+            dateKey: todayKey,
+            usedToday: prevUsed,
+            maxDailyCredits,
+            remainingCredits: 0,
+            isUnlimited: false,
+            proModelsUnlocked,
+            paidWithDew: false,
+            dewSpent: 0,
+            dewBalance: bal?.paidDew ?? 0,
+            seasonalDew: bal?.seasonalDew ?? 0,
+            totalDew: bal?.dew ?? 0,
+            seasonKey: bal?.seasonKey,
+            seasonLabel: bal?.seasonLabel,
+            seasonEndsAt: bal?.seasonEndsAt,
+          },
+        };
+      }
+
+      const dewRes = await spendPaidDew(userId, amount);
+      if (!dewRes.ok) {
+        return {
+          ok: false,
+          status: 402,
+          payload: {
+            error: 'AI_CREDITS_EXHAUSTED',
+            message: dewRes.seasonalDewOnly
+              ? 'Kredit AI harian habis. Dew Musiman dari Misi hanya untuk Toko Dew — isi Dew Permanen atau upgrade paket untuk melanjutkan.'
+              : 'Kredit AI harian dan saldo Dew Permanen Anda tidak mencukupi. Isi saldo Dew atau upgrade paket untuk melanjutkan.',
+            usedToday: prevUsed,
+            maxDailyCredits,
+            remainingCredits: 0,
+            isUnlimited: false,
+            proModelsUnlocked,
+            dewBalance: dewRes.balance.paidDew,
+            seasonalDew: dewRes.balance.seasonalDew,
+            seasonalDewOnly: dewRes.seasonalDewOnly,
+          },
+        };
+      }
+
+      return {
+        ok: true,
+        payload: {
+          success: true,
+          plan,
+          dateKey: todayKey,
+          usedToday: prevUsed,
+          maxDailyCredits,
+          remainingCredits: 0,
+          isUnlimited: false,
+          proModelsUnlocked,
+          paidWithDew: true,
+          dewSpent: amount,
+          dewBalance: dewRes.balance.paidDew,
+          seasonalDew: dewRes.balance.seasonalDew,
+          totalDew: dewRes.balance.dew,
+          seasonKey: dewRes.balance.seasonKey,
+          seasonLabel: dewRes.balance.seasonLabel,
+          seasonEndsAt: dewRes.balance.seasonEndsAt,
+        },
+      };
+    }
+
+    const nextUsed = isUnlimited ? prevUsed : prevUsed + amount;
+    if (!isUnlimited) {
+      await kvSet(`ai_credits_${userId}`, { dateKey: todayKey, used: nextUsed });
+    }
+    const bal = await loadUserDewBalance(userId).catch(() => null);
+    return {
+      ok: true,
+      payload: {
+        success: true,
+        plan,
+        dateKey: todayKey,
+        usedToday: nextUsed,
+        maxDailyCredits,
+        remainingCredits: isUnlimited ? 999999 : Math.max(0, maxDailyCredits - nextUsed),
+        isUnlimited,
+        proModelsUnlocked,
+        paidWithDew: false,
+        dewSpent: 0,
+        dewBalance: bal?.paidDew ?? 0,
+        seasonalDew: bal?.seasonalDew ?? 0,
+        totalDew: bal?.dew ?? 0,
+        seasonKey: bal?.seasonKey,
+        seasonLabel: bal?.seasonLabel,
+        seasonEndsAt: bal?.seasonEndsAt,
+      },
+    };
+  });
 }
 
 export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
@@ -1849,112 +1984,55 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     const body = (req.body as any) || {};
     const rawAmount = Number(body.amount);
     const amount = Number.isFinite(rawAmount) ? Math.min(100, Math.max(1, Math.floor(rawAmount))) : 1;
-    const modelId = typeof body.modelId === 'string' ? body.modelId : '';
-    const usingOwnApiKey = Boolean(body.usingOwnApiKey);
-    const todayKey = new Date().toISOString().slice(0, 10);
-    const plan = await getEffectiveUserPlan(userId).catch(() => 'free');
-    const isUnlimited = plan === 'royal_enterprise';
-    const proModelsUnlocked = hasProAiModelAccess(plan);
+    const result = await consumeAiCredits({
+      userId,
+      amount,
+      modelId: typeof body.modelId === 'string' ? body.modelId : '',
+      usingOwnApiKey: Boolean(body.usingOwnApiKey),
+    });
+    return reply.status(result.ok ? 200 : result.status).send(result.payload);
+  });
 
-    if (modelId && isProAiModel(modelId) && !usingOwnApiKey && !proModelsUnlocked) {
-      return reply.status(403).send({
-        error: 'PRO_MODEL_REQUIRES_NECTAR',
-        message: 'Akses Model AI Pro (120B / Reasoning / Pro) membutuhkan paket Nectar VIP atau Royal Enterprise.',
-        plan,
-        proModelsUnlocked: false,
-      });
+  registerDual(app, 'post', '/v1/atlas/ai/chat', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
+    const body = (req.body as any) || {};
+    const modelId = String(body.model || '').trim();
+    if (!modelId) return reply.status(400).send({ error: 'MODEL_REQUIRED', message: 'Model AI wajib dipilih.' });
+    const messages = Array.isArray(body.messages) ? body.messages : [];
+    if (messages.length === 0) return reply.status(400).send({ error: 'MESSAGES_REQUIRED', message: 'Pesan tidak boleh kosong.' });
+    const openrouterKey = env.ai.openrouterApiKey();
+    if (!openrouterKey) {
+      return reply.status(503).send({ error: 'AI_NOT_CONFIGURED', message: 'Layanan AI belum dikonfigurasi oleh admin.' });
     }
 
-    return withGiftBalanceLock(userId, async () => {
-      const maxDailyCredits = getDailyAiCreditsLimitForPlan(plan);
-      const saved = await kvGet<{ dateKey?: string; used?: number }>(`ai_credits_${userId}`, { dateKey: todayKey, used: 0 });
-      const prevUsed = saved?.dateKey === todayKey ? Number(saved.used || 0) : 0;
+    const credit = await consumeAiCredits({ userId, amount: 1, modelId, usingOwnApiKey: false });
+    if (!credit.ok) return reply.status(credit.status).send(credit.payload);
 
-      if (!isUnlimited && prevUsed + amount > maxDailyCredits) {
-        if (usingOwnApiKey) {
-          const bal = await loadUserDewBalance(userId).catch(() => null);
-          return {
-            success: true,
-            plan,
-            dateKey: todayKey,
-            usedToday: prevUsed,
-            maxDailyCredits,
-            remainingCredits: 0,
-            isUnlimited: false,
-            proModelsUnlocked,
-            paidWithDew: false,
-            dewSpent: 0,
-            dewBalance: bal?.paidDew ?? 0,
-            seasonalDew: bal?.seasonalDew ?? 0,
-            totalDew: bal?.dew ?? 0,
-            seasonKey: bal?.seasonKey,
-            seasonLabel: bal?.seasonLabel,
-            seasonEndsAt: bal?.seasonEndsAt,
-          };
-        }
+    const tools = Array.isArray(body.tools) ? body.tools : undefined;
+    const temperature = typeof body.temperature === 'number' ? Math.max(0, Math.min(2, body.temperature)) : 0.2;
 
-        const dewRes = await spendPaidDew(userId, amount);
-        if (!dewRes.ok) {
-          return reply.status(402).send({
-            error: 'AI_CREDITS_EXHAUSTED',
-            message: dewRes.seasonalDewOnly
-              ? 'Kredit AI harian habis. Dew Musiman dari Misi hanya untuk Toko Dew — isi Dew Permanen atau upgrade paket untuk melanjutkan.'
-              : 'Kredit AI harian dan saldo Dew Permanen Anda tidak mencukupi. Isi saldo Dew atau upgrade paket untuk melanjutkan.',
-            usedToday: prevUsed,
-            maxDailyCredits,
-            remainingCredits: 0,
-            isUnlimited: false,
-            proModelsUnlocked,
-            dewBalance: dewRes.balance.paidDew,
-            seasonalDew: dewRes.balance.seasonalDew,
-            seasonalDewOnly: dewRes.seasonalDewOnly,
-          });
-        }
-
-        return {
-          success: true,
-          plan,
-          dateKey: todayKey,
-          usedToday: prevUsed,
-          maxDailyCredits,
-          remainingCredits: 0,
-          isUnlimited: false,
-          proModelsUnlocked,
-          paidWithDew: true,
-          dewSpent: amount,
-          dewBalance: dewRes.balance.paidDew,
-          seasonalDew: dewRes.balance.seasonalDew,
-          totalDew: dewRes.balance.dew,
-          seasonKey: dewRes.balance.seasonKey,
-          seasonLabel: dewRes.balance.seasonLabel,
-          seasonEndsAt: dewRes.balance.seasonEndsAt,
-        };
-      }
-
-      const nextUsed = isUnlimited ? prevUsed : prevUsed + amount;
-      if (!isUnlimited) {
-        await kvSet(`ai_credits_${userId}`, { dateKey: todayKey, used: nextUsed });
-      }
-      const bal = await loadUserDewBalance(userId).catch(() => null);
-      return {
-        success: true,
-        plan,
-        dateKey: todayKey,
-        usedToday: nextUsed,
-        maxDailyCredits,
-        remainingCredits: isUnlimited ? 999999 : Math.max(0, maxDailyCredits - nextUsed),
-        isUnlimited,
-        proModelsUnlocked,
-        paidWithDew: false,
-        dewSpent: 0,
-        dewBalance: bal?.paidDew ?? 0,
-        seasonalDew: bal?.seasonalDew ?? 0,
-        totalDew: bal?.dew ?? 0,
-        seasonKey: bal?.seasonKey,
-        seasonLabel: bal?.seasonLabel,
-        seasonEndsAt: bal?.seasonEndsAt,
-      };
-    });
+    try {
+      const upstream = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${openrouterKey}`,
+          'HTTP-Referer': env.frontendUrl,
+          'X-Title': 'Anticeil Atlas Agent',
+        },
+        body: JSON.stringify({
+          model: modelId,
+          messages,
+          ...(tools && tools.length > 0 ? { tools, tool_choice: body.tool_choice || 'auto' } : {}),
+          temperature,
+        }),
+      });
+      const data = await upstream.json().catch(() => ({}));
+      return reply.status(upstream.status).send(data);
+    } catch {
+      return reply.status(502).send({ error: 'AI_UPSTREAM_UNREACHABLE', message: 'Gagal menghubungi layanan AI.' });
+    }
   });
 
   registerDual(app, 'get', '/v1/users/me/atlas-workspace', async (req, reply) => {
