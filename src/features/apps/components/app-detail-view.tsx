@@ -353,10 +353,10 @@ export function AppDetailView({
         <div className={cn(LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, 'space-y-6', verticalPadding)}>
           {/* Hero Banner with Landscape Cover (Mobile / Tablet / Desktop Responsive) */}
           <div className="relative w-full rounded-2xl overflow-hidden border border-border shadow-2xl bg-surface-elevated">
-            {/* Landscape Backdrop */}
+            {/* Landscape Backdrop: fills the whole hero card, including behind the header */}
             <div
               className={cn(
-                'h-44 sm:h-56 md:h-64 lg:h-76 w-full relative bg-cover bg-center overflow-hidden transition-all duration-300',
+                'absolute inset-0 bg-cover bg-center overflow-hidden transition-all duration-300',
                 currentApp.bannerGradient || 'bg-gradient-to-r from-surface-elevated to-card'
               )}
               style={
@@ -368,6 +368,9 @@ export function AppDetailView({
               {/* Dim Gradient Overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-background via-scrim/45 to-transparent" />
             </div>
+
+            {/* Spacer that keeps the banner height */}
+            <div className="h-44 sm:h-56 md:h-64 lg:h-76 w-full pointer-events-none" />
 
             {/* Overlapping App Header & Meta: Mobile stacks, Tablet/Desktop flex-row */}
             <div className="px-4 sm:px-6 md:px-8 pb-5 sm:pb-6 pt-0 -mt-8 sm:-mt-11 md:-mt-14 relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-5">
