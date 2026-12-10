@@ -143,9 +143,19 @@ export function ColonySettingsDialog({
   const [banReasonInput, setBanReasonInput] = useState('');
   const [banDeleteDays, setBanDeleteDays] = useState<string>('0');
 
+  const isOwner = Boolean(
+    activeColony?.role === 'owner' ||
+    (currentUser?.id && activeColony?.ownerId && String(activeColony.ownerId) === String(currentUser.id)) ||
+    currentUser?.role === 'owner' ||
+    currentUser?.platformRole === 'ADMIN'
+  );
+  const isAdmin = Boolean(isOwner || activeColony?.role === 'admin' || currentUser?.role === 'admin');
+  const isOwnerOrAdmin = isOwner || isAdmin;
+
   // Load sub-data on open
   useEffect(() => {
     if (!isOpen || !activeColony) return;
+    let mounted = true;
     setServerSettingsEditName(activeColony.name || '');
     setServerSettingsEditDesc(activeColony.description || '');
     setServerSettingsEditColor(activeColony.color || 'bg-accent-indigo');
@@ -160,36 +170,27 @@ export function ColonySettingsDialog({
     );
 
     const loadData = async () => {
-      try {
-        const [rolesRes, invitesRes, bansRes, auditRes, statsRes] = await Promise.all([
-          colonyApi.getRoles(activeColony.id),
-          colonyApi.getInvites(activeColony.id),
-          colonyApi.getBans(activeColony.id),
-          colonyApi.getAuditLog(activeColony.id),
-          colonyApi.getHubStats(activeColony.id),
-        ]);
-        setServerRoles(rolesRes || []);
-        setServerInvites(invitesRes || []);
-        setServerBans(bansRes || []);
-        setServerAuditLogs(auditRes || []);
-        setServerStats(statsRes || null);
-      } catch (err) {
-        console.error('Failed to load colony settings data', err);
-      }
+      const [rolesRes, invitesRes, bansRes, auditRes, statsRes] = await Promise.all([
+        colonyApi.getRoles(activeColony.id).catch(() => []),
+        isOwnerOrAdmin ? colonyApi.getInvites(activeColony.id).catch(() => []) : Promise.resolve([]),
+        isOwnerOrAdmin ? colonyApi.getBans(activeColony.id).catch(() => []) : Promise.resolve([]),
+        isOwnerOrAdmin ? colonyApi.getAuditLog(activeColony.id).catch(() => []) : Promise.resolve([]),
+        isOwnerOrAdmin ? colonyApi.getHubStats(activeColony.id).catch(() => null) : Promise.resolve(null),
+      ]);
+      if (!mounted) return;
+      setServerRoles(rolesRes || []);
+      setServerInvites(invitesRes || []);
+      setServerBans(bansRes || []);
+      setServerAuditLogs(auditRes || []);
+      setServerStats(statsRes || null);
     };
     loadData();
-  }, [isOpen, activeColony?.id]);
+    return () => {
+      mounted = false;
+    };
+  }, [isOpen, activeColony?.id, isOwnerOrAdmin]);
 
   if (!isOpen || !activeColony) return null;
-
-  const isOwner = Boolean(
-    activeColony?.role === 'owner' ||
-    (currentUser?.id && activeColony?.ownerId && String(activeColony.ownerId) === String(currentUser.id)) ||
-    currentUser?.role === 'owner' ||
-    currentUser?.platformRole === 'ADMIN'
-  );
-  const isAdmin = Boolean(isOwner || activeColony?.role === 'admin' || currentUser?.role === 'admin');
-  const isOwnerOrAdmin = isOwner || isAdmin;
 
   const isCommunityEnabled = Boolean(activeColony?.communitySettings?.enabled);
 

@@ -98,16 +98,27 @@ export function MembersTab({
   const [timeoutReason, setTimeoutReason] = useState<string>('');
   const [isApplyingTimeout, setIsApplyingTimeout] = useState(false);
 
+  const canModerate = Boolean(
+    activeColony?.role === 'owner' ||
+    activeColony?.role === 'admin' ||
+    currentUser?.role === 'owner' ||
+    currentUser?.role === 'admin' ||
+    currentUser?.platformRole === 'ADMIN' ||
+    (currentUser?.id && activeColony?.ownerId && String(activeColony.ownerId) === String(currentUser.id)),
+  );
+
   useEffect(() => {
     let mounted = true;
-    colonyApi.getTimeouts(activeColony.id).then((list) => {
-      if (!mounted) return;
-      const next: Record<string, { until: string; reason?: string }> = {};
-      for (const item of list || []) {
-        if (item?.userId && item?.until) next[item.userId] = { until: item.until, reason: item.reason };
-      }
-      setTimeoutsMap(next);
-    });
+    if (canModerate) {
+      colonyApi.getTimeouts(activeColony.id).then((list) => {
+        if (!mounted) return;
+        const next: Record<string, { until: string; reason?: string }> = {};
+        for (const item of list || []) {
+          if (item?.userId && item?.until) next[item.userId] = { until: item.until, reason: item.reason };
+        }
+        setTimeoutsMap(next);
+      });
+    }
     const s = getSocket();
     const onTimeoutUpdated = (payload: any) => {
       if (!payload || payload.hubId !== activeColony.id || !payload.userId) return;
@@ -123,7 +134,7 @@ export function MembersTab({
       mounted = false;
       s.off('COMMUNITY_MEMBER_TIMEOUT_UPDATED', onTimeoutUpdated);
     };
-  }, [activeColony.id]);
+  }, [activeColony.id, canModerate]);
 
   // Filter and sort members
   const filteredMembers = useMemo(() => {

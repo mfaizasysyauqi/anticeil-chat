@@ -25,6 +25,9 @@ import type {
   ColonyChannelNotification,
 } from '../chat-types';
 
+const SERVER_UNREAD_COUNTS_ENABLED =
+  import.meta.env.VITE_ENABLE_SERVER_UNREAD_COUNTS === 'true';
+
 export const authenticationSession: any = {
   getToken: () =>
     localStorage.getItem('token') || localStorage.getItem('ap_token'),
@@ -153,7 +156,7 @@ export function useChatInitLoader({
           } else if (subRes && typeof (subRes as any).plan === 'string') {
             setSubscriptionPlan?.((subRes as any).plan);
           }
-          if (setUnreadCounts && effectiveUser?.id) {
+          if (setUnreadCounts && effectiveUser?.id && SERVER_UNREAD_COUNTS_ENABLED) {
             import('@/lib/api').then(({ api }) =>
               api.get<any>(`/v1/colony/unread-counts?userId=${encodeURIComponent(effectiveUser.id)}`)
                 .then((res) => {

@@ -170,6 +170,15 @@ export function ChatInputBar({
   const [mentionSelectedIndex, setMentionSelectedIndex] = useState(0);
   const [myTimeoutUntil, setMyTimeoutUntil] = useState<string | null>(null);
 
+  const canModerate = Boolean(
+    activeColony?.role === 'owner' ||
+    activeColony?.role === 'admin' ||
+    currentUser?.role === 'owner' ||
+    currentUser?.role === 'admin' ||
+    currentUser?.platformRole === 'ADMIN' ||
+    (currentUser?.id && activeColony?.ownerId && String(activeColony.ownerId) === String(currentUser.id)),
+  );
+
   useEffect(() => {
     let active = true;
     const colonyId = activeColony?.id;
@@ -179,6 +188,7 @@ export function ChatInputBar({
       return;
     }
     const refreshTimeout = () => {
+      if (!canModerate) return;
       colonyApi.getTimeouts(colonyId).then((list) => {
         if (!active) return;
         const hit = (list || []).find((x) => x.userId === uid);
@@ -201,7 +211,7 @@ export function ChatInputBar({
       active = false;
       window.removeEventListener('anticeil_colony_timeouts_changed', onTimeoutChanged);
     };
-  }, [activeColony?.id, currentUser?.id]);
+  }, [activeColony?.id, currentUser?.id, canModerate]);
 
   const getMentionTrigger = (text: string, cursorPos: number) => {
     const textBeforeCursor = text.slice(0, cursorPos);
