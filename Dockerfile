@@ -46,7 +46,7 @@ RUN apt-get update && apt-get install -y \
 
 WORKDIR /app
 COPY src-tauri/ ./src-tauri/
-COPY Cargo.toml Cargo.lock ./
+COPY src-tauri/Cargo.toml src-tauri/Cargo.lock ./
 
 # Build the Tauri app
 RUN cargo build --release --manifest-path src-tauri/Cargo.toml
