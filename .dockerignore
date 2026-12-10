@@ -12,7 +12,6 @@
 builds
 deploy
 dev
-Dockerfile
 dist
 **/node_modules
 target
