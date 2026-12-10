@@ -1,5 +1,5 @@
 import { useAuthSession } from '@/features/auth';
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
@@ -12,8 +12,7 @@ import {
   useResizableSidebar,
   useChannelPinsNotifications,
 } from '@/features/channels';
-import { renderFormattedMessage, useColonySocket, messagesApi } from '@/features/chat';
-import { processFilesBatch } from '@/features/chat-input';
+import { renderFormattedMessage, useColonySocket } from '@/features/chat';
 import { useChatModalsState } from './use-chat-modals-state';
 import { useChatSubsystems } from './use-chat-subsystems';
 import { useActivityLauncher } from './use-activity-launcher';
@@ -34,8 +33,9 @@ import { DEFAULT_COLONIES } from '../chat-defaults';
 import type { ColonyAttachment, ColonyMessage } from '../chat-types';
 import type { ChatPageContentProps } from '../components/chat-page-content';
 import { buildChatPageProps } from './use-colony-props-builder';
-
-const MESSAGES_PAGE_SIZE = 200;
+import { useOlderMessagesPaging } from './use-older-messages';
+import { useFeedAutoScroll } from './use-feed-auto-scroll';
+import { useFileAttachments } from './use-file-attachments';
 
 export function useColonyPageState(): ChatPageContentProps {
   const { t } = useTranslation();
@@ -399,62 +399,18 @@ export function useColonyPageState(): ChatPageContentProps {
     );
   }, [currentMessages, searchQuery]);
 
-  const [olderMessagePages, setOlderMessagePages] = useState<
-    Record<string, { hasMore: boolean; isLoading: boolean }>
-  >({});
-  const loadingOlderRef = useRef(false);
-  const activeOlderPage = activeChannel ? olderMessagePages[activeChannel.id] : undefined;
-  const hasMoreOlderMessages = activeOlderPage
-    ? activeOlderPage.hasMore
-    : currentMessages.length >= MESSAGES_PAGE_SIZE;
-  const isLoadingOlderMessages = Boolean(activeOlderPage?.isLoading);
+  const { hasMoreOlderMessages, isLoadingOlderMessages, handleLoadOlderMessages } =
+    useOlderMessagesPaging({
+      activeChannelId: activeChannel?.id,
+      messages: currentMessages,
+      setMessagesMap,
+    });
 
-  const handleLoadOlderMessages = async (): Promise<number> => {
-    const channelId = activeChannel?.id;
-    if (!channelId || loadingOlderRef.current) return 0;
-    const existing = messagesMap[channelId] || [];
-    const oldest = existing[0];
-    if (!oldest?.createdAt) {
-      setOlderMessagePages((prev) => ({ ...prev, [channelId]: { hasMore: false, isLoading: false } }));
-      return 0;
-    }
-    loadingOlderRef.current = true;
-    setOlderMessagePages((prev) => ({
-      ...prev,
-      [channelId]: { hasMore: prev[channelId]?.hasMore ?? true, isLoading: true },
-    }));
-    try {
-      const before = new Date(new Date(oldest.createdAt).getTime() + 1).toISOString();
-      const page = await messagesApi.getMessages(channelId, { before, limit: MESSAGES_PAGE_SIZE });
-      const seen = new Set(existing.map((m) => m.id));
-      const fresh = page.filter((m) => m.id && !seen.has(m.id));
-      if (fresh.length > 0) {
-        setMessagesMap((prev) => {
-          const current = prev[channelId] || [];
-          const currentIds = new Set(current.map((m) => m.id));
-          const toPrepend = fresh.filter((m) => !currentIds.has(m.id));
-          if (toPrepend.length === 0) return prev;
-          return { ...prev, [channelId]: [...toPrepend, ...current] };
-        });
-      }
-      setOlderMessagePages((prev) => ({
-        ...prev,
-        [channelId]: { hasMore: page.length > 0 && fresh.length > 0, isLoading: false },
-      }));
-      return fresh.length;
-    } finally {
-      loadingOlderRef.current = false;
-    }
-  };
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const lastMessageId = currentMessages[currentMessages.length - 1]?.id;
-  useEffect(() => {
-    scrollToBottom();
-  }, [activeChannelId, lastMessageId]);
+  useFeedAutoScroll({
+    activeChannelId,
+    messages: currentMessages,
+    endRef: messagesEndRef,
+  });
 
   // Message Actions Hook
   const messageActions = useMessageActions({
@@ -483,34 +439,12 @@ export function useColonyPageState(): ChatPageContentProps {
     t,
   });
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) return;
-    const isDmChannel = Boolean(
-      activeChannel?.category === 'DIRECT MESSAGES' ||
-        activeChannel?.id?.startsWith('dm-') ||
-        activeChannel?.id?.startsWith('gdm-'),
-    );
-    processFilesBatch(
-      e.target.files,
-      stagedAttachments.length,
-      (newAtt) => setStagedAttachments((prev) => [...prev, newAtt as ColonyAttachment]),
-      () => {
-        window.dispatchEvent(new CustomEvent('anticeil_too_many_uploads'));
-      },
-      {
-        colonyBoostTier: activeColony?.boostTier || 0,
-        retention: {
-          scope:
-            isDmChannel || !activeColony?.id || activeColony.id === 'anticeil'
-              ? 'personal'
-              : 'colony',
-          colonyId: activeColony?.id,
-          channelId: activeChannel?.id,
-        },
-      },
-    );
-    e.target.value = '';
-  };
+  const handleFileChange = useFileAttachments({
+    activeChannel,
+    activeColony,
+    stagedAttachments,
+    setStagedAttachments,
+  });
 
   const handleJumpToNotification = (item: any) => {
     if (!item) return;
