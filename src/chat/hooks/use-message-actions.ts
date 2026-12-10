@@ -565,6 +565,14 @@ export function useMessageActions({
       }
     } catch (err: any) {
       console.error('Failed to send message', err);
+      if (!customContent) {
+        setInputText((prev) => prev || contentToSend);
+      }
+      setStagedAttachment(chosenAttachment);
+      if (finalAttachments && finalAttachments.length > 0) {
+        setStagedAttachments?.(finalAttachments);
+      }
+      setReplyingToMessage?.(replyingToMessage ?? null);
       const errMsg = err?.response?.data?.message || err?.data?.message || err?.message;
       if (errMsg && typeof errMsg === 'string') {
         toast.error(errMsg);

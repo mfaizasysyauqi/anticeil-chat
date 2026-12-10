@@ -4,13 +4,6 @@ import type { ColonyMessage, DiscordPollData } from '@/chat/chat-types';
 import type { DiscordGifItem } from '@/chat/anticeil-media-data';
 import { ANTICEIL_GIF_ITEMS } from '@/chat/anticeil-media-data';
 
-function isNetworkTransportError(err: any): boolean {
-  return (
-    err instanceof TypeError ||
-    /failed to fetch|networkerror|load failed/i.test(String(err?.message || ''))
-  );
-}
-
 export const messagesApi = {
   async getMessages(channelId: string, opts?: { before?: string; limit?: number }): Promise<ColonyMessage[]> {
     const isOlderPage = Boolean(opts?.before);
@@ -77,51 +70,24 @@ export const messagesApi = {
       sensitivity?: 'mature' | 'graphic';
     },
   ): Promise<ColonyMessage> {
-    const fallbackMsg: ColonyMessage = {
-      id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    const res = await api.request<any>('POST', `/v1/colony/channels/${channelId}/messages`, {
+      ...payload,
       channelId,
-      senderId: payload.senderId || 'me',
-      senderName: payload.senderName || 'Anonymous',
-      senderEmail: payload.senderEmail || '',
-      senderAvatar: payload.senderAvatar ?? null,
-      senderRole: (payload.senderRole as any) || 'member',
-      content: payload.content || '',
-      attachments: payload.attachments,
-      poll: payload.poll,
-      replyTo: payload.replyTo || null,
-      reactions: {},
-      createdAt: new Date().toISOString(),
-    };
-
-    try {
-      const res = await api.request<any>('POST', `/v1/colony/channels/${channelId}/messages`, {
-        ...payload,
-        channelId,
-      });
-      if (res && res.queuedAsMessageRequest) {
-        return res;
-      }
-      if (res && res.id) {
-        const msgWithReply: ColonyMessage = {
-          ...res,
-          replyTo: res.replyTo || payload.replyTo || null,
-        };
-        const stored = loadStoredMessages();
-        stored[channelId] = [...(stored[channelId] || []).filter((m) => m.id !== msgWithReply.id), msgWithReply];
-        saveStoredMessages(stored);
-        return msgWithReply;
-      }
-    } catch (err: any) {
-      // Only fall back to local cache for genuine network transport errors, never for 403/400 policy rejections
-      if (!isNetworkTransportError(err)) {
-        throw err;
-      }
+    });
+    if (res && res.queuedAsMessageRequest) {
+      return res;
     }
-
-    const stored = loadStoredMessages();
-    stored[channelId] = [...(stored[channelId] || []), fallbackMsg];
-    saveStoredMessages(stored);
-    return fallbackMsg;
+    if (res && res.id) {
+      const msgWithReply: ColonyMessage = {
+        ...res,
+        replyTo: res.replyTo || payload.replyTo || null,
+      };
+      const stored = loadStoredMessages();
+      stored[channelId] = [...(stored[channelId] || []).filter((m) => m.id !== msgWithReply.id), msgWithReply];
+      saveStoredMessages(stored);
+      return msgWithReply;
+    }
+    throw new Error('Failed to send message');
   },
 
   async editMessage(
@@ -129,17 +95,12 @@ export const messagesApi = {
     content: string,
     channelId?: string,
   ): Promise<{ success: boolean; id: string; content: string; editedAt: string }> {
-    let editedAt = new Date().toISOString();
-    try {
-      const res = await api.request<{ success: boolean; id: string; content: string; editedAt?: string }>(
-        'PATCH',
-        `/v1/colony/messages/${messageId}`,
-        { content, channelId },
-      );
-      if (res?.editedAt) editedAt = res.editedAt;
-    } catch (err: any) {
-      if (!isNetworkTransportError(err)) throw err;
-    }
+    const res = await api.request<{ success: boolean; id: string; content: string; editedAt?: string }>(
+      'PATCH',
+      `/v1/colony/messages/${messageId}`,
+      { content, channelId },
+    );
+    const editedAt = res?.editedAt || new Date().toISOString();
     const stored = loadStoredMessages();
     for (const chId in stored) {
       stored[chId] = stored[chId].map((m) =>
@@ -151,11 +112,7 @@ export const messagesApi = {
   },
 
   async deleteMessage(messageId: string, scope: 'me' | 'everyone' = 'everyone'): Promise<{ success: boolean; id: string }> {
-    try {
-      await api.request('DELETE', `/v1/colony/messages/${messageId}?scope=${scope}`);
-    } catch (err: any) {
-      if (!isNetworkTransportError(err)) throw err;
-    }
+    await api.request('DELETE', `/v1/colony/messages/${messageId}?scope=${scope}`);
     const stored = loadStoredMessages();
     for (const chId in stored) {
       stored[chId] = stored[chId].filter((m) => m.id !== messageId);
@@ -175,22 +132,18 @@ export const messagesApi = {
     reactions: Record<string, string[]>;
     superReactions?: Record<string, string[]>;
   }> {
-    try {
-      const res = await api.request<{
-        id: string;
-        channelId?: string;
-        reactions: Record<string, string[]>;
-        superReactions?: Record<string, string[]>;
-      }>(
-        'POST',
-        `/v1/colony/messages/${messageId}/reactions`,
-        { emoji, userId, isSuper },
-      );
-      if (res && res.reactions) {
-        return res;
-      }
-    } catch (err: any) {
-      if (!isNetworkTransportError(err)) throw err;
+    const res = await api.request<{
+      id: string;
+      channelId?: string;
+      reactions: Record<string, string[]>;
+      superReactions?: Record<string, string[]>;
+    }>(
+      'POST',
+      `/v1/colony/messages/${messageId}/reactions`,
+      { emoji, userId, isSuper },
+    );
+    if (res && res.reactions) {
+      return res;
     }
     const stored = loadStoredMessages();
     let targetMsg: ColonyMessage | null = null;
@@ -231,13 +184,11 @@ export const messagesApi = {
     userId: string,
     channelId?: string,
   ): Promise<{ id: string; channelId?: string; poll?: DiscordPollData }> {
-    try {
-      await api.post(`/v1/colony/messages/${messageId}/poll-vote`, {
-        answerIds,
-        userId,
-        channelId,
-      });
-    } catch {}
+    await api.post(`/v1/colony/messages/${messageId}/poll-vote`, {
+      answerIds,
+      userId,
+      channelId,
+    });
 
     const stored = loadStoredMessages();
     let targetMsg: ColonyMessage | null = null;
@@ -292,18 +243,16 @@ export const messagesApi = {
     channelId: string,
     userName?: string,
   ): Promise<ColonyMessage> {
-    try {
-      const res = await api.post<ColonyMessage>(`/v1/colony/messages/${messageId}/pin`, {
-        userName,
-      });
-      if (res && res.id) {
-        const stored = loadStoredMessages();
-        const list = stored[channelId] || [];
-        stored[channelId] = list.map((m) => (m.id === messageId ? { ...m, ...res } : m));
-        saveStoredMessages(stored);
-        return res;
-      }
-    } catch {}
+    const res = await api.post<ColonyMessage>(`/v1/colony/messages/${messageId}/pin`, {
+      userName,
+    });
+    if (res && res.id) {
+      const stored = loadStoredMessages();
+      const list = stored[channelId] || [];
+      stored[channelId] = list.map((m) => (m.id === messageId ? { ...m, ...res } : m));
+      saveStoredMessages(stored);
+      return res;
+    }
 
     const stored = loadStoredMessages();
     const list = stored[channelId] || [];

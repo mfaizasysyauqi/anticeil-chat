@@ -159,18 +159,26 @@ export function ShareProfileDialog({
         })
       );
 
-      await Promise.allSettled(sendPromises);
+      const results = await Promise.allSettled(sendPromises);
+      const failedCount = results.filter((r) => r.status === 'rejected').length;
+      const sentCount = targetChannelIds.length - failedCount;
 
       // Trigger chat update event
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new Event('anticeil_chat_messages_changed'));
       }
 
-      toast.success(
-        t('Profil berhasil dibagikan ke {{count}} percakapan! 🎉', {
-          count: targetChannelIds.length,
-        })
-      );
+      if (sentCount > 0) {
+        toast.success(
+          t('Profil berhasil dibagikan ke {{count}} percakapan! 🎉', {
+            count: sentCount,
+          })
+        );
+      }
+      if (failedCount > 0) {
+        toast.error(t('Gagal membagikan profil'));
+        if (sentCount === 0) return;
+      }
       onOpenChange(false);
     } catch (err) {
       console.error('Failed to share profile', err);
