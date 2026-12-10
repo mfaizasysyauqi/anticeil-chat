@@ -23,7 +23,6 @@ import type {
   DiscordSticker,
   DiscordGifItem,
 } from '../anticeil-media-data';
-import { DIRECTORY_APPS } from '@/features/colony-settings/components/tabs/directory-apps-data';
 import { notificationsApi } from '@/features/notifications/api/notifications-api';
 import { giftsApi } from '@/features/billing/api/gifts-api';
 import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
@@ -36,36 +35,6 @@ import {
 import { getStoredAiConfig } from '@/features/atlas-agent/services/ai-storage';
 import type { AiSystemContext } from '@/features/atlas-agent/types';
 import { getPermissionsFromSettings, isAgeRestrictedAppOrCommand } from '@/features/user-settings/lib/permissions-evaluator';
-
-function getBotSlashResponse(commandText: string, botName: string): string {
-  const lower = commandText.toLowerCase();
-  if (lower.startsWith('/wordle')) {
-    return `🟩⬛🟨⬛🟩 **Wordle Daily #1042**\n> 🎯 **Tantangan Hari Ini:** Tebak kata 5 huruf dalam 6 kesempatan!\n> Ketik \`/wordle [tebakan]\` untuk mencoba peruntunganmu bersama anggota koloni.`;
-  }
-  if (lower.startsWith('/imagine')) {
-    const prompt = commandText.replace(/^\/imagine\s*(prompt:)?/i, '').trim() || 'futuristic neon city';
-    return `🎨 **Midjourney v6.1**\n> 🔍 *Prompt: "${prompt}"*\n> ⚡ *Status: Rendering 100% (4K HDR)*\n\nhttps://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=1000&auto=format&fit=crop&q=80`;
-  }
-  if (lower.startsWith('/farm')) {
-    return `🌾 **Farm Merge Valley**\n> 🎉 **Panen Sukses!** Anda memperoleh **+45 Gandum**, **+20 Jagung**, dan **+150 Koin Koloni**.\n> 🐔 Lembah pertanian bertumbuh! Level Lembah naik ke **Lv. 4**.`;
-  }
-  if (lower.startsWith('/exoplanet')) {
-    return `🚀 **EXOPLANET (Andy Weir Original)**\n> ⚠️ *Peringatan Darurat:* Kapal koloni Anda mengalami anomali gravitasi di atmosfer Kepler-452b!\n> Pilih keputusan tim: \`/exoplanet vote stabilizer\` atau \`/exoplanet vote thrusters\`.`;
-  }
-  if (lower.startsWith('/carl-bot') || lower.startsWith('/warn')) {
-    return `🛡️ **Carl-bot Auto-Moderation**\n> 📋 Tindakan tercatat di log audit koloni. Pengawasan otomatis aktif untuk 24 jam ke depan.`;
-  }
-  if (lower.startsWith('/gartic')) {
-    return `🎨 **Gartic Phone Party**\n> 📱 Lobby permainan telepon gambar telah dibuka! Masuk ke voice channel dan klik kartu untuk mulai menggambar.`;
-  }
-  if (lower.startsWith('/play') || lower.startsWith('/rythm')) {
-    return `🎵 **Rythm Music**\n> 🎧 Memutar: **Lofi Hip Hop Radio - Beats to Relax/Study to** (24/7 Live Stream) di saluran suara. Volume: 100%.`;
-  }
-  if (lower.startsWith('/forge') || lower.startsWith('/lore') || lower.startsWith('/trivia')) {
-    return `💍 **The Rings of Power**\n> 🌋 Api Barad-dûr menyala terang! Anda berhasil menempa artefak baru. Bonus reputasi koloni +10%.`;
-  }
-  return `🤖 **${botName}**: Perintah \`${commandText}\` berhasil diterima dan dieksekusi secara realtime di koloni!`;
-}
 
 export interface UseMessageActionsOptions {
   currentUser: any;
@@ -376,49 +345,33 @@ export function useMessageActions({
         );
 
         if (!targetBot) {
-          const dirBot = DIRECTORY_APPS.find((d) =>
-            d.commands.some((c) => c.toLowerCase().startsWith(rawCmd)),
-          );
-          if (dirBot) {
-            toast.warning(
-              t('Bot {{name}} belum dipasang di colony ini. Tambahkan melalui Pengaturan Colony → App Directory.', { name: dirBot.name }),
-            );
-          }
+          toast.warning(t('Tidak ada aplikasi terpasang yang menyediakan perintah {{cmd}}.', { cmd: rawCmd }));
+        } else if (targetBot.enabled === false) {
+          toast.warning(t('Bot {{name}} sedang dinonaktifkan di server ini.', { name: targetBot.name }));
+        } else if (
+          targetBot.allowedChannels &&
+          targetBot.allowedChannels.length > 0 &&
+          !targetBot.allowedChannels.includes(activeChannel.id)
+        ) {
+          toast.warning(t('Bot {{name}} tidak memiliki izin di saluran ini.', { name: targetBot.name }));
         } else {
-          if (targetBot.enabled === false) {
-            toast.warning(t('Bot {{name}} sedang dinonaktifkan di server ini.', { name: targetBot.name }));
-          } else if (
-            targetBot.allowedChannels &&
-            targetBot.allowedChannels.length > 0 &&
-            !targetBot.allowedChannels.includes(activeChannel.id)
-          ) {
-            toast.warning(t('Bot {{name}} tidak memiliki izin di saluran ini.', { name: targetBot.name }));
-          } else {
-            // Execute real server slash command endpoint
-            try {
-              const { api } = await import('@/lib/api');
-              const mentionTarget = members.find((m) =>
-                trimmedContent.toLowerCase().includes(`@${(m.username || m.name || '').toLowerCase()}`),
-              );
-              let botReply = '';
-              try {
-                const execRes = await api.post<{ executed?: boolean; replyContent?: string }>(
-                  '/v1/community/slash-command',
-                  {
-                    command: trimmedContent,
-                    channelId: activeChannel.id,
-                    colonyId: activeColony?.id,
-                    senderName: currentUserName,
-                    targetUserId: mentionTarget?.id,
-                  },
-                );
-                botReply = execRes?.replyContent || '';
-              } catch {
-                botReply = getBotSlashResponse(trimmedContent, targetBot.name);
-              }
-              if (!botReply) {
-                botReply = getBotSlashResponse(trimmedContent, targetBot.name);
-              }
+          try {
+            const { api } = await import('@/lib/api');
+            const mentionTarget = members.find((m) =>
+              trimmedContent.toLowerCase().includes(`@${(m.username || m.name || '').toLowerCase()}`),
+            );
+            const execRes = await api.post<{ executed?: boolean; replyContent?: string }>(
+              '/v1/community/slash-command',
+              {
+                command: trimmedContent,
+                channelId: activeChannel.id,
+                colonyId: activeColony?.id,
+                senderName: currentUserName,
+                targetUserId: mentionTarget?.id,
+              },
+            );
+            const botReply = execRes?.replyContent || '';
+            if (botReply) {
               const botPayload: Partial<ColonyMessage> = {
                 channelId: activeChannel.id,
                 senderId: `bot_${targetBot.id}`,
@@ -453,9 +406,15 @@ export function useMessageActions({
                   [activeChannel.id]: [...list, botMsg],
                 };
               });
-            } catch (botErr) {
-              console.error('Failed to execute bot response', botErr);
             }
+          } catch (botErr: any) {
+            console.error('Failed to execute bot response', botErr);
+            const errMsg = botErr?.response?.data?.message || botErr?.message;
+            toast.error(
+              typeof errMsg === 'string' && errMsg
+                ? errMsg
+                : t('Gagal menjalankan perintah slash.'),
+            );
           }
         }
       }
@@ -475,7 +434,7 @@ export function useMessageActions({
                 name: f.name || f.username || 'Pengguna',
                 username: f.username,
               })),
-              apps: DIRECTORY_APPS.map((a) => ({ id: a.id, name: a.name, description: a.description })),
+              apps: (activeColony?.installedApps || []).map((a) => ({ id: a.id, name: a.name, description: a.description })),
               currentUser: currentUser ? {
                 id: currentUser.id,
                 name: currentUser.name,

@@ -1915,20 +1915,10 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
       };
     }
 
-    if (cmd === 'poll') {
-      const question = argText || 'Setuju dengan usulan ini?';
-      return {
-        executed: true,
-        command: cmd,
-        replyContent: `📊 Polling dibuat: **${question}**`,
-      };
-    }
-
-    return {
-      executed: true,
-      command: cmd,
-      replyContent: `Perintah \`/${cmd}\` dikirim${argText ? ` (${argText})` : ''}.`,
-    };
+    return reply.status(404).send({
+      error: 'UNKNOWN_COMMAND',
+      message: `Perintah /${cmd} tidak dikenal.`,
+    });
   });
 
   registerDual(app, 'post', '/v1/channels/:channelId/soundboard', async (req, reply) => {

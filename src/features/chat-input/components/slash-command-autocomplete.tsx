@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { Terminal, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Colony, ColonyApp } from '@/chat/chat-types';
-import { DIRECTORY_APPS } from '@/features/colony-settings/components/tabs/directory-apps-data';
 import { useTranslation } from '@/core/i18n';
 import { isAgeRestrictedAppOrCommand, usePermissionsSettings } from '@/features/user-settings/lib/permissions-evaluator';
 
@@ -12,7 +11,6 @@ export interface SlashCommandOption {
   botIcon?: string;
   command: string;
   description: string;
-  isInstalled: boolean;
   ageRestricted?: boolean;
 }
 
@@ -53,28 +51,9 @@ export function SlashCommandAutocomplete({
           botIcon: app.icon || '🤖',
           command: cmd,
           description: app.description || t('Perintah bot koloni terpasang'),
-          isInstalled: true,
           ageRestricted: Boolean((app as any).ageRestricted),
         });
       });
-    });
-
-    // 2. Also offer marketplace bot commands if not yet installed
-    DIRECTORY_APPS.forEach((dirApp) => {
-      const alreadyInstalled = installedApps.some((a) => a.id === dirApp.id);
-      if (!alreadyInstalled) {
-        dirApp.commands.forEach((cmd) => {
-          list.push({
-            botId: dirApp.id,
-            botName: dirApp.name,
-            botIcon: dirApp.iconText || '🤖',
-            command: cmd,
-            description: dirApp.description,
-            isInstalled: false,
-            ageRestricted: Boolean((dirApp as any).ageRestricted),
-          });
-        });
-      }
     });
 
     return list;
@@ -143,15 +122,9 @@ export function SlashCommandAutocomplete({
                       <span>•</span>
                       <span>{item.botName}</span>
                     </span>
-                    {item.isInstalled ? (
-                      <span className="text-[9px] px-1 py-0.2 rounded-sm bg-accent-indigo/15 text-accent-indigo-text border border-accent-indigo/20 font-bold uppercase">
-                        {t('Bot')}
-                      </span>
-                    ) : (
-                      <span className="text-[9px] px-1 py-0.2 rounded-sm bg-warning/15 text-warning-text border border-warning/20 font-bold">
-                        {t('Marketplace')}
-                      </span>
-                    )}
+                    <span className="text-[9px] px-1 py-0.2 rounded-sm bg-accent-indigo/15 text-accent-indigo-text border border-accent-indigo/20 font-bold uppercase">
+                      {t('Bot')}
+                    </span>
                   </div>
                   <p className="text-[11px] text-muted-foreground truncate max-w-md">
                     {t(item.description)}

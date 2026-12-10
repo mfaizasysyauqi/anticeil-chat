@@ -39,7 +39,6 @@ import { getSocket } from '@/providers/socket-provider';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';
 import type { Colony, ColonyApp, ColonyChannel } from '@/chat/chat-types';
 import {
-  DIRECTORY_APPS,
   DIRECTORY_CATEGORIES as CATEGORIES,
   type DirectoryAppItem,
 } from './directory-apps-data';
@@ -186,12 +185,7 @@ export function AppDirectoryTab({
   const getInstalledApp = (appId: string) => installedApps.find((a) => a.id === appId);
 
   const filteredApps = useMemo(() => {
-    const byId = new Map<string, DirectoryAppItem>();
-    for (const a of DIRECTORY_APPS) byId.set(a.id, a);
-    for (const a of remoteApps) {
-      if (a?.id) byId.set(a.id, a);
-    }
-    return Array.from(byId.values()).filter((app) => {
+    return remoteApps.filter((app) => {
       const matchSearch =
         searchQuery === '' ||
         app.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -204,7 +198,7 @@ export function AppDirectoryTab({
 
   const handleOpenManageModal = (appItem: ColonyApp | DirectoryAppItem) => {
     const existing = getInstalledApp(appItem.id);
-    const dirApp = 'bannerImage' in appItem ? appItem : null;
+    const dirApp = 'commands' in appItem ? appItem : null;
     const colApp = !dirApp ? (appItem as ColonyApp) : null;
 
     const app: ColonyApp = existing || {
@@ -522,6 +516,11 @@ export function AppDirectoryTab({
 
                 {/* Grid of Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                  {filteredApps.length === 0 && (
+                    <div className="col-span-full py-12 text-center text-sm text-muted-foreground">
+                      {t('Belum ada aplikasi di direktori. Aplikasi yang didaftarkan administrator akan muncul di sini.')}
+                    </div>
+                  )}
                   {filteredApps.map((app) => {
                     const installed = isAppInstalled(app.id);
                     return (
