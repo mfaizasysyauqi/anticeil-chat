@@ -6,6 +6,11 @@ RUN apt-get update && apt-get install -y curl && \
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
 ENV PATH="/root/.cargo/bin:${PATH}"
 
+# Install Node.js (for frontend build)
+RUN apt-get update && apt-get install -y curl gnupg && \
+    curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
+    apt-get install -y nodejs
+
 # Install Tauri system dependencies
 RUN apt-get update && apt-get install -y \
     libglib2.0-dev \
@@ -45,9 +50,22 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
+
+# Copy frontend source and build
+COPY package*.json ./
+COPY vite.config.ts ./
+COPY tsconfig*.json ./
+COPY tailwind.config.* ./
+COPY postcss.config.* ./
+COPY index.html ./
+COPY src/ ./src/
+COPY public/ ./public/
+
+RUN npm ci && npm run build
+
+# Copy Tauri source and build
 COPY src-tauri/ ./src-tauri/
 
-# Build the Tauri app
 RUN cargo build --release --manifest-path src-tauri/Cargo.toml
 
 # Runtime stage
@@ -89,7 +107,7 @@ RUN apt-get update && apt-get install -y \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Create non-root user (UID 1000 may exist in base image)
+# Create non-root user
 RUN useradd -m -u 1001 -s /bin/bash appuser || useradd -m -s /bin/bash appuser
 
 WORKDIR /app
