@@ -3,6 +3,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import {
   dbQuery,
   decodePrincipalFromHeader,
+  getPersonalProjectId,
   getReqUserId,
   invalidatePrincipalCache,
   requireAuthUserId,
@@ -294,10 +295,12 @@ export const usersRoutes: FastifyPluginAsync = async (app) => {
         'SELECT "platformId" FROM "user" WHERE id = $1 LIMIT 1',
         [userId]
       );
+      const projectId = await getPersonalProjectId(userRows[0]?.platformId);
       const freshToken = signPrincipalToken({
         id: userId,
         type: 'USER',
         platform: { id: userRows[0]?.platformId || undefined },
+        projectId: projectId || undefined,
         tokenVersion: newTokenVersion,
       });
       return { success: true, token: freshToken };
@@ -355,10 +358,12 @@ export const usersRoutes: FastifyPluginAsync = async (app) => {
         'SELECT "platformId" FROM "user" WHERE id = $1 LIMIT 1',
         [userId]
       );
+      const projectId = await getPersonalProjectId(userRows[0]?.platformId);
       const freshToken = signPrincipalToken({
         id: userId,
         type: 'USER',
         platform: { id: userRows[0]?.platformId || undefined },
+        projectId: projectId || undefined,
         tokenVersion: newTokenVersion,
       });
       return { email: cleaned, success: true, token: freshToken };

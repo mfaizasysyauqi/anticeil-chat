@@ -394,6 +394,7 @@ export async function provisionAndIssueSession(params: {
     id: user.id,
     type: 'USER',
     platform: { id: platformId },
+    projectId,
     tokenVersion: identity.tokenVersion,
   });
 

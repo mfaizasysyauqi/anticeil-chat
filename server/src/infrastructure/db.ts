@@ -394,6 +394,20 @@ export function resolveAllowedRedirectUrl(rawUrl?: string | null, fallbackPath =
   return `${base}${cleanFallback}`;
 }
 
+export async function getPersonalProjectId(platformId?: string | null): Promise<string | null> {
+  const clean = String(platformId || '').trim();
+  if (!clean) return null;
+  try {
+    const rows = await dbQuery<{ id: string }>(
+      'SELECT id FROM "project" WHERE "platformId" = $1 AND deleted IS NULL ORDER BY created ASC LIMIT 1',
+      [clean]
+    );
+    return rows[0]?.id || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getDbUserProfile(userId: string): Promise<{ name?: string; email?: string } | null> {
   if (!userId || userId === 'me' || userId === 'default-user') return null;
   try {

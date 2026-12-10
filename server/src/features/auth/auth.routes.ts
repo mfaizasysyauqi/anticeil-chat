@@ -6,6 +6,7 @@ import {
   dbQuery,
   decodePrincipalFromHeader,
   getDbUserProfile,
+  getPersonalProjectId,
   getReqUserId,
   kvGet,
   kvSet,
@@ -252,12 +253,14 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
       } else {
         const displayName =
           String(principal?.name || principal?.firstName || principal?.email?.split('@')[0] || 'Pengguna Anticeil');
+        const projectId = await getPersonalProjectId(principal?.platform?.id);
         issuedToken = signPrincipalToken({
           id: userId,
           type: principal?.type || 'USER',
           email: principal?.email || `${userId}@anticeil.local`,
           name: displayName,
           platform: principal?.platform,
+          projectId: projectId || undefined,
           tokenVersion: principal?.tokenVersion,
         });
         issuedUser = {

@@ -39,6 +39,14 @@ export function AnticeilPlatformStage({
       {/* Floating Action Controls in top-right corner */}
       <div className="absolute top-3 right-4 z-20 flex items-center gap-2">
         <button
+          onClick={handleOpenNewTab}
+          title={t('Buka di Tab Baru')}
+          aria-label={t('Buka di Tab Baru')}
+          className="p-1.5 rounded-md bg-background/80 hover:bg-muted text-muted-foreground hover:text-foreground backdrop-blur-md border border-border/40 shadow-xs transition-colors cursor-pointer"
+        >
+          <ExternalLink className="w-3.5 h-3.5" />
+        </button>
+        <button
           onClick={handleReload}
           title={t('Muat Ulang')}
           aria-label={t('Muat Ulang')}
