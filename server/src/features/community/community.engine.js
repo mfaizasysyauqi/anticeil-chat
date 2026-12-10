@@ -14387,6 +14387,10 @@ async function setupCommunityApi(app) {
             leaveCurrentCall();
         });
 
+        socket.on('COMMUNITY_VOICE_CALL_LEAVE', () => {
+            leaveCurrentCall();
+        });
+
         socket.on('disconnect', () => {
             leaveCurrentCall();
         });

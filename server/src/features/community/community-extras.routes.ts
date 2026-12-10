@@ -897,6 +897,16 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     audience: [],
   });
 
+  registerDual(app, 'get', '/v1/colony/channels/:channelId/stage', async (req, reply) => {
+    const userId = requireAuthUserId(req, reply);
+    if (!userId) return;
+    const { channelId } = req.params as { channelId: string };
+    const modCtx = await getModerationRuntimeContext(app);
+    const access = await verifyChannelAccess(modCtx, userId, channelId);
+    if (!access.ok) return reply.status(access.status || 403).send({ error: access.error, message: access.message });
+    return kvGet<any>(`colony_stage_${channelId}`, defaultStage(channelId));
+  });
+
   registerDual(app, 'post', '/v1/colony/channels/:channelId/stage/start', async (req, reply) => {
     const userId = requireAuthUserId(req, reply);
     if (!userId) return;
