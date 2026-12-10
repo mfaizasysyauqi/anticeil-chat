@@ -6911,4 +6911,6 @@ export const enTranslations: Record<string, string> = {
   "Dew Permanen kurang — Top Up Dew": "Not enough Honey Dew — Top Up",
   "Item Kolektor hanya menerima Dew Permanen ({{paid}} / {{cost}}). Dew Musiman dari Misi Anda hanya berlaku untuk item reguler.": "Collector items require Honey Dew ({{paid}} / {{cost}}). Your Water Dew from Quests only applies to regular items.",
   "Saldo Dew Permanen belum cukup ({{paid}} / {{cost}}). Isi via Top Up Dew atau langganan Pollen/Nectar/Royal.": "Insufficient Honey Dew ({{paid}} / {{cost}}). Top up or subscribe to Pollen/Nectar/Royal.",
+  "System Helper hanya tersedia di aplikasi desktop Anticeil.": "System Helper is only available in the Anticeil desktop app.",
+  "Buka aplikasi desktop": "Open the desktop app",
 };

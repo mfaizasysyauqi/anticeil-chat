@@ -96,6 +96,9 @@ export function SystemTab({ activeSection: _activeSection = 'system' }: SystemTa
   const [recordingKeybindId, setRecordingKeybindId] = useState<string | null>(null);
 
   // System Helper & Real Diagnostics Trace
+  const isDesktopApp =
+    typeof window !== 'undefined' &&
+    Boolean((window as any).__TAURI_INTERNALS__ || (window as any).__TAURI__);
   const [isSystemHelperInstalled, setIsSystemHelperInstalled] = useState(
     Boolean(initial.systemHelperInstalled),
   );
@@ -344,14 +347,17 @@ export function SystemTab({ activeSection: _activeSection = 'system' }: SystemTa
                   type="button"
                   size="sm"
                   variant="outline"
+                  disabled={!isDesktopApp}
+                  title={!isDesktopApp ? t('System Helper hanya tersedia di aplikasi desktop Anticeil.') : undefined}
                   onClick={() => {
+                    if (!isDesktopApp) return;
                     setIsSystemHelperInstalled(true);
                     persistSystem({ systemHelperInstalled: true });
                     toast.success(t('Anticeil System Helper berhasil dipasang!'));
                   }}
                   className="h-7 text-xs font-bold border-warning/40 text-warning-text hover:bg-warning/20 shrink-0 cursor-pointer"
                 >
-                  {isSystemHelperInstalled ? t('Installed ✓') : t('Install')}
+                  {isSystemHelperInstalled ? t('Installed ✓') : isDesktopApp ? t('Install') : t('Buka aplikasi desktop')}
                 </Button>
               </div>
 
@@ -612,7 +618,10 @@ export function SystemTab({ activeSection: _activeSection = 'system' }: SystemTa
                 <Button
                   type="button"
                   size="sm"
+                  disabled={!isDesktopApp}
+                  title={!isDesktopApp ? t('System Helper hanya tersedia di aplikasi desktop Anticeil.') : undefined}
                   onClick={() => {
+                    if (!isDesktopApp) return;
                     setIsSystemHelperInstalled(true);
                     persistSystem({ systemHelperInstalled: true });
                     toast.success(t('Anticeil System Helper berhasil dipasang!'));
@@ -624,7 +633,7 @@ export function SystemTab({ activeSection: _activeSection = 'system' }: SystemTa
                       : 'bg-primary hover:bg-primary/90 text-primary-foreground',
                   )}
                 >
-                  {isSystemHelperInstalled ? t('Installed ✓') : t('Install')}
+                  {isSystemHelperInstalled ? t('Installed ✓') : isDesktopApp ? t('Install') : t('Buka aplikasi desktop')}
                 </Button>
               </div>
             </div>
