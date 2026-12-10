@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, ChevronLeft, ChevronRight, Hash, Settings, Plus, Trash2, Eye, HelpCircle, ShieldCheck } from 'lucide-react';
+import { Sparkles, Hash, Settings, Plus, Trash2, Eye, HelpCircle, ShieldCheck } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -36,24 +36,6 @@ interface OnboardingTabProps {
   t: (key: string, params?: Record<string, any>) => string;
 }
 
-const TESTIMONIALS = [
-  {
-    quote:
-      'Onboarding let newbies tailor their own unique experience on the colony based on how they wanted to engage. It strengthened our retention over 10% since enabling!',
-    author: 'Howl, Harry Potter admin',
-  },
-  {
-    quote:
-      'Our new members felt instantly guided instead of lost among 30 channels. Setup questions helped assign gaming roles automatically!',
-    author: 'Valkyrie, Apex Legends Colony mod',
-  },
-  {
-    quote:
-      'The step-by-step welcome guide cut repeated questions in our general chat by more than half.',
-    author: 'Estefano, Anticeil Dev Lead',
-  },
-];
-
 export function OnboardingTab({
   activeColony,
   channels = [],
@@ -62,7 +44,6 @@ export function OnboardingTab({
 }: OnboardingTabProps) {
   const { t: tx } = useTranslation();
   const onboarding = activeColony.onboarding || {};
-  const [currentTestimonialIdx, setCurrentTestimonialIdx] = useState(0);
   const [isBuilderOpen, setIsBuilderOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
@@ -268,44 +249,6 @@ export function OnboardingTab({
         </div>
       </div>
 
-      {/* ── Testimonial Quote Card ── */}
-      <SettingsCard padding="lg" className="relative max-w-2xl mx-auto space-y-4">
-        <span className="text-4xl text-muted-foreground/30 font-serif leading-none block">
-          “
-        </span>
-        <p className="text-xs md:text-sm text-foreground/90 italic leading-relaxed">
-          {TESTIMONIALS[currentTestimonialIdx].quote}
-        </p>
-        <div className="flex items-center justify-between pt-2">
-          <span className="text-xs font-semibold text-muted-foreground">
-            {TESTIMONIALS[currentTestimonialIdx].author}
-          </span>
-          <div className="flex items-center gap-1.5">
-            <SettingsButton
-              size="icon-sm"
-              variant="outline"
-              onClick={() =>
-                setCurrentTestimonialIdx((prev) =>
-                  prev === 0 ? TESTIMONIALS.length - 1 : prev - 1
-                )
-              }
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </SettingsButton>
-            <SettingsButton
-              size="icon-sm"
-              variant="outline"
-              onClick={() =>
-                setCurrentTestimonialIdx((prev) =>
-                  prev === TESTIMONIALS.length - 1 ? 0 : prev + 1
-                )
-              }
-            >
-              <ChevronRight className="w-4 h-4" />
-            </SettingsButton>
-          </div>
-        </div>
-      </SettingsCard>
 
       {/* ── 3 Feature Showcase Cards ── */}
       <div className="space-y-12 pt-4">
