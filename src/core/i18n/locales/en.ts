@@ -1555,6 +1555,7 @@ export const enTranslations: Record<string, string> = {
   "Gagal mengirim permintaan pertemanan.": "Failed to send permintaan pertemanan.",
   "Gagal mengirim pesan": "Failed to send message",
   "Gagal mengirim pesan tes webhook": "Failed to send test webhook message",
+  "Gagal mengirim pesan thread": "Failed to send thread message",
   "Gagal mengirim suara": "Failed to send voice note",
   "Gagal mengirim tes webhook": "Failed to send test webhook",
   "Gagal mengirim undangan.": "Failed to send invite.",

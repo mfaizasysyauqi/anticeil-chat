@@ -1555,6 +1555,7 @@ export const idTranslations: Record<string, string> = {
   "Gagal mengirim permintaan pertemanan.": "Gagal mengirim permintaan pertemanan.",
   "Gagal mengirim pesan": "Gagal mengirim pesan",
   "Gagal mengirim pesan tes webhook": "Gagal mengirim pesan tes webhook",
+  "Gagal mengirim pesan thread": "Gagal mengirim pesan thread",
   "Gagal mengirim suara": "Gagal mengirim suara",
   "Gagal mengirim tes webhook": "Gagal mengirim tes webhook",
   "Gagal mengirim undangan.": "Gagal mengirim undangan.",

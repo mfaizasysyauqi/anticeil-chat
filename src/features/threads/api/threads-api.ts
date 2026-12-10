@@ -35,36 +35,25 @@ export const threadsApi = {
       initialMessage?: string;
     },
   ): Promise<ColonyThread> {
-    const fallbackThread: ColonyThread = {
-      id: `thread_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-      channelId,
-      name: payload.name.trim(),
-      creatorId: 'me',
-      creatorName: payload.creatorName || 'You',
-      creatorAvatar: payload.creatorAvatar ?? null,
-      messageCount: payload.initialMessage ? 1 : 0,
-      lastMessageAt: new Date().toISOString(),
-      createdAt: new Date().toISOString(),
-    };
-
-    try {
-      const res = await api.post<ColonyThread>(`/v1/colony/channels/${channelId}/threads`, payload);
-      if (res && res.id) {
-        const current = await this.getThreads(channelId);
-        localStorage.setItem(`anticeil_threads_${channelId}`, JSON.stringify([res, ...current]));
-        return res;
-      }
-    } catch {}
-
+    const res = await api.post<ColonyThread>(`/v1/colony/channels/${channelId}/threads`, payload);
+    if (!res || !res.id) {
+      throw new Error('Failed to create thread');
+    }
     const current = await this.getThreads(channelId);
-    localStorage.setItem(`anticeil_threads_${channelId}`, JSON.stringify([fallbackThread, ...current]));
-    return fallbackThread;
+    localStorage.setItem(
+      `anticeil_threads_${channelId}`,
+      JSON.stringify([res, ...current.filter((t) => t.id !== res.id)]),
+    );
+    return res;
   },
 
   async getThreadMessages(threadId: string): Promise<ColonyMessage[]> {
     try {
       const res = await api.get<ColonyMessage[]>(`/v1/colony/threads/${threadId}/messages`);
-      if (Array.isArray(res)) return res;
+      if (Array.isArray(res)) {
+        localStorage.setItem(`anticeil_thread_msgs_${threadId}`, JSON.stringify(res));
+        return res;
+      }
     } catch {}
 
     const saved = localStorage.getItem(`anticeil_thread_msgs_${threadId}`);
@@ -83,46 +72,29 @@ export const threadsApi = {
   ): Promise<ColonyMessage> {
     const payload = typeof payloadOrChannelId === 'string' ? (maybePayload || {}) : payloadOrChannelId;
     const channelId = typeof payloadOrChannelId === 'string' ? payloadOrChannelId : (payload.channelId || '');
-    const fallbackMsg: ColonyMessage = {
-      id: `msg_th_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+
+    const res = await api.post<ColonyMessage>(`/v1/colony/threads/${threadId}/messages`, {
       channelId,
-      threadId,
-      senderId: payload.senderId || 'me',
-      senderName: payload.senderName || 'You',
-      senderEmail: payload.senderEmail || '',
-      senderAvatar: payload.senderAvatar ?? null,
-      senderRole: (payload.senderRole as any) || 'member',
-      content: payload.content || '',
+      content: payload.content,
+      senderName: payload.senderName,
+      senderAvatar: payload.senderAvatar,
+      senderRole: payload.senderRole,
       attachments: payload.attachments,
       replyTo: payload.replyTo || null,
-      reactions: {},
-      createdAt: new Date().toISOString(),
+    });
+    if (!res || !res.id) {
+      throw new Error('Failed to send thread message');
+    }
+    const msgWithReply: ColonyMessage = {
+      ...res,
+      replyTo: res.replyTo || payload.replyTo || null,
     };
-
-    try {
-      const res = await api.post<ColonyMessage>(`/v1/colony/threads/${threadId}/messages`, {
-        channelId,
-        content: payload.content,
-        senderName: payload.senderName,
-        senderAvatar: payload.senderAvatar,
-        senderRole: payload.senderRole,
-        attachments: payload.attachments,
-        replyTo: payload.replyTo || null,
-      });
-      if (res && res.id) {
-        const msgWithReply: ColonyMessage = {
-          ...res,
-          replyTo: res.replyTo || payload.replyTo || null,
-        };
-        const current = await this.getThreadMessages(threadId);
-        localStorage.setItem(`anticeil_thread_msgs_${threadId}`, JSON.stringify([...current, msgWithReply]));
-        return msgWithReply;
-      }
-    } catch {}
-
     const current = await this.getThreadMessages(threadId);
-    localStorage.setItem(`anticeil_thread_msgs_${threadId}`, JSON.stringify([...current, fallbackMsg]));
-    return fallbackMsg;
+    localStorage.setItem(
+      `anticeil_thread_msgs_${threadId}`,
+      JSON.stringify([...current.filter((m) => m.id !== msgWithReply.id), msgWithReply]),
+    );
+    return msgWithReply;
   },
 
   async updateThread(
@@ -130,9 +102,7 @@ export const threadsApi = {
     threadId: string,
     payload: { name?: string },
   ): Promise<{ success: boolean; id: string }> {
-    try {
-      await api.put(`/v1/colony/channels/${channelId}/threads/${threadId}`, payload);
-    } catch {}
+    await api.put(`/v1/colony/channels/${channelId}/threads/${threadId}`, payload);
 
     const saved = localStorage.getItem(`anticeil_threads_${channelId}`);
     if (saved) {
@@ -146,9 +116,7 @@ export const threadsApi = {
   },
 
   async deleteThread(channelId: string, threadId: string): Promise<{ success: boolean; id: string }> {
-    try {
-      await api.delete(`/v1/colony/channels/${channelId}/threads/${threadId}`);
-    } catch {}
+    await api.delete(`/v1/colony/channels/${channelId}/threads/${threadId}`);
 
     const saved = localStorage.getItem(`anticeil_threads_${channelId}`);
     if (saved) {
@@ -158,7 +126,7 @@ export const threadsApi = {
         localStorage.setItem(`anticeil_threads_${channelId}`, JSON.stringify(updated));
       } catch {}
     }
+    localStorage.removeItem(`anticeil_thread_msgs_${threadId}`);
     return { success: true, id: threadId };
   },
 };
-

@@ -201,6 +201,11 @@ export function useThreadManager({
       }
     } catch (err) {
       console.error('Failed to send thread message', err);
+      setThreadMessages((prev) => prev.filter((m) => m.id !== newMsg.id));
+      if (typeof contentOrEvent !== 'string') {
+        setThreadInputText(content);
+      }
+      toast.error(t('Gagal mengirim pesan thread'));
     }
   };
 
