@@ -13788,7 +13788,34 @@ async function setupCommunityApi(app) {
         return reply.send(exportPackage);
     };
 
+    const getDisplayNameStylesHandler = async (req, reply) => {
+        await ensureTables();
+        const ds = await getDb();
+        const styles = {};
+        if (ds && dbReady) {
+            try {
+                const rows = await ds.query(`
+                    SELECT DISTINCT ON (COALESCE(u.id, p.user_id))
+                        COALESCE(u.id, p.user_id) AS user_id,
+                        p.widgets->>'displayNameStyle' AS style
+                    FROM anticeil_user_profiles p
+                    LEFT JOIN "user" u ON (u.id = p.user_id OR u."identityId" = p.user_id)
+                    WHERE p.widgets ? 'displayNameStyle'
+                      AND COALESCE(p.widgets->>'displayNameStyle', 'default') <> 'default'
+                    ORDER BY COALESCE(u.id, p.user_id)
+                `);
+                for (const r of rows || []) {
+                    if (r.user_id && r.style) styles[r.user_id] = r.style;
+                }
+            } catch (e) {
+                console.error('Error loading display name styles:', e);
+            }
+        }
+        return reply.send({ styles });
+    };
+
     for (const prefix of ['/v1', '/api/v1']) {
+        app.get(`${prefix}/users/display-name-styles`, getDisplayNameStylesHandler);
         app.get(`${prefix}/users/me/settings`, getUserSettingsHandler);
         app.put(`${prefix}/users/me/settings`, updateUserSettingsHandler);
         app.patch(`${prefix}/users/me/settings`, updateUserSettingsHandler);

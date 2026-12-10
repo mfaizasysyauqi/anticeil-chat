@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  ensureDisplayNameStylesLoaded,
   getUserDisplayNameStyle,
   resolveDisplayNameInlineStyles,
   setUserDisplayNameStyle,
@@ -40,6 +41,7 @@ export function DisplayNameText({
   }, [userId, displayNameStyle]);
 
   useEffect(() => {
+    ensureDisplayNameStylesLoaded();
     return subscribeDisplayNameStyle(() => setTick((t) => t + 1));
   }, []);
 

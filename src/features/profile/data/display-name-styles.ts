@@ -314,3 +314,19 @@ export function subscribeDisplayNameStyle(listener: () => void): () => void {
     displayNameStyleListeners.delete(listener);
   };
 }
+
+let displayNameStylesLoad: Promise<void> | null = null;
+
+export function ensureDisplayNameStylesLoaded(): Promise<void> {
+  if (!displayNameStylesLoad) {
+    displayNameStylesLoad = import('@/lib/api')
+      .then(({ api }) => api.get<{ styles?: Record<string, string> }>('/v1/users/display-name-styles'))
+      .then((res) => {
+        for (const [userId, style] of Object.entries(res?.styles || {})) {
+          setUserDisplayNameStyle(userId, style);
+        }
+      })
+      .catch(() => undefined);
+  }
+  return displayNameStylesLoad;
+}
