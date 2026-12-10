@@ -90,8 +90,8 @@ RUN apt-get update && apt-get install -y \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Create non-root user
-RUN useradd -m -u 1000 -s /bin/bash appuser
+# Create non-root user (UID 1000 may exist in base image)
+RUN useradd -m -u 1001 -s /bin/bash appuser || useradd -m -s /bin/bash appuser
 
 WORKDIR /app
 COPY --from=builder /app/src-tauri/target/release/app /app/anticeil-chat
