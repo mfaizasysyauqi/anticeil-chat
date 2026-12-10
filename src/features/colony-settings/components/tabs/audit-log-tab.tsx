@@ -34,6 +34,7 @@ import {
   SettingsSelectContent,
 } from '@/components/ui/settings-ui';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { getSocket } from '@/providers/socket-provider';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import type { Colony, CommunityAuditEntry, ColonyMember } from '@/chat/chat-types';
@@ -329,6 +330,7 @@ export function AuditLogTab({
         id: log.id,
         raw: log,
         actorName: log.actorName || matchedMember?.name || 'Anggota Colony',
+        actorId: log.actorId || matchedMember?.id,
         actorAvatar: log.actorAvatar || matchedMember?.avatar || undefined,
         descriptor,
         verb: descriptor.verb,
@@ -565,7 +567,11 @@ export function AuditLogTab({
 
                     <div className="min-w-0">
                       <p className="text-xs text-foreground font-medium truncate">
-                        <span className="font-bold text-foreground">{log.actorName}</span>{' '}
+                        <DisplayNameText
+                          name={log.actorName}
+                          userId={log.actorId}
+                          className="font-bold text-foreground"
+                        />{' '}
                         <span className="text-muted-foreground">{t(log.verb)}</span>{' '}
                         <span className="font-semibold text-foreground">{log.targetName}</span>
                         {log.diffSuffix && (

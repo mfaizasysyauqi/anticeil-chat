@@ -35,6 +35,7 @@ import { toast } from 'sonner';
 import { channelsApi } from '../../api/channels-api';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { useTranslation } from '@/core/i18n';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import type {
   ColonyChannel,
   ChannelPermissionOverwrite,
@@ -842,7 +843,7 @@ export function ChannelPermissionsTab({
                     >
                       <div className="flex items-center gap-2">
                         <User className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                        <span>{member.name}</span>
+                        <DisplayNameText name={member.name} userId={member.id} />
                       </div>
                       <span className="text-[10px] text-muted-foreground font-mono">
                         {member.role || t('Member')}

@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { cn, formatUsername } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { toast } from 'sonner';
 import { AccountStandingView } from './account/account-standing-view';
 import { AccountSecuritySection } from './account/account-security-section';
@@ -399,9 +400,7 @@ export function AccountTab({
                             </span>
                           )}
                         </div>
-                        <div className="text-xs font-semibold text-foreground">
-                          {currentUserName}
-                        </div>
+                        <DisplayNameText as="div" name={currentUserName} userId={currentUser?.id} className="text-xs font-semibold text-foreground" />
                         {isDisplayNameCooldownActive && (
                           <div className="text-[11px] text-muted-foreground flex items-center gap-2 flex-wrap">
                             <span>

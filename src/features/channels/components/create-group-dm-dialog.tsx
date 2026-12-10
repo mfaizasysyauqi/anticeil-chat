@@ -4,6 +4,7 @@ import { MediumDialog } from '@/components/ui/medium-dialog';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { cn, formatUsername } from '@/lib/utils';
 import { friendsApi } from '@/features/friends/api/friends-api';
 
@@ -304,9 +305,11 @@ export function CreateGroupDmDialog({
                     showStatus
                   />
                   <div className="flex flex-col min-w-0">
-                    <span className="text-xs font-semibold text-foreground truncate">
-                      {friend.name}
-                    </span>
+                    <DisplayNameText
+                      name={friend.name}
+                      userId={friend.id}
+                      className="text-xs font-semibold text-foreground truncate"
+                    />
                     <span className="text-[11px] text-muted-foreground truncate">
                       {friend.username ? formatUsername(friend.username) : t('Teman')}
                     </span>

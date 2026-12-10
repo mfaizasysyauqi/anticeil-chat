@@ -2,6 +2,7 @@ import { useMemo, useEffect, useRef } from 'react';
 import { useTranslation } from '@/core/i18n';
 import { cn } from '@/lib/utils';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import type { ColonyMember, ColonyCustomRole } from '@/chat/chat-types';
 
 export type MentionOptionType = 'member' | 'special' | 'role';
@@ -12,6 +13,7 @@ export interface MentionOption {
   label: string;
   value: string;
   name: string;
+  userId?: string;
   tag?: string;
   avatar?: string | null;
   status?: 'online' | 'idle' | 'offline';
@@ -69,6 +71,7 @@ export function MentionAutocomplete({
         label: cleanName,
         value: `@${cleanUsername}`,
         name: cleanName,
+        userId: m.id,
         tag: handle,
         avatar: m.avatar,
         status: m.status || 'offline',
@@ -227,7 +230,7 @@ export function MentionAutocomplete({
                       showStatus={true}
                       className="w-6 h-6 rounded-full shrink-0"
                     />
-                    <span className="font-semibold text-sm truncate">{item.name}</span>
+                    <DisplayNameText name={item.name} userId={item.userId} className="font-semibold text-sm truncate" />
                     {item.id === 'special_atlas' && (
                       <span className="px-1.5 py-0.2 bg-info/20 text-info-text border border-info/30 text-[9px] font-bold rounded uppercase tracking-wider shrink-0">
                         {t('AI')}

@@ -42,6 +42,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { api } from '@/lib/api';
@@ -793,7 +794,7 @@ export function StageView({
 
                       {/* Name Tag */}
                       <div className="absolute bottom-3 left-3 flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-background/80 backdrop-blur-sm border border-border/40 text-xs font-semibold text-foreground max-w-[80%] truncate z-10">
-                        <span className="truncate">{speaker.name}</span>
+                        <DisplayNameText name={speaker.name} userId={speaker.id} className="truncate" />
                         {speaker.isMuted && <MicOff className="w-3 h-3 text-destructive shrink-0" />}
                       </div>
 
@@ -848,9 +849,7 @@ export function StageView({
                               </div>
                             )}
                           </div>
-                          <span className="text-xs text-muted-foreground group-hover:text-foreground transition-colors truncate max-w-[70px]">
-                            {member.name}
-                          </span>
+                          <DisplayNameText name={member.name} userId={member.id} className="text-xs text-muted-foreground group-hover:text-foreground transition-colors truncate max-w-[70px]" />
                           {canPromote && member.isHandRaised && member.id !== currentUser?.id && (
                             <span className="text-[10px] font-bold text-primary">
                               {t('Jadikan Pembicara')}

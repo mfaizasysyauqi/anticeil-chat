@@ -7,6 +7,7 @@ import { LAYOUT_SIZES } from '@/lib/layout-constants';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { useNotifications, type NotificationItem } from '@/features/notifications';
 import { useCallLogs, type CallLogItem } from '@/features/calls';
 import { useCalendarEvents, type CalendarEvent } from '@/features/calendar';
@@ -394,9 +395,7 @@ export function InboxPopover({
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-bold text-foreground truncate">
-                            {n.actorName}
-                          </span>
+                          <DisplayNameText name={n.actorName} userId={n.actorId} className="text-xs font-bold text-foreground truncate" />
                           <span className="text-[10px] text-muted-foreground whitespace-nowrap">
                             {dayjs(n.createdAt).fromNow()}
                           </span>
@@ -490,9 +489,7 @@ export function InboxPopover({
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-bold text-foreground truncate">
-                            {n.actorName}
-                          </span>
+                          <DisplayNameText name={n.actorName} userId={n.actorId} className="text-xs font-bold text-foreground truncate" />
                           <span className="text-[10px] text-muted-foreground whitespace-nowrap">
                             {dayjs(n.createdAt).fromNow()}
                           </span>
@@ -619,14 +616,14 @@ export function InboxPopover({
                             </div>
 
                             <div className="min-w-0">
-                              <span
+                              <DisplayNameText
+                                name={call.peerName}
+                                userId={call.peerId}
                                 className={cn(
                                   'text-xs font-bold truncate block',
                                   isMissed ? 'text-destructive-text' : 'text-foreground'
                                 )}
-                              >
-                                {call.peerName}
-                              </span>
+                              />
                               <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground mt-0.5">
                                 <span>
                                   {isMissed

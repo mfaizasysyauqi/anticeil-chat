@@ -2,6 +2,7 @@ import React from 'react';
 import { ChevronDown, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { useTranslation } from '@/core/i18n';
 
 export interface YouTubeHostPopoverProps {
@@ -133,7 +134,7 @@ export function YouTubeHostPopover({
                     showStatus={false}
                   />
                   <span className="text-xs font-medium text-foreground truncate">
-                    {currentUserName} ({t('Anda')})
+                    <DisplayNameText name={currentUserName} userId={currentUser?.id} /> ({t('Anda')})
                   </span>
                 </div>
                 {isMeHost ? (
@@ -173,7 +174,7 @@ export function YouTubeHostPopover({
                         showStatus={false}
                       />
                       <span className="text-xs font-medium text-foreground truncate">
-                        {p.userName}
+                        <DisplayNameText name={p.userName} userId={p.userId} />
                       </span>
                     </div>
                     {isRemoteHost ? (

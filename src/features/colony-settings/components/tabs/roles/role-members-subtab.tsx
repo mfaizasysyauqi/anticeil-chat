@@ -9,6 +9,7 @@ import {
   SettingsCard,
 } from '@/components/ui/settings-ui';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { colonyApi } from '@/chat/chat-api';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -135,9 +136,11 @@ export function RoleMembersSubtab({
                   size={32}
                 />
                 <div>
-                  <span className="text-xs font-bold text-foreground block">
-                    {m.name}
-                  </span>
+                  <DisplayNameText
+                    name={m.name}
+                    userId={m.id}
+                    className="text-xs font-bold text-foreground block"
+                  />
                   <span className="text-[10px] text-muted-foreground">
                     @{m.name.toLowerCase().replace(/\s+/g, '_')}
                   </span>
@@ -196,7 +199,7 @@ export function RoleMembersSubtab({
                       imageUrl={m.avatar}
                       size={26}
                     />
-                    <span className="font-semibold">{m.name}</span>
+                    <DisplayNameText name={m.name} userId={m.id} className="font-semibold" />
                   </div>
                   {isAlreadyAssigned && (
                     <Check className="w-4 h-4 text-primary" />

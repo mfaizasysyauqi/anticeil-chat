@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import type { CallParticipant } from '../types';
@@ -94,9 +95,7 @@ export function ActivityFilmstrip({
                       : 'ring-1 ring-border',
                   )}
                 />
-                <span className="text-[9px] sm:text-[10px] text-muted-foreground font-medium truncate max-w-[75px] sm:max-w-[90px]">
-                  {currentUserName}
-                </span>
+                <DisplayNameText name={currentUserName} userId={currentUser?.id} className="text-[9px] sm:text-[10px] text-muted-foreground font-medium truncate max-w-[75px] sm:max-w-[90px]" />
               </div>
             )}
             {/* Bottom tag */}
@@ -134,14 +133,12 @@ export function ActivityFilmstrip({
                         : 'ring-1 ring-border',
                     )}
                   />
-                  <span className="text-[9px] sm:text-[10px] text-muted-foreground font-medium truncate max-w-[75px] sm:max-w-[90px]">
-                    {peer.userName}
-                  </span>
+                  <DisplayNameText name={peer.userName} userId={peer.userId} className="text-[9px] sm:text-[10px] text-muted-foreground font-medium truncate max-w-[75px] sm:max-w-[90px]" />
                 </div>
               )}
               {/* Bottom tag */}
               <div className="absolute bottom-1 left-1 sm:bottom-1.5 sm:left-1.5 px-1.5 py-0.5 rounded bg-scrim backdrop-blur-xs flex items-center gap-1 text-[8px] sm:text-[9px] font-semibold text-scrim-foreground border border-scrim-border">
-                <span className="truncate max-w-[65px] sm:max-w-[75px]">{peer.userName}</span>
+                <DisplayNameText name={peer.userName} userId={peer.userId} className="truncate max-w-[65px] sm:max-w-[75px]" />
                 {!peer.hasAudio ? <MicOff className="w-2.5 h-2.5 text-destructive-400" /> : <Mic className="w-2.5 h-2.5 text-success-400" />}
               </div>
             </div>

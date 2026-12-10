@@ -1,5 +1,6 @@
 import { ExternalLink } from 'lucide-react';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { useTranslation } from '@/core/i18n';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/lib/layout-constants';
 import { cn, sanitizeHref } from '@/lib/utils';
@@ -56,9 +57,12 @@ export function ActiveNowSidebar({
                   showStatus
                 />
                 <div className="flex flex-col min-w-0 flex-1">
-                  <span className="text-xs font-semibold text-foreground group-hover:text-primary truncate">
-                    {f.name}
-                  </span>
+                  <DisplayNameText
+                    name={f.name}
+                    userId={f.id}
+                    displayNameStyle={f.displayNameStyle}
+                    className="text-xs font-semibold text-foreground group-hover:text-primary truncate"
+                  />
                   <span className="text-[10px] text-muted-foreground truncate">
                     {act.title}
                   </span>

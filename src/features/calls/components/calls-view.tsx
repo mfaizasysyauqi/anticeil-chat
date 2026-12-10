@@ -10,6 +10,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING, TEXT_STYLES } from '@/lib/layout-constants';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { getColonyInitials } from '@/features/colonies/components/colony-icon';
 import type { CallLogItem, CallsTab } from '../types';
 import type { FriendMember } from '@/features/friends';
@@ -225,9 +226,7 @@ export function CallsView({
                   </div>
 
                   <div className="w-full">
-                    <span className="text-xs font-bold text-foreground truncate block">
-                      {f.name}
-                    </span>
+                    <DisplayNameText name={f.name} userId={f.id} className="text-xs font-bold text-foreground truncate block" />
                     <span className="text-[10px] text-muted-foreground truncate block capitalize">
                       {f.status || t('Offline')}
                     </span>
@@ -426,14 +425,15 @@ export function CallsView({
                                 {isColonyCall && (
                                   <Volume2 className="w-3.5 h-3.5 text-primary shrink-0" />
                                 )}
-                                <h3
+                                <DisplayNameText
+                                  as="h3"
+                                  name={displayName}
+                                  userId={friendMatch?.id || colonyMemberMatch?.id || call.peerId}
                                   className={cn(
                                     'text-sm font-bold text-foreground truncate',
                                     call.type === 'missed' && 'text-destructive-text'
                                   )}
-                                >
-                                  {displayName}
-                                </h3>
+                                />
 
                                 {/* Clear Badge identifying Colony vs Friend */}
                                 {isColonyCall ? (

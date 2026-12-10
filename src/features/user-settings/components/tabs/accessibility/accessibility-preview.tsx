@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 
@@ -91,7 +92,7 @@ export function AccessibilityPreview({
                     {roleColorsDisplay === 'dot' && (
                       <span className="inline-block size-2 rounded-full bg-primary mr-1.5" />
                     )}
-                    {displayName}
+                    <DisplayNameText name={displayName} userId={currentUser?.id} />
                   </span>
                   <span className="text-[10px] text-muted-foreground shrink-0 font-mono">
                     13.33
@@ -149,7 +150,7 @@ export function AccessibilityPreview({
                     {roleColorsDisplay === 'dot' && (
                       <span className="inline-block size-2 rounded-full bg-primary mr-1.5" />
                     )}
-                    {displayName}
+                    <DisplayNameText name={displayName} userId={currentUser?.id} />
                   </span>
                   <span className="text-[10px] text-muted-foreground shrink-0 font-mono">
                     13.33

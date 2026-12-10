@@ -3,6 +3,7 @@ import { Search, Users } from 'lucide-react';
 import { MediumDialog } from '@/components/ui/medium-dialog';
 import { Input } from '@/components/ui/input';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
 import type { ColonyChannel, ColonyMember } from '@/chat/chat-types';
 
@@ -222,7 +223,11 @@ export function DmSearchDialog({
                     )}
                     <div className="flex flex-col min-w-0">
                       <span className="text-xs font-medium truncate text-foreground">
-                        {displayName}
+                        {member ? (
+                          <DisplayNameText name={displayName} userId={member.id} />
+                        ) : (
+                          displayName
+                        )}
                       </span>
                       {member?.customStatus && (
                         <span className="text-[10px] text-muted-foreground truncate">
@@ -260,7 +265,7 @@ export function DmSearchDialog({
                     />
                     <div className="flex flex-col min-w-0">
                       <span className="text-xs font-medium truncate text-foreground">
-                        {member.name}
+                        <DisplayNameText name={member.name} userId={member.id} />
                       </span>
                       {member.customStatus && (
                         <span className="text-[10px] text-muted-foreground truncate">

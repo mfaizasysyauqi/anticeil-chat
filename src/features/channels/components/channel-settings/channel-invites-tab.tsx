@@ -42,6 +42,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { colonyApi } from '@/chat/chat-api';
 import { buildInviteUrl } from '@/features/colonies/api/colonies-api';
 import { useTranslation } from '@/core/i18n';
@@ -504,9 +505,11 @@ export function ChannelInvitesTab({
                         status={member.status || 'online'}
                       />
                       <div className="min-w-0 flex-1">
-                        <span className="text-xs font-bold text-foreground truncate block">
-                          {member.name}
-                        </span>
+                        <DisplayNameText
+                          name={member.name}
+                          userId={member.id}
+                          className="text-xs font-bold text-foreground truncate block"
+                        />
                         <span className="text-[10px] text-muted-foreground truncate block">
                           {member.customStatus || member.email || member.role || t('Member')}
                         </span>

@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import type { NotificationItem, NotificationsTab } from '../types';
 
 function formatNotificationDate(dateStr?: string) {
@@ -230,9 +231,7 @@ export function NotificationsView({
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2 flex-wrap mb-1">
                     <div className="flex items-center gap-1.5 flex-wrap text-xs">
-                      <span className="font-bold text-foreground hover:underline">
-                        {item.actorName}
-                      </span>
+                      <DisplayNameText name={item.actorName} userId={item.actorId} className="font-bold text-foreground hover:underline" />
                       <span className="text-muted-foreground">
                         {item.type === 'mention'
                           ? t('menyebut Anda di')

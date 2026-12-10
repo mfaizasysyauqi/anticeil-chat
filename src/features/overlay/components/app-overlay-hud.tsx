@@ -29,6 +29,7 @@ import type { Colony, ColonyChannel, ColonyMessage } from '@/chat/chat-types';
 import { gamesAppsApi, type LiveActivityPresence, type RegisteredGame } from '@/features/user-settings/api/games-apps-api';
 import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
 import { usePermissionsSettings } from '@/features/user-settings/lib/permissions-evaluator';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { useOverlaySettings } from '../hooks/use-overlay-settings';
 import {
   OVERLAY_COMMAND_EVENT,
@@ -749,14 +750,14 @@ export function AppOverlayController({
                       )}
                     </div>
                     {showName && (
-                      <span
+                      <DisplayNameText
+                        name={name}
+                        userId={p.userId}
                         className={cn(
                           'text-xs truncate flex-1',
                           p.isSpeaking ? 'font-bold text-success-text' : 'font-medium text-foreground/90',
                         )}
-                      >
-                        {name}
-                      </span>
+                      />
                     )}
                     {p.hasAudio === false && (
                       <MicOff className="w-3.5 h-3.5 text-destructive-text shrink-0 ml-auto" />
@@ -982,7 +983,7 @@ export function AppOverlayController({
                   key={p.userId || p.socketId || idx}
                   className="flex items-center justify-between text-xs bg-muted/40 rounded-lg px-2.5 py-1.5"
                 >
-                  <span className="truncate font-medium">{p.userName || t('Peserta')}</span>
+                  <DisplayNameText name={p.userName || t('Peserta')} userId={p.userId} className="truncate font-medium" />
                   <span className="text-[10px] text-accent-cyan-text font-bold">{t('CAM ON')}</span>
                 </div>
               ))}
@@ -1029,7 +1030,7 @@ export function AppOverlayController({
                   key={p.userId || p.socketId || idx}
                   className="flex items-center justify-between text-xs bg-muted/40 rounded-lg px-2.5 py-1.5"
                 >
-                  <span className="truncate font-medium">{p.userName || t('Streamer')}</span>
+                  <DisplayNameText name={p.userName || t('Streamer')} userId={p.userId} className="truncate font-medium" />
                   <span className="text-[10px] text-destructive-text font-extrabold uppercase">{t('LIVE')}</span>
                 </div>
               ))}

@@ -11,6 +11,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { openUserProfilePopup } from '@/features/profile/data/profile-constants';
 import { cn, formatUsername } from '@/lib/utils';
 import type { ColonyChannel, ColonyMember } from '@/chat/chat-types';
@@ -166,9 +167,11 @@ export function GroupDmMembersSidebar({
                 />
                 <div className="flex flex-col min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-semibold text-foreground truncate">
-                      {member.name}
-                    </span>
+                    <DisplayNameText
+                      name={member.name}
+                      userId={member.id}
+                      className="text-xs font-semibold text-foreground truncate"
+                    />
                     {isMe && (
                       <span className="text-[10px] text-muted-foreground font-normal">
                         ({t('Anda')})
@@ -267,9 +270,11 @@ export function GroupDmMembersSidebar({
                         status={friend.status}
                         showStatus
                       />
-                      <span className="text-xs font-semibold text-foreground truncate">
-                        {friend.name}
-                      </span>
+                      <DisplayNameText
+                        name={friend.name}
+                        userId={friend.id}
+                        className="text-xs font-semibold text-foreground truncate"
+                      />
                     </div>
                     <div
                       className={cn(

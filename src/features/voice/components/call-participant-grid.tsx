@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { LocalVideoView, RemoteVideoView, ScreenVideoView } from './video-views';
@@ -26,6 +27,7 @@ export interface CallParticipantGridProps {
   localStream: MediaStream | null;
   currentUserName: string;
   currentUser?: {
+    id?: string;
     imageUrl?: string | null;
     email?: string;
   } | null;
@@ -123,7 +125,7 @@ export function CallParticipantGrid({
               </div>
             )}
             <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-scrim/85 backdrop-blur-xs flex items-center gap-1 text-[10px] font-semibold text-scrim-foreground border border-scrim-border">
-              <span className="truncate max-w-[90px]">{currentUserName}</span>
+              <DisplayNameText name={currentUserName} userId={currentUser?.id} className="truncate max-w-[90px]" />
               {isMuted ? <MicOff className="w-2.5 h-2.5 text-destructive-text" /> : <Mic className="w-2.5 h-2.5 text-success-text" />}
             </div>
           </div>
@@ -150,13 +152,15 @@ export function CallParticipantGrid({
                         : 'ring-1 ring-border',
                     )}
                   />
-                  <span className="text-[10px] text-muted-foreground font-medium truncate max-w-[90px]">
-                    {peer.userName}
-                  </span>
+                  <DisplayNameText
+                    name={peer.userName}
+                    userId={peer.userId}
+                    className="text-[10px] text-muted-foreground font-medium truncate max-w-[90px]"
+                  />
                 </div>
               )}
               <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-scrim/85 backdrop-blur-xs flex items-center gap-1 text-[10px] font-semibold text-scrim-foreground border border-scrim-border">
-                <span className="truncate max-w-[90px]">{peer.userName}</span>
+                <DisplayNameText name={peer.userName} userId={peer.userId} className="truncate max-w-[90px]" />
                 {!peer.hasAudio ? <MicOff className="w-2.5 h-2.5 text-destructive-text" /> : <Mic className="w-2.5 h-2.5 text-success-text" />}
               </div>
             </div>
@@ -207,7 +211,7 @@ export function CallParticipantGrid({
 
           {/* Status Pill Bottom-Left */}
           <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-card/85 backdrop-blur-xs flex items-center gap-2 text-xs font-semibold text-foreground border border-border/60 z-10 shadow-xs">
-            <span className="truncate max-w-[140px]">{currentUserName}</span>
+            <DisplayNameText name={currentUserName} userId={currentUser?.id} className="truncate max-w-[140px]" />
             {isMuted && <MicOff className="w-3.5 h-3.5 text-destructive-text" />}
           </div>
 
@@ -292,13 +296,13 @@ export function CallParticipantGrid({
                   )}
                 </div>
                 <div className="flex flex-col items-center">
-                  <span className="text-sm sm:text-base font-bold text-foreground tracking-wide">{peer.userName}</span>
+                  <DisplayNameText name={peer.userName} userId={peer.userId} className="text-sm sm:text-base font-bold text-foreground tracking-wide" />
                 </div>
               </div>
             )}
 
             <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-card/85 backdrop-blur-xs flex items-center gap-2 text-xs font-semibold text-foreground border border-border/60 z-10 shadow-xs">
-              <span className="truncate max-w-[140px]">{peer.userName}</span>
+              <DisplayNameText name={peer.userName} userId={peer.userId} className="truncate max-w-[140px]" />
               {!peer.hasAudio && <MicOff className="w-3.5 h-3.5 text-destructive-text" />}
             </div>
 

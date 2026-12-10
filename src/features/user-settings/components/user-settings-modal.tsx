@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { TwoPaneSettingsDialog, SettingsNavGroup } from '@/components/ui/two-pane-settings-dialog';
 import { Input } from '@/components/ui/input';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { useTranslation } from '@/core/i18n';
 import type { SettingsSection, UserSettingsModalProps } from '../types';
 import {
@@ -509,7 +510,7 @@ export function UserSettingsModal({
               />
               <div className="flex flex-col min-w-0 flex-1">
                 <span className="text-sm font-bold text-foreground truncate leading-tight">
-                  {currentUserName}
+                  <DisplayNameText name={currentUserName} userId={currentUser?.id} />
                 </span>
                 <div className="flex items-center gap-1 text-[11px] text-muted-foreground group-hover:text-foreground font-medium transition-colors mt-0.5">
                   <span className="group-hover:underline">{t('Edit Profiles')}</span>

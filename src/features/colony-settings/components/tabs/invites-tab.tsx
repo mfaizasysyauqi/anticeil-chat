@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { colonyApi } from '@/chat/chat-api';
 import { buildInviteUrl } from '@/features/colonies/api/colonies-api';
 import type { Colony, CommunityInvite } from '@/chat/chat-types';
@@ -259,9 +260,15 @@ export function InvitesTab({
                       name={inv.inviterName || t('Member')}
                       size={28}
                     />
-                    <span className="font-semibold text-foreground text-xs">
-                      {inv.inviterName || t('You')}
-                    </span>
+                    {inv.inviterName ? (
+                      <DisplayNameText
+                        name={inv.inviterName}
+                        userId={inv.inviterId}
+                        className="font-semibold text-foreground text-xs"
+                      />
+                    ) : (
+                      <span className="font-semibold text-foreground text-xs">{t('You')}</span>
+                    )}
                   </div>
                 </SettingsTableCell>
                 <SettingsTableCell className="font-mono text-foreground">

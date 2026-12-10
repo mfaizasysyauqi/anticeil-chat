@@ -25,6 +25,7 @@ import { Button } from '@/components/ui/button';
 import { TopBarIconButton } from '@/components/ui/top-bar-action-button';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/core/i18n';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { formatUsername } from '@/lib/utils';
 import { resolveCssVarHex } from '@/lib/color-utils';
 import { toast } from 'sonner';
@@ -388,7 +389,14 @@ export function AddFriendDialog({
               </div>
               <div className="space-y-0.5">
                 <p className="text-xs font-bold text-foreground">
-                  {currentUser?.name || currentUser?.firstName || t('Akun Saya')}
+                  {currentUser?.name || currentUser?.firstName ? (
+                    <DisplayNameText
+                      name={currentUser.name || currentUser.firstName}
+                      userId={currentUser.id}
+                    />
+                  ) : (
+                    t('Akun Saya')
+                  )}
                 </p>
                 <p className="text-[11px] text-muted-foreground">{formatUsername(myHandle)}</p>
               </div>
@@ -504,7 +512,12 @@ export function AddFriendDialog({
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-foreground truncate">{user.name}</p>
+                        <DisplayNameText
+                          as="p"
+                          name={user.name}
+                          userId={user.id}
+                          className="text-xs font-semibold text-foreground truncate"
+                        />
                         <p className="text-[11px] text-muted-foreground truncate">
                           {formatUsername(user.username || user.email?.split('@')[0] || user.id.slice(0, 8))}
                         </p>

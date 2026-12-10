@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { ColonyChannel } from '@/chat/chat-types';
 import { cn } from '@/lib/utils';
 import { DiscordAppDefinition } from '../data/voice-activities';
@@ -297,7 +298,7 @@ export function PiPCallStage({
             )}
             {/* Status Pill Bottom-Left */}
             <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-card/85 backdrop-blur-xs flex items-center gap-1.5 text-[10px] font-semibold text-foreground border border-border z-10">
-              <span className="truncate max-w-[120px]">{peer.userName}</span>
+              <DisplayNameText name={peer.userName} userId={peer.userId} className="truncate max-w-[120px]" />
               {!peer.hasAudio ? (
                 <MicOff className="w-2.5 h-2.5 text-destructive-text" />
               ) : (

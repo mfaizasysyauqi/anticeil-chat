@@ -255,7 +255,7 @@ export function ShopItemModal({
             {currentUser?.name ? (
               <div className="min-w-0 z-10 space-y-0.5">
                 <div className="text-xs font-bold text-scrim-foreground drop-shadow-md flex items-center gap-2 leading-none">
-                  <span className="truncate">{currentUser.name}</span>
+                  <DisplayNameText name={currentUser.name} userId={currentUser.id} className="truncate" />
                   <span className="text-[8px] px-1.5 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold shrink-0">{t('NAMECARD')}</span>
                 </div>
                 <p className="text-[10px] text-scrim-muted leading-none truncate">{t('Pratinjau tampilan namecard di chat')}</p>

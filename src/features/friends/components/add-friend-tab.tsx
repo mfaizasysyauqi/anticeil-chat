@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/ui/empty';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useTranslation } from '@/core/i18n';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { formatUsername } from '@/lib/utils';
 import { friendsApi, deduplicateUsers } from '../api/friends-api';
 import type { FriendMember, FriendRequest } from '../types';
@@ -197,7 +198,12 @@ export function AddFriendTab({
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-foreground truncate">{user.name}</p>
+                        <DisplayNameText
+                          as="p"
+                          name={user.name}
+                          userId={user.id}
+                          className="text-xs font-semibold text-foreground truncate"
+                        />
                         <p className="text-[11px] text-muted-foreground truncate">
                           {formatUsername(user.username || user.email?.split('@')[0] || user.id.slice(0, 8))}
                         </p>

@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { SmallDialog } from '@/components/ui/small-dialog';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { colonyApi } from '@/chat/chat-api';
 import { api } from '@/lib/api';
 import { getSocket } from '@/providers/socket-provider';
@@ -340,9 +341,11 @@ export function MembersTab({
                         />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-bold text-foreground text-xs truncate">
-                              {m.name}
-                            </span>
+                            <DisplayNameText
+                              name={m.name}
+                              userId={m.id}
+                              className="font-bold text-foreground text-xs truncate"
+                            />
                             {isMe && (
                               <SettingsBadge tone="default" className="text-[9px] py-0 px-1.5">
                                 {t('You')}

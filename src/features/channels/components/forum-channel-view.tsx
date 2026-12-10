@@ -22,6 +22,7 @@ import {
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { renderFormattedMessage } from '@/features/chat';
 import dayjs from 'dayjs';
 import { useTranslation } from '@/core/i18n';
@@ -126,7 +127,7 @@ export function ForumChannelView({
             </div>
           </div>
           <div className="text-xs text-muted-foreground shrink-0 font-mono hidden sm:block">
-            {activeThread.creatorName} •{' '}
+            <DisplayNameText name={activeThread.creatorName} userId={activeThread.creatorId} /> •{' '}
             {dayjs(activeThread.createdAt || (activeThread as any).created)
               .locale(locale === 'en' ? 'en' : 'id')
               .fromNow()}
@@ -150,7 +151,7 @@ export function ForumChannelView({
                 imageUrl={activeThread.creatorAvatar}
                 size={28}
               />
-              <span className="text-xs font-bold text-foreground">{activeThread.creatorName}</span>
+              <DisplayNameText name={activeThread.creatorName} userId={activeThread.creatorId} className="text-xs font-bold text-foreground" />
               <span className="text-[10px] text-muted-foreground font-mono">
                 {dayjs(activeThread.createdAt || (activeThread as any).created).format('DD MMM YYYY, HH:mm')}
               </span>
@@ -193,7 +194,7 @@ export function ForumChannelView({
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-bold text-foreground">{msg.senderName}</span>
+                      <DisplayNameText name={msg.senderName} userId={msg.senderId} className="text-xs font-bold text-foreground" />
                       <span className="text-[10px] text-muted-foreground font-mono">
                         {dayjs(msg.createdAt).format('HH:mm')}
                       </span>
@@ -417,7 +418,7 @@ export function ForumChannelView({
                       {post.name}
                     </h4>
                     <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-                      <span className="font-semibold text-foreground/90">{post.creatorName}: </span>
+                      <DisplayNameText name={post.creatorName} userId={post.creatorId} className="font-semibold text-foreground/90" />:{' '}
                       {post.name}
                     </p>
                   </div>

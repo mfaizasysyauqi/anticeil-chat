@@ -26,6 +26,7 @@ import {
 import { toast } from 'sonner';
 import { getSocket } from '@/providers/socket-provider';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import type { Colony, ColonyBan, ColonyMember } from '@/chat/chat-types';
 
 interface BansTabProps {
@@ -243,9 +244,11 @@ export function BansTab({
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-foreground truncate">
-                      {ban.userName}
-                    </span>
+                    <DisplayNameText
+                      name={ban.userName}
+                      userId={ban.userId}
+                      className="text-xs font-bold text-foreground truncate"
+                    />
                     <span className="text-[10px] text-muted-foreground font-mono">
                       {t('ID: {{id}}', { id: ban.userId })}
                     </span>

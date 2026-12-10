@@ -19,6 +19,7 @@ import {
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
 import { useTranslation } from '@/core/i18n';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { cn } from '@/lib/utils';
 import type { KanbanPriority } from '../types';
 import type { ColonyMember } from '@/chat/chat-types';
@@ -266,7 +267,7 @@ export function KanbanCardDialog({
                           cardAssigneeId === m.id && 'bg-primary/15 text-primary font-semibold'
                         )}
                       >
-                        <span className="truncate">{m.name}</span>
+                        <DisplayNameText name={m.name} userId={m.id} className="truncate" />
                         {cardAssigneeId === m.id && <Check className="w-3.5 h-3.5 text-primary" />}
                       </DropdownMenuItem>
                     ))}

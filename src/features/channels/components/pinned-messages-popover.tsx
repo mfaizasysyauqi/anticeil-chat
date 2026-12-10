@@ -2,6 +2,7 @@ import { Pin, X, CornerDownRight, Sparkles } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { ColonyMessage } from '@/chat/chat-types';
 import { useTranslation } from '@/core/i18n';
 import { cn } from '@/lib/utils';
@@ -97,7 +98,11 @@ export function PinnedMessagesPopover({
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <CommunityAvatar name={pMsg.senderName} imageUrl={pMsg.senderAvatar} size={24} />
-                      <span className="text-xs font-bold text-foreground truncate">{pMsg.senderName}</span>
+                      <DisplayNameText
+                        name={pMsg.senderName}
+                        userId={pMsg.senderId}
+                        className="text-xs font-bold text-foreground truncate"
+                      />
                       <span className="text-[10px] text-muted-foreground shrink-0">
                         {dayjs(pMsg.pinnedAt || pMsg.createdAt).fromNow()}
                       </span>

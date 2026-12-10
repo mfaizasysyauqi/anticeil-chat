@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useTranslation } from '@/core/i18n';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { cn, formatUsername } from '@/lib/utils';
 import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
 import { resolveValidAppIcon } from './activity-card';
@@ -433,9 +434,7 @@ export function ActivityDestinationDialog({
                             </AvatarFallback>
                           </Avatar>
                           <div className="truncate">
-                            <span className="text-xs font-semibold text-foreground block truncate">
-                              {member.name}
-                            </span>
+                            <DisplayNameText name={member.name} userId={member.id} className="text-xs font-semibold text-foreground block truncate" />
                             <span className="text-[10px] text-muted-foreground block truncate">
                               {member.username ? formatUsername(member.username) : member.email || t('Teman Anticeil')}
                             </span>

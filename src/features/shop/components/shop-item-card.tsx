@@ -15,6 +15,7 @@ import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequ
 import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
 import { BadgeArtwork } from '@/features/badges';
 import { PROFILE_EFFECT_BG_MAP } from '@/features/profile/data/profile-constants';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import type { ShopItem } from '../api/shop-api';
@@ -122,9 +123,7 @@ export function ShopItemCard({
 
             <div className="min-w-0 z-10 space-y-0.5">
               <div className="text-[11px] font-bold text-foreground drop-shadow-sm flex items-center gap-1.5 leading-none">
-                <span className="truncate">
-                  {currentUser?.name || 'Anticeil Official'}
-                </span>
+                <DisplayNameText name={currentUser?.name || 'Anticeil Official'} userId={currentUser?.id} className="truncate" />
                 {item.badge && (
                   <span className="text-[8px] px-1 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold">
                     {t(item.badge)}

@@ -8,6 +8,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { useTranslation } from '@/core/i18n';
 import { LAYOUT_SIZES } from '@/core/constants/layout';
 import { cn } from '@/lib/utils';
@@ -70,7 +71,7 @@ export function ThreadDrawer({
             <div className="min-w-0">
               <h3 className="text-sm font-bold text-foreground truncate">{activeThread?.name}</h3>
               <p className="text-[11px] text-muted-foreground truncate">
-                {t('Thread dimulai oleh')} {activeThread?.creatorName || t('Member')}
+                {t('Thread dimulai oleh')} <DisplayNameText name={activeThread?.creatorName || t('Member')} userId={activeThread?.creatorId} />
               </p>
             </div>
           </div>
@@ -92,7 +93,7 @@ export function ThreadDrawer({
             </span>
             <h4 className="text-sm font-bold text-foreground">{activeThread?.name}</h4>
             <p className="text-xs text-muted-foreground">
-              {t('Dibuat oleh')} <span className="text-foreground font-medium">{activeThread?.creatorName || t('Member')}</span> • {t('Semua pesan di sini terhubung langsung ke database.')}
+              {t('Dibuat oleh')} <DisplayNameText name={activeThread?.creatorName || t('Member')} userId={activeThread?.creatorId} className="text-foreground font-medium" /> • {t('Semua pesan di sini terhubung langsung ke database.')}
             </p>
           </div>
 
@@ -111,7 +112,7 @@ export function ThreadDrawer({
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-foreground">{tMsg.senderName}</span>
+                    <DisplayNameText name={tMsg.senderName} userId={tMsg.senderId} className="text-xs font-semibold text-foreground" />
                     <span className="text-[10px] text-muted-foreground">
                       {dayjs(tMsg.createdAt).format('HH:mm')}
                     </span>

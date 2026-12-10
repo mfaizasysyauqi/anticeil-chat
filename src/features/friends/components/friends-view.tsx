@@ -5,6 +5,7 @@ import { ChatListFilterBar, type ChatListFilter } from '@/components/ui/chat-lis
 import { CreateChatListDialog } from '@/components/ui/create-chat-list-dialog';
 import { useChatPrefs } from '@/features/chat/api/chat-prefs-api';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { cn, formatUsername } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -339,7 +340,12 @@ export function FriendsView({
                             </AvatarFallback>
                           </Avatar>
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-foreground truncate">{u.name}</p>
+                            <DisplayNameText
+                              as="p"
+                              name={u.name}
+                              userId={u.id}
+                              className="text-sm font-semibold text-foreground truncate"
+                            />
                             {u.username && (
                               <p className="text-xs text-muted-foreground truncate">{formatUsername(u.username)}</p>
                             )}
