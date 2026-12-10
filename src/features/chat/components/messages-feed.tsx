@@ -1,7 +1,5 @@
 import React from 'react';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import { openUserProfilePopup } from '@/features/profile/data/profile-constants';
-import { Hash, Plus, MessageSquare, Trash2, Check, Pencil, Volume2, Megaphone, UserPlus, Search, ChevronUp, Loader2 } from 'lucide-react';
+import { Hash, Plus, Trash2, Check, Search, ChevronUp, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -14,15 +12,15 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { cn, formatUsername } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
-import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
 import { useTranslation } from '@/core/i18n';
 import { api } from '@/lib/api';
 import { friendsApi } from '@/features/friends/api/friends-api';
 import type { Colony, ColonyChannel, ColonyMessage } from '@/chat/chat-types';
 import { MessageItem } from './feed/message-item';
+import { ChannelHero } from './feed/channel-hero';
 import type { MessageTranslationViewState } from '../hooks/use-chat-translations';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
@@ -547,218 +545,22 @@ export function MessagesFeed({
         </div>
       ) : (
         <>
-          {/* Welcome banner at top of channel / Group DM / DM (Discord Style) */}
-          {isGroupDm ? (
-            <div className="mb-6 pt-4 pb-2">
-              <GroupDmAvatar
-                name={activeChannel.name}
-                imageUrl={activeChannel.avatar || (activeChannel as any).iconUrl}
-                size={80}
-                className="mb-3 shadow-md"
-              />
-              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
-                {activeChannel.name}
-              </h2>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-2 max-w-xl leading-relaxed">
-                {t('Welcome to the beginning of the')}{' '}
-                <span className="font-semibold text-foreground">{activeChannel.name}</span>{' '}
-                {t('group')}.
-              </p>
-
-              <div className="flex items-center gap-2 mt-4 pt-1">
-                <Button
-                  type="button"
-                  variant="default"
-                  size="sm"
-                  onClick={() => setIsInviteGroupDmOpen(true)}
-                  className="font-semibold text-xs shadow-2xs gap-1.5 cursor-pointer"
-                >
-                  <UserPlus className="w-4 h-4" />
-                  <span>{t('Invite to Group DM')}</span>
-                </Button>
-
-                {onOpenEditChannel && (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => onOpenEditChannel(activeChannel)}
-                    className="font-semibold text-xs shadow-2xs gap-1.5 cursor-pointer"
-                  >
-                    <Pencil className="w-4 h-4" />
-                    <span>{t('Edit Group')}</span>
-                  </Button>
-                )}
-              </div>
-            </div>
-          ) : isDm ? (
-            <div className="mb-6 pt-4 pb-2">
-              <button
-                type="button"
-                onClick={() => {
-                  const targetId = dmFriend?.id || activeChannel.dmUserId;
-                  if (!targetId) return;
-                  openUserProfilePopup({
-                    userId: targetId,
-                    member: dmFriend,
-                    anchor: 'center',
-                    source: 'chat',
-                  });
-                }}
-                className="text-left cursor-pointer group/dm-hero focus:outline-hidden"
-              >
-                <CommunityAvatar
-                  name={dmFriend?.name || activeChannel.name}
-                  imageUrl={dmFriend?.avatar}
-                  size={80}
-                  className="w-20 h-20 text-3xl font-bold mb-3 shadow-md"
-                />
-                <DisplayNameText
-                  as="h2"
-                  name={dmFriend?.name || activeChannel.name}
-                  userId={dmFriend?.id}
-                  displayNameStyle={(dmFriend as any)?.displayNameStyle}
-                  className="text-2xl sm:text-3xl font-black tracking-tight text-foreground group-hover/dm-hero:underline"
-                />
-              </button>
-              {dmFriend?.username && (
-                <p className="text-base sm:text-lg font-medium text-foreground/80 mt-0.5">
-                  {formatUsername(dmFriend.username)}
-                </p>
-              )}
-              <p className="text-xs sm:text-sm text-muted-foreground mt-2 max-w-xl leading-relaxed">
-                {t('This is the beginning of your direct message history with')}{' '}
-                <span className="font-semibold text-foreground">
-                  {dmFriend?.name || activeChannel.name}
-                </span>
-                .
-              </p>
-
-              <div className="flex items-center flex-wrap gap-2.5 mt-4 pt-1">
-                <div className="flex items-center">
-                  {mutualColonies.length > 0 && (
-                    <div className="flex items-center -space-x-1.5 mr-2">
-                      {mutualColonies.slice(0, 3).map((colony, idx) => (
-                        <div
-                          key={colony.id}
-                          className="w-5 h-5 rounded-md border border-background bg-card flex items-center justify-center overflow-hidden shrink-0 shadow-2xs"
-                          style={{ zIndex: 10 - idx }}
-                          title={colony.name}
-                        >
-                          {colony.iconUrl ? (
-                            <img src={colony.iconUrl} alt={colony.name} className="w-full h-full object-cover" />
-                          ) : (
-                            <span className="text-[9px] font-bold text-foreground">
-                              {colony.initials || (colony.name || 'C').slice(0, 2).toUpperCase()}
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  <span className="text-xs text-muted-foreground font-medium">
-                    {mutualColonies.length} {t('Mutual Colonies')}
-                  </span>
-                </div>
-
-                <span className="text-muted-foreground/40">•</span>
-
-                <div className="flex items-center gap-2">
-                  {isFriend ? (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      onClick={handleRemoveFriend}
-                      className="font-semibold text-xs shadow-2xs cursor-pointer active:scale-95"
-                    >
-                      {t('Remove Friend')}
-                    </Button>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="default"
-                      size="sm"
-                      onClick={handleAddFriend}
-                      className="font-semibold text-xs shadow-2xs cursor-pointer active:scale-95"
-                    >
-                      {t('Add Friend')}
-                    </Button>
-                  )}
-
-                  <Button
-                    type="button"
-                    variant={isBlocked ? 'destructive' : 'secondary'}
-                    size="sm"
-                    onClick={handleToggleBlock}
-                    className="font-semibold text-xs shadow-2xs cursor-pointer active:scale-95"
-                  >
-                    {isBlocked ? t('Unblock') : t('Block')}
-                  </Button>
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setIsClearDmDialogOpen(true)}
-                    className="font-semibold text-xs text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/30 gap-1.5 shadow-2xs cursor-pointer active:scale-95"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>{t('Hapus Riwayat DM')}</span>
-                  </Button>
-                </div>
-              </div>
-
-              {isBlocked && (
-                <div className="mt-3 px-3 py-2 rounded-lg bg-destructive/10 border border-destructive/25 text-xs text-destructive flex items-center justify-between gap-2 max-w-md">
-                  <span>{t('Anda telah memblokir pengguna ini. Pesan dan permintaan pertemanan diblokir.')}</span>
-                  <button
-                    type="button"
-                    onClick={handleToggleBlock}
-                    className="font-bold underline shrink-0 cursor-pointer"
-                  >
-                    {t('Unblock')}
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="mb-6 pt-4 pb-2">
-              <div className="w-16 h-16 rounded-full bg-muted border border-border/50 flex items-center justify-center text-foreground mb-4">
-                {activeChannel.type === 'voice' ? (
-                  <Volume2 className="w-8 h-8" />
-                ) : activeChannel.type === 'announcement' ? (
-                  <Megaphone className="w-8 h-8" />
-                ) : activeChannel.type === 'forum' ? (
-                  <MessageSquare className="w-8 h-8" />
-                ) : (
-                  <Hash className="w-8 h-8" />
-                )}
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
-                {t('Selamat datang di #{{channel}}!', { channel: activeChannel.name })}
-              </h2>
-              <p className="text-sm text-muted-foreground mt-1.5 max-w-xl leading-relaxed">
-                {(activeChannel.description ||
-                  t('Ini adalah awal dari channel #{{channel}}.', { channel: activeChannel.name })
-                ).replace(/\s*\((?:Member|member)\)/gi, '')}
-              </p>
-
-              {onOpenEditChannel && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => onOpenEditChannel(activeChannel)}
-                  className="mt-3.5 gap-2 shadow-2xs font-semibold text-xs cursor-pointer"
-                  title={t('Edit Channel')}
-                >
-                  <Pencil className="w-3.5 h-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
-                  <span>{t('Edit Channel')}</span>
-                </Button>
-              )}
-            </div>
-          )}
+          <ChannelHero
+            activeChannel={activeChannel}
+            isGroupDm={isGroupDm}
+            isDm={isDm}
+            dmFriend={dmFriend}
+            mutualColonies={mutualColonies}
+            isFriend={isFriend}
+            isBlocked={isBlocked}
+            onOpenEditChannel={onOpenEditChannel}
+            onInviteGroupDm={() => setIsInviteGroupDmOpen(true)}
+            onClearDmHistory={() => setIsClearDmDialogOpen(true)}
+            onAddFriend={handleAddFriend}
+            onRemoveFriend={handleRemoveFriend}
+            onToggleBlock={handleToggleBlock}
+            t={t}
+          />
 
           <Separator className="my-4 bg-border/40" />
 
