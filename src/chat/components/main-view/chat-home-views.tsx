@@ -109,7 +109,6 @@ export const ChatHomeViews: React.FC<ChatHomeViewsProps> = ({
   isCallsView,
   callLogs,
   friends,
-  handleCreateCallLog,
   handleDeleteCallLog,
   handleStartDirectMessage,
   isAppsView,
@@ -379,30 +378,12 @@ export const ChatHomeViews: React.FC<ChatHomeViewsProps> = ({
         onStartCall={(friend) => {
           if (!currentUser && requireAuth) {
             requireAuth(
-              () => {
-                handleCreateCallLog({
-                  peerId: friend.id,
-                  peerName: friend.name,
-                  peerAvatar: friend.avatar || null,
-                  isDm: true,
-                  type: 'outgoing',
-                  isVideo: false,
-                });
-                handleStartDirectMessage(friend);
-              },
+              () => handleStartDirectMessage(friend),
               t('Mulai Panggilan'),
               t('Masuk ke Anticeil untuk memulai panggilan suara atau video.'),
             );
             return;
           }
-          handleCreateCallLog({
-            peerId: friend.id,
-            peerName: friend.name,
-            peerAvatar: friend.avatar || null,
-            isDm: true,
-            type: 'outgoing',
-            isVideo: false,
-          });
           handleStartDirectMessage(friend);
         }}
         onOpenSidebar={handleOpenNav}
