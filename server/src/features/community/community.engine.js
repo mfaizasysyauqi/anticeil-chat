@@ -13794,87 +13794,6 @@ async function setupCommunityApi(app) {
         return reply.send(exportPackage);
     };
 
-    const AI_DAILY_CREDIT_LIMITS = {
-        free: 20,
-        nectar_basic: 100,
-        nectar_boost: 500,
-        royal_enterprise: Infinity,
-    };
-
-    const aiCreditDateKey = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
-
-    const loadAiCreditUsage = async (userId) => {
-        const dateKey = aiCreditDateKey();
-        const raw = await kvGet(`ai_credits_usage_${userId}`, null);
-        if (!raw || raw.dateKey !== dateKey) return { dateKey, usedToday: 0 };
-        return { dateKey, usedToday: Math.max(0, Number(raw.usedToday) || 0) };
-    };
-
-    const getAiCreditsHandler = async (req, reply) => {
-        const userId = requireAuth(req, reply);
-        if (!userId) return;
-        const planId = await getEffectiveUserPlan(userId);
-        const limit = AI_DAILY_CREDIT_LIMITS[planId] ?? AI_DAILY_CREDIT_LIMITS.free;
-        const usage = await loadAiCreditUsage(userId);
-        const balance = await loadUserDewBalance(userId);
-        return reply.send({
-            dateKey: usage.dateKey,
-            usedToday: usage.usedToday,
-            dailyLimit: Number.isFinite(limit) ? limit : null,
-            planId,
-            dewBalance: balance.paidDew,
-            seasonalDew: balance.seasonalDew,
-            totalDew: balance.dew,
-            seasonKey: balance.seasonKey,
-            seasonLabel: balance.seasonLabel,
-            seasonEndsAt: balance.seasonEndsAt,
-        });
-    };
-
-    const consumeAiCreditsHandler = async (req, reply) => {
-        const userId = requireAuth(req, reply);
-        if (!userId) return;
-        const body = req.body || {};
-        const amount = Math.max(1, Math.min(50, Math.floor(Number(body.amount) || 1)));
-        const planId = await getEffectiveUserPlan(userId);
-        const limit = AI_DAILY_CREDIT_LIMITS[planId] ?? AI_DAILY_CREDIT_LIMITS.free;
-        const usage = await loadAiCreditUsage(userId);
-        const balancePayload = (balance) => ({
-            dateKey: usage.dateKey,
-            dewBalance: balance.paidDew,
-            seasonalDew: balance.seasonalDew,
-            totalDew: balance.dew,
-            seasonKey: balance.seasonKey,
-            seasonLabel: balance.seasonLabel,
-            seasonEndsAt: balance.seasonEndsAt,
-        });
-
-        if (body.usingOwnApiKey === true || !Number.isFinite(limit)) {
-            return reply.send({ success: true, paidWithDew: false, usedToday: usage.usedToday, ...balancePayload(await loadUserDewBalance(userId)) });
-        }
-
-        const remaining = Math.max(0, limit - usage.usedToday);
-        if (remaining >= amount) {
-            const next = { dateKey: usage.dateKey, usedToday: usage.usedToday + amount };
-            await kvSet(`ai_credits_usage_${userId}`, next);
-            return reply.send({ success: true, paidWithDew: false, usedToday: next.usedToday, ...balancePayload(await loadUserDewBalance(userId)) });
-        }
-
-        const charge = amount - remaining;
-        const spend = await spendShopDew(userId, charge);
-        if (!spend.ok) {
-            return reply.status(402).send({
-                success: false,
-                error: 'INSUFFICIENT_DEW',
-                usedToday: usage.usedToday,
-                message: 'Kuota kredit AI harian habis dan saldo Dew tidak mencukupi.',
-            });
-        }
-        const next = { dateKey: usage.dateKey, usedToday: limit };
-        await kvSet(`ai_credits_usage_${userId}`, next);
-        return reply.send({ success: true, paidWithDew: true, usedToday: next.usedToday, ...balancePayload(spend.balance) });
-    };
-
     const getDisplayNameStylesHandler = async (req, reply) => {
         await ensureTables();
         const ds = await getDb();
@@ -13902,8 +13821,6 @@ async function setupCommunityApi(app) {
     };
 
     for (const prefix of ['/v1', '/api/v1']) {
-        app.get(`${prefix}/users/me/ai-credits`, getAiCreditsHandler);
-        app.post(`${prefix}/users/me/ai-credits/consume`, consumeAiCreditsHandler);
         app.get(`${prefix}/users/display-name-styles`, getDisplayNameStylesHandler);
         app.get(`${prefix}/users/me/settings`, getUserSettingsHandler);
         app.put(`${prefix}/users/me/settings`, updateUserSettingsHandler);
