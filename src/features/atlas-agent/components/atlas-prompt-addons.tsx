@@ -6,12 +6,10 @@ import {
   FolderPlus,
   SlidersHorizontal,
   FileText,
-  FileSpreadsheet,
-  Presentation,
   Search,
   Plug,
   Check,
-  Key,
+  AlertTriangle,
 } from 'lucide-react';
 import { PlatformLogo } from '@/features/user-settings/components/platform-logo';
 import { Button } from '@/components/ui/button';
@@ -36,42 +34,7 @@ import type { AtlasProject } from '../types';
 
 export type { AtlasProject };
 
-export interface AtlasSkillItem {
-  id: string;
-  label: string;
-  description: string;
-  icon: React.ReactNode;
-}
 
-export interface BYOKApiKeyItem {
-  id: string;
-  label: string;
-  description: string;
-  placeholder: string;
-}
-
-export const ATLAS_DOCUMENT_SKILLS: AtlasSkillItem[] = [];
-
-export const BYOK_API_KEYS: BYOKApiKeyItem[] = [
-  {
-    id: 'openai',
-    label: 'OpenAI API Key',
-    description: 'Masukkan API Key OpenAI untuk mengakses model GPT.',
-    placeholder: 'sk-...',
-  },
-  {
-    id: 'anthropic',
-    label: 'Anthropic API Key',
-    description: 'Masukkan API Key Anthropic untuk mengakses model Claude.',
-    placeholder: 'sk-ant-...',
-  },
-  {
-    id: 'google',
-    label: 'Google AI API Key',
-    description: 'Masukkan API Key Google AI untuk mengakses model Gemini.',
-    placeholder: 'AIza...',
-  },
-];
 
 interface ConnectorApp {
   id: string;
@@ -97,10 +60,7 @@ export interface AtlasPromptPlusMenuProps {
   activeProjectId: string | null;
   onSelectProject: (projectId: string | null) => void;
   onOpenCreateProject: () => void;
-  activeSkills: string[];
-  enabledSkills: string[];
-  onToggleSkill: (skillId: string) => void;
-  onOpenManageModal: (section: 'connectors' | 'skills') => void;
+  onOpenManageModal: (section: 'connectors') => void;
   onOpenCreditsDialog: () => void;
   recentFiles: { name: string; size?: number }[];
   onPickRecentFile: (fileName: string) => void;
@@ -112,9 +72,6 @@ export function AtlasPromptPlusMenu({
   activeProjectId,
   onSelectProject,
   onOpenCreateProject,
-  activeSkills,
-  enabledSkills,
-  onToggleSkill,
   onOpenManageModal,
   onOpenCreditsDialog,
   recentFiles,
@@ -128,9 +85,6 @@ export function AtlasPromptPlusMenu({
     if (!q) return recentFiles;
     return recentFiles.filter((f) => f.name.toLowerCase().includes(q));
   }, [recentFiles, fileSearch]);
-
-  const visibleSkills = ATLAS_DOCUMENT_SKILLS.filter((s) => enabledSkills.includes(s.id));
-const visibleBYOKKeys = BYOK_API_KEYS.filter((s) => enabledSkills.includes(s.id));
 
   return (
     <DropdownMenu>
@@ -190,44 +144,6 @@ const visibleBYOKKeys = BYOK_API_KEYS.filter((s) => enabledSkills.includes(s.id)
             >
               <FolderPlus className="w-4 h-4 text-muted-foreground shrink-0" />
               <span>{t('Buat Proyek')}</span>
-            </DropdownMenuItem>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
-
-        <DropdownMenuSeparator className="my-1" />
-
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer">
-            <SlidersHorizontal className="w-4 h-4 text-muted-foreground shrink-0" />
-            <span>{t('BYOK API Key')}</span>
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent
-            sideOffset={6}
-            className="w-52 p-1.5 rounded-xl bg-popover text-popover-foreground border border-border shadow-xl"
-          >
-            {visibleBYOKKeys.map((key) => {
-              const isSelected = activeSkills.includes(key.id);
-              return (
-                <DropdownMenuItem
-                  key={key.id}
-                  onClick={() => onToggleSkill(key.id)}
-                  className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Key className="w-4 h-4 text-muted-foreground shrink-0" />
-                    <span>{key.label}</span>
-                  </div>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
-                </DropdownMenuItem>
-              );
-            })}
-            {visibleBYOKKeys.length > 0 && <DropdownMenuSeparator className="my-1" />}
-            <DropdownMenuItem
-              onClick={() => onOpenManageModal('skills')}
-              className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
-            >
-              <SlidersHorizontal className="w-4 h-4 text-muted-foreground shrink-0" />
-              <span>{t('Kelola BYOK API Key')}</span>
             </DropdownMenuItem>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
@@ -296,34 +212,27 @@ export interface AtlasAddonsDialogsProps {
   isCreateProjectOpen: boolean;
   onCloseCreateProject: () => void;
   onCreateProject: (name: string, description: string) => void;
-  manageModalSection: 'connectors' | 'skills' | null;
-  onChangeManageSection: (section: 'connectors' | 'skills' | null) => void;
   connectedApps: string[];
   connectingAppId?: string | null;
   githubAccount?: { login?: string | null; avatarUrl?: string | null } | null;
   onToggleConnector: (appId: string) => void;
-  enabledSkills: string[];
-  onToggleEnabledSkill: (skillId: string) => void;
 }
 
 export function AtlasAddonsDialogs({
   isCreateProjectOpen,
   onCloseCreateProject,
   onCreateProject,
-  manageModalSection,
-  onChangeManageSection,
   connectedApps,
   connectingAppId,
   githubAccount,
   onToggleConnector,
-  enabledSkills,
-  onToggleEnabledSkill,
 }: AtlasAddonsDialogsProps) {
   const { t } = useTranslation();
   const [projectName, setProjectName] = useState('');
   const [projectDesc, setProjectDesc] = useState('');
   const [appSearch, setAppSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | 'Developer'>('Semua');
+  const [isManageOpen, setIsManageOpen] = useState(false);
 
   const navGroups: SettingsNavGroup[] = [
     {
@@ -339,11 +248,6 @@ export function AtlasAddonsDialogs({
               {connectedApps.length}
             </Badge>
           ) : undefined,
-        },
-        {
-          id: 'skills',
-          label: t('BYOK API Key'),
-          icon: <Key className="w-4 h-4 shrink-0" />,
         },
       ],
     },
@@ -410,18 +314,15 @@ export function AtlasAddonsDialogs({
       </SmallDialog>
 
       <TwoPaneSettingsDialog
-        open={manageModalSection !== null}
-        onOpenChange={(open) => {
-          if (!open) onChangeManageSection(null);
-        }}
-        title={manageModalSection === 'skills' ? t('Keterampilan') : t('Connect Apps')}
+        open={isManageOpen}
+        onOpenChange={(open) => setIsManageOpen(open)}
+        title={t('Connect Apps')}
         groups={navGroups}
-        activeSection={manageModalSection || 'connectors'}
-        onSectionChange={(sec) => onChangeManageSection(sec as 'connectors' | 'skills')}
+        activeSection="connectors"
+        onSectionChange={() => {}}
         initialMobileView="detail"
       >
-        {manageModalSection === 'connectors' ? (
-          <div className="space-y-5">
+        <div className="space-y-5">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-bold text-foreground">{t('Connect Apps')}</h2>
@@ -507,56 +408,6 @@ export function AtlasAddonsDialogs({
               })}
             </div>
           </div>
-        ) : (
-          <div className="space-y-4">
-            <div>
-              <h2 className="text-base font-bold text-foreground">{t('Kelola BYOK API Key')}</h2>
-              <p className="text-xs text-muted-foreground">
-                {t('Masukkan API Key penyedia LLM untuk digunakan oleh Atlas Agent. Kunci disimpan secara lokal dan tidak dikirim ke server kami.')}
-              </p>
-            </div>
-            <div className="space-y-2.5">
-              {BYOK_API_KEYS.map((key) => {
-                const isEnabled = enabledSkills.includes(key.id);
-                return (
-                  <div
-                    key={key.id}
-                    className="flex flex-col gap-2 p-3 rounded-xl border border-border bg-card/60"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="size-9 rounded-lg bg-muted/60 border border-border/60 flex items-center justify-center shrink-0">
-                        <Key className="w-5 h-5 text-muted-foreground shrink-0" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="text-xs font-semibold text-foreground">{key.label}</div>
-                        <div className="text-[11px] text-muted-foreground">{key.description}</div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Input
-                        type="password"
-                        placeholder={key.placeholder}
-                        value={enabledSkills.includes(key.id) ? '••••••••' : ''}
-                        readOnly={!enabledSkills.includes(key.id)}
-                        className="flex-1 h-8 text-xs bg-muted/50 border-border/80"
-                        disabled={!enabledSkills.includes(key.id)}
-                      />
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant={enabledSkills.includes(key.id) ? 'default' : 'outline'}
-                        onClick={() => onToggleEnabledSkill(key.id)}
-                        className="h-7 px-3 text-xs shrink-0 cursor-pointer"
-                      >
-                        {enabledSkills.includes(key.id) ? t('Aktif') : t('Aktifkan')}
-                      </Button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </TwoPaneSettingsDialog>
     </>
   );
