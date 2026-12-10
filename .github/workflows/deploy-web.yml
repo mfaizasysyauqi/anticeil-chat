@@ -269,6 +269,7 @@ jobs:
             # Cleanup
             docker image prune -f
 
-            echo "Deployment complete! Chat Web: chat.anticeil.com (Oracle VM + Tunnel), Tauri: desktop app"
-            echo "Note: anticeil.com = landing page (anticeil-landing repo, Cloudflare Pages)"
-            echo "chat.anticeil.com = chat web app (this repo, Oracle VM + Tunnel)"
+            echo "Deployment complete!"
+            echo "  chat.anticeil.com = Marketing landing page (anticeil-landing repo, Cloudflare Pages)"
+            echo "  app.anticeil.com = Chat web app + Tauri desktop (this repo, Oracle VM + Tunnel)"
+            echo "  anticeil.com = Activepieces platform (anticeil-flow repo, Cloudflare Pages)"
