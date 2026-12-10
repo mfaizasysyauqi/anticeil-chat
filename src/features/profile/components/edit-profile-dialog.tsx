@@ -31,15 +31,9 @@ import { FRAME_OPTIONS, EFFECT_OPTIONS } from '../data/profile-constants';
 import { ProfileBoardSubtab } from './profile-board-subtab';
 import { ProfileActivitySubtab } from './profile-activity-subtab';
 import { ProfileWishlistSubtab } from './profile-wishlist-subtab';
-import { ChangeDisplayNameStyleDialog } from './change-display-name-style-dialog';
-import { SelectImageDialog } from './select-image-dialog';
-import { PreviewNectarDialog } from './preview-nectar-dialog';
 import { ConnectGithubDialog } from './connect-github-dialog';
-import { ProfileThemeColorPicker } from './profile-theme-color-picker';
-import { ChangeAvatarDecorationDialog } from './change-avatar-decoration-dialog';
-import { ChangeProfileCosmeticDialog } from './change-profile-cosmetic-dialog';
+import { EditProfileSubDialogs } from './edit-profile-subdialogs';
 import { AvatarDecorationRenderer } from './avatar-decoration-renderer';
-import { ChangeNameplateDialog } from './change-nameplate-dialog';
 import { NameplateRenderer } from './nameplate-renderer';
 import { NAMEPLATES_LIST } from '../data/nameplates';
 import {
@@ -1440,173 +1434,149 @@ export function EditProfileDialog({
           onDisconnect={handleDisconnectGitHubOAuth}
         />
 
-        {/* 1. Change Display Name Style Dialog */}
-        <ChangeDisplayNameStyleDialog
-          open={isNameStyleDialogOpen}
-          onOpenChange={setIsNameStyleDialogOpen}
-          currentUserName={currentUserName}
-          avatarUrl={profileAvatarUrl}
-          bannerColor={profileBannerColor}
-          bannerUrl={profileBannerUrl}
-          initialStyle={displayNameStyle}
-          onApply={(newStyle) => setDisplayNameStyle(newStyle)}
-        />
-
-        {/* 2. Select an Image Dialog (Avatar & Banner) */}
-        <SelectImageDialog
-          open={isSelectImageOpen}
-          onOpenChange={setIsSelectImageOpen}
-          mode={selectImageMode}
-          currentImageUrl={selectImageMode === 'avatar' ? profileAvatarUrl : profileBannerUrl}
-          hasNectarAccess={hasNectarAccess}
-          ownedAnimatedItems={catalogItems
-            .filter((item) => {
-              const targetCat = selectImageMode === 'avatar' ? 'animated_avatar' : 'profile_banner';
-              return item.category === targetCat && ownedItemIds.includes(item.id);
-            })
-            .map((item) => ({
-              id: item.id,
-              name: item.name,
-              imageUrl: item.gifUrl || (item as any).bannerUrl || item.previewIcon || '',
-            }))
-            .filter((it) => Boolean(it.imageUrl))}
-          onSelectImage={(url, file) => {
-            if (selectImageMode === 'avatar') {
-              setProfileAvatarUrl(url);
-              setPendingAvatarFile(file || null);
-            } else {
-              setProfileBannerUrl(url);
-              setPendingBannerFile(file || null);
-            }
+        <EditProfileSubDialogs
+          nameStyle={{
+            open: isNameStyleDialogOpen,
+            onOpenChange: setIsNameStyleDialogOpen,
+            currentUserName,
+            avatarUrl: profileAvatarUrl,
+            bannerColor: profileBannerColor,
+            bannerUrl: profileBannerUrl,
+            initialStyle: displayNameStyle,
+            onApply: (newStyle) => setDisplayNameStyle(newStyle),
           }}
-          onOpenNectarUpgrade={handleNectarCta}
-          onOpenShop={handleOpenShop}
-        />
-
-        {/* 3. Full Preview Nectar Dialog */}
-        <PreviewNectarDialog
-          open={isPreviewNectarOpen}
-          onOpenChange={setIsPreviewNectarOpen}
-          currentUserName={currentUserName}
-          avatarUrl={profileAvatarUrl}
-          bannerUrl={profileBannerUrl}
-          bannerColor={profileBannerColor}
-          themePrimary={themePrimary}
-          themeAccent={themeAccent}
-          displayNameStyle={displayNameStyle}
-          avatarDecoration={profileAvatarDecoration}
-          bioText={profileBioText}
-          onOpenChangeNameStyle={() => setIsNameStyleDialogOpen(true)}
-          onOpenSelectBanner={() => {
-            setSelectImageMode('banner');
-            setIsSelectImageOpen(true);
+          selectImage={{
+            open: isSelectImageOpen,
+            onOpenChange: setIsSelectImageOpen,
+            mode: selectImageMode,
+            currentImageUrl: selectImageMode === 'avatar' ? profileAvatarUrl : profileBannerUrl,
+            hasNectarAccess,
+            ownedAnimatedItems: catalogItems
+              .filter((item) => {
+                const targetCat = selectImageMode === 'avatar' ? 'animated_avatar' : 'profile_banner';
+                return item.category === targetCat && ownedItemIds.includes(item.id);
+              })
+              .map((item) => ({
+                id: item.id,
+                name: item.name,
+                imageUrl: item.gifUrl || (item as any).bannerUrl || item.previewIcon || '',
+              }))
+              .filter((it) => Boolean(it.imageUrl)),
+            onSelectImage: (url, file) => {
+              if (selectImageMode === 'avatar') {
+                setProfileAvatarUrl(url);
+                setPendingAvatarFile(file || null);
+              } else {
+                setProfileBannerUrl(url);
+                setPendingBannerFile(file || null);
+              }
+            },
+            onOpenNectarUpgrade: handleNectarCta,
+            onOpenShop: handleOpenShop,
           }}
-          onOpenSelectAvatar={() => {
-            setSelectImageMode('avatar');
-            setIsSelectImageOpen(true);
+          previewNectar={{
+            open: isPreviewNectarOpen,
+            onOpenChange: setIsPreviewNectarOpen,
+            currentUserName,
+            avatarUrl: profileAvatarUrl,
+            bannerUrl: profileBannerUrl,
+            bannerColor: profileBannerColor,
+            themePrimary,
+            themeAccent,
+            displayNameStyle,
+            avatarDecoration: profileAvatarDecoration,
+            bioText: profileBioText,
+            onOpenChangeNameStyle: () => setIsNameStyleDialogOpen(true),
+            onOpenSelectBanner: () => {
+              setSelectImageMode('banner');
+              setIsSelectImageOpen(true);
+            },
+            onOpenSelectAvatar: () => {
+              setSelectImageMode('avatar');
+              setIsSelectImageOpen(true);
+            },
+            onOpenThemeColorPicker: (target) => {
+              setThemeColorPickerTarget(target);
+              setIsThemeColorPickerOpen(true);
+            },
+            onOpenUpgradePlan: handleNectarCta,
+            onRandomizeAll: handleRandomizeNectarProfile,
           }}
-          onOpenThemeColorPicker={(target) => {
-            setThemeColorPickerTarget(target);
-            setIsThemeColorPickerOpen(true);
+          themeColorPicker={{
+            open: isThemeColorPickerOpen,
+            onClose: () => setIsThemeColorPickerOpen(false),
+            target: themeColorPickerTarget,
+            primary: themePrimary,
+            accent: themeAccent,
+            onChange: handleThemeColorChange,
           }}
-          onOpenUpgradePlan={handleNectarCta}
-          onRandomizeAll={handleRandomizeNectarProfile}
-        />
-
-        {/* 4. Profile Theme Color Picker Overlay */}
-        {isThemeColorPickerOpen && (
-          <div
-            className="fixed inset-0 z-[110] flex items-center justify-center bg-backdrop backdrop-blur-2xs p-4 animate-in fade-in duration-150"
-            onClick={() => setIsThemeColorPickerOpen(false)}
-          >
-            <div onClick={(e) => e.stopPropagation()}>
-              <ProfileThemeColorPicker
-                color={themeColorPickerTarget === 'primary' ? themePrimary : themeAccent}
-                title={
-                  themeColorPickerTarget === 'primary'
-                    ? t('Warna Utama')
-                    : t('Warna Aksen')
-                }
-                onChange={handleThemeColorChange}
-                onClose={() => setIsThemeColorPickerOpen(false)}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* 5. Standalone Discord-Parity Change Avatar Decoration Dialog */}
-        <ChangeAvatarDecorationDialog
-          open={isAvatarDecorationDialogOpen}
-          onClose={() => setIsAvatarDecorationDialogOpen(false)}
-          currentDecoration={profileAvatarDecoration}
-          onApply={(newDec) => {
-            setProfileAvatarDecoration(newDec);
-            applyCosmeticWithUrl('avatarDecoration', newDec);
+          avatarDecoration={{
+            open: isAvatarDecorationDialogOpen,
+            onClose: () => setIsAvatarDecorationDialogOpen(false),
+            currentDecoration: profileAvatarDecoration,
+            onApply: (newDec) => {
+              setProfileAvatarDecoration(newDec);
+              applyCosmeticWithUrl('avatarDecoration', newDec);
+            },
+            avatarUrl: activeAvatar,
+            userName: activeName,
+            onOpenShop: handleOpenShop,
           }}
-          avatarUrl={activeAvatar}
-          userName={activeName}
-          onOpenShop={handleOpenShop}
-        />
-
-        {/* 6. Standalone Discord-Parity Change Nameplate Dialog */}
-        <ChangeNameplateDialog
-          open={isNameplateDialogOpen}
-          onClose={() => setIsNameplateDialogOpen(false)}
-          currentNameplate={profileNameplate}
-          onApply={(newPlate) => {
-            setProfileNameplate(newPlate);
-            applyCosmeticWithUrl('nameplate', newPlate);
+          nameplate={{
+            open: isNameplateDialogOpen,
+            onClose: () => setIsNameplateDialogOpen(false),
+            currentNameplate: profileNameplate,
+            onApply: (newPlate) => {
+              setProfileNameplate(newPlate);
+              applyCosmeticWithUrl('nameplate', newPlate);
+            },
+            avatarUrl: activeAvatar,
+            userName: activeName,
+            avatarDecoration: profileAvatarDecoration,
+            onOpenShop: handleOpenShop,
           }}
-          avatarUrl={activeAvatar}
-          userName={activeName}
-          avatarDecoration={profileAvatarDecoration}
-          onOpenShop={handleOpenShop}
-        />
-
-        {/* 7. Reusable Change Profile Effect Dialog */}
-        <ChangeProfileCosmeticDialog
-          mode="effect"
-          open={isProfileEffectDialogOpen}
-          onClose={() => setIsProfileEffectDialogOpen(false)}
-          currentValue={profileEffect}
-          onApply={(newEffect) => {
-            setProfileEffect(newEffect);
-            applyCosmeticWithUrl('profileEffect', newEffect);
+          profileEffect={{
+            mode: 'effect',
+            open: isProfileEffectDialogOpen,
+            onClose: () => setIsProfileEffectDialogOpen(false),
+            currentValue: profileEffect,
+            onApply: (newEffect) => {
+              setProfileEffect(newEffect);
+              applyCosmeticWithUrl('profileEffect', newEffect);
+            },
+            userName: activeName,
+            userId: currentUser?.id,
+            displayNameStyle,
+            username: currentUser?.username,
+            avatarUrl: activeAvatar,
+            avatarDecoration: profileAvatarDecoration,
+            bannerColor: profileBannerColor,
+            bannerUrl: profileBannerUrl,
+            profileEffect,
+            profileFrame,
+            onOpenShop: handleOpenShop,
           }}
-          userName={activeName}
-          userId={currentUser?.id}
-          displayNameStyle={displayNameStyle}
-          username={currentUser?.username}
-          avatarUrl={activeAvatar}
-          avatarDecoration={profileAvatarDecoration}
-          bannerColor={profileBannerColor}
-          bannerUrl={profileBannerUrl}
-          profileEffect={profileEffect}
-          profileFrame={profileFrame}
-          onOpenShop={handleOpenShop}
-        />
-
-        {/* 8. Reusable Change Profile Frame Dialog */}
-        <ChangeProfileCosmeticDialog
-          mode="frame"
-          open={isProfileFrameDialogOpen}
-          onClose={() => setIsProfileFrameDialogOpen(false)}
-          currentValue={profileFrame}
-          onApply={(newFrame) => {
-            setProfileFrame(newFrame);
-            applyCosmeticWithUrl('profileFrame', newFrame);
+          profileFrame={{
+            mode: 'frame',
+            open: isProfileFrameDialogOpen,
+            onClose: () => setIsProfileFrameDialogOpen(false),
+            currentValue: profileFrame,
+            onApply: (newFrame) => {
+              setProfileFrame(newFrame);
+              applyCosmeticWithUrl('profileFrame', newFrame);
+            },
+            userName: activeName,
+            userId: currentUser?.id,
+            displayNameStyle,
+            username: currentUser?.username,
+            avatarUrl: activeAvatar,
+            avatarDecoration: profileAvatarDecoration,
+            bannerColor: profileBannerColor,
+            bannerUrl: profileBannerUrl,
+            profileEffect,
+            profileFrame,
+            onOpenShop: handleOpenShop,
           }}
-          userName={activeName}
-          userId={currentUser?.id}
-          displayNameStyle={displayNameStyle}
-          username={currentUser?.username}
-          avatarUrl={activeAvatar}
-          avatarDecoration={profileAvatarDecoration}
-          bannerColor={profileBannerColor}
-          bannerUrl={profileBannerUrl}
-          profileEffect={profileEffect}
-          profileFrame={profileFrame}
-          onOpenShop={handleOpenShop}
         />
       </DialogContent>
     </Dialog>
