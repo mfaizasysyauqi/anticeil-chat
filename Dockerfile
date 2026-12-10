@@ -6,10 +6,10 @@ RUN apt-get update && apt-get install -y curl && \
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
 ENV PATH="/root/.cargo/bin:${PATH}"
 
-# Install Node.js (for frontend build)
-RUN apt-get update && apt-get install -y curl gnupg && \
-    curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
-    apt-get install -y nodejs
+# Install Bun (for frontend build)
+RUN apt-get update && apt-get install -y curl && \
+    curl -fsSL https://bun.sh/install | bash
+ENV PATH="/root/.bun/bin:${PATH}"
 
 # Install Tauri system dependencies
 RUN apt-get update && apt-get install -y \
@@ -53,6 +53,7 @@ WORKDIR /app
 
 # Copy frontend source and build
 COPY package*.json ./
+COPY bun.lock ./
 COPY vite.config.ts ./
 COPY tsconfig*.json ./
 COPY tailwind.config.* ./
@@ -61,7 +62,7 @@ COPY index.html ./
 COPY src/ ./src/
 COPY public/ ./public/
 
-RUN npm ci && npm run build
+RUN bun install --frozen-lockfile && bun run build
 
 # Copy Tauri source and build
 COPY src-tauri/ ./src-tauri/
