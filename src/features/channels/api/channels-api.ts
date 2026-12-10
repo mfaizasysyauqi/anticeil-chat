@@ -146,36 +146,17 @@ export const channelsApi = {
         ];
       }
     }
-    try {
-      const res = await api.put<ColonyChannel>(`/v1/colony/channels/${id}`, effectivePayload);
-      if (res && res.id) {
-        const stored = loadStoredChannels();
-        saveStoredChannels(stored.map((c) => (c.id === id ? res : c)));
-        return res;
-      }
-    } catch {}
-    const stored = loadStoredChannels();
-    let target = stored.find((c) => c.id === id);
-    if (target) {
-      target = { ...target, ...effectivePayload };
-      saveStoredChannels(stored.map((c) => (c.id === id ? target! : c)));
-      return target;
+    const res = await api.request<ColonyChannel>('PUT', `/v1/colony/channels/${id}`, effectivePayload);
+    if (!res || !res.id) {
+      throw new Error('Gagal memperbarui channel.');
     }
-    const fallback: ColonyChannel = {
-      id,
-      name: payload.name || 'Channel',
-      description: payload.description || '',
-      category: 'CHANNELS',
-      colonyId: 'anticeil',
-    };
-    saveStoredChannels([...stored, fallback]);
-    return fallback;
+    const stored = loadStoredChannels();
+    saveStoredChannels(stored.map((c) => (c.id === id ? res : c)));
+    return res;
   },
 
   async deleteChannel(id: string): Promise<{ success: boolean; id: string }> {
-    try {
-      await api.delete(`/v1/colony/channels/${id}`);
-    } catch {}
+    await api.request('DELETE', `/v1/colony/channels/${id}`);
     const stored = loadStoredChannels();
     saveStoredChannels(stored.filter((c) => c.id !== id));
     return { success: true, id };

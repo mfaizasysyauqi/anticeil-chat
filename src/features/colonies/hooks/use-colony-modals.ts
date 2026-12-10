@@ -1,4 +1,3 @@
-import { getColonyInitials } from '../components/colony-icon';
 import { useState } from 'react';
 import type { Colony, ColonyChannel, ColonyMember } from '@/chat/chat-types';
 import { colonyApi } from '@/chat/chat-api';
@@ -116,50 +115,8 @@ export function useColonyModals({
       setNewHubIsPublic(true);
       toast.success(t('Colony baru berhasil dibuat!'));
     } catch (err) {
-      console.warn('API createColony fallback', err);
-      const newId = `hub_${Date.now()}`;
-      const newHub: Colony = {
-        id: newId,
-        name: newHubName.trim(),
-        iconType: newHubIconUrl ? undefined : 'initials',
-        initials: getColonyInitials(newHubName.trim()),
-        description: newHubDesc.trim() || '',
-        iconUrl: newHubIconUrl || undefined,
-        isPublic: newHubIsPublic,
-        visibility: newHubIsPublic ? 'public' : 'private',
-        membersCount: 1,
-        onlineCount: 1,
-      };
-
-      const defaultText: ColonyChannel = {
-        id: `ch_${Date.now()}_gen`,
-        name: 'general',
-        description: t('Saluran obrolan umum untuk colony {{colony}}', { colony: newHub.name }),
-        category: 'CHANNELS',
-        colonyId: newId,
-        type: 'text',
-      };
-      const defaultVoice: ColonyChannel = {
-        id: `ch_${Date.now()}_voice`,
-        name: 'General',
-        description: t('Saluran suara & video untuk colony {{colony}}', { colony: newHub.name }),
-        category: 'CHANNELS',
-        colonyId: newId,
-        type: 'voice',
-      };
-
-      const updatedHubs = [...colonies, newHub];
-      setColonies(updatedHubs);
-      saveStoredColonies(updatedHubs);
-      setChannels((prev) => [...prev, defaultText, defaultVoice]);
-      setActiveColonyId(newId);
-      setActiveChannelId(defaultText.id);
-
-      setIsCreateHubOpen(false);
-      setNewHubName('');
-      setNewHubDesc('');
-      setNewHubIconUrl('');
-      toast.success(t('Colony baru berhasil dibuat!'));
+      console.warn('createColony failed', err);
+      toast.error(t('Gagal membuat colony. Coba lagi.'));
     }
   };
 
@@ -289,23 +246,9 @@ export function useColonyModals({
       saveStoredColonies(updatedHubs);
       setColonyToEdit(null);
       toast.success(t('Nama colony berhasil diperbarui!'));
-    } catch {
-      const updatedHubs: Colony[] = colonies.map((h) => {
-        if (h.id === colonyToEdit.id) {
-          return {
-            ...h,
-            name: newName,
-            initials: newName.slice(0, 2).toUpperCase() || 'SV',
-            description: editHubDesc.trim() || undefined,
-          };
-        }
-        return h;
-      });
-
-      setColonies(updatedHubs);
-      saveStoredColonies(updatedHubs);
-      setColonyToEdit(null);
-      toast.success(t('Nama colony berhasil diperbarui!'));
+    } catch (err) {
+      console.warn('updateColony failed', err);
+      toast.error(t('Gagal memperbarui colony. Coba lagi.'));
     }
   };
 
@@ -322,6 +265,8 @@ export function useColonyModals({
       await colonyApi.deleteColony(colonyToDelete.id);
     } catch (err) {
       console.warn('API deleteColony error', err);
+      toast.error(t('Gagal menghapus colony. Coba lagi.'));
+      return;
     }
 
     const updatedHubs = colonies.filter((h) => h.id !== colonyToDelete.id);
@@ -358,6 +303,8 @@ export function useColonyModals({
       await colonyApi.leaveColony(colonyToLeave.id);
     } catch (err) {
       console.warn('API leaveColony error', err);
+      toast.error(t('Gagal keluar dari colony. Coba lagi.'));
+      return;
     }
 
     const updatedHubs = colonies.filter((h) => h.id !== colonyToLeave.id);

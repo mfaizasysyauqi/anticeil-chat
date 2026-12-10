@@ -168,6 +168,7 @@ export function useChannelModals({
 
   // Move Channel Category (via Drag & Drop)
   const handleMoveChannelCategory = async (channelId: string, categoryId?: string, categoryName?: string) => {
+    const before = channels.find((c) => c.id === channelId);
     try {
       setChannels((prev) =>
         prev.map((c) =>
@@ -187,6 +188,15 @@ export function useChannelModals({
       );
     } catch (err) {
       console.error('Failed to move channel category', err);
+      if (before) {
+        setChannels((prev) =>
+          prev.map((c) =>
+            c.id === channelId
+              ? { ...c, categoryId: before.categoryId, categoryName: before.categoryName }
+              : c,
+          ),
+        );
+      }
       toast.error(t('Gagal memindahkan channel'));
     }
   };
@@ -209,6 +219,7 @@ export function useChannelModals({
       toast.success(t('Channel berhasil diperbarui!'));
     } catch (err) {
       console.error('Failed to edit channel', err);
+      toast.error(t('Gagal memperbarui channel'));
     }
   };
 
@@ -222,6 +233,13 @@ export function useChannelModals({
   const handleDeleteChannelConfirm = async () => {
     if (!channelToDelete) return;
     const id = channelToDelete.id;
+    try {
+      await colonyApi.deleteChannel(id);
+    } catch (err) {
+      console.error('Failed to delete channel', err);
+      toast.error(t('Gagal menghapus channel'));
+      return;
+    }
     setChannels((prev) => prev.filter((c) => c.id !== id));
     if (activeChannelId === id) {
       setActiveChannelId('');
@@ -233,12 +251,6 @@ export function useChannelModals({
       localStorage.removeItem(`anticeil_kanban_${id}`);
       window.dispatchEvent(new CustomEvent('anticeil_channel_deleted', { detail: { channelId: id } }));
     } catch {}
-
-    try {
-      await colonyApi.deleteChannel(id);
-    } catch (err) {
-      console.error('Failed to delete channel', err);
-    }
   };
 
   // Category Handlers

@@ -231,8 +231,9 @@ export const coloniesApi = {
       boostTier: 0,
     };
 
-    try {
-      const res = await api.post<Colony>('/v1/colony/colonies', {
+    const res = await inviteRequest<Colony>('/v1/colony/colonies', {
+      method: 'POST',
+      body: JSON.stringify({
         ...payload,
         id: newId,
         ownerId: user?.id,
@@ -248,77 +249,39 @@ export const coloniesApi = {
         isPublic,
         visibility: newColony.visibility,
         accessSettings: newColony.accessSettings,
-      });
-      if (res && res.id) {
-        const stored = loadStoredColonies();
-        const updated = [...stored.filter((h) => h.id !== res.id), res];
-        saveStoredColonies(updated);
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new Event('anticeil_colonies_changed'));
-        }
-        this.recordAudit(res.id, 'COLONY_CREATED', 'Admin', res.name);
-        return res;
-      }
-    } catch {}
-
+      }),
+    });
+    if (!res || !res.id) {
+      throw new Error('Gagal membuat colony.');
+    }
     const stored = loadStoredColonies();
-    const updated = [...stored.filter((h) => h.id !== newId), newColony];
-    saveStoredColonies(updated);
+    saveStoredColonies([...stored.filter((h) => h.id !== res.id), res]);
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new Event('anticeil_colonies_changed'));
     }
-    this.recordAudit(newId, 'COLONY_CREATED', 'Admin', newColony.name);
-    return newColony;
+    this.recordAudit(res.id, 'COLONY_CREATED', 'Admin', res.name);
+    return res;
   },
 
   async updateColony(
     id: string,
     payload: Partial<Colony>,
   ): Promise<Colony> {
-    try {
-      const res = await inviteRequest<Colony>(`/v1/colony/colonies/${id}`, {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      });
-      if (res && res.id) {
-        const stored = loadStoredColonies();
-        saveStoredColonies(stored.map((h) => (h.id === id ? { ...h, ...res } : h)));
-        this.recordAudit(id, 'HUB_UPDATED', 'Admin', payload.name || id, payload);
-        return res;
-      }
-    } catch (err) {
-      if (err instanceof ApiRequestError && err.status >= 400 && err.status < 500) {
-        throw err;
-      }
+    const res = await inviteRequest<Colony>(`/v1/colony/colonies/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+    if (!res || !res.id) {
+      throw new Error('Gagal memperbarui colony.');
     }
-
     const stored = loadStoredColonies();
-    let target = stored.find((h) => h.id === id);
-    if (target) {
-      target = { ...target, ...payload };
-      saveStoredColonies(stored.map((h) => (h.id === id ? target! : h)));
-      this.recordAudit(id, 'HUB_UPDATED', 'Admin', payload.name || id, payload);
-      return target;
-    }
-    const fallback: Colony = {
-      id,
-      name: payload.name || 'Colony',
-      description: payload.description || '',
-      initials: (payload.name || 'SV').slice(0, 2).toUpperCase(),
-      iconType: 'initials',
-      role: 'owner',
-      ...payload,
-    };
-    saveStoredColonies([...stored, fallback]);
-    return fallback;
+    saveStoredColonies(stored.map((h) => (h.id === id ? { ...h, ...res } : h)));
+    this.recordAudit(id, 'HUB_UPDATED', 'Admin', payload.name || id, payload);
+    return res;
   },
 
   async deleteColony(id: string): Promise<{ success: boolean; id: string }> {
-    try {
-      await api.delete(`/v1/colony/colonies/${id}`);
-    } catch (err) {
-      console.warn('Failed to delete colony on colony', err);
-    }
+    await inviteRequest(`/v1/colony/colonies/${id}`, { method: 'DELETE' });
     const stored = loadStoredColonies();
     saveStoredColonies(stored.filter((h) => h.id !== id));
     this.recordAudit(id, 'HUB_DELETED', 'Admin', id);
@@ -330,12 +293,11 @@ export const coloniesApi = {
   },
 
   async leaveColony(id: string): Promise<{ success: boolean; id: string }> {
-    try {
-      const user = getCurrentAuthUser();
-      await api.post(`/v1/colony/colonies/${id}/leave`, { userId: user?.id });
-    } catch (err) {
-      console.warn('Failed to leave colony on colony', err);
-    }
+    const user = getCurrentAuthUser();
+    await inviteRequest(`/v1/colony/colonies/${id}/leave`, {
+      method: 'POST',
+      body: JSON.stringify({ userId: user?.id }),
+    });
     const stored = loadStoredColonies();
     saveStoredColonies(stored.filter((h) => h.id !== id));
     this.recordAudit(id, 'COLONY_LEFT', 'Member', id);
