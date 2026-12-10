@@ -327,6 +327,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   const setManageModalSection = contextValue?.setManageModalSection ?? setLocalManageModalSection;
 
   const workspaceHydratedRef = React.useRef(false);
+  const hasAtlasContext = Boolean(contextValue);
 
   useEffect(() => {
     const userId = getActiveUserId(currentUser?.id);
@@ -347,7 +348,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
       .get<{ projects?: AtlasProject[]; enabledSkills?: string[] }>('/v1/users/me/atlas-workspace')
       .then((ws) => {
         if (!ws) return;
-        if (!contextValue && Array.isArray(ws.projects) && ws.projects.length > 0) {
+        if (!hasAtlasContext && Array.isArray(ws.projects) && ws.projects.length > 0) {
           setLocalProjects(ws.projects);
           try {
             localStorage.setItem('anticeil_atlas_projects', JSON.stringify(ws.projects));
@@ -364,7 +365,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
       .finally(() => {
         workspaceHydratedRef.current = true;
       });
-  }, [currentUser?.id, contextValue]);
+  }, [currentUser?.id, hasAtlasContext]);
 
   useEffect(() => {
     if (!workspaceHydratedRef.current) return;
