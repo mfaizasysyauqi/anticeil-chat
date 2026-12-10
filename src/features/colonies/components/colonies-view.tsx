@@ -571,7 +571,7 @@ export function ColoniesView({
                     tooltip: `${srv.name} • ${srv.membersCount || 1} ${t('anggota')}`,
                     data: srv,
                     renderIcon: () => (
-                      <ColonyAvatar hub={srv} size="md" className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl" />
+                      <ColonyAvatar hub={srv} size="md" className="w-9 h-9 sm:w-10 sm:h-10" />
                     ),
                   }))}
                 onSelect={(srv) => handleSelectColony(srv.id)}
