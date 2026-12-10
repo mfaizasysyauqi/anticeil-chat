@@ -7,7 +7,7 @@ RUN apt-get update && apt-get install -y curl && \
 ENV PATH="/root/.cargo/bin:${PATH}"
 
 # Install Bun (for frontend build)
-RUN apt-get update && apt-get install -y curl && \
+RUN apt-get update && apt-get install -y curl unzip && \
     curl -fsSL https://bun.sh/install | bash
 ENV PATH="/root/.bun/bin:${PATH}"
 
