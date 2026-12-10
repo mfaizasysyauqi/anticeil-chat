@@ -1847,7 +1847,8 @@ export const communityExtrasRoutes: FastifyPluginAsync = async (app) => {
     const userId = getReqUserId(req);
     if (!userId || userId === 'default-user') return reply.status(401).send({ error: 'Unauthorized' });
     const body = (req.body as any) || {};
-    const amount = Math.max(1, Number(body.amount || 1));
+    const rawAmount = Number(body.amount);
+    const amount = Number.isFinite(rawAmount) ? Math.min(100, Math.max(1, Math.floor(rawAmount))) : 1;
     const modelId = typeof body.modelId === 'string' ? body.modelId : '';
     const usingOwnApiKey = Boolean(body.usingOwnApiKey);
     const todayKey = new Date().toISOString().slice(0, 10);
