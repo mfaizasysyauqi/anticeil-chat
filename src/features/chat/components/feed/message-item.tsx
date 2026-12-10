@@ -39,7 +39,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
-import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -50,6 +49,7 @@ import { DecryptedMessageText } from '../../utils/format-message';
 import { ChatAttachmentMedia } from './chat-attachment-media';
 import { getAppVisualInfo, renderAppIcon } from './app-visual';
 import { GifAttachment, GiftAttachmentCard, StickerAttachment, TemplateAttachmentCard } from './message-attachment-extras';
+import { ActivityInviteCard } from './activity-invite-card';
 import { DiscordPollCard } from './discord-poll-card';
 import { colonyApi } from '@/chat/chat-api';
 import type { ColonyChannel, ColonyMessage, ColonyRole, DiscordPollData } from '@/chat/chat-types';
@@ -684,85 +684,18 @@ export function MessageItem({
                               return null;
                             }
                             if (att.type === 'activity' && att.activityData) {
-                              const itemAct = att.activityData;
-                              const itemActInfo = getAppVisualInfo(itemAct.appId, itemAct.icon || itemAct.name);
-                              const gradientClass = itemActInfo.gradient;
-
-                              const isActivityCurrentlyActive = Boolean(
-                                activeActivityAppId &&
-                                (activeActivityAppId === itemAct.appId ||
-                                 (activeActivityAppId === 'watch-together' && itemAct.appId === 'youtube') ||
-                                 (activeActivityAppId === 'youtube' && itemAct.appId === 'watch-together')) &&
-                                (!itemAct.channelId || !activeCallChannelId || itemAct.channelId === activeCallChannelId)
-                              );
-
-                              const isAlreadyPlaying = isActivityCurrentlyActive;
-
-  return (
-                                <div
+                              return (
+                                <ActivityInviteCard
                                   key={attIdx}
-                                  className={cn(
-                                    'my-2 max-w-sm sm:max-w-md rounded-2xl border bg-gradient-to-b shadow-2xl p-4 sm:p-5 relative overflow-hidden select-none',
-                                    gradientClass,
-                                  )}
-                                >
-                                  {/* Invitation Header Label */}
-                                  <span className="text-2xs font-bold text-scrim-muted tracking-wider uppercase block mb-3.5">
-                                    {t('App Invitation')}
-                                  </span>
-
-                                  {/* Main App Info Row */}
-                                  <div className="flex items-center gap-3.5 mb-4">
-                                    {/* App Icon in White/Brand Rounded Square */}
-                                    <div className="w-14 h-14 rounded-2xl bg-scrim-foreground/10 border border-scrim-border flex items-center justify-center shrink-0 shadow-xl overflow-hidden">
-                                      <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center shadow-xs', itemActInfo.type === 'youtube' ? 'bg-qr-bg p-1' : itemActInfo.bg)}>
-                                        {renderAppIcon(itemActInfo.type, 'md')}
-                                      </div>
-                                    </div>
-
-                                    {/* Title & Playing Status */}
-                                    <div className="flex-1 min-w-0">
-                                      <h4 className="text-sm sm:text-base font-bold text-scrim-foreground leading-tight truncate">
-                                        {itemAct.name}
-                                      </h4>
-                                      {isActivityCurrentlyActive ? (
-                                        <div className="flex items-center gap-1.5 mt-1.5">
-                                          <CommunityAvatar
-                                            name={itemAct.startedBy || t('Player')}
-                                            imageUrl={itemAct.startedByAvatar}
-                                            size={16}
-                                            className="shrink-0"
-                                            showStatus={false}
-                                          />
-                                          <span className="text-xs text-scrim-foreground/90 font-medium">{t('1 Using')}</span>
-                                        </div>
-                                      ) : (
-                                        <p className="text-xs text-scrim-muted mt-1 truncate font-medium">
-                                          {t('App ended. Start a new one?')}
-                                        </p>
-                                      )}
-                                    </div>
-                                  </div>
-
-                                  {/* Full-width Join/Joined Button */}
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
-                                      onJoinActivity?.(itemAct.appId, itemAct.channelId);
-                                    }}
-                                    className={cn(
-                                      'w-full py-2.5 px-4 rounded-xl font-bold text-sm shadow-xl transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2',
-                                      isAlreadyPlaying
-                                        ? 'bg-scrim-foreground/20 hover:bg-scrim-foreground/25 text-scrim-foreground backdrop-blur-xs'
-                                        : 'bg-qr-bg hover:opacity-90 text-qr-fg',
-                                    )}
-                                  >
-                                    <span>{isAlreadyPlaying ? t('Joined') : isActivityCurrentlyActive ? t('Join') : t('Play')}</span>
-                                  </button>
-                                </div>
+                                  att={att}
+                                  t={t}
+                                  activeActivityAppId={activeActivityAppId}
+                                  activeCallChannelId={activeCallChannelId}
+                                  onJoinActivity={onJoinActivity}
+                                />
                               );
                             }
+
                             if (att.type === 'template' && att.templateData) {
   return <TemplateAttachmentCard key={attIdx} att={att} t={t} />;
                             }
