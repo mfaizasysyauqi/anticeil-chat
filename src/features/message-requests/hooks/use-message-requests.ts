@@ -27,6 +27,15 @@ export function useMessageRequests(initialData: MessageRequestItem[] = []) {
     fetchRequests();
   }, [fetchRequests]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onChanged = () => {
+      fetchRequests();
+    };
+    window.addEventListener('anticeil_message_requests_changed', onChanged);
+    return () => window.removeEventListener('anticeil_message_requests_changed', onChanged);
+  }, [fetchRequests]);
+
   const handleAccept = async (item: MessageRequestItem) => {
     setRequests((prev) => prev.filter((r) => r.id !== item.id));
     try {

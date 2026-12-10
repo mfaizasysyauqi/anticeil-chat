@@ -612,6 +612,133 @@ export function useColonySocket({
       }
     };
 
+    const mergeMessageById = (updatedMsg: ColonyMessage) => {
+      if (!updatedMsg?.id) return;
+      setMessagesMap((prev) => {
+        let changed = false;
+        const next = { ...prev };
+        for (const key of Object.keys(next)) {
+          const list = next[key];
+          if (!Array.isArray(list)) continue;
+          const index = list.findIndex((m) => m.id === updatedMsg.id);
+          if (index < 0) continue;
+          const merged = { ...list[index], ...updatedMsg };
+          next[key] = [...list.slice(0, index), merged, ...list.slice(index + 1)];
+          changed = true;
+        }
+        if (!changed) return prev;
+        try {
+          saveStoredMessages(next);
+        } catch {}
+        return next;
+      });
+    };
+
+    const handleMessageUpdated = (updatedMsg: ColonyMessage) => mergeMessageById(updatedMsg);
+    const handleGiftClaimed = (updatedMsg: ColonyMessage) => mergeMessageById(updatedMsg);
+
+    const handleChannelPermissionsUpdated = (payload: {
+      channelId?: string;
+      overwrite?: any;
+      deletedTargetId?: string;
+    }) => {
+      const { channelId, overwrite, deletedTargetId } = payload || {};
+      if (!channelId || (!overwrite?.id && !deletedTargetId)) return;
+      setChannels((prev) => {
+        let changed = false;
+        const next = prev.map((c) => {
+          if (c.id !== channelId) return c;
+          const current = Array.isArray(c.permissionOverwrites) ? c.permissionOverwrites : [];
+          const updated = overwrite?.id
+            ? [...current.filter((o) => o.id !== overwrite.id), overwrite]
+            : current.filter((o) => o.id !== deletedTargetId);
+          changed = true;
+          return { ...c, permissionOverwrites: updated };
+        });
+        if (!changed) return prev;
+        try {
+          saveStoredChannels(next);
+        } catch {}
+        return next;
+      });
+    };
+
+    const handleHubCreated = () => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('anticeil_colonies_changed'));
+      }
+    };
+
+    const handleHubDeleted = (payload: { id?: string }) => {
+      if (payload?.id) handleColonyDeleted({ colonyId: payload.id });
+    };
+
+    const handleServerInvitationReceived = (payload: any) => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_server_invites_changed', { detail: payload }));
+      }
+    };
+
+    const handleColonyNotificationsUpdated = (payload: any) => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_colony_notifications_updated', { detail: payload }));
+      }
+    };
+
+    const handleChannelNotificationsUpdated = (payload: any) => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_channel_notifications_updated', { detail: payload }));
+      }
+    };
+
+    const handleBlockedUsersChanged = () => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('anticeil_friends_socket_sync'));
+      }
+    };
+
+    const handleFamilyNotification = (payload: any) => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_family_updated', { detail: payload }));
+      }
+    };
+
+    const handleMessageRequestCreated = (payload: any) => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_message_requests_changed', { detail: payload }));
+      }
+    };
+
+    const handleThreadCreated = (thread: any) => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_thread_created', { detail: thread }));
+      }
+    };
+
+    const handleThreadMessageCreated = (msg: any) => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_thread_message_created', { detail: msg }));
+      }
+    };
+
+    const handleKanbanUpdated = (payload: any) => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_kanban_updated', { detail: payload }));
+      }
+    };
+
+    const handleMembersChanged = (payload: any) => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_colony_members_changed', { detail: payload }));
+      }
+    };
+
+    const handleRolesChanged = (payload: any) => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('anticeil_colony_roles_changed', { detail: payload }));
+      }
+    };
+
     socket.on('COMMUNITY_CALL_STATE', handleCallState);
     socket.on('COMMUNITY_CHAT_MESSAGE', handleIncomingMessage);
     socket.on('COMMUNITY_NOTIFICATION_CREATED', handleNotificationCreated);
@@ -635,6 +762,28 @@ export function useColonySocket({
     socket.on('COMMUNITY_FRIEND_REQUEST_SENT', handleFriendRequestSocket);
     socket.on('COMMUNITY_FRIEND_REQUEST_ACCEPTED', handleFriendRequestSocket);
     socket.on('COMMUNITY_DM_HISTORY_CLEARED', handleDmHistoryCleared);
+    socket.on('COMMUNITY_MESSAGE_UPDATED', handleMessageUpdated);
+    socket.on('COMMUNITY_GIFT_CLAIMED', handleGiftClaimed);
+    socket.on('COMMUNITY_CHANNEL_PERMISSIONS_UPDATED', handleChannelPermissionsUpdated);
+    socket.on('COMMUNITY_HUB_CREATED', handleHubCreated);
+    socket.on('COMMUNITY_HUB_DELETED', handleHubDeleted);
+    socket.on('COMMUNITY_SERVER_INVITATION_RECEIVED', handleServerInvitationReceived);
+    socket.on('COMMUNITY_COLONY_NOTIFICATIONS_UPDATED', handleColonyNotificationsUpdated);
+    socket.on('COMMUNITY_CHANNEL_NOTIFICATIONS_UPDATED', handleChannelNotificationsUpdated);
+    socket.on('COMMUNITY_USER_BLOCKED', handleBlockedUsersChanged);
+    socket.on('COMMUNITY_USER_UNBLOCKED', handleBlockedUsersChanged);
+    socket.on('COMMUNITY_NOTIFICATION', handleFamilyNotification);
+    socket.on('COMMUNITY_MESSAGE_REQUEST_CREATED', handleMessageRequestCreated);
+    socket.on('COMMUNITY_THREAD_CREATED', handleThreadCreated);
+    socket.on('COMMUNITY_THREAD_MESSAGE_CREATED', handleThreadMessageCreated);
+    socket.on('COMMUNITY_KANBAN_UPDATED', handleKanbanUpdated);
+    socket.on('COMMUNITY_MEMBER_JOINED', handleMembersChanged);
+    socket.on('COMMUNITY_MEMBER_REMOVED', handleMembersChanged);
+    socket.on('COMMUNITY_MEMBER_ROLE_UPDATED', handleMembersChanged);
+    socket.on('COMMUNITY_MEMBER_NICKNAME_UPDATED', handleMembersChanged);
+    socket.on('COMMUNITY_ROLE_CREATED', handleRolesChanged);
+    socket.on('COMMUNITY_ROLE_UPDATED', handleRolesChanged);
+    socket.on('COMMUNITY_ROLE_DELETED', handleRolesChanged);
     if (typeof window !== 'undefined') {
       window.addEventListener('anticeil_dm_history_cleared', handleLocalDmHistoryCleared);
       window.addEventListener('anticeil_presence_socket_emit', handleLocalPresenceSocketEmit);
@@ -664,6 +813,28 @@ export function useColonySocket({
       socket.off('COMMUNITY_FRIEND_REQUEST_SENT', handleFriendRequestSocket);
       socket.off('COMMUNITY_FRIEND_REQUEST_ACCEPTED', handleFriendRequestSocket);
       socket.off('COMMUNITY_DM_HISTORY_CLEARED', handleDmHistoryCleared);
+      socket.off('COMMUNITY_MESSAGE_UPDATED', handleMessageUpdated);
+      socket.off('COMMUNITY_GIFT_CLAIMED', handleGiftClaimed);
+      socket.off('COMMUNITY_CHANNEL_PERMISSIONS_UPDATED', handleChannelPermissionsUpdated);
+      socket.off('COMMUNITY_HUB_CREATED', handleHubCreated);
+      socket.off('COMMUNITY_HUB_DELETED', handleHubDeleted);
+      socket.off('COMMUNITY_SERVER_INVITATION_RECEIVED', handleServerInvitationReceived);
+      socket.off('COMMUNITY_COLONY_NOTIFICATIONS_UPDATED', handleColonyNotificationsUpdated);
+      socket.off('COMMUNITY_CHANNEL_NOTIFICATIONS_UPDATED', handleChannelNotificationsUpdated);
+      socket.off('COMMUNITY_USER_BLOCKED', handleBlockedUsersChanged);
+      socket.off('COMMUNITY_USER_UNBLOCKED', handleBlockedUsersChanged);
+      socket.off('COMMUNITY_NOTIFICATION', handleFamilyNotification);
+      socket.off('COMMUNITY_MESSAGE_REQUEST_CREATED', handleMessageRequestCreated);
+      socket.off('COMMUNITY_THREAD_CREATED', handleThreadCreated);
+      socket.off('COMMUNITY_THREAD_MESSAGE_CREATED', handleThreadMessageCreated);
+      socket.off('COMMUNITY_KANBAN_UPDATED', handleKanbanUpdated);
+      socket.off('COMMUNITY_MEMBER_JOINED', handleMembersChanged);
+      socket.off('COMMUNITY_MEMBER_REMOVED', handleMembersChanged);
+      socket.off('COMMUNITY_MEMBER_ROLE_UPDATED', handleMembersChanged);
+      socket.off('COMMUNITY_MEMBER_NICKNAME_UPDATED', handleMembersChanged);
+      socket.off('COMMUNITY_ROLE_CREATED', handleRolesChanged);
+      socket.off('COMMUNITY_ROLE_UPDATED', handleRolesChanged);
+      socket.off('COMMUNITY_ROLE_DELETED', handleRolesChanged);
       if (typeof window !== 'undefined') {
         window.removeEventListener('anticeil_dm_history_cleared', handleLocalDmHistoryCleared);
         window.removeEventListener('anticeil_presence_socket_emit', handleLocalPresenceSocketEmit);

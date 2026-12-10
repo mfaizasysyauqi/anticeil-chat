@@ -82,6 +82,17 @@ export function useChannelPinsNotifications({
     };
   }, [socket, activeChannel?.id]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onUpdated = (e: Event) => {
+      const detail = (e as CustomEvent<ColonyChannelNotification>).detail;
+      if (!detail || !activeChannel?.id || detail.channelId !== activeChannel.id) return;
+      setChannelNotification((prev) => ({ ...prev, ...detail }));
+    };
+    window.addEventListener('anticeil_channel_notifications_updated', onUpdated);
+    return () => window.removeEventListener('anticeil_channel_notifications_updated', onUpdated);
+  }, [activeChannel?.id]);
+
   const handleUpdateNotification = useCallback(
     async (
       level?: ColonyChannelNotificationLevel,

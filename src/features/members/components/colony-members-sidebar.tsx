@@ -97,10 +97,22 @@ export function ColonyMembersSidebar({
         setRoles(detail.roles);
       }
     };
+    const onRolesChanged = (e: Event) => {
+      const detail = (e as CustomEvent<{ colonyId?: string }>).detail;
+      if (detail?.colonyId && detail.colonyId !== colonyId) return;
+      colonyApi
+        .getRoles(colonyId)
+        .then((fetched) => {
+          if (mounted && Array.isArray(fetched)) setRoles(fetched);
+        })
+        .catch(() => {});
+    };
     window.addEventListener('anticeil_colony_roles_updated', onUpdated);
+    window.addEventListener('anticeil_colony_roles_changed', onRolesChanged);
     return () => {
       mounted = false;
       window.removeEventListener('anticeil_colony_roles_updated', onUpdated);
+      window.removeEventListener('anticeil_colony_roles_changed', onRolesChanged);
     };
   }, [colonyId]);
 

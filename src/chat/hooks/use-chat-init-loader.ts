@@ -596,6 +596,20 @@ export function useChatInitLoader({
 
   // 5. Load threads for all forum channels in the active hub so sidebar shows child threads
   useEffect(() => {
+    const onMembersChanged = (e: Event) => {
+      const colonyId = (e as CustomEvent<{ colonyId?: string }>).detail?.colonyId;
+      if (colonyId && activeColonyId && colonyId !== activeColonyId) return;
+      const target = activeColonyId && activeColonyId !== 'anticeil' ? activeColonyId : undefined;
+      colonyApi
+        .getMembers(undefined, target)
+        .then((list) => setMembers(Array.isArray(list) ? list : []))
+        .catch(() => {});
+    };
+    window.addEventListener('anticeil_colony_members_changed', onMembersChanged);
+    return () => window.removeEventListener('anticeil_colony_members_changed', onMembersChanged);
+  }, [activeColonyId, setMembers]);
+
+  useEffect(() => {
     if (!colonyChannels.length) return;
     const forumChannels = colonyChannels.filter((c) => c.type === 'forum');
     if (!forumChannels.length) return;

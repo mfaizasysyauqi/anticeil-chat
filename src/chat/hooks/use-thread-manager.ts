@@ -62,6 +62,61 @@ export function useThreadManager({
     };
   }, [activeThread?.id]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onThreadCreated = (e: Event) => {
+      const thread = (e as CustomEvent<ColonyThread>).detail;
+      if (!thread?.id || !activeChannel?.id) return;
+      if (thread.channelId && thread.channelId !== activeChannel.id) return;
+      setThreadsMap((prev) => ({
+        ...prev,
+        [activeChannel.id]: [
+          thread,
+          ...(prev[activeChannel.id] || []).filter((item) => item.id !== thread.id),
+        ],
+      }));
+      setChannelThreads((prev) => [thread, ...prev.filter((item) => item.id !== thread.id)]);
+    };
+    const onThreadMessage = (e: Event) => {
+      const msg = (e as CustomEvent<ColonyMessage>).detail;
+      if (!msg?.threadId || !msg.id) return;
+      setThreadMessages((prev) => {
+        if (msg.threadId !== activeThread?.id) return prev;
+        if (prev.some((m) => m.id === msg.id)) return prev;
+        return [...prev, msg];
+      });
+      if (String(msg.senderId) === String(currentUser?.id)) return;
+      const bump = (thread: ColonyThread) =>
+        thread.id === msg.threadId
+          ? {
+              ...thread,
+              messageCount: (thread.messageCount || 0) + 1,
+              lastMessageAt: msg.createdAt,
+            }
+          : thread;
+      setChannelThreads((prev) => prev.map(bump));
+      setThreadsMap((prev) => {
+        let changed = false;
+        const next: Record<string, ColonyThread[]> = {};
+        for (const [channelId, threads] of Object.entries(prev)) {
+          if (!threads.some((thread) => thread.id === msg.threadId)) {
+            next[channelId] = threads;
+            continue;
+          }
+          changed = true;
+          next[channelId] = threads.map(bump);
+        }
+        return changed ? next : prev;
+      });
+    };
+    window.addEventListener('anticeil_thread_created', onThreadCreated);
+    window.addEventListener('anticeil_thread_message_created', onThreadMessage);
+    return () => {
+      window.removeEventListener('anticeil_thread_created', onThreadCreated);
+      window.removeEventListener('anticeil_thread_message_created', onThreadMessage);
+    };
+  }, [activeChannel?.id, activeThread?.id, currentUser?.id]);
+
   // Thread Handlers
   const handleCreateThread = async (name: string, initialMessage?: string) => {
     if (!activeChannel) return;
@@ -117,7 +172,12 @@ export function useThreadManager({
         senderAvatar: currentUser?.imageUrl ?? null,
       });
       if (res && res.id) {
-        setThreadMessages((prev) => prev.map((m) => (m.id === newMsg.id ? res : m)));
+        setThreadMessages((prev) => {
+          const seen = new Set<string>();
+          return prev
+            .map((m) => (m.id === newMsg.id ? res : m))
+            .filter((m) => (seen.has(m.id) ? false : (seen.add(m.id), true)));
+        });
         setActiveThread((prev) =>
           prev
             ? {

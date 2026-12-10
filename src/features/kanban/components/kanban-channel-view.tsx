@@ -107,6 +107,17 @@ export function KanbanChannelView({
     fetchCards();
   }, [fetchCards]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onUpdated = (e: Event) => {
+      const detail = (e as CustomEvent<{ channelId?: string }>).detail;
+      if (detail?.channelId && detail.channelId !== activeChannel.id) return;
+      fetchCards();
+    };
+    window.addEventListener('anticeil_kanban_updated', onUpdated);
+    return () => window.removeEventListener('anticeil_kanban_updated', onUpdated);
+  }, [fetchCards, activeChannel.id]);
+
   const filteredCards = cards.filter((card) => {
     const matchesSearch =
       card.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
