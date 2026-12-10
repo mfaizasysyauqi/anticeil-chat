@@ -11681,7 +11681,8 @@ async function setupCommunityApi(app) {
         const body = req.body || {};
         const key = `ai_sessions_${userId}`;
         const sessions = await kvGet(key, []);
-        const updated = sessions.map(s => s.id === id ? { ...s, messages: body.messages || [] } : s);
+        const nextTitle = typeof body.title === 'string' && body.title.trim() ? body.title.trim() : null;
+        const updated = sessions.map(s => s.id === id ? { ...s, messages: body.messages || [], ...(nextTitle ? { title: nextTitle } : {}) } : s);
         await kvSet(key, updated);
         return reply.send({ success: true, id });
     };

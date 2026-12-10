@@ -7,67 +7,58 @@ import {
   setActiveSessionId,
 } from '../services/ai-storage';
 
+async function pushLocalSessionsToServer(local: AiSession[]): Promise<void> {
+  await Promise.all(
+    local.map((session) =>
+      api.post<AiSession>('/v1/atlas-agent/sessions', session).catch(() => null),
+    ),
+  );
+}
+
 export const atlasAgentApi = {
-  /**
-   * Read all saved chat sessions (Fullstack with offline/local fallback)
-   * Guaranteed: NO dummy sessions injected. Returns [] when empty.
-   */
   async getSessions(): Promise<AiSession[]> {
     try {
       const res = await api.get<AiSession[]>('/v1/atlas-agent/sessions');
-      if (Array.isArray(res) && res.length > 0) {
+      if (Array.isArray(res)) {
+        if (res.length === 0) {
+          const local = getStoredSessions();
+          if (local.length > 0) {
+            await pushLocalSessionsToServer(local);
+            return local;
+          }
+        }
         saveStoredSessions(res);
         return res;
       }
-    } catch {
-      // Backend not yet ready or offline; use persistent local storage
-    }
+    } catch {}
     return getStoredSessions();
   },
 
-  /**
-   * Create a new Atlas Agent session
-   */
   async createSession(title?: string): Promise<AiSession> {
     const safeTitle =
       typeof title === 'string' && title.trim() ? title.trim() : 'Percakapan Baru';
-    const newSession: AiSession = {
+    const draft: AiSession = {
       id: `atlas_sess_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       title: safeTitle,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       messages: [],
     };
-
-    try {
-      const res = await api.post<AiSession>('/v1/atlas-agent/sessions', newSession);
-      if (res && res.id) {
-        const stored = getStoredSessions();
-        saveStoredSessions([res, ...stored.filter((s) => s.id !== res.id)]);
-        setActiveSessionId(res.id);
-        return res;
-      }
-    } catch {
-      // Offline fallback
+    const res = await api.post<AiSession>('/v1/atlas-agent/sessions', draft);
+    if (!res || !res.id) {
+      throw new Error('Failed to create Atlas session');
     }
-
     const stored = getStoredSessions();
-    const updated = [newSession, ...stored];
-    saveStoredSessions(updated);
-    setActiveSessionId(newSession.id);
-    return newSession;
+    saveStoredSessions([res, ...stored.filter((s) => s.id !== res.id)]);
+    setActiveSessionId(res.id);
+    return res;
   },
 
-  /**
-   * Update session title (Rename CRUD)
-   */
   async updateSessionTitle(sessionId: string, newTitle: string): Promise<AiSession | null> {
     const cleanTitle = newTitle.trim();
     if (!cleanTitle) return null;
 
-    try {
-      await api.patch(`/v1/atlas-agent/sessions/${sessionId}`, { title: cleanTitle });
-    } catch {}
+    await api.patch(`/v1/atlas-agent/sessions/${sessionId}`, { title: cleanTitle });
 
     const stored = getStoredSessions();
     let updatedSession: AiSession | null = null;
@@ -78,16 +69,11 @@ export const atlasAgentApi = {
       }
       return s;
     });
-
     saveStoredSessions(updatedList);
     return updatedSession;
   },
 
-  /**
-   * Update session messages
-   */
   async updateSessionMessages(sessionId: string, messages: AiMessage[]): Promise<void> {
-    // If first message and title is default, auto-generate title from message
     let newTitle: string | undefined;
     const stored = getStoredSessions();
     const existing = stored.find((s) => s.id === sessionId);
@@ -99,12 +85,10 @@ export const atlasAgentApi = {
       }
     }
 
-    try {
-      await api.put(`/v1/atlas-agent/sessions/${sessionId}/messages`, {
-        messages,
-        title: newTitle,
-      });
-    } catch {}
+    await api.put(`/v1/atlas-agent/sessions/${sessionId}/messages`, {
+      messages,
+      title: newTitle,
+    });
 
     const updated = stored.map((s) => {
       if (s.id === sessionId) {
@@ -120,13 +104,8 @@ export const atlasAgentApi = {
     saveStoredSessions(updated);
   },
 
-  /**
-   * Clear all messages in a session
-   */
   async clearSessionMessages(sessionId: string): Promise<void> {
-    try {
-      await api.delete(`/v1/atlas-agent/sessions/${sessionId}/messages`);
-    } catch {}
+    await api.delete(`/v1/atlas-agent/sessions/${sessionId}/messages`);
 
     const stored = getStoredSessions();
     const updated = stored.map((s) => {
@@ -138,13 +117,8 @@ export const atlasAgentApi = {
     saveStoredSessions(updated);
   },
 
-  /**
-   * Delete an entire session
-   */
   async deleteSession(sessionId: string): Promise<void> {
-    try {
-      await api.delete(`/v1/atlas-agent/sessions/${sessionId}`);
-    } catch {}
+    await api.delete(`/v1/atlas-agent/sessions/${sessionId}`);
 
     const stored = getStoredSessions();
     const updated = stored.filter((s) => s.id !== sessionId);
@@ -157,25 +131,17 @@ export const atlasAgentApi = {
     }
   },
 
-  /**
-   * Toggle pin status for a session
-   */
-  async togglePinSession(sessionId: string): Promise<void> {
+  async togglePinSession(sessionId: string): Promise<boolean> {
     const stored = getStoredSessions();
-    const updated = stored.map((s) => {
-      if (s.id === sessionId) {
-        return { ...s, isPinned: !s.isPinned };
-      }
-      return s;
-    });
-    saveStoredSessions(updated);
+    const target = stored.find((s) => s.id === sessionId);
+    const nextPinned = !target?.isPinned;
 
-    try {
-      const target = updated.find((s) => s.id === sessionId);
-      if (target) {
-        await api.patch(`/v1/atlas-agent/sessions/${sessionId}`, { isPinned: target.isPinned });
-      }
-    } catch {}
+    await api.patch(`/v1/atlas-agent/sessions/${sessionId}/pin`, { isPinned: nextPinned });
+
+    saveStoredSessions(
+      stored.map((s) => (s.id === sessionId ? { ...s, isPinned: nextPinned } : s)),
+    );
+    return nextPinned;
   },
 };
 

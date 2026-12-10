@@ -60,7 +60,7 @@ import { useResponsive } from '@/core/hooks/use-responsive';
 export interface AtlasAgentViewProps {
   sessions?: AiSession[];
   activeSessionId?: string | null;
-  onCreateNewSession?: (title?: string) => Promise<AiSession> | AiSession;
+  onCreateNewSession?: (title?: string) => Promise<AiSession | null> | AiSession | null;
   onUpdateSessionMessages?: (sessionId: string, messages: AiMessage[]) => void;
   onClearSessionMessages?: (sessionId: string) => void;
   onDeleteSession?: (sessionId: string) => void;
@@ -271,6 +271,9 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   });
   const [localActiveProjectId, setLocalActiveProjectId] = useState<string | null>(null);
   const projects = contextValue?.projects ?? localProjects;
+  const setProjects = contextValue?.setProjects ?? setLocalProjects;
+  const projectsRef = React.useRef(projects);
+  projectsRef.current = projects;
   const activeProjectId = contextValue ? contextValue.activeProjectId : localActiveProjectId;
   const setActiveProjectId = contextValue?.setActiveProjectId ?? setLocalActiveProjectId;
   const [activeSkills, setActiveSkills] = useState<string[]>([]);
@@ -291,7 +294,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   const setManageModalSection = contextValue?.setManageModalSection ?? setLocalManageModalSection;
 
   const workspaceHydratedRef = React.useRef(false);
-  const hasAtlasContext = Boolean(contextValue);
+  const workspaceSyncFailedRef = React.useRef(false);
 
   useEffect(() => {
     const userId = getActiveUserId(currentUser?.id);
@@ -312,8 +315,11 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
       .get<{ projects?: AtlasProject[]; enabledSkills?: string[] }>('/v1/users/me/atlas-workspace')
       .then((ws) => {
         if (!ws) return;
-        if (!hasAtlasContext && Array.isArray(ws.projects) && ws.projects.length > 0) {
-          setLocalProjects(ws.projects);
+        if (
+          Array.isArray(ws.projects) &&
+          (ws.projects.length > 0 || projectsRef.current.length === 0)
+        ) {
+          setProjects(ws.projects);
           try {
             localStorage.setItem('anticeil_atlas_projects', JSON.stringify(ws.projects));
           } catch {}
@@ -329,7 +335,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
       .finally(() => {
         workspaceHydratedRef.current = true;
       });
-  }, [currentUser?.id, hasAtlasContext]);
+  }, [currentUser?.id, setProjects]);
 
   useEffect(() => {
     if (!workspaceHydratedRef.current) return;
@@ -338,8 +344,15 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         projects,
         enabledSkills,
       })
-      .catch(() => {});
-  }, [projects, enabledSkills]);
+      .then(() => {
+        workspaceSyncFailedRef.current = false;
+      })
+      .catch(() => {
+        if (workspaceSyncFailedRef.current) return;
+        workspaceSyncFailedRef.current = true;
+        toast.error(t('Gagal menyinkronkan proyek Atlas ke server'));
+      });
+  }, [projects, enabledSkills, t]);
 
   const recentFiles = useMemo(() => {
     const seen = new Set<string>();
@@ -499,7 +512,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
 
     setIsLoading(true);
 
-    let targetSession = activeSession;
+    let targetSession: AiSession | null = activeSession;
     if (!targetSession && onCreateNewSession) {
       targetSession = await onCreateNewSession(rawText.slice(0, 36) || 'Berkas Lampiran');
     }

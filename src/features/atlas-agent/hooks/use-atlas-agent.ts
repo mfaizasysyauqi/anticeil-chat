@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
+import { toast } from 'sonner';
+import { translate as t } from '@/core/i18n';
 import type { AiSession, AiMessage, AtlasProject } from '../types';
 import {
   getStoredSessions,
@@ -128,40 +130,53 @@ export function useAtlasAgent() {
 
   // Fullstack Create Session
   const handleCreateNewSession = useCallback(
-    async (title?: string) => {
+    async (title?: string): Promise<AiSession | null> => {
       if (!title) {
         const current = sessions.find((s) => s.id === activeSessionId) || sessions[0];
         if (!current) {
-          return null as unknown as AiSession;
+          return null;
         }
         if ((current.messages?.length ?? 0) === 0) {
           return current;
         }
       }
       const safeTitle = typeof title === 'string' && title.trim() ? title.trim() : 'Percakapan Baru';
-      const newSession = await atlasAgentApi.createSession(safeTitle);
-      setSessions((prev) => [newSession, ...prev.filter((s) => s.id !== newSession.id)]);
-      setActiveSessionId(newSession.id);
-      storeActiveSessionId(newSession.id);
-      return newSession;
+      try {
+        const newSession = await atlasAgentApi.createSession(safeTitle);
+        setSessions((prev) => [newSession, ...prev.filter((s) => s.id !== newSession.id)]);
+        setActiveSessionId(newSession.id);
+        storeActiveSessionId(newSession.id);
+        return newSession;
+      } catch {
+        toast.error(t('Gagal membuat sesi Atlas'));
+        return null;
+      }
     },
     [sessions, activeSessionId],
   );
 
   // Fullstack Update Session Title (Rename)
   const handleRenameSession = useCallback(async (sessionId: string, newTitle: string) => {
-    const updated = await atlasAgentApi.updateSessionTitle(sessionId, newTitle);
-    if (updated) {
-      setSessions((prev) =>
-        prev.map((s) => (s.id === sessionId ? { ...s, title: updated.title } : s)),
-      );
+    try {
+      const updated = await atlasAgentApi.updateSessionTitle(sessionId, newTitle);
+      if (updated) {
+        setSessions((prev) =>
+          prev.map((s) => (s.id === sessionId ? { ...s, title: updated.title } : s)),
+        );
+      }
+    } catch {
+      toast.error(t('Gagal mengganti nama sesi Atlas'));
     }
   }, []);
 
   // Fullstack Update Messages
   const handleUpdateSessionMessages = useCallback(
     async (sessionId: string, messages: AiMessage[]) => {
-      await atlasAgentApi.updateSessionMessages(sessionId, messages);
+      try {
+        await atlasAgentApi.updateSessionMessages(sessionId, messages);
+      } catch {
+        toast.error(t('Gagal menyimpan sesi Atlas ke server'));
+      }
 
       setSessions((prev) =>
         prev.map((s) => {
@@ -189,7 +204,12 @@ export function useAtlasAgent() {
 
   // Fullstack Clear Session Messages
   const handleClearSessionMessages = useCallback(async (sessionId: string) => {
-    await atlasAgentApi.clearSessionMessages(sessionId);
+    try {
+      await atlasAgentApi.clearSessionMessages(sessionId);
+    } catch {
+      toast.error(t('Gagal menghapus pesan sesi Atlas'));
+      return;
+    }
     setSessions((prev) =>
       prev.map((s) => (s.id === sessionId ? { ...s, messages: [] } : s)),
     );
@@ -198,7 +218,12 @@ export function useAtlasAgent() {
   // Fullstack Delete Session
   const handleDeleteSession = useCallback(
     async (sessionId: string) => {
-      await atlasAgentApi.deleteSession(sessionId);
+      try {
+        await atlasAgentApi.deleteSession(sessionId);
+      } catch {
+        toast.error(t('Gagal menghapus sesi Atlas'));
+        return;
+      }
       setSessions((prev) => {
         const remaining = prev.filter((s) => s.id !== sessionId);
         if (activeSessionId === sessionId) {
@@ -218,10 +243,14 @@ export function useAtlasAgent() {
 
   // Fullstack Toggle Pin
   const handleTogglePinSession = useCallback(async (sessionId: string) => {
-    await atlasAgentApi.togglePinSession(sessionId);
-    setSessions((prev) =>
-      prev.map((s) => (s.id === sessionId ? { ...s, isPinned: !s.isPinned } : s)),
-    );
+    try {
+      const isPinned = await atlasAgentApi.togglePinSession(sessionId);
+      setSessions((prev) =>
+        prev.map((s) => (s.id === sessionId ? { ...s, isPinned } : s)),
+      );
+    } catch {
+      toast.error(t('Gagal menyematkan sesi Atlas'));
+    }
   }, []);
 
   return {
@@ -239,6 +268,7 @@ export function useAtlasAgent() {
     manageModalSection,
     setManageModalSection,
     projects,
+    setProjects,
     activeProjectId,
     setActiveProjectId,
     handleCreateProject,

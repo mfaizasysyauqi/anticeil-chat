@@ -6,7 +6,7 @@ export interface AtlasAgentContextValue {
   sessions: AiSession[];
   activeSessionId: string | null;
   setActiveSessionId: (id: string | null) => void;
-  handleCreateNewSession: (title?: string) => Promise<AiSession>;
+  handleCreateNewSession: (title?: string) => Promise<AiSession | null>;
   handleRenameSession: (sessionId: string, newTitle: string) => Promise<void>;
   handleUpdateSessionMessages: (sessionId: string, messages: AiMessage[]) => Promise<void>;
   handleClearSessionMessages: (sessionId: string) => Promise<void>;
@@ -17,6 +17,7 @@ export interface AtlasAgentContextValue {
   manageModalSection: 'connectors' | null;
   setManageModalSection: (section: 'connectors' | null) => void;
   projects: AtlasProject[];
+  setProjects: React.Dispatch<React.SetStateAction<AtlasProject[]>>;
   activeProjectId: string | null;
   setActiveProjectId: (id: string | null) => void;
   handleCreateProject: (name: string, description?: string) => AtlasProject;
