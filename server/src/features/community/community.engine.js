@@ -14391,6 +14391,68 @@ async function setupCommunityApi(app) {
             leaveCurrentCall();
         });
 
+        socket.on('COMMUNITY_STAGE_EVENT', async (data) => {
+            try {
+                const payload = data && typeof data === 'object' ? data : {};
+                const channelId = String(payload.channelId || '').trim();
+                const senderId = socket.data?.activeCallUserId || null;
+                const action = String(payload.action || '');
+                const allowedActions = [
+                    'STAGE_START',
+                    'STAGE_END',
+                    'STAGE_TOPIC_CHANGE',
+                    'STAGE_HAND_RAISE',
+                    'STAGE_SPEAKER_PROMOTE',
+                    'STAGE_SPEAKER_DEMOTE',
+                ];
+                if (!channelId || !senderId || !allowedActions.includes(action)) return;
+
+                if (action !== 'STAGE_HAND_RAISE') {
+                    const ds = await getDb();
+                    const meta = await resolveChannelMeta(ds, channelId).catch(() => null);
+                    const hubId = meta?.hubId || null;
+                    let canModerate = !hubId || hubId === 'anticeil';
+                    if (!canModerate) {
+                        if (ds && dbReady) {
+                            try {
+                                const rows = await ds.query(
+                                    'SELECT role FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1',
+                                    [hubId, senderId]
+                                );
+                                canModerate = ['owner', 'admin', 'moderator'].includes(String(rows?.[0]?.role || ''));
+                            } catch {}
+                        }
+                        if (!canModerate) {
+                            canModerate = ['owner', 'admin', 'moderator'].includes(
+                                String(memoryHubMembers?.[hubId]?.[senderId] || '')
+                            );
+                        }
+                    }
+                    if (!canModerate && !(await isOfficialPlatformAdmin(senderId))) return;
+                }
+
+                const targetUserId =
+                    action === 'STAGE_SPEAKER_PROMOTE' || action === 'STAGE_SPEAKER_DEMOTE'
+                        ? String(payload.userId || '')
+                        : null;
+                if (targetUserId === '') return;
+
+                const relay = {
+                    channelId,
+                    action,
+                    ...(typeof payload.topic === 'string' ? { topic: payload.topic.slice(0, 200) } : {}),
+                    ...(action === 'STAGE_HAND_RAISE'
+                        ? { userId: senderId, isHandRaised: Boolean(payload.isHandRaised) }
+                        : {}),
+                    ...(targetUserId ? { userId: targetUserId } : {}),
+                    senderId,
+                    at: new Date().toISOString(),
+                };
+                const io = socket.server || getIOServer();
+                if (io) io.emit('COMMUNITY_STAGE_EVENT', relay);
+            } catch {}
+        });
+
         socket.on('disconnect', () => {
             leaveCurrentCall();
         });
