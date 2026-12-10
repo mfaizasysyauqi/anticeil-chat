@@ -12,15 +12,22 @@ function isNetworkTransportError(err: any): boolean {
 }
 
 export const messagesApi = {
-  async getMessages(channelId: string): Promise<ColonyMessage[]> {
+  async getMessages(channelId: string, opts?: { before?: string; limit?: number }): Promise<ColonyMessage[]> {
+    const isOlderPage = Boolean(opts?.before);
+    const query = opts
+      ? `?${new URLSearchParams({
+          ...(opts.before ? { before: opts.before } : {}),
+          ...(opts.limit ? { limit: String(opts.limit) } : {}),
+        }).toString()}`
+      : '';
     try {
       if (channelId.startsWith('dm-')) {
         const parts = channelId.slice(3).split('-').filter(Boolean);
-        const reqs = [api.get<ColonyMessage[]>(`/v1/colony/channels/${channelId}/messages`)];
+        const reqs = [api.get<ColonyMessage[]>(`/v1/colony/channels/${channelId}/messages${query}`)];
         if (parts.length === 2) {
           reqs.push(
-            api.get<ColonyMessage[]>(`/v1/colony/channels/dm-${parts[0]}/messages`).catch(() => []),
-            api.get<ColonyMessage[]>(`/v1/colony/channels/dm-${parts[1]}/messages`).catch(() => []),
+            api.get<ColonyMessage[]>(`/v1/colony/channels/dm-${parts[0]}/messages${query}`).catch(() => []),
+            api.get<ColonyMessage[]>(`/v1/colony/channels/dm-${parts[1]}/messages${query}`).catch(() => []),
           );
         }
         const results = await Promise.all(reqs.map((p) => p.catch(() => [])));
@@ -37,20 +44,26 @@ export const messagesApi = {
           }
         });
         allMsgs.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-        const stored = loadStoredMessages();
-        stored[channelId] = allMsgs;
-        saveStoredMessages(stored);
+        if (!isOlderPage) {
+          const stored = loadStoredMessages();
+          stored[channelId] = allMsgs;
+          saveStoredMessages(stored);
+        }
         return allMsgs;
       }
 
-      const res = await api.get<ColonyMessage[]>(`/v1/colony/channels/${channelId}/messages`);
-      if (Array.isArray(res) && res.length > 0) {
+      const res = await api.get<ColonyMessage[]>(`/v1/colony/channels/${channelId}/messages${query}`);
+      if (Array.isArray(res) && res.length > 0 && !isOlderPage) {
         const stored = loadStoredMessages();
         stored[channelId] = res;
         saveStoredMessages(stored);
         return res;
       }
+      if (Array.isArray(res) && isOlderPage) {
+        return res;
+      }
     } catch {}
+    if (isOlderPage) return [];
     const stored = loadStoredMessages();
     return stored[channelId] || [];
   },

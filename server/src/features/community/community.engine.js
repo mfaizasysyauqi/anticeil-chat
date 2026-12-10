@@ -2348,6 +2348,9 @@ async function setupCommunityApi(app) {
                 }
             }
         }
+        const before = String(req.query?.before || '').trim();
+        const limitRaw = Number(req.query?.limit);
+        const limit = Number.isFinite(limitRaw) ? Math.min(200, Math.max(20, Math.floor(limitRaw))) : 200;
         if (ds && dbReady) {
             try {
                 let clearedAfter = null;
@@ -2361,29 +2364,30 @@ async function setupCommunityApi(app) {
                     }
                 }
                 const hasUser = Boolean(reqUserId && reqUserId !== 'default-user');
-                let rows;
-                if (hasUser && clearedAfter) {
-                    rows = await ds.query(
-                        `SELECT m.* FROM anticeil_community_messages m
-                         WHERE m.channel_id = $1 AND m.created_at > $2
-                           AND NOT EXISTS (SELECT 1 FROM anticeil_message_hides mh WHERE mh.message_id = m.id AND mh.user_id = $3)
-                         ORDER BY m.created_at ASC LIMIT 200`,
-                        [channelId, clearedAfter, reqUserId]
-                    );
-                } else if (hasUser) {
-                    rows = await ds.query(
-                        `SELECT m.* FROM anticeil_community_messages m
-                         WHERE m.channel_id = $1
-                           AND NOT EXISTS (SELECT 1 FROM anticeil_message_hides mh WHERE mh.message_id = m.id AND mh.user_id = $2)
-                         ORDER BY m.created_at ASC LIMIT 200`,
-                        [channelId, reqUserId]
-                    );
-                } else {
-                    rows = await ds.query(
-                        'SELECT * FROM anticeil_community_messages WHERE channel_id = $1 ORDER BY created_at ASC LIMIT 200',
-                        [channelId]
-                    );
+                const whereParts = ['m.channel_id = $1'];
+                const params = [channelId];
+                if (clearedAfter) {
+                    params.push(clearedAfter);
+                    whereParts.push(`m.created_at > $${params.length}`);
                 }
+                if (before) {
+                    params.push(before);
+                    whereParts.push(`m.created_at < $${params.length}`);
+                }
+                if (hasUser) {
+                    params.push(reqUserId);
+                    whereParts.push(`NOT EXISTS (SELECT 1 FROM anticeil_message_hides mh WHERE mh.message_id = m.id AND mh.user_id = $${params.length})`);
+                }
+                params.push(limit);
+                const rows = await ds.query(
+                    `SELECT * FROM (
+                        SELECT m.* FROM anticeil_community_messages m
+                        WHERE ${whereParts.join(' AND ')}
+                        ORDER BY m.created_at DESC
+                        LIMIT $${params.length}
+                     ) sub ORDER BY sub.created_at ASC`,
+                    params
+                );
                 const mapped = (rows || []).map(r => ({
                     id: r.id,
                     channelId: r.channel_id,
@@ -2406,7 +2410,12 @@ async function setupCommunityApi(app) {
                 return enrichMessagesWithRetention(mapped);
             } catch (e) {}
         }
-        return memoryMessages[channelId] || [];
+        let mem = memoryMessages[channelId] || [];
+        if (before) {
+            const cutoff = new Date(before).getTime();
+            if (Number.isFinite(cutoff)) mem = mem.filter(m => new Date(m.createdAt).getTime() < cutoff);
+        }
+        return mem.slice(-limit);
     };
 
     const messageRateLimitMap = {};
