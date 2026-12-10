@@ -257,6 +257,7 @@ export interface RecentItemsStripProps<T = any> {
   onSelect: (item: T) => void;
   onRemove: (id: string) => void;
   removeTitle: string;
+  variant?: 'circle' | 'squircle';
 }
 
 export function RecentItemsStrip<T>({
@@ -266,6 +267,7 @@ export function RecentItemsStrip<T>({
   onSelect,
   onRemove,
   removeTitle,
+  variant = 'circle',
 }: RecentItemsStripProps<T>) {
   if (items.length === 0) return null;
 
@@ -305,7 +307,10 @@ export function RecentItemsStrip<T>({
                 >
                   <X className="w-2.5 h-2.5" />
                 </button>
-                <div className="size-14 rounded-full border border-border/80 bg-card/80 group-hover:border-primary/50 group-hover:scale-105 transition-all flex items-center justify-center overflow-hidden shadow-xs">
+                <div className={cn(
+                  'size-14 border border-border/80 bg-card/80 group-hover:border-primary/50 group-hover:scale-105 transition-all flex items-center justify-center overflow-hidden shadow-xs',
+                  variant === 'squircle' ? 'rounded-[14px]' : 'rounded-full',
+                )}>
                   {item.renderIcon()}
                 </div>
                 <span className="text-[11px] font-medium text-foreground/90 group-hover:text-foreground truncate w-full text-center">

@@ -577,6 +577,7 @@ export function ColoniesView({
                 onSelect={(srv) => handleSelectColony(srv.id)}
                 onRemove={removeRecentColony}
                 removeTitle={t('Hapus dari riwayat')}
+                variant="squircle"
               />
             )}
 
