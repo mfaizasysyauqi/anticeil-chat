@@ -1,19 +1,21 @@
-name: Deploy to Oracle VM
+name: Build & Deploy Tauri App
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches:
       - main
       - feat/content-creator-templates
 
-jobs:
-  deploy:
-    name: Build & Deploy Tauri App
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
+permissions:
+  contents: read
+  packages: write
 
+jobs:
+  build:
+    name: Build Tauri App
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -74,7 +76,7 @@ jobs:
       - name: Install frontend dependencies
         if: hashFiles('package.json') != ''
         working-directory: .
-        run: bun install --frozen-lockfile
+        run: bun install
 
       - name: Build frontend
         if: hashFiles('package.json') != ''
@@ -84,6 +86,25 @@ jobs:
       - name: Build Tauri app
         working-directory: src-tauri
         run: cargo build --release
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: anticeil-chat
+          path: src-tauri/target/release/app
+          retention-days: 7
+
+  deploy:
+    name: Deploy to Oracle VM
+    needs: build
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/content-creator-templates')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: anticeil-chat
+          path: src-tauri/target/release/
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
