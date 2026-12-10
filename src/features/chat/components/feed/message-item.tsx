@@ -3,14 +3,9 @@ import { DisplayNameText } from '@/features/profile/components/display-name-text
 import { openUserProfilePopup } from '@/features/profile/data/profile-constants';
 import {
   Pin,
-  MessageSquare,
-  Reply,
-  Trash2,
   Check,
   Sparkles,
   Bot,
-  EyeOff,
-  Pencil,
   ShieldAlert,
   Radio,
   Flag,
@@ -33,15 +28,8 @@ import {
   resolveMediaFilterDecision,
   resolveSafeDmTextWarning,
 } from '@/features/user-settings/lib/permissions-evaluator';
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from '@/components/ui/dropdown-menu';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { RoleBadge } from '@/features/members';
@@ -50,6 +38,7 @@ import { ChatAttachmentMedia } from './chat-attachment-media';
 import { getAppVisualInfo, renderAppIcon } from './app-visual';
 import { GifAttachment, GiftAttachmentCard, StickerAttachment, TemplateAttachmentCard } from './message-attachment-extras';
 import { ActivityInviteCard } from './activity-invite-card';
+import { MessageActionBar } from './message-action-bar';
 import { DiscordPollCard } from './discord-poll-card';
 import { colonyApi } from '@/chat/chat-api';
 import type { ColonyChannel, ColonyMessage, ColonyRole, DiscordPollData } from '@/chat/chat-types';
@@ -791,176 +780,33 @@ export function MessageItem({
                   )}
                 </div>
 
-                {/* Discord Hover Action Bar */}
-                  <div
-                    className={cn(
-                      'absolute right-3 -top-3.5 items-center bg-background border border-border/80 shadow-md rounded-md p-0.5 gap-0.5 z-10',
-                      isDeleteMenuOpen ? 'flex' : 'hidden group-hover:flex',
-                    )}
-                  >
-                    <button
-                      onClick={() => onToggleReaction(msg.id, '🔥', { isSuper: true })}
-                      className="px-1.5 py-1 hover:bg-primary/15 text-primary rounded text-xs font-bold transition-colors cursor-pointer"
-                      title={t('Super Reaction (Pollen+)')}
-                    >
-                      ⚡🔥
-                    </button>
-                    <button
-                      onClick={() => onToggleReaction(msg.id, '👍')}
-                      className="p-1 hover:bg-muted rounded text-xs transition-colors"
-                      title={t('Like')}
-                    >
-                      👍
-                    </button>
-                  <button
-                    onClick={() => onToggleReaction(msg.id, '❤️')}
-                    className="p-1 hover:bg-muted rounded text-xs transition-colors"
-                    title={t('Love')}
-                  >
-                    ❤️
-                  </button>
-                  <button
-                    onClick={() => onToggleReaction(msg.id, '🔥')}
-                    className="p-1 hover:bg-muted rounded text-xs transition-colors"
-                    title={t('Fire')}
-                  >
-                    🔥
-                  </button>
-                  <button
-                    onClick={() => onToggleReaction(msg.id, '🎉')}
-                    className="p-1 hover:bg-muted rounded text-xs transition-colors"
-                    title={t('Party')}
-                  >
-                    🎉
-                  </button>
-
-                  <Separator orientation="vertical" className="h-4 mx-0.5" />
-
-                  {/* Reply to Message Button */}
-                  {onReply && (
-                    <button
-                      onClick={() => onReply(msg)}
-                      className="p-1 hover:bg-muted text-muted-foreground hover:text-foreground rounded transition-colors"
-                      title={t('Balas Pesan (Reply)')}
-                    >
-                      <Reply className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-
-                  {/* Edit Own Message Button */}
-                  {isOwnMessage && onEditMessage && !currentPoll && !activityAtt && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditDraft(msg.content);
-                        setIsEditing(true);
-                      }}
-                      className="p-1 hover:bg-muted text-muted-foreground hover:text-foreground rounded transition-colors cursor-pointer"
-                      title={t('Edit Pesan')}
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-
-                  {/* Pin/Unpin Message Button */}
-                  <button
-                    onClick={() => onTogglePin(msg.id)}
-                    className={cn(
-                      "p-1 rounded text-xs transition-colors",
-                      msg.isPinned
-                        ? "text-primary bg-primary/10 hover:bg-primary/20"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                    )}
-                    title={msg.isPinned ? t('Lepas Sematan (Unpin)') : t('Sematkan Pesan (Pin)')}
-                  >
-                    <Pin className="w-3.5 h-3.5" />
-                  </button>
-
-                  {/* Translate Message Button */}
-                  {onTranslateMessage && msg.content && !isTriviallyUntranslatableText(msg.content) && (
-                    <button
-                      type="button"
-                      disabled={isTranslating}
-                      onClick={() => onTranslateMessage(msg)}
-                      className={cn(
-                        'p-1 rounded transition-colors cursor-pointer',
-                        translationEntry?.visible
-                          ? 'text-primary bg-primary/10 hover:bg-primary/20'
-                          : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                      )}
-                      title={
-                        translationEntry?.visible
-                          ? t('Sembunyikan Terjemahan')
-                          : t('Lihat Terjemahan')
-                      }
-                    >
-                      <Languages className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-
-                  {/* Start Thread from Message */}
-                  <button
-                    onClick={() =>
-                      onStartThread(
-                        t('Diskusi: {{preview}}', { preview: msg.content.slice(0, 30) }),
-                        msg.content,
-                      )
-                    }
-                    className="p-1 hover:bg-muted text-muted-foreground hover:text-foreground rounded transition-colors"
-                    title={t('Mulai Thread Baru')}
-                  >
-                    <MessageSquare className="w-3.5 h-3.5" />
-                  </button>
-
-                  {!isOwnMessage && msg.senderRole !== 'system' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setReportReason(t('Spam atau penipuan / phishing'));
-                        setIsReportDialogOpen(true);
-                      }}
-                      className="p-1 hover:bg-warning/10 text-muted-foreground hover:text-warning-text rounded transition-colors cursor-pointer"
-                      title={t('Laporkan Pesan')}
-                    >
-                      <Flag className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-
-                  <Separator orientation="vertical" className="h-4 mx-0.5" />
-
-                  {/* Delete Message menu (Hapus untuk saya / Hapus untuk semua orang) */}
-                  <DropdownMenu open={isDeleteMenuOpen} onOpenChange={setIsDeleteMenuOpen}>
-                    <DropdownMenuTrigger asChild>
-                      <button
-                        type="button"
-                        className="p-1 hover:bg-destructive/10 text-muted-foreground hover:text-destructive-text rounded transition-colors cursor-pointer"
-                        title={t('Hapus Pesan')}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-48">
-                      <DropdownMenuItem
-                        onClick={() => onDeleteMessage(msg.id, 'me')}
-                        className="gap-2 text-xs cursor-pointer"
-                      >
-                        <EyeOff className="w-3.5 h-3.5" />
-                        <span>{t('Hapus untuk saya')}</span>
-                      </DropdownMenuItem>
-                      {(isOwnMessage ||
-                        currentUser?.role === 'owner' ||
-                        currentUser?.role === 'admin') && (
-                        <DropdownMenuItem
-                          onClick={() => onDeleteMessage(msg.id, 'everyone')}
-                          className="gap-2 text-xs text-destructive-text focus:text-destructive-text focus:bg-destructive/10 cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span>{t('Hapus untuk semua orang')}</span>
-                        </DropdownMenuItem>
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
+                <MessageActionBar
+                  msg={msg}
+                  t={t}
+                  isOwnMessage={isOwnMessage}
+                  isDeleteMenuOpen={isDeleteMenuOpen}
+                  setIsDeleteMenuOpen={setIsDeleteMenuOpen}
+                  onToggleReaction={onToggleReaction}
+                  onReply={onReply}
+                  onEditMessage={onEditMessage}
+                  currentPoll={currentPoll}
+                  activityAtt={activityAtt}
+                  onStartEdit={(content) => {
+                    setEditDraft(content);
+                    setIsEditing(true);
+                  }}
+                  onTogglePin={onTogglePin}
+                  onTranslateMessage={onTranslateMessage}
+                  isTranslating={isTranslating}
+                  translationEntry={translationEntry}
+                  onStartThread={onStartThread}
+                  onReport={(reason) => {
+                    setReportReason(reason);
+                    setIsReportDialogOpen(true);
+                  }}
+                  currentUser={currentUser}
+                  onDeleteMessage={onDeleteMessage}
+                />
               </div>
 
               <Dialog open={isReportDialogOpen} onOpenChange={setIsReportDialogOpen}>
