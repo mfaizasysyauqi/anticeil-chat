@@ -19,7 +19,6 @@ import {
   gamesAppsApi,
   type UserConnectionItem,
 } from '@/features/user-settings/api/games-apps-api';
-import { PlatformLogo } from '@/features/user-settings/components/platform-logo';
 import { connectGitHubWithOAuth, disconnectGitHubOAuth } from '@/lib/github-oauth';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';
 import { shopApi, type ShopItem } from '@/features/shop/api/shop-api';
@@ -35,6 +34,7 @@ import { ProfileWishlistSubtab } from './profile-wishlist-subtab';
 import { ChangeDisplayNameStyleDialog } from './change-display-name-style-dialog';
 import { SelectImageDialog } from './select-image-dialog';
 import { PreviewNectarDialog } from './preview-nectar-dialog';
+import { ConnectGithubDialog } from './connect-github-dialog';
 import { ProfileThemeColorPicker } from './profile-theme-color-picker';
 import { ChangeAvatarDecorationDialog } from './change-avatar-decoration-dialog';
 import { ChangeProfileCosmeticDialog } from './change-profile-cosmetic-dialog';
@@ -1431,85 +1431,14 @@ export function EditProfileDialog({
         )}
         </div>
 
-        {/* Quick Connect GitHub OAuth Dialog */}
-        {isConnectModalOpen && (() => {
-          const connectedGithub = userConnections.find((c) => c.platformId === 'github');
-
-  return (
-            <div className="fixed inset-0 z-[80] bg-backdrop backdrop-blur-xs flex items-center justify-center p-4">
-              <div className="bg-card border border-border/80 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl animate-in zoom-in-95">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="size-8 rounded-lg bg-muted/70 border border-border/60 flex items-center justify-center">
-                      <PlatformLogo platformId="github" className="w-5 h-5 text-foreground" />
-                    </div>
-                    <span className="text-sm font-bold text-foreground">
-                      {t('Hubungkan GitHub')}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setIsConnectModalOpen(false)}
-                    className="p-1 rounded-md text-muted-foreground hover:text-foreground cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                {connectedGithub ? (
-                  <div className="p-3 rounded-xl border border-success/30 bg-success/10 space-y-1">
-                    <div className="text-xs font-semibold text-success-text">
-                      {t('Akun GitHub terhubung via OAuth')}
-                    </div>
-                    <div className="text-xs text-foreground font-medium">
-                      @{connectedGithub.accountName}
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {t('Hubungkan akun GitHub Anda secara resmi menggunakan GitHub OAuth untuk memverifikasi profil dan repositori Anda.')}
-                  </p>
-                )}
-
-                <div className="flex justify-end gap-2 pt-1">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="tealSecondary"
-                    onClick={() => setIsConnectModalOpen(false)}
-                    className="h-8 text-xs cursor-pointer"
-                  >
-                    {t('Batal')}
-                  </Button>
-                  {connectedGithub ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="destructive"
-                      disabled={isConnectingPlatform}
-                      onClick={handleDisconnectGitHubOAuth}
-                      className="h-8 text-xs font-bold cursor-pointer"
-                    >
-                      {isConnectingPlatform ? t('Memproses...') : t('Putuskan')}
-                    </Button>
-                  ) : (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="teal"
-                      disabled={isConnectingPlatform}
-                      onClick={handleConnectGitHubOAuth}
-                      className="h-8 text-xs font-bold gap-1.5 cursor-pointer"
-                    >
-                      <PlatformLogo platformId="github" className="w-3.5 h-3.5 text-current" />
-                      {isConnectingPlatform ? t('Menyambung...') : t('Login via GitHub OAuth')}
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </div>
-          );
-        })()}
+        <ConnectGithubDialog
+          open={isConnectModalOpen}
+          onClose={() => setIsConnectModalOpen(false)}
+          userConnections={userConnections}
+          isConnecting={isConnectingPlatform}
+          onConnect={handleConnectGitHubOAuth}
+          onDisconnect={handleDisconnectGitHubOAuth}
+        />
 
         {/* 1. Change Display Name Style Dialog */}
         <ChangeDisplayNameStyleDialog
