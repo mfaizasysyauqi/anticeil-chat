@@ -143,6 +143,7 @@ export const env = {
     openrouterModel: () => (process.env.AP_OPENROUTER_FAST_MODEL || process.env.AP_OPENROUTER_SMART_MODEL || 'openrouter/free').trim(),
     omnirouteBaseUrl: () => (process.env.AP_OMNIROUTE_BASE_URL || 'http://172.18.0.1:20129/v1').trim().replace(/\/+$/, ''),
     omnirouteApiKey: () => (process.env.AP_OMNIROUTE_API_KEY || '').trim(),
+    omnirouteTextModel: () => (process.env.AP_OMNIROUTE_TEXT_MODEL || 'openrouter/meta/muse-ember-1.1:free').trim(),
     elevenLabsApiKey: () => (process.env.ELEVENLABS_API_KEY || process.env.AP_ELEVENLABS_API_KEY || '').trim(),
     kokoroTtsUrl: () => (process.env.KOKORO_TTS_URL || process.env.AP_KOKORO_TTS_URL || '').trim().replace(/\/+$/, ''),
     huggingfaceToken: () => (process.env.HF_TOKEN || process.env.HUGGINGFACE_TOKEN || '').trim(),

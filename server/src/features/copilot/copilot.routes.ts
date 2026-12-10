@@ -29,7 +29,7 @@ import {
 } from './copilot-entitlement.service';
 import { getCachedUserCv, parseAndCacheUserCv, type ParsedCvSummary } from './cv-parser.service';
 import {
-  generateWarmupMockTurn,
+  generateWarmupTurn,
   processApplicantTurn,
   processInterviewerTurn,
   transcribeCopilotAudio,
@@ -214,7 +214,7 @@ export async function copilotRoutes(app: FastifyInstance): Promise<void> {
         });
       }
       const cv = await getCachedUserCv(userId);
-      const turn = await generateWarmupMockTurn({
+      const turn = await generateWarmupTurn({
         candidateResponse: body.candidateResponse,
         targetRole: body.targetRole || cv?.headline,
         cvContextSummary: cv?.summaryText,

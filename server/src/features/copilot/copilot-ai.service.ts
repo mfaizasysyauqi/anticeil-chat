@@ -3,8 +3,9 @@ import { recordCopilotApiSpendUsd } from './copilot-entitlement.service';
 
 export interface CopilotSttResult {
   text: string;
-  provider: 'groq_whisper' | 'openai_whisper' | 'mock';
+  provider: 'omniroute_whisper' | 'unavailable';
   latencyMs: number;
+  error?: string;
 }
 
 export interface InterviewTurnAiResult {
@@ -13,6 +14,7 @@ export interface InterviewTurnAiResult {
   bullets: string[];
   latencyMs: number;
   model: string;
+  error?: string;
 }
 
 export interface ApplicantDubAiResult {
@@ -55,6 +57,48 @@ function sanitizeGroqLang(lang?: string): string | undefined {
   return clean.split('-')[0].toLowerCase();
 }
 
+const OMNIROUTE_STT_MODEL = 'groq/whisper-large-v3-turbo';
+
+async function callOmniRouteChat(params: {
+  messages: Array<{ role: string; content: string }>;
+  temperature?: number;
+  maxTokens?: number;
+  json?: boolean;
+  timeoutMs?: number;
+}): Promise<{ ok: true; content: string; model: string } | { ok: false; error: string }> {
+  const apiKey = env.ai.omnirouteApiKey();
+  if (!apiKey) return { ok: false, error: 'AI_NOT_CONFIGURED' };
+  const model = env.ai.omnirouteTextModel();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), params.timeoutMs ?? 8000);
+  try {
+    const res = await fetch(`${env.ai.omnirouteBaseUrl()}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model,
+        temperature: params.temperature ?? 0.3,
+        max_tokens: params.maxTokens ?? 140,
+        ...(params.json ? { response_format: { type: 'json_object' } } : {}),
+        messages: params.messages,
+      }),
+    });
+    if (!res.ok) return { ok: false, error: `HTTP_${res.status}` };
+    const data = (await res.json()) as any;
+    const content = String(data?.choices?.[0]?.message?.content || '').trim();
+    if (!content) return { ok: false, error: 'EMPTY_RESPONSE' };
+    return { ok: true, content, model };
+  } catch {
+    return { ok: false, error: 'UPSTREAM_UNREACHABLE' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function transcribeCopilotAudio(params: {
   audioBase64: string;
   mimeType?: string;
@@ -64,12 +108,12 @@ export async function transcribeCopilotAudio(params: {
   const startedAt = Date.now();
   const base64Clean = String(params.audioBase64 || '').replace(/^data:[^;]+;base64,/, '').trim();
   if (!base64Clean) {
-    return { text: '', provider: 'mock', latencyMs: 0 };
+    return { text: '', provider: 'unavailable', error: 'EMPTY_AUDIO', latencyMs: 0 };
   }
 
   const audioBuffer = Buffer.from(base64Clean, 'base64');
   if (audioBuffer.length < 300) {
-    return { text: '', provider: 'mock', latencyMs: Date.now() - startedAt };
+    return { text: '', provider: 'unavailable', error: 'AUDIO_TOO_SHORT', latencyMs: Date.now() - startedAt };
   }
 
   const mimeType = params.mimeType || 'audio/webm';
@@ -77,54 +121,36 @@ export async function transcribeCopilotAudio(params: {
   const fileName = params.fileName || `segment.${ext}`;
   const lang = sanitizeGroqLang(params.language);
 
-  const groqKey = env.ai.groqApiKey();
-  if (groqKey) {
-    const form = new FormData();
-    form.append('file', new Blob([audioBuffer], { type: mimeType }), fileName);
-    form.append('model', 'whisper-large-v3-turbo');
-    form.append('temperature', '0');
-    if (lang) form.append('language', lang);
-
-    const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${groqKey}` },
-      body: form,
-    });
-    if (res.ok) {
-      const data = (await res.json()) as any;
-      void recordCopilotApiSpendUsd(0.00025);
-      return {
-        text: String(data?.text || '').trim(),
-        provider: 'groq_whisper',
-        latencyMs: Date.now() - startedAt,
-      };
-    }
+  const apiKey = env.ai.omnirouteApiKey();
+  if (!apiKey) {
+    return { text: '', provider: 'unavailable', error: 'AI_NOT_CONFIGURED', latencyMs: Date.now() - startedAt };
   }
 
-  const openaiKey = env.ai.openaiApiKey();
-  if (openaiKey) {
-    const form = new FormData();
-    form.append('file', new Blob([audioBuffer], { type: mimeType }), fileName);
-    form.append('model', 'whisper-1');
-    if (lang) form.append('language', lang);
+  const form = new FormData();
+  form.append('file', new Blob([audioBuffer], { type: mimeType }), fileName);
+  form.append('model', OMNIROUTE_STT_MODEL);
+  form.append('temperature', '0');
+  if (lang) form.append('language', lang);
 
-    const res = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+  try {
+    const res = await fetch(`${env.ai.omnirouteBaseUrl()}/audio/transcriptions`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${openaiKey}` },
+      headers: { Authorization: `Bearer ${apiKey}` },
       body: form,
     });
-    if (res.ok) {
-      const data = (await res.json()) as any;
-      void recordCopilotApiSpendUsd(0.0005);
-      return {
-        text: String(data?.text || '').trim(),
-        provider: 'openai_whisper',
-        latencyMs: Date.now() - startedAt,
-      };
+    if (!res.ok) {
+      return { text: '', provider: 'unavailable', error: `HTTP_${res.status}`, latencyMs: Date.now() - startedAt };
     }
+    const data = (await res.json()) as any;
+    void recordCopilotApiSpendUsd(0.00025);
+    return {
+      text: String(data?.text || '').trim(),
+      provider: 'omniroute_whisper',
+      latencyMs: Date.now() - startedAt,
+    };
+  } catch {
+    return { text: '', provider: 'unavailable', error: 'UPSTREAM_UNREACHABLE', latencyMs: Date.now() - startedAt };
   }
-
-  return { text: '', provider: 'mock', latencyMs: Date.now() - startedAt };
 }
 
 export async function processInterviewerTurn(params: {
@@ -146,77 +172,54 @@ export async function processInterviewerTurn(params: {
     };
   }
 
-  const groqKey = env.ai.groqApiKey();
   const ansLangLabel = params.answerLanguage === 'en' ? 'English' : 'Indonesian';
   const cvBlock = params.cvContextSummary
     ? `Candidate CV facts: ${params.cvContextSummary.slice(0, 850)}`
     : 'No CV uploaded yet; give strong practical engineering/product STAR points.';
-
-  if (groqKey) {
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
-      const sysPrompt = params.includeCvBullets
-        ? `You are Atlas Copilot, a real-time interview copilot. Return strict JSON with keys:
+  const sysPrompt = params.includeCvBullets
+    ? `You are Atlas Copilot, a real-time interview copilot. Return strict JSON with keys:
 - "translatedId": natural Indonesian translation of the interviewer question (1 sentence).
 - "bullets": array of 2 to 3 crisp, high-impact spoken talking points in ${ansLangLabel}, tailored strictly to the candidate CV facts (each <= 18 words, concrete metrics/projects first).`
-        : `Translate the speaker utterance naturally into crisp Indonesian. Return strict JSON: {"translatedId": "...", "bullets": []}.`;
+    : `Translate the speaker utterance naturally into crisp Indonesian. Return strict JSON: {"translatedId": "...", "bullets": []}.`;
 
-      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${groqKey}`,
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
-          temperature: 0.3,
-          max_tokens: 120,
-          response_format: { type: 'json_object' },
-          messages: [
-            { role: 'system', content: sysPrompt },
-            {
-              role: 'user',
-              content: `Role: ${params.targetRole || 'Software / Product'}\n${params.includeCvBullets ? cvBlock + '\n' : ''}Interviewer said: "${cleanQuestion}"`,
-            },
-          ],
-        }),
-      });
-      clearTimeout(timer);
+  const result = await callOmniRouteChat({
+    messages: [
+      { role: 'system', content: sysPrompt },
+      {
+        role: 'user',
+        content: `Role: ${params.targetRole || 'Software / Product'}\n${params.includeCvBullets ? cvBlock + '\n' : ''}Interviewer said: "${cleanQuestion}"`,
+      },
+    ],
+    temperature: 0.3,
+    maxTokens: 120,
+    json: true,
+    timeoutMs: 5000,
+  });
 
-      if (res.ok) {
-        const data = (await res.json()) as any;
-        const content = data?.choices?.[0]?.message?.content;
-        const parsed = content ? JSON.parse(content) : {};
-        void recordCopilotApiSpendUsd(0.00018);
-        const bullets = params.includeCvBullets && Array.isArray(parsed?.bullets)
-          ? parsed.bullets.map((b: unknown) => String(b).trim()).filter(Boolean).slice(0, 3)
-          : [];
-        return {
-          originalQuestion: cleanQuestion,
-          translatedQuestionId: String(parsed?.translatedId || cleanQuestion).trim(),
-          bullets,
-          latencyMs: Date.now() - startedAt,
-          model: 'llama-3.3-70b-versatile',
-        };
-      }
-    } catch {
-      // Fallback below
-    }
+  if (result.ok) {
+    try {
+      const parsed = JSON.parse(result.content);
+      void recordCopilotApiSpendUsd(0.00018);
+      const bullets = params.includeCvBullets && Array.isArray(parsed?.bullets)
+        ? parsed.bullets.map((b: unknown) => String(b).trim()).filter(Boolean).slice(0, 3)
+        : [];
+      return {
+        originalQuestion: cleanQuestion,
+        translatedQuestionId: String(parsed?.translatedId || cleanQuestion).trim(),
+        bullets,
+        latencyMs: Date.now() - startedAt,
+        model: result.model,
+      };
+    } catch {}
   }
 
   return {
     originalQuestion: cleanQuestion,
     translatedQuestionId: cleanQuestion,
-    bullets: params.includeCvBullets
-      ? [
-          'Jawab ringkas menggunakan struktur STAR (Situasi, Tugas, Aksi, Hasil terukur).',
-          'Kaitkan langsung dengan proyek utama & metrik berdampak di CV Anda.',
-        ]
-      : [],
+    bullets: [],
     latencyMs: Date.now() - startedAt,
-    model: 'fallback-local',
+    model: 'unavailable',
+    error: result.ok ? 'INVALID_JSON' : result.error,
   };
 }
 
@@ -230,37 +233,20 @@ export async function translateApplicantSpeech(params: {
   if (sanitizeGroqLang(params.sourceLang) === sanitizeGroqLang(params.targetLang)) {
     return clean;
   }
-  const groqKey = env.ai.groqApiKey();
-  if (!groqKey) return clean;
-
-  try {
-    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${groqKey}`,
+  const result = await callOmniRouteChat({
+    messages: [
+      {
+        role: 'system',
+        content: `Translate live spoken meeting/interview speech from ${params.sourceLang} to natural conversational ${params.targetLang}. Output ONLY the spoken translation text, no quotes or notes.`,
       },
-      body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
-        temperature: 0.25,
-        max_tokens: 120,
-        messages: [
-          {
-            role: 'system',
-            content: `Translate live spoken meeting/interview speech from ${params.sourceLang} to natural conversational ${params.targetLang}. Output ONLY the spoken translation text, no quotes or notes.`,
-          },
-          { role: 'user', content: clean },
-        ],
-      }),
-    });
-    if (res.ok) {
-      const data = (await res.json()) as any;
-      void recordCopilotApiSpendUsd(0.00012);
-      const out = String(data?.choices?.[0]?.message?.content || '').trim();
-      if (out) return out.replace(/^["']|["']$/g, '');
-    }
-  } catch {}
-  return clean;
+      { role: 'user', content: clean },
+    ],
+    temperature: 0.25,
+    maxTokens: 120,
+  });
+  if (!result.ok) return clean;
+  void recordCopilotApiSpendUsd(0.00012);
+  return result.content.replace(/^["']|["']$/g, '') || clean;
 }
 
 export async function synthesizeKokoroSpeech(params: {
@@ -416,7 +402,7 @@ export async function processApplicantTurn(params: {
   };
 }
 
-export async function generateWarmupMockTurn(params: {
+export async function generateWarmupTurn(params: {
   candidateResponse?: string;
   targetRole?: string;
   cvContextSummary?: string;
@@ -427,63 +413,47 @@ export async function generateWarmupMockTurn(params: {
   nextQuestion: string;
   translatedQuestionId: string;
   latencyMs: number;
+  error?: string;
 }> {
   const startedAt = Date.now();
-  const groqKey = env.ai.groqApiKey();
   const langLabel = params.language === 'id' ? 'Indonesian' : 'English';
-
-  if (groqKey) {
-    try {
-      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${groqKey}`,
-        },
-        body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
-          temperature: 0.45,
-          max_tokens: 140,
-          response_format: { type: 'json_object' },
-          messages: [
-            {
-              role: 'system',
-              content: `You are an encouraging senior interviewer running a quick pre-call warm-up in ${langLabel}. Keep audio zero-cost (short text turns only). Return strict JSON with keys:
+  const result = await callOmniRouteChat({
+    messages: [
+      {
+        role: 'system',
+        content: `You are an encouraging senior interviewer running a quick pre-call warm-up in ${langLabel}. Keep audio zero-cost (short text turns only). Return strict JSON with keys:
 - "feedback": 1 short actionable sentence reviewing the user's previous response (or warm greeting on turn 0).
 - "nextQuestion": 1 realistic role/CV-specific interview question in ${langLabel}.
 - "translatedQuestionId": crisp Indonesian translation of nextQuestion.`,
-            },
-            {
-              role: 'user',
-              content: `Role: ${params.targetRole || 'Senior Engineer'}\nTurn: ${params.turnIndex || 0}\nCV summary: ${params.cvContextSummary || 'General technical/product background'}\nCandidate last reply: ${params.candidateResponse || '(Starting warm-up session)'}`,
-            },
-          ],
-        }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as any;
-        const parsed = JSON.parse(data?.choices?.[0]?.message?.content || '{}');
-        void recordCopilotApiSpendUsd(0.0001);
-        return {
-          feedback: String(parsed?.feedback || '').trim() || 'Bagus, pertahankan ritme bicara yang jelas dan terstruktur.',
-          nextQuestion:
-            String(parsed?.nextQuestion || '').trim() ||
-            'Walk me through a technical bottleneck you resolved end-to-end and how you measured the impact.',
-          translatedQuestionId:
-            String(parsed?.translatedQuestionId || '').trim() ||
-            'Ceritakan bottleneck teknis terbesar yang pernah Anda selesaikan dan bagaimana Anda mengukur dampaknya.',
-          latencyMs: Date.now() - startedAt,
-        };
-      }
+      },
+      {
+        role: 'user',
+        content: `Role: ${params.targetRole || 'Senior Engineer'}\nTurn: ${params.turnIndex || 0}\nCV summary: ${params.cvContextSummary || 'General technical/product background'}\nCandidate last reply: ${params.candidateResponse || '(Starting warm-up session)'}`,
+      },
+    ],
+    temperature: 0.45,
+    maxTokens: 140,
+    json: true,
+  });
+
+  if (result.ok) {
+    try {
+      const parsed = JSON.parse(result.content);
+      void recordCopilotApiSpendUsd(0.0001);
+      return {
+        feedback: String(parsed?.feedback || '').trim(),
+        nextQuestion: String(parsed?.nextQuestion || '').trim(),
+        translatedQuestionId: String(parsed?.translatedQuestionId || '').trim(),
+        latencyMs: Date.now() - startedAt,
+      };
     } catch {}
   }
 
   return {
-    feedback: params.candidateResponse
-      ? 'Jawaban cukup jelas — coba tambahkan satu angka metrik dampak agar makin meyakinkan.'
-      : 'Sesi pemanasan siap dimulai! Jawab dengan santai menggunakan suara mikrofon Anda.',
-    nextQuestion: 'Can you share a challenging architecture decision from your recent project and why you chose that trade-off?',
-    translatedQuestionId: 'Bisakah Anda ceritakan satu keputusan arsitektur tersulit di proyek terbaru Anda dan alasan trade-off-nya?',
+    feedback: '',
+    nextQuestion: '',
+    translatedQuestionId: '',
     latencyMs: Date.now() - startedAt,
+    error: result.ok ? 'INVALID_JSON' : result.error,
   };
 }
