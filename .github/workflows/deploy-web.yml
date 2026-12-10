@@ -1,275 +1,135 @@
-name: Build & Deploy Web + Tauri App
+name: Build & Deploy Web
 
 on:
   push:
     branches:
       - main
-      - 'deploy/*'
-      - 'feat/*'
-  pull_request:
-    branches: [main]
+      - dev
   workflow_dispatch:
 
 permissions:
   contents: read
   packages: write
 
+concurrency:
+  group: deploy-web-${{ github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
-  build-web:
-    name: Build Web Frontend
+  build:
+    name: Build Web Image
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.vars.outputs.tag }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+      - name: Resolve image tag
+        id: vars
+        run: |
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            echo "tag=latest" >> "$GITHUB_OUTPUT"
+            echo "dev_login=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=dev" >> "$GITHUB_OUTPUT"
+            echo "dev_login=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
         with:
-          bun-version: latest
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Install dependencies
-        run: bun install
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-      - name: Build frontend
-        run: bun run build
-
-      - name: Build & push web Docker image
-        uses: docker/build-push-action@v5
+      - name: Build & push web image
+        uses: docker/build-push-action@v6
         with:
           context: .
           file: ./Dockerfile.web
           push: true
+          build-args: |
+            VITE_ENABLE_DEV_LOGIN=${{ steps.vars.outputs.dev_login }}
           tags: |
-            ghcr.io/${{ github.repository_owner }}/anticeil-chat-web:latest
-            ghcr.io/${{ github.repository_owner }}/anticeil-chat-web:${{ github.sha }}
-
-  build-tauri:
-    name: Build Tauri Desktop App
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set PKG_CONFIG_PATH globally
-        run: echo "PKG_CONFIG_PATH=/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig" >> $GITHUB_ENV
-
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libglib2.0-dev \
-            libgtk-3-dev \
-            libwebkit2gtk-4.1-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
-            patchelf \
-            pkg-config \
-            libssl-dev \
-            libdbus-1-dev \
-            libgdk-pixbuf-2.0-dev \
-            libpango1.0-dev \
-            libatk1.0-dev \
-            libatk-bridge2.0-dev \
-            libcairo2-dev \
-            libpango1.0-dev \
-            libcups2-dev \
-            libx11-dev \
-            libxcomposite-dev \
-            libxcursor-dev \
-            libxdamage-dev \
-            libxext-dev \
-            libxfixes-dev \
-            libxi-dev \
-            libxinerama-dev \
-            libxkbcommon-dev \
-            libxrandr-dev \
-            libwayland-dev \
-            wayland-protocols \
-            libgstreamer1.0-dev \
-            libgstreamer-plugins-base1.0-dev \
-            libsoup-3.0-dev \
-            libjavascriptcoregtk-4.1-dev \
-            gir1.2-gtk-3.0 \
-            gir1.2-webkit2-4.1 \
-            gir1.2-soup-3.0
-
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-unknown-linux-gnu
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - name: Install frontend dependencies
-        run: bun install
-
-      - name: Build frontend
-        run: bun run build
-
-      - name: Build Tauri app
-        working-directory: src-tauri
-        run: cargo build --release
-
-      - name: Build & push Tauri Docker image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: ./Dockerfile
-          push: true
-          tags: |
-            ghcr.io/${{ github.repository_owner }}/anticeil-chat:latest
+            ghcr.io/${{ github.repository_owner }}/anticeil-chat:${{ steps.vars.outputs.tag }}
             ghcr.io/${{ github.repository_owner }}/anticeil-chat:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
-  deploy:
-    name: Deploy to Oracle VM via Cloudflare Tunnel
-    needs: [build-web, build-tauri]
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/*' || github.ref == 'refs/heads/deploy/*')
+  deploy-production:
+    name: Deploy Production (app.anticeil.com)
+    needs: build
+    if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Deploy to Oracle VM via SSH
+      - name: Deploy to Oracle VM
         uses: appleboy/ssh-action@v1
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
         with:
           host: ${{ secrets.ORACLE_HOST }}
           username: ${{ secrets.ORACLE_USER }}
           key: ${{ secrets.ORACLE_SSH_KEY }}
+          envs: GHCR_TOKEN,GHCR_USER
           script: |
             set -e
             cd ${{ secrets.DEPLOY_DIR }}
-
-            # Login to GHCR
-            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-
-            # Pull latest images
-            docker pull ghcr.io/${{ github.repository_owner }}/anticeil-chat-web:latest || true
-            docker pull ghcr.io/${{ github.repository_owner }}/anticeil-chat:latest || true
-
-            # Tag images locally
-            docker tag ghcr.io/${{ github.repository_owner }}/anticeil-chat-web:latest anticeil-chat-web:latest || true
-            docker tag ghcr.io/${{ github.repository_owner }}/anticeil-chat:latest anticeil-chat:latest || true
-
-            # Ensure docker-compose.yml has both chat-web and chat services
-            cat << 'EOF' > docker-compose.yml
-            services:
-              app:
-                image: anticeil:latest
-                container_name: activepieces-app
-                restart: unless-stopped
-                ports:
-                  - '8080:80'
-                depends_on:
-                  - postgres
-                  - redis
-                env_file: .env
-                environment:
-                  - AP_CONTAINER_TYPE=APP
-                  - AP_INTERNAL_URL=http://app
-                volumes:
-                  - ./cache:/usr/src/app/cache
-                networks:
-                  - activepieces
-
-              worker:
-                image: anticeil:latest
-                restart: unless-stopped
-                depends_on:
-                  - app
-                env_file: .env
-                environment:
-                  - AP_CONTAINER_TYPE=WORKER
-                  - AP_INTERNAL_URL=http://app
-                deploy:
-                  replicas: 5
-                volumes:
-                  - ./cache:/usr/src/app/cache
-                networks:
-                  - activepieces
-
-              chat-web:
-                image: anticeil-chat-web:latest
-                container_name: anticeil-chat-web
-                restart: unless-stopped
-                ports:
-                  - '3005:80'
-                networks:
-                  - activepieces
-
-              chat:
-                image: anticeil-chat:latest
-                container_name: anticeil-chat
-                restart: unless-stopped
-                ports:
-                  - '3006:3005'
-                networks:
-                  - activepieces
-
-              postgres:
-                image: 'pgvector/pgvector:0.8.0-pg14'
-                container_name: postgres
-                restart: unless-stopped
-                env_file: .env
-                environment:
-                  - 'POSTGRES_DB=${AP_POSTGRES_DATABASE}'
-                  - 'POSTGRES_PASSWORD=${AP_POSTGRES_PASSWORD}'
-                  - 'POSTGRES_USER=${AP_POSTGRES_USERNAME}'
-                volumes:
-                  - postgres_data:/var/lib/postgresql/data
-                networks:
-                  - activepieces
-
-              redis:
-                image: 'redis:7.0.7'
-                container_name: redis
-                restart: unless-stopped
-                volumes:
-                  - 'redis_data:/data'
-                networks:
-                  - activepieces
-
-              livekit:
-                image: 'livekit/livekit-server:latest'
-                container_name: anticeil-livekit
-                restart: unless-stopped
-                mem_limit: 2g
-                command: --config /etc/livekit.yaml
-                ports:
-                  - '7880:7880'
-                  - '7881:7881'
-                  - '50000-50200:50000-50200/udp'
-                environment:
-                  - 'LIVEKIT_KEYS=${LIVEKIT_API_KEY:-devkey}: ${LIVEKIT_API_SECRET:-secret}'
-                volumes:
-                  - './livekit.yaml:/etc/livekit.yaml:ro'
-                networks:
-                  - activepieces
-
-            volumes:
-              postgres_data:
-              redis_data:
-            networks:
-              activepieces:
-            EOF
-
-            # Stop old containers
-            docker compose stop chat-web chat || true
-
-            # Start new containers
-            docker compose up -d --force-recreate chat-web chat
-
-            # Wait and check
-            sleep 5
-            docker compose ps
-            docker logs anticeil-chat-web --tail 20 || true
-
-            # Cleanup
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            docker pull ghcr.io/${{ github.repository_owner }}/anticeil-chat:latest
+            docker compose up -d --no-build --force-recreate chat
             docker image prune -f
+            for i in $(seq 1 15); do
+              if curl -sf http://127.0.0.1:3005/ >/dev/null 2>&1; then
+                echo "Production web is healthy"
+                exit 0
+              fi
+              sleep 2
+            done
+            docker logs --tail 50 anticeil-chat
+            exit 1
 
-            echo "Deployment complete!"
-            echo "  chat.anticeil.com = Marketing landing page (anticeil-landing repo, Cloudflare Pages)"
-            echo "  app.anticeil.com = Chat web app + Tauri desktop (this repo, Oracle VM + Tunnel)"
-            echo "  anticeil.com = Activepieces platform (anticeil-flow repo, Oracle VM + Tunnel)"
+  deploy-development:
+    name: Deploy Development (dev-app.anticeil.com)
+    needs: build
+    if: github.ref_name != 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to Oracle VM
+        uses: appleboy/ssh-action@v1
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        with:
+          host: ${{ secrets.ORACLE_HOST }}
+          username: ${{ secrets.ORACLE_USER }}
+          key: ${{ secrets.ORACLE_SSH_KEY }}
+          envs: GHCR_TOKEN,GHCR_USER
+          script: |
+            set -e
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            docker pull ghcr.io/${{ github.repository_owner }}/anticeil-chat:dev
+            docker network inspect anticeil_chat_dev_net >/dev/null 2>&1 || docker network create anticeil_chat_dev_net
+            docker rm -f anticeil_chat_dev 2>/dev/null || true
+            docker run -d \
+              --name anticeil_chat_dev \
+              --network anticeil_chat_dev_net \
+              --memory 256m \
+              -p 3006:3005 \
+              -e CHAT_API_UPSTREAM=http://anticeil-chat-api-dev:3007 \
+              --restart unless-stopped \
+              ghcr.io/${{ github.repository_owner }}/anticeil-chat:dev
+            docker image prune -f
+            for i in $(seq 1 15); do
+              if curl -sf http://127.0.0.1:3006/ >/dev/null 2>&1; then
+                echo "Development web is healthy"
+                exit 0
+              fi
+              sleep 2
+            done
+            docker logs --tail 50 anticeil_chat_dev
+            exit 1

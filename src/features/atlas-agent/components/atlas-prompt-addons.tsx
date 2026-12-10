@@ -212,6 +212,8 @@ export interface AtlasAddonsDialogsProps {
   isCreateProjectOpen: boolean;
   onCloseCreateProject: () => void;
   onCreateProject: (name: string, description: string) => void;
+  manageModalSection: 'connectors' | null;
+  onCloseManageModal: () => void;
   connectedApps: string[];
   connectingAppId?: string | null;
   githubAccount?: { login?: string | null; avatarUrl?: string | null } | null;
@@ -222,6 +224,8 @@ export function AtlasAddonsDialogs({
   isCreateProjectOpen,
   onCloseCreateProject,
   onCreateProject,
+  manageModalSection,
+  onCloseManageModal,
   connectedApps,
   connectingAppId,
   githubAccount,
@@ -232,7 +236,6 @@ export function AtlasAddonsDialogs({
   const [projectDesc, setProjectDesc] = useState('');
   const [appSearch, setAppSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | 'Developer'>('Semua');
-  const [isManageOpen, setIsManageOpen] = useState(false);
 
   const navGroups: SettingsNavGroup[] = [
     {
@@ -314,8 +317,12 @@ export function AtlasAddonsDialogs({
       </SmallDialog>
 
       <TwoPaneSettingsDialog
-        open={isManageOpen}
-        onOpenChange={(open) => setIsManageOpen(open)}
+        open={manageModalSection !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            onCloseManageModal();
+          }
+        }}
         title={t('Connect Apps')}
         groups={navGroups}
         activeSection="connectors"

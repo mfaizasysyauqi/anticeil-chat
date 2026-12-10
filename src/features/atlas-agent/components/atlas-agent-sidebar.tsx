@@ -71,7 +71,7 @@ export interface AtlasAgentSidebarProps {
   onTogglePinSession?: (id: string) => void;
   onSelectPromptPreset?: (prompt: string) => void;
   onOpenGroqSettings?: () => void;
-  onOpenAddonsModal?: (section?: 'connectors' | 'skills') => void;
+  onOpenAddonsModal?: (section?: 'connectors') => void;
   onToggleCollapseSidebar?: () => void;
   projects?: AtlasProject[];
   activeProjectId?: string | null;

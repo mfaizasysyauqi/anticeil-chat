@@ -14,8 +14,8 @@ export interface AtlasAgentContextValue {
   handleTogglePinSession: (sessionId: string) => Promise<void>;
   isGroqSettingsOpen: boolean;
   setIsGroqSettingsOpen: (open: boolean) => void;
-  manageModalSection: 'connectors' | 'skills' | null;
-  setManageModalSection: (section: 'connectors' | 'skills' | null) => void;
+  manageModalSection: 'connectors' | null;
+  setManageModalSection: (section: 'connectors' | null) => void;
   projects: AtlasProject[];
   activeProjectId: string | null;
   setActiveProjectId: (id: string | null) => void;

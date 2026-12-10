@@ -322,7 +322,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   const [githubAccount, setGithubAccount] = useState<{ login?: string | null; avatarUrl?: string | null } | null>(null);
   const [connectingAppId, setConnectingAppId] = useState<string | null>(null);
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
-  const [localManageModalSection, setLocalManageModalSection] = useState<'connectors' | 'skills' | null>(null);
+  const [localManageModalSection, setLocalManageModalSection] = useState<'connectors' | null>(null);
   const manageModalSection = contextValue ? contextValue.manageModalSection : localManageModalSection;
   const setManageModalSection = contextValue?.setManageModalSection ?? setLocalManageModalSection;
 
@@ -1025,13 +1025,6 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                 activeProjectId={activeProjectId}
                 onSelectProject={setActiveProjectId}
                 onOpenCreateProject={() => setIsCreateProjectOpen(true)}
-                activeSkills={activeSkills}
-                enabledSkills={enabledSkills}
-                onToggleSkill={(skillId) =>
-                  setActiveSkills((prev) =>
-                    prev.includes(skillId) ? prev.filter((id) => id !== skillId) : [...prev, skillId],
-                  )
-                }
                 onOpenManageModal={(section) => setManageModalSection(section)}
                 onOpenCreditsDialog={() => setIsCreditsDialogOpen(true)}
                 recentFiles={recentFiles}
@@ -1267,16 +1260,8 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         setConnectingAppId(null);
       }
     }}
-    enabledSkills={enabledSkills}
-    onToggleEnabledSkill={(skillId) => {
-      const updated = enabledSkills.includes(skillId)
-        ? enabledSkills.filter((id) => id !== skillId)
-        : [...enabledSkills, skillId];
-      setEnabledSkills(updated);
-      try {
-        localStorage.setItem('anticeil_atlas_enabled_skills', JSON.stringify(updated));
-      } catch {}
-    }}
+    manageModalSection={manageModalSection}
+    onCloseManageModal={() => setManageModalSection(null)}
   />
 </div>
   );
