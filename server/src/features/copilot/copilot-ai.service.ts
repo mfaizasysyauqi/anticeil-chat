@@ -82,7 +82,7 @@ async function callOmniRouteChat(params: {
       body: JSON.stringify({
         model,
         temperature: params.temperature ?? 0.3,
-        max_tokens: params.maxTokens ?? 140,
+        max_tokens: params.maxTokens ?? 700,
         ...(params.json ? { response_format: { type: 'json_object' } } : {}),
         messages: params.messages,
       }),
@@ -191,7 +191,7 @@ export async function processInterviewerTurn(params: {
       },
     ],
     temperature: 0.3,
-    maxTokens: 120,
+    maxTokens: 700,
     json: true,
     timeoutMs: 5000,
   });
@@ -242,7 +242,7 @@ export async function translateApplicantSpeech(params: {
       { role: 'user', content: clean },
     ],
     temperature: 0.25,
-    maxTokens: 120,
+    maxTokens: 400,
   });
   if (!result.ok) return clean;
   void recordCopilotApiSpendUsd(0.00012);
@@ -432,7 +432,7 @@ export async function generateWarmupTurn(params: {
       },
     ],
     temperature: 0.45,
-    maxTokens: 140,
+    maxTokens: 700,
     json: true,
   });
 
