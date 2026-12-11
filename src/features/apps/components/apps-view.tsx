@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Rocket, Play, Gamepad2, Tv, Sparkles, Flame, Clock, X, Plus, Lock, Globe, Trash2, Code2, Pencil, MoreVertical, Bot, Copy, Send, Webhook } from 'lucide-react';
+import { Rocket, Play, Gamepad2, Tv, Sparkles, Flame, Plus, Lock, Globe, Trash2, Code2, Pencil, MoreVertical, Bot, Copy, Send, Webhook } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
 import { TopBarTabButton } from '@/components/ui/top-bar-tab-button';
 import { EmptyState } from '@/components/ui/empty';
@@ -35,6 +34,7 @@ import { useTranslation } from '@/core/i18n';
 import { userSettingsApi } from '@/features/user-settings/api/user-settings-api';
 import { uploadMediaToR2 } from '@/lib/upload';
 import { ActivityCard, resolveValidAppIcon } from './activity-card';
+import { RecentAppsStrip } from './recent-apps-strip';
 import { AppFormModal, EMPTY_APP_FORM, type AppFormState } from './app-form-modal';
 
 export interface AppsViewProps {
@@ -868,73 +868,12 @@ export function AppsView({
           </div>
         )}
 
-        {/* ── Aplikasi yang Digunakan Sebelumnya (Recent Apps Strip matching Image 1) ── */}
         {!searchQuery && activeCategory === 'all' && recentApps.length > 0 && (
-          <div className="space-y-3 pt-1">
-            <PageSectionHeader
-              icon={Clock}
-              title={t('Aplikasi yang Digunakan Sebelumnya')}
-              count={recentApps.length}
-              description={t('Diurutkan dari yang paling baru dibuka')}
-            />
-
-            {/* Horizontal Row of Squircle Icon Buttons (100% Match to User Screenshot) */}
-            <div className="flex items-center gap-3 overflow-x-auto no-scrollbar py-1 touch-pan-x">
-              {recentApps.map((app) => {
-                const AppIcon = resolveValidAppIcon(app);
-                return (
-                  <TooltipProvider key={app.id} delayDuration={150}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <div
-                          onClick={() => handleOpenDetail(app)}
-                          className="group relative flex flex-col items-center cursor-pointer shrink-0"
-                        >
-                          {/* Squircle Button matching Discord Style */}
-                          <div
-                            className={cn(
-                              'w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-card border border-border/80 flex items-center justify-center transition-all duration-200 group-hover:scale-105 active:scale-95 group-hover:border-primary/50 group-hover:shadow-lg shadow-xs relative overflow-hidden',
-                            )}
-                          >
-                            {/* Inner Colored Squircle Icon Container */}
-                            <div
-                              className={cn(
-                                'w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shadow-xs transition-transform group-hover:scale-105',
-                                app.iconBg || 'bg-primary',
-                                app.iconColor || 'text-primary-foreground'
-                              )}
-                            >
-                              <AppIcon className="w-5 h-5 sm:w-5 sm:h-5" />
-                            </div>
-
-                            {/* Remove from Recents / Quick Uninstall Action */}
-                            <button
-                              type="button"
-                              onClick={(e) => handleRemoveRecentApp(e, app.id)}
-                              className="group/btn absolute top-1 right-1 size-4.5 rounded-full bg-background/90 hover:bg-destructive-solid border border-border/80 hover:border-destructive items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-20 flex shadow-sm cursor-pointer"
-                              title={t('Hapus dari riwayat')}
-                              aria-label={t('Hapus dari riwayat')}
-                            >
-                              <X className="w-2.5 h-2.5 stroke-[2.8] text-foreground/80 group-hover/btn:text-destructive-foreground group-hover/btn:stroke-current transition-colors" />
-                            </button>
-                          </div>
-
-                          {/* App Title Label */}
-                          <span className="text-2xs font-semibold text-foreground/90 group-hover:text-primary transition-colors truncate max-w-[70px] sm:max-w-[76px] text-center mt-1.5 drop-shadow-2xs">
-                            {app.title}
-                          </span>
-                        </div>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom" className="text-xs font-semibold p-2">
-                        <p className="font-bold text-foreground">{app.title}</p>
-                        <p className="text-xss text-muted-foreground font-normal max-w-[200px]">{app.tagline || app.description}</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                );
-              })}
-            </div>
-          </div>
+          <RecentAppsStrip
+            recentApps={recentApps}
+            onOpenDetail={handleOpenDetail}
+            onRemove={handleRemoveRecentApp}
+          />
         )}
 
         {/* ── Tab: Aplikasi Saya (Developer Portal) vs Explore ── */}
