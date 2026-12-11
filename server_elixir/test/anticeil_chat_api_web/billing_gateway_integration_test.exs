@@ -24,11 +24,23 @@ defmodule AnticeilChatApiWeb.BillingGatewayIntegrationTest do
       INSERT INTO anticeil_gifts (id, sender_user_id, code, type, title, order_id, redeemed)
       VALUES ($1, $2, $3, $4, $5, $6, FALSE)
       """,
-      ["gift-1", sender["id"], "NECTAR-AAAA-BBBB", "nectar_basic", "Hadiah Pollen", "AC-GFT-POL-1"]
+      [
+        "gift-1",
+        sender["id"],
+        "NECTAR-AAAA-BBBB",
+        "nectar_basic",
+        "Hadiah Pollen",
+        "AC-GFT-POL-1"
+      ]
     )
 
     redeemed =
-      request(:post, "/v1/billing/gifts/redeem", %{"code" => "  nectar-aaaa-bbbb  "}, receiver["token"])
+      request(
+        :post,
+        "/v1/billing/gifts/redeem",
+        %{"code" => "  nectar-aaaa-bbbb  "},
+        receiver["token"]
+      )
 
     assert redeemed.status == 200
     body = json_body(redeemed)
@@ -36,15 +48,24 @@ defmodule AnticeilChatApiWeb.BillingGatewayIntegrationTest do
     assert body["dewGranted"] == 50
     assert body["gift"]["redeemed"] == true
 
-    subscription = request(:get, "/v1/billing/subscriptions", nil, receiver["token"]) |> json_body()
+    subscription =
+      request(:get, "/v1/billing/subscriptions", nil, receiver["token"]) |> json_body()
+
     assert subscription["planId"] == "nectar_basic"
 
     again =
-      request(:post, "/v1/billing/gifts/redeem", %{"code" => "NECTAR-AAAA-BBBB"}, receiver["token"])
+      request(
+        :post,
+        "/v1/billing/gifts/redeem",
+        %{"code" => "NECTAR-AAAA-BBBB"},
+        receiver["token"]
+      )
 
     assert again.status == 400
 
-    unknown = request(:post, "/v1/billing/gifts/redeem", %{"code" => "NOPE-NOPE-NOPE"}, receiver["token"])
+    unknown =
+      request(:post, "/v1/billing/gifts/redeem", %{"code" => "NOPE-NOPE-NOPE"}, receiver["token"])
+
     assert unknown.status == 404
 
     listed = request(:get, "/v1/billing/gifts", nil, receiver["token"]) |> json_body()
@@ -61,16 +82,30 @@ defmodule AnticeilChatApiWeb.BillingGatewayIntegrationTest do
       INSERT INTO anticeil_gifts (id, sender_user_id, code, type, title, order_id, redeemed)
       VALUES ($1, $2, $3, $4, $5, $6, FALSE)
       """,
-      ["gift-boost", sender["id"], "BOOST-CCCC-DDDD", "boost_1m", "Hadiah 2x Colony Boost", "AC-GFT-BST-1"]
+      [
+        "gift-boost",
+        sender["id"],
+        "BOOST-CCCC-DDDD",
+        "boost_1m",
+        "Hadiah 2x Colony Boost",
+        "AC-GFT-BST-1"
+      ]
     )
 
     response =
-      request(:post, "/v1/billing/gifts/redeem", %{"code" => "BOOST-CCCC-DDDD"}, receiver["token"])
+      request(
+        :post,
+        "/v1/billing/gifts/redeem",
+        %{"code" => "BOOST-CCCC-DDDD"},
+        receiver["token"]
+      )
 
     assert response.status == 200
     assert json_body(response)["success"] == true
 
-    subscription = request(:get, "/v1/billing/subscriptions", nil, receiver["token"]) |> json_body()
+    subscription =
+      request(:get, "/v1/billing/subscriptions", nil, receiver["token"]) |> json_body()
+
     assert subscription["boostSlots"] == 2
   end
 
@@ -118,11 +153,18 @@ defmodule AnticeilChatApiWeb.BillingGatewayIntegrationTest do
 
     assert status == "settlement"
 
-    subscription = request(:get, "/v1/billing/subscriptions", nil, session["token"]) |> json_body()
+    subscription =
+      request(:get, "/v1/billing/subscriptions", nil, session["token"]) |> json_body()
+
     assert subscription["planId"] == "nectar_boost"
     assert subscription["status"] == "active"
 
-    invalid = request(:post, "/v1/billing/midtrans-webhook", %{payload | "signature_key" => String.duplicate("0", 128)})
+    invalid =
+      request(:post, "/v1/billing/midtrans-webhook", %{
+        payload
+        | "signature_key" => String.duplicate("0", 128)
+      })
+
     assert invalid.status == 401
   end
 
@@ -134,7 +176,12 @@ defmodule AnticeilChatApiWeb.BillingGatewayIntegrationTest do
 
     previous = System.get_env("MAYAR_WEBHOOK_TOKEN")
     System.put_env("MAYAR_WEBHOOK_TOKEN", token)
-    on_exit(fn -> if previous, do: System.put_env("MAYAR_WEBHOOK_TOKEN", previous), else: System.delete_env("MAYAR_WEBHOOK_TOKEN") end)
+
+    on_exit(fn ->
+      if previous,
+        do: System.put_env("MAYAR_WEBHOOK_TOKEN", previous),
+        else: System.delete_env("MAYAR_WEBHOOK_TOKEN")
+    end)
 
     Repo.query!(
       """
@@ -145,7 +192,12 @@ defmodule AnticeilChatApiWeb.BillingGatewayIntegrationTest do
     )
 
     AnticeilChatApi.Core.Kv.set("mayar_payment_#{payment_id}", %{"orderId" => order_id})
-    AnticeilChatApi.Core.Kv.set("mayar_order_#{order_id}", %{"currentUserId" => session["id"], "planId" => "nectar_boost", "grossAmount" => 85000})
+
+    AnticeilChatApi.Core.Kv.set("mayar_order_#{order_id}", %{
+      "currentUserId" => session["id"],
+      "planId" => "nectar_boost",
+      "grossAmount" => 85000
+    })
 
     payload = %{
       "event" => "payment.received",
@@ -164,7 +216,9 @@ defmodule AnticeilChatApiWeb.BillingGatewayIntegrationTest do
     assert authorized.status == 200
     assert json_body(authorized)["matched"] == true
 
-    subscription = request(:get, "/v1/billing/subscriptions", nil, session["token"]) |> json_body()
+    subscription =
+      request(:get, "/v1/billing/subscriptions", nil, session["token"]) |> json_body()
+
     assert subscription["planId"] == "nectar_boost"
     assert subscription["status"] == "active"
   end
@@ -179,12 +233,19 @@ defmodule AnticeilChatApiWeb.BillingGatewayIntegrationTest do
     session = sign_up("checkout-config@example.com")
 
     midtrans =
-      request(:post, "/v1/billing/midtrans-token", %{"plan" => "nectar_boost", "cycle" => "month"}, session["token"])
+      request(
+        :post,
+        "/v1/billing/midtrans-token",
+        %{"plan" => "nectar_boost", "cycle" => "month"},
+        session["token"]
+      )
 
     assert midtrans.status == 503
     assert json_body(midtrans)["error"] == "MIDTRANS_NOT_CONFIGURED"
 
-    mayar = request(:post, "/v1/billing/mayar-checkout", %{"plan" => "nectar_boost"}, session["token"])
+    mayar =
+      request(:post, "/v1/billing/mayar-checkout", %{"plan" => "nectar_boost"}, session["token"])
+
     assert mayar.status == 200
     assert json_body(mayar)["configured"] == false
   end

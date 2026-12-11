@@ -131,6 +131,24 @@ defmodule AnticeilChatApi.Features.Billing.Dew do
     end)
   end
 
+  def set_paid_dew_from_wallet_seconds(user_id, dew_balance_seconds) do
+    next_paid = round_dew(max(0, to_amount(dew_balance_seconds) / 60))
+
+    :global.trans({{:dew_balance, user_id}, self()}, fn ->
+      season = get_current_dew_season()
+      current = read_or_migrate_dew_balance(user_id)
+
+      persist_dew_balance(
+        user_id,
+        next_paid,
+        current.seasonalDew,
+        season,
+        current.currencyCode,
+        false
+      )
+    end)
+  end
+
   def credit_subscription_dew_bonus(target_user_id, plan_id, order_id) do
     bonus = Map.get(Plans.plan_dew_rewards(), plan_id, 0)
 

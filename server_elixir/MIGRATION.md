@@ -24,7 +24,8 @@ Project Elixir ada di `server_elixir/` (Phoenix + Ecto/Postgrex).
 | users (privacy/permissions settings) | 🚧 sebagian | `Features.Users.Permissions.*` |
 | connectors | ✅ selesai | `Features.Connectors.Github`, `ConnectorsController` |
 | overlay | ✅ selesai | `Features.Overlay.Repository`, `OverlayController` |
-| copilot | ⏳ belum | |
+| copilot (state, wallet, entitlement, sessions, AI turns, voices, topup, CV parser) | ✅ selesai | `Features.Copilot.*`, `CopilotController` |
+| copilot websocket | ⏳ belum (bagian dari realtime socket) | |
 | family | ✅ selesai | `Features.Family.*`, `FamilyController` |
 | media (upload/retention) | ✅ selesai | `Features.Media.*`, `MediaController` |
 | voice (atlas voice, STT/TTS/dub/interview, LiveKit token) | ✅ selesai | `Features.Voice.*`, `VoiceController` |

@@ -268,6 +268,54 @@ defmodule AnticeilChatApiWeb.Router do
     post("/gifts/redeem", GiftsController, :redeem)
   end
 
+  scope "/v1/copilot", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/state", CopilotController, :state)
+    post("/parse-cv", CopilotController, :parse_cv)
+    put("/cv", CopilotController, :update_cv)
+    post("/sessions/start", CopilotController, :start_session)
+    post("/sessions/:id/heartbeat", CopilotController, :heartbeat)
+    post("/sessions/:id/end", CopilotController, :end_session)
+    post("/warmup/turn", CopilotController, :warmup_turn)
+    post("/turn/interviewer", CopilotController, :interviewer_turn)
+    post("/turn/applicant", CopilotController, :applicant_turn)
+    post("/voices/clone", CopilotController, :clone_voice)
+    delete("/voices/:id", CopilotController, :delete_voice)
+    post("/topup/checkout", CopilotController, :topup_checkout)
+    post("/topup/verify", CopilotController, :topup_verify)
+  end
+
+  scope "/api/v1/copilot", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/state", CopilotController, :state)
+    post("/parse-cv", CopilotController, :parse_cv)
+    put("/cv", CopilotController, :update_cv)
+    post("/sessions/start", CopilotController, :start_session)
+    post("/sessions/:id/heartbeat", CopilotController, :heartbeat)
+    post("/sessions/:id/end", CopilotController, :end_session)
+    post("/warmup/turn", CopilotController, :warmup_turn)
+    post("/turn/interviewer", CopilotController, :interviewer_turn)
+    post("/turn/applicant", CopilotController, :applicant_turn)
+    post("/voices/clone", CopilotController, :clone_voice)
+    delete("/voices/:id", CopilotController, :delete_voice)
+    post("/topup/checkout", CopilotController, :topup_checkout)
+    post("/topup/verify", CopilotController, :topup_verify)
+  end
+
+  scope "/copilot", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    post("/parse-cv", CopilotController, :parse_cv)
+  end
+
+  scope "/api/copilot", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    post("/parse-cv", CopilotController, :parse_cv)
+  end
+
   scope "/v1/authn", AnticeilChatApiWeb do
     pipe_through(:api)
 
