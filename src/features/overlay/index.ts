@@ -5,14 +5,14 @@ export {
   overlayApi,
   type OverlayCommandDetail,
   type OverlayReportItem,
-} from './api/overlay-api';
-export { useOverlaySettings } from './hooks/use-overlay-settings';
+} from '@/features/overlay/data/datasources/overlay-api';
+export { useOverlaySettings } from '@/features/overlay/presentation/hooks/use-overlay-settings';
 export {
   AppOverlayController,
   type AppOverlayControllerProps,
   type LiveCallParticipantInfo,
   type OverlayNotificationItem,
-} from './components/app-overlay-hud';
+} from '@/features/overlay/presentation/components/app-overlay-hud';
 export {
   formatKeyboardEventToKeybind,
   matchesKeybindEvent,

@@ -1,2 +1,2 @@
-export * from './types';
-export * from './components/kanban-channel-view';
+export * from '@/features/kanban/domain/entities/index';
+export * from '@/features/kanban/presentation/components/kanban-channel-view';

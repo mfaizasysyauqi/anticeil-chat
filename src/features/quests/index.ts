@@ -1,3 +1,3 @@
-export * from './api/quests-api';
-export * from './components/quests-view';
-export * from './components/quests-header';
+export * from '@/features/quests/data/datasources/quests-api';
+export * from '@/features/quests/presentation/components/quests-view';
+export * from '@/features/quests/presentation/components/quests-header';

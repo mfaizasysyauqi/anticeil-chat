@@ -1,1 +1,1 @@
-export * from './components/community-welcome-dialog';
+export * from '@/features/onboarding/presentation/components/community-welcome-dialog';

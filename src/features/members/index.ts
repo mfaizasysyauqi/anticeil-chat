@@ -1,6 +1,6 @@
-export * from './components/role-badge';
-export * from './components/colony-members-sidebar';
-export * from './api/members-api';
+export * from '@/features/members/presentation/components/role-badge';
+export * from '@/features/members/presentation/components/colony-members-sidebar';
+export * from '@/features/members/data/datasources/members-api';
 
 // Backward compatibility alias
-export { ColonyMembersSidebar as ServerMembersSidebar } from './components/colony-members-sidebar';
+export { ColonyMembersSidebar as ServerMembersSidebar } from '@/features/members/presentation/components/colony-members-sidebar';

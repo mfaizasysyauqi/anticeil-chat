@@ -1,1 +1,1 @@
-export * from './components/send-gift-dialog';
+export * from '@/features/gifts/presentation/components/send-gift-dialog';

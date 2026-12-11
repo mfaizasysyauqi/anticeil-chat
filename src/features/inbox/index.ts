@@ -1,1 +1,1 @@
-export * from './components/inbox-popover';
+export * from '@/features/inbox/presentation/components/inbox-popover';
