@@ -59,11 +59,104 @@ defmodule AnticeilChatApiWeb.CommunityMessagesTest do
     )
     """)
 
+    Repo.query!("DROP TABLE IF EXISTS anticeil_community_channels")
+
+    Repo.query!("""
+    CREATE TABLE anticeil_community_channels (
+      id VARCHAR(128) PRIMARY KEY,
+      hub_id VARCHAR(128),
+      name VARCHAR,
+      is_private BOOLEAN DEFAULT FALSE,
+      category VARCHAR,
+      participants JSONB,
+      permission_overwrites JSONB,
+      invite_code VARCHAR,
+      custom_invite_vanity VARCHAR
+    )
+    """)
+
     Repo.query!(
-      "TRUNCATE anticeil_community_messages, anticeil_community_hubs, anticeil_community_members, anticeil_community_audit_log CASCADE"
+      "TRUNCATE anticeil_community_messages, anticeil_community_hubs, anticeil_community_members, anticeil_community_audit_log, anticeil_community_channels CASCADE"
     )
 
     :ok
+  end
+
+  test "message edit enforces ownership, length and automod" do
+    editor = sign_up("edit-editor@example.com")
+    other = sign_up("edit-other@example.com")
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, owner_id, name) VALUES ($1, $2, $3)|,
+      ["hub_edit", other["id"], "Edit Hub"]
+    )
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_channels (id, hub_id, name, is_private) VALUES ($1, $2, $3, FALSE)|,
+      ["ch_edit", "hub_edit", "general"]
+    )
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_members (id, hub_id, user_id, role) VALUES ($1, $2, $3, 'member')|,
+      ["mem_edit", "hub_edit", editor["id"]]
+    )
+
+    Repo.query!(
+      "INSERT INTO anticeil_community_messages (id, channel_id, sender_id, content) VALUES ($1, $2, $3, $4)",
+      ["msg_edit", "ch_edit", editor["id"], "awal"]
+    )
+
+    Repo.query!(
+      "INSERT INTO anticeil_community_messages (id, channel_id, sender_id, content) VALUES ($1, $2, $3, $4)",
+      ["msg_other", "ch_edit", other["id"], "punya orang lain"]
+    )
+
+    not_found =
+      request(:patch, "/v1/colony/messages/msg_missing", %{"content" => "x"}, editor["token"])
+
+    assert not_found.status == 404
+
+    forbidden =
+      request(:patch, "/v1/colony/messages/msg_other", %{"content" => "x"}, editor["token"])
+
+    assert forbidden.status == 403
+
+    too_long =
+      request(
+        :patch,
+        "/v1/colony/messages/msg_edit",
+        %{"content" => String.duplicate("a", 2001)},
+        editor["token"]
+      )
+
+    assert too_long.status == 400
+
+    automod =
+      request(
+        :patch,
+        "/v1/colony/messages/msg_edit",
+        %{"content" => "@everyone halo", "channelId" => "ch_edit"},
+        editor["token"]
+      )
+
+    assert automod.status == 400
+    assert json_body(automod)["error"] == "AUTOMOD_EVERYONE_MENTION"
+
+    ok =
+      request(
+        :patch,
+        "/v1/community/messages/msg_edit",
+        %{"content" => "konten baru", "channelId" => "ch_edit"},
+        editor["token"]
+      )
+
+    assert ok.status == 200
+    assert json_body(ok)["success"] == true
+
+    [[content]] =
+      Repo.query!("SELECT content FROM anticeil_community_messages WHERE id = $1", ["msg_edit"]).rows
+
+    assert content == "konten baru"
   end
 
   test "poll vote replaces the caller's previous votes" do

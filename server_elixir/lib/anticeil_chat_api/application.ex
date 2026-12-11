@@ -7,6 +7,7 @@ defmodule AnticeilChatApi.Application do
       AnticeilChatApi.Repo,
       AnticeilChatApi.Core.Kv,
       AnticeilChatApi.Features.Chat.Translation.MemoryCache,
+      AnticeilChatApi.Features.Community.Automod.State,
       {Phoenix.PubSub, name: AnticeilChatApi.PubSub},
       AnticeilChatApiWeb.Endpoint
     ]

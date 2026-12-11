@@ -359,6 +359,8 @@ defmodule AnticeilChatApiWeb.Router do
   scope "/v1", AnticeilChatApiWeb do
     pipe_through(:api)
 
+    patch("/colony/messages/:messageId", CommunityMessagesController, :edit_message)
+    patch("/community/messages/:messageId", CommunityMessagesController, :edit_message)
     post("/colony/messages/:messageId/poll-vote", CommunityMessagesController, :poll_vote)
     post("/community/messages/:messageId/poll-vote", CommunityMessagesController, :poll_vote)
     post("/colony/messages/:messageId/report", CommunityMessagesController, :report)
@@ -377,6 +379,8 @@ defmodule AnticeilChatApiWeb.Router do
   scope "/api/v1", AnticeilChatApiWeb do
     pipe_through(:api)
 
+    patch("/colony/messages/:messageId", CommunityMessagesController, :edit_message)
+    patch("/community/messages/:messageId", CommunityMessagesController, :edit_message)
     post("/colony/messages/:messageId/poll-vote", CommunityMessagesController, :poll_vote)
     post("/community/messages/:messageId/poll-vote", CommunityMessagesController, :poll_vote)
     post("/colony/messages/:messageId/report", CommunityMessagesController, :report)
