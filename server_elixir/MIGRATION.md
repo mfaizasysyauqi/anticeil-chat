@@ -25,6 +25,8 @@ Project Elixir ada di `server_elixir/` (Phoenix + Ecto/Postgrex).
 | community (colony webhooks: list/create/update/regenerate/delete) | 🚧 sebagian | `Features.Community.Webhooks` |
 | community (AI credits, Atlas chat, Atlas workspace) | 🚧 sebagian | `Features.Community.AiCredits`, `CommunityAiController` |
 | community (followed channels + crosspost) | 🚧 sebagian | `Features.Community.{Follows,Crosspost,Runtime}`, `CommunityFollowsController` |
+| community (notifications preferences + dispatch) | 🚧 sebagian | `Features.Community.Notifications.*` |
+| community (slash commands, soundboard, shop gifts, enterprise inquiry) | 🚧 sebagian | `CommunityCommandsController`, `CommunityGiftController` |
 | community (rute lengkap lainnya + engine realtime) | ⏳ belum | |
 | billing (plans, tables, dew, subscriptions, credits, payment methods, transactions, checkout, fulfillment, Mayar/Midtrans, gifts) | ✅ selesai | `Features.Billing.*`, `BillingController`, `BillingGatewayController`, `GiftsController` |
 | badges | ✅ selesai | `Features.Badges.*`, `BadgesController` |

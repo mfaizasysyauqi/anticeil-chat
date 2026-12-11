@@ -432,6 +432,11 @@ defmodule AnticeilChatApiWeb.Router do
 
     post("/channels/:channelId/follow", CommunityFollowsController, :follow_channel)
     post("/colony/channels/:channelId/follow", CommunityFollowsController, :follow_channel)
+    post("/community/slash-command", CommunityCommandsController, :slash_command)
+    post("/channels/:channelId/soundboard", CommunityCommandsController, :soundboard)
+    post("/community/shop/gift", CommunityGiftController, :send_shop_gift)
+    post("/colony/shop/gift", CommunityGiftController, :send_shop_gift)
+    post("/billing/enterprise-inquiry", CommunityGiftController, :enterprise_inquiry)
   end
 
   scope "/api/v1", AnticeilChatApiWeb do
@@ -502,6 +507,11 @@ defmodule AnticeilChatApiWeb.Router do
 
     post("/channels/:channelId/follow", CommunityFollowsController, :follow_channel)
     post("/colony/channels/:channelId/follow", CommunityFollowsController, :follow_channel)
+    post("/community/slash-command", CommunityCommandsController, :slash_command)
+    post("/channels/:channelId/soundboard", CommunityCommandsController, :soundboard)
+    post("/community/shop/gift", CommunityGiftController, :send_shop_gift)
+    post("/colony/shop/gift", CommunityGiftController, :send_shop_gift)
+    post("/billing/enterprise-inquiry", CommunityGiftController, :enterprise_inquiry)
   end
 
   scope "/v1", AnticeilChatApiWeb do
