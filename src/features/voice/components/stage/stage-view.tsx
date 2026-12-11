@@ -51,6 +51,7 @@ import type { ColonyChannel, Colony } from '@/chat/chat-types';
 import { useCallWebRTC } from '../../hooks/use-call-webrtc';
 import { LocalVideoView, RemoteVideoView, RemoteAudioView, ScreenVideoView } from '../video-views';
 import { ambientSynth } from './stage-ambient-synth';
+import type { StageParticipant } from './stage-types';
 
 export interface StageViewProps {
   channel: ColonyChannel;
@@ -68,19 +69,6 @@ export interface StageViewProps {
   onDisconnect?: () => void;
   onToggleChat?: () => void;
   isChatOpen?: boolean;
-}
-
-interface StageParticipant {
-  id: string;
-  name: string;
-  avatar?: string | null;
-  isSpeaking?: boolean;
-  isMuted?: boolean;
-  isCameraOn?: boolean;
-  isModerator?: boolean;
-  isHandRaised?: boolean;
-  isLocal?: boolean;
-  stream?: MediaStream | null;
 }
 
 // Ambient stage synthesizer for background music
