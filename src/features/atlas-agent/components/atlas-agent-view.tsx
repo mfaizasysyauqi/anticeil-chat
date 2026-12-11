@@ -18,7 +18,6 @@ import type {
   AiMessage,
   AiSession,
   AiSystemContext,
-  AiArtifact,
 } from '../types';
 import { ATLAS_AI_GATEWAY_LABEL, getStoredAiConfig, saveStoredAiModel, getAvailableModelsForConfig, DEFAULT_AI_MODEL } from '../services/ai-storage';
 import { useTranslation } from '@/core/i18n';
@@ -38,6 +37,8 @@ import { useArtifactPanelResize } from '../hooks/use-artifact-panel-resize';
 import { useAutoResizeTextarea } from '../hooks/use-auto-resize-textarea';
 import { ArtifactPanel } from './artifact-panel';
 import { AtlasAgentOverlays } from './atlas-agent-overlays';
+import { useLatestArtifact } from '../hooks/use-latest-artifact';
+import { collectRecentFiles } from '../utils/collect-recent-files';
 import {
   getAiCreditsStatus,
   setCachedDewBalance,
@@ -131,28 +132,10 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   const activeSession = sessions.find((s) => s.id === activeSessionId) || sessions[0];
   const messages = activeSession?.messages || [];
 
-  // Find latest artifact in current session for quick header toggle
-  const latestArtifact = React.useMemo(() => {
-    for (let i = messages.length - 1; i >= 0; i--) {
-      const msg = messages[i];
-      if (msg.artifacts && msg.artifacts.length > 0) {
-        return msg.artifacts[msg.artifacts.length - 1];
-      }
-      const { artifacts } = parseArtifactsFromMessage(msg.content);
-      if (artifacts.length > 0) {
-        return artifacts[artifacts.length - 1];
-      }
-    }
-    return null;
-  }, [messages]);
-
-  const [activeArtifact, setActiveArtifact] = useState<AiArtifact | null>(null);
-
-  useEffect(() => {
-    if (latestArtifact) {
-      setActiveArtifact(latestArtifact);
-    }
-  }, [activeSessionId, latestArtifact]);
+  const { latestArtifact, activeArtifact, setActiveArtifact } = useLatestArtifact({
+    messages,
+    activeSessionId,
+  });
 
   const [aiConfig, setAiConfig] = useState(() => getStoredAiConfig());
   const availableModels = useMemo(() => getAvailableModelsForConfig(), [aiConfig]);
@@ -251,29 +234,10 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
       });
   }, [projects, enabledSkills, t]);
 
-  const recentFiles = useMemo(() => {
-    const seen = new Set<string>();
-    const list: { name: string; size?: number }[] = [];
-    for (const f of attachedFiles) {
-      if (!seen.has(f.name)) {
-        seen.add(f.name);
-        list.push({ name: f.name, size: f.size });
-      }
-    }
-    for (const s of sessions) {
-      for (const m of s.messages || []) {
-        const matches = m.content?.match(/\[Lampiran:\s*([^\]]+)\]/g) || [];
-        for (const tag of matches) {
-          const name = tag.replace(/^\[Lampiran:\s*/, '').replace(/\]$/, '').trim();
-          if (name && !seen.has(name)) {
-            seen.add(name);
-            list.push({ name });
-          }
-        }
-      }
-    }
-    return list;
-  }, [attachedFiles, sessions]);
+  const recentFiles = useMemo(
+    () => collectRecentFiles({ attachedFiles, sessions }),
+    [attachedFiles, sessions],
+  );
 
   const [creditsStatus, setCreditsStatus] = useState<AiCreditsStatus>(() => getAiCreditsStatus());
   const [isCreditsDialogOpen, setIsCreditsDialogOpen] = useState(false);
