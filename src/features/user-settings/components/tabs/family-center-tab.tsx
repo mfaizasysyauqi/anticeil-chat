@@ -51,6 +51,7 @@ const STORAGE_KEY_FAMILY_ENABLED = 'anticeil_family_tab_enabled';
 const STORAGE_KEY_FAMILY_EMAILS = 'anticeil_family_emails_enabled';
 
 import { FamilyCenterFamilyTab } from './family-center-family-tab';
+import { FamilyLearnMoreDialog } from './family-learn-more-dialog';
 export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
   const { t, locale } = useTranslation();
   const socket = useSocket();
@@ -924,26 +925,10 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
         </div>
       </MediumDialog>
 
-      {/* ── LEARN MORE PRIVACY DIALOG (SmallDialog) ── */}
-      <SmallDialog
+      <FamilyLearnMoreDialog
         open={showLearnMoreDialog}
         onOpenChange={setShowLearnMoreDialog}
-        variant="default"
-        icon={<Shield className="w-4 h-4 text-primary shrink-0" />}
-        title={t('Tentang Privasi Family Center')}
-        description={t(
-          'Family Center dirancang agar orang tua dan remaja saling membangun kepercayaan digital secara terbuka.',
-        )}
-        hideCancel
-        confirmLabel={t('Mengerti')}
-        onConfirm={() => setShowLearnMoreDialog(false)}
-      >
-        <ul className="space-y-1.5 text-2xs text-muted-foreground list-disc pl-4">
-          <li>{t('Kedua pihak melihat dasbor ringkasan aktivitas yang 100% sama.')}</li>
-          <li>{t('Koneksi hanya aktif setelah penerima menyetujui permintaan secara eksplisit.')}</li>
-          <li>{t('Isi pesan chat pribadi, DM, maupun rekaman panggilan tidak pernah ditampilkan.')}</li>
-        </ul>
-      </SmallDialog>
+      />
 
       {/* ── WEEKLY DIGEST PREVIEW DIALOG (MediumDialog) ── */}
       <MediumDialog
