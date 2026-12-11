@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
+import { useEntranceAnnounce } from './use-entrance-announce';
 import { Socket } from 'socket.io-client';
 import { Track, type Room } from 'livekit-client';
 import { Bot } from 'lucide-react';
@@ -8,7 +9,6 @@ import { connectLivekitRoom } from '../services/livekit-room';
 import { useCallMediaToggles } from './use-call-media-toggles';
 import { useCallActivitySync } from './use-call-activity-sync';
 import { DISCORD_APPS } from '../data/voice-activities';
-import { api } from '@/lib/api';
 import { loadVoiceSettings, type VoiceSettingsState } from './use-voice-settings';
 import {
   acquireCameraStream,
@@ -18,7 +18,7 @@ import {
   type ProcessedAudioHandle,
   type VideoBackgroundHandle,
 } from '../utils/voice-media-pipeline';
-import { playPreviewSound, playVoiceCue } from '@/features/user-settings/utils/sound-preview';
+import { playVoiceCue } from '@/features/user-settings/utils/sound-preview';
 import { notificationsApi } from '@/features/notifications/api/notifications-api';
 import { useBadgeTelemetryHeartbeat } from '@/features/badges';
 import { isVoiceE2eeEnabled, deriveVoiceVerificationCode } from '@/lib/e2ee';
@@ -213,7 +213,6 @@ export function useCallWebRTC({
   const analyserRef = useRef<AnalyserNode | null>(null);
   const processedAudioRef = useRef<ProcessedAudioHandle | null>(null);
   const livekitBgRef = useRef<VideoBackgroundHandle | null>(null);
-  const entrancePlayedRef = useRef<string | null>(null);
 
   const [cameraPreviewStream, setCameraPreviewStream] = useState<MediaStream | null>(null);
   const previewBgRef = useRef<VideoBackgroundHandle | null>(null);
@@ -665,32 +664,8 @@ export function useCallWebRTC({
       };
     };
 
-    const announceJoinAndEntrance = () => {
-      if (entrancePlayedRef.current === channel.id) return;
-      entrancePlayedRef.current = channel.id;
-      playVoiceCue('voiceConnected');
-      if (isStandaloneChannel) return;
-
-      const vs = loadVoiceSettings();
-      const colonySound = vs.entranceSoundsByColony?.[colonyId];
-      const chosenSound =
-        colonySound && colonySound !== 'none'
-          ? colonySound
-          : vs.entranceServer === 'all' || vs.entranceServer === colonyId
-            ? vs.entranceSound
-            : 'none';
-      if (chosenSound && chosenSound !== 'none') {
-        void playPreviewSound(chosenSound, { isSoundboard: true });
-        api
-          .post(`/v1/channels/${encodeURIComponent(channel.id)}/soundboard`, {
-            soundId: chosenSound,
-            soundType: chosenSound,
-            name: chosenSound,
-            hubId: colonyId,
-          })
-          .catch(() => {});
-      }
-    };
+    const entrancePlayedRef = useRef<string | null>(null);
+    const announceJoinAndEntrance = useEntranceAnnounce({ channelId: channel.id, colonyId, isStandaloneChannel, entrancePlayedRef });
 
     const initCall = async () => {
       if (isStandaloneChannel) {
