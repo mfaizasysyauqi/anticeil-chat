@@ -20,7 +20,7 @@ import { ServerIcon, ColonyAvatar, GroupDmAvatar } from './colony-icon';
 import { friendsApi } from '@/features/friends/api/friends-api';
 import { toast } from 'sonner';
 import { deriveRailFriends } from '../utils/derive-rail-friends';
-import { formatUnreadBadge } from '../utils/rail-utils';
+import { formatUnreadBadge, sumServerUnread } from '../utils/rail-utils';
 import { useRailFolders } from '../hooks/use-rail-folders';
 
 export interface MiniRailProps {
@@ -56,19 +56,6 @@ export interface MiniRailProps {
 
 export type ColonyRailProps = MiniRailProps;
 export type ServerRailProps = MiniRailProps;
-
-/** Sum all server (non-DM, non-anticeil) unread counts */
-function sumServerUnread(counts: Record<string, number | string> | undefined, servers: Colony[]): string | null {
-  if (!counts) return null;
-  let total = 0;
-  for (const srv of servers) {
-    const v = counts[srv.id];
-    if (!v) continue;
-    const n = typeof v === 'string' ? parseInt(v, 10) || 0 : v;
-    total += n;
-  }
-  return formatUnreadBadge(total);
-}
 
 export function MiniRail({
   currentUser,
