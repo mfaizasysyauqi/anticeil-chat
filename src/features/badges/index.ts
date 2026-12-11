@@ -4,12 +4,12 @@ export {
   badgesApi,
   emitBadgesUpdated,
   openBadgesModal,
-} from './api/badges-api';
-export { useUserBadges } from './hooks/use-user-badges';
-export { useBadgeTelemetryHeartbeat } from './hooks/use-badge-telemetry';
-export { BadgeArtwork } from './components/badge-artwork';
-export { UserBadgeStrip } from './components/user-badge-strip';
-export { UserBadgesModal, UserBadgesModalController } from './components/user-badges-modal';
+} from '@/features/badges/data/datasources/badges-api';
+export { useUserBadges } from '@/features/badges/presentation/hooks/use-user-badges';
+export { useBadgeTelemetryHeartbeat } from '@/features/badges/presentation/hooks/use-badge-telemetry';
+export { BadgeArtwork } from '@/features/badges/presentation/components/badge-artwork';
+export { UserBadgeStrip } from '@/features/badges/presentation/components/user-badge-strip';
+export { UserBadgesModal, UserBadgesModalController } from '@/features/badges/presentation/components/user-badges-modal';
 export type {
   BadgeActionType,
   BadgeId,
@@ -19,4 +19,4 @@ export type {
   OpenBadgesModalDetail,
   UserBadgeItem,
   UserBadgesSummary,
-} from './types';
+} from '@/features/badges/domain/entities/index';

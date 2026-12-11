@@ -1,0 +1,204 @@
+import { useState, useEffect, useMemo, type Dispatch, type SetStateAction } from 'react';
+import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
+import { webhooksApi, type ColonyWebhook } from '@/features/webhooks/index';
+import { appsApi } from '@/features/apps/data/datasources/apps-api';
+import { MAX_RECENT_APPS } from '@/features/apps/presentation/components/apps-view-data';
+
+export interface UseAppsCatalogParams {
+  currentUser?: any;
+  myApps: VoiceAppDefinition[];
+  setMyApps: Dispatch<SetStateAction<VoiceAppDefinition[]>>;
+  isDeveloperMode: boolean;
+  activeCategory: 'all' | 'entertainment' | 'game' | 'productivity' | 'my-apps';
+  searchQuery: string;
+  trackRecentApp: (appId: string) => void;
+  recentAppIds: string[];
+}
+
+export function useAppsCatalog({
+  currentUser,
+  myApps,
+  setMyApps,
+  isDeveloperMode,
+  activeCategory,
+  searchQuery,
+  trackRecentApp,
+  recentAppIds,
+}: UseAppsCatalogParams) {
+  const [appList, setAppList] = useState<VoiceAppDefinition[]>(ANTICEIL_APPS);
+  const [myColonyWebhooks, setMyColonyWebhooks] = useState<ColonyWebhook[]>([]);
+  const [isLoadingMyWebhooks, setIsLoadingMyWebhooks] = useState(false);
+
+  const [selectedDetailApp, setSelectedDetailApp] = useState<VoiceAppDefinition | null>(() => {
+    if (typeof window !== 'undefined') {
+      const appParam = new URLSearchParams(window.location.search).get('app');
+      if (appParam) {
+        return ANTICEIL_APPS.find((a) => a.id === appParam) || null;
+      }
+    }
+    return null;
+  });
+
+  useEffect(() => {
+    let isMounted = true;
+    appsApi.getApps().then((apps) => {
+      if (isMounted && Array.isArray(apps) && apps.length > 0) {
+        setAppList(apps);
+        const uid = currentUser?.id;
+        const uemail = String(currentUser?.email || '').toLowerCase().trim();
+        if (uid || uemail) {
+          const ownedDbApps = apps.filter(
+            (a: any) =>
+              (uid && a.creatorId === uid) ||
+              (uemail && String(a.creatorEmail || '').toLowerCase().trim() === uemail),
+          );
+          if (ownedDbApps.length > 0) {
+            setMyApps((prev) => {
+              const existingIds = new Set(prev.map((p) => p.id));
+              const missing = ownedDbApps.filter((a) => !existingIds.has(a.id));
+              if (missing.length === 0) return prev;
+              return [...missing, ...prev];
+            });
+          }
+        }
+        setSelectedDetailApp((prev) => {
+          if (!prev) return null;
+          return apps.find((a) => a.id === prev.id) || prev;
+        });
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [currentUser?.id, currentUser?.email]);
+
+  useEffect(() => {
+    let isMounted = true;
+    if (!isDeveloperMode && activeCategory !== 'my-apps') return;
+    setIsLoadingMyWebhooks(true);
+    webhooksApi
+      .getMyWebhooks()
+      .then((list) => {
+        if (isMounted) setMyColonyWebhooks(list);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingMyWebhooks(false);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [isDeveloperMode, activeCategory, currentUser?.id]);
+
+  const featuredApp = useMemo(() => {
+    return appList.find((a) => a.id === 'atlas-copilot') || appList[0] || ANTICEIL_APPS[0];
+  }, [appList]);
+
+  const allCombinedApps = useMemo(() => {
+    const customPublicOrOwned = myApps.map((a: any) => ({
+      ...a,
+      isCustom: true,
+    }));
+    const existingIds = new Set(appList.map((a) => a.id));
+    const newCustom = customPublicOrOwned.filter((a) => !existingIds.has(a.id));
+    return [...appList, ...newCustom];
+  }, [appList, myApps]);
+
+  const recentApps = useMemo(() => {
+    const list: VoiceAppDefinition[] = [];
+    for (const rawId of recentAppIds.slice(0, MAX_RECENT_APPS)) {
+      const id =
+        rawId === 'anticeil-platform' || rawId === 'platform' || rawId === 'flow'
+          ? 'anticeil-flow'
+          : rawId;
+      const found = appList.find((a) => a.id === id);
+      if (found && !list.some((item) => item.id === found.id)) {
+        list.push(found);
+      }
+    }
+    return list.slice(0, MAX_RECENT_APPS);
+  }, [recentAppIds, appList]);
+
+  const filteredMyWebhooks = useMemo(() => {
+    if (!searchQuery.trim()) return myColonyWebhooks;
+    const q = searchQuery.toLowerCase();
+    return myColonyWebhooks.filter(
+      (wh) =>
+        wh.name.toLowerCase().includes(q) ||
+        (wh.colonyName || '').toLowerCase().includes(q) ||
+        (wh.channelName || '').toLowerCase().includes(q),
+    );
+  }, [myColonyWebhooks, searchQuery]);
+
+  const filteredApps = useMemo(() => {
+    if (activeCategory === 'my-apps') {
+      return myApps.filter((app) => {
+        if (!searchQuery.trim()) return true;
+        return (
+          app.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          app.description.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+      });
+    }
+
+    return allCombinedApps.filter((app: any) => {
+      const isMyCustom = myApps.some((m) => m.id === app.id);
+      const isPublic = app.visibility === 'public' || (!app.visibility && !isMyCustom);
+
+      if (searchQuery.trim()) {
+        const matchesSearch =
+          app.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          app.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          app.developer?.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesCat = activeCategory === 'all' || app.category === activeCategory;
+        return matchesSearch && matchesCat && (isPublic || isMyCustom);
+      }
+
+      const isOfficial = !app.isCustom || app.developer?.toLowerCase().includes('anticeil');
+      const isVerified = Boolean(app.isVerified || app.isPromoted);
+
+      if (!isOfficial && !isVerified) {
+        return false;
+      }
+
+      const matchesCat = activeCategory === 'all' || app.category === activeCategory;
+      return matchesCat;
+    });
+  }, [allCombinedApps, myApps, searchQuery, activeCategory]);
+
+  const handleOpenDetail = (app: VoiceAppDefinition) => {
+    trackRecentApp(app.id);
+    setSelectedDetailApp(app);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('app', app.id);
+      window.history.replaceState(null, '', url.toString());
+    }
+  };
+
+  const handleBackFromDetail = () => {
+    setSelectedDetailApp(null);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('app');
+      window.history.replaceState(null, '', url.toString());
+    }
+  };
+
+  return {
+    appList,
+    setAppList,
+    myColonyWebhooks,
+    setMyColonyWebhooks,
+    isLoadingMyWebhooks,
+    selectedDetailApp,
+    setSelectedDetailApp,
+    handleOpenDetail,
+    handleBackFromDetail,
+    featuredApp,
+    allCombinedApps,
+    recentApps,
+    filteredMyWebhooks,
+    filteredApps,
+  };
+}

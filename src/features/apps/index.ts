@@ -1,2 +1,2 @@
-export * from './components/apps-view';
-export * from './components/standalone-app-stage';
+export * from '@/features/apps/presentation/components/apps-view';
+export * from '@/features/apps/presentation/components/standalone-app-stage';
