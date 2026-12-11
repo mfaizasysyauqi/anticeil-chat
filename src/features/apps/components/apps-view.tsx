@@ -31,7 +31,6 @@ import { StandaloneAppStage } from './standalone-app-stage';
 import { AppDetailView } from './app-detail-view';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { useTranslation } from '@/core/i18n';
-import { userSettingsApi } from '@/features/user-settings/api/user-settings-api';
 import { uploadMediaToR2 } from '@/lib/upload';
 import { ActivityCard, resolveValidAppIcon } from './activity-card';
 import { RecentAppsStrip } from './recent-apps-strip';
@@ -66,6 +65,7 @@ import {
   MAX_RECENT_APPS,
   DEFAULT_RECENT_IDS,
 } from './apps-view-data';
+import { useDeveloperMode } from '../hooks/use-developer-mode';
 
 export function AppsView({
   channels,
@@ -90,28 +90,8 @@ export function AppsView({
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<'all' | 'entertainment' | 'game' | 'productivity' | 'my-apps'>('all');
-  const [isDeveloperMode, setIsDeveloperMode] = useState<boolean>(false);
 
-  useEffect(() => {
-    let mounted = true;
-    userSettingsApi.getSettings().then((settings) => {
-      if (mounted && settings?.developer) {
-        setIsDeveloperMode(Boolean(settings.developer.developerMode));
-      }
-    });
-    const handleDevModeChanged = (e: any) => {
-      const next = Boolean(e?.detail);
-      setIsDeveloperMode(next);
-      if (!next) {
-        setActiveCategory((prev) => (prev === 'my-apps' ? 'all' : prev));
-      }
-    };
-    window.addEventListener('anticeil_developer_mode_changed', handleDevModeChanged);
-    return () => {
-      mounted = false;
-      window.removeEventListener('anticeil_developer_mode_changed', handleDevModeChanged);
-    };
-  }, []);
+  const { isDeveloperMode } = useDeveloperMode(setActiveCategory);
   const [appList, setAppList] = useState<VoiceAppDefinition[]>(ANTICEIL_APPS);
   const [myColonyWebhooks, setMyColonyWebhooks] = useState<ColonyWebhook[]>([]);
   const [isLoadingMyWebhooks, setIsLoadingMyWebhooks] = useState(false);
