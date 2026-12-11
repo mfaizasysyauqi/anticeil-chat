@@ -1,10 +1,5 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React from 'react';
 import {
-  Hash,
-  MessageSquare,
-  Users,
-  Bot,
-  RefreshCw,
   Send,
   Sparkles,
 } from 'lucide-react';
@@ -18,9 +13,9 @@ import {
   SettingsPageHeader,
   SettingsSectionTitle,
 } from '@/shared/ui/settings-ui';
-import { toast } from 'sonner';
 import { ColonyWidgetSection } from './analytics/colony-widget-section';
-import { colonyApi } from '@/chat/chat-api';
+import { AnalyticsOverviewCards } from './analytics/analytics-overview-cards';
+import { useAnalyticsTab } from './analytics/use-analytics-tab';
 import type {
   Colony,
   ColonyStats,
@@ -49,141 +44,43 @@ export function AnalyticsTab({
   onClose,
   t,
 }: AnalyticsTabProps) {
-  // Current Colony channels (filtered by active colony if applicable)
-  const colonyChannels = useMemo(() => {
-    const list = channels.filter(
-      (c) => (c.colonyId || 'anticeil') === activeColony?.id,
-    );
-    return list.length > 0 ? list : channels;
-  }, [channels, activeColony?.id]);
-
-  const textChannels = useMemo(() => {
-    return colonyChannels.filter(
-      (c) => !c.type || c.type === 'text' || c.type === 'forum',
-    );
-  }, [colonyChannels]);
-
-  const voiceChannels = useMemo(() => {
-    return colonyChannels.filter((c) => c.type === 'voice');
-  }, [colonyChannels]);
-
-  // Load initial settings from activeColony
-  const initialSettings = activeColony.engagementSettings || {};
-
-  // 1. System Messages State
-  const [sendWelcomeMessage, setSendWelcomeMessage] = useState(
-    initialSettings.sendWelcomeMessage !== false,
-  );
-  const [replyWelcomeSticker, setReplyWelcomeSticker] = useState(
-    initialSettings.replyWelcomeSticker !== false,
-  );
-  const [sendBoostMessage, setSendBoostMessage] = useState(
-    initialSettings.sendBoostMessage !== false,
-  );
-  const [sendSetupTips, setSendSetupTips] = useState(
-    initialSettings.sendSetupTips !== false,
-  );
-  const [systemChannelId, setSystemChannelId] = useState(
-    initialSettings.systemChannelId ||
-      textChannels[0]?.id ||
-      colonyChannels[0]?.id ||
-      '',
-  );
-
-  // 2. Activity Feed Settings State
-  const [activityFeedEnabled, setActivityFeedEnabled] = useState(
-    initialSettings.activityFeedEnabled !== false,
-  );
-
-  // 3. Default Notification Settings State ('all' | 'mentions')
-  const [defaultNotifications, setDefaultNotifications] = useState<'all' | 'mentions'>(
-    initialSettings.defaultNotifications || 'all',
-  );
-
-  // 4. Inactive Channel & Timeout State
-  const [afkChannelId, setAfkChannelId] = useState<string>(
-    initialSettings.afkChannelId || 'none',
-  );
-  const [afkTimeout, setAfkTimeout] = useState<number>(
-    initialSettings.afkTimeout || 300,
-  ); // 300s = 5m
-
-  // 5. Server Widget State
-  const [widgetEnabled, setWidgetEnabled] = useState(
-    Boolean(initialSettings.widgetEnabled),
-  );
-  const [isSaving, setIsSaving] = useState(false);
-  const [isTestingMsg, setIsTestingMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    const s = activeColony.engagementSettings || {};
-    setSendWelcomeMessage(s.sendWelcomeMessage !== false);
-    setReplyWelcomeSticker(s.replyWelcomeSticker !== false);
-    setSendBoostMessage(s.sendBoostMessage !== false);
-    setSendSetupTips(s.sendSetupTips !== false);
-    setSystemChannelId(s.systemChannelId || textChannels[0]?.id || colonyChannels[0]?.id || '');
-    setActivityFeedEnabled(s.activityFeedEnabled !== false);
-    setDefaultNotifications(s.defaultNotifications || 'all');
-    setAfkChannelId(
-      s.afkChannelId && voiceChannels.some((v) => v.id === s.afkChannelId)
-        ? s.afkChannelId
-        : 'none',
-    );
-    setAfkTimeout(s.afkTimeout || 300);
-    setWidgetEnabled(Boolean(s.widgetEnabled));
-  }, [activeColony.id, activeColony.engagementSettings, textChannels, voiceChannels, colonyChannels]);
-
-  // Widget URLs
-  const appOrigin =
-    typeof window !== 'undefined' && window.location?.origin
-      ? window.location.origin
-      : '';
-  const widgetIframeSnippet = `<iframe src="${appOrigin}/widget?id=${activeColony.id}&theme=dark" width="350" height="500" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>`;
-  const widgetApiUrl = `${appOrigin}/api/guilds/${activeColony.id}/widget.json`;
-
-  const handleSave = async () => {
-    if (!onUpdateColony) return;
-    setIsSaving(true);
-    try {
-      await onUpdateColony(activeColony.id, {
-        engagementSettings: {
-          sendWelcomeMessage,
-          replyWelcomeSticker,
-          sendBoostMessage,
-          sendSetupTips,
-          systemChannelId,
-          activityFeedEnabled,
-          defaultNotifications,
-          afkChannelId: afkChannelId === 'none' ? null : afkChannelId,
-          afkTimeout,
-          widgetEnabled,
-        },
-      });
-      toast.success(t('Pengaturan Keterlibatan berhasil disimpan!'));
-      onClose?.();
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal menyimpan pengaturan Keterlibatan'));
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleSendTestSystemMessage = async (kind: 'welcome' | 'boost' | 'tips') => {
-    setIsTestingMsg(kind);
-    try {
-      await colonyApi.sendTestSystemMessage(activeColony.id, {
-        kind,
-        systemChannelId: systemChannelId || textChannels[0]?.id,
-        force: true,
-      });
-      toast.success(t('Pesan sistem berhasil dikirim ke saluran tujuan!'));
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal mengirim pesan sistem uji coba'));
-    } finally {
-      setIsTestingMsg(null);
-    }
-  };
-
+  const {
+    colonyChannels,
+    textChannels,
+    voiceChannels,
+    sendWelcomeMessage,
+    setSendWelcomeMessage,
+    replyWelcomeSticker,
+    setReplyWelcomeSticker,
+    sendBoostMessage,
+    setSendBoostMessage,
+    sendSetupTips,
+    setSendSetupTips,
+    systemChannelId,
+    setSystemChannelId,
+    activityFeedEnabled,
+    setActivityFeedEnabled,
+    defaultNotifications,
+    setDefaultNotifications,
+    afkChannelId,
+    setAfkChannelId,
+    afkTimeout,
+    setAfkTimeout,
+    widgetEnabled,
+    setWidgetEnabled,
+    isSaving,
+    isTestingMsg,
+    widgetIframeSnippet,
+    widgetApiUrl,
+    handleSave,
+    handleSendTestSystemMessage,
+  } = useAnalyticsTab({
+    activeColony,
+    channels,
+    onUpdateColony,
+    onClose,
+    t,
+  });
   return (
     <div className="w-full space-y-6">
       {/* Header */}
@@ -427,74 +324,14 @@ export function AnalyticsTab({
 
       <div className="border-b border-border/50 my-6" />
 
-      {/* SECTION 6: ANALYTICS OVERVIEW CARDS */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <SettingsSectionTitle title={t('Overview & Community Health')} />
-          <SettingsButton
-            variant="ghost"
-            size="xs"
-            onClick={async () => {
-              const stats = await colonyApi.getHubStats(activeColony.id);
-              setServerStats(stats);
-              toast.success(t('Data analitik diperbarui! 📊'));
-            }}
-            className="text-xs h-7 text-muted-foreground hover:text-foreground"
-          >
-            <RefreshCw className="w-3 h-3" /> {t('Segarkan')}
-          </SettingsButton>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <SettingsCard padding="sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xss font-semibold text-muted-foreground">
-                {t('Pesan')}
-              </span>
-              <MessageSquare className="w-3.5 h-3.5 text-primary" />
-            </div>
-            <p className="text-lg font-bold text-foreground mt-1">
-              {serverStats?.totalMessages ?? 0}
-            </p>
-          </SettingsCard>
-
-          <SettingsCard padding="sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xss font-semibold text-muted-foreground">
-                {t('Saluran')}
-              </span>
-              <Hash className="w-3.5 h-3.5 text-success" />
-            </div>
-            <p className="text-lg font-bold text-foreground mt-1">
-              {serverStats?.totalChannels ?? colonyChannels.length}
-            </p>
-          </SettingsCard>
-
-          <SettingsCard padding="sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xss font-semibold text-muted-foreground">
-                {t('Anggota')}
-              </span>
-              <Users className="w-3.5 h-3.5 text-primary" />
-            </div>
-            <p className="text-lg font-bold text-foreground mt-1">
-              {serverStats?.totalMembers ?? members.length}
-            </p>
-          </SettingsCard>
-
-          <SettingsCard padding="sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xss font-semibold text-muted-foreground">
-                {t('Bot Webhook')}
-              </span>
-              <Bot className="w-3.5 h-3.5 text-primary" />
-            </div>
-            <p className="text-lg font-bold text-foreground mt-1">
-              {serverStats?.totalBots ?? serverStats?.botMessages ?? 0}
-            </p>
-          </SettingsCard>
-        </div>
-      </div>
+      <AnalyticsOverviewCards
+        activeColony={activeColony}
+        serverStats={serverStats}
+        setServerStats={setServerStats}
+        colonyChannels={colonyChannels}
+        members={members}
+        t={t}
+      />
 
       {/* Action Footer Buttons */}
       <div className="pt-4 flex items-center gap-3">

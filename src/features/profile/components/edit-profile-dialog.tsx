@@ -1,42 +1,21 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { uploadMediaToR2 } from '@/shared/utils/upload';
+import { useCallback, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/dialog';
-import { FloatingSaveBar } from '@/shared/ui/floating-save-bar';
 import { cn } from '@/shared/utils';
 import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { resolveCssVarHex } from '@/shared/utils/color';
-import { toast } from 'sonner';
-import { ProfilePreviewCard } from '@/features/user-settings/components/tabs/profiles/profile-preview-card';
-import {
-  profileApi,
-  type UserProfileWidgets,
-} from '../api/profile-api';
-import {
-  gamesAppsApi,
-  type UserConnectionItem,
-} from '@/features/user-settings/api/games-apps-api';
-import { connectGitHubWithOAuth, disconnectGitHubOAuth } from '@/features/auth/data/datasources/github-oauth';
-import { coloniesApi } from '@/features/colonies/api/colonies-api';
-import { shopApi, type ShopItem } from '@/features/shop/api/shop-api';
-import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
-import { hasNectarThemeAccess } from '@/features/billing/lib/plan-entitlements';
 import type { Colony } from '@/chat/chat-types';
+import type { UserProfileWidgets } from '../api/profile-api';
+import { profileApi } from '../api/profile-api';
 import { ConnectGithubDialog } from './connect-github-dialog';
-import { compressAndLoadImage } from '../utils/profile-image-utils';
-import { useProfileWishlist } from '../hooks/use-profile-wishlist';
-import { EditProfileSubDialogs } from './edit-profile-subdialogs';
-import { EditProfileTabsColumn } from './edit-profile-tabs-column';
-import { EditProfileFormColumn } from './edit-profile-form-column';
 import { EditProfileChrome } from './edit-profile-chrome';
-import {
-  serializeDisplayNameStyle,
-  FONT_OPTIONS,
-  LIMITED_TIME_FONT,
-  EFFECT_OPTIONS as DISPLAY_EFFECT_OPTIONS,
-  COLOR_SWATCHES,
-} from '../data/display-name-styles';
+import { EditProfileDialogBody } from './edit-profile-dialog-body';
+import { EditProfileSaveBar } from './edit-profile-save-bar';
+import { EditProfileSubDialogsSection } from './edit-profile-subdialogs-section';
+import { useEditProfileLoader } from './use-edit-profile-loader';
+import { useEditProfileUi } from './use-edit-profile-ui';
+import { useEditProfileActions } from './use-edit-profile-actions';
 
 export interface EditProfileDialogProps {
   open: boolean;
@@ -64,62 +43,6 @@ export function EditProfileDialog({
     return { primary: bg, accent: bg };
   }, [appTheme]);
   const defaultAvatar = currentUser?.imageUrl || currentUser?.avatar || null;
-  const [profileSubTab, setProfileSubTab] = useState<'board' | 'activity' | 'wishlist'>('board');
-  const [activeViewMode, setActiveViewMode] = useState<'edit' | 'preview' | 'widgets'>('edit');
-
-  // Main Profile Core Fields
-  const [profileBannerColor, setProfileBannerColor] = useState(() =>
-    resolveCssVarHex('--profile-default-banner', '#5c4d44'),
-  );
-  const [profileBannerUrl, setProfileBannerUrl] = useState<string | null>(null);
-  const [profileAvatarUrl, setProfileAvatarUrl] = useState<string | null>(defaultAvatar);
-  const [pendingBannerFile, setPendingBannerFile] = useState<File | null>(null);
-  const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
-  const [hasNectarAccess, setHasNectarAccess] = useState<boolean>(() => hasNectarThemeAccess());
-
-  useEffect(() => {
-    const syncPlan = () => setHasNectarAccess(hasNectarThemeAccess());
-    window.addEventListener('anticeil_subscription_changed', syncPlan);
-    if (open) {
-      subscriptionsApi
-        .getSubscription()
-        .then(() => setHasNectarAccess(hasNectarThemeAccess()))
-        .catch(syncPlan);
-    }
-    return () => window.removeEventListener('anticeil_subscription_changed', syncPlan);
-  }, [open]);
-  const [profileAvatarDecoration, setProfileAvatarDecoration] = useState<string>('none');
-  const [profileStatusThought, setProfileStatusThought] = useState('');
-  const [isEditingStatusThought, setIsEditingStatusThought] = useState(false);
-  const [profileBioText, setProfileBioText] = useState('');
-  const [isEditingBioText, setIsEditingBioText] = useState(false);
-  const [profilePronouns, setProfilePronouns] = useState('');
-  const [isEditingPronouns, setIsEditingPronouns] = useState(false);
-
-  // Customization fields
-  const [profileNameplate, setProfileNameplate] = useState('none');
-  const [profileFrame, setProfileFrame] = useState('none');
-  const [profileEffect, setProfileEffect] = useState('none');
-  const [profileTheme, setProfileTheme] = useState('default');
-  const [displayNameStyle, setDisplayNameStyle] = useState('default');
-
-  // Discord-style Profile Customization States (default matches active app theme)
-  const [themePrimary, setThemePrimary] = useState(() => getThemeDefaultColors().primary);
-  const [themeAccent, setThemeAccent] = useState(() => getThemeDefaultColors().accent);
-  const [isNameStyleDialogOpen, setIsNameStyleDialogOpen] = useState(false);
-  const [isPreviewNectarOpen, setIsPreviewNectarOpen] = useState(false);
-  const [isSelectImageOpen, setIsSelectImageOpen] = useState(false);
-  const [selectImageMode, setSelectImageMode] = useState<'avatar' | 'banner'>('banner');
-  const [isThemeColorPickerOpen, setIsThemeColorPickerOpen] = useState(false);
-  const [themeColorPickerTarget, setThemeColorPickerTarget] = useState<'primary' | 'accent'>('primary');
-
-  // Standalone Avatar Decoration, Nameplate, Effect & Frame Dialog states
-  const [isAvatarDecorationDialogOpen, setIsAvatarDecorationDialogOpen] = useState(false);
-  const [isNameplateDialogOpen, setIsNameplateDialogOpen] = useState(false);
-  const [isProfileEffectDialogOpen, setIsProfileEffectDialogOpen] = useState(false);
-  const [isProfileFrameDialogOpen, setIsProfileFrameDialogOpen] = useState(false);
-
-  // Widgets State
   const [profileWidgets, setProfileWidgets] = useState<UserProfileWidgets>({
     customNote: null,
     interests: null,
@@ -130,429 +53,53 @@ export function EditProfileDialog({
     showConnections: true,
     dismissedSuggested: false,
   });
-
   const [userColoniesList, setUserColoniesList] = useState<Colony[]>(initialColonies || []);
-
-  // Real Wishlist & Shop Catalog State
-  const [wishlistItems, setWishlistItems] = useState<ShopItem[]>([]);
-  const [catalogItems, setCatalogItems] = useState<ShopItem[]>([]);
-  const [ownedItemIds, setOwnedItemIds] = useState<string[]>([]);
-  const [shopAvatarDecorations, setShopAvatarDecorations] = useState<ShopItem[]>([]);
-  const [hoveredShopDecoration, setHoveredShopDecoration] = useState<ShopItem | null>(null);
-  const [_isLoadingWishlist, setIsLoadingWishlist] = useState(false);
-  const [newCustomWishlistInput, setNewCustomWishlistInput] = useState('');
-
-  // Account Connections (GitHub OAuth)
-  const [userConnections, setUserConnections] = useState<UserConnectionItem[]>([]);
-  const [isConnectModalOpen, setIsConnectModalOpen] = useState(false);
-
-  const [isSaving, setIsSaving] = useState(false);
-
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const bannerInputRef = useRef<HTMLInputElement>(null);
 
+  const ui = useEditProfileUi();
+  const profile = useEditProfileLoader({
+    open,
+    currentUser,
+    defaultAvatar,
+    initialColonies,
+    appTheme,
+    getThemeDefaultColors,
+    setProfileWidgets,
+    setUserColoniesList,
+  });
+  const actions = useEditProfileActions({
+    profile,
+    ui,
+    profileWidgets,
+    setProfileWidgets,
+    currentUser,
+    defaultAvatar,
+    onOpenChange,
+    onOpenUserSettings,
+    onNavigateSection,
+  });
 
-  // Helper to persist widgets changes immediately to backend
+  const { activeViewMode, setActiveViewMode, isConnectModalOpen, setIsConnectModalOpen } = ui;
+  const { isConnectingPlatform, handleConnectGitHubOAuth, handleDisconnectGitHubOAuth } = actions;
+  const activeAvatar = profile.profileAvatarUrl || defaultAvatar;
+  const activeName = currentUserName;
+
   const persistWidgets = async (updatedWidgets: UserProfileWidgets) => {
     setProfileWidgets(updatedWidgets);
     try {
       await profileApi.updateProfile({
         widgets: {
           ...updatedWidgets,
-          nameplate: profileNameplate,
-          profileFrame: profileFrame,
-          profileEffect: profileEffect,
-          profileTheme: profileTheme,
-          avatarDecoration: profileAvatarDecoration,
-          displayNameStyle: displayNameStyle,
+          nameplate: profile.profileNameplate,
+          profileFrame: profile.profileFrame,
+          profileEffect: profile.profileEffect,
+          profileTheme: profile.profileTheme,
+          avatarDecoration: profile.profileAvatarDecoration,
+          displayNameStyle: profile.displayNameStyle,
         },
       });
     } catch {}
-  };
-
-  // Load Profile, Connections, Colonies, Wishlist & Catalog
-  // Keep default Profile Theme swatches synced when app theme changes (unless custom gradient is set)
-  useEffect(() => {
-    if (!profileTheme || !profileTheme.startsWith('custom:')) {
-      const defaults = getThemeDefaultColors();
-      setThemePrimary(defaults.primary);
-      setThemeAccent(defaults.accent);
-    }
-  }, [appTheme, profileTheme, getThemeDefaultColors]);
-
-  const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null);
-
-  const buildProfileSnapshot = useCallback(
-    (vals: {
-      bannerColor: string;
-      bannerUrl: string | null;
-      avatarUrl: string | null;
-      avatarDecoration: string;
-      statusThought: string;
-      bio: string;
-      pronouns: string;
-      nameplate: string;
-      profileFrame: string;
-      profileEffect: string;
-      theme: string;
-      displayNameStyle: string;
-    }) => JSON.stringify(vals),
-    [],
-  );
-
-  useEffect(() => {
-    if (!open) {
-      setSavedSnapshot(null);
-      return;
-    }
-
-    const initialAvatar = profileAvatarUrl || defaultAvatar || null;
-    if (defaultAvatar && !profileAvatarUrl) {
-      setProfileAvatarUrl(defaultAvatar);
-    }
-
-    // Load main profile
-    profileApi.getProfile().then((data) => {
-      const nextBannerColor = data.bannerColor || profileBannerColor;
-      const nextBannerUrl = data.bannerUrl !== undefined ? data.bannerUrl : profileBannerUrl;
-      const nextAvatarUrl = data.avatarUrl || defaultAvatar || initialAvatar;
-      const nextAvatarDecoration = data.avatarDecoration || profileAvatarDecoration;
-      const nextStatusThought = data.statusThought !== undefined ? data.statusThought : profileStatusThought;
-      const nextBio = data.bio !== undefined ? data.bio : profileBioText;
-      const nextPronouns = data.pronouns !== undefined ? data.pronouns : profilePronouns;
-      const nextNameplate = data.nameplate || profileNameplate;
-      const nextProfileFrame = data.profileFrame || profileFrame;
-      const nextProfileEffect = data.profileEffect || profileEffect;
-      const nextTheme = data.theme || profileTheme;
-      const nextDisplayNameStyle = data.displayNameStyle || displayNameStyle;
-
-      if (data.bannerColor) setProfileBannerColor(data.bannerColor);
-      if (data.bannerUrl !== undefined) setProfileBannerUrl(data.bannerUrl);
-      if (data.avatarUrl) {
-        setProfileAvatarUrl(data.avatarUrl);
-      } else if (defaultAvatar) {
-        setProfileAvatarUrl(defaultAvatar);
-      }
-      if (data.avatarDecoration) setProfileAvatarDecoration(data.avatarDecoration);
-      if (data.statusThought !== undefined) setProfileStatusThought(data.statusThought);
-      if (data.bio !== undefined) setProfileBioText(data.bio);
-      if (data.pronouns !== undefined) setProfilePronouns(data.pronouns);
-      if (data.nameplate) setProfileNameplate(data.nameplate);
-      if (data.profileFrame) setProfileFrame(data.profileFrame);
-      if (data.profileEffect) setProfileEffect(data.profileEffect);
-      if (data.theme) {
-        setProfileTheme(data.theme);
-        if (data.theme.startsWith('custom:')) {
-          const parts = data.theme.replace('custom:', '').split(',');
-          if (parts[0]) setThemePrimary(parts[0]);
-          if (parts[1]) setThemeAccent(parts[1]);
-        } else {
-          const defaults = getThemeDefaultColors();
-          setThemePrimary(defaults.primary);
-          setThemeAccent(defaults.accent);
-        }
-      } else {
-        const defaults = getThemeDefaultColors();
-        setThemePrimary(defaults.primary);
-        setThemeAccent(defaults.accent);
-      }
-      if (data.displayNameStyle) setDisplayNameStyle(data.displayNameStyle);
-
-      if (data.widgets) {
-        setProfileWidgets((prev) => ({ ...prev, ...data.widgets }));
-      }
-
-      setSavedSnapshot(
-        buildProfileSnapshot({
-          bannerColor: nextBannerColor,
-          bannerUrl: nextBannerUrl,
-          avatarUrl: nextAvatarUrl,
-          avatarDecoration: nextAvatarDecoration,
-          statusThought: nextStatusThought,
-          bio: nextBio,
-          pronouns: nextPronouns,
-          nameplate: nextNameplate,
-          profileFrame: nextProfileFrame,
-          profileEffect: nextProfileEffect,
-          theme: nextTheme,
-          displayNameStyle: nextDisplayNameStyle,
-        }),
-      );
-    });
-
-    // Load real user connections
-    gamesAppsApi.getUserConnections().then(setUserConnections);
-
-    // Load real user wishlist and catalog items
-    setIsLoadingWishlist(true);
-    Promise.all([
-      shopApi.getWishlist(),
-      shopApi.getItems(),
-      shopApi.getItems('avatar_decoration'),
-      shopApi.getInventory().catch(() => []),
-    ])
-      .then(([wList, cList, dList, invList]) => {
-        setWishlistItems(wList || []);
-        setCatalogItems(cList || []);
-        setOwnedItemIds((invList || []).map((it: any) => it.id || it.itemId).filter(Boolean));
-        if (Array.isArray(dList) && dList.length > 0) {
-          setShopAvatarDecorations(dList);
-        } else if (Array.isArray(cList)) {
-          setShopAvatarDecorations(cList.filter(i => i.category === 'avatar_decoration' || i.itemTypes?.includes('avatar_decoration')));
-        }
-      })
-      .catch(() => {})
-      .finally(() => setIsLoadingWishlist(false));
-
-    // Load colonies if not passed
-    if (!initialColonies || initialColonies.length === 0) {
-      coloniesApi.getColonies().then((cols) => {
-        if (cols && cols.length > 0) setUserColoniesList(cols);
-      }).catch(() => {});
-    } else {
-      setUserColoniesList(initialColonies);
-    }
-  }, [open, currentUser, defaultAvatar, initialColonies]);
-
-  const handleHoverDecorationBox = useCallback(async () => {
-    let list = shopAvatarDecorations;
-    if (!list || list.length === 0) {
-      if (catalogItems.length > 0) {
-        list = catalogItems.filter(i => i.category === 'avatar_decoration' || i.itemTypes?.includes('avatar_decoration'));
-      }
-      if (!list || list.length === 0) {
-        try {
-          const items = await shopApi.getItems('avatar_decoration');
-          if (Array.isArray(items) && items.length > 0) {
-            list = items;
-            setShopAvatarDecorations(items);
-          }
-        } catch {
-          // ignore
-        }
-      }
-    }
-
-    if (list && list.length > 0) {
-      const randomItem = list[Math.floor(Math.random() * list.length)];
-      setHoveredShopDecoration(randomItem);
-    }
-  }, [shopAvatarDecorations, catalogItems]);
-
-  const effectiveDecoration = hoveredShopDecoration
-    ? (hoveredShopDecoration.gifUrl || hoveredShopDecoration.bannerUrl || hoveredShopDecoration.previewIcon || hoveredShopDecoration.id)
-    : profileAvatarDecoration;
-
-  const handleSaveProfile = async () => {
-    setIsSaving(true);
-    try {
-      // Save Global Main Profile
-      const mergedWidgets: UserProfileWidgets = {
-        ...profileWidgets,
-        nameplate: profileNameplate,
-        profileFrame: profileFrame,
-        profileEffect: profileEffect,
-        profileTheme: profileTheme,
-        avatarDecoration: profileAvatarDecoration,
-        displayNameStyle: displayNameStyle,
-        wishlist: wishlistItems as any,
-      };
-
-      let finalBannerUrl = profileBannerUrl;
-      if (pendingBannerFile) {
-        const up = await uploadMediaToR2(pendingBannerFile, pendingBannerFile.name, { scope: 'personal' });
-        if (up.url) finalBannerUrl = up.url;
-      }
-
-      let finalAvatarUrl = profileAvatarUrl === defaultAvatar ? null : profileAvatarUrl;
-      if (pendingAvatarFile) {
-        const up = await uploadMediaToR2(pendingAvatarFile, pendingAvatarFile.name, { scope: 'personal' });
-        if (up.url) finalAvatarUrl = up.url;
-      }
-
-      await profileApi.updateProfile({
-        bannerColor: profileBannerColor,
-        bannerUrl: finalBannerUrl,
-        avatarUrl: finalAvatarUrl,
-        avatarDecoration: profileAvatarDecoration,
-        statusThought: profileStatusThought,
-        bio: profileBioText,
-        pronouns: profilePronouns,
-        nameplate: profileNameplate,
-        profileFrame: profileFrame,
-        profileEffect: profileEffect,
-        theme: profileTheme,
-        displayNameStyle: displayNameStyle,
-        widgets: mergedWidgets,
-      });
-      if (finalBannerUrl !== profileBannerUrl) setProfileBannerUrl(finalBannerUrl);
-      if (finalAvatarUrl && finalAvatarUrl !== profileAvatarUrl) setProfileAvatarUrl(finalAvatarUrl);
-      setPendingBannerFile(null);
-      setPendingAvatarFile(null);
-      setSavedSnapshot(
-        buildProfileSnapshot({
-          bannerColor: profileBannerColor,
-          bannerUrl: finalBannerUrl,
-          avatarUrl: finalAvatarUrl || defaultAvatar || null,
-          avatarDecoration: profileAvatarDecoration,
-          statusThought: profileStatusThought,
-          bio: profileBioText,
-          pronouns: profilePronouns,
-          nameplate: profileNameplate,
-          profileFrame: profileFrame,
-          profileEffect: profileEffect,
-          theme: profileTheme,
-          displayNameStyle: displayNameStyle,
-        }),
-      );
-      toast.success(t('Profil berhasil diperbarui dan disimpan! 🎉'));
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal menyimpan profil'));
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleNectarCta = () => {
-    onOpenChange(false);
-    if (onOpenUserSettings) {
-      onOpenUserSettings('nitro');
-    } else if (onNavigateSection) {
-      onNavigateSection('nitro');
-    }
-  };
-
-  const handleThemeColorChange = (newColor: string) => {
-    if (themeColorPickerTarget === 'primary') {
-      setThemePrimary(newColor);
-      setProfileTheme(`custom:${newColor},${themeAccent}`);
-    } else {
-      setThemeAccent(newColor);
-      setProfileTheme(`custom:${themePrimary},${newColor}`);
-    }
-  };
-
-  const handleRandomizeNectarProfile = () => {
-    const allFonts = [...FONT_OPTIONS, LIMITED_TIME_FONT];
-    const randomFont = allFonts[Math.floor(Math.random() * allFonts.length)];
-    const randomEffect = DISPLAY_EFFECT_OPTIONS[Math.floor(Math.random() * DISPLAY_EFFECT_OPTIONS.length)];
-    const randomColor = COLOR_SWATCHES[Math.floor(Math.random() * COLOR_SWATCHES.length)];
-    const randomStyle = serializeDisplayNameStyle({
-      fontId: randomFont.id,
-      effectId: randomEffect.id,
-      color: randomColor,
-    });
-    setDisplayNameStyle(randomStyle);
-
-    const randomPrimary = COLOR_SWATCHES[Math.floor(Math.random() * COLOR_SWATCHES.length)];
-    const randomAccent = COLOR_SWATCHES[Math.floor(Math.random() * COLOR_SWATCHES.length)];
-    setThemePrimary(randomPrimary);
-    setThemeAccent(randomAccent);
-    setProfileTheme(`custom:${randomPrimary},${randomAccent}`);
-  };
-
-  // Real Wishlist Handlers
-  const { handleToggleWishlist, handleRemoveFromWishlist, handleAddCustomWishlist } =
-    useProfileWishlist({
-      catalogItems,
-      setCatalogItems,
-      wishlistItems,
-      setWishlistItems,
-      setProfileWidgets,
-      newCustomWishlistInput,
-      setNewCustomWishlistInput,
-    });
-
-  const handlePreviewShopItem = (item: ShopItem) => {
-    if (item.category === 'avatar_decoration' || (item.itemTypes && item.itemTypes.includes('avatar_decoration'))) {
-      setProfileAvatarDecoration(item.id);
-    } else if (item.category === 'nameplate' || (item.itemTypes && item.itemTypes.includes('nameplate'))) {
-      setProfileNameplate(item.id);
-    } else if (item.category === 'profile_effect' || (item.itemTypes && item.itemTypes.includes('profile_effect'))) {
-      setProfileEffect(item.id);
-    } else if (item.category === 'profile_frame' || (item.itemTypes && item.itemTypes.includes('profile_frame'))) {
-      setProfileFrame(item.id);
-    } else if (item.category === 'profile_banner' || (item.itemTypes && item.itemTypes.includes('profile_banner'))) {
-      setProfileBannerUrl(item.gifUrl || item.bannerUrl || item.previewIcon || null);
-    } else if (item.category === 'theme' || (item.itemTypes && item.itemTypes.includes('theme'))) {
-      setProfileTheme(item.id);
-    }
-    toast.success(t('Preview "{{name}}" ditampilkan di kartu profil!', { name: item.name }));
-  };
-
-  const handleOpenShop = (category?: string) => {
-    setIsAvatarDecorationDialogOpen(false);
-    setIsNameplateDialogOpen(false);
-    setIsSelectImageOpen(false);
-    setIsNameStyleDialogOpen(false);
-    setIsPreviewNectarOpen(false);
-    setIsThemeColorPickerOpen(false);
-    setIsConnectModalOpen(false);
-    onOpenChange(false);
-    window.history.pushState({}, '', '/shop');
-    window.dispatchEvent(new CustomEvent('anticeil:navigate-home', { detail: 'shop' }));
-    window.dispatchEvent(new CustomEvent('anticeil:close-all-modals'));
-    if (category) {
-      window.dispatchEvent(new CustomEvent('anticeil:shop-category', { detail: category }));
-    }
-    toast.success(t('Membuka Shop Katalog! 🏪'));
-  };
-
-  const [isConnectingPlatform, setIsConnectingPlatform] = useState(false);
-
-  // Connect Account Handler (Real Fullstack GitHub OAuth)
-  const handleConnectGitHubOAuth = async () => {
-    if (isConnectingPlatform) return;
-    setIsConnectingPlatform(true);
-    try {
-      const gh = await connectGitHubWithOAuth(currentUser?.id);
-      const updatedList = await gamesAppsApi.getUserConnections();
-      setUserConnections(updatedList);
-      setIsConnectModalOpen(false);
-      toast.success(t('Akun GitHub (@{{username}}) terverifikasi & terhubung via OAuth!', { username: gh.login || 'GitHub' }));
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal menghubungkan akun GitHub via OAuth'));
-    } finally {
-      setIsConnectingPlatform(false);
-    }
-  };
-
-  const handleDisconnectGitHubOAuth = async () => {
-    if (isConnectingPlatform) return;
-    setIsConnectingPlatform(true);
-    try {
-      await disconnectGitHubOAuth(currentUser?.id);
-      setUserConnections((prev) => prev.filter((c) => c.platformId !== 'github'));
-      setIsConnectModalOpen(false);
-      toast.success(t('Koneksi GitHub diputus'));
-    } catch {
-      toast.error(t('Gagal memutus koneksi GitHub'));
-    } finally {
-      setIsConnectingPlatform(false);
-    }
-  };
-
-  // Active display values for Middle Preview Card
-  const activeAvatar = profileAvatarUrl || defaultAvatar;
-  const activeName = currentUserName;
-  const activeBannerColor = profileBannerColor;
-  const activeBannerUrl = profileBannerUrl;
-
-  const applyCosmeticWithUrl = (
-    slot: 'avatarDecoration' | 'nameplate' | 'profileEffect' | 'profileFrame',
-    newId: string,
-  ) => {
-    const matched = catalogItems.find((c) => c.id === newId);
-    const mediaUrl = matched?.gifUrl || (matched as any)?.bannerUrl || matched?.previewIcon || null;
-    setProfileWidgets((prev) => {
-      const nextCustom = { ...(prev.customCosmeticUrls || {}) };
-      if (newId === 'none' || !mediaUrl) {
-        delete nextCustom[slot];
-      } else {
-        nextCustom[slot] = mediaUrl;
-      }
-      return { ...prev, customCosmeticUrls: nextCustom };
-    });
   };
 
   return (
@@ -566,314 +113,46 @@ export function EditProfileDialog({
         <DialogTitle className="sr-only">{t('Edit Profiles')}</DialogTitle>
 
         <div className="flex-1 w-full h-full min-h-0 flex flex-col overflow-hidden relative">
-        <EditProfileChrome
-          activeViewMode={activeViewMode}
-          setActiveViewMode={setActiveViewMode}
-          onClose={() => onOpenChange(false)}
-        />
-
-        {/* Main Profile Editor Body (Responsive: Mobile 1-Col | Tablet 2-Col | Desktop 3-Col) */}
-        <div className="flex-1 w-full min-h-0 overflow-hidden flex flex-col md:flex-row">
-          <EditProfileFormColumn
+          <EditProfileChrome
             activeViewMode={activeViewMode}
             setActiveViewMode={setActiveViewMode}
-            profileNameplate={profileNameplate}
-            onOpenNameplate={() => setIsNameplateDialogOpen(true)}
-            avatarInputRef={avatarInputRef}
-            bannerInputRef={bannerInputRef}
-            compressAndLoadImage={compressAndLoadImage}
-            setProfileAvatarUrl={setProfileAvatarUrl}
-            setProfileBannerUrl={setProfileBannerUrl}
-            setProfileBannerColor={setProfileBannerColor}
-            profileBannerColor={profileBannerColor}
-            profileBannerUrl={profileBannerUrl}
-            profileAvatarUrl={profileAvatarUrl}
-            activeAvatar={activeAvatar}
-            currentUserName={currentUserName}
-            onSelectImage={(mode) => {
-              setSelectImageMode(mode);
-              setIsSelectImageOpen(true);
-            }}
-            onOpenAvatarDecoration={() => setIsAvatarDecorationDialogOpen(true)}
-            onHoverDecorationEnter={handleHoverDecorationBox}
-            onHoverDecorationLeave={() => setHoveredShopDecoration(null)}
-            hoveredShopDecorationName={hoveredShopDecoration?.name ?? null}
-            effectiveDecoration={effectiveDecoration}
-            onOpenProfileEffect={() => setIsProfileEffectDialogOpen(true)}
-            onOpenProfileFrame={() => setIsProfileFrameDialogOpen(true)}
-            profileEffect={profileEffect}
-            profileFrame={profileFrame}
-            displayNameStyle={displayNameStyle}
-            appTheme={appTheme}
-            themePrimary={themePrimary}
-            themeAccent={themeAccent}
-            onNectarCta={handleNectarCta}
-            onPreviewNectar={() => setIsPreviewNectarOpen(true)}
-            onOpenNameStyle={() => setIsNameStyleDialogOpen(true)}
-            onOpenThemeColor={(target) => {
-              setThemeColorPickerTarget(target);
-              setIsThemeColorPickerOpen(true);
-            }}
+            onClose={() => onOpenChange(false)}
           />
 
-          {/* COLUMN 2: MIDDLE AREA LIVE PROFILE CARD PREVIEW */}
-          <div
-            className={cn(
-              'flex-1 min-h-0 md:flex-initial md:h-full bg-muted/20 items-center justify-start overflow-y-auto custom-scrollbar overflow-x-hidden flex-col',
-              LAYOUT_DIALOG_SPACING.COMPACT_PANE_PADDING,
-              activeViewMode === 'preview' ? 'flex' : 'hidden',
-              'md:flex md:order-2 xl:order-none',
-              'w-full md:w-1/2 xl:w-[380px] 2xl:w-[420px]',
-              'border-b-0 xl:border-r border-border/60'
-            )}
-          >
-            <div className="w-full max-w-[340px] sm:max-w-[360px] 2xl:max-w-[380px] my-auto">
-              <ProfilePreviewCard
-                userId={currentUser?.id}
-                onOpenShop={handleOpenShop}
-                currentUserName={activeName}
-                profileBannerColor={activeBannerColor}
-                profileBannerUrl={activeBannerUrl}
-                profileAvatarUrl={activeAvatar}
-                defaultAvatarUrl={defaultAvatar}
-                profileStatusThought={profileStatusThought}
-                setProfileStatusThought={setProfileStatusThought}
-                isEditingStatusThought={isEditingStatusThought}
-                setIsEditingStatusThought={setIsEditingStatusThought}
-                profilePronouns={profilePronouns}
-                setProfilePronouns={setProfilePronouns}
-                isEditingPronouns={isEditingPronouns}
-                setIsEditingPronouns={setIsEditingPronouns}
-                profileBioText={profileBioText}
-                setProfileBioText={setProfileBioText}
-                isEditingBioText={isEditingBioText}
-                setIsEditingBioText={setIsEditingBioText}
-                onNavigateSection={handleNectarCta}
-                nameplate={profileNameplate}
-                profileFrame={profileFrame}
-                profileEffect={profileEffect}
-                profileTheme={profileTheme}
-                avatarDecoration={effectiveDecoration}
-                customCosmeticUrls={profileWidgets.customCosmeticUrls}
-                displayNameStyle={displayNameStyle}
-                connections={userConnections}
-                memberSince={
-                  currentUser?.createdAt
-                    ? new Date(currentUser.createdAt).toLocaleDateString('id-ID', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                      })
-                    : '17 Nov 2026'
-                }
-              />
-            </div>
-          </div>
-
-          <EditProfileTabsColumn
-            activeViewMode={activeViewMode}
-            setActiveViewMode={setActiveViewMode}
-            profileSubTab={profileSubTab}
-            setProfileSubTab={setProfileSubTab}
+          <EditProfileDialogBody
+            profile={profile}
+            ui={ui}
+            actions={actions}
             profileWidgets={profileWidgets}
             persistWidgets={persistWidgets}
             userColoniesList={userColoniesList}
-            userConnections={userConnections}
-            onOpenConnectModal={() => setIsConnectModalOpen(true)}
-            wishlistItems={wishlistItems}
-            catalogItems={catalogItems}
-            newCustomWishlistInput={newCustomWishlistInput}
-            setNewCustomWishlistInput={setNewCustomWishlistInput}
-            onPreviewShopItem={handlePreviewShopItem}
-            onRemoveFromWishlist={handleRemoveFromWishlist}
-            onToggleWishlist={handleToggleWishlist}
-            onAddCustomWishlist={handleAddCustomWishlist}
-            onOpenShop={handleOpenShop}
+            avatarInputRef={avatarInputRef}
+            bannerInputRef={bannerInputRef}
+            currentUser={currentUser}
+            currentUserName={currentUserName}
+            defaultAvatar={defaultAvatar}
           />
-        </div>
 
-        {/* Reusable Save Bar: Only shown when there are unsaved changes */}
-        {(Boolean(pendingBannerFile || pendingAvatarFile) ||
-          (savedSnapshot !== null &&
-            buildProfileSnapshot({
-              bannerColor: profileBannerColor,
-              bannerUrl: profileBannerUrl,
-              avatarUrl: profileAvatarUrl,
-              avatarDecoration: profileAvatarDecoration,
-              statusThought: profileStatusThought,
-              bio: profileBioText,
-              pronouns: profilePronouns,
-              nameplate: profileNameplate,
-              profileFrame: profileFrame,
-              profileEffect: profileEffect,
-              theme: profileTheme,
-              displayNameStyle: displayNameStyle,
-            }) !== savedSnapshot)) && (
-          <FloatingSaveBar
-            disablePortal
-            message={t('Perubahan akan langsung disimpan ke profil publik Anda.')}
-            shortMessage={t('Simpan perubahan profil?')}
-            onReset={() => onOpenChange(false)}
-            resetLabel={t('Batal')}
-            onSave={handleSaveProfile}
-            isSaving={isSaving}
-            saveVariant="teal"
-          />
-        )}
+          <EditProfileSaveBar profile={profile} actions={actions} onOpenChange={onOpenChange} />
         </div>
 
         <ConnectGithubDialog
           open={isConnectModalOpen}
           onClose={() => setIsConnectModalOpen(false)}
-          userConnections={userConnections}
+          userConnections={profile.userConnections}
           isConnecting={isConnectingPlatform}
           onConnect={handleConnectGitHubOAuth}
           onDisconnect={handleDisconnectGitHubOAuth}
         />
 
-        <EditProfileSubDialogs
-          nameStyle={{
-            open: isNameStyleDialogOpen,
-            onOpenChange: setIsNameStyleDialogOpen,
-            currentUserName,
-            avatarUrl: profileAvatarUrl,
-            bannerColor: profileBannerColor,
-            bannerUrl: profileBannerUrl,
-            initialStyle: displayNameStyle,
-            onApply: (newStyle) => setDisplayNameStyle(newStyle),
-          }}
-          selectImage={{
-            open: isSelectImageOpen,
-            onOpenChange: setIsSelectImageOpen,
-            mode: selectImageMode,
-            currentImageUrl: selectImageMode === 'avatar' ? profileAvatarUrl : profileBannerUrl,
-            hasNectarAccess,
-            ownedAnimatedItems: catalogItems
-              .filter((item) => {
-                const targetCat = selectImageMode === 'avatar' ? 'animated_avatar' : 'profile_banner';
-                return item.category === targetCat && ownedItemIds.includes(item.id);
-              })
-              .map((item) => ({
-                id: item.id,
-                name: item.name,
-                imageUrl: item.gifUrl || (item as any).bannerUrl || item.previewIcon || '',
-              }))
-              .filter((it) => Boolean(it.imageUrl)),
-            onSelectImage: (url, file) => {
-              if (selectImageMode === 'avatar') {
-                setProfileAvatarUrl(url);
-                setPendingAvatarFile(file || null);
-              } else {
-                setProfileBannerUrl(url);
-                setPendingBannerFile(file || null);
-              }
-            },
-            onOpenNectarUpgrade: handleNectarCta,
-            onOpenShop: handleOpenShop,
-          }}
-          previewNectar={{
-            open: isPreviewNectarOpen,
-            onOpenChange: setIsPreviewNectarOpen,
-            currentUserName,
-            avatarUrl: profileAvatarUrl,
-            bannerUrl: profileBannerUrl,
-            bannerColor: profileBannerColor,
-            themePrimary,
-            themeAccent,
-            displayNameStyle,
-            avatarDecoration: profileAvatarDecoration,
-            bioText: profileBioText,
-            onOpenChangeNameStyle: () => setIsNameStyleDialogOpen(true),
-            onOpenSelectBanner: () => {
-              setSelectImageMode('banner');
-              setIsSelectImageOpen(true);
-            },
-            onOpenSelectAvatar: () => {
-              setSelectImageMode('avatar');
-              setIsSelectImageOpen(true);
-            },
-            onOpenThemeColorPicker: (target) => {
-              setThemeColorPickerTarget(target);
-              setIsThemeColorPickerOpen(true);
-            },
-            onOpenUpgradePlan: handleNectarCta,
-            onRandomizeAll: handleRandomizeNectarProfile,
-          }}
-          themeColorPicker={{
-            open: isThemeColorPickerOpen,
-            onClose: () => setIsThemeColorPickerOpen(false),
-            target: themeColorPickerTarget,
-            primary: themePrimary,
-            accent: themeAccent,
-            onChange: handleThemeColorChange,
-          }}
-          avatarDecoration={{
-            open: isAvatarDecorationDialogOpen,
-            onClose: () => setIsAvatarDecorationDialogOpen(false),
-            currentDecoration: profileAvatarDecoration,
-            onApply: (newDec) => {
-              setProfileAvatarDecoration(newDec);
-              applyCosmeticWithUrl('avatarDecoration', newDec);
-            },
-            avatarUrl: activeAvatar,
-            userName: activeName,
-            onOpenShop: handleOpenShop,
-          }}
-          nameplate={{
-            open: isNameplateDialogOpen,
-            onClose: () => setIsNameplateDialogOpen(false),
-            currentNameplate: profileNameplate,
-            onApply: (newPlate) => {
-              setProfileNameplate(newPlate);
-              applyCosmeticWithUrl('nameplate', newPlate);
-            },
-            avatarUrl: activeAvatar,
-            userName: activeName,
-            avatarDecoration: profileAvatarDecoration,
-            onOpenShop: handleOpenShop,
-          }}
-          profileEffect={{
-            mode: 'effect',
-            open: isProfileEffectDialogOpen,
-            onClose: () => setIsProfileEffectDialogOpen(false),
-            currentValue: profileEffect,
-            onApply: (newEffect) => {
-              setProfileEffect(newEffect);
-              applyCosmeticWithUrl('profileEffect', newEffect);
-            },
-            userName: activeName,
-            userId: currentUser?.id,
-            displayNameStyle,
-            username: currentUser?.username,
-            avatarUrl: activeAvatar,
-            avatarDecoration: profileAvatarDecoration,
-            bannerColor: profileBannerColor,
-            bannerUrl: profileBannerUrl,
-            profileEffect,
-            profileFrame,
-            onOpenShop: handleOpenShop,
-          }}
-          profileFrame={{
-            mode: 'frame',
-            open: isProfileFrameDialogOpen,
-            onClose: () => setIsProfileFrameDialogOpen(false),
-            currentValue: profileFrame,
-            onApply: (newFrame) => {
-              setProfileFrame(newFrame);
-              applyCosmeticWithUrl('profileFrame', newFrame);
-            },
-            userName: activeName,
-            userId: currentUser?.id,
-            displayNameStyle,
-            username: currentUser?.username,
-            avatarUrl: activeAvatar,
-            avatarDecoration: profileAvatarDecoration,
-            bannerColor: profileBannerColor,
-            bannerUrl: profileBannerUrl,
-            profileEffect,
-            profileFrame,
-            onOpenShop: handleOpenShop,
-          }}
+        <EditProfileSubDialogsSection
+          profile={profile}
+          ui={ui}
+          actions={actions}
+          currentUser={currentUser}
+          currentUserName={currentUserName}
+          activeAvatar={activeAvatar}
+          activeName={activeName}
         />
       </DialogContent>
     </Dialog>

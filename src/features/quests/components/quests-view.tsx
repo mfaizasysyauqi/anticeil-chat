@@ -1,14 +1,11 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useMemo } from 'react';
 import { QuestCard } from './quest-card';
 import { QuestFilterPanel } from './quest-filter-panel';
 import { QuestEditorDialog } from './quest-editor-dialog';
-import { Check, Sparkles, ChevronDown, ArrowRight, Flame, Award, Clock, Play, Pencil, Trash2 } from 'lucide-react';
-import { uploadMediaToR2 } from '@/shared/utils/upload';
-import { Button } from '@/shared/ui/button';
+import { ChevronDown, Flame, Clock } from 'lucide-react';
 import { QuestsEmptyState } from './quests-empty-state';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { QuestsHeader } from './quests-header';
-import { emitBadgesUpdated } from '@/features/badges';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -20,9 +17,11 @@ import { FilterToggleButton } from '@/shared/ui/filter-toggle-button';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING, BUTTON_STYLES, SURFACE_STYLES, PageSectionHeader } from '@/lib/layout-constants';
 import { cn, isOfficialDeveloperUser } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import { toast } from 'sonner';
-import { questsApi, type QuestItem } from '../api/quests-api';
-import { shopApi, type ShopBalance } from '@/features/shop/api/shop-api';
+import type { QuestItem } from '../api/quests-api';
+import { useQuestsData } from '../hooks/use-quests-data';
+import { useQuestsAdmin } from '../hooks/use-quests-admin';
+import { QuestsHeroBanner } from './quests-hero-banner';
+import { QuestsClaimedList } from './quests-claimed-list';
 
 export interface QuestsViewProps {
   onOpenSidebar?: () => void;
@@ -43,18 +42,13 @@ export function QuestsView({
   currentUser,
   requireAuth,
 }: QuestsViewProps) {
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const isAdmin = isOfficialDeveloperUser(currentUser);
   const [activeTab, setActiveTab] = useState<'all' | 'accepted' | 'claimed'>('all');
-  const [quests, setQuests] = useState<QuestItem[]>([]);
-  const [claimedQuests, setClaimedQuests] = useState<QuestItem[]>([]);
-  const [balance, setBalance] = useState<ShopBalance>({ dew: 0, currencyCode: 'IDR' });
-  const [_isLoading, setIsLoading] = useState(false);
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'suggested' | 'reward_desc' | 'alphabetical'>('suggested');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Filter Drawer State (Sheet Drawer ensures 100% Symmetrical Page Layout)
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [showOnlyHighReward, setShowOnlyHighReward] = useState(false);
@@ -76,339 +70,34 @@ export function QuestsView({
     setShowOnlyFeatured(false);
   };
 
-  // Quest CRUD State
-  const [isQuestModalOpen, setIsQuestModalOpen] = useState(false);
-  const [editingQuest, setEditingQuest] = useState<QuestItem | null>(null);
-  const [isSubmittingQuest, setIsSubmittingQuest] = useState(false);
-  const [questCoverFile, setQuestCoverFile] = useState<File | null>(null);
-  const [questCoverPreview, setQuestCoverPreview] = useState<string>('');
-  const questFileInputRef = useRef<HTMLInputElement>(null);
+  const {
+    quests,
+    setQuests,
+    claimedQuests,
+    balance,
+    handleAcceptQuest,
+    handleProgressQuest,
+    handleClaimReward,
+  } = useQuestsData({ currentUser, requireAuth, onLaunchActivity });
 
-  const [questForm, setQuestForm] = useState(() => ({
-    title: '',
-    subtitle: '',
-    category: 'activity' as 'activity' | 'game' | 'social' | 'profile',
-    promoter: 'Anticeil Activities',
-    coverUrl: '',
-    badge: t('Baru'),
-    rewardDew: 50,
-    target: 5,
-    unit: t('kali'),
-    actionLabel: t('Mulai'),
-    appId: '',
-  }));
+  const {
+    isQuestModalOpen,
+    setIsQuestModalOpen,
+    editingQuest,
+    isSubmittingQuest,
+    questCoverFile,
+    questCoverPreview,
+    questFileInputRef,
+    questForm,
+    setQuestForm,
+    handleOpenCreateQuest,
+    handleOpenEditQuest,
+    handleQuestFileChange,
+    handleRemoveQuestCover,
+    handleSaveQuest,
+    handleDeleteQuest,
+  } = useQuestsAdmin({ currentUser, requireAuth, isAdmin, setQuests });
 
-  const handleOpenCreateQuest = () => {
-    if (!currentUser && requireAuth) {
-      requireAuth(
-        () => handleOpenCreateQuest(),
-        t('Tambah Quest'),
-        t('Masuk ke Anticeil untuk menambahkan quest baru ke Database.'),
-      );
-      return;
-    }
-    if (!isAdmin) {
-      toast.error(t('Hanya akun admin yang dapat menambahkan quest'));
-      return;
-    }
-    setEditingQuest(null);
-    setQuestCoverFile(null);
-    setQuestCoverPreview('');
-    setQuestForm({
-      title: '',
-      subtitle: '',
-      category: 'activity',
-      promoter: 'Anticeil Community',
-      coverUrl: '',
-      badge: t('Baru'),
-      rewardDew: 50,
-      target: 5,
-      unit: t('kali'),
-      actionLabel: t('Mulai'),
-      appId: '',
-    });
-    setIsQuestModalOpen(true);
-  };
-
-  const handleOpenEditQuest = (quest: QuestItem) => {
-    if (!currentUser && requireAuth) {
-      requireAuth(
-        () => handleOpenEditQuest(quest),
-        t('Edit Quest'),
-        t('Masuk ke Anticeil untuk mengedit quest di Database.'),
-      );
-      return;
-    }
-    if (!isAdmin) {
-      toast.error(t('Hanya akun admin yang dapat mengedit quest'));
-      return;
-    }
-    setEditingQuest(quest);
-    setQuestCoverFile(null);
-    setQuestCoverPreview(quest.coverUrl || '');
-    setQuestForm({
-      title: quest.title,
-      subtitle: quest.subtitle,
-      category: quest.category || 'activity',
-      promoter: quest.promoter,
-      coverUrl: quest.coverUrl || '',
-      badge: quest.badge || '',
-      rewardDew: quest.rewardDew || 50,
-      target: quest.target || 1,
-      unit: quest.unit || 'kali',
-      actionLabel: quest.actionLabel || 'Mulai',
-      appId: quest.appId || '',
-    });
-    setIsQuestModalOpen(true);
-  };
-
-  const handleQuestFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      toast.error(t('Hanya file gambar (JPG, PNG, WebP, GIF) yang diperbolehkan'));
-      return;
-    }
-    setQuestCoverFile(file);
-    const objectUrl = URL.createObjectURL(file);
-    setQuestCoverPreview(objectUrl);
-  };
-
-  const handleRemoveQuestCover = () => {
-    setQuestCoverFile(null);
-    setQuestCoverPreview('');
-    setQuestForm((f) => ({ ...f, coverUrl: '' }));
-    if (questFileInputRef.current) {
-      questFileInputRef.current.value = '';
-    }
-  };
-
-  const handleSaveQuest = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!questForm.title.trim()) {
-      toast.error(t('Judul quest tidak boleh kosong'));
-      return;
-    }
-    if (!questCoverFile && !questCoverPreview.trim()) {
-      toast.error(t('Silakan pilih file gambar cover'));
-      return;
-    }
-
-    setIsSubmittingQuest(true);
-    try {
-      let finalCoverUrl = questForm.coverUrl || questCoverPreview;
-
-      // Jika ada file lokal baru, upload ke Cloudflare R2 sekarang saat tombol simpan diklik
-      if (questCoverFile) {
-        const uploadRes = await uploadMediaToR2(questCoverFile, `quest_${Date.now()}`);
-        if (uploadRes.url) {
-          finalCoverUrl = uploadRes.url;
-        }
-      }
-
-      const payload = {
-        ...questForm,
-        coverUrl: finalCoverUrl,
-      };
-
-      if (editingQuest) {
-        const res = await questsApi.updateQuest(editingQuest.id, payload);
-        if (res.success && res.quest) {
-          setQuests((prev) => prev.map((q) => (q.id === editingQuest.id ? res.quest! : q)));
-          toast.success(res.message || t('Quest berhasil diperbarui'));
-          setIsQuestModalOpen(false);
-          setEditingQuest(null);
-          setQuestCoverFile(null);
-          setQuestCoverPreview('');
-        } else {
-          toast.error(res.message || t('Gagal memperbarui quest'));
-        }
-      } else {
-        const res = await questsApi.createQuest(payload);
-        if (res.success && res.quest) {
-          setQuests((prev) => [res.quest!, ...prev]);
-          toast.success(res.message || t('Quest baru berhasil ditambahkan'));
-          setIsQuestModalOpen(false);
-          setEditingQuest(null);
-          setQuestCoverFile(null);
-          setQuestCoverPreview('');
-        } else {
-          toast.error(res.message || t('Gagal membuat quest'));
-        }
-      }
-    } catch {
-      toast.error(t('Terjadi kesalahan koneksi'));
-    } finally {
-      setIsSubmittingQuest(false);
-    }
-  };
-
-  const handleDeleteQuest = async (e: React.MouseEvent, questId: string) => {
-    e.stopPropagation();
-    if (!currentUser && requireAuth) {
-      requireAuth(
-        () => handleDeleteQuest(e, questId),
-        t('Hapus Quest'),
-        t('Masuk ke Anticeil untuk menghapus quest dari Database.'),
-      );
-      return;
-    }
-    if (!isAdmin) {
-      toast.error(t('Hanya akun admin yang dapat menghapus quest'));
-      return;
-    }
-    if (!window.confirm(t('Hapus quest ini dari database?'))) return;
-    try {
-      const res = await questsApi.deleteQuest(questId);
-      if (res.success) {
-        setQuests((prev) => prev.filter((q) => q.id !== questId));
-        toast.success(res.message || t('Quest berhasil dihapus'));
-      } else {
-        toast.error(res.message || t('Gagal menghapus quest'));
-      }
-    } catch {
-      toast.error(t('Gagal menghapus quest'));
-    }
-  };
-
-  // Load Quests & Dew Balance
-  const fetchQuestsData = async () => {
-    setIsLoading(true);
-    try {
-      const [questsRes, claimedRes, balRes] = await Promise.all([
-        questsApi.getQuests(),
-        questsApi.getClaimedQuests(),
-        shopApi.getBalance(),
-      ]);
-      if (Array.isArray(questsRes)) {
-        setQuests(questsRes);
-      }
-      if (Array.isArray(claimedRes)) {
-        setClaimedQuests(claimedRes);
-      }
-      if (balRes) {
-        setBalance(balRes);
-      }
-    } catch (err) {
-      console.warn('Failed to fetch quests from API', err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchQuestsData();
-    const handleBalanceChanged = (e: any) => {
-      if (e.detail) {
-        setBalance(e.detail);
-      } else {
-        shopApi.getBalance().then((b) => b && setBalance(b));
-      }
-    };
-    window.addEventListener('anticeil_balance_changed', handleBalanceChanged);
-    return () => window.removeEventListener('anticeil_balance_changed', handleBalanceChanged);
-  }, []);
-
-  // Accept a quest
-  const handleAcceptQuest = async (quest: QuestItem) => {
-    if (!currentUser && requireAuth) {
-      requireAuth(
-        () => handleAcceptQuest(quest),
-        t('Ambil Quest'),
-        t('Masuk ke Anticeil untuk mengambil misi dan mendapatkan hadiah Dew.'),
-      );
-      return;
-    }
-    try {
-      const res = await questsApi.acceptQuest(quest.id);
-      if (res.success && res.quest) {
-        setQuests((prev) => prev.map((q) => (q.id === quest.id ? res.quest! : q)));
-        toast.success(res.message);
-      } else {
-        toast.error(res?.message || t('Gagal menerima quest'));
-      }
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal menerima quest'));
-    }
-  };
-
-  const handleProgressQuest = async (quest: QuestItem) => {
-    try {
-      const res = await questsApi.updateProgress(quest.id, 1);
-      if (res.success && res.quest) {
-        setQuests((prev) => prev.map((q) => (q.id === quest.id ? res.quest! : q)));
-        toast.success(res.message);
-      } else {
-        toast.error(res?.message || t('Gagal memperbarui progres quest'));
-      }
-
-      if (quest.appId && onLaunchActivity) {
-        onLaunchActivity(quest.appId);
-      }
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal memperbarui quest'));
-    }
-  };
-
-  // Claim quest reward (F2P Dew Currency!)
-  const handleClaimReward = async (quest: QuestItem) => {
-    if (!currentUser && requireAuth) {
-      requireAuth(
-        () => handleClaimReward(quest),
-        t('Klaim Hadiah Quest'),
-        t('Masuk ke Anticeil untuk mengklaim hadiah Dew Anda.'),
-      );
-      return;
-    }
-    try {
-      const res = await questsApi.claimQuest(quest.id);
-      if (res.success) {
-        emitBadgesUpdated();
-        toast.success(res.message || t('Berhasil mengklaim +{{amount}} Dew! 💧🎉', { amount: quest.rewardDew }));
-        if (res.newBalance) {
-          setBalance(res.newBalance);
-          window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: res.newBalance }));
-        } else {
-          setBalance((prev) => {
-            const next = {
-              ...prev,
-              dew: prev.dew + quest.rewardDew,
-              seasonalDew: (prev.seasonalDew ?? 0) + quest.rewardDew,
-            };
-            window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: next }));
-            return next;
-          });
-        }
-        setQuests((prev) =>
-          prev.map((q) =>
-            q.id === quest.id ? { ...q, status: 'claimed', progress: q.target } : q
-          )
-        );
-        try {
-          const freshClaimed = await questsApi.getClaimedQuests();
-          if (Array.isArray(freshClaimed) && freshClaimed.length > 0) {
-            setClaimedQuests(freshClaimed);
-          } else {
-            setClaimedQuests((prev) => [
-              { ...quest, status: 'claimed', claimedAt: new Date().toISOString() },
-              ...prev.filter((c) => c.id !== quest.id),
-            ]);
-          }
-        } catch {
-          setClaimedQuests((prev) => [
-            { ...quest, status: 'claimed', claimedAt: new Date().toISOString() },
-            ...prev.filter((c) => c.id !== quest.id),
-          ]);
-        }
-      } else {
-        toast.error(res.message || t('Gagal mengklaim reward'));
-      }
-    } catch {
-      toast.error(t('Terjadi kesalahan saat mengklaim'));
-    }
-  };
-
-  // Filtered & sorted available quests
   const filteredQuests = useMemo(() => {
     let list = [...quests];
     if (filterCategory !== 'all') {
@@ -440,7 +129,6 @@ export function QuestsView({
     return list;
   }, [quests, filterCategory, filterStatus, showOnlyHighReward, showOnlyFeatured, sortBy, searchQuery]);
 
-  // Quests that user has accepted (in_progress or completed ready to claim)
   const acceptedCount = useMemo(() => {
     return quests.filter((q) => q.status === 'in_progress' || q.status === 'completed').length;
   }, [quests]);
@@ -459,7 +147,6 @@ export function QuestsView({
     return list;
   }, [quests, searchQuery]);
 
-  // Reusable Quest Card Renderer (100% DRY across All Quests & Accepted Quests tabs)
   const renderQuestCard = (quest: QuestItem) => (
     <QuestCard
       quest={quest}
@@ -472,7 +159,6 @@ export function QuestsView({
     />
   );
 
-  // Discord-style 1:1 Right Filter Panel Renderer for Quests
   const renderFilterContent = () => (
     <QuestFilterPanel
       filterCategory={filterCategory}
@@ -490,7 +176,6 @@ export function QuestsView({
 
   return (
     <div className="flex-1 flex flex-col h-full min-h-0 bg-background overflow-hidden select-none">
-      {/* ── 1. Reusable App Bar Header (DRY & 100% Consistent, No Shop Button) ── */}
       <QuestsHeader
         onOpenSidebar={onOpenSidebar}
         horizontalPadding={horizontalPadding}
@@ -510,19 +195,16 @@ export function QuestsView({
         onNavigateShop={onNavigateShop}
       />
 
-      {/* ── 2. Main Scrollable Body + Desktop Filter Sidebar ── */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
         <ScrollArea className="flex-1 min-h-0">
         <div className={cn(LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, LAYOUT_PAGE_SPACING.SECTION_SPACING, verticalPadding)}>
         {activeTab === 'all' && (
           <>
-            {/* ── Top Quests Toolbar: Available Quests count + Sort + Filter + Tambah Quest ── */}
             <PageSectionHeader
               icon={Flame}
               title={t('Available Quests')}
               count={filteredQuests.length}
             >
-              {/* Sort dropdown */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
@@ -552,7 +234,6 @@ export function QuestsView({
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              {/* Filter Sheet / Sidebar Trigger */}
               <FilterToggleButton
                 isOpen={isFilterDrawerOpen}
                 label={t('Filter')}
@@ -561,98 +242,18 @@ export function QuestsView({
               />
             </PageSectionHeader>
 
-            {/* ── Featured Hero Quest Banner (Discord 1:1) ── */}
             {heroQuest && (
-              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary/25 via-card to-background border border-primary/30 p-4 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6 shadow-xl">
-                <div className="space-y-2 sm:space-y-2.5 max-w-xl z-10">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xss font-bold bg-primary/20 text-primary border border-primary/30">
-                      <Sparkles className="w-3 h-3" /> {heroQuest.badge || t('QUEST UNGGULAN')}
-                    </span>
-                    <span className="text-2xs font-semibold text-muted-foreground">
-                      {heroQuest.promoter}
-                    </span>
-                  </div>
-
-                  <h2 className="text-xl sm:text-3xl font-black text-foreground tracking-tight">
-                    {heroQuest.title}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                    {heroQuest.subtitle}
-                  </p>
-
-                  <div className="flex items-center gap-2 pt-1">
-                    <div className="px-2.5 sm:px-3 py-1 rounded-md bg-currency-dew/15 border border-currency-dew/30 text-currency-dew-text text-xs font-black flex items-center gap-1.5 shadow-xs">
-                      <span>💧</span>
-                      <span>{t('+{{amount}} Dew (F2P Money)', { amount: heroQuest.rewardDew })}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3 z-10 shrink-0 w-full md:w-auto">
-                  {heroQuest.status === 'completed' ? (
-                    <Button
-                      size="lg"
-                      onClick={() => handleClaimReward(heroQuest)}
-                      className="flex-1 md:flex-initial font-bold h-10 sm:h-11 px-5 sm:px-6 gap-2 cursor-pointer shadow-lg bg-success-solid hover:bg-success-solid/90 text-success-foreground animate-pulse justify-center"
-                    >
-                      <Sparkles className="w-4 h-4" />
-                      <span>{t('Klaim 💧')} {heroQuest.rewardDew} {t('Dew')}</span>
-                    </Button>
-                  ) : heroQuest.status === 'in_progress' ? (
-                    <Button
-                      size="lg"
-                      onClick={() => handleProgressQuest(heroQuest)}
-                      className="flex-1 md:flex-initial font-bold h-10 sm:h-11 px-5 sm:px-6 gap-2 cursor-pointer shadow-lg bg-primary hover:bg-primary/90 text-primary-foreground justify-center"
-                    >
-                      <Play className="w-4 h-4 fill-current" />
-                      <span>{heroQuest.actionLabel || t('Lanjutkan Quest')}</span>
-                    </Button>
-                  ) : heroQuest.status === 'claimed' ? (
-                    <div className="h-10 sm:h-11 px-4 sm:px-6 rounded-md bg-success/15 border border-success/30 text-success-text font-bold flex items-center gap-2 text-xs sm:text-sm">
-                      <Check className="w-4 h-4 stroke-[3]" />
-                      <span>{t('Hadiah Sudah Diklaim')}</span>
-                    </div>
-                  ) : (
-                    <Button
-                      size="lg"
-                      onClick={() => handleAcceptQuest(heroQuest)}
-                      className="flex-1 md:flex-initial font-bold h-10 sm:h-11 px-5 sm:px-6 gap-2 cursor-pointer shadow-lg justify-center"
-                    >
-                      <span>{t('Terima Quest')}</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </Button>
-                  )}
-
-                  {isAdmin && (
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleOpenEditQuest(heroQuest)}
-                        className="h-10 sm:h-11 px-3 text-xs font-semibold gap-1 cursor-pointer bg-card/60 backdrop-blur-xs"
-                        title={t('Edit Quest')}
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={(e) => handleDeleteQuest(e, heroQuest.id)}
-                        className="h-10 sm:h-11 px-3 text-xs font-semibold gap-1 cursor-pointer bg-card/80 hover:bg-destructive-solid border border-border/70 hover:border-destructive text-destructive-text hover:text-destructive-foreground backdrop-blur-xs transition-colors shadow-xs"
-                        title={t('Hapus Quest')}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
-                    </div>
-                  )}
-                </div>
-
-                <div className="absolute right-0 top-0 bottom-0 w-1/2 bg-radial from-primary/10 via-transparent to-transparent pointer-events-none" />
-              </div>
+              <QuestsHeroBanner
+                heroQuest={heroQuest}
+                isAdmin={isAdmin}
+                onClaimReward={handleClaimReward}
+                onProgressQuest={handleProgressQuest}
+                onAcceptQuest={handleAcceptQuest}
+                onOpenEditQuest={handleOpenEditQuest}
+                onDeleteQuest={handleDeleteQuest}
+              />
             )}
 
-            {/* ── Quests Cards Grid (Discord 1:1 Layout) ── */}
               {filteredQuests.length === 0 ? (
                 <QuestsEmptyState
                   activeTab="all"
@@ -671,7 +272,6 @@ export function QuestsView({
             </>
           )}
 
-          {/* ── 2. Accepted Quests Tab View (Quest yang Diterima) ── */}
           {activeTab === 'accepted' && (
             <div>
               {acceptedQuests.length === 0 ? (
@@ -695,7 +295,6 @@ export function QuestsView({
             </div>
           )}
 
-          {/* ── 3. Claimed Quests Tab View (Discord 1:1) ── */}
           {activeTab === 'claimed' && (
           <div>
             {claimedQuests.length === 0 ? (
@@ -704,62 +303,13 @@ export function QuestsView({
                 onGoToAll={() => setActiveTab('all')}
               />
             ) : (
-              <div className="space-y-3">
-                <PageSectionHeader
-                  icon={Award}
-                  title={t('Riwayat Quest yang Telah Selesai')}
-                  count={claimedQuests.length}
-                >
-                  <div className="text-xs font-bold text-currency-dew-text flex items-center gap-1 shrink-0">
-                    <span>💧 {t('Total')}:</span>
-                    <span>+{claimedQuests.reduce((acc, q) => acc + q.rewardDew, 0)} Dew</span>
-                  </div>
-                </PageSectionHeader>
-
-                <div className={SURFACE_STYLES.CARD_GRID}>
-                  {claimedQuests.map((quest) => (
-                    <div
-                      key={quest.id}
-                      className="rounded-xl border border-success/30 bg-card p-4 space-y-3 shadow-xs relative overflow-hidden"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="text-xss font-bold text-success-text uppercase tracking-wider flex items-center gap-1">
-                          <Check className="w-3.5 h-3.5 stroke-[3]" />
-                          <span>{t('SELESAI & DIKLAIM')}</span>
-                        </span>
-                        <div className="px-2 py-0.5 rounded-full bg-currency-dew/10 text-currency-dew-text text-xs font-black">
-                          +{quest.rewardDew} Dew
-                        </div>
-                      </div>
-
-                      <div>
-                        <h4 className="text-sm font-bold text-foreground">{quest.title}</h4>
-                        <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
-                          {quest.subtitle}
-                        </p>
-                      </div>
-
-                      <div className="pt-2 border-t border-border/40 text-xss text-muted-foreground flex items-center justify-between">
-                        <span>{quest.promoter}</span>
-                        <span>
-                          {quest.claimedAt
-                            ? new Date(quest.claimedAt).toLocaleDateString(
-                                locale === 'en' ? 'en-US' : 'id-ID',
-                              )
-                            : t('Hari ini')}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <QuestsClaimedList claimedQuests={claimedQuests} />
             )}
           </div>
         )}
         </div>
       </ScrollArea>
 
-      {/* Reusable Filter Sheet Drawer (Tightened width, eliminating empty right gap) */}
       <AppFilterDrawer
         open={isFilterDrawerOpen}
         onOpenChange={setIsFilterDrawerOpen}

@@ -1,20 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
-import { LineChart, ExternalLink, Users, TrendingUp, Eye, CheckCircle, RefreshCw, Download, Clock, Flame, BarChart2, Sparkles, Volume2, Hash, MessagesSquare } from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/shared/ui/dialog';
+import { ExternalLink, RefreshCw, Download, Flame, BarChart2 } from 'lucide-react';
 import {
   SettingsBadge,
   SettingsButton,
   SettingsCard,
   SettingsEmptyState,
   SettingsFilterGroup,
-  SettingsListCard,
-  SettingsListRow,
   SettingsPageHeader,
 } from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
@@ -22,6 +13,10 @@ import { cn } from '@/shared/utils';
 import type { Colony, ColonyChannel, ColonyInsights } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { useTranslation } from '@/core/i18n';
+import { InsightsMetricCards } from './insights/insights-metric-cards';
+import { InsightsActivityChart } from './insights/insights-activity-chart';
+import { InsightsHourlyChannels } from './insights/insights-hourly-channels';
+import { InsightsDashboardDialog } from './insights/insights-dashboard-dialog';
 
 interface ColonyInsightsTabProps {
   activeColony: Colony;
@@ -49,7 +44,6 @@ export function ColonyInsightsTab({
   } | null>(null);
   const [showDashboardModal, setShowDashboardModal] = useState<boolean>(false);
 
-  // Fetch colony insights
   const fetchInsights = async (targetDays: number, isManual = false) => {
     if (isManual) setRefreshing(true);
     else setLoading(true);
@@ -69,7 +63,6 @@ export function ColonyInsightsTab({
     fetchInsights(days);
   }, [activeColony.id, days]);
 
-  // Export report as JSON
   const handleExportJson = () => {
     if (!insights) return;
     try {
@@ -86,7 +79,6 @@ export function ColonyInsightsTab({
     }
   };
 
-  // Export report as CSV
   const handleExportCsv = () => {
     if (!insights) return;
     try {
@@ -227,410 +219,77 @@ export function ColonyInsightsTab({
         />
       ) : (
         <>
-          {/* ── Top Metric Cards (Bento Grid) ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {/* 1. Communicators */}
-        <SettingsCard padding="md" className="hover:border-primary/40 space-y-2 group">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
-              {t('Communicators')}
-            </span>
-            <div className="w-7 h-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
-              <Users className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-foreground">
-              {overview.communicators}
-            </span>
-            <span className="text-xs font-semibold text-success flex items-center gap-0.5">
-              <TrendingUp className="w-3 h-3" />
-              {overview.communicatorsTrend}
-            </span>
-          </div>
-          <p className="text-xss text-muted-foreground">
-            {t('Anggota aktif mengirim pesan')}
-          </p>
-        </SettingsCard>
+          <InsightsMetricCards overview={overview} t={t} />
 
-        {/* 2. New Member Retention */}
-        <SettingsCard padding="md" className="hover:border-primary/40 space-y-2 group">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
-              {t('Member Retention')}
-            </span>
-            <div className="w-7 h-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
-              <CheckCircle className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-foreground">
-              {overview.memberRetention}
-            </span>
-            <span className="text-xs font-semibold text-success flex items-center gap-0.5">
-              <TrendingUp className="w-3 h-3" />
-              {overview.memberRetentionTrend}
-            </span>
-          </div>
-          <p className="text-xss text-muted-foreground">
-            {t('Bertahan setelah minggu pertama')}
-          </p>
-        </SettingsCard>
-
-        {/* 3. Welcome Screen Completion */}
-        <SettingsCard padding="md" className="hover:border-primary/40 space-y-2 group">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
-              {t('Onboarding Flow')}
-            </span>
-            <div className="w-7 h-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
-              <Sparkles className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-foreground">
-              {overview.welcomeCompletion}
-            </span>
-            <span className="text-xs font-semibold text-success flex items-center gap-0.5">
-              <TrendingUp className="w-3 h-3" />
-              {overview.welcomeCompletionTrend}
-            </span>
-          </div>
-          <p className="text-xss text-muted-foreground">
-            {t('Menyelesaikan alur onboarding')}
-          </p>
-        </SettingsCard>
-
-        {/* 4. Announcement Views */}
-        <SettingsCard padding="md" className="hover:border-primary/40 space-y-2 group">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
-              {t('Announcement Views')}
-            </span>
-            <div className="w-7 h-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
-              <Eye className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-foreground">
-              {overview.announcementViews}
-            </span>
-            <span className="text-xs font-semibold text-success flex items-center gap-0.5">
-              <TrendingUp className="w-3 h-3" />
-              {overview.announcementViewsTrend}
-            </span>
-          </div>
-          <p className="text-xss text-muted-foreground">
-            {t('Total tayangan saluran pengumuman')}
-          </p>
-        </SettingsCard>
-      </div>
-
-      {/* ── Engagement Score Banner ── */}
-      <SettingsCard
-        tone="primary"
-        padding="md"
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-      >
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl border border-primary/40 bg-transparent text-primary flex items-center justify-center shrink-0">
-            <Flame className="w-5 h-5 text-primary" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="text-sm font-bold text-foreground">
-                {t('Skor Keterlibatan Komunitas:')} {overview.engagementScore} / 100
-              </h4>
-              <SettingsBadge tone="success">
-                {overview.engagementScore >= 75 ? t('Sangat Aktif') : t('Berkembang')}
-              </SettingsBadge>
-            </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {t('Dihitung berdasarkan rasio partisipasi percakapan, durasi suara, dan penyelesaian panduan.')}
-            </p>
-          </div>
-        </div>
-
-        <SettingsButton
-          variant="primary"
-          size="sm"
-          onClick={() => setShowDashboardModal(true)}
-          className="px-4 shrink-0"
-        >
-          <ExternalLink className="w-3.5 h-3.5" />
-          <span>{t('Buka Dasbor Lengkap')}</span>
-        </SettingsButton>
-      </SettingsCard>
-
-      {/* ── Daily Conversation Activity Chart ── */}
-      <SettingsCard padding="lg" className="space-y-4">
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2">
-            <LineChart className="w-4 h-4 text-primary" />
-            <div>
-              <h3 className="text-sm font-bold text-foreground">
-                {t('Tren Aktivitas Pesan & Percakapan Harian')}
-              </h3>
-              <p className="text-2xs text-muted-foreground">
-                {t('Rata-rata')} <span className="font-semibold text-foreground">{avgDailyMsgs}</span> {t('pesan / hari selama')} {days} {t('hari terakhir')}
-              </p>
-            </div>
-          </div>
-
-          {hoveredDay && (
-            <div className="text-right text-xs bg-transparent px-2.5 py-1 rounded-md border border-border">
-              <span className="text-muted-foreground">{hoveredDay.date}: </span>
-              <span className="font-bold text-primary">
-                {tx('{{count}} pesan', { count: hoveredDay.messages })}
-              </span>
-              <span className="text-muted-foreground text-xss ml-1.5">
-                ({tx('{{count}} chatter', { count: hoveredDay.activeMembers })})
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Interactive Bar Chart */}
-        <div className="pt-2">
-          <div className="h-40 w-full rounded-xl bg-transparent border border-border p-3 flex items-end justify-between gap-1 sm:gap-1.5">
-            {dailyActivity.map((day, i) => {
-              const heightPct = Math.max(8, Math.round((day.messages / maxDailyMsgs) * 100));
-              const isHovered = hoveredDay?.date === day.date;
-              return (
-                <div
-                  key={day.date || i}
-                  onMouseEnter={() => setHoveredDay(day)}
-                  onMouseLeave={() => setHoveredDay(null)}
-                  className="flex-1 h-full flex flex-col justify-end items-center group cursor-pointer relative"
-                >
-                  <div
-                    style={{ height: `${heightPct}%` }}
-                    className={cn(
-                      'w-full max-w-[28px] rounded-t transition-all duration-200',
-                      isHovered
-                        ? 'bg-primary ring-2 ring-primary/40 shadow-md shadow-primary/20'
-                        : 'bg-primary/70 hover:bg-primary'
-                    )}
-                  />
-                  {/* Tooltip bubble on hover */}
-                  {isHovered && (
-                    <div className="absolute -top-10 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap rounded-md bg-popover px-2 py-1 text-xss font-semibold text-popover-foreground shadow-lg border border-border">
-                      {tx('{{count}} pesan', { count: day.messages })}
-                    </div>
-                  )}
+          {/* ── Engagement Score Banner ── */}
+          <SettingsCard
+            tone="primary"
+            padding="md"
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl border border-primary/40 bg-transparent text-primary flex items-center justify-center shrink-0">
+                <Flame className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h4 className="text-sm font-bold text-foreground">
+                    {t('Skor Keterlibatan Komunitas:')} {overview.engagementScore} / 100
+                  </h4>
+                  <SettingsBadge tone="success">
+                    {overview.engagementScore >= 75 ? t('Sangat Aktif') : t('Berkembang')}
+                  </SettingsBadge>
                 </div>
-              );
-            })}
-          </div>
-
-          {/* Date Axis labels */}
-          <div className="flex justify-between text-xss text-muted-foreground pt-2 px-1">
-            <span>{dailyActivity[0]?.date || t('Awal Periode')}</span>
-            <span>{dailyActivity[Math.floor(dailyActivity.length / 2)]?.date || t('Tengah')}</span>
-            <span>{dailyActivity[dailyActivity.length - 1]?.date || t('Hari Ini')}</span>
-          </div>
-        </div>
-      </SettingsCard>
-
-      {/* ── Two Columns: Peak Hours & Channel Breakdown ── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Peak Hours (24-Hour Distribution) */}
-        <SettingsCard padding="lg" className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-primary" />
-              <h3 className="text-sm font-bold text-foreground">
-                {t('Jam Puncak Komunitas')}
-              </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {t('Dihitung berdasarkan rasio partisipasi percakapan, durasi suara, dan penyelesaian panduan.')}
+                </p>
+              </div>
             </div>
-            <SettingsBadge tone="primary" className="text-2xs rounded-md">
-              {insights?.peakHoursSummary || t('19:00 - 22:00 WIB')}
-            </SettingsBadge>
-          </div>
-          <p className="text-2xs text-muted-foreground">
-            {t('Distribusi pesan berdasarkan jam dalam 24 jam (paling ramai di malam hari).')}
-          </p>
 
-          {/* Hourly Bar Histogram */}
-          <div className="h-28 w-full rounded-xl bg-transparent border border-border p-2.5 flex items-end justify-between gap-1">
-            {hourlyDistribution.map((h) => {
-              const heightPct = Math.max(6, Math.round((h.count / maxHourlyCount) * 100));
-              const isPeak = h.hour >= 18 && h.hour <= 22;
-              return (
-                <div
-                  key={h.hour}
-                  className="flex-1 h-full flex flex-col justify-end items-center group relative cursor-pointer"
-                  title={tx('{{hour}}: {{count}} pesan', { hour: h.hourLabel, count: h.count })}
-                >
-                  <div
-                    style={{ height: `${heightPct}%` }}
-                    className={cn(
-                      'w-full rounded-t transition-all',
-                      isPeak
-                        ? 'bg-primary'
-                        : 'bg-primary/40 group-hover:bg-primary/70'
-                    )}
-                  />
-                </div>
-              );
-            })}
-          </div>
-          <div className="flex justify-between text-xss text-muted-foreground px-1">
-            <span>00:00</span>
-            <span>06:00</span>
-            <span>12:00</span>
-            <span>18:00</span>
-            <span>23:00</span>
-          </div>
-        </SettingsCard>
+            <SettingsButton
+              variant="primary"
+              size="sm"
+              onClick={() => setShowDashboardModal(true)}
+              className="px-4 shrink-0"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span>{t('Buka Dasbor Lengkap')}</span>
+            </SettingsButton>
+          </SettingsCard>
 
-        {/* Top Channels Breakdown */}
-        <SettingsCard padding="lg" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <BarChart2 className="w-4 h-4 text-primary" />
-              <h3 className="text-sm font-bold text-foreground">
-                {t('Saluran Paling Aktif')}
-              </h3>
-            </div>
-            <span className="text-2xs text-muted-foreground">
-              {insights?.channelBreakdown?.length || 0} {t('saluran')}
-            </span>
-          </div>
+          <InsightsActivityChart
+            t={t}
+            tx={tx}
+            dailyActivity={dailyActivity}
+            maxDailyMsgs={maxDailyMsgs}
+            avgDailyMsgs={avgDailyMsgs}
+            days={days}
+            hoveredDay={hoveredDay}
+            setHoveredDay={setHoveredDay}
+          />
 
-          <div className="space-y-3 max-h-52 overflow-y-auto custom-scrollbar pr-1">
-            {(insights?.channelBreakdown || []).map((ch) => {
-              const isVoice = ch.channelType === 'voice';
-              const isForum = ch.channelType === 'forum';
-              return (
-                <div key={ch.channelId} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-1.5 font-medium truncate max-w-[200px]">
-                      {isVoice ? (
-                        <Volume2 className="w-3.5 h-3.5 text-primary shrink-0" />
-                      ) : isForum ? (
-                        <MessagesSquare className="w-3.5 h-3.5 text-primary shrink-0" />
-                      ) : (
-                        <Hash className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                      )}
-                      <span className="truncate">{ch.channelName}</span>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-muted-foreground text-2xs">
-                        {ch.messageCount} {t('pesan')}
-                      </span>
-                      <span className="font-semibold text-foreground text-2xs">
-                        {ch.percent}%
-                      </span>
-                    </div>
-                  </div>
-                  <div className="w-full h-1.5 rounded-full border border-border/70 bg-transparent overflow-hidden">
-                    <div
-                      style={{ width: `${ch.percent}%` }}
-                      className="h-full bg-primary rounded-full transition-all"
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </SettingsCard>
-      </div>
+          <InsightsHourlyChannels
+            t={t}
+            tx={tx}
+            insights={insights}
+            hourlyDistribution={hourlyDistribution}
+            maxHourlyCount={maxHourlyCount}
+          />
         </>
       )}
 
-      {/* ── Interactive Deep-Dive Dashboard Dialog ── */}
-      <Dialog open={showDashboardModal} onOpenChange={setShowDashboardModal}>
-        <DialogContent size="md" className="max-h-[85vh] overflow-y-auto custom-scrollbar">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-              <LineChart className="w-5 h-5 text-primary" />
-              <span>{t('Dasbor Lengkap Colony Insights')} - {activeColony.name}</span>
-            </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground">
-              {t('Tinjauan statistik menyeluruh, demografi pesan, dan pertumbuhan komunitas.')}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4 py-2">
-            {/* Quick Summary Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <SettingsCard padding="sm">
-                <span className="text-xss text-muted-foreground font-semibold uppercase block">
-                  {t('Total Pesan Dikirim')}
-                </span>
-                <span className="text-lg font-bold text-foreground">
-                  {dailyActivity.reduce((acc, c) => acc + c.messages, 0)}
-                </span>
-              </SettingsCard>
-              <SettingsCard padding="sm">
-                <span className="text-xss text-muted-foreground font-semibold uppercase block">
-                  {t('Communicators Unik')}
-                </span>
-                <span className="text-lg font-bold text-foreground">
-                  {overview.communicators}
-                </span>
-              </SettingsCard>
-              <SettingsCard padding="sm">
-                <span className="text-xss text-muted-foreground font-semibold uppercase block">
-                  {t('Waktu Aktif Puncak')}
-                </span>
-                <span className="text-lg font-bold text-primary">
-                  {insights?.peakHoursSummary || '19:00 - 22:00'}
-                </span>
-              </SettingsCard>
-            </div>
-
-            {/* Channels ranking full table */}
-            <div className="space-y-2">
-              <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
-                {t('Peringkat Partisipasi Saluran Komunitas')}
-              </h4>
-              <SettingsListCard>
-                {(insights?.channelBreakdown || []).map((ch, idx) => (
-                  <SettingsListRow key={ch.channelId} interactive className="p-2.5 text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xss font-bold text-muted-foreground w-4">
-                        #{idx + 1}
-                      </span>
-                      <span className="font-semibold text-foreground">{ch.channelName}</span>
-                      <SettingsBadge tone="default" className="rounded px-1.5 py-0">
-                        {ch.channelType}
-                      </SettingsBadge>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-muted-foreground">
-                        {tx('{{count}} pesan', { count: ch.messageCount })}
-                      </span>
-                      <span className="font-bold text-primary">{ch.percent}%</span>
-                    </div>
-                  </SettingsListRow>
-                ))}
-              </SettingsListCard>
-            </div>
-
-            {/* Export actions */}
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <SettingsButton
-                variant="outline"
-                size="sm"
-                onClick={handleExportJson}
-              >
-                <Download className="w-3.5 h-3.5" />
-                {t('Unduh JSON')}
-              </SettingsButton>
-              <SettingsButton
-                variant="primary"
-                size="sm"
-                onClick={handleExportCsv}
-              >
-                <Download className="w-3.5 h-3.5" />
-                {t('Unduh CSV')}
-              </SettingsButton>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <InsightsDashboardDialog
+        t={t}
+        tx={tx}
+        open={showDashboardModal}
+        onOpenChange={setShowDashboardModal}
+        insights={insights}
+        activeColonyName={activeColony.name}
+        dailyActivity={dailyActivity}
+        overview={overview}
+        onExportJson={handleExportJson}
+        onExportCsv={handleExportCsv}
+      />
     </div>
   );
 }

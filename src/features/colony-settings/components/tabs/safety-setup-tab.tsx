@@ -1,35 +1,19 @@
 import { useState, useEffect, useCallback } from 'react';
-import {
-  ShieldAlert,
-  MessageSquare,
-  Bot,
-  ShieldCheck,
-  Check,
-  AlertTriangle,
-  Sparkles,
-  Flag,
-  Pause,
-  Play,
-  Trash2,
-  CheckCircle2,
-  XCircle,
-} from 'lucide-react';
+import { Play, Pause } from 'lucide-react';
 import {
   SettingsPageHeader,
   SettingsBadge,
-  SettingsListCard,
-  SettingsListRow,
   SettingsButton,
-  SettingsCard,
-  SettingsInput,
-  SettingsBanner,
-  SettingsEmptyState,
 } from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
 import type { Colony, ColonySafetySettings, ColonyAuditEntry, ColonyModReport } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { getSocket } from '@/core/providers/socket-provider';
 import { SafetyModals } from './safety/safety-modals';
+import { SafetySettingsList } from './safety/safety-settings-list';
+import { SafetySimulatorCard } from './safety/safety-simulator-card';
+import { SafetyIncidentsCard } from './safety/safety-incidents-card';
+import { SafetyReportsCard } from './safety/safety-reports-card';
 
 interface SafetySetupTabProps {
   activeColony: Colony;
@@ -356,6 +340,11 @@ export function SafetySetupTab({
     }
   };
 
+  const handleTestMessageChange = (value: string) => {
+    setTestMessage(value);
+    setTestResult(null);
+  };
+
   return (
     <div className="space-y-6 w-full text-foreground">
       <SettingsPageHeader
@@ -379,329 +368,32 @@ export function SafetySetupTab({
         }
       />
 
-      {/* Main Container Card */}
-      <SettingsListCard>
-        {/* 1. Raid Protection and CAPTCHA */}
-        <SettingsListRow interactive>
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl border border-primary/50 bg-transparent flex items-center justify-center text-primary shrink-0">
-              <ShieldAlert className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-sm font-bold text-foreground">
-                {t('Raid Protection and CAPTCHA')}
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                {t('{{count}} of {{total}} enabled', { count: raidCount, total: 3 })}
-              </p>
-            </div>
-          </div>
+      <SafetySettingsList
+        raidCount={raidCount}
+        dmCount={dmCount}
+        autoModCount={autoModCount}
+        permissionsCount={permissionsCount}
+        onEdit={setActiveModal}
+        t={t}
+      />
 
-          <SettingsButton
-            variant="outline"
-            onClick={() => setActiveModal('raid')}
-            className="shrink-0"
-          >
-            {t('Edit')}
-          </SettingsButton>
-        </SettingsListRow>
+      <SafetySimulatorCard
+        testMessage={testMessage}
+        onTestMessageChange={handleTestMessageChange}
+        onRunSimulator={handleRunSimulator}
+        isTestingAutoMod={isTestingAutoMod}
+        testResult={testResult}
+        t={t}
+      />
 
-        {/* 2. DM and Spam Protection */}
-        <SettingsListRow interactive>
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl border border-primary/50 bg-transparent flex items-center justify-center text-primary shrink-0">
-              <MessageSquare className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-sm font-bold text-foreground">
-                {t('DM and Spam Protection')}
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                {t('{{count}} of {{total}} enabled', { count: dmCount, total: 5 })}
-              </p>
-            </div>
-          </div>
+      <SafetyIncidentsCard incidents={incidents} t={t} />
 
-          <SettingsButton
-            variant="outline"
-            onClick={() => setActiveModal('dm')}
-            className="shrink-0"
-          >
-            {t('Edit')}
-          </SettingsButton>
-        </SettingsListRow>
-
-        {/* 3. AutoMod */}
-        <SettingsListRow interactive>
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl border border-primary/50 bg-transparent flex items-center justify-center text-primary shrink-0">
-              <Bot className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-sm font-bold text-foreground">
-                {t('AutoMod Rules & Keyword Filter')}
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                {t('{{count}} of {{total}} enabled', { count: autoModCount, total: 5 })}
-              </p>
-            </div>
-          </div>
-
-          <SettingsButton
-            variant="outline"
-            onClick={() => setActiveModal('automod')}
-            className="shrink-0"
-          >
-            {t('Edit')}
-          </SettingsButton>
-        </SettingsListRow>
-
-        {/* 4. Permissions */}
-        <SettingsListRow interactive>
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl border border-success/50 bg-transparent flex items-center justify-center text-success shrink-0">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-sm font-bold text-foreground">
-                {t('Permissions & Verification Gates')}
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                {t('{{count}} of {{total}} enabled', { count: permissionsCount, total: 3 })}
-              </p>
-            </div>
-          </div>
-
-          <SettingsButton
-            variant="outline"
-            onClick={() => setActiveModal('permissions')}
-            className="shrink-0"
-          >
-            {t('Edit')}
-          </SettingsButton>
-        </SettingsListRow>
-      </SettingsListCard>
-
-      {/* AutoMod Live Simulator Sandbox */}
-      <SettingsCard padding="lg" className="space-y-3">
-        <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-primary" />
-          <h3 className="text-sm font-bold text-foreground">
-            {t('Simulator Uji Coba AutoMod')}
-          </h3>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          {t('Uji coba apakah sebuah pesan atau tautan akan terblokir oleh aturan AutoMod komunitas Anda.')}
-        </p>
-
-        <div className="flex items-center gap-2 pt-1">
-          <SettingsInput
-            value={testMessage}
-            onChange={(e) => {
-              setTestMessage(e.target.value);
-              setTestResult(null);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') handleRunSimulator();
-            }}
-            placeholder={t('contoh: halo @everyone ada promo free nitro atau crypto-airdrop...')}
-          />
-          <SettingsButton
-            variant="primary"
-            size="default"
-            onClick={handleRunSimulator}
-            disabled={!testMessage.trim() || isTestingAutoMod}
-            className="shrink-0"
-          >
-            {isTestingAutoMod ? t('Menguji...') : t('Uji Pesan')}
-          </SettingsButton>
-        </div>
-
-        {testResult && (
-          <SettingsBanner
-            tone={testResult.allowed ? 'success' : 'destructive'}
-            icon={
-              testResult.allowed ? (
-                <Check className="w-4 h-4" />
-              ) : (
-                <AlertTriangle className="w-4 h-4" />
-              )
-            }
-          >
-            {testResult.allowed ? (
-              <>
-                <span className="font-bold">{t('Lolos Pemeriksaan')}</span>: {t('Pesan ini aman dan akan diizinkan oleh AutoMod.')}
-              </>
-            ) : (
-              <>
-                <span className="font-bold">{t('Terblokir oleh AutoMod')}</span>: {testResult.reason}
-              </>
-            )}
-          </SettingsBanner>
-        )}
-      </SettingsCard>
-
-      {/* AutoMod Incident History & Security Alerts Feed */}
-      <SettingsCard padding="lg" className="space-y-3">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-warning" />
-            <h3 className="text-sm font-bold text-foreground">
-              {t('Log Insiden AutoMod & Peringatan Keamanan')}
-            </h3>
-            <SettingsBadge tone="warning">
-              {incidents.length} {t('kejadian')}
-            </SettingsBadge>
-          </div>
-          <span className="text-xss text-muted-foreground">
-            {t('Realtime Socket Updates')}
-          </span>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          {t('Riwayat penegakan otomatis AutoMod, pemblokiran kata terlarang, proteksi anti-raid, dan pembaruan keamanan colony.')}
-        </p>
-
-        {incidents.length === 0 ? (
-          <SettingsEmptyState
-            icon={<ShieldCheck className="w-5 h-5 text-success" />}
-            title={t('Tidak Ada Insiden Pelanggaran')}
-            description={t('Colony Anda aman dan seluruh pesan yang dikirim mematuhi standar keamanan komunitas.')}
-            className="py-6"
-          />
-        ) : (
-          <SettingsListCard className="max-h-56 overflow-y-auto custom-scrollbar">
-            {incidents.map((inc) => {
-              const details = (inc.details as any) || {};
-              const isBlock = inc.action === 'AUTOMOD_BLOCK';
-              return (
-                <SettingsListRow key={inc.id} interactive className="p-3 text-xs">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div
-                      className={
-                        isBlock
-                          ? 'w-7 h-7 rounded-lg border border-destructive/50 text-destructive flex items-center justify-center shrink-0'
-                          : 'w-7 h-7 rounded-lg border border-primary/50 text-primary flex items-center justify-center shrink-0'
-                      }
-                    >
-                      {isBlock ? <AlertTriangle className="w-3.5 h-3.5" /> : <ShieldCheck className="w-3.5 h-3.5" />}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-foreground truncate">
-                          {inc.targetName || inc.actorName}
-                        </span>
-                        <SettingsBadge className="rounded-sm font-mono py-0">
-                          {inc.action}
-                        </SettingsBadge>
-                      </div>
-                      <p className="text-2xs text-muted-foreground truncate">
-                        {details.matchedKeyword || details.keyword
-                          ? t('Kata/Pemicu: "{{keyword}}"', { keyword: details.matchedKeyword || details.keyword })
-                          : details.reason
-                          ? details.reason
-                          : details.channelId
-                          ? t('Saluran: #{{channel}}', { channel: details.channelId })
-                          : inc.action}
-                      </p>
-                    </div>
-                  </div>
-
-                  <span className="text-xss text-muted-foreground shrink-0 font-mono">
-                    {new Date(inc.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  </span>
-                </SettingsListRow>
-              );
-            })}
-          </SettingsListCard>
-        )}
-      </SettingsCard>
-
-      {/* Message Reports Queue (Trust & Safety) */}
-      <SettingsCard padding="lg" className="space-y-3">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2">
-            <Flag className="w-4 h-4 text-destructive" />
-            <h3 className="text-sm font-bold text-foreground">
-              {t('Antrean Laporan Pesan Masuk')}
-            </h3>
-            <SettingsBadge tone={reports.some((r) => r.status === 'open') ? 'destructive' : 'default'}>
-              {reports.filter((r) => r.status === 'open').length} {t('terbuka')}
-            </SettingsBadge>
-          </div>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          {t('Tinjau pesan yang dilaporkan oleh anggota colony, hapus konten melanggar secara langsung, atau tandai selesai.')}
-        </p>
-
-        {reports.length === 0 ? (
-          <SettingsEmptyState
-            icon={<Flag className="w-5 h-5 text-muted-foreground" />}
-            title={t('Belum Ada Laporan Pesan')}
-            description={t('Laporan anggota terhadap pesan di saluran colony akan muncul di sini untuk ditinjau moderator.')}
-            className="py-6"
-          />
-        ) : (
-          <SettingsListCard className="max-h-72 overflow-y-auto custom-scrollbar">
-            {reports.map((rep) => {
-              const isOpen = rep.status === 'open';
-              return (
-                <SettingsListRow key={rep.id} className="p-3.5 flex-col sm:flex-row sm:items-center items-start gap-3">
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-bold text-foreground">
-                        {rep.senderName || rep.senderId || t('Anggota')}
-                      </span>
-                      <SettingsBadge tone={isOpen ? 'destructive' : 'default'}>
-                        {rep.status}
-                      </SettingsBadge>
-                      <span className="text-xss text-muted-foreground">
-                        {t('Dilaporkan oleh')} {rep.reporterName || rep.reporterId}
-                      </span>
-                    </div>
-                    <p className="text-2xs text-warning-text font-medium">
-                      {t('Alasan')}: {rep.reason}
-                    </p>
-                    {rep.contentSnapshot && (
-                      <p className="text-2xs text-muted-foreground bg-muted/40 px-2.5 py-1.5 rounded-md border border-border/50 break-words">
-                        "{rep.contentSnapshot}"
-                      </p>
-                    )}
-                  </div>
-                  {isOpen && (
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <SettingsButton
-                        size="sm"
-                        variant="destructive"
-                        disabled={resolvingReportId === rep.id}
-                        onClick={() => handleResolveReport(rep, 'resolved', true)}
-                      >
-                        <Trash2 className="w-3 h-3" />
-                        <span>{t('Hapus Pesan')}</span>
-                      </SettingsButton>
-                      <SettingsButton
-                        size="sm"
-                        variant="outline"
-                        disabled={resolvingReportId === rep.id}
-                        onClick={() => handleResolveReport(rep, 'resolved', false)}
-                      >
-                        <CheckCircle2 className="w-3 h-3" />
-                      </SettingsButton>
-                      <SettingsButton
-                        size="sm"
-                        variant="ghost"
-                        disabled={resolvingReportId === rep.id}
-                        onClick={() => handleResolveReport(rep, 'dismissed', false)}
-                      >
-                        <XCircle className="w-3 h-3" />
-                      </SettingsButton>
-                    </div>
-                  )}
-                </SettingsListRow>
-              );
-            })}
-          </SettingsListCard>
-        )}
-      </SettingsCard>
+      <SafetyReportsCard
+        reports={reports}
+        resolvingReportId={resolvingReportId}
+        onResolve={handleResolveReport}
+        t={t}
+      />
 
       <SafetyModals
         activeModal={activeModal}

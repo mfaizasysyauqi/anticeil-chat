@@ -1,21 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  X,
-  ArrowLeft,
-  Sparkles,
-  Zap,
-  Search,
-  Check,
-  User,
-  ImagePlus,
-  Image as ImageIcon,
-} from 'lucide-react';
+import { X, ArrowLeft, Zap } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
-import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { profileApi } from '../api/profile-api';
 import { hasNectarThemeAccess } from '@/features/billing/lib/plan-entitlements';
+import { SelectImagePickerTab } from './select-image-picker-tab';
+import { SelectImageGifTab } from './select-image-gif-tab';
 
 export interface OwnedAnimatedItem {
   id: string;
@@ -35,33 +26,6 @@ export interface SelectImageDialogProps {
   hasNectarAccess?: boolean;
 }
 
-// Curated high quality animated GIF presets
-const CURATED_GIFS = [
-  {
-    category: 'Cyberpunk & Sci-Fi',
-    items: [
-      { id: 'cb1', title: 'Cyber Rain City', url: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=600&q=80' },
-      { id: 'cb2', title: 'Neon Highway', url: 'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=600&q=80' },
-      { id: 'cb3', title: 'Glitch Synthwave', url: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80' },
-    ],
-  },
-  {
-    category: 'Anime & Gaming',
-    items: [
-      { id: 'an1', title: 'Pixel Lofi Room', url: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80' },
-      { id: 'an2', title: 'Sunset Chill Rooftop', url: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=80' },
-      { id: 'an3', title: 'Neon Arcade Player', url: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=600&q=80' },
-    ],
-  },
-  {
-    category: 'Memes & Cats',
-    items: [
-      { id: 'mc1', title: 'Tactical Helmet Cat', url: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80' },
-      { id: 'mc2', title: 'Laser Eyes Vibe', url: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=600&q=80' },
-      { id: 'mc3', title: 'Coffee Chill Frog', url: 'https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?auto=format&fit=crop&w=600&q=80' },
-    ],
-  },
-];
 
 export function SelectImageDialog({
   open,
@@ -222,236 +186,30 @@ export function SelectImageDialog({
         <div className="px-5 py-4 space-y-4 max-h-[65vh] overflow-y-auto custom-scrollbar">
           {/* TAB 1: PICKER (Discord-Parity) */}
           {activeTab === 'picker' && (
-            <>
-              {/* 2 Big Action Cards (Upload Image & Choose GIF) */}
-              <div className="grid grid-cols-2 gap-3">
-                {/* 1. Upload Image Card */}
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="h-32 rounded-xl bg-card border border-border/80 hover:border-primary/60 flex flex-col items-center justify-center gap-1.5 px-3 transition-all cursor-pointer group shadow-xs relative"
-                >
-                  {canUploadGif && (
-                    <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[8px] font-black tracking-widest bg-success-solid/90 text-success-foreground shadow-xs">
-                      {t('GIF READY')}
-                    </span>
-                  )}
-                  <div className="size-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
-                    <ImagePlus className="w-5 h-5" />
-                  </div>
-                  <span className="text-xs font-bold text-foreground">
-                    {canUploadGif ? t('Upload Image / GIF') : t('Upload Image')}
-                  </span>
-                  <span className="text-xss text-muted-foreground text-center leading-tight">
-                    {canUploadGif
-                      ? t('PNG, JPG, WebP, GIF')
-                      : t('PNG/JPG/WebP gratis')}
-                  </span>
-                </button>
-
-                {/* 2. Choose GIF Card (with Collage Visual like Discord) */}
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('gif')}
-                  className="h-32 rounded-xl border border-border/80 hover:border-primary/60 relative flex flex-col items-center justify-center gap-2 transition-all cursor-pointer group overflow-hidden shadow-xs"
-                >
-                  {/* 2x2 Collage Background */}
-                  <div className="absolute inset-0 grid grid-cols-2 grid-rows-2 opacity-50 group-hover:opacity-70 transition-opacity">
-                    <img src={CURATED_GIFS[0].items[0].url} alt="" className="size-full object-cover" />
-                    <img src={CURATED_GIFS[2].items[0].url} alt="" className="size-full object-cover" />
-                    <img src={CURATED_GIFS[1].items[0].url} alt="" className="size-full object-cover" />
-                    <img src={CURATED_GIFS[2].items[1].url} alt="" className="size-full object-cover" />
-                  </div>
-                  <div className="absolute inset-0 bg-scrim/60 backdrop-blur-2xs" />
-
-                  {/* Top-right badge */}
-                  <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[8px] font-black tracking-widest bg-warning-solid/90 text-warning-foreground shadow-xs z-10">
-                    {canUploadGif ? t('NECTAR / SHOP') : t('SHOP')}
-                  </span>
-
-                  {/* Centered label */}
-                  <div className="relative z-10 flex flex-col items-center gap-1.5">
-                    <div className="size-9 rounded-full bg-background/85 flex items-center justify-center text-accent-pink-text group-hover:scale-110 transition-transform shadow-xs">
-                      <Sparkles className="w-5 h-5" />
-                    </div>
-                    <span className="text-xs font-bold text-scrim-foreground drop-shadow-sm">
-                      {isAvatar ? t('Animated Avatars') : t('Animated Banners')}
-                    </span>
-                  </div>
-                </button>
-              </div>
-
-              {/* Recent Avatars / Banners Section (FULLSTACK LIVE DATA) */}
-              <div className="space-y-2 pt-1">
-                <div>
-                  <h3 className="text-xs font-bold text-foreground">
-                    {isAvatar ? t('Recent Avatars') : t('Recent Banners')}
-                  </h3>
-                  <p className="text-2xs text-muted-foreground">
-                    {isAvatar
-                      ? t('Access your 6 most recent avatar uploads.')
-                      : t('Access your 6 most recent banner uploads.')}
-                  </p>
-                </div>
-
-                {/* 6 Real Slots */}
-                <div className="grid grid-cols-6 gap-2 pt-1">
-                  {Array.from({ length: 6 }).map((_, idx) => {
-                    const url = recentUploads[idx];
-                    if (url) {
-                      const isCurrent = currentImageUrl === url;
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => handleSelectRecent(url)}
-                          className={cn(
-                            'relative aspect-square border overflow-hidden transition-all hover:scale-105 cursor-pointer bg-muted/40 shadow-xs group',
-                            isAvatar ? 'rounded-full' : 'rounded-lg',
-                            isCurrent
-                              ? 'border-primary ring-2 ring-primary/50'
-                              : 'border-border/70 hover:border-border'
-                          )}
-                          title={t('Pilih item ini')}
-                        >
-                          <img src={url} alt={`Recent ${idx}`} className="size-full object-cover" />
-                          {isCurrent && (
-                            <div className="absolute inset-0 bg-primary/70 flex items-center justify-center">
-                              <Check className="w-4 h-4 text-primary-foreground" />
-                            </div>
-                          )}
-                        </button>
-                      );
-                    }
-
-                    // Empty placeholder slot with silhouette (Discord Parity)
-                    return (
-                      <button
-                        key={`empty-${idx}`}
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className={cn(
-                          'relative aspect-square border border-dashed border-border/70 bg-muted/20 hover:bg-muted/40 hover:border-primary/50 transition-all flex items-center justify-center cursor-pointer group',
-                          isAvatar ? 'rounded-full' : 'rounded-lg'
-                        )}
-                        title={t('Unggah ke slot ini')}
-                      >
-                        {isAvatar ? (
-                          <User className="w-5 h-5 text-muted-foreground/35 group-hover:text-primary/70 transition-colors" />
-                        ) : (
-                          <ImageIcon className="w-5 h-5 text-muted-foreground/35 group-hover:text-primary/70 transition-colors" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </>
+            <SelectImagePickerTab
+              isAvatar={isAvatar}
+              canUploadGif={canUploadGif}
+              recentUploads={recentUploads}
+              currentImageUrl={currentImageUrl}
+              fileInputRef={fileInputRef}
+              handleSelectRecent={handleSelectRecent}
+              onOpenGifTab={() => setActiveTab('gif')}
+            />
           )}
 
           {/* TAB 2: ANIMATED BANNERS / AVATARS (NECTAR GIF UPLOAD OR SHOP ITEMS) */}
           {activeTab === 'gif' && (
-            <div className="space-y-3">
-              {canUploadGif && (
-                <div className="p-3 rounded-xl border border-success/30 bg-success/10 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-foreground">
-                      {t('Upload GIF Kustom (Nectar / Royal)')}
-                    </p>
-                    <p className="text-2xs text-muted-foreground">
-                      {t('Unggah file .gif langsung dari perangkat Anda tanpa batas item Shop.')}
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="h-8 text-xs font-bold shrink-0 cursor-pointer"
-                  >
-                    <ImagePlus className="w-3.5 h-3.5 mr-1.5" />
-                    {t('Pilih File GIF')}
-                  </Button>
-                </div>
-              )}
-
-              {ownedAnimatedItems.length > 0 ? (
-                <>
-                  <div className="relative">
-                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder={isAvatar ? t('Cari animated avatar milik Anda...') : t('Cari animated banner milik Anda...')}
-                      className="w-full h-8 pl-8 pr-3 bg-muted/30 border border-border/80 rounded-lg text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
-                    />
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 max-h-56 overflow-y-auto custom-scrollbar pr-1">
-                    {ownedAnimatedItems
-                      .filter(
-                        (it) =>
-                          !searchQuery ||
-                          it.name.toLowerCase().includes(searchQuery.toLowerCase())
-                      )
-                      .map((it) => (
-                        <button
-                          key={it.id}
-                          type="button"
-                          onClick={() => handleSelectRecent(it.imageUrl)}
-                          className={cn(
-                            'relative aspect-video rounded-lg overflow-hidden border border-border/70 hover:border-primary hover:scale-105 transition-all cursor-pointer group shadow-xs',
-                            isAvatar && 'aspect-square rounded-full'
-                          )}
-                          title={it.name}
-                        >
-                          <img
-                            src={it.imageUrl}
-                            alt={it.name}
-                            className="w-full h-full object-cover"
-                          />
-                          <div className="absolute inset-0 bg-scrim/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                            <span className="text-[9px] font-bold text-scrim-foreground text-center px-1 truncate">
-                              {it.name}
-                            </span>
-                          </div>
-                        </button>
-                      ))}
-                  </div>
-                </>
-              ) : (
-                <div className="p-5 rounded-xl border border-border/70 bg-muted/20 text-center space-y-2.5">
-                  <div className="size-10 rounded-full bg-primary/15 text-primary flex items-center justify-center mx-auto">
-                    <Sparkles className="w-5 h-5" />
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-xs font-bold text-foreground">
-                      {isAvatar ? t('Belum Ada Animated Avatar Shop') : t('Belum Ada Animated Banner Shop')}
-                    </p>
-                    <p className="text-2xs text-muted-foreground leading-relaxed">
-                      {canUploadGif
-                        ? t('Anda dapat langsung mengunggah GIF kustom lewat tombol di atas, atau menelusuri koleksi animasi tambahan di Shop.')
-                        : isAvatar
-                          ? t('Avatar statis gratis diunggah. Upload GIF kustom tersedia melalui langganan Nectar/Royal, atau beli Animated Avatar di Shop.')
-                          : t('Banner statis gratis diunggah. Upload GIF kustom tersedia melalui langganan Nectar/Royal, atau beli Animated Banner di Shop.')}
-                    </p>
-                  </div>
-                  {onOpenShop && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={canUploadGif ? 'outline' : 'default'}
-                      onClick={() => {
-                        onOpenChange(false);
-                        onOpenShop(isAvatar ? 'animated_avatar' : 'profile_banner');
-                      }}
-                      className="h-8 text-xs font-bold cursor-pointer"
-                    >
-                      {isAvatar ? t('Beli Animated Avatar di Shop') : t('Beli Animated Banner di Shop')}
-                    </Button>
-                  )}
-                </div>
-              )}
-            </div>
+            <SelectImageGifTab
+              canUploadGif={canUploadGif}
+              ownedAnimatedItems={ownedAnimatedItems}
+              searchQuery={searchQuery}
+              setSearchQuery={setSearchQuery}
+              isAvatar={isAvatar}
+              handleSelectRecent={handleSelectRecent}
+              fileInputRef={fileInputRef}
+              onOpenShop={onOpenShop}
+              onOpenChange={onOpenChange}
+            />
           )}
 
           {/* Bottom Callout Banner (Nectar Status / CTA) */}

@@ -71,3 +71,15 @@ node scripts/audit-structure.cjs                                         # line 
 ```
 
 No behavior change allowed: public exports, props, routes, translation keys and state flow stay identical.
+
+## 6. Progress log
+
+- i18n dictionaries split into 20 bounded modules per locale (identical entry sequence verified against git HEAD).
+- Foundation moved: `core/network`, `core/providers`, `core/theme/design-tokens`; `shared/ui`, `shared/utils`, `shared/crypto`, `shared/media`, `shared/native`; `src/lib` retired.
+- First full clean-architecture feature: `features/webhooks` (`domain/entities`, `domain/repositories`, pure `domain/usecases`, `data/datasources`, `data/repositories`, `presentation/components`).
+- Server services split into bounded modules with thin barrels: family, badges, users/permissions, users/identity-change, voice/atlas-voice, copilot (routes + entitlements), chat/translation, media/retention, auth, billing (routes + order), community (integrations, moderation, boost-reset, notifications/audit, extras routes).
+- Frontend god files split across chat-input, chat, user-settings, voice, colony-settings, channels, profile, apps, colonies, shop, quests, calls, calendar, kanban, inbox, badges, atlas-agent.
+
+### Open risk: `community.engine.js`
+
+14,471 lines in a single `setupCommunityApi(app)` closure with 344 declarations, 458 route registrations, and one connected dependency component covering 14,280 lines. A safe split requires converting the closure into an explicit context object and moving declaration groups in dependency order, then runtime-testing the server. There are no server tests in this repo, so this is deliberately deferred rather than blind-split: the objective's "no behavior regression" rule outranks the line limit for this file until runtime verification exists.

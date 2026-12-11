@@ -1,16 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Trash2, Ban, LogOut } from 'lucide-react';
+import { Trash2, LogOut } from 'lucide-react';
 import { TwoPaneSettingsDialog } from '@/shared/ui/two-pane-settings-dialog';
 import { buildColonyNavGroups } from './colony-settings-nav';
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogHeader,
-  DialogDescription,
-  DialogFooter,
-} from '@/shared/ui/dialog';
-import { SettingsButton, SettingsField, SettingsInput } from '@/shared/ui/settings-ui';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { colonyApi } from '@/chat/chat-api';
@@ -26,30 +17,8 @@ import type {
   CommunityCustomEmoji,
   ColonyChannel,
 } from '@/chat/chat-types';
-import {
-  ProfileTab,
-  ColonyTagsTab,
-  AnalyticsTab,
-  BoostTab,
-  EmojisTab,
-  StickersTab,
-  SoundboardTab,
-  MembersTab,
-  RolesTab,
-  InvitesTab,
-  AccessTab,
-  IntegrationsTab,
-  AppDirectoryTab,
-  SafetySetupTab,
-  AuditLogTab,
-  BansTab,
-  CommunityOverviewTab,
-  OnboardingTab,
-  ServerInsightsTab,
-  ServerTemplateTab,
-  DeleteColonyTab,
-  EnterpriseSsoTab,
-} from './tabs';
+import { ColonySettingsTabContent } from './colony-settings-tab-content';
+import { ColonySettingsBanDialog } from './colony-settings-ban-dialog';
 
 export type ColonySettingsSection =
   | 'profile'
@@ -200,6 +169,36 @@ export function ColonySettingsDialog({
     t,
   });
 
+  const handleInitiateBan = (member: ColonyMember) => {
+    setBanTargetMember(member);
+    setBanReasonInput('Melanggar aturan komunitas colony');
+    setIsBanningUser(true);
+  };
+
+  const handleConfirmBan = async () => {
+    if (!activeColony || !banTargetMember) return;
+    const targetName = banTargetMember.name;
+    const targetId = banTargetMember.id;
+    try {
+      const banned = await colonyApi.banUser(activeColony.id, {
+        userId: targetId,
+        userName: targetName,
+        userEmail: banTargetMember.email,
+        reason: banReasonInput,
+        deleteMessageDays: Number(banDeleteDays || 0),
+      });
+      setServerBans((prev) => [banned, ...prev.filter((b) => b.userId !== targetId)]);
+      onUpdateMembers?.((prev) => prev.filter((m) => m.id !== targetId));
+      setIsBanningUser(false);
+      setBanTargetMember(null);
+      setBanReasonInput('');
+      setBanDeleteDays('0');
+      toast.success(t('{{name}} telah diblokir dari server 🚫', { name: targetName }));
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal memblokir anggota.'));
+    }
+  };
+
   return (
     <>
       <TwoPaneSettingsDialog
@@ -255,347 +254,62 @@ export function ColonySettingsDialog({
           )
         }
       >
-        <div className="w-full space-y-6">
-              {/* 1. PROFIL SERVER */}
-              {serverSettingsSection === 'profile' && (
-                <ProfileTab
-                  activeColony={activeColony}
-                  members={members}
-                  serverTags={serverTags}
-                  serverSettingsEditName={serverSettingsEditName}
-                  setServerSettingsEditName={setServerSettingsEditName}
-                  serverSettingsEditDesc={serverSettingsEditDesc}
-                  setServerSettingsEditDesc={setServerSettingsEditDesc}
-                  serverSettingsEditColor={serverSettingsEditColor}
-                  setServerSettingsEditColor={setServerSettingsEditColor}
-                  serverSettingsEditIconUrl={serverSettingsEditIconUrl}
-                  setServerSettingsEditIconUrl={setServerSettingsEditIconUrl}
-                  onUpdateColony={onUpdateColony}
-                  onClose={onClose}
-                  t={t}
-                />
-              )}
-
-              {/* 2. TAG SERVER */}
-              {serverSettingsSection === 'colony-tag' && (
-                <ColonyTagsTab
-                  activeColony={activeColony}
-                  serverTags={serverTags}
-                  setServerTags={setServerTags}
-                  onUpdateColony={onUpdateColony}
-                  onNavigateSection={handleNavigateSection}
-                  onClose={onClose}
-                  t={t}
-                />
-              )}
-
-              {/* 3. ENGAGEMENT */}
-              {serverSettingsSection === 'engagement' && (
-                <AnalyticsTab
-                  activeColony={activeColony}
-                  serverStats={serverStats}
-                  setServerStats={setServerStats}
-                  channels={channels}
-                  members={members}
-                  onUpdateColony={onUpdateColony}
-                  onClose={onClose}
-                  t={t}
-                />
-              )}
-
-              {/* 4. BOOST PERKS */}
-              {serverSettingsSection === 'boost' && (
-                <BoostTab
-                  activeColony={activeColony}
-                  onUpdateColony={onUpdateColony}
-                  onClose={onClose}
-                  t={t}
-                />
-              )}
-
-              {/* 4b. ENTERPRISE & SSO */}
-              {serverSettingsSection === 'enterprise-sso' && (
-                <EnterpriseSsoTab
-                  activeColony={activeColony}
-                  channels={channels}
-                  onUpdateColony={onUpdateColony}
-                  t={t}
-                />
-              )}
-
-              {/* 5. EMOJI */}
-              {serverSettingsSection === 'emoji' && (
-                <EmojisTab
-                  activeColony={activeColony}
-                  serverEmojis={serverEmojis}
-                  setServerEmojis={setServerEmojis}
-                  onUpdateColony={onUpdateColony}
-                  t={t}
-                />
-              )}
-
-              {/* 6. STICKERS */}
-              {serverSettingsSection === 'stickers' && (
-                <StickersTab
-                  activeColony={activeColony}
-                  onUpdateColony={onUpdateColony}
-                  onNavigateSection={handleNavigateSection}
-                  t={t}
-                />
-              )}
-
-              {/* 7. SOUNDBOARD */}
-              {serverSettingsSection === 'soundboard' && (
-                <SoundboardTab
-                  activeColony={activeColony}
-                  onUpdateColony={onUpdateColony}
-                  t={t}
-                />
-              )}
-
-              {/* 6. ANGGOTA (MEMBERS) */}
-              {serverSettingsSection === 'members' && (
-                <MembersTab
-                  activeColony={activeColony}
-                  currentUser={currentUser}
-                  members={members}
-                  onUpdateMembers={onUpdateMembers}
-                  onInitiateBan={(m) => {
-                    setBanTargetMember(m);
-                    setBanReasonInput('Melanggar aturan komunitas colony');
-                    setIsBanningUser(true);
-                  }}
-                  t={t}
-                />
-              )}
-
-              {/* 7. PERAN (ROLES) */}
-              {serverSettingsSection === 'roles' && (
-                <RolesTab
-                  activeColony={activeColony}
-                  serverRoles={serverRoles}
-                  setServerRoles={setServerRoles}
-                  members={members}
-                  onUpdateMembers={onUpdateMembers}
-                  onNavigateSection={handleNavigateSection}
-                  t={t}
-                />
-              )}
-
-              {/* 8. UNDANGAN (INVITES) */}
-              {serverSettingsSection === 'invites' && (
-                <InvitesTab
-                  activeColony={activeColony}
-                  serverInvites={serverInvites}
-                  setServerInvites={setServerInvites}
-                  t={t}
-                />
-              )}
-
-              {/* 8b. AKSES (ACCESS) */}
-              {serverSettingsSection === 'access' && (
-                <AccessTab
-                  activeColony={activeColony}
-                  onUpdateColony={onUpdateColony}
-                  onClose={onClose}
-                  t={t}
-                />
-              )}
-
-              {/* 9. INTEGRASI */}
-              {serverSettingsSection === 'integrations' && (
-                <IntegrationsTab
-                  activeColony={activeColony}
-                  channels={channels}
-                  onUpdateColony={onUpdateColony}
-                  onNavigateSection={handleNavigateSection}
-                  onClose={onClose}
-                  onOpenWebhooks={onOpenWebhooks}
-                  t={t}
-                />
-              )}
-
-              {/* 9b. APP DIRECTORY */}
-              {serverSettingsSection === 'app-directory' && (
-                <AppDirectoryTab
-                  activeColony={activeColony}
-                  channels={channels}
-                  onUpdateColony={onUpdateColony}
-                  onNavigateSection={handleNavigateSection}
-                  onNavigateToApps={onNavigateToApps}
-                  onClose={onClose}
-                  t={t}
-                />
-              )}
-
-              {/* 9c. SAFETY SETUP */}
-              {serverSettingsSection === 'safety-setup' && (
-                <SafetySetupTab
-                  activeColony={activeColony}
-                  onUpdateColony={onUpdateColony}
-                  onClose={onClose}
-                  t={t}
-                />
-              )}
-
-              {/* 10. LOG AUDIT */}
-              {serverSettingsSection === 'audit-log' && (
-                <AuditLogTab
-                  activeColony={activeColony}
-                  members={members}
-                  serverAuditLogs={serverAuditLogs}
-                  setServerAuditLogs={setServerAuditLogs}
-                  t={t}
-                />
-              )}
-
-              {/* 11. BAN */}
-              {serverSettingsSection === 'bans' && (
-                <BansTab
-                  activeColony={activeColony}
-                  members={members}
-                  serverBans={serverBans}
-                  setServerBans={setServerBans}
-                  onUpdateMembers={onUpdateMembers}
-                  onNavigateSection={handleNavigateSection}
-                  t={t}
-                />
-              )}
-
-              {/* 12. COMMUNITY OVERVIEW */}
-              {serverSettingsSection === 'community-overview' && (
-                <CommunityOverviewTab
-                  activeColony={activeColony}
-                  channels={channels}
-                  onUpdateColony={onUpdateColony}
-                  onNavigateSection={handleNavigateSection}
-                  onClose={onClose}
-                  t={t}
-                />
-              )}
-
-              {/* 13. ONBOARDING */}
-              {serverSettingsSection === 'onboarding' && (
-                <OnboardingTab
-                  activeColony={activeColony}
-                  channels={channels}
-                  onUpdateColony={onUpdateColony}
-                  t={t}
-                />
-              )}
-
-              {/* 14. SERVER INSIGHTS */}
-              {serverSettingsSection === 'server-insights' && (
-                <ServerInsightsTab
-                  activeColony={activeColony}
-                  channels={channels}
-                  t={t}
-                />
-              )}
-
-              {/* 15. SERVER TEMPLATE */}
-              {serverSettingsSection === 'server-template' && (
-                <ServerTemplateTab
-                  activeColony={activeColony}
-                  channels={channels}
-                  onUpdateColony={onUpdateColony}
-                  t={t}
-                />
-              )}
-
-              {/* 16. DELETE SERVER */}
-              {isOwnerOrAdmin && (serverSettingsSection === 'delete-server' || serverSettingsSection === 'delete') && (
-                <DeleteColonyTab
-                  activeColony={activeColony}
-                  onDeleteHub={onDeleteHub}
-                  onClose={onClose}
-                  onNavigateSection={handleNavigateSection}
-                  t={t}
-                />
-              )}
-            </div>
+        <ColonySettingsTabContent
+          section={serverSettingsSection}
+          activeColony={activeColony}
+          currentUser={currentUser}
+          members={members}
+          channels={channels}
+          t={t}
+          onUpdateColony={onUpdateColony}
+          onClose={onClose}
+          onDeleteHub={onDeleteHub}
+          onNavigateSection={handleNavigateSection}
+          onUpdateMembers={onUpdateMembers}
+          onNavigateToApps={onNavigateToApps}
+          onOpenWebhooks={onOpenWebhooks}
+          onInitiateBan={handleInitiateBan}
+          isOwnerOrAdmin={isOwnerOrAdmin}
+          serverTags={serverTags}
+          setServerTags={setServerTags}
+          serverSettingsEditName={serverSettingsEditName}
+          setServerSettingsEditName={setServerSettingsEditName}
+          serverSettingsEditDesc={serverSettingsEditDesc}
+          setServerSettingsEditDesc={setServerSettingsEditDesc}
+          serverSettingsEditColor={serverSettingsEditColor}
+          setServerSettingsEditColor={setServerSettingsEditColor}
+          serverSettingsEditIconUrl={serverSettingsEditIconUrl}
+          setServerSettingsEditIconUrl={setServerSettingsEditIconUrl}
+          serverEmojis={serverEmojis}
+          setServerEmojis={setServerEmojis}
+          serverStats={serverStats}
+          setServerStats={setServerStats}
+          serverInvites={serverInvites}
+          setServerInvites={setServerInvites}
+          serverBans={serverBans}
+          setServerBans={setServerBans}
+          serverRoles={serverRoles}
+          setServerRoles={setServerRoles}
+          serverAuditLogs={serverAuditLogs}
+          setServerAuditLogs={setServerAuditLogs}
+        />
       </TwoPaneSettingsDialog>
 
-      {/* DIALOG: BAN MEMBER SUB-MODAL */}
-      <Dialog open={isBanningUser} onOpenChange={setIsBanningUser}>
-        <DialogContent size="md">
-          <DialogHeader>
-            <DialogTitle className="text-destructive flex items-center gap-2">
-              <Ban className="w-5 h-5" />
-              {t('Blokir Anggota dari Colony')}
-            </DialogTitle>
-            <DialogDescription>
-              {t(
-                'Apakah Anda yakin ingin memblokir {{name}}? Pengguna ini akan dikeluarkan dan tidak dapat bergabung kembali menggunakan link undangan.',
-                { name: banTargetMember?.name },
-              )}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="py-3 space-y-3">
-            <SettingsField label={t('Alasan Pemblokiran')}>
-              <SettingsInput
-                value={banReasonInput}
-                onChange={(e) => setBanReasonInput(e.target.value)}
-                placeholder={t('cth: Melanggar aturan komunitas / spam...')}
-              />
-            </SettingsField>
-            <SettingsField label={t('Hapus Riwayat Pesan')}>
-              <select
-                value={banDeleteDays}
-                onChange={(e) => setBanDeleteDays(e.target.value)}
-                className="w-full h-9 rounded-md border border-border bg-background px-3 text-xs text-foreground"
-              >
-                <option value="0">{t('Jangan hapus pesan')}</option>
-                <option value="1">{t('24 jam terakhir')}</option>
-                <option value="7">{t('7 hari terakhir')}</option>
-              </select>
-            </SettingsField>
-          </div>
-
-          <DialogFooter>
-            <SettingsButton
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setIsBanningUser(false);
-                setBanTargetMember(null);
-              }}
-            >
-              {t('Batal')}
-            </SettingsButton>
-            <SettingsButton
-              variant="destructive"
-              size="sm"
-              onClick={async () => {
-                if (!activeColony || !banTargetMember) return;
-                const targetName = banTargetMember.name;
-                const targetId = banTargetMember.id;
-                try {
-                  const banned = await colonyApi.banUser(activeColony.id, {
-                    userId: targetId,
-                    userName: targetName,
-                    userEmail: banTargetMember.email,
-                    reason: banReasonInput,
-                    deleteMessageDays: Number(banDeleteDays || 0),
-                  });
-                  setServerBans((prev) => [banned, ...prev.filter((b) => b.userId !== targetId)]);
-                  onUpdateMembers?.((prev) => prev.filter((m) => m.id !== targetId));
-                  setIsBanningUser(false);
-                  setBanTargetMember(null);
-                  setBanReasonInput('');
-                  setBanDeleteDays('0');
-                  toast.success(t('{{name}} telah diblokir dari server 🚫', { name: targetName }));
-                } catch (err: any) {
-                  toast.error(err?.message || t('Gagal memblokir anggota.'));
-                }
-              }}
-            >
-              {t('Blokir & Keluarkan')}
-            </SettingsButton>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ColonySettingsBanDialog
+        open={isBanningUser}
+        onOpenChange={setIsBanningUser}
+        targetName={banTargetMember?.name}
+        banReasonInput={banReasonInput}
+        setBanReasonInput={setBanReasonInput}
+        banDeleteDays={banDeleteDays}
+        setBanDeleteDays={setBanDeleteDays}
+        onConfirm={handleConfirmBan}
+        onCancel={() => {
+          setIsBanningUser(false);
+          setBanTargetMember(null);
+        }}
+        t={t}
+      />
     </>
   );
 }

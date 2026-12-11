@@ -1,0 +1,259 @@
+import { useEffect, type Dispatch, type SetStateAction } from 'react';
+import { toast } from 'sonner';
+import { api } from '@/core/network/api';
+import { parseJwt } from '@/shared/utils';
+import { colonyApi, extractInviteCode } from '@/features/colonies/api/colonies-api';
+import { isDevLoginEnabled } from './auth-session-config';
+
+type Translate = (text: string, params?: Record<string, any>) => string;
+
+interface UseAuthSessionBootstrapParams {
+  t: Translate;
+  setCurrentUser: Dispatch<SetStateAction<any>>;
+  setIsAuthRequiredOpen: Dispatch<SetStateAction<boolean>>;
+  setAuthFeatureInfo: Dispatch<SetStateAction<{ title?: string; desc?: string }>>;
+  handleDevMockLogin: (userIndex?: number) => void;
+}
+
+export function useAuthSessionBootstrap({
+  t,
+  setCurrentUser,
+  setIsAuthRequiredOpen,
+  setAuthFeatureInfo,
+  handleDevMockLogin,
+}: UseAuthSessionBootstrapParams) {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+
+    if (isDevLoginEnabled) {
+      const devParam = params.get('dev_login');
+      if (devParam) {
+        let idx = 0;
+        if (devParam === '2' || devParam === 'agent_2' || devParam === 'beta') idx = 1;
+        if (devParam === 'admin' || devParam === '3') idx = 2;
+        handleDevMockLogin(idx);
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('dev_login');
+        window.history.replaceState({}, document.title, cleanUrl.toString());
+        return;
+      }
+    }
+
+    const guestParam = params.get('guest');
+    const guestNameParam = params.get('guest_name');
+    const inviteParam = params.get('invite') || extractInviteCode(window.location.href);
+    const activityParam = params.get('activity');
+    const familyCodeParam =
+      params.get('family_code') ||
+      (window.location.pathname.toLowerCase().startsWith('/family-pair') ? params.get('code') : null);
+
+    if (inviteParam) {
+      try {
+        sessionStorage.setItem('anticeil_pending_invite', inviteParam);
+      } catch {}
+    }
+
+    if (familyCodeParam && familyCodeParam.trim()) {
+      try {
+        sessionStorage.setItem('anticeil_pending_family_code', familyCodeParam.trim().toUpperCase());
+      } catch {}
+    }
+
+    if (guestParam || guestNameParam) {
+      setAuthFeatureInfo({
+        title: t('Login Diperlukan'),
+        desc: t('Mode Tamu dinonaktifkan untuk keamanan. Silakan masuk menggunakan akun Google, Microsoft, atau Okta.'),
+      });
+      setIsAuthRequiredOpen(true);
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('guest');
+      cleanUrl.searchParams.delete('guest_name');
+      window.history.replaceState({}, document.title, cleanUrl.toString());
+      return;
+    }
+
+    const tokenFromUrl = params.get('token');
+    if (tokenFromUrl) {
+      localStorage.setItem('token', tokenFromUrl);
+      localStorage.setItem('ap_token', tokenFromUrl);
+      window.dispatchEvent(new Event('storage'));
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('token');
+      window.history.replaceState({}, document.title, cleanUrl.toString());
+      toast.success(t('Berhasil masuk!'));
+    }
+
+    const storedToken = localStorage.getItem('token') || localStorage.getItem('ap_token');
+    if (!storedToken && familyCodeParam && !inviteParam) {
+      setAuthFeatureInfo({
+        title: t('Hubungkan Family Center Anticeil'),
+        desc: t('Masuk ke akun Anticeil Anda untuk melanjutkan proses pairing Family Center.'),
+      });
+      setIsAuthRequiredOpen(true);
+    } else if (!storedToken && activityParam && !inviteParam) {
+      setAuthFeatureInfo({
+        title: t('Gabung Aktivitas & Panggilan Anticeil'),
+        desc: t('Masuk dengan akun Google, Microsoft, atau Okta untuk langsung bergabung ke aktivitas bersama kawan.'),
+      });
+      setIsAuthRequiredOpen(true);
+    }
+
+    const fetchLiveUser = async (customToken?: string) => {
+      const token = customToken || localStorage.getItem('token') || localStorage.getItem('ap_token');
+      if (!token) {
+        setCurrentUser(null);
+        return;
+      }
+      if (token.startsWith('guest_jwt_') || token.startsWith('mock_jwt_') || token.startsWith('sso_jwt_')) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('ap_token');
+        localStorage.removeItem('anticeil_current_user');
+        setCurrentUser(null);
+        setIsAuthRequiredOpen(true);
+        return;
+      }
+      const payload = parseJwt(token) || {};
+      if (!payload.id && !payload.sub && !payload.email && token.startsWith('dev_jwt_')) {
+        return;
+      }
+      try {
+        const [user, profile]: any = await Promise.all([
+          api.request('GET', '/v1/users/me'),
+          api.get('/v1/users/me/profile').catch(() => null),
+        ]);
+        if (user && (user.id || user.email)) {
+          const rawImg = profile?.avatarUrl || profile?.avatar || user.imageUrl || user.avatar || payload.imageUrl;
+          const validImg =
+            rawImg &&
+            !rawImg.includes('unsplash.com') &&
+            !rawImg.includes('53994a69daeb') &&
+            !rawImg.includes('logo.png') &&
+            !rawImg.includes('logo.svg') &&
+            !rawImg.includes('brand-assets')
+              ? rawImg
+              : null;
+          const formatted = {
+            ...payload,
+            ...user,
+            id: user.id || payload.id || payload.sub,
+            name:
+              user.displayName ||
+              profile?.displayName ||
+              `${user.firstName || payload.firstName || ''} ${user.lastName || payload.lastName || ''}`.trim() ||
+              user.username ||
+              user.email,
+            avatar: validImg,
+            imageUrl: validImg,
+          };
+          setCurrentUser(formatted);
+          localStorage.setItem('anticeil_current_user', JSON.stringify(formatted));
+
+          if (formatted.email && formatted.email.includes('@')) {
+            const sessionKey = `anticeil_domain_captured_${formatted.email}`;
+            if (!sessionStorage.getItem(sessionKey)) {
+              sessionStorage.setItem(sessionKey, 'true');
+              colonyApi.checkAndAutoJoinSSO(formatted.email, formatted).then((joined) => {
+                if (joined.length > 0) {
+                  toast.success(
+                    t('Domain Auto-Capture: Anda tergabung ke Colony: {{colonies}} 👑', {
+                      colonies: joined.map((c) => c.name).join(', '),
+                    })
+                  );
+                }
+              }).catch(() => {});
+            }
+          }
+        }
+      } catch (err: any) {
+        if (err?.status === 401 && !token.startsWith('dev_jwt_')) {
+          localStorage.removeItem('token');
+          localStorage.removeItem('ap_token');
+          localStorage.removeItem('anticeil_current_user');
+          window.dispatchEvent(new Event('storage'));
+          setCurrentUser(null);
+          setIsAuthRequiredOpen(true);
+        }
+      }
+    };
+
+    const codeFromUrl = params.get('code');
+    if (codeFromUrl) {
+      const claimCode = async () => {
+        try {
+          toast.loading(t('Memverifikasi autentikasi...'), { id: 'oauth-claim' });
+          let providerName = 'google';
+          const stateParam = params.get('state');
+          if (stateParam) {
+            try {
+              const parsed = JSON.parse(stateParam);
+              if (parsed.providerName) {
+                providerName = parsed.providerName;
+              }
+            } catch {}
+          }
+          const claimRes: any = await api.post('/v1/authn/federated/claim', {
+            providerName,
+            code: codeFromUrl,
+          });
+          if (claimRes && claimRes.token) {
+            localStorage.setItem('token', claimRes.token);
+            localStorage.setItem('ap_token', claimRes.token);
+            if (claimRes.projectId) {
+              localStorage.setItem('projectId', claimRes.projectId);
+            }
+            window.dispatchEvent(new Event('storage'));
+
+            const jwt = parseJwt(claimRes.token) || {};
+            const rawImg = claimRes.imageUrl || claimRes.avatar || jwt.imageUrl;
+            const validImg =
+              rawImg && !rawImg.includes('unsplash.com') && !rawImg.includes('53994a69daeb')
+                ? rawImg
+                : null;
+            const formatted = {
+              ...jwt,
+              ...claimRes,
+              name:
+                `${claimRes.firstName || jwt.firstName || ''} ${claimRes.lastName || jwt.lastName || ''}`.trim() ||
+                claimRes.username ||
+                claimRes.email,
+              avatar: validImg,
+              imageUrl: validImg,
+            };
+            setCurrentUser(formatted);
+            localStorage.setItem('anticeil_current_user', JSON.stringify(formatted));
+
+            await fetchLiveUser(claimRes.token);
+
+            const finalEmail = formatted.email || claimRes.email;
+            if (finalEmail && finalEmail.includes('@')) {
+              try {
+                const joined = await colonyApi.checkAndAutoJoinSSO(finalEmail, formatted);
+                if (joined.length > 0) {
+                  toast.success(
+                    t('Domain Auto-Capture: Anda otomatis tergabung ke Colony: {{colonies}} 👑', {
+                      colonies: joined.map((c) => c.name).join(', '),
+                    }),
+                    { duration: 5000 }
+                  );
+                }
+              } catch {}
+            }
+
+            toast.success(t('Berhasil masuk!'), { id: 'oauth-claim' });
+
+            const cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete('code');
+            cleanUrl.searchParams.delete('state');
+            window.history.replaceState({}, document.title, cleanUrl.toString());
+          }
+        } catch (err) {
+          console.error('Failed to claim auth code:', err);
+          toast.error(t('Gagal memverifikasi sesi login.'), { id: 'oauth-claim' });
+        }
+      };
+      claimCode();
+    } else {
+      fetchLiveUser();
+    }
+  }, []);
+}

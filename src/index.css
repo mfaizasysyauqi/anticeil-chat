@@ -835,7 +835,7 @@ body {
     --code-lang-text: var(--brand-cyan);
 
     --primary-100: 211 98% 20%;
-    --primary: 211 98% 45%;
+    --primary: 211 98% 46.5%;
     --primary-300: 211 98% 65%;
     --primary-foreground: 0 0% 100%;
 
@@ -932,7 +932,7 @@ body {
 
     --sidebar-background: #000000;
     --sidebar-foreground: #dbdee1;
-    --sidebar-primary: 211 98% 48%;
+    --sidebar-primary: 211 98% 46.5%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: #111214;
     --sidebar-accent-foreground: #ffffff;

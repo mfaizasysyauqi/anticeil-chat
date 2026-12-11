@@ -1,25 +1,19 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Users, Globe, UserPlus, Sparkles, PanelLeftOpen, Folder, FolderOpen, BellOff } from 'lucide-react';
+import React from 'react';
+import { Folder, FolderOpen } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { CountBadge } from '@/shared/ui/badge';
-import type { RailFolder } from '../hooks/use-rail-folders';
-export type { RailFolder } from '../hooks/use-rail-folders';
-import { notificationsApi, loadColonyNotifCache } from '@/features/notifications/api/notifications-api';
-import type { ColonyNotificationSetting } from '@/features/notifications/types';
-import { getCachedNotificationSettings } from '@/shared/native/native-notifications';
-import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
-import { AnticeilAppIcon } from '@/features/user-settings/utils/app-icon-definitions';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { type Colony } from '@/features/colonies/domain/entities/colony';
-import { friendsApi } from '@/features/friends/api/friends-api';
-import { toast } from 'sonner';
-import { deriveRailFriends } from '../utils/derive-rail-friends';
-import { formatUnreadBadge, resolveUnreadCount, sumServerUnread } from '../utils/rail-utils';
-import { useRailFolders } from '../hooks/use-rail-folders';
 import { RailFriendItem } from './rail-friend-item';
 import { ColonyNotificationsDialog } from './colony-notifications-dialog';
 import { ColonyAvatar, ServerIcon } from './colony-icon';
+import { MiniRailTopButtons } from './mini-rail-top-buttons';
+import { MiniRailSwitcher } from './mini-rail-switcher';
+import { RailServerItem } from './rail-server-item';
+import { useMiniRail } from '../hooks/use-mini-rail';
+
+export type { RailFolder } from '../hooks/use-rail-folders';
 
 export interface MiniRailProps {
   currentUser?: any;
@@ -87,182 +81,19 @@ export function MiniRail({
 }: ColonyRailProps) {
   const { t } = useTranslation();
 
-  const [internalMode, setInternalMode] = useState<'colonies' | 'servers' | 'friends'>(() => {
-    try {
-      return (localStorage.getItem('anticeil_rail_mode') as any) || 'colonies';
-    } catch {
-      return 'servers';
-    }
-  });
-
-  const mode = railMode || internalMode;
-  const isFriendsMode = mode === 'friends';
-
-  // Anticeil App Icon state (Fullstack & Live Theme reactive)
-  const [currentAppIcon, setCurrentAppIcon] = useState<string>(() => {
-    try {
-      const direct = localStorage.getItem('anticeil_app_icon');
-      if (direct) return direct;
-      const raw = localStorage.getItem('anticeil_user_settings');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed.appearance?.selectedAppIcon) {
-          return parsed.appearance.selectedAppIcon;
-        }
-      }
-    } catch {}
-    return 'default';
-  });
-
-  useEffect(() => {
-    const handleIconChanged = (e: any) => {
-      if (e.detail?.icon) {
-        setCurrentAppIcon(e.detail.icon);
-      }
-    };
-    const handleIconPreview = (e: any) => {
-      if (e.detail?.icon) {
-        setCurrentAppIcon(e.detail.icon);
-      }
-    };
-    window.addEventListener('anticeil_app_icon_changed', handleIconChanged);
-    window.addEventListener('anticeil_app_icon_preview', handleIconPreview);
-    return () => {
-      window.removeEventListener('anticeil_app_icon_changed', handleIconChanged);
-      window.removeEventListener('anticeil_app_icon_preview', handleIconPreview);
-    };
-  }, []);
-
-  // Collateral pinned IDs (friends + Group DMs, max 3) shown at top of MiniRail
-  const [pinnedFriendIds, setPinnedFriendIds] = useState<string[]>([]);
-  useEffect(() => {
-    const uid = currentUser?.id;
-    friendsApi.getPinnedFriends(uid).then(setPinnedFriendIds).catch(() => {});
-    const onPinsUpdated = (e: any) => {
-      if (Array.isArray(e?.detail)) {
-        setPinnedFriendIds(e.detail);
-      } else {
-        friendsApi.getPinnedFriends(uid).then(setPinnedFriendIds).catch(() => {});
-      }
-    };
-    window.addEventListener('anticeil_pinned_friends_updated', onPinsUpdated);
-    return () => window.removeEventListener('anticeil_pinned_friends_updated', onPinsUpdated);
-  }, [currentUser?.id]);
-
-  const handleToggleMode = () => {
-    if (onToggleRailMode) {
-      onToggleRailMode();
-    } else {
-      const next = isFriendsMode ? 'servers' : 'friends';
-      setInternalMode(next);
-      try {
-        localStorage.setItem('anticeil_rail_mode', next);
-      } catch {}
-      toast.info(next === 'friends' ? t('Beralih ke Mode Teman') : t('Beralih ke Mode Colony'));
-    }
-  };
-
-  const serverList = servers || colonies || [];
-  const currentActiveId = activeServerId || activeColonyId || '';
-  const handleSelect = onSelectServer || onSelectHub || (() => {});
-  const handleCreate = onOpenCreateServer || onOpenCreateHub || (() => {});
-  const renderIcon = (srv: Colony, active?: boolean) => {
-    if (renderServerIcon) return renderServerIcon(srv);
-    if (renderHubIcon) return renderHubIcon(srv);
-    return <ServerIcon hub={srv} isActive={active} />;
-  };
-
-  const otherServers = serverList.filter((s) => s.id !== 'anticeil');
-
-  const friendList = useMemo(
-    () => deriveRailFriends({ friends, dmChannels, members, unreadCounts, currentUser, pinnedFriendIds }),
-    [friends, dmChannels, members, unreadCounts, currentUser, pinnedFriendIds],
-  );
-
-  const pendingTotal = (Number(pendingFriendsCount) || 0) + (Number(messageRequestsCount) || 0);
-  const dmUnreadTotal = friendList.reduce((acc, f) => {
-    const val = f.unreadCount ?? 0;
-    const n = typeof val === 'string' ? parseInt(val, 10) || 0 : val;
-    return acc + n;
-  }, 0);
-  const anticeilBase = Number(unreadCounts?.['anticeil']) || 0;
-  const [showUnreadBadges, setShowUnreadBadges] = useState<boolean>(
-    () => getCachedNotificationSettings().enableUnreadBadges !== false,
-  );
-  const [notifDialogColony, setNotifDialogColony] = useState<Colony | null>(null);
-  const [colonyNotifForm, setColonyNotifForm] = useState<ColonyNotificationSetting | null>(null);
-  const [savingColonyNotif, setSavingColonyNotif] = useState(false);
-
-  useEffect(() => {
-    const syncBadgePref = () => {
-      setShowUnreadBadges(getCachedNotificationSettings().enableUnreadBadges !== false);
-    };
-    window.addEventListener('anticeil_user_settings_updated', syncBadgePref);
-    window.addEventListener('anticeil_colony_notifications_updated', syncBadgePref);
-    return () => {
-      window.removeEventListener('anticeil_user_settings_updated', syncBadgePref);
-      window.removeEventListener('anticeil_colony_notifications_updated', syncBadgePref);
-    };
-  }, []);
-
-  const openColonyNotifModal = async (colony: Colony) => {
-    setNotifDialogColony(colony);
-    setColonyNotifForm(
-      loadColonyNotifCache(colony.id, colony.engagementSettings?.defaultNotifications),
-    );
-    const latest = await notificationsApi.getColonyNotifications(colony.id);
-    setColonyNotifForm(latest);
-  };
-
-  // Logo Anticeil: total notifications + unread DMs + pending requests (Discord style)
-  const anticeilUnread = Math.max(anticeilBase, dmUnreadTotal);
-  const mainUnread = showUnreadBadges
-    ? formatUnreadBadge(anticeilUnread + pendingTotal)
-    : null;
-
-  // Switcher badges: total colony chats vs total DM chats + pending requests
-  const serverModeBadge = showUnreadBadges ? sumServerUnread(unreadCounts, otherServers) : null;
-  const friendModeBadge = showUnreadBadges ? formatUnreadBadge(dmUnreadTotal + pendingTotal) : null;
-
-  const isAiCurrentlyActive =
-    Boolean(isAiActive) ||
-    (currentActiveId === 'anticeil' && homeView === 'ai' && !activeChannelId);
-
-  const activeFriendSelected =
-    isFriendsMode &&
-    friendList.some(
-      (f) =>
-        activeChannelId === f.dmChannelId ||
-        activeChannelId === `dm-${f.id}` ||
-        activeChannelId === f.id ||
-        (Boolean(activeChannelId?.startsWith('dm-')) && Boolean(activeChannelId?.includes(f.id))),
-    );
-
-  const isDirectMessagesActive =
-    currentActiveId === 'anticeil' &&
-    (homeView !== 'ai' || Boolean(activeChannelId)) &&
-    !activeFriendSelected;
-
-  // Folders state (persisted in localStorage)
-  const [colonyFolders, setColonyFolders] = useState<RailFolder[]>(() => {
-    try {
-      const saved = localStorage.getItem('anticeil_colony_folders');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  const [friendFolders, setFriendFolders] = useState<RailFolder[]>(() => {
-    try {
-      const saved = localStorage.getItem('anticeil_friend_folders');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-
   const {
+    isFriendsMode,
+    handleToggleMode,
+    currentAppIcon,
+    handleSelect,
+    handleCreate,
+    showUnreadBadges,
+    pinnedFriendIds,
+    mainUnread,
+    serverModeBadge,
+    friendModeBadge,
+    isAiCurrentlyActive,
+    isDirectMessagesActive,
     getFolderUnreadBadge,
     handleDissolveFolder,
     handleDropOnFolder,
@@ -279,124 +110,65 @@ export function MiniRail({
     setDraggedFromFolderId,
     setDragOverTargetId,
     setDragOverFolderId,
-  } = useRailFolders({
-    colonyFolders,
-    friendFolders,
-    friendList,
-    isFriendsMode,
-    otherServers,
+    notifDialogColony,
+    setNotifDialogColony,
+    colonyNotifForm,
+    setColonyNotifForm,
+    savingColonyNotif,
+    setSavingColonyNotif,
+    openColonyNotifModal,
+  } = useMiniRail({
+    currentUser,
+    servers,
+    colonies,
+    activeServerId,
+    activeColonyId,
     unreadCounts,
-    setColonyFolders,
-    setFriendFolders,
+    onSelectServer,
+    onSelectHub,
+    onOpenCreateServer,
+    onOpenCreateHub,
+    railMode,
+    onToggleRailMode,
+    friends,
+    dmChannels,
+    members,
+    activeChannelId,
+    homeView,
+    isAiActive,
+    pendingFriendsCount,
+    messageRequestsCount,
   });
-  const renderRailServerItem = (srv: Colony, parentFolderId?: string) => {
-    const isActive = currentActiveId === srv.id;
-    const serverUnread = showUnreadBadges
-      ? formatUnreadBadge(resolveUnreadCount(unreadCounts, srv.id, srv.unreadCount))
-      : null;
-    const colPref = loadColonyNotifCache(srv.id);
-    const isColonyMuted = Boolean(
-      colPref.isMuted &&
-        (!colPref.mutedUntil || Number.isNaN(Date.parse(colPref.mutedUntil)) || Date.parse(colPref.mutedUntil) > Date.now()),
-    );
-    const hasCustomIcon = Boolean(srv.iconUrl);
-    const isBeingDragged = draggedItemId === srv.id;
-    const isTargetOfDrag = dragOverTargetId === srv.id;
 
-    return (
-      <div
-        key={srv.id}
-        className={cn(
-          'relative group w-full flex items-center justify-center transition-all',
-          isBeingDragged && 'opacity-40 scale-95'
-        )}
-        draggable={true}
-        onDragStart={(e) => {
-          e.dataTransfer.setData('text/plain', srv.id);
-          e.dataTransfer.effectAllowed = 'move';
-          setDraggedItemId(srv.id);
-          setDraggedFromFolderId(parentFolderId || null);
-        }}
-        onDragEnd={() => {
-          setDraggedItemId(null);
-          setDraggedFromFolderId(null);
-          setDragOverTargetId(null);
-          setDragOverFolderId(null);
-        }}
-        onDragOver={(e) => {
-          if (!draggedItemId || draggedItemId === srv.id) return;
-          e.preventDefault();
-          e.dataTransfer.dropEffect = 'move';
-          if (dragOverTargetId !== srv.id) setDragOverTargetId(srv.id);
-        }}
-        onDragLeave={() => {
-          if (dragOverTargetId === srv.id) setDragOverTargetId(null);
-        }}
-        onDrop={(e) => {
-          e.preventDefault();
-          if (!draggedItemId || draggedItemId === srv.id) return;
-          handleDropOnItem(draggedItemId, srv.id, draggedFromFolderId);
-        }}
-      >
-        <span
-          className={cn(
-            'absolute left-0 w-[4px] bg-foreground rounded-r-full transition-all duration-200',
-            isActive
-              ? 'h-10'
-              : serverUnread
-              ? 'h-2 group-hover:h-5'
-              : 'h-0 group-hover:h-3.5 opacity-80',
-          )}
-        />
+  const currentActiveId = activeServerId || activeColonyId || '';
 
-        <Tooltip delayDuration={150}>
-          <TooltipTrigger asChild>
-            <button
-              onClick={() => handleSelect(srv.id)}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                void openColonyNotifModal(srv);
-              }}
-              className={cn(
-                'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-[14px]',
-                isTargetOfDrag
-                  ? 'ring-2 ring-primary ring-offset-2 ring-offset-sidebar scale-105 shadow-md'
-                  : isActive
-                  ? hasCustomIcon
-                    ? 'ring-1 ring-primary/30 shadow-xs'
-                    : 'bg-primary/20 text-primary border border-primary/30 shadow-xs'
-                  : 'bg-sidebar-accent text-sidebar-foreground hover:bg-sidebar-accent/80 hover:text-foreground',
-              )}
-            >
-              {renderIcon(srv, isActive)}
-
-              {isColonyMuted && (
-                <span className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full bg-sidebar border border-border/80 flex items-center justify-center z-20 shadow-xs">
-                  <BellOff className="size-2 text-muted-foreground" />
-                </span>
-              )}
-
-              {/* Discord-style bottom-right unread badge pill for server */}
-              <CountBadge count={serverUnread} placement="corner" className="animate-in zoom-in-75" />
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
-            <div>
-              <div>{srv.name}</div>
-              {serverUnread && (
-                <div className="text-xss text-destructive-text">{serverUnread} {t('Belum dibaca')}</div>
-              )}
-              <div className="text-xss text-muted-foreground">
-                {isColonyMuted ? t('Dibisukan · ') : ''}
-                {t('Klik kanan: Pengaturan Notifikasi')}
-              </div>
-            </div>
-          </TooltipContent>
-        </Tooltip>
-      </div>
-    );
+  const renderIcon = (srv: Colony, active?: boolean) => {
+    if (renderServerIcon) return renderServerIcon(srv);
+    if (renderHubIcon) return renderHubIcon(srv);
+    return <ServerIcon hub={srv} isActive={active} />;
   };
+
+  const renderRailServerItem = (srv: Colony, parentFolderId?: string) => (
+    <RailServerItem
+      key={srv.id}
+      srv={srv}
+      parentFolderId={parentFolderId}
+      currentActiveId={currentActiveId}
+      showUnreadBadges={showUnreadBadges}
+      unreadCounts={unreadCounts}
+      draggedItemId={draggedItemId}
+      draggedFromFolderId={draggedFromFolderId}
+      dragOverTargetId={dragOverTargetId}
+      setDraggedItemId={setDraggedItemId}
+      setDraggedFromFolderId={setDraggedFromFolderId}
+      setDragOverTargetId={setDragOverTargetId}
+      setDragOverFolderId={setDragOverFolderId}
+      handleDropOnItem={handleDropOnItem}
+      handleSelect={handleSelect}
+      renderIcon={renderIcon}
+      openColonyNotifModal={openColonyNotifModal}
+    />
+  );
 
   const railFriendItemProps = {
     activeChannelId,
@@ -416,124 +188,17 @@ export function MiniRail({
   };
   return (
     <div id="anticeil-mini-rail" className="w-14 shrink-0 bg-sidebar border-r border-sidebar-border flex flex-col items-center select-none z-10 h-full overflow-hidden">
-      {/* 1. Fixed top buttons: Hub Fitur (Logo), Atlas Agent (Sparkles AI icon) with symmetrical gap-2 */}
-      <div className="w-full flex flex-col items-center gap-2 pt-2 shrink-0">
-        {/* 1. Top Button: Logo Anticeil -> Hub Fitur */}
-        <div className="relative group w-full flex items-center justify-center">
-          <span
-            className={cn(
-              'absolute left-0 w-[4px] bg-foreground rounded-r-full transition-all duration-200',
-              isDirectMessagesActive
-                ? 'h-10'
-                : mainUnread
-                ? 'h-2 group-hover:h-5'
-                : 'h-0 group-hover:h-3.5 opacity-80',
-            )}
-          />
+      <MiniRailTopButtons
+        currentAppIcon={currentAppIcon}
+        isDirectMessagesActive={isDirectMessagesActive}
+        mainUnread={mainUnread}
+        handleSelect={handleSelect}
+        isAiCurrentlyActive={isAiCurrentlyActive}
+        onSelectAiCenter={onSelectAiCenter}
+        isSidebarCollapsed={isSidebarCollapsed}
+        onToggleCollapseSidebar={onToggleCollapseSidebar}
+      />
 
-          <Tooltip delayDuration={150}>
-            <TooltipTrigger asChild>
-              {(() => {
-                const isDefaultIcon = !currentAppIcon || currentAppIcon === 'default';
-                return (
-                  <button
-                    onClick={() => handleSelect('anticeil')}
-                    className={cn(
-                      'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-[14px] group/logo',
-                      isDefaultIcon
-                        ? isDirectMessagesActive
-                          ? 'bg-primary/20 text-primary border border-primary/30 shadow-xs'
-                          : 'bg-sidebar-accent text-sidebar-foreground hover:bg-sidebar-accent/80 hover:text-foreground'
-                        : isDirectMessagesActive
-                        ? 'ring-2 ring-primary shadow-sm scale-105'
-                        : 'hover:scale-105 hover:shadow-xs',
-                    )}
-                  >
-                    {isDefaultIcon ? (
-                      <AnticeilLogo className="size-6 transition-transform duration-200 group-hover/logo:scale-110" />
-                    ) : (
-                      <AnticeilAppIcon
-                        iconId={currentAppIcon}
-                        className="w-full h-full"
-                        rounded="rounded-[14px]"
-                      />
-                    )}
-
-                    {/* Discord-style bottom-right unread badge pill */}
-                    <CountBadge count={mainUnread} placement="corner" className="animate-in zoom-in-75" />
-                  </button>
-                );
-              })()}
-            </TooltipTrigger>
-            <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
-              <div>{t('Hub Fitur')}</div>
-              {mainUnread && (
-                <div className="text-xss text-destructive-text">{mainUnread} {t('Belum dibaca')}</div>
-              )}
-            </TooltipContent>
-          </Tooltip>
-        </div>
-
-        {/* 2. Dedicated AI Button: Atlas Agent */}
-        <div className="relative group w-full flex items-center justify-center">
-          <span
-            className={cn(
-              'absolute left-0 w-[4px] bg-foreground rounded-r-full transition-all duration-200',
-              isAiCurrentlyActive
-                ? 'h-10'
-                : 'h-0 group-hover:h-3.5 opacity-80',
-            )}
-          />
-
-          <Tooltip delayDuration={150}>
-            <TooltipTrigger asChild>
-              <button
-                onClick={() => {
-                  if (onSelectAiCenter) {
-                    onSelectAiCenter();
-                  } else {
-                    handleSelect('ai-center');
-                  }
-                }}
-                className={cn(
-                  'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-[14px]',
-                  isAiCurrentlyActive
-                    ? 'bg-primary/20 text-primary border border-primary/30 shadow-xs'
-                    : 'bg-sidebar-accent text-muted-foreground hover:bg-sidebar-accent/80 hover:text-foreground',
-                )}
-              >
-                <Sparkles className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
-              {t('Atlas Agent')}
-            </TooltipContent>
-          </Tooltip>
-        </div>
-
-        {/* 3. Button Expand Sidebar (Ditaruh tepat di bawah tombol AI dan di atas button switch colony/teman) */}
-        {isSidebarCollapsed && onToggleCollapseSidebar && (
-          <div className="relative group w-full flex items-center justify-center animate-in fade-in zoom-in-75 duration-150">
-            <Tooltip delayDuration={150}>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  onClick={onToggleCollapseSidebar}
-                  className="group relative size-10 rounded-[14px] bg-sidebar-accent hover:bg-sidebar-accent/80 flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0 font-bold text-muted-foreground hover:text-foreground shadow-xs"
-                  aria-label={t('Buka Sidebar (Ctrl+B)')}
-                >
-                  <PanelLeftOpen className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
-                {t('Buka Sidebar')} <kbd className="ml-1 text-xss text-muted-foreground font-mono">Ctrl+B</kbd>
-              </TooltipContent>
-            </Tooltip>
-          </div>
-        )}
-      </div>
-
-      {/* Scrollable lower rail: Switcher, Add (+), then list */}
       <div
         className="flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden scrollbar-none [&::-webkit-scrollbar]:hidden flex flex-col items-center gap-2 pt-2 pb-16"
         onDragOver={(e) => {
@@ -551,71 +216,19 @@ export function MiniRail({
           }
         }}
       >
-        {/* Switcher Button: Servers vs Friends (matches standard server icon aesthetic) */}
-        <div className="relative group w-full flex items-center justify-center">
-          <Tooltip delayDuration={150}>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={handleToggleMode}
-                className={cn(
-                  'group relative size-10 rounded-[14px] bg-sidebar-accent hover:bg-sidebar-accent/80 flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0 font-bold',
-                  isFriendsMode ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
-                )}
-                aria-label={isFriendsMode ? t('Mode Teman. Klik untuk ganti ke Mode Colony') : t('Mode Colony. Klik untuk ganti ke Mode Teman')}
-              >
-                {isFriendsMode ? (
-                  <Users className="w-5 h-5 transition-transform duration-200 group-hover:scale-110 text-foreground" />
-                ) : (
-                  <Globe className="w-5 h-5 transition-transform duration-200 group-hover:scale-110 text-muted-foreground group-hover:text-foreground" />
-                )}
+        <MiniRailSwitcher
+          isFriendsMode={isFriendsMode}
+          friendModeBadge={friendModeBadge}
+          serverModeBadge={serverModeBadge}
+          onToggleMode={handleToggleMode}
+          onOpenAddFriend={onOpenAddFriend}
+          handleCreate={handleCreate}
+        />
 
-                {/* Badge: total server unreads (when in server mode) or total DM unreads (when in friend mode) */}
-                <CountBadge
-                  count={isFriendsMode ? friendModeBadge : serverModeBadge}
-                  placement="corner"
-                />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
-              <div>{isFriendsMode ? t('Mode: Teman (Klik untuk Mode Colony)') : t('Mode: Colony (Klik untuk Mode Teman)')}</div>
-              {(isFriendsMode ? friendModeBadge : serverModeBadge) && (
-                <div className="text-xss text-destructive-text">
-                  {isFriendsMode ? friendModeBadge : serverModeBadge} {t('Belum dibaca')}
-                </div>
-              )}
-            </TooltipContent>
-          </Tooltip>
-        </div>
-
-        {/* Add (+) Button: Add Server vs Add Friend */}
-        <div className="relative group w-full flex items-center justify-center">
-          <Tooltip delayDuration={150}>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={isFriendsMode ? onOpenAddFriend : handleCreate}
-                className="group relative size-10 rounded-[14px] bg-sidebar-accent hover:bg-sidebar-accent/80 flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0 font-bold text-muted-foreground hover:text-foreground"
-              >
-                {isFriendsMode ? (
-                  <UserPlus className="w-5 h-5 transition-transform duration-200 group-hover:scale-110 text-muted-foreground group-hover:text-foreground" />
-                ) : (
-                  <Plus className="w-5 h-5 transition-transform duration-200 group-hover:rotate-90 text-muted-foreground group-hover:text-foreground" />
-                )}
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
-              {isFriendsMode ? t('Tambah Teman Baru') : t('Buat Colony Baru')}
-            </TooltipContent>
-          </Tooltip>
-        </div>
-
-        {/* Separator before list */}
         {railEntries.length > 0 && (
           <div className="w-8 h-[2px] bg-border rounded-full my-0.5 shrink-0" />
         )}
 
-        {/* Mode-specific list: Folders and Standalone Items */}
         {railEntries.map((entry) => {
           if (entry.type === 'item') {
             return isFriendsMode
@@ -731,7 +344,6 @@ export function MiniRail({
             );
           }
 
-          // Expanded folder
           return (
             <div
               key={folder.id}
@@ -754,7 +366,6 @@ export function MiniRail({
                 handleDropOnFolder(draggedItemId, folder.id, draggedFromFolderId);
               }}
             >
-              {/* Folder header toggle */}
               {renderFolderRenameControls(
                 folder,
                 <Tooltip delayDuration={150}>
@@ -779,7 +390,6 @@ export function MiniRail({
                 </Tooltip>,
               )}
 
-              {/* Items inside folder */}
               {items.map((it) =>
                 isFriendsMode
                   ? <RailFriendItem key={it.id} f={it} parentFolderId={folder.id} {...railFriendItemProps} />
@@ -790,7 +400,6 @@ export function MiniRail({
         })}
       </div>
 
-      {/* Per-Colony Notification Settings Dialog (Right-click on Colony icon) */}
       <ColonyNotificationsDialog
         colonyNotifForm={colonyNotifForm}
         setColonyNotifForm={setColonyNotifForm}
@@ -803,6 +412,5 @@ export function MiniRail({
   );
 }
 
-// Backward-compatible aliases
 export const ColonyRail = MiniRail;
 export const ServerRail = MiniRail;

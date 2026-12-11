@@ -3,10 +3,7 @@ import { toast } from 'sonner';
 import type { ColonyChannel } from '@/chat/chat-types';
 import type { CallParticipant } from '../../types';
 import { useTranslation } from '@/core/i18n';
-import {
-  useAudioCaptureRecorder,
-  type AudioCaptureSource,
-} from '../../hooks/use-audio-capture-recorder';
+import { type AudioCaptureSource } from '../../hooks/use-audio-capture-recorder';
 import {
   createSpeechEngineAdapter,
   isTauriRuntime,
@@ -25,6 +22,9 @@ import {
   type CopilotTurnEntry,
   type CopilotDubSubtitleEntry,
 } from '@/features/copilot/presentation/components/CopilotFloatingHud';
+import { useAtlasCopilotBootstrap } from './atlas-copilot/use-atlas-copilot-bootstrap';
+import { useAtlasCopilotConnection } from './atlas-copilot/use-atlas-copilot-connection';
+import { useAtlasCopilotRecorder } from './atlas-copilot/use-atlas-copilot-recorder';
 
 export interface AtlasCopilotStageProps {
   channel?: ColonyChannel | null;
@@ -32,19 +32,6 @@ export interface AtlasCopilotStageProps {
   initialPreset?: CopilotMode;
   isFloating?: boolean;
   onClose?: () => void;
-}
-
-function blobToBase64(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const str = String(reader.result || '');
-      const idx = str.indexOf(',');
-      resolve(idx >= 0 ? str.slice(idx + 1) : str);
-    };
-    reader.onerror = () => reject(new Error('Failed to read audio blob'));
-    reader.readAsDataURL(blob);
-  });
 }
 
 export function AtlasCopilotStage({
@@ -109,52 +96,20 @@ export function AtlasCopilotStage({
   const selectedVoiceRef = useRef<string>(selectedVoiceId);
   selectedVoiceRef.current = selectedVoiceId;
 
-  // Bootstrap device hash, Tauri capabilities, and copilot entitlement state
-  useEffect(() => {
-    let active = true;
-    const adapter = adapterRef.current!;
+  useAtlasCopilotBootstrap({
+    adapterRef,
+    targetRoleRef,
+    sessionIdRef,
+    setDeviceHash,
+    setHasVirtualMic,
+    setEntitlementState,
+    setDewMinutes,
+    setWarmupRemainingSec,
+    setTrialRemainingSec,
+    setCvProfile,
+    setTargetRole,
+  });
 
-    void (async () => {
-      const hash = await adapter.getDeviceHardwareHash();
-      if (!active) return;
-      setDeviceHash(hash);
-
-      if (isTauriRuntime()) {
-        const devs = await adapter.listAudioDevices();
-        if (active) {
-          setHasVirtualMic(devs.some((d) => d.isVirtual));
-        }
-      }
-
-      const st = await copilotApi.getState(hash);
-      if (!active || !st) return;
-      setEntitlementState(st);
-      setDewMinutes(st.dewMinutesRemaining);
-      setWarmupRemainingSec(st.warmupSecondsRemaining);
-      setTrialRemainingSec(st.freeTrialRemainingSeconds);
-      if (st.cvProfile) {
-        setCvProfile(st.cvProfile);
-        if (!targetRoleRef.current && st.cvProfile.headline) {
-          setTargetRole(st.cvProfile.headline);
-        }
-      }
-    })();
-
-    return () => {
-      active = false;
-      adapter.stopRecognition();
-      adapter.stopSpeaking();
-      adapter.disconnect();
-      if (sessionIdRef.current) {
-        void copilotApi.endSession(sessionIdRef.current);
-      }
-      if (isTauriRuntime()) {
-        void adapter.setStealthMode(false);
-      }
-    };
-  }, []);
-
-  // Update launcher choice if external preset changes
   useEffect(() => {
     setSelectedPreset(initialPreset);
     setActiveTab(initialPreset);
@@ -194,127 +149,6 @@ export function AtlasCopilotStage({
     []
   );
 
-  // Audio recorder (shared Mic / Tab / Colony Peers segmenter)
-  const recorder = useAudioCaptureRecorder({
-    participants,
-    autoVad,
-    vadSilenceMs: 1200,
-    vadMinSpeechMs: 450,
-    onSegmentReady: async (blob, source) => {
-      const mode = effectiveModeRef.current;
-      const adapter = adapterRef.current!;
-
-      // Warm-up local turn
-      if (mode === 'warm_up') {
-        // In browser Warm-up, WebSpeech handles voice recognition cleanly;
-        // if WebSpeech isn't running or user sent recorded audio, submit via STT/turn
-        if (!hasWebSpeechRecognition()) {
-          setIsProcessing(true);
-          try {
-            const b64 = await blobToBase64(blob);
-            const stt = await copilotApi.turnApplicant({
-              audioBase64: b64,
-              mimeType: blob.type,
-              sourceLang: 'en',
-              targetLang: 'en',
-              dubEnabled: false,
-            });
-            if (stt.sourceText) {
-              await runWarmupTurnText(stt.sourceText);
-            }
-          } finally {
-            setIsProcessing(false);
-          }
-        }
-        return;
-      }
-
-      try {
-        setIsProcessing(true);
-        const audioBase64 = await blobToBase64(blob);
-
-        // Decide whether this audio belongs to Interviewer (`tab` or `peers` or interview `mic`) vs Applicant (`mic` in live_dub/full_assist)
-        const isApplicantAudio =
-          mode === 'live_dub' || (mode === 'full_assist' && source === 'mic');
-
-        if (adapter.isConnected) {
-          if (isApplicantAudio) {
-            adapter.sendApplicantAudio({
-              audioBase64,
-              mimeType: blob.type,
-              mode,
-              sourceLang: 'id',
-              targetLang: 'en',
-              voiceId: selectedVoiceRef.current,
-              dubEnabled: true,
-            });
-          } else {
-            adapter.sendInterviewerAudio({
-              audioBase64,
-              mimeType: blob.type,
-              mode,
-              answerLanguage: answerLangRef.current,
-              targetRole: targetRoleRef.current,
-            });
-          }
-        } else {
-          // HTTP fallback when WebSocket isn't connected
-          if (isApplicantAudio) {
-            const res = await copilotApi.turnApplicant({
-              audioBase64,
-              mimeType: blob.type,
-              sourceLang: 'id',
-              targetLang: 'en',
-              voiceId: selectedVoiceRef.current,
-              dubEnabled: true,
-            });
-            if (!res.empty) {
-              setLatestSubtitle({
-                id: `sub_${Date.now()}`,
-                sourceText: res.sourceText,
-                translatedText: res.translatedText,
-                ttsProvider: res.ttsProvider,
-                createdAt: new Date().toISOString(),
-              });
-              if (!bypassDubRef.current) {
-                if (res.audioBase64) {
-                  await adapter.playAudioBase64(res.audioBase64, res.audioMimeType);
-                } else if (res.translatedText) {
-                  await adapter.speakText(res.translatedText, 'en-US');
-                }
-              }
-            }
-          } else {
-            const res = await copilotApi.turnInterviewer({
-              audioBase64,
-              mimeType: blob.type,
-              mode,
-              answerLanguage: answerLangRef.current,
-              targetRole: targetRoleRef.current,
-            });
-            if (!res.empty) {
-              const turn: CopilotTurnEntry = {
-                id: `turn_${Date.now()}`,
-                originalQuestion: res.originalQuestion,
-                translatedQuestionId: res.translatedQuestionId,
-                bullets: res.bullets,
-                latencyMs: res.latencyMs,
-                createdAt: new Date().toISOString(),
-              };
-              setLatestQuestion(turn);
-              setHistoryTurns((prev) => [turn, ...prev].slice(0, 15));
-            }
-          }
-        }
-      } catch (err: any) {
-        toast.error(err?.message || t('Gagal memproses segmen suara Copilot.'));
-      } finally {
-        setIsProcessing(false);
-      }
-    },
-    onError: (msg) => toast.error(msg),
-  });
-
   const runWarmupTurnText = useCallback(
     async (candidateResponse?: string) => {
       setIsProcessing(true);
@@ -350,125 +184,48 @@ export function AtlasCopilotStage({
     [cvProfile?.headline, deviceHash, t, warmupTurnIndex]
   );
 
-  // Connect WebSocket when entering HUD and keep 5s metering heartbeat active
-  useEffect(() => {
-    if (viewMode !== 'hud' || !sessionId) return;
-    const adapter = adapterRef.current!;
+  const recorder = useAtlasCopilotRecorder({
+    participants,
+    autoVad,
+    adapterRef,
+    effectiveModeRef,
+    selectedVoiceRef,
+    answerLangRef,
+    targetRoleRef,
+    bypassDubRef,
+    runWarmupTurnText,
+    setLatestSubtitle,
+    setLatestQuestion,
+    setHistoryTurns,
+    setIsProcessing,
+  });
 
-    if (effectiveMode !== 'warm_up') {
-      adapter.connect({
-        onConnectionStateChange: (connected) => setWsConnected(connected),
-        onQuotaUpdate: (q) => {
-          setDewMinutes(q.dewMinutesRemaining);
-          setWarmupRemainingSec(q.warmupSecondsRemaining);
-          setTrialRemainingSec(q.freeTrialRemainingSeconds);
-        },
-        onQuotaExhausted: (code) => {
-          recorder.stopRecording();
-          adapter.stopRecognition();
-          toast.error(
-            code === 'FREE_TRIAL_COOLDOWN'
-              ? t('Batas uji coba gratis habis (cooldown). Isi saldo Dew untuk lanjut.')
-              : t('Kuota atau saldo Dew sesi ini habis.')
-          );
-          setViewMode('launcher');
-        },
-        onInterviewerTranscript: (msg) => {
-          const turn: CopilotTurnEntry = {
-            id: msg.turnId,
-            originalQuestion: msg.original,
-            translatedQuestionId: msg.translatedId,
-            bullets: [],
-            latencyMs: msg.latencyMs,
-            createdAt: new Date().toISOString(),
-          };
-          setLatestQuestion(turn);
-          setHistoryTurns((prev) => [turn, ...prev.filter((p) => p.id !== msg.turnId)].slice(0, 15));
-          setIsProcessing(false);
-        },
-        onCvSuggestionBullets: (msg) => {
-          setLatestQuestion((prev) =>
-            prev && prev.id === msg.turnId
-              ? { ...prev, bullets: msg.bullets, latencyMs: msg.latencyMs }
-              : prev
-          );
-          setHistoryTurns((prev) =>
-            prev.map((item) =>
-              item.id === msg.turnId ? { ...item, bullets: msg.bullets } : item
-            )
-          );
-          setIsProcessing(false);
-        },
-        onApplicantTranscript: (msg) => {
-          setLatestSubtitle((prev) => ({
-            id: msg.turnId,
-            sourceText: msg.sourceText,
-            translatedText: msg.translatedText || prev?.translatedText || '',
-            createdAt: new Date().toISOString(),
-          }));
-        },
-        onDubbedAudioChunk: (msg) => {
-          setIsProcessing(false);
-          setLatestSubtitle((prev) => ({
-            id: msg.turnId,
-            sourceText: prev?.sourceText || '',
-            translatedText: msg.subtitle,
-            ttsProvider: msg.ttsProvider,
-            createdAt: new Date().toISOString(),
-          }));
-          void handleDubbedAudioOutput(msg);
-        },
-      });
+  useAtlasCopilotConnection({
+    viewMode,
+    sessionId,
+    effectiveMode,
+    effectiveModeRef,
+    targetApp,
+    answerLanguage,
+    selectedVoiceId,
+    targetRole,
+    deviceHash,
+    latestQuestion,
+    adapterRef,
+    runWarmupTurnText,
+    stopRecording: recorder.stopRecording,
+    handleDubbedAudioOutput,
+    setWsConnected,
+    setDewMinutes,
+    setWarmupRemainingSec,
+    setTrialRemainingSec,
+    setViewMode,
+    setLatestQuestion,
+    setHistoryTurns,
+    setIsProcessing,
+    setLatestSubtitle,
+  });
 
-      adapter.sendSessionInit({
-        sessionId,
-        mode: effectiveMode,
-        targetApp,
-        sourceLang: 'id',
-        targetLang: 'en',
-        answerLanguage,
-        voiceId: selectedVoiceId,
-        targetRole,
-        deviceHash,
-      });
-    } else if (!latestQuestion) {
-      void runWarmupTurnText();
-    }
-
-    const hbTimer = setInterval(() => {
-      if (effectiveModeRef.current !== 'warm_up' && adapter.isConnected) {
-        adapter.sendHeartbeat(5, effectiveModeRef.current);
-      } else {
-        void copilotApi
-          .heartbeat(sessionId, {
-            deltaSeconds: 5,
-            mode: effectiveModeRef.current,
-            deviceHash,
-          })
-          .then((res) => {
-            setDewMinutes(res.dewMinutesRemaining);
-            setWarmupRemainingSec(res.warmupSecondsRemaining);
-            setTrialRemainingSec(res.freeTrialRemainingSeconds);
-            if (res.exhausted) {
-              recorder.stopRecording();
-              adapter.stopRecognition();
-              toast.error(t('Kuota / saldo Dew sesi habis.'));
-              setViewMode('launcher');
-            }
-          })
-          .catch(() => {});
-      }
-    }, 5000);
-
-    return () => {
-      clearInterval(hbTimer);
-      adapter.disconnect();
-      setWsConnected(false);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [viewMode, sessionId]);
-
-  // Sync mode/tab changes into active session over WS
   useEffect(() => {
     const adapter = adapterRef.current;
     if (viewMode === 'hud' && sessionId && adapter?.isConnected) {

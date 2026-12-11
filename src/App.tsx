@@ -3,7 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { SocketProvider } from '@/core/providers/socket-provider';
 import { ThemeProvider } from '@/core/theme';
 import { I18nProvider, useTranslation } from '@/core/i18n';
-import { CommunityPage } from '@/pages';
+import { CommunityPage } from '@/features/chat/presentation/pages/community-page';
 import {
   DiscordPreviewPanel,
   type PreviewPanelMode,

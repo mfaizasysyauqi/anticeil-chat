@@ -1,3 +1,2 @@
-// Re-export page orchestrator from Clean Architecture @/pages layer
-export * from '@/pages';
-export { default } from '@/pages';
+export * from '@/features/chat/presentation/pages/community-page';
+export { default } from '@/features/chat/presentation/pages/community-page';

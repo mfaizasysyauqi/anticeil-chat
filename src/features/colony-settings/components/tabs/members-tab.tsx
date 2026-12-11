@@ -1,62 +1,36 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { ArrowUpDown, MoreVertical, Plus, Crown, UserX, Ban, Check, Clock } from 'lucide-react';
+import { ArrowUpDown } from 'lucide-react';
 import {
   SettingsPageHeader,
   SettingsButton,
   SettingsSearchInput,
   SettingsCheckbox,
-  SettingsBadge,
   SettingsTableContainer,
   SettingsTable,
   SettingsTableHeader,
   SettingsTableBody,
   SettingsTableRow,
   SettingsTableHead,
-  SettingsTableCell,
   SettingsTableEmpty,
-  SettingsField,
-  SettingsInput,
-  SettingsFormDropdown,
 } from '@/shared/ui/settings-ui';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/shared/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu';
 import { SmallDialog } from '@/shared/ui/small-dialog';
-import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { colonyApi } from '@/chat/chat-api';
 import { api } from '@/core/network/api';
 import { getSocket } from '@/core/providers/socket-provider';
 import { toast } from 'sonner';
-
-function formatMemberDateLabel(iso?: string | null, fallback = '-'): string {
-  if (!iso) return fallback;
-  const ts = new Date(iso).getTime();
-  if (!Number.isFinite(ts)) return fallback;
-  const diffDays = Math.floor((Date.now() - ts) / (1000 * 60 * 60 * 24));
-  if (diffDays <= 0) return 'Hari ini';
-  if (diffDays < 30) return `${diffDays} hari lalu`;
-  if (diffDays < 365) return `${Math.floor(diffDays / 30)} bulan lalu`;
-  return new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-}
-import { cn } from '@/shared/utils';
 import type {
   Colony,
   ColonyMember,
   CommunityCustomRole,
 } from '@/chat/chat-types';
+import { MemberTableRow } from './members/member-table-row';
+import { MemberTimeoutDialog } from './members/member-timeout-dialog';
 
 interface MembersTabProps {
   activeColony: Colony;
@@ -314,267 +288,25 @@ export function MembersTab({
                 {t('Tidak ada anggota yang cocok dengan pencarian.')}
               </SettingsTableEmpty>
             ) : (
-              filteredMembers.map((m) => {
-                const isMe =
-                  m.id === currentUser?.id || m.email === currentUser?.email;
-                const isSelected = selectedMemberIds.includes(m.id);
-
-                return (
-                  <SettingsTableRow
-                    key={m.id}
-                    className={cn('group', isSelected && 'border-primary/40')}
-                  >
-                    <SettingsTableCell>
-                      <SettingsCheckbox
-                        checked={isSelected}
-                        onCheckedChange={() => toggleSelectMember(m.id)}
-                        aria-label={m.name}
-                      />
-                    </SettingsTableCell>
-
-                    <SettingsTableCell>
-                      <div className="flex items-center gap-3">
-                        <CommunityAvatar
-                          name={m.name}
-                          imageUrl={m.avatar}
-                          size={34}
-                        />
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <DisplayNameText
-                              name={m.name}
-                              userId={m.id}
-                              className="font-bold text-foreground text-xs truncate"
-                            />
-                            {isMe && (
-                              <SettingsBadge tone="default" className="text-[9px] py-0 px-1.5">
-                                {t('You')}
-                              </SettingsBadge>
-                            )}
-                          </div>
-                          <span className="text-xss text-muted-foreground block truncate">
-                            @{m.name.toLowerCase().replace(/\s+/g, '_')}
-                          </span>
-                        </div>
-                      </div>
-                    </SettingsTableCell>
-
-                    <SettingsTableCell className="text-foreground/80">
-                      {formatMemberDateLabel(m.joinedAt)}
-                    </SettingsTableCell>
-
-                    <SettingsTableCell className="text-foreground/80">
-                      {formatMemberDateLabel((m as any).accountCreatedAt || (m as any).created)}
-                    </SettingsTableCell>
-
-                    <SettingsTableCell className="text-muted-foreground">
-                      {(m as any).joinMethod || t('Invite link')}
-                    </SettingsTableCell>
-
-                    <SettingsTableCell>
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <SettingsBadge
-                          tone={
-                            m.role === 'owner'
-                              ? 'warning'
-                              : m.role === 'admin'
-                                ? 'destructive'
-                                : m.role === 'moderator'
-                                  ? 'primary'
-                                  : 'default'
-                          }
-                        >
-                          ● {m.role}
-                        </SettingsBadge>
-
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button
-                              type="button"
-                              className="size-5 rounded-full border border-border bg-transparent hover:border-foreground/50 text-muted-foreground hover:text-foreground flex items-center justify-center text-xs transition-colors cursor-pointer"
-                              title={t('Ubah peran')}
-                            >
-                              <Plus className="w-3 h-3" />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="start" className="w-40">
-                            {Array.from(
-                              new Set([
-                                'owner',
-                                'admin',
-                                'moderator',
-                                'member',
-                                ...serverRoles.map((sr) => sr.name),
-                              ]),
-                            ).map((r) => (
-                              <DropdownMenuItem
-                                key={r}
-                                onClick={async () => {
-                                  try {
-                                    await colonyApi.updateMemberRole(activeColony.id, m.id, r);
-                                    onUpdateMembers?.((prev) =>
-                                      prev.map((item) =>
-                                        item.id === m.id
-                                          ? { ...item, role: r }
-                                          : item,
-                                      ),
-                                    );
-                                    toast.success(
-                                      t('Peran {{name}} diubah menjadi {{role}}', { name: m.name, role: r }),
-                                    );
-                                  } catch (err: any) {
-                                    toast.error(err?.message || t('Gagal mengubah peran anggota.'));
-                                  }
-                                }}
-                                className="text-xs capitalize cursor-pointer"
-                              >
-                                {m.role?.toLowerCase() === r.toLowerCase() && (
-                                  <Check className="w-3 h-3 mr-1.5 text-primary" />
-                                )}
-                                {r}
-                              </DropdownMenuItem>
-                            ))}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    </SettingsTableCell>
-
-                    <SettingsTableCell>
-                      <div className="flex items-center gap-1.5 text-muted-foreground flex-wrap">
-                        {m.role === 'owner' && (
-                          <span title={t('Owner')}>
-                            <Crown className="w-3.5 h-3.5 text-warning" />
-                          </span>
-                        )}
-                        <span
-                          className={cn(
-                            'size-2 rounded-full border',
-                            m.status === 'online'
-                              ? 'bg-success border-success'
-                              : 'border-muted-foreground/50 bg-transparent',
-                          )}
-                          title={m.status === 'online' ? t('Online') : t('Offline')}
-                        />
-                        {timeoutsMap[m.id] && new Date(timeoutsMap[m.id].until).getTime() > Date.now() && (
-                          <SettingsBadge tone="warning" className="text-[9px] py-0 px-1.5">
-                            <Clock className="w-2.5 h-2.5 mr-1 inline" />
-                            {t('Timeout')}
-                          </SettingsBadge>
-                        )}
-                      </div>
-                    </SettingsTableCell>
-
-                    <SettingsTableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <SettingsButton
-                            variant="ghost"
-                            size="icon-sm"
-                          >
-                            <MoreVertical className="w-4 h-4" />
-                          </SettingsButton>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-44">
-                          <DropdownMenuItem
-                            onClick={async () => {
-                              const newNick = prompt(
-                                t('Masukkan nama panggilan baru:'),
-                                (m as any).nickname || m.name,
-                              );
-                              if (newNick && newNick.trim()) {
-                                const trimmed = newNick.trim();
-                                try {
-                                  await api.put(
-                                    `/v1/colonies/${encodeURIComponent(activeColony.id)}/members/${encodeURIComponent(m.id)}/nickname`,
-                                    { nickname: trimmed },
-                                  );
-                                  onUpdateMembers?.((prev) =>
-                                    prev.map((item) =>
-                                      item.id === m.id
-                                        ? { ...item, name: trimmed, nickname: trimmed }
-                                        : item,
-                                    ),
-                                  );
-                                  toast.success(t('Nama panggilan diperbarui!'));
-                                } catch (err: any) {
-                                  toast.error(err?.message || t('Gagal memperbarui nama panggilan'));
-                                }
-                              }
-                            }}
-                            className="text-xs cursor-pointer"
-                          >
-                            {t('Change Nickname')}
-                          </DropdownMenuItem>
-                          {!isMe && m.role !== 'owner' && (
-                            <>
-                              <DropdownMenuSeparator />
-                              {timeoutsMap[m.id] && new Date(timeoutsMap[m.id].until).getTime() > Date.now() ? (
-                                <DropdownMenuItem
-                                  onClick={async () => {
-                                    try {
-                                      await colonyApi.removeMemberTimeout(activeColony.id, m.id);
-                                      setTimeoutsMap((prev) => {
-                                        const next = { ...prev };
-                                        delete next[m.id];
-                                        return next;
-                                      });
-                                      toast.success(t('Timeout untuk {{name}} dicabut.', { name: m.name }));
-                                    } catch (err: any) {
-                                      toast.error(err?.message || t('Gagal mencabut timeout.'));
-                                    }
-                                  }}
-                                  className="text-xs text-primary cursor-pointer"
-                                >
-                                  <Clock className="w-3.5 h-3.5 mr-1.5" />
-                                  {t('Cabut Timeout')}
-                                </DropdownMenuItem>
-                              ) : (
-                                <DropdownMenuItem
-                                  onClick={() => {
-                                    setTimeoutTarget(m);
-                                    setTimeoutDurationSec('300');
-                                    setTimeoutReason('');
-                                  }}
-                                  className="text-xs text-warning-text cursor-pointer"
-                                >
-                                  <Clock className="w-3.5 h-3.5 mr-1.5" />
-                                  {t('Timeout')} {m.name}
-                                </DropdownMenuItem>
-                              )}
-                              <DropdownMenuItem
-                                onClick={async () => {
-                                  try {
-                                    await colonyApi.kickMember(activeColony.id, m.id);
-                                    onUpdateMembers?.((prev) =>
-                                      prev.filter((item) => item.id !== m.id),
-                                    );
-                                    toast.success(
-                                      t('{{name}} telah dikeluarkan dari colony.', { name: m.name }),
-                                    );
-                                  } catch (err: any) {
-                                    toast.error(err?.message || t('Gagal mengeluarkan anggota'));
-                                  }
-                                }}
-                                className="text-xs text-warning cursor-pointer"
-                              >
-                                <UserX className="w-3.5 h-3.5 mr-1.5" />
-                                {t('Kick')} {m.name}
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={() => onInitiateBan(m)}
-                                className="text-xs text-destructive hover:text-destructive cursor-pointer"
-                              >
-                                <Ban className="w-3.5 h-3.5 mr-1.5" />
-                                {t('Ban')} {m.name}
-                              </DropdownMenuItem>
-                            </>
-                          )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </SettingsTableCell>
-                  </SettingsTableRow>
-                );
-              })
+              filteredMembers.map((m) => (
+                <MemberTableRow
+                  key={m.id}
+                  m={m}
+                  currentUser={currentUser}
+                  activeColonyId={activeColony.id}
+                  isSelected={selectedMemberIds.includes(m.id)}
+                  onToggleSelect={toggleSelectMember}
+                  serverRoles={serverRoles}
+                  timeoutsMap={timeoutsMap}
+                  setTimeoutsMap={setTimeoutsMap}
+                  setTimeoutTarget={setTimeoutTarget}
+                  setTimeoutDurationSec={setTimeoutDurationSec}
+                  setTimeoutReason={setTimeoutReason}
+                  onUpdateMembers={onUpdateMembers}
+                  onInitiateBan={onInitiateBan}
+                  t={t}
+                />
+              ))
             )}
           </SettingsTableBody>
         </SettingsTable>
@@ -596,50 +328,17 @@ export function MembersTab({
         onClose={() => setIsPruning(false)}
       />
 
-      {/* Timeout Member Dialog */}
-      <Dialog open={Boolean(timeoutTarget)} onOpenChange={(open) => !open && setTimeoutTarget(null)}>
-        <DialogContent size="sm" className="bg-background border-border text-foreground">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-warning-text">
-              <Clock className="w-4 h-4" />
-              <span>{t('Timeout Anggota')}</span>
-            </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground">
-              {t('Anggota yang di-timeout tidak dapat mengirim pesan, membalas thread, bereaksi, atau berbicara di saluran suara.')}
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleConfirmTimeout} className="space-y-4 pt-1">
-            <SettingsFormDropdown
-              label={t('Durasi Timeout')}
-              value={timeoutDurationSec}
-              onChange={setTimeoutDurationSec}
-              options={[
-                { value: '60', label: t('60 detik') },
-                { value: '300', label: t('5 menit') },
-                { value: '600', label: t('10 menit') },
-                { value: '3600', label: t('1 jam') },
-                { value: '86400', label: t('1 hari') },
-                { value: '604800', label: t('1 minggu') },
-              ]}
-            />
-            <SettingsField label={t('Alasan (Opsional)')}>
-              <SettingsInput
-                value={timeoutReason}
-                onChange={(e) => setTimeoutReason(e.target.value)}
-                placeholder={t('cth: Spam di saluran teks')}
-              />
-            </SettingsField>
-            <DialogFooter className="gap-2">
-              <SettingsButton variant="ghost" onClick={() => setTimeoutTarget(null)}>
-                {t('Batal')}
-              </SettingsButton>
-              <SettingsButton type="submit" variant="primary" disabled={isApplyingTimeout}>
-                {isApplyingTimeout ? t('Menerapkan...') : t('Terapkan Timeout')}
-              </SettingsButton>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <MemberTimeoutDialog
+        open={Boolean(timeoutTarget)}
+        onClose={() => setTimeoutTarget(null)}
+        onSubmit={handleConfirmTimeout}
+        timeoutDurationSec={timeoutDurationSec}
+        setTimeoutDurationSec={setTimeoutDurationSec}
+        timeoutReason={timeoutReason}
+        setTimeoutReason={setTimeoutReason}
+        isApplyingTimeout={isApplyingTimeout}
+        t={t}
+      />
     </div>
   );
 }

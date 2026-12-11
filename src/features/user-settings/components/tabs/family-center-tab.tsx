@@ -1,27 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  ArrowLeft,
-  Shield,
-  Eye,
-  QrCode,
-  UserPlus,
-  Server,
-  MessageSquare,
-  Phone,
-  CreditCard,
-  Gift,
-  Flag,
-  Clock,
-  Coins,
-  Settings,
-  Mail,
-  Sliders,
-} from 'lucide-react';
-import { Button } from '@/shared/ui/button';
-import { Switch } from '@/shared/ui/switch';
-import { Input } from '@/shared/ui/input';
-import { MediumDialog } from '@/shared/ui/medium-dialog';
-import { cn, formatUsername } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { useSocket } from '@/core/providers/socket-provider';
 import { toast } from 'sonner';
@@ -36,8 +13,16 @@ import {
   type FamilySpendingCapConfig,
   type FamilyWeeklyDigestResponse,
 } from '../../api/security-api';
-import { FamilyActivityDashboard } from './family-center/family-activity-dashboard';
+import { FamilyActivitySection } from './family-center/family-activity-section';
 import { FamilyControlsPanel } from './family-center/family-controls-panel';
+import { FamilyCenterHeader } from './family-center/family-center-header';
+import { FamilySettingsPanel } from './family-center/family-settings-panel';
+import { FamilyConnectDialog } from './family-center/family-connect-dialog';
+import { FamilyDigestPreviewDialog } from './family-center/family-digest-preview-dialog';
+import { FamilyCenterFamilyTab } from './family-center-family-tab';
+import { FamilyLearnMoreDialog } from './family-learn-more-dialog';
+import { FamilyQrDialog } from './family-qr-dialog';
+import { FamilySafetyDialogs } from './family-safety-dialogs';
 
 export interface FamilyCenterTabProps {
   onBack?: () => void;
@@ -46,15 +31,12 @@ export interface FamilyCenterTabProps {
 const STORAGE_KEY_FAMILY_ENABLED = 'anticeil_family_tab_enabled';
 const STORAGE_KEY_FAMILY_EMAILS = 'anticeil_family_emails_enabled';
 
-import { FamilyCenterFamilyTab } from './family-center-family-tab';
-import { FamilyLearnMoreDialog } from './family-learn-more-dialog';
-import { FamilyQrDialog } from './family-qr-dialog';
-import { FamilySafetyDialogs } from './family-safety-dialogs';
 export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
-  const { t, locale } = useTranslation();
-  const socket = useSocket();
+  const { t } = useTranslation();
   const [activeSubTab, setActiveSubTab] = useState<'activity' | 'family' | 'controls' | 'settings'>('activity');
   const [showOnboardingGuide, setShowOnboardingGuide] = useState(false);
+
+  const socket = useSocket();
 
   // Fullstack Family State
   const [teens, setTeens] = useState<FamilyConnection[]>([]);
@@ -327,299 +309,36 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
 
   return (
     <div className="space-y-6 w-full text-foreground">
-      {/* Breadcrumb */}
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-          <button
-            type="button"
-            onClick={onBack}
-            className="flex items-center gap-1.5 hover:text-foreground transition-colors cursor-pointer group"
-            title={t('Kembali ke Akun')}
-          >
-            <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-            <span>{t('Account')}</span>
-          </button>
-          <span className="text-muted-foreground/40">/</span>
-          <span className="text-foreground font-bold">{t('Family Center')}</span>
-        </div>
-
-        {!enableFamilyTab && (
-          <span className="text-2xs px-2 py-0.5 rounded-full bg-warning/15 text-warning-text font-semibold">
-            {t('Tab Family Center dinonaktifkan')}
-          </span>
-        )}
-      </div>
-
-      {/* Subtabs */}
-      <div className="flex items-center border-b border-border/60 gap-6 sm:gap-8 text-xs font-bold overflow-x-auto no-scrollbar">
-        <button
-          type="button"
-          onClick={() => {
-            setActiveSubTab('activity');
-            setShowOnboardingGuide(false);
-          }}
-          className={cn(
-            'pb-2.5 transition-colors relative cursor-pointer whitespace-nowrap',
-            activeSubTab === 'activity'
-              ? 'text-primary border-b-2 border-primary font-bold'
-              : 'text-muted-foreground hover:text-foreground font-semibold',
-          )}
-        >
-          {t('Activity')}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveSubTab('family')}
-          className={cn(
-            'pb-2.5 transition-colors relative cursor-pointer whitespace-nowrap flex items-center gap-1.5',
-            activeSubTab === 'family'
-              ? 'text-primary border-b-2 border-primary font-bold'
-              : 'text-muted-foreground hover:text-foreground font-semibold',
-          )}
-        >
-          <span>{t('My Family')}</span>
-          {pendingIncoming.length > 0 && (
-            <span className="px-1.5 py-0.2 text-xss rounded-full bg-destructive-solid text-destructive-foreground font-bold">
-              {pendingIncoming.length}
-            </span>
-          )}
-        </button>
-
-        {teens.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('controls')}
-            className={cn(
-              'pb-2.5 transition-colors relative cursor-pointer whitespace-nowrap flex items-center gap-1.5',
-              activeSubTab === 'controls'
-                ? 'text-primary border-b-2 border-primary font-bold'
-                : 'text-muted-foreground hover:text-foreground font-semibold',
-            )}
-          >
-            <Sliders className="w-3.5 h-3.5" />
-            <span>{t('Kontrol Wali')}</span>
-          </button>
-        )}
-
-        <button
-          type="button"
-          onClick={() => setActiveSubTab('settings')}
-          className={cn(
-            'pb-2.5 transition-colors relative cursor-pointer whitespace-nowrap',
-            activeSubTab === 'settings'
-              ? 'text-primary border-b-2 border-primary font-bold'
-              : 'text-muted-foreground hover:text-foreground font-semibold',
-          )}
-        >
-          {t('Settings')}
-        </button>
-      </div>
+      <FamilyCenterHeader
+        onBack={onBack}
+        enableFamilyTab={enableFamilyTab}
+        activeSubTab={activeSubTab}
+        setActiveSubTab={setActiveSubTab}
+        setShowOnboardingGuide={setShowOnboardingGuide}
+        pendingIncoming={pendingIncoming}
+        teens={teens}
+      />
 
       {/* ── TAB 1: ACTIVITY ── */}
-      {activeSubTab === 'activity' && (
-        <>
-          {hasActiveFamily && !showOnboardingGuide ? (
-            <FamilyActivityDashboard
-              teens={teens}
-              guardians={guardians}
-              selectedMemberId={selectedActivityMemberId}
-              onSelectMemberId={setSelectedActivityMemberId}
-              activity={activityData}
-              isLoading={isLoadingActivity}
-              days={activityDays}
-              onChangeDays={setActivityDays}
-              onRefresh={() => void loadActivity(selectedActivityMemberId, activityDays)}
-              onOpenControls={(teenId) => {
-                setSelectedControlTeenId(teenId);
-                setActiveSubTab('controls');
-              }}
-              onOpenReportModal={() => setShowReportModal(true)}
-              onShowGuide={() => setShowOnboardingGuide(true)}
-            />
-          ) : (
-            <div className="space-y-6 animate-in fade-in-50 duration-200">
-              {hasActiveFamily && showOnboardingGuide && (
-                <div className="flex items-center justify-between p-3 rounded-xl bg-primary/10 border border-primary/30 text-xs">
-                  <span className="font-semibold text-foreground">
-                    {t('Anda sedang melihat panduan privasi & kapabilitas Family Center.')}
-                  </span>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="teal"
-                    onClick={() => setShowOnboardingGuide(false)}
-                    className="h-7 px-3 text-xs font-bold cursor-pointer"
-                  >
-                    {t('Kembali ke Ringkasan Aktivitas')}
-                  </Button>
-                </div>
-              )}
-
-              {/* Hero Onboarding Card */}
-              <div className="p-6 rounded-2xl border border-border/80 bg-card flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden shadow-xs">
-                <div className="space-y-3 max-w-md z-10">
-                  <h2 className="text-base sm:text-lg font-bold text-foreground leading-snug">
-                    {t('Stay informed about how your teen is using Anticeil.')}
-                  </h2>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {t(
-                      'We built Family Center to provide you with more context on how your teen uses Anticeil so you can work together on building positive online behaviors.',
-                    )}{' '}
-                    <button
-                      type="button"
-                      onClick={() => setShowLearnMoreDialog(true)}
-                      className="text-primary hover:underline cursor-pointer inline font-semibold"
-                    >
-                      {t('Learn more')}
-                    </button>
-                  </p>
-                  <div className="pt-1 flex flex-wrap items-center gap-2">
-                    <Button
-                      size="sm"
-                      variant="teal"
-                      onClick={() => setActiveSubTab('family')}
-                      className="font-bold text-xs h-8 px-4 cursor-pointer shadow-xs"
-                    >
-                      {t('Get Started')}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setShowReportModal(true)}
-                      className="text-xs h-8 px-3 font-semibold cursor-pointer gap-1.5"
-                    >
-                      <Flag className="w-3.5 h-3.5" />
-                      <span>{t('Laporkan & Bagikan')}</span>
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="relative shrink-0 flex items-center justify-center p-3">
-                  <div className="size-28 rounded-2xl bg-gradient-to-br from-accent-indigo/20 via-primary/20 to-accent-teal/20 border border-primary/30 flex items-center justify-center text-4xl shadow-md relative">
-                    🧙‍♂️
-                    <span className="absolute -bottom-2 -right-2 text-2xl drop-shadow-md">📖</span>
-                    <span className="absolute -top-2 -left-2 text-xl drop-shadow-md">✨</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* 3 Core Principle Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-                <div className="p-4 rounded-xl border border-border bg-card space-y-2 shadow-xs">
-                  <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                    <Shield className="w-4 h-4" />
-                  </div>
-                  <h3 className="text-xs font-bold text-foreground">{t('Messages stay private')}</h3>
-                  <p className="text-2xs text-muted-foreground leading-relaxed">
-                    {t('You can see who your teen is talking to, while still respecting their privacy.')}
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl border border-border bg-card space-y-2 shadow-xs">
-                  <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                    <Eye className="w-4 h-4" />
-                  </div>
-                  <h3 className="text-xs font-bold text-foreground">{t('Transparent sharing')}</h3>
-                  <p className="text-2xs text-muted-foreground leading-relaxed">
-                    {t("You and your teen see the exact same information, so you're on the same page.")}
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl border border-border bg-card space-y-2 shadow-xs">
-                  <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                    <QrCode className="w-4 h-4" />
-                  </div>
-                  <h3 className="text-xs font-bold text-foreground">{t('Easily connect')}</h3>
-                  <p className="text-2xs text-muted-foreground leading-relaxed">
-                    {t('Setup is as simple as using your phone to scan the QR code your teen shows you.')}
-                  </p>
-                </div>
-              </div>
-
-              {/* What connected guardians can see */}
-              <div className="space-y-3 pt-2">
-                <div>
-                  <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
-                    {t('What connected guardians can see')}
-                  </h3>
-                  <p className="text-2xs text-muted-foreground leading-relaxed mt-1">
-                    {t(
-                      "Our goal is to help you stay informed about your teen's Anticeil activity so you can have meaningful conversations and support them as they navigate digital spaces. We provide insights into how your teen uses Anticeil, and your teen sees the same information, to encourage open dialogue. We allow you to see:",
-                    )}
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-border bg-card divide-y divide-border/60 overflow-hidden shadow-xs">
-                  {[
-                    { icon: UserPlus, title: t('New friends'), desc: t('New friends that your teen added or accepted') },
-                    { icon: Server, title: t('Colonies joined or participated in'), desc: t('Includes colonies your teen has recently created, joined, sent messages in, or participated in a voice and video call') },
-                    { icon: MessageSquare, title: t('Users messaged or called'), desc: t('This includes direct messages and group chats') },
-                    { icon: Phone, title: t('Total time spent in voice or video'), desc: t('Minutes spent in calls across direct messages, group chats, and colonies') },
-                    { icon: CreditCard, title: t('Total purchases'), desc: t('All purchases your teen made including Shop and subscriptions') },
-                    { icon: Gift, title: t('Gifts received'), desc: t('All gifts your teen received in the last week, including who sent them and how much they spent') },
-                    { icon: Flag, title: t('Reports shared by your teen'), desc: t("If they choose to share a report they filed, you'll be notified via email") },
-                  ].map((row, idx) => (
-                    <div key={idx} className="p-3.5 flex items-start gap-3">
-                      <row.icon className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
-                      <div>
-                        <div className="text-xs font-semibold text-foreground">{row.title}</div>
-                        <div className="text-2xs text-muted-foreground">{row.desc}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* What guardians can manage */}
-              <div className="space-y-3 pt-2">
-                <div>
-                  <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
-                    {t('What guardians can manage')}
-                  </h3>
-                  <p className="text-2xs text-muted-foreground leading-relaxed mt-1">
-                    {t('Guardians can set up safeguards to give their teens the best experience on Anticeil while being safe.')}
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-border bg-card divide-y divide-border/60 overflow-hidden shadow-xs">
-                  {[
-                    { icon: Clock, title: t('Screen Time Limits'), desc: t("Give your teen a break by choosing the hours and days when Anticeil won't be accessible.") },
-                    { icon: Coins, title: t('Spending cap'), desc: t("Set a monthly budget for your teen's Anticeil purchases, including shop items, gifting, and more. Does not include subscriptions.") },
-                    { icon: Settings, title: t('Teen Account Settings'), desc: t("You can manage certain settings for your teen's account that they can't edit on their own.") },
-                  ].map((row, idx) => (
-                    <div key={idx} className="p-3.5 flex items-start gap-3">
-                      <row.icon className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
-                      <div>
-                        <div className="text-xs font-semibold text-foreground">{row.title}</div>
-                        <div className="text-2xs text-muted-foreground">{row.desc}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* What guardians will not see */}
-              <div className="space-y-3 pt-2">
-                <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
-                  {t('What guardians will not see')}
-                </h3>
-                <div className="p-4 rounded-xl border border-destructive/30 bg-destructive/10 flex items-start gap-3.5 shadow-xs">
-                  <div className="size-6 rounded-full bg-destructive/20 text-destructive-text flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">
-                    ✕
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-destructive-text">{t('What your teen writes or says')}</div>
-                    <div className="text-2xs text-muted-foreground mt-0.5">
-                      {t("You will not see the contents of your teens' messages or calls.")}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </>
-      )}
+      <FamilyActivitySection
+        activeSubTab={activeSubTab}
+        hasActiveFamily={hasActiveFamily}
+        showOnboardingGuide={showOnboardingGuide}
+        setShowOnboardingGuide={setShowOnboardingGuide}
+        setShowLearnMoreDialog={setShowLearnMoreDialog}
+        setShowReportModal={setShowReportModal}
+        setActiveSubTab={setActiveSubTab}
+        teens={teens}
+        guardians={guardians}
+        selectedActivityMemberId={selectedActivityMemberId}
+        setSelectedActivityMemberId={setSelectedActivityMemberId}
+        activityData={activityData}
+        isLoadingActivity={isLoadingActivity}
+        activityDays={activityDays}
+        setActivityDays={setActivityDays}
+        loadActivity={loadActivity}
+        setSelectedControlTeenId={setSelectedControlTeenId}
+      />
 
       <FamilyCenterFamilyTab
         activeSubTab={activeSubTab}
@@ -646,71 +365,18 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
         />
       )}
 
-      {/* ── TAB 4: SETTINGS ── */}
       {activeSubTab === 'settings' && (
-        <div className="space-y-6 animate-in fade-in-50 duration-200">
-          <div>
-            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
-              {t('General Settings')}
-            </h3>
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-4 py-2 border-b border-border/50">
-              <div className="space-y-0.5 max-w-lg">
-                <div className="text-xs font-semibold text-foreground">{t('Enable Family Center tab')}</div>
-                <p className="text-2xs text-muted-foreground leading-relaxed">
-                  {t(
-                    'This will show you the Family Center tab. Here you can pair with your family members to create a safe, yet privacy conscious environment for your family!',
-                  )}
-                </p>
-              </div>
-              <Switch checked={enableFamilyTab} onCheckedChange={handleToggleFamilyTab} />
-            </div>
-
-            <div className="flex items-center justify-between gap-4 py-2 border-b border-border/50">
-              <div className="space-y-0.5 max-w-lg">
-                <div className="text-xs font-semibold text-foreground">{t('Receive Activity Summary emails')}</div>
-                <p className="text-2xs text-muted-foreground leading-relaxed">
-                  {t(
-                    "You will receive a weekly email summarizing your teen(s)' recent activity. We recommend keeping this setting on.",
-                  )}
-                </p>
-                {lastDigestSentAt && (
-                  <p className="text-xss text-muted-foreground/80">
-                    {t('Ringkasan terakhir dibuat')}:{' '}
-                    {new Date(lastDigestSentAt).toLocaleString('id-ID')}
-                  </p>
-                )}
-              </div>
-              <Switch checked={receiveSummaryEmails} onCheckedChange={handleToggleEmails} />
-            </div>
-
-            <div className="p-4 rounded-xl border border-border bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-0.5">
-                <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-primary" />
-                  <span>{t('Ringkasan Aktivitas Mingguan Wali')}</span>
-                </div>
-                <p className="text-2xs text-muted-foreground">
-                  {t('Lihat pratinjau atau kirim ringkasan 7 hari terakhir dari seluruh akun remaja yang terhubung.')}
-                </p>
-              </div>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={isSendingDigest || !receiveSummaryEmails}
-                onClick={handleSendWeeklyDigest}
-                className="h-8 px-3 text-xs font-semibold cursor-pointer gap-1.5 shrink-0"
-              >
-                <Mail className="w-3.5 h-3.5" />
-                <span>{isSendingDigest ? t('Memproses...') : t('Kirim & Pratinjau Ringkasan')}</span>
-              </Button>
-            </div>
-          </div>
-        </div>
+        <FamilySettingsPanel
+          enableFamilyTab={enableFamilyTab}
+          handleToggleFamilyTab={handleToggleFamilyTab}
+          receiveSummaryEmails={receiveSummaryEmails}
+          handleToggleEmails={handleToggleEmails}
+          lastDigestSentAt={lastDigestSentAt}
+          isSendingDigest={isSendingDigest}
+          handleSendWeeklyDigest={handleSendWeeklyDigest}
+        />
       )}
+
 
       <FamilyQrDialog
         showQrModal={showQrModal}
@@ -724,60 +390,17 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
         applyFamilyResponse={applyFamilyResponse}
       />
 
-      {/* ── CONNECT FAMILY DIALOG (MediumDialog) ── */}
-      <MediumDialog
-        open={showConnectModal}
-        onOpenChange={setShowConnectModal}
-        icon={<UserPlus className="w-4 h-4 text-primary shrink-0" />}
-        title={t('Hubungkan Akun Keluarga')}
-        description={t('Masukkan @username, email, atau kode pairing (ATC-...) akun yang ingin dihubungkan.')}
-        onSubmit={handleConnectSubmit}
-        isLoading={isConnecting}
-        confirmLabel={t('Kirim Permintaan')}
-      >
-        <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-1.5 p-1 bg-muted/50 rounded-lg text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setConnectRole('teen')}
-              className={cn(
-                'py-1.5 rounded-md transition-colors cursor-pointer text-center',
-                connectRole === 'teen'
-                  ? 'bg-card text-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {t('Undang Remaja (Saya Wali)')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setConnectRole('guardian')}
-              className={cn(
-                'py-1.5 rounded-md transition-colors cursor-pointer text-center',
-                connectRole === 'guardian'
-                  ? 'bg-card text-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {t('Hubungkan Wali (Saya Remaja)')}
-            </button>
-          </div>
+      <FamilyConnectDialog
+        showConnectModal={showConnectModal}
+        setShowConnectModal={setShowConnectModal}
+        handleConnectSubmit={handleConnectSubmit}
+        isConnecting={isConnecting}
+        connectRole={connectRole}
+        setConnectRole={setConnectRole}
+        connectInput={connectInput}
+        setConnectInput={setConnectInput}
+      />
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">
-              {connectRole === 'teen' ? t('Username / Kode Pairing Remaja') : t('Username / Kode Pairing Orang Tua')}
-            </label>
-            <Input
-              value={connectInput}
-              onChange={(e) => setConnectInput(e.target.value)}
-              placeholder={t('@username atau ATC-XXXXXX')}
-              className="h-9 text-xs bg-muted/40 border-border"
-              autoFocus
-              required
-            />
-          </div>
-        </div>
-      </MediumDialog>
 
       <FamilySafetyDialogs
         confirmDisconnectTarget={confirmDisconnectTarget}
@@ -802,55 +425,11 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
         onOpenChange={setShowLearnMoreDialog}
       />
 
-      {/* ── WEEKLY DIGEST PREVIEW DIALOG (MediumDialog) ── */}
-      <MediumDialog
-        open={Boolean(digestPreview)}
-        onOpenChange={(open) => !open && setDigestPreview(null)}
-        icon={<Mail className="w-4 h-4 text-primary shrink-0" />}
-        title={digestPreview?.subject || t('Ringkasan Mingguan Family Center')}
-        description={
-          digestPreview?.emailDispatched
-            ? t('Ringkasan berhasil dikirim ke email {{email}}.', { email: digestPreview.recipientEmail || '' })
-            : t('Ringkasan berhasil dibuat dan dikirim ke notifikasi akun Anticeil Anda.')
-        }
-        footer={
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            onClick={() => setDigestPreview(null)}
-            className="h-8 px-4 text-xs font-semibold cursor-pointer"
-          >
-            {t('Tutup')}
-          </Button>
-        }
-      >
-        {digestPreview && (
-          <div className="space-y-2.5 text-xs">
-            {digestPreview.summaries.length === 0 ? (
-              <div className="py-6 text-center text-muted-foreground">
-                {t('Belum ada remaja aktif yang terhubung minggu ini.')}
-              </div>
-            ) : (
-              digestPreview.summaries.map((item) => (
-                <div key={item.teen.id} className="p-3 rounded-xl border border-border bg-muted/20 space-y-1.5">
-                  <div className="font-bold text-foreground">
-                    {item.teen.name} ({formatUsername(item.teen.username)})
-                  </div>
-                  <div className="grid grid-cols-2 gap-1.5 text-2xs text-muted-foreground">
-                    <span>• {item.totals.newFriendsCount} {t('teman baru')}</span>
-                    <span>• {item.totals.activeColoniesCount} {t('colony aktif')}</span>
-                    <span>• {item.totals.messagedOrCalledCount} {t('kontak DM/call')}</span>
-                    <span>• {item.totals.voiceVideoMinutes} {t('menit voice/video')}</span>
-                    <span>• Rp {item.totals.totalSpentIdr.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}</span>
-                    <span>• {item.totals.sharedReportsCount} {t('laporan dibagikan')}</span>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        )}
-      </MediumDialog>
+      <FamilyDigestPreviewDialog
+        digestPreview={digestPreview}
+        setDigestPreview={setDigestPreview}
+      />
+
     </div>
   );
 }

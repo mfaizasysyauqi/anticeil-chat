@@ -1,0 +1,124 @@
+import React from 'react';
+import { UserBottomDock } from '@/features/profile';
+import type { Colony, ColonyChannel } from '../chat-types';
+
+export interface UserBottomDockWrapperProps {
+  currentUser: any;
+  currentUserName: string;
+  isMuted: boolean;
+  setIsMuted: (val: boolean) => void;
+  isDeafened: boolean;
+  setIsDeafened: (val: boolean) => void;
+  handleOpenUserSettings: (section?: string) => void;
+  handleOpenEditProfile?: () => void;
+  handleLogout: () => void;
+  handleGoogleSignIn: () => void;
+  onOpenLoginDialog?: () => void;
+  channels: ColonyChannel[];
+  activeCallChannelId: string | null;
+  activeColony: Colony | null;
+  setActiveChannelId: (id: string) => void;
+  setIsCallPiP: (pip: boolean) => void;
+  setActiveCallChannelId: (id: string | null) => void;
+  setIsActivityOpen: (open: boolean) => void;
+  onDisconnectCall?: () => void;
+  selectedActivityAppId?: string | null;
+  isActivityOpen?: boolean;
+  isCallPiP?: boolean;
+  activeChannel?: ColonyChannel | null;
+  colonies?: Colony[];
+  setActiveColonyId?: (id: string) => void;
+  setHomeView?: (view: any) => void;
+}
+
+export const UserBottomDockWrapper: React.FC<UserBottomDockWrapperProps> = ({
+  currentUser,
+  currentUserName,
+  isMuted,
+  setIsMuted,
+  isDeafened,
+  setIsDeafened,
+  handleOpenUserSettings,
+  handleOpenEditProfile,
+  handleLogout,
+  handleGoogleSignIn,
+  onOpenLoginDialog,
+  channels,
+  activeCallChannelId,
+  activeColony,
+  setActiveChannelId,
+  setIsCallPiP,
+  setActiveCallChannelId,
+  setIsActivityOpen,
+  onDisconnectCall,
+  selectedActivityAppId,
+  isActivityOpen,
+  isCallPiP,
+  activeChannel,
+  colonies = [],
+  setActiveColonyId,
+  setHomeView,
+}) => {
+  const activeCallChannel =
+    (activeCallChannelId ? channels.find((c) => c.id === activeCallChannelId) : null) ||
+    activeChannel;
+  return (
+    <UserBottomDock
+      currentUser={currentUser}
+      currentUserName={currentUserName}
+      isMuted={isMuted}
+      setIsMuted={setIsMuted}
+      isDeafened={isDeafened}
+      setIsDeafened={setIsDeafened}
+      onOpenSettings={handleOpenUserSettings}
+      onOpenEditProfile={handleOpenEditProfile}
+      onLogout={handleLogout}
+      onGoogleSignIn={handleGoogleSignIn}
+      onOpenLoginDialog={onOpenLoginDialog}
+      activeCallChannelId={activeCallChannelId}
+      activeCallChannelName={activeCallChannel?.name}
+      activeColonyName={activeColony?.name}
+      isActivityChannel={Boolean(selectedActivityAppId) || (!!activeCallChannelId && activeCallChannel?.type !== 'voice')}
+      selectedActivityAppId={selectedActivityAppId}
+      isActivityOpen={isActivityOpen}
+      isCallPiP={isCallPiP}
+      colonies={colonies}
+      onReturnToCall={() => {
+        const destId = activeCallChannelId || activeChannel?.id;
+        if (destId) {
+          const matchingChannel = channels.find((c) => c.id === destId);
+          const targetColonyId = destId.startsWith('dm-') ? 'anticeil' : matchingChannel?.colonyId;
+          if (targetColonyId && setActiveColonyId) {
+            setActiveColonyId(targetColonyId);
+          }
+          setHomeView?.(null);
+          setActiveChannelId(destId);
+        } else if (selectedActivityAppId) {
+          setActiveColonyId?.('anticeil');
+          setActiveChannelId('');
+          setHomeView?.('apps');
+        }
+        setIsCallPiP(false);
+        setIsActivityOpen(true);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('anticeil_close_mobile_channels'));
+        }
+      }}
+      onDisconnectCall={() => {
+        if (onDisconnectCall) {
+          onDisconnectCall();
+        } else {
+          setActiveCallChannelId(null);
+          setIsActivityOpen(false);
+          setIsCallPiP(false);
+          if (typeof window !== 'undefined') {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('activity');
+            window.history.replaceState(null, '', url.toString());
+            window.dispatchEvent(new CustomEvent('anticeil_activity_close'));
+          }
+        }
+      }}
+    />
+  );
+};

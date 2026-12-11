@@ -7,8 +7,8 @@ import { Switch } from '@/shared/ui/switch';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils';
 import type { ColonyChannel } from '@/chat/chat-types';
-import { webhooksApi } from '@/features/webhooks/api/webhooks-api';
-import type { ColonyWebhook } from '@/features/webhooks/api/webhooks-api';
+import { webhooksApi } from '@/features/webhooks';
+import type { ColonyWebhook } from '@/features/webhooks';
 import { copyText } from './integrations-shared';
 import type { TranslateFn } from './integrations-shared';
 

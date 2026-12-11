@@ -1,19 +1,6 @@
 import { useState, useEffect } from 'react';
-import {
-  Gem,
-  Zap,
-  Check,
-  ChevronDown,
-  Sparkles,
-  Heart,
-  Star,
-  ShieldCheck,
-  CreditCard,
-  ShoppingBag,
-} from 'lucide-react';
+import { Gem, Zap, Sparkles, ShoppingBag } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
-import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
@@ -25,34 +12,12 @@ import {
 import { getEffectivePlanId } from '@/features/billing/lib/plan-entitlements';
 import { emitBadgesUpdated } from '@/features/badges';
 import type { Colony } from '@/chat/chat-types';
-
-const BOOST_PACKS = [
-  {
-    count: 1,
-    name: '1x Colony Boost',
-    price: 35000,
-    priceFormatted: 'Rp 35.000 / bln',
-    desc: 'Tingkatkan 1 slot boost ke colony pilihan Anda.',
-    badge: 'Standard',
-  },
-  {
-    count: 3,
-    name: '3x Colony Boost Pack',
-    price: 99000,
-    priceFormatted: 'Rp 99.000 / bln',
-    desc: 'Buka Level 2 Colony langsung bersama komunitas.',
-    badge: 'Hemat 6%',
-    popular: true,
-  },
-  {
-    count: 5,
-    name: '5x Colony Clan Pack',
-    price: 150000,
-    priceFormatted: 'Rp 150.000 / bln',
-    desc: 'Buka kapasitas streaming 1080p dan 250 slot emoji kustom.',
-    badge: 'Hemat 14%',
-  },
-];
+import { BOOST_PACKS, type BoostPack } from './colony-boost-packs';
+import { ColonyBoostPerkLevels } from './colony-boost-perk-levels';
+import { ColonyBoostColonyList } from './colony-boost-colony-list';
+import { ColonyBoostBenefits } from './colony-boost-benefits';
+import { ColonyBoostFaq } from './colony-boost-faq';
+import { ColonyBoostDialog } from './colony-boost-dialog';
 
 export interface ColonyBoostSubtabProps {
   onNavigateSection?: (section: string) => void;
@@ -62,7 +27,6 @@ export function ColonyBoostSubtab({
   onNavigateSection,
 }: ColonyBoostSubtabProps) {
   const { t } = useTranslation();
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [coloniesList, setColoniesList] = useState<Colony[]>([]);
   const [userSub, setUserSub] = useState<UserSubscription | null>(null);
   const [boostedColonies, setBoostedColonies] = useState<{
@@ -70,7 +34,7 @@ export function ColonyBoostSubtab({
   }>({});
   const [isBuyBoostDialogOpen, setIsBuyBoostDialogOpen] = useState(false);
   const [targetColonyForBoost, setTargetColonyForBoost] = useState<Colony | null>(null);
-  const [selectedBoostPack, setSelectedBoostPack] = useState(BOOST_PACKS[0]);
+  const [selectedBoostPack, setSelectedBoostPack] = useState<BoostPack>(BOOST_PACKS[0]);
   const [isPurchasingBoost, setIsPurchasingBoost] = useState(false);
 
   useEffect(() => {
@@ -150,7 +114,7 @@ export function ColonyBoostSubtab({
     }
   };
 
-  const handleBuyBoostCheckout = async (pack: (typeof BOOST_PACKS)[0], colonyId?: string) => {
+  const handleBuyBoostCheckout = async (pack: BoostPack, colonyId?: string) => {
     setIsPurchasingBoost(true);
     try {
       await subscriptionsApi.runGatewayCheckout({
@@ -293,427 +257,28 @@ export function ColonyBoostSubtab({
         </Button>
       </div>
 
-      {/* ── 3. COLONY BOOST PERK LEVELS (Discord 1:1 Parity) ── */}
-      <div className="space-y-4 pt-2">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-foreground">
-            {t('Colony Level Milestones')}
-          </h3>
-          <span className="text-xs text-muted-foreground">
-            {t('Tier perks apply to all colony members')}
-          </span>
-        </div>
+      <ColonyBoostPerkLevels />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* LEVEL 1 */}
-          <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-xs relative overflow-hidden flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-black uppercase tracking-wider text-info-text flex items-center gap-1.5">
-                  <Gem className="w-4 h-4 fill-current" />
-                  LEVEL 1
-                </span>
-                <span className="text-2xs font-bold px-2 py-0.5 rounded-full bg-info/10 text-info-text border border-info/20">
-                  {t('2 Boosts')}
-                </span>
-              </div>
-              <div className="space-y-2 text-xs text-muted-foreground pt-1 border-t border-border/50">
-                {[
-                  t('+50 custom emoji slots (100 total)'),
-                  t('+24 custom sticker slots (30 total)'),
-                  t('128 Kbps high fidelity audio'),
-                  t('720p 60fps Go Live streams'),
-                  t('Banner Profil, Sidebar & Latar Undangan kustom (gambar statis)'),
-                  t('Animated colony icon display'),
-                  t('Auto-Translate Chat real-time di hingga 2 channel'),
-                  t('Media colony aman & timer hapus di-pause (+90 hari setelah berakhir)'),
-                ].map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-start gap-2 leading-tight"
-                  >
-                    <Check className="w-3.5 h-3.5 text-info-text shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                const el = document.getElementById('my-colonies-boost-section');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-                else toast.info(t('Pilih colony di daftar bawah untuk mengaktifkan Boost.'));
-              }}
-              className="w-full text-xs font-bold rounded-xl cursor-pointer"
-            >
-              {t('Boost Colony')}
-            </Button>
-          </div>
+      <ColonyBoostColonyList
+        coloniesList={coloniesList}
+        boostedColonies={boostedColonies}
+        onBoostColony={handleBoostColony}
+      />
 
-          {/* LEVEL 2 */}
-          <div className="rounded-2xl border-2 border-accent-purple/40 bg-card p-5 space-y-4 shadow-md relative overflow-hidden flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-black uppercase tracking-wider text-accent-purple-text flex items-center gap-1.5">
-                  <Gem className="w-4 h-4 fill-current" />
-                  LEVEL 2
-                </span>
-                <span className="text-2xs font-bold px-2 py-0.5 rounded-full bg-accent-purple/15 text-accent-purple-text border border-accent-purple/30">
-                  {t('7 Boosts')}
-                </span>
-              </div>
-              <div className="space-y-2 text-xs text-muted-foreground pt-1 border-t border-border/50">
-                {[
-                  t('Everything in Level 1 and...'),
-                  t('+50 more emoji slots (150 total)'),
-                  t('+30 sticker slots (60 total)'),
-                  t('256 Kbps studio audio quality'),
-                  t('1080p 60fps Go Live streams'),
-                  t('Banner animasi (GIF) di Profil, Sidebar & Latar Undangan'),
-                  t('50MB upload limit for all members'),
-                  t('Auto-Translate Chat real-time di semua channel Colony'),
-                  t('Custom role icons for members'),
-                ].map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-start gap-2 leading-tight"
-                  >
-                    <Check className="w-3.5 h-3.5 text-accent-purple-text shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <Button
-              size="sm"
-              onClick={() => {
-                const el = document.getElementById('my-colonies-boost-section');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-                else toast.info(t('Pilih colony di daftar bawah untuk mengaktifkan Boost.'));
-              }}
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-xl cursor-pointer shadow-xs"
-            >
-              {t('Boost Colony')}
-            </Button>
-          </div>
+      <ColonyBoostBenefits />
 
-          {/* LEVEL 3 */}
-          <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-xs relative overflow-hidden flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-black uppercase tracking-wider text-warning-text flex items-center gap-1.5">
-                  <Gem className="w-4 h-4 fill-current" />
-                  LEVEL 3
-                </span>
-                <span className="text-2xs font-bold px-2 py-0.5 rounded-full bg-warning/10 text-warning-text border border-warning/20">
-                  {t('14 Boosts')}
-                </span>
-              </div>
-              <div className="space-y-2 text-xs text-muted-foreground pt-1 border-t border-border/50">
-                {[
-                  t('Everything in Level 2 and...'),
-                  t('+100 more emoji slots (250 total)'),
-                  t('+60 sticker slots (120 total)'),
-                  t('384 Kbps maximum audio bitrate'),
-                  t('Vanity invite URL (e.g. .gg/nama)'),
-                  t('100MB file upload limit for members'),
-                ].map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-start gap-2 leading-tight"
-                  >
-                    <Check className="w-3.5 h-3.5 text-warning-text shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                const el = document.getElementById('my-colonies-boost-section');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-                else toast.info(t('Pilih colony di daftar bawah untuk mengaktifkan Boost.'));
-              }}
-              className="w-full text-xs font-bold rounded-xl cursor-pointer"
-            >
-              {t('Boost Colony')}
-            </Button>
-          </div>
-        </div>
-      </div>
+      <ColonyBoostFaq />
 
-      {/* ── 4. YOUR ACTIVE COLONY BOOSTS ── */}
-      <div id="my-colonies-boost-section" className="space-y-3 pt-2">
-        <h3 className="text-sm font-bold text-foreground">
-          {t('Your Boosts & Supported Colonies')}
-        </h3>
-
-        <div className="rounded-2xl border border-border bg-card divide-y divide-border/60 overflow-hidden shadow-xs">
-          {coloniesList.length === 0 ? (
-            <div className="p-6 text-center space-y-1">
-              <div className="text-xs font-bold text-foreground">
-                {t('Belum ada Colony yang diikuti')}
-              </div>
-              <p className="text-2xs text-muted-foreground">
-                {t('Buat atau gabung ke sebuah Colony terlebih dahulu untuk menerapkan Colony Boost.')}
-              </p>
-            </div>
-          ) : (
-            coloniesList.map((colony) => {
-              const userBoostCount = boostedColonies[colony.id] || 0;
-              return (
-                <div
-                  key={colony.id}
-                  className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-muted/20 transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="size-11 rounded-2xl bg-muted/80 border border-border flex items-center justify-center text-sm font-bold text-foreground select-none shadow-2xs">
-                      {colony.initials || '🛡️'}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-foreground">
-                          {colony.name}
-                        </span>
-                        <span className="text-xss font-bold px-1.5 py-0.5 rounded bg-info/10 text-info-text border border-info/20">
-                          {t('Level {{level}}', { level: colony.boostTier || 0 })}
-                        </span>
-                      </div>
-                      <div className="text-2xs text-muted-foreground mt-0.5">
-                        {userBoostCount} {t('boosts aktif bulan ini')}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 self-end sm:self-center">
-                    <Button
-                      size="sm"
-                      onClick={() => handleBoostColony(colony)}
-                      className="bg-info-solid hover:bg-info-solid/90 text-info-foreground font-bold text-xs h-8 px-3 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
-                    >
-                      <Gem className="w-3.5 h-3.5 fill-current" />
-                      <span>{t('Boost Colony')}</span>
-                    </Button>
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </div>
-
-      {/* ── 5. BENEFIT HIGHLIGHT TILES ── */}
-      <div className="space-y-4 pt-2">
-        <h3 className="text-xl font-bold text-foreground text-center">
-          {t('Give your community a Boost & be recognized')}
-        </h3>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-border bg-card p-5 space-y-3 text-center shadow-xs">
-            <div className="size-12 rounded-2xl bg-info/10 border border-info/20 flex items-center justify-center text-info-text mx-auto shadow-xs">
-              <Gem className="w-6 h-6 text-info-text" />
-            </div>
-            <div className="text-xs font-bold text-foreground">
-              {t('Display your support with a Member List icon')}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-5 space-y-3 text-center shadow-xs">
-            <div className="size-12 rounded-2xl bg-info/10 border border-info/20 flex items-center justify-center text-info-text mx-auto shadow-xs">
-              <Star className="w-6 h-6 fill-info/40 text-info-text animate-pulse" />
-            </div>
-            <div className="text-xs font-bold text-foreground">
-              {t('Unlock a profile badge that evolves over time')}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-5 space-y-3 text-center shadow-xs">
-            <div className="size-12 rounded-2xl bg-info/10 border border-info/20 flex items-center justify-center text-info-text mx-auto shadow-xs">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
-            <div className="text-xs font-bold text-foreground">
-              {t('Get an exclusive Booster role')}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-5 space-y-3 text-center shadow-xs">
-            <div className="size-12 rounded-2xl bg-info/10 border border-info/20 flex items-center justify-center text-info-text mx-auto shadow-xs">
-              <Heart className="w-6 h-6 fill-info/40" />
-            </div>
-            <div className="text-xs font-bold text-foreground">
-              {t('Show support for your community')}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── 6. BOOSTING FAQ ── */}
-      <div className="space-y-4 pt-4">
-        <h3 className="text-xl font-bold text-foreground">
-          {t('Boosting FAQ')}
-        </h3>
-
-        <div className="rounded-2xl border border-border bg-card divide-y divide-border/60 overflow-hidden shadow-xs">
-          {[
-            {
-              q: 'What is a Colony Boost?',
-              a: 'Colony Boosting is a way to support your favorite community and unlock premium perks for all members, such as better audio, 1080p/4K streams, custom vanity URLs, and hundreds of extra emoji slots.',
-            },
-            {
-              q: 'How do I Boost a colony?',
-              a: "Click 'Boost this colony' next to any colony in your list above, or click the colony dropdown menu in the sidebar and choose Colony Boost.",
-            },
-            {
-              q: 'Can I Boost a Colony multiple times?',
-              a: 'Yes! You can apply multiple Boosts to the same colony to help it reach higher perk levels faster.',
-            },
-            {
-              q: 'Can I continue Boosting a colony after it reaches Level 3?',
-              a: 'Yes, you can continue boosting a Level 3 colony to provide a buffer against expired boosts and ensure the colony never loses its Level 3 status.',
-            },
-            {
-              q: "What are 'additional perks' and how are they different from Levels?",
-              a: 'Additional perks allow colonies to unlock specialized benefits such as extra soundboard slots or custom themes even before hitting the next full milestone level.',
-            },
-            {
-              q: 'How much do the new additional perks cost?',
-              a: 'Additional perks are unlocked using available Boost slots or through community contributor points.',
-            },
-            {
-              q: 'Are additional perks replacing the current colony level system?',
-              a: 'No, the 3-tier Level system remains the core progression milestone for all colonies.',
-            },
-            {
-              q: 'Do additional perks use separate Boosts from my colony level?',
-              a: "No, all Boosts contribute towards your colony's total level pool.",
-            },
-            {
-              q: 'Are additional perks a one-time purchase, or do they require ongoing Boosts?',
-              a: 'Perks remain active as long as the colony maintains the required number of active subscriber boosts.',
-            },
-          ].map((faq, i) => {
-            const isOpen = openFaqIndex === i;
-            return (
-              <div key={i}>
-                <button
-                  type="button"
-                  onClick={() => setOpenFaqIndex(isOpen ? null : i)}
-                  className="w-full p-4 flex items-center justify-between text-left hover:bg-muted/30 transition-colors cursor-pointer"
-                >
-                  <span className="text-xs font-bold text-foreground">
-                    {t(faq.q)}
-                  </span>
-                  <ChevronDown
-                    className={cn(
-                      'w-4 h-4 text-muted-foreground transition-transform duration-200 shrink-0 ml-2',
-                      isOpen && 'rotate-180',
-                    )}
-                  />
-                </button>
-                {isOpen && (
-                  <div className="px-4 pb-4 pt-1 text-xs text-muted-foreground leading-relaxed bg-muted/10 border-t border-border/40">
-                    {t(faq.a)}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ── 7. BUY BOOST PACKS DIALOG (MIDTRANS SNAP) ── */}
-      <Dialog open={isBuyBoostDialogOpen} onOpenChange={setIsBuyBoostDialogOpen}>
-        <DialogContent size="md" className="space-y-4">
-          <DialogHeader className="space-y-1 text-left">
-            <div className="flex items-center gap-2 text-info-text">
-              <Gem className="w-5 h-5 fill-current" />
-              <DialogTitle className="text-base font-bold text-foreground">
-                {targetColonyForBoost
-                  ? t('Beli Boost untuk "{{name}}"', { name: targetColonyForBoost.name })
-                  : t('Beli Slot Colony Boost')}
-              </DialogTitle>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {t(
-                'Pembayaran instan dan aman via QRIS, GoPay, ShopeePay, Virtual Account, & Kartu Kredit.',
-              )}
-            </p>
-          </DialogHeader>
-
-          {/* Pack Selection */}
-          <div className="space-y-2.5 pt-1">
-            {BOOST_PACKS.map((pack) => {
-              const isSelected = selectedBoostPack.count === pack.count;
-              return (
-                <div
-                  key={pack.count}
-                  onClick={() => setSelectedBoostPack(pack)}
-                  className={cn(
-                    'p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 select-none',
-                    isSelected
-                      ? 'border-info bg-info/10 ring-1 ring-info/40 text-foreground'
-                      : 'border-border/60 bg-muted/20 hover:bg-muted/40 text-muted-foreground',
-                  )}
-                >
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-foreground">{t(pack.name)}</span>
-                      <span className="text-xss font-black px-1.5 py-0.2 rounded-full bg-info/20 text-info-text">
-                        {t(pack.badge)}
-                      </span>
-                    </div>
-                    <div className="text-2xs text-muted-foreground">{t(pack.desc)}</div>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <div className="text-xs font-black text-foreground font-mono">
-                      {pack.priceFormatted}
-                    </div>
-                    {isSelected && <Check className="w-3.5 h-3.5 text-info-text ml-auto mt-1" />}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Target Colony summary if selected */}
-          {targetColonyForBoost && (
-            <div className="p-3 rounded-xl bg-muted/40 border border-border/50 flex items-center justify-between text-xs">
-              <span className="text-muted-foreground">{t('Diterapkan otomatis ke:')}</span>
-              <span className="font-bold text-foreground">{targetColonyForBoost.name}</span>
-            </div>
-          )}
-
-          {/* Action buttons */}
-          <div className="pt-2 flex items-center justify-end gap-2.5">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={isPurchasingBoost}
-              onClick={() => setIsBuyBoostDialogOpen(false)}
-              className="text-xs font-medium cursor-pointer"
-            >
-              {t('Batal')}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              disabled={isPurchasingBoost}
-              onClick={() => handleBuyBoostCheckout(selectedBoostPack, targetColonyForBoost?.id)}
-              className="bg-info-solid hover:bg-info-solid/90 text-info-foreground font-bold text-xs h-9 px-4 rounded-xl flex items-center gap-2 cursor-pointer shadow-xs"
-            >
-              <CreditCard className="w-4 h-4" />
-              <span>
-                {isPurchasingBoost ? t('Memproses...') : t('Bayar {{price}}', { price: selectedBoostPack.priceFormatted.split(' /')[0] })}
-              </span>
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <ColonyBoostDialog
+        open={isBuyBoostDialogOpen}
+        onOpenChange={setIsBuyBoostDialogOpen}
+        targetColonyForBoost={targetColonyForBoost}
+        packs={BOOST_PACKS}
+        selectedBoostPack={selectedBoostPack}
+        onSelectBoostPack={setSelectedBoostPack}
+        isPurchasingBoost={isPurchasingBoost}
+        onCheckout={() => handleBuyBoostCheckout(selectedBoostPack, targetColonyForBoost?.id)}
+      />
     </div>
   );
 }

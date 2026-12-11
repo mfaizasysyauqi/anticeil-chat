@@ -5,11 +5,11 @@ import { Badge } from '@/shared/ui/badge';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/shared/ui/dropdown-menu';
 import { toast } from 'sonner';
 import { SURFACE_STYLES, PageSectionHeader } from '@/lib/layout-constants';
-import { webhooksApi } from '@/features/webhooks/api/webhooks-api';
+import { webhooksApi } from '@/features/webhooks';
 import { ActivityCard } from './activity-card';
 import { useTranslation } from '@/core/i18n';
 import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
-import type { ColonyWebhook } from '@/features/webhooks/api/webhooks-api';
+import type { ColonyWebhook } from '@/features/webhooks';
 
 export interface DeveloperAppsSectionProps {
   filteredApps: VoiceAppDefinition[];

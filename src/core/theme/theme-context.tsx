@@ -112,9 +112,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         root.style.setProperty('--input-border', '#6b7280');
         root.style.setProperty('--secondary', '#2b2d31');
         root.style.setProperty('--secondary-foreground', '#f2f3f5');
-        root.style.setProperty('--primary', '211 98% 45%');
+        root.style.setProperty('--primary', '211 98% 46.5%');
         root.style.setProperty('--primary-foreground', '0 0% 100%');
-        root.style.setProperty('--sidebar-primary', '211 98% 45%');
+        root.style.setProperty('--sidebar-primary', '211 98% 46.5%');
         root.style.setProperty('--sidebar-primary-foreground', '0 0% 100%');
         root.style.setProperty('--primary-100', '211 98% 20%');
         root.style.setProperty('--primary-300', '211 98% 65%');
@@ -149,9 +149,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         root.style.setProperty('--input-border', '#6b7280');
         root.style.setProperty('--secondary', '#1e1f22');
         root.style.setProperty('--secondary-foreground', '#f4f4f5');
-        root.style.setProperty('--primary', '211 98% 45%');
+        root.style.setProperty('--primary', '211 98% 46.5%');
         root.style.setProperty('--primary-foreground', '0 0% 100%');
-        root.style.setProperty('--sidebar-primary', '211 98% 45%');
+        root.style.setProperty('--sidebar-primary', '211 98% 46.5%');
         root.style.setProperty('--sidebar-primary-foreground', '0 0% 100%');
         root.style.setProperty('--primary-100', '211 98% 20%');
         root.style.setProperty('--primary-300', '211 98% 65%');
@@ -186,9 +186,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         root.style.setProperty('--input-border', '#6b7280');
         root.style.setProperty('--secondary', '#18181b');
         root.style.setProperty('--secondary-foreground', '#f4f4f5');
-        root.style.setProperty('--primary', '211 98% 45%');
+        root.style.setProperty('--primary', '211 98% 46.5%');
         root.style.setProperty('--primary-foreground', '0 0% 100%');
-        root.style.setProperty('--sidebar-primary', '211 98% 45%');
+        root.style.setProperty('--sidebar-primary', '211 98% 46.5%');
         root.style.setProperty('--sidebar-primary-foreground', '0 0% 100%');
         root.style.setProperty('--primary-100', '211 98% 20%');
         root.style.setProperty('--primary-300', '211 98% 65%');

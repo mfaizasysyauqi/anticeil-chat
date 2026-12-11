@@ -1,37 +1,14 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Send, Loader2, Paperclip, X, ChevronDown, Check, Folder, SlidersHorizontal, Sparkles } from 'lucide-react';
-import { Button } from '@/shared/ui/button';
-import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuLabel,
-} from '@/shared/ui/dropdown-menu';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils';
 import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
-import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
 import type {
   AiMessage,
   AiSession,
-  AiSystemContext,
+  AtlasProject,
 } from '../types';
 import { getStoredAiConfig, saveStoredAiModel, getAvailableModelsForConfig, DEFAULT_AI_MODEL } from '../services/ai-storage';
 import { useTranslation } from '@/core/i18n';
-import { executeAtlasAgentCommand } from '../services/atlas-agent-service';
-import { api } from '@/core/network/api';
-import {
-  getActiveUserId,
-  getGitHubConnectorStatus,
-} from '@/features/auth/data/datasources/github-oauth';
-import {
-  AtlasPromptPlusMenu,
-  type AtlasProject,
-} from './atlas-prompt-addons';
-import { ToolExecutionCard } from './tool-execution-card';
 import { useAtlasToolExecution } from '../hooks/use-atlas-tool-execution';
 import { useArtifactPanelResize } from '../hooks/use-artifact-panel-resize';
 import { useAutoResizeTextarea } from '../hooks/use-auto-resize-textarea';
@@ -41,19 +18,19 @@ import { useLatestArtifact } from '../hooks/use-latest-artifact';
 import { collectRecentFiles } from '../utils/collect-recent-files';
 import {
   getAiCreditsStatus,
-  setCachedDewBalance,
-  setCachedSeasonalDew,
-  syncAiCreditsFromServer,
   openUpgradeSubscription,
   type AiCreditsStatus,
 } from '../services/ai-credits-service';
 import { hasProAiModelAccess, isProAiModelId } from '@/features/billing/lib/plan-entitlements';
 import { AtlasAgentHeader } from './atlas-agent-header';
-import { AiMarkdown } from './ai-markdown';
-import { AiPromptCard, AI_COMMAND_PROMPTS } from './ai-prompt-card';
-import { parseArtifactsFromMessage } from '../utils/artifact-parser';
 import { useOptionalAtlasAgentContext } from '../context/atlas-agent-context';
 import { useResponsive } from '@/core/hooks/use-responsive';
+import { AtlasAgentChatFeed } from './atlas-agent-chat-feed';
+import { AtlasAgentCommandDock } from './atlas-agent-command-dock';
+import { useAtlasWorkspaceSync } from '../hooks/use-atlas-workspace-sync';
+import { useAtlasAiCreditsEvents } from '../hooks/use-atlas-ai-credits-events';
+import { useAtlasSendMessage } from '../hooks/use-atlas-send-message';
+import { buildAtlasSystemContext } from '../utils/build-atlas-system-context';
 
 export interface AtlasAgentViewProps {
   sessions?: AiSession[];
@@ -79,12 +56,6 @@ export interface AtlasAgentViewProps {
   onNavigateToChannel?: (colonyId: string, channelId: string) => void;
   onNavigateToDM?: (memberId: string) => void;
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
-}
-
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 export function AtlasAgentView(props: AtlasAgentViewProps) {
@@ -152,8 +123,6 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   const [localActiveProjectId, setLocalActiveProjectId] = useState<string | null>(null);
   const projects = contextValue?.projects ?? localProjects;
   const setProjects = contextValue?.setProjects ?? setLocalProjects;
-  const projectsRef = React.useRef(projects);
-  projectsRef.current = projects;
   const activeProjectId = contextValue ? contextValue.activeProjectId : localActiveProjectId;
   const setActiveProjectId = contextValue?.setActiveProjectId ?? setLocalActiveProjectId;
   const [activeSkills, setActiveSkills] = useState<string[]>([]);
@@ -173,67 +142,6 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   const manageModalSection = contextValue ? contextValue.manageModalSection : localManageModalSection;
   const setManageModalSection = contextValue?.setManageModalSection ?? setLocalManageModalSection;
 
-  const workspaceHydratedRef = React.useRef(false);
-  const workspaceSyncFailedRef = React.useRef(false);
-
-  useEffect(() => {
-    const userId = getActiveUserId(currentUser?.id);
-    getGitHubConnectorStatus(userId)
-      .then((status) => {
-        const next = status.connected ? ['github'] : [];
-        setConnectedApps(next);
-        setGithubAccount(status.connected ? { login: status.login, avatarUrl: status.avatarUrl } : null);
-        try {
-          localStorage.setItem('anticeil_atlas_connectors', JSON.stringify(next));
-        } catch {}
-      })
-      .catch(() => {});
-
-    syncAiCreditsFromServer().then(setCreditsStatus).catch(() => {});
-
-    api
-      .get<{ projects?: AtlasProject[]; enabledSkills?: string[] }>('/v1/users/me/atlas-workspace')
-      .then((ws) => {
-        if (!ws) return;
-        if (
-          Array.isArray(ws.projects) &&
-          (ws.projects.length > 0 || projectsRef.current.length === 0)
-        ) {
-          setProjects(ws.projects);
-          try {
-            localStorage.setItem('anticeil_atlas_projects', JSON.stringify(ws.projects));
-          } catch {}
-        }
-        if (Array.isArray(ws.enabledSkills) && ws.enabledSkills.length > 0) {
-          setEnabledSkills(ws.enabledSkills);
-          try {
-            localStorage.setItem('anticeil_atlas_enabled_skills', JSON.stringify(ws.enabledSkills));
-          } catch {}
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        workspaceHydratedRef.current = true;
-      });
-  }, [currentUser?.id, setProjects]);
-
-  useEffect(() => {
-    if (!workspaceHydratedRef.current) return;
-    api
-      .put('/v1/users/me/atlas-workspace', {
-        projects,
-        enabledSkills,
-      })
-      .then(() => {
-        workspaceSyncFailedRef.current = false;
-      })
-      .catch(() => {
-        if (workspaceSyncFailedRef.current) return;
-        workspaceSyncFailedRef.current = true;
-        toast.error(t('Gagal menyinkronkan proyek Atlas ke server'));
-      });
-  }, [projects, enabledSkills, t]);
-
   const recentFiles = useMemo(
     () => collectRecentFiles({ attachedFiles, sessions }),
     [attachedFiles, sessions],
@@ -242,32 +150,19 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   const [creditsStatus, setCreditsStatus] = useState<AiCreditsStatus>(() => getAiCreditsStatus());
   const [isCreditsDialogOpen, setIsCreditsDialogOpen] = useState(false);
 
-  useEffect(() => {
-    const handleCreditsUpdate = () => {
-      setCreditsStatus(getAiCreditsStatus());
-    };
-    const handleBalanceChange = (e: Event) => {
-      const detail = (e as CustomEvent<{ dew?: number; paidDew?: number; seasonalDew?: number }>).detail;
-      if (typeof detail?.seasonalDew === 'number') {
-        setCachedSeasonalDew(detail.seasonalDew);
-      }
-      if (typeof detail?.paidDew === 'number') {
-        setCachedDewBalance(detail.paidDew);
-      } else if (typeof detail?.dew === 'number') {
-        setCachedDewBalance(detail.dew);
-      } else {
-        setCreditsStatus(getAiCreditsStatus());
-      }
-    };
-    window.addEventListener('anticeil_ai_credits_updated', handleCreditsUpdate);
-    window.addEventListener('anticeil_balance_changed', handleBalanceChange);
-    window.addEventListener('storage', handleCreditsUpdate);
-    return () => {
-      window.removeEventListener('anticeil_ai_credits_updated', handleCreditsUpdate);
-      window.removeEventListener('anticeil_balance_changed', handleBalanceChange);
-      window.removeEventListener('storage', handleCreditsUpdate);
-    };
-  }, []);
+  useAtlasWorkspaceSync({
+    currentUser,
+    projects,
+    setProjects,
+    enabledSkills,
+    setEnabledSkills,
+    setConnectedApps,
+    setGithubAccount,
+    setCreditsStatus,
+    t,
+  });
+
+  useAtlasAiCreditsEvents({ setCreditsStatus });
 
   const handleSelectModel = (modelId: string) => {
     if (isProAiModelId(modelId) && !hasProAiModelAccess()) {
@@ -295,12 +190,10 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     setAttachedFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
-  // Scroll to bottom on new message
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
 
-  // Listen to preset prompt events from sidebar
   useEffect(() => {
     const handlePreset = (e: Event) => {
       const detail = (e as CustomEvent<string>).detail;
@@ -312,150 +205,39 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     return () => window.removeEventListener('anticeil_ai_preset_prompt', handlePreset);
   }, [activeSession, isLoading]);
 
-  // Build AI system context
-  const systemContext: AiSystemContext = {
-    colonies: colonies.map((c) => ({ id: c.id, name: c.name })),
-    channels: channels.map((ch) => ({
-      id: ch.id,
-      name: ch.name,
-      colonyId: ch.colonyId,
-      type: ch.type,
-    })),
-    friends: Array.isArray(friends)
-      ? friends.map((f: any) => ({ id: f.id, name: f.name, username: f.username }))
-      : Array.isArray(friends?.allFriends)
-      ? friends.allFriends.map((f: any) => ({ id: f.id, name: f.name, username: f.username }))
-      : members.map((m: any) => ({ id: m.id, name: m.name, username: m.username })),
-    apps: ANTICEIL_APPS.map((a) => ({
-      id: a.id,
-      name: a.title || (a as any).name || a.id,
-      description: a.description,
-    })),
-    currentUser: currentUser
-      ? {
-          id: currentUser.id,
-          name: currentUser.name || currentUser.username,
-          username: currentUser.username,
-          email: currentUser.email,
-        }
-      : undefined,
-    activeProject: projects.find((p) => p.id === activeProjectId) || null,
+  const systemContext = buildAtlasSystemContext({
+    colonies,
+    channels,
+    members,
+    friends,
+    currentUser,
+    projects,
+    activeProjectId,
     activeSkills,
     enabledSkills,
     connectedApps,
-  };
+  });
 
-  const handleSendMessage = async (promptToSend?: string) => {
-    if (!currentUser && requireAuth) {
-      requireAuth(
-        () => handleSendMessage(promptToSend),
-        t('Pusat Komando AI'),
-        t('Masuk ke Anticeil untuk berinteraksi dan mengeksekusi perintah AI.'),
-      );
-      return;
-    }
-    const rawText = (promptToSend || inputPrompt).trim();
-    if ((!rawText && attachedFiles.length === 0) || isLoading) return;
-
-    if (isProAiModelId(selectedModel) && !hasProAiModelAccess()) {
-      toast.info(t('Model AI Pro membutuhkan paket Nectar VIP atau Royal Enterprise.'));
-      openUpgradeSubscription('nectar_boost');
-      return;
-    }
-
-    // Check AI credits or fallback Dew balance before sending
-    const currentCredits = getAiCreditsStatus();
-    if (!currentCredits.canSend) {
-      setIsCreditsDialogOpen(true);
-      toast.error(t('Kredit AI harian dan saldo Dew Anda habis. Isi saldo Dew atau upgrade paket untuk melanjutkan.'));
-      return;
-    }
-
-    setIsLoading(true);
-
-    let targetSession: AiSession | null = activeSession;
-    if (!targetSession && onCreateNewSession) {
-      targetSession = await onCreateNewSession(rawText.slice(0, 36) || 'Berkas Lampiran');
-    }
-    if (!targetSession) {
-      setIsLoading(false);
-      return;
-    }
-
-    let textToSend = rawText;
-    const filesToProcess = [...attachedFiles];
-    setInputPrompt('');
-    setAttachedFiles([]);
-
-    if (filesToProcess.length > 0) {
-      const fileSummaries = await Promise.all(
-        filesToProcess.map(async (file) => {
-          if (file.type.startsWith('text/') || file.name.match(/\.(txt|md|json|js|ts|tsx|jsx|css|html|csv)$/i)) {
-            try {
-              const content = await file.text();
-              const truncated = content.length > 2500 ? content.slice(0, 2500) + '... (terpotong)' : content;
-              return `\n[File: ${file.name}]\n\`\`\`\n${truncated}\n\`\`\``;
-            } catch {
-              return `\n[File: ${file.name} (${formatFileSize(file.size)})]`;
-            }
-          }
-          return `\n[File: ${file.name} (${file.type || 'berkas'}, ${formatFileSize(file.size)})]`;
-        })
-      );
-      textToSend = `${textToSend ? textToSend + '\n' : ''}${fileSummaries.join('\n')}`;
-    }
-
-    const userMessage: AiMessage = {
-      id: `msg_${Date.now()}_u`,
-      role: 'user',
-      content: textToSend,
-      createdAt: new Date().toISOString(),
-    };
-
-    const currentMsgs = targetSession.messages || [];
-    const updatedMessages = [...currentMsgs, userMessage];
-    onUpdateSessionMessages(targetSession.id, updatedMessages);
-
-    try {
-      const currentConfig = {
-        ...aiConfig,
-        model: selectedModel,
-      };
-
-      const response = await executeAtlasAgentCommand({
-        messages: updatedMessages,
-        context: systemContext,
-        config: currentConfig,
-      });
-
-      if (response.errorStatus === 402 || response.errorStatus === 403) {
-        setIsCreditsDialogOpen(true);
-      }
-      syncAiCreditsFromServer().then(setCreditsStatus).catch(() => {});
-
-      const { artifacts } = parseArtifactsFromMessage(response.replyText);
-
-      const assistantMessage: AiMessage = {
-        id: `msg_${Date.now()}_a`,
-        role: 'assistant',
-        content: response.replyText,
-        createdAt: new Date().toISOString(),
-        toolCalls: response.toolCalls,
-        artifacts,
-      };
-
-      if (artifacts.length > 0) {
-        setActiveArtifact(artifacts[0]);
-      }
-
-      onUpdateSessionMessages(targetSession.id, [...updatedMessages, assistantMessage]);
-    } catch (err) {
-      console.error('Failed to execute AI Command Center prompt:', err);
-      toast.error(t('Gagal memproses perintah AI.'));
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const { handleSendMessage } = useAtlasSendMessage({
+    currentUser,
+    requireAuth,
+    inputPrompt,
+    setInputPrompt,
+    attachedFiles,
+    setAttachedFiles,
+    isLoading,
+    setIsLoading,
+    selectedModel,
+    activeSession,
+    onCreateNewSession,
+    onUpdateSessionMessages,
+    setIsCreditsDialogOpen,
+    setCreditsStatus,
+    setActiveArtifact,
+    aiConfig,
+    systemContext,
+    t,
+  });
 
   const { handleExecuteTool, updateToolCallStatus } = useAtlasToolExecution({
     activeSession,
@@ -471,10 +253,8 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     t,
   });
 
-
   return (
     <div className="flex-1 flex flex-col h-full min-h-0 min-w-0 w-full bg-background relative overflow-hidden select-none">
-      {/* 1. App Bar Header */}
       <AtlasAgentHeader
         onOpenSidebar={onOpenSidebar}
         horizontalPadding={horizontalPadding}
@@ -491,9 +271,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         onOpenCreditsDialog={() => setIsCreditsDialogOpen(true)}
       />
 
-      {/* Main Workspace Area (Split view when activeArtifact is open) */}
       <div ref={workspaceRef} className="flex flex-1 min-h-0 w-full overflow-hidden relative">
-        {/* Left: Chat Feed & Command Input */}
         <div
           className={cn(
             'flex flex-col min-h-0 min-w-0 bg-background overflow-hidden',
@@ -504,395 +282,89 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
             activeArtifact && (artifactWidth ? 'flex-1' : 'md:basis-1/2 md:w-1/2 md:flex-1')
           )}
         >
-          {/* 2. Messages & Capability Hero Feed (100% Symmetrical with App Bar via LAYOUT_PAGE_SPACING) */}
-          <div
-            className={cn(
-              'flex-1 min-h-0 overflow-y-auto max-lg:scrollbar-none custom-scrollbar space-y-4 w-full',
-              horizontalPadding || LAYOUT_PAGE_SPACING.BODY_HORIZONTAL,
-              LAYOUT_PAGE_SPACING.VERTICAL,
-            )}
-          >
-            {messages.length === 0 ? (
-              <div className="max-w-2xl mx-auto py-8 sm:py-12 text-center space-y-6">
-                <div className="flex justify-center">
-                  <div className="relative size-24 sm:size-28 flex items-center justify-center p-1 group">
-                    <img
-                      src="/atlas-head.png"
-                      alt={t('Atlas Mascot')}
-                      className="size-full object-contain filter drop-shadow-[0_8px_16px_rgba(37,99,235,0.25)] transition-transform duration-300 group-hover:scale-105"
-                    />
-                  </div>
-                </div>
+          <AtlasAgentChatFeed
+            messages={messages}
+            isLoading={isLoading}
+            messagesEndRef={messagesEndRef}
+            currentUser={currentUser}
+            handleExecuteTool={handleExecuteTool}
+            updateToolCallStatus={updateToolCallStatus}
+            setActiveArtifact={setActiveArtifact}
+            activeArtifact={activeArtifact}
+            onSendPrompt={handleSendMessage}
+            horizontalPadding={horizontalPadding}
+            t={t}
+          />
 
-                <div className="space-y-2">
-                  <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
-                    {t('Atlas Agent - Asisten Pintar Anticeil')}
-                  </h1>
-                  <p className="text-xs sm:text-sm text-muted-foreground max-w-lg mx-auto leading-relaxed">
-                    {t('Halo! Saya Atlas, maskot dan asisten pintar Anticeil. Tanyakan apa saja, perintahkan untuk membuka aplikasi, membuat Artifact interaktif (game, kalkulator, UI), atau mengelola ekosistem Anticeil Anda!')}
-                  </p>
-                </div>
-
-                {/* Quick Action Suggestion Cards (Reusable & DRY) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left pt-2">
-                  {AI_COMMAND_PROMPTS.map((item) => (
-                    <AiPromptCard
-                      key={item.id}
-                      item={item}
-                      onClick={() => handleSendMessage(item.prompt)}
-                    />
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="w-full space-y-4">
-                {messages.map((msg) => (
-                  <div
-                    key={msg.id}
-                    className={`flex gap-3 ${
-                      msg.role === 'user' ? 'justify-end' : 'justify-start'
-                    }`}
-                  >
-                    {msg.role !== 'user' && (
-                      <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5 p-0.5 overflow-hidden shadow-2xs">
-                        <img src="/atlas-head.png" alt={t('Atlas')} className="size-full object-contain" />
-                      </div>
-                    )}
-
-                    <div
-                      className={`flex flex-col space-y-2 max-w-[92%] sm:max-w-[85%] lg:max-w-[80%] ${
-                        msg.role === 'user' ? 'items-end' : 'items-start'
-                      }`}
-                    >
-                      <div
-                        className={cn(
-                          'px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed',
-                          msg.role === 'user'
-                            ? 'bg-primary text-primary-foreground font-medium rounded-tr-xs shadow-xs whitespace-pre-wrap'
-                            : 'bg-card border border-border/60 text-foreground rounded-tl-xs shadow-xs',
-                        )}
-                      >
-                        {msg.role === 'user' ? (
-                          msg.content
-                        ) : (
-                          <AiMarkdown
-                            content={msg.content}
-                            artifacts={msg.artifacts}
-                            onOpenArtifact={(art) => setActiveArtifact(art)}
-                            activeArtifactId={activeArtifact?.id}
-                          />
-                        )}
-                      </div>
-
-                  {/* Interactive Tool Calling Execution Cards */}
-                  {msg.toolCalls && msg.toolCalls.length > 0 && (
-                    <div className="w-full space-y-2 mt-1">
-                      {msg.toolCalls.map((tc) => (
-                        <ToolExecutionCard
-                          key={tc.id}
-                          toolCall={tc}
-                          onExecute={() => handleExecuteTool(msg.id, tc)}
-                          onCancel={() => updateToolCallStatus(msg.id, tc.id, 'cancelled')}
-                        />
-                      ))}
-                    </div>
-                  )}
-
-                  <span className="text-xss text-muted-foreground px-1">
-                    {new Date(msg.createdAt).toLocaleTimeString([], {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </span>
-                </div>
-
-                {msg.role === 'user' && (
-                  <CommunityAvatar
-                    name={currentUser?.name || 'User'}
-                    imageUrl={currentUser?.imageUrl}
-                    size={32}
-                    className="shrink-0 mt-0.5"
-                  />
-                )}
-              </div>
-            ))}
-
-            {isLoading && (
-              <div className="flex gap-3 items-center text-muted-foreground text-xs py-2">
-                <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 p-0.5 overflow-hidden">
-                  <img src="/atlas-head.png" alt={t('Atlas')} className="size-full object-contain animate-bounce" />
-                </div>
-                <div className="flex items-center gap-1.5 bg-card px-3 py-2 rounded-xl border border-border/40">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
-                  <span>{t('Atlas sedang memproses perintah dengan Groq LPU...')}</span>
-                </div>
-              </div>
-            )}
-            <div ref={messagesEndRef} />
-          </div>
-        )}
-      </div>
-
-      {/* 3. Command Input Dock (Full width, Gemini-style prompt form with file upload + model selector) */}
-      <div
-        className={cn(
-          'sticky bottom-0 z-20 shrink-0 bg-background flex flex-col w-full',
-          LAYOUT_PAGE_SPACING.INPUT_DOCK_PADDING,
-          horizontalPadding || LAYOUT_PAGE_SPACING.HORIZONTAL,
-        )}
-      >
-        <div className="w-full flex flex-col gap-1.5">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSendMessage();
-            }}
-            className="relative flex flex-col justify-center min-h-[52px] max-h-[50vh] rounded-[12px] bg-muted/70 dark:bg-card border border-border hover:border-foreground/30 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 px-3 py-1.5 transition-all shadow-xs w-full"
-          >
-            {/* Hidden native file input */}
-            <input
-              ref={fileInputRef}
-              type="file"
-              multiple
-              className="hidden"
-              onChange={handleFileSelect}
-            />
-
-            {/* Attached file chips + active project & skill pills */}
-            {(attachedFiles.length > 0 || activeProjectId || activeSkills.length > 0) && (
-              <div className="flex flex-wrap gap-1.5 px-1.5 pb-2">
-                {activeProjectId && (() => {
-                  const proj = projects.find((p) => p.id === activeProjectId);
-                  if (!proj) return null;
-                  return (
-                    <div className="flex items-center gap-1.5 px-2.5 py-1 bg-primary/10 border border-primary/30 rounded-lg text-xs text-primary">
-                      <Folder className="w-3.5 h-3.5 shrink-0" />
-                      <span className="max-w-[140px] truncate font-medium">{proj.name}</span>
-                      <button
-                        type="button"
-                        onClick={() => setActiveProjectId(null)}
-                        className="hover:text-foreground ml-0.5 p-0.5 rounded-full cursor-pointer"
-                        title={t('Lepas proyek')}
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </div>
-                  );
-                })()}
-                {activeSkills.map((skillId) => (
-                  <div
-                    key={skillId}
-                    className="flex items-center gap-1.5 px-2.5 py-1 bg-muted/80 border border-border/80 rounded-lg text-xs text-foreground"
-                  >
-                    <SlidersHorizontal className="w-3 h-3 text-primary shrink-0" />
-                    <span className="font-medium uppercase">{skillId}</span>
-                    <button
-                      type="button"
-                      onClick={() => setActiveSkills((prev) => prev.filter((id) => id !== skillId))}
-                      className="text-muted-foreground hover:text-foreground ml-0.5 p-0.5 rounded-full cursor-pointer"
-                      title={t('Hapus keterampilan')}
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
-                ))}
-                {attachedFiles.map((file, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center gap-1.5 px-2.5 py-1 bg-muted/80 border border-border/80 rounded-lg text-xs text-foreground animate-in fade-in duration-150"
-                  >
-                    <Paperclip className="w-3.5 h-3.5 text-primary shrink-0" />
-                    <span className="max-w-[140px] truncate font-medium">{file.name}</span>
-                    <span className="text-xss text-muted-foreground">({formatFileSize(file.size)})</span>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveFile(idx)}
-                      className="text-muted-foreground hover:text-foreground ml-1 p-0.5 rounded-full hover:bg-background cursor-pointer"
-                      title={t('Hapus file')}
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Input Row: [+] Prefix -> Textarea -> [Model Selector Dropdown] -> [Send Button] */}
-            <div className="flex items-end gap-1.5 w-full">
-              {/* + Prefix Grok-style Menu */}
-              <AtlasPromptPlusMenu
-                onUploadFile={() => {
-                  if (!currentUser && requireAuth) {
-                    requireAuth(
-                      () => fileInputRef.current?.click(),
-                      t('Unggah Dokumen'),
-                      t('Masuk ke Anticeil untuk menganalisis file dan dokumen.'),
-                    );
-                    return;
-                  }
-                  fileInputRef.current?.click();
-                }}
-                projects={projects}
-                activeProjectId={activeProjectId}
-                onSelectProject={setActiveProjectId}
-                onOpenCreateProject={() => setIsCreateProjectOpen(true)}
-                onOpenManageModal={(section) => setManageModalSection(section)}
-                onOpenCreditsDialog={() => setIsCreditsDialogOpen(true)}
-                recentFiles={recentFiles}
-                onPickRecentFile={(fileName) => {
-                  setInputPrompt((prev) => (prev ? `${prev} [Berkas: ${fileName}]` : `Analisis berkas ${fileName}: `));
-                  textareaRef.current?.focus();
-                }}
-              />
-
-              {/* Textarea */}
-              <textarea
-                ref={textareaRef}
-                value={inputPrompt}
-                onChange={(e) => setInputPrompt(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    handleSendMessage();
-                  }
-                }}
-                placeholder={t("Tanya atau perintahkan Atlas (contoh: 'buatkan kalkulator', 'buka whiteboard', 'kirim DM')...")}
-                className={cn(
-                  "flex-1 resize-none border-0 bg-transparent py-2 px-2 text-xs leading-5 focus:outline-hidden placeholder:text-muted-foreground/60 transition-colors custom-scrollbar",
-                  !inputPrompt
-                    ? "h-[36px] min-h-[36px] max-h-[36px] overflow-hidden whitespace-nowrap text-ellipsis placeholder:truncate placeholder:whitespace-nowrap placeholder:overflow-hidden placeholder:text-ellipsis"
-                    : "min-h-[36px] max-h-[156px] whitespace-pre-wrap break-words"
-                )}
-                rows={1}
-              />
-
-              {/* Right Controls: Model Selector + Send Button */}
-              <div className="flex items-center gap-1.5 shrink-0 pr-0.5 mb-0.5">
-                {/* Gemini-style Model Selector Dropdown */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      type="button"
-                      className="flex items-center gap-1 px-2 sm:px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/60 rounded-full border border-border/60 transition-colors cursor-pointer select-none"
-                      title={t('Ganti Model AI')}
-                    >
-                      <span className="max-w-[70px] sm:max-w-[150px] truncate text-2xs sm:text-xs">
-                        {availableModels.find((m) => m.id === selectedModel)?.name.replace(' Versatile', '').replace(' Instant', '') || selectedModel}
-                      </span>
-                      <ChevronDown className="w-3.5 h-3.5 opacity-70 shrink-0" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" side="top" sideOffset={8} className="w-72 p-1.5 max-h-80 overflow-y-auto">
-                    <DropdownMenuLabel className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1">
-                      {t('Model')} ({availableModels.length})
-                    </DropdownMenuLabel>
-                    {availableModels.length === 0 ? (
-                      <div className="px-2 py-3 text-xs text-muted-foreground">
-                        {t('Belum ada model yang tersedia untuk paket Anda.')}
-                      </div>
-                    ) : (
-                      availableModels.map((model) => {
-                        const isSelected = model.id === selectedModel;
-                        const isLockedPro = isProAiModelId(model.id) && !hasProAiModelAccess();
-                        return (
-                          <DropdownMenuItem
-                            key={model.id}
-                            onClick={() => handleSelectModel(model.id)}
-                            className="flex items-start gap-2 p-2 rounded-lg cursor-pointer"
-                          >
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-1.5">
-                                <span className={cn('text-xs font-semibold truncate', isSelected ? 'text-primary' : 'text-foreground')}>
-                                  {model.name}
-                                </span>
-                                {isLockedPro && (
-                                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-primary/15 text-primary font-bold shrink-0">
-                                    🔒 Pro (Nectar+)
-                                  </span>
-                                )}
-                              </div>
-                              <p className="text-xss text-muted-foreground line-clamp-1 mt-0.5">
-                                {model.desc}
-                              </p>
-                            </div>
-                            {isSelected && <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />}
-                          </DropdownMenuItem>
-                        );
-                      })
-                    )}
-                    <DropdownMenuSeparator className="my-1" />
-                    <DropdownMenuItem
-                      onClick={() => setIsCreditsDialogOpen(true)}
-                      className="flex items-center gap-2 p-2 rounded-lg cursor-pointer text-xs text-muted-foreground hover:text-foreground"
-                    >
-                      <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                      <span>{t('Lihat Kredit AI')}</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-
-                {/* Send Button */}
-                <Button
-                  type="submit"
-                  size="icon"
-                  disabled={(!inputPrompt.trim() && attachedFiles.length === 0) || isLoading}
-                  className="h-8 w-8 bg-primary text-primary-foreground hover:opacity-90 rounded-full cursor-pointer shrink-0 disabled:opacity-40 shadow-xs"
-                  title={t('Kirim Perintah')}
-                >
-                  {isLoading ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Send className="w-4 h-4" />
-                  )}
-                </Button>
-              </div>
-            </div>
-          </form>
+          <AtlasAgentCommandDock
+            inputPrompt={inputPrompt}
+            setInputPrompt={setInputPrompt}
+            attachedFiles={attachedFiles}
+            activeProjectId={activeProjectId}
+            projects={projects}
+            setActiveProjectId={setActiveProjectId}
+            activeSkills={activeSkills}
+            setActiveSkills={setActiveSkills}
+            availableModels={availableModels}
+            selectedModel={selectedModel}
+            onSelectModel={handleSelectModel}
+            isLoading={isLoading}
+            onSubmit={() => handleSendMessage()}
+            onFileSelect={handleFileSelect}
+            onRemoveFile={handleRemoveFile}
+            fileInputRef={fileInputRef}
+            textareaRef={textareaRef}
+            onOpenManageModal={setManageModalSection}
+            onOpenCreditsDialog={() => setIsCreditsDialogOpen(true)}
+            onCreateProject={() => setIsCreateProjectOpen(true)}
+            recentFiles={recentFiles}
+            currentUser={currentUser}
+            requireAuth={requireAuth}
+            horizontalPadding={horizontalPadding}
+            t={t}
+          />
         </div>
+
+        {activeArtifact && (
+          <ArtifactPanel
+            artifact={activeArtifact}
+            artifactWidth={artifactWidth}
+            isResizingArtifact={isResizingArtifact}
+            isMobile={isMobile}
+            onClose={() => setActiveArtifact(null)}
+            onResizeStart={handleArtifactResizeStart}
+            onResizeReset={handleArtifactResizeReset}
+            t={t}
+          />
+        )}
       </div>
-    </div>
 
-    {activeArtifact && (
-      <ArtifactPanel
-        artifact={activeArtifact}
-        artifactWidth={artifactWidth}
-        isResizingArtifact={isResizingArtifact}
-        isMobile={isMobile}
-        onClose={() => setActiveArtifact(null)}
-        onResizeStart={handleArtifactResizeStart}
-        onResizeReset={handleArtifactResizeReset}
-        t={t}
+      <AtlasAgentOverlays
+        isCreditsDialogOpen={isCreditsDialogOpen}
+        setIsCreditsDialogOpen={setIsCreditsDialogOpen}
+        creditsStatus={creditsStatus}
+        isCreateProjectOpen={isCreateProjectOpen}
+        setIsCreateProjectOpen={setIsCreateProjectOpen}
+        contextValue={contextValue}
+        projects={projects}
+        setLocalProjects={setLocalProjects}
+        setActiveProjectId={setActiveProjectId}
+        manageModalSection={manageModalSection}
+        setManageModalSection={setManageModalSection}
+        connectedApps={connectedApps}
+        setConnectedApps={setConnectedApps}
+        connectingAppId={connectingAppId}
+        setConnectingAppId={setConnectingAppId}
+        githubAccount={githubAccount}
+        setGithubAccount={setGithubAccount}
+        currentUser={currentUser}
       />
-    )}
-  </div>
-
-  <AtlasAgentOverlays
-    isCreditsDialogOpen={isCreditsDialogOpen}
-    setIsCreditsDialogOpen={setIsCreditsDialogOpen}
-    creditsStatus={creditsStatus}
-    isCreateProjectOpen={isCreateProjectOpen}
-    setIsCreateProjectOpen={setIsCreateProjectOpen}
-    contextValue={contextValue}
-    projects={projects}
-    setLocalProjects={setLocalProjects}
-    setActiveProjectId={setActiveProjectId}
-    manageModalSection={manageModalSection}
-    setManageModalSection={setManageModalSection}
-    connectedApps={connectedApps}
-    setConnectedApps={setConnectedApps}
-    connectingAppId={connectingAppId}
-    setConnectingAppId={setConnectingAppId}
-    githubAccount={githubAccount}
-    setGithubAccount={setGithubAccount}
-    currentUser={currentUser}
-  />
-</div>
+    </div>
   );
 }
 
 
 export default AtlasAgentView;
 
-// Backward-compatibility aliases
 export const AiCommandCenterView = AtlasAgentView;
 export type AiCommandCenterViewProps = AtlasAgentViewProps;

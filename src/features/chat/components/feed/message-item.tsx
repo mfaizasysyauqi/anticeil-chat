@@ -1,47 +1,25 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { openUserProfilePopup } from '@/features/profile/data/profile-constants';
-import {
-  Pin,
-  Check,
-  Sparkles,
-  Bot,
-  ShieldAlert,
-  Radio,
-  Flag,
-  Languages,
-  Loader2,
-} from 'lucide-react';
-import { isTriviallyUntranslatableText } from '../../services/translation-service';
 import type { MessageTranslationViewState } from '../../hooks/use-chat-translations';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/shared/ui/dialog';
 import {
   usePermissionsSettings,
   usePrivacySettings,
-  resolveMediaFilterDecision,
   resolveSafeDmTextWarning,
 } from '@/features/user-settings/lib/permissions-evaluator';
-import { toast } from 'sonner';
-import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils';
-import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
-import { RoleBadge } from '@/features/members';
-import { DecryptedMessageText } from '../../utils/format-message';
-import { ChatAttachmentMedia } from './chat-attachment-media';
-import { getAppVisualInfo, renderAppIcon } from './app-visual';
-import { GifAttachment, GiftAttachmentCard, StickerAttachment, TemplateAttachmentCard } from './message-attachment-extras';
-import { ActivityInviteCard } from './activity-invite-card';
+import { getAppVisualInfo } from './app-visual';
 import { MessageActionBar } from './message-action-bar';
 import { DiscordPollCard } from './discord-poll-card';
-import { colonyApi } from '@/chat/chat-api';
-import type { ColonyChannel, ColonyMessage, ColonyRole, DiscordPollData } from '@/chat/chat-types';
+import type { ColonyChannel, ColonyMessage, DiscordPollData } from '@/chat/chat-types';
+import {
+  MessageCommandSpine,
+  MessageHeader,
+  MessageReplyQuote,
+  MessageSenderAvatar,
+} from './message-item-meta';
+import { MessageContentBlock } from './message-item-content';
+import { MessageAttachments } from './message-item-attachments';
+import { MessageReactions, MessageReportDialog } from './message-item-extras';
 
 export interface MessageItemProps {
   msg: ColonyMessage;
@@ -144,13 +122,11 @@ export function MessageItem({
   const act = activityAtt?.activityData;
   const actInfo = useMemo(() => (act ? getAppVisualInfo(act.appId, act.icon || act.name) : null), [act]);
 
-  // Detect Discord poll data or parse legacy poll text
   const pollData = useMemo<DiscordPollData | null>(() => {
     if (msg.poll) return msg.poll;
     const pollAtt = msg.attachments?.find((a) => a.type === 'poll' && a.pollData);
     if (pollAtt?.pollData) return pollAtt.pollData;
 
-    // Backward-compatibility: parse legacy text polls (📊 **POLL: Question**)
     if (msg.content && msg.content.includes('POLL:')) {
       const lines = msg.content.split('\n').map((l) => l.trim()).filter(Boolean);
       const qLine = lines.find((l) => l.includes('POLL:'));
@@ -243,625 +219,150 @@ export function MessageItem({
   };
   return (
     <div className="flex flex-col">
-                  {/* Discord Reply Quote Spine */}
-                  {msg.replyTo && (
-                    <div
-                      onClick={() => msg.replyTo?.id && onJumpToMessage?.(msg.replyTo.id)}
-                      className="group/reply flex items-center gap-1.5 text-2xs text-muted-foreground mb-1 select-none pl-6 relative cursor-pointer hover:text-foreground transition-colors max-w-full"
-                      title={t('Klik untuk melompat ke pesan yang dibalas')}
-                    >
-                      <div className="absolute left-2.5 top-2 w-3.5 h-3 rounded-tl-md border-t-2 border-l-2 border-muted-foreground/40 pointer-events-none group-hover/reply:border-foreground/60 transition-colors" />
-                      <CommunityAvatar
-                        name={msg.replyTo.senderName || t('Pengguna')}
-                        imageUrl={replyAvatar}
-                        size={16}
-                        className="shrink-0"
-                        showStatus={false}
-                      />
-                      <span className="font-semibold text-foreground/90 shrink-0 group-hover/reply:underline">
-                        @{msg.replyTo.senderUsername?.replace(/^@/, '').trim() ||
-                          (msg.replyTo as any)?.username?.replace(/^@/, '').trim() ||
-                          members?.find((m) => m.id === msg.replyTo?.senderId)?.username?.replace(/^@/, '').trim() ||
-                          (msg.replyTo.senderId === currentUser?.id ? currentUser?.username?.replace(/^@/, '').trim() : null) ||
-                          msg.replyTo.senderName}
-                      </span>
-                      <span className="truncate max-w-[320px] sm:max-w-[480px] md:max-w-[650px] pr-1.5 text-muted-foreground/80 group-hover/reply:text-foreground/90 transition-colors">
-                        {msg.replyTo.content ? (
-                          <DecryptedMessageText content={msg.replyTo.content} channelId={msg.channelId} inline />
-                        ) : (
-                          t('[Lampiran]')
-                        )}
-                      </span>
-                    </div>
-                  )}
+      <MessageReplyQuote
+        msg={msg}
+        replyAvatar={replyAvatar}
+        currentUser={currentUser}
+        members={members}
+        onJumpToMessage={onJumpToMessage}
+        t={t}
+      />
 
-                  {/* Discord Command Header / Interaction spine with Click to see command */}
-                  {act && actInfo && (
-                    <div
-                      onClick={() => onJumpToMessage?.(msg.id)}
-                      className="group/cmd flex items-center gap-1.5 text-2xs text-muted-foreground mb-1 select-none pl-6 relative cursor-pointer hover:text-foreground transition-colors"
-                      title={t('Klik untuk melihat pesan command')}
-                    >
-                      {/* Curved spine connector line */}
-                      <div className="absolute left-2.5 top-2 w-3.5 h-3 rounded-tl-md border-t-2 border-l-2 border-border/80 pointer-events-none group-hover/cmd:border-foreground/60 transition-colors" />
-                      {/* App icon badge */}
-                      <div className={cn('w-4 h-4 rounded-full flex items-center justify-center shrink-0 shadow-2xs overflow-hidden', actInfo.type === 'youtube' ? 'bg-qr-bg p-0.5' : actInfo.bg)}>
-                        {renderAppIcon(actInfo.type, 'xs')}
-                      </div>
-                      <span className="bg-primary text-primary-foreground text-[9px] font-bold px-1 py-0.2 rounded-[3px] flex items-center gap-0.5 leading-none shadow-2xs">
-                        <Check className="w-2 h-2 stroke-[3]" />
-                        <span>{t('APP')}</span>
-                      </span>
-                      <span className="font-semibold text-foreground/90 group-hover/cmd:underline">
-                        {act.name}
-                      </span>
-                      <span className="font-semibold text-primary group-hover/cmd:underline flex items-center gap-1">
-                        <svg className="w-3 h-3 fill-current shrink-0" viewBox="0 0 24 24">
-                          <path d="M7 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm10 0a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm-10 10a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm10 0a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" />
-                        </svg>
-                        {t('Launch')}
-                      </span>
-                    </div>
-                  )}
+      {act && actInfo && (
+        <MessageCommandSpine
+          msg={msg}
+          act={act}
+          actInfo={actInfo}
+          onJumpToMessage={onJumpToMessage}
+          t={t}
+        />
+      )}
 
-                  <div
-                    id={`msg-${msg.id}`}
-                    className={cn(
-                      'group relative flex gap-3 px-2 py-1.5 -mx-2 rounded-lg hover:bg-muted/40 transition-colors',
-                      msg.isPinned && 'border-l-2 border-primary bg-primary/5',
-                    )}
-                  >
-                    {/* Sender Avatar: If Activity, show App Logo */}
-                    {act && actInfo ? (
-                      <div
-                        className={cn(
-                          'w-[38px] h-[38px] rounded-full flex items-center justify-center shrink-0 mt-0.5 shadow-md border border-border overflow-hidden',
-                          actInfo.type === 'youtube' ? 'bg-qr-bg p-1.5' : actInfo.bg,
-                        )}
-                        title={act.name}
-                      >
-                        {renderAppIcon(actInfo.type, 'md')}
-                      </div>
-                    ) : canOpenSenderProfile ? (
-                      <button
-                        type="button"
-                        onClick={handleOpenSenderProfile}
-                        className="shrink-0 mt-0.5 rounded-full cursor-pointer text-left focus:outline-hidden"
-                        title={t('Lihat Profil Pengguna')}
-                      >
-                        <CommunityAvatar
-                          name={msg.senderName}
-                          email={msg.senderEmail}
-                          imageUrl={msg.senderAvatar}
-                          size={38}
-                        />
-                      </button>
-                    ) : (
-                      <CommunityAvatar
-                        name={msg.senderName}
-                        email={msg.senderEmail}
-                        imageUrl={msg.senderAvatar}
-                        size={38}
-                        className="shrink-0 mt-0.5"
-                      />
-                    )}
+      <div
+        id={`msg-${msg.id}`}
+        className={cn(
+          'group relative flex gap-3 px-2 py-1.5 -mx-2 rounded-lg hover:bg-muted/40 transition-colors',
+          msg.isPinned && 'border-l-2 border-primary bg-primary/5',
+        )}
+      >
+        <MessageSenderAvatar
+          msg={msg}
+          act={act}
+          actInfo={actInfo}
+          canOpenSenderProfile={canOpenSenderProfile}
+          onOpenSenderProfile={handleOpenSenderProfile}
+          t={t}
+        />
 
-                    {/* Message Body */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-0.5">
-                        {act ? (
-                          <span className="text-xs font-semibold text-foreground hover:underline cursor-pointer">
-                            {act.name}
-                          </span>
-                        ) : canOpenSenderProfile ? (
-                          <button
-                            type="button"
-                            onClick={handleOpenSenderProfile}
-                            className="text-left cursor-pointer focus:outline-hidden"
-                          >
-                            <DisplayNameText
-                              name={msg.senderName}
-                              userId={msg.senderId}
-                              displayNameStyle={(msg as any).senderDisplayNameStyle}
-                              className="text-xs font-semibold text-foreground hover:underline cursor-pointer"
-                            />
-                          </button>
-                        ) : (
-                          <DisplayNameText
-                            name={msg.senderName}
-                            userId={msg.senderId}
-                            displayNameStyle={(msg as any).senderDisplayNameStyle}
-                            className="text-xs font-semibold text-foreground"
-                          />
-                        )}
-                        {msg.senderId === 'atlas_agent' ? (
-                          <span className="bg-info/20 text-info-text border border-info/30 text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-1 leading-none shadow-xs uppercase">
-                            <Bot className="w-2.5 h-2.5" />
-                            <span>{t('AI AGENT')}</span>
-                          </span>
-                        ) : msg.senderId === 'system' || msg.senderRole === 'system' ? (
-                          <span className="bg-success/15 text-success-text border border-success/30 text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-1 leading-none shadow-xs uppercase">
-                            <Sparkles className="w-2.5 h-2.5" />
-                            <span>{t('SYSTEM')}</span>
-                          </span>
-                        ) : act ? (
-                          <span className="bg-primary text-primary-foreground text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-0.5 leading-none shadow-xs">
-                            <Check className="w-2.5 h-2.5 stroke-[3]" />
-                            <span>{t('APP')}</span>
-                          </span>
-                        ) : (
-                          <RoleBadge role={msg.senderRole as ColonyRole} />
-                        )}
-                        {msg.isPinned && (
-                          <span className="inline-flex items-center gap-1 text-xss text-primary font-semibold bg-primary/10 px-1.5 py-0.5 rounded">
-                            <Pin className="w-2.5 h-2.5" /> {t('Tersemat')}
-                          </span>
-                        )}
-                        {msg.crosspostSource && (
-                          <span
-                            className="inline-flex items-center gap-1 text-xss text-info-text font-semibold bg-info/10 border border-info/20 px-1.5 py-0.5 rounded"
-                            title={t('Cross-post otomatis dari {{colony}} #{{channel}}', {
-                              colony: msg.crosspostSource.sourceColonyName,
-                              channel: msg.crosspostSource.sourceChannelName,
-                            })}
-                          >
-                            <Radio className="w-2.5 h-2.5" />
-                            <span>
-                              {t('Diikuti dari #{{channel}} • {{colony}}', {
-                                channel: msg.crosspostSource.sourceChannelName,
-                                colony: msg.crosspostSource.sourceColonyName,
-                              })}
-                            </span>
-                          </span>
-                        )}
-                        <span className="text-xss text-muted-foreground">
-                          {new Date(msg.createdAt).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </span>
-                      </div>
+        <div className="flex-1 min-w-0">
+          <MessageHeader
+            msg={msg}
+            act={act}
+            canOpenSenderProfile={canOpenSenderProfile}
+            onOpenSenderProfile={handleOpenSenderProfile}
+            t={t}
+          />
 
-                      {isEditing ? (
-                        <div className="mt-1 space-y-1.5">
-                          <textarea
-                            value={editDraft}
-                            onChange={(e) => setEditDraft(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Escape') {
-                                e.preventDefault();
-                                setIsEditing(false);
-                                setEditDraft(msg.content);
-                              } else if (e.key === 'Enter' && !e.shiftKey) {
-                                e.preventDefault();
-                                const trimmed = editDraft.trim();
-                                if (trimmed && trimmed !== msg.content) {
-                                  onEditMessage?.(msg.id, trimmed);
-                                }
-                                setIsEditing(false);
-                              }
-                            }}
-                            rows={Math.min(6, Math.max(1, editDraft.split('\n').length))}
-                            autoFocus
-                            className="w-full rounded-md bg-muted/60 border border-border px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-none"
-                          />
-                          <div className="flex items-center justify-between text-xss text-muted-foreground">
-                            <span>{t('escape untuk batal • enter untuk simpan')}</span>
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setIsEditing(false);
-                                  setEditDraft(msg.content);
-                                }}
-                                className="hover:text-foreground transition-colors cursor-pointer"
-                              >
-                                {t('Batal')}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const trimmed = editDraft.trim();
-                                  if (trimmed && trimmed !== msg.content) {
-                                    onEditMessage?.(msg.id, trimmed);
-                                  }
-                                  setIsEditing(false);
-                                }}
-                                className="text-primary font-medium hover:underline cursor-pointer"
-                              >
-                                {t('Simpan')}
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      ) : msg.content && (!currentPoll || !msg.content.includes('POLL:')) ? (
-                        safeDmTextWarning && !revealSafeDmText ? (
-                          <div className="my-1 flex items-center justify-between gap-3 px-3 py-2 rounded-lg border border-warning/30 bg-warning/10 text-xs text-warning-text">
-                            <span className="flex items-center gap-2 min-w-0">
-                              <ShieldAlert className="w-3.5 h-3.5 text-warning-text shrink-0" />
-                              <span className="truncate">
-                                {safeDmTextWarning === 'suspicious'
-                                  ? t('Tautan atau pesan mencurigakan disembunyikan oleh Safe DM.')
-                                  : t('Konten DM sensitif disembunyikan oleh Safe DM.')}
-                              </span>
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => setRevealSafeDmText(true)}
-                              className="shrink-0 text-2xs font-semibold text-warning-text hover:underline cursor-pointer"
-                            >
-                              {t('Tampilkan')}
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="text-xs leading-relaxed text-foreground/90 break-words">
-                            <DecryptedMessageText
-                              content={msg.content}
-                              channelId={msg.channelId}
-                              warnUnverifiedLinks={Boolean(
-                                activeColony &&
-                                  activeColony.id !== 'anticeil' &&
-                                  activeColony.safetySettings?.dmSpamProtection?.warnUnverifiedLinks !== false,
-                              )}
-                            />
-                            {msg.editedAt && (
-                              <span className="ml-1.5 text-xss text-muted-foreground/70 select-none">
-                                ({t('diedit')})
-                              </span>
-                            )}
-                            {onTranslateMessage &&
-                              !isOwnMessage &&
-                              msg.senderRole !== 'system' &&
-                              !translationEntry?.visible &&
-                              !isTriviallyUntranslatableText(msg.content) && (
-                                <button
-                                  type="button"
-                                  disabled={isTranslating}
-                                  onClick={() => onTranslateMessage(msg)}
-                                  className="ml-2 inline-flex items-center gap-1 text-xss text-muted-foreground/80 hover:text-primary transition-colors cursor-pointer select-none"
-                                >
-                                  {isTranslating ? (
-                                    <Loader2 className="w-2.5 h-2.5 animate-spin" />
-                                  ) : (
-                                    <Languages className="w-2.5 h-2.5" />
-                                  )}
-                                  <span>{isTranslating ? t('Menerjemahkan...') : t('Lihat Terjemahan')}</span>
-                                </button>
-                              )}
-                            {translationEntry?.visible && (
-                              <div className="mt-1.5 pl-2.5 border-l-2 border-primary/50 bg-primary/[0.04] rounded-r-md py-1 pr-2 space-y-0.5">
-                                <p className="text-xs text-foreground/90 leading-relaxed break-words">
-                                  {translationEntry.sameLanguage
-                                    ? t('Teks sudah dalam bahasa target.')
-                                    : translationEntry.translatedText}
-                                </p>
-                                <div className="flex items-center gap-2 text-xss text-muted-foreground select-none">
-                                  <span className="flex items-center gap-1">
-                                    <Languages className="w-2.5 h-2.5 text-primary" />
-                                    <span>
-                                      {t('Terjemahan ({{lang}})', {
-                                        lang: translationEntry.targetLang.toUpperCase(),
-                                      })}
-                                    </span>
-                                  </span>
-                                  <span>•</span>
-                                  <button
-                                    type="button"
-                                    onClick={() => onHideTranslation?.(msg.id)}
-                                    className="hover:text-foreground hover:underline cursor-pointer"
-                                  >
-                                    {t('Sembunyikan')}
-                                  </button>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        )
-                      ) : null}
+          <MessageContentBlock
+            msg={msg}
+            isEditing={isEditing}
+            editDraft={editDraft}
+            setEditDraft={setEditDraft}
+            setIsEditing={setIsEditing}
+            onEditMessage={onEditMessage}
+            currentPoll={currentPoll}
+            safeDmTextWarning={safeDmTextWarning}
+            revealSafeDmText={revealSafeDmText}
+            setRevealSafeDmText={setRevealSafeDmText}
+            onTranslateMessage={onTranslateMessage}
+            isTranslating={isTranslating}
+            translationEntry={translationEntry}
+            onHideTranslation={onHideTranslation}
+            isOwnMessage={isOwnMessage}
+            activeColony={activeColony}
+            t={t}
+          />
 
-                      {/* Discord Interactive Poll Card */}
-                      {currentPoll && (
-                        <DiscordPollCard
-                          messageId={msg.id}
-                          channelId={msg.channelId}
-                          poll={currentPoll}
-                          currentUser={currentUser}
-                          onUpdatePoll={(updated) => setCurrentPoll(updated)}
-                          t={t}
-                        />
-                      )}
+          {currentPoll && (
+            <DiscordPollCard
+              messageId={msg.id}
+              channelId={msg.channelId}
+              poll={currentPoll}
+              currentUser={currentUser}
+              onUpdatePoll={(updated) => setCurrentPoll(updated)}
+              t={t}
+            />
+          )}
 
-                      {/* Attachments rendering */}
-                      {msg.attachments && msg.attachments.length > 0 && (
-                        <div className="mt-2 space-y-2">
-                          {msg.attachments.map((att, attIdx) => {
-                            if (att.type === 'poll') return null;
-                            if (att.type === 'system_event' && att.systemData) {
-                              const sys = att.systemData;
-                              if (sys.kind === 'welcome' && sys.replyWelcomeSticker !== false) {
-                                return (
-                                  <div key={attIdx} className="mt-1.5 flex items-center gap-2">
-                                    <Button
-                                      type="button"
-                                      size="sm"
-                                      variant={hasWavedWelcome ? 'secondary' : 'outline'}
-                                      disabled={hasWavedWelcome || isSendingWelcomeWave}
-                                      onClick={async () => {
-                                        if (!currentUser) {
-                                          toast.info(t('Silakan login untuk membalas pesan sambutan.'));
-                                          return;
-                                        }
-                                        setIsSendingWelcomeWave(true);
-                                        try {
-                                          const senderName =
-                                            `${currentUser.firstName || ''} ${currentUser.lastName || ''}`.trim() ||
-                                            currentUser.name ||
-                                            currentUser.email?.split('@')[0] ||
-                                            'Anggota';
-                                          await colonyApi.sendMessage(msg.channelId, {
-                                            content: `Selamat datang, ${sys.targetUserName || 'teman'}! 👋`,
-                                            senderId: currentUser.id,
-                                            senderName,
-                                            senderEmail: currentUser.email,
-                                            senderAvatar: currentUser.imageUrl,
-                                            replyTo: {
-                                              id: msg.id,
-                                              senderId: msg.senderId,
-                                              senderName: msg.senderName,
-                                              content: msg.content,
-                                            },
-                                          });
-                                          setHasWavedWelcome(true);
-                                          toast.success(t('Lambaian sambutan terkirim!'));
-                                        } catch {
-                                          toast.error(t('Gagal mengirim balasan sambutan.'));
-                                        } finally {
-                                          setIsSendingWelcomeWave(false);
-                                        }
-                                      }}
-                                      className="h-7 px-3 text-2xs font-semibold gap-1.5 cursor-pointer"
-                                    >
-                                      <span>👋</span>
-                                      <span>
-                                        {hasWavedWelcome
-                                          ? t('Sudah menyapa!')
-                                          : t('Lambaikan Selamat Datang')}
-                                      </span>
-                                    </Button>
-                                  </div>
-                                );
-                              }
-                              if (sys.kind === 'boost') {
-                                return (
-                                  <div
-                                    key={attIdx}
-                                    className="mt-1.5 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-accent-pink/30 bg-accent-pink/10 text-xs text-accent-pink-text font-semibold"
-                                  >
-                                    <Sparkles className="w-3.5 h-3.5 text-accent-pink-text shrink-0" />
-                                    <span>
-                                      {t('Colony Boost Level {{tier}} • {{count}} Total Boost', {
-                                        tier: Number(sys.boostTier || 0),
-                                        count: Number(sys.boostsCount || 1),
-                                      })}
-                                    </span>
-                                  </div>
-                                );
-                              }
-                              if (sys.kind === 'tips' && Array.isArray(sys.tips)) {
-                                return (
-                                  <div
-                                    key={attIdx}
-                                    className="mt-2 max-w-md rounded-xl border border-border/80 bg-card/80 p-3 space-y-2"
-                                  >
-                                    <div className="text-2xs font-bold uppercase tracking-wider text-primary">
-                                      {t('Langkah Awal Colony')}
-                                    </div>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                                      {sys.tips.map((tip: any, tidx: number) => (
-                                        <div
-                                          key={tip.id || tidx}
-                                          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border/60 bg-background/60 text-2xs text-foreground/90"
-                                        >
-                                          <Check className="w-3 h-3 text-success-text shrink-0" />
-                                          <span className="truncate">{t(tip.label)}</span>
-                                        </div>
-                                      ))}
-                                    </div>
-                                  </div>
-                                );
-                              }
-                              return null;
-                            }
-                            if (att.type === 'activity' && att.activityData) {
-                              return (
-                                <ActivityInviteCard
-                                  key={attIdx}
-                                  att={att}
-                                  t={t}
-                                  activeActivityAppId={activeActivityAppId}
-                                  activeCallChannelId={activeCallChannelId}
-                                  onJoinActivity={onJoinActivity}
-                                />
-                              );
-                            }
+          <MessageAttachments
+            msg={msg}
+            t={t}
+            hasWavedWelcome={hasWavedWelcome}
+            setHasWavedWelcome={setHasWavedWelcome}
+            isSendingWelcomeWave={isSendingWelcomeWave}
+            setIsSendingWelcomeWave={setIsSendingWelcomeWave}
+            currentUser={currentUser}
+            activeActivityAppId={activeActivityAppId}
+            activeCallChannelId={activeCallChannelId}
+            onJoinActivity={onJoinActivity}
+            claimedGifts={claimedGifts}
+            setClaimedGifts={setClaimedGifts}
+            isOwnMessage={isOwnMessage}
+            isDmMsg={isDmMsg}
+            isFriendSender={isFriendSender}
+            activeColony={activeColony}
+            perms={perms}
+            privacy={privacy}
+          />
 
-                            if (att.type === 'template' && att.templateData) {
-  return <TemplateAttachmentCard key={attIdx} att={att} t={t} />;
-                            }
+          <MessageReactions
+            msg={msg}
+            currentUser={currentUser}
+            onToggleReaction={onToggleReaction}
+            t={t}
+          />
+        </div>
 
-                            if (att.type === 'sticker') {
-  return <StickerAttachment key={attIdx} att={att} />;
-                            }
+        <MessageActionBar
+          msg={msg}
+          t={t}
+          isOwnMessage={isOwnMessage}
+          isDeleteMenuOpen={isDeleteMenuOpen}
+          setIsDeleteMenuOpen={setIsDeleteMenuOpen}
+          onToggleReaction={onToggleReaction}
+          onReply={onReply}
+          onEditMessage={onEditMessage}
+          currentPoll={currentPoll}
+          activityAtt={activityAtt}
+          onStartEdit={(content) => {
+            setEditDraft(content);
+            setIsEditing(true);
+          }}
+          onTogglePin={onTogglePin}
+          onTranslateMessage={onTranslateMessage}
+          isTranslating={isTranslating}
+          translationEntry={translationEntry}
+          onStartThread={onStartThread}
+          onReport={(reason) => {
+            setReportReason(reason);
+            setIsReportDialogOpen(true);
+          }}
+          currentUser={currentUser}
+          onDeleteMessage={onDeleteMessage}
+        />
+      </div>
 
-                            if (att.type === 'gif') {
-  return <GifAttachment key={attIdx} att={att} t={t} />;
-                            }
-
-                            if (att.type === 'gift') {
-                              return (
-                                <GiftAttachmentCard
-                                  key={attIdx}
-                                  att={att}
-                                  messageId={msg.id}
-                                  claimed={Boolean(claimedGifts[msg.id] || att.giftData?.claimed)}
-                                  onClaimed={(isClaimed) => setClaimedGifts((prev) => ({ ...prev, [msg.id]: isClaimed }))}
-                                  currentUser={currentUser}
-                                  t={t}
-                                />
-                              );
-                            }
-
-                            const decision = isOwnMessage
-                              ? { sensitivity: null, action: 'show' as const }
-                              : resolveMediaFilterDecision({
-                                  attachment: att,
-                                  message: msg,
-                                  isDm: isDmMsg,
-                                  isFriendSender,
-                                  isColonyAgeRestricted: Boolean(activeColony?.ageRestricted),
-                                  perms,
-                                  safeDirectMessaging: privacy.safeDirectMessaging,
-                                });
-  return (
-                              <ChatAttachmentMedia
-                                key={attIdx}
-                                att={att}
-                                t={t}
-                                filterDecision={decision}
-                              />
-                            );
-                          })}
-                    </div>
-                  )}
-
-                  {/* Reactions & Super Reactions Row */}
-                  {((msg.reactions && Object.keys(msg.reactions).length > 0) ||
-                    (msg.superReactions && Object.keys(msg.superReactions).length > 0)) && (
-                    <div className="flex flex-wrap gap-1.5 mt-2">
-                      {Object.entries(msg.superReactions || {}).map(([emoji, userIds]) => {
-                        const isReacted = userIds.includes(currentUser?.id || 'me');
-                        return (
-                          <button
-                            key={`super-${emoji}`}
-                            onClick={() => onToggleReaction(msg.id, emoji, { isSuper: true })}
-                            title={t('Super Reaction')}
-                            className={cn(
-                              'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs border transition-all cursor-pointer shadow-xs',
-                              isReacted
-                                ? 'bg-gradient-to-r from-amber-500/25 via-primary/25 to-fuchsia-500/25 border-primary text-foreground font-bold ring-1 ring-primary/40 animate-pulse'
-                                : 'bg-gradient-to-r from-amber-500/10 to-primary/10 border-primary/40 text-foreground/90 hover:from-amber-500/20 hover:to-primary/20',
-                            )}
-                          >
-                            <span className="text-xss">⚡</span>
-                            <span>{emoji}</span>
-                            <span className="text-2xs font-bold">{userIds.length}</span>
-                          </button>
-                        );
-                      })}
-                      {Object.entries(msg.reactions || {}).map(([emoji, userIds]) => {
-                        const isReacted = userIds.includes(currentUser?.id || 'me');
-                        return (
-                          <button
-                            key={emoji}
-                            onClick={() => onToggleReaction(msg.id, emoji)}
-                            className={cn(
-                              'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs border transition-colors cursor-pointer',
-                              isReacted
-                                ? 'bg-primary/15 border-primary/40 text-primary font-medium'
-                                : 'bg-muted/50 border-border/50 text-muted-foreground hover:bg-muted',
-                            )}
-                          >
-                            <span>{emoji}</span>
-                            <span className="text-2xs font-semibold">{userIds.length}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                <MessageActionBar
-                  msg={msg}
-                  t={t}
-                  isOwnMessage={isOwnMessage}
-                  isDeleteMenuOpen={isDeleteMenuOpen}
-                  setIsDeleteMenuOpen={setIsDeleteMenuOpen}
-                  onToggleReaction={onToggleReaction}
-                  onReply={onReply}
-                  onEditMessage={onEditMessage}
-                  currentPoll={currentPoll}
-                  activityAtt={activityAtt}
-                  onStartEdit={(content) => {
-                    setEditDraft(content);
-                    setIsEditing(true);
-                  }}
-                  onTogglePin={onTogglePin}
-                  onTranslateMessage={onTranslateMessage}
-                  isTranslating={isTranslating}
-                  translationEntry={translationEntry}
-                  onStartThread={onStartThread}
-                  onReport={(reason) => {
-                    setReportReason(reason);
-                    setIsReportDialogOpen(true);
-                  }}
-                  currentUser={currentUser}
-                  onDeleteMessage={onDeleteMessage}
-                />
-              </div>
-
-              <Dialog open={isReportDialogOpen} onOpenChange={setIsReportDialogOpen}>
-                <DialogContent size="sm" className="bg-background border-border text-foreground">
-                  <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-base font-bold text-warning-text">
-                      <Flag className="w-4 h-4" />
-                      <span>{t('Laporkan Pesan')}</span>
-                    </DialogTitle>
-                    <DialogDescription className="text-xs text-muted-foreground">
-                      {t('Laporan Anda akan dikirim ke moderator colony untuk ditinjau.')}
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="space-y-3 py-1">
-                    <textarea
-                      rows={3}
-                      value={reportReason}
-                      onChange={(e) => setReportReason(e.target.value)}
-                      placeholder={t('Jelaskan alasan pelanggaran...')}
-                      className="w-full rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                    />
-                  </div>
-                  <DialogFooter className="gap-2">
-                    <Button variant="ghost" size="sm" onClick={() => setIsReportDialogOpen(false)}>
-                      {t('Batal')}
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      disabled={isSubmittingReport || !reportReason.trim()}
-                      onClick={async () => {
-                        setIsSubmittingReport(true);
-                        try {
-                          await colonyApi.reportMessage(msg.id, {
-                            reason: reportReason.trim(),
-                            channelId: msg.channelId,
-                            colonyId: activeColony?.id,
-                            content: msg.content,
-                            senderId: msg.senderId,
-                            senderName: msg.senderName,
-                          });
-                          setIsReportDialogOpen(false);
-                          toast.success(t('Laporan pesan dikirim ke moderator. 🛡️'));
-                        } catch (err: any) {
-                          toast.error(err?.message || t('Gagal mengirim laporan pesan.'));
-                        } finally {
-                          setIsSubmittingReport(false);
-                        }
-                      }}
-                    >
-                      {isSubmittingReport ? t('Mengirim...') : t('Kirim Laporan')}
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            </div>
+      <MessageReportDialog
+        msg={msg}
+        activeColony={activeColony}
+        t={t}
+        isReportDialogOpen={isReportDialogOpen}
+        setIsReportDialogOpen={setIsReportDialogOpen}
+        reportReason={reportReason}
+        setReportReason={setReportReason}
+        isSubmittingReport={isSubmittingReport}
+        setIsSubmittingReport={setIsSubmittingReport}
+      />
+    </div>
   );
 }

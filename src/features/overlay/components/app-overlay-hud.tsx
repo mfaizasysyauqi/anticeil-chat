@@ -1,85 +1,38 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  Mic,
-  MicOff,
-  Headphones,
-  Pin,
-  PinOff,
-  Lock,
-  Unlock,
-  MessageSquare,
-  Send,
-  Gamepad2,
-  Video,
-  MonitorUp,
-  PhoneOff,
-  X,
-  GripVertical,
-  Bell,
-  Sparkles,
-  ExternalLink,
-} from 'lucide-react';
-import { Button } from '@/shared/ui/button';
-import { Input } from '@/shared/ui/input';
-import { cn } from '@/shared/utils';
-import { LAYOUT_SIZES } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n';
-import type { Colony, ColonyChannel, ColonyMessage } from '@/chat/chat-types';
 import { gamesAppsApi, type LiveActivityPresence, type RegisteredGame } from '@/features/user-settings/api/games-apps-api';
 import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
 import { usePermissionsSettings } from '@/features/user-settings/lib/permissions-evaluator';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { useOverlaySettings } from '../hooks/use-overlay-settings';
+import { useOverlayRealtimeEvents } from '../hooks/use-overlay-realtime-events';
 import {
   OVERLAY_COMMAND_EVENT,
   desktopOverlayBridge,
   type OverlayCommandDetail,
 } from '../api/overlay-api';
 import { matchesKeybindEvent } from '../utils/keybind-utils';
+import { OverlayActivityWidget } from './overlay-activity-widget';
+import { OverlayChatWidget } from './overlay-chat-widget';
+import { OverlayEditToolbar } from './overlay-edit-toolbar';
+import { OverlayStreamsWidget, OverlayVideoWidget } from './overlay-media-widgets';
+import { OverlayNotificationStack } from './overlay-notification-stack';
+import { OverlayQuickActionsWidget } from './overlay-quick-actions-widget';
+import { OverlayVoiceWidget } from './overlay-voice-widget';
+import type {
+  AppOverlayControllerProps,
+  LiveCallParticipantInfo,
+  OverlayNotificationItem,
+  OverlayWidgetPosition,
+} from './overlay-hud-types';
 
-export interface LiveCallParticipantInfo {
-  socketId?: string;
-  userId?: string;
-  userName?: string;
-  userAvatar?: string | null;
-  hasVideo?: boolean;
-  hasAudio?: boolean;
-  isScreenSharing?: boolean;
-  isSpeaking?: boolean;
-}
+export type {
+  AppOverlayControllerProps,
+  LiveCallParticipantInfo,
+  OverlayNotificationItem,
+} from './overlay-hud-types';
 
-export interface OverlayNotificationItem {
-  id: string;
-  category: 'messages' | 'welcome' | 'go-live' | 'game-activity' | 'now-playing';
-  title: string;
-  body: string;
-  channelId?: string;
-  createdAt: number;
-}
-
-export interface AppOverlayControllerProps {
-  currentUser?: any;
-  currentUserName: string;
-  activeColony?: Colony | null;
-  activeChannel?: ColonyChannel | null;
-  channels: ColonyChannel[];
-  messages: ColonyMessage[];
-  activeCallChannelId: string | null;
-  selectedActivityAppId: string | null;
-  isMuted: boolean;
-  setIsMuted?: (muted: boolean) => void;
-  isDeafened: boolean;
-  setIsDeafened?: (deafened: boolean) => void;
-  socket?: any;
-  onSendQuickMessage?: (content: string) => Promise<void> | void;
-  onReturnToCall?: () => void;
-  onEndCall?: () => void;
-  onSelectChannel?: (channelId: string) => void;
-  onOpenRegisteredGames?: () => void;
-}
-
-const DEFAULT_POSITIONS: Record<string, { x: number; y: number }> = {
+const DEFAULT_POSITIONS: Record<string, OverlayWidgetPosition> = {
   voice: { x: 20, y: 76 },
   quickActions: { x: 20, y: 318 },
   chat: { x: 300, y: 76 },
@@ -87,122 +40,6 @@ const DEFAULT_POSITIONS: Record<string, { x: number; y: number }> = {
   video: { x: 632, y: 76 },
   streams: { x: 632, y: 244 },
 };
-
-function DraggableWidgetCard({
-  widgetId,
-  title,
-  icon,
-  position,
-  opacity,
-  lockedMode,
-  clickableWhenLocked,
-  onPositionCommit,
-  headerActions,
-  className,
-  children,
-}: {
-  widgetId: string;
-  title: string;
-  icon: React.ReactNode;
-  position: { x: number; y: number };
-  opacity: number;
-  lockedMode: boolean;
-  clickableWhenLocked: boolean;
-  onPositionCommit: (widgetId: string, pos: { x: number; y: number }) => void;
-  headerActions?: React.ReactNode;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
-  const startRef = useRef<{ ptrX: number; ptrY: number; origX: number; origY: number } | null>(null);
-  const cardRef = useRef<HTMLDivElement | null>(null);
-
-  const minWidth = LAYOUT_SIZES.OVERLAY_WIDGET_MIN_WIDTH_PX;
-  const activePos = dragPos || position;
-  const clampedLeft =
-    typeof window !== 'undefined'
-      ? Math.max(8, Math.min(window.innerWidth - minWidth, activePos.x))
-      : activePos.x;
-  const clampedTop =
-    typeof window !== 'undefined'
-      ? Math.max(56, Math.min(window.innerHeight - 140, activePos.y))
-      : activePos.y;
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (lockedMode) return;
-    e.preventDefault();
-    startRef.current = {
-      ptrX: e.clientX,
-      ptrY: e.clientY,
-      origX: clampedLeft,
-      origY: clampedTop,
-    };
-
-    const onMove = (ev: PointerEvent) => {
-      if (!startRef.current) return;
-      const dx = ev.clientX - startRef.current.ptrX;
-      const dy = ev.clientY - startRef.current.ptrY;
-      setDragPos({
-        x: Math.max(8, Math.min(window.innerWidth - minWidth, startRef.current.origX + dx)),
-        y: Math.max(56, Math.min(window.innerHeight - 120, startRef.current.origY + dy)),
-      });
-    };
-
-    const onUp = (ev: PointerEvent) => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      if (!startRef.current) return;
-      const dx = ev.clientX - startRef.current.ptrX;
-      const dy = ev.clientY - startRef.current.ptrY;
-      const finalPos = {
-        x: Math.round(Math.max(8, Math.min(window.innerWidth - minWidth, startRef.current.origX + dx))),
-        y: Math.round(Math.max(56, Math.min(window.innerHeight - 120, startRef.current.origY + dy))),
-      };
-      startRef.current = null;
-      setDragPos(null);
-      onPositionCommit(widgetId, finalPos);
-    };
-
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-  };
-
-  return (
-    <div
-      ref={cardRef}
-      style={{
-        left: `${clampedLeft}px`,
-        top: `${clampedTop}px`,
-        opacity: opacity / 100,
-      }}
-      className={cn(
-        'fixed z-[75] rounded-2xl border border-border/80 bg-popover/95 text-popover-foreground backdrop-blur-md shadow-2xl transition-shadow select-none',
-        lockedMode
-          ? clickableWhenLocked
-            ? 'pointer-events-auto'
-            : 'pointer-events-none'
-          : 'pointer-events-auto ring-1 ring-primary/35',
-        className,
-      )}
-    >
-      <div
-        onPointerDown={handlePointerDown}
-        className={cn(
-          'flex items-center justify-between gap-2 px-3 py-2 border-b border-border/50 text-2xs font-bold tracking-wide text-muted-foreground',
-          !lockedMode && 'cursor-grab active:cursor-grabbing hover:text-foreground',
-        )}
-      >
-        <div className="flex items-center gap-1.5 min-w-0 truncate">
-          {!lockedMode && <GripVertical className="w-3.5 h-3.5 text-muted-foreground/70 shrink-0" />}
-          {icon}
-          <span className="truncate uppercase">{title}</span>
-        </div>
-        {headerActions && <div className="flex items-center gap-1 shrink-0">{headerActions}</div>}
-      </div>
-      <div className="p-3">{children}</div>
-    </div>
-  );
-}
 
 export function AppOverlayController({
   currentUser,
@@ -281,7 +118,6 @@ export function AppOverlayController({
     [overlayActive, overlay, isDesktop, perms.allowGameDmsAndInvites, perms.gameDmsVisibility],
   );
 
-  // Sync Desktop Tauri Always-on-Top window state
   useEffect(() => {
     if (!isDesktop) return;
     const shouldPinWindow = Boolean(
@@ -292,7 +128,6 @@ export function AppOverlayController({
     void desktopOverlayBridge.setAlwaysOnTop(shouldPinWindow);
   }, [isDesktop, overlayActive, overlay.alwaysOnTopDesktop, overlay.isVoiceWidgetPinned, isUnlocked, activeCallChannelId]);
 
-  // Global keyboard shortcut listener (`overlayLockKeybind` + `Activate Overlay Chat`) & overlay commands
   useEffect(() => {
     if (!overlayActive) return;
 
@@ -368,117 +203,19 @@ export function AppOverlayController({
     t,
   ]);
 
-  // Listen to live call participants & realtime Socket events
-  useEffect(() => {
-    if (!overlayActive || !socket) return;
+  useOverlayRealtimeEvents({
+    overlayActive,
+    socket,
+    activeCallChannelId,
+    currentUserId: currentUser?.id,
+    callParticipants,
+    peerShareStateRef,
+    setCallParticipants,
+    pushOverlayNotification,
+    gameDmsVisibility: perms.gameDmsVisibility,
+    t,
+  });
 
-    const handleCallState = (data: { channelId?: string; participants?: LiveCallParticipantInfo[] }) => {
-      if (!data?.channelId || data.channelId !== activeCallChannelId) return;
-      if (Array.isArray(data.participants)) {
-        setCallParticipants(data.participants);
-      }
-    };
-
-    const handlePeerMedia = (data: {
-      socketId?: string;
-      userId?: string;
-      hasVideo?: boolean;
-      hasAudio?: boolean;
-      isScreenSharing?: boolean;
-      isSpeaking?: boolean;
-    }) => {
-      if (!data) return;
-      const key = String(data.userId || data.socketId || '');
-      if (key && data.isScreenSharing && !peerShareStateRef.current[key]) {
-        peerShareStateRef.current[key] = true;
-        pushOverlayNotification({
-          category: 'go-live',
-          title: t('Go Live di Panggilan'),
-          body: t('Rekan panggilan mulai membagikan layar.'),
-          channelId: activeCallChannelId || undefined,
-        });
-      } else if (key && data.isScreenSharing === false) {
-        peerShareStateRef.current[key] = false;
-      }
-
-      setCallParticipants((prev) =>
-        prev.map((p) =>
-          (data.socketId && p.socketId === data.socketId) ||
-          (data.userId && p.userId === data.userId)
-            ? {
-                ...p,
-                hasVideo: data.hasVideo ?? p.hasVideo,
-                hasAudio: data.hasAudio ?? p.hasAudio,
-                isScreenSharing: data.isScreenSharing ?? p.isScreenSharing,
-                isSpeaking: data.isSpeaking ?? p.isSpeaking,
-              }
-            : p,
-        ),
-      );
-    };
-
-    const handleChatMessage = (msg: any) => {
-      if (!msg || msg.senderId === currentUser?.id) return;
-      const isDmMsg = Boolean(msg.channelId?.startsWith('dm-') || msg.channelId?.startsWith('gdm-'));
-      if (isDmMsg) {
-        if (perms.gameDmsVisibility === 'none') return;
-        if (
-          perms.gameDmsVisibility === 'game-players' &&
-          !callParticipants.some((p) => p.userId === msg.senderId)
-        ) {
-          return;
-        }
-      }
-      const preview = String(msg.content || '').trim() || t('Mengirim lampiran');
-      pushOverlayNotification({
-        category: 'messages',
-        title: msg.senderName || t('Pesan Baru'),
-        body: preview.slice(0, 90),
-        channelId: msg.channelId,
-      });
-    };
-
-    const handleActivityEvent = (data: any) => {
-      if (!data || data.fromUserId === currentUser?.id) return;
-      if (data.action === 'ACTIVITY_LAUNCH' || data.action === 'START_ACTIVITY') {
-        const appTitle = data.payload?.appName || data.payload?.appId || 'Activity';
-        pushOverlayNotification({
-          category: 'game-activity',
-          title: t('Aktivitas Dimulai'),
-          body: `${appTitle}`,
-          channelId: data.channelId,
-        });
-      }
-    };
-
-    const handleFriendSync = (e: Event) => {
-      const detail = (e as CustomEvent<any>).detail;
-      if (!detail) return;
-      pushOverlayNotification({
-        category: 'welcome',
-        title: t('Aktivitas Pertemanan'),
-        body: detail.senderName
-          ? `${detail.senderName} berinteraksi dengan Anda.`
-          : t('Pembaruan pertemanan baru diterima.'),
-      });
-    };
-
-    socket.on('COMMUNITY_CALL_STATE', handleCallState);
-    socket.on('COMMUNITY_CALL_PEER_MEDIA_UPDATED', handlePeerMedia);
-    socket.on('COMMUNITY_CHAT_MESSAGE', handleChatMessage);
-    socket.on('COMMUNITY_CALL_ACTIVITY_EVENT', handleActivityEvent);
-    window.addEventListener('anticeil_friends_socket_sync', handleFriendSync);
-
-    return () => {
-      socket.off('COMMUNITY_CALL_STATE', handleCallState);
-      socket.off('COMMUNITY_CALL_PEER_MEDIA_UPDATED', handlePeerMedia);
-      socket.off('COMMUNITY_CHAT_MESSAGE', handleChatMessage);
-      socket.off('COMMUNITY_CALL_ACTIVITY_EVENT', handleActivityEvent);
-      window.removeEventListener('anticeil_friends_socket_sync', handleFriendSync);
-    };
-  }, [overlayActive, socket, activeCallChannelId, currentUser?.id, pushOverlayNotification, t]);
-
-  // Load real Activity & Registered Games whenever unlocked overlay opens
   useEffect(() => {
     if (!overlayActive || !isUnlocked || !overlay.widgetActivity) return;
     let active = true;
@@ -572,7 +309,7 @@ export function AppOverlayController({
     return DEFAULT_POSITIONS[id] || { x: 24, y: 80 };
   };
 
-  const handleSaveWidgetPosition = (widgetId: string, pos: { x: number; y: number }) => {
+  const handleSaveWidgetPosition = (widgetId: string, pos: OverlayWidgetPosition) => {
     updateOverlay({
       widgetPositions: {
         ...(overlay.widgetPositions || {}),
@@ -615,490 +352,114 @@ export function AppOverlayController({
   const opacity = Math.min(100, Math.max(55, Number(overlay.overlayOpacity) || 92));
   const clickableLocked = Boolean(overlay.enableClickableRegions);
 
+  const handleDismissNotification = (id: string) => {
+    setNotifications((prev) => prev.filter((x) => x.id !== id));
+  };
+
   return createPortal(
     <>
-      {/* Unlocked Edit Mode Backdrop + Top Control Bar */}
       {isUnlocked && (
-        <div className="fixed inset-0 z-[74] bg-backdrop backdrop-blur-[2px]">
-          <div className="fixed top-3 left-1/2 -translate-x-1/2 z-[76] w-[min(96vw,740px)] rounded-2xl border border-border bg-popover/95 px-3.5 py-2 shadow-2xl flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 text-xss font-bold uppercase tracking-wider">
-                <Sparkles className="w-3 h-3" />
-                <span>{overlay.enableLegacyOverlay && !overlay.enableOverlay ? t('Legacy Overlay') : t('App Overlay')}</span>
-              </span>
-              <span className="text-2xs text-muted-foreground hidden sm:inline">
-                {t('Seret widget untuk mengatur posisi')}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <div className="flex items-center gap-1.5 text-2xs text-muted-foreground">
-                <span>{opacity}%</span>
-                <input
-                  type="range"
-                  min={55}
-                  max={100}
-                  value={opacity}
-                  onChange={(e) => updateOverlay({ overlayOpacity: Number(e.target.value) })}
-                  className="w-16 accent-primary cursor-pointer"
-                  aria-label={t('Transparansi Overlay')}
-                />
-              </div>
-
-              {isDesktop && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={overlay.alwaysOnTopDesktop ? 'default' : 'outline'}
-                  onClick={() => updateOverlay({ alwaysOnTopDesktop: !overlay.alwaysOnTopDesktop })}
-                  className="h-7 px-2.5 text-2xs cursor-pointer"
-                >
-                  {t('Always on Top')}
-                </Button>
-              )}
-
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                onClick={() => setIsUnlocked(false)}
-                className="h-7 px-2.5 text-2xs font-semibold gap-1.5 cursor-pointer"
-              >
-                <Lock className="w-3 h-3" />
-                <span>{overlay.overlayLockKeybind}</span>
-              </Button>
-
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                onClick={() => setIsUnlocked(false)}
-                className="h-7 w-7 text-muted-foreground hover:text-foreground cursor-pointer"
-                title={t('Tutup')}
-              >
-                <X className="w-4 h-4" />
-              </Button>
-            </div>
-          </div>
-        </div>
+        <OverlayEditToolbar
+          overlay={overlay}
+          opacity={opacity}
+          isDesktop={isDesktop}
+          onUpdateOverlay={updateOverlay}
+          onLock={() => setIsUnlocked(false)}
+        />
       )}
 
-      {/* 1. Voice Widget */}
       {showVoiceWidget && (
-        <DraggableWidgetCard
-          widgetId="voice"
-          title={activeCallChannel?.name || t('Voice Widget')}
-          icon={<Headphones className="w-3.5 h-3.5 text-success-text shrink-0" />}
+        <OverlayVoiceWidget
+          overlay={overlay}
+          opacity={opacity}
           position={getPos('voice')}
-          opacity={opacity}
-          lockedMode={!isUnlocked}
-          clickableWhenLocked={clickableLocked}
+          isUnlocked={isUnlocked}
+          clickableLocked={clickableLocked}
+          activeCallChannelId={activeCallChannelId}
+          activeCallChannel={activeCallChannel}
+          participants={effectiveCallParticipants}
           onPositionCommit={handleSaveWidgetPosition}
-          className={LAYOUT_SIZES.OVERLAY_CARD_SM}
-          headerActions={
-            (isUnlocked || clickableLocked) && (
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => updateOverlay({ isVoiceWidgetPinned: !overlay.isVoiceWidgetPinned })}
-                  className={cn(
-                    'h-5 w-5 rounded flex items-center justify-center transition-colors cursor-pointer',
-                    overlay.isVoiceWidgetPinned
-                      ? 'bg-primary/20 text-primary'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                  title={overlay.isVoiceWidgetPinned ? t('Pinned') : t('Unpinned')}
-                >
-                  {overlay.isVoiceWidgetPinned ? <Pin className="w-3 h-3" /> : <PinOff className="w-3 h-3" />}
-                </button>
-                {!isUnlocked && (
-                  <button
-                    type="button"
-                    onClick={() => setIsUnlocked(true)}
-                    className="h-5 w-5 rounded flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
-                    title={t('Buka Pengaturan Overlay')}
-                  >
-                    <Unlock className="w-3 h-3" />
-                  </button>
-                )}
-              </div>
-            )
-          }
-        >
-          {activeCallChannelId && effectiveCallParticipants.length > 0 ? (
-            <div className="space-y-2">
-              {effectiveCallParticipants.map((p, idx) => {
-                const name = p.userName || t('Anggota');
-                const showName =
-                  overlay.overlayDisplayNames === 'Always' ||
-                  (overlay.overlayDisplayNames === 'Only While Speaking' && Boolean(p.isSpeaking));
-                return (
-                  <div key={p.userId || p.socketId || idx} className="flex items-center gap-2">
-                    <div
-                      className={cn(
-                        'rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0 border border-border/70',
-                        overlay.overlayAvatarSize === 'Large' ? 'size-8' : 'size-6',
-                        p.isSpeaking && 'ring-2 ring-success',
-                      )}
-                    >
-                      {p.userAvatar ? (
-                        <img src={p.userAvatar} alt={name} className="size-full object-cover" />
-                      ) : (
-                        <span className="text-2xs font-bold text-foreground">
-                          {name.charAt(0).toUpperCase()}
-                        </span>
-                      )}
-                    </div>
-                    {showName && (
-                      <DisplayNameText
-                        name={name}
-                        userId={p.userId}
-                        className={cn(
-                          'text-xs truncate flex-1',
-                          p.isSpeaking ? 'font-bold text-success-text' : 'font-medium text-foreground/90',
-                        )}
-                      />
-                    )}
-                    {p.hasAudio === false && (
-                      <MicOff className="w-3.5 h-3.5 text-destructive-text shrink-0 ml-auto" />
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="space-y-2 py-1 text-center">
-              <div className="text-xs text-muted-foreground">
-                {t('Belum terhubung ke panggilan suara aktif.')}
-              </div>
-            </div>
-          )}
-        </DraggableWidgetCard>
+          onTogglePin={() => updateOverlay({ isVoiceWidgetPinned: !overlay.isVoiceWidgetPinned })}
+          onUnlock={() => setIsUnlocked(true)}
+        />
       )}
 
-      {/* 2. Quick Actions Widget */}
       {showQuickActionsWidget && (
-        <DraggableWidgetCard
-          widgetId="quickActions"
-          title={t('Quick Actions')}
-          icon={<Mic className="w-3.5 h-3.5 text-primary shrink-0" />}
+        <OverlayQuickActionsWidget
+          opacity={opacity}
           position={getPos('quickActions')}
-          opacity={opacity}
-          lockedMode={false}
-          clickableWhenLocked
+          isMuted={isMuted}
+          isDeafened={isDeafened}
+          activeCallChannelId={activeCallChannelId}
+          onToggleMute={() => setIsMuted?.(!isMuted)}
+          onToggleDeafen={() => setIsDeafened?.(!isDeafened)}
+          onEndCall={onEndCall}
           onPositionCommit={handleSaveWidgetPosition}
-          className={LAYOUT_SIZES.OVERLAY_CARD_SM}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant={isMuted ? 'destructive' : 'secondary'}
-              onClick={() => setIsMuted?.(!isMuted)}
-              className="flex-1 h-8 text-xs gap-1.5 cursor-pointer"
-            >
-              {isMuted ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
-              <span>{isMuted ? t('Unmute') : t('Mute')}</span>
-            </Button>
-
-            <Button
-              type="button"
-              size="sm"
-              variant={isDeafened ? 'destructive' : 'secondary'}
-              onClick={() => setIsDeafened?.(!isDeafened)}
-              className="flex-1 h-8 text-xs gap-1.5 cursor-pointer"
-            >
-              <Headphones className="w-3.5 h-3.5" />
-              <span>{isDeafened ? t('Undeaf') : t('Deaf')}</span>
-            </Button>
-
-            {activeCallChannelId && onEndCall && (
-              <Button
-                type="button"
-                size="icon"
-                variant="destructive"
-                onClick={onEndCall}
-                className="h-8 w-8 shrink-0 cursor-pointer"
-                title={t('Putus Panggilan')}
-              >
-                <PhoneOff className="w-3.5 h-3.5" />
-              </Button>
-            )}
-          </div>
-        </DraggableWidgetCard>
+        />
       )}
 
-      {/* 3. Mini Chat Widget */}
       {showChatWidget && (
-        <DraggableWidgetCard
-          widgetId="chat"
-          title={activeChannel ? `#${activeChannel.name}` : t('Overlay Chat')}
-          icon={<MessageSquare className="w-3.5 h-3.5 text-info-text shrink-0" />}
+        <OverlayChatWidget
+          opacity={opacity}
           position={getPos('chat')}
-          opacity={opacity}
-          lockedMode={false}
-          clickableWhenLocked
+          activeChannel={activeChannel}
+          isOverlayDmHidden={isOverlayDmHidden}
+          recentChannelMessages={recentChannelMessages}
+          chatInput={chatInput}
+          chatInputRef={chatInputRef}
+          isSendingChat={isSendingChat}
+          canSend={Boolean(onSendQuickMessage)}
+          onChatInputChange={setChatInput}
+          onSubmit={handleSendMiniChat}
           onPositionCommit={handleSaveWidgetPosition}
-          className={LAYOUT_SIZES.OVERLAY_CARD_MD}
-        >
-          <div className="space-y-2.5">
-            <div className="max-h-40 overflow-y-auto custom-scrollbar space-y-1.5 pr-1">
-              {isOverlayDmHidden ? (
-                <div className="text-2xs text-warning-text/90 italic py-4 text-center px-2">
-                  {t('DM disembunyikan di dalam overlay game sesuai pengaturan Game Terhubung.')}
-                </div>
-              ) : recentChannelMessages.length === 0 ? (
-                <div className="text-2xs text-muted-foreground italic py-4 text-center">
-                  {t('Belum ada pesan di channel ini.')}
-                </div>
-              ) : (
-                recentChannelMessages.map((m) => (
-                  <div key={m.id} className="text-xs leading-snug bg-muted/40 rounded-lg px-2.5 py-1.5">
-                    <span className="font-bold text-primary mr-1.5">{m.senderName}:</span>
-                    <span className="text-foreground/90 break-words">{m.content}</span>
-                  </div>
-                ))
-              )}
-            </div>
-
-            {activeChannel && onSendQuickMessage && (
-              <form onSubmit={handleSendMiniChat} className="flex items-center gap-1.5">
-                <Input
-                  ref={chatInputRef}
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  placeholder={t('Kirim ke #{{channel}}...', { channel: activeChannel.name })}
-                  className="h-8 text-xs bg-muted/50"
-                />
-                <Button
-                  type="submit"
-                  size="icon"
-                  disabled={isSendingChat || !chatInput.trim()}
-                  className="h-8 w-8 shrink-0 cursor-pointer"
-                  title={t('Kirim')}
-                >
-                  <Send className="w-3.5 h-3.5" />
-                </Button>
-              </form>
-            )}
-          </div>
-        </DraggableWidgetCard>
+        />
       )}
 
-      {/* 4. Activity Widget */}
       {showActivityWidget && (
-        <DraggableWidgetCard
-          widgetId="activity"
-          title={t('Activity')}
-          icon={<Gamepad2 className="w-3.5 h-3.5 text-warning-text shrink-0" />}
+        <OverlayActivityWidget
+          opacity={opacity}
           position={getPos('activity')}
-          opacity={opacity}
-          lockedMode={false}
-          clickableWhenLocked
+          runningAppMeta={runningAppMeta}
+          liveActivity={liveActivity}
+          activeColony={activeColony}
+          registeredGames={registeredGames}
+          onReturnToCall={onReturnToCall}
+          onOpenRegisteredGames={onOpenRegisteredGames}
+          onCloseOverlay={() => setIsUnlocked(false)}
           onPositionCommit={handleSaveWidgetPosition}
-          className={LAYOUT_SIZES.OVERLAY_CARD_MD}
-        >
-          <div className="space-y-2.5">
-            {runningAppMeta || liveActivity ? (
-              <div className="p-2.5 rounded-xl bg-muted/40 border border-border/60 flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-foreground truncate">
-                    {runningAppMeta?.title || liveActivity?.title}
-                  </div>
-                  <div className="text-2xs text-muted-foreground truncate">
-                    {runningAppMeta?.tagline || liveActivity?.subtitle || activeColony?.name || t('Sedang berjalan')}
-                  </div>
-                </div>
-                {onReturnToCall && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => {
-                      setIsUnlocked(false);
-                      onReturnToCall();
-                    }}
-                    className="h-7 px-2.5 text-2xs shrink-0 cursor-pointer"
-                  >
-                    <ExternalLink className="w-3 h-3 mr-1" />
-                    {t('Buka')}
-                  </Button>
-                )}
-              </div>
-            ) : registeredGames.length > 0 ? (
-              <div className="space-y-1.5">
-                {registeredGames.slice(0, 3).map((g) => (
-                  <div
-                    key={g.id}
-                    className="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg bg-muted/40"
-                  >
-                    <span className="truncate font-medium">
-                      {g.icon || '🎮'} {g.name}
-                    </span>
-                    <span className="text-xss text-muted-foreground shrink-0">{g.lastPlayed}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-xs text-muted-foreground text-center py-2">
-                {t('Belum ada game/aktivitas terdaftar.')}
-              </div>
-            )}
-
-            {onOpenRegisteredGames && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setIsUnlocked(false);
-                  onOpenRegisteredGames();
-                }}
-                className="w-full h-7 text-2xs cursor-pointer"
-              >
-                {t('Kelola Game Terdaftar')}
-              </Button>
-            )}
-          </div>
-        </DraggableWidgetCard>
+        />
       )}
 
-      {/* 5. Video Widget */}
       {showVideoWidget && (
-        <DraggableWidgetCard
-          widgetId="video"
-          title={t('Video')}
-          icon={<Video className="w-3.5 h-3.5 text-accent-cyan-text shrink-0" />}
+        <OverlayVideoWidget
+          opacity={opacity}
           position={getPos('video')}
-          opacity={opacity}
-          lockedMode={false}
-          clickableWhenLocked
+          participants={videoParticipants}
+          onReturnToCall={onReturnToCall}
+          onCloseOverlay={() => setIsUnlocked(false)}
           onPositionCommit={handleSaveWidgetPosition}
-          className={LAYOUT_SIZES.OVERLAY_CARD_SM}
-        >
-          {videoParticipants.length > 0 ? (
-            <div className="space-y-2">
-              {videoParticipants.map((p, idx) => (
-                <div
-                  key={p.userId || p.socketId || idx}
-                  className="flex items-center justify-between text-xs bg-muted/40 rounded-lg px-2.5 py-1.5"
-                >
-                  <DisplayNameText name={p.userName || t('Peserta')} userId={p.userId} className="truncate font-medium" />
-                  <span className="text-xss text-accent-cyan-text font-bold">{t('CAM ON')}</span>
-                </div>
-              ))}
-              {onReturnToCall && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => {
-                    setIsUnlocked(false);
-                    onReturnToCall();
-                  }}
-                  className="w-full h-7 text-2xs cursor-pointer"
-                >
-                  {t('Buka Panggung Video')}
-                </Button>
-              )}
-            </div>
-          ) : (
-            <div className="text-xs text-muted-foreground text-center py-2">
-              {t('Tidak ada kamera aktif saat ini.')}
-            </div>
-          )}
-        </DraggableWidgetCard>
+        />
       )}
 
-      {/* 6. Streams Widget */}
       {showStreamsWidget && (
-        <DraggableWidgetCard
-          widgetId="streams"
-          title={t('Streams')}
-          icon={<MonitorUp className="w-3.5 h-3.5 text-accent-purple-text shrink-0" />}
-          position={getPos('streams')}
+        <OverlayStreamsWidget
           opacity={opacity}
-          lockedMode={false}
-          clickableWhenLocked
+          position={getPos('streams')}
+          participants={streamParticipants}
+          onReturnToCall={onReturnToCall}
+          onCloseOverlay={() => setIsUnlocked(false)}
           onPositionCommit={handleSaveWidgetPosition}
-          className={LAYOUT_SIZES.OVERLAY_CARD_SM}
-        >
-          {streamParticipants.length > 0 ? (
-            <div className="space-y-2">
-              {streamParticipants.map((p, idx) => (
-                <div
-                  key={p.userId || p.socketId || idx}
-                  className="flex items-center justify-between text-xs bg-muted/40 rounded-lg px-2.5 py-1.5"
-                >
-                  <DisplayNameText name={p.userName || t('Streamer')} userId={p.userId} className="truncate font-medium" />
-                  <span className="text-xss text-destructive-text font-extrabold uppercase">{t('LIVE')}</span>
-                </div>
-              ))}
-              {onReturnToCall && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => {
-                    setIsUnlocked(false);
-                    onReturnToCall();
-                  }}
-                  className="w-full h-7 text-2xs cursor-pointer"
-                >
-                  {t('Tonton Stream')}
-                </Button>
-              )}
-            </div>
-          ) : (
-            <div className="text-xs text-muted-foreground text-center py-2">
-              {t('Tidak ada screen share aktif.')}
-            </div>
-          )}
-        </DraggableWidgetCard>
+        />
       )}
 
-      {/* 7. Overlay Notifications Stack */}
       {hasVisibleNotifications && (
-        <div
-          className={cn(
-            'fixed top-16 right-4 z-[77] w-72 space-y-2',
-            clickableLocked || isUnlocked ? 'pointer-events-auto' : 'pointer-events-none',
-          )}
-        >
-          {notifications.map((n) => (
-            <div
-              key={n.id}
-              onClick={() => {
-                if (n.channelId && (clickableLocked || isUnlocked)) {
-                  onSelectChannel?.(n.channelId);
-                  setNotifications((prev) => prev.filter((x) => x.id !== n.id));
-                }
-              }}
-              className={cn(
-                'rounded-xl border border-border/80 bg-popover/95 backdrop-blur-md p-3 shadow-xl flex items-start gap-2.5 animate-in slide-in-from-right-4',
-                (clickableLocked || isUnlocked) && 'cursor-pointer hover:border-primary/60',
-              )}
-            >
-              <Bell className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-foreground truncate">{n.title}</div>
-                <div className="text-2xs text-muted-foreground line-clamp-2">{n.body}</div>
-              </div>
-              {(clickableLocked || isUnlocked) && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setNotifications((prev) => prev.filter((x) => x.id !== n.id));
-                  }}
-                  className="text-muted-foreground hover:text-foreground cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
+        <OverlayNotificationStack
+          notifications={notifications}
+          clickableLocked={clickableLocked}
+          isUnlocked={isUnlocked}
+          onSelectChannel={onSelectChannel}
+          onDismiss={handleDismissNotification}
+        />
       )}
     </>,
     document.body,

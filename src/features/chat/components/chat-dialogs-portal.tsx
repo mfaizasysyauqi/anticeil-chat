@@ -1,38 +1,12 @@
 import React from 'react';
 import type { Colony, ColonyChannel, ColonyMember } from '@/chat/chat-types';
-import { SendGiftDialog } from '@/features/gifts';
-import { QuickAddEmojiDialog, QuickAddStickerDialog, type useMediaModals } from '@/features/media';
-import {
-  CreateOrJoinColonyDialog,
-  EditColonyDialog,
-  DeleteColonyDialog,
-  LeaveColonyDialog,
-  ColonyInviteDialog,
-  InvitePreviewDialog,
-  type useColonyModals,
-} from '@/features/colonies';
-import { ColonySettingsDialog } from '@/features/colony-settings';
-import { WebhookDialog } from '@/features/webhooks';
-import {
-  CreateChannelDialog,
-  EditChannelDialog,
-  DeleteChannelDialog,
-  DmSearchDialog,
-  CreateGroupDmDialog,
-  ChannelSettingsDialog,
-  CreateCategoryDialog,
-  type useChannelModals,
-} from '@/features/channels';
-
-import { CreateThreadModal, ThreadDrawer } from '@/features/threads';
-import { CallStage } from '@/features/voice';
-import { UserSettingsModal } from '@/features/user-settings';
-import { clearChannelWatchCache } from '@/features/voice/components/activities/hooks/use-youtube-player';
-import { AuthRequiredDialog, QrAuthApprovalDialog } from '@/features/auth';
-import { EditProfileDialog } from '@/features/profile';
-import { UserBadgesModalController } from '@/features/badges';
-import { AppOverlayController } from '@/features/overlay';
-import { CommunityWelcomeDialog } from '@/features/onboarding/components/community-welcome-dialog';
+import { type useColonyModals } from '@/features/colonies';
+import { type useMediaModals } from '@/features/media';
+import { type useChannelModals } from '@/features/channels';
+import { MediaAndColonyDialogsSection } from './chat-dialogs/colony-dialogs-section';
+import { ChannelDialogsSection } from './chat-dialogs/channel-dialogs-section';
+import { UserAndSessionDialogsSection } from './chat-dialogs/user-and-session-dialogs-section';
+import { CallAndOverlaySection } from './chat-dialogs/call-and-overlay-section';
 
 export interface ChatDialogsPortalProps {
   colonies?: Colony[];
@@ -48,7 +22,6 @@ export interface ChatDialogsPortalProps {
   colonyChannels: ColonyChannel[];
   onUpdateColony: (colonyId: string, updates: Partial<Colony>) => Promise<void>;
 
-  // Dm search & direct messaging
   isDmSearchOpen: boolean;
   setIsDmSearchOpen: (open: boolean) => void;
   dmSearchQuery: string;
@@ -63,12 +36,10 @@ export interface ChatDialogsPortalProps {
   setActiveChannelId: (id: string) => void;
   handleStartDM: (member: ColonyMember) => void;
 
-  // Gift
   isGiftModalOpen: boolean;
   setIsGiftModalOpen: (open: boolean) => void;
   handleSendGift: (gift: any) => void;
 
-  // User Settings
   isUserSettingsOpen: boolean;
   setIsUserSettingsOpen: (open: boolean) => void;
   userSettingsInitialSection?: string;
@@ -92,7 +63,6 @@ export interface ChatDialogsPortalProps {
   handleMicrosoftSignIn?: () => void;
   handleLogout: () => void;
 
-  // Threads
   isCreateThreadModalOpen: boolean;
   setIsCreateThreadModalOpen: (open: boolean) => void;
   handleCreateThread: (name: string, initialMessage?: string) => Promise<void>;
@@ -103,7 +73,6 @@ export interface ChatDialogsPortalProps {
   handleSendThreadMessage: (content: string) => Promise<void>;
   renderFormattedMessage: (text: string) => React.ReactNode;
 
-  // PiP Call stage
   activeCallChannelId: string | null;
   setActiveCallChannelId: (id: string | null) => void;
   isCallPiP: boolean;
@@ -115,7 +84,6 @@ export interface ChatDialogsPortalProps {
   setIsActivityOpen: React.Dispatch<React.SetStateAction<boolean>>;
   navigate: (path: string) => void;
 
-  // Auth required
   isAuthRequiredOpen: boolean;
   setIsAuthRequiredOpen: (open: boolean) => void;
   authFeatureInfo: { title?: string; desc?: string };
@@ -252,431 +220,120 @@ export function ChatDialogsPortal({
       } catch {}
     }
   }, [activeColony?.id, activeColony?.onboarding?.enabled, activeColony?.role]);
+
   return (
     <>
-      {/* Send Gift Dialog */}
-      <SendGiftDialog
-        open={isGiftModalOpen}
-        onOpenChange={setIsGiftModalOpen}
-        onSendGift={handleSendGift}
-      />
-
-      {/* Quick Add Server Emoji Dialog */}
-      <QuickAddEmojiDialog
-        open={mediaModals.isQuickAddEmojiOpen}
-        onOpenChange={mediaModals.setIsQuickAddEmojiOpen}
+      <MediaAndColonyDialogsSection
+        mediaModals={mediaModals}
         activeColony={activeColony}
-        quickEmojiName={mediaModals.quickEmojiName}
-        setQuickEmojiName={mediaModals.setQuickEmojiName}
-        quickEmojiCode={mediaModals.quickEmojiCode}
-        setQuickEmojiCode={mediaModals.setQuickEmojiCode}
-        quickEmojiUrl={mediaModals.quickEmojiUrl}
-        setQuickEmojiUrl={mediaModals.setQuickEmojiUrl}
-        isSubmittingServerMedia={mediaModals.isSubmittingServerMedia}
-        onQuickAddEmoji={mediaModals.handleQuickAddEmoji}
-      />
-
-      {/* Quick Add Server Sticker Dialog */}
-      <QuickAddStickerDialog
-        open={mediaModals.isQuickAddStickerOpen}
-        onOpenChange={mediaModals.setIsQuickAddStickerOpen}
-        activeColony={activeColony}
-        quickStickerName={mediaModals.quickStickerName}
-        setQuickStickerName={mediaModals.setQuickStickerName}
-        quickStickerUrl={mediaModals.quickStickerUrl}
-        setQuickStickerUrl={mediaModals.setQuickStickerUrl}
-        isSubmittingServerMedia={mediaModals.isSubmittingServerMedia}
-        onQuickAddSticker={mediaModals.handleQuickAddSticker}
-      />
-
-      {/* Create or Join Server Dialog */}
-      <CreateOrJoinColonyDialog
-        open={colonyModals.isCreateHubOpen}
-        onOpenChange={colonyModals.setIsCreateHubOpen}
-        newServerName={colonyModals.newHubName}
-        setNewServerName={colonyModals.setNewHubName}
-        newServerDesc={colonyModals.newHubDesc}
-        setNewServerDesc={colonyModals.setNewHubDesc}
-        newServerIconUrl={colonyModals.newHubIconUrl}
-        setNewServerIconUrl={colonyModals.setNewHubIconUrl}
-        isPublic={colonyModals.newHubIsPublic}
-        setIsPublic={colonyModals.setNewHubIsPublic}
-        joinInviteCode={colonyModals.joinInviteCode}
-        setJoinInviteCode={colonyModals.setJoinInviteCode}
-        isJoiningServer={colonyModals.isJoiningColony}
-        onCreateServerSubmit={colonyModals.handleCreateHubSubmit}
-        onJoinServer={colonyModals.handleJoinColony}
-        t={t}
-      />
-
-      {/* Server Settings Dialog */}
-      <ColonySettingsDialog
-        isOpen={colonyModals.isServerSettingsOpen}
-        initialSection={colonyModals.serverSettingsSection}
-        onClose={() => colonyModals.setIsServerSettingsOpen(false)}
-        activeColony={activeColony}
+        isGiftModalOpen={isGiftModalOpen}
+        setIsGiftModalOpen={setIsGiftModalOpen}
+        handleSendGift={handleSendGift}
+        colonyModals={colonyModals}
         currentUser={currentUser}
         members={members}
         channels={channels}
         onUpdateColony={onUpdateColony}
-        onDeleteHub={(hub) => colonyModals.setColonyToDelete(hub)}
-        onLeaveHub={(hub) => colonyModals.setColonyToLeave(hub)}
+        setMembers={setMembers}
         onOpenWebhooks={() => channelModals.setIsWebhookDialogOpen(true)}
-        onUpdateMembers={setMembers}
         onNavigateToApps={onNavigateToApps}
-      />
-
-      {/* Edit Server Dialog */}
-      <EditColonyDialog
-        serverToEdit={colonyModals.colonyToEdit}
-        onClose={() => colonyModals.setColonyToEdit(null)}
-        editServerName={colonyModals.editHubName}
-        setEditServerName={colonyModals.setEditHubName}
-        editServerDesc={colonyModals.editHubDesc}
-        setEditServerDesc={colonyModals.setEditHubDesc}
-        onEditServerSubmit={colonyModals.handleEditHubSubmit}
         t={t}
       />
 
-      {/* Delete Server Dialog */}
-      <DeleteColonyDialog
-        serverToDelete={colonyModals.colonyToDelete}
-        onClose={() => colonyModals.setColonyToDelete(null)}
-        onDeleteConfirm={colonyModals.handleDeleteHubConfirm}
-        t={t}
-      />
-
-      {/* Leave Colony Dialog */}
-      <LeaveColonyDialog
-        colonyToLeave={colonyModals.colonyToLeave}
-        onClose={() => colonyModals.setColonyToLeave(null)}
-        onLeaveConfirm={colonyModals.handleLeaveHubConfirm}
-        t={t}
-      />
-
-      {/* Webhook Integration Dialog */}
-      <WebhookDialog
-        isOpen={channelModals.isWebhookDialogOpen}
-        onClose={() => channelModals.setIsWebhookDialogOpen(false)}
+      <ChannelDialogsSection
+        channelModals={channelModals}
+        activeColony={activeColony}
         activeChannel={activeChannel}
         colonyChannels={colonyChannels}
-        activeColony={activeColony}
-        onSelectChannel={(chId) => setActiveChannelId(chId)}
-        onCreateChannel={() => channelModals.setIsCreateChannelOpen(true)}
-      />
-
-      {/* Create Channel Dialog */}
-      <CreateChannelDialog
-        open={channelModals.isCreateChannelOpen}
-        onOpenChange={channelModals.setIsCreateChannelOpen}
-        activeColony={activeColony}
-        newChannelCategory={channelModals.newChannelCategory}
-        newChannelType={channelModals.newChannelType}
-        setNewChannelType={channelModals.setNewChannelType}
-        newChannelName={channelModals.newChannelName}
-        setNewChannelName={channelModals.setNewChannelName}
-        newChannelIsPrivate={channelModals.newChannelIsPrivate}
-        setNewChannelIsPrivate={channelModals.setNewChannelIsPrivate}
-        onCreateChannelSubmit={channelModals.handleCreateChannelSubmit}
-        categories={channelModals.categories}
-        roles={(activeColony as any)?.roles || []}
-        targetCategoryId={channelModals.targetCategoryId}
-        setTargetCategoryId={channelModals.setTargetCategoryId}
-        t={t}
-      />
-
-      {/* Create Category Dialog */}
-      <CreateCategoryDialog
-        open={channelModals.isCreateCategoryOpen}
-        onOpenChange={channelModals.setIsCreateCategoryOpen}
-        categoryName={channelModals.newCategoryName}
-        setCategoryName={channelModals.setNewCategoryName}
-        onSubmit={channelModals.handleCreateCategorySubmit}
-        t={t}
-      />
-
-      {/* Edit Channel Dialog */}
-      <EditChannelDialog
-        channelToEdit={channelModals.channelToEdit}
-        onClose={() => channelModals.setChannelToEdit(null)}
-        editChannelType={channelModals.editChannelType}
-        setEditChannelType={channelModals.setEditChannelType}
-        editChannelName={channelModals.editChannelName}
-        setEditChannelName={channelModals.setEditChannelName}
-        editChannelDesc={channelModals.editChannelDesc}
-        setEditChannelDesc={channelModals.setEditChannelDesc}
-        onEditChannelSubmit={channelModals.handleEditChannelSubmit}
-        t={t}
-      />
-
-      {/* Delete Channel Dialog */}
-      <DeleteChannelDialog
-        channelToDelete={channelModals.channelToDelete}
-        onClose={() => channelModals.setChannelToDelete(null)}
-        onDeleteConfirm={channelModals.handleDeleteChannelConfirm}
-        t={t}
-      />
-
-      {/* DM Search Dialog */}
-      <DmSearchDialog
-        open={isDmSearchOpen}
-        onOpenChange={setIsDmSearchOpen}
+        members={members}
+        currentUser={currentUser}
+        setActiveChannelId={setActiveChannelId}
+        isDmSearchOpen={isDmSearchOpen}
+        setIsDmSearchOpen={setIsDmSearchOpen}
         dmSearchQuery={dmSearchQuery}
         setDmSearchQuery={setDmSearchQuery}
         dmChannels={dmChannels}
-        members={members}
-        currentUser={currentUser}
-        onSelectDmChannel={(channelId) => {
-          setActiveColonyId('anticeil');
-          setActiveChannelId(channelId);
-        }}
-        onStartDM={handleStartDM}
-        onOpenCreateGroupDm={setIsCreateGroupDmOpen ? () => setIsCreateGroupDmOpen(true) : undefined}
+        friends={friends}
+        realFriends={realFriends}
+        isCreateGroupDmOpen={isCreateGroupDmOpen}
+        setIsCreateGroupDmOpen={setIsCreateGroupDmOpen}
+        handleCreateGroupDM={handleCreateGroupDM}
+        setActiveColonyId={setActiveColonyId}
+        handleStartDM={handleStartDM}
         t={t}
       />
 
-      {/* Create Group DM Dialog */}
-      {setIsCreateGroupDmOpen && handleCreateGroupDM && (
-        <CreateGroupDmDialog
-          open={isCreateGroupDmOpen}
-          onOpenChange={setIsCreateGroupDmOpen}
-          friends={realFriends && realFriends.length > 0 ? realFriends : (friends?.allFriends || [])}
-          currentUser={currentUser}
-          onCreateGroupDm={handleCreateGroupDM}
-          t={t}
-        />
-      )}
-
-      {/* Server Invite Dialog */}
-      <ColonyInviteDialog
-        open={colonyModals.isInviteOpen}
-        onOpenChange={colonyModals.setIsInviteOpen}
-        activeServer={activeColony}
-        onInviteUsername={colonyModals.handleInviteByUsername}
+      <UserAndSessionDialogsSection
+        colonyModals={colonyModals}
+        activeColony={activeColony}
+        currentUser={currentUser}
         members={members}
         t={t}
-      />
-
-      {/* Fullstack Invite Link Preview & Join Dialog */}
-      <InvitePreviewDialog
-        inviteCode={colonyModals.pendingInvitePreviewCode}
-        onClose={() => colonyModals.setPendingInvitePreviewCode(null)}
-        currentUser={currentUser}
-        isJoining={colonyModals.isJoiningColony}
-        onAcceptInvite={(code, proof) => colonyModals.handleJoinColony(code, proof)}
-        t={t}
-      />
-
-      {/* Unified User Settings Modal (Discord-style) */}
-      <UserSettingsModal
-        open={isUserSettingsOpen}
-        onOpenChange={setIsUserSettingsOpen}
+        isUserSettingsOpen={isUserSettingsOpen}
+        setIsUserSettingsOpen={setIsUserSettingsOpen}
         colonies={colonies}
-        currentUser={currentUser}
         currentUserName={currentUserName}
-        onSaveDisplayName={async (name) => {
-          await updateNameMutation.mutateAsync({ firstName: name, lastName: '' });
-        }}
-        isSavingDisplayName={updateNameMutation.isPending}
-        onSaveUsername={async (username) => {
-          await updateUsernameMutation.mutateAsync({ username });
-        }}
-        isSavingUsername={updateUsernameMutation.isPending}
+        updateNameMutation={updateNameMutation}
+        updateUsernameMutation={updateUsernameMutation}
         theme={theme}
         setTheme={setTheme}
-        onGoogleSignIn={handleGoogleSignIn}
-        onLogout={handleLogout}
-        initialSection={userSettingsInitialSection}
-        onOpenEditProfile={() => {
-          setIsEditProfileOpen(true);
-        }}
-      />
-
-      {/* Standalone Discord-style Edit Profile Customization Modal */}
-      <EditProfileDialog
-        open={isEditProfileOpen}
-        onOpenChange={setIsEditProfileOpen}
-        currentUser={currentUser}
-        currentUserName={currentUserName}
-        colonies={colonies}
-        onOpenUserSettings={(section?: string) => {
-          setIsEditProfileOpen(false);
-          if (handleOpenUserSettings) {
-            handleOpenUserSettings(section);
-          } else {
-            setIsUserSettingsOpen(true);
-            if (section && typeof window !== 'undefined') {
-              window.dispatchEvent(
-                new CustomEvent('anticeil_open_user_settings', { detail: { section } }),
-              );
-            }
-          }
-        }}
-      />
-
-      {/* Create Thread Modal */}
-      <CreateThreadModal
-        isOpen={isCreateThreadModalOpen}
-        onClose={() => setIsCreateThreadModalOpen(false)}
-        channelName={activeChannel?.name}
-        onCreateThread={handleCreateThread}
-      />
-
-      {/* Thread Drawer */}
-      <ThreadDrawer
-        isOpen={isThreadDrawerOpen}
-        onClose={() => setIsThreadDrawerOpen(false)}
+        handleGoogleSignIn={handleGoogleSignIn}
+        handleLogout={handleLogout}
+        userSettingsInitialSection={userSettingsInitialSection}
+        isEditProfileOpen={isEditProfileOpen}
+        setIsEditProfileOpen={setIsEditProfileOpen}
+        handleOpenUserSettings={handleOpenUserSettings}
+        isCreateThreadModalOpen={isCreateThreadModalOpen}
+        setIsCreateThreadModalOpen={setIsCreateThreadModalOpen}
+        activeChannel={activeChannel}
+        handleCreateThread={handleCreateThread}
+        isThreadDrawerOpen={isThreadDrawerOpen}
+        setIsThreadDrawerOpen={setIsThreadDrawerOpen}
         activeThread={activeThread}
         threadMessages={threadMessages}
-        onSendMessage={handleSendThreadMessage}
+        handleSendThreadMessage={handleSendThreadMessage}
         renderFormattedMessage={renderFormattedMessage}
       />
 
-      {/* Channel Settings Dialog */}
-      {Boolean(channelModals.channelForSettings) && (
-        <ChannelSettingsDialog
-          categories={channelModals.categories}
-          channel={channelModals.channelForSettings}
-          activeColony={activeColony}
-          channels={channels}
-          members={members}
-          isOpen={!!channelModals.channelForSettings}
-          onClose={() => channelModals.setChannelForSettings(null)}
-          onUpdateChannel={channelModals.handleUpdateChannelSettings}
-          onDeleteChannel={(ch) => {
-            channelModals.setChannelForSettings(null);
-            channelModals.handleOpenDeleteChannel(ch, { stopPropagation: () => {} } as any);
-          }}
-          onOpenWebhooks={(chId) => {
-            setActiveChannelId(chId);
-            channelModals.setIsWebhookDialogOpen(true);
-          }}
-        />
-      )}
-
-      {/* Floating PiP Call Stage */}
-      {isCallPiP && (Boolean(activeCallChannelId) || Boolean(selectedActivityAppId)) && (() => {
-        const pipChannel =
-          (activeCallChannelId ? channels.find((c) => c.id === activeCallChannelId) : null) ||
-          activeChannel;
-        if (!pipChannel) return null;
-        return (
-          <CallStage
-            channel={pipChannel}
-            activeColony={activeColony}
-            currentUser={currentUser}
-            isPlusOrAbove={isPlusOrAbove}
-            socket={socket}
-            isCallActive={true}
-            isPiP={true}
-            initialAppId={selectedActivityAppId}
-            onToggleActivity={(open) => setIsActivityOpen((prev) => (typeof open === 'boolean' ? open : !prev))}
-            onActivityChange={(appId) => setSelectedActivityAppId?.(appId)}
-            onTogglePiP={() => {
-              const targetChannelId = activeCallChannelId || activeChannel?.id;
-              if (targetChannelId) {
-                setActiveChannelId(targetChannelId);
-              }
-              setIsCallPiP(false);
-              setIsActivityOpen(true);
-            }}
-            onEndCall={() => {
-              const channelToLeave = activeCallChannelId || activeChannel?.id;
-              if (channelToLeave && socket) {
-                socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
-                  channelId: channelToLeave,
-                  action: 'ACTIVITY_STOP',
-                  payload: {},
-                });
-                socket.emit('COMMUNITY_VOICE_CALL_LEAVE', { channelId: channelToLeave });
-              }
-              if (channelToLeave) {
-                clearChannelWatchCache(channelToLeave);
-              }
-              clearChannelWatchCache();
-              if (typeof window !== 'undefined') {
-                window.dispatchEvent(new CustomEvent('anticeil_activity_close', { detail: { channelId: channelToLeave } }));
-              }
-              setActiveCallChannelId(null);
-              setIsActivityOpen(false);
-              setIsCallPiP(false);
-              setSelectedActivityAppId?.(null);
-            }}
-            onNavigateToBilling={() => navigate('/platform/billing')}
-          />
-        );
-      })()}
-
-      {/* Global Auth Required Prompt Dialog */}
-      <AuthRequiredDialog
-        isOpen={isAuthRequiredOpen}
-        onClose={() => setIsAuthRequiredOpen(false)}
-        onGoogleSignIn={handleGoogleSignIn}
-        onMicrosoftSignIn={handleMicrosoftSignIn}
+      <CallAndOverlaySection
+        channelModals={channelModals}
+        members={members}
+        isCallPiP={isCallPiP}
+        activeCallChannelId={activeCallChannelId}
+        selectedActivityAppId={selectedActivityAppId}
+        channels={channels}
+        activeChannel={activeChannel}
+        activeColony={activeColony}
+        currentUser={currentUser}
+        currentUserName={currentUserName}
+        isPlusOrAbove={isPlusOrAbove}
+        socket={socket}
+        setIsActivityOpen={setIsActivityOpen}
+        setSelectedActivityAppId={setSelectedActivityAppId}
+        setActiveChannelId={setActiveChannelId}
+        setIsCallPiP={setIsCallPiP}
+        setActiveCallChannelId={setActiveCallChannelId}
+        navigate={navigate}
+        isAuthRequiredOpen={isAuthRequiredOpen}
+        setIsAuthRequiredOpen={setIsAuthRequiredOpen}
+        handleGoogleSignIn={handleGoogleSignIn}
+        handleMicrosoftSignIn={handleMicrosoftSignIn}
         onOktaSignIn={onOktaSignIn}
         onGuestLogin={onGuestLogin}
         onDevMockLogin={onDevMockLogin}
         onSsoLogin={onSsoLogin}
-        featureTitle={authFeatureInfo.title}
-        featureDescription={authFeatureInfo.desc}
-      />
-
-      {/* Global QR Code Auth Approval Dialog (for mobile/scanned device) */}
-      <QrAuthApprovalDialog />
-
-      {/* Global Discord-style Badges Explorer & Customizer Modal */}
-      <UserBadgesModalController currentUser={currentUser} />
-
-      {/* Fullstack Live App Overlay HUD Controller */}
-      <AppOverlayController
-        currentUser={currentUser}
-        currentUserName={currentUserName}
-        activeColony={activeColony}
-        activeChannel={activeChannel}
-        channels={channels}
-        messages={filteredMessages}
-        activeCallChannelId={activeCallChannelId}
-        selectedActivityAppId={selectedActivityAppId}
+        authFeatureInfo={authFeatureInfo}
+        filteredMessages={filteredMessages}
         isMuted={isMuted}
         setIsMuted={setIsMuted}
         isDeafened={isDeafened}
         setIsDeafened={setIsDeafened}
-        socket={socket}
-        onSendQuickMessage={
-          handleSendMessage ? (content) => handleSendMessage(undefined, content) : undefined
-        }
-        onReturnToCall={() => {
-          const targetChannelId = activeCallChannelId || activeChannel?.id;
-          if (targetChannelId) setActiveChannelId(targetChannelId);
-          setIsCallPiP(false);
-          setIsActivityOpen(true);
-        }}
-        onEndCall={
-          handleDisconnectCall ||
-          (() => {
-            setActiveCallChannelId(null);
-            setIsActivityOpen(false);
-            setIsCallPiP(false);
-            setSelectedActivityAppId?.(null);
-          })
-        }
-        onSelectChannel={(chId) => {
-          setActiveChannelId(chId);
-        }}
-        onOpenRegisteredGames={() => {
-          handleOpenUserSettings?.('registered_games');
-        }}
+        handleSendMessage={handleSendMessage}
+        handleDisconnectCall={handleDisconnectCall}
+        handleOpenUserSettings={handleOpenUserSettings}
+        isOnboardingWelcomeOpen={isOnboardingWelcomeOpen}
+        setIsOnboardingWelcomeOpen={setIsOnboardingWelcomeOpen}
       />
-
-      {/* Community Server Onboarding & Welcome Screen */}
-      {activeColony && (
-        <CommunityWelcomeDialog
-          isOpen={isOnboardingWelcomeOpen}
-          onClose={() => setIsOnboardingWelcomeOpen(false)}
-          activeColony={activeColony}
-          channels={channels}
-        />
-      )}
     </>
   );
 }

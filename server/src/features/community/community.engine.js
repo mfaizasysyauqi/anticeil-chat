@@ -751,13 +751,8 @@ async function setupCommunityApi(app) {
         });
     }
 
-    async function ensureTables() {
-        await ensureKvHydrated();
-        if (dbReady) return;
-        const ds = await getDb();
-        if (!ds) return;
-        try {
-            await ds.query(`
+    async function ensureTablesCoreSchema(ds) {
+await ds.query(`
                 CREATE TABLE IF NOT EXISTS anticeil_community_channels (
                     id VARCHAR(128) PRIMARY KEY,
                     name VARCHAR(128) NOT NULL,
@@ -858,9 +853,10 @@ async function setupCommunityApi(app) {
                     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
                 );
             `);
+    }
 
-            // Add columns for existing databases
-            try {
+    async function ensureTablesExtendedSchema(ds) {
+try {
                 await ds.query(`
                     ALTER TABLE anticeil_community_messages ADD COLUMN IF NOT EXISTS super_reactions TEXT DEFAULT '{}';
                     ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS platform_id VARCHAR(128);
@@ -1313,10 +1309,10 @@ async function setupCommunityApi(app) {
                     -- Persistent fullstack shop and quest storage preserved
                 `);
             } catch (alterErr) {}
+    }
 
-
-            // Seed default hub if none exists
-            try {
+    async function ensureTablesMigrations(ds) {
+try {
                 const count = await ds.query('SELECT count(*) as c FROM anticeil_community_hubs');
                 if (count && count[0] && Number(count[0].c) === 0) {
                     await ds.query(`
@@ -1326,9 +1322,7 @@ async function setupCommunityApi(app) {
                     `);
                 }
             } catch (seedErr) {}
-
-            // Clean up legacy hardcoded dummy invites and enforce globally unique invite codes
-            try {
+try {
                 await ds.query(`
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS custom_invite_vanity VARCHAR(64);
                     ALTER TABLE anticeil_community_invites ADD COLUMN IF NOT EXISTS inviter_id VARCHAR(128);
@@ -1391,9 +1385,7 @@ async function setupCommunityApi(app) {
             } catch (inviteMigErr) {
                 app.log.warn({ err: inviteMigErr }, '[Community API] Invite uniqueness migration warning');
             }
-
-            // Ensure every server (hub) has default Voice and Forum channels if missing
-            try {
+try {
                 const hubs = await ds.query('SELECT id, name, platform_id FROM anticeil_community_hubs WHERE id != $1', ['anticeil']);
                 for (const h of hubs || []) {
                     const chs = await ds.query('SELECT type FROM anticeil_community_channels WHERE hub_id = $1', [h.id]);
@@ -1415,21 +1407,28 @@ async function setupCommunityApi(app) {
                     }
                 }
             } catch (seedChErr) {}
-
-            // Migrate legacy un-isolated data (no platform_id) to current platform so nothing gets deleted
-            try {
+try {
                 const defaultPlat = await resolvePlatformId({}, ds);
                 await ds.query(`UPDATE anticeil_community_channels SET platform_id = $1 WHERE platform_id IS NULL`, [defaultPlat]);
                 await ds.query(`UPDATE anticeil_community_hubs SET platform_id = $1 WHERE platform_id IS NULL`, [defaultPlat]);
             } catch (cleanErr) {}
-
-            try {
+try {
                 await ensureBoostLedgerSchema();
             } catch (boostSchemaErr) {
                 app.log.warn({ err: boostSchemaErr }, '[Community API] Boost ledger migration warning');
             }
+dbReady = true;
+    }
 
-            dbReady = true;
+    async function ensureTables() {
+        await ensureKvHydrated();
+        if (dbReady) return;
+        const ds = await getDb();
+        if (!ds) return;
+                try {
+            await ensureTablesCoreSchema(ds);
+            await ensureTablesExtendedSchema(ds);
+            await ensureTablesMigrations(ds);
         } catch (err) {
             app.log.warn({ err }, '[Community API] Database initialization warning, using in-memory');
         }

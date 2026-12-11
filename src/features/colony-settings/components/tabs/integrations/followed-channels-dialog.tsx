@@ -6,8 +6,8 @@ import { Select, SelectItem, SelectValue } from '@/shared/ui/select';
 import { Switch } from '@/shared/ui/switch';
 import { toast } from 'sonner';
 import type { ColonyChannel } from '@/chat/chat-types';
-import { webhooksApi } from '@/features/webhooks/api/webhooks-api';
-import type { AnnouncementChannelOption, FollowedChannelItem } from '@/features/webhooks/api/webhooks-api';
+import { webhooksApi } from '@/features/webhooks';
+import type { AnnouncementChannelOption, FollowedChannelItem } from '@/features/webhooks';
 import type { TranslateFn } from './integrations-shared';
 
 export function FollowedChannelsDialog({
