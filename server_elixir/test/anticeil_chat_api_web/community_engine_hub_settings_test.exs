@@ -6,7 +6,11 @@ defmodule AnticeilChatApiWeb.CommunityEngineHubSettingsTest do
   alias AnticeilChatApi.Features.Community.Engine.HubSettings
 
   setup do
-    for table <- ["anticeil_community_hubs", "anticeil_community_channels", "anticeil_community_messages"] do
+    for table <- [
+          "anticeil_community_hubs",
+          "anticeil_community_channels",
+          "anticeil_community_messages"
+        ] do
       Repo.query!("DROP TABLE IF EXISTS #{table} CASCADE")
     end
 
@@ -114,7 +118,9 @@ defmodule AnticeilChatApiWeb.CommunityEngineHubSettingsTest do
     assert HubSettings.get_safety(hub_id).autoMod.blockFlaggedWords == true
 
     assert {:error, 403, _} =
-             HubSettings.update_safety(outsider["id"], hub_id, %{"autoMod" => %{"customBlocklist" => ["x"]}})
+             HubSettings.update_safety(outsider["id"], hub_id, %{
+               "autoMod" => %{"customBlocklist" => ["x"]}
+             })
 
     assert {:ok, safety} =
              HubSettings.update_safety(owner["id"], hub_id, %{
@@ -134,13 +140,19 @@ defmodule AnticeilChatApiWeb.CommunityEngineHubSettingsTest do
     insert_hub(hub_id, owner)
 
     assert {:ok, blocked} =
-             HubSettings.test_automod(owner["id"], hub_id, %{"content" => "@everyone halo", "senderRole" => "member"})
+             HubSettings.test_automod(owner["id"], hub_id, %{
+               "content" => "@everyone halo",
+               "senderRole" => "member"
+             })
 
     assert blocked.allowed == false
     assert blocked.rule == "blockEveryoneMentions"
 
     assert {:ok, %{allowed: true}} =
-             HubSettings.test_automod(owner["id"], hub_id, %{"content" => "halo biasa", "senderRole" => "member"})
+             HubSettings.test_automod(owner["id"], hub_id, %{
+               "content" => "halo biasa",
+               "senderRole" => "member"
+             })
   end
 
   test "server tag defaults, updates and rereads" do
@@ -152,7 +164,11 @@ defmodule AnticeilChatApiWeb.CommunityEngineHubSettingsTest do
     assert default["name"] == "ATLA"
 
     assert {:ok, %{success: true}} =
-             HubSettings.update_tag(owner["id"], hub_id, %{"name" => "TEST", "badge" => "star", "color" => "#fff"})
+             HubSettings.update_tag(owner["id"], hub_id, %{
+               "name" => "TEST",
+               "badge" => "star",
+               "color" => "#fff"
+             })
 
     updated = HubSettings.get_tag(hub_id)
     assert updated["name"] == "TEST"
@@ -170,7 +186,9 @@ defmodule AnticeilChatApiWeb.CommunityEngineHubSettingsTest do
     )
 
     assert {:ok, 201, %{success: true, message: message}} =
-             HubSettings.test_engagement_system_message(owner["id"], hub_id, %{"kind" => "welcome"})
+             HubSettings.test_engagement_system_message(owner["id"], hub_id, %{
+               "kind" => "welcome"
+             })
 
     assert message["senderRole"] == "system"
     assert message["channelId"] == "ch_eng"
@@ -191,4 +209,3 @@ defmodule AnticeilChatApiWeb.CommunityEngineHubSettingsTest do
     )
   end
 end
-
