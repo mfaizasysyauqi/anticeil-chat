@@ -22,37 +22,14 @@ export interface UseShopViewOptions {
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
 }
 
-export type ShopExtraMediaSlot = 'webp' | 'staticPng' | 'video';
+import {
+  DEFAULT_PRODUCT_FORM,
+  EMPTY_EXTRA_MEDIA_FILES,
+  EMPTY_EXTRA_MEDIA_PREVIEWS,
+} from '../data/shop-form-defaults';
+import type { ShopExtraMediaSlot } from '../data/shop-form-defaults';
+export type { ShopExtraMediaSlot };
 
-const EMPTY_EXTRA_MEDIA_FILES: Record<ShopExtraMediaSlot, File | null> = {
-  webp: null,
-  staticPng: null,
-  video: null,
-};
-
-const EMPTY_EXTRA_MEDIA_PREVIEWS: Record<ShopExtraMediaSlot, string> = {
-  webp: '',
-  staticPng: '',
-  video: '',
-};
-
-const DEFAULT_PRODUCT_FORM = {
-  name: '',
-  collection: 'Anticeil Cyber Core',
-  category: 'avatar_decoration' as ShopItem['category'],
-  description: '',
-  priceIdr: 0,
-  priceDew: 160,
-  allowDew: true,
-  paidOnly: false,
-  previewIcon: '',
-  animatedUrl: '',
-  webpUrl: '',
-  staticFrameSrc: '',
-  videoUrl: '',
-  badge: 'Baru',
-  featured: true,
-};
 
 export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
   const { t } = useTranslation();
