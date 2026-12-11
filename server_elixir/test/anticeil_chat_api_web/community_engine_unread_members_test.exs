@@ -136,7 +136,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineUnreadMembersTest do
     )
 
     Repo.query!(
-      ~s|INSERT INTO anticeil_notifications (id, user_id, is_read) VALUES ($1, $2, FALSE)|,
+      ~s|INSERT INTO anticeil_notifications (id, user_id, actor_name, title, is_read) VALUES ($1, $2, 'Tester', 'Notif', FALSE)|,
       ["notif_unread", user_a["id"]]
     )
 
@@ -185,3 +185,4 @@ defmodule AnticeilChatApiWeb.CommunityEngineUnreadMembersTest do
     assert Enum.find(with_project, &(&1["id"] == user_a["id"]))["projectRole"] == "Admin"
   end
 end
+

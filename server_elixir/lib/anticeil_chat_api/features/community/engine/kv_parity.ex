@@ -298,6 +298,19 @@ defmodule AnticeilChatApi.Features.Community.Engine.KvParity do
     :ok
   end
 
+  def list_collection_kv(name) do
+    case Kv.get(name, []) do
+      list when is_list(list) -> list
+      _ -> []
+    end
+  end
+
+  def upsert_collection_kv(name, item) do
+    list = list_collection_kv(name)
+    id = item["id"] || item[:id]
+    Kv.set(name, [item | Enum.reject(list, &((&1["id"] || &1[:id]) == id))])
+  end
+
   defp merge_map(key, value) do
     if is_map(value) do
       State.update(key, fn existing ->

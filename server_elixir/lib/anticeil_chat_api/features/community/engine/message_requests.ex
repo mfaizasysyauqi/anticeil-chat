@@ -172,6 +172,36 @@ defmodule AnticeilChatApi.Features.Community.Engine.MessageRequests do
     end
   end
 
+  def ignore_message_request(request_id) do
+    Bootstrap.ensure_tables()
+    Db.query("DELETE FROM anticeil_message_requests WHERE id = $1", [request_id])
+
+    kv_reqs = FriendsKv.kv_get_message_requests()
+
+    if Enum.any?(kv_reqs, &(is_map(&1) and &1["id"] == request_id)) do
+      FriendsKv.kv_save_message_requests(Enum.reject(kv_reqs, &(&1["id"] == request_id)))
+    end
+
+    {:ok, %{success: true, id: request_id}}
+  end
+
+  def spam_message_request(request_id) do
+    Bootstrap.ensure_tables()
+    Db.query("UPDATE anticeil_message_requests SET is_spam = TRUE WHERE id = $1", [request_id])
+
+    kv_reqs = FriendsKv.kv_get_message_requests()
+
+    if Enum.any?(kv_reqs, &(is_map(&1) and &1["id"] == request_id)) do
+      FriendsKv.kv_save_message_requests(
+        Enum.map(kv_reqs, fn r ->
+          if r["id"] == request_id, do: Map.put(r, "isSpam", true), else: r
+        end)
+      )
+    end
+
+    {:ok, %{success: true, id: request_id}}
+  end
+
   defp accept_from_kv(_caller_id, request_id) do
     kv_reqs = FriendsKv.kv_get_message_requests()
     found = Enum.find(kv_reqs, &(is_map(&1) and &1["id"] == request_id))
