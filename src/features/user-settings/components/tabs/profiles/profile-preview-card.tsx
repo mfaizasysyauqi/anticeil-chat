@@ -1,31 +1,7 @@
 import { useState } from 'react';
-import {
-  Sparkles,
-  Pencil,
-  MessageSquare,
-  Store,
-  Share2,
-  MoreHorizontal,
-  ExternalLink,
-} from 'lucide-react';
-import { Button } from '@/shared/ui/button';
-import {
-  Tooltip,
-  TooltipTrigger,
-  TooltipContent,
-} from '@/shared/ui/tooltip';
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-} from '@/shared/ui/dropdown-menu';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
-import { PlatformLogo } from '@/features/user-settings/components/platform-logo';
-import { ShareProfileDialog } from '@/features/profile/components/share-profile-dialog';
 import {
   ProfileCardBanner,
   ProfileCardSurface,
@@ -33,9 +9,10 @@ import {
 } from '@/features/profile/components/profile-card';
 import { resolveProfileThemeSurface } from '@/features/profile/data/profile-constants';
 import { UserBadgeStrip, useUserBadges, openBadgesModal } from '@/features/badges';
-import { getContrastCssVars } from '@/features/profile/data/display-name-styles';
 
 import type { UserConnectionItem } from '@/features/user-settings/api/games-apps-api';
+import { ProfilePreviewActions } from './profile-preview-actions';
+import { ProfilePreviewDetails } from './profile-preview-details';
 
 export interface ProfilePreviewCardProps {
   currentUserName: string;
@@ -217,214 +194,27 @@ export function ProfilePreviewCard({
               className="mt-1.5"
             />
 
-          {/* Action Buttons (Live Preview) */}
-          <div className="flex items-center gap-2 mt-4">
-            <Button
-              size="sm"
-              variant="teal"
-              onClick={() => toast.info(t('Pratinjau profil: Tombol ini memungkinkan pengguna lain mengirim pesan langsung ke akun Anda.'))}
-              className="flex-1 text-xs h-8 font-semibold cursor-pointer"
-            >
-              <MessageSquare className="w-3.5 h-3.5 mr-1.5" />
-              {t('Pesan')}
-            </Button>
+          <ProfilePreviewActions
+            currentUserName={currentUserName}
+            userId={userId}
+            displayAvatar={displayAvatar}
+            onOpenShop={onOpenShop}
+            isShareModalOpen={isShareModalOpen}
+            setIsShareModalOpen={setIsShareModalOpen}
+            onShareProfile={handleShareProfile}
+            onCopyUserId={handleCopyUserId}
+          />
 
-            {/* Shop Button */}
-            <Tooltip delayDuration={150}>
-              <TooltipTrigger asChild>
-                <Button
-                  size="sm"
-                  variant="tealSecondary"
-                  onClick={() => {
-                    if (onOpenShop) {
-                      onOpenShop();
-                    } else {
-                      window.history.pushState({}, '', '/shop');
-                      window.dispatchEvent(new CustomEvent('anticeil:navigate-home', { detail: 'shop' }));
-                      window.dispatchEvent(new CustomEvent('anticeil:close-all-modals'));
-                    }
-                    toast.success(t('Membuka Shop & Aksesori Profil! 🏪'));
-                  }}
-                  className="h-8 px-2.5 cursor-pointer rounded-lg hover:bg-secondary transition-all"
-                  aria-label={t('Shop')}
-                >
-                  <Store className="w-3.5 h-3.5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="text-xs font-semibold">
-                {t('Shop')}
-              </TooltipContent>
-            </Tooltip>
-
-            {/* Three Dots More Menu Button */}
-            <DropdownMenu modal={false}>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="tealSecondary"
-                  className="h-8 px-2.5 cursor-pointer rounded-lg hover:bg-secondary transition-all data-[state=open]:bg-secondary"
-                  aria-label={t('Opsi Lainnya')}
-                  title={t('Opsi Lainnya')}
-                >
-                  <MoreHorizontal className="w-3.5 h-3.5" />
-                </Button>
-              </DropdownMenuTrigger>
-
-              <DropdownMenuContent
-                align="end"
-                side="bottom"
-                sideOffset={6}
-                className="w-48 p-1.5 rounded-xl border border-border/80 bg-popover shadow-2xl z-[150]"
-              >
-                <DropdownMenuItem
-                  onClick={handleShareProfile}
-                  className="flex items-center gap-2 px-2.5 py-2 text-xs font-medium cursor-pointer rounded-lg hover:bg-accent transition-colors"
-                >
-                  <Share2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                  <span>{t('Bagikan Profil')}</span>
-                </DropdownMenuItem>
-
-                <DropdownMenuSeparator className="my-1 bg-border/60" />
-
-                <DropdownMenuItem
-                  onClick={handleCopyUserId}
-                  className="flex items-center gap-2 px-2.5 py-2 text-xs font-medium cursor-pointer rounded-lg hover:bg-accent transition-colors"
-                >
-                  <span className="size-4 rounded-[4px] bg-muted/80 text-[9px] font-black flex items-center justify-center text-muted-foreground shrink-0 border border-border/50">
-                    ID
-                  </span>
-                  <span>{t('Salin ID Pengguna')}</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* Share Profile Modal Dialog (1:1 Discord fullstack) */}
-            <ShareProfileDialog
-              open={isShareModalOpen}
-              onOpenChange={setIsShareModalOpen}
-              profileUser={{
-                id: userId,
-                name: currentUserName,
-                username: currentUserName.toLowerCase().replace(/\s+/g, '_'),
-                avatar: displayAvatar,
-              }}
-            />
-          </div>
-
-          {/* Amp up your profile Promo banner */}
-          <div className="mt-4 p-3 rounded-xl bg-sidebar-primary/10 border border-sidebar-primary/30 space-y-1.5">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Sparkles className="w-3.5 h-3.5 text-sidebar-primary" />
-              <span>{t('Tingkatkan Tampilan Profil Anda')}</span>
-            </div>
-            <p className="text-2xs text-muted-foreground leading-relaxed">
-              {t('Buka lencana profil khusus, tema kustom, banner animasi, dan avatar dinamis dengan Nectar.')}
-            </p>
-            <Button
-              size="sm"
-              variant="teal"
-              onClick={() => {
-                onNavigateSection?.('nitro');
-                toast.success(t('Navigasi ke Nectar Showcase!'));
-              }}
-              className="w-full text-2xs h-7 font-bold cursor-pointer mt-1"
-            >
-              {t('Dapatkan Nectar')}
-            </Button>
-          </div>
-
-          {/* Bio / About me preview */}
-          <div
-            className="mt-4 pt-3 border-t border-border/60 space-y-2"
-            style={surface.isCustomGradient ? getContrastCssVars(surface.isLightBioZone) : undefined}
-          >
-            <div className="flex items-center justify-between text-2xs font-bold uppercase tracking-wider text-muted-foreground">
-              <span>{t('Tentang Saya')}</span>
-              <Pencil
-                className="w-3 h-3 hover:text-sidebar-primary cursor-pointer transition-colors"
-                onClick={() => setIsEditingBioText(true)}
-              />
-            </div>
-            {isEditingBioText ? (
-              <textarea
-                value={profileBioText}
-                onChange={(e) => setProfileBioText(e.target.value)}
-                onBlur={() => setIsEditingBioText(false)}
-                rows={2}
-                autoFocus
-                placeholder={t('Tulis sesuatu tentang diri Anda...')}
-                className="w-full text-xs text-foreground bg-secondary/80 p-2 rounded-lg border border-sidebar-primary focus:outline-none resize-none"
-              />
-            ) : (
-              <p
-                onClick={() => setIsEditingBioText(true)}
-                className={cn(
-                  'text-xs cursor-pointer transition-colors',
-                  profileBioText
-                    ? 'text-muted-foreground hover:text-foreground'
-                    : 'text-muted-foreground/60 italic hover:text-sidebar-primary',
-                )}
-                title={t('Klik untuk mengubah bio')}
-              >
-                {profileBioText || t('(Belum ada bio - klik untuk menambahkan)')}
-              </p>
-            )}
-          </div>
-
-          {/* Member Since & Connections (lower gradient zone) */}
-          <div
-            className="space-y-3"
-            style={surface.isCustomGradient ? getContrastCssVars(surface.isLightLowerBody) : undefined}
-          >
-          <div className="mt-3 pt-3 border-t border-border/40 space-y-1">
-            <div className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
-              {t('Anggota Sejak')}
-            </div>
-            <div className="text-xs text-foreground font-medium">
-              {memberSince || t('17 Nov 2026')}
-            </div>
-          </div>
-
-          {/* Connections (Real connected accounts from user-settings) */}
-          {visibleConnections.length > 0 ? (
-            <div className="mt-3 pt-3 border-t border-border/40 space-y-1.5">
-              <div className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
-                {t('Konektor')}
-              </div>
-              <div className="space-y-1.5">
-                {visibleConnections.map((conn) => (
-                  <div
-                    key={conn.id || conn.platformId}
-                    className="flex items-center gap-2 p-2 rounded-lg bg-secondary/80 border border-border/60"
-                  >
-                    <div className="size-6 rounded-md bg-secondary border border-border/60 flex items-center justify-center shrink-0">
-                      <PlatformLogo platformId={conn.platformId || conn.icon || 'github'} className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="flex flex-col min-w-0 flex-1">
-                      <span className="text-xs font-semibold text-foreground truncate">
-                        {conn.accountName}
-                      </span>
-                      <span className="text-xss text-muted-foreground truncate">
-                        {conn.platformName}
-                      </span>
-                    </div>
-                    <ExternalLink className="w-3 h-3 text-muted-foreground shrink-0" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="mt-3 pt-3 border-t border-border/40 space-y-1">
-              <div className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
-                {t('Konektor')}
-              </div>
-              <p className="text-2xs text-muted-foreground/60 italic">
-                {t('Belum ada akun eksternal yang dihubungkan.')}
-              </p>
-            </div>
-          )}
-          </div>
+          <ProfilePreviewDetails
+            onNavigateSection={onNavigateSection}
+            profileBioText={profileBioText}
+            setProfileBioText={setProfileBioText}
+            isEditingBioText={isEditingBioText}
+            setIsEditingBioText={setIsEditingBioText}
+            memberSince={memberSince}
+            visibleConnections={visibleConnections}
+            surface={surface}
+          />
         </div>
       </ProfileCardSurface>
     </div>

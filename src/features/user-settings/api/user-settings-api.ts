@@ -1,205 +1,25 @@
 import { api } from '@/core/network/api';
+import { mergePartialSettingsPatch, mergeUserSettings } from './user-settings-merge';
 import {
-  DEFAULT_ACTIVITY_PRIVACY_SETTINGS,
-  DEFAULT_MORE_SOUNDS_STATE,
-  DEFAULT_USER_SETTINGS,
-} from './user-settings-defaults';
+  EXTRA_DRAFT_KEYS,
+  SETTINGS_STORAGE_KEY,
+  captureDraftSnapshot,
+  emitDraftChanged,
+  emitUserSettingsUpdated,
+  readCachedUserSettings,
+  safeGetStorage,
+  safeSetOrRemoveStorage,
+} from './user-settings-storage';
 import type {
   SettingsDraftSnapshot,
   UserSettings,
   VoiceVideoSettings,
 } from './user-settings-types';
 
-const SETTINGS_STORAGE_KEY = 'anticeil_user_settings';
-
-const NESTED_SETTING_SECTIONS = [
-  'privacy',
-  'permissions',
-  'accessibility',
-  'system',
-  'notifications',
-  'appearance',
-  'voiceVideo',
-  'overlay',
-  'activityPrivacy',
-  'developer',
-] as const;
-
-const EXTRA_DRAFT_KEYS = {
-  colorTheme: 'anticeil_color_theme',
-  customThemeConfig: 'anticeil_custom_theme_config',
-  appIcon: 'anticeil_app_icon',
-  themeMode: 'anticeil_theme',
-  locale: 'anticeil_locale',
-  timeFormat: 'anticeil_time_format',
-  voiceSettings: 'anticeil_voice_settings_v1',
-  voiceE2ee: 'anticeil_voice_e2ee_enabled',
-} as const;
-
-function mergeUserSettings(
-  base: Partial<UserSettings>,
-  patch: Partial<UserSettings>,
-): UserSettings {
-  const merged: any = {
-    ...DEFAULT_USER_SETTINGS,
-    ...base,
-    ...patch,
-  };
-  for (const section of NESTED_SETTING_SECTIONS) {
-    merged[section] = {
-      ...(DEFAULT_USER_SETTINGS as any)[section],
-      ...((base as any)[section] || {}),
-      ...((patch as any)[section] || {}),
-    };
-  }
-  if (merged.privacy) {
-    merged.privacy.allowFriendRequestsFrom = {
-      ...DEFAULT_USER_SETTINGS.privacy.allowFriendRequestsFrom,
-      ...(base.privacy?.allowFriendRequestsFrom || {}),
-      ...(patch.privacy?.allowFriendRequestsFrom || {}),
-    };
-  }
-  if (merged.activityPrivacy) {
-    merged.activityPrivacy.colonyPrivacyMap = {
-      ...(DEFAULT_ACTIVITY_PRIVACY_SETTINGS.colonyPrivacyMap || {}),
-      ...(base.activityPrivacy?.colonyPrivacyMap || {}),
-      ...(patch.activityPrivacy?.colonyPrivacyMap || {}),
-    };
-    merged.activityPrivacy.activityJoinOverrides = {
-      ...(DEFAULT_ACTIVITY_PRIVACY_SETTINGS.activityJoinOverrides || {}),
-      ...(base.activityPrivacy?.activityJoinOverrides || {}),
-      ...(patch.activityPrivacy?.activityJoinOverrides || {}),
-    };
-  }
-  if (merged.voiceVideo) {
-    const vv = merged.voiceVideo;
-    if (typeof vv.noiseSuppression === 'boolean') {
-      vv.noiseSuppression = vv.noiseSuppression ? 'standard' : 'none';
-    }
-    vv.moreSoundsState = {
-      ...DEFAULT_MORE_SOUNDS_STATE,
-      ...(base.voiceVideo?.moreSoundsState || {}),
-      ...(patch.voiceVideo?.moreSoundsState || {}),
-    };
-    vv.entranceSoundsByColony = {
-      ...(base.voiceVideo?.entranceSoundsByColony || {}),
-      ...(patch.voiceVideo?.entranceSoundsByColony || {}),
-    };
-  }
-  return merged as UserSettings;
-}
-
-function mergePartialSettingsPatch(
-  acc: Partial<UserSettings>,
-  updates: Partial<UserSettings>,
-): Partial<UserSettings> {
-  const next: any = { ...acc, ...updates };
-  for (const section of NESTED_SETTING_SECTIONS) {
-    if ((acc as any)[section] || (updates as any)[section]) {
-      next[section] = {
-        ...((acc as any)[section] || {}),
-        ...((updates as any)[section] || {}),
-      };
-    }
-  }
-  if (next.privacy && (acc.privacy?.allowFriendRequestsFrom || updates.privacy?.allowFriendRequestsFrom)) {
-    next.privacy.allowFriendRequestsFrom = {
-      ...(acc.privacy?.allowFriendRequestsFrom || {}),
-      ...(updates.privacy?.allowFriendRequestsFrom || {}),
-    };
-  }
-  if (next.activityPrivacy) {
-    if (acc.activityPrivacy?.colonyPrivacyMap || updates.activityPrivacy?.colonyPrivacyMap) {
-      next.activityPrivacy.colonyPrivacyMap = {
-        ...(acc.activityPrivacy?.colonyPrivacyMap || {}),
-        ...(updates.activityPrivacy?.colonyPrivacyMap || {}),
-      };
-    }
-    if (acc.activityPrivacy?.activityJoinOverrides || updates.activityPrivacy?.activityJoinOverrides) {
-      next.activityPrivacy.activityJoinOverrides = {
-        ...(acc.activityPrivacy?.activityJoinOverrides || {}),
-        ...(updates.activityPrivacy?.activityJoinOverrides || {}),
-      };
-    }
-  }
-  if (next.voiceVideo && (acc.voiceVideo?.moreSoundsState || updates.voiceVideo?.moreSoundsState)) {
-    next.voiceVideo.moreSoundsState = {
-      ...(acc.voiceVideo?.moreSoundsState || {}),
-      ...(updates.voiceVideo?.moreSoundsState || {}),
-    };
-  }
-  if (next.voiceVideo && (acc.voiceVideo?.entranceSoundsByColony || updates.voiceVideo?.entranceSoundsByColony)) {
-    next.voiceVideo.entranceSoundsByColony = {
-      ...(acc.voiceVideo?.entranceSoundsByColony || {}),
-      ...(updates.voiceVideo?.entranceSoundsByColony || {}),
-    };
-  }
-  return next;
-}
-
-function readCachedUserSettings(): UserSettings {
-  try {
-    const stored = localStorage.getItem(SETTINGS_STORAGE_KEY);
-    if (stored) {
-      return mergeUserSettings(JSON.parse(stored), {});
-    }
-  } catch {}
-  return mergeUserSettings({}, {});
-}
-
-function safeGetStorage(key: string): string | null {
-  try {
-    return typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
-  } catch {
-    return null;
-  }
-}
-
-function safeSetOrRemoveStorage(key: string, value: string | null): void {
-  try {
-    if (typeof localStorage === 'undefined') return;
-    if (value === null) {
-      localStorage.removeItem(key);
-    } else {
-      localStorage.setItem(key, value);
-    }
-  } catch {}
-}
-
 let draftSessionActive = false;
 let draftUserEdited = false;
 let draftBaseline: SettingsDraftSnapshot | null = null;
 let pendingDraftUpdates: Partial<UserSettings> = {};
-
-function captureDraftSnapshot(): SettingsDraftSnapshot {
-  return {
-    settingsJson: JSON.stringify(readCachedUserSettings()),
-    colorTheme: safeGetStorage(EXTRA_DRAFT_KEYS.colorTheme) || 'default_dark',
-    customThemeConfig: safeGetStorage(EXTRA_DRAFT_KEYS.customThemeConfig),
-    appIcon: safeGetStorage(EXTRA_DRAFT_KEYS.appIcon) || 'default',
-    themeMode: safeGetStorage(EXTRA_DRAFT_KEYS.themeMode) || 'dark',
-    locale: safeGetStorage(EXTRA_DRAFT_KEYS.locale) || 'id',
-    timeFormat: safeGetStorage(EXTRA_DRAFT_KEYS.timeFormat) || 'auto',
-    voiceSettings: safeGetStorage(EXTRA_DRAFT_KEYS.voiceSettings),
-    voiceE2ee: safeGetStorage(EXTRA_DRAFT_KEYS.voiceE2ee),
-  };
-}
-
-function emitUserSettingsUpdated(settings?: UserSettings): void {
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(
-      new CustomEvent('anticeil_user_settings_updated', {
-        detail: settings || readCachedUserSettings(),
-      }),
-    );
-  }
-}
-
-function emitDraftChanged(): void {
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('anticeil_settings_draft_changed'));
-  }
-}
 
 export const userSettingsApi = {
   getCachedSettings: readCachedUserSettings,

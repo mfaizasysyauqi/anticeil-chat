@@ -1,20 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { RefreshCw, Send, CheckCircle2, Tv } from 'lucide-react';
-import { SettingsBadge, SettingsButton, SettingsCard, SettingsField, SettingsInput, SettingsSelectTrigger, SettingsSelectContent } from '@/shared/ui/settings-ui';
+import { RefreshCw, Send, Tv } from 'lucide-react';
+import { SettingsButton } from '@/shared/ui/settings-ui';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/shared/ui/dialog';
-import { Select, SelectItem, SelectValue } from '@/shared/ui/select';
-import { Switch } from '@/shared/ui/switch';
 import { toast } from 'sonner';
-import { cn, sanitizeHref } from '@/shared/utils';
+import { cn } from '@/shared/utils';
 import type { Colony, ColonyChannel, ColonyCreatorIntegration } from '@/chat/chat-types';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';
 import type { TranslateFn } from './integrations-shared';
-
-interface CreatorRoleOption {
-  id: string;
-  name: string;
-  color?: string;
-}
+import {
+  CreatorIntegrationConnectedCard,
+  CreatorIntegrationFormFields,
+} from './creator-integration/creator-integration-body';
+import type { CreatorRoleOption } from './creator-integration/creator-integration-body';
 
 function CreatorIntegrationModal({
   provider,
@@ -187,146 +184,33 @@ function CreatorIntegrationModal({
         </DialogHeader>
 
         <div className="space-y-4 py-2">
-          {isConnected && (
-            <SettingsCard padding="sm" className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                {configState?.avatarUrl ? (
-                  <img
-                    src={configState.avatarUrl}
-                    alt={configState.displayTitle || ''}
-                    className="w-9 h-9 rounded-full object-cover border border-border shrink-0"
-                  />
-                ) : (
-                  <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
-                )}
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-foreground flex items-center gap-1.5 truncate">
-                    <span>{configState?.displayTitle || configState?.accountName || configState?.channelName}</span>
-                    {configState?.verifiedOnline && (
-                      <SettingsBadge tone="success">{t('Terverifikasi')}</SettingsBadge>
-                    )}
-                  </div>
-                  <div className="text-2xs text-muted-foreground truncate">
-                    {t('{{count}} anggota disinkronkan', { count: configState?.syncedMembersCount ?? 0 })}
-                    {isTwitch && typeof configState?.syncedEmotesCount === 'number'
-                      ? ` • ${t('{{count}} emote colony', { count: configState.syncedEmotesCount })}`
-                      : ''}
-                  </div>
-                </div>
-              </div>
-              {sanitizeHref(configState?.channelUrl) && (
-                <a
-                  href={sanitizeHref(configState?.channelUrl)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-2xs font-semibold text-primary hover:underline shrink-0"
-                >
-                  {t('Buka Kanal')}
-                </a>
-              )}
-            </SettingsCard>
-          )}
+          <CreatorIntegrationConnectedCard
+            isConnected={isConnected}
+            configState={configState}
+            isTwitch={isTwitch}
+            t={t}
+          />
 
-          <SettingsField
-            label={t(
-              isTwitch ? 'Username Twitch / URL Kanal' : 'Handle YouTube (@nama) / URL',
-            )}
-          >
-            <SettingsInput
-              value={channelInput}
-              onChange={(e) => setChannelInput(e.target.value)}
-              placeholder={t(
-                isTwitch
-                  ? 'cth. shroud atau https://twitch.tv/shroud'
-                  : 'cth. @MrBeast atau https://youtube.com/@handle',
-              )}
-            />
-          </SettingsField>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <SettingsField label={t('Peran Target Sinkronisasi')}>
-              <Select value={roleId} onValueChange={setRoleId}>
-                <SettingsSelectTrigger>
-                  <SelectValue />
-                </SettingsSelectTrigger>
-                <SettingsSelectContent>
-                  <SelectItem value="__auto__" className="text-xs">
-                    {t(isTwitch ? 'Buat / Gunakan "Twitch Subscriber"' : 'Buat / Gunakan "YouTube Member"')}
-                  </SelectItem>
-                  {roles
-                    .filter((r) => r.id !== 'role-owner' && r.id !== 'everyone')
-                    .map((r) => (
-                      <SelectItem key={r.id} value={r.id} className="text-xs">
-                        {r.name}
-                      </SelectItem>
-                    ))}
-                </SettingsSelectContent>
-              </Select>
-            </SettingsField>
-
-            <SettingsField label={t('Masa Tenggang (Hari)')}>
-              <Select value={graceDays} onValueChange={setGraceDays}>
-                <SettingsSelectTrigger>
-                  <SelectValue />
-                </SettingsSelectTrigger>
-                <SettingsSelectContent>
-                  {['1', '3', '7', '14', '30'].map((d) => (
-                    <SelectItem key={d} value={d} className="text-xs">
-                      {d} {t('Hari')}
-                    </SelectItem>
-                  ))}
-                </SettingsSelectContent>
-              </Select>
-            </SettingsField>
-          </div>
-
-          {channels.length > 0 && (
-            <SettingsField label={t('Saluran Pengumuman Live / Video')}>
-              <Select value={notifChannelId} onValueChange={setNotifChannelId}>
-                <SettingsSelectTrigger>
-                  <SelectValue placeholder={t('Pilih Saluran')} />
-                </SettingsSelectTrigger>
-                <SettingsSelectContent>
-                  {channels.map((c) => (
-                    <SelectItem key={c.id} value={c.id} className="text-xs">
-                      #{c.name}
-                    </SelectItem>
-                  ))}
-                </SettingsSelectContent>
-              </Select>
-            </SettingsField>
-          )}
-
-          {isTwitch && (
-            <div className="space-y-3 rounded-lg border border-border p-3">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <div className="text-xs font-semibold text-foreground">{t('Sinkronkan Emote Twitch ke Colony')}</div>
-                  <div className="text-2xs text-muted-foreground">
-                    {t('Impor emote publik kanal Twitch atau tambahkan emote kustom secara langsung.')}
-                  </div>
-                </div>
-                <Switch checked={syncEmotes} onCheckedChange={setSyncEmotes} />
-              </div>
-
-              {syncEmotes && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                  <SettingsInput
-                    value={customEmoteName}
-                    onChange={(e) => setCustomEmoteName(e.target.value)}
-                    placeholder={t('Nama emote opsional (cth: hype)')}
-                    className="h-8 text-xs"
-                  />
-                  <SettingsInput
-                    value={customEmoteUrl}
-                    onChange={(e) => setCustomEmoteUrl(e.target.value)}
-                    placeholder={t('URL gambar emote (https://...)')}
-                    className="h-8 text-xs"
-                  />
-                </div>
-              )}
-            </div>
-          )}
+          <CreatorIntegrationFormFields
+            isTwitch={isTwitch}
+            channelInput={channelInput}
+            setChannelInput={setChannelInput}
+            roleId={roleId}
+            setRoleId={setRoleId}
+            roles={roles}
+            graceDays={graceDays}
+            setGraceDays={setGraceDays}
+            channels={channels}
+            notifChannelId={notifChannelId}
+            setNotifChannelId={setNotifChannelId}
+            syncEmotes={syncEmotes}
+            setSyncEmotes={setSyncEmotes}
+            customEmoteName={customEmoteName}
+            setCustomEmoteName={setCustomEmoteName}
+            customEmoteUrl={customEmoteUrl}
+            setCustomEmoteUrl={setCustomEmoteUrl}
+            t={t}
+          />
 
           {isConnected && (
             <div className="flex flex-wrap items-center gap-2 pt-1">

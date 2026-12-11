@@ -1,14 +1,12 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Zap, Gem, Loader2 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import {
   SettingsPageHeader,
   SettingsButton,
   SettingsBadge,
 } from '@/shared/ui/settings-ui';
 import { Switch } from '@/shared/ui/switch';
-import { uploadMediaToR2, isAnimatedGifUrl } from '@/shared/utils/upload';
-import { toast } from 'sonner';
+import { isAnimatedGifUrl } from '@/shared/utils/upload';
 import { colonyApi } from '@/chat/chat-api';
 import type { Colony } from '@/chat/chat-types';
 import type { ColonyBoostStatus } from '@/features/colonies/domain/entities/colony';
@@ -16,6 +14,7 @@ import { BoostScheduleCard } from './boost/boost-schedule-card';
 import { BoostProgressPreview } from './boost/boost-progress-preview';
 import { BoostImageSection } from './boost/boost-image-section';
 import { BoostInviteLinkSection } from './boost/boost-invite-link-section';
+import { useBoostTab } from './boost/use-boost-tab';
 
 interface BoostTabProps {
   activeColony: Colony;
@@ -93,104 +92,32 @@ export function BoostTab({
   // Target boosts for current tier goal
   const targetBoosts = boostTier >= 3 ? 14 : boostTier === 2 ? 14 : boostTier === 1 ? 7 : 2;
 
-  const handleBoostImageSelect = (
-    e: React.ChangeEvent<HTMLInputElement>,
-    kind: 'server' | 'invite',
-  ) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error(t('Ukuran file maksimal 10 MB.'));
-      e.target.value = '';
-      return;
-    }
-    const isGif = file.type === 'image/gif' || isAnimatedGifUrl(file.name);
-    if (isGif && boostTier < 2) {
-      toast.error(t('Banner animasi (GIF) membutuhkan Colony Boost Level 2.'));
-      e.target.value = '';
-      return;
-    }
-    const previewUrl = URL.createObjectURL(file);
-    if (kind === 'server') {
-      setPendingServerBannerFile(file);
-      setServerBannerUrl(previewUrl);
-      toast.success(t('Colony Banner berhasil dipilih!'));
-    } else {
-      setPendingInviteBgFile(file);
-      setInviteBackgroundUrl(previewUrl);
-      toast.success(t('Invite Background berhasil dipilih!'));
-    }
-    e.target.value = '';
-  };
-
-  const handleBoost = async () => {
-    setIsBoostingServer(true);
-    try {
-      const res = await colonyApi.boostHub(activeColony.id);
-      confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
-      setBoostsCount(res.boostsCount);
-      setBoostTier(res.boostTier);
-      colonyApi
-        .getBoostStatus(activeColony.id)
-        .then((status) => setBoostStatus(status as ColonyBoostStatus))
-        .catch(() => {});
-      await onUpdateColony(activeColony.id, {
-        boostsCount: res.boostsCount,
-        boostTier: res.boostTier,
-      });
-      toast.success(
-        t('Colony berhasil di-boost! Sekarang di Tingkat {{tier}} ⚡🎉', { tier: res.boostTier }),
-      );
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal melakukan boost colony.'));
-    } finally {
-      setIsBoostingServer(false);
-    }
-  };
-
-  const handleSave = async () => {
-    setIsSaving(true);
-    try {
-      let finalServerBannerUrl = serverBannerUrl;
-      if (pendingServerBannerFile) {
-        const uploaded = await uploadMediaToR2(pendingServerBannerFile, undefined, {
-          scope: 'colony',
-          colonyId: activeColony.id,
-        });
-        if (uploaded.url) finalServerBannerUrl = uploaded.url;
-      }
-
-      let finalInviteBgUrl = inviteBackgroundUrl;
-      if (pendingInviteBgFile) {
-        const uploaded = await uploadMediaToR2(pendingInviteBgFile, undefined, {
-          scope: 'colony',
-          colonyId: activeColony.id,
-        });
-        if (uploaded.url) finalInviteBgUrl = uploaded.url;
-      }
-
-      const updates: Partial<Colony> = { showBoostProgressBar };
-      if (pendingServerBannerFile || finalServerBannerUrl !== (activeColony.serverBannerUrl || '')) {
-        updates.serverBannerUrl = finalServerBannerUrl || '';
-      }
-      if (pendingInviteBgFile || finalInviteBgUrl !== (activeColony.inviteBackgroundUrl || '')) {
-        updates.inviteBackgroundUrl = finalInviteBgUrl || '';
-      }
-      if (customInviteVanity !== (activeColony.customInviteVanity || '')) {
-        updates.customInviteVanity = customInviteVanity;
-      }
-
-      await onUpdateColony(activeColony.id, updates);
-      setPendingServerBannerFile(null);
-      setPendingInviteBgFile(null);
-      toast.success(t('Pengaturan Boost Perks berhasil disimpan! ⚡'));
-      onClose?.();
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal menyimpan pengaturan Boost Perks.'));
-    } finally {
-      setIsSaving(false);
-    }
-  };
+  const {
+    handleBoostImageSelect,
+    handleBoost,
+    handleSave,
+  } = useBoostTab({
+    activeColony,
+    onUpdateColony,
+    onClose,
+    t,
+    boostTier,
+    setBoostsCount,
+    setBoostTier,
+    setBoostStatus,
+    serverBannerUrl,
+    setServerBannerUrl,
+    inviteBackgroundUrl,
+    setInviteBackgroundUrl,
+    pendingServerBannerFile,
+    setPendingServerBannerFile,
+    pendingInviteBgFile,
+    setPendingInviteBgFile,
+    customInviteVanity,
+    showBoostProgressBar,
+    setIsBoostingServer,
+    setIsSaving,
+  });
 
   return (
     <div className="w-full space-y-8">

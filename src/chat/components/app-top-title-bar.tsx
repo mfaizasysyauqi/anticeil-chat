@@ -1,23 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import { HelpCircle, Hash, Users, Store, Compass, Calendar, Backpack, PhoneCall, Bell, Mail, Rocket, Volume2, Columns3, Minus, Square, X, ArrowLeft, ArrowRight, RotateCw } from 'lucide-react';
+import React from 'react';
+import { HelpCircle, Minus, Square, X, ArrowLeft, ArrowRight, RotateCw } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { InboxPopover } from '@/features/inbox';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
-import type { Colony, ColonyChannel } from '@/chat/chat-types';
-
-export interface AppTopTitleBarProps {
-  activeColony?: Colony | null;
-  activeChannel?: ColonyChannel | null;
-  homeView?: string;
-  isHome?: boolean;
-  isFriendsView?: boolean;
-  isAiCommandCenterView?: boolean;
-  onOpenDocs?: () => void;
-  className?: string;
-}
+import type { AppTopTitleBarProps } from './app-top-title-bar-props';
+import { useWindowControls } from './use-window-controls';
+import { resolveTopBarTitle } from './app-top-title-bar-title';
 
 /**
  * Discord-style Top Global Title Bar
@@ -38,208 +29,17 @@ export function AppTopTitleBar({
   className,
 }: AppTopTitleBarProps) {
   const { t } = useTranslation();
-  const [showReactControls, setShowReactControls] = useState(false);
-  const [isDesktopTauri, setIsDesktopTauri] = useState(false);
+  const { showReactControls, isDesktopTauri, handleWinAction } = useWindowControls();
 
-  const handleWinAction = async (action: 'minimize' | 'toggle_maximize' | 'close') => {
-    try {
-      const { getCurrentWindow } = await import('@tauri-apps/api/window');
-      const win = getCurrentWindow();
-      if (action === 'minimize') return await win.minimize();
-      if (action === 'toggle_maximize') {
-        try {
-          return await win.toggleMaximize();
-        } catch {
-          const isMax = await win.isMaximized();
-          return isMax ? await win.unmaximize() : await win.maximize();
-        }
-      }
-      if (action === 'close') return await win.close();
-    } catch (err) {
-      console.warn(`[Desktop] @tauri-apps/api/window ${action} error:`, err);
-    }
-
-    try {
-      const invoke =
-        (window as any).__TAURI_INTERNALS__?.invoke ||
-        (window as any).__TAURI__?.core?.invoke;
-      if (invoke) {
-        if (action === 'minimize') return await invoke('plugin:window|minimize', { label: 'main' });
-        if (action === 'toggle_maximize') return await invoke('plugin:window|toggle_maximize', { label: 'main' });
-        if (action === 'close') return await invoke('plugin:window|close', { label: 'main' });
-      }
-    } catch (_) {}
-
-    try {
-      const invoke =
-        (window as any).__TAURI_INTERNALS__?.invoke ||
-        (window as any).__TAURI__?.core?.invoke;
-      if (invoke) {
-        if (action === 'minimize') return await invoke('minimize_window');
-        if (action === 'toggle_maximize') return await invoke('toggle_maximize_window');
-        if (action === 'close') return await invoke('close_window');
-      }
-    } catch (_) {}
-
-    if (typeof (window as any).__anticeil_window_action === 'function') {
-      try {
-        await (window as any).__anticeil_window_action(action);
-      } catch (_) {}
-    }
-  };
-
-  useEffect(() => {
-    const bindInjectedControls = () => {
-      const container = document.getElementById('anticeil-titlebar-controls');
-      if (container) {
-        // Native controls injected at right edge: suppress React duplicate
-        setShowReactControls(false);
-
-        const bindBtn = (
-          btn: Element | null,
-          action: 'minimize' | 'toggle_maximize' | 'close'
-        ) => {
-          if (!btn || (btn as HTMLElement).dataset.anticeilBound === 'true') return;
-          (btn as HTMLElement).dataset.anticeilBound = 'true';
-
-          btn.addEventListener(
-            'click',
-            async (e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              e.stopImmediatePropagation();
-              await handleWinAction(action);
-            },
-            { capture: true }
-          );
-        };
-
-        const buttons = Array.from(container.querySelectorAll('button'));
-        if (buttons.length >= 3) {
-          bindBtn(buttons[0], 'minimize');
-          bindBtn(buttons[1], 'toggle_maximize');
-          bindBtn(buttons[2], 'close');
-        } else {
-          bindBtn(
-            container.querySelector('button[title*="Min" i], button[aria-label*="Min" i], .anticeil-win-min'),
-            'minimize'
-          );
-          bindBtn(
-            container.querySelector('button[title*="Max" i], button[aria-label*="Max" i], .anticeil-win-max'),
-            'toggle_maximize'
-          );
-          bindBtn(
-            container.querySelector('button[title*="Close" i], button[aria-label*="Close" i], .anticeil-win-close'),
-            'close'
-          );
-        }
-        return true;
-      }
-      return false;
-    };
-
-    const hasTauri = Boolean(
-      (window as any).__TAURI_INTERNALS__ ||
-      (window as any).__TAURI__ ||
-      (window as any).__anticeil_window_action ||
-      navigator.userAgent.includes('Tauri')
-    );
-
-    if (hasTauri) {
-      setIsDesktopTauri(true);
-      const found = bindInjectedControls();
-      if (!found) {
-        const timer = setTimeout(() => {
-          if (!document.getElementById('anticeil-titlebar-controls')) {
-            setShowReactControls(true);
-          }
-        }, 400);
-        const interval = setInterval(bindInjectedControls, 500);
-        return () => {
-          clearTimeout(timer);
-          clearInterval(interval);
-        };
-      }
-      const interval = setInterval(bindInjectedControls, 500);
-      return () => clearInterval(interval);
-    }
-  }, []);
-
-  // Determine current context title and icon (100% synchronized with sidebar navigation)
-  let title = 'Anticeil';
-  let IconNode: React.ReactNode = null;
-
-  if (activeColony && !isHome) {
-    if (activeChannel) {
-      title = activeChannel.name;
-      if (activeChannel.type === 'voice') {
-        IconNode = <Volume2 className="size-3.5 text-muted-foreground shrink-0" />;
-      } else if (activeChannel.type === 'kanban') {
-        IconNode = <Columns3 className="size-3.5 text-muted-foreground shrink-0" />;
-      } else {
-        IconNode = <Hash className="size-3.5 text-muted-foreground shrink-0" />;
-      }
-    } else {
-      title = activeColony.name || t('Colony');
-      IconNode = (
-        <span className="size-3.5 rounded bg-primary/20 text-primary font-bold text-[9px] flex items-center justify-center shrink-0">
-          {title.charAt(0).toUpperCase()}
-        </span>
-      );
-    }
-  } else if (isAiCommandCenterView || homeView === 'ai') {
-    title = t('Atlas Agent');
-    IconNode = (
-      <img src="/atlas-head.png" alt="Atlas" className="size-3.5 object-contain shrink-0" />
-    );
-  } else if (isFriendsView || homeView === 'friends') {
-    title = t('Teman');
-    IconNode = <Users className="size-3.5 text-muted-foreground shrink-0" />;
-  } else if (homeView === 'apps' || (!homeView && !activeChannel)) {
-    title = t('Aplikasi');
-    IconNode = <Rocket className="size-3.5 text-muted-foreground shrink-0" />;
-  } else if (homeView === 'colonies' || homeView === 'servers') {
-    title = t('Colony');
-    IconNode = <Compass className="size-3.5 text-muted-foreground shrink-0" />;
-  } else if (homeView === 'shop') {
-    title = t('Shop');
-    IconNode = <Store className="size-3.5 text-muted-foreground shrink-0" />;
-  } else if (homeView === 'quests') {
-    title = t('Quests');
-    IconNode = <Compass className="size-3.5 text-muted-foreground shrink-0" />;
-  } else if (homeView === 'calendar') {
-    title = t('Kalender');
-    IconNode = <Calendar className="size-3.5 text-muted-foreground shrink-0" />;
-  } else if (homeView === 'assignments') {
-    title = t('Tugas Saya');
-    IconNode = <Backpack className="size-3.5 text-muted-foreground shrink-0" />;
-  } else if (homeView === 'calls') {
-    title = t('Panggilan');
-    IconNode = <PhoneCall className="size-3.5 text-muted-foreground shrink-0" />;
-  } else if (homeView === 'message-requests') {
-    title = t('Permintaan Pesan');
-    IconNode = <Mail className="size-3.5 text-muted-foreground shrink-0" />;
-  } else if (homeView === 'notifications') {
-    title = t('Notifikasi');
-    IconNode = <Bell className="size-3.5 text-muted-foreground shrink-0" />;
-  } else if (activeChannel) {
-    title = activeChannel.name;
-    if (activeChannel.isGroupDm || activeChannel.id?.startsWith('gdm-')) {
-      IconNode = <Users className="size-3.5 text-muted-foreground shrink-0" />;
-    } else if (
-      activeChannel.isDirectMessage ||
-      activeChannel.id?.startsWith('dm-') ||
-      activeChannel.category === 'DIRECT MESSAGES'
-    ) {
-      IconNode = <span className="text-muted-foreground font-bold text-xs shrink-0 select-none">@</span>;
-    } else if (activeChannel.type === 'voice') {
-      IconNode = <Volume2 className="size-3.5 text-muted-foreground shrink-0" />;
-    } else if (activeChannel.type === 'kanban') {
-      IconNode = <Columns3 className="size-3.5 text-muted-foreground shrink-0" />;
-    } else {
-      IconNode = <Hash className="size-3.5 text-muted-foreground shrink-0" />;
-    }
-  }
+  const { title, IconNode } = resolveTopBarTitle({
+    activeColony,
+    activeChannel,
+    homeView,
+    isHome,
+    isFriendsView,
+    isAiCommandCenterView,
+    t,
+  });
 
   const handleDocsClick = () => {
     if (onOpenDocs) {
@@ -395,3 +195,5 @@ export function AppTopTitleBar({
 }
 
 export default AppTopTitleBar;
+
+export type { AppTopTitleBarProps } from './app-top-title-bar-props';

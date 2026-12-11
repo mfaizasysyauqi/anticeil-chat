@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Key, Copy, Check, Download, AlertTriangle, RefreshCw, QrCode } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -7,8 +7,6 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/shared/ui/dialog';
-import { Button } from '@/shared/ui/button';
-import { Input } from '@/shared/ui/input';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import {
@@ -16,6 +14,10 @@ import {
   type TwoFactorStatus,
   type TwoFactorSetupData,
 } from '@/features/user-settings/api/security-api';
+import { TwoFactorEnabledView } from './two-factor-enabled-view';
+import { TwoFactorInitialView } from './two-factor-initial-view';
+import { TwoFactorSetupView } from './two-factor-setup-view';
+import { TwoFactorBackupCodesView } from './two-factor-backup-codes-view';
 
 export interface AccountTwoFactorModalProps {
   open: boolean;
@@ -204,6 +206,11 @@ export function AccountTwoFactorModal({
     toast.success(t('File kode cadangan berhasil diunduh'));
   };
 
+  const handleDone = () => {
+    setStep('initial');
+    if (step === 'backup_codes') onOpenChange(false);
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="md">
@@ -223,232 +230,42 @@ export function AccountTwoFactorModal({
           </DialogDescription>
         </DialogHeader>
 
-        {/* ── VIEW 1: Already Enabled ─────────────────────────────────────── */}
         {status.isEnabled && step === 'initial' && (
-          <div className="space-y-4 pt-2">
-            <div className="p-4 rounded-xl border border-success/30 bg-success/10 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="size-2.5 rounded-full bg-success animate-pulse" />
-                <div>
-                  <div className="text-xs font-bold text-success-text">
-                    {t('2FA Sedang Aktif')}
-                  </div>
-                  <div className="text-2xs text-muted-foreground">
-                    {t('Akun Anda dilindungi dengan kode verifikasi 6 digit.')}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleViewBackupCodes}
-                className="w-full justify-between h-10 text-xs font-semibold cursor-pointer"
-              >
-                <div className="flex items-center gap-2">
-                  <Key className="w-4 h-4 text-primary" />
-                  <span>{t('Lihat Kode Cadangan (Backup Codes)')}</span>
-                </div>
-                <span className="text-2xs text-muted-foreground">
-                  {status.backupCodesRemaining} {t('tersedia')}
-                </span>
-              </Button>
-
-              <Button
-                type="button"
-                variant="destructive"
-                onClick={handleDisable2FA}
-                disabled={isLoading}
-                className="w-full h-10 text-xs font-bold bg-destructive-solid hover:bg-destructive-solid/90 text-destructive-foreground cursor-pointer shadow-xs"
-              >
-                {t('Nonaktifkan Autentikasi 2 Faktor')}
-              </Button>
-            </div>
-          </div>
+          <TwoFactorEnabledView
+            status={status}
+            isLoading={isLoading}
+            onViewBackupCodes={handleViewBackupCodes}
+            onDisable={handleDisable2FA}
+          />
         )}
 
-        {/* ── VIEW 2: Initial Not Enabled ─────────────────────────────────── */}
         {!status.isEnabled && step === 'initial' && (
-          <div className="space-y-4 pt-2">
-            <div className="p-4 rounded-xl border border-border bg-card space-y-3">
-              <div className="flex items-start gap-3">
-                <QrCode className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <div className="text-xs font-bold text-foreground">
-                    {t('Aplikasi Autentikator')}
-                  </div>
-                  <div className="text-2xs text-muted-foreground leading-relaxed">
-                    {t(
-                      'Gunakan aplikasi seperti Google Authenticator, Microsoft Authenticator, atau Authy di ponsel Anda untuk menghasilkan kode keamanan saat masuk.',
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <Button
-              type="button"
-              onClick={handleStartSetup}
-              disabled={isLoading}
-              className="w-full h-10 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-xs"
-            >
-              <Key className="w-4 h-4 mr-2" />
-              {t('Mulai Atur 2FA Sekarang')}
-            </Button>
-          </div>
+          <TwoFactorInitialView isLoading={isLoading} onStartSetup={handleStartSetup} />
         )}
 
-        {/* ── VIEW 3: Step 1 & 2 Setup Form ──────────────────────────────── */}
         {step === 'setup' && setupData && (
-          <form onSubmit={handleVerify} className="space-y-4 pt-2">
-            <div className="space-y-2">
-              <span className="text-xs font-bold text-foreground">
-                1. {t('Pindai Kode QR ini dengan Aplikasi Autentikator Anda')}
-              </span>
-              <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl border border-border bg-card">
-                <div className="p-2 rounded-lg bg-qr-bg border border-border shadow-xs shrink-0">
-                  <img
-                    src={setupData.qrCodeUrl}
-                    alt="2FA QR Code"
-                    className="size-36 object-contain"
-                  />
-                </div>
-
-                <div className="space-y-2 flex-1 min-w-0">
-                  <div className="text-2xs text-muted-foreground">
-                    {t('Atau masukkan kunci rahasia berikut secara manual:')}
-                  </div>
-                  <div className="flex items-center gap-1.5 p-2 rounded-lg bg-muted/60 border border-border">
-                    <code className="text-xs font-mono font-bold text-primary truncate flex-1">
-                      {setupData.secret}
-                    </code>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-xs"
-                      onClick={handleCopySecret}
-                      className="size-7 shrink-0 cursor-pointer text-muted-foreground hover:text-foreground"
-                      title={t('Salin Kunci')}
-                    >
-                      {copiedSecret ? <Check className="w-3.5 h-3.5 text-success-text" /> : <Copy className="w-3.5 h-3.5" />}
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-foreground">
-                2. {t('Masukkan 6 Digit Kode dari Aplikasi')}
-              </label>
-              <div className="flex items-center gap-2">
-                <Input
-                  type="text"
-                  maxLength={6}
-                  placeholder="000000"
-                  value={verificationCode}
-                  onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  className="h-10 text-center font-mono text-base tracking-[0.3em] font-bold bg-muted/30 border-border text-foreground"
-                  autoFocus
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between gap-3 pt-2">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setStep('initial')}
-                className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-              >
-                {t('Batal')}
-              </Button>
-              <Button
-                type="submit"
-                disabled={isVerifying || verificationCode.length !== 6}
-                className="h-9 px-4 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-xs"
-              >
-                {isVerifying ? t('Memverifikasi...') : t('Aktifkan 2FA')}
-              </Button>
-            </div>
-          </form>
+          <TwoFactorSetupView
+            setupData={setupData}
+            verificationCode={verificationCode}
+            setVerificationCode={setVerificationCode}
+            isVerifying={isVerifying}
+            copiedSecret={copiedSecret}
+            onVerify={handleVerify}
+            onCopySecret={handleCopySecret}
+            onCancel={() => setStep('initial')}
+          />
         )}
 
-        {/* ── VIEW 4: Backup Codes Screen ─────────────────────────────────── */}
         {(step === 'backup_codes' || step === 'view_backup') && (
-          <div className="space-y-4 pt-2">
-            <div className="p-3.5 rounded-xl border border-warning/30 bg-warning/10 flex items-start gap-2.5 text-xs text-warning-text">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-warning-text" />
-              <div className="leading-relaxed">
-                <span className="font-bold">{t('Simpan Kode Cadangan Ini!')}</span>{' '}
-                {t('Jika Anda kehilangan akses ke ponsel atau aplikasi autentikator, kode ini adalah satu-satunya cara untuk memulihkan akun.')}
-              </div>
-            </div>
-
-            <div className="p-4 rounded-xl border border-border bg-card">
-              <div className="grid grid-cols-2 gap-2 text-center">
-                {backupCodes.map((code, idx) => (
-                  <div
-                    key={idx}
-                    className="p-2 rounded-lg bg-muted/40 border border-border/60 font-mono font-bold text-xs text-foreground tracking-wider select-all"
-                  >
-                    {code}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleCopyBackupCodes}
-                className="flex-1 h-9 text-xs font-semibold gap-1.5 cursor-pointer"
-              >
-                {copiedCodes ? <Check className="w-3.5 h-3.5 text-success-text" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedCodes ? t('Disalin!') : t('Salin Semua')}</span>
-              </Button>
-
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleDownloadBackupCodes}
-                className="flex-1 h-9 text-xs font-semibold gap-1.5 cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>{t('Unduh (.txt)')}</span>
-              </Button>
-            </div>
-
-            {step === 'view_backup' && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleRegenerateCodes}
-                className="w-full text-xs text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>{t('Buat Ulang Kode Cadangan Baru')}</span>
-              </Button>
-            )}
-
-            <Button
-              type="button"
-              onClick={() => {
-                setStep('initial');
-                if (step === 'backup_codes') onOpenChange(false);
-              }}
-              className="w-full h-9 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-xs"
-            >
-              {t('Selesai')}
-            </Button>
-          </div>
+          <TwoFactorBackupCodesView
+            step={step}
+            backupCodes={backupCodes}
+            copiedCodes={copiedCodes}
+            onCopyCodes={handleCopyBackupCodes}
+            onDownloadCodes={handleDownloadBackupCodes}
+            onRegenerateCodes={handleRegenerateCodes}
+            onDone={handleDone}
+          />
         )}
       </DialogContent>
     </Dialog>

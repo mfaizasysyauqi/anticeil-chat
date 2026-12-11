@@ -1,85 +1,18 @@
 import { useState, useEffect, useRef } from 'react';
-import { Volume2, Play, Pause, Trash2, Pencil, Check, X } from 'lucide-react';
 import {
   SettingsPageHeader,
   SettingsButton,
-  SettingsInput,
 } from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
-import { cn } from '@/shared/utils';
 import { colonyApi } from '@/chat/chat-api';
 import type { Colony, ColonySound } from '@/chat/chat-types';
+import { playSynthesizedSound } from './soundboard/play-synthesized-sound';
+import { SoundboardGrid } from './soundboard/soundboard-grid';
 
 interface SoundboardTabProps {
   activeColony: Colony;
   onUpdateColony: (colonyId: string, updates: Partial<Colony>) => Promise<void>;
   t: (key: string, params?: Record<string, any>) => string;
-}
-
-// Built-in synthesized web audio sound effects for instant interactive playback
-function playSynthesizedSound(type: string) {
-  try {
-    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    const now = ctx.currentTime;
-
-    if (type === 'airhorn') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(466.16, now); // Bb4
-      osc.frequency.setValueAtTime(466.16, now + 0.15);
-      osc.frequency.setValueAtTime(466.16, now + 0.3);
-      gain.gain.setValueAtTime(0.3, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-      osc.start(now);
-      osc.stop(now + 0.5);
-    } else if (type === 'quack') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(300, now);
-      osc.frequency.exponentialRampToValueAtTime(150, now + 0.25);
-      gain.gain.setValueAtTime(0.3, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-      osc.start(now);
-      osc.stop(now + 0.25);
-    } else if (type === 'tada') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(523.25, now); // C5
-      osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
-      osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
-      osc.frequency.setValueAtTime(1046.5, now + 0.3); // C6
-      gain.gain.setValueAtTime(0.25, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
-      osc.start(now);
-      osc.stop(now + 0.6);
-    } else if (type === 'bonk') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(800, now);
-      osc.frequency.exponentialRampToValueAtTime(80, now + 0.2);
-      gain.gain.setValueAtTime(0.4, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-      osc.start(now);
-      osc.stop(now + 0.2);
-    } else if (type === 'ding') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(1200, now);
-      gain.gain.setValueAtTime(0.3, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
-      osc.start(now);
-      osc.stop(now + 0.8);
-    } else {
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(440, now);
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-      osc.start(now);
-      osc.stop(now + 0.3);
-    }
-  } catch (err) {
-    console.error('Audio synthesis error', err);
-  }
 }
 
 export function SoundboardTab({
@@ -268,125 +201,18 @@ export function SoundboardTab({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {allSounds.map((snd) => {
-            const isPlaying = playingSoundId === snd.id;
-            const isCustom = !snd.id.startsWith('def_');
-
-            return (
-              <div
-                key={snd.id}
-                className={cn(
-                  'flex items-center justify-between p-3 rounded-xl border bg-transparent transition-colors group',
-                  isPlaying
-                    ? 'border-primary ring-1 ring-primary/40'
-                    : 'border-border hover:border-foreground/45',
-                )}
-              >
-                <div
-                  onClick={() => handlePlay(snd)}
-                  className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer"
-                >
-                  <div className="size-10 rounded-xl border border-border bg-transparent flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform">
-                    {snd.emoji || '🔊'}
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    {editingSoundId === snd.id ? (
-                      <div
-                        className="flex items-center gap-1"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <SettingsInput
-                          value={editingSoundName}
-                          onChange={(e) => setEditingSoundName(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') void handleRenameSound(snd);
-                            if (e.key === 'Escape') setEditingSoundId(null);
-                          }}
-                          className="h-7 text-xs w-36"
-                          autoFocus
-                        />
-                        <SettingsButton
-                          variant="outline"
-                          size="icon-sm"
-                          onClick={() => void handleRenameSound(snd)}
-                          title={t('Simpan')}
-                        >
-                          <Check className="w-3.5 h-3.5" />
-                        </SettingsButton>
-                        <SettingsButton
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={() => setEditingSoundId(null)}
-                          title={t('Batal')}
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </SettingsButton>
-                      </div>
-                    ) : (
-                      <>
-                        <span className="text-xs font-bold text-foreground block truncate">
-                          {snd.name}
-                        </span>
-                        <span className="text-xss text-muted-foreground flex items-center gap-1">
-                          <Volume2 className="w-3 h-3" />
-                          {isPlaying ? (
-                            <span className="text-primary font-semibold">
-                              {t('Playing...')}
-                            </span>
-                          ) : (
-                            <span>{t('Click to play')}</span>
-                          )}
-                        </span>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0 pl-2">
-                  <SettingsButton
-                    variant={isPlaying ? 'primary' : 'outline'}
-                    size="icon"
-                    onClick={() => handlePlay(snd)}
-                    title={t('Putar Suara')}
-                  >
-                    {isPlaying ? (
-                      <Pause className="w-3.5 h-3.5" />
-                    ) : (
-                      <Play className="w-3.5 h-3.5" />
-                    )}
-                  </SettingsButton>
-
-                  {isCustom && (
-                    <>
-                      <SettingsButton
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => {
-                          setEditingSoundId(snd.id);
-                          setEditingSoundName(snd.name);
-                        }}
-                        title={t('Ubah Nama Suara')}
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                      </SettingsButton>
-                      <SettingsButton
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleDeleteSound(snd)}
-                        className="hover:text-destructive hover:border-destructive/40"
-                        title={t('Hapus Suara')}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </SettingsButton>
-                    </>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <SoundboardGrid
+          allSounds={allSounds}
+          playingSoundId={playingSoundId}
+          editingSoundId={editingSoundId}
+          editingSoundName={editingSoundName}
+          setEditingSoundName={setEditingSoundName}
+          setEditingSoundId={setEditingSoundId}
+          onPlay={handlePlay}
+          onRename={handleRenameSound}
+          onDelete={handleDeleteSound}
+          t={t}
+        />
       </div>
     </div>
   );

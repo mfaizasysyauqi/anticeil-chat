@@ -1,33 +1,18 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Ban,
-  ShieldAlert,
   Plus,
 } from 'lucide-react';
 import {
   SettingsPageHeader,
   SettingsButton,
   SettingsSearchInput,
-  SettingsListCard,
-  SettingsListRow,
-  SettingsEmptyState,
-  SettingsCard,
-  SettingsField,
-  SettingsInput,
-  SettingsFormDropdown,
 } from '@/shared/ui/settings-ui';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/shared/ui/dialog';
 import { toast } from 'sonner';
 import { getSocket } from '@/core/providers/socket-provider';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import type { Colony, ColonyBan, ColonyMember } from '@/chat/chat-types';
+import { BansList } from './bans/bans-list';
+import { BanMemberDialog } from './bans/ban-member-dialog';
 
 interface BansTabProps {
   activeColony: Colony;
@@ -219,161 +204,33 @@ export function BansTab({
       </div>
 
       {/* Main Container (Empty state or List) */}
-      {filteredBans.length === 0 ? (
-        <SettingsEmptyState
-          icon={<Ban className="w-5 h-5" />}
-          title={searchQuery ? t('No Bans Found') : t('No Bans')}
-          description={
-            searchQuery
-              ? t('Tidak ada pengguna diblokir yang cocok dengan "{{query}}".', { query: searchQuery })
-              : t("You haven't banned anybody... but if and when you must, do not hesitate!")
-          }
-          className="min-h-[320px] flex flex-col items-center justify-center"
-        />
-      ) : (
-        <SettingsListCard>
-          {filteredBans.map((ban) => (
-            <SettingsListRow
-              key={ban.id}
-              interactive
-              className="flex-col sm:flex-row sm:items-center items-start"
-            >
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-full border border-destructive/50 bg-transparent flex items-center justify-center shrink-0 text-destructive">
-                  <Ban className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <DisplayNameText
-                      name={ban.userName}
-                      userId={ban.userId}
-                      className="text-xs font-bold text-foreground truncate"
-                    />
-                    <span className="text-xss text-muted-foreground font-mono">
-                      {t('ID: {{id}}', { id: ban.userId })}
-                    </span>
-                  </div>
-                  <p className="text-2xs text-muted-foreground truncate mt-0.5">
-                    <span className="font-semibold text-foreground/80">
-                      {t('Reason')}:
-                    </span>{' '}
-                    {ban.reason || t('Melanggar aturan komunitas')}
-                    {ban.bannedByName && ` • ${t('oleh')} ${ban.bannedByName}`}
-                  </p>
-                </div>
-              </div>
-
-              <SettingsButton
-                size="sm"
-                variant="destructive"
-                onClick={() => handleRevokeBan(ban)}
-                className="shrink-0"
-              >
-                {t('Revoke Ban')}
-              </SettingsButton>
-            </SettingsListRow>
-          ))}
-        </SettingsListCard>
-      )}
+      <BansList
+        filteredBans={filteredBans}
+        searchQuery={searchQuery}
+        onRevokeBan={handleRevokeBan}
+        t={t}
+      />
 
       {/* Ban Member Dialog */}
-      <Dialog open={isBanDialogOpen} onOpenChange={setIsBanDialogOpen}>
-        <DialogContent size="md" className="bg-background border border-border text-foreground">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-              <ShieldAlert className="w-4 h-4 text-destructive" />
-              <span>{t('Blokir Pengguna dari Colony')}</span>
-            </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground">
-              {t('Pengguna yang diblokir akan dikeluarkan dari colony dan tidak dapat bergabung kembali melalui undangan.')}
-            </DialogDescription>
-          </DialogHeader>
-
-          <form onSubmit={handleCreateBan} className="space-y-4 pt-2">
-            <SettingsFormDropdown
-              label={t('Pilih Anggota')}
-              value={selectedMemberId}
-              onChange={(val) => setSelectedMemberId(val)}
-              placeholder={t('-- Pilih anggota colony --')}
-              options={[
-                { value: '', label: t('-- Pilih anggota colony --') },
-                ...members.map((m) => ({
-                  value: m.id,
-                  label: `${m.name} (${m.id})`,
-                })),
-                { value: 'custom', label: t('+ Masukkan ID kustom') },
-              ]}
-            />
-
-            {selectedMemberId === 'custom' && (
-              <SettingsCard padding="sm" className="space-y-3">
-                <SettingsField label={t('User ID')}>
-                  <SettingsInput
-                    value={customUserId}
-                    onChange={(e) => setCustomUserId(e.target.value)}
-                    placeholder={t('mis. user_12345')}
-                    className="h-8"
-                    required
-                  />
-                </SettingsField>
-                <SettingsField label={t('Username')}>
-                  <SettingsInput
-                    value={customUserName}
-                    onChange={(e) => setCustomUserName(e.target.value)}
-                    placeholder={t('mis. toxic_user')}
-                    className="h-8"
-                  />
-                </SettingsField>
-              </SettingsCard>
-            )}
-
-            <div className="space-y-2">
-              <SettingsFormDropdown
-                label={t('Alasan Pemblokiran')}
-                value={banReason}
-                onChange={(val) => setBanReason(val)}
-                options={COMMON_BAN_REASONS.map((r) => ({
-                  value: r,
-                  label: r,
-                }))}
-              />
-              <SettingsInput
-                value={banReason}
-                onChange={(e) => setBanReason(e.target.value)}
-                placeholder={t('Alasan spesifik...')}
-                className="h-8"
-              />
-            </div>
-
-            <SettingsFormDropdown
-              label={t('Hapus Riwayat Pesan')}
-              value={deleteMessageDays}
-              onChange={(val) => setDeleteMessageDays(val)}
-              options={[
-                { value: '0', label: t('Jangan hapus pesan') },
-                { value: '1', label: t('24 jam terakhir') },
-                { value: '7', label: t('7 hari terakhir') },
-              ]}
-            />
-
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-border/60">
-              <SettingsButton
-                variant="ghost"
-                onClick={() => setIsBanDialogOpen(false)}
-              >
-                {t('Batal')}
-              </SettingsButton>
-              <SettingsButton
-                type="submit"
-                variant="destructive"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? t('Memblokir...') : t('Konfirmasi Blokir')}
-              </SettingsButton>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <BanMemberDialog
+        isBanDialogOpen={isBanDialogOpen}
+        setIsBanDialogOpen={setIsBanDialogOpen}
+        members={members}
+        selectedMemberId={selectedMemberId}
+        setSelectedMemberId={setSelectedMemberId}
+        customUserId={customUserId}
+        setCustomUserId={setCustomUserId}
+        customUserName={customUserName}
+        setCustomUserName={setCustomUserName}
+        banReason={banReason}
+        setBanReason={setBanReason}
+        deleteMessageDays={deleteMessageDays}
+        setDeleteMessageDays={setDeleteMessageDays}
+        isSubmitting={isSubmitting}
+        banReasons={COMMON_BAN_REASONS}
+        onSubmit={handleCreateBan}
+        t={t}
+      />
     </div>
   );
 }
