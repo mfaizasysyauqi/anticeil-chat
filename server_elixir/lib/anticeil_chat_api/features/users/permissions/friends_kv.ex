@@ -26,6 +26,31 @@ defmodule AnticeilChatApi.Features.Users.Permissions.FriendsKv do
 
   def kv_save_message_requests(items), do: Kv.set("community_message_requests_v1", items)
 
+  def kv_get_friend_requests do
+    case Kv.get("community_friend_requests_v1", []) do
+      list when is_list(list) -> list
+      _ -> []
+    end
+  end
+
+  def kv_save_friend_requests(items), do: Kv.set("community_friend_requests_v1", items)
+
+  def kv_add_friend_pair(user_a, user_b) do
+    list_a = kv_get_friends(user_a["id"])
+
+    next_a =
+      [Map.put(user_b, "status", "accepted") | Enum.reject(list_a, &(&1["id"] == user_b["id"]))]
+
+    Kv.set("community_friends_#{user_a["id"]}", next_a)
+
+    list_b = kv_get_friends(user_b["id"])
+
+    next_b =
+      [Map.put(user_a, "status", "accepted") | Enum.reject(list_b, &(&1["id"] == user_a["id"]))]
+
+    Kv.set("community_friends_#{user_b["id"]}", next_b)
+  end
+
   def kv_mark_dm_accepted(channel_id) do
     map =
       case Kv.get(@kv_dm_accepted_key, %{}) do

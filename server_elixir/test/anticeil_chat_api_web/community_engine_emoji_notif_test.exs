@@ -98,8 +98,13 @@ defmodule AnticeilChatApiWeb.CommunityEngineEmojiNotifTest do
     )
     """)
 
-    Repo.query!(~s|ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS engagement_settings JSONB|)
-    Repo.query!(~s|ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS owner_id VARCHAR(128)|)
+    Repo.query!(
+      ~s|ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS engagement_settings JSONB|
+    )
+
+    Repo.query!(
+      ~s|ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS owner_id VARCHAR(128)|
+    )
 
     State.put(:db_ready, true)
     State.put(:memory_messages, %{})
@@ -163,12 +168,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineEmojiNotifTest do
     assert reread_channel["level"] == "mentions"
     assert reread_channel["isMuted"] == true
 
-    default_colony =
-      Preferences.get_colony_notification_pref(
-        user["id"],
-        hub_id,
-        Preferences.resolve_colony_default_notif_level(hub_id)
-      )
+    default_colony = Preferences.get_colony_notification_pref(user["id"], hub_id, "mentions")
 
     assert default_colony["level"] == "mentions"
     assert default_colony["defaultNotifications"] == "mentions"

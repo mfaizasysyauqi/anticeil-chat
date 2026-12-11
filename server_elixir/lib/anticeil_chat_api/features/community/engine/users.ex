@@ -2,27 +2,35 @@ defmodule AnticeilChatApi.Features.Community.Engine.Users do
   alias AnticeilChatApi.Core.{Db, Kv, Users}
 
   def resolve_equivalent_user_ids(user_id) do
-    if user_id in [nil, "", "default-user"] do
-      []
-    else
-      case Db.query(
-             """
-             SELECT u.id AS user_id, ui.id AS identity_id
-             FROM "user" u
-             LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
-             WHERE u.id = $1 OR ui.id = $1
-             LIMIT 1
-             """,
-             [user_id]
-           ) do
-        {:ok, [row | _]} ->
-          [row["user_id"], row["identity_id"], user_id]
-          |> Enum.reject(&is_nil/1)
-          |> Enum.uniq()
+    clean_id = user_id |> to_string() |> String.trim()
 
-        _ ->
-          [user_id]
-      end
+    cond do
+      clean_id == "" ->
+        []
+
+      clean_id == "default-user" ->
+        [clean_id]
+
+      true ->
+        case Db.query(
+               """
+               SELECT u2.id, u1."identityId"
+               FROM "user" u1
+               JOIN "user" u2 ON u1."identityId" = u2."identityId"
+               WHERE u1.id = $1 OR u1."identityId" = $1
+               """,
+               [clean_id]
+             ) do
+          {:ok, rows} ->
+            Enum.reduce(rows, MapSet.new([clean_id]), fn r, acc ->
+              acc = if r["id"], do: MapSet.put(acc, to_string(r["id"])), else: acc
+              if r["identityId"], do: MapSet.put(acc, to_string(r["identityId"])), else: acc
+            end)
+            |> MapSet.to_list()
+
+          _ ->
+            [clean_id]
+        end
     end
   end
 
