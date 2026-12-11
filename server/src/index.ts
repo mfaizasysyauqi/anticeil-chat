@@ -2,21 +2,21 @@ import Fastify from 'fastify';
 import { env } from './core/config/env';
 import { attachSocketServer } from './core/infrastructure/socket';
 import { verifyAndHydrateRequestPrincipal } from './core/infrastructure/db';
-import { ensureCoreAuthTables } from './features/auth/auth.service';
-import { authRoutes } from './features/auth/auth.routes';
-import { billingRoutes } from './features/billing/billing.routes';
-import { communityRoutes } from './features/community/community.routes';
-import { communityExtrasRoutes } from './features/community/community-extras.routes';
-import { familyRoutes } from './features/family/family.routes';
-import { connectorsRoutes } from './features/connectors/connectors.routes';
-import { uploadRoutes } from './features/media/upload.routes';
-import { startMediaRetentionScheduler } from './features/media/retention.service';
-import { usersRoutes } from './features/users/users.routes';
-import { badgesRoutes } from './features/badges/badges.routes';
-import { overlayRoutes } from './features/overlay/overlay.routes';
-import { voiceRoutes } from './features/voice/voice.routes';
-import { attachCopilotWebSocketServer, copilotRoutes } from './features/copilot/copilot.routes';
-import { translationRoutes } from './features/chat/translation.routes';
+import { ensureCoreAuthTables } from './features/auth/data/repositories/auth.service';
+import { authRoutes } from './features/auth/presentation/routes/auth.routes';
+import { billingRoutes } from './features/billing/presentation/routes/billing.routes';
+import { communityRoutes } from './features/community/presentation/routes/community.routes';
+import { communityExtrasRoutes } from './features/community/presentation/routes/community-extras.routes';
+import { familyRoutes } from './features/family/presentation/routes/family.routes';
+import { connectorsRoutes } from './features/connectors/presentation/routes/connectors.routes';
+import { uploadRoutes } from './features/media/presentation/routes/upload.routes';
+import { startMediaRetentionScheduler } from './features/media/data/repositories/retention.service';
+import { usersRoutes } from './features/users/presentation/routes/users.routes';
+import { badgesRoutes } from './features/badges/presentation/routes/badges.routes';
+import { overlayRoutes } from './features/overlay/presentation/routes/overlay.routes';
+import { voiceRoutes } from './features/voice/presentation/routes/voice.routes';
+import { attachCopilotWebSocketServer, copilotRoutes } from './features/copilot/presentation/routes/copilot.routes';
+import { translationRoutes } from './features/chat/presentation/routes/translation.routes';
 
 export async function buildApp() {
   const app = Fastify({
