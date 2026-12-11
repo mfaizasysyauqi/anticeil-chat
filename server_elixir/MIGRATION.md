@@ -39,7 +39,7 @@ Project Elixir ada di `server_elixir/` (Phoenix + Ecto/Postgrex).
 | family | ✅ selesai | `Features.Family.*`, `FamilyController` |
 | media (upload/retention) | ✅ selesai | `Features.Media.*`, `MediaController` |
 | voice (atlas voice, STT/TTS/dub/interview, LiveKit token) | ✅ selesai | `Features.Voice.*`, `VoiceController` |
-| socket.io realtime | ⏳ belum | |
+| socket.io realtime (Engine.IO v4 polling + websocket, auth rooms, room broadcast) | ✅ selesai | `Realtime.*`, `SocketIOController` |
 
 ## Menjalankan
 

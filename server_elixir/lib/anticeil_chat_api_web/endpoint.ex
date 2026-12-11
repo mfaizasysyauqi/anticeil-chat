@@ -9,6 +9,7 @@ defmodule AnticeilChatApiWeb.Endpoint do
   plug(Plug.Parsers,
     parsers: [:urlencoded, :multipart, :json],
     json_decoder: Jason,
+    pass: ["text/plain"],
     length: 150_000_000
   )
 

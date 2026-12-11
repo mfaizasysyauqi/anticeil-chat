@@ -1,0 +1,247 @@
+defmodule AnticeilChatApi.Realtime.Session do
+  use GenServer
+
+  alias AnticeilChatApi.Core.{Jwt, Principal}
+  alias AnticeilChatApi.Realtime.Handlers
+
+  @ping_interval 25_000
+  @registry AnticeilChatApi.Realtime.Registry
+  @rs <<30>>
+
+  def start_link(sid), do: GenServer.start_link(__MODULE__, sid)
+
+  def handshake(pid), do: GenServer.call(pid, :handshake)
+  def ws_init(pid), do: GenServer.call(pid, :ws_init)
+  def receive_packets(pid, payload), do: GenServer.call(pid, {:receive_packets, payload})
+  def take_packets(pid), do: GenServer.call(pid, :take_packets)
+  def ws_attached(pid, ws_pid), do: GenServer.call(pid, {:ws_attached, ws_pid})
+  def ws_packets(pid, payload), do: GenServer.call(pid, {:ws_packets, payload})
+  def ws_closed(pid), do: GenServer.cast(pid, :ws_closed)
+  def user(pid), do: GenServer.call(pid, :user)
+
+  @impl true
+  def init(sid) do
+    case Registry.register(@registry, sid, nil) do
+      {:ok, _} ->
+        Process.send_after(self(), :ping, @ping_interval)
+
+        {:ok,
+         %{
+           sid: sid,
+           sio_sid: Base.encode16(:crypto.strong_rand_bytes(8), case: :lower),
+           user: nil,
+           rooms: MapSet.new(),
+           queue: :queue.new(),
+           ws_pid: nil,
+           transport: :polling,
+           connected: false,
+           handshaked: false,
+           pong_pending: false
+         }}
+
+      {:error, _} ->
+        {:stop, :already_registered}
+    end
+  end
+
+  @impl true
+  def handle_call(:handshake, _from, state) do
+    {:reply, open_packet(state.sid, ["websocket"]), %{state | handshaked: true}}
+  end
+
+  def handle_call(:ws_init, _from, state) do
+    if state.handshaked do
+      {:reply, :ok, state}
+    else
+      {:reply, {:send_open, open_packet(state.sid, [])},
+       %{state | handshaked: true, transport: :websocket}}
+    end
+  end
+
+  def handle_call({:receive_packets, payload}, _from, state) do
+    packets = String.split(payload, @rs)
+    state = Enum.reduce(packets, state, &handle_packet/2)
+
+    if Enum.member?(packets, "1") do
+      {:stop, :normal, :ok, state}
+    else
+      {:reply, :ok, state}
+    end
+  end
+
+  def handle_call(:take_packets, _from, state) do
+    {packets, queue} = pop_all(state.queue)
+    {:reply, Enum.join(packets, @rs), %{state | queue: queue}}
+  end
+
+  def handle_call({:ws_attached, ws_pid}, _from, state) do
+    {:reply, :ok, %{state | ws_pid: ws_pid}}
+  end
+
+  def handle_call({:ws_packets, payload}, _from, state) do
+    packets = String.split(payload, @rs)
+
+    {state, responses} =
+      Enum.reduce(packets, {state, []}, fn packet, {acc, responses} ->
+        case packet do
+          "2probe" ->
+            {acc, responses ++ ["3probe"]}
+
+          "5" ->
+            {upgrade_transport(acc), responses}
+
+          _ ->
+            {handle_packet(packet, acc), responses}
+        end
+      end)
+
+    {:reply, {:ok, responses}, state}
+  end
+
+  def handle_call(:user, _from, state), do: {:reply, state.user, state}
+
+  @impl true
+  def handle_cast(:ws_closed, state) do
+    if state.transport == :websocket do
+      {:stop, :normal, state}
+    else
+      {:noreply, %{state | ws_pid: nil}}
+    end
+  end
+
+  @impl true
+  def handle_info(:ping, state) do
+    if state.pong_pending do
+      {:stop, :ping_timeout, state}
+    else
+      state = deliver(state, "2")
+      Process.send_after(self(), :ping, @ping_interval)
+      {:noreply, %{state | pong_pending: true}}
+    end
+  end
+
+  def handle_info({:realtime_event, event, payload}, state) do
+    {:noreply, deliver(state, "42" <> Jason.encode!([event, payload]))}
+  end
+
+  def handle_info(_message, state), do: {:noreply, state}
+
+  defp open_packet(sid, upgrades) do
+    "0" <>
+      Jason.encode!(%{
+        "sid" => sid,
+        "upgrades" => upgrades,
+        "pingInterval" => @ping_interval,
+        "pingTimeout" => 20_000,
+        "maxPayload" => 1_000_000
+      })
+  end
+
+  defp handle_packet("2", state), do: deliver(state, "3")
+  defp handle_packet("3", state), do: %{state | pong_pending: false}
+  defp handle_packet("40" <> rest, state), do: connect_socket(state, rest)
+  defp handle_packet("41" <> _rest, state), do: disconnect_socket(state)
+  defp handle_packet("42" <> rest, state), do: handle_event_packet(state, rest)
+  defp handle_packet(_packet, state), do: state
+
+  defp connect_socket(state, rest) do
+    auth =
+      case Jason.decode(rest) do
+        {:ok, %{} = payload} -> payload
+        _ -> %{}
+      end
+
+    {user, rooms} = authenticate(auth)
+
+    state =
+      rooms
+      |> Enum.reduce(%{state | connected: true, user: user}, fn room, acc ->
+        unless MapSet.member?(acc.rooms, room) do
+          Phoenix.PubSub.subscribe(AnticeilChatApi.PubSub, "realtime:room:#{room}")
+        end
+
+        %{acc | rooms: MapSet.put(acc.rooms, room)}
+      end)
+
+    deliver(state, "40" <> Jason.encode!(%{"sid" => state.sio_sid}))
+  end
+
+  defp authenticate(auth) do
+    token = auth["token"]
+
+    case Jwt.verify(token) do
+      nil ->
+        {nil, []}
+
+      decoded ->
+        case Principal.verify_principal_active(decoded) do
+          nil ->
+            {nil, []}
+
+          active ->
+            platform_id = get_in(active, ["platform", "id"]) || active["platformId"]
+
+            rooms =
+              [
+                if(active["projectId"], do: "project:#{active["projectId"]}"),
+                if(platform_id, do: "platform:#{platform_id}"),
+                if(active["id"], do: "user:#{active["id"]}")
+              ]
+              |> Enum.reject(&is_nil/1)
+
+            {active, rooms}
+        end
+    end
+  end
+
+  defp disconnect_socket(state) do
+    Enum.each(state.rooms, fn room ->
+      Phoenix.PubSub.unsubscribe(AnticeilChatApi.PubSub, "realtime:room:#{room}")
+    end)
+
+    %{state | connected: false, rooms: MapSet.new(), user: nil}
+  end
+
+  defp handle_event_packet(state, rest) do
+    case Jason.decode(rest) do
+      {:ok, [event | args]} when is_binary(event) ->
+        data = List.first(args)
+        {state, replies} = Handlers.handle_event(event, data, state)
+
+        Enum.reduce(replies, state, fn {reply_event, payload}, acc ->
+          deliver(acc, "42" <> Jason.encode!([reply_event, payload]))
+        end)
+
+      _ ->
+        state
+    end
+  end
+
+  defp upgrade_transport(state) do
+    {packets, queue} = pop_all(state.queue)
+
+    Enum.each(packets, fn packet ->
+      if state.ws_pid, do: send(state.ws_pid, {:engine_packet, packet})
+    end)
+
+    %{state | transport: :websocket, queue: queue}
+  end
+
+  defp deliver(state, packet) do
+    if state.transport == :websocket and state.ws_pid do
+      send(state.ws_pid, {:engine_packet, packet})
+      state
+    else
+      %{state | queue: :queue.in(packet, state.queue)}
+    end
+  end
+
+  defp pop_all(queue), do: pop_all(queue, [])
+
+  defp pop_all(queue, acc) do
+    case :queue.out(queue) do
+      {{:value, packet}, rest} -> pop_all(rest, [packet | acc])
+      {:empty, rest} -> {Enum.reverse(acc), rest}
+    end
+  end
+end

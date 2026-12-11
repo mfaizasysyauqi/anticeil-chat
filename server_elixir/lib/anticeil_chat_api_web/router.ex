@@ -12,6 +12,8 @@ defmodule AnticeilChatApiWeb.Router do
     get("/v1/chat-api/health", HealthController, :show)
     get("/api/guilds/:id/widget.json", CommunityWidgetController, :widget_json)
     get("/widget", CommunityWidgetController, :widget_html)
+    get("/api/socket.io", SocketIOController, :handle)
+    post("/api/socket.io", SocketIOController, :handle)
   end
 
   scope "/v1/users", AnticeilChatApiWeb do

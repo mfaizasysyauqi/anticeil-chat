@@ -8,6 +8,9 @@ defmodule AnticeilChatApi.Application do
       AnticeilChatApi.Core.Kv,
       AnticeilChatApi.Features.Chat.Translation.MemoryCache,
       AnticeilChatApi.Features.Community.Automod.State,
+      {Registry, keys: :unique, name: AnticeilChatApi.Realtime.Registry},
+      {DynamicSupervisor,
+       strategy: :one_for_one, name: AnticeilChatApi.Realtime.SessionSupervisor},
       {Phoenix.PubSub, name: AnticeilChatApi.PubSub},
       AnticeilChatApiWeb.Endpoint
     ]
