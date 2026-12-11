@@ -1,7 +1,16 @@
 defmodule AnticeilChatApi.Features.Community.Engine.BlocksInvites do
   alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, KvParity, Users}
-  alias AnticeilChatApi.Features.Community.Moderation.Permissions
+
+  alias AnticeilChatApi.Features.Community.Engine.{
+    Bootstrap,
+    Hubs,
+    KvParity,
+    State,
+    SystemMessages,
+    Users
+  }
+
+  alias AnticeilChatApi.Features.Community.Moderation.{Captcha, Members, Permissions}
   alias AnticeilChatApi.Features.Family.Utils, as: FamilyUtils
   alias AnticeilChatApi.Realtime
 
@@ -277,6 +286,117 @@ defmodule AnticeilChatApi.Features.Community.Engine.BlocksInvites do
            }}
       end
     end
+  end
+
+  def accept_server_invitation(caller_id, invitation_id) do
+    Bootstrap.ensure_tables()
+
+    case Db.query("SELECT * FROM anticeil_server_invitations WHERE id = $1 AND invitee_id = $2", [
+           invitation_id,
+           caller_id
+         ]) do
+      {:ok, [inv | _]} ->
+        hub_id = inv["hub_id"]
+
+        cond do
+          Members.is_user_banned_from_hub(hub_id, caller_id).banned ->
+            {:error, 403,
+             %{
+               success: false,
+               error: "USER_BANNED",
+               message: "Anda diblokir dari colony ini dan tidak dapat bergabung."
+             }}
+
+          State.get_colony_invite_pause_state(hub_id).paused ->
+            {:error, 403,
+             %{
+               success: false,
+               error: "INVITES_PAUSED",
+               message: State.get_colony_invite_pause_state(hub_id).reason
+             }}
+
+          true ->
+            raid =
+              Captcha.evaluate_join_raid_and_challenge(hub_id, hub_id, nil, caller_id, %{}, %{})
+
+            if not raid.allowed do
+              payload = %{success: false, error: raid.error, message: raid.message}
+
+              payload =
+                if raid[:challenge],
+                  do: Map.put(payload, :challenge, raid.challenge),
+                  else: payload
+
+              {:error, raid.status, payload}
+            else
+              Db.query(
+                "INSERT INTO anticeil_community_members (id, hub_id, user_id, role, role_label) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (hub_id, user_id) DO NOTHING",
+                ["mem_#{hub_id}_#{caller_id}", hub_id, caller_id, "member", "Anggota"]
+              )
+
+              AnticeilChatApi.Core.Kv.set(
+                "colony_member_joined_#{hub_id}_#{caller_id}",
+                Time.now_iso()
+              )
+
+              Db.query("DELETE FROM anticeil_server_invitations WHERE id = $1", [invitation_id])
+
+              hub =
+                case Db.query("SELECT * FROM anticeil_community_hubs WHERE id = $1", [hub_id]) do
+                  {:ok, [r | _]} ->
+                    %{
+                      "id" => r["id"],
+                      "name" => r["name"],
+                      "iconType" => r["icon_type"] || "code",
+                      "initials" =>
+                        r["initials"] ||
+                          (r["name"] || "SV") |> String.slice(0, 2) |> String.upcase(),
+                      "description" => r["description"] || "",
+                      "inviteCode" => r["invite_code"],
+                      "customInviteVanity" => r["custom_invite_vanity"] || nil,
+                      "color" => r["color"] || "bg-indigo-600",
+                      "iconUrl" => r["icon_url"] || nil,
+                      "role" => "member"
+                    }
+
+                  _ ->
+                    nil
+                end
+
+              Realtime.emit_global("COMMUNITY_MEMBER_JOINED", %{
+                "hubId" => hub_id,
+                "userId" => caller_id
+              })
+
+              actor_name = Users.resolve_member_display_name(caller_id)
+
+              SystemMessages.dispatch_colony_system_message(%{
+                hub:
+                  Hubs.format_hub_summary(hub || %{"id" => hub_id, "name" => hub_id}, 1, "member"),
+                kind: "welcome",
+                actorId: caller_id,
+                actorName: actor_name,
+                actorAvatar: nil
+              })
+
+              {:ok, %{success: true, hub: hub}}
+            end
+        end
+
+      _ ->
+        {:error, 404, %{success: false, message: "Undangan tidak ditemukan"}}
+    end
+  end
+
+  def reject_server_invitation(caller_id, invitation_id) do
+    Bootstrap.ensure_tables()
+
+    Db.query("DELETE FROM anticeil_server_invitations WHERE id = $1 AND invitee_id = $2", [
+      invitation_id,
+      caller_id
+    ])
+
+    {:ok, %{success: true, id: invitation_id}}
   end
 
   defp random_suffix do

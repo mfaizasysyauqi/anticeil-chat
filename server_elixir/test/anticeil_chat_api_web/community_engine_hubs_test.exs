@@ -66,6 +66,12 @@ defmodule AnticeilChatApiWeb.CommunityEngineHubsTest do
     )
     """)
 
+    Repo.query!(~s|ALTER TABLE anticeil_friends ADD COLUMN IF NOT EXISTS status VARCHAR(32) DEFAULT 'accepted'|)
+    Repo.query!(~s|ALTER TABLE anticeil_friends ADD COLUMN IF NOT EXISTS friend_name VARCHAR(256) DEFAULT ''|)
+    Repo.query!(~s|ALTER TABLE anticeil_friends ADD COLUMN IF NOT EXISTS friend_username VARCHAR(128)|)
+    Repo.query!(~s|ALTER TABLE anticeil_friends ADD COLUMN IF NOT EXISTS friend_avatar TEXT|)
+    Repo.query!(~s|ALTER TABLE anticeil_friends ADD COLUMN IF NOT EXISTS friend_email VARCHAR(256)|)
+
     Repo.query!("""
     CREATE TABLE IF NOT EXISTS anticeil_community_members (
       id VARCHAR(128) PRIMARY KEY,
