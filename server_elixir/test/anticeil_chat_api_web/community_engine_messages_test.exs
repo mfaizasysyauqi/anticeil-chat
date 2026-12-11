@@ -23,6 +23,8 @@ defmodule AnticeilChatApiWeb.CommunityEngineMessagesTest do
     )
     """)
 
+    Repo.query!("DROP TABLE IF EXISTS anticeil_community_hubs CASCADE")
+
     Repo.query!("""
     CREATE TABLE IF NOT EXISTS anticeil_community_hubs (
       id VARCHAR(128) PRIMARY KEY,
