@@ -9,6 +9,7 @@ defmodule AnticeilChatApi.Application do
       AnticeilChatApi.Features.Chat.Translation.MemoryCache,
       AnticeilChatApi.Features.Community.Automod.State,
       AnticeilChatApi.Features.Community.Engine.CallActivities,
+      AnticeilChatApi.Features.Community.Engine.State,
       {Registry, keys: :unique, name: AnticeilChatApi.Realtime.Registry},
       {DynamicSupervisor,
        strategy: :one_for_one, name: AnticeilChatApi.Realtime.SessionSupervisor},
