@@ -202,5 +202,3 @@ defmodule AnticeilChatApi.Features.Community.Engine.SystemMessages do
     :crypto.strong_rand_bytes(3) |> Base.encode16(case: :lower) |> String.slice(0, 4)
   end
 end
-
-

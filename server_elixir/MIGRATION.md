@@ -28,7 +28,7 @@ Project Elixir ada di `server_elixir/` (Phoenix + Ecto/Postgrex).
 | community (notifications preferences + dispatch) | 🚧 sebagian | `Features.Community.Notifications.*` |
 | community (slash commands, soundboard, shop gifts, enterprise inquiry) | 🚧 sebagian | `CommunityCommandsController`, `CommunityGiftController` |
 | community (shop catalog admin, games, activity, widget, activity feed, delete notifications) | 🚧 sebagian | `CommunityShopGamesController`, `CommunityWidgetController` |
-| community engine realtime (~774KB JS, 56 chunk) | 🚧 sebagian (chunk-001: call activity; chunk-002: extended schema; chunk-003: engine state, presence, invite codes, boost sync; chunk-004: hub summary, engagement settings, invite target, system channel; chunk-005: core schema, KV hydration, colony system messages) | `Features.Community.Engine.{CallActivities,Schema,State,Hubs,Invites,KvParity,SystemMessages}` |
+| community engine realtime (~774KB JS, 56 chunk) | 🚧 sebagian (chunk-001: call activity; chunk-002: extended schema; chunk-003: engine state, presence, invite codes, boost sync; chunk-004: hub summary, engagement settings, invite target, system channel; chunk-005: core schema, KV hydration, colony system messages; chunk-006: extended schema alter + social/thread tables) | `Features.Community.Engine.{CallActivities,Schema,State,Hubs,Invites,KvParity,SystemMessages}` |
 | billing (plans, tables, dew, subscriptions, credits, payment methods, transactions, checkout, fulfillment, Mayar/Midtrans, gifts) | ✅ selesai | `Features.Billing.*`, `BillingController`, `BillingGatewayController`, `GiftsController` |
 | badges | ✅ selesai | `Features.Badges.*`, `BadgesController` |
 | users (privacy/permissions settings) | 🚧 sebagian | `Features.Users.Permissions.*` |

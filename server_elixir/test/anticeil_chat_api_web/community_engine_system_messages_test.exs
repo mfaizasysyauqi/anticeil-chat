@@ -162,6 +162,51 @@ defmodule AnticeilChatApiWeb.CommunityEngineSystemMessagesTest do
     assert Kv.get("colony_messages_kv") == %{"ch_x" => []}
   end
 
+  test "extended engine schema creates social and thread tables" do
+    Repo.query!("""
+    CREATE TABLE IF NOT EXISTS anticeil_community_members (
+      id VARCHAR(128) PRIMARY KEY,
+      hub_id VARCHAR(128),
+      user_id VARCHAR(128),
+      role VARCHAR(32),
+      joined_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
+
+    :persistent_term.erase({Schema, :extended_ready})
+    :persistent_term.erase({Schema, :ready})
+
+    Schema.ensure_extended_schema()
+
+    {:ok, %{rows: rows}} =
+      Repo.query("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")
+
+    existing = rows |> Enum.map(&List.first/1) |> MapSet.new()
+
+    for table <- [
+          "anticeil_community_applications",
+          "anticeil_community_threads",
+          "anticeil_community_thread_messages",
+          "anticeil_friends",
+          "anticeil_friend_requests",
+          "anticeil_server_invitations",
+          "anticeil_message_requests",
+          "anticeil_notifications",
+          "anticeil_calendar_events"
+        ] do
+      assert MapSet.member?(existing, table), "expected #{table}"
+    end
+
+    {:ok, %{rows: columns}} =
+      Repo.query(
+        "SELECT column_name FROM information_schema.columns WHERE table_name = 'anticeil_community_members'"
+      )
+
+    column_names = Enum.map(columns, &List.first/1)
+    assert "nickname" in column_names
+    assert "communication_disabled_until" in column_names
+  end
+
   test "core schema creates the base community tables" do
     Schema.ensure_core_schema()
 
