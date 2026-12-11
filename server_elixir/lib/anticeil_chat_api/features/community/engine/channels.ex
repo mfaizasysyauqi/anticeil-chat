@@ -878,6 +878,50 @@ defmodule AnticeilChatApi.Features.Community.Engine.Channels do
     end
   end
 
+  def delete_channel(caller_id, channel_id) do
+    Bootstrap.ensure_tables()
+    meta = resolve_channel_meta(channel_id)
+
+    with :ok <- authorize_channel_management(caller_id, meta) do
+      platform_id = State.resolve_platform_id(nil, %{}, %{}, %{})
+
+      Db.query("DELETE FROM anticeil_community_messages WHERE channel_id = $1", [channel_id])
+      Db.query("DELETE FROM anticeil_assignments WHERE channel_id = $1", [channel_id])
+      Db.query("DELETE FROM anticeil_calendar_events WHERE channel_id = $1", [channel_id])
+
+      Db.query(
+        "DELETE FROM anticeil_community_channels WHERE id = $1 AND (platform_id = $2 OR platform_id IS NULL)",
+        [channel_id, platform_id]
+      )
+
+      State.update(:memory_channels, fn list ->
+        Enum.reject(list || [], &(is_map(&1) and &1["id"] == channel_id))
+      end)
+
+      State.update(:memory_messages, fn map ->
+        map = if is_map(map), do: map, else: %{}
+        Map.delete(map, channel_id)
+      end)
+
+      Kv.set("colony_channels_kv", State.get(:memory_channels))
+      Kv.set("colony_messages_kv", State.get(:memory_messages))
+
+      hub_id = meta && meta.hubId
+
+      if hub_id not in [nil, "", "anticeil"] do
+        Audit.record_colony_audit_log(%{
+          hubId: hub_id,
+          action: "CHANNEL_DELETED",
+          targetName: "##{(meta && meta.name) || channel_id}",
+          targetId: channel_id
+        })
+      end
+
+      Realtime.emit_global("COMMUNITY_CHANNEL_DELETED", %{"id" => channel_id})
+      {:ok, %{success: true, id: channel_id}}
+    end
+  end
+
   defp authorize_channel_management(caller_id, %{hubId: hub_id}) when hub_id not in [nil, ""] do
     case Permissions.assert_colony_moderation_permission(hub_id, caller_id, "manage_colony") do
       {:ok, _} -> :ok
