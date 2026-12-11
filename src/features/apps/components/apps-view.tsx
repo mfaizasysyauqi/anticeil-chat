@@ -58,47 +58,14 @@ export interface AppsViewProps {
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
 }
 
-interface ActivitySectionConfig {
-  id: 'productivity' | 'game' | 'entertainment';
-  title: string;
-  description: string;
-  icon: React.ElementType;
-}
-
-const ACTIVITY_SECTIONS: ActivitySectionConfig[] = [
-  {
-    id: 'productivity',
-    title: 'Utilitas & Produktivitas',
-    description: 'Papan tulis kolaboratif, berbagi layar, dan alat pendukung kerja tim.',
-    icon: Sparkles,
-  },
-  {
-    id: 'game',
-    title: 'Game & Rekreasi',
-    description: 'Mainkan berbagai mini-game multiplayer interaktif bersama di channel suara.',
-    icon: Gamepad2,
-  },
-  {
-    id: 'entertainment',
-    title: 'Hiburan & Co-Watch',
-    description: 'Nonton bareng video streaming dan nikmati konten hiburan secara sinkron.',
-    icon: Tv,
-  },
-];
-
-const CATEGORY_TABS = [
-  { id: 'all', label: 'Semua' },
-  { id: 'productivity', label: 'Utilitas' },
-  { id: 'game', label: 'Game' },
-  { id: 'entertainment', label: 'Hiburan' },
-  { id: 'my-apps', label: 'Aplikasi Saya' },
-] as const;
-
-const MY_APPS_STORAGE_KEY = 'anticeil_my_custom_apps';
-
-const RECENT_APPS_STORAGE_KEY = 'anticeil_recent_apps';
-const MAX_RECENT_APPS = 10;
-const DEFAULT_RECENT_IDS = ['atlas-copilot', 'watch-together', 'tradingview', 'chess', 'whiteboard', 'screenshare'];
+import {
+  ACTIVITY_SECTIONS,
+  CATEGORY_TABS,
+  MY_APPS_STORAGE_KEY,
+  RECENT_APPS_STORAGE_KEY,
+  MAX_RECENT_APPS,
+  DEFAULT_RECENT_IDS,
+} from './apps-view-data';
 
 export function AppsView({
   channels,
