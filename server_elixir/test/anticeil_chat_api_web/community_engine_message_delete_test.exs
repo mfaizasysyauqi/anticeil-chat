@@ -6,7 +6,12 @@ defmodule AnticeilChatApiWeb.CommunityEngineMessageDeleteTest do
   alias AnticeilChatApi.Features.Community.Engine.{MessageDelete, State}
 
   setup do
-    for table <- ["anticeil_community_channels", "anticeil_community_messages", "anticeil_dm_clears", "anticeil_message_hides"] do
+    for table <- [
+          "anticeil_community_channels",
+          "anticeil_community_messages",
+          "anticeil_dm_clears",
+          "anticeil_message_hides"
+        ] do
       Repo.query!("DROP TABLE IF EXISTS #{table} CASCADE")
     end
 
@@ -117,7 +122,9 @@ defmodule AnticeilChatApiWeb.CommunityEngineMessageDeleteTest do
       ["msg_md", "ch_md", owner["id"], "Owner", "hapus saya"]
     )
 
-    State.put(:memory_messages, %{"ch_md" => [%{"id" => "msg_md", "senderId" => owner["id"], "content" => "hapus saya"}]})
+    State.put(:memory_messages, %{
+      "ch_md" => [%{"id" => "msg_md", "senderId" => owner["id"], "content" => "hapus saya"}]
+    })
 
     assert {:ok, %{scope: "everyone"}} = MessageDelete.delete_message(owner["id"], "msg_md")
 
@@ -145,10 +152,13 @@ defmodule AnticeilChatApiWeb.CommunityEngineMessageDeleteTest do
     assert count == 1
 
     [[hide_count]] =
-      Repo.query!("SELECT COUNT(*) FROM anticeil_message_hides WHERE message_id = $1 AND user_id = $2", [
-        "msg_me",
-        owner["id"]
-      ]).rows
+      Repo.query!(
+        "SELECT COUNT(*) FROM anticeil_message_hides WHERE message_id = $1 AND user_id = $2",
+        [
+          "msg_me",
+          owner["id"]
+        ]
+      ).rows
 
     assert hide_count == 1
   end
@@ -179,7 +189,14 @@ defmodule AnticeilChatApiWeb.CommunityEngineMessageDeleteTest do
     for {id, offset} <- [{"dm_m1", -120}, {"dm_m2", -60}] do
       Repo.query!(
         "INSERT INTO anticeil_community_messages (id, channel_id, sender_id, sender_name, content, created_at) VALUES ($1, $2, $3, $4, $5, $6)",
-        [id, channel_id, user_a["id"], "A", "pesan", DateTime.add(DateTime.utc_now(), offset, :second)]
+        [
+          id,
+          channel_id,
+          user_a["id"],
+          "A",
+          "pesan",
+          DateTime.add(DateTime.utc_now(), offset, :second)
+        ]
       )
     end
 
@@ -187,7 +204,9 @@ defmodule AnticeilChatApiWeb.CommunityEngineMessageDeleteTest do
     assert first.permanentlyDeleted == false
 
     [[count_after_first]] =
-      Repo.query!("SELECT COUNT(*) FROM anticeil_community_messages WHERE channel_id = $1", [channel_id]).rows
+      Repo.query!("SELECT COUNT(*) FROM anticeil_community_messages WHERE channel_id = $1", [
+        channel_id
+      ]).rows
 
     assert count_after_first == 2
 
@@ -195,7 +214,9 @@ defmodule AnticeilChatApiWeb.CommunityEngineMessageDeleteTest do
     assert second.permanentlyDeleted == true
 
     [[count_after_second]] =
-      Repo.query!("SELECT COUNT(*) FROM anticeil_community_messages WHERE channel_id = $1", [channel_id]).rows
+      Repo.query!("SELECT COUNT(*) FROM anticeil_community_messages WHERE channel_id = $1", [
+        channel_id
+      ]).rows
 
     assert count_after_second == 0
 
@@ -226,4 +247,3 @@ defmodule AnticeilChatApiWeb.CommunityEngineMessageDeleteTest do
     )
   end
 end
-
