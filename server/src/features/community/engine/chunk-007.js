@@ -1,435 +1,346 @@
 "use strict";
-const { getEffectiveUserPlan, getMaxMessageCharsForPlan } = require("../../billing/order.service");
-const { registerMessageMediaAttachments } = require("../../media/retention.service");
-const { classifyMessageSensitivity, extractDmPeerId, evaluateDirectMessagePolicy, kvGetMessageRequests, kvSaveMessageRequests } = require("../../users/permissions.service");
-const { deliverFollowedChannelCrossposts } = require(".././integrations.service");
-const { dispatchUserNotifications } = require(".././notifications-audit.service");
-const { loadColonySafetyContext, assertColonyModerationPermission, evaluateColonySafetyContent, verifyChannelAccess } = require(".././moderation.service");
-const { persistCoreStoreKv } = require(".././kv-parity.service");
+const { registerMessageMediaAttachments, enrichMessagesWithRetention } = require("../../media/retention.service");
+const { loadColonySafetyContext, evaluateColonySafetyContent, verifyChannelAccess } = require(".././moderation.service");
+const { persistCoreStoreKv, listThreadsKv, createThreadKv, listThreadMessagesKv, appendThreadMessageKv } = require(".././kv-parity.service");
 
 function registerChunk007(app, __engineCtx) {
-const createMessageHandler = async (req, reply) => {
+const deleteChannelPermissionHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const { channelId, targetId } = req.params;
+        const ds = await __engineCtx.getDb();
+        const chMeta = await __engineCtx.resolveChannelMeta(ds, channelId);
+        if (chMeta?.hubId) {
+            const perm = await __engineCtx.requireHubPerm(req, reply, chMeta.hubId, 'manage_colony');
+            if (!perm) return;
+        } else {
+            const uid = __engineCtx.requireAuth(req, reply);
+            if (!uid) return;
+        }
+        let hubId = 'anticeil';
+        let chName = channelId;
+
+        if (ds && __engineCtx.dbReady) {
+            try {
+                const rows = await ds.query('SELECT hub_id, name, permission_overwrites FROM anticeil_community_channels WHERE id = $1', [channelId]);
+                if (rows && rows[0]) {
+                    hubId = rows[0].hub_id || 'anticeil';
+                    chName = rows[0].name || channelId;
+                    let currentOverwrites = [];
+                    if (rows[0].permission_overwrites) {
+                        try {
+                            currentOverwrites = typeof rows[0].permission_overwrites === 'string'
+                                ? JSON.parse(rows[0].permission_overwrites)
+                                : rows[0].permission_overwrites;
+                        } catch {}
+                    }
+                    if (Array.isArray(currentOverwrites)) {
+                        const nextOverwrites = currentOverwrites.filter(o => o.id !== targetId);
+                        await ds.query(
+                            'UPDATE anticeil_community_channels SET permission_overwrites = $1, updated_at = NOW() WHERE id = $2',
+                            [JSON.stringify(nextOverwrites), channelId]
+                        );
+                    }
+                }
+            } catch (e) {}
+        }
+
+        const mem = __engineCtx.memoryChannels.find(c => c.id === channelId);
+        if (mem && Array.isArray(mem.permissionOverwrites)) {
+            mem.permissionOverwrites = mem.permissionOverwrites.filter(o => o.id !== targetId);
+            hubId = mem.hubId || hubId;
+            chName = mem.name || chName;
+        }
+
+        await __engineCtx.auditAction(req, ds, hubId, 'CHANNEL_PERMISSION_DELETE', `#${chName}`, {
+            _targetId: targetId,
+            targetId
+        });
+
+        if (app.io) {
+            app.io.emit('COMMUNITY_CHANNEL_PERMISSIONS_UPDATED', {
+                channelId,
+                deletedTargetId: targetId
+            });
+        }
+
+        return { success: true, channelId, targetId };
+    };
+const getThreadsHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
         const { channelId } = req.params;
         const access = await __engineCtx.requireChannelMembership(req, reply, channelId);
         if (!access) return;
-        const body = req.body || {};
-        if (!body.content && (!body.attachments || body.attachments.length === 0)) {
-            return reply.status(400).send({ message: 'Content or attachment is required' });
-        }
-        const callerId = access.userId;
-        const effectiveSenderId = callerId;
-        if (body.content && typeof body.content === 'string') {
-            const senderPlan = await getEffectiveUserPlan(effectiveSenderId);
-            const maxChars = getMaxMessageCharsForPlan(senderPlan);
-            if (body.content.length > maxChars) {
-                return reply.status(400).send({ message: `Pesan terlalu panjang. Maksimal ${maxChars.toLocaleString('id-ID')} karakter.` });
-            }
-        }
-        const clientKey = callerId;
-        const now = Date.now();
-        if (!__engineCtx.messageRateLimitMap[clientKey]) __engineCtx.messageRateLimitMap[clientKey] = [];
-        __engineCtx.messageRateLimitMap[clientKey] = __engineCtx.messageRateLimitMap[clientKey].filter(t => now - t < 5000);
-        if (__engineCtx.messageRateLimitMap[clientKey].length >= 5) {
-            return reply.status(429).send({ message: 'Terlalu cepat mengirim pesan. Harap tunggu beberapa detik.' });
-        }
-        __engineCtx.messageRateLimitMap[clientKey].push(now);
-
+        const search = req.query?.search;
         const ds = await __engineCtx.getDb();
-        const policyCtx = __engineCtx.buildPolicyCtx(ds);
-
-        // DM Permissions, Game Invites, Age-Restricted Commands & Spam Filter Enforcement
-        let dmPolicy = null;
-        if (typeof channelId === 'string' && (channelId.startsWith('dm-') || channelId.startsWith('dm_'))) {
-            const peerId = body.recipientId || body.dmUserId || extractDmPeerId(channelId, effectiveSenderId);
-            if (effectiveSenderId && peerId && effectiveSenderId !== peerId) {
-                dmPolicy = await evaluateDirectMessagePolicy(policyCtx, {
-                    channelId,
-                    senderId: effectiveSenderId,
-                    peerId,
-                    content: body.content || '',
-                    attachments: body.attachments || [],
-                    isGameInvite: Boolean(body.isGameInvite),
-                    isAgeRestrictedCommand: Boolean(body.isAgeRestrictedCommand),
-                    isExplicitSpam: Boolean(body.isSpam),
-                });
-
-                if (dmPolicy.action === 'reject') {
-                    return reply.status(dmPolicy.status || 403).send({
-                        error: dmPolicy.error || 'DM_REJECTED',
-                        message: dmPolicy.message || 'Pesan langsung ditolak oleh pengaturan penerima.',
-                    });
+        if (ds && __engineCtx.dbReady) {
+            try {
+                let query = 'SELECT * FROM anticeil_community_threads WHERE channel_id = $1';
+                const params = [channelId];
+                if (search) {
+                    query += ' AND LOWER(name) LIKE $2';
+                    params.push(`%${search.toLowerCase()}%`);
                 }
-
-                if (dmPolicy.action === 'queue_request') {
-                    const reqId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-                    const sName = body.senderName || req.principal?.name || 'Pengguna Anticeil';
-                    const sUsername = body.senderUsername || req.principal?.username || (body.senderEmail ? body.senderEmail.split('@')[0] : 'pengguna');
-                    const sAvatar = body.senderAvatar || req.principal?.imageUrl || null;
-                    const previewText = body.content || (body.attachments?.[0]?.name ? `[Lampiran: ${body.attachments[0].name}]` : '');
-                    let queuedDb = false;
-
-                    if (ds && __engineCtx.dbReady) {
-                        try {
-                            await ds.query(
-                                `INSERT INTO anticeil_message_requests (id, receiver_id, sender_id, sender_name, sender_username, sender_avatar, initial_message, is_spam, mutual_servers, created_at)
-                                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())`,
-                                [reqId, peerId, effectiveSenderId, sName, sUsername, sAvatar, previewText, Boolean(dmPolicy.isSpam), Number(dmPolicy.mutualServers || 0)]
-                            );
-                            queuedDb = true;
-                        } catch {}
-                    }
-                    if (!queuedDb) {
-                        const existingKvReqs = await kvGetMessageRequests();
-                        existingKvReqs.unshift({
-                            id: reqId,
-                            receiverId: peerId,
-                            senderId: effectiveSenderId,
-                            senderName: sName,
-                            senderUsername: sUsername,
-                            senderAvatar: sAvatar,
-                            initialMessage: previewText,
-                            isSpam: Boolean(dmPolicy.isSpam),
-                            mutualServers: Number(dmPolicy.mutualServers || 0),
-                            channelId,
-                            createdAt: new Date().toISOString(),
-                        });
-                        await kvSaveMessageRequests(existingKvReqs);
-                    }
-                    if (app.io) {
-                        app.io.emit('COMMUNITY_MESSAGE_REQUEST_CREATED', {
-                            id: reqId,
-                            receiverId: peerId,
-                            senderId: effectiveSenderId,
-                            senderName: sName,
-                            isSpam: Boolean(dmPolicy.isSpam),
-                        });
-                    }
-                    return reply.status(202).send({
-                        queuedAsMessageRequest: true,
-                        requestId: reqId,
-                        isSpam: Boolean(dmPolicy.isSpam),
-                        message: dmPolicy.isSpam
-                            ? 'Pesan diarahkan ke folder Spam penerima berdasarkan pengaturan Filter Spam mereka.'
-                            : 'Pesan dikirim sebagai Permintaan Pesan menunggu persetujuan penerima.',
-                    });
-                }
-            }
+                query += ' ORDER BY last_message_at DESC';
+                const rows = await ds.query(query, params);
+                return (rows || []).map(r => ({
+                    id: r.id,
+                    channelId: r.channel_id,
+                    name: r.name,
+                    creatorId: r.creator_id,
+                    creatorName: r.creator_name,
+                    creatorAvatar: r.creator_avatar,
+                    messageCount: Number(r.message_count) || 0,
+                    lastMessageAt: r.last_message_at,
+                    createdAt: r.created_at
+                }));
+            } catch (e) {}
         }
-
-        // AutoMod, Timeout & Colony Safety Interceptor (PostgreSQL + KV parity)
-        const modCtx = __engineCtx.buildModerationCtx(ds);
-        const safetyContext = await loadColonySafetyContext(modCtx, { channelId });
-        const resolvedHubId = safetyContext.hubId || null;
-        if (resolvedHubId && resolvedHubId !== 'anticeil' && effectiveSenderId !== 'system') {
-            let verifiedSenderRole = 'member';
-            const ownerId = safetyContext.hubRow?.owner_id || safetyContext.hubRow?.ownerId || null;
-            if (ownerId && String(ownerId) === String(effectiveSenderId)) {
-                verifiedSenderRole = 'owner';
-            } else if (body.senderRole === 'bot' || body.senderRole === 'system') {
-                verifiedSenderRole = body.senderRole;
-            } else {
-                let dbRole = __engineCtx.memoryHubMembers?.[resolvedHubId]?.[effectiveSenderId] || null;
-                if (!dbRole && ds && __engineCtx.dbReady) {
-                    try {
-                        const mRows = await ds.query(
-                            'SELECT role FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1',
-                            [resolvedHubId, effectiveSenderId]
-                        );
-                        if (mRows?.[0]?.role) dbRole = String(mRows[0].role);
-                    } catch {}
-                }
-                verifiedSenderRole = dbRole || 'member';
-            }
-            const safetyDecision = await evaluateColonySafetyContent(modCtx, {
-                hubId: resolvedHubId,
+        return listThreadsKv(channelId, search);
+    };
+const createThreadHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const { channelId } = req.params;
+        const access = await __engineCtx.requireChannelMembership(req, reply, channelId);
+        if (!access) return;
+        const { name, creatorName = 'User', creatorAvatar = null, initialMessage = '' } = req.body || {};
+        if (!name) return reply.status(400).send({ message: 'Thread name is required' });
+        const id = `thread_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const ds = await __engineCtx.getDb();
+        const creatorId = access.userId;
+        const modCtx = buildModerationCtx(ds);
+        const threadCtx = await loadColonySafetyContext(modCtx, { channelId });
+        if (threadCtx.hubId) {
+            const creatorRole = (threadCtx.hubRow?.owner_id === creatorId || threadCtx.hubRow?.ownerId === creatorId)
+                ? 'owner'
+                : (__engineCtx.memoryHubMembers?.[threadCtx.hubId]?.[creatorId] || 'member');
+            const safetyCheck = await evaluateColonySafetyContent(modCtx, {
+                hubId: threadCtx.hubId,
                 channelId,
-                senderId: effectiveSenderId,
-                senderName: body.senderName || 'Pengguna Anticeil',
-                senderRole: verifiedSenderRole,
-                content: body.content || '',
-                attachments: body.attachments || [],
+                senderId: creatorId,
+                senderName: creatorName,
+                senderRole: creatorRole,
+                content: `${name} ${initialMessage || ''}`.trim(),
             });
-            if (!safetyDecision.allowed) {
-                return reply.status(safetyDecision.status).send({
-                    error: safetyDecision.error,
-                    rule: safetyDecision.rule,
-                    matchedKeyword: safetyDecision.matchedKeyword,
-                    message: safetyDecision.message,
+            if (!safetyCheck.allowed) {
+                return reply.status(safetyCheck.status).send({
+                    error: safetyCheck.error,
+                    rule: safetyCheck.rule,
+                    message: safetyCheck.message,
                 });
             }
         }
-
-        const id = `msg-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
-        const classified = classifyMessageSensitivity(body.content, body.attachments, body.sensitivity, {
-            scanSafeDm: Boolean(dmPolicy?.shouldScanSafeDm),
-        });
-        const newMessage = {
+        const now = new Date().toISOString();
+        const thread = {
             id,
             channelId,
-            senderId: effectiveSenderId || body.senderId || 'anon-user',
-            senderName: body.senderName || 'Pengguna Anticeil',
-            senderEmail: body.senderEmail || 'user@anticeil.com',
-            senderAvatar: body.senderAvatar || null,
-            senderRole: body.senderRole || 'member',
-            content: body.content || '',
-            createdAt: new Date().toISOString(),
-            attachments: classified.annotatedAttachments,
-            ...(classified.sensitivity ? { sensitivity: classified.sensitivity } : {}),
-            ...(classified.dmSafetyFlag ? { dmSafetyFlag: classified.dmSafetyFlag } : {}),
-            reactions: {},
-            superReactions: {},
-            replyTo: body.replyTo || null
+            name: name.trim(),
+            creatorId,
+            creatorName,
+            creatorAvatar,
+            messageCount: initialMessage ? 1 : 0,
+            lastMessageAt: now,
+            createdAt: now
         };
-
-        newMessage.attachments = await registerMessageMediaAttachments({
-            channelId,
-            hubId: resolvedHubId,
-            messageId: id,
-            senderId: newMessage.senderId,
-            attachments: newMessage.attachments,
-        });
-
         if (ds && __engineCtx.dbReady) {
             try {
                 await ds.query(
-                    'INSERT INTO anticeil_community_messages (id, channel_id, sender_id, sender_name, sender_email, sender_avatar, sender_role, content, attachments, reactions, super_reactions, created_at, reply_to) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)',
-                    [
-                        id,
-                        channelId,
-                        newMessage.senderId,
-                        newMessage.senderName,
-                        newMessage.senderEmail,
-                        newMessage.senderAvatar,
-                        newMessage.senderRole,
-                        newMessage.content,
-                        JSON.stringify(newMessage.attachments),
-                        JSON.stringify(newMessage.reactions),
-                        JSON.stringify(newMessage.superReactions),
-                        newMessage.createdAt,
-                        newMessage.replyTo ? JSON.stringify(newMessage.replyTo) : null
-                    ]
+                    'INSERT INTO anticeil_community_threads (id, channel_id, name, creator_id, creator_name, creator_avatar, message_count, last_message_at, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)',
+                    [id, channelId, thread.name, creatorId, creatorName, creatorAvatar, thread.messageCount, now, now, now]
                 );
+                if (initialMessage) {
+                    const msgId = `msg_th_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+                    await ds.query(
+                        'INSERT INTO anticeil_community_thread_messages (id, thread_id, channel_id, sender_id, sender_name, sender_avatar, content, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+                        [msgId, id, channelId, creatorId, creatorName, creatorAvatar, initialMessage, now]
+                    );
+                }
             } catch (e) {}
         }
-        if (!__engineCtx.memoryMessages[channelId]) __engineCtx.memoryMessages[channelId] = [];
-        __engineCtx.memoryMessages[channelId].push(newMessage);
-        await persistCoreStoreKv('messages', __engineCtx.memoryMessages);
-
+        await createThreadKv(channelId, thread, initialMessage);
         if (app.io) {
-            app.io.emit('COMMUNITY_CHAT_MESSAGE', newMessage);
+            app.io.emit('COMMUNITY_THREAD_CREATED', thread);
         }
-        const isCurrentChannel = true;
-        try {
-            if (newMessage.replyTo && newMessage.replyTo.senderId && newMessage.replyTo.senderId !== newMessage.senderId) {
-                const meta = await __engineCtx.resolveChannelMeta(ds, channelId);
-                await dispatchUserNotifications({
-                    ds,
-                    dbReady: __engineCtx.dbReady,
-                    app,
-                    recipientIds: [newMessage.replyTo.senderId],
-                    actorId: newMessage.senderId,
-                    actorName: newMessage.senderName,
-                    actorAvatar: newMessage.senderAvatar,
-                    type: 'reply',
-                    title: `Balasan di #${meta.channelName}`,
-                    summary: `${newMessage.senderName} membalas: "${String(newMessage.content || '[Lampiran]').slice(0, 80)}"`,
-                    channelId,
-                    channelName: meta.channelName,
-                    colonyId: meta.hubId === 'anticeil' ? null : meta.hubId,
-                    hubName: meta.hubName,
-                    messageId: id,
-                    isMention: false,
-                });
-            }
-            // Dispatch Colony notification honoring Colony's defaultNotifications ('all' vs 'mentions') and per-member prefs
-            if (isCurrentChannel && !String(channelId).startsWith('dm-') && !String(channelId).startsWith('dm_') && !String(channelId).startsWith('gdm-')) {
-                const meta = await __engineCtx.resolveChannelMeta(ds, channelId);
-                if (meta.hubId && meta.hubId !== 'anticeil' && newMessage.senderId !== 'system') {
-                    const lowerText = String(newMessage.content || '').toLowerCase();
-                    const isEveryone = lowerText.includes('@everyone') || lowerText.includes('@here');
-                    const mentionTokens = Array.from(lowerText.matchAll(/@([a-z0-9_.-]{2,32})/g)).map((m) => m[1]);
-                    const memberIdsSet = new Set();
-                    if (ds && __engineCtx.dbReady) {
-                        try {
-                            const mRows = await ds.query(
-                                'SELECT user_id FROM anticeil_community_members WHERE hub_id = $1 LIMIT 200',
-                                [meta.hubId]
-                            );
-                            for (const r of mRows || []) {
-                                if (r.user_id) memberIdsSet.add(r.user_id);
-                            }
-                        } catch {}
-                    }
-                    const memMap = __engineCtx.memoryHubMembers[meta.hubId] || {};
-                    for (const uid of Object.keys(memMap)) {
-                        memberIdsSet.add(uid);
-                    }
-                    const memberList = Array.from(memberIdsSet).filter((uid) => uid && uid !== newMessage.senderId && uid !== 'default-user');
-                    if (memberList.length > 0) {
-                        const mentionMatches = [];
-                        const nonMentionTargets = [];
-                        for (const uid of memberList) {
-                            let matchedByMention = isEveryone;
-                            if (!matchedByMention && mentionTokens.length > 0) {
-                                const prof = await __engineCtx.getDbUserProfile(ds, uid).catch(() => null);
-                                const uname = String(prof?.username || prof?.email?.split('@')[0] || '').toLowerCase();
-                                const dname = String(prof?.name || '').toLowerCase().replace(/\s+/g, '');
-                                if ((uname && mentionTokens.includes(uname)) || (dname && mentionTokens.includes(dname))) {
-                                    matchedByMention = true;
-                                }
-                            }
-                            if (matchedByMention) mentionMatches.push(uid);
-                            else nonMentionTargets.push(uid);
-                        }
-                        if (mentionMatches.length > 0) {
-                            await dispatchUserNotifications({
-                                ds,
-                                dbReady: __engineCtx.dbReady,
-                                app,
-                                recipientIds: mentionMatches,
-                                actorId: newMessage.senderId,
-                                actorName: newMessage.senderName,
-                                actorAvatar: newMessage.senderAvatar,
-                                type: 'mention',
-                                title: `Sebutan di #${meta.channelName} (${meta.hubName})`,
-                                summary: `${newMessage.senderName}: "${String(newMessage.content || '[Lampiran]').slice(0, 90)}"`,
-                                channelId,
-                                channelName: meta.channelName,
-                                colonyId: meta.hubId,
-                                hubName: meta.hubName,
-                                messageId: id,
-                                isMention: true,
-                                isEveryone,
-                            });
-                        }
-                        if (nonMentionTargets.length > 0) {
-                            await dispatchUserNotifications({
-                                ds,
-                                dbReady: __engineCtx.dbReady,
-                                app,
-                                recipientIds: nonMentionTargets,
-                                actorId: newMessage.senderId,
-                                actorName: newMessage.senderName,
-                                actorAvatar: newMessage.senderAvatar,
-                                type: 'message',
-                                title: `Pesan baru di #${meta.channelName} (${meta.hubName})`,
-                                summary: `${newMessage.senderName}: "${String(newMessage.content || '[Lampiran]').slice(0, 90)}"`,
-                                channelId,
-                                channelName: meta.channelName,
-                                colonyId: meta.hubId,
-                                hubName: meta.hubName,
-                                messageId: id,
-                                isMention: false,
-                            });
-                        }
-                    }
-                }
-            }
-        } catch (e) {}
-        try {
-            await deliverFollowedChannelCrossposts({ sourceChannelId: channelId, sourceMessage: newMessage });
-        } catch (e) {}
-        return newMessage;
+        return thread;
     };
-const deleteMessageHandler = async (req, reply) => {
+const getThreadMessagesHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
-        const reqUserId = __engineCtx.requireAuth(req, reply);
-        if (!reqUserId) return;
-        const { id } = req.params;
-        const scope = String(req.query?.scope || req.body?.scope || 'everyone').toLowerCase();
-        let channelId = null;
-        let msgSenderId = null;
-        let msgSenderName = null;
-        let msgPreview = '';
+        const { threadId } = req.params;
         const ds = await __engineCtx.getDb();
-
+        const callerId = __engineCtx.requireAuth(req, reply);
+        if (!callerId) return;
         if (ds && __engineCtx.dbReady) {
             try {
-                const found = await ds.query('SELECT channel_id, sender_id, sender_name, content FROM anticeil_community_messages WHERE id = $1', [id]);
-                if (found && found[0]) {
-                    channelId = found[0].channel_id;
-                    msgSenderId = found[0].sender_id || null;
-                    msgSenderName = found[0].sender_name || null;
-                    msgPreview = String(found[0].content || '').slice(0, 80);
+                const thRows = await ds.query('SELECT channel_id FROM anticeil_community_threads WHERE id = $1 LIMIT 1', [threadId]);
+                if (thRows?.[0]?.channel_id) {
+                    const acc = await verifyChannelAccess(buildModerationCtx(ds), callerId, thRows[0].channel_id);
+                    if (!acc.ok) return reply.status(acc.status || 403).send({ error: acc.error, message: acc.message });
                 }
             } catch {}
         }
-        if (!channelId) {
-            for (const ch in __engineCtx.memoryMessages) {
-                const foundMem = __engineCtx.memoryMessages[ch].find(m => m.id === id);
-                if (foundMem) {
-                    channelId = ch;
-                    msgSenderId = foundMem.senderId || msgSenderId;
-                    msgSenderName = foundMem.senderName || msgSenderName;
-                    msgPreview = String(foundMem.content || '').slice(0, 80);
-                    break;
-                }
-            }
-        }
-        if (!channelId) {
-            return reply.status(404).send({ message: 'Pesan tidak ditemukan.' });
-        }
-
-        const modCtx = __engineCtx.buildModerationCtx(ds);
-        const chAccess = await verifyChannelAccess(modCtx, reqUserId, channelId);
-        if (!chAccess.ok) {
-            return reply.status(chAccess.status || 403).send({ error: chAccess.error, message: chAccess.message });
-        }
-        const delMeta = await loadColonySafetyContext(modCtx, { channelId });
-        const isAuthor = Boolean(msgSenderId && String(msgSenderId) === reqUserId);
-        const isModeratorDelete = Boolean(scope !== 'me' && delMeta.hubId && !isAuthor);
-        if (scope !== 'me' && !isAuthor) {
-            if (!delMeta.hubId || delMeta.hubId === 'anticeil') {
-                return reply.status(403).send({ error: 'FORBIDDEN', message: 'Anda hanya dapat menghapus pesan milik sendiri.' });
-            }
-            const perm = await assertColonyModerationPermission(req, modCtx, delMeta.hubId, 'manage_messages');
-            if (!perm.ok) {
-                return reply.status(perm.status).send({ error: perm.error, message: perm.message });
-            }
-        }
-
         if (ds && __engineCtx.dbReady) {
             try {
-                if (scope === 'me' && reqUserId && reqUserId !== 'default-user') {
-                    await ds.query(
-                        `INSERT INTO anticeil_message_hides (message_id, user_id, hidden_at)
-                         VALUES ($1, $2, NOW())
-                         ON CONFLICT (message_id, user_id) DO NOTHING`,
-                        [id, reqUserId]
-                    );
-                    if (app.io) {
-                        app.io.emit('COMMUNITY_MESSAGE_DELETED', { id, channelId, deletedForUserId: reqUserId });
-                    }
-                    return { success: true, id, channelId, scope: 'me' };
-                }
-                await ds.query('DELETE FROM anticeil_community_messages WHERE id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_message_hides WHERE message_id = $1', [id]);
+                const rows = await ds.query('SELECT * FROM anticeil_community_thread_messages WHERE thread_id = $1 ORDER BY created_at ASC', [threadId]);
+                const mapped = (rows || []).map(r => ({
+                    id: r.id,
+                    threadId: r.thread_id,
+                    channelId: r.channel_id,
+                    senderId: r.sender_id,
+                    senderName: r.sender_name,
+                    senderAvatar: r.sender_avatar,
+                    senderRole: r.sender_role || 'member',
+                    content: r.content,
+                    attachments: typeof r.attachments === 'string' ? JSON.parse(r.attachments || '[]') : (r.attachments || []),
+                    reactions: typeof r.reactions === 'string' ? JSON.parse(r.reactions || '{}') : (r.reactions || {}),
+                    superReactions: typeof r.super_reactions === 'string' ? JSON.parse(r.super_reactions || '{}') : (r.super_reactions || {}),
+                    createdAt: r.created_at
+                }));
+                return enrichMessagesWithRetention(mapped);
             } catch (e) {}
         }
-        for (const ch in __engineCtx.memoryMessages) {
-            const idx = __engineCtx.memoryMessages[ch].findIndex(m => m.id === id);
-            if (idx >= 0) {
-                channelId = ch;
-                __engineCtx.memoryMessages[ch].splice(idx, 1);
-                break;
+        return enrichMessagesWithRetention(await listThreadMessagesKv(threadId));
+    };
+const sendThreadMessageHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const callerId = __engineCtx.requireAuth(req, reply);
+        if (!callerId) return;
+        const { threadId } = req.params;
+        const { channelId, content, senderName = 'User', senderAvatar = null, senderRole = 'member', attachments = [] } = req.body || {};
+        const id = `msg_th_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const senderId = callerId;
+        const now = new Date().toISOString();
+        const ds = await __engineCtx.getDb();
+        let resolvedChannelId = channelId;
+        if (!resolvedChannelId && ds && __engineCtx.dbReady) {
+            try {
+                const thRows = await ds.query('SELECT channel_id FROM anticeil_community_threads WHERE id = $1 LIMIT 1', [threadId]);
+                resolvedChannelId = thRows?.[0]?.channel_id || resolvedChannelId;
+            } catch {}
+        }
+        if (resolvedChannelId) {
+            const acc = await verifyChannelAccess(buildModerationCtx(ds), senderId, resolvedChannelId);
+            if (!acc.ok) return reply.status(acc.status || 403).send({ error: acc.error, message: acc.message });
+        }
+        const modCtx = buildModerationCtx(ds);
+        const safetyCtx = await loadColonySafetyContext(modCtx, { channelId });
+        const resolvedHubId = safetyCtx.hubId || null;
+        if (resolvedHubId) {
+            const realRole = (safetyCtx.hubRow?.owner_id === senderId || safetyCtx.hubRow?.ownerId === senderId)
+                ? 'owner'
+                : (__engineCtx.memoryHubMembers?.[resolvedHubId]?.[senderId] || senderRole || 'member');
+            const safetyCheck = await evaluateColonySafetyContent(modCtx, {
+                hubId: resolvedHubId,
+                channelId,
+                senderId,
+                senderName,
+                senderRole: realRole,
+                content: content || '',
+                attachments,
+            });
+            if (!safetyCheck.allowed) {
+                return reply.status(safetyCheck.status).send({
+                    error: safetyCheck.error,
+                    rule: safetyCheck.rule,
+                    message: safetyCheck.message,
+                });
             }
         }
+        const msg = {
+            id,
+            threadId,
+            channelId,
+            senderId,
+            senderName,
+            senderAvatar,
+            senderRole,
+            content: content || '',
+            attachments,
+            reactions: {},
+            replyTo: (req.body && req.body.replyTo) || null,
+            createdAt: now
+        };
+        msg.attachments = await registerMessageMediaAttachments({
+            channelId: channelId || '',
+            hubId: resolvedHubId,
+            messageId: id,
+            senderId,
+            attachments,
+        });
+        if (ds && __engineCtx.dbReady) {
+            try {
+                await ds.query(
+                    'INSERT INTO anticeil_community_thread_messages (id, thread_id, channel_id, sender_id, sender_name, sender_avatar, sender_role, content, attachments, reactions, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)',
+                    [id, threadId, channelId || '', senderId, senderName, senderAvatar, senderRole, msg.content, JSON.stringify(msg.attachments), JSON.stringify({}), now]
+                );
+                await ds.query(
+                    'UPDATE anticeil_community_threads SET message_count = message_count + 1, last_message_at = $1, updated_at = $1 WHERE id = $2',
+                    [now, threadId]
+                );
+            } catch (e) {}
+        }
+        await appendThreadMessageKv(threadId, msg, channelId);
+        if (app.io) {
+            app.io.emit('COMMUNITY_THREAD_MESSAGE_CREATED', msg);
+        }
+        return msg;
+    };
+const deleteChannelHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const { id } = req.params;
+        const ds = await __engineCtx.getDb();
+        const chMeta = await __engineCtx.resolveChannelMeta(ds, id);
+        if (chMeta?.hubId) {
+            const perm = await __engineCtx.requireHubPerm(req, reply, chMeta.hubId, 'manage_colony');
+            if (!perm) return;
+        } else {
+            const uid = __engineCtx.requireAuth(req, reply);
+            if (!uid) return;
+        }
+        if (ds && __engineCtx.dbReady) {
+            try {
+                const platformId = await __engineCtx.resolvePlatformId(req, ds);
+                await ds.query('DELETE FROM anticeil_community_messages WHERE channel_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_assignments WHERE channel_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_calendar_events WHERE channel_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_community_channels WHERE id = $1 AND (platform_id = $2 OR platform_id IS NULL)', [id, platformId]);
+            } catch (e) {}
+        }
+        const memIdx = __engineCtx.memoryChannels.findIndex(c => c.id === id);
+        if (memIdx >= 0) __engineCtx.memoryChannels.splice(memIdx, 1);
+        delete __engineCtx.memoryMessages[id];
+        await persistCoreStoreKv('channels', __engineCtx.memoryChannels);
         await persistCoreStoreKv('messages', __engineCtx.memoryMessages);
-        if (isModeratorDelete && delMeta.hubId) {
-            await __engineCtx.auditAction(req, ds, delMeta.hubId, 'MESSAGE_DELETED', msgSenderName || msgSenderId || id, {
-                _targetId: msgSenderId || id,
-                messageId: id,
-                channelId,
-                preview: msgPreview,
-            });
+
+        if (chMeta.hubId && chMeta.hubId !== 'anticeil') {
+            await __engineCtx.auditAction(req, ds, chMeta.hubId, 'CHANNEL_DELETED', `#${chMeta.channelName || id}`, { _targetId: id });
         }
         if (app.io) {
-            app.io.emit('COMMUNITY_MESSAGE_DELETED', { id, channelId });
+            app.io.emit('COMMUNITY_CHANNEL_DELETED', { id });
         }
-        return { success: true, id, channelId, scope: 'everyone' };
+        return { success: true, id };
     };
-    Object.assign(__engineCtx, { createMessageHandler, deleteMessageHandler });
+const buildPolicyCtx = (ds) => ({
+        ds,
+        dbReady: __engineCtx.dbReady,
+        resolveEquivalentUserIds: __engineCtx.resolveEquivalentUserIds,
+        memoryHubMembers: __engineCtx.memoryHubMembers,
+        memoryHubs: __engineCtx.memoryHubs,
+        memoryChannels: __engineCtx.memoryChannels,
+        memoryMessages: __engineCtx.memoryMessages,
+    });
+const buildModerationCtx = (ds) => ({
+        ds,
+        dbReady: __engineCtx.dbReady,
+        app,
+        memoryHubs: __engineCtx.memoryHubs,
+        memoryChannels: __engineCtx.memoryChannels,
+        memoryMessages: __engineCtx.memoryMessages,
+        memoryHubMembers: __engineCtx.memoryHubMembers,
+        memoryRoles: __engineCtx.memoryRoles,
+        memoryBans: __engineCtx.memoryBans,
+        memoryAuditLog: __engineCtx.memoryAuditLog,
+        persistCoreStoreKv,
+    });
+    Object.assign(__engineCtx, { deleteChannelPermissionHandler, getThreadsHandler, createThreadHandler, getThreadMessagesHandler, sendThreadMessageHandler, deleteChannelHandler, buildPolicyCtx, buildModerationCtx });
 }
 
 module.exports = { registerChunk007 };

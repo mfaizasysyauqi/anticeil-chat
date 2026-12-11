@@ -1,441 +1,316 @@
 "use strict";
-const { verifiedGetReqUserId, isOfficialPlatformAdmin } = require("../../../infrastructure/db");
 const { resolveActorIdentity, queryColonyAuditLogs } = require(".././notifications-audit.service");
-const { setMemberTimeoutInHub, assertColonyModerationPermission, verifyChannelAccess } = require(".././moderation.service");
-const { buildRealOfflineStatsAndInsights } = require(".././kv-parity.service");
+const { normalizeSafetySettings, buildSafetyUpdateChanges, loadColonySafetyContext, assertColonyModerationPermission, evaluateColonySafetyContent } = require(".././moderation.service");
+const { persistCoreStoreKv } = require(".././kv-parity.service");
 
 function registerChunk020(app, __engineCtx) {
-const removeTimeoutHandler = async (req, reply) => {
+const testEngagementSystemMessageHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
         const ds = await __engineCtx.getDb();
-        const { hubId, userId } = req.params;
-        const modCtx = __engineCtx.buildModerationCtx(ds);
-        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'timeout_members', {
-            targetUserId: userId,
-            require2faCheck: true,
-        });
-        if (!perm.ok) {
-            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+        const hubId = req.params?.id || req.params?.hubId || req.params?.colonyId;
+        const body = req.body || {};
+        const kind = body.kind === 'boost' || body.kind === 'tips' ? body.kind : 'welcome';
+        const hub = await __engineCtx.loadHubRecordById(ds, hubId);
+        if (!hub) {
+            return reply.status(404).send({ message: 'Colony tidak ditemukan' });
         }
-        const actor = await resolveActorIdentity({ req, ds, dbReady: __engineCtx.dbReady, getDbUserProfile, getReqUserId });
-        const targetName = await __engineCtx.resolveMemberDisplayName(ds, userId);
-        await setMemberTimeoutInHub(modCtx, {
-            hubId,
-            userId,
-            durationSeconds: 0,
-            moderatorId: perm.callerId,
-            moderatorName: actor.actorName,
-            targetName,
+        const actor = await resolveActorIdentity({
+            req,
+            ds,
+            dbReady: __engineCtx.dbReady,
+            getDbUserProfile: __engineCtx.getDbUserProfile,
+            getReqUserId: __engineCtx.getReqUserId,
+            fallbackName: 'Admin Colony',
         });
-        return { success: true, hubId, userId, timeout: null };
+        const msg = await __engineCtx.dispatchColonySystemMessage(ds, {
+            hub,
+            kind,
+            actorId: actor.actorId || 'system',
+            actorName: actor.actorName,
+            actorAvatar: actor.actorAvatar,
+            boostsCount: hub.boostsCount || 1,
+            boostTier: hub.boostTier || 1,
+            explicitChannelId: body.systemChannelId || undefined,
+            force: body.force !== undefined ? Boolean(body.force) : true,
+        });
+        if (!msg) {
+            return reply.status(400).send({ message: 'Tidak ada saluran teks tujuan untuk mengirim pesan sistem.' });
+        }
+        return reply.status(201).send({ success: true, message: msg });
     };
-const getAuditLogHandler = async (req, reply) => {
+const getHubOnboardingHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
         const ds = await __engineCtx.getDb();
-        const { hubId } = req.params;
+        const { id, hubId, colonyId } = req.params;
+        const targetId = id || hubId || colonyId;
+        if (ds && __engineCtx.dbReady) {
+            try {
+                const res = await ds.query('SELECT onboarding FROM anticeil_community_hubs WHERE id = $1', [targetId]);
+                if (res && res.length > 0 && res[0].onboarding) {
+                    const parsed = typeof res[0].onboarding === 'string' ? JSON.parse(res[0].onboarding) : res[0].onboarding;
+                    return reply.send(parsed);
+                }
+            } catch (e) {}
+        }
+        const kvOnb = await __engineCtx.kvGet(`colony_onboarding_${targetId}`, null);
+        if (kvOnb) return reply.send(kvOnb);
+        const hub = __engineCtx.memoryHubs.find(h => h.id === targetId);
+        return reply.send(hub?.onboarding || { enabled: false });
+    };
+const updateHubOnboardingHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const ds = await __engineCtx.getDb();
+        const { id, hubId, colonyId } = req.params;
+        const targetId = id || hubId || colonyId;
+        const onboarding = req.body || {};
+        const onboardingJson = JSON.stringify(onboarding);
+
+        if (ds && __engineCtx.dbReady) {
+            try {
+                await ds.query(
+                    'UPDATE anticeil_community_hubs SET onboarding = $1, updated_at = NOW() WHERE id = $2',
+                    [onboardingJson, targetId]
+                );
+            } catch (e) {}
+        }
+        const idx = __engineCtx.memoryHubs.findIndex(h => h.id === targetId);
+        if (idx >= 0) {
+            __engineCtx.memoryHubs[idx].onboarding = onboarding;
+        }
+        await __engineCtx.kvSet(`colony_onboarding_${targetId}`, onboarding);
+        await persistCoreStoreKv('hubs', __engineCtx.memoryHubs);
+        await __engineCtx.auditAction(req, ds, targetId, 'ONBOARDING_UPDATED', await __engineCtx.resolveHubDisplayName(ds, targetId), { _targetId: targetId, questionsCount: Array.isArray(onboarding?.questions) ? onboarding.questions.length : 0, enabled: Boolean(onboarding?.enabled) });
+        if (app.io) {
+            app.io.emit('COMMUNITY_ONBOARDING_UPDATED', { hubId: targetId, onboarding });
+            if (idx >= 0) app.io.emit('COMMUNITY_HUB_UPDATED', __engineCtx.memoryHubs[idx]);
+        }
+        return reply.send({ success: true, onboarding });
+    };
+const completeHubOnboardingHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const ds = await __engineCtx.getDb();
+        const { id, hubId, colonyId } = req.params;
+        const targetId = id || hubId || colonyId;
+        const userId = req.principal?.id || req.body?.userId || 'guest';
+        const userName = req.principal?.name || req.body?.userName || 'Member';
+        const { answers, agreedRules } = req.body || {};
+
+        await __engineCtx.kvSet(`colony_onboarded_${targetId}_${userId}`, { userId, userName, answers, agreedRules, completedAt: new Date().toISOString() });
+        await __engineCtx.auditAction(req, ds, targetId, 'MEMBER_ONBOARDED', userName, { _targetId: userId, answers, agreedRules });
+        if (app.io) {
+            app.io.emit('COMMUNITY_MEMBER_ONBOARDED', { hubId: targetId, userId, userName, answers });
+        }
+        return reply.send({ success: true, message: 'Onboarding completed successfully' });
+    };
+const getHubSafetyHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const ds = await __engineCtx.getDb();
+        const { id, hubId, colonyId } = req.params;
+        const targetHubId = hubId || id || colonyId;
+        const ctx = await loadColonySafetyContext(__engineCtx.buildModerationCtx(ds), { hubId: targetHubId });
+        return reply.send(ctx.safety);
+    };
+const updateHubSafetyHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const ds = await __engineCtx.getDb();
+        const { id, hubId, colonyId } = req.params;
+        const targetHubId = hubId || id || colonyId;
         const modCtx = __engineCtx.buildModerationCtx(ds);
-        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'view_audit_log');
+        const perm = await assertColonyModerationPermission(req, modCtx, targetHubId, 'manage_colony', { require2faCheck: true });
         if (!perm.ok) {
             return reply.status(perm.status).send({ error: perm.error, message: perm.message });
         }
-        const { userId, action, q, limit = 50, offset = 0, paginated } = req.query || {};
-        const { items, total } = await queryColonyAuditLogs({
+
+        const prevCtx = await loadColonySafetyContext(modCtx, { hubId: targetHubId });
+        const safetyPayload = normalizeSafetySettings(req.body || {});
+
+        if (ds && __engineCtx.dbReady) {
+            try {
+                await ds.query(
+                    `UPDATE anticeil_community_hubs 
+                     SET safety_settings = $1, updated_at = NOW() 
+                     WHERE id = $2`,
+                    [JSON.stringify(safetyPayload), targetHubId]
+                );
+            } catch (e) {}
+        }
+
+        const idx = __engineCtx.memoryHubs.findIndex(h => h.id === targetHubId);
+        if (idx >= 0) {
+            __engineCtx.memoryHubs[idx].safetySettings = safetyPayload;
+        }
+        await __engineCtx.kvSet(`colony_safety_${targetHubId}`, safetyPayload);
+        await persistCoreStoreKv('hubs', __engineCtx.memoryHubs);
+
+        const { changes, summaryFields } = buildSafetyUpdateChanges(prevCtx.safety, safetyPayload);
+        await __engineCtx.auditAction(req, ds, targetHubId, 'SAFETY_SETTINGS_UPDATED', await __engineCtx.resolveHubDisplayName(ds, targetHubId), {
+            _targetId: targetHubId,
+            changes,
+            summaryFields,
+            captchaOnJoin: safetyPayload.raidProtection.captchaOnJoin,
+            raidAlerts: safetyPayload.raidProtection.raidAlerts,
+            autoPauseInvites: safetyPayload.raidProtection.autoPauseInvites,
+            customKeywordsCount: safetyPayload.autoMod.customBlocklist.length,
+            require2faModeration: safetyPayload.permissions.require2faModeration,
+        });
+        if (app.io) {
+            app.io.emit('COMMUNITY_SAFETY_UPDATED', { hubId: targetHubId, safetySettings: safetyPayload });
+        }
+        return reply.send(safetyPayload);
+    };
+const testAutoModHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const ds = await __engineCtx.getDb();
+        const { id, hubId, colonyId } = req.params;
+        const targetHubId = hubId || id || colonyId;
+        const modCtx = __engineCtx.buildModerationCtx(ds);
+        const perm = await assertColonyModerationPermission(req, modCtx, targetHubId, 'manage_colony');
+        if (!perm.ok) {
+            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+        }
+        const body = req.body || {};
+        const decision = await evaluateColonySafetyContent(modCtx, {
+            hubId: targetHubId,
+            channelId: body.channelId || null,
+            senderId: 'simulator_member',
+            senderName: 'Simulasi Anggota',
+            senderRole: body.senderRole || 'member',
+            content: String(body.content || ''),
+            attachments: Array.isArray(body.attachments) ? body.attachments : [],
+            draftSafety: body.draftSafety || undefined,
+            dryRun: true,
+        });
+        return reply.send(
+            decision.allowed
+                ? { allowed: true }
+                : { allowed: false, rule: decision.rule, matchedKeyword: decision.matchedKeyword, reason: decision.message }
+        );
+    };
+const getHubSafetyIncidentsHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const ds = await __engineCtx.getDb();
+        const { id, hubId, colonyId } = req.params;
+        const targetHubId = hubId || id || colonyId;
+        const safetyActions = [
+            'AUTOMOD_BLOCK',
+            'SAFETY_SETTINGS_UPDATED',
+            'RAID_ALERT',
+            'INVITES_PAUSED',
+            'INVITES_RESUMED',
+            'MEMBER_WARN',
+            'MODERATOR_WARN',
+            'MESSAGE_REPORTED',
+            'REPORT_RESOLVED',
+            'MEMBER_TIMEOUT',
+            'MEMBER_BAN',
+            'MEMBER_PRUNE',
+        ];
+        const { items } = await queryColonyAuditLogs({
             ds,
             dbReady: __engineCtx.dbReady,
             memoryAuditLog: __engineCtx.memoryAuditLog,
             memoryHubs: __engineCtx.memoryHubs,
-            hubId,
-            userId: userId ? String(userId) : undefined,
-            action: action ? String(action) : undefined,
-            q: q ? String(q) : undefined,
-            limit: Number(limit) || 50,
-            offset: Number(offset) || 0,
+            hubId: targetHubId,
+            limit: 100,
+            offset: 0,
         });
-        if (reply && typeof reply.header === 'function') {
-            reply.header('X-Total-Count', String(total));
-        }
-        if (String(paginated) === 'true') {
-            return { items, total, hasMore: Number(offset || 0) + items.length < total };
-        }
-        return items;
+        const safetySet = new Set(safetyActions);
+        return reply.send((items || []).filter(r => safetySet.has(r.action)));
     };
-const getStatsHandler = async (req, reply) => {
+const getHubTagHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
         const ds = await __engineCtx.getDb();
-        const { hubId } = req.params;
-        if (hubId && hubId !== 'anticeil') {
-            const perm = await requireHubPerm(req, reply, hubId, 'view_audit_log');
-            if (!perm) return;
-        }
-        let totalMessages = 0;
-        let totalChannels = 0;
-        let totalMembers = 0;
-        let totalBots = 0;
-        let botMessages = 0;
-        const channelActivity = [];
+        const { id, hubId, colonyId } = req.params;
+        const targetHubId = hubId || id || colonyId;
 
         if (ds && __engineCtx.dbReady) {
             try {
-                const chRows = await ds.query('SELECT id, name FROM anticeil_community_channels WHERE hub_id = $1 AND (is_direct_message = false OR is_direct_message IS NULL)', [hubId]);
-                totalChannels = chRows ? chRows.length : 0;
-                const mRows = await ds.query('SELECT COUNT(DISTINCT user_id)::int AS cnt FROM anticeil_community_members WHERE hub_id = $1', [hubId]);
-                totalMembers = Number(mRows?.[0]?.cnt || 0);
-                const appRows = await ds.query('SELECT COUNT(*)::int AS cnt FROM anticeil_colony_apps WHERE hub_id = $1 AND enabled = true', [hubId]).catch(() => [{ cnt: 0 }]);
-                totalBots = Number(appRows?.[0]?.cnt || 0);
-                if (chRows && chRows.length > 0) {
-                    const chIds = chRows.map(c => c.id);
-                    const msgCounts = await ds.query('SELECT channel_id, sender_role, count(*)::int as count FROM anticeil_community_messages WHERE channel_id = ANY($1) GROUP BY channel_id, sender_role', [chIds]);
-                    const map = {};
-                    for (const m of (msgCounts || [])) {
-                        const cnt = Number(m.count || 0);
-                        totalMessages += cnt;
-                        if (m.sender_role === 'bot') botMessages += cnt;
-                        map[m.channel_id] = (map[m.channel_id] || 0) + cnt;
-                    }
-                    for (const ch of chRows) {
-                        channelActivity.push({
-                            channelId: ch.id,
-                            channelName: ch.name,
-                            messageCount: map[ch.id] || 0
-                        });
-                    }
+                const rows = await ds.query('SELECT server_tag FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [targetHubId]);
+                if (rows && rows.length > 0 && rows[0].server_tag) {
+                    const parsed = typeof rows[0].server_tag === 'string' ? JSON.parse(rows[0].server_tag) : rows[0].server_tag;
+                    if (parsed && parsed.name) return reply.send(parsed);
                 }
-                channelActivity.sort((a, b) => b.messageCount - a.messageCount);
-                return {
-                    totalMessages,
-                    totalChannels,
-                    totalMembers,
-                    totalBots,
-                    botMessages,
-                    channelActivity
-                };
+            } catch (e) {}
+        }
+        const kvTag = await __engineCtx.kvGet(`colony_tag_${targetHubId}`, null);
+        if (kvTag?.name) return reply.send(kvTag);
+        const memHub = __engineCtx.memoryHubs.find((h) => h.id === targetHubId);
+        if (memHub?.serverTag?.name) return reply.send(memHub.serverTag);
+        return reply.send({ name: 'ATLA', badge: 'sword', color: '#14b8a6' });
+    };
+const updateHubTagHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const ds = await __engineCtx.getDb();
+        const { id, hubId, colonyId } = req.params;
+        const targetHubId = hubId || id || colonyId;
+        const tagPayload = req.body || {};
+
+        if (ds && __engineCtx.dbReady) {
+            try {
+                await ds.query(
+                    `UPDATE anticeil_community_hubs 
+                     SET server_tag = $1, updated_at = NOW() 
+                     WHERE id = $2`,
+                    [JSON.stringify(tagPayload), targetHubId]
+                );
             } catch (e) {}
         }
 
-        const offline = buildRealOfflineStatsAndInsights({
-            hubId,
-            days: 14,
-            memoryChannels: __engineCtx.memoryChannels,
-            memoryMessages: __engineCtx.memoryMessages,
-            memoryHubMembers: __engineCtx.memoryHubMembers,
-            memoryHubs: __engineCtx.memoryHubs,
-        });
-        return {
-            ...offline.stats,
-            channelActivity: offline.insights.channelBreakdown.map(c => ({
-                channelId: c.channelId,
-                channelName: c.channelName,
-                messageCount: c.messageCount,
-            })),
-        };
+        const idx = __engineCtx.memoryHubs.findIndex(h => h.id === targetHubId);
+        if (idx >= 0) {
+            __engineCtx.memoryHubs[idx].serverTag = tagPayload;
+        }
+        await __engineCtx.kvSet(`colony_tag_${targetHubId}`, tagPayload);
+        await persistCoreStoreKv('hubs', __engineCtx.memoryHubs);
+
+        await __engineCtx.auditAction(req, ds, targetHubId, 'SERVER_TAG_UPDATED', tagPayload?.name || await __engineCtx.resolveHubDisplayName(ds, targetHubId), { _targetId: targetHubId, tag: tagPayload?.name, badge: tagPayload?.badge });
+        if (app.io) {
+            app.io.emit('COMMUNITY_TAG_UPDATED', { hubId: targetHubId, serverTag: tagPayload });
+            app.io.emit('COMMUNITY_HUB_UPDATED', { id: targetHubId, serverTag: tagPayload });
+        }
+        return reply.send({ success: true, serverTag: tagPayload });
     };
-const getInsightsHandler = async (req, reply) => {
+const getHubAccessHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
         const ds = await __engineCtx.getDb();
-        const { hubId } = req.params;
-        if (hubId && hubId !== 'anticeil') {
-            const perm = await requireHubPerm(req, reply, hubId, 'view_audit_log');
-            if (!perm) return;
-        } else if (!requireAuth(req, reply)) {
-            return;
-        }
-        const days = Math.min(Math.max(Number(req.query?.days) || 30, 7), 90);
+        const { id, hubId, colonyId } = req.params;
+        const targetHubId = hubId || id || colonyId;
 
-        let totalMessages = 0;
-        let totalChannels = 0;
-        let totalMembers = 1;
-        let communicators = 0;
-        const channelBreakdown = [];
-        const dailyActivityMap = {};
-        const hourlyBuckets = new Array(24).fill(0);
-
-        const now = new Date();
-        for (let i = days - 1; i >= 0; i--) {
-            const d = new Date(now.getTime() - i * 86400000);
-            const dateStr = d.toISOString().split('T')[0];
-            dailyActivityMap[dateStr] = {
-                date: dateStr,
-                messages: 0,
-                activeMembers: 0,
-                voiceMinutes: 0
-            };
-        }
+        const defaultAccess = {
+            joinMethod: 'invite_only',
+            ageRestricted: false,
+            rulesEnabled: true,
+            rules: [
+                'Be civil and respectful to all members.',
+                'No spamming, advertising, or self-promotion without permission.',
+                'Keep discussions in relevant channels.'
+            ],
+            questions: [
+                'Kenapa Anda ingin bergabung dengan komunitas ini?',
+                'Dari mana Anda mengetahui server kami?'
+            ]
+        };
 
         if (ds && __engineCtx.dbReady) {
             try {
-                const chRows = await ds.query('SELECT id, name, type, is_announcement FROM anticeil_community_channels WHERE hub_id = $1 AND (is_direct_message = false OR is_direct_message IS NULL)', [hubId]);
-                totalChannels = chRows ? chRows.length : 0;
-
-                const mRows = await ds.query('SELECT user_id, created_at FROM anticeil_community_members WHERE hub_id = $1', [hubId]);
-                totalMembers = mRows ? mRows.length : 0;
-
-                if (chRows && chRows.length > 0) {
-                    const chIds = chRows.map(c => c.id);
-                    const msgRows = await ds.query(
-                        `SELECT channel_id, sender_id, created_at 
-                         FROM anticeil_community_messages 
-                         WHERE channel_id = ANY($1) 
-                           AND created_at >= NOW() - ($2::text || ' days')::interval
-                         ORDER BY created_at ASC`,
-                        [chIds, String(days)]
-                    );
-
-                    const channelMap = {};
-                    const communicatorsSet = new Set();
-                    const dailyUsersMap = {};
-
-                    for (const m of (msgRows || [])) {
-                        totalMessages++;
-                        channelMap[m.channel_id] = (channelMap[m.channel_id] || 0) + 1;
-                        if (m.sender_id) communicatorsSet.add(m.sender_id);
-
-                        const mDate = new Date(m.created_at);
-                        const dayKey = mDate.toISOString().split('T')[0];
-                        if (dailyActivityMap[dayKey]) {
-                            dailyActivityMap[dayKey].messages += 1;
-                            if (!dailyUsersMap[dayKey]) dailyUsersMap[dayKey] = new Set();
-                            if (m.sender_id) dailyUsersMap[dayKey].add(m.sender_id);
-                        }
-
-                        const hour = mDate.getHours();
-                        if (hour >= 0 && hour < 24) {
-                            hourlyBuckets[hour] += 1;
-                        }
-                    }
-
-                    communicators = communicatorsSet.size;
-                    for (const dayKey of Object.keys(dailyUsersMap)) {
-                        if (dailyActivityMap[dayKey]) {
-                            dailyActivityMap[dayKey].activeMembers = dailyUsersMap[dayKey].size;
-                        }
-                    }
-
-                    for (const ch of chRows) {
-                        channelBreakdown.push({
-                            channelId: ch.id,
-                            channelName: ch.name,
-                            channelType: ch.type || 'text',
-                            messageCount: channelMap[ch.id] || 0
-                        });
-                    }
+                const rows = await ds.query('SELECT access_settings FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [targetHubId]);
+                if (rows && rows.length > 0 && rows[0].access_settings) {
+                    const parsed = typeof rows[0].access_settings === 'string' ? JSON.parse(rows[0].access_settings) : rows[0].access_settings;
+                    const qs = parsed.screeningQuestions || parsed.questions || defaultAccess.questions;
+                    return reply.send({ ...defaultAccess, ...parsed, questions: qs, screeningQuestions: qs });
                 }
-
-                channelBreakdown.sort((a, b) => b.messageCount - a.messageCount);
-                const dailyActivity = Object.values(dailyActivityMap);
-                const maxHourVal = Math.max(...hourlyBuckets);
-                const maxHourIdx = maxHourVal > 0 ? hourlyBuckets.indexOf(maxHourVal) : null;
-                const peakSummary = maxHourIdx !== null
-                    ? `${maxHourIdx.toString().padStart(2, '0')}:00 - ${((maxHourIdx + 3) % 24).toString().padStart(2, '0')}:00 WIB`
-                    : 'Belum ada aktivitas';
-
-                const totalChMsg = channelBreakdown.reduce((sum, c) => sum + c.messageCount, 0);
-                channelBreakdown.forEach(c => {
-                    c.percent = totalChMsg > 0 ? Math.round((c.messageCount / totalChMsg) * 100) : 0;
-                });
-
-                const annChannels = chRows.filter(c => c.is_announcement || c.type === 'announcement').map(c => c.id);
-                const annMsgs = channelBreakdown.filter(c => annChannels.includes(c.channelId)).reduce((s, c) => s + c.messageCount, 0);
-                const retentionPct = totalMembers > 0 ? Math.round((communicators / totalMembers) * 100) : 0;
-                const midpoint = Math.floor(dailyActivity.length / 2);
-                const prevMsgs = dailyActivity.slice(0, midpoint).reduce((s, d) => s + d.messages, 0);
-                const currMsgs = dailyActivity.slice(midpoint).reduce((s, d) => s + d.messages, 0);
-                const msgTrend = prevMsgs > 0 ? `${currMsgs >= prevMsgs ? '+' : ''}${Math.round(((currMsgs - prevMsgs) / prevMsgs) * 100)}%` : (currMsgs > 0 ? '+100%' : '0%');
-
-                return {
-                    hubId,
-                    timeRangeDays: days,
-                    overview: {
-                        totalMembers,
-                        communicators,
-                        communicatorsTrend: msgTrend,
-                        memberRetention: `${retentionPct}%`,
-                        memberRetentionTrend: msgTrend,
-                        welcomeCompletion: totalMembers > 0 ? `${Math.min(100, retentionPct)}%` : '0%',
-                        welcomeCompletionTrend: '0%',
-                        announcementViews: annMsgs,
-                        announcementViewsTrend: '0%',
-                        engagementScore: totalMembers > 0 ? Math.min(100, Math.round((communicators / totalMembers) * 100)) : 0
-                    },
-                    dailyActivity,
-                    hourlyDistribution: hourlyBuckets.map((count, hour) => ({
-                        hour,
-                        hourLabel: `${hour}:00`,
-                        count
-                    })),
-                    channelBreakdown: channelBreakdown.slice(0, 8),
-                    peakHoursSummary: peakSummary
-                };
-            } catch (e) {
-                console.warn('[getInsightsHandler error]', e?.message);
-            }
+            } catch (e) {}
         }
-
-        return buildRealOfflineStatsAndInsights({
-            hubId,
-            days,
-            memoryChannels: __engineCtx.memoryChannels,
-            memoryMessages: __engineCtx.memoryMessages,
-            memoryHubMembers: __engineCtx.memoryHubMembers,
-            memoryHubs: __engineCtx.memoryHubs,
-        }).insights;
+        const kvAccess = await __engineCtx.kvGet(`colony_access_${targetHubId}`, null);
+        const memAccessHub = __engineCtx.memoryHubs.find(h => h.id === targetHubId);
+        const merged = kvAccess || memAccessHub?.accessSettings;
+        if (merged) {
+            const qs = merged.screeningQuestions || merged.questions || defaultAccess.questions;
+            return reply.send({ ...defaultAccess, ...merged, questions: qs, screeningQuestions: qs });
+        }
+        return reply.send({ ...defaultAccess, screeningQuestions: defaultAccess.questions });
     };
-const webhookDocHandler = async (req, reply) => {
-        return reply.send({
-            name: 'Anticeil Realtime Chat Bot Webhook API',
-            status: 'online',
-            description: 'Kirim pesan instan langsung ke saluran Anticeil Chat / Messages via webhook HTTP POST.',
-            endpoints: [
-                'POST /api/v1/community/webhook',
-                'POST /api/v1/messages/webhook',
-                'POST /api/v1/community/bot/message',
-                'POST /api/v1/messages/bot/message'
-            ],
-            payloadExample: {
-                content: 'Halo! Pesan ini dikirim secara otomatis dari workflow Anticeil. 🤖',
-                channel: 'general',
-                botName: 'Activepieces Flow Bot',
-                botAvatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=FlowBot',
-                attachments: []
-            }
-        });
-    };
-function getReqUserId(req) {
-        return verifiedGetReqUserId(req) || '';
-    }
-const userEconomyLocks = new Map();
-async function withUserEconomyLock(userId, fn) {
-        const key = String(userId || 'anon');
-        const prev = userEconomyLocks.get(key) || Promise.resolve();
-        const next = prev.then(fn, fn);
-        userEconomyLocks.set(key, next.catch(() => undefined));
-        try {
-            return await next;
-        } finally {
-            if (userEconomyLocks.get(key) === next) {
-                userEconomyLocks.delete(key);
-            }
-        }
-    }
-function requireAuth(req, reply) {
-        const uid = verifiedGetReqUserId(req);
-        if (!uid || uid === 'default-user' || uid === 'me') {
-            reply.status(401).send({ ok: false, error: 'UNAUTHORIZED', message: 'Autentikasi diperlukan.' });
-            return null;
-        }
-        return uid;
-    }
-async function requireOfficialAdmin(req, reply) {
-        const uid = requireAuth(req, reply);
-        if (!uid) return null;
-        const ok = await isOfficialPlatformAdmin(uid);
-        if (!ok) {
-            reply.status(403).send({ ok: false, error: 'FORBIDDEN', message: 'Khusus administrator resmi Anticeil.' });
-            return null;
-        }
-        return uid;
-    }
-async function requireHubPerm(req, reply, hubId, requiredPerm = 'manage_colony', opts = undefined) {
-        const uid = requireAuth(req, reply);
-        if (!uid) return null;
-        const ds = await __engineCtx.getDb();
-        const modCtx = __engineCtx.buildModerationCtx(ds);
-        const perm = await assertColonyModerationPermission(req, modCtx, hubId, requiredPerm, opts);
-        if (!perm.ok) {
-            reply.status(perm.status).send({ error: perm.error, message: perm.message });
-            return null;
-        }
-        return perm;
-    }
-async function requireChannelMembership(req, reply, channelId, opts = undefined) {
-        const uid = requireAuth(req, reply);
-        if (!uid) return null;
-        const ds = await __engineCtx.getDb();
-        const modCtx = __engineCtx.buildModerationCtx(ds);
-        const access = await verifyChannelAccess(modCtx, uid, channelId, opts);
-        if (!access.ok) {
-            reply.status(access.status || 403).send({ error: access.error, message: access.message });
-            return null;
-        }
-        return { userId: uid, ...access };
-    }
-async function getDbUserProfile(ds, userId) {
-        if (!ds || !userId) return null;
-        try {
-            const rows = await ds.query(`
-                SELECT u.id, ui."firstName", ui."lastName", ui.email, ui."imageUrl", p.avatar_url, p.widgets
-                FROM "user" u
-                LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
-                LEFT JOIN "anticeil_user_profiles" p ON (p.user_id = u.id OR p.user_id = ui.id)
-                WHERE u.id = $1 OR ui.id = $1 OR LOWER(ui.email) = LOWER($1)
-                LIMIT 1
-            `, [userId]);
-            if (rows && rows[0]) {
-                const u = rows[0];
-                const name = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email?.split('@')[0] || 'Pengguna Anticeil';
-                const username = u.email ? u.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') : null;
-                let avatar = u.avatar_url || u.imageUrl || null;
-                if (avatar && (avatar.includes('logo.png') || avatar.includes('logo.svg') || avatar.includes('brand-assets'))) {
-                    avatar = null;
-                }
-                let widgets = {};
-                try {
-                    widgets = typeof u.widgets === 'string' ? JSON.parse(u.widgets) : (u.widgets || {});
-                } catch {}
-                return {
-                    id: u.id,
-                    name,
-                    username,
-                    email: u.email || '',
-                    avatar: avatar,
-                    displayNameStyle: widgets.displayNameStyle || 'default',
-                    avatarDecoration: widgets.avatarDecoration || 'none',
-                    nameplate: widgets.nameplate || 'none',
-                };
-            }
-        } catch (e) {}
-        return null;
-    }
-async function findDbUser(ds, query) {
-        if (!ds || !query) return null;
-        const raw = String(query).trim();
-        const clean = raw.replace(/^@/, '').toLowerCase();
-        if (!clean) return null;
-        try {
-            const rows = await ds.query(`
-                SELECT u.id, ui."firstName", ui."lastName", ui.email, ui."imageUrl", p.avatar_url
-                FROM "user" u
-                LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
-                LEFT JOIN "anticeil_user_profiles" p ON (p.user_id = u.id OR p.user_id = ui.id)
-                WHERE u.id = $1
-                   OR ui.id = $1
-                   OR LOWER(ui.email) = $2
-                   OR LOWER(ui.email) LIKE $3
-                   OR REGEXP_REPLACE(LOWER(SPLIT_PART(ui.email, '@', 1)), '[^a-z0-9_]', '', 'g') = $2
-                   OR LOWER(ui."firstName") = $2
-                   OR LOWER(ui."lastName") = $2
-                   OR LOWER(TRIM(CONCAT(COALESCE(ui."firstName", ''), ' ', COALESCE(ui."lastName", '')))) = $2
-                LIMIT 1
-            `, [raw, clean, `${clean}@%`]);
-            if (rows && rows[0]) {
-                const u = rows[0];
-                const name = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email?.split('@')[0] || 'Pengguna Anticeil';
-                const username = u.email ? u.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') : null;
-                let avatar = u.avatar_url || u.imageUrl || null;
-                if (avatar && (avatar.includes('logo.png') || avatar.includes('logo.svg') || avatar.includes('brand-assets'))) {
-                    avatar = null;
-                }
-                return {
-                    id: u.id,
-                    name,
-                    username,
-                    email: u.email || '',
-                    avatar
-                };
-            }
-        } catch (e) {}
-        return null;
-    }
-    Object.assign(__engineCtx, { removeTimeoutHandler, getAuditLogHandler, getStatsHandler, getInsightsHandler, webhookDocHandler, getReqUserId, withUserEconomyLock, requireAuth, requireOfficialAdmin, requireHubPerm, requireChannelMembership, getDbUserProfile, findDbUser });
+    Object.assign(__engineCtx, { testEngagementSystemMessageHandler, getHubOnboardingHandler, updateHubOnboardingHandler, completeHubOnboardingHandler, getHubSafetyHandler, updateHubSafetyHandler, testAutoModHandler, getHubSafetyIncidentsHandler, getHubTagHandler, updateHubTagHandler, getHubAccessHandler });
 }
 
 module.exports = { registerChunk020 };

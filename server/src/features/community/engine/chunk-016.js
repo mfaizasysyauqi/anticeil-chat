@@ -1,390 +1,343 @@
 "use strict";
-const { persistCoreStoreKv } = require(".././kv-parity.service");
+const { isOfficialPlatformAdmin } = require("../../../infrastructure/db");
+const { syncMediaPauseStates } = require("../../media/retention.service");
+const { loadUserFullSettings } = require("../../users/permissions.service");
+const { maybeSyncExpiredBoostsThrottled } = require(".././boost-reset.service");
+const { registerCommunityRuntimeContext } = require(".././integrations.service");
+const { resolveActorIdentity, recordColonyAuditLog } = require(".././notifications-audit.service");
+const { registerModerationRuntimeContext } = require(".././moderation.service");
+const { persistCoreStoreKv, getTemplateKv } = require(".././kv-parity.service");
 
 function registerChunk016(app, __engineCtx) {
-const getColonyAppsHandler = async (req, reply) => {
+async function auditAction(req, ds, hubId, action, targetName = '', details = {}) {
+        const actor = await resolveActorIdentity({
+            req,
+            ds,
+            dbReady: __engineCtx.dbReady,
+            getDbUserProfile: __engineCtx.getDbUserProfile,
+            getReqUserId: __engineCtx.getReqUserId,
+            fallbackName: req?.principal?.name || undefined,
+        });
+        let resolvedTarget = targetName;
+        if (!resolvedTarget || resolvedTarget === hubId) {
+            resolvedTarget = await __engineCtx.resolveHubDisplayName(ds, hubId);
+        }
+        return recordColonyAuditLog({
+            ds,
+            dbReady: __engineCtx.dbReady,
+            app,
+            memoryAuditLog: __engineCtx.memoryAuditLog,
+            hubId,
+            action,
+            actorId: actor.actorId,
+            actorName: actor.actorName,
+            actorAvatar: actor.actorAvatar,
+            targetId: typeof targetName === 'string' && targetName !== resolvedTarget ? targetName : (details?._targetId || null),
+            targetName: resolvedTarget,
+            details,
+        });
+    }
+async function recordAuditLog(ds, hubId, action, actorName, targetName = '', details = {}) {
+        return recordColonyAuditLog({
+            ds,
+            dbReady: __engineCtx.dbReady,
+            app,
+            memoryAuditLog: __engineCtx.memoryAuditLog,
+            hubId,
+            action,
+            actorName: actorName || 'Admin',
+            targetName: targetName || '',
+            details,
+        });
+    }
+registerCommunityRuntimeContext({
+        app,
+        ensureTables: __engineCtx.ensureTables,
+        getDb: __engineCtx.getDb,
+        isDbReady: () => __engineCtx.dbReady,
+        recordAuditLog,
+        memoryHubs: __engineCtx.memoryHubs,
+        memoryChannels: __engineCtx.memoryChannels,
+        memoryMessages: __engineCtx.memoryMessages,
+        memoryHubMembers: __engineCtx.memoryHubMembers,
+        memoryRoles: __engineCtx.memoryRoles,
+        memoryEmojis: __engineCtx.memoryEmojis,
+    });
+registerModerationRuntimeContext({
+        getDb: __engineCtx.getDb,
+        isDbReady: () => __engineCtx.dbReady,
+        app,
+        memoryHubs: __engineCtx.memoryHubs,
+        memoryChannels: __engineCtx.memoryChannels,
+        memoryMessages: __engineCtx.memoryMessages,
+        memoryHubMembers: __engineCtx.memoryHubMembers,
+        memoryRoles: __engineCtx.memoryRoles,
+        memoryBans: __engineCtx.memoryBans,
+        memoryAuditLog: __engineCtx.memoryAuditLog,
+        persistCoreStoreKv,
+    });
+const getHubsHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
         const ds = await __engineCtx.getDb();
-        const { id, hubId, colonyId } = req.params;
-        const targetHubId = hubId || id || colonyId;
+        const platformId = await __engineCtx.resolvePlatformId(req, ds);
+        const userId = __engineCtx.getReqUserId(req);
+        const wantsAll = req.query?.all === 'true' || req.query?.all === true;
+        const isAll = wantsAll ? await isOfficialPlatformAdmin(userId) : false;
+        const eqIds = (!isAll && userId && userId !== 'default-user')
+            ? await __engineCtx.resolveEquivalentUserIds(ds, userId)
+            : [];
+
+        if (ds && __engineCtx.dbReady) {
+            try {
+                await maybeSyncExpiredBoostsThrottled({
+                    io: app.io,
+                    onTierChanged: (cid) => syncMediaPauseStates({ colonyId: cid }),
+                }).catch(() => {});
+                let query = '';
+                let params = [];
+                const countSub = `(SELECT COUNT(DISTINCT mc.user_id)::int FROM anticeil_community_members mc WHERE mc.hub_id = h.id) as members_count`;
+                if (isAll) {
+                    query = `SELECT h.*, ${countSub} FROM anticeil_community_hubs h ORDER BY h.created_at ASC`;
+                } else if (eqIds.length > 0) {
+                    query = `
+                        SELECT h.*,
+                            ${countSub},
+                            CASE
+                                WHEN h.owner_id = ANY($1::varchar[]) THEN 'owner'
+                                WHEN my_m.role IS NOT NULL THEN my_m.role
+                                ELSE 'member'
+                            END as user_role
+                        FROM anticeil_community_hubs h
+                        LEFT JOIN LATERAL (
+                            SELECT m.role
+                            FROM anticeil_community_members m
+                            WHERE m.hub_id = h.id AND m.user_id = ANY($1::varchar[])
+                            ORDER BY CASE WHEN m.role = 'owner' THEN 0 WHEN m.role = 'admin' THEN 1 ELSE 2 END
+                            LIMIT 1
+                        ) my_m ON true
+                        WHERE h.id = 'anticeil'
+                           OR h.owner_id = ANY($1::varchar[])
+                           OR my_m.role IS NOT NULL
+                        ORDER BY h.created_at ASC
+                    `;
+                    params = [eqIds];
+                } else {
+                    query = `SELECT h.*, ${countSub} FROM anticeil_community_hubs h WHERE h.id = 'anticeil' ORDER BY h.created_at ASC`;
+                }
+                const rows = await ds.query(query, params);
+                if (rows && rows.length > 0) {
+                    const eqSet = new Set(eqIds.map(String));
+                    const mapped = rows.map(r => {
+                        const realCount = Number(r.members_count || 0) > 0 ? Number(r.members_count) : (r.owner_id ? 1 : 0);
+                        const isOwner = Boolean(r.owner_id && eqSet.has(String(r.owner_id)));
+                        const resolvedRole = r.user_role || (isOwner ? 'owner' : (r.id === 'anticeil' ? 'owner' : 'member'));
+                        return __engineCtx.formatHubSummary(r, realCount, resolvedRole);
+                    });
+                    if (eqIds.length > 0 && __engineCtx.memoryHubs.length > 0) {
+                        const seenIds = new Set(mapped.map(h => h.id));
+                        for (const h of __engineCtx.memoryHubs) {
+                            if (!h || seenIds.has(h.id)) continue;
+                            const isMemMatch = isAll || eqIds.some(
+                                uid => h.ownerId === uid || (h.members && h.members.includes(uid)) || (__engineCtx.memoryHubMembers[h.id] && __engineCtx.memoryHubMembers[h.id][uid])
+                            );
+                            if (isMemMatch) {
+                                mapped.push(h);
+                                seenIds.add(h.id);
+                            }
+                        }
+                    }
+                    return mapped;
+                }
+            } catch (e) {
+                console.error('[getHubsHandler] Error querying hubs:', e);
+            }
+        }
+        if (__engineCtx.memoryHubs.length > 0) {
+            for (const h of __engineCtx.memoryHubs) {
+                __engineCtx.syncMemoryHubBoosts(h.id);
+                const kvInt = await __engineCtx.kvGet(`colony_integrations_${h.id}`, null);
+                if (kvInt && typeof kvInt === 'object') h.integrations = kvInt;
+                const kvApps = await __engineCtx.kvGet(`colony_apps_${h.id}`, null);
+                if (Array.isArray(kvApps)) h.installedApps = kvApps;
+                const kvEmojis = await __engineCtx.kvGet(`colony_emojis_${h.id}`, null);
+                if (Array.isArray(kvEmojis)) h.emojis = kvEmojis;
+            }
+            if (isAll) return __engineCtx.memoryHubs;
+            if (eqIds.length > 0) {
+                return __engineCtx.memoryHubs.filter(h =>
+                    h.id === 'anticeil' ||
+                    eqIds.some(uid => h.ownerId === uid || (h.members && h.members.includes(uid)) || (__engineCtx.memoryHubMembers[h.id] && __engineCtx.memoryHubMembers[h.id][uid]))
+                );
+            }
+            return __engineCtx.memoryHubs.filter(h => h.id === 'anticeil');
+        }
+        return [{
+            id: 'anticeil',
+            name: 'Pesan Langsung',
+            iconType: 'logo',
+            initials: 'DM',
+            description: 'Saluran pesan langsung untuk obrolan pribadi dengan rekan tim.',
+            role: 'owner',
+            color: 'bg-indigo-600',
+            tags: ['komunitas', 'anticeil'],
+            emojis: [{ id: '1', name: 'rocket', char: '≡ƒÜÇ' }],
+            boostsCount: 0,
+            boostTier: 0
+        }];
+    };
+const getDiscoverColoniesHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const ds = await __engineCtx.getDb();
+        const { q, category } = req.query || {};
+        let hubs = [];
+
+        if (ds && __engineCtx.dbReady) {
+            try {
+                await maybeSyncExpiredBoostsThrottled({
+                    io: app.io,
+                    onTierChanged: (cid) => syncMediaPauseStates({ colonyId: cid }),
+                }).catch(() => {});
+                const rows = await ds.query(
+                    `SELECT h.*, 
+                        COUNT(DISTINCT m.user_id)::int as members_count
+                     FROM anticeil_community_hubs h
+                     LEFT JOIN anticeil_community_members m ON m.hub_id = h.id
+                     WHERE h.id != 'anticeil'
+                       AND COALESCE(h.is_public, true) = true
+                       AND COALESCE(h.visibility, 'public') != 'private'
+                     GROUP BY h.id
+                     ORDER BY h.boosts_count DESC, h.created_at ASC`
+                );
+                if (rows && rows.length > 0) {
+                    hubs = rows.map(r => {
+                        const realCount = Number(r.members_count || 0) > 0 ? Number(r.members_count) : (r.owner_id ? 1 : 0);
+                        return {
+                            id: r.id,
+                            name: r.name,
+                            iconType: r.icon_type || 'code',
+                            initials: r.initials || (r.name || 'SV').slice(0, 2).toUpperCase(),
+                            description: r.description || '',
+                            inviteCode: r.invite_code,
+                            customInviteVanity: r.custom_invite_vanity || null,
+                            color: r.color || 'bg-indigo-600',
+                            iconUrl: r.icon_url || null,
+                            bannerUrl: r.banner_url || null,
+                            serverBannerUrl: r.server_banner_url || null,
+                            inviteBackgroundUrl: r.invite_background_url || null,
+                            ownerId: r.owner_id || null,
+                            isPublic: r.is_public !== false,
+                            visibility: r.visibility || 'public',
+                            role: 'member',
+                            tags: r.tags ? (typeof r.tags === 'string' ? JSON.parse(r.tags) : r.tags) : ['komunitas'],
+                            emojis: r.emojis ? (typeof r.emojis === 'string' ? JSON.parse(r.emojis) : r.emojis) : [],
+                            boostsCount: Number(r.boosts_count || 0),
+                            boostTier: Number(r.boost_tier || 0),
+                            membersCount: realCount,
+                            onlineCount: realCount,
+                            verified: Number(r.boost_tier || 0) >= 1 || (r.tags && r.tags.includes('verified'))
+                        };
+                    });
+                }
+            } catch (e) {}
+        }
+
+        if (hubs.length === 0 && !(ds && __engineCtx.dbReady)) {
+            hubs = __engineCtx.memoryHubs.filter(h => h.id !== 'anticeil' && h.isPublic !== false && h.visibility !== 'private').map(h => ({
+                ...h,
+                bannerUrl: h.bannerUrl ?? null,
+                membersCount: 1,
+                onlineCount: 1,
+                verified: false,
+            }));
+        }
+
+        // Apply filters
+        let filtered = hubs;
+        if (q && typeof q === 'string') {
+            const cleanQ = q.toLowerCase();
+            filtered = filtered.filter(h =>
+                h.name.toLowerCase().includes(cleanQ) ||
+                (h.description && h.description.toLowerCase().includes(cleanQ)) ||
+                (h.tags && h.tags.some(t => t.toLowerCase().includes(cleanQ)))
+            );
+        }
+        if (category && category !== 'all') {
+            const cleanCat = category.toLowerCase();
+            filtered = filtered.filter(h =>
+                (h.tags && h.tags.some(t => t.toLowerCase().includes(cleanCat))) ||
+                (h.description && h.description.toLowerCase().includes(cleanCat))
+            );
+        }
+
+        const reqUserId = __engineCtx.getReqUserId(req);
+        if (reqUserId && reqUserId !== 'default-user' && !q) {
+            try {
+                const { privacy } = await loadUserFullSettings(__engineCtx.buildPolicyCtx(ds), reqUserId);
+                if (privacy.useDataForPersonalization !== false && ds && __engineCtx.dbReady) {
+                    const userTagRows = await ds.query(
+                        `SELECT h.tags FROM anticeil_community_members m
+                         JOIN anticeil_community_hubs h ON h.id = m.hub_id
+                         WHERE m.user_id = $1`,
+                        [reqUserId]
+                    );
+                    const preferredTags = new Set();
+                    for (const row of userTagRows || []) {
+                        const tList = typeof row.tags === 'string' ? JSON.parse(row.tags || '[]') : (row.tags || []);
+                        for (const tg of Array.isArray(tList) ? tList : []) {
+                            preferredTags.add(String(tg).toLowerCase());
+                        }
+                    }
+                    if (preferredTags.size > 0) {
+                        filtered = [...filtered].sort((a, b) => {
+                            const score = (item) => {
+                                const iTags = Array.isArray(item.tags) ? item.tags : [];
+                                return iTags.reduce((acc, t) => acc + (preferredTags.has(String(t).toLowerCase()) ? 10 : 0), 0)
+                                    + Number(item.boostsCount || 0);
+                            };
+                            return score(b) - score(a);
+                        });
+                    }
+                }
+            } catch {}
+        }
+
+        return reply.send(filtered);
+    };
+const getTemplateHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const ds = await __engineCtx.getDb();
+        const { code } = req.params;
+        if (!code) return reply.status(400).send({ message: 'Template code is required' });
 
         if (ds && __engineCtx.dbReady) {
             try {
                 const rows = await ds.query(
-                    'SELECT * FROM anticeil_colony_apps WHERE hub_id = $1 ORDER BY installed_at DESC',
-                    [targetHubId]
+                    'SELECT * FROM anticeil_colony_templates WHERE code = $1 LIMIT 1',
+                    [code]
                 );
                 if (rows && rows.length > 0) {
-                    const apps = rows.map(r => ({
-                        id: r.app_id,
+                    const r = rows[0];
+                    return reply.send({
+                        code: r.code,
+                        hubId: r.hub_id,
                         name: r.name,
-                        description: r.description || '',
-                        category: r.category || 'Utilities',
-                        icon: r.icon,
-                        banner: r.banner,
-                        badge: r.badge,
-                        verified: Boolean(r.verified),
-                        slashCommands: r.slash_commands ? (typeof r.slash_commands === 'string' ? JSON.parse(r.slash_commands) : r.slash_commands) : [],
-                        permissions: r.permissions ? (typeof r.permissions === 'string' ? JSON.parse(r.permissions) : r.permissions) : [],
-                        allowedChannels: r.allowed_channels ? (typeof r.allowed_channels === 'string' ? JSON.parse(r.allowed_channels) : r.allowed_channels) : [],
-                        settings: r.settings ? (typeof r.settings === 'string' ? JSON.parse(r.settings) : r.settings) : {},
-                        enabled: r.enabled !== false,
-                        installedBy: r.installed_by || 'Admin',
-                        installedAt: r.installed_at
-                    }));
-                    return reply.send(apps);
+                        description: r.description,
+                        creatorName: r.creator_name,
+                        usageCount: Number(r.usage_count || 0),
+                        blueprint: typeof r.blueprint === 'string' ? JSON.parse(r.blueprint) : r.blueprint,
+                        createdAt: r.created_at,
+                        updatedAt: r.updated_at
+                    });
                 }
-
-                // Fallback to installed_apps in anticeil_community_hubs
-                const hubRows = await ds.query('SELECT installed_apps FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [targetHubId]);
-                if (hubRows && hubRows.length > 0 && hubRows[0].installed_apps) {
-                    const parsed = typeof hubRows[0].installed_apps === 'string' ? JSON.parse(hubRows[0].installed_apps) : hubRows[0].installed_apps;
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        return reply.send(parsed);
-                    }
-                }
-            } catch (e) {}
-        }
-
-        const kvApps = await __engineCtx.kvGet(`colony_apps_${targetHubId}`, null);
-        if (Array.isArray(kvApps)) {
-            return reply.send(kvApps);
-        }
-        const idx = __engineCtx.memoryHubs.findIndex(h => h.id === targetHubId);
-        if (idx >= 0 && Array.isArray(__engineCtx.memoryHubs[idx].installedApps)) {
-            return reply.send(__engineCtx.memoryHubs[idx].installedApps);
-        }
-        return reply.send([]);
-    };
-const installColonyAppHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { id, hubId, colonyId, appId } = req.params;
-        const targetHubId = hubId || id || colonyId;
-        const perm = await __engineCtx.requireHubPerm(req, reply, targetHubId, 'manage_colony');
-        if (!perm) return;
-        const body = req.body || {};
-
-        const appData = {
-            id: appId,
-            name: body.name || appId,
-            description: body.description || '',
-            category: body.category || 'Utilities',
-            icon: body.icon || '🤖',
-            banner: body.banner || '',
-            badge: body.badge || 'Colony Bot',
-            verified: body.verified !== undefined ? Boolean(body.verified) : true,
-            slashCommands: Array.isArray(body.slashCommands) ? body.slashCommands : (body.commands || []),
-            permissions: Array.isArray(body.permissions) ? body.permissions : ['Send Messages', 'Embed Links', 'Use Slash Commands'],
-            allowedChannels: Array.isArray(body.allowedChannels) ? body.allowedChannels : [],
-            settings: body.settings || {},
-            enabled: true,
-            installedBy: req.principal?.name || 'Admin',
-            installedAt: new Date().toISOString()
-        };
-
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const rowId = `app_${targetHubId}_${appId}`;
-                await ds.query(
-                    `INSERT INTO anticeil_colony_apps (
-                        id, hub_id, app_id, name, description, category, icon, banner, badge, verified,
-                        slash_commands, permissions, allowed_channels, settings, enabled, installed_by, installed_at, updated_at
-                    ) VALUES (
-                        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
-                        $11, $12, $13, $14, true, $15, NOW(), NOW()
-                    )
-                    ON CONFLICT (hub_id, app_id) DO UPDATE SET
-                        name = EXCLUDED.name,
-                        description = EXCLUDED.description,
-                        category = EXCLUDED.category,
-                        icon = EXCLUDED.icon,
-                        banner = EXCLUDED.banner,
-                        badge = EXCLUDED.badge,
-                        verified = EXCLUDED.verified,
-                        slash_commands = EXCLUDED.slash_commands,
-                        permissions = EXCLUDED.permissions,
-                        enabled = true,
-                        updated_at = NOW()`,
-                    [
-                        rowId,
-                        targetHubId,
-                        appId,
-                        appData.name,
-                        appData.description,
-                        appData.category,
-                        appData.icon,
-                        appData.banner,
-                        appData.badge,
-                        appData.verified,
-                        JSON.stringify(appData.slashCommands),
-                        JSON.stringify(appData.permissions),
-                        JSON.stringify(appData.allowedChannels),
-                        JSON.stringify(appData.settings),
-                        appData.installedBy
-                    ]
-                );
-
-                // Sync to anticeil_community_hubs.installed_apps
-                const hubRows = await ds.query('SELECT installed_apps FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [targetHubId]);
-                let currApps = [];
-                if (hubRows && hubRows.length > 0 && hubRows[0].installed_apps) {
-                    try {
-                        currApps = typeof hubRows[0].installed_apps === 'string' ? JSON.parse(hubRows[0].installed_apps) : hubRows[0].installed_apps;
-                        if (!Array.isArray(currApps)) currApps = [];
-                    } catch (e) {}
-                }
-                const filtered = currApps.filter(a => a.id !== appId);
-                filtered.push(appData);
-                await ds.query(
-                    'UPDATE anticeil_community_hubs SET installed_apps = $1, updated_at = NOW() WHERE id = $2',
-                    [JSON.stringify(filtered), targetHubId]
-                );
-
-                // Add bot as colony member
-                const botUserId = `bot_${appId}`;
-                const botMemberId = `mem_${targetHubId}_${botUserId}`;
-                await ds.query(
-                    `INSERT INTO anticeil_community_members (id, hub_id, user_id, role, role_label)
-                     VALUES ($1, $2, $3, 'bot', 'Bot')
-                     ON CONFLICT (hub_id, user_id) DO UPDATE SET role = 'bot', role_label = 'Bot'`,
-                    [botMemberId, targetHubId, botUserId]
-                );
-            } catch (e) {}
-        }
-
-        const existingKvApps = await __engineCtx.kvGet(`colony_apps_${targetHubId}`, []);
-        const nextKvApps = (Array.isArray(existingKvApps) ? existingKvApps : []).filter(a => a.id !== appId);
-        nextKvApps.push(appData);
-        await __engineCtx.kvSet(`colony_apps_${targetHubId}`, nextKvApps);
-        if (!__engineCtx.memoryHubMembers[targetHubId]) __engineCtx.memoryHubMembers[targetHubId] = {};
-        __engineCtx.memoryHubMembers[targetHubId][`bot_${appId}`] = 'bot';
-
-        const idx = __engineCtx.memoryHubs.findIndex(h => h.id === targetHubId);
-        if (idx >= 0) {
-            const list = Array.isArray(__engineCtx.memoryHubs[idx].installedApps) ? __engineCtx.memoryHubs[idx].installedApps : [];
-            const filtered = list.filter(a => a.id !== appId);
-            filtered.push(appData);
-            __engineCtx.memoryHubs[idx].installedApps = filtered;
-        }
-
-        await __engineCtx.auditAction(req, ds, targetHubId, 'APP_INSTALLED', appData.name, { _targetId: appId, appId, permissions: appData.permissions });
-        if (app.io) {
-            app.io.emit('COLONY_APP_INSTALLED', { hubId: targetHubId, app: appData });
-            app.io.emit('COMMUNITY_MEMBER_JOINED', {
-                hubId: targetHubId,
-                member: {
-                    id: `bot_${appId}`,
-                    name: appData.name,
-                    role: 'bot',
-                    roleLabel: 'Bot',
-                    avatarUrl: appData.icon,
-                    isBot: true
-                }
-            });
-            app.io.emit('COMMUNITY_HUB_UPDATED', { id: targetHubId });
-        }
-
-        return reply.send({ success: true, app: appData });
-    };
-const uninstallColonyAppHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { id, hubId, colonyId, appId } = req.params;
-        const targetHubId = hubId || id || colonyId;
-        const perm = await __engineCtx.requireHubPerm(req, reply, targetHubId, 'manage_colony');
-        if (!perm) return;
-
-        if (ds && __engineCtx.dbReady) {
-            try {
-                await ds.query('DELETE FROM anticeil_colony_apps WHERE hub_id = $1 AND app_id = $2', [targetHubId, appId]);
-
-                // Sync to anticeil_community_hubs.installed_apps
-                const hubRows = await ds.query('SELECT installed_apps FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [targetHubId]);
-                if (hubRows && hubRows.length > 0 && hubRows[0].installed_apps) {
-                    try {
-                        const currApps = typeof hubRows[0].installed_apps === 'string' ? JSON.parse(hubRows[0].installed_apps) : hubRows[0].installed_apps;
-                        if (Array.isArray(currApps)) {
-                            const filtered = currApps.filter(a => a.id !== appId);
-                            await ds.query('UPDATE anticeil_community_hubs SET installed_apps = $1, updated_at = NOW() WHERE id = $2', [JSON.stringify(filtered), targetHubId]);
-                        }
-                    } catch (e) {}
-                }
-
-                // Remove bot member
-                const botUserId = `bot_${appId}`;
-                await ds.query('DELETE FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2', [targetHubId, botUserId]);
-            } catch (e) {}
-        }
-
-        const existingKvApps = await __engineCtx.kvGet(`colony_apps_${targetHubId}`, []);
-        await __engineCtx.kvSet(`colony_apps_${targetHubId}`, (Array.isArray(existingKvApps) ? existingKvApps : []).filter(a => a.id !== appId));
-        if (__engineCtx.memoryHubMembers[targetHubId]) delete __engineCtx.memoryHubMembers[targetHubId][`bot_${appId}`];
-
-        const idx = __engineCtx.memoryHubs.findIndex(h => h.id === targetHubId);
-        if (idx >= 0 && Array.isArray(__engineCtx.memoryHubs[idx].installedApps)) {
-            __engineCtx.memoryHubs[idx].installedApps = __engineCtx.memoryHubs[idx].installedApps.filter(a => a.id !== appId);
-        }
-
-        await __engineCtx.auditAction(req, ds, targetHubId, 'APP_UNINSTALLED', appId, { _targetId: appId, appId });
-        if (app.io) {
-            app.io.emit('COLONY_APP_UNINSTALLED', { hubId: targetHubId, appId });
-            app.io.emit('COMMUNITY_MEMBER_REMOVED', { hubId: targetHubId, userId: `bot_${appId}` });
-            app.io.emit('COMMUNITY_HUB_UPDATED', { id: targetHubId });
-        }
-
-        return reply.send({ success: true, appId });
-    };
-const updateColonyAppPermissionsHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { id, hubId, colonyId, appId } = req.params;
-        const targetHubId = hubId || id || colonyId;
-        const perm = await __engineCtx.requireHubPerm(req, reply, targetHubId, 'manage_colony');
-        if (!perm) return;
-        const { permissions, allowedChannels, enabled, settings } = req.body || {};
-
-        if (ds && __engineCtx.dbReady) {
-            try {
-                await ds.query(
-                    `UPDATE anticeil_colony_apps
-                     SET permissions = CASE WHEN $1::text IS NOT NULL THEN $1 ELSE permissions END,
-                         allowed_channels = CASE WHEN $2::text IS NOT NULL THEN $2 ELSE allowed_channels END,
-                         enabled = COALESCE($3, enabled),
-                         settings = CASE WHEN $4::text IS NOT NULL THEN $4 ELSE settings END,
-                         updated_at = NOW()
-                     WHERE hub_id = $5 AND app_id = $6`,
-                    [
-                        permissions ? JSON.stringify(permissions) : null,
-                        allowedChannels ? JSON.stringify(allowedChannels) : null,
-                        typeof enabled === 'boolean' ? enabled : null,
-                        settings ? JSON.stringify(settings) : null,
-                        targetHubId,
-                        appId
-                    ]
-                );
-
-                // Update hub installed_apps json
-                const hubRows = await ds.query('SELECT installed_apps FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [targetHubId]);
-                if (hubRows && hubRows.length > 0 && hubRows[0].installed_apps) {
-                    try {
-                        const curr = typeof hubRows[0].installed_apps === 'string' ? JSON.parse(hubRows[0].installed_apps) : hubRows[0].installed_apps;
-                        if (Array.isArray(curr)) {
-                            const updated = curr.map(a => {
-                                if (a.id === appId) {
-                                    return {
-                                        ...a,
-                                        permissions: permissions !== undefined ? permissions : a.permissions,
-                                        allowedChannels: allowedChannels !== undefined ? allowedChannels : a.allowedChannels,
-                                        enabled: enabled !== undefined ? enabled : a.enabled,
-                                        settings: settings !== undefined ? settings : a.settings
-                                    };
-                                }
-                                return a;
-                            });
-                            await ds.query('UPDATE anticeil_community_hubs SET installed_apps = $1, updated_at = NOW() WHERE id = $2', [JSON.stringify(updated), targetHubId]);
-                        }
-                    } catch (e) {}
-                }
-            } catch (e) {}
-        }
-
-        const existingKvApps = await __engineCtx.kvGet(`colony_apps_${targetHubId}`, []);
-        if (Array.isArray(existingKvApps)) {
-            await __engineCtx.kvSet(`colony_apps_${targetHubId}`, existingKvApps.map(a => {
-                if (a.id === appId) {
-                    return {
-                        ...a,
-                        permissions: permissions !== undefined ? permissions : a.permissions,
-                        allowedChannels: allowedChannels !== undefined ? allowedChannels : a.allowedChannels,
-                        enabled: enabled !== undefined ? enabled : a.enabled,
-                        settings: settings !== undefined ? settings : a.settings
-                    };
-                }
-                return a;
-            }));
-        }
-
-        const idx = __engineCtx.memoryHubs.findIndex(h => h.id === targetHubId);
-        if (idx >= 0 && Array.isArray(__engineCtx.memoryHubs[idx].installedApps)) {
-            __engineCtx.memoryHubs[idx].installedApps = __engineCtx.memoryHubs[idx].installedApps.map(a => {
-                if (a.id === appId) {
-                    return {
-                        ...a,
-                        permissions: permissions !== undefined ? permissions : a.permissions,
-                        allowedChannels: allowedChannels !== undefined ? allowedChannels : a.allowedChannels,
-                        enabled: enabled !== undefined ? enabled : a.enabled,
-                        settings: settings !== undefined ? settings : a.settings
-                    };
-                }
-                return a;
-            });
-        }
-
-        await __engineCtx.auditAction(req, ds, targetHubId, 'APP_PERMISSIONS_UPDATED', appId, { _targetId: appId, permissions, allowedChannels, enabled });
-        if (app.io) {
-            app.io.emit('COLONY_APP_UPDATED', { hubId: targetHubId, appId, permissions, allowedChannels, enabled });
-            app.io.emit('COMMUNITY_HUB_UPDATED', { id: targetHubId });
-        }
-
-        return reply.send({ success: true, appId, permissions, allowedChannels, enabled });
-    };
-const deleteHubHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
-        const ds = await __engineCtx.getDb();
-        const { id } = req.params;
-        const platformId = await __engineCtx.resolvePlatformId(req, ds);
-
-        if (id === 'anticeil') {
-            return reply.status(403).send({ message: 'Colony resmi Anticeil tidak dapat dihapus.' });
-        }
-
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const hubRows = await ds.query('SELECT owner_id FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [id]);
-                if (!hubRows || hubRows.length === 0) {
-                    return reply.status(404).send({ message: 'Colony tidak ditemukan.' });
-                }
-                const ownerId = hubRows[0].owner_id;
-                if (ownerId && ownerId !== userId) {
-                    return reply.status(403).send({ message: 'Hanya Pemilik Colony yang berhak menghapus Colony ini.' });
-                }
-                await ds.query('DELETE FROM anticeil_colony_apps WHERE hub_id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_assignments WHERE hub_id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_calendar_events WHERE hub_id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_community_messages WHERE channel_id IN (SELECT id FROM anticeil_community_channels WHERE hub_id = $1)', [id]);
-                await ds.query('DELETE FROM anticeil_community_channels WHERE hub_id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_community_members WHERE hub_id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_community_roles WHERE hub_id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_community_invites WHERE hub_id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_community_bans WHERE hub_id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_community_audit_log WHERE hub_id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_community_hubs WHERE id = $1 AND (platform_id = $2 OR platform_id IS NULL)', [id, platformId]);
             } catch (e) {
-                console.error('[deleteHubHandler] Error deleting hub:', e);
+                app.log.error({ e }, '[Colony Template] Error getting template');
             }
         }
-        const idx = __engineCtx.memoryHubs.findIndex(h => h.id === id);
-        if (idx >= 0) __engineCtx.memoryHubs.splice(idx, 1);
-        for (let i = __engineCtx.memoryChannels.length - 1; i >= 0; i--) {
-            if (__engineCtx.memoryChannels[i]?.hubId === id) __engineCtx.memoryChannels.splice(i, 1);
-        }
-        delete __engineCtx.memoryHubMembers[id];
-        delete __engineCtx.memoryRoles[id];
-        delete __engineCtx.memoryInvites[id];
-        delete __engineCtx.memoryBans[id];
-        await persistCoreStoreKv('hubs', __engineCtx.memoryHubs);
-        await persistCoreStoreKv('channels', __engineCtx.memoryChannels);
-        await persistCoreStoreKv('members', __engineCtx.memoryHubMembers);
-        await persistCoreStoreKv('roles', __engineCtx.memoryRoles);
-        await persistCoreStoreKv('invites', __engineCtx.memoryInvites);
-        await persistCoreStoreKv('bans', __engineCtx.memoryBans);
-        if (app.io) app.io.emit('COMMUNITY_HUB_DELETED', { id });
-        return reply.send({ success: true, id });
+        const kvTpl = await getTemplateKv(code, false);
+        if (kvTpl) return reply.send(kvTpl);
+        return reply.status(404).send({ message: 'Template tidak ditemukan' });
     };
-    Object.assign(__engineCtx, { getColonyAppsHandler, installColonyAppHandler, uninstallColonyAppHandler, updateColonyAppPermissionsHandler, deleteHubHandler });
+    Object.assign(__engineCtx, { auditAction, getHubsHandler, getDiscoverColoniesHandler, getTemplateHandler });
 }
 
 module.exports = { registerChunk016 };

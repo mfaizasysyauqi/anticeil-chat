@@ -1,354 +1,315 @@
 "use strict";
-const { clampUserSettingsWithFamilySafeguards } = require("../../family/family.service");
-const { DEFAULT_PERMISSIONS_SETTINGS, DEFAULT_PRIVACY_SETTINGS, DEFAULT_ACTIVITY_PRIVACY_SETTINGS, syncPrivacyAndPermissions } = require("../../users/permissions.service");
-const { DEFAULT_NOTIFICATION_SETTINGS } = require(".././notifications-audit.service");
+const { loadUserFullSettings, enforceMessageRequestCreatePolicy, kvGetMessageRequests, kvSaveMessageRequests, kvMarkDmAccepted } = require("../../users/permissions.service");
+const { dispatchUserNotifications, listUserNotifications, markUserNotificationRead, markAllUserNotificationsRead, emitFriendActivityNotifications, resolveActorIdentity } = require(".././notifications-audit.service");
 
 function registerChunk033(app, __engineCtx) {
-const DEFAULT_USER_SETTINGS = {
-        privacy: {
-            ...DEFAULT_PRIVACY_SETTINGS,
-        },
-        permissions: DEFAULT_PERMISSIONS_SETTINGS,
-        notifications: { ...DEFAULT_NOTIFICATION_SETTINGS },
-        appearance: {
-            theme: 'dark',
-            accentColor: 'teal',
-            chatFontScale: 'normal',
-            messageDisplay: 'cozy',
-            uiDensity: 'default',
-            darkSidebar: true,
-            syncWithOs: false,
-            customTheme: 'midnight-abyss',
-            customGradient: [],
-            showSendMessageButton: false,
-            useSystemFont: false,
-            timeFormat: 'auto',
-            hideMutedChannels: false,
-            railFolders: [],
-            recentColonies: [],
-            isAgeNoticeDismissed: false,
-        },
-        accessibility: {
-            saturation: 100,
-            contrast: 100,
-            reducedMotion: false,
-            syncReducedMotion: true,
-            autoPlayGifs: true,
-            autoPlayEmoji: true,
-            stickerAnimation: 'always',
-            messageTextSize: 16,
-            chatLineSpacing: 22,
-            zoomLevel: 100,
-            roleColorsMode: 'name',
-            ttsEnabled: true,
-            ttsRate: 1.0,
-            highContrast: false,
-            focusIndicator: true,
-            legacyChatInput: false,
-        },
-        voiceVideo: {
-            inputDeviceId: 'default',
-            outputDeviceId: 'default',
-            inputVolume: 100,
-            outputVolume: 100,
-            inputProfile: 'voice-isolation',
-            autoSensitivity: true,
-            sensitivityThreshold: 50,
-            noiseSuppression: 'krisp',
-            echoCancellation: true,
-            automaticGainControl: true,
-            advancedVoiceActivity: true,
-            bypassSystemAudio: false,
-            pushToTalk: false,
-            pushToTalkKey: 'Space',
-            pttReleaseDelay: 200,
-            cameraDeviceId: 'default',
-            alwaysPreviewVideo: false,
-            videoBackground: 'none',
-            customVideoBackgroundUrl: '',
-            showStreamPreviews: true,
-            streamResolution: '1080p',
-            streamFps: 60,
-            streamAttenuation: true,
-            streamAttenuationStrength: 75,
-            screenHardwareAccel: true,
-            openH264: true,
-            soundDeafen: true,
-            soundUndeafen: true,
-            soundMute: true,
-            soundUnmute: true,
-            moreSoundsState: {
-                cameraOn: true,
-                cameraOff: true,
-                voiceConnected: true,
-                voiceDisconnected: true,
-                userJoin: true,
-                userLeave: true,
-                screenShareStart: true,
-                screenShareStop: true,
-                pttActivate: true,
-                pttDeactivate: true,
-                streamStart: true,
-                streamStop: true,
-                activityLaunch: true,
-                activityEnd: true,
-                muteMember: true,
-                deafenMember: true,
-                ringingOutgoing: true,
-                soundboardQuack: true,
-            },
-            soundboardVolume: 100,
-            entranceServer: 'all',
-            entranceSound: 'none',
-            entranceSoundsByColony: {},
-            debugLogging: false,
-            audioSubsystem: 'standard',
-            webrtcQos: true,
-            diagnosticPacketCapture: false,
-        },
-        overlay: {
-            enableOverlay: true,
-            enableLegacyOverlay: true,
-            overlayLockKeybind: "SHIFT + '",
-            enableClickableRegions: true,
-            widgetVoice: true,
-            widgetQuickActions: true,
-            widgetNotifications: true,
-            widgetChat: true,
-            widgetActivity: true,
-            widgetVideo: true,
-            widgetStreams: true,
-            overlayAvatarSize: 'Large',
-            overlayDisplayNames: 'Always',
-            overlayDisplayUsers: 'Always',
-            isVoiceWidgetPinned: true,
-            overlayNotifMessages: true,
-            overlayNotifWelcome: true,
-            overlayNotifGoLive: true,
-            overlayNotifGameActivity: true,
-            overlayNotifNowPlaying: true,
-            overlayOpacity: 92,
-            alwaysOnTopDesktop: false,
-            widgetPositions: {}
-        },
-        system: {
-            autoStartApp: true,
-            startMinimized: false,
-            minimizeToTray: true,
-            enableHardwareAcceleration: true,
-            systemHelperInstalled: false,
-            customKeybinds: []
-        },
-        activityPrivacy: {
-            ...DEFAULT_ACTIVITY_PRIVACY_SETTINGS,
-        },
-        timeFormat: 'auto',
-        language: 'id',
-        developer: {
-            developerMode: false
-        }
-    };
-function mergeUserSettingsObject(baseObj, patchObj) {
-        const out = { ...baseObj };
-        if (!patchObj || typeof patchObj !== 'object') return out;
-        for (const [k, v] of Object.entries(patchObj)) {
-            if (
-                v !== null &&
-                typeof v === 'object' &&
-                !Array.isArray(v) &&
-                out[k] !== null &&
-                typeof out[k] === 'object' &&
-                !Array.isArray(out[k])
-            ) {
-                out[k] = { ...out[k], ...v };
-                for (const [nk, nv] of Object.entries(v)) {
-                    if (
-                        nv !== null &&
-                        typeof nv === 'object' &&
-                        !Array.isArray(nv) &&
-                        out[k][nk] !== null &&
-                        typeof out[k][nk] === 'object' &&
-                        !Array.isArray(out[k][nk])
-                    ) {
-                        out[k][nk] = { ...out[k][nk], ...nv };
-                    }
-                }
-            } else {
-                out[k] = v;
-            }
-        }
-        return out;
-    }
-const clampPct = (val, fallback) => {
-        const num = Number(val);
-        if (!Number.isFinite(num)) return fallback;
-        return Math.max(0, Math.min(100, Math.round(num)));
-    };
-function normalizeVoiceVideoSettings(settingsObj, patchObj) {
-        const base = settingsObj && typeof settingsObj === 'object' ? { ...settingsObj } : {};
-        const vvPatch = patchObj?.voiceVideo && typeof patchObj.voiceVideo === 'object' ? patchObj.voiceVideo : {};
-        const raw = { ...DEFAULT_USER_SETTINGS.voiceVideo, ...(base.voiceVideo || {}), ...vvPatch };
-
-        if (typeof raw.noiseSuppression === 'boolean') {
-            raw.noiseSuppression = raw.noiseSuppression ? 'standard' : 'none';
-        }
-        if (!['krisp', 'standard', 'none'].includes(raw.noiseSuppression)) {
-            raw.noiseSuppression = DEFAULT_USER_SETTINGS.voiceVideo.noiseSuppression;
-        }
-        if (!['voice-isolation', 'studio', 'custom'].includes(raw.inputProfile)) {
-            raw.inputProfile = DEFAULT_USER_SETTINGS.voiceVideo.inputProfile;
-        }
-        if (!['720p', '1080p', '1440p', 'source'].includes(raw.streamResolution)) {
-            raw.streamResolution = DEFAULT_USER_SETTINGS.voiceVideo.streamResolution;
-        }
-        const parsedFps = Number(raw.streamFps);
-        raw.streamFps = [15, 30, 60].includes(parsedFps) ? parsedFps : DEFAULT_USER_SETTINGS.voiceVideo.streamFps;
-        if (!['standard', 'legacy', 'experimental'].includes(raw.audioSubsystem)) {
-            raw.audioSubsystem = 'standard';
-        }
-
-        // Legacy key aliases compatibility
-        if (vvPatch.screenHardwareAccel === undefined && typeof raw.hardwareAccel === 'boolean' && raw.screenHardwareAccel === undefined) {
-            raw.screenHardwareAccel = raw.hardwareAccel;
-        }
-        if (vvPatch.webrtcQos === undefined && typeof raw.qosHighPacket === 'boolean' && raw.webrtcQos === undefined) {
-            raw.webrtcQos = raw.qosHighPacket;
-        }
-        if (vvPatch.pushToTalk === undefined && raw.inputMode === 'push_to_talk') {
-            raw.pushToTalk = true;
-        }
-
-        raw.inputVolume = clampPct(raw.inputVolume, 100);
-        raw.outputVolume = clampPct(raw.outputVolume, 100);
-        raw.sensitivityThreshold = clampPct(raw.sensitivityThreshold, 50);
-        raw.streamAttenuationStrength = clampPct(raw.streamAttenuationStrength, 75);
-        raw.soundboardVolume = clampPct(raw.soundboardVolume, 100);
-        const delayNum = Number(raw.pttReleaseDelay);
-        raw.pttReleaseDelay = Number.isFinite(delayNum) ? Math.max(0, Math.min(2000, Math.round(delayNum))) : 200;
-
-        raw.moreSoundsState = {
-            ...DEFAULT_USER_SETTINGS.voiceVideo.moreSoundsState,
-            ...(raw.moreSoundsState && typeof raw.moreSoundsState === 'object' ? raw.moreSoundsState : {}),
-        };
-        raw.entranceSoundsByColony =
-            raw.entranceSoundsByColony && typeof raw.entranceSoundsByColony === 'object'
-                ? raw.entranceSoundsByColony
-                : {};
-        raw.customVideoBackgroundUrl =
-            typeof raw.customVideoBackgroundUrl === 'string'
-                ? raw.customVideoBackgroundUrl.slice(0, 2000000)
-                : '';
-
-        base.voiceVideo = raw;
-        return base;
-    }
-const getUserSettingsHandler = async (req, reply) => {
+const createMessageRequestHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
+        const userId = __engineCtx.getReqUserId(req);
+        const { receiverId, initialMessage, isSpam = false, mutualServers = 0 } = req.body || {};
+        if (!receiverId) {
+            return reply.status(400).send({ message: 'receiverId is required' });
+        }
         const ds = await __engineCtx.getDb();
-        const authUserId = __engineCtx.requireAuth(req, reply);
-        if (!authUserId) return;
-        const requestedId = req.params?.userId;
-        if (requestedId && requestedId !== 'me' && requestedId !== '@me' && requestedId !== authUserId) {
-            return reply.status(403).send({ error: 'FORBIDDEN', message: 'Akses pengaturan pengguna lain ditolak.' });
-        }
-        const currentUserId = authUserId;
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const rows = await ds.query('SELECT settings FROM anticeil_user_settings WHERE user_id = $1 LIMIT 1', [currentUserId]);
-                if (rows && rows.length > 0 && rows[0].settings) {
-                    const saved = typeof rows[0].settings === 'string' ? JSON.parse(rows[0].settings) : rows[0].settings;
-                    const merged = normalizeVoiceVideoSettings(syncPrivacyAndPermissions(mergeUserSettingsObject(DEFAULT_USER_SETTINGS, saved)));
-                    return reply.send(await clampUserSettingsWithFamilySafeguards(currentUserId, merged));
-                }
-            } catch (e) {}
-        }
-        const kvSaved = await __engineCtx.kvGet(`user_settings_kv_${currentUserId}`, null);
-        if (kvSaved && typeof kvSaved === 'object') {
-            const merged = normalizeVoiceVideoSettings(syncPrivacyAndPermissions(mergeUserSettingsObject(DEFAULT_USER_SETTINGS, kvSaved)));
-            return reply.send(await clampUserSettingsWithFamilySafeguards(currentUserId, merged));
-        }
-        return reply.send(await clampUserSettingsWithFamilySafeguards(currentUserId, normalizeVoiceVideoSettings(syncPrivacyAndPermissions(DEFAULT_USER_SETTINGS))));
-    };
-const updateUserSettingsHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const authUserId = __engineCtx.requireAuth(req, reply);
-        if (!authUserId) return;
-        const requestedId = req.params?.userId;
-        if (requestedId && requestedId !== 'me' && requestedId !== '@me' && requestedId !== authUserId) {
-            return reply.status(403).send({ error: 'FORBIDDEN', message: 'Akses pengaturan pengguna lain ditolak.' });
-        }
-        const currentUserId = authUserId;
-        const incomingSettings = req.body || {};
-        let existing = {};
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const rows = await ds.query('SELECT settings FROM anticeil_user_settings WHERE user_id = $1 LIMIT 1', [currentUserId]);
-                if (rows && rows[0] && rows[0].settings) {
-                    existing = typeof rows[0].settings === 'string' ? JSON.parse(rows[0].settings) : rows[0].settings;
-                }
-                const merged = await clampUserSettingsWithFamilySafeguards(
-                    currentUserId,
-                    normalizeVoiceVideoSettings(
-                        syncPrivacyAndPermissions(mergeUserSettingsObject(mergeUserSettingsObject(DEFAULT_USER_SETTINGS, existing), incomingSettings), incomingSettings),
-                        incomingSettings
-                    )
-                );
-                await ds.query(`
-                    INSERT INTO anticeil_user_settings (user_id, settings, updated_at)
-                    VALUES ($1, $2::jsonb, NOW())
-                    ON CONFLICT (user_id) DO UPDATE SET
-                        settings = $2::jsonb,
-                        updated_at = NOW()
-                `, [currentUserId, JSON.stringify(merged)]);
-            } catch (e) {}
-        }
-        const kvExisting = await __engineCtx.kvGet(`user_settings_kv_${currentUserId}`, {});
-        const mergedKv = await clampUserSettingsWithFamilySafeguards(
-            currentUserId,
-            normalizeVoiceVideoSettings(
-                syncPrivacyAndPermissions(mergeUserSettingsObject(mergeUserSettingsObject(DEFAULT_USER_SETTINGS, kvExisting), incomingSettings), incomingSettings),
-                incomingSettings
-            )
-        );
-        await __engineCtx.kvSet(`user_settings_kv_${currentUserId}`, mergedKv);
-        return getUserSettingsHandler(req, reply);
-    };
-const getUserPresenceHandler = async (req, reply) => {
-        const currentUserId = __engineCtx.getReqUserId(req) || 'me';
-        const requestedId = req.params?.userId;
-        const targetId = (requestedId && requestedId !== 'me' && requestedId !== '@me') ? requestedId : currentUserId;
-        return reply.send({
-            userId: targetId,
-            status: __engineCtx.resolvePublicPresenceStatus(targetId, currentUserId),
-            updatedAt: __engineCtx.userPresenceMap[targetId]?.updatedAt || null,
+        const policy = await enforceMessageRequestCreatePolicy(__engineCtx.buildPolicyCtx(ds), {
+            senderId: userId,
+            receiverId,
+            initialMessage: initialMessage || '',
+            explicitSpam: Boolean(isSpam),
+            mutualServers: Number(mutualServers || 0),
         });
+        if (!policy.allowed) {
+            return reply.status(policy.status || 403).send({
+                error: policy.error || 'MESSAGE_REQUESTS_DISABLED',
+                message: policy.message || 'Permintaan pesan tidak diterima oleh pengguna ini.',
+            });
+        }
+
+        const id = `req_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        let senderName = req.body?.senderName || req.principal?.name || 'Pengguna Anticeil';
+        let senderUsername = req.body?.senderUsername || req.principal?.username || 'pengguna';
+        let senderAvatar = req.body?.senderAvatar || req.principal?.imageUrl || null;
+        let savedDb = false;
+        if (ds && __engineCtx.dbReady) {
+            try {
+                const uRows = await ds.query('SELECT name, email, avatar FROM "user" WHERE id = $1', [userId]);
+                if (uRows && uRows[0]) {
+                    senderName = uRows[0].name || senderName;
+                    senderUsername = (uRows[0].email ? uRows[0].email.split('@')[0] : senderUsername);
+                    senderAvatar = uRows[0].avatar || senderAvatar;
+                }
+                await ds.query(
+                    `INSERT INTO anticeil_message_requests (id, receiver_id, sender_id, sender_name, sender_username, sender_avatar, initial_message, is_spam, mutual_servers, created_at)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())`,
+                    [id, receiverId, userId, senderName, senderUsername, senderAvatar, initialMessage || '', Boolean(policy.isSpam), Number(policy.mutualServers || 0)]
+                );
+                savedDb = true;
+            } catch (e) {}
+        }
+        if (!savedDb) {
+            const existing = await kvGetMessageRequests();
+            existing.unshift({
+                id,
+                receiverId,
+                senderId: userId,
+                senderName,
+                senderUsername,
+                senderAvatar,
+                initialMessage: initialMessage || '',
+                isSpam: Boolean(policy.isSpam),
+                mutualServers: Number(policy.mutualServers || 0),
+                createdAt: new Date().toISOString(),
+            });
+            await kvSaveMessageRequests(existing);
+        }
+        return reply.send({ success: true, id, isSpam: Boolean(policy.isSpam) });
     };
-const updateUserPresenceHandler = async (req, reply) => {
+const acceptMessageRequestHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const { id } = req.params;
+        const ds = await __engineCtx.getDb();
+        let targetDMChannel = null;
+        if (ds && __engineCtx.dbReady) {
+            try {
+                const reqRows = await ds.query('SELECT * FROM anticeil_message_requests WHERE id = $1', [id]);
+                if (reqRows && reqRows[0]) {
+                    const r = reqRows[0];
+                    const sortedIds = [String(r.receiver_id), String(r.sender_id)].sort();
+                    const chId = `dm-${sortedIds[0]}-${sortedIds[1]}`;
+                    await __engineCtx.deliverNoteToDmChannel(
+                        ds,
+                        { id: r.sender_id, name: r.sender_name, avatar: r.sender_avatar },
+                        r.receiver_id,
+                        r.initial_message || ''
+                    );
+                    await kvMarkDmAccepted(chId);
+                    await ds.query(
+                        `INSERT INTO anticeil_community_channels (id, name, category, hub_id, is_direct_message, dm_user_id)
+                         VALUES ($1, $2, 'DIRECT MESSAGES', 'anticeil', true, $3)
+                         ON CONFLICT (id) DO NOTHING`,
+                        [chId, r.sender_name, r.sender_id]
+                    );
+                    targetDMChannel = { id: chId, name: r.sender_name, isDirectMessage: true, dmUserId: r.sender_id };
+                }
+                await ds.query('DELETE FROM anticeil_message_requests WHERE id = $1', [id]);
+            } catch (e) {}
+        }
+        if (!targetDMChannel) {
+            const kvReqs = await kvGetMessageRequests();
+            const found = kvReqs.find(r => r.id === id);
+            if (found) {
+                const sortedIds = [String(found.receiverId), String(found.senderId)].sort();
+                const chId = found.channelId || `dm-${sortedIds[0]}-${sortedIds[1]}`;
+                await __engineCtx.deliverNoteToDmChannel(
+                    null,
+                    { id: found.senderId, name: found.senderName, avatar: found.senderAvatar },
+                    found.receiverId,
+                    found.initialMessage || ''
+                );
+                await kvMarkDmAccepted(chId);
+                targetDMChannel = { id: chId, name: found.senderName, isDirectMessage: true, dmUserId: found.senderId };
+                await kvSaveMessageRequests(kvReqs.filter(r => r.id !== id));
+            }
+        }
+        return reply.send({ success: true, id, channel: targetDMChannel });
+    };
+const ignoreMessageRequestHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const { id } = req.params;
+        const ds = await __engineCtx.getDb();
+        if (ds && __engineCtx.dbReady) {
+            try {
+                await ds.query('DELETE FROM anticeil_message_requests WHERE id = $1', [id]);
+            } catch (e) {}
+        }
+        const kvReqs = await kvGetMessageRequests();
+        if (kvReqs.some(r => r.id === id)) {
+            await kvSaveMessageRequests(kvReqs.filter(r => r.id !== id));
+        }
+        return reply.send({ success: true, id });
+    };
+const spamMessageRequestHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const { id } = req.params;
+        const ds = await __engineCtx.getDb();
+        if (ds && __engineCtx.dbReady) {
+            try {
+                await ds.query('UPDATE anticeil_message_requests SET is_spam = TRUE WHERE id = $1', [id]);
+            } catch (e) {}
+        }
+        const kvReqs = await kvGetMessageRequests();
+        if (kvReqs.some(r => r.id === id)) {
+            await kvSaveMessageRequests(kvReqs.map(r => (r.id === id ? { ...r, isSpam: true } : r)));
+        }
+        return reply.send({ success: true, id });
+    };
+const getNotificationsHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const userId = __engineCtx.getReqUserId(req);
+        const ds = await __engineCtx.getDb();
+        const eqIds = await __engineCtx.resolveEquivalentUserIds(ds, userId).catch(() => [userId]);
+        const items = await listUserNotifications(ds, __engineCtx.dbReady, userId, eqIds);
+        return reply.send(items);
+    };
+const markNotificationReadHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const { id } = req.params;
+        const userId = __engineCtx.getReqUserId(req);
+        const ds = await __engineCtx.getDb();
+        const eqIds = await __engineCtx.resolveEquivalentUserIds(ds, userId).catch(() => [userId]);
+        return reply.send(await markUserNotificationRead(ds, __engineCtx.dbReady, app, userId, id, eqIds));
+    };
+const markAllNotificationsReadHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const userId = __engineCtx.getReqUserId(req);
+        const ds = await __engineCtx.getDb();
+        const eqIds = await __engineCtx.resolveEquivalentUserIds(ds, userId).catch(() => [userId]);
+        return reply.send(await markAllUserNotificationsRead(ds, __engineCtx.dbReady, app, userId, eqIds));
+    };
+const createNotificationHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const body = req.body || {};
+        const ds = await __engineCtx.getDb();
+        const actor = await resolveActorIdentity({
+            req,
+            ds,
+            dbReady: __engineCtx.dbReady,
+            getDbUserProfile: __engineCtx.getDbUserProfile,
+            getReqUserId: __engineCtx.getReqUserId,
+            fallbackName: body.actorName || 'Anggota',
+        });
+        const targets = Array.isArray(body.targetUserIds) && body.targetUserIds.length > 0
+            ? body.targetUserIds
+            : body.userId && body.userId !== 'all'
+                ? [body.userId]
+                : [];
+        if (targets.length === 0) {
+            return reply.status(400).send({ error: 'RECIPIENTS_REQUIRED', message: 'Daftar penerima notifikasi wajib diisi.' });
+        }
+        const created = await dispatchUserNotifications({
+            ds,
+            dbReady: __engineCtx.dbReady,
+            app,
+            recipientIds: targets,
+            actorId: body.actorId || actor.actorId,
+            actorName: body.actorName || actor.actorName,
+            actorUsername: body.actorUsername,
+            actorAvatar: body.actorAvatar || actor.actorAvatar,
+            type: body.type || 'mention',
+            title: body.title || 'Notifikasi Baru',
+            summary: body.summary || '',
+            channelId: body.channelId || null,
+            channelName: body.channelName || 'general',
+            colonyId: body.colonyId || body.hubId || null,
+            hubName: body.hubName || null,
+            messageId: body.messageId || null,
+            isMention: (body.type || 'mention') === 'mention' || Boolean(body.isMention),
+            isEveryone: Boolean(body.isEveryone),
+            isRoleMention: Boolean(body.isRoleMention),
+            messageOwnerId: body.messageOwnerId || null,
+        });
+        return reply.send({ success: true, id: created[0]?.id || null, createdCount: created.length, items: created });
+    };
+const emitNotificationActivityHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
         const ds = await __engineCtx.getDb();
-        const currentUserId = __engineCtx.getReqUserId(req);
-        if (!currentUserId || currentUserId === 'default-user' || currentUserId === 'me') {
-            return reply.status(401).send({ error: 'Unauthorized', message: 'Login diperlukan untuk memperbarui status kehadiran.' });
-        }
         const body = req.body || {};
-        const nextStatus = body.status || body.presence || 'online';
-        const res = await __engineCtx.setUserPresenceStatus(ds, currentUserId, nextStatus, body.customText);
-        return reply.send({ success: true, ...res });
-    };
-const sanitizeExportRecord = (item) => {
-        if (!item || typeof item !== 'object') return item;
-        if (Array.isArray(item)) return item.map(sanitizeExportRecord);
-        const clone = {};
-        for (const [k, v] of Object.entries(item)) {
-            if (/token|password|secret|hash|key/i.test(k) && !/user_id|id|keybind|hotkey|name|title/i.test(k)) {
-                continue;
-            }
-            clone[k] = v;
+        const actor = await resolveActorIdentity({ req, ds, dbReady: __engineCtx.dbReady, getDbUserProfile: __engineCtx.getDbUserProfile, getReqUserId: __engineCtx.getReqUserId });
+        const actorId = actor.actorId || __engineCtx.getReqUserId(req);
+        if (!actorId || actorId === 'default-user') {
+            return reply.status(401).send({ error: 'Unauthorized' });
         }
-        return clone;
+
+        const activityType = body.activityType;
+        let recipientIds = Array.isArray(body.recipientIds) ? body.recipientIds : [];
+        let title = body.title || 'Aktivitas Teman';
+        let summary = body.summary || '';
+        const colonyId = body.colonyId || body.hubId || null;
+        let hubName = body.hubName || null;
+
+        const { activityPrivacy } = await loadUserFullSettings(__engineCtx.buildPolicyCtx(ds), actorId);
+        if (activityPrivacy.shareMyActivity === false) {
+            return reply.send({ success: true, dispatchedCount: 0, items: [], skippedReason: 'shareMyActivity_disabled' });
+        }
+
+        if (activityType === 'stream_started' && colonyId) {
+            if (activityPrivacy.shareWhenStreaming === false) {
+                return reply.send({ success: true, dispatchedCount: 0, items: [], skippedReason: 'shareWhenStreaming_disabled' });
+            }
+            const explicitColonySetting = activityPrivacy.colonyPrivacyMap?.[colonyId];
+            if (explicitColonySetting === false || (activityPrivacy.shareServerScope === 'none' && explicitColonySetting !== true)) {
+                return reply.send({ success: true, dispatchedCount: 0, items: [], skippedReason: 'colony_activity_disabled' });
+            }
+            hubName = hubName || await __engineCtx.resolveHubDisplayName(ds, colonyId);
+            if (recipientIds.length === 0) {
+                const membersSet = new Set();
+                const scope = activityPrivacy.shareServerScope || 'all';
+                const maxMembers = scope === 'small' ? 200 : Number.MAX_SAFE_INTEGER;
+                if (ds && __engineCtx.dbReady) {
+                    try {
+                        const rows = await ds.query(
+                            scope === 'small'
+                                ? 'SELECT user_id FROM anticeil_community_members WHERE hub_id = $1 LIMIT 205'
+                                : 'SELECT user_id FROM anticeil_community_members WHERE hub_id = $1 LIMIT 500',
+                            [colonyId]
+                        );
+                        if (rows && rows.length > 0 && (explicitColonySetting === true || rows.length <= maxMembers)) {
+                            for (const r of rows) membersSet.add(r.user_id);
+                        }
+                    } catch {}
+                }
+                const memObj = __engineCtx.memoryHubMembers[colonyId] || {};
+                const memKeys = Object.keys(memObj);
+                if (memKeys.length > 0 && (explicitColonySetting === true || memKeys.length <= maxMembers)) {
+                    for (const k of memKeys) membersSet.add(k);
+                }
+                const friends = await __engineCtx.resolveAcceptedFriendIds(ds, actorId);
+                for (const f of friends) membersSet.add(f);
+                recipientIds = Array.from(membersSet);
+            }
+            title = body.title || `Siaran Langsung di ${hubName}`;
+            summary = body.summary || `${actor.actorName} mulai berbagi layar di #${body.channelName || 'Voice'}`;
+        } else if (activityType === 'friend_online' || activityType === 'friend_profile_update' || activityType === 'friend_anniversary') {
+            if (activityType === 'friend_online' && activityPrivacy.shareWhenOnline === false) {
+                return reply.send({ success: true, dispatchedCount: 0, items: [], skippedReason: 'shareWhenOnline_disabled' });
+            }
+            if (recipientIds.length === 0) {
+                recipientIds = await __engineCtx.resolveAcceptedFriendIds(ds, actorId);
+            }
+            if (activityType === 'friend_online') {
+                title = body.title || `${actor.actorName} Online`;
+                summary = body.summary || `Teman Anda ${actor.actorName} baru saja online.`;
+            } else if (activityType === 'friend_profile_update') {
+                title = body.title || `Pembaruan Profil ${actor.actorName}`;
+                summary = body.summary || `${actor.actorName} baru saja memperbarui profilnya.`;
+            } else {
+                title = body.title || `Hari Jadi Pertemanan`;
+                summary = body.summary || `Anda dan ${actor.actorName} merayakan hari jadi pertemanan!`;
+            }
+        } else {
+            return reply.status(400).send({ error: 'INVALID_ACTIVITY_TYPE' });
+        }
+
+        const dispatched = await emitFriendActivityNotifications({
+            ds,
+            dbReady: __engineCtx.dbReady,
+            app,
+            actorId,
+            actorName: actor.actorName,
+            actorAvatar: actor.actorAvatar,
+            activityType,
+            title,
+            summary,
+            colonyId,
+            hubName,
+            channelId: body.channelId || null,
+            channelName: body.channelName || null,
+            recipientIds,
+            bypassCooldown: Boolean(body.bypassCooldown),
+        });
+        return reply.send({ success: true, dispatchedCount: dispatched.length, items: dispatched });
     };
-    Object.assign(__engineCtx, { getUserSettingsHandler, updateUserSettingsHandler, getUserPresenceHandler, updateUserPresenceHandler, sanitizeExportRecord });
+    Object.assign(__engineCtx, { createMessageRequestHandler, acceptMessageRequestHandler, ignoreMessageRequestHandler, spamMessageRequestHandler, getNotificationsHandler, markNotificationReadHandler, markAllNotificationsReadHandler, createNotificationHandler, emitNotificationActivityHandler });
 }
 
 module.exports = { registerChunk033 };

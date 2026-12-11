@@ -1,413 +1,314 @@
 "use strict";
-const { loadColonySafetyContext, evaluateColonySafetyContent } = require(".././moderation.service");
-const { persistCoreStoreKv, listThreadsKv, createThreadKv } = require(".././kv-parity.service");
+const { ensureBoostLedgerSchema } = require(".././boost-reset.service");
 
 function registerChunk005(app, __engineCtx) {
-const updateChannelHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const { id } = req.params;
-        const ds = await __engineCtx.getDb();
-        const chMeta = await __engineCtx.resolveChannelMeta(ds, id);
-        if (chMeta?.hubId) {
-            const perm = await __engineCtx.requireHubPerm(req, reply, chMeta.hubId, 'manage_colony');
-            if (!perm) return;
-        } else {
-            const uid = __engineCtx.requireAuth(req, reply);
-            if (!uid) return;
-        }
-        const body = req.body || {};
-        const {
-            name,
-            description,
-            type,
-            isPrivate,
-            permissionOverwrites,
-            categoryId,
-            categoryName,
-            slowmode,
-            contentVisibility,
-            isAnnouncement,
-            defaultAutoArchiveDuration,
-            userLimit,
-            bitrate,
-            avatar,
-            iconUrl,
-        } = body;
-        const jsonOverwrites = permissionOverwrites !== undefined ? JSON.stringify(permissionOverwrites) : null;
-        const hasAvatarUpdate = avatar !== undefined || iconUrl !== undefined;
-        const resolvedAvatar = hasAvatarUpdate ? (avatar ?? iconUrl ?? '') : null;
-        const categoryProvided = Object.prototype.hasOwnProperty.call(body, 'categoryId') || Object.prototype.hasOwnProperty.call(body, 'categoryName');
-        const resolvedUserLimit = userLimit !== undefined
-            ? (__engineCtx.clampChannelUserLimit(type || 'voice', Number(userLimit)) ?? 0)
-            : null;
-        let updatedChannel = null;
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const platformId = await __engineCtx.resolvePlatformId(req, ds);
-                const res = await ds.query(
-                    `UPDATE anticeil_community_channels SET
-                        name = COALESCE($1, name),
-                        description = COALESCE($2, description),
-                        type = COALESCE($3, type),
-                        is_private = COALESCE($4, is_private),
-                        permission_overwrites = COALESCE($5, permission_overwrites),
-                        category_id = CASE WHEN $8::boolean THEN $9 ELSE category_id END,
-                        category_name = CASE WHEN $8::boolean THEN $10 ELSE category_name END,
-                        slowmode = COALESCE($11, slowmode),
-                        content_visibility = COALESCE($12, content_visibility),
-                        is_announcement = COALESCE($13, is_announcement),
-                        default_auto_archive_duration = COALESCE($14, default_auto_archive_duration),
-                        user_limit = COALESCE($15, user_limit),
-                        bitrate = COALESCE($16, bitrate),
-                        avatar_url = CASE WHEN $17::boolean THEN NULLIF($18::text, '') ELSE avatar_url END,
-                        updated_at = NOW()
-                     WHERE id = $6 AND (platform_id = $7 OR platform_id IS NULL) RETURNING *`,
-                    [
-                        name ?? null,
-                        description !== undefined ? description : null,
-                        type ?? null,
-                        typeof isPrivate === 'boolean' ? isPrivate : null,
-                        jsonOverwrites,
-                        id,
-                        platformId,
-                        categoryProvided,
-                        categoryId || null,
-                        categoryName || null,
-                        typeof slowmode === 'number' ? slowmode : null,
-                        contentVisibility || null,
-                        typeof isAnnouncement === 'boolean' ? isAnnouncement : null,
-                        typeof defaultAutoArchiveDuration === 'number' ? defaultAutoArchiveDuration : null,
-                        resolvedUserLimit,
-                        typeof bitrate === 'number' ? bitrate : null,
-                        hasAvatarUpdate,
-                        resolvedAvatar,
-                    ]
+async function ensureTablesMigrations(ds) {
+try {
+                const count = await ds.query('SELECT count(*) as c FROM anticeil_community_hubs');
+                if (count && count[0] && Number(count[0].c) === 0) {
+                    await ds.query(`
+                        INSERT INTO anticeil_community_hubs (id, name, description, icon_type, initials, invite_code, color, tags, emojis, boosts_count, boost_tier)
+                        VALUES ('anticeil', 'Pesan Langsung', 'Saluran pesan langsung untuk obrolan pribadi dengan rekan tim.', 'logo', 'DM', NULL, 'bg-indigo-600', '["komunitas","anticeil"]', '[{"id":"1","name":"rocket","char":"≡ƒÜÇ"},{"id":"2","name":"fire","char":"≡ƒöÑ"}]', 0, 0)
+                        ON CONFLICT (id) DO NOTHING
+                    `);
+                }
+            } catch (seedErr) {}
+try {
+                await ds.query(`
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS custom_invite_vanity VARCHAR(64);
+                    ALTER TABLE anticeil_community_invites ADD COLUMN IF NOT EXISTS inviter_id VARCHAR(128);
+                    ALTER TABLE anticeil_community_invites ADD COLUMN IF NOT EXISTS channel_id VARCHAR(128);
+                    ALTER TABLE anticeil_community_audit_log ADD COLUMN IF NOT EXISTS actor_id VARCHAR(128);
+                    ALTER TABLE anticeil_community_audit_log ADD COLUMN IF NOT EXISTS actor_avatar TEXT;
+                    ALTER TABLE anticeil_community_audit_log ADD COLUMN IF NOT EXISTS target_id VARCHAR(128);
+                    ALTER TABLE anticeil_notifications ADD COLUMN IF NOT EXISTS message_id VARCHAR(128);
+                    ALTER TABLE anticeil_notifications ADD COLUMN IF NOT EXISTS hub_name VARCHAR(256);
+                    ALTER TABLE anticeil_notifications ADD COLUMN IF NOT EXISTS target_user_ids TEXT;
+                    DELETE FROM anticeil_community_invites
+                     WHERE UPPER(code) IN ('ANTICEIL', 'KNNNLJFFM')
+                        OR id LIKE 'inv_default_%';
+                    UPDATE anticeil_community_hubs
+                       SET invite_code = NULL
+                     WHERE id = 'anticeil' AND UPPER(COALESCE(invite_code, '')) = 'ANTICEIL';
+                `);
+
+                const seenCodes = new Set(__engineCtx.RESERVED_INVITE_CODES);
+                const existingInvRows = await ds.query('SELECT id, code FROM anticeil_community_invites ORDER BY created_at ASC, id ASC');
+                for (const inv of existingInvRows || []) {
+                    const lower = String(inv.code || '').trim().toLowerCase();
+                    if (!lower || seenCodes.has(lower)) {
+                        const freshCode = await __engineCtx.generateUniqueInviteCode(ds, seenCodes);
+                        await ds.query('UPDATE anticeil_community_invites SET code = $1 WHERE id = $2', [freshCode, inv.id]);
+                    } else {
+                        seenCodes.add(lower);
+                    }
+                }
+
+                const existingHubRows = await ds.query(
+                    "SELECT id, invite_code, custom_invite_vanity FROM anticeil_community_hubs WHERE id != 'anticeil' ORDER BY created_at ASC, id ASC"
                 );
-                if (res && res[0]) {
-                    updatedChannel = __engineCtx.formatChannelRow(res[0]);
-                }
-            } catch (e) {}
-        }
-        const memIdx = __engineCtx.memoryChannels.findIndex(c => c.id === id);
-        if (memIdx >= 0) {
-            if (name) __engineCtx.memoryChannels[memIdx].name = name;
-            if (description !== undefined) __engineCtx.memoryChannels[memIdx].description = description;
-            if (type) __engineCtx.memoryChannels[memIdx].type = type;
-            if (isPrivate !== undefined) __engineCtx.memoryChannels[memIdx].isPrivate = isPrivate;
-            if (permissionOverwrites !== undefined) __engineCtx.memoryChannels[memIdx].permissionOverwrites = permissionOverwrites;
-            if (categoryProvided) {
-                __engineCtx.memoryChannels[memIdx].categoryId = categoryId || undefined;
-                __engineCtx.memoryChannels[memIdx].categoryName = categoryName || undefined;
-            }
-            if (typeof slowmode === 'number') __engineCtx.memoryChannels[memIdx].slowmode = slowmode;
-            if (contentVisibility) __engineCtx.memoryChannels[memIdx].contentVisibility = contentVisibility;
-            if (typeof isAnnouncement === 'boolean') __engineCtx.memoryChannels[memIdx].isAnnouncement = isAnnouncement;
-            if (typeof defaultAutoArchiveDuration === 'number') __engineCtx.memoryChannels[memIdx].defaultAutoArchiveDuration = defaultAutoArchiveDuration;
-            if (resolvedUserLimit !== null) __engineCtx.memoryChannels[memIdx].userLimit = resolvedUserLimit;
-            if (typeof bitrate === 'number') __engineCtx.memoryChannels[memIdx].bitrate = bitrate;
-            if (hasAvatarUpdate) {
-                __engineCtx.memoryChannels[memIdx].avatar = resolvedAvatar || undefined;
-                __engineCtx.memoryChannels[memIdx].iconUrl = resolvedAvatar || undefined;
-            }
-            if (!updatedChannel) {
-                updatedChannel = __engineCtx.formatChannelRow(__engineCtx.memoryChannels[memIdx]);
-            }
-        }
-        if (!updatedChannel) {
-            updatedChannel = __engineCtx.formatChannelRow({
-                id,
-                name: name || 'channel',
-                description: description || '',
-                category: 'CHANNELS',
-                hub_id: 'anticeil',
-                type: type || 'text',
-                is_private: Boolean(isPrivate),
-                is_direct_message: false,
-                category_id: categoryId || undefined,
-                category_name: categoryName || undefined,
-                slowmode: typeof slowmode === 'number' ? slowmode : 0,
-                content_visibility: contentVisibility || 'default',
-                is_announcement: Boolean(isAnnouncement || type === 'announcement'),
-                default_auto_archive_duration: typeof defaultAutoArchiveDuration === 'number' ? defaultAutoArchiveDuration : 1440,
-                user_limit: resolvedUserLimit ?? undefined,
-                bitrate: typeof bitrate === 'number' ? bitrate : undefined,
-                avatar_url: resolvedAvatar || undefined,
-                permission_overwrites: permissionOverwrites || [],
-            });
-        }
-        const chHubId = updatedChannel?.hubId || 'anticeil';
-        if (updatedChannel && chHubId !== 'anticeil') {
-            await __engineCtx.auditAction(req, ds, chHubId, 'CHANNEL_UPDATED', `#${updatedChannel.name || id}`, {
-                _targetId: id,
-                ...(name ? { name } : {}),
-                ...(description !== undefined ? { description } : {}),
-                ...(typeof isPrivate === 'boolean' ? { isPrivate } : {}),
-                ...(typeof slowmode === 'number' ? { slowmode } : {}),
-            });
-        }
-        await persistCoreStoreKv('channels', __engineCtx.memoryChannels);
-        if (app.io && updatedChannel) {
-            app.io.emit('COMMUNITY_CHANNEL_UPDATED', updatedChannel);
-        }
-        return updatedChannel;
-    };
-const getChannelPermissionsHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const { channelId } = req.params;
-        const access = await __engineCtx.requireChannelMembership(req, reply, channelId);
-        if (!access) return;
-        const ds = await __engineCtx.getDb();
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const rows = await ds.query('SELECT permission_overwrites FROM anticeil_community_channels WHERE id = $1', [channelId]);
-                if (rows && rows[0] && rows[0].permission_overwrites) {
-                    const parsed = typeof rows[0].permission_overwrites === 'string'
-                        ? JSON.parse(rows[0].permission_overwrites)
-                        : rows[0].permission_overwrites;
-                    return Array.isArray(parsed) ? parsed : [];
-                }
-            } catch (e) {}
-        }
-        const mem = __engineCtx.memoryChannels.find(c => c.id === channelId);
-        return mem?.permissionOverwrites || [];
-    };
-const updateChannelPermissionHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const { channelId, targetId } = req.params;
-        const { type = 'role', name = targetId, allow = [], deny = [] } = req.body || {};
-        const ds = await __engineCtx.getDb();
-        const chMeta = await __engineCtx.resolveChannelMeta(ds, channelId);
-        if (chMeta?.hubId) {
-            const perm = await __engineCtx.requireHubPerm(req, reply, chMeta.hubId, 'manage_colony');
-            if (!perm) return;
-        } else {
-            const uid = __engineCtx.requireAuth(req, reply);
-            if (!uid) return;
-        }
-        const overwriteItem = {
-            id: targetId,
-            type,
-            name,
-            allow: Array.isArray(allow) ? allow : [],
-            deny: Array.isArray(deny) ? deny : []
-        };
-        let hubId = 'anticeil';
-        let chName = channelId;
-
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const rows = await ds.query('SELECT hub_id, name, permission_overwrites FROM anticeil_community_channels WHERE id = $1', [channelId]);
-                if (rows && rows[0]) {
-                    hubId = rows[0].hub_id || 'anticeil';
-                    chName = rows[0].name || channelId;
-                    let currentOverwrites = [];
-                    if (rows[0].permission_overwrites) {
-                        try {
-                            currentOverwrites = typeof rows[0].permission_overwrites === 'string'
-                                ? JSON.parse(rows[0].permission_overwrites)
-                                : rows[0].permission_overwrites;
-                        } catch {}
+                for (const h of existingHubRows || []) {
+                    const lower = String(h.invite_code || '').trim().toLowerCase();
+                    if (!lower || seenCodes.has(lower)) {
+                        const freshCode = await __engineCtx.generateUniqueInviteCode(ds, seenCodes);
+                        await ds.query('UPDATE anticeil_community_hubs SET invite_code = $1 WHERE id = $2', [freshCode, h.id]);
+                    } else {
+                        seenCodes.add(lower);
                     }
-                    if (!Array.isArray(currentOverwrites)) currentOverwrites = [];
-                    const nextOverwrites = [
-                        ...currentOverwrites.filter(o => o.id !== targetId),
-                        overwriteItem
-                    ];
-                    await ds.query(
-                        'UPDATE anticeil_community_channels SET permission_overwrites = $1, updated_at = NOW() WHERE id = $2',
-                        [JSON.stringify(nextOverwrites), channelId]
-                    );
-                }
-            } catch (e) {}
-        }
-
-        const mem = __engineCtx.memoryChannels.find(c => c.id === channelId);
-        if (mem) {
-            if (!Array.isArray(mem.permissionOverwrites)) mem.permissionOverwrites = [];
-            mem.permissionOverwrites = [
-                ...mem.permissionOverwrites.filter(o => o.id !== targetId),
-                overwriteItem
-            ];
-            hubId = mem.hubId || hubId;
-            chName = mem.name || chName;
-        }
-
-        await __engineCtx.auditAction(req, ds, hubId, 'CHANNEL_PERMISSION_UPDATE', `#${chName}`, {
-            _targetId: targetId,
-            targetId,
-            type,
-            allowCount: allow.length,
-            denyCount: deny.length
-        });
-
-        if (app.io) {
-            app.io.emit('COMMUNITY_CHANNEL_PERMISSIONS_UPDATED', {
-                channelId,
-                overwrite: overwriteItem
-            });
-        }
-
-        return overwriteItem;
-    };
-const deleteChannelPermissionHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const { channelId, targetId } = req.params;
-        const ds = await __engineCtx.getDb();
-        const chMeta = await __engineCtx.resolveChannelMeta(ds, channelId);
-        if (chMeta?.hubId) {
-            const perm = await __engineCtx.requireHubPerm(req, reply, chMeta.hubId, 'manage_colony');
-            if (!perm) return;
-        } else {
-            const uid = __engineCtx.requireAuth(req, reply);
-            if (!uid) return;
-        }
-        let hubId = 'anticeil';
-        let chName = channelId;
-
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const rows = await ds.query('SELECT hub_id, name, permission_overwrites FROM anticeil_community_channels WHERE id = $1', [channelId]);
-                if (rows && rows[0]) {
-                    hubId = rows[0].hub_id || 'anticeil';
-                    chName = rows[0].name || channelId;
-                    let currentOverwrites = [];
-                    if (rows[0].permission_overwrites) {
-                        try {
-                            currentOverwrites = typeof rows[0].permission_overwrites === 'string'
-                                ? JSON.parse(rows[0].permission_overwrites)
-                                : rows[0].permission_overwrites;
-                        } catch {}
+                    const vanityLower = String(h.custom_invite_vanity || '').trim().toLowerCase();
+                    if (vanityLower && seenCodes.has(vanityLower)) {
+                        await ds.query('UPDATE anticeil_community_hubs SET custom_invite_vanity = NULL WHERE id = $1', [h.id]);
+                    } else if (vanityLower) {
+                        seenCodes.add(vanityLower);
                     }
-                    if (Array.isArray(currentOverwrites)) {
-                        const nextOverwrites = currentOverwrites.filter(o => o.id !== targetId);
+                }
+
+                await ds.query(`
+                    CREATE UNIQUE INDEX IF NOT EXISTS idx_community_hubs_invite_code_uniq
+                        ON anticeil_community_hubs (LOWER(invite_code))
+                        WHERE invite_code IS NOT NULL AND id != 'anticeil';
+                    CREATE UNIQUE INDEX IF NOT EXISTS idx_community_hubs_vanity_uniq
+                        ON anticeil_community_hubs (LOWER(custom_invite_vanity))
+                        WHERE custom_invite_vanity IS NOT NULL AND TRIM(custom_invite_vanity) != '';
+                    CREATE UNIQUE INDEX IF NOT EXISTS idx_community_invites_code_uniq
+                        ON anticeil_community_invites (LOWER(code));
+                `);
+            } catch (inviteMigErr) {
+                app.log.warn({ err: inviteMigErr }, '[Community API] Invite uniqueness migration warning');
+            }
+try {
+                const hubs = await ds.query('SELECT id, name, platform_id FROM anticeil_community_hubs WHERE id != $1', ['anticeil']);
+                for (const h of hubs || []) {
+                    const chs = await ds.query('SELECT type FROM anticeil_community_channels WHERE hub_id = $1', [h.id]);
+                    const types = (chs || []).map(c => c.type || 'text');
+                    const platId = h.platform_id || (await __engineCtx.resolvePlatformId({}, ds));
+                    if (!types.includes('voice')) {
+                        const voiceId = `ch-${Date.now().toString(36)}-voice-${Math.random().toString(36).slice(2, 6)}`;
                         await ds.query(
-                            'UPDATE anticeil_community_channels SET permission_overwrites = $1, updated_at = NOW() WHERE id = $2',
-                            [JSON.stringify(nextOverwrites), channelId]
+                            'INSERT INTO anticeil_community_channels (id, name, description, category, hub_id, is_direct_message, platform_id, type, is_private) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (id) DO NOTHING',
+                            [voiceId, 'General Voice', 'Saluran suara dan video', 'CHANNELS', h.id, false, platId, 'voice', false]
+                        );
+                    }
+                    if (!types.includes('forum')) {
+                        const forumId = `ch-${Date.now().toString(36)}-forum-${Math.random().toString(36).slice(2, 6)}`;
+                        await ds.query(
+                            'INSERT INTO anticeil_community_channels (id, name, description, category, hub_id, is_direct_message, platform_id, type, is_private) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (id) DO NOTHING',
+                            [forumId, 'forum-diskusi', 'Ruang diskusi terorganisir', 'CHANNELS', h.id, false, platId, 'forum', false]
                         );
                     }
                 }
-            } catch (e) {}
-        }
-
-        const mem = __engineCtx.memoryChannels.find(c => c.id === channelId);
-        if (mem && Array.isArray(mem.permissionOverwrites)) {
-            mem.permissionOverwrites = mem.permissionOverwrites.filter(o => o.id !== targetId);
-            hubId = mem.hubId || hubId;
-            chName = mem.name || chName;
-        }
-
-        await __engineCtx.auditAction(req, ds, hubId, 'CHANNEL_PERMISSION_DELETE', `#${chName}`, {
-            _targetId: targetId,
-            targetId
-        });
-
-        if (app.io) {
-            app.io.emit('COMMUNITY_CHANNEL_PERMISSIONS_UPDATED', {
-                channelId,
-                deletedTargetId: targetId
-            });
-        }
-
-        return { success: true, channelId, targetId };
-    };
-const getThreadsHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const { channelId } = req.params;
-        const access = await __engineCtx.requireChannelMembership(req, reply, channelId);
-        if (!access) return;
-        const search = req.query?.search;
+            } catch (seedChErr) {}
+try {
+                const defaultPlat = await __engineCtx.resolvePlatformId({}, ds);
+                await ds.query(`UPDATE anticeil_community_channels SET platform_id = $1 WHERE platform_id IS NULL`, [defaultPlat]);
+                await ds.query(`UPDATE anticeil_community_hubs SET platform_id = $1 WHERE platform_id IS NULL`, [defaultPlat]);
+            } catch (cleanErr) {}
+try {
+                await ensureBoostLedgerSchema();
+            } catch (boostSchemaErr) {
+                app.log.warn({ err: boostSchemaErr }, '[Community API] Boost ledger migration warning');
+            }
+__engineCtx.dbReady = true;
+    }
+async function ensureTables() {
+        await __engineCtx.ensureKvHydrated();
+        if (__engineCtx.dbReady) return;
         const ds = await __engineCtx.getDb();
+        if (!ds) return;
+                try {
+            await __engineCtx.ensureTablesCoreSchema(ds);
+            await __engineCtx.ensureTablesExtendedSchema(ds);
+            await ensureTablesMigrations(ds);
+        } catch (err) {
+            app.log.warn({ err }, '[Community API] Database initialization warning, using in-memory');
+        }
+    }
+ensureTables().catch(() => {});
+function formatChannelRow(r, resolvedTypeOverride) {
+        const resolvedType = resolvedTypeOverride || ((r.type && r.type !== 'text') ? r.type : (
+            ((r.name || '') + ' ' + (r.id || '')).toLowerCase().includes('voice') ? 'voice' :
+            ((r.name || '') + ' ' + (r.id || '')).toLowerCase().includes('forum') || ((r.name || '') + ' ' + (r.id || '')).toLowerCase().includes('diskusi') ? 'forum' :
+            ((r.name || '') + ' ' + (r.id || '')).toLowerCase().includes('kanban') ? 'kanban' : (r.type || 'text')
+        ));
+        let overwrites = [];
+        if (r.permission_overwrites ?? r.permissionOverwrites) {
+            const rawOv = r.permission_overwrites ?? r.permissionOverwrites;
+            try {
+                overwrites = typeof rawOv === 'string' ? JSON.parse(rawOv) : rawOv;
+            } catch {}
+        }
+        const avatarVal = r.avatar_url ?? r.avatar ?? r.iconUrl ?? undefined;
+        return {
+            id: r.id,
+            name: r.name,
+            description: r.description || '',
+            category: r.category || 'CHANNELS',
+            hubId: r.hub_id || r.hubId || 'anticeil',
+            colonyId: r.hub_id || r.colonyId || 'anticeil',
+            categoryId: (r.category_id ?? r.categoryId) || undefined,
+            categoryName: (r.category_name ?? r.categoryName) || undefined,
+            type: resolvedType,
+            isPrivate: Boolean(r.is_private ?? r.isPrivate),
+            isDirectMessage: Boolean(r.is_direct_message ?? r.isDirectMessage),
+            dmUserId: (r.dm_user_id ?? r.dmUserId) || undefined,
+            slowmode: r.slowmode !== undefined && r.slowmode !== null ? Number(r.slowmode) : 0,
+            contentVisibility: (r.content_visibility ?? r.contentVisibility) || 'default',
+            isAnnouncement: Boolean(r.is_announcement ?? r.isAnnouncement) || resolvedType === 'announcement',
+            defaultAutoArchiveDuration: (r.default_auto_archive_duration ?? r.defaultAutoArchiveDuration) !== undefined && (r.default_auto_archive_duration ?? r.defaultAutoArchiveDuration) !== null
+                ? Number(r.default_auto_archive_duration ?? r.defaultAutoArchiveDuration)
+                : 1440,
+            userLimit: (r.user_limit ?? r.userLimit) !== undefined && (r.user_limit ?? r.userLimit) !== null
+                ? Number(r.user_limit ?? r.userLimit)
+                : undefined,
+            bitrate: (r.bitrate) !== undefined && (r.bitrate) !== null ? Number(r.bitrate) : undefined,
+            ...(avatarVal ? { avatar: avatarVal, iconUrl: avatarVal } : {}),
+            permissionOverwrites: Array.isArray(overwrites) ? overwrites : []
+        };
+    }
+const getChannelsHandler = async (req) => {
+        await ensureTables();
+        const ds = await __engineCtx.getDb();
+        const hubId = req.query?.hubId || req.query?.colonyId;
+        const platformId = await __engineCtx.resolvePlatformId(req, ds);
         if (ds && __engineCtx.dbReady) {
             try {
-                let query = 'SELECT * FROM anticeil_community_threads WHERE channel_id = $1';
-                const params = [channelId];
-                if (search) {
-                    query += ' AND LOWER(name) LIKE $2';
-                    params.push(`%${search.toLowerCase()}%`);
+                let rows;
+                if (hubId) {
+                    rows = await ds.query('SELECT * FROM anticeil_community_channels WHERE hub_id = $1 ORDER BY created_at ASC', [hubId]);
+                } else {
+                    rows = await ds.query('SELECT * FROM anticeil_community_channels ORDER BY created_at ASC');
                 }
-                query += ' ORDER BY last_message_at DESC';
-                const rows = await ds.query(query, params);
-                return (rows || []).map(r => ({
-                    id: r.id,
-                    channelId: r.channel_id,
-                    name: r.name,
-                    creatorId: r.creator_id,
-                    creatorName: r.creator_name,
-                    creatorAvatar: r.creator_avatar,
-                    messageCount: Number(r.message_count) || 0,
-                    lastMessageAt: r.last_message_at,
-                    createdAt: r.created_at
-                }));
+                
+                rows = rows || [];
+                // Deduplicate existing channels by (hub_id, type, name) keeping the earliest created one
+                const seenTypes = new Map();
+                for (const r of rows) {
+                    const hId = r.hub_id || 'anticeil';
+                    const resolvedType = (r.type && r.type !== 'text') ? r.type : (
+                        ((r.name || '') + ' ' + (r.id || '')).toLowerCase().includes('voice') ? 'voice' :
+                        ((r.name || '') + ' ' + (r.id || '')).toLowerCase().includes('forum') || ((r.name || '') + ' ' + (r.id || '')).toLowerCase().includes('diskusi') ? 'forum' :
+                        ((r.name || '') + ' ' + (r.id || '')).toLowerCase().includes('kanban') ? 'kanban' : (r.type || 'text')
+                    );
+                    const key = `${hId}:${resolvedType}:${(r.name || '').trim().toLowerCase()}`;
+                    if (!seenTypes.has(key)) {
+                        seenTypes.set(key, { ...r, type: resolvedType });
+                    }
+                }
+                rows = Array.from(seenTypes.values());
+
+                // If a specific server has no channels yet, auto-create 1 text (general) + 1 voice (General)
+                if (hubId && hubId !== 'anticeil') {
+                    const serverRows = rows.filter(r => (r.hub_id || 'anticeil') === hubId);
+                    if (serverRows.length === 0) {
+                        const defaultChId = `ch-${hubId}-general`;
+                        const defaultText = {
+                            id: defaultChId,
+                            name: 'general',
+                            description: 'Saluran obrolan umum',
+                            category: 'CHANNELS',
+                            hub_id: hubId,
+                            is_direct_message: false,
+                            platform_id: platformId,
+                            type: 'text',
+                            is_private: false
+                        };
+                        try {
+                            await ds.query(
+                                'INSERT INTO anticeil_community_channels (id, name, description, category, hub_id, is_direct_message, platform_id, type, is_private) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (id) DO NOTHING',
+                                [defaultText.id, defaultText.name, defaultText.description, defaultText.category, defaultText.hub_id, false, platformId, 'text', false]
+                            );
+                            rows.unshift(defaultText);
+                        } catch (e) {}
+
+                        const voiceChId = `ch-${hubId}-voice`;
+                        const defaultVoice = {
+                            id: voiceChId,
+                            name: 'General',
+                            description: 'Saluran suara dan video',
+                            category: 'CHANNELS',
+                            hub_id: hubId,
+                            is_direct_message: false,
+                            platform_id: platformId,
+                            type: 'voice',
+                            is_private: false
+                        };
+                        try {
+                            await ds.query(
+                                'INSERT INTO anticeil_community_channels (id, name, description, category, hub_id, is_direct_message, platform_id, type, is_private) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (id) DO NOTHING',
+                                [defaultVoice.id, defaultVoice.name, defaultVoice.description, defaultVoice.category, defaultVoice.hub_id, false, platformId, 'voice', false]
+                            );
+                            rows.push(defaultVoice);
+                        } catch (e) {}
+                    }
+                }
+
+                return (rows || []).map(r => formatChannelRow(r));
             } catch (e) {}
         }
-        return listThreadsKv(channelId, search);
-    };
-const createThreadHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const { channelId } = req.params;
-        const access = await __engineCtx.requireChannelMembership(req, reply, channelId);
-        if (!access) return;
-        const { name, creatorName = 'User', creatorAvatar = null, initialMessage = '' } = req.body || {};
-        if (!name) return reply.status(400).send({ message: 'Thread name is required' });
-        const id = `thread_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-        const ds = await __engineCtx.getDb();
-        const creatorId = access.userId;
-        const modCtx = __engineCtx.buildModerationCtx(ds);
-        const threadCtx = await loadColonySafetyContext(modCtx, { channelId });
-        if (threadCtx.hubId) {
-            const creatorRole = (threadCtx.hubRow?.owner_id === creatorId || threadCtx.hubRow?.ownerId === creatorId)
-                ? 'owner'
-                : (__engineCtx.memoryHubMembers?.[threadCtx.hubId]?.[creatorId] || 'member');
-            const safetyCheck = await evaluateColonySafetyContent(modCtx, {
-                hubId: threadCtx.hubId,
-                channelId,
-                senderId: creatorId,
-                senderName: creatorName,
-                senderRole: creatorRole,
-                content: `${name} ${initialMessage || ''}`.trim(),
-            });
-            if (!safetyCheck.allowed) {
-                return reply.status(safetyCheck.status).send({
-                    error: safetyCheck.error,
-                    rule: safetyCheck.rule,
-                    message: safetyCheck.message,
-                });
+        let filtered = __engineCtx.memoryChannels.filter(c => !hubId || c.hubId === hubId || c.colonyId === hubId);
+        if (hubId && hubId !== 'anticeil') {
+            const types = filtered.map(c => c.type || 'text');
+            if (filtered.length === 0) {
+                const gen = {
+                    id: `ch-${Date.now().toString(36)}-general`,
+                    name: 'general',
+                    description: 'Saluran obrolan umum',
+                    category: 'CHANNELS',
+                    hubId: hubId,
+                    colonyId: hubId,
+                    type: 'text',
+                    isPrivate: false,
+                    isDirectMessage: false
+                };
+                __engineCtx.memoryChannels.push(gen);
+                filtered.push(gen);
+            }
+            if (!types.includes('voice')) {
+                const genV = {
+                    id: `ch-${Date.now().toString(36)}-voice-${Math.random().toString(36).slice(2, 6)}`,
+                    name: 'General Voice',
+                    description: 'Saluran suara dan video',
+                    category: 'CHANNELS',
+                    hubId: hubId,
+                    colonyId: hubId,
+                    type: 'voice',
+                    isPrivate: false,
+                    isDirectMessage: false
+                };
+                __engineCtx.memoryChannels.push(genV);
+                filtered.push(genV);
+            }
+            if (!types.includes('forum')) {
+                const genF = {
+                    id: `ch-${Date.now().toString(36)}-forum-${Math.random().toString(36).slice(2, 6)}`,
+                    name: 'forum-diskusi',
+                    description: 'Ruang diskusi terorganisir',
+                    category: 'CHANNELS',
+                    hubId: hubId,
+                    colonyId: hubId,
+                    type: 'forum',
+                    isPrivate: false,
+                    isDirectMessage: false
+                };
+                __engineCtx.memoryChannels.push(genF);
+                filtered.push(genF);
             }
         }
-        const now = new Date().toISOString();
-        const thread = {
-            id,
-            channelId,
-            name: name.trim(),
-            creatorId,
-            creatorName,
-            creatorAvatar,
-            messageCount: initialMessage ? 1 : 0,
-            lastMessageAt: now,
-            createdAt: now
-        };
-        if (ds && __engineCtx.dbReady) {
-            try {
-                await ds.query(
-                    'INSERT INTO anticeil_community_threads (id, channel_id, name, creator_id, creator_name, creator_avatar, message_count, last_message_at, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)',
-                    [id, channelId, thread.name, creatorId, creatorName, creatorAvatar, thread.messageCount, now, now, now]
-                );
-                if (initialMessage) {
-                    const msgId = `msg_th_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-                    await ds.query(
-                        'INSERT INTO anticeil_community_thread_messages (id, thread_id, channel_id, sender_id, sender_name, sender_avatar, content, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
-                        [msgId, id, channelId, creatorId, creatorName, creatorAvatar, initialMessage, now]
-                    );
-                }
-            } catch (e) {}
-        }
-        await createThreadKv(channelId, thread, initialMessage);
-        if (app.io) {
-            app.io.emit('COMMUNITY_THREAD_CREATED', thread);
-        }
-        return thread;
+        return filtered;
     };
-    Object.assign(__engineCtx, { updateChannelHandler, getChannelPermissionsHandler, updateChannelPermissionHandler, deleteChannelPermissionHandler, getThreadsHandler, createThreadHandler });
+const MAX_COLONY_CHANNELS = 500;
+const MAX_COLONY_ROLES = 250;
+const MAX_VOICE_USERS_MESH = 25;
+const MAX_STAGE_LISTENERS_MESH = 100;
+function clampChannelUserLimit(type, userLimit) {
+        if (typeof userLimit !== 'number' || !Number.isFinite(userLimit)) return undefined;
+        const normalized = Math.max(0, Math.floor(userLimit));
+        if (normalized === 0) return 0;
+        if (type === 'voice') return Math.min(normalized, MAX_VOICE_USERS_MESH);
+        if (type === 'stage') return Math.min(normalized, MAX_STAGE_LISTENERS_MESH);
+        return normalized;
+    }
+    Object.assign(__engineCtx, { ensureTables, formatChannelRow, getChannelsHandler, MAX_COLONY_CHANNELS, MAX_COLONY_ROLES, clampChannelUserLimit });
 }
 
 module.exports = { registerChunk005 };

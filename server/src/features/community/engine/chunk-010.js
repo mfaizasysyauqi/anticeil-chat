@@ -1,340 +1,320 @@
 "use strict";
-const { env } = require("../../../config/env");
+const { getEffectiveUserPlan } = require("../../billing/order.service");
+const { dispatchUserNotifications, resolveActorIdentity } = require(".././notifications-audit.service");
+const { loadColonySafetyContext, getActiveMemberTimeout, assertColonyModerationPermission, verifyChannelAccess } = require(".././moderation.service");
 const { persistCoreStoreKv } = require(".././kv-parity.service");
 
 function registerChunk010(app, __engineCtx) {
-const updateHubSoundHandler = async (req, reply) => {
+const deleteMessageHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
-        const { hubId, soundId } = req.params;
-        const perm = await __engineCtx.requireHubPerm(req, reply, hubId, 'manage_colony');
-        if (!perm) return;
-        const { name, emoji, volume } = req.body || {};
-        const cleanName = name !== undefined ? String(name).trim().slice(0, 32) : undefined;
-        if (cleanName !== undefined && !cleanName) {
-            return reply.status(400).send({ message: 'Nama suara tidak boleh kosong' });
-        }
+        const reqUserId = __engineCtx.requireAuth(req, reply);
+        if (!reqUserId) return;
+        const { id } = req.params;
+        const scope = String(req.query?.scope || req.body?.scope || 'everyone').toLowerCase();
+        let channelId = null;
+        let msgSenderId = null;
+        let msgSenderName = null;
+        let msgPreview = '';
         const ds = await __engineCtx.getDb();
-        if (ds && __engineCtx.dbReady && soundId) {
+
+        if (ds && __engineCtx.dbReady) {
             try {
-                await ds.query(
-                    `UPDATE anticeil_community_server_sounds
-                     SET name = COALESCE($1, name),
-                         emoji = COALESCE($2, emoji),
-                         volume = COALESCE($3, volume)
-                     WHERE id = $4`,
-                    [cleanName ?? null, emoji ?? null, typeof volume === 'number' ? volume : null, soundId]
-                );
-            } catch (e) {}
-        }
-        if (!__engineCtx.memorySounds[hubId]) __engineCtx.memorySounds[hubId] = [...__engineCtx.defaultColonySounds.map(s => ({ ...s, hubId }))];
-        __engineCtx.memorySounds[hubId] = __engineCtx.memorySounds[hubId].map(s =>
-            s.id === soundId
-                ? { ...s, ...(cleanName ? { name: cleanName } : {}), ...(emoji ? { emoji } : {}), ...(typeof volume === 'number' ? { volume } : {}) }
-                : s
-        );
-        await persistCoreStoreKv('sounds', __engineCtx.memorySounds);
-        const payload = { id: soundId, hubId, ...(cleanName ? { name: cleanName } : {}), ...(emoji ? { emoji } : {}), ...(typeof volume === 'number' ? { volume } : {}) };
-        if (app.io) app.io.emit('COMMUNITY_SOUND_UPDATED', payload);
-        return reply.send({ success: true, ...payload });
-    };
-const deleteHubSoundHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const { hubId: paramHubId, soundId } = req.params;
-        const ds = await __engineCtx.getDb();
-        let resolvedHubId = paramHubId || null;
-        if (!resolvedHubId) {
-            for (const hid of Object.keys(__engineCtx.memorySounds)) {
-                if ((__engineCtx.memorySounds[hid] || []).some(s => s.id === soundId)) { resolvedHubId = hid; break; }
-            }
-        }
-        if (!resolvedHubId && ds && __engineCtx.dbReady && soundId) {
-            try {
-                const f = await ds.query('SELECT hub_id FROM anticeil_community_server_sounds WHERE id = $1 LIMIT 1', [soundId]);
-                resolvedHubId = f?.[0]?.hub_id || resolvedHubId;
+                const found = await ds.query('SELECT channel_id, sender_id, sender_name, content FROM anticeil_community_messages WHERE id = $1', [id]);
+                if (found && found[0]) {
+                    channelId = found[0].channel_id;
+                    msgSenderId = found[0].sender_id || null;
+                    msgSenderName = found[0].sender_name || null;
+                    msgPreview = String(found[0].content || '').slice(0, 80);
+                }
             } catch {}
         }
-        if (resolvedHubId) {
-            const perm = await __engineCtx.requireHubPerm(req, reply, resolvedHubId, 'manage_colony');
-            if (!perm) return;
-        } else if (!__engineCtx.requireAuth(req, reply)) {
-            return;
-        }
-        let soundName = soundId;
-        for (const hid of Object.keys(__engineCtx.memorySounds)) {
-            const hit = (__engineCtx.memorySounds[hid] || []).find(s => s.id === soundId);
-            if (hit) { resolvedHubId = resolvedHubId || hid; soundName = hit.name || soundId; }
-        }
-        if (ds && __engineCtx.dbReady && soundId) {
-            try {
-                const found = await ds.query('SELECT hub_id, name FROM anticeil_community_server_sounds WHERE id = $1 LIMIT 1', [soundId]);
-                if (found?.[0]) {
-                    resolvedHubId = resolvedHubId || found[0].hub_id;
-                    soundName = found[0].name || soundName;
+        if (!channelId) {
+            for (const ch in __engineCtx.memoryMessages) {
+                const foundMem = __engineCtx.memoryMessages[ch].find(m => m.id === id);
+                if (foundMem) {
+                    channelId = ch;
+                    msgSenderId = foundMem.senderId || msgSenderId;
+                    msgSenderName = foundMem.senderName || msgSenderName;
+                    msgPreview = String(foundMem.content || '').slice(0, 80);
+                    break;
                 }
-                await ds.query('DELETE FROM anticeil_community_server_sounds WHERE id = $1', [soundId]);
+            }
+        }
+        if (!channelId) {
+            return reply.status(404).send({ message: 'Pesan tidak ditemukan.' });
+        }
+
+        const modCtx = __engineCtx.buildModerationCtx(ds);
+        const chAccess = await verifyChannelAccess(modCtx, reqUserId, channelId);
+        if (!chAccess.ok) {
+            return reply.status(chAccess.status || 403).send({ error: chAccess.error, message: chAccess.message });
+        }
+        const delMeta = await loadColonySafetyContext(modCtx, { channelId });
+        const isAuthor = Boolean(msgSenderId && String(msgSenderId) === reqUserId);
+        const isModeratorDelete = Boolean(scope !== 'me' && delMeta.hubId && !isAuthor);
+        if (scope !== 'me' && !isAuthor) {
+            if (!delMeta.hubId || delMeta.hubId === 'anticeil') {
+                return reply.status(403).send({ error: 'FORBIDDEN', message: 'Anda hanya dapat menghapus pesan milik sendiri.' });
+            }
+            const perm = await assertColonyModerationPermission(req, modCtx, delMeta.hubId, 'manage_messages');
+            if (!perm.ok) {
+                return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+            }
+        }
+
+        if (ds && __engineCtx.dbReady) {
+            try {
+                if (scope === 'me' && reqUserId && reqUserId !== 'default-user') {
+                    await ds.query(
+                        `INSERT INTO anticeil_message_hides (message_id, user_id, hidden_at)
+                         VALUES ($1, $2, NOW())
+                         ON CONFLICT (message_id, user_id) DO NOTHING`,
+                        [id, reqUserId]
+                    );
+                    if (app.io) {
+                        app.io.emit('COMMUNITY_MESSAGE_DELETED', { id, channelId, deletedForUserId: reqUserId });
+                    }
+                    return { success: true, id, channelId, scope: 'me' };
+                }
+                await ds.query('DELETE FROM anticeil_community_messages WHERE id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_message_hides WHERE message_id = $1', [id]);
             } catch (e) {}
         }
-        if (resolvedHubId && !__engineCtx.memorySounds[resolvedHubId]) {
-            __engineCtx.memorySounds[resolvedHubId] = [...__engineCtx.defaultColonySounds.map(s => ({ ...s, hubId: resolvedHubId }))];
+        for (const ch in __engineCtx.memoryMessages) {
+            const idx = __engineCtx.memoryMessages[ch].findIndex(m => m.id === id);
+            if (idx >= 0) {
+                channelId = ch;
+                __engineCtx.memoryMessages[ch].splice(idx, 1);
+                break;
+            }
         }
-        for (const hid of Object.keys(__engineCtx.memorySounds)) {
-            __engineCtx.memorySounds[hid] = __engineCtx.memorySounds[hid].filter(s => s.id !== soundId);
+        await persistCoreStoreKv('messages', __engineCtx.memoryMessages);
+        if (isModeratorDelete && delMeta.hubId) {
+            await __engineCtx.auditAction(req, ds, delMeta.hubId, 'MESSAGE_DELETED', msgSenderName || msgSenderId || id, {
+                _targetId: msgSenderId || id,
+                messageId: id,
+                channelId,
+                preview: msgPreview,
+            });
         }
-        await persistCoreStoreKv('sounds', __engineCtx.memorySounds);
-        if (resolvedHubId) {
-            await __engineCtx.auditAction(req, ds, resolvedHubId, 'SOUND_DELETED', soundName, { _targetId: soundId });
+        if (app.io) {
+            app.io.emit('COMMUNITY_MESSAGE_DELETED', { id, channelId });
         }
-        if (app.io) app.io.emit('COMMUNITY_SOUND_DELETED', { soundId });
-        return { success: true, id: soundId };
+        return { success: true, id, channelId, scope: 'everyone' };
     };
-const playHubSoundHandler = async (req, reply) => {
+const clearDmHistoryHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const { channelId } = req.params || {};
+        const peerId = req.query?.peerId ? String(req.query.peerId) : '';
         const userId = __engineCtx.requireAuth(req, reply);
         if (!userId) return;
-        const { soundId } = req.params;
-        const { hubId, channelId, name, emoji, url, soundType, volume } = req.body || {};
-        if (channelId) {
-            const acc = await __engineCtx.requireChannelMembership(req, reply, channelId);
-            if (!acc) return;
+        if (!channelId || !String(channelId).startsWith('dm-')) {
+            return reply.status(400).send({ message: 'Hanya riwayat DM yang dapat dihapus dari endpoint ini.' });
         }
-        const payload = {
-            hubId: hubId || req.params.hubId,
-            channelId: channelId || null,
-            soundId,
-            name: name || 'Sound',
-            emoji: emoji || '🔊',
-            url: url || null,
-            soundType: soundType || (soundId.startsWith('def_') ? soundId.replace('def_', '') : 'synthesized'),
-            volume: volume !== undefined ? Number(volume) : 1.0,
-            triggeredBy: req.principal?.name || 'Member',
-            timestamp: Date.now()
-        };
-        if (app.io) {
-            app.io.emit('COMMUNITY_SOUNDBOARD_PLAYED', payload);
+        const dmAccess = await __engineCtx.requireChannelMembership(req, reply, channelId);
+        if (!dmAccess) return;
+        const candidateIds = new Set([String(channelId)]);
+        if (peerId) {
+            const sorted = [String(userId), peerId].sort();
+            candidateIds.add(`dm-${sorted[0]}-${sorted[1]}`);
+            candidateIds.add(`dm-${userId}-${peerId}`);
+            candidateIds.add(`dm-${peerId}-${userId}`);
+            candidateIds.add(`dm-${peerId}`);
+            candidateIds.add(`dm-${userId}`);
         }
-        return { success: true, ...payload };
-    };
-const searchGifsHandler = async (req) => {
-        const query = String(req.query?.q || '').trim();
-        const limit = Math.min(Math.max(parseInt(req.query?.limit || '20', 10) || 20, 1), 50);
-        const giphyKey = process.env.GIPHY_API_KEY || '';
-        const tenorKey = process.env.TENOR_API_KEY || '';
-
-        if (giphyKey) {
-            try {
-                const endpoint = query
-                    ? `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(giphyKey)}&q=${encodeURIComponent(query)}&limit=${limit}&rating=pg-13`
-                    : `https://api.giphy.com/v1/gifs/trending?api_key=${encodeURIComponent(giphyKey)}&limit=${limit}&rating=pg-13`;
-                const res = await fetch(endpoint);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (Array.isArray(data?.data)) {
-                        return data.data.map(g => ({
-                            id: g.id,
-                            title: g.title || 'GIF',
-                            url: g.images?.original?.url || g.images?.downsized?.url,
-                            previewUrl: g.images?.fixed_width_small?.url || g.images?.fixed_width?.url,
-                            category: query || 'trending'
-                        })).filter(g => Boolean(g.url));
-                    }
-                }
-            } catch {}
-        }
-
-        if (tenorKey) {
-            try {
-                const endpoint = query
-                    ? `https://tenor.googleapis.com/v2/search?key=${encodeURIComponent(tenorKey)}&q=${encodeURIComponent(query)}&limit=${limit}&media_filter=gif,tinygif`
-                    : `https://tenor.googleapis.com/v2/featured?key=${encodeURIComponent(tenorKey)}&limit=${limit}&media_filter=gif,tinygif`;
-                const res = await fetch(endpoint);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (Array.isArray(data?.results)) {
-                        return data.results.map(g => ({
-                            id: g.id,
-                            title: g.content_description || 'GIF',
-                            url: g.media_formats?.gif?.url || g.media_formats?.mediumgif?.url,
-                            previewUrl: g.media_formats?.tinygif?.url || g.media_formats?.nanogif?.url,
-                            category: query || 'trending'
-                        })).filter(g => Boolean(g.url));
-                    }
-                }
-            } catch {}
-        }
-
-        const catalog = [
-            { id: 'g1', title: 'Happy Dance Celebration', url: 'https://media.giphy.com/media/3o7TKSjRrfIPjeiVyM/giphy.gif', previewUrl: 'https://media.giphy.com/media/3o7TKSjRrfIPjeiVyM/200w.gif', category: 'dance' },
-            { id: 'g2', title: 'Celebration Birthday', url: 'https://media.giphy.com/media/10hO3rDNqqg2Xe/giphy.gif', previewUrl: 'https://media.giphy.com/media/10hO3rDNqqg2Xe/200w.gif', category: 'happy-birthday' },
-            { id: 'g3', title: 'Cute Cat Laugh LOL', url: 'https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif', previewUrl: 'https://media.giphy.com/media/MDJ9IbxxvDUQM/200w.gif', category: 'lol' },
-            { id: 'g4', title: 'Laughing Dog LOL', url: 'https://media.giphy.com/media/10yXFkBJ0MwGQg/giphy.gif', previewUrl: 'https://media.giphy.com/media/10yXFkBJ0MwGQg/200w.gif', category: 'lol' },
-            { id: 'g5', title: 'Bear Wave Hello', url: 'https://media.giphy.com/media/VbEC9WchxkiWTL5PFo/giphy.gif', previewUrl: 'https://media.giphy.com/media/VbEC9WchxkiWTL5PFo/200w.gif', category: 'hello' },
-            { id: 'g6', title: 'Tom Hanks Wave Hello', url: 'https://media.giphy.com/media/xT9IgG50Fb7Mi0prBC/giphy.gif', previewUrl: 'https://media.giphy.com/media/xT9IgG50Fb7Mi0prBC/200w.gif', category: 'hello' },
-            { id: 'g7', title: 'Warm Hug Love', url: 'https://media.giphy.com/media/KztT2c4uNxKKBosTht/giphy.gif', previewUrl: 'https://media.giphy.com/media/KztT2c4uNxKKBosTht/200w.gif', category: 'love' },
-            { id: 'g8', title: 'Gamer Rage Smash', url: 'https://media.giphy.com/media/8vUEXZA2me7vnuUvrs/giphy.gif', previewUrl: 'https://media.giphy.com/media/8vUEXZA2me7vnuUvrs/200w.gif', category: 'gaming' },
-            { id: 'g9', title: 'Mind Blown Reaction', url: 'https://media.giphy.com/media/xT0xeJpnrWC4XWblEk/giphy.gif', previewUrl: 'https://media.giphy.com/media/xT0xeJpnrWC4XWblEk/200w.gif', category: 'reaction' },
-            { id: 'g10', title: 'Applause Great Job', url: 'https://media.giphy.com/media/l3q2XhfQ8oCkm1GhO/giphy.gif', previewUrl: 'https://media.giphy.com/media/l3q2XhfQ8oCkm1GhO/200w.gif', category: 'clap' },
-            { id: 'g11', title: 'Thumbs Up Cool', url: 'https://media.giphy.com/media/111ebonMs90YLu/giphy.gif', previewUrl: 'https://media.giphy.com/media/111ebonMs90YLu/200w.gif', category: 'reaction' },
-            { id: 'g12', title: 'Victory Groove Dance', url: 'https://media.giphy.com/media/artj92V8o75VPL7AeQ/giphy.gif', previewUrl: 'https://media.giphy.com/media/artj92V8o75VPL7AeQ/200w.gif', category: 'dance' },
-            { id: 'g13', title: 'Gaming Victory Royale', url: 'https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif', previewUrl: 'https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/200w.gif', category: 'gaming' },
-            { id: 'g14', title: 'Thank You Heart Love', url: 'https://media.giphy.com/media/3oEdva9BUHPIs2SkGk/giphy.gif', previewUrl: 'https://media.giphy.com/media/3oEdva9BUHPIs2SkGk/200w.gif', category: 'love' }
-        ];
-        if (!query) return catalog.slice(0, limit);
-        const lower = query.toLowerCase();
-        return catalog.filter(g => g.title.toLowerCase().includes(lower) || g.category.toLowerCase().includes(lower)).slice(0, limit);
-    };
-const memoryChannelReads = {};
-const markChannelReadHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const userId = __engineCtx.getReqUserId(req);
-        if (!userId) return reply.status(401).send({ error: 'UNAUTHORIZED', message: 'Autentikasi diperlukan.' });
-        const { channelId } = req.params;
+        const idsArr = Array.from(candidateIds);
         const ds = await __engineCtx.getDb();
+        let permanentlyDeleted = false;
         if (ds && __engineCtx.dbReady) {
             try {
-                await ds.query(`
-                    INSERT INTO anticeil_community_channel_reads (user_id, channel_id, last_read_at)
-                    VALUES ($1, $2, NOW())
-                    ON CONFLICT (user_id, channel_id)
-                    DO UPDATE SET last_read_at = NOW()
-                `, [userId, channelId]);
+                for (const chId of idsArr) {
+                    await ds.query(
+                        `INSERT INTO anticeil_dm_clears (channel_id, user_id, cleared_at)
+                         VALUES ($1, $2, NOW())
+                         ON CONFLICT (channel_id, user_id)
+                         DO UPDATE SET cleared_at = NOW()`,
+                        [chId, String(userId)]
+                    );
+                }
+                if (peerId) {
+                    const clearCheck = await ds.query(
+                        `SELECT
+                            MAX(CASE WHEN user_id = $2 THEN cleared_at END) AS my_cleared,
+                            MAX(CASE WHEN user_id = $3 THEN cleared_at END) AS peer_cleared
+                         FROM anticeil_dm_clears
+                         WHERE channel_id = ANY($1) AND user_id IN ($2, $3)`,
+                        [idsArr, String(userId), peerId]
+                    );
+                    const myCleared = clearCheck?.[0]?.my_cleared;
+                    const peerCleared = clearCheck?.[0]?.peer_cleared;
+                    if (myCleared && peerCleared) {
+                        const cutoff = new Date(myCleared) < new Date(peerCleared) ? myCleared : peerCleared;
+                        await ds.query(
+                            'DELETE FROM anticeil_community_messages WHERE channel_id = ANY($1) AND created_at <= $2',
+                            [idsArr, cutoff]
+                        );
+                        permanentlyDeleted = true;
+                    }
+                }
             } catch (e) {
-                console.error('Failed to update channel read timestamp:', e);
+                app.log.error({ e }, '[clearDmHistoryHandler] Error clearing DM history');
             }
         }
-        memoryChannelReads[`${userId}_${channelId}`] = Date.now();
-        await persistCoreStoreKv('channel_reads', memoryChannelReads);
-        if (app.io) {
-            app.io.emit('COMMUNITY_CHANNEL_READ', { userId, channelId, readAt: new Date().toISOString() });
-        }
-        return reply.send({ success: true, channelId, userId });
-    };
-const getUnreadCountsHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const userId = __engineCtx.getReqUserId(req);
-        if (!userId) return reply.status(401).send({ error: 'UNAUTHORIZED', message: 'Autentikasi diperlukan.' });
-        const ds = await __engineCtx.getDb();
-        const counts = {
-            anticeil: 0,
-            servers: {},
-            friends: {},
-            channels: {},
-            total: 0
-        };
-
-        if (ds && __engineCtx.dbReady) {
-            try {
-                // 1. Calculate unread messages from database where message was created after user's last_read_at
-                const rows = await ds.query(`
-                    SELECT 
-                        m.channel_id,
-                        c.hub_id,
-                        c.category,
-                        c.is_direct_message,
-                        c.dm_user_id,
-                        COUNT(m.id)::int AS unread_count
-                    FROM anticeil_community_messages m
-                    LEFT JOIN anticeil_community_channels c 
-                        ON c.id = m.channel_id
-                    LEFT JOIN anticeil_community_channel_reads r 
-                        ON r.channel_id = m.channel_id AND r.user_id = $1
-                    WHERE m.sender_id != $1
-                      AND (r.last_read_at IS NULL OR m.created_at > r.last_read_at)
-                    GROUP BY m.channel_id, c.hub_id, c.category, c.is_direct_message, c.dm_user_id
-                `, [userId]);
-
-                let totalDmUnread = 0;
-
-                for (const r of (rows || [])) {
-                    const count = parseInt(r.unread_count, 10) || 0;
-                    if (count <= 0) continue;
-
-                    const chId = r.channel_id;
-                    const hubId = r.hub_id || 'anticeil';
-                    const isDm = r.is_direct_message || r.category === 'DIRECT MESSAGES' || chId.startsWith('dm-');
-
-                    counts.channels[chId] = (counts.channels[chId] || 0) + count;
-                    counts.total += count;
-
-                    if (isDm) {
-                        totalDmUnread += count;
-                        let friendId = r.dm_user_id;
-                        if (!friendId && chId.startsWith('dm-')) {
-                            const parts = chId.slice(3).split('-');
-                            friendId = parts.find(p => p !== userId) || parts[0];
-                        }
-                        if (friendId) {
-                            counts.friends[friendId] = (counts.friends[friendId] || 0) + count;
-                            counts.friends[`dm-${friendId}`] = (counts.friends[`dm-${friendId}`] || 0) + count;
-                        }
-                    } else if (hubId && hubId !== 'anticeil') {
-                        counts.servers[hubId] = (counts.servers[hubId] || 0) + count;
-                    }
+        if (!ds || !__engineCtx.dbReady || permanentlyDeleted) {
+            for (const chId of idsArr) {
+                if (__engineCtx.memoryMessages[chId]) {
+                    delete __engineCtx.memoryMessages[chId];
                 }
-
-                // 2. Add unread direct notifications for anticeil logo
-                let unreadNotifs = 0;
-                try {
-                    const notifRows = await ds.query(`
-                        SELECT COUNT(*)::int AS count
-                        FROM anticeil_notifications
-                        WHERE (user_id = $1 OR user_id = 'all')
-                          AND is_read = FALSE
-                    `, [userId]);
-                    unreadNotifs = parseInt(notifRows?.[0]?.count, 10) || 0;
-                } catch (e) {}
-
-                counts.anticeil = totalDmUnread + unreadNotifs;
-
-                const flatMap = {
-                    anticeil: counts.anticeil,
-                    ...counts.servers,
-                    ...counts.friends,
-                    ...counts.channels
-                };
-
-                return reply.send({
-                    success: true,
-                    counts,
-                    unreadCounts: flatMap
+            }
+            await persistCoreStoreKv('messages', __engineCtx.memoryMessages);
+        }
+        if (app.io) {
+            app.io.emit('COMMUNITY_DM_HISTORY_CLEARED', { channelId: String(channelId), candidateIds: idsArr, clearedBy: userId });
+        }
+        return reply.send({ success: true, channelId, clearedIds: idsArr, permanentlyDeleted });
+    };
+const toggleReactionHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const userId = __engineCtx.requireAuth(req, reply);
+        if (!userId) return;
+        const { id } = req.params;
+        const { emoji, isSuper } = req.body || {};
+        const superMode = Boolean(isSuper);
+        if (superMode) {
+            const plan = await getEffectiveUserPlan(userId);
+            if (plan === 'free') {
+                return reply.status(403).send({
+                    error: 'SUPER_REACTION_REQUIRES_PAID',
+                    message: 'Super Reactions tersedia untuk pelanggan Pollen, Nectar, dan Royal Enterprise.',
                 });
-            } catch (e) {
-                console.error('Error calculating database unread counts:', e);
             }
         }
-
-        // In-memory fallback calculation
-        try {
-            let totalDmUnread = 0;
-            for (const chId in __engineCtx.memoryMessages) {
-                const msgs = __engineCtx.memoryMessages[chId] || [];
-                const lastRead = memoryChannelReads[`${userId}_${chId}`] || 0;
-                const unread = msgs.filter(m => m.senderId !== userId && new Date(m.createdAt).getTime() > lastRead).length;
-                if (unread > 0) {
-                    counts.channels[chId] = unread;
-                    counts.total += unread;
-                    if (chId.startsWith('dm-')) {
-                        totalDmUnread += unread;
-                        const friendId = chId.replace('dm-', '');
-                        counts.friends[friendId] = (counts.friends[friendId] || 0) + unread;
-                        counts.friends[`dm-${friendId}`] = (counts.friends[`dm-${friendId}`] || 0) + unread;
-                    }
+        let reactions = {};
+        let superReactions = {};
+        let channelId = null;
+        let msgSenderId = null;
+        let msgContent = '';
+        let addedReaction = false;
+        const ds = await __engineCtx.getDb();
+        if (ds && __engineCtx.dbReady) {
+            try {
+                const found = await ds.query('SELECT channel_id, reactions, super_reactions, sender_id, content FROM anticeil_community_messages WHERE id = $1', [id]);
+                if (found && found[0]) {
+                    channelId = found[0].channel_id;
+                    msgSenderId = found[0].sender_id || null;
+                    msgContent = found[0].content || '';
+                    const raw = found[0].reactions;
+                    reactions = typeof raw === 'string' ? JSON.parse(raw || '{}') : (raw || {});
+                    const rawSuper = found[0].super_reactions;
+                    superReactions = typeof rawSuper === 'string' ? JSON.parse(rawSuper || '{}') : (rawSuper || {});
+                }
+            } catch (e) {}
+        }
+        if (!channelId) {
+            for (const ch in __engineCtx.memoryMessages) {
+                const msg = __engineCtx.memoryMessages[ch].find(m => m.id === id);
+                if (msg) {
+                    channelId = ch;
+                    break;
                 }
             }
-            counts.anticeil = totalDmUnread;
-            return reply.send({
-                success: true,
-                counts,
-                unreadCounts: {
-                    anticeil: counts.anticeil,
-                    ...counts.servers,
-                    ...counts.friends,
-                    ...counts.channels
+        }
+        if (channelId) {
+            const acc = await verifyChannelAccess(__engineCtx.buildModerationCtx(ds), userId, channelId);
+            if (!acc.ok) return reply.status(acc.status || 403).send({ error: acc.error, message: acc.message });
+        }
+        if (!channelId) {
+            for (const ch in __engineCtx.memoryMessages) {
+                const msg = __engineCtx.memoryMessages[ch].find(m => m.id === id);
+                if (msg) {
+                    channelId = ch;
+                    msgSenderId = msg.senderId || msgSenderId;
+                    msgContent = msg.content || msgContent;
+                    reactions = { ...(msg.reactions || {}) };
+                    superReactions = { ...(msg.superReactions || {}) };
+                    break;
                 }
-            });
-        } catch (e) {}
-
-        return reply.send({ success: true, counts, unreadCounts: { anticeil: 0 } });
+            }
+        }
+        if (channelId) {
+            const modCtx = __engineCtx.buildModerationCtx(ds);
+            const safetyCtx = await loadColonySafetyContext(modCtx, { channelId });
+            if (safetyCtx.hubId) {
+                const activeTimeout = await getActiveMemberTimeout(modCtx, safetyCtx.hubId, userId);
+                if (activeTimeout) {
+                    return reply.status(403).send({
+                        error: 'USER_TIMED_OUT',
+                        message: `Anda tidak dapat memberikan reaksi karena sedang dalam timeout hingga ${new Date(activeTimeout.until).toLocaleString('id-ID')}.`,
+                    });
+                }
+            }
+        }
+        if (emoji) {
+            const targetBucket = superMode ? superReactions : reactions;
+            const list = targetBucket[emoji] || [];
+            if (list.includes(userId)) {
+                targetBucket[emoji] = list.filter(u => u !== userId);
+                if (targetBucket[emoji].length === 0) delete targetBucket[emoji];
+            } else {
+                targetBucket[emoji] = [...list, userId];
+                addedReaction = true;
+            }
+        }
+        if (ds && __engineCtx.dbReady) {
+            try {
+                await ds.query('UPDATE anticeil_community_messages SET reactions = $1, super_reactions = $2 WHERE id = $3', [
+                    JSON.stringify(reactions),
+                    JSON.stringify(superReactions),
+                    id,
+                ]);
+            } catch (e) {}
+        }
+        if (channelId && __engineCtx.memoryMessages[channelId]) {
+            const msg = __engineCtx.memoryMessages[channelId].find(m => m.id === id);
+            if (msg) {
+                msg.reactions = reactions;
+                msg.superReactions = superReactions;
+            }
+            await persistCoreStoreKv('messages', __engineCtx.memoryMessages);
+        }
+        if (app.io) {
+            app.io.emit('COMMUNITY_REACTION_UPDATED', { id, channelId, reactions, superReactions });
+        }
+        if (addedReaction && emoji && msgSenderId && msgSenderId !== userId) {
+            try {
+                const reactor = await resolveActorIdentity({
+                    req,
+                    ds,
+                    dbReady: __engineCtx.dbReady,
+                    getDbUserProfile: __engineCtx.getDbUserProfile,
+                    getReqUserId: __engineCtx.getReqUserId,
+                    fallbackName: req.body?.userName || 'Anggota',
+                });
+                const meta = await __engineCtx.resolveChannelMeta(ds, channelId);
+                await dispatchUserNotifications({
+                    ds,
+                    dbReady: __engineCtx.dbReady,
+                    app,
+                    recipientIds: [msgSenderId],
+                    actorId: reactor.actorId || userId,
+                    actorName: reactor.actorName,
+                    actorAvatar: reactor.actorAvatar,
+                    type: 'reaction',
+                    title: `Reaksi ${emoji} di #${meta.channelName}`,
+                    summary: `${reactor.actorName} bereaksi ${emoji} pada pesan Anda: "${String(msgContent || '[Lampiran]').slice(0, 70)}"`,
+                    channelId,
+                    channelName: meta.channelName,
+                    colonyId: meta.hubId === 'anticeil' ? null : meta.hubId,
+                    hubName: meta.hubName,
+                    messageId: id,
+                    messageOwnerId: msgSenderId,
+                    isMention: false,
+                });
+            } catch (e) {}
+        }
+        return { id, channelId, reactions, superReactions };
     };
-    Object.assign(__engineCtx, { updateHubSoundHandler, deleteHubSoundHandler, playHubSoundHandler, searchGifsHandler, memoryChannelReads, markChannelReadHandler, getUnreadCountsHandler });
+    Object.assign(__engineCtx, { deleteMessageHandler, clearDmHistoryHandler, toggleReactionHandler });
 }
 
 module.exports = { registerChunk010 };

@@ -2,6 +2,132 @@
 const { hydrateCommunityMemoryFromKv, persistCoreStoreKv } = require(".././kv-parity.service");
 
 function registerChunk002(app, __engineCtx) {
+function formatHubSummary(h, membersCount = 1, role = 'member') {
+        const parseJsonField = (val, fallback) => {
+            if (val === undefined || val === null) return fallback;
+            if (typeof val !== 'string') return val;
+            try { return JSON.parse(val); } catch { return fallback; }
+        };
+        const isPublic = h.is_public !== undefined ? h.is_public !== false : h.isPublic !== false;
+        const boostTier = Number(h.boost_tier ?? h.boostTier ?? 0);
+        const serverBanner = h.server_banner_url ?? h.serverBannerUrl ?? null;
+        const profileBanner = h.banner_url ?? h.bannerUrl ?? null;
+        return {
+            id: h.id,
+            name: h.name,
+            iconType: h.icon_type || h.iconType || 'code',
+            initials: h.initials || (h.name || 'SV').slice(0, 2).toUpperCase(),
+            description: h.description || '',
+            inviteCode: h.invite_code ?? h.inviteCode ?? null,
+            customInviteVanity: h.custom_invite_vanity ?? h.customInviteVanity ?? null,
+            color: h.color || 'bg-indigo-600',
+            iconUrl: h.icon_url ?? h.iconUrl ?? null,
+            serverBannerUrl: serverBanner,
+            bannerUrl: profileBanner,
+            inviteBackgroundUrl: h.invite_background_url ?? h.inviteBackgroundUrl ?? null,
+            showBoostProgressBar: h.show_boost_progress_bar !== undefined
+                ? Boolean(h.show_boost_progress_bar)
+                : Boolean(h.showBoostProgressBar),
+            ownerId: h.owner_id ?? h.ownerId ?? null,
+            isPublic,
+            visibility: h.visibility || (isPublic ? 'public' : 'private'),
+            tags: parseJsonField(h.tags, ['komunitas']),
+            emojis: parseJsonField(h.emojis, []),
+            stickers: parseJsonField(h.stickers, undefined),
+            sounds: parseJsonField(h.sounds, undefined),
+            boostsCount: Number(h.boosts_count ?? h.boostsCount ?? 0),
+            boostTier,
+            verified: boostTier >= 1 || (Array.isArray(h.tags) && h.tags.includes('verified')),
+            role,
+            membersCount,
+            onlineCount: membersCount,
+            engagementSettings: parseJsonField(h.engagement_settings ?? h.engagementSettings, undefined),
+            communitySettings: parseJsonField(h.community_settings ?? h.communitySettings, undefined),
+            onboarding: parseJsonField(h.onboarding, { enabled: false }),
+            safetySettings: parseJsonField(h.safety_settings ?? h.safetySettings, undefined),
+            serverTag: parseJsonField(h.server_tag ?? h.serverTag, undefined),
+            accessSettings: parseJsonField(h.access_settings ?? h.accessSettings, undefined),
+            installedApps: parseJsonField(h.installed_apps ?? h.installedApps, []),
+            templateSettings: parseJsonField(h.template_settings ?? h.templateSettings, undefined),
+            integrations: parseJsonField(h.integrations, undefined),
+            tier: h.tier || 'free',
+            ssoEnabled: Boolean(h.sso_enabled ?? h.ssoEnabled ?? false),
+            ssoProvider: h.sso_provider ?? h.ssoProvider ?? undefined,
+            allowedEmailDomains: parseJsonField(h.allowed_email_domains ?? h.allowedEmailDomains, undefined),
+            defaultChannelId: h.default_channel_id ?? h.defaultChannelId ?? undefined,
+            domainVerificationToken: h.domain_verification_token ?? h.domainVerificationToken ?? undefined,
+            domainVerified: Boolean(h.domain_verified ?? h.domainVerified ?? false),
+            ssoEnforced: Boolean(h.sso_enforced ?? h.ssoEnforced ?? false),
+        };
+    }
+const DEFAULT_HUB_ENGAGEMENT = {
+        sendWelcomeMessage: true,
+        replyWelcomeSticker: true,
+        sendBoostMessage: true,
+        sendSetupTips: true,
+        systemChannelId: '',
+        activityFeedEnabled: true,
+        defaultNotifications: 'all',
+        afkChannelId: null,
+        afkTimeout: 300,
+        widgetEnabled: false,
+    };
+const WELCOME_SYSTEM_TEMPLATES = [
+        'Selamat datang, {user}! Semoga betah di {colony}.',
+        '{user} baru saja bergabung ke {colony}. Yuk sapa!',
+        'Hore! {user} telah mendarat di {colony}.',
+        'A wild {user} appeared di {colony}!',
+        'Senang sekali melihatmu di {colony}, {user}!',
+    ];
+function normalizeEngagementSettings(raw) {
+        const parsed = typeof raw === 'string'
+            ? (() => { try { return JSON.parse(raw); } catch { return {}; } })()
+            : (raw && typeof raw === 'object' ? raw : {});
+        return {
+            ...DEFAULT_HUB_ENGAGEMENT,
+            ...parsed,
+            sendWelcomeMessage: parsed.sendWelcomeMessage !== false,
+            replyWelcomeSticker: parsed.replyWelcomeSticker !== false,
+            sendBoostMessage: parsed.sendBoostMessage !== false,
+            sendSetupTips: parsed.sendSetupTips !== false,
+            activityFeedEnabled: parsed.activityFeedEnabled !== false,
+            defaultNotifications: parsed.defaultNotifications === 'mentions' ? 'mentions' : 'all',
+            afkTimeout: Number(parsed.afkTimeout) > 0 ? Number(parsed.afkTimeout) : 300,
+            widgetEnabled: Boolean(parsed.widgetEnabled),
+        };
+    }
+async function loadHubRecordById(ds, hubId) {
+        if (!hubId) return null;
+        if (ds && __engineCtx.dbReady) {
+            try {
+                const rows = await ds.query('SELECT * FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [hubId]);
+                if (rows?.[0]) return formatHubSummary(rows[0], 1, 'member');
+            } catch {}
+        }
+        return __engineCtx.memoryHubs.find((h) => h && h.id === hubId) || null;
+    }
+async function resolveHubSystemChannelId(ds, hub, eng) {
+        if (!hub?.id) return null;
+        const candidateId = eng?.systemChannelId || hub.defaultChannelId || '';
+        if (ds && __engineCtx.dbReady) {
+            try {
+                const chRows = await ds.query(
+                    `SELECT id, type FROM anticeil_community_channels
+                     WHERE hub_id = $1 AND (is_direct_message = false OR is_direct_message IS NULL)
+                     ORDER BY created_at ASC`,
+                    [hub.id]
+                );
+                const textChs = (chRows || []).filter((c) => !c.type || c.type === 'text' || c.type === 'forum');
+                if (candidateId && textChs.some((c) => c.id === candidateId)) return candidateId;
+                return textChs[0]?.id || null;
+            } catch {}
+        }
+        const memChs = (__engineCtx.memoryChannels || []).filter(
+            (c) => (c.hubId === hub.id || c.colonyId === hub.id) && !c.isDirectMessage && (!c.type || c.type === 'text' || c.type === 'forum')
+        );
+        if (candidateId && memChs.some((c) => c.id === candidateId)) return candidateId;
+        return memChs[0]?.id || null;
+    }
 async function dispatchColonySystemMessage(ds, params) {
         const {
             hub: inputHub,
@@ -16,9 +142,9 @@ async function dispatchColonySystemMessage(ds, params) {
             force = false,
         } = params || {};
 
-        const hub = inputHub?.id ? inputHub : await __engineCtx.loadHubRecordById(ds, inputHubId);
+        const hub = inputHub?.id ? inputHub : await loadHubRecordById(ds, inputHubId);
         if (!hub || hub.id === 'anticeil') return null;
-        const eng = __engineCtx.normalizeEngagementSettings(hub.engagementSettings || hub.engagement_settings);
+        const eng = normalizeEngagementSettings(hub.engagementSettings || hub.engagement_settings);
 
         if (!force) {
             if (kind === 'welcome' && !eng.sendWelcomeMessage) return null;
@@ -26,7 +152,7 @@ async function dispatchColonySystemMessage(ds, params) {
             if (kind === 'tips' && !eng.sendSetupTips) return null;
         }
 
-        const channelId = explicitChannelId || await __engineCtx.resolveHubSystemChannelId(ds, hub, eng);
+        const channelId = explicitChannelId || await resolveHubSystemChannelId(ds, hub, eng);
         if (!channelId) return null;
 
         let content = '';
@@ -37,7 +163,7 @@ async function dispatchColonySystemMessage(ds, params) {
         };
 
         if (kind === 'welcome') {
-            const tpl = __engineCtx.WELCOME_SYSTEM_TEMPLATES[Math.floor(Math.random() * __engineCtx.WELCOME_SYSTEM_TEMPLATES.length)];
+            const tpl = WELCOME_SYSTEM_TEMPLATES[Math.floor(Math.random() * WELCOME_SYSTEM_TEMPLATES.length)];
             content = tpl
                 .replace(/\{user\}/g, actorName || 'Anggota Baru')
                 .replace(/\{colony\}/g, hub.name || 'Colony');
@@ -49,7 +175,7 @@ async function dispatchColonySystemMessage(ds, params) {
                 targetUserAvatar: actorAvatar,
             };
         } else if (kind === 'boost') {
-            content = `${actorName} baru saja melakukan Boost pada ${hub.name}! 🎉 (Total: ${Number(boostsCount || hub.boostsCount || 1)} Boost • Level ${Number(boostTier ?? hub.boostTier ?? 0)})`;
+            content = `${actorName} baru saja melakukan Boost pada ${hub.name}! ≡ƒÄë (Total: ${Number(boostsCount || hub.boostsCount || 1)} Boost ΓÇó Level ${Number(boostTier ?? hub.boostTier ?? 0)})`;
             systemData = {
                 ...systemData,
                 targetUserId: actorId,
@@ -133,110 +259,7 @@ async function ensureKvHydrated() {
             memoryChannelReads: __engineCtx.memoryChannelReads,
         });
     }
-async function ensureTablesCoreSchema(ds) {
-await ds.query(`
-                CREATE TABLE IF NOT EXISTS anticeil_community_channels (
-                    id VARCHAR(128) PRIMARY KEY,
-                    name VARCHAR(128) NOT NULL,
-                    description TEXT DEFAULT '',
-                    category VARCHAR(64) DEFAULT 'CHANNELS',
-                    hub_id VARCHAR(64) DEFAULT 'anticeil',
-                    is_direct_message BOOLEAN DEFAULT FALSE,
-                    dm_user_id VARCHAR(128),
-                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-                    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-                );
-
-                CREATE TABLE IF NOT EXISTS anticeil_community_messages (
-                    id VARCHAR(128) PRIMARY KEY,
-                    channel_id VARCHAR(128) NOT NULL,
-                    sender_id VARCHAR(128) NOT NULL,
-                    sender_name VARCHAR(256) NOT NULL,
-                    sender_email VARCHAR(256) NOT NULL,
-                    sender_avatar TEXT,
-                    sender_role VARCHAR(64) DEFAULT 'member',
-                    content TEXT NOT NULL,
-                    attachments TEXT DEFAULT '[]',
-                    reactions TEXT DEFAULT '{}',
-                    super_reactions TEXT DEFAULT '{}',
-                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-                    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-                );
-
-                CREATE TABLE IF NOT EXISTS anticeil_community_hubs (
-                    id VARCHAR(128) PRIMARY KEY,
-                    name VARCHAR(128) NOT NULL,
-                    description TEXT DEFAULT '',
-                    icon_type VARCHAR(64) DEFAULT 'code',
-                    initials VARCHAR(16) DEFAULT 'SV',
-                    icon_url TEXT,
-                    banner_url TEXT,
-                    server_banner_url TEXT,
-                    invite_code VARCHAR(64),
-                    color VARCHAR(64) DEFAULT 'bg-indigo-600',
-                    tags TEXT DEFAULT '[]',
-                    emojis TEXT DEFAULT '[]',
-                    boosts_count INT DEFAULT 0,
-                    boost_tier INT DEFAULT 0,
-                    platform_id VARCHAR(128),
-                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-                    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-                );
-
-                CREATE TABLE IF NOT EXISTS anticeil_community_members (
-                    id VARCHAR(128) PRIMARY KEY,
-                    hub_id VARCHAR(128) NOT NULL,
-                    user_id VARCHAR(128) NOT NULL,
-                    role VARCHAR(64) DEFAULT 'member',
-                    role_label VARCHAR(128) DEFAULT 'Anggota',
-                    platform_id VARCHAR(128),
-                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-                );
-
-                CREATE TABLE IF NOT EXISTS anticeil_community_roles (
-                    id VARCHAR(128) PRIMARY KEY,
-                    hub_id VARCHAR(128) NOT NULL,
-                    name VARCHAR(128) NOT NULL,
-                    color VARCHAR(32) DEFAULT '#6366f1',
-                    permissions TEXT DEFAULT '[]',
-                    position INT DEFAULT 0,
-                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-                );
-
-                CREATE TABLE IF NOT EXISTS anticeil_community_invites (
-                    id VARCHAR(128) PRIMARY KEY,
-                    hub_id VARCHAR(128) NOT NULL,
-                    code VARCHAR(64) UNIQUE NOT NULL,
-                    inviter_name VARCHAR(256) DEFAULT 'Admin',
-                    max_uses INT DEFAULT 0,
-                    uses INT DEFAULT 0,
-                    expires_at TIMESTAMP WITH TIME ZONE,
-                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-                );
-
-                CREATE TABLE IF NOT EXISTS anticeil_community_bans (
-                    id VARCHAR(128) PRIMARY KEY,
-                    hub_id VARCHAR(128) NOT NULL,
-                    user_id VARCHAR(128) NOT NULL,
-                    user_name VARCHAR(256),
-                    user_email VARCHAR(256),
-                    reason TEXT DEFAULT '',
-                    banned_by_name VARCHAR(256) DEFAULT 'Admin',
-                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-                );
-
-                CREATE TABLE IF NOT EXISTS anticeil_community_audit_log (
-                    id VARCHAR(128) PRIMARY KEY,
-                    hub_id VARCHAR(128) NOT NULL,
-                    action VARCHAR(64) NOT NULL,
-                    actor_name VARCHAR(256) DEFAULT 'Admin',
-                    target_name VARCHAR(256) DEFAULT '',
-                    details TEXT DEFAULT '{}',
-                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-                );
-            `);
-    }
-    Object.assign(__engineCtx, { dispatchColonySystemMessage, ensureKvHydrated, ensureTablesCoreSchema });
+    Object.assign(__engineCtx, { formatHubSummary, normalizeEngagementSettings, loadHubRecordById, dispatchColonySystemMessage, ensureKvHydrated });
 }
 
 module.exports = { registerChunk002 };

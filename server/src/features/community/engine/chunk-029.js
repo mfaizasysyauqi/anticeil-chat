@@ -1,265 +1,317 @@
 "use strict";
-const { creditSeasonalDew } = require("../../billing/order.service");
+const { DEFAULT_PERMISSIONS_SETTINGS, DEFAULT_PRIVACY_SETTINGS, loadUserFullSettings, kvGetFriends, kvGetFriendRequests } = require("../../users/permissions.service");
+const { listOfflineUsers } = require(".././kv-parity.service");
 
 function registerChunk029(app, __engineCtx) {
-const deleteAiSessionMessagesHandler = async (req, reply) => {
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
-        const { id } = req.params || {};
-        const key = `ai_sessions_${userId}`;
-        const sessions = await __engineCtx.kvGet(key, []);
-        const updated = sessions.map(s => s.id === id ? { ...s, messages: [] } : s);
-        await __engineCtx.kvSet(key, updated);
-        return reply.send({ success: true, id });
-    };
-const INITIAL_QUESTS = [];
-const getQuestsHandler = async (req, reply) => {
-        const userId = __engineCtx.getReqUserId(req) || 'guest';
-        const deletedIds = await __engineCtx.kvGet('community_quests_deleted_ids', []);
-        const rawList = await __engineCtx.kvGet('community_quests_list', []);
-        const questList = rawList.filter((q) => !deletedIds.includes(q.id));
-        if (questList.length !== rawList.length) {
-            await __engineCtx.kvSet('community_quests_list', questList);
-        }
-        const userQuestsState = await __engineCtx.kvGet(`community_quests_user_${userId}`, {});
-
-        const quests = questList.map((q) => {
-            const state = userQuestsState[q.id] || {};
-            const status = state.status || 'available';
-            const progress = state.progress || 0;
-            return {
-                ...q,
-                status,
-                progress,
-                acceptedAt: state.acceptedAt || null,
-                claimedAt: state.claimedAt || null,
-            };
-        });
-        return reply.send(quests);
-    };
-const createQuestHandler = async (req, reply) => {
-        const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
-        if (!adminId) return;
-        const body = req.body || {};
-        const newQuest = {
-            id: body.id || `quest_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            title: body.title || 'Misi Komunitas Baru',
-            subtitle: body.subtitle || 'Selesaikan misi untuk mendapatkan Dew gratis.',
-            category: body.category || 'activity',
-            promoter: body.promoter || 'Anticeil Community',
-            coverUrl: body.coverUrl || 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=800&auto=format&fit=crop&q=80',
-            badge: body.badge || 'Misi Baru',
-            rewardDew: Number(body.rewardDew) || 50,
-            rewardIcon: '💧',
-            target: Number(body.target) || 1,
-            unit: body.unit || 'kali',
-            actionLabel: body.actionLabel || 'Luncurkan',
-            appId: body.appId || 'chat',
-            endsAt: body.endsAt || '2026-12-31T23:59:59Z',
-            status: 'available',
-            progress: 0,
-            createdAt: new Date().toISOString(),
-        };
-
-        const deletedIds = await __engineCtx.kvGet('community_quests_deleted_ids', []);
-        if (deletedIds.includes(newQuest.id)) {
-            await __engineCtx.kvSet('community_quests_deleted_ids', deletedIds.filter((d) => d !== newQuest.id));
-        }
-
-        const currentList = await __engineCtx.kvGet('community_quests_list', INITIAL_QUESTS);
-        const updated = [newQuest, ...currentList.filter((q) => q.id !== newQuest.id && !deletedIds.includes(q.id))];
-        await __engineCtx.kvSet('community_quests_list', updated);
-
-        return reply.send({
-            success: true,
-            message: `Quest "${newQuest.title}" berhasil ditambahkan! 🎯`,
-            quest: newQuest,
-            quests: updated,
-        });
-    };
-const updateQuestHandler = async (req, reply) => {
-        const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
-        if (!adminId) return;
-        const { id } = req.params || {};
-        const body = req.body || {};
-        const currentList = await __engineCtx.kvGet('community_quests_list', INITIAL_QUESTS);
-        const index = currentList.findIndex((q) => q.id === id);
-
-        if (index === -1) {
-            return reply.send({ success: false, message: 'Quest tidak ditemukan.' });
-        }
-
-        const updatedQuest = {
-            ...currentList[index],
-            ...body,
-            id,
-            rewardDew: body.rewardDew !== undefined ? Number(body.rewardDew) : currentList[index].rewardDew,
-            target: body.target !== undefined ? Number(body.target) : currentList[index].target,
-        };
-        currentList[index] = updatedQuest;
-        await __engineCtx.kvSet('community_quests_list', currentList);
-
-        return reply.send({
-            success: true,
-            message: `Quest "${updatedQuest.title}" berhasil diperbarui! ✨`,
-            quest: updatedQuest,
-        });
-    };
-const deleteQuestHandler = async (req, reply) => {
-        const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
-        if (!adminId) return;
-        const { id } = req.params || {};
-        const deletedIds = await __engineCtx.kvGet('community_quests_deleted_ids', []);
-        if (!deletedIds.includes(id)) {
-            deletedIds.push(id);
-            await __engineCtx.kvSet('community_quests_deleted_ids', deletedIds);
-        }
-
-        const currentList = await __engineCtx.kvGet('community_quests_list', INITIAL_QUESTS);
-        const updated = currentList.filter((q) => q.id !== id && !deletedIds.includes(q.id));
-        await __engineCtx.kvSet('community_quests_list', updated);
-
-        return reply.send({
-            success: true,
-            message: 'Quest berhasil dihapus dari daftar!',
-            deletedId: id,
-            quests: updated,
-        });
-    };
-const acceptQuestHandler = async (req, reply) => {
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
-        const { questId } = req.body || {};
-
-        const questList = await __engineCtx.kvGet('community_quests_list', INITIAL_QUESTS);
-        const target = questList.find((q) => q.id === questId);
-        if (!target) {
-            return reply.send({ success: false, message: 'Quest tidak ditemukan.' });
-        }
-
-        const stateKey = `community_quests_user_${userId}`;
-        const userQuestsState = await __engineCtx.kvGet(stateKey, {});
-        const existing = userQuestsState[questId] || {};
-
-        if (existing.status === 'claimed') {
-            return reply.send({ success: false, message: 'Quest ini sudah Anda klaim sebelumnya.' });
-        }
-
-        userQuestsState[questId] = {
-            ...existing,
-            status: existing.status === 'completed' ? 'completed' : 'in_progress',
-            progress: existing.progress || 0,
-            acceptedAt: existing.acceptedAt || new Date().toISOString(),
-        };
-
-        await __engineCtx.kvSet(stateKey, userQuestsState);
-        return reply.send({
-            success: true,
-            message: `Quest "${target.title}" berhasil diterima! Selesaikan untuk mendapatkan ${target.rewardDew} Dew. 🎯`,
-            quest: { ...target, ...userQuestsState[questId] },
-        });
-    };
-const progressQuestHandler = async (req, reply) => {
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
-        const { questId, amount = 1 } = req.body || {};
-        const stepAmount = Math.max(1, Math.min(5, Math.round(Number(amount) || 1)));
-
-        const questList = await __engineCtx.kvGet('community_quests_list', INITIAL_QUESTS);
-        const target = questList.find((q) => q.id === questId);
-        if (!target) {
-            return reply.send({ success: false, message: 'Quest tidak ditemukan.' });
-        }
-
-        const stateKey = `community_quests_user_${userId}`;
-        const userQuestsState = await __engineCtx.kvGet(stateKey, {});
-        const existing = userQuestsState[questId];
-        if (!existing || existing.status === 'available') {
-            return reply.status(400).send({ success: false, message: 'Terima misi terlebih dahulu sebelum mencatat progres.' });
-        }
-
-        if (existing.status === 'claimed') {
-            return reply.send({ success: false, message: 'Quest ini sudah diklaim.' });
-        }
-
-        const newProgress = Math.min(target.target, (existing.progress || 0) + stepAmount);
-        const newStatus = newProgress >= target.target ? 'completed' : 'in_progress';
-
-        userQuestsState[questId] = {
-            ...existing,
-            status: newStatus,
-            progress: newProgress,
-            completedAt: newStatus === 'completed' ? (existing.completedAt || new Date().toISOString()) : null,
-        };
-
-        await __engineCtx.kvSet(stateKey, userQuestsState);
-        return reply.send({
-            success: true,
-            message: newStatus === 'completed' ? `Selamat! Quest "${target.title}" telah selesai! Klaim Dew sekarang. 🎉` : `Progress quest "${target.title}" diperbarui.`,
-            quest: { ...target, ...userQuestsState[questId] },
-        });
-    };
-const claimQuestHandler = async (req, reply) => {
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
-        const { questId } = req.body || {};
-
-        return __engineCtx.withUserEconomyLock(userId, async () => {
-            const questList = await __engineCtx.kvGet('community_quests_list', INITIAL_QUESTS);
-            const target = questList.find((q) => q.id === questId);
-            if (!target) {
-                return reply.status(404).send({ success: false, message: 'Quest tidak ditemukan.' });
+async function getDbUserProfile(ds, userId) {
+        if (!ds || !userId) return null;
+        try {
+            const rows = await ds.query(`
+                SELECT u.id, ui."firstName", ui."lastName", ui.email, ui."imageUrl", p.avatar_url, p.widgets
+                FROM "user" u
+                LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
+                LEFT JOIN "anticeil_user_profiles" p ON (p.user_id = u.id OR p.user_id = ui.id)
+                WHERE u.id = $1 OR ui.id = $1 OR LOWER(ui.email) = LOWER($1)
+                LIMIT 1
+            `, [userId]);
+            if (rows && rows[0]) {
+                const u = rows[0];
+                const name = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email?.split('@')[0] || 'Pengguna Anticeil';
+                const username = u.email ? u.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') : null;
+                let avatar = u.avatar_url || u.imageUrl || null;
+                if (avatar && (avatar.includes('logo.png') || avatar.includes('logo.svg') || avatar.includes('brand-assets'))) {
+                    avatar = null;
+                }
+                let widgets = {};
+                try {
+                    widgets = typeof u.widgets === 'string' ? JSON.parse(u.widgets) : (u.widgets || {});
+                } catch {}
+                return {
+                    id: u.id,
+                    name,
+                    username,
+                    email: u.email || '',
+                    avatar: avatar,
+                    displayNameStyle: widgets.displayNameStyle || 'default',
+                    avatarDecoration: widgets.avatarDecoration || 'none',
+                    nameplate: widgets.nameplate || 'none',
+                };
             }
-
-            const stateKey = `community_quests_user_${userId}`;
-            const userQuestsState = await __engineCtx.kvGet(stateKey, {});
-            const existing = userQuestsState[questId] || {};
-
-            if (existing.status === 'claimed') {
-                return reply.status(409).send({ success: false, message: 'Hadiah quest ini sudah pernah diklaim.' });
+        } catch (e) {}
+        return null;
+    }
+async function findDbUser(ds, query) {
+        if (!ds || !query) return null;
+        const raw = String(query).trim();
+        const clean = raw.replace(/^@/, '').toLowerCase();
+        if (!clean) return null;
+        try {
+            const rows = await ds.query(`
+                SELECT u.id, ui."firstName", ui."lastName", ui.email, ui."imageUrl", p.avatar_url
+                FROM "user" u
+                LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
+                LEFT JOIN "anticeil_user_profiles" p ON (p.user_id = u.id OR p.user_id = ui.id)
+                WHERE u.id = $1
+                   OR ui.id = $1
+                   OR LOWER(ui.email) = $2
+                   OR LOWER(ui.email) LIKE $3
+                   OR REGEXP_REPLACE(LOWER(SPLIT_PART(ui.email, '@', 1)), '[^a-z0-9_]', '', 'g') = $2
+                   OR LOWER(ui."firstName") = $2
+                   OR LOWER(ui."lastName") = $2
+                   OR LOWER(TRIM(CONCAT(COALESCE(ui."firstName", ''), ' ', COALESCE(ui."lastName", '')))) = $2
+                LIMIT 1
+            `, [raw, clean, `${clean}@%`]);
+            if (rows && rows[0]) {
+                const u = rows[0];
+                const name = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email?.split('@')[0] || 'Pengguna Anticeil';
+                const username = u.email ? u.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') : null;
+                let avatar = u.avatar_url || u.imageUrl || null;
+                if (avatar && (avatar.includes('logo.png') || avatar.includes('logo.svg') || avatar.includes('brand-assets'))) {
+                    avatar = null;
+                }
+                return {
+                    id: u.id,
+                    name,
+                    username,
+                    email: u.email || '',
+                    avatar
+                };
             }
-            if (existing.status !== 'completed') {
-                return reply.status(400).send({ success: false, message: 'Selesaikan quest hingga 100% sebelum mengklaim Dew.' });
-            }
-
-            // Set claimed
-            userQuestsState[questId] = {
-                ...existing,
-                status: 'claimed',
-                progress: target.target,
-                claimedAt: new Date().toISOString(),
-            };
-            await __engineCtx.kvSet(stateKey, userQuestsState);
-
-            // Increase Seasonal Dew Balance (Toko Dew personal only, resets quarterly)
-            const newBalance = await creditSeasonalDew(userId, target.rewardDew);
-
-            // Save into claimed history
-            const claimedKey = `community_quests_claimed_${userId}`;
-            const claimedHistory = await __engineCtx.kvGet(claimedKey, []);
-            const claimedRecord = {
-                ...target,
-                claimedAt: new Date().toISOString(),
-            };
-            await __engineCtx.kvSet(claimedKey, [claimedRecord, ...claimedHistory.filter((c) => c.id !== questId)]);
-
-            return reply.send({
-                success: true,
-                message: `Selamat! Anda berhasil mengklaim +${target.rewardDew} Dew Musiman (${newBalance.seasonLabel}) dari quest "${target.title}"! 💧🎉`,
-                rewardDew: target.rewardDew,
-                newBalance,
-                quest: { ...target, ...userQuestsState[questId] },
+        } catch (e) {}
+        return null;
+    }
+const searchUsersHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const rawQuery = String(req.query?.q || req.query?.query || '').trim();
+        const clean = rawQuery.replace(/^@/, '').toLowerCase();
+        if (!clean) return reply.send([]);
+        const ds = await __engineCtx.getDb();
+        if (!ds || !__engineCtx.dbReady) return reply.send(await listOfflineUsers(clean, 50));
+        try {
+            const pattern = `%${clean}%`;
+            const rows = await ds.query(`
+                SELECT DISTINCT ON (COALESCE(NULLIF(LOWER(ui.email), ''), u.id))
+                    u.id,
+                    ui."firstName",
+                    ui."lastName",
+                    ui.email,
+                    ui."imageUrl",
+                    p.avatar_url
+                FROM "user" u
+                LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
+                LEFT JOIN "anticeil_user_profiles" p ON (p.user_id = u.id OR p.user_id = ui.id)
+                WHERE u.id = $1
+                   OR ui.id = $1
+                   OR LOWER(ui.email) LIKE $2
+                   OR REGEXP_REPLACE(LOWER(SPLIT_PART(ui.email, '@', 1)), '[^a-z0-9_]', '', 'g') LIKE $2
+                   OR LOWER(ui."firstName") LIKE $2
+                   OR LOWER(ui."lastName") LIKE $2
+                   OR LOWER(TRIM(CONCAT(COALESCE(ui."firstName", ''), ' ', COALESCE(ui."lastName", '')))) LIKE $2
+                ORDER BY COALESCE(NULLIF(LOWER(ui.email), ''), u.id), p.avatar_url NULLS LAST, u.id
+                LIMIT 50
+            `, [rawQuery, pattern]);
+            const results = (rows || []).map((u) => {
+                const name = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email?.split('@')[0] || 'Pengguna Anticeil';
+                const username = u.email ? u.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') : null;
+                let avatar = u.avatar_url || u.imageUrl || null;
+                if (avatar && (avatar.includes('logo.png') || avatar.includes('logo.svg') || avatar.includes('brand-assets'))) {
+                    avatar = null;
+                }
+                return {
+                    id: u.id,
+                    name,
+                    username,
+                    email: u.email || '',
+                    avatar,
+                    status: 'online'
+                };
             });
-        });
+            return reply.send(results);
+        } catch (e) {
+            console.error('[searchUsersHandler] Error:', e);
+            return reply.send([]);
+        }
     };
-const getClaimedQuestsHandler = async (req, reply) => {
+const resolveEquivalentUserIds = async (ds, userId) => {
+        const cleanId = String(userId || '').trim();
+        if (!cleanId) return [];
+        if (!ds || !__engineCtx.dbReady || cleanId === 'default-user') return [cleanId];
+        try {
+            const rows = await ds.query(
+                `SELECT u2.id, u1."identityId"
+                 FROM "user" u1
+                 JOIN "user" u2 ON u1."identityId" = u2."identityId"
+                 WHERE u1.id = $1 OR u1."identityId" = $1`,
+                [cleanId]
+            );
+            const ids = new Set([cleanId]);
+            for (const r of rows || []) {
+                if (r?.id) ids.add(String(r.id));
+                if (r?.identityId) ids.add(String(r.identityId));
+            }
+            return Array.from(ids);
+        } catch {
+            return [cleanId];
+        }
+    };
+const mergeKvFriendsForIds = async (ids, existing = []) => {
+        const map = new Map();
+        const mySet = new Set(ids.map(String));
+        const pushFriend = (item) => {
+            const id = String(item?.id || '');
+            if (!id || mySet.has(id) || map.has(id)) return;
+            map.set(id, item);
+        };
+        for (const item of existing) pushFriend(item);
+        for (const uid of ids) {
+            const kvList = await kvGetFriends(uid);
+            for (const f of kvList || []) pushFriend(f);
+        }
+        return Array.from(map.values());
+    };
+const getFriendsHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
         const userId = __engineCtx.requireAuth(req, reply);
         if (!userId) return;
-        const list = await __engineCtx.kvGet(`community_quests_claimed_${userId}`, []);
-        return reply.send(list);
+        const ds = await __engineCtx.getDb();
+        let myIds = [String(userId)];
+        let dbFriends = null;
+        if (ds && __engineCtx.dbReady && userId && userId !== 'default-user') {
+            try {
+                myIds = await resolveEquivalentUserIds(ds, userId);
+                const rows = await ds.query(`
+                    SELECT DISTINCT ON (COALESCE(NULLIF(LOWER(ui.email), ''), CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END))
+                        CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END as other_user_id,
+                        COALESCE(
+                            NULLIF(TRIM(CONCAT(ui."firstName", ' ', ui."lastName")), ''),
+                            ui.email,
+                            CASE WHEN f.user_id = ANY($1) THEN NULLIF(f.friend_name, '') ELSE NULL END,
+                            CASE WHEN f.user_id = ANY($1) THEN NULLIF(f.friend_username, '') ELSE NULL END,
+                            CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END
+                        ) as real_name,
+                        ui.email as real_email,
+                        COALESCE(ui."imageUrl", CASE WHEN f.user_id = ANY($1) THEN f.friend_avatar ELSE NULL END) as real_avatar,
+                        f.status,
+                        f.created_at
+                    FROM anticeil_friends f
+                    LEFT JOIN "user" u ON (CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END) = u.id
+                    LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
+                    WHERE (f.user_id = ANY($1) OR f.friend_id = ANY($1))
+                      AND NOT ((CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END) = ANY($1))
+                    ORDER BY COALESCE(NULLIF(LOWER(ui.email), ''), CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END), f.created_at DESC
+                `, [myIds]);
+
+                dbFriends = (rows || []).map(r => ({
+                    id: r.other_user_id,
+                    name: r.real_name || 'Pengguna Anticeil',
+                    username: r.real_email ? r.real_email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') : null,
+                    avatar: r.real_avatar || null,
+                    email: r.real_email || '',
+                    status: __engineCtx.resolvePublicPresenceStatus(r.other_user_id, userId),
+                    createdAt: r.created_at
+                }));
+            } catch (e) {
+                console.error('[getFriendsHandler] Error:', e);
+            }
+        }
+        if (userId && userId !== 'default-user') {
+            return reply.send(await mergeKvFriendsForIds(myIds, dbFriends || []));
+        }
+        return reply.send([]);
     };
-const routePrefixes = ['/v1/community', '/v1/messages', '/v1/colony', '/api/v1/community', '/api/v1/messages', '/api/v1/colony'];
-    Object.assign(__engineCtx, { deleteAiSessionMessagesHandler, getQuestsHandler, createQuestHandler, updateQuestHandler, deleteQuestHandler, acceptQuestHandler, progressQuestHandler, claimQuestHandler, getClaimedQuestsHandler, routePrefixes });
+const getFriendRequestsHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const userId = __engineCtx.requireAuth(req, reply);
+        if (!userId) return;
+        const ds = await __engineCtx.getDb();
+        const viewerFull = (userId && userId !== 'default-user')
+            ? await loadUserFullSettings(__engineCtx.buildPolicyCtx(ds), userId)
+            : { permissions: DEFAULT_PERMISSIONS_SETTINGS, privacy: DEFAULT_PRIVACY_SETTINGS };
+        const viewerPerms = viewerFull.permissions || DEFAULT_PERMISSIONS_SETTINGS;
+        const allowPersonalizedNotes =
+            viewerPerms.showPersonalizedFriendRequests !== false &&
+            viewerFull.privacy?.useDataForPersonalization !== false;
+
+        if (ds && __engineCtx.dbReady && userId && userId !== 'default-user') {
+            try {
+                const myIds = await resolveEquivalentUserIds(ds, userId);
+                const rows = await ds.query(`
+                    SELECT 
+                        fr.id,
+                        fr.sender_id,
+                        fr.receiver_id,
+                        fr.note,
+                        fr.status,
+                        fr.created_at,
+                        -- sender live info
+                        COALESCE(NULLIF(TRIM(CONCAT(s_ui."firstName", ' ', s_ui."lastName")), ''), s_ui.email, fr.sender_name) as s_name,
+                        s_ui.email as s_email,
+                        COALESCE(s_ui."imageUrl", fr.sender_avatar) as s_avatar,
+                        -- receiver live info
+                        COALESCE(NULLIF(TRIM(CONCAT(r_ui."firstName", ' ', r_ui."lastName")), ''), r_ui.email, fr.receiver_name) as r_name,
+                        r_ui.email as r_email,
+                        r_ui."imageUrl" as r_avatar
+                    FROM anticeil_friend_requests fr
+                    LEFT JOIN "user" su ON fr.sender_id = su.id
+                    LEFT JOIN "user_identity" s_ui ON su."identityId" = s_ui.id
+                    LEFT JOIN "user" ru ON fr.receiver_id = ru.id
+                    LEFT JOIN "user_identity" r_ui ON ru."identityId" = r_ui.id
+                    WHERE fr.receiver_id = ANY($1) OR fr.sender_id = ANY($1)
+                    ORDER BY fr.created_at DESC
+                `, [myIds]);
+
+                return reply.send((rows || []).map(r => {
+                    const isIncoming = myIds.includes(r.receiver_id);
+                    const targetName = isIncoming ? r.s_name : r.r_name;
+                    const targetEmail = isIncoming ? r.s_email : r.r_email;
+                    const targetAvatar = isIncoming ? r.s_avatar : r.r_avatar;
+                    const targetUsername = targetEmail 
+                        ? targetEmail.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') 
+                        : null;
+                    const rawNote = r.note || null;
+
+                    return {
+                        id: r.id,
+                        name: targetName || 'Pengguna Anticeil',
+                        username: targetUsername,
+                        avatar: targetAvatar || null,
+                        direction: isIncoming ? 'incoming' : 'outgoing',
+                        status: r.status,
+                        createdAt: r.created_at,
+                        senderId: r.sender_id,
+                        receiverId: r.receiver_id,
+                        note: isIncoming && !allowPersonalizedNotes ? null : rawNote,
+                        personalizedNoteHidden: Boolean(isIncoming && rawNote && !allowPersonalizedNotes),
+                    };
+                }));
+            } catch (e) {
+                console.error('[getFriendRequestsHandler] Error:', e);
+            }
+        }
+        if (userId && userId !== 'default-user') {
+            const kvReqs = await kvGetFriendRequests();
+            const mine = kvReqs.filter(r => r.receiverId === userId || r.senderId === userId);
+            return reply.send(mine.map(r => {
+                const isIncoming = r.receiverId === userId;
+                const rawNote = r.note || null;
+                return {
+                    id: r.id,
+                    name: (isIncoming ? r.senderName : r.receiverName) || 'Pengguna Anticeil',
+                    username: isIncoming ? r.senderUsername : (r.receiverUsername || null),
+                    avatar: (isIncoming ? r.senderAvatar : r.receiverAvatar) || null,
+                    direction: isIncoming ? 'incoming' : 'outgoing',
+                    status: r.status || 'pending',
+                    createdAt: r.createdAt,
+                    senderId: r.senderId,
+                    receiverId: r.receiverId,
+                    note: isIncoming && !allowPersonalizedNotes ? null : rawNote,
+                    personalizedNoteHidden: Boolean(isIncoming && rawNote && !allowPersonalizedNotes),
+                };
+            }));
+        }
+        return reply.send([]);
+    };
+    Object.assign(__engineCtx, { getDbUserProfile, findDbUser, searchUsersHandler, resolveEquivalentUserIds, getFriendsHandler, getFriendRequestsHandler });
 }
 
 module.exports = { registerChunk029 };

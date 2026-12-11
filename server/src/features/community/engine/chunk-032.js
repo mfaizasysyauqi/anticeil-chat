@@ -1,408 +1,323 @@
 "use strict";
-const { getEffectiveUserPlan } = require("../../billing/order.service");
-const { DEFAULT_PRIVACY_SETTINGS, DEFAULT_ACTIVITY_PRIVACY_SETTINGS, loadUserFullSettings, evaluateRelationship } = require("../../users/permissions.service");
-const { emitFriendActivityNotifications, resolveActorIdentity } = require(".././notifications-audit.service");
+const { kvGetMessageRequests } = require("../../users/permissions.service");
+const { resolveActorIdentity } = require(".././notifications-audit.service");
+const { isUserBannedFromHub, evaluateJoinRaidAndChallenge } = require(".././moderation.service");
+const { persistCoreStoreKv, listServerInvitesKv, addServerInviteKv, updateServerInviteStatusKv, buildOfflineUserRecord, listOfflineUsers } = require(".././kv-parity.service");
 
 function registerChunk032(app, __engineCtx) {
-const buildNormalizedProfilePayload = (r, widgets, fallbackAvatar, identity = null) => {
-        const rawProfileAvatar = r?.avatar_url;
-        const finalAvatar = (rawProfileAvatar && !String(rawProfileAvatar).includes('logo.'))
-            ? rawProfileAvatar
-            : fallbackAvatar || null;
-        return {
-            ...(identity?.name ? { displayName: identity.name } : {}),
-            ...(identity?.username ? { username: identity.username } : {}),
-            bio: r?.bio !== null && r?.bio !== undefined ? r.bio : '',
-            pronouns: r?.pronouns !== null && r?.pronouns !== undefined ? r.pronouns : '',
-            bannerColor: r?.banner_color || '#5c4d44',
-            bannerUrl: r?.banner_url || null,
-            avatarUrl: finalAvatar,
-            avatarDecoration: widgets?.avatarDecoration || 'none',
-            statusThought: r?.status_thought !== null && r?.status_thought !== undefined ? r.status_thought : '',
-            customStatus: widgets?.customStatus || undefined,
-            phoneNumber: widgets?.phoneNumber || '',
-            widgets: widgets || {},
-            nameplate: widgets?.nameplate || 'none',
-            profileFrame: widgets?.profileFrame || 'none',
-            profileEffect: widgets?.profileEffect || 'none',
-            theme: widgets?.profileTheme || widgets?.theme || 'teal',
-            displayNameStyle: widgets?.displayNameStyle || 'default',
-            createdAt: r?.created_at || null,
-        };
-    };
-const persistUserProfileToDbAndKv = async (ds, currentUserId, fields) => {
-        const {
-            displayName, name,
-            bio, pronouns, bannerColor, bannerUrl, avatarUrl, statusThought,
-            customStatus, phoneNumber, widgets, nameplate, profileFrame, profileEffect,
-            avatarDecoration, theme, displayNameStyle,
-        } = fields || {};
-
-        const displayNameProvided = displayName !== undefined || name !== undefined;
-        const resolvedDisplayName = displayName !== undefined ? displayName : name;
-
-        const bannerProvided = bannerUrl !== undefined;
-        const avatarProvided = avatarUrl !== undefined;
-        const bioProvided = bio !== undefined;
-        const pronounsProvided = pronouns !== undefined;
-        const bannerColorProvided = bannerColor !== undefined;
-        const statusThoughtProvided = statusThought !== undefined;
-        const customStatusProvided = customStatus !== undefined;
-        const phoneProvided = phoneNumber !== undefined;
-        const styleProvided = Boolean(
-            nameplate !== undefined ||
-            profileFrame !== undefined ||
-            profileEffect !== undefined ||
-            avatarDecoration !== undefined ||
-            theme !== undefined ||
-            displayNameStyle !== undefined ||
-            customStatusProvided
-        );
-
-        let existingWidgets = {};
-        if (ds && (widgets === undefined || phoneProvided || styleProvided)) {
-            try {
-                const exRows = await ds.query('SELECT widgets FROM anticeil_user_profiles WHERE user_id = $1 LIMIT 1', [currentUserId]);
-                if (exRows?.[0]?.widgets) {
-                    existingWidgets = typeof exRows[0].widgets === 'string' ? JSON.parse(exRows[0].widgets) : exRows[0].widgets;
-                }
-            } catch {}
-        }
-        const kvOldProfile = await __engineCtx.kvGet(`user_profile_kv_${currentUserId}`, null);
-        if (kvOldProfile?.widgets && Object.keys(existingWidgets).length === 0) {
-            existingWidgets = kvOldProfile.widgets;
-        }
-
-        const mergedWidgets = typeof widgets === 'object' && widgets !== null
-            ? { ...existingWidgets, ...widgets }
-            : { ...existingWidgets };
-        if (phoneProvided) mergedWidgets.phoneNumber = String(phoneNumber || '').trim();
-        if (customStatusProvided) mergedWidgets.customStatus = customStatus;
-        if (nameplate !== undefined) mergedWidgets.nameplate = nameplate;
-        if (profileFrame !== undefined) mergedWidgets.profileFrame = profileFrame;
-        if (profileEffect !== undefined) mergedWidgets.profileEffect = profileEffect;
-        if (avatarDecoration !== undefined) mergedWidgets.avatarDecoration = avatarDecoration;
-        if (theme !== undefined) mergedWidgets.profileTheme = theme;
-        if (displayNameStyle !== undefined) mergedWidgets.displayNameStyle = displayNameStyle;
-        if (Array.isArray(mergedWidgets.wishlist)) {
-            await __engineCtx.kvSet(`community_shop_wishlist_${currentUserId}`, mergedWidgets.wishlist);
-        }
-        const widgetsProvided = widgets !== undefined || phoneProvided || styleProvided;
-
-        let dbSaved = false;
+const getServerInvitationsHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const userId = __engineCtx.requireAuth(req, reply);
+        if (!userId) return;
+        const ds = await __engineCtx.getDb();
+        let myIds = [String(userId)];
         if (ds && __engineCtx.dbReady) {
             try {
-                await ds.query(`
-                    INSERT INTO anticeil_user_profiles (user_id, bio, pronouns, banner_color, banner_url, avatar_url, status_thought, widgets, updated_at)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
-                    ON CONFLICT (user_id) DO UPDATE SET
-                        bio = CASE WHEN $11 = true THEN $2 ELSE anticeil_user_profiles.bio END,
-                        pronouns = CASE WHEN $12 = true THEN $3 ELSE anticeil_user_profiles.pronouns END,
-                        banner_color = CASE WHEN $13 = true THEN $4 ELSE anticeil_user_profiles.banner_color END,
-                        banner_url = CASE WHEN $9 = true THEN $5 ELSE anticeil_user_profiles.banner_url END,
-                        avatar_url = CASE WHEN $10 = true THEN $6 ELSE anticeil_user_profiles.avatar_url END,
-                        status_thought = CASE WHEN $14 = true THEN $7 ELSE anticeil_user_profiles.status_thought END,
-                        widgets = CASE WHEN $15 = true AND $8::jsonb IS NOT NULL THEN $8::jsonb ELSE anticeil_user_profiles.widgets END,
-                        updated_at = NOW()
-                `, [
-                    currentUserId,
-                    bio !== undefined ? bio : '',
-                    pronouns !== undefined ? pronouns : '',
-                    bannerColor || '#5c4d44',
-                    bannerUrl || null,
-                    avatarUrl || null,
-                    statusThought !== undefined ? statusThought : '',
-                    JSON.stringify(mergedWidgets),
-                    bannerProvided,
-                    avatarProvided,
-                    bioProvided,
-                    pronounsProvided,
-                    bannerColorProvided,
-                    statusThoughtProvided,
-                    widgetsProvided
-                ]);
-                dbSaved = true;
+                myIds = await __engineCtx.resolveEquivalentUserIds(ds, userId);
+                const rows = await ds.query(`
+                    SELECT 
+                        si.id,
+                        si.hub_id as "serverId",
+                        h.name as "serverName",
+                        h.description as "serverDescription",
+                        h.icon_url as "serverIconUrl",
+                        COALESCE(NULLIF(TRIM(CONCAT(ui."firstName", ' ', ui."lastName")), ''), ui.email, 'Admin') as "inviterName",
+                        ui.email as "inviterEmail",
+                        ui."imageUrl" as "inviterAvatar",
+                        si.created_at as "createdAt",
+                        (SELECT COUNT(*) FROM anticeil_community_members cm WHERE cm.hub_id = si.hub_id) as "membersCount"
+                    FROM anticeil_server_invitations si
+                    JOIN anticeil_community_hubs h ON si.hub_id = h.id
+                    LEFT JOIN "user" u ON si.inviter_id = u.id
+                    LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
+                    WHERE si.invitee_id = ANY($1::varchar[]) AND si.status = 'pending'
+                    ORDER BY si.created_at DESC
+                `, [myIds]);
 
-                if (avatarUrl && currentUserId !== 'me') {
-                    try {
-                        await ds.query(`
-                            UPDATE "user_identity"
-                            SET "imageUrl" = $1
-                            WHERE id = (SELECT "identityId" FROM "user" WHERE id = $2 LIMIT 1)
-                        `, [avatarUrl, currentUserId]);
-                    } catch (e) {}
-                }
-            } catch (e) {}
-        }
-
-        const base = (kvOldProfile && typeof kvOldProfile === 'object') ? kvOldProfile : {
-            bio: '', pronouns: '', bannerColor: '#5c4d44', bannerUrl: null, avatarUrl: null, statusThought: '', phoneNumber: '',
-            widgets: { showActivity: true, showConnections: true }, nameplate: 'none', profileFrame: 'none', profileEffect: 'none', avatarDecoration: 'none', theme: 'teal', displayNameStyle: 'default'
-        };
-        const updatedKvProfile = {
-            ...base,
-            ...(displayNameProvided ? { displayName: resolvedDisplayName } : {}),
-            ...(bioProvided ? { bio } : {}),
-            ...(pronounsProvided ? { pronouns } : {}),
-            ...(bannerColorProvided ? { bannerColor } : {}),
-            ...(bannerProvided ? { bannerUrl } : {}),
-            ...(avatarProvided ? { avatarUrl } : {}),
-            ...(statusThoughtProvided ? { statusThought } : {}),
-            ...(customStatusProvided ? { customStatus } : {}),
-            widgets: mergedWidgets,
-            phoneNumber: mergedWidgets.phoneNumber || '',
-            nameplate: mergedWidgets.nameplate || 'none',
-            profileFrame: mergedWidgets.profileFrame || 'none',
-            profileEffect: mergedWidgets.profileEffect || 'none',
-            avatarDecoration: mergedWidgets.avatarDecoration || 'none',
-            theme: mergedWidgets.profileTheme || mergedWidgets.theme || 'teal',
-            displayNameStyle: mergedWidgets.displayNameStyle || 'default',
-        };
-        await __engineCtx.kvSet(`user_profile_kv_${currentUserId}`, updatedKvProfile);
-        return loadUserProfilePayload(ds, currentUserId);
-    };
-function sanitizePublicConnections(rawList) {
-        return (Array.isArray(rawList) ? rawList : [])
-            .filter(Boolean)
-            .map((c) => ({
-                id: c.id || null,
-                platformId: c.platformId || 'custom',
-                platformName: c.platformName || c.platformId || 'App',
-                icon: c.icon || null,
-                accountName: c.accountName || null,
-                displayName: c.displayName || c.accountName || null,
-                profileUrl: c.profileUrl || null,
-                avatarUrl: c.avatarUrl || null,
-                verified: Boolean(c.verified),
-                displayOnProfile: c.displayOnProfile !== false,
-                displayStatus: c.displayStatus !== false,
-                connectedAt: c.connectedAt || null,
-            }));
-    }
-const loadUserProfilePayload = async (ds, targetUserId, viewerId = null) => {
-        let basePayload = null;
-        if (ds && targetUserId) {
-            try {
-                let userAvatar = null;
-                const uProfile = await __engineCtx.getDbUserProfile(ds, targetUserId);
-                if (uProfile && uProfile.avatar && !uProfile.avatar.includes('logo.')) {
-                    userAvatar = uProfile.avatar;
-                }
-                const rows = await ds.query('SELECT * FROM anticeil_user_profiles WHERE user_id = $1 LIMIT 1', [targetUserId]);
-                if (rows && rows.length > 0) {
-                    const r = rows[0];
-                    let widgets = typeof r.widgets === 'string' ? JSON.parse(r.widgets) : (r.widgets || {});
-                    if (widgets && typeof widgets === 'object') {
-                        if (widgets.favoriteGame && (widgets.favoriteGame.title === 'Neverness to Everness' || widgets.favoriteGame.title === 'Valorant')) {
-                            delete widgets.favoriteGame;
-                        }
-                        if (Array.isArray(widgets.gamesILike)) {
-                            widgets.gamesILike = widgets.gamesILike.filter(g => g !== 'Minecraft' && g !== 'Valorant' && g !== 'Neverness to Everness');
-                        }
-                        if (widgets.activity && typeof widgets.activity.title === 'string' && widgets.activity.title.toLowerCase().includes('neverness')) {
-                            delete widgets.activity;
-                        }
-                        if (Array.isArray(widgets.wishlist)) {
-                            widgets.wishlist = widgets.wishlist.filter(w => !String(w.title || '').toLowerCase().includes('neverness'));
-                        }
-                    }
-                    basePayload = buildNormalizedProfilePayload(r, widgets, userAvatar, uProfile);
-                } else if (userAvatar || uProfile) {
-                    basePayload = buildNormalizedProfilePayload({}, { showActivity: true, showConnections: true }, userAvatar, uProfile);
-                }
-            } catch (e) {}
-        }
-        if (!basePayload) {
-            const kvProfile = targetUserId ? await __engineCtx.kvGet(`user_profile_kv_${targetUserId}`, null) : null;
-            if (kvProfile && typeof kvProfile === 'object') {
-                basePayload = {
-                    ...kvProfile,
-                    customStatus: kvProfile.customStatus || kvProfile.widgets?.customStatus || undefined,
-                    avatarDecoration: kvProfile.avatarDecoration || kvProfile.widgets?.avatarDecoration || 'none',
-                };
-            } else {
-                basePayload = buildNormalizedProfilePayload({}, { showActivity: true, showConnections: true }, null);
+                return reply.send((rows || []).map(r => ({
+                    id: r.id,
+                    serverId: r.serverId,
+                    serverName: r.serverName,
+                    serverDescription: r.serverDescription || 'Komunitas Anticeil untuk kolaborasi dan obrolan santai.',
+                    serverIconUrl: r.serverIconUrl || null,
+                    inviterName: r.inviterName,
+                    inviterUsername: r.inviterEmail ? r.inviterEmail.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') : null,
+                    inviterAvatar: r.inviterAvatar || null,
+                    createdAt: new Date(r.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
+                    membersCount: Number(r.membersCount || 1)
+                })));
+            } catch (e) {
+                console.error('[getServerInvitationsHandler] Error:', e);
             }
         }
-
-        if (!targetUserId || targetUserId === 'default-user') {
-            return basePayload;
-        }
-
-        const [rawConns, rawLiveActivity] = await Promise.all([
-            __engineCtx.loadUserConnectors(targetUserId).catch(() => []),
-            __engineCtx.kvGet(`community_user_activity_${targetUserId}`, null).catch(() => null),
-        ]);
-        const cleanConns = sanitizePublicConnections(rawConns);
-        const liveActivity = (rawLiveActivity && !rawLiveActivity.hiddenByPrivacy) ? rawLiveActivity : null;
-
-        const viewer = viewerId && viewerId !== 'default-user' ? String(viewerId) : null;
-        if (!viewer || viewer === String(targetUserId)) {
-            return {
-                ...basePayload,
-                presence: __engineCtx.resolvePublicPresenceStatus(targetUserId, viewer),
-                connections: cleanConns,
-                currentActivity: liveActivity,
-            };
-        }
-
-        try {
-            const [rel, targetFull] = await Promise.all([
-                evaluateRelationship(__engineCtx.buildPolicyCtx(ds), viewer, targetUserId),
-                loadUserFullSettings(__engineCtx.buildPolicyCtx(ds), targetUserId),
-            ]);
-            const priv = targetFull.privacy || DEFAULT_PRIVACY_SETTINGS;
-            const actPriv = targetFull.activityPrivacy || DEFAULT_ACTIVITY_PRIVACY_SETTINGS;
-            const widgets = basePayload.widgets && typeof basePayload.widgets === 'object' ? basePayload.widgets : {};
-
-            let canSeeProfile = !rel.isBlocked;
-            if (canSeeProfile && priv.profileVisibility === 'friends') {
-                canSeeProfile = Boolean(rel.areFriends);
-            } else if (canSeeProfile && priv.profileVisibility === 'colonies') {
-                canSeeProfile = Boolean(rel.areFriends || (rel.sharedColonyIds && rel.sharedColonyIds.length > 0));
+        const seen = new Set();
+        const kvInvs = [];
+        for (const uid of myIds) {
+            const list = await listServerInvitesKv(uid);
+            for (const inv of list || []) {
+                if (inv?.status === 'pending' && inv?.id && !seen.has(inv.id)) {
+                    seen.add(inv.id);
+                    kvInvs.push(inv);
+                }
             }
-
-            const allowConnections = Boolean(
-                canSeeProfile &&
-                priv.showConnectedAccounts !== false &&
-                widgets.showConnections !== false
-            );
-            const allowActivity = Boolean(
-                canSeeProfile &&
-                priv.showProfileActivity !== false &&
-                widgets.showActivity !== false &&
-                actPriv.shareMyActivity !== false
-            );
-            const hideContact = Boolean(!canSeeProfile || priv.hideEmailAndPhone);
-
-            if (!canSeeProfile) {
-                return {
-                    ...basePayload,
-                    bio: '',
-                    pronouns: '',
-                    statusThought: '',
-                    customStatus: undefined,
-                    phoneNumber: '',
-                    hideEmail: true,
-                    restrictedByPrivacy: true,
-                    presence: rel.isBlocked ? 'offline' : __engineCtx.resolvePublicPresenceStatus(targetUserId, viewer),
-                    connections: [],
-                    currentActivity: null,
-                    widgets: {
-                        ...widgets,
-                        showConnections: false,
-                        showActivity: false,
-                        favoriteGame: undefined,
-                        gamesILike: [],
-                    },
-                };
-            }
-
-            return {
-                ...basePayload,
-                phoneNumber: hideContact ? '' : (basePayload.phoneNumber || ''),
-                hideEmail: hideContact,
-                restrictedByPrivacy: false,
-                presence: __engineCtx.resolvePublicPresenceStatus(targetUserId, viewer),
-                connections: allowConnections ? cleanConns.filter((c) => c.displayOnProfile !== false) : [],
-                currentActivity: allowActivity ? liveActivity : null,
-                widgets: {
-                    ...widgets,
-                    showConnections: allowConnections,
-                    showActivity: allowActivity,
-                    ...(allowActivity ? {} : { favoriteGame: undefined }),
-                },
-            };
-        } catch {
-            return {
-                ...basePayload,
-                connections: cleanConns.filter((c) => c.displayOnProfile !== false),
-                currentActivity: liveActivity,
-            };
         }
+        return reply.send(kvInvs);
     };
-const getUserProfileHandler = async (req, reply) => {
-        const ds = await __engineCtx.getDb();
-        const authUserId = __engineCtx.getReqUserId(req);
-        const requestedId = req.params?.userId;
-        const targetUserId = (requestedId && requestedId !== 'me') ? requestedId : authUserId;
-        return reply.send(await loadUserProfilePayload(ds, targetUserId, authUserId));
-    };
-const updateUserProfileHandler = async (req, reply) => {
+const inviteUserToHubHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const currentUserId = __engineCtx.requireAuth(req, reply);
-        if (!currentUserId) return;
-        const requestedId = req.params?.userId;
-        if (requestedId && requestedId !== 'me' && requestedId !== '@me' && requestedId !== currentUserId) {
-            return reply.status(403).send({ error: 'FORBIDDEN', message: 'Anda hanya dapat memperbarui profil Anda sendiri.' });
+        const { hubId } = req.params;
+        const perm = await __engineCtx.requireHubPerm(req, reply, hubId, 'manage_colony');
+        if (!perm) return;
+        const inviterId = perm.callerId;
+        const { targetUserId, targetUsername } = req.body || {};
+        if (!targetUserId && !targetUsername) {
+            return reply.status(400).send({ success: false, message: 'Target user ID atau username wajib diisi' });
         }
-        const body = req.body || {};
-        const gifCandidates = [body.bannerUrl, body.avatarUrl].filter((u) => __engineCtx.isAnimatedGifMedia(u));
-        if (gifCandidates.length > 0) {
-            const planId = await getEffectiveUserPlan(currentUserId);
-            const hasSubscriptionGifAccess = planId === 'nectar_boost' || planId === 'royal_enterprise';
-            if (!hasSubscriptionGifAccess) {
-                const inv = await __engineCtx.kvGet(`community_shop_inventory_${currentUserId}`, []);
-                const ownedUrls = new Set(
-                    (Array.isArray(inv) ? inv : [])
-                        .flatMap((i) => [
-                            i?.animatedUrl,
-                            i?.gifUrl,
-                            i?.webpUrl,
-                            i?.staticFrameSrc,
-                            i?.staticImageUrl,
-                            i?.bannerUrl,
-                            i?.previewIcon,
-                        ])
-                        .filter(Boolean),
-                );
-                const existing = await loadUserProfilePayload(ds, currentUserId);
-                if (existing?.bannerUrl) ownedUrls.add(existing.bannerUrl);
-                if (existing?.avatarUrl) ownedUrls.add(existing.avatarUrl);
-                const hasUnauthorizedGif = gifCandidates.some((url) => !ownedUrls.has(url));
-                if (hasUnauthorizedGif) {
-                    return reply.status(403).send({
-                        error: 'USER_GIF_REQUIRES_NECTAR',
-                        message: 'Upload avatar/banner animasi (GIF) kustom membutuhkan langganan Nectar/Royal atau item Shop yang sudah dimiliki.',
-                    });
+        const ds = await __engineCtx.getDb();
+        if (ds && __engineCtx.dbReady) {
+            try {
+                let targetUser = null;
+                if (targetUserId) targetUser = await __engineCtx.getDbUserProfile(ds, targetUserId);
+                if (!targetUser && targetUsername) targetUser = await __engineCtx.findDbUser(ds, targetUsername);
+
+                if (!targetUser) {
+                    return reply.status(404).send({ success: false, code: 'USER_NOT_FOUND', message: 'Pengguna tidak ditemukan di database' });
                 }
+
+                // Check if already a member of the server
+                const memberRows = await ds.query(
+                    'SELECT 1 FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2',
+                    [hubId, targetUser.id]
+                );
+                if (memberRows && memberRows.length > 0) {
+                    return reply.send({ success: false, alreadyMember: true, message: `Pengguna @${targetUser.username || targetUser.name} sudah menjadi anggota server ini` });
+                }
+
+                // Check if already pending invitation
+                const pendingRows = await ds.query(
+                    'SELECT 1 FROM anticeil_server_invitations WHERE hub_id = $1 AND invitee_id = $2 AND status = $3',
+                    [hubId, targetUser.id, 'pending']
+                );
+                if (pendingRows && pendingRows.length > 0) {
+                    return reply.send({ success: false, alreadyInvited: true, message: `Undangan sudah pernah dikirim ke @${targetUser.username || targetUser.name}` });
+                }
+
+                const invId = `sinv_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+                await ds.query(
+                    'INSERT INTO anticeil_server_invitations (id, hub_id, inviter_id, invitee_id, status) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (hub_id, invitee_id) DO UPDATE SET status = $5, created_at = NOW()',
+                    [invId, hubId, inviterId, targetUser.id, 'pending']
+                );
+
+                if (app.io) {
+                    app.io.emit('COMMUNITY_SERVER_INVITATION_RECEIVED', { hubId, inviteeId: targetUser.id });
+                }
+
+                return reply.send({ success: true, message: `Undangan ke server berhasil dikirim ke ${targetUser.name}!`, user: targetUser });
+            } catch (e) {
+                console.error('[inviteUserToHubHandler] Error:', e);
+                return reply.status(500).send({ success: false, message: 'Gagal mengirim undangan server' });
             }
         }
-        await persistUserProfileToDbAndKv(ds, currentUserId, body);
-        if (currentUserId && currentUserId !== 'me' && currentUserId !== 'default-user') {
+        const users = await listOfflineUsers(targetUserId || targetUsername, 10);
+        const matched = targetUserId
+            ? users.find(u => u.id === targetUserId) || await buildOfflineUserRecord(targetUserId)
+            : users[0];
+        if (!matched) {
+            return reply.status(404).send({ success: false, code: 'USER_NOT_FOUND', message: 'Pengguna tidak ditemukan' });
+        }
+        const hub = __engineCtx.memoryHubs.find(h => h.id === hubId) || { id: hubId, name: hubId, description: '' };
+        const actor = await buildOfflineUserRecord(inviterId);
+        const invItem = {
+            id: `sinv_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            serverId: hubId,
+            serverName: hub.name || 'Colony',
+            serverDescription: hub.description || 'Komunitas Anticeil',
+            serverIconUrl: hub.iconUrl || null,
+            inviterName: actor.name || 'Admin',
+            inviterUsername: actor.username || null,
+            inviterAvatar: actor.avatar || null,
+            recipientId: matched.id,
+            status: 'pending',
+            createdAt: new Date().toISOString(),
+            membersCount: Object.keys(__engineCtx.memoryHubMembers[hubId] || {}).length || 1,
+        };
+        await addServerInviteKv(invItem);
+        if (app.io) app.io.emit('COMMUNITY_SERVER_INVITATION_RECEIVED', { hubId, inviteeId: matched.id });
+        return reply.send({ success: true, message: `Undangan ke server berhasil dikirim ke ${matched.name}!`, user: matched });
+    };
+const acceptServerInvitationHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const userId = __engineCtx.requireAuth(req, reply);
+        if (!userId) return;
+        const { id } = req.params;
+        const ds = await __engineCtx.getDb();
+        if (ds && __engineCtx.dbReady) {
             try {
-                const actor = await resolveActorIdentity({ req, ds, dbReady: __engineCtx.dbReady, getDbUserProfile: __engineCtx.getDbUserProfile, getReqUserId: __engineCtx.getReqUserId });
-                const friendIds = await __engineCtx.resolveAcceptedFriendIds(ds, currentUserId);
-                if (friendIds.length > 0) {
-                    const updatedParts = [];
-                    if (req.body?.bio !== undefined) updatedParts.push('bio');
-                    if (req.body?.statusThought !== undefined) updatedParts.push('status');
-                    if (req.body?.avatarUrl !== undefined) updatedParts.push('foto profil');
-                    if (req.body?.bannerUrl !== undefined || req.body?.bannerColor !== undefined) updatedParts.push('spanduk');
-                    const changeSummary = updatedParts.length > 0 ? updatedParts.join(', ') : 'profilnya';
-                    await emitFriendActivityNotifications({
-                        ds,
-                        dbReady: __engineCtx.dbReady,
-                        app,
-                        actorId: currentUserId,
-                        actorName: actor.actorName,
-                        actorAvatar: actor.actorAvatar,
-                        activityType: 'friend_profile_update',
-                        title: `Pembaruan Profil ${actor.actorName}`,
-                        summary: `${actor.actorName} baru saja memperbarui ${changeSummary}.`,
-                        recipientIds: friendIds,
+                const invRows = await ds.query(
+                    'SELECT * FROM anticeil_server_invitations WHERE id = $1 AND invitee_id = $2',
+                    [id, userId]
+                );
+                if (!invRows || !invRows[0]) {
+                    return reply.status(404).send({ success: false, message: 'Undangan tidak ditemukan' });
+                }
+                const inv = invRows[0];
+                const modCtxInv = __engineCtx.buildModerationCtx(ds);
+                const banCheckInv = await isUserBannedFromHub(modCtxInv, inv.hub_id, userId);
+                if (banCheckInv.banned) {
+                    return reply.status(403).send({ success: false, error: 'USER_BANNED', message: 'Anda diblokir dari colony ini dan tidak dapat bergabung.' });
+                }
+                const pauseStateInv = await __engineCtx.getColonyInvitePauseState(ds, inv.hub_id);
+                if (pauseStateInv.paused) {
+                    return reply.status(403).send({ success: false, error: 'INVITES_PAUSED', message: pauseStateInv.reason });
+                }
+                const raidCheckInv = await evaluateJoinRaidAndChallenge(modCtxInv, {
+                    hubId: inv.hub_id,
+                    hubName: inv.hub_name || inv.hub_id,
+                    userId,
+                    req,
+                });
+                if (!raidCheckInv.allowed) {
+                    return reply.status(raidCheckInv.status).send({
+                        success: false,
+                        error: raidCheckInv.error,
+                        message: raidCheckInv.message,
+                        ...(raidCheckInv.challenge ? { challenge: raidCheckInv.challenge } : {}),
                     });
                 }
-            } catch {}
+                const memId = `mem_${inv.hub_id}_${userId}`;
+                await ds.query(
+                    'INSERT INTO anticeil_community_members (id, hub_id, user_id, role, role_label) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (hub_id, user_id) DO NOTHING',
+                    [memId, inv.hub_id, userId, 'member', 'Anggota']
+                );
+                await __engineCtx.kvSet(`colony_member_joined_${inv.hub_id}_${userId}`, new Date().toISOString()).catch(() => {});
+                await ds.query('DELETE FROM anticeil_server_invitations WHERE id = $1', [id]);
+
+                // Fetch hub details to return to frontend
+                const hubRows = await ds.query('SELECT * FROM anticeil_community_hubs WHERE id = $1', [inv.hub_id]);
+                let hub = null;
+                if (hubRows && hubRows[0]) {
+                    const r = hubRows[0];
+                    hub = {
+                        id: r.id,
+                        name: r.name,
+                        iconType: r.icon_type || 'code',
+                        initials: r.initials || (r.name || 'SV').slice(0, 2).toUpperCase(),
+                        description: r.description || '',
+                        inviteCode: r.invite_code,
+                        customInviteVanity: r.custom_invite_vanity || null,
+                        color: r.color || 'bg-indigo-600',
+                        iconUrl: r.icon_url || null,
+                        role: 'member'
+                    };
+                }
+
+                if (app.io) {
+                    app.io.emit('COMMUNITY_MEMBER_JOINED', { hubId: inv.hub_id, userId });
+                }
+                const invActor = await resolveActorIdentity({ req, ds, dbReady: __engineCtx.dbReady, getDbUserProfile: __engineCtx.getDbUserProfile, getReqUserId: __engineCtx.getReqUserId, fallbackName: await __engineCtx.resolveMemberDisplayName(ds, userId) });
+                await __engineCtx.dispatchColonySystemMessage(ds, {
+                    hub: hubRows?.[0] ? __engineCtx.formatHubSummary(hubRows[0], 1, 'member') : hub,
+                    kind: 'welcome',
+                    actorId: userId,
+                    actorName: invActor.actorName,
+                    actorAvatar: invActor.actorAvatar || null,
+                }).catch(() => {});
+
+                return reply.send({ success: true, hub });
+            } catch (e) {
+                console.error('[acceptServerInvitationHandler] Error:', e);
+                return reply.status(500).send({ success: false, message: 'Gagal menerima undangan server' });
+            }
         }
-        return getUserProfileHandler(req, reply);
+        const inv = await updateServerInviteStatusKv(id, 'accepted');
+        if (!inv) {
+            return reply.status(404).send({ success: false, message: 'Undangan tidak ditemukan' });
+        }
+        const modCtxKvInv = __engineCtx.buildModerationCtx(ds);
+        const banCheckKvInv = await isUserBannedFromHub(modCtxKvInv, inv.serverId, userId);
+        if (banCheckKvInv.banned) {
+            return reply.status(403).send({ success: false, error: 'USER_BANNED', message: 'Anda diblokir dari colony ini dan tidak dapat bergabung.' });
+        }
+        const pauseStateKvInv = await __engineCtx.getColonyInvitePauseState(ds, inv.serverId);
+        if (pauseStateKvInv.paused) {
+            return reply.status(403).send({ success: false, error: 'INVITES_PAUSED', message: pauseStateKvInv.reason });
+        }
+        if (!__engineCtx.memoryHubMembers[inv.serverId]) __engineCtx.memoryHubMembers[inv.serverId] = {};
+        __engineCtx.memoryHubMembers[inv.serverId][userId] = 'member';
+        await __engineCtx.kvSet(`colony_member_joined_${inv.serverId}_${userId}`, new Date().toISOString()).catch(() => {});
+        await persistCoreStoreKv('members', __engineCtx.memoryHubMembers);
+        const hub = __engineCtx.memoryHubs.find(h => h.id === inv.serverId) || null;
+        if (app.io) app.io.emit('COMMUNITY_MEMBER_JOINED', { hubId: inv.serverId, userId });
+        if (hub) {
+            const invActor = await resolveActorIdentity({ req, ds, dbReady: __engineCtx.dbReady, getDbUserProfile: __engineCtx.getDbUserProfile, getReqUserId: __engineCtx.getReqUserId, fallbackName: 'Anggota Baru' });
+            await __engineCtx.dispatchColonySystemMessage(ds, {
+                hub,
+                kind: 'welcome',
+                actorId: userId,
+                actorName: invActor.actorName,
+                actorAvatar: invActor.actorAvatar || null,
+            }).catch(() => {});
+        }
+        return reply.send({ success: true, hub: hub ? { ...hub, role: 'member' } : { id: inv.serverId, name: inv.serverName, role: 'member' } });
     };
-app.get('/v1/users/me/profile', getUserProfileHandler);
-app.put('/v1/users/me/profile', updateUserProfileHandler);
-app.get('/v1/users/:userId/profile', getUserProfileHandler);
-app.put('/v1/users/:userId/profile', updateUserProfileHandler);
-    Object.assign(__engineCtx, { persistUserProfileToDbAndKv, loadUserProfilePayload });
+const rejectServerInvitationHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const userId = __engineCtx.requireAuth(req, reply);
+        if (!userId) return;
+        const { id } = req.params;
+        const ds = await __engineCtx.getDb();
+        if (ds && __engineCtx.dbReady) {
+            try {
+                await ds.query(
+                    'DELETE FROM anticeil_server_invitations WHERE id = $1 AND invitee_id = $2',
+                    [id, userId]
+                );
+                return reply.send({ success: true, id });
+            } catch (e) {
+                console.error('[rejectServerInvitationHandler] Error:', e);
+            }
+        }
+        await updateServerInviteStatusKv(id, 'rejected');
+        return reply.send({ success: true, id });
+    };
+const getMessageRequestsHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const userId = __engineCtx.getReqUserId(req);
+        const ds = await __engineCtx.getDb();
+        if (ds && __engineCtx.dbReady) {
+            try {
+                const rows = await ds.query(
+                    'SELECT * FROM anticeil_message_requests WHERE receiver_id = $1 ORDER BY created_at DESC',
+                    [userId]
+                );
+                return reply.send(rows.map(r => ({
+                    id: r.id,
+                    userId: r.sender_id,
+                    name: r.sender_name,
+                    username: r.sender_username,
+                    avatar: r.sender_avatar,
+                    initialMessage: r.initial_message,
+                    isSpam: r.is_spam,
+                    mutualServers: r.mutual_servers,
+                    date: new Date(r.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+                })));
+            } catch (e) {}
+        }
+        const kvReqs = await kvGetMessageRequests();
+        const mine = kvReqs.filter(r => r.receiverId === userId);
+        return reply.send(mine.map(r => ({
+            id: r.id,
+            userId: r.senderId,
+            name: r.senderName,
+            username: r.senderUsername,
+            avatar: r.senderAvatar,
+            initialMessage: r.initialMessage,
+            isSpam: Boolean(r.isSpam),
+            mutualServers: Number(r.mutualServers || 0),
+            date: new Date(r.createdAt || Date.now()).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+        })));
+    };
+    Object.assign(__engineCtx, { getServerInvitationsHandler, inviteUserToHubHandler, acceptServerInvitationHandler, rejectServerInvitationHandler, getMessageRequestsHandler });
 }
 
 module.exports = { registerChunk032 };

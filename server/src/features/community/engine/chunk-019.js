@@ -1,432 +1,331 @@
 "use strict";
-const crypto = require("crypto");
-const { resolveActorIdentity } = require(".././notifications-audit.service");
-const { isUserBannedFromHub, listActiveHubTimeouts, setMemberTimeoutInHub, assertColonyModerationPermission, deleteUserMessagesInHub } = require(".././moderation.service");
+const { isOfficialPlatformAdmin } = require("../../../infrastructure/db");
+const { getEffectiveUserPlan } = require("../../billing/order.service");
+const { syncMediaPauseStates } = require("../../media/retention.service");
+const { buildHubUpdateChanges } = require(".././notifications-audit.service");
 const { persistCoreStoreKv } = require(".././kv-parity.service");
 
 function registerChunk019(app, __engineCtx) {
-const resolveInviteHandler = async (req, reply) => {
+const updateHubHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
         const ds = await __engineCtx.getDb();
-        const rawCode = String(req.params?.code || '').trim();
-        if (!rawCode) {
-            return reply.status(400).send({ valid: false, errorCode: 'INVALID_CODE', message: 'Kode undangan wajib diisi.' });
+        const { id } = req.params;
+        const body = req.body || {};
+        const permHub = await __engineCtx.requireHubPerm(
+            req,
+            reply,
+            id,
+            'manage_colony',
+            body.safetySettings !== undefined ? { require2faCheck: true } : undefined
+        );
+        if (!permHub) return;
+        const platformId = await __engineCtx.resolvePlatformId(req, ds);
+        const {
+            name, description, color, icon, iconUrl, serverBannerUrl, bannerUrl,
+            inviteBackgroundUrl, showBoostProgressBar, customInviteVanity, tags, emojis,
+            stickers, sounds, onboarding, safetySettings,
+            serverTag, accessSettings, installedApps, engagementSettings, communitySettings,
+            integrations, isPublic, visibility, tier, ssoEnabled, ssoProvider,
+            allowedEmailDomains, defaultChannelId, domainVerificationToken, domainVerified, ssoEnforced,
+        } = body;
+        const boostsCount = undefined;
+        const boostTier = undefined;
+
+        const hasServerBanner = serverBannerUrl !== undefined;
+        const effectiveServerBanner = hasServerBanner ? (serverBannerUrl || null) : undefined;
+        const hasProfileBanner = bannerUrl !== undefined;
+        const effectiveProfileBanner = hasProfileBanner ? (bannerUrl || null) : undefined;
+        const derivedIsPublic = typeof isPublic === 'boolean'
+            ? isPublic
+            : (visibility === 'public' ? true : visibility === 'private' ? false : undefined);
+        const derivedVisibility = visibility !== undefined
+            ? visibility
+            : (typeof isPublic === 'boolean' ? (isPublic ? 'public' : 'private') : undefined);
+
+        const existingHubEng = (() => {
+            const mem = __engineCtx.memoryHubs.find(h => h.id === id);
+            return mem?.engagementSettings;
+        })();
+        const effectiveEngagementSettings = engagementSettings !== undefined
+            ? __engineCtx.normalizeEngagementSettings({
+                ...(existingHubEng && typeof existingHubEng === 'object' ? existingHubEng : {}),
+                ...(typeof engagementSettings === 'string' ? JSON.parse(engagementSettings) : engagementSettings),
+            })
+            : undefined;
+
+        let effectiveTier = typeof boostTier === 'number' ? boostTier : (__engineCtx.memoryHubs.find(h => h.id === id)?.boostTier || 0);
+        let effectivePlanTier = tier || __engineCtx.memoryHubs.find(h => h.id === id)?.tier || 'free';
+        if (ds && __engineCtx.dbReady) {
+            try {
+                const hr = await ds.query('SELECT boost_tier, tier FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [id]);
+                if (hr[0]) {
+                    effectiveTier = typeof boostTier === 'number' ? boostTier : Number(hr[0].boost_tier || 0);
+                    effectivePlanTier = tier || hr[0].tier || 'free';
+                }
+            } catch {}
         }
 
-        try {
-            const target = await __engineCtx.resolveInviteTarget(ds, rawCode);
-            if (!target || !target.hub) {
-                return reply.status(404).send({
-                    valid: false,
-                    errorCode: 'INVITE_NOT_FOUND',
-                    message: 'Kode undangan tidak ditemukan, kedaluwarsa, atau sudah dicabut.',
-                });
-            }
-
-            const { hub: h, invite, kind } = target;
-            const pauseState = await __engineCtx.getColonyInvitePauseState(ds, h.id, h);
-            let membersCount = 1;
-            let alreadyMember = false;
-            let isBanned = false;
-            const reqUserId = __engineCtx.getReqUserId(req);
-            const modCtx = __engineCtx.buildModerationCtx(ds);
-
+        if (tier === 'royal') {
+            const callerId = permHub.callerId;
+            let currentHubTier = __engineCtx.memoryHubs.find(h => h.id === id)?.tier || 'free';
             if (ds && __engineCtx.dbReady) {
-                const countRows = await ds.query(
-                    'SELECT COUNT(DISTINCT user_id)::int as cnt FROM anticeil_community_members WHERE hub_id = $1',
-                    [h.id]
-                );
-                membersCount = Math.max(Number(countRows?.[0]?.cnt || 0), 1);
-
-                if (reqUserId && reqUserId !== 'default-user') {
-                    const [memRows, banCheck] = await Promise.all([
-                        ds.query('SELECT 1 FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1', [h.id, reqUserId]),
-                        isUserBannedFromHub(modCtx, h.id, reqUserId),
-                    ]);
-                    alreadyMember = Boolean((h.owner_id && h.owner_id === reqUserId) || (memRows && memRows.length > 0));
-                    isBanned = banCheck.banned;
-                }
-            } else {
-                const memMap = __engineCtx.memoryHubMembers[h.id] || {};
-                membersCount = Math.max(Object.keys(memMap).length, 1);
-                if (reqUserId && reqUserId !== 'default-user') {
-                    alreadyMember = Boolean((h.ownerId && h.ownerId === reqUserId) || memMap[reqUserId]);
-                    const banCheck = await isUserBannedFromHub(modCtx, h.id, reqUserId);
-                    isBanned = banCheck.banned;
+                try {
+                    const hr = await ds.query('SELECT tier FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [id]);
+                    if (hr[0]?.tier) currentHubTier = hr[0].tier;
+                } catch {}
+            }
+            if (currentHubTier !== 'royal') {
+                const callerPlan = await getEffectiveUserPlan(callerId);
+                const isPlatformAdmin = await isOfficialPlatformAdmin(callerId);
+                if (callerPlan !== 'royal_enterprise' && !isPlatformAdmin) {
+                    return reply.status(403).send({
+                        error: 'ROYAL_SUBSCRIPTION_REQUIRED',
+                        message: 'Mengaktifkan Tier Royal memerlukan langganan Royal Enterprise aktif.',
+                    });
                 }
             }
+        }
 
-            const expIso = invite?.expires_at || invite?.expiresAt || null;
-            const isExpired = Boolean(expIso && new Date(expIso).getTime() <= Date.now());
-            const maxUsesVal = Number(invite?.max_uses ?? invite?.maxUses ?? 0);
-            const usesVal = Number(invite?.uses ?? 0);
-            const isMaxed = Boolean(invite && maxUsesVal > 0 && usesVal >= maxUsesVal);
-
-            let errorCode = null;
-            let message = null;
-            if (isBanned) {
-                errorCode = 'USER_BANNED';
-                message = 'Anda diblokir dari colony ini.';
-            } else if (!alreadyMember && pauseState.paused) {
-                errorCode = 'INVITES_PAUSED';
-                message = pauseState.reason;
-            } else if (isExpired) {
-                errorCode = 'INVITE_EXPIRED';
-                message = 'Tautan undangan ini sudah kedaluwarsa.';
-            } else if (isMaxed) {
-                errorCode = 'INVITE_MAX_USES';
-                message = 'Batas pemakaian tautan undangan ini sudah habis.';
+        const bannerSlotGates = [
+            {
+                provided: hasProfileBanner,
+                val: effectiveProfileBanner,
+                lv1Code: 'BANNER_REQUIRES_BOOST_LV1',
+                lv1Msg: 'Upload gambar banner Profil Colony membutuhkan Colony Boost Level 1 (Level 0 hanya warna/gradien).',
+                lv2Code: 'BANNER_GIF_REQUIRES_BOOST_LV2',
+                lv2Msg: 'Banner animasi (GIF) pada Profil Colony membutuhkan Colony Boost Level 2.',
+            },
+            {
+                provided: hasServerBanner,
+                val: effectiveServerBanner,
+                lv1Code: 'SERVER_BANNER_REQUIRES_BOOST_LV1',
+                lv1Msg: 'Colony Banner Background membutuhkan Colony Boost Level 1.',
+                lv2Code: 'SERVER_BANNER_GIF_REQUIRES_BOOST_LV2',
+                lv2Msg: 'Animasi GIF untuk Colony Banner Background membutuhkan Colony Boost Level 2.',
+            },
+            {
+                provided: inviteBackgroundUrl !== undefined,
+                val: inviteBackgroundUrl || null,
+                lv1Code: 'INVITE_BG_REQUIRES_BOOST_LV1',
+                lv1Msg: 'Latar Belakang Undangan Colony membutuhkan Colony Boost Level 1.',
+                lv2Code: 'INVITE_BG_GIF_REQUIRES_BOOST_LV2',
+                lv2Msg: 'Animasi GIF untuk Latar Belakang Undangan Colony membutuhkan Colony Boost Level 2.',
+            },
+        ];
+        for (const gate of bannerSlotGates) {
+            if (gate.provided && gate.val) {
+                if (effectiveTier < 1) {
+                    return reply.status(403).send({ error: gate.lv1Code, message: gate.lv1Msg });
+                }
+                if (__engineCtx.isAnimatedGifMedia(gate.val) && effectiveTier < 2) {
+                    return reply.status(403).send({ error: gate.lv2Code, message: gate.lv2Msg });
+                }
             }
+        }
 
-            return reply.send({
-                valid: !errorCode,
-                code: invite?.code || (kind === 'vanity' ? h.custom_invite_vanity : h.invite_code) || rawCode,
-                kind,
-                colony: __engineCtx.formatHubSummary(h, membersCount, alreadyMember ? 'member' : 'guest'),
-                inviterName: invite?.inviter_name || invite?.inviterName || `${h.name} (Colony Link)`,
-                uses: usesVal,
-                maxUses: maxUsesVal,
-                expiresAt: expIso,
-                isPaused: pauseState.paused,
-                alreadyMember,
-                isBanned,
-                errorCode,
-                message,
-            });
-        } catch (e) {
-            console.error('[resolveInviteHandler] Error:', e);
-            return reply.status(500).send({ valid: false, errorCode: 'INTERNAL_ERROR', message: 'Gagal memvalidasi kode undangan.' });
+        let normalizedVanity;
+        if (customInviteVanity !== undefined) {
+            const cleaned = String(customInviteVanity || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+            if (cleaned) {
+                if (effectiveTier < 3 && effectivePlanTier !== 'royal') {
+                    return reply.status(403).send({
+                        error: 'VANITY_REQUIRES_BOOST_LV3',
+                        message: 'Custom Vanity URL (.gg/nama) terbuka pada Colony Boost Level 3 atau Royal Enterprise.',
+                    });
+                }
+                if (cleaned.length < 3 || cleaned.length > 32) {
+                    return reply.status(400).send({ error: 'INVALID_VANITY', message: 'Vanity invite harus 3-32 karakter huruf, angka, atau strip (-).' });
+                }
+                if (await __engineCtx.isInviteCodeTaken(ds, cleaned, id)) {
+                    return reply.status(409).send({ error: 'INVITE_CODE_TAKEN', message: `Kode vanity "${cleaned}" sudah digunakan colony lain.` });
+                }
+            }
+            normalizedVanity = cleaned || null;
         }
-    };
-const getInvitesHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { hubId } = req.params;
-        if (!hubId || hubId === 'anticeil') {
-            return [];
-        }
-        const perm = await __engineCtx.requireHubPerm(req, reply, hubId, 'manage_colony');
-        if (!perm) return;
-        if (ds && __engineCtx.dbReady) {
+
+        const toJsonParam = (v) => v !== undefined ? (typeof v === 'string' ? v : JSON.stringify(v)) : null;
+
+        let prevHubSnapshot = __engineCtx.memoryHubs.find(h => h.id === id) ? { ...__engineCtx.memoryHubs.find(h => h.id === id) } : null;
+        if (!prevHubSnapshot && ds && __engineCtx.dbReady) {
             try {
-                const rows = await ds.query(
-                    'SELECT * FROM anticeil_community_invites WHERE hub_id = $1 ORDER BY created_at DESC',
-                    [hubId]
-                );
-                return (rows || []).map(r => ({
-                    id: r.id,
-                    hubId: r.hub_id,
-                    colonyId: r.hub_id,
-                    code: r.code,
-                    inviterId: r.inviter_id || null,
-                    inviterName: r.inviter_name || 'Anggota',
-                    channelId: r.channel_id || null,
-                    uses: Number(r.uses || 0),
-                    maxUses: Number(r.max_uses || 0),
-                    expiresAt: r.expires_at || null,
-                    createdAt: r.created_at,
-                }));
-            } catch (e) {
-                console.error('[getInvitesHandler] Error:', e);
-                return reply.status(500).send({ error: 'Gagal memuat daftar undangan' });
-            }
-        }
-        return Array.isArray(__engineCtx.memoryInvites[hubId]) ? __engineCtx.memoryInvites[hubId] : [];
-    };
-const createInviteHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { hubId } = req.params;
-        const userId = __engineCtx.getReqUserId(req);
-        if (!userId || userId === 'default-user') {
-            return reply.status(401).send({ error: 'Unauthorized', message: 'Login diperlukan untuk membuat tautan undangan.' });
-        }
-        if (!hubId || hubId === 'anticeil') {
-            return reply.status(400).send({ error: 'INVALID_COLONY', message: 'Tidak dapat membuat kode undangan untuk ruang pesan langsung.' });
-        }
-
-        const { maxUses = 0, expiresAt = null, channelId = null } = req.body || {};
-
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const hubRows = await ds.query('SELECT id, owner_id FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [hubId]);
-                if (!hubRows || !hubRows[0]) {
-                    return reply.status(404).send({ error: 'COLONY_NOT_FOUND', message: 'Colony tidak ditemukan.' });
+                const prevRows = await ds.query('SELECT id, name, description, icon_url, color, tags, custom_invite_vanity, is_public, visibility FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [id]);
+                if (prevRows?.[0]) {
+                    const p = prevRows[0];
+                    prevHubSnapshot = {
+                        id: p.id,
+                        name: p.name,
+                        description: p.description,
+                        iconUrl: p.icon_url,
+                        color: p.color,
+                        tags: p.tags,
+                        customInviteVanity: p.custom_invite_vanity,
+                        isPublic: p.is_public,
+                        visibility: p.visibility,
+                    };
                 }
-                const isOwner = hubRows[0].owner_id === userId;
-                if (!isOwner) {
-                    const memRows = await ds.query(
-                        'SELECT 1 FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1',
-                        [hubId, userId]
-                    );
-                    if (!memRows || memRows.length === 0) {
-                        return reply.status(403).send({ error: 'FORBIDDEN', message: 'Hanya anggota colony yang dapat membuat tautan undangan.' });
-                    }
-                }
-            } catch (e) {
-                return reply.status(500).send({ error: 'Gagal memverifikasi keanggotaan colony.' });
-            }
+            } catch {}
         }
-
-        const code = await __engineCtx.generateUniqueInviteCode(ds);
-        const id = `inv_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
-        const actorProfile = await __engineCtx.getDbUserProfile(ds, userId).catch(() => null);
-        const inviterName = actorProfile?.name || req.principal?.name || 'Anggota';
-        const newInvite = {
-            id,
-            hubId,
-            colonyId: hubId,
-            code,
-            inviterId: userId,
-            inviterName,
-            channelId: channelId || null,
-            uses: 0,
-            maxUses: Math.max(0, Number(maxUses) || 0),
-            expiresAt: expiresAt || null,
-            createdAt: new Date().toISOString(),
-        };
 
         if (ds && __engineCtx.dbReady) {
             try {
                 await ds.query(
-                    `INSERT INTO anticeil_community_invites
-                        (id, hub_id, code, inviter_id, inviter_name, channel_id, max_uses, uses, expires_at, created_at)
-                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-                    [id, hubId, code, userId, inviterName, newInvite.channelId, newInvite.maxUses, 0, newInvite.expiresAt, newInvite.createdAt]
+                    `UPDATE anticeil_community_hubs SET
+                        name = COALESCE($1, name),
+                        description = COALESCE($2, description),
+                        color = COALESCE($3, color),
+                        icon_type = COALESCE($4, icon_type),
+                        icon_url = COALESCE($5, icon_url),
+                        server_banner_url = CASE WHEN $17::boolean THEN $18::text ELSE server_banner_url END,
+                        banner_url = CASE WHEN $40::boolean THEN $41::text ELSE banner_url END,
+                        custom_invite_vanity = CASE WHEN $19::boolean THEN $20::text ELSE custom_invite_vanity END,
+                        invite_background_url = CASE WHEN $21::boolean THEN $22::text ELSE invite_background_url END,
+                        show_boost_progress_bar = COALESCE($23, show_boost_progress_bar),
+                        tags = CASE WHEN $6::text IS NOT NULL THEN $6 ELSE tags END,
+                        emojis = CASE WHEN $7::text IS NOT NULL THEN $7 ELSE emojis END,
+                        stickers = CASE WHEN $24::text IS NOT NULL THEN $24 ELSE stickers END,
+                        sounds = CASE WHEN $25::text IS NOT NULL THEN $25 ELSE sounds END,
+                        boosts_count = COALESCE($8, boosts_count),
+                        boost_tier = COALESCE($9, boost_tier),
+                        onboarding = CASE WHEN $10::text IS NOT NULL THEN $10 ELSE onboarding END,
+                        safety_settings = CASE WHEN $11::text IS NOT NULL THEN $11 ELSE safety_settings END,
+                        server_tag = CASE WHEN $12::text IS NOT NULL THEN $12 ELSE server_tag END,
+                        access_settings = CASE WHEN $13::text IS NOT NULL THEN $13 ELSE access_settings END,
+                        installed_apps = CASE WHEN $14::text IS NOT NULL THEN $14 ELSE installed_apps END,
+                        engagement_settings = CASE WHEN $26::text IS NOT NULL THEN $26 ELSE engagement_settings END,
+                        community_settings = CASE WHEN $27::text IS NOT NULL THEN $27 ELSE community_settings END,
+                        integrations = CASE WHEN $28::text IS NOT NULL THEN $28 ELSE integrations END,
+                        is_public = COALESCE($29, is_public),
+                        visibility = COALESCE($30, visibility),
+                        tier = COALESCE($31, tier),
+                        sso_enabled = COALESCE($32, sso_enabled),
+                        sso_provider = COALESCE($33, sso_provider),
+                        allowed_email_domains = CASE WHEN $34::text IS NOT NULL THEN $34 ELSE allowed_email_domains END,
+                        default_channel_id = CASE WHEN $35::boolean THEN $36::text ELSE default_channel_id END,
+                        domain_verification_token = COALESCE($37, domain_verification_token),
+                        domain_verified = COALESCE($38, domain_verified),
+                        sso_enforced = COALESCE($39, sso_enforced),
+                        updated_at = NOW()
+                     WHERE id = $15 AND (platform_id = $16 OR platform_id IS NULL)`,
+                    [
+                        name || null,
+                        description !== undefined ? description : null,
+                        color || null,
+                        icon || null,
+                        iconUrl !== undefined ? iconUrl : null,
+                        tags ? JSON.stringify(tags) : null,
+                        emojis ? JSON.stringify(emojis) : null,
+                        typeof boostsCount === 'number' ? boostsCount : null,
+                        typeof boostTier === 'number' ? boostTier : null,
+                        toJsonParam(onboarding),
+                        toJsonParam(safetySettings),
+                        toJsonParam(serverTag),
+                        toJsonParam(accessSettings),
+                        toJsonParam(installedApps),
+                        id,
+                        platformId,
+                        hasServerBanner,
+                        effectiveServerBanner ?? null,
+                        customInviteVanity !== undefined,
+                        normalizedVanity ?? null,
+                        inviteBackgroundUrl !== undefined,
+                        inviteBackgroundUrl ? inviteBackgroundUrl : null,
+                        typeof showBoostProgressBar === 'boolean' ? showBoostProgressBar : null,
+                        toJsonParam(stickers),
+                        toJsonParam(sounds),
+                        toJsonParam(effectiveEngagementSettings),
+                        toJsonParam(communitySettings),
+                        toJsonParam(integrations),
+                        derivedIsPublic !== undefined ? derivedIsPublic : null,
+                        derivedVisibility || null,
+                        tier || null,
+                        typeof ssoEnabled === 'boolean' ? ssoEnabled : null,
+                        ssoProvider || null,
+                        toJsonParam(allowedEmailDomains),
+                        defaultChannelId !== undefined,
+                        defaultChannelId || null,
+                        domainVerificationToken || null,
+                        typeof domainVerified === 'boolean' ? domainVerified : null,
+                        typeof ssoEnforced === 'boolean' ? ssoEnforced : null,
+                        hasProfileBanner,
+                        effectiveProfileBanner ?? null,
+                    ]
                 );
-            } catch (e) {
-                console.error('[createInviteHandler] Error inserting invite:', e);
-                return reply.status(500).send({ error: 'INVITE_CREATE_FAILED', message: 'Gagal menyimpan tautan undangan ke database.' });
-            }
-        }
-        if (!__engineCtx.memoryInvites[hubId]) __engineCtx.memoryInvites[hubId] = [];
-        __engineCtx.memoryInvites[hubId].unshift(newInvite);
-        await persistCoreStoreKv('invites', __engineCtx.memoryInvites);
-        await __engineCtx.auditAction(req, ds, hubId, 'INVITE_CREATE', code, { _targetId: id, maxUses: newInvite.maxUses, expiresAt: newInvite.expiresAt });
-        if (app.io) app.io.emit('COMMUNITY_INVITE_CREATED', newInvite);
-        return reply.status(201).send(newInvite);
-    };
-const deleteInviteHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { hubId, inviteId } = req.params;
-        const perm = await __engineCtx.requireHubPerm(req, reply, hubId, 'manage_colony');
-        if (!perm) return;
-        const userId = perm.callerId;
-
-        let deletedCode = inviteId;
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const deleted = await ds.query(
-                    'DELETE FROM anticeil_community_invites WHERE hub_id = $1 AND (id = $2 OR LOWER(code) = LOWER($2)) RETURNING id, code',
-                    [hubId, inviteId]
-                );
-                if (!deleted || deleted.length === 0) {
-                    return reply.status(404).send({ error: 'INVITE_NOT_FOUND', message: 'Tautan undangan tidak ditemukan.' });
-                }
-                deletedCode = deleted[0].code || inviteId;
-            } catch (e) {
-                console.error('[deleteInviteHandler] Error deleting invite:', e);
-                return reply.status(500).send({ error: 'INVITE_DELETE_FAILED', message: 'Gagal mencabut undangan.' });
-            }
-        }
-        if (__engineCtx.memoryInvites[hubId]) {
-            __engineCtx.memoryInvites[hubId] = __engineCtx.memoryInvites[hubId].filter(
-                i => i.id !== inviteId && String(i.code || '').toLowerCase() !== String(inviteId).toLowerCase()
-            );
-            await persistCoreStoreKv('invites', __engineCtx.memoryInvites);
-        }
-        await __engineCtx.auditAction(req, ds, hubId, 'INVITE_REVOKE', deletedCode, { _targetId: inviteId });
-        if (app.io) app.io.emit('COMMUNITY_INVITE_DELETED', { hubId, inviteId });
-        return { success: true, id: inviteId, code: deletedCode };
-    };
-const regeneratePrimaryInviteHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { hubId } = req.params;
-        const userId = __engineCtx.getReqUserId(req);
-        if (!userId || userId === 'default-user') {
-            return reply.status(401).send({ error: 'Unauthorized', message: 'Login diperlukan.' });
-        }
-        if (!hubId || hubId === 'anticeil') {
-            return reply.status(400).send({ error: 'INVALID_COLONY', message: 'Colony utama tidak mendukung reset kode undangan.' });
-        }
-
-        if (ds && __engineCtx.dbReady) {
-            const hubRows = await ds.query('SELECT id, owner_id FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [hubId]);
-            if (!hubRows || !hubRows[0]) {
-                return reply.status(404).send({ error: 'COLONY_NOT_FOUND', message: 'Colony tidak ditemukan.' });
-            }
-            const isOwner = hubRows[0].owner_id === userId;
-            if (!isOwner && hubRows[0].owner_id) {
-                const memRows = await ds.query(
-                    'SELECT role FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1',
-                    [hubId, userId]
-                );
-                const role = memRows?.[0]?.role;
-                if (role !== 'owner' && role !== 'admin') {
-                    return reply.status(403).send({ error: 'FORBIDDEN', message: 'Hanya Pemilik atau Admin colony yang dapat mengatur ulang kode undangan utama.' });
-                }
-            }
-        }
-
-        const newCode = await __engineCtx.generateUniqueInviteCode(ds);
-        if (ds && __engineCtx.dbReady) {
-            await ds.query('UPDATE anticeil_community_hubs SET invite_code = $1, updated_at = NOW() WHERE id = $2', [newCode, hubId]);
-        }
-        const idx = __engineCtx.memoryHubs.findIndex(h => h.id === hubId);
-        if (idx >= 0) __engineCtx.memoryHubs[idx].inviteCode = newCode;
-
-        await __engineCtx.auditAction(req, ds, hubId, 'INVITE_PRIMARY_REGENERATED', newCode, { _targetId: hubId });
-        if (app.io) app.io.emit('COMMUNITY_HUB_UPDATED', { id: hubId, inviteCode: newCode });
-        return { success: true, inviteCode: newCode };
-    };
-const getBansHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { hubId } = req.params;
-        const modCtx = __engineCtx.buildModerationCtx(ds);
-        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'ban_members');
-        if (!perm.ok) {
-            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
-        }
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const rows = await ds.query('SELECT * FROM anticeil_community_bans WHERE hub_id = $1 ORDER BY created_at DESC', [hubId]);
-                if (rows) {
-                    return rows.map(r => ({
-                        id: r.id,
-                        hubId: r.hub_id,
-                        userId: r.user_id,
-                        userName: r.user_name || 'Pengguna',
-                        userEmail: r.user_email || '',
-                        reason: r.reason || '',
-                        bannedByName: r.banned_by_name || 'Admin',
-                        createdAt: r.created_at
-                    }));
-                }
             } catch (e) {}
         }
-        return __engineCtx.memoryBans[hubId] || [];
-    };
-const createBanHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { hubId } = req.params;
-        const { userId, userName, userEmail, reason = 'Melanggar aturan komunitas', deleteMessageDays = 0 } = req.body || {};
-        if (!userId) return reply.status(400).send({ message: 'User ID is required' });
-        const modCtx = __engineCtx.buildModerationCtx(ds);
-        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'ban_members', {
-            targetUserId: userId,
-            require2faCheck: true,
-        });
-        if (!perm.ok) {
-            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+
+        const idx = __engineCtx.memoryHubs.findIndex(h => h.id === id);
+        if (idx >= 0) {
+            if (name) __engineCtx.memoryHubs[idx].name = name;
+            if (description !== undefined) __engineCtx.memoryHubs[idx].description = description;
+            if (color) __engineCtx.memoryHubs[idx].color = color;
+            if (iconUrl !== undefined) __engineCtx.memoryHubs[idx].iconUrl = iconUrl;
+            if (hasServerBanner) __engineCtx.memoryHubs[idx].serverBannerUrl = effectiveServerBanner;
+            if (hasProfileBanner) __engineCtx.memoryHubs[idx].bannerUrl = effectiveProfileBanner;
+            if (inviteBackgroundUrl !== undefined) __engineCtx.memoryHubs[idx].inviteBackgroundUrl = inviteBackgroundUrl || null;
+            if (typeof showBoostProgressBar === 'boolean') __engineCtx.memoryHubs[idx].showBoostProgressBar = showBoostProgressBar;
+            if (customInviteVanity !== undefined) __engineCtx.memoryHubs[idx].customInviteVanity = normalizedVanity ?? null;
+            if (tags) __engineCtx.memoryHubs[idx].tags = tags;
+            if (emojis) __engineCtx.memoryHubs[idx].emojis = emojis;
+            if (stickers) __engineCtx.memoryHubs[idx].stickers = stickers;
+            if (sounds) __engineCtx.memoryHubs[idx].sounds = sounds;
+            if (typeof boostsCount === 'number') __engineCtx.memoryHubs[idx].boostsCount = boostsCount;
+            if (typeof boostTier === 'number') __engineCtx.memoryHubs[idx].boostTier = boostTier;
+            if (onboarding !== undefined) __engineCtx.memoryHubs[idx].onboarding = onboarding;
+            if (safetySettings !== undefined) __engineCtx.memoryHubs[idx].safetySettings = safetySettings;
+            if (serverTag !== undefined) __engineCtx.memoryHubs[idx].serverTag = serverTag;
+            if (accessSettings !== undefined) __engineCtx.memoryHubs[idx].accessSettings = accessSettings;
+            if (installedApps !== undefined) __engineCtx.memoryHubs[idx].installedApps = installedApps;
+            if (effectiveEngagementSettings !== undefined) __engineCtx.memoryHubs[idx].engagementSettings = effectiveEngagementSettings;
+            if (communitySettings !== undefined) __engineCtx.memoryHubs[idx].communitySettings = communitySettings;
+            if (integrations !== undefined) __engineCtx.memoryHubs[idx].integrations = integrations;
+            if (derivedIsPublic !== undefined) __engineCtx.memoryHubs[idx].isPublic = derivedIsPublic;
+            if (derivedVisibility !== undefined) __engineCtx.memoryHubs[idx].visibility = derivedVisibility;
+            if (tier !== undefined) __engineCtx.memoryHubs[idx].tier = tier;
+            if (typeof ssoEnabled === 'boolean') __engineCtx.memoryHubs[idx].ssoEnabled = ssoEnabled;
+            if (ssoProvider !== undefined) __engineCtx.memoryHubs[idx].ssoProvider = ssoProvider;
+            if (allowedEmailDomains !== undefined) __engineCtx.memoryHubs[idx].allowedEmailDomains = allowedEmailDomains;
+            if (defaultChannelId !== undefined) __engineCtx.memoryHubs[idx].defaultChannelId = defaultChannelId;
+            if (domainVerificationToken !== undefined) __engineCtx.memoryHubs[idx].domainVerificationToken = domainVerificationToken;
+            if (typeof domainVerified === 'boolean') __engineCtx.memoryHubs[idx].domainVerified = domainVerified;
+            if (typeof ssoEnforced === 'boolean') __engineCtx.memoryHubs[idx].ssoEnforced = ssoEnforced;
         }
 
-        const banActor = await resolveActorIdentity({ req, ds, dbReady: __engineCtx.dbReady, getDbUserProfile: __engineCtx.getDbUserProfile, getReqUserId: __engineCtx.getReqUserId });
-        const targetDisplay = userName || await __engineCtx.resolveMemberDisplayName(ds, userId);
-        const id = `ban_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        const cleanDeleteDays = Math.max(0, Math.min(7, Number(deleteMessageDays || 0)));
-        const newBan = {
-            id,
-            hubId,
-            userId,
-            userName: targetDisplay,
-            userEmail: userEmail || '',
-            reason,
-            bannedByName: banActor.actorName,
-            deleteMessageDays: cleanDeleteDays,
-            createdAt: new Date().toISOString()
-        };
-
+        const hubDiff = buildHubUpdateChanges(prevHubSnapshot, { ...body, ...(normalizedVanity !== undefined ? { customInviteVanity: normalizedVanity } : {}) });
+        const resolvedHubTarget = name || prevHubSnapshot?.name || await __engineCtx.resolveHubDisplayName(ds, id);
+        await __engineCtx.auditAction(req, ds, id, 'HUB_UPDATED', resolvedHubTarget, {
+            _targetId: id,
+            changes: hubDiff.changes,
+            summaryFields: hubDiff.summaryFields,
+            ...(name ? { name } : {}),
+            ...(normalizedVanity !== undefined ? { customInviteVanity: normalizedVanity } : {}),
+        });
+        if (typeof boostTier === 'number' || typeof boostsCount === 'number') {
+            void syncMediaPauseStates({ colonyId: id });
+        }
+        let updated = null;
         if (ds && __engineCtx.dbReady) {
             try {
-                await ds.query(
-                    'INSERT INTO anticeil_community_bans (id, hub_id, user_id, user_name, user_email, reason, banned_by_name, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (hub_id, user_id) DO UPDATE SET reason = $6',
-                    [id, hubId, userId, newBan.userName, newBan.userEmail, reason, newBan.bannedByName, newBan.createdAt]
+                const freshRows = await ds.query(
+                    `SELECT h.*, (SELECT COUNT(DISTINCT mc.user_id)::int FROM anticeil_community_members mc WHERE mc.hub_id = h.id) as members_count
+                     FROM anticeil_community_hubs h WHERE h.id = $1 LIMIT 1`,
+                    [id]
                 );
-                await ds.query('DELETE FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2', [hubId, userId]);
-            } catch (e) {}
+                if (freshRows && freshRows[0]) {
+                    const r = freshRows[0];
+                    const realCount = Number(r.members_count || 0) > 0 ? Number(r.members_count) : (r.owner_id ? 1 : 0);
+                    updated = __engineCtx.formatHubSummary(r, realCount, 'owner');
+                }
+            } catch {}
         }
-        if (!__engineCtx.memoryBans[hubId]) __engineCtx.memoryBans[hubId] = [];
-        __engineCtx.memoryBans[hubId] = [newBan, ...__engineCtx.memoryBans[hubId].filter(b => b.userId !== userId)];
-        if (__engineCtx.memoryHubMembers[hubId]) {
-            delete __engineCtx.memoryHubMembers[hubId][userId];
-            await persistCoreStoreKv('members', __engineCtx.memoryHubMembers);
+        if (!updated) {
+            updated = idx >= 0 ? __engineCtx.memoryHubs[idx] : __engineCtx.formatHubSummary({ id, ...body, customInviteVanity: normalizedVanity, isPublic: derivedIsPublic, visibility: derivedVisibility }, 1, 'owner');
         }
-        await persistCoreStoreKv('bans', __engineCtx.memoryBans);
-
-        const deletedMessagesCount = cleanDeleteDays > 0
-            ? await deleteUserMessagesInHub(modCtx, { hubId, userId, deleteMessageDays: cleanDeleteDays })
-            : 0;
-
-        await __engineCtx.auditAction(req, ds, hubId, 'MEMBER_BAN', newBan.userName, {
-            _targetId: userId,
-            reason,
-            deleteMessageDays: cleanDeleteDays,
-            deletedMessagesCount,
-        });
-        if (app.io) app.io.emit('COMMUNITY_USER_BANNED', { hubId, userId });
-        return reply.status(201).send({ ...newBan, deletedMessagesCount });
+        if (idx < 0 && updated?.id) __engineCtx.memoryHubs.push(updated);
+        await persistCoreStoreKv('hubs', __engineCtx.memoryHubs);
+        if (app.io) app.io.emit('COMMUNITY_HUB_UPDATED', updated);
+        return updated;
     };
-const deleteBanHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { hubId, userId } = req.params;
-        const modCtx = __engineCtx.buildModerationCtx(ds);
-        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'ban_members', { require2faCheck: true });
-        if (!perm.ok) {
-            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
-        }
-        if (ds && __engineCtx.dbReady) {
-            try {
-                await ds.query('DELETE FROM anticeil_community_bans WHERE hub_id = $1 AND (user_id = $2 OR id = $2)', [hubId, userId]);
-            } catch (e) {}
-        }
-        if (__engineCtx.memoryBans[hubId]) {
-            __engineCtx.memoryBans[hubId] = __engineCtx.memoryBans[hubId].filter(b => b.userId !== userId && b.id !== userId);
-            await persistCoreStoreKv('bans', __engineCtx.memoryBans);
-        }
-        await __engineCtx.auditAction(req, ds, hubId, 'MEMBER_UNBAN', await __engineCtx.resolveMemberDisplayName(ds, userId), { _targetId: userId });
-        if (app.io) app.io.emit('COMMUNITY_USER_UNBANNED', { hubId, userId });
-        return { success: true, userId };
-    };
-const getTimeoutsHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { hubId } = req.params;
-        const perm = await __engineCtx.requireHubPerm(req, reply, hubId, 'timeout_members');
-        if (!perm) return;
-        return listActiveHubTimeouts(__engineCtx.buildModerationCtx(ds), hubId);
-    };
-const timeoutMemberHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { hubId, userId } = req.params;
-        const { durationSeconds = 300, reason = '' } = req.body || {};
-        const modCtx = __engineCtx.buildModerationCtx(ds);
-        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'timeout_members', {
-            targetUserId: userId,
-            require2faCheck: true,
-        });
-        if (!perm.ok) {
-            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
-        }
-        const actor = await resolveActorIdentity({ req, ds, dbReady: __engineCtx.dbReady, getDbUserProfile: __engineCtx.getDbUserProfile, getReqUserId: __engineCtx.getReqUserId });
-        const targetName = await __engineCtx.resolveMemberDisplayName(ds, userId);
-        const timeout = await setMemberTimeoutInHub(modCtx, {
-            hubId,
-            userId,
-            durationSeconds: durationSeconds === null ? 0 : Number(durationSeconds),
-            reason: String(reason || ''),
-            moderatorId: perm.callerId,
-            moderatorName: actor.actorName,
-            targetName,
-        });
-        return { success: true, hubId, userId, timeout };
-    };
-    Object.assign(__engineCtx, { resolveInviteHandler, getInvitesHandler, createInviteHandler, deleteInviteHandler, regeneratePrimaryInviteHandler, getBansHandler, createBanHandler, deleteBanHandler, getTimeoutsHandler, timeoutMemberHandler });
+    Object.assign(__engineCtx, { updateHubHandler });
 }
 
 module.exports = { registerChunk019 };
