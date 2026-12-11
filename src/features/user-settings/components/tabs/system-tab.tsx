@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { AlertCircle, Trash2, Info } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { FormDropdown } from '@/components/ui/form-dropdown';
-import { SURFACE_STYLES } from '@/lib/design-tokens';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { Switch } from '@/shared/ui/switch';
+import { FormDropdown } from '@/shared/ui/form-dropdown';
+import { SURFACE_STYLES } from '@/core/theme/design-tokens';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { userSettingsApi, SystemSettings, DEFAULT_SYSTEM_SETTINGS } from '../../api/user-settings-api';

@@ -1,4 +1,4 @@
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import type { ColonyChannel } from '@/chat/chat-types';
 
 export interface DeleteChannelDialogProps {

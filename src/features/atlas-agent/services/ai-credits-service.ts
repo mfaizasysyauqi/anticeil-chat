@@ -8,7 +8,7 @@
  * - Royal Enterprise (royal_enterprise): Unlimited (Fair Use)
  */
 
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import { getEffectivePlanId } from '@/features/billing/lib/plan-entitlements';
 
 export interface PlanCreditsConfig {

@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { Volume2, MapPin, Calendar as CalendarIcon } from 'lucide-react';
 import dayjs from 'dayjs';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { MediumDialog } from '@/components/ui/medium-dialog';
-import { cn } from '@/lib/utils';
+} from '@/shared/ui/select';
+import { MediumDialog } from '@/shared/ui/medium-dialog';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import type { Colony, ColonyChannel } from '@/chat/chat-types';
 import type { CalendarEvent } from '@/features/calendar/types';

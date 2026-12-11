@@ -1,5 +1,5 @@
 import React from 'react';
-import { AnticeilLogo } from '@/components/ui/anticeil-logo';
+import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 
 export function YouTubeIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return React.createElement(

@@ -17,23 +17,23 @@ import {
   MessageSquare,
   LogOut,
 } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shared/ui/tooltip';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
+} from '@/shared/ui/dropdown-menu';
 import {
   Popover,
   PopoverTrigger,
   PopoverContent,
-} from '@/components/ui/popover';
+} from '@/shared/ui/popover';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
-import { cn } from '@/lib/utils';
-import { api } from '@/lib/api';
-import { getSocket } from '@/providers/socket-provider';
+import { cn } from '@/shared/utils';
+import { api } from '@/core/network/api';
+import { getSocket } from '@/core/providers/socket-provider';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { toast } from 'sonner';
 import { DiscordAppDefinition } from '../data/voice-activities';

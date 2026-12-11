@@ -4,12 +4,12 @@ import {
   Compass,
   Loader2,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty';
+import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty';
 import { ColonyCard } from './colony-card';
 import type { Colony } from '@/chat/chat-types';
-import { SURFACE_STYLES } from '@/lib/design-tokens';
-import { PageSectionHeader } from '@/components/ui/page-section-header';
+import { SURFACE_STYLES } from '@/core/theme/design-tokens';
+import { PageSectionHeader } from '@/shared/ui/page-section-header';
 
 export interface ColoniesExploreTabProps {
   filteredExplore: Colony[];

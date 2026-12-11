@@ -1,8 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Sparkles, Plus, MessageSquare, Search, Trash2, Pin, Pencil, Check, X, PanelLeftClose, Folder, FolderOpen, MoreVertical, FolderInput, LayoutGrid } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { MediumDialog } from '@/components/ui/medium-dialog';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { MediumDialog } from '@/shared/ui/medium-dialog';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -12,9 +12,9 @@ import {
   DropdownMenuSub,
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
-} from '@/components/ui/dropdown-menu';
-import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+} from '@/shared/ui/dropdown-menu';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import type { AiSession, AtlasProject } from '../types';

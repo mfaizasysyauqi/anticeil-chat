@@ -8,9 +8,9 @@ import {
   isStaticPngFile,
   isShopVideoFile,
   extractStaticFrameFile,
-} from '@/lib/upload';
-import { api } from '@/lib/api';
-import { isOfficialDeveloperUser } from '@/lib/utils';
+} from '@/shared/utils/upload';
+import { api } from '@/core/network/api';
+import { isOfficialDeveloperUser } from '@/shared/utils';
 import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
 import { shopApi, type ShopItem, type ShopCollection, type ShopBalance } from '../api/shop-api';
 import { emitBadgesUpdated } from '@/features/badges';

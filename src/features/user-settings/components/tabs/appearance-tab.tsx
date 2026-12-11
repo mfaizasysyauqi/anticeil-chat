@@ -2,10 +2,10 @@ import { useState, useEffect } from 'react';
 import {
   Palette, SlidersHorizontal, ChevronRight, Zap
 } from 'lucide-react';
-import { Switch } from '@/components/ui/switch';
-import { Button } from '@/components/ui/button';
-import { FormDropdown } from '@/components/ui/form-dropdown';
-import { cn } from '@/lib/utils';
+import { Switch } from '@/shared/ui/switch';
+import { Button } from '@/shared/ui/button';
+import { FormDropdown } from '@/shared/ui/form-dropdown';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { StreamerModeSection } from './appearance/streamer-mode-section';

@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Trash2, Code2, MessageSquare, Pencil, Pin, PinOff, Zap, Check, X, Droplet } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
+import { cn } from '@/shared/utils';
 import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
 import type { AiCreditsStatus } from '../services/ai-credits-service';

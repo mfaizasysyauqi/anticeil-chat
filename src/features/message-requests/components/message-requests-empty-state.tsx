@@ -1,6 +1,6 @@
 import React from 'react';
 import { Inbox, UserX, ShieldAlert } from 'lucide-react';
-import { EmptyState } from '@/components/ui/empty';
+import { EmptyState } from '@/shared/ui/empty';
 import { useTranslation } from '@/core/i18n';
 import type { MessageRequestsTab } from '../types';
 

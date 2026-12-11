@@ -9,13 +9,13 @@ import {
   SettingsSelectTrigger,
   SettingsSelectContent,
   SettingsEmptyState,
-} from '@/components/ui/settings-ui';
-import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
+} from '@/shared/ui/settings-ui';
+import { FloatingSaveBar } from '@/shared/ui/floating-save-bar';
 import {
   Select,
   SelectItem,
   SelectValue,
-} from '@/components/ui/select';
+} from '@/shared/ui/select';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
 import type { Colony, ColonyChannel } from '@/chat/chat-types';
@@ -28,7 +28,7 @@ import {
   FollowedChannelsDialog,
   IntegrationsGuideDialog,
 } from '@/features/colony-settings/components/tabs/integrations/integrations-modals';
-import { Switch } from '@/components/ui/switch';
+import { Switch } from '@/shared/ui/switch';
 
 export interface ChannelIntegrationsTabProps {
   channel: ColonyChannel;

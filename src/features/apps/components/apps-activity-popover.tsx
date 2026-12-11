@@ -4,10 +4,10 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from '@/components/ui/popover';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+} from '@/shared/ui/popover';
+import { ScrollArea } from '@/shared/ui/scroll-area';
+import { Button } from '@/shared/ui/button';
+import { cn } from '@/shared/utils';
 import { ANTICEIL_APPS, type VoiceAppDefinition } from '@/features/voice/data/voice-activities';
 import { appsApi } from '@/features/apps/api/apps-api';
 import { resolveValidAppIcon } from '@/features/apps/components/activity-card';

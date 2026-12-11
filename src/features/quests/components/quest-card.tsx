@@ -1,5 +1,5 @@
 import { Check, Pencil, Sparkles, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n';
 import type { QuestItem } from '../api/quests-api';
 

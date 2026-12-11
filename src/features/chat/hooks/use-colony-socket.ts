@@ -7,9 +7,9 @@ import {
   showMessageNotification,
   playNotificationAudio,
   getCachedNotificationSettings,
-} from '@/lib/native-notifications';
+} from '@/shared/native/native-notifications';
 import { speakWithTtsEngine } from '@/features/voice/services/tts-service';
-import { autoDownloadChannelMedia, getCanonicalMediaKey, markMediaKeyExpired } from '@/lib/media-vault';
+import { autoDownloadChannelMedia, getCanonicalMediaKey, markMediaKeyExpired } from '@/shared/media/media-vault';
 
 export interface UseColonySocketOptions {
   socket: any;

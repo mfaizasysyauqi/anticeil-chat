@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Clock, ShieldAlert, LogOut } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { useSocket } from '@/providers/socket-provider';
+import { Button } from '@/shared/ui/button';
+import { useSocket } from '@/core/providers/socket-provider';
 import { useTranslation } from '@/core/i18n';
 import { authenticationSession } from '@/chat/hooks/use-chat-init-loader';
 import { securityApi, type ActiveTeenRestrictions } from '../../../api/security-api';

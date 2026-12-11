@@ -16,27 +16,27 @@ import {
   Loader2,
   ExternalLink,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { TopBarIconButton } from '@/components/ui/top-bar-action-button';
-import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { Button } from '@/shared/ui/button';
+import { TopBarIconButton } from '@/shared/ui/top-bar-action-button';
+import { Badge } from '@/shared/ui/badge';
+import { ScrollArea } from '@/shared/ui/scroll-area';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
+} from '@/shared/ui/dropdown-menu';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+} from '@/shared/ui/dialog';
+import { Input } from '@/shared/ui/input';
 import { toast } from 'sonner';
-import { cn, sanitizeHref, isOfficialDeveloperUser } from '@/lib/utils';
+import { cn, sanitizeHref, isOfficialDeveloperUser } from '@/shared/utils';
 import { YouTubeBadgeIcon } from './activity-app-bar';
 import {
   LAYOUT_PAGE_SPACING,
@@ -46,7 +46,7 @@ import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities'
 import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
 import { appsApi } from '../api/apps-api';
 import { useTranslation } from '@/core/i18n';
-import { uploadMediaToR2 } from '@/lib/upload';
+import { uploadMediaToR2 } from '@/shared/utils/upload';
 import { getAppCategoryLabel, resolveValidAppIcon } from './activity-card';
 import { AppAssetInput } from './app-form-modal';
 

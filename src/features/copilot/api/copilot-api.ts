@@ -1,4 +1,4 @@
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 
 export type CopilotPlanTier = 'free' | 'pollen' | 'nectar' | 'royal';
 export type CopilotMode = 'warm_up' | 'interview' | 'live_dub' | 'full_assist';

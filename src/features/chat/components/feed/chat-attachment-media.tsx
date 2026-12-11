@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Download, Eye, EyeOff, Paperclip, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
-import { useCachedMedia } from '@/lib/media-vault';
+import { cn } from '@/shared/utils';
+import { useCachedMedia } from '@/shared/media/media-vault';
 import type { ColonyAttachment } from '@/chat/chat-types';
 import type { SensitiveAction, SensitiveLevel } from '@/features/user-settings/lib/permissions-evaluator';
 import { VoiceNotePlayer } from './voice-note-player';

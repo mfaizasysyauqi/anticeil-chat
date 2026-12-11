@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Socket } from 'socket.io-client';
 import { Volume2, MessageSquare, Menu, Sparkles, Minus, X, ShieldCheck, ShieldOff, Copy } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shared/ui/tooltip';
+import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { ColonyChannel, Colony } from '@/chat/chat-types';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { toast } from 'sonner';
 
@@ -19,7 +19,7 @@ import { PiPCallStage } from './pip-call-stage';
 import { ActivityFilmstrip } from './activity-filmstrip';
 import { ActivityStage } from './activities/activity-stage';
 import { AtlasCopilotStage } from './activities/atlas-copilot-stage';
-import { MagneticFloatingCollapseButton } from '@/components/ui/magnetic-floating-collapse-button';
+import { MagneticFloatingCollapseButton } from '@/shared/ui/magnetic-floating-collapse-button';
 import { ActivityAppBar, YouTubeBadgeIcon } from '@/features/apps/components/activity-app-bar';
 import { useTranslation } from '@/core/i18n/i18n-context';
 import { gamesAppsApi } from '@/features/user-settings/api/games-apps-api';

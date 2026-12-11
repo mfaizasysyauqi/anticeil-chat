@@ -1,7 +1,7 @@
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n';
-import { api } from '@/lib/api';
-import { sanitizeHref } from '@/lib/utils';
+import { api } from '@/core/network/api';
+import { sanitizeHref } from '@/shared/utils';
 import { syncSubscriptionCache } from '../lib/plan-entitlements';
 
 export interface SubscriptionCredit {

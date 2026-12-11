@@ -1,9 +1,9 @@
 import { Users, Plus } from 'lucide-react';
-import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
-import { TopBarActionButton, TopBarIconButton } from '@/components/ui/top-bar-action-button';
-import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
+import { TopBarActionButton, TopBarIconButton } from '@/shared/ui/top-bar-action-button';
+import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
+import { cn } from '@/shared/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
 import type { FriendsTab } from '../types';

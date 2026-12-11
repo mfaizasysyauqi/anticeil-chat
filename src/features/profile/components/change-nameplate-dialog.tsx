@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Ban, Store, Lock, ShoppingBag } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { NAMEPLATES_LIST } from '../data/nameplates';
 import { NameplateRenderer } from './nameplate-renderer';
-import { SplitPaneDialog } from '@/components/ui/split-pane-dialog';
-import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
+import { SplitPaneDialog } from '@/shared/ui/split-pane-dialog';
+import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { shopApi, type ShopItem } from '@/features/shop/api/shop-api';
 
 interface ChangeNameplateDialogProps {

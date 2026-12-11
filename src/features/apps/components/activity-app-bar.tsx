@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { Share2, Maximize2, X, Check, Menu, MessageSquare } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@/components/ui/tooltip';
+} from '@/shared/ui/tooltip';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { resolveValidAppIcon } from './activity-card';
 import { useTranslation } from '@/core/i18n';

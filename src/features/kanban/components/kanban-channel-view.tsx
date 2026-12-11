@@ -1,16 +1,16 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Columns3, Plus, Search, Calendar, Trash2, ArrowRight, ArrowLeft, Tag, AlertCircle, Loader2 } from 'lucide-react';
 import dayjs from 'dayjs';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { cn } from '@/shared/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import type { KanbanCard, KanbanColumn, KanbanPriority } from '../types';
 import type { ColonyChannel, Colony, ColonyMember } from '@/chat/chat-types';
 import { assignmentsApi } from '@/features/assignments/api/assignments-api';
 import { KanbanCardDialog } from './kanban-card-dialog';
-import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
+import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
 
@@ -66,7 +66,7 @@ export function KanbanChannelView({
       let rawList: any[] = Array.isArray(data) ? data : [];
       if (rawList.length === 0) {
         try {
-          const { api } = await import('@/lib/api');
+          const { api } = await import('@/core/network/api');
           const kvRes = await api.get<{ cards?: any[] }>(`/v1/colony/channels/${encodeURIComponent(activeChannel.id)}/kanban`);
           if (Array.isArray(kvRes?.cards)) rawList = kvRes.cards;
         } catch {}

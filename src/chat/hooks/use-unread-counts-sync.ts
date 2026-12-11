@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from 'react';
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import { colonyApi } from '@/chat/chat-api';
 import type { ColonyChannel, ColonyMessage } from '@/chat/chat-types';
 

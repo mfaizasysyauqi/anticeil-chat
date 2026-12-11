@@ -6,8 +6,8 @@ import {
   recordTextMessage,
   validateTextMessage,
 } from '@/features/chat-input';
-import { isEncryptedMessage, getDecryptedCachedText } from '@/lib/e2ee';
-import { uploadMediaToR2 } from '@/lib/upload';
+import { isEncryptedMessage, getDecryptedCachedText } from '@/shared/crypto/e2ee';
+import { uploadMediaToR2 } from '@/shared/utils/upload';
 import { colonyApi } from '../chat-api';
 import type {
   ColonyChannel,
@@ -123,7 +123,7 @@ export function useMessageActions({
     const isTtsSlashCommand = /^\/tts\s+/i.test(trimmedContent);
     if (isTtsSlashCommand) {
       try {
-        const { getCachedNotificationSettings } = await import('@/lib/native-notifications');
+        const { getCachedNotificationSettings } = await import('@/shared/native/native-notifications');
         if (getCachedNotificationSettings().allowTtsCommand === false) {
           toast.error(t('Perintah /tts dinonaktifkan di Pengaturan Notifikasi Anda.'));
           return;
@@ -356,7 +356,7 @@ export function useMessageActions({
           toast.warning(t('Bot {{name}} tidak memiliki izin di saluran ini.', { name: targetBot.name }));
         } else {
           try {
-            const { api } = await import('@/lib/api');
+            const { api } = await import('@/core/network/api');
             const mentionTarget = members.find((m) =>
               trimmedContent.toLowerCase().includes(`@${(m.username || m.name || '').toLowerCase()}`),
             );

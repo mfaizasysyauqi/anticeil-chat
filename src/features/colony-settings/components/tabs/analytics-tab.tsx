@@ -8,7 +8,7 @@ import {
   Send,
   Sparkles,
 } from 'lucide-react';
-import { Switch } from '@/components/ui/switch';
+import { Switch } from '@/shared/ui/switch';
 import {
   SettingsButton,
   SettingsCard,
@@ -17,7 +17,7 @@ import {
   SettingsListRow,
   SettingsPageHeader,
   SettingsSectionTitle,
-} from '@/components/ui/settings-ui';
+} from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
 import { ColonyWidgetSection } from './analytics/colony-widget-section';
 import { colonyApi } from '@/chat/chat-api';

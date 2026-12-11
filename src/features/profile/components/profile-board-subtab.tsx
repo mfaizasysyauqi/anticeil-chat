@@ -12,14 +12,14 @@ import {
   ExternalLink,
   Sparkles,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { FormDropdown } from '@/components/ui/form-dropdown';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { Badge } from '@/shared/ui/badge';
+import { FormDropdown } from '@/shared/ui/form-dropdown';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
-import { sanitizeHref } from '@/lib/utils';
+import { sanitizeHref } from '@/shared/utils';
 import type { Colony } from '@/chat/chat-types';
 import type {
   UserProfileWidgets,

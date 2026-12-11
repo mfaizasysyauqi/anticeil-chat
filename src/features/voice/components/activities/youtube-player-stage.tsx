@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Socket } from 'socket.io-client';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import type { ColonyChannel } from '@/chat/chat-types';
 import type { YouTubeVideoItem } from './hooks/use-youtube-player';

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
-import { FormDropdown } from '@/components/ui/form-dropdown';
-import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
+import { FormDropdown } from '@/shared/ui/form-dropdown';
+import { Switch } from '@/shared/ui/switch';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import {
   getEffectivePlanId,

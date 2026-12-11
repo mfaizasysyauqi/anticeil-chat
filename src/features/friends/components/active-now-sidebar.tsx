@@ -3,7 +3,7 @@ import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { useTranslation } from '@/core/i18n';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/lib/layout-constants';
-import { cn, sanitizeHref } from '@/lib/utils';
+import { cn, sanitizeHref } from '@/shared/utils';
 import type { FriendMember } from '../types';
 
 interface ActiveNowSidebarProps {

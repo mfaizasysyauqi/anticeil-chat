@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Calendar as CalendarIcon, MapPin, Volume2, Check, Users, Sparkles } from 'lucide-react';
 import dayjs from 'dayjs';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
-import { MediumDialog } from '@/components/ui/medium-dialog';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty';
-import { Input } from '@/components/ui/input';
+import { cn } from '@/shared/utils';
+import { MediumDialog } from '@/shared/ui/medium-dialog';
+import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty';
+import { Input } from '@/shared/ui/input';
 
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import type { Colony, ColonyChannel } from '@/chat/chat-types';

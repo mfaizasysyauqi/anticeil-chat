@@ -2,7 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { useTranslation } from '@/core/i18n';
 import { type FamilyConnection, type FamilyPendingRequest } from '../../api/security-api';
 import { QrCode, Plus, CheckCircle2, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 
 export interface FamilyCenterFamilyTabProps {
   activeSubTab: 'activity' | 'family' | 'controls' | 'settings';

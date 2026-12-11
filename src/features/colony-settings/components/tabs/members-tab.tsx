@@ -17,7 +17,7 @@ import {
   SettingsField,
   SettingsInput,
   SettingsFormDropdown,
-} from '@/components/ui/settings-ui';
+} from '@/shared/ui/settings-ui';
 import {
   Dialog,
   DialogContent,
@@ -25,20 +25,20 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@/components/ui/dialog';
+} from '@/shared/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { SmallDialog } from '@/components/ui/small-dialog';
+} from '@/shared/ui/dropdown-menu';
+import { SmallDialog } from '@/shared/ui/small-dialog';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { colonyApi } from '@/chat/chat-api';
-import { api } from '@/lib/api';
-import { getSocket } from '@/providers/socket-provider';
+import { api } from '@/core/network/api';
+import { getSocket } from '@/core/providers/socket-provider';
 import { toast } from 'sonner';
 
 function formatMemberDateLabel(iso?: string | null, fallback = '-'): string {
@@ -51,7 +51,7 @@ function formatMemberDateLabel(iso?: string | null, fallback = '-'): string {
   if (diffDays < 365) return `${Math.floor(diffDays / 30)} bulan lalu`;
   return new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 }
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import type {
   Colony,
   ColonyMember,

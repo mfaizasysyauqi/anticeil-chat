@@ -1,4 +1,4 @@
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import { translate as t } from '@/core/i18n';
 import { loadStoredChannels, loadStoredColonies, saveStoredColonies, loadStoredMessages } from '@/chat/chat-defaults';
 import type { Colony, ColonyInvitePreview, ColonyStats, ColonyInsights, ColonyMember } from '@/chat/chat-types';

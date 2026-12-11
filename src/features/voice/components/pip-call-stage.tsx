@@ -9,11 +9,11 @@ import {
   Monitor,
   LogOut,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { ColonyChannel } from '@/chat/chat-types';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { DiscordAppDefinition } from '../data/voice-activities';
 import type { CallParticipant } from '../types';
 import { LocalVideoView, RemoteVideoView, ScreenVideoView } from './video-views';

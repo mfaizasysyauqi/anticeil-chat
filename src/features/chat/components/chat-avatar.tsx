@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { getColonyInitials } from '@/features/colonies/components/colony-icon';
 import { AvatarDecorationRenderer } from '@/features/profile/components/avatar-decoration-renderer';
-import type { CosmeticPlayMode } from '@/components/ui/smart-gif-image';
+import type { CosmeticPlayMode } from '@/shared/ui/smart-gif-image';
 import { getProfileFrameClassName } from '@/features/profile/data/profile-constants';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@/components/ui/tooltip';
+} from '@/shared/ui/tooltip';
 
 export interface ChatAvatarProps {
   name: string;

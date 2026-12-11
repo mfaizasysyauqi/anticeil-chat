@@ -1,11 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { Inbox, CheckCheck, Check, AtSign, Phone, PhoneIncoming, PhoneOutgoing, PhoneMissed, Video, Calendar, ListTodo, ArrowRight, X, Clock, Sparkles, Gamepad2, MessageSquare, Heart, UserCheck, Trash2 } from 'lucide-react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Button } from '@/components/ui/button';
-import { CountBadge } from '@/components/ui/badge';
+import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
+import { Button } from '@/shared/ui/button';
+import { CountBadge } from '@/shared/ui/badge';
 import { LAYOUT_SIZES } from '@/lib/layout-constants';
-import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
+import { ScrollArea } from '@/shared/ui/scroll-area';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { useNotifications, type NotificationItem } from '@/features/notifications';
@@ -15,7 +15,7 @@ import { useAssignments, type AssignmentItem } from '@/features/assignments';
 import type { Colony } from '@/chat/chat-types';
 import type { FriendMember } from '@/features/friends';
 import { useTranslation } from '@/core/i18n';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 

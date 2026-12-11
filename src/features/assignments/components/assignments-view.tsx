@@ -2,34 +2,34 @@ import React, { useState } from 'react';
 import { Backpack, CheckCircle2, Circle, Calendar, AlertCircle, ExternalLink, Filter, Trash2, Pencil, Check } from 'lucide-react';
 import dayjs from 'dayjs';
 import confetti from 'canvas-confetti';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty';
-import { Input } from '@/components/ui/input';
-import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
-import { TopBarIconButton } from '@/components/ui/top-bar-action-button';
-import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty';
+import { Input } from '@/shared/ui/input';
+import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
+import { TopBarIconButton } from '@/shared/ui/top-bar-action-button';
+import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
+import { ScrollArea } from '@/shared/ui/scroll-area';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from '@/components/ui/dialog';
+} from '@/shared/ui/dialog';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@/shared/ui/select';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { cn } from '@/lib/utils';
+} from '@/shared/ui/dropdown-menu';
+import { cn } from '@/shared/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import type { AssignmentItem, AssignmentTab } from '../types';
 import type { Colony } from '@/chat/chat-types';

@@ -5,18 +5,18 @@ import {
   useRecentItemIds,
   FolderSectionHeader,
   RecentItemsStrip,
-} from '@/components/ui/rail-folder-section';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { TopBarActionButton, TopBarIconButton } from '@/components/ui/top-bar-action-button';
-import { Input } from '@/components/ui/input';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
-import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
+} from '@/shared/ui/rail-folder-section';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
+import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty';
+import { ScrollArea } from '@/shared/ui/scroll-area';
+import { TopBarActionButton, TopBarIconButton } from '@/shared/ui/top-bar-action-button';
+import { Input } from '@/shared/ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
+import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
+import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING, SURFACE_STYLES, PageSectionHeader } from '@/lib/layout-constants';
-import { cn, formatUsername } from '@/lib/utils';
+import { cn, formatUsername } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import type { Colony } from '@/chat/chat-types';
 import {
@@ -25,14 +25,14 @@ import {
   loadStoredColonies,
   saveStoredColonies,
   type ColonyInvitation,
-} from '@/lib/colony';
+} from '@/features/colonies/domain/entities/colony';
 import { chatApi, colonyApi } from '@/chat/chat-api';
 import { extractInviteCode } from '../api/colonies-api';
 import { ColonyAvatar } from './colony-icon';
 import { ColonyCard } from './colony-card';
 import { ColoniesExploreTab } from './colonies-explore-tab';
-import { ChatListFilterBar, type ChatListFilter } from '@/components/ui/chat-list-filter-bar';
-import { CreateChatListDialog } from '@/components/ui/create-chat-list-dialog';
+import { ChatListFilterBar, type ChatListFilter } from '@/shared/ui/chat-list-filter-bar';
+import { CreateChatListDialog } from '@/shared/ui/create-chat-list-dialog';
 import { useChatPrefs } from '@/features/chat/api/chat-prefs-api';
 import { toast } from 'sonner';
 

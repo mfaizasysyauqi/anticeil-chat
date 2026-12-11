@@ -1,17 +1,17 @@
 import { useState, useEffect } from 'react';
 import { Zap, Gift, Sparkles, Heart, Smile, Flame, Tv, User, MonitorPlay, Video, Building2, Copy } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { cn } from '@/lib/utils';
-import { api } from '@/lib/api';
+} from '@/shared/ui/dialog';
+import { cn } from '@/shared/utils';
+import { api } from '@/core/network/api';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import {

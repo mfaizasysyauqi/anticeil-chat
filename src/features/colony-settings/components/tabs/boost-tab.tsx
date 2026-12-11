@@ -23,16 +23,16 @@ import {
   SettingsBadge,
   SettingsCard,
   SettingsInput,
-} from '@/components/ui/settings-ui';
-import { Switch } from '@/components/ui/switch';
-import { AnticeilLogo } from '@/components/ui/anticeil-logo';
-import { SmartGifImage } from '@/components/ui/smart-gif-image';
+} from '@/shared/ui/settings-ui';
+import { Switch } from '@/shared/ui/switch';
+import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
+import { SmartGifImage } from '@/shared/ui/smart-gif-image';
 import { ColonyAvatar } from '@/features/colonies/components/colony-icon';
-import { uploadMediaToR2, isAnimatedGifUrl } from '@/lib/upload';
+import { uploadMediaToR2, isAnimatedGifUrl } from '@/shared/utils/upload';
 import { toast } from 'sonner';
 import { colonyApi } from '@/chat/chat-api';
 import type { Colony } from '@/chat/chat-types';
-import type { ColonyBoostStatus } from '@/lib/colony';
+import type { ColonyBoostStatus } from '@/features/colonies/domain/entities/colony';
 import { useTranslation } from '@/core/i18n';
 
 interface BoostTabProps {

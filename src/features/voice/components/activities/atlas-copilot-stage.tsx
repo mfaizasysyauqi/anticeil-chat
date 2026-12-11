@@ -11,7 +11,7 @@ import {
   createSpeechEngineAdapter,
   isTauriRuntime,
   hasWebSpeechRecognition,
-} from '@/services/speechAdapter';
+} from '@/features/voice/data/datasources/speech-adapter';
 import {
   copilotApi,
   type CopilotEntitlementStateDto,
@@ -19,12 +19,12 @@ import {
   type CopilotTargetApp,
   type ParsedCvSummary,
 } from '@/features/copilot/api/copilot-api';
-import { AtlasCopilotLauncherModal } from '@/components/copilot/AtlasCopilotLauncherModal';
+import { AtlasCopilotLauncherModal } from '@/features/copilot/presentation/components/AtlasCopilotLauncherModal';
 import {
   CopilotFloatingHud,
   type CopilotTurnEntry,
   type CopilotDubSubtitleEntry,
-} from '@/components/copilot/CopilotFloatingHud';
+} from '@/features/copilot/presentation/components/CopilotFloatingHud';
 
 export interface AtlasCopilotStageProps {
   channel?: ColonyChannel | null;

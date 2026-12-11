@@ -1,5 +1,5 @@
-import { api } from '@/lib/api';
-import type { ColonyOnboarding, ColonyApp } from '@/lib/colony';
+import { api } from '@/core/network/api';
+import type { ColonyOnboarding, ColonyApp } from '@/features/colonies/domain/entities/colony';
 import { loadStoredColonies, saveStoredColonies } from '@/chat/chat-defaults';
 import type { Colony } from '@/chat/chat-types';
 import { coloniesInvitesAssetsApi } from './colonies-invites-assets-api';

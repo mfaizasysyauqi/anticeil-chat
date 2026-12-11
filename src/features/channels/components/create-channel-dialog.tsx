@@ -19,19 +19,19 @@ import {
   DialogDescription,
   DialogBody,
   DialogFooter,
-} from '@/components/ui/dialog';
+} from '@/shared/ui/dialog';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
-import { Checkbox } from '@/components/ui/checkbox';
-import { cn } from '@/lib/utils';
+} from '@/shared/ui/select';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { Switch } from '@/shared/ui/switch';
+import { Checkbox } from '@/shared/ui/checkbox';
+import { cn } from '@/shared/utils';
 import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
 import type { Colony, ColonyChannelType, CommunityCustomRole } from '@/chat/chat-types';
 import type { ColonyCategory } from '../api/categories-api';

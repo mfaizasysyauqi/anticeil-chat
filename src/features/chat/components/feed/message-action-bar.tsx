@@ -1,12 +1,12 @@
 import { EyeOff, Flag, Languages, MessageSquare, Pencil, Pin, Reply, Trash2 } from 'lucide-react';
-import { Separator } from '@/components/ui/separator';
+import { Separator } from '@/shared/ui/separator';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
-} from '@/components/ui/dropdown-menu';
-import { cn } from '@/lib/utils';
+} from '@/shared/ui/dropdown-menu';
+import { cn } from '@/shared/utils';
 import { isTriviallyUntranslatableText } from '../../services/translation-service';
 import type { MessageTranslationViewState } from '../../hooks/use-chat-translations';
 import type { ColonyMessage } from '@/chat/chat-types';

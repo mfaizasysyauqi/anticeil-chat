@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Trash2, Hash, Shield, Volume2, MessagesSquare, Columns3, Megaphone, Podcast, UserPlus, Webhook } from 'lucide-react';
-import { TwoPaneSettingsDialog, SettingsNavGroup } from '@/components/ui/two-pane-settings-dialog';
-import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
+import { TwoPaneSettingsDialog, SettingsNavGroup } from '@/shared/ui/two-pane-settings-dialog';
+import { FloatingSaveBar } from '@/shared/ui/floating-save-bar';
 import { useTranslation } from '@/core/i18n';
 import {
   type Colony,

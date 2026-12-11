@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import { loadVoiceSettings } from './use-voice-settings';
 import { playPreviewSound, playVoiceCue } from '@/features/user-settings/utils/sound-preview';
 

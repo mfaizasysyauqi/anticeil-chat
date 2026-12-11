@@ -1,9 +1,9 @@
 import React from 'react';
 import { Hash, Plus, Trash2, Check, Search, ChevronUp, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { Input } from '@/components/ui/input';
+import { Button } from '@/shared/ui/button';
+import { Separator } from '@/shared/ui/separator';
+import { Input } from '@/shared/ui/input';
 import {
   Dialog,
   DialogContent,
@@ -11,12 +11,12 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@/components/ui/dialog';
-import { cn } from '@/lib/utils';
+} from '@/shared/ui/dialog';
+import { cn } from '@/shared/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { useTranslation } from '@/core/i18n';
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import { friendsApi } from '@/features/friends/api/friends-api';
 import type { Colony, ColonyChannel, ColonyMessage } from '@/chat/chat-types';
 import { MessageItem } from './feed/message-item';

@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 import { Check, Pencil } from 'lucide-react';
-import { FormDropdown } from '@/components/ui/form-dropdown';
-import { loadStoredColonies } from '@/lib/colony';
-import { cn } from '@/lib/utils';
+import { FormDropdown } from '@/shared/ui/form-dropdown';
+import { loadStoredColonies } from '@/features/colonies/domain/entities/colony';
+import { cn } from '@/shared/utils';
 import { toast } from 'sonner';
 
 export interface VoiceSoundboardSectionProps {

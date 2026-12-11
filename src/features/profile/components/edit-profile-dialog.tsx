@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { uploadMediaToR2 } from '@/lib/upload';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
-import { cn } from '@/lib/utils';
+import { uploadMediaToR2 } from '@/shared/utils/upload';
+import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/dialog';
+import { FloatingSaveBar } from '@/shared/ui/floating-save-bar';
+import { cn } from '@/shared/utils';
 import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
-import { resolveCssVarHex } from '@/lib/color-utils';
+import { resolveCssVarHex } from '@/shared/utils/color';
 import { toast } from 'sonner';
 import { ProfilePreviewCard } from '@/features/user-settings/components/tabs/profiles/profile-preview-card';
 import {
@@ -17,7 +17,7 @@ import {
   gamesAppsApi,
   type UserConnectionItem,
 } from '@/features/user-settings/api/games-apps-api';
-import { connectGitHubWithOAuth, disconnectGitHubOAuth } from '@/lib/github-oauth';
+import { connectGitHubWithOAuth, disconnectGitHubOAuth } from '@/features/auth/data/datasources/github-oauth';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';
 import { shopApi, type ShopItem } from '@/features/shop/api/shop-api';
 import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';

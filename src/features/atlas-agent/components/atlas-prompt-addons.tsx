@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, FilePlus2, Folder, FolderPlus, FileText, Search, Plug, Check, AlertTriangle, Zap, Droplet } from 'lucide-react';
 import { PlatformLogo } from '@/features/user-settings/components/platform-logo';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { Badge } from '@/shared/ui/badge';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -13,11 +13,11 @@ import {
   DropdownMenuSub,
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
-} from '@/components/ui/dropdown-menu';
-import { SmallDialog } from '@/components/ui/small-dialog';
-import { TwoPaneSettingsDialog, type SettingsNavGroup } from '@/components/ui/two-pane-settings-dialog';
-import { DewTopupPanel } from '@/components/ui/dew-topup-dialog';
-import { cn } from '@/lib/utils';
+} from '@/shared/ui/dropdown-menu';
+import { SmallDialog } from '@/shared/ui/small-dialog';
+import { TwoPaneSettingsDialog, type SettingsNavGroup } from '@/shared/ui/two-pane-settings-dialog';
+import { DewTopupPanel } from '@/shared/ui/dew-topup-dialog';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import type { AtlasProject } from '../types';

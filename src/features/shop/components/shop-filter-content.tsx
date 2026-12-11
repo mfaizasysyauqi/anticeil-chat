@@ -1,5 +1,5 @@
 import { Check, Droplet } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import {
   ITEM_TYPE_OPTIONS,

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
-import { api } from '@/lib/api';
-import { parseJwt } from '@/lib/utils';
+import { api } from '@/core/network/api';
+import { parseJwt } from '@/shared/utils';
 import { colonyApi, extractInviteCode } from '@/features/colonies/api/colonies-api';
 
 export const isDevLoginEnabled =

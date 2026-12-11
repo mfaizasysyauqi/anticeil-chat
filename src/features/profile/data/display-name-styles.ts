@@ -1,4 +1,4 @@
-import { resolveCssVarHex } from '@/lib/color-utils';
+import { resolveCssVarHex } from '@/shared/utils/color';
 
 export interface DisplayNameStyleConfig {
   fontId: string;
@@ -319,7 +319,7 @@ let displayNameStylesLoad: Promise<void> | null = null;
 
 export function ensureDisplayNameStylesLoaded(): Promise<void> {
   if (!displayNameStylesLoad) {
-    displayNameStylesLoad = import('@/lib/api')
+    displayNameStylesLoad = import('@/core/network/api')
       .then(({ api }) => api.get<{ styles?: Record<string, string> }>('/v1/users/display-name-styles'))
       .then((res) => {
         for (const [userId, style] of Object.entries(res?.styles || {})) {

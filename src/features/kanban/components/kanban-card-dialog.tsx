@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import dayjs from 'dayjs';
 import { ChevronDown, Check } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
 import {
   Dialog,
   DialogContent,
@@ -11,16 +11,16 @@ import {
   DialogDescription,
   DialogBody,
   DialogFooter,
-} from '@/components/ui/dialog';
+} from '@/shared/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
-} from '@/components/ui/dropdown-menu';
+} from '@/shared/ui/dropdown-menu';
 import { useTranslation } from '@/core/i18n';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import type { KanbanPriority } from '../types';
 import type { ColonyMember } from '@/chat/chat-types';
 

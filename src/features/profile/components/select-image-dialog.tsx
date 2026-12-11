@@ -10,8 +10,8 @@ import {
   ImagePlus,
   Image as ImageIcon,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { profileApi } from '../api/profile-api';

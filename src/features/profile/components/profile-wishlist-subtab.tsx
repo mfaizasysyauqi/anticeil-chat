@@ -1,12 +1,12 @@
 import React from 'react';
 import { Heart, Sparkles, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { Badge } from '@/shared/ui/badge';
+import { Input } from '@/shared/ui/input';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import type { ShopItem } from '@/features/shop/api/shop-api';
-import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
+import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { NameplateRenderer } from './nameplate-renderer';
 
 export interface ProfileWishlistSubtabProps {

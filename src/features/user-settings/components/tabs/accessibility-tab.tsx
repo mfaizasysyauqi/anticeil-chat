@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronRight, Palette, Play } from 'lucide-react';
-import { Switch } from '@/components/ui/switch';
-import { Button } from '@/components/ui/button';
-import { FormDropdown } from '@/components/ui/form-dropdown';
-import { cn } from '@/lib/utils';
+import { Switch } from '@/shared/ui/switch';
+import { Button } from '@/shared/ui/button';
+import { FormDropdown } from '@/shared/ui/form-dropdown';
+import { cn } from '@/shared/utils';
 import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';

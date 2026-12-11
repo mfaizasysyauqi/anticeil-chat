@@ -1,6 +1,6 @@
 import { Sparkles, Terminal } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { Badge } from '@/shared/ui/badge';
+import { ScrollArea } from '@/shared/ui/scroll-area';
 import { ColonyChannel, Colony } from '@/chat/chat-types';
 import { useTranslation } from '@/core/i18n';
 

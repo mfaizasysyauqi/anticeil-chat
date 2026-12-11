@@ -1,6 +1,6 @@
-import { api } from '@/lib/api';
-import { resolveCssVarHex } from '@/lib/color-utils';
-import type { ColonySafetySettings, ColonyAccessSettings, ColonyApplication } from '@/lib/colony';
+import { api } from '@/core/network/api';
+import { resolveCssVarHex } from '@/shared/utils/color';
+import type { ColonySafetySettings, ColonyAccessSettings, ColonyApplication } from '@/features/colonies/domain/entities/colony';
 import { loadStoredColonies, saveStoredColonies, loadStoredBans, saveStoredBans, saveStoredAuditLog } from '@/chat/chat-defaults';
 import type { Colony, ColonyAuditEntry, ColonyBan } from '@/chat/chat-types';
 import { inviteRequest } from './colonies-api-helpers';

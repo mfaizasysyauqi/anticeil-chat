@@ -3,7 +3,7 @@ import { Socket } from 'socket.io-client';
 import { Trash2, Users, Palette } from 'lucide-react';
 import { Excalidraw } from '@excalidraw/excalidraw';
 import { ColonyChannel } from '@/chat/chat-types';
-import { resolveCssVarHex } from '@/lib/color-utils';
+import { resolveCssVarHex } from '@/shared/utils/color';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
 

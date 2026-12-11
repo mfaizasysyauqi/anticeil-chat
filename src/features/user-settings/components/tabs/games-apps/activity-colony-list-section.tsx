@@ -1,9 +1,9 @@
 import React from 'react';
 import { Search, ChevronDown, ChevronRight, Shield } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { FormDropdown } from '@/components/ui/form-dropdown';
-import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
+import { Input } from '@/shared/ui/input';
+import { FormDropdown } from '@/shared/ui/form-dropdown';
+import { Switch } from '@/shared/ui/switch';
+import { cn } from '@/shared/utils';
 import { toast } from 'sonner';
 import type { ActivityServerItem } from './activity-privacy-subtab';
 

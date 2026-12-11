@@ -1,29 +1,29 @@
 import React, { useState } from 'react';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Plus, Video, CheckSquare, Clock, Sparkles, Users, Compass, Filter, Check, Pencil, Trash2, ExternalLink } from 'lucide-react';
 import dayjs from 'dayjs';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { TopBarActionButton, TopBarIconButton } from '@/components/ui/top-bar-action-button';
-import { PageSectionHeader } from '@/components/ui/page-section-header';
-import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Separator } from '@/components/ui/separator';
+import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty';
+import { ScrollArea } from '@/shared/ui/scroll-area';
+import { TopBarActionButton, TopBarIconButton } from '@/shared/ui/top-bar-action-button';
+import { PageSectionHeader } from '@/shared/ui/page-section-header';
+import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
+import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/dialog';
+import { Input } from '@/shared/ui/input';
+import { Separator } from '@/shared/ui/separator';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@/shared/ui/dropdown-menu';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { cn } from '@/lib/utils';
+} from '@/shared/ui/select';
+import { cn } from '@/shared/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import type { CalendarEvent, CalendarViewMode, CalendarFilterType } from '../types';

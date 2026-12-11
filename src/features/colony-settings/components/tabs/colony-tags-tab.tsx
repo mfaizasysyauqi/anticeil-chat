@@ -9,7 +9,7 @@ import {
   Plus,
   X,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import {
   SettingsPageHeader,
   SettingsBadge,
@@ -18,9 +18,9 @@ import {
   SettingsField,
   SettingsInput,
   SettingsCard,
-} from '@/components/ui/settings-ui';
+} from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
-import { resolveCssVarHex } from '@/lib/color-utils';
+import { resolveCssVarHex } from '@/shared/utils/color';
 import type { Colony } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import {

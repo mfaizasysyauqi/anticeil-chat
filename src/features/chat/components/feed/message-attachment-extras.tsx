@@ -2,12 +2,12 @@ import { Check, ExternalLink, Layers } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Badge } from '@/shared/ui/badge';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
 import { colonyApi } from '@/chat/chat-api';
 import type { ColonyAttachment } from '@/chat/chat-types';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { formatPlanIdr, getPaidPlanById } from '@/features/billing/lib/plan-entitlements';
 
 type Translate = (key: string, params?: Record<string, any>) => string;

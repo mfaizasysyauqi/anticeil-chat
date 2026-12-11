@@ -8,9 +8,9 @@ import {
   DropdownMenuSubContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+} from '@/shared/ui/dropdown-menu';
+import { Button } from '@/shared/ui/button';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 
 export interface ChannelNotificationSettings {

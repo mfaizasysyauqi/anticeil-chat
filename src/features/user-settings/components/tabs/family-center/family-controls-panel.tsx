@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Clock, Coins, Shield, Check, Loader2, Bell } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { Switch } from '@/shared/ui/switch';
+import { Input } from '@/shared/ui/input';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import type {
   FamilyConnection,

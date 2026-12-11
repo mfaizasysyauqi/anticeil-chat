@@ -1,6 +1,6 @@
 import { ShoppingBag, Search, Sparkles, Store, Heart, Plus, RotateCcw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty';
+import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty';
 import { useTranslation } from '@/core/i18n';
 
 export type ShopEmptyVariant =

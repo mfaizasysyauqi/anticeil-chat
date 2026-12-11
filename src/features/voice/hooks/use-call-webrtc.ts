@@ -21,9 +21,9 @@ import {
 import { playVoiceCue } from '@/features/user-settings/utils/sound-preview';
 import { notificationsApi } from '@/features/notifications/api/notifications-api';
 import { useBadgeTelemetryHeartbeat } from '@/features/badges';
-import { isVoiceE2eeEnabled, deriveVoiceVerificationCode } from '@/lib/e2ee';
+import { isVoiceE2eeEnabled, deriveVoiceVerificationCode } from '@/shared/crypto/e2ee';
 import { resolveEffectiveStreamQuality } from '@/features/billing/lib/plan-entitlements';
-import { resolveCssVarHex } from '@/lib/color-utils';
+import { resolveCssVarHex } from '@/shared/utils/color';
 import { clearChannelWatchCache } from '../components/activities/hooks/use-youtube-player';
 import type { CallParticipant } from '../types';
 import type { ColonyChannel, Colony } from '@/chat/chat-types';

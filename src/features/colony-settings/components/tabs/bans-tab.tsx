@@ -15,16 +15,16 @@ import {
   SettingsField,
   SettingsInput,
   SettingsFormDropdown,
-} from '@/components/ui/settings-ui';
+} from '@/shared/ui/settings-ui';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from '@/components/ui/dialog';
+} from '@/shared/ui/dialog';
 import { toast } from 'sonner';
-import { getSocket } from '@/providers/socket-provider';
+import { getSocket } from '@/core/providers/socket-provider';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import type { Colony, ColonyBan, ColonyMember } from '@/chat/chat-types';

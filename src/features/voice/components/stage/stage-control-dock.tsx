@@ -3,10 +3,10 @@ import type { ColonyChannel } from '@/chat/chat-types';
 import { useTranslation } from '@/core/i18n';
 import { Mic, MicOff, Video, VideoOff, Share2, Users, Music, MoreHorizontal, PhoneOff, Hand, ChevronDown, X, Check, Settings, UserPlus, Maximize } from 'lucide-react';
 import { VOICE_BOTTOM_BAR_STYLES } from '../../constants';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 
 export interface StageControlDockProps {
   stageStatus: 'waiting' | 'live';

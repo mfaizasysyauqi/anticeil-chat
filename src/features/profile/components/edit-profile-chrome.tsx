@@ -1,5 +1,5 @@
 import { Eye, Layers, Pencil, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 
 type ViewMode = 'edit' | 'preview' | 'widgets';

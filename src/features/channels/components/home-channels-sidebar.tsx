@@ -1,15 +1,15 @@
 import { useState, useEffect } from 'react';
 import { Search, Users, Globe, Mail, Calendar, Backpack, Store, Rocket, Plus, Radio, X, PanelLeftClose, MoreVertical, LogOut, UserMinus, ShieldBan, Trash2, Pin, PinOff, Map as MapIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { CountBadge } from '@/components/ui/badge';
-import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { Button } from '@/shared/ui/button';
+import { CountBadge } from '@/shared/ui/badge';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
+} from '@/shared/ui/dropdown-menu';
 import {
   Dialog,
   DialogContent,
@@ -17,11 +17,11 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@/components/ui/dialog';
+} from '@/shared/ui/dialog';
 import { toast } from 'sonner';
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import { friendsApi } from '@/features/friends/api/friends-api';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';

@@ -1,10 +1,10 @@
 import { useState, useEffect, useMemo } from 'react';
-import { MediumDialog } from '@/components/ui/medium-dialog';
-import { EmptyState } from '@/components/ui/empty';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { MediumDialog } from '@/shared/ui/medium-dialog';
+import { EmptyState } from '@/shared/ui/empty';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
 import { Search, Send, Check, Hash, Smile, Paperclip, Loader2, Users } from 'lucide-react';
-import { cn, formatUsername } from '@/lib/utils';
+import { cn, formatUsername } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { messagesApi } from '@/features/chat/api/messages-api';

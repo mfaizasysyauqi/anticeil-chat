@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Gift, Package, Copy, Share2, Check } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { MediumDialog } from '@/components/ui/medium-dialog';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { MediumDialog } from '@/shared/ui/medium-dialog';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { giftsApi, type GiftItem } from '@/features/billing/api/gifts-api';

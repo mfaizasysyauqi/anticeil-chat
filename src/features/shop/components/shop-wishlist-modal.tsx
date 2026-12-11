@@ -1,10 +1,10 @@
 import React from 'react';
 import { Heart, X, Droplet } from 'lucide-react';
 import { ShopEmptyState } from './shop-empty-state';
-import { MediumDialog } from '@/components/ui/medium-dialog';
+import { MediumDialog } from '@/shared/ui/medium-dialog';
 import { useTranslation } from '@/core/i18n';
 import type { ShopItem } from '../api/shop-api';
-import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
+import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { NameplateRenderer } from '@/features/profile';
 
 export interface ShopWishlistModalProps {

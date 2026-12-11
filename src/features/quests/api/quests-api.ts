@@ -1,4 +1,4 @@
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 
 export interface QuestItem {
   id: string;

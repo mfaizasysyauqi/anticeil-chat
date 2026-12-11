@@ -1,6 +1,6 @@
 import { Clock, X } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shared/ui/tooltip';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { PageSectionHeader } from '@/lib/layout-constants';
 import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';

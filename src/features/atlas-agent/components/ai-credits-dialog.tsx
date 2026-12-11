@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Zap, Sparkles, Crown, ArrowRight, ShieldCheck, Droplet, Plus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { DewTopupDialog } from '@/components/ui/dew-topup-dialog';
+import { Button } from '@/shared/ui/button';
+import { DewTopupDialog } from '@/shared/ui/dew-topup-dialog';
 import { useTranslation } from '@/core/i18n';
 import {
   getAiCreditsStatus,

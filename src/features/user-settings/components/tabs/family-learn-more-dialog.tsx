@@ -1,5 +1,5 @@
 import { Shield } from 'lucide-react';
-import { SmallDialog } from '@/components/ui/small-dialog';
+import { SmallDialog } from '@/shared/ui/small-dialog';
 import { useTranslation } from '@/core/i18n';
 
 export interface FamilyLearnMoreDialogProps {

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { NavigateFunction } from 'react-router-dom';
 import { MessageSquare, X, ShieldAlert } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { ChannelTopHeaderBar, ForumChannelView } from '@/features/channels';
 import { KanbanChannelView, type KanbanCard } from '@/features/kanban';

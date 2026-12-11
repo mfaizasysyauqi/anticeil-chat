@@ -1,5 +1,5 @@
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { availablePlatforms } from '@/features/user-settings/data/platforms';
 import { PlatformLogo } from '@/features/user-settings/components/platform-logo';

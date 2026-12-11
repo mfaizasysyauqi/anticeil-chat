@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Trash2, Ban, LogOut } from 'lucide-react';
-import { TwoPaneSettingsDialog } from '@/components/ui/two-pane-settings-dialog';
+import { TwoPaneSettingsDialog } from '@/shared/ui/two-pane-settings-dialog';
 import { buildColonyNavGroups } from './colony-settings-nav';
 import {
   Dialog,
@@ -9,8 +9,8 @@ import {
   DialogHeader,
   DialogDescription,
   DialogFooter,
-} from '@/components/ui/dialog';
-import { SettingsButton, SettingsField, SettingsInput } from '@/components/ui/settings-ui';
+} from '@/shared/ui/dialog';
+import { SettingsButton, SettingsField, SettingsInput } from '@/shared/ui/settings-ui';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { colonyApi } from '@/chat/chat-api';

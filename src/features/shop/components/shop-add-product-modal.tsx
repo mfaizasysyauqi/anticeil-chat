@@ -13,17 +13,17 @@ import {
   Film,
   X,
 } from 'lucide-react';
-import { MediumDialog } from '@/components/ui/medium-dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
-import { FormDropdown } from '@/components/ui/select';
-import { AnticeilLogo } from '@/components/ui/anticeil-logo';
-import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
-import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
-import { CosmeticMedia } from '@/components/ui/smart-gif-image';
+import { MediumDialog } from '@/shared/ui/medium-dialog';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { Switch } from '@/shared/ui/switch';
+import { FormDropdown } from '@/shared/ui/select';
+import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
+import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
+import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
+import { CosmeticMedia } from '@/shared/ui/smart-gif-image';
 import { useTranslation } from '@/core/i18n';
-import { detectShopMediaFormat } from '@/lib/upload';
+import { detectShopMediaFormat } from '@/shared/utils/upload';
 import { ITEM_TYPE_OPTIONS } from '../data/shop-constants';
 import type { ShopItem } from '../api/shop-api';
 import type { ShopExtraMediaSlot } from '../hooks/use-shop-view';

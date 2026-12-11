@@ -23,13 +23,13 @@ import {
   SettingsButton,
   SettingsEmptyState,
   SettingsFilterGroup,
-} from '@/components/ui/settings-ui';
-import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
-import { Switch } from '@/components/ui/switch';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+} from '@/shared/ui/settings-ui';
+import { FloatingSaveBar } from '@/shared/ui/floating-save-bar';
+import { Switch } from '@/shared/ui/switch';
+import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import type { Colony, ColonyAccessSettings, ColonyApplication } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 

@@ -1,6 +1,6 @@
 import { Crown, Check, Sparkles } from 'lucide-react';
-import { Dialog, DialogContent, DialogDescription } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription } from '@/shared/ui/dialog';
+import { Button } from '@/shared/ui/button';
 import type { DiscordAppDefinition } from '../data/voice-activities';
 import type { Colony } from '@/chat/chat-types';
 import { useTranslation } from '@/core/i18n';

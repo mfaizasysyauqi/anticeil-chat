@@ -1,5 +1,5 @@
 import { Crown, Shield, Bot } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/shared/ui/badge';
 import { ColonyRole } from '@/chat/chat-types';
 import { useTranslation } from '@/core/i18n';
 

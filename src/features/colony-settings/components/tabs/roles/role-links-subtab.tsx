@@ -5,7 +5,7 @@ import {
   SettingsListCard,
   SettingsListRow,
   SettingsCard,
-} from '@/components/ui/settings-ui';
+} from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
 
 export interface RoleLinksSubtabProps {

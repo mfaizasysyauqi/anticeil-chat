@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 import { useTranslation } from '@/core/i18n';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import type { CalendarEvent } from '../types';
 
 export interface CalendarMonthGridProps {

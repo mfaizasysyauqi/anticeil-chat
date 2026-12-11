@@ -1,8 +1,8 @@
 import { Play, Plus, Lock, Globe, Trash2, Code2, Pencil, MoreVertical, Bot, Copy, Send, Webhook } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty';
-import { Badge } from '@/components/ui/badge';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty';
+import { Badge } from '@/shared/ui/badge';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/shared/ui/dropdown-menu';
 import { toast } from 'sonner';
 import { SURFACE_STYLES, PageSectionHeader } from '@/lib/layout-constants';
 import { webhooksApi } from '@/features/webhooks/api/webhooks-api';

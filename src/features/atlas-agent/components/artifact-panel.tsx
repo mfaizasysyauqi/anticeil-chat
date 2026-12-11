@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import type { AiArtifact } from '../types';
 import { ArtifactViewer } from './artifact-viewer';
 

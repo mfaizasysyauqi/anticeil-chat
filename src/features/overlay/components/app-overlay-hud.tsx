@@ -20,9 +20,9 @@ import {
   Sparkles,
   ExternalLink,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { cn } from '@/shared/utils';
 import { LAYOUT_SIZES } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n';
 import type { Colony, ColonyChannel, ColonyMessage } from '@/chat/chat-types';

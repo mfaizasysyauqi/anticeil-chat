@@ -1,13 +1,13 @@
 import React, { useState, useRef } from 'react';
 import { Play, Equal, MoreHorizontal, Trash2, ListPlus, ArrowUp, ArrowDown } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@/shared/ui/dropdown-menu';
 import { useTranslation } from '@/core/i18n';
 import type { YouTubeVideoItem } from './hooks/use-youtube-player';
 

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Check } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 
 export interface QuestFilterPanelProps {

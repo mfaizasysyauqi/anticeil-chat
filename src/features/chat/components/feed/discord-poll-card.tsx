@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Check } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import type { DiscordPollData, DiscordPollAnswer } from '@/chat/chat-types';
 import { messagesApi } from '@/features/chat/api/messages-api';
 import { toast } from 'sonner';

@@ -1,4 +1,4 @@
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import { translate as t } from '@/core/i18n';
 import { AVATAR_DECORATIONS_LIST } from '@/features/profile/data/avatar-decorations';
 import { NAMEPLATES_LIST } from '@/features/profile/data/nameplates';

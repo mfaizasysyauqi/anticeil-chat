@@ -4,8 +4,8 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from '@/components/ui/popover';
-import { cn } from '@/lib/utils';
+} from '@/shared/ui/popover';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { useVoiceSettings, InputProfile } from '../hooks/use-voice-settings';
 

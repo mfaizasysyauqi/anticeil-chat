@@ -1,5 +1,5 @@
 import { CheckCircle2, Play, Send } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n';
 import type {
   AiToolCall,

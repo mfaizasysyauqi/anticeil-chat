@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Mail, Check, X } from 'lucide-react';
-import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { cn, formatUsername } from '@/lib/utils';
+import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
+import { ScrollArea } from '@/shared/ui/scroll-area';
+import { cn, formatUsername } from '@/shared/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING, PageSectionHeader } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';

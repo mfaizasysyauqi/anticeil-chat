@@ -15,8 +15,8 @@ import {
   Coins,
   Plus,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { cn, formatUsername } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { cn, formatUsername } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import type { FamilyActivitySummary, FamilyConnection } from '../../../api/security-api';
 

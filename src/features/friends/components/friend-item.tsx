@@ -1,6 +1,6 @@
 import { Pin, BellOff, Heart } from 'lucide-react';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
-import { ChatItemContextMenu } from '@/components/ui/chat-item-context-menu';
+import { ChatItemContextMenu } from '@/shared/ui/chat-item-context-menu';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import {
   DEFAULT_CHAT_PREFS,
@@ -10,7 +10,7 @@ import {
   type MuteDuration,
 } from '@/features/chat/api/chat-prefs-api';
 import { useTranslation } from '@/core/i18n';
-import { formatUsername } from '@/lib/utils';
+import { formatUsername } from '@/shared/utils';
 import type { FriendMember } from '../types';
 
 interface FriendItemProps {

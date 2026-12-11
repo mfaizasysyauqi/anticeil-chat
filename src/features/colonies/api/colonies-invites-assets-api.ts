@@ -1,5 +1,5 @@
-import { api } from '@/lib/api';
-import type { ServerInvitation, ColonyInvitation, ColonySound } from '@/lib/colony';
+import { api } from '@/core/network/api';
+import type { ServerInvitation, ColonyInvitation, ColonySound } from '@/features/colonies/domain/entities/colony';
 import type { Colony } from '@/chat/chat-types';
 import type { DiscordEmoji, DiscordSticker } from '@/chat/anticeil-media-data';
 

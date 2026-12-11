@@ -1,4 +1,4 @@
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import { translate as t } from '@/core/i18n';
 import {
   loadMidtransSnap,

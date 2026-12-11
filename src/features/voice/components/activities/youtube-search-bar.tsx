@@ -1,7 +1,7 @@
 import React from 'react';
 import { Search, X } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 
 export interface YouTubeSearchBarProps {
   query: string;

@@ -2,8 +2,8 @@ import {
   SettingsSearchInput,
   SettingsButton,
   SettingsCard,
-} from '@/components/ui/settings-ui';
-import { Switch } from '@/components/ui/switch';
+} from '@/shared/ui/settings-ui';
+import { Switch } from '@/shared/ui/switch';
 import type { CommunityCustomRole } from '@/chat/chat-types';
 
 export interface RolePermissionsSubtabProps {

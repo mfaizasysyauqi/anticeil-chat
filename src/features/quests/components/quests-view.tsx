@@ -3,10 +3,10 @@ import { QuestCard } from './quest-card';
 import { QuestFilterPanel } from './quest-filter-panel';
 import { QuestEditorDialog } from './quest-editor-dialog';
 import { Check, Sparkles, ChevronDown, ArrowRight, Flame, Award, Clock, Play, Pencil, Trash2 } from 'lucide-react';
-import { uploadMediaToR2 } from '@/lib/upload';
-import { Button } from '@/components/ui/button';
+import { uploadMediaToR2 } from '@/shared/utils/upload';
+import { Button } from '@/shared/ui/button';
 import { QuestsEmptyState } from './quests-empty-state';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@/shared/ui/scroll-area';
 import { QuestsHeader } from './quests-header';
 import { emitBadgesUpdated } from '@/features/badges';
 import {
@@ -14,11 +14,11 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
-} from '@/components/ui/dropdown-menu';
-import { AppFilterDrawer } from '@/components/ui/app-filter-drawer';
-import { FilterToggleButton } from '@/components/ui/filter-toggle-button';
+} from '@/shared/ui/dropdown-menu';
+import { AppFilterDrawer } from '@/shared/ui/app-filter-drawer';
+import { FilterToggleButton } from '@/shared/ui/filter-toggle-button';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING, BUTTON_STYLES, SURFACE_STYLES, PageSectionHeader } from '@/lib/layout-constants';
-import { cn, isOfficialDeveloperUser } from '@/lib/utils';
+import { cn, isOfficialDeveloperUser } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { questsApi, type QuestItem } from '../api/quests-api';

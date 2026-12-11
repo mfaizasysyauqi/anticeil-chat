@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { X, Heart, Zap, Sparkles, Check } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import {
   COLOR_THEME_LIST,

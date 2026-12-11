@@ -1,4 +1,4 @@
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import { loadStoredMessages, saveStoredMessages } from '@/chat/chat-defaults';
 import type { ColonyMessage, DiscordPollData } from '@/chat/chat-types';
 import type { DiscordGifItem } from '@/chat/anticeil-media-data';

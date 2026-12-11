@@ -7,12 +7,12 @@ import {
   SettingsListCard,
   SettingsListRow,
   SettingsCard,
-} from '@/components/ui/settings-ui';
+} from '@/shared/ui/settings-ui';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { colonyApi } from '@/chat/chat-api';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import type { CommunityCustomRole, ColonyMember, Colony } from '@/chat/chat-types';
 
 export interface RoleMembersSubtabProps {

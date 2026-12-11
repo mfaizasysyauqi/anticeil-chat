@@ -3,7 +3,7 @@ import { colonyApi } from '../chat-api';
 import { translate as t } from '@/core/i18n';
 import { subscriptionsApi } from '@/features/billing';
 import { extractInviteCode, getSafeStoredPendingInvite } from '@/features/colonies/api/colonies-api';
-import { autoDownloadChannelMedia } from '@/lib/media-vault';
+import { autoDownloadChannelMedia } from '@/shared/media/media-vault';
 import { friendsApi } from '@/features/friends';
 import { DEFAULT_COLONIES, DUMMY_COLONY_IDS, saveStoredColonies, getDmChannelId, loadStoredDmChannels, saveStoredDmChannels, getClosedDmIds, setClosedDmId } from '../chat-defaults';
 import type {
@@ -157,7 +157,7 @@ export function useChatInitLoader({
             setSubscriptionPlan?.((subRes as any).plan);
           }
           if (setUnreadCounts && effectiveUser?.id && SERVER_UNREAD_COUNTS_ENABLED) {
-            import('@/lib/api').then(({ api }) =>
+            import('@/core/network/api').then(({ api }) =>
               api.get<any>(`/v1/colony/unread-counts?userId=${encodeURIComponent(effectiveUser.id)}`)
                 .then((res) => {
                   if (mounted && res?.unreadCounts) {

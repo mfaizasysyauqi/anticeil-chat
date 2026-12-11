@@ -11,21 +11,21 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/lib/layout-constants';
-import { Input } from '@/components/ui/input';
-import { Checkbox } from '@/components/ui/checkbox';
-import { MediumDialog } from '@/components/ui/medium-dialog';
-import { SmallDialog } from '@/components/ui/small-dialog';
+import { Input } from '@/shared/ui/input';
+import { Checkbox } from '@/shared/ui/checkbox';
+import { MediumDialog } from '@/shared/ui/medium-dialog';
+import { SmallDialog } from '@/shared/ui/small-dialog';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@/components/ui/tooltip';
+} from '@/shared/ui/tooltip';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
-import { api } from '@/lib/api';
+import { cn } from '@/shared/utils';
+import { api } from '@/core/network/api';
 import { useTranslation } from '@/core/i18n';
 import { useCallWebRTC } from '../../hooks/use-call-webrtc';
 import { LocalVideoView, RemoteVideoView, RemoteAudioView, ScreenVideoView } from '../video-views';

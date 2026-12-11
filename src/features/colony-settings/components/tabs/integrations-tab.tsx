@@ -20,11 +20,11 @@ import {
   SettingsListRow,
   SettingsBadge,
   SettingsEmptyState,
-} from '@/components/ui/settings-ui';
-import { Switch } from '@/components/ui/switch';
+} from '@/shared/ui/settings-ui';
+import { Switch } from '@/shared/ui/switch';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
-import { getSocket } from '@/providers/socket-provider';
+import { cn } from '@/shared/utils';
+import { getSocket } from '@/core/providers/socket-provider';
 import { webhooksApi, type ColonyWebhook, type FollowedChannelItem } from '@/features/webhooks/api/webhooks-api';
 import type { Colony, ColonyChannel, ColonyApp } from '@/chat/chat-types';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';

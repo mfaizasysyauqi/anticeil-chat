@@ -7,7 +7,7 @@ import {
   SettingsField,
   SettingsInput,
   SettingsButton,
-} from '@/components/ui/settings-ui';
+} from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
 import type { Colony } from '@/chat/chat-types';
 

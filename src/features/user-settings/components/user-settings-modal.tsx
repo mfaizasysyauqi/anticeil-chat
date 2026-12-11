@@ -1,12 +1,12 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
-import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
+import { FloatingSaveBar } from '@/shared/ui/floating-save-bar';
 import { userSettingsApi } from '../api/user-settings-api';
 import { securityApi } from '../api/security-api';
 import { User, Mic, Palette, LogOut, AtSign, Shield, ShieldAlert, Bell, Zap, Gem, CreditCard, Gift, Receipt, Search, Laptop, Users, Gamepad2, Link2, Pencil, SlidersHorizontal, Languages, Layers, Code2, Lock, LogIn } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { TwoPaneSettingsDialog, SettingsNavGroup } from '@/components/ui/two-pane-settings-dialog';
-import { Input } from '@/components/ui/input';
+import { Button } from '@/shared/ui/button';
+import { TwoPaneSettingsDialog, SettingsNavGroup } from '@/shared/ui/two-pane-settings-dialog';
+import { Input } from '@/shared/ui/input';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { useTranslation } from '@/core/i18n';

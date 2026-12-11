@@ -7,22 +7,22 @@ import {
   X,
   MoreHorizontal,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { Switch } from '@/shared/ui/switch';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
-import { cn, sanitizeHref } from '@/lib/utils';
+} from '@/shared/ui/dropdown-menu';
+import { cn, sanitizeHref } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { availablePlatforms } from '../../../data/platforms';
 import { PlatformLogo } from '../../platform-logo';
-import { connectGitHubWithOAuth } from '@/lib/github-oauth';
+import { connectGitHubWithOAuth } from '@/features/auth/data/datasources/github-oauth';
 import {
   gamesAppsApi,
   type AuthorizedAppDetail,

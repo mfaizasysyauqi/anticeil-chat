@@ -20,7 +20,7 @@ import {
   Rocket,
   Key,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 
 export interface ServerTagBadge {
   id: string;

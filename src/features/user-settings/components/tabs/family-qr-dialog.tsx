@@ -1,7 +1,7 @@
 import { QrCode, Copy, Check, RefreshCw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { SmallDialog } from '@/components/ui/small-dialog';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { SmallDialog } from '@/shared/ui/small-dialog';
+import { cn } from '@/shared/utils';
 import { toast } from 'sonner';
 import { securityApi } from '../../api/security-api';
 import { useTranslation } from '@/core/i18n';

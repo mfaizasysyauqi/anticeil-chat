@@ -1,5 +1,5 @@
 import type { VoiceSettingsState } from '../hooks/use-voice-settings';
-import { resolveCssVarHex } from '@/lib/color-utils';
+import { resolveCssVarHex } from '@/shared/utils/color';
 import { resolveEffectiveStreamQuality } from '@/features/billing/lib/plan-entitlements';
 
 export interface VideoBackgroundPreset {

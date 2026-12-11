@@ -1,6 +1,6 @@
 import { Compass, Clock, Trophy, Plus, Search } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty';
+import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty';
 import { useTranslation } from '@/core/i18n';
 
 export type QuestsTab = 'all' | 'accepted' | 'claimed';

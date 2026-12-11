@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Button } from '@/components/ui/button';
-import { FormDropdown } from '@/components/ui/form-dropdown';
-import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { FormDropdown } from '@/shared/ui/form-dropdown';
+import { Switch } from '@/shared/ui/switch';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import type { VoiceSettingsState } from '@/features/voice/hooks/use-voice-settings';

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Users, Plus, ArrowRight, Loader2, Crown, Pin, Heart, BellOff } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { SmartGifImage } from '@/components/ui/smart-gif-image';
-import { isAnimatedGifUrl } from '@/lib/upload';
-import { ChatItemContextMenu } from '@/components/ui/chat-item-context-menu';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
+import { SmartGifImage } from '@/shared/ui/smart-gif-image';
+import { isAnimatedGifUrl } from '@/shared/utils/upload';
+import { ChatItemContextMenu } from '@/shared/ui/chat-item-context-menu';
 import {
   DEFAULT_CHAT_PREFS,
   isItemMuted,
@@ -14,7 +14,7 @@ import {
 } from '@/features/chat/api/chat-prefs-api';
 import { ColonyIcon } from './colony-icon';
 import type { Colony } from '@/chat/chat-types';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 
 export interface ColonyCardProps {

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import type { YouTubeVideoItem } from './use-youtube-player';
 
 export interface UseYouTubeSearchOptions {

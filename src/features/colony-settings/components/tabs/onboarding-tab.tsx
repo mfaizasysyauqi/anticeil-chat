@@ -7,7 +7,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@/components/ui/dialog';
+} from '@/shared/ui/dialog';
 import {
   SettingsBadge,
   SettingsButton,
@@ -20,10 +20,10 @@ import {
   SettingsListRow,
   SettingsTextarea,
   SettingsToggleCard,
-} from '@/components/ui/settings-ui';
+} from '@/shared/ui/settings-ui';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import type { Colony, ColonyChannel, ColonyOnboarding, ColonyOnboardingQuestion } from '@/chat/chat-types';
 import { CommunityWelcomeDialog } from '@/features/onboarding/components/community-welcome-dialog';
 import { colonyApi } from '@/features/colonies/api/colonies-api';

@@ -7,11 +7,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { SmallDialog } from '@/components/ui/small-dialog';
-import { SmartGifImage } from '@/components/ui/smart-gif-image';
-import { isAnimatedGifUrl } from '@/lib/upload';
-import { Button } from '@/components/ui/button';
+} from '@/shared/ui/dialog';
+import { SmallDialog } from '@/shared/ui/small-dialog';
+import { SmartGifImage } from '@/shared/ui/smart-gif-image';
+import { isAnimatedGifUrl } from '@/shared/utils/upload';
+import { Button } from '@/shared/ui/button';
 import { ColonyIcon } from './colony-icon';
 import { colonyApi } from '../api/colonies-api';
 import type { ColonyInvitePreview } from '@/chat/chat-types';

@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { RefreshCw, Send, CheckCircle2, Tv } from 'lucide-react';
-import { SettingsBadge, SettingsButton, SettingsCard, SettingsField, SettingsInput, SettingsSelectTrigger, SettingsSelectContent } from '@/components/ui/settings-ui';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { Select, SelectItem, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
+import { SettingsBadge, SettingsButton, SettingsCard, SettingsField, SettingsInput, SettingsSelectTrigger, SettingsSelectContent } from '@/shared/ui/settings-ui';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/shared/ui/dialog';
+import { Select, SelectItem, SelectValue } from '@/shared/ui/select';
+import { Switch } from '@/shared/ui/switch';
 import { toast } from 'sonner';
-import { cn, sanitizeHref } from '@/lib/utils';
+import { cn, sanitizeHref } from '@/shared/utils';
 import type { Colony, ColonyChannel, ColonyCreatorIntegration } from '@/chat/chat-types';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';
 import type { TranslateFn } from './integrations-shared';

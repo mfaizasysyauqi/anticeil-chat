@@ -11,8 +11,8 @@ import {
   SettingsButton,
   SettingsInput,
   SettingsBadge,
-} from '@/components/ui/settings-ui';
-import { Switch } from '@/components/ui/switch';
+} from '@/shared/ui/settings-ui';
+import { Switch } from '@/shared/ui/switch';
 import {
   Dialog,
   DialogContent,
@@ -20,7 +20,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@/components/ui/dialog';
+} from '@/shared/ui/dialog';
 
 interface SafetyModalsProps {
   activeModal: 'raid' | 'dm' | 'automod' | 'permissions' | null;

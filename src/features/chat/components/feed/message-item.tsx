@@ -21,7 +21,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@/components/ui/dialog';
+} from '@/shared/ui/dialog';
 import {
   usePermissionsSettings,
   usePrivacySettings,
@@ -29,8 +29,8 @@ import {
   resolveSafeDmTextWarning,
 } from '@/features/user-settings/lib/permissions-evaluator';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { cn } from '@/shared/utils';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { RoleBadge } from '@/features/members';
 import { DecryptedMessageText } from '../../utils/format-message';

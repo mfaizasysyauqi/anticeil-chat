@@ -1,5 +1,5 @@
-import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
+import { Switch } from '@/shared/ui/switch';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 
 export interface AccessibilityReducedMotionProps {

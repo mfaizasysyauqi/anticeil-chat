@@ -1,9 +1,9 @@
 import { useRef, useEffect } from 'react';
 import { ScreenShare, StopCircle, Maximize2, Monitor, ShieldCheck } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
-import { isVoiceE2eeEnabled } from '@/lib/e2ee';
+import { isVoiceE2eeEnabled } from '@/shared/crypto/e2ee';
 import { ColonyChannel } from '@/chat/chat-types';
 
 export interface ScreenShareViewProps {

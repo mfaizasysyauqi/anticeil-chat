@@ -1,10 +1,10 @@
 import { Inbox, UserCheck, UserX, X, Clock } from 'lucide-react';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { EmptyState } from '@/components/ui/empty';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
+import { EmptyState } from '@/shared/ui/empty';
 import { useTranslation } from '@/core/i18n';
-import { formatUsername } from '@/lib/utils';
-import { PageSectionHeader } from '@/components/ui/page-section-header';
+import { formatUsername } from '@/shared/utils';
+import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import type { FriendRequest } from '../types';
 

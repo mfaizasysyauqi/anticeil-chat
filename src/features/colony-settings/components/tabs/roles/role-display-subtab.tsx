@@ -6,11 +6,11 @@ import {
   SettingsCard,
   SettingsBadge,
   SettingsButton,
-} from '@/components/ui/settings-ui';
-import { Switch } from '@/components/ui/switch';
+} from '@/shared/ui/settings-ui';
+import { Switch } from '@/shared/ui/switch';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
-import { resolveCssVarHex } from '@/lib/color-utils';
+import { cn } from '@/shared/utils';
+import { resolveCssVarHex } from '@/shared/utils/color';
 import type { CommunityCustomRole } from '@/chat/chat-types';
 
 export const DISCORD_ROLE_COLORS = [

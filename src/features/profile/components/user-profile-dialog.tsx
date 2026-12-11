@@ -21,16 +21,16 @@ import {
   MessageSquare,
   Mail,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
+} from '@/shared/ui/dropdown-menu';
 import { ColonyAvatar } from '@/features/colonies/components/colony-icon';
 import {
   ProfileCardBanner,
@@ -51,9 +51,9 @@ export type {
   ProfileDialogAnchor,
   OpenUserProfilePopupDetail,
 } from '../data/profile-constants';
-import { cn, formatUsername, sanitizeHref } from '@/lib/utils';
+import { cn, formatUsername, sanitizeHref } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import { toast } from 'sonner';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';

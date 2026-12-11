@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Search, Users } from 'lucide-react';
-import { MediumDialog } from '@/components/ui/medium-dialog';
-import { Input } from '@/components/ui/input';
+import { MediumDialog } from '@/shared/ui/medium-dialog';
+import { Input } from '@/shared/ui/input';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';

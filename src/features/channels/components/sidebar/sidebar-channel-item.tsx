@@ -11,7 +11,7 @@ import {
   Megaphone,
   Podcast,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { toast } from 'sonner';
 import { COLONY_LIMITS } from '@/core/types';
 import type { ColonyChannel } from '@/chat/chat-types';

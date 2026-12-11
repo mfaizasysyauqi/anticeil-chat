@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import type { ColonyChannel } from '@/chat/chat-types';
 import {
@@ -8,7 +8,7 @@ import {
 } from '@/features/voice/data/voice-activities';
 import { ActivityStage } from '@/features/voice/components/activities/activity-stage';
 import { CallStage } from '@/features/voice/components/call-stage';
-import { MagneticFloatingCollapseButton } from '@/components/ui/magnetic-floating-collapse-button';
+import { MagneticFloatingCollapseButton } from '@/shared/ui/magnetic-floating-collapse-button';
 import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { useBadgeTelemetryHeartbeat } from '@/features/badges';
 import { ActivityAppBar } from './activity-app-bar';

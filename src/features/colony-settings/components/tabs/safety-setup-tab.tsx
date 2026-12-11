@@ -24,11 +24,11 @@ import {
   SettingsInput,
   SettingsBanner,
   SettingsEmptyState,
-} from '@/components/ui/settings-ui';
+} from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
 import type { Colony, ColonySafetySettings, ColonyAuditEntry, ColonyModReport } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
-import { getSocket } from '@/providers/socket-provider';
+import { getSocket } from '@/core/providers/socket-provider';
 import { SafetyModals } from './safety/safety-modals';
 
 interface SafetySetupTabProps {

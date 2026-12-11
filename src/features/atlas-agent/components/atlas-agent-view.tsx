@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Send, Loader2, Paperclip, X, ChevronDown, Check, Folder, SlidersHorizontal, Sparkles } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import {
   DropdownMenu,
@@ -9,9 +9,9 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuLabel,
-} from '@/components/ui/dropdown-menu';
+} from '@/shared/ui/dropdown-menu';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
 import type {
@@ -22,11 +22,11 @@ import type {
 import { getStoredAiConfig, saveStoredAiModel, getAvailableModelsForConfig, DEFAULT_AI_MODEL } from '../services/ai-storage';
 import { useTranslation } from '@/core/i18n';
 import { executeAtlasAgentCommand } from '../services/atlas-agent-service';
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import {
   getActiveUserId,
   getGitHubConnectorStatus,
-} from '@/lib/github-oauth';
+} from '@/features/auth/data/datasources/github-oauth';
 import {
   AtlasPromptPlusMenu,
   type AtlasProject,

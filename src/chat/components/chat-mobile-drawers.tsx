@@ -1,6 +1,6 @@
 import React from 'react';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { cn } from '@/lib/utils';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/shared/ui/sheet';
+import { cn } from '@/shared/utils';
 import { LAYOUT_SIZES } from '@/core';
 
 interface ChatMobileDrawersProps {

@@ -1,7 +1,7 @@
 import { Pin } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { CountBadge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
+import { CountBadge } from '@/shared/ui/badge';
+import { cn } from '@/shared/utils';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { GroupDmAvatar } from './colony-icon';
 import { formatUnreadBadge, hasHydratedUnreadCounts } from '../utils/rail-utils';

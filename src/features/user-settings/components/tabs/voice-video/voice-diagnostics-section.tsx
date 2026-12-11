@@ -1,9 +1,9 @@
 import React from 'react';
 import { ChevronDown, Download } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { FormDropdown } from '@/components/ui/form-dropdown';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { Switch } from '@/shared/ui/switch';
+import { FormDropdown } from '@/shared/ui/form-dropdown';
+import { cn } from '@/shared/utils';
 import type { VoiceSettingsState } from '@/features/voice/hooks/use-voice-settings';
 
 export interface VoiceDiagnosticsSectionProps {

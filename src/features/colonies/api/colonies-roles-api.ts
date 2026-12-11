@@ -1,5 +1,5 @@
-import { api } from '@/lib/api';
-import { resolveCssVarHex } from '@/lib/color-utils';
+import { api } from '@/core/network/api';
+import { resolveCssVarHex } from '@/shared/utils/color';
 import { loadStoredRoles, saveStoredRoles } from '@/chat/chat-defaults';
 import type { ColonyCustomRole } from '@/chat/chat-types';
 import { recordAudit } from './colonies-audit';

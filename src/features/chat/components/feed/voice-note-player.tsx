@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Play, Pause, Mic } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import { useCachedMedia, type MediaAttachmentLike } from '@/lib/media-vault';
+import { useCachedMedia, type MediaAttachmentLike } from '@/shared/media/media-vault';
 
 interface VoiceNotePlayerProps {
   url: string;

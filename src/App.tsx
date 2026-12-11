@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { SocketProvider } from '@/providers/socket-provider';
+import { SocketProvider } from '@/core/providers/socket-provider';
 import { ThemeProvider } from '@/core/theme';
 import { I18nProvider, useTranslation } from '@/core/i18n';
 import { CommunityPage } from '@/pages';

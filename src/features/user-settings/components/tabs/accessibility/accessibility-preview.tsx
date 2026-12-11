@@ -1,6 +1,6 @@
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 
 export interface AccessibilityPreviewProps {

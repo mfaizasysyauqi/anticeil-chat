@@ -1,6 +1,6 @@
 import React from 'react';
-import { cn } from '@/lib/utils';
-import { CosmeticMedia, type CosmeticPlayMode } from '@/components/ui/smart-gif-image';
+import { cn } from '@/shared/utils';
+import { CosmeticMedia, type CosmeticPlayMode } from '@/shared/ui/smart-gif-image';
 import { getBuiltinBlenderMedia, hasCustomCosmeticMedia } from '../data/profile-constants';
 
 interface NameplateRendererProps {

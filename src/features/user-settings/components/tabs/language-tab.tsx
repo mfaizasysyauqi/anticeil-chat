@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { userSettingsApi } from '../../api/user-settings-api';

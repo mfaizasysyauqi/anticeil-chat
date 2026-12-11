@@ -3,9 +3,9 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from '@/components/ui/popover';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+} from '@/shared/ui/popover';
+import { Button } from '@/shared/ui/button';
+import { cn } from '@/shared/utils';
 import dayjs from 'dayjs';
 import { useTranslation } from '@/core/i18n';
 

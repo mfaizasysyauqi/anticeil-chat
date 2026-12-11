@@ -10,11 +10,11 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { FormDropdown } from '@/components/ui/form-dropdown';
-import { cn } from '@/lib/utils';
+} from '@/shared/ui/dialog';
+import { Button } from '@/shared/ui/button';
+import { Switch } from '@/shared/ui/switch';
+import { FormDropdown } from '@/shared/ui/form-dropdown';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { useVoiceSettings, NoiseSuppressionType } from '../hooks/use-voice-settings';
 import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';

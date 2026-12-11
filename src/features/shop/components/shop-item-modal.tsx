@@ -14,14 +14,14 @@ import {
 } from 'lucide-react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
-import { MediumDialog } from '@/components/ui/medium-dialog';
-import { Button } from '@/components/ui/button';
+import { MediumDialog } from '@/shared/ui/medium-dialog';
+import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
-import { AnticeilLogo } from '@/components/ui/anticeil-logo';
-import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
-import { CosmeticMedia } from '@/components/ui/smart-gif-image';
-import { detectShopMediaFormat } from '@/lib/upload';
-import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
+import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
+import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
+import { CosmeticMedia } from '@/shared/ui/smart-gif-image';
+import { detectShopMediaFormat } from '@/shared/utils/upload';
+import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { NameplateRenderer } from '@/features/profile/components/nameplate-renderer';
 import { ProfileEffectOverlay, ProfileFrameOverlay } from '@/features/profile/components/profile-cosmetic-overlay';
@@ -29,10 +29,10 @@ import { getProfileFrameClassName } from '@/features/profile/data/profile-consta
 import { profileApi, type UserProfileData } from '@/features/profile/api/profile-api';
 import { friendsApi } from '@/features/friends/api/friends-api';
 import type { FriendMember } from '@/features/friends';
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import { toast } from 'sonner';
 import { BadgeArtwork, UserBadgeStrip, useUserBadges, openBadgesModal } from '@/features/badges';
-import { cn, formatUsername, isOfficialDeveloperUser } from '@/lib/utils';
+import { cn, formatUsername, isOfficialDeveloperUser } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import type { ShopItem, ShopBalance } from '../api/shop-api';
 

@@ -25,7 +25,7 @@ import { useChatMembers } from './use-chat-members';
 import { useChatInitLoader } from './use-chat-init-loader';
 import { useChatViewModes } from './use-chat-view-modes';
 import { useUnreadCountsSync } from './use-unread-counts-sync';
-import { useSocket } from '@/providers/socket-provider';
+import { useSocket } from '@/core/providers/socket-provider';
 import { useVoiceCallState } from '@/features/voice';
 import { clearChannelWatchCache } from '@/features/voice/components/activities/hooks/use-youtube-player';
 import { securityApi } from '@/features/user-settings/api/security-api';
@@ -693,7 +693,7 @@ export function useColonyPageState(): ChatPageContentProps {
       } catch (err) {
         console.error('Failed to persist kanban cards:', err);
       }
-      import('@/lib/api')
+      import('@/core/network/api')
         .then(({ api }) =>
           api.put(`/v1/colony/channels/${encodeURIComponent(activeChannel.id)}/kanban`, { cards: newCards }),
         )

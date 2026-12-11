@@ -6,7 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from '@/components/ui/dialog';
+} from '@/shared/ui/dialog';
 import {
   SettingsBadge,
   SettingsButton,
@@ -16,9 +16,9 @@ import {
   SettingsListCard,
   SettingsListRow,
   SettingsPageHeader,
-} from '@/components/ui/settings-ui';
+} from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import type { Colony, ColonyChannel, ColonyInsights } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { useTranslation } from '@/core/i18n';

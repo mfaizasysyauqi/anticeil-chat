@@ -6,17 +6,17 @@ import {
   Check,
   Droplet,
 } from 'lucide-react';
-import { AnticeilLogo } from '@/components/ui/anticeil-logo';
-import { Button } from '@/components/ui/button';
-import { CosmeticMedia } from '@/components/ui/smart-gif-image';
+import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
+import { Button } from '@/shared/ui/button';
+import { CosmeticMedia } from '@/shared/ui/smart-gif-image';
 import { AvatarDecorationRenderer } from '@/features/profile/components/avatar-decoration-renderer';
 import { NameplateRenderer } from '@/features/profile/components/nameplate-renderer';
-import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
-import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
+import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
+import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
 import { BadgeArtwork } from '@/features/badges';
 import { PROFILE_EFFECT_BG_MAP } from '@/features/profile/data/profile-constants';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import type { ShopItem } from '../api/shop-api';
 

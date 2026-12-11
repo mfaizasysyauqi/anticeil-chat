@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Trash2, Copy, Shield, Terminal, Hash, Power } from 'lucide-react';
-import { SettingsButton, SettingsCard, SettingsCheckbox, SettingsFormLabel, SettingsListCard, SettingsListRow } from '@/components/ui/settings-ui';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
+import { SettingsButton, SettingsCard, SettingsCheckbox, SettingsFormLabel, SettingsListCard, SettingsListRow } from '@/shared/ui/settings-ui';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/shared/ui/dialog';
+import { Switch } from '@/shared/ui/switch';
+import { cn } from '@/shared/utils';
 import type { ColonyApp, ColonyChannel } from '@/chat/chat-types';
 import { copyText, AVAILABLE_BOT_PERMISSIONS } from './integrations-shared';
 import type { TranslateFn } from './integrations-shared';

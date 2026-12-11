@@ -1,4 +1,4 @@
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import type { ColonyThread, ColonyMessage } from '@/chat/chat-types';
 
 export const threadsApi = {

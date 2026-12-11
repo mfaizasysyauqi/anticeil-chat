@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Copy, Check, Eye } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
-import { cn, sanitizeHref } from '@/lib/utils';
+import { cn, sanitizeHref } from '@/shared/utils';
 import type { AiArtifact } from '../types';
 import { parseArtifactsFromMessage } from '../utils/artifact-parser';
 import { ArtifactCard } from './artifact-card';

@@ -13,7 +13,7 @@ import {
   normalizeHex,
   rgbToHex,
   rgbToHsl,
-} from '@/lib/color-utils';
+} from '@/shared/utils/color';
 import type { CustomThemePreference } from '../api/user-settings-api';
 
 export type { CustomThemePreference as CustomColorThemeConfig };

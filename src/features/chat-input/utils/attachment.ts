@@ -1,7 +1,7 @@
 import { toast } from 'sonner';
 import { translate } from '@/core/i18n';
-import { uploadMediaToR2, type UploadRetentionOptions } from '@/lib/upload';
-import { saveMediaToVault } from '@/lib/media-vault';
+import { uploadMediaToR2, type UploadRetentionOptions } from '@/shared/utils/upload';
+import { saveMediaToVault } from '@/shared/media/media-vault';
 import {
   FREE_TIER_LIMIT,
   POLLEN_TIER_LIMIT,

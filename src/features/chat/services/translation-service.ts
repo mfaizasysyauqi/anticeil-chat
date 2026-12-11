@@ -1,5 +1,5 @@
-import { api } from '@/lib/api';
-import { decryptMessage, getDecryptedCachedText, isEncryptedMessage } from '@/lib/e2ee';
+import { api } from '@/core/network/api';
+import { decryptMessage, getDecryptedCachedText, isEncryptedMessage } from '@/shared/crypto/e2ee';
 
 export type SupportedTranslateLang =
   | 'id'

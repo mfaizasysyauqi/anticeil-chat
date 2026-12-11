@@ -1,9 +1,9 @@
 import { useState, useEffect, useMemo } from 'react';
 import { ExternalLink, Trash2, Users, ChevronRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
-import { FormDropdown } from '@/components/ui/form-dropdown';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { Switch } from '@/shared/ui/switch';
+import { FormDropdown } from '@/shared/ui/form-dropdown';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { emitBadgesUpdated } from '@/features/badges';

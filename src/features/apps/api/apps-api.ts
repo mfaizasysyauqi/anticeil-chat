@@ -1,11 +1,11 @@
-import { api } from '@/lib/api';
-import { resolveCssVarHex } from '@/lib/color-utils';
+import { api } from '@/core/network/api';
+import { resolveCssVarHex } from '@/shared/utils/color';
 import {
   ANTICEIL_APPS,
   type VoiceAppDefinition,
   YouTubeIcon,
 } from '@/features/voice/data/voice-activities';
-import { AnticeilLogo } from '@/components/ui/anticeil-logo';
+import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import {
   Sparkles,
   Gamepad2,

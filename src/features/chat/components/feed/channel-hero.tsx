@@ -1,10 +1,10 @@
 import { Hash, MessageSquare, Megaphone, Pencil, Trash2, UserPlus, Volume2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { openUserProfilePopup } from '@/features/profile/data/profile-constants';
-import { formatUsername } from '@/lib/utils';
+import { formatUsername } from '@/shared/utils';
 import type { Colony, ColonyChannel } from '@/chat/chat-types';
 
 interface DmFriendSummary {

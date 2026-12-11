@@ -1,11 +1,11 @@
 import type { ComponentProps, RefObject } from 'react';
 import { toast } from 'sonner';
 import { Gamepad2, Image as ImageIcon, Layers, Pencil, Plus, Trash2, Zap } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { AnticeilAvatarMannequin } from '@/components/ui/anticeil-avatar-mannequin';
-import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
+import { Button } from '@/shared/ui/button';
+import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
+import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
 import { useTranslation } from '@/core/i18n';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
 import { NAMEPLATES_LIST } from '../data/nameplates';
 import { FRAME_OPTIONS, EFFECT_OPTIONS } from '../data/profile-constants';

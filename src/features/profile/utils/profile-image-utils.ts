@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n';
-import { uploadMediaToR2 } from '@/lib/upload';
+import { uploadMediaToR2 } from '@/shared/utils/upload';
 
 export function compressAndLoadImage(
   file: File,

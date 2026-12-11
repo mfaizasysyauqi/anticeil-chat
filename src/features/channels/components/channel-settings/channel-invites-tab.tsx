@@ -25,7 +25,7 @@ import {
   SettingsSelectTrigger,
   SettingsSelectContent,
   SettingsCard,
-} from '@/components/ui/settings-ui';
+} from '@/shared/ui/settings-ui';
 import {
   Dialog,
   DialogContent,
@@ -33,13 +33,13 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@/components/ui/dialog';
+} from '@/shared/ui/dialog';
 import {
   Select,
   SelectItem,
   SelectValue,
-} from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
+} from '@/shared/ui/select';
+import { Switch } from '@/shared/ui/switch';
 import { toast } from 'sonner';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';

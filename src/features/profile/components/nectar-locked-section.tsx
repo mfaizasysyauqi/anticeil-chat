@@ -1,7 +1,7 @@
 import { Eye, Lock } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import {
   parseDisplayNameStyle,
   getDisplayNameInlineStyles,

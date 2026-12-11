@@ -1,9 +1,9 @@
 import { Users, TrendingUp, ShieldCheck, ChevronRight, Loader2, ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
 import { ColonyIcon } from './colony-icon';
 import type { Colony } from '@/chat/chat-types';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 
 export interface ColonyHeroCardProps {

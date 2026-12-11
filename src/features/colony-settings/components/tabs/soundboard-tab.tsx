@@ -4,9 +4,9 @@ import {
   SettingsPageHeader,
   SettingsButton,
   SettingsInput,
-} from '@/components/ui/settings-ui';
+} from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { colonyApi } from '@/chat/chat-api';
 import type { Colony, ColonySound } from '@/chat/chat-types';
 

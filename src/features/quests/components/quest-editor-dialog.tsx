@@ -1,8 +1,8 @@
 import { Plus, Pencil, Trash2, Loader2, UploadCloud } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { MediumDialog } from '@/components/ui/medium-dialog';
-import { Input } from '@/components/ui/input';
-import { FormDropdown } from '@/components/ui/form-dropdown';
+import { Button } from '@/shared/ui/button';
+import { MediumDialog } from '@/shared/ui/medium-dialog';
+import { Input } from '@/shared/ui/input';
+import { FormDropdown } from '@/shared/ui/form-dropdown';
 import { useTranslation } from '@/core/i18n';
 import type { QuestItem } from '../api/quests-api';
 

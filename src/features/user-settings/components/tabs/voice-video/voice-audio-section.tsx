@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronDown, Headphones, Keyboard } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { FormDropdown } from '@/components/ui/form-dropdown';
-import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { FormDropdown } from '@/shared/ui/form-dropdown';
+import { Switch } from '@/shared/ui/switch';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import type {
   InputProfile,

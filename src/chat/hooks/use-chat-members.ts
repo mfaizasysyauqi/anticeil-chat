@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { ColonyChannel, ColonyMember, ColonyRole, Colony } from '../chat-types';
 import { getDmChannelId, saveStoredDmChannels, setClosedDmId } from '../chat-defaults';
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import { translate as t } from '@/core/i18n';
 
 export interface UseChatMembersProps {

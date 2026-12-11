@@ -5,9 +5,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+} from '@/shared/ui/dialog';
+import { Button } from '@/shared/ui/button';
+import { Badge } from '@/shared/ui/badge';
 import { useTranslation } from '@/core/i18n';
 import {
   Sparkles,
@@ -15,10 +15,10 @@ import {
   QrCode,
   KeyRound,
 } from 'lucide-react';
-import { AnticeilLogo } from '@/components/ui/anticeil-logo';
+import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import { isDevLoginEnabled, MOCK_DEV_USERS } from '../hooks/use-auth-session';
 import { QrCodeLogin } from './qr-code-login';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 
 export interface AuthRequiredDialogProps {
   isOpen: boolean;

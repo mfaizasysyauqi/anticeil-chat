@@ -1,8 +1,8 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { X, Plus, Gift, Send, Upload, MessageSquarePlus, BarChart2, LayoutGrid, CalendarPlus, Mic, Sparkles, Eye, EyeOff, Pencil, Trash2, FileText, Film, Music, AtSign, Clock } from 'lucide-react';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
-import { SmallDialog } from '@/components/ui/small-dialog';
-import { Button } from '@/components/ui/button';
+import { SmallDialog } from '@/shared/ui/small-dialog';
+import { Button } from '@/shared/ui/button';
 import { VoiceNoteRecorder } from './voice-note-recorder';
 import {
   DropdownMenu,
@@ -13,7 +13,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@/shared/ui/dropdown-menu';
 import { MediaPickerPopover } from './media-picker-popover';
 import { ChatAppsPopover } from './chat-apps-popover';
 import { SlashCommandAutocomplete } from './slash-command-autocomplete';
@@ -21,7 +21,7 @@ import { MentionAutocomplete, type MentionOption } from './mention-autocomplete'
 import { CreatePollModal } from './create-poll-modal';
 import { CustomScheduleModal } from './custom-schedule-modal';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { DecryptedMessageText } from '@/features/chat/utils/format-message';
 import { getCurrentMaxMessageChars } from '../utils/text-limit';

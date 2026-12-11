@@ -1,6 +1,6 @@
 import React from 'react';
 import { Check, Crown, Flower2, Heart, Sparkles, type LucideIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import type {
   PaidPlanDefinition,
   PaidPlanId,

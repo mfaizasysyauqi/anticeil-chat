@@ -1,11 +1,11 @@
 import { Plus, Store } from 'lucide-react';
-import { DewBalancePopover } from '@/components/ui/dew-balance-popover';
-import { TopBarTabButton } from '@/components/ui/top-bar-tab-button';
-import { TopBarActionButton } from '@/components/ui/top-bar-action-button';
-import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
-import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
+import { DewBalancePopover } from '@/shared/ui/dew-balance-popover';
+import { TopBarTabButton } from '@/shared/ui/top-bar-tab-button';
+import { TopBarActionButton } from '@/shared/ui/top-bar-action-button';
+import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
+import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 
 export interface QuestsHeaderProps {

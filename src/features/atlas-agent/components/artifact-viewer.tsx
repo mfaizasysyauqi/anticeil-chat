@@ -15,8 +15,8 @@ import {
   Maximize2,
   Minimize2,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { mixHex, resolveCssVarHex } from '@/lib/color-utils';
+import { cn } from '@/shared/utils';
+import { mixHex, resolveCssVarHex } from '@/shared/utils/color';
 import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import type { AiArtifact } from '../types';
 import { getArtifactFileExtension, isArtifactPreviewable } from '../utils/artifact-parser';

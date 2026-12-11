@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Shield, Download, Loader2, ChevronRight, Users, Globe, LockKeyhole } from 'lucide-react';
-import { Switch } from '@/components/ui/switch';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Switch } from '@/shared/ui/switch';
+import { Button } from '@/shared/ui/button';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import { isVoiceE2eeEnabled, setVoiceE2eeEnabled } from '@/lib/e2ee';
+import { isVoiceE2eeEnabled, setVoiceE2eeEnabled } from '@/shared/crypto/e2ee';
 import { toast } from 'sonner';
 import { userSettingsApi, PrivacySettings, DEFAULT_USER_SETTINGS } from '../../api/user-settings-api';
 import { profileApi } from '@/features/profile/api/profile-api';

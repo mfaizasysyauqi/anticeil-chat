@@ -1,7 +1,7 @@
 import React from 'react';
 import { Gamepad2, Globe, Lock, ExternalLink, Sparkles, Tv } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
+import { Badge } from '@/shared/ui/badge';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
 

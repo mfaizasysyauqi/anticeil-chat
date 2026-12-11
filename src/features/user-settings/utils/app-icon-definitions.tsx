@@ -1,5 +1,5 @@
-import { AnticeilLogo, ANTICEIL_LOGO_PATH } from '@/components/ui/anticeil-logo';
-import { cn } from '@/lib/utils';
+import { AnticeilLogo, ANTICEIL_LOGO_PATH } from '@/shared/ui/anticeil-logo';
+import { cn } from '@/shared/utils';
 
 export interface AppIconDefinition {
   id: string;

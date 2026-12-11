@@ -1,5 +1,5 @@
-import { api } from '@/lib/api';
-import { parseJwt } from '@/lib/utils';
+import { api } from '@/core/network/api';
+import { parseJwt } from '@/shared/utils';
 import { clearFriendCache } from '@/chat/chat-defaults';
 import type { FriendMember, FriendRequest } from '../types';
 

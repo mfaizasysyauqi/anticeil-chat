@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Dices, Moon, Plus, RotateCcw, Sun, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { HsvColorPicker } from '@/components/ui/hsv-color-picker';
-import { DEFAULT_BRAND_ACCENT_HEX, normalizeHex } from '@/lib/color-utils';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { HsvColorPicker } from '@/shared/ui/hsv-color-picker';
+import { DEFAULT_BRAND_ACCENT_HEX, normalizeHex } from '@/shared/utils/color';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import {
   buildCustomGradient,

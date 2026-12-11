@@ -1,12 +1,12 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Gamepad2, Tv, Sparkles, Flame } from 'lucide-react';
-import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
-import { TopBarTabButton } from '@/components/ui/top-bar-tab-button';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
+import { TopBarTabButton } from '@/shared/ui/top-bar-tab-button';
+import { ScrollArea } from '@/shared/ui/scroll-area';
 import { toast } from 'sonner';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
-import { cn } from '@/lib/utils';
-import { resolveCssVarHex } from '@/lib/color-utils';
+import { cn } from '@/shared/utils';
+import { resolveCssVarHex } from '@/shared/utils/color';
 import {
   ANTICEIL_APPS,
   resolveAtlasCopilotAlias,
@@ -19,9 +19,9 @@ import type { ColonyChannel, Colony, ColonyMember } from '@/chat/chat-types';
 import { ActivityDestinationDialog } from './activity-destination-dialog';
 import { StandaloneAppStage } from './standalone-app-stage';
 import { AppDetailView } from './app-detail-view';
-import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
+import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { useTranslation } from '@/core/i18n';
-import { uploadMediaToR2 } from '@/lib/upload';
+import { uploadMediaToR2 } from '@/shared/utils/upload';
 import { resolveValidAppIcon } from './activity-card';
 import { RecentAppsStrip } from './recent-apps-strip';
 import { DeveloperAppsSection } from './developer-apps-section';

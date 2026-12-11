@@ -1,18 +1,18 @@
 import { useState, useMemo } from 'react';
 import { ShieldBan, Users, MessageSquare, Plus } from 'lucide-react';
 import { toast } from 'sonner';
-import { ChatListFilterBar, type ChatListFilter } from '@/components/ui/chat-list-filter-bar';
-import { CreateChatListDialog } from '@/components/ui/create-chat-list-dialog';
+import { ChatListFilterBar, type ChatListFilter } from '@/shared/ui/chat-list-filter-bar';
+import { CreateChatListDialog } from '@/shared/ui/create-chat-list-dialog';
 import { useChatPrefs } from '@/features/chat/api/chat-prefs-api';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import { cn, formatUsername } from '@/lib/utils';
+import { cn, formatUsername } from '@/shared/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty';
-import { PageSectionHeader } from '@/components/ui/page-section-header';
+import { ScrollArea } from '@/shared/ui/scroll-area';
+import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
+import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty';
+import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { useTranslation } from '@/core/i18n';
 import { FriendsHeader } from './friends-header';
 import { FriendsList } from './friends-list';
@@ -147,7 +147,7 @@ export function FriendsView({
     const uid = currentUser?.id;
     const dmId = uid ? `dm-${[String(uid), String(member.id)].sort().join('-')}` : `dm-${member.id}`;
     try {
-      const { api } = await import('@/lib/api');
+      const { api } = await import('@/core/network/api');
       await api.delete(`/v1/colony/channels/${encodeURIComponent(dmId)}/history?peerId=${encodeURIComponent(member.id)}`);
     } catch {}
     try {

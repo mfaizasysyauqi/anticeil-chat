@@ -7,7 +7,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@/shared/ui/select';
 import { useTranslation } from '@/core/i18n';
 import { hasProAiModelAccess, isProAiModelId } from '@/features/billing/lib/plan-entitlements';
 import type { AiEngineConfig } from '../types';

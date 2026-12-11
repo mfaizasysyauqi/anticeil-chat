@@ -14,10 +14,10 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Button } from '@/shared/ui/button';
+import { Badge } from '@/shared/ui/badge';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { ColonyChannel } from '@/chat/chat-types';
 import { useTranslation } from '@/core/i18n';
 

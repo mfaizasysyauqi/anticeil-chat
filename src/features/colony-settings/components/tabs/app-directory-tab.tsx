@@ -22,7 +22,7 @@ import {
 import {
   Dialog,
   DialogContent,
-} from '@/components/ui/dialog';
+} from '@/shared/ui/dialog';
 import {
   SettingsBadge,
   SettingsButton,
@@ -31,11 +31,11 @@ import {
   SettingsFormLabel,
   SettingsPageHeader,
   SettingsSearchInput,
-} from '@/components/ui/settings-ui';
+} from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
-import { api } from '@/lib/api';
-import { getSocket } from '@/providers/socket-provider';
+import { cn } from '@/shared/utils';
+import { api } from '@/core/network/api';
+import { getSocket } from '@/core/providers/socket-provider';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';
 import type { Colony, ColonyApp, ColonyChannel } from '@/chat/chat-types';
 import {

@@ -1,15 +1,15 @@
 import { useState, useEffect } from 'react';
 import { Copy, Check, RefreshCw, ExternalLink } from 'lucide-react';
-import { Switch } from '@/components/ui/switch';
+import { Switch } from '@/shared/ui/switch';
 import {
   SettingsButton,
   SettingsCard,
   SettingsField,
   SettingsInput,
   SettingsTextarea,
-} from '@/components/ui/settings-ui';
+} from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 
 interface ColonyWidgetSectionProps {
   widgetEnabled: boolean;

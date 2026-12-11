@@ -1,6 +1,6 @@
 import { Copy, BookOpen } from 'lucide-react';
-import { SettingsButton, SettingsCard } from '@/components/ui/settings-ui';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { SettingsButton, SettingsCard } from '@/shared/ui/settings-ui';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/shared/ui/dialog';
 import { copyText } from './integrations-shared';
 import type { TranslateFn } from './integrations-shared';
 

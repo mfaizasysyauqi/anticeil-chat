@@ -1,4 +1,4 @@
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import type { OpenBadgesModalDetail, UserBadgesSummary } from '../types';
 
 export const BADGES_UPDATED_EVENT = 'anticeil_badges_updated';

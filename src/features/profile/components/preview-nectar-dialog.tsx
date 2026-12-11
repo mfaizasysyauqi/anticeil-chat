@@ -8,10 +8,10 @@ import {
   Gamepad2,
   Calendar,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import { resolveCssVarHex } from '@/lib/color-utils';
+import { resolveCssVarHex } from '@/shared/utils/color';
 import { gamesAppsApi, type LiveActivityPresence, type UserConnectionItem } from '@/features/user-settings/api/games-apps-api';
 import { AvatarDecorationRenderer } from './avatar-decoration-renderer';
 import {

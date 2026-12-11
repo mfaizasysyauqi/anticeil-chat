@@ -1,5 +1,5 @@
-import { api } from '@/lib/api';
-import { resolveCssVarHex } from '@/lib/color-utils';
+import { api } from '@/core/network/api';
+import { resolveCssVarHex } from '@/shared/utils/color';
 import { setUserDisplayNameStyle } from '../data/display-name-styles';
 
 function getCurrentUserIdFromStorage(): string | undefined {

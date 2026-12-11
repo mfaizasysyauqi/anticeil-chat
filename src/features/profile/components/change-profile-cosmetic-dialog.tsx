@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Ban, Store, Lock, Sparkles } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
-import { cn, formatUsername } from '@/lib/utils';
-import { SplitPaneDialog } from '@/components/ui/split-pane-dialog';
-import { ProfilePopupSkeleton } from '@/components/ui/profile-popup-skeleton';
+import { cn, formatUsername } from '@/shared/utils';
+import { SplitPaneDialog } from '@/shared/ui/split-pane-dialog';
+import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
 import { AvatarDecorationRenderer } from './avatar-decoration-renderer';
 import { DisplayNameText } from './display-name-text';
 import { ProfileEffectOverlay, ProfileFrameOverlay } from './profile-cosmetic-overlay';

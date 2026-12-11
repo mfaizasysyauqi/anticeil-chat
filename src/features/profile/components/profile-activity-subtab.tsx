@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Activity as ActivityIcon, CheckCircle2, ExternalLink } from 'lucide-react';
-import { Switch } from '@/components/ui/switch';
-import { sanitizeHref } from '@/lib/utils';
+import { Switch } from '@/shared/ui/switch';
+import { sanitizeHref } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import type { UserProfileWidgets } from '../api/profile-api';
 import {

@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 import { Layers, Pencil } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
 import { ProfileBoardSubtab } from './profile-board-subtab';

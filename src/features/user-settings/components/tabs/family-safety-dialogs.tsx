@@ -1,11 +1,11 @@
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import { Flag } from 'lucide-react';
-import { SmallDialog } from '@/components/ui/small-dialog';
-import { MediumDialog } from '@/components/ui/medium-dialog';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
+import { SmallDialog } from '@/shared/ui/small-dialog';
+import { MediumDialog } from '@/shared/ui/medium-dialog';
+import { Input } from '@/shared/ui/input';
+import { Switch } from '@/shared/ui/switch';
 import { useTranslation } from '@/core/i18n';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import type { FamilyConnection } from '@/features/user-settings/api/security-api';
 
 export interface FamilySafetyDialogsProps {

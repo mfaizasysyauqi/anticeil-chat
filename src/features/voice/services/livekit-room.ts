@@ -7,8 +7,8 @@ import {
   VideoPresets,
   type RemoteParticipant,
 } from 'livekit-client';
-import { api } from '@/lib/api';
-import { isVoiceE2eeEnabled } from '@/lib/e2ee';
+import { api } from '@/core/network/api';
+import { isVoiceE2eeEnabled } from '@/shared/crypto/e2ee';
 import { resolveEffectiveStreamQuality } from '@/features/billing/lib/plan-entitlements';
 import { loadVoiceSettings } from '../hooks/use-voice-settings';
 import { buildAudioCaptureConstraints } from '../utils/voice-media-pipeline';

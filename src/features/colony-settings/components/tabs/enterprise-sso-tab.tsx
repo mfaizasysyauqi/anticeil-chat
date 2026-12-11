@@ -24,9 +24,9 @@ import {
   SettingsInput,
   SettingsPageHeader,
   SettingsToggleCard,
-} from '@/components/ui/settings-ui';
+} from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import type { Colony, ColonyChannel } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';

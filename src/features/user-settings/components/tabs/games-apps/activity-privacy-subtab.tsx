@@ -1,9 +1,9 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Gamepad2, ChevronRight } from 'lucide-react';
-import { Switch } from '@/components/ui/switch';
+import { Switch } from '@/shared/ui/switch';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
-import { loadStoredColonies } from '@/lib/colony';
+import { loadStoredColonies } from '@/features/colonies/domain/entities/colony';
 import { ActivityColonyListSection } from './activity-colony-list-section';
 import {
   userSettingsApi,

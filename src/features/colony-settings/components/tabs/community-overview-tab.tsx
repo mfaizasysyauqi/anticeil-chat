@@ -14,13 +14,13 @@ import {
   SettingsSelectTrigger,
   SettingsSelectContent,
   SettingsTextarea,
-} from '@/components/ui/settings-ui';
-import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
+} from '@/shared/ui/settings-ui';
+import { FloatingSaveBar } from '@/shared/ui/floating-save-bar';
 import {
   Select,
   SelectItem,
   SelectValue,
-} from '@/components/ui/select';
+} from '@/shared/ui/select';
 import { toast } from 'sonner';
 import type { Colony, ColonyChannel, ColonyCommunitySettings } from '@/chat/chat-types';
 

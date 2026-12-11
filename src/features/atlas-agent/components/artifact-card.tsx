@@ -1,6 +1,6 @@
 import { Code2, Globe, Palette, FileText, GitFork, ArrowRight, Eye } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import type { AiArtifact } from '../types';
 
 interface ArtifactCardProps {

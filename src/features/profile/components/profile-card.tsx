@@ -1,7 +1,7 @@
 import React from 'react';
 import { Copy, Check } from 'lucide-react';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
-import { cn, formatUsername } from '@/lib/utils';
+import { cn, formatUsername } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { getProfileFrameClassName, resolveCosmeticMediaUrl, resolveProfileThemeSurface, type ProfileThemeSurface, type UserPresenceStatus } from '../data/profile-constants';
 import { NAMEPLATES_LIST } from '../data/nameplates';

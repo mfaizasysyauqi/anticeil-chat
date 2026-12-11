@@ -1,7 +1,7 @@
 import { useState, useRef, useMemo } from 'react';
 import { Smile, CheckCircle2, Loader2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { resolveCssVarHex } from '@/lib/color-utils';
+import { cn } from '@/shared/utils';
+import { resolveCssVarHex } from '@/shared/utils/color';
 import { ColonyCard } from '@/features/colonies/components/colony-card';
 import {
   SettingsPageHeader,
@@ -9,7 +9,7 @@ import {
   SettingsInput,
   SettingsTextarea,
   SettingsButton,
-} from '@/components/ui/settings-ui';
+} from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
 import type { Colony, ColonyMember } from '@/chat/chat-types';
 

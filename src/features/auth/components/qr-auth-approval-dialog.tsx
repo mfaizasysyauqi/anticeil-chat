@@ -5,11 +5,11 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+} from '@/shared/ui/dialog';
+import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n';
 import { Laptop, ShieldCheck } from 'lucide-react';
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import { toast } from 'sonner';
 
 export function QrAuthApprovalDialog() {

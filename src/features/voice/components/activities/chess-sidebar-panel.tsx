@@ -1,9 +1,9 @@
 import React from 'react';
 import { Socket } from 'socket.io-client';
 import { RotateCcw, Bot, Users, Trophy, RefreshCw, Flag, UserCheck, ListOrdered } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { Badge } from '@/shared/ui/badge';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 
 export interface PlayerSeat {

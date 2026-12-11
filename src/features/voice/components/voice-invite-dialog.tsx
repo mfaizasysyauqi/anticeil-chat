@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { UserPlus, Copy, Check, MessageSquare, Send } from 'lucide-react';
-import { MediumDialog } from '@/components/ui/medium-dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
+import { MediumDialog } from '@/shared/ui/medium-dialog';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { cn } from '@/shared/utils';
 import { ColonyChannel, Colony } from '@/chat/chat-types';
 import { DiscordAppDefinition } from '../data/voice-activities';
 import { channelWatchStateCache } from './activities/hooks/use-youtube-player';

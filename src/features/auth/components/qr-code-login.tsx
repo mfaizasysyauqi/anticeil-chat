@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import QRCode from 'qrcode';
 import { RefreshCw, Smartphone, CheckCircle2, Timer, ExternalLink } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Button } from '@/shared/ui/button';
+import { Badge } from '@/shared/ui/badge';
 import { useTranslation } from '@/core/i18n';
-import { api } from '@/lib/api';
-import { AnticeilLogo } from '@/components/ui/anticeil-logo';
-import { resolveCssVarHex } from '@/lib/color-utils';
+import { api } from '@/core/network/api';
+import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
+import { resolveCssVarHex } from '@/shared/utils/color';
 import { toast } from 'sonner';
 
 export interface QrCodeLoginProps {

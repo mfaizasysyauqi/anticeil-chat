@@ -1,5 +1,5 @@
-import { api } from '@/lib/api';
-import { loadStoredColonies } from '@/lib/colony';
+import { api } from '@/core/network/api';
+import { loadStoredColonies } from '@/features/colonies/domain/entities/colony';
 import type { ColonyNotificationSetting, NotificationItem } from '../types';
 
 const COLONY_NOTIF_STORAGE_PREFIX = 'anticeil_colony_notifications_';

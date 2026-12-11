@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Rocket } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty';
+import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty';
 import { SURFACE_STYLES, PageSectionHeader } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
 import { ActivityCard } from './activity-card';

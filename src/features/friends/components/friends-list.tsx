@@ -1,17 +1,17 @@
 import { useMemo } from 'react';
 import { Users, UserPlus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty';
+import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty';
 import { useTranslation } from '@/core/i18n';
-import { formatUsername } from '@/lib/utils';
-import { PageSectionHeader } from '@/components/ui/page-section-header';
+import { formatUsername } from '@/shared/utils';
+import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import {
   useRailFolders,
   useRecentItemIds,
   FolderSectionHeader,
   RecentItemsStrip,
-} from '@/components/ui/rail-folder-section';
+} from '@/shared/ui/rail-folder-section';
 import { FriendItem } from './friend-item';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import type { ChatPrefs, ChatPrefsAction, MuteDuration } from '@/features/chat/api/chat-prefs-api';

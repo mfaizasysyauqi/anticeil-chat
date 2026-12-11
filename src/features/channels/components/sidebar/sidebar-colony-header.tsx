@@ -18,18 +18,18 @@ import {
   LogOut,
   Shield,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
-import { SmartGifImage } from '@/components/ui/smart-gif-image';
-import { Switch } from '@/components/ui/switch';
+import { Button } from '@/shared/ui/button';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
+import { SmartGifImage } from '@/shared/ui/smart-gif-image';
+import { Switch } from '@/shared/ui/switch';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from '@/components/ui/dialog';
-import { isAnimatedGifUrl } from '@/lib/upload';
+} from '@/shared/ui/dialog';
+import { isAnimatedGifUrl } from '@/shared/utils/upload';
 import {
   userSettingsApi,
   DEFAULT_ACTIVITY_PRIVACY_SETTINGS,
@@ -41,7 +41,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@/shared/ui/dropdown-menu';
 import { toast } from 'sonner';
 import { getColonyInitials } from '@/features/colonies/components/colony-icon';
 import { buildInviteUrl } from '@/features/colonies/api/colonies-api';

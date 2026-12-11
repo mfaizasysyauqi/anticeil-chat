@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Bell, BellOff, AtSign, MessageSquare, Gamepad2, CheckCheck, Check, ArrowRight, Heart, Sparkles, UserCheck, Video } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
-import { EmptyState } from '@/components/ui/empty';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
+import { EmptyState } from '@/shared/ui/empty';
+import { cn } from '@/shared/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { useTranslation } from '@/core/i18n';
-import { InlineFetchError } from '@/components/custom/inline-fetch-error';
+import { InlineFetchError } from '@/shared/components/custom/inline-fetch-error';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import type { NotificationItem, NotificationsTab } from '../types';

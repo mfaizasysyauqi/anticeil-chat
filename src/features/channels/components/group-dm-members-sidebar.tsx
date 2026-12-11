@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Users, UserPlus, LogOut, X, Shield, MessageSquare, Search, Check } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
 import {
   Dialog,
   DialogContent,
@@ -9,11 +9,11 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@/components/ui/dialog';
+} from '@/shared/ui/dialog';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { openUserProfilePopup } from '@/features/profile/data/profile-constants';
-import { cn, formatUsername } from '@/lib/utils';
+import { cn, formatUsername } from '@/shared/utils';
 import type { ColonyChannel, ColonyMember } from '@/chat/chat-types';
 
 export interface GroupDmMembersSidebarProps {

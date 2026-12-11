@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { HelpCircle, Hash, Users, Store, Compass, Calendar, Backpack, PhoneCall, Bell, Mail, Rocket, Volume2, Columns3, Minus, Square, X, ArrowLeft, ArrowRight, RotateCw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Button } from '@/shared/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { InboxPopover } from '@/features/inbox';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import type { Colony, ColonyChannel } from '@/chat/chat-types';

@@ -1,5 +1,5 @@
 import { getColonyInitials } from '../components/colony-icon';
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import { loadStoredColonies, saveStoredColonies, loadStoredInvites, saveStoredInvites } from '@/chat/chat-defaults';
 import type { Colony, ColonyInvite, ColonyRole, ColonyMember } from '@/chat/chat-types';
 import { membersApi } from '@/features/members/api/members-api';

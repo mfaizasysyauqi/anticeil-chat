@@ -6,21 +6,21 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@/shared/ui/dropdown-menu';
 import {
   SUPPORTED_TRANSLATE_LANGUAGES,
   type SupportedTranslateLang,
 } from '@/features/chat/services/translation-service';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { isDesktopViewport } from '@/core/constants/layout';
-import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
-import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
+import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
+import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
 import {
   Tooltip,
   TooltipTrigger,
   TooltipContent,
-} from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+} from '@/shared/ui/tooltip';
+import { cn } from '@/shared/utils';
 import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import { ThreadsPopover, type ChannelThreadItem } from '@/features/threads';

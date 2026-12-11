@@ -6,10 +6,10 @@ import {
   Pipette,
   Dices,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import { SplitPaneDialog } from '@/components/ui/split-pane-dialog';
+import { SplitPaneDialog } from '@/shared/ui/split-pane-dialog';
 import {
   FONT_OPTIONS,
   EFFECT_OPTIONS,

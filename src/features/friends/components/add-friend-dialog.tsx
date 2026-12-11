@@ -20,19 +20,19 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { TopBarIconButton } from '@/components/ui/top-bar-action-button';
-import { Input } from '@/components/ui/input';
+} from '@/shared/ui/dialog';
+import { Button } from '@/shared/ui/button';
+import { TopBarIconButton } from '@/shared/ui/top-bar-action-button';
+import { Input } from '@/shared/ui/input';
 import { useTranslation } from '@/core/i18n';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import { formatUsername } from '@/lib/utils';
-import { resolveCssVarHex } from '@/lib/color-utils';
+import { formatUsername } from '@/shared/utils';
+import { resolveCssVarHex } from '@/shared/utils/color';
 import { toast } from 'sonner';
 import { friendsApi, deduplicateUsers } from '../api/friends-api';
 import type { FriendMember, FriendRequest } from '../types';
 import type { ColonyMember } from '@/chat/chat-types';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
 
 function extractFriendHandle(raw: string): string {
   const trimmed = raw.trim();

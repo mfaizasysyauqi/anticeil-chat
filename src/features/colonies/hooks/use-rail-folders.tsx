@@ -2,9 +2,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { Pencil } from 'lucide-react';
-import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Popover, PopoverAnchor, PopoverContent } from '@/shared/ui/popover';
+import { Input } from '@/shared/ui/input';
+import { Button } from '@/shared/ui/button';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
 import type { Colony } from '@/chat/chat-types';

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Bell, ChevronDown, ChevronRight } from 'lucide-react';
-import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
+import { Switch } from '@/shared/ui/switch';
+import { cn } from '@/shared/utils';
 
 export interface VoiceSoundsSectionProps {
   t: (key: string, params?: Record<string, any>) => string;

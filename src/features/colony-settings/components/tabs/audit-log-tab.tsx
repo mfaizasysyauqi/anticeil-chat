@@ -23,19 +23,19 @@ import {
   Blocks,
   Tv,
 } from 'lucide-react';
-import { Select, SelectItem, SelectValue } from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Select, SelectItem, SelectValue } from '@/shared/ui/select';
+import { Input } from '@/shared/ui/input';
+import { Button } from '@/shared/ui/button';
 import {
   SettingsPageHeader,
   SettingsCard,
   SettingsEmptyState,
   SettingsSelectTrigger,
   SettingsSelectContent,
-} from '@/components/ui/settings-ui';
+} from '@/shared/ui/settings-ui';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import { getSocket } from '@/providers/socket-provider';
+import { getSocket } from '@/core/providers/socket-provider';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import type { Colony, CommunityAuditEntry, ColonyMember } from '@/chat/chat-types';
 import { toast } from 'sonner';

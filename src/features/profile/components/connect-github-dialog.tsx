@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n';
 import { PlatformLogo } from '@/features/user-settings/components/platform-logo';
 import type { UserConnectionItem } from '@/features/user-settings/api/games-apps-api';

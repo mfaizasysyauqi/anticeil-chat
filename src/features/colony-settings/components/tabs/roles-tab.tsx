@@ -6,10 +6,10 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
-import { SettingsPageHeader, SettingsButton, SettingsCard, SettingsListCard, SettingsListRow } from '@/components/ui/settings-ui';
+import { SettingsPageHeader, SettingsButton, SettingsCard, SettingsListCard, SettingsListRow } from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
-import { resolveCssVarHex } from '@/lib/color-utils';
+import { cn } from '@/shared/utils';
+import { resolveCssVarHex } from '@/shared/utils/color';
 import { colonyApi } from '@/chat/chat-api';
 import type {
   Colony,

@@ -1,6 +1,6 @@
 import React from 'react';
-import { cn } from '@/lib/utils';
-import { AnticeilLogo } from '@/components/ui/anticeil-logo';
+import { cn } from '@/shared/utils';
+import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import type { Colony } from '@/chat/chat-types';
 
 export interface ColonyIconProps {

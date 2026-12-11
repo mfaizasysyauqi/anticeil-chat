@@ -1,5 +1,5 @@
 import React from 'react';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@/shared/ui/tooltip';
 import { ChatDesktopSidebar } from './chat-desktop-sidebar';
 import { ChatMobileDrawers } from './chat-mobile-drawers';
 import { ChatContentContainer, type ChatContentContainerProps } from './chat-content-container';

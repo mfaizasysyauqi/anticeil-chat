@@ -1,4 +1,4 @@
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 import type { MessageRequestItem } from '../types';
 
 const STORAGE_KEY = 'anticeil_message_requests';

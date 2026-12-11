@@ -5,7 +5,7 @@ import {
   Select,
   SelectItem,
   SelectValue,
-} from '@/components/ui/select';
+} from '@/shared/ui/select';
 import {
   SettingsPageHeader,
   SettingsField,
@@ -17,9 +17,9 @@ import {
   SettingsBanner,
   SettingsCard,
   SettingsButton,
-} from '@/components/ui/settings-ui';
-import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
+} from '@/shared/ui/settings-ui';
+import { Switch } from '@/shared/ui/switch';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
 import type { ColonyChannel, ColonyChannelType } from '@/chat/chat-types';

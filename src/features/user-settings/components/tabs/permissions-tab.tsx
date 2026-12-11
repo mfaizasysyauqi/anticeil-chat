@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ShieldAlert, Globe, ChevronRight, Gamepad2, Link2, Eye, EyeOff, Ban, Palette, Lock, RotateCcw } from 'lucide-react';
-import { Switch } from '@/components/ui/switch';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { SmallDialog } from '@/components/ui/small-dialog';
+import { Switch } from '@/shared/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { SmallDialog } from '@/shared/ui/small-dialog';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { userSettingsApi, PermissionsSettings, DEFAULT_PERMISSIONS_SETTINGS } from '../../api/user-settings-api';
 import { securityApi, type ActiveTeenRestrictions } from '../../api/security-api';

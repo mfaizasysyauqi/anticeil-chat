@@ -6,9 +6,9 @@ import {
   SettingsInput,
   SettingsListCard,
   SettingsListRow,
-} from '@/components/ui/settings-ui';
+} from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import type { Colony, CommunityCustomEmoji } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 

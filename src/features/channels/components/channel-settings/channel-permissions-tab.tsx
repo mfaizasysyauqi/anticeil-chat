@@ -20,16 +20,16 @@ import {
   SettingsListCard,
   SettingsSearchInput,
   SettingsBadge,
-} from '@/components/ui/settings-ui';
-import { FloatingSaveBar } from '@/components/ui/floating-save-bar';
+} from '@/shared/ui/settings-ui';
+import { FloatingSaveBar } from '@/shared/ui/floating-save-bar';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from '@/components/ui/dialog';
-import { cn } from '@/lib/utils';
+} from '@/shared/ui/dialog';
+import { cn } from '@/shared/utils';
 import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
 import { toast } from 'sonner';
 import { channelsApi } from '../../api/channels-api';

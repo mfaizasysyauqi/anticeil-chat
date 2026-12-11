@@ -1,7 +1,7 @@
 import { X } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import { HsvColorPicker } from '@/components/ui/hsv-color-picker';
+import { HsvColorPicker } from '@/shared/ui/hsv-color-picker';
 
 interface ProfileThemeColorPickerProps {
   color: string;

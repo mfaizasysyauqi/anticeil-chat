@@ -18,8 +18,8 @@ import {
 } from 'lucide-react';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from './display-name-text';
-import { Button } from '@/components/ui/button';
-import { cn, formatUsername } from '@/lib/utils';
+import { Button } from '@/shared/ui/button';
+import { cn, formatUsername } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { AudioDeviceMenu } from '@/features/voice';
 import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';

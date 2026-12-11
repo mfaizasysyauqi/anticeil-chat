@@ -4,14 +4,14 @@ import dayjs from 'dayjs';
 import {
   Sheet,
   SheetContent,
-} from '@/components/ui/sheet';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+} from '@/shared/ui/sheet';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { useTranslation } from '@/core/i18n';
 import { LAYOUT_SIZES } from '@/core/constants/layout';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import type { ColonyThread, ColonyMessage } from '@/chat/chat-types';
 
 interface ThreadDrawerProps {

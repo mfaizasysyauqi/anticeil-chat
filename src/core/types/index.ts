@@ -20,7 +20,7 @@ export type {
   ColonySound,
   Colony,
   ColonyCreatorIntegration,
-} from '@/lib/colony';
+} from '@/features/colonies/domain/entities/colony';
 
 export type ColonyChannelType = 'text' | 'voice' | 'forum' | 'kanban' | 'announcement' | 'stage';
 
@@ -379,7 +379,7 @@ import type {
   ColonyInsights,
   ColonyAccessSettings,
   ColonyApplication,
-} from '@/lib/colony';
+} from '@/features/colonies/domain/entities/colony';
 export type {
   ColonyApp,
   ColonySafetySettings,

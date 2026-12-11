@@ -1,8 +1,8 @@
 import React from 'react';
-import { cn, sanitizeHref } from '@/lib/utils';
-import { isEncryptedMessage, decryptMessage, getDecryptedCachedText } from '@/lib/e2ee';
+import { cn, sanitizeHref } from '@/shared/utils';
+import { isEncryptedMessage, decryptMessage, getDecryptedCachedText } from '@/shared/crypto/e2ee';
 import { useTranslation } from '@/core/i18n';
-import { SmallDialog } from '@/components/ui/small-dialog';
+import { SmallDialog } from '@/shared/ui/small-dialog';
 import { AlertTriangle } from 'lucide-react';
 
 const VERIFIED_LINK_HOSTS = [

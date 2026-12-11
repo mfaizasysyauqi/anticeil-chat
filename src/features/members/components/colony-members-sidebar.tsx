@@ -1,10 +1,10 @@
 import { useMemo, useState, useEffect } from 'react';
 import { Users, Plus, Activity } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { Colony, ColonyMember, CommunityCustomRole } from '@/chat/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
-import { cn, formatUsername } from '@/lib/utils';
+import { cn, formatUsername } from '@/shared/utils';
 import { RoleBadge } from './role-badge';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import { NameplateRenderer } from '@/features/profile/components/nameplate-renderer';

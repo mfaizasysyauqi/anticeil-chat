@@ -1,11 +1,11 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Search, Users, X, Check, Loader2 } from 'lucide-react';
-import { MediumDialog } from '@/components/ui/medium-dialog';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { MediumDialog } from '@/shared/ui/medium-dialog';
+import { Input } from '@/shared/ui/input';
+import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import { cn, formatUsername } from '@/lib/utils';
+import { cn, formatUsername } from '@/shared/utils';
 import { friendsApi } from '@/features/friends/api/friends-api';
 
 export interface CreateGroupDmDialogProps {

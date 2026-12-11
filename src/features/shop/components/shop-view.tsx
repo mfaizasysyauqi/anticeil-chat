@@ -1,20 +1,20 @@
 import React from 'react';
 import { Heart, Sparkles, ChevronDown, ShoppingBag, Droplet, Target, Droplets, Flame, ArrowRight, Plus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
-import { DewBalancePopover } from '@/components/ui/dew-balance-popover';
-import { DewTopupDialog } from '@/components/ui/dew-topup-dialog';
-import { FilterToggleButton } from '@/components/ui/filter-toggle-button';
-import { TopBarTabButton } from '@/components/ui/top-bar-tab-button';
-import { TopBarActionButton, TopBarIconButton } from '@/components/ui/top-bar-action-button';
-import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
+import { Button } from '@/shared/ui/button';
+import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
+import { DewBalancePopover } from '@/shared/ui/dew-balance-popover';
+import { DewTopupDialog } from '@/shared/ui/dew-topup-dialog';
+import { FilterToggleButton } from '@/shared/ui/filter-toggle-button';
+import { TopBarTabButton } from '@/shared/ui/top-bar-tab-button';
+import { TopBarActionButton, TopBarIconButton } from '@/shared/ui/top-bar-action-button';
+import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { ShopEmptyState } from './shop-empty-state';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { AppFilterDrawer } from '@/components/ui/app-filter-drawer';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel } from '@/components/ui/dropdown-menu';
+import { ScrollArea } from '@/shared/ui/scroll-area';
+import { AppFilterDrawer } from '@/shared/ui/app-filter-drawer';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel } from '@/shared/ui/dropdown-menu';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING, SURFACE_STYLES, PageSectionHeader } from '@/lib/layout-constants';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import {
   ITEM_TYPE_OPTIONS,

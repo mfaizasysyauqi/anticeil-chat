@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { api } from '@/lib/api';
+import { api } from '@/core/network/api';
 
 export type MuteDuration = '8h' | '1w' | 'always';
 

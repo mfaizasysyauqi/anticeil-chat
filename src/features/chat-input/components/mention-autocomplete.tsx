@@ -1,6 +1,6 @@
 import { useMemo, useEffect, useRef } from 'react';
 import { useTranslation } from '@/core/i18n';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
 import type { ColonyMember, ColonyCustomRole } from '@/chat/chat-types';

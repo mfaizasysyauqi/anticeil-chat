@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Key, Laptop, ChevronRight, Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { securityApi } from '../../../api/security-api';
