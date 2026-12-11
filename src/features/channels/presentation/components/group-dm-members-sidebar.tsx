@@ -2,10 +2,10 @@ import { useState, useMemo } from 'react';
 import { Users, UserPlus, LogOut, X, Shield, MessageSquare } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { openUserProfilePopup } from '@/features/profile/data/profile-constants';
 import { formatUsername } from '@/shared/utils/index';
-import type { ColonyChannel, ColonyMember } from '@/chat/chat-types';
+import type { ColonyChannel, ColonyMember } from '@/features/chat/domain/entities/chat-types';
 import { GroupDmAddMemberDialog } from '@/features/channels/presentation/components/group-dm-add-member-dialog';
 import { GroupDmLeaveDialog } from '@/features/channels/presentation/components/group-dm-leave-dialog';
 

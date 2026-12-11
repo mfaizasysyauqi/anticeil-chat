@@ -11,7 +11,7 @@ import {
   SettingsButton,
 } from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
-import type { Colony, ColonyMember } from '@/chat/chat-types';
+import type { Colony, ColonyMember } from '@/features/chat/domain/entities/chat-types';
 
 interface ProfileTabProps {
   activeColony: Colony;

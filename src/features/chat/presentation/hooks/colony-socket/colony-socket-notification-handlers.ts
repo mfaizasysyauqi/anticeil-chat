@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n/index';
-import { saveStoredColonies } from '@/chat/chat-defaults';
+import { saveStoredColonies } from '@/features/chat/data/chat-defaults';
 import { showMessageNotification, playNotificationAudio } from '@/shared/native/native-notifications';
 import type { ColonySocketContext } from '@/features/chat/presentation/hooks/colony-socket/colony-socket-context';
 

@@ -19,10 +19,10 @@ import {
   DropdownMenuItem,
 } from '@/shared/ui/dropdown-menu';
 import { useTranslation } from '@/core/i18n/index';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { cn } from '@/shared/utils/index';
 import type { KanbanPriority } from '@/features/kanban/domain/entities/index';
-import type { ColonyMember } from '@/chat/chat-types';
+import type { ColonyMember } from '@/features/chat/domain/entities/chat-types';
 
 export interface KanbanCardDialogProps {
   isOpen: boolean;

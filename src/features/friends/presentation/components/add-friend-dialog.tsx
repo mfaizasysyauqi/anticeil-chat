@@ -14,7 +14,7 @@ import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import { friendsApi, deduplicateUsers } from '@/features/friends/data/datasources/friends-api';
 import type { FriendMember, FriendRequest } from '@/features/friends/domain/entities/index';
-import type { ColonyMember } from '@/chat/chat-types';
+import type { ColonyMember } from '@/features/chat/domain/entities/chat-types';
 import { useAddFriendQr, type QrMode } from '@/features/friends/presentation/components/use-add-friend-qr';
 import { AddFriendQrShowPanel, AddFriendQrScanPanel } from '@/features/friends/presentation/components/add-friend-qr-panels';
 import { AddFriendSearchResults } from '@/features/friends/presentation/components/add-friend-search-results';

@@ -7,12 +7,12 @@ import {
   TooltipContent,
 } from '@/shared/ui/tooltip';
 import { cn } from '@/shared/utils/index';
-import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
+import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { ThreadsPopover, type ChannelThreadItem } from '@/features/threads/index';
 import { ChannelNotificationDropdown, type ChannelNotificationSettings } from '@/features/channels/presentation/components/channel-notification-dropdown';
 import { PinnedMessagesPopover } from '@/features/channels/presentation/components/pinned-messages-popover';
 import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
-import type { ColonyChannel, ColonyMessage } from '@/chat/chat-types';
+import type { ColonyChannel, ColonyMessage } from '@/features/chat/domain/entities/chat-types';
 import { ChannelHeaderTitle } from '@/features/channels/presentation/components/channel-header-title';
 import { ChannelMemberListToggle } from '@/features/channels/presentation/components/channel-member-list-toggle';
 import { ChannelTranslateMenu, type ChannelTranslationState } from '@/features/channels/presentation/components/channel-translate-menu';

@@ -1,7 +1,7 @@
 import { Clock, BarChart2, Volume2, Hash, MessagesSquare } from 'lucide-react';
 import { SettingsCard, SettingsBadge } from '@/shared/ui/settings-ui';
 import { cn } from '@/shared/utils/index';
-import type { ColonyInsights } from '@/chat/chat-types';
+import type { ColonyInsights } from '@/features/chat/domain/entities/chat-types';
 
 interface InsightsHourlyChannelsProps {
   t: (key: string, params?: Record<string, any>) => string;

@@ -1,4 +1,4 @@
-import type { ColonyMessage, ColonyThread } from '@/chat/chat-types';
+import type { ColonyMessage, ColonyThread } from '@/features/chat/domain/entities/chat-types';
 
 export interface CreateThreadInput {
   name: string;

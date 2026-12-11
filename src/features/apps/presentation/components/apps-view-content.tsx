@@ -1,5 +1,5 @@
 import { ScrollArea } from '@/shared/ui/scroll-area';
-import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
+import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { cn } from '@/shared/utils/index';
 import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
 import { RecentAppsStrip } from '@/features/apps/presentation/components/recent-apps-strip';

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import dayjs from 'dayjs';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
-import type { ColonyChannel, Colony } from '@/chat/chat-types';
+import type { ColonyChannel, Colony } from '@/features/chat/domain/entities/chat-types';
 import { assignmentsApi } from '@/features/assignments/index';
 import type { KanbanCard, KanbanPriority } from '@/features/kanban/domain/entities/index';
 

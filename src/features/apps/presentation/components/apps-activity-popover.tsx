@@ -11,7 +11,7 @@ import { cn } from '@/shared/utils/index';
 import { ANTICEIL_APPS, type VoiceAppDefinition } from '@/features/voice/data/voice-activities';
 import { appsApi } from '@/features/apps/data/datasources/apps-api';
 import { resolveValidAppIcon } from '@/features/apps/presentation/components/activity-card';
-import type { Colony } from '@/chat/chat-types';
+import type { Colony } from '@/features/chat/domain/entities/chat-types';
 import { useTranslation } from '@/core/i18n/index';
 
 export interface AppsActivityPopoverProps {

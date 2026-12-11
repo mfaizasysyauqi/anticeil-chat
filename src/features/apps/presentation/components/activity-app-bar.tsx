@@ -9,7 +9,7 @@ import {
 } from '@/shared/ui/tooltip';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
-import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
+import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { resolveValidAppIcon } from '@/features/apps/presentation/components/activity-card';
 import { useTranslation } from '@/core/i18n/index';
 

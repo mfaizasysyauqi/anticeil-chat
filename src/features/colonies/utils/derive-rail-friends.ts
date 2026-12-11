@@ -1,4 +1,4 @@
-import type { ColonyChannel, ColonyMember } from '@/chat/chat-types';
+import type { ColonyChannel, ColonyMember } from '@/features/chat/domain/entities/chat-types';
 
 interface RailFriendSource {
   id?: string;

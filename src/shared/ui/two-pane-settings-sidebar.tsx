@@ -2,7 +2,7 @@ import React from 'react';
 import { ChevronRight, X } from 'lucide-react';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
+import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
 import type { SettingsNavGroup, SettingsNavItem } from './two-pane-settings-types';
 
 export interface TwoPaneSettingsSidebarProps {

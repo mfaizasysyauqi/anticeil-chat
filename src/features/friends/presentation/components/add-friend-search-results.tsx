@@ -1,7 +1,7 @@
 import { Sparkles, Loader2, AlertCircle, UserPlus, Check, UserCheck } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { formatUsername } from '@/shared/utils/index';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
 import type { FriendMember, FriendRequest } from '@/features/friends/domain/entities/index';

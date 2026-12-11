@@ -1,6 +1,6 @@
 import { Check, Award } from 'lucide-react';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
-import { SURFACE_STYLES } from '@/lib/layout-constants';
+import { SURFACE_STYLES } from '@/core/theme/design-tokens';
 import { useTranslation } from '@/core/i18n/index';
 import type { QuestItem } from '@/features/quests/data/datasources/quests-api';
 

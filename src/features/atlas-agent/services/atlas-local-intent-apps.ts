@@ -1,4 +1,4 @@
-import type { AiToolCall } from '../types';
+import type { AiToolCall } from '@/features/atlas-agent/domain/entities/index';
 import type { LocalIntentResult } from './atlas-local-intent-types';
 
 export function buildAppsIntent(prompt: string): LocalIntentResult | null {

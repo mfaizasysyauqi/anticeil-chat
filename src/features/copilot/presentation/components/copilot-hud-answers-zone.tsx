@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, ChevronDown, ChevronUp, Copy } from 'lucide-react';
 import { Badge } from '@/shared/ui/badge';
 import { useTranslation } from '@/core/i18n';
-import type { CopilotMode } from '@/features/copilot/api/copilot-api';
+import type { CopilotMode } from '@/features/copilot/data/datasources/copilot-api';
 import type { CopilotTurnEntry } from './copilot-hud-types';
 
 interface CopilotHudAnswersZoneProps {

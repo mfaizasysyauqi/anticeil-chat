@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Terminal, ChevronRight } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
-import type { Colony, ColonyApp } from '@/chat/chat-types';
+import type { Colony, ColonyApp } from '@/features/chat/domain/entities/chat-types';
 import { useTranslation } from '@/core/i18n/index';
 import { isAgeRestrictedAppOrCommand, usePermissionsSettings } from '@/features/user-settings/lib/permissions-evaluator';
 

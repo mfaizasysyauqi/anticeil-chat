@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { getSocket } from '@/core/providers/socket-provider';
 import { webhooksApi, type ColonyWebhook, type FollowedChannelItem } from '@/features/webhooks/index';
-import type { Colony, ColonyChannel, ColonyApp } from '@/chat/chat-types';
+import type { Colony, ColonyChannel, ColonyApp } from '@/features/chat/domain/entities/chat-types';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';
 
 interface UseIntegrationsTabDataParams {

@@ -2,7 +2,7 @@ import { Clock, X } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shared/ui/tooltip';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import { PageSectionHeader } from '@/lib/layout-constants';
+import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
 import { resolveValidAppIcon } from '@/features/apps/presentation/components/activity-card';
 

@@ -9,7 +9,7 @@ import type {
   ColonyStats,
   CommunityCustomEmoji,
   ColonyChannel,
-} from '@/chat/chat-types';
+} from '@/features/chat/domain/entities/chat-types';
 import type { ColonySettingsSection } from '@/features/colony-settings/colony-settings-types';
 
 export interface ColonySettingsTabContentProps {

@@ -5,7 +5,8 @@ import * as React from 'react';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import { LAYOUT_DIALOG_SPACING, DIALOG_STYLES } from '@/lib/layout-constants';
+import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
+import { DIALOG_STYLES } from '@/core/theme/design-tokens';
 
 export type DialogSize = 'sm' | 'md' | 'wide' | 'lg' | 'xl' | 'two-pane';
 

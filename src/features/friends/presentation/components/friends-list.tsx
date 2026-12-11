@@ -5,7 +5,7 @@ import { EmptyState } from '@/shared/ui/empty';
 import { useTranslation } from '@/core/i18n/index';
 import { formatUsername } from '@/shared/utils/index';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
-import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
 import {
   useRailFolders,
   useRecentItemIds,
@@ -13,8 +13,8 @@ import {
   RecentItemsStrip,
 } from '@/shared/ui/rail-folder-section';
 import { FriendItem } from '@/features/friends/presentation/components/friend-item';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import type { ChatPrefs, ChatPrefsAction, MuteDuration } from '@/features/chat/api/chat-prefs-api';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import type { ChatPrefs, ChatPrefsAction, MuteDuration } from '@/features/chat/data/datasources/chat-prefs-api';
 import type { FriendMember, FriendsTab } from '@/features/friends/domain/entities/index';
 
 interface FriendsListProps {

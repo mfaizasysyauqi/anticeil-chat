@@ -1,6 +1,6 @@
 import { Users, TrendingUp, CheckCircle, Sparkles, Eye } from 'lucide-react';
 import { SettingsCard } from '@/shared/ui/settings-ui';
-import type { ColonyInsights } from '@/chat/chat-types';
+import type { ColonyInsights } from '@/features/chat/domain/entities/chat-types';
 
 interface InsightsMetricCardsProps {
   overview: ColonyInsights['overview'];

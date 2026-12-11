@@ -1,5 +1,5 @@
-import { ChatPageContent } from '@/chat/components/chat-page-content';
-import { useColonyPageState } from '@/chat/hooks/use-colony-page-state';
+import { ChatPageContent } from '@/features/chat/presentation/components/chat-page-content';
+import { useColonyPageState } from '@/features/chat/presentation/hooks/use-colony-page-state';
 import { AtlasAgentProvider } from '@/features/atlas-agent';
 
 export function CommunityPage() {

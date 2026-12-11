@@ -3,7 +3,7 @@ import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { EmptyState } from '@/shared/ui/empty';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
 import { Button } from '@/shared/ui/button';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { formatUsername } from '@/shared/utils/index';
 import type { FriendMember } from '@/features/friends/domain/entities/index';
 

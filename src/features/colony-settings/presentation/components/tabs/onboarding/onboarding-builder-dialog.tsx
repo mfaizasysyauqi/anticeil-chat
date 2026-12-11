@@ -20,7 +20,7 @@ import {
   SettingsTextarea,
   SettingsToggleCard,
 } from '@/shared/ui/settings-ui';
-import type { ColonyChannel, ColonyOnboardingQuestion } from '@/chat/chat-types';
+import type { ColonyChannel, ColonyOnboardingQuestion } from '@/features/chat/domain/entities/chat-types';
 
 interface OnboardingBuilderDialogProps {
   open: boolean;

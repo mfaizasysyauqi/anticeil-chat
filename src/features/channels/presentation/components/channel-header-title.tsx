@@ -2,8 +2,8 @@ import { Volume2, MessagesSquare, Columns3, Hash, Megaphone, Podcast, Lock } fro
 import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { cn } from '@/shared/utils/index';
 import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import type { ColonyChannel } from '@/chat/chat-types';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
 
 type ChannelHeaderTitleProps = {
   activeChannel: ColonyChannel | null;

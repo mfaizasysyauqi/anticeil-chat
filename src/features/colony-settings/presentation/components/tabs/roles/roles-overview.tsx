@@ -6,7 +6,7 @@ import {
   SettingsListCard,
   SettingsListRow,
 } from '@/shared/ui/settings-ui';
-import type { ColonyMember, CommunityCustomRole } from '@/chat/chat-types';
+import type { ColonyMember, CommunityCustomRole } from '@/features/chat/domain/entities/chat-types';
 
 interface RolesOverviewProps {
   serverRoles: CommunityCustomRole[];

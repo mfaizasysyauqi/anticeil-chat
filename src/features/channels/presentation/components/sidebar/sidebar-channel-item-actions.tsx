@@ -1,6 +1,6 @@
 import { UserPlus, Settings } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
-import type { ColonyChannel } from '@/chat/chat-types';
+import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
 
 interface SidebarChannelItemActionsProps {
   channel: ColonyChannel;

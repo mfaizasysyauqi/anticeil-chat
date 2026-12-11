@@ -1,4 +1,4 @@
-import type { VoiceProfileDto } from '@/features/copilot/api/copilot-api';
+import type { VoiceProfileDto } from '@/features/copilot/data/datasources/copilot-api';
 
 export function resolveVoiceMeta(voice: Pick<VoiceProfileDto, 'name' | 'embeddingRef' | 'language'>): {
   gender: 'female' | 'male';

@@ -8,7 +8,7 @@ import {
   SettingsListRow,
 } from '@/shared/ui/settings-ui';
 import { cn } from '@/shared/utils/index';
-import type { Colony, CommunityCustomEmoji } from '@/chat/chat-types';
+import type { Colony, CommunityCustomEmoji } from '@/features/chat/domain/entities/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { useEmojisTab } from '@/features/colony-settings/presentation/components/tabs/emojis/use-emojis-tab';
 

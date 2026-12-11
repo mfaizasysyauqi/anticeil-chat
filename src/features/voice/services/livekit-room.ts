@@ -10,9 +10,9 @@ import {
 import { api } from '@/core/network/api';
 import { isVoiceE2eeEnabled } from '@/shared/crypto/e2ee';
 import { resolveEffectiveStreamQuality } from '@/features/billing/lib/plan-entitlements';
-import { loadVoiceSettings } from '../hooks/use-voice-settings';
+import { loadVoiceSettings } from '@/features/voice/presentation/hooks/use-voice-settings';
 import { buildAudioCaptureConstraints } from '../utils/voice-media-pipeline';
-import type { CallParticipant } from '../types';
+import type { CallParticipant } from '@/features/voice/domain/entities/index';
 
 export interface ConnectLiveKitOptions {
   channelId: string;

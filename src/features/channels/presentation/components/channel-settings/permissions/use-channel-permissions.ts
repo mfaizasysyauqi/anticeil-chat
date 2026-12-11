@@ -5,7 +5,7 @@ import type {
   ColonyChannel,
   ChannelPermissionOverwrite,
   CommunityCustomRole,
-} from '@/chat/chat-types';
+} from '@/features/chat/domain/entities/chat-types';
 import {
   GENERAL_PERMISSIONS,
   MEMBERSHIP_PERMISSIONS,

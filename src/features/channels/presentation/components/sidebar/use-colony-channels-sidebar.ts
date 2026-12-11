@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
-import type { Colony, ColonyChannel } from '@/chat/chat-types';
-import { resolveChannelType } from '@/chat/chat-types';
-import { userSettingsApi } from '@/features/user-settings/api/user-settings-api';
+import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import { resolveChannelType } from '@/features/chat/domain/entities/chat-types';
+import { userSettingsApi } from '@/features/user-settings/data/datasources/user-settings-api';
 import type { ColonyCategory } from '@/features/channels/data/datasources/categories-api';
 
 interface UseColonyChannelsSidebarParams {

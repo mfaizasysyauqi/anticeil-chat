@@ -1,6 +1,6 @@
 import { api } from '@/core/network/api';
-import { loadStoredBans, saveStoredBans } from '@/chat/chat-defaults';
-import type { ColonyBan } from '@/chat/chat-types';
+import { loadStoredBans, saveStoredBans } from '@/features/chat/data/chat-defaults';
+import type { ColonyBan } from '@/features/chat/domain/entities/chat-types';
 import { inviteRequest } from './colonies-api-helpers';
 
 export const coloniesBansApi = {
@@ -51,9 +51,9 @@ export const coloniesBansApi = {
     return res;
   },
 
-  async getTimeouts(colonyId: string): Promise<import('@/chat/chat-types').ColonyTimeout[]> {
+  async getTimeouts(colonyId: string): Promise<import('@/features/chat/domain/entities/chat-types').ColonyTimeout[]> {
     try {
-      const res = await api.get<import('@/chat/chat-types').ColonyTimeout[]>(
+      const res = await api.get<import('@/features/chat/domain/entities/chat-types').ColonyTimeout[]>(
         `/v1/colony/colonies/${encodeURIComponent(colonyId)}/timeouts`,
       );
       return Array.isArray(res) ? res : [];
@@ -66,7 +66,7 @@ export const coloniesBansApi = {
     colonyId: string,
     userId: string,
     payload: { durationSeconds: number; reason?: string },
-  ): Promise<{ success: boolean; timeout: import('@/chat/chat-types').ColonyTimeout | null }> {
+  ): Promise<{ success: boolean; timeout: import('@/features/chat/domain/entities/chat-types').ColonyTimeout | null }> {
     return inviteRequest(
       `/v1/colony/colonies/${encodeURIComponent(colonyId)}/members/${encodeURIComponent(userId)}/timeout`,
       {

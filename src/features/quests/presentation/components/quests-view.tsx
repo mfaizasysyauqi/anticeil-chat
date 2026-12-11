@@ -14,7 +14,9 @@ import {
 } from '@/shared/ui/dropdown-menu';
 import { AppFilterDrawer } from '@/shared/ui/app-filter-drawer';
 import { FilterToggleButton } from '@/shared/ui/filter-toggle-button';
-import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING, BUTTON_STYLES, SURFACE_STYLES, PageSectionHeader } from '@/lib/layout-constants';
+import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
+import { BUTTON_STYLES, SURFACE_STYLES } from '@/core/theme/design-tokens';
+import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { cn, isOfficialDeveloperUser } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { QuestItem } from '@/features/quests/data/datasources/quests-api';

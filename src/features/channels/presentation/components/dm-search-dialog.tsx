@@ -3,9 +3,9 @@ import { Search, Users } from 'lucide-react';
 import { MediumDialog } from '@/shared/ui/medium-dialog';
 import { Input } from '@/shared/ui/input';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
-import type { ColonyChannel, ColonyMember } from '@/chat/chat-types';
+import type { ColonyChannel, ColonyMember } from '@/features/chat/domain/entities/chat-types';
 
 export interface DmSearchDialogProps {
   open: boolean;

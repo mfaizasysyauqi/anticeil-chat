@@ -7,7 +7,7 @@ import {
   SettingsEmptyState,
 } from '@/shared/ui/settings-ui';
 import { cn } from '@/shared/utils/index';
-import type { ColonyApp } from '@/chat/chat-types';
+import type { ColonyApp } from '@/features/chat/domain/entities/chat-types';
 
 interface AppDirectoryInstalledViewProps {
   installedApps: ColonyApp[];

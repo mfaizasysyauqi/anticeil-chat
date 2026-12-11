@@ -5,8 +5,8 @@ import { toast } from 'sonner';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
-import { colonyApi } from '@/chat/chat-api';
-import type { ColonyAttachment } from '@/chat/chat-types';
+import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import type { ColonyAttachment } from '@/features/chat/domain/entities/chat-types';
 import { cn } from '@/shared/utils/index';
 import { formatPlanIdr, getPaidPlanById } from '@/features/billing/lib/plan-entitlements';
 

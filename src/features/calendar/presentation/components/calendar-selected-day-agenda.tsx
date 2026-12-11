@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty';
 import { cn } from '@/shared/utils/index';
-import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
 import type { CalendarEvent } from '@/features/calendar/domain/entities/index';
 import { useTranslation } from '@/core/i18n/index';
 

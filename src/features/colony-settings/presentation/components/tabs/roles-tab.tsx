@@ -5,7 +5,7 @@ import type {
   Colony,
   CommunityCustomRole,
   ColonyMember,
-} from '@/chat/chat-types';
+} from '@/features/chat/domain/entities/chat-types';
 import {
   RoleDisplaySubtab,
   RolePermissionsSubtab,

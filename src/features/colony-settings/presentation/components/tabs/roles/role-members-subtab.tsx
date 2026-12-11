@@ -9,11 +9,11 @@ import {
   SettingsCard,
 } from '@/shared/ui/settings-ui';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import { colonyApi } from '@/chat/chat-api';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
-import type { CommunityCustomRole, ColonyMember, Colony } from '@/chat/chat-types';
+import type { CommunityCustomRole, ColonyMember, Colony } from '@/features/chat/domain/entities/chat-types';
 
 export interface RoleMembersSubtabProps {
   activeRole: CommunityCustomRole | null;

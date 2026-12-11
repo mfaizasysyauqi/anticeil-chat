@@ -2,12 +2,12 @@ import type { Dispatch, SetStateAction } from 'react';
 import { COLONY_LIMITS } from '@/core/types/index';
 import { toast } from 'sonner';
 import { resolveCssVarHex } from '@/shared/utils/color';
-import { colonyApi } from '@/chat/chat-api';
+import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import type {
   Colony,
   CommunityCustomRole,
   ColonyMember,
-} from '@/chat/chat-types';
+} from '@/features/chat/domain/entities/chat-types';
 
 interface UseRolesEditorActionsParams {
   activeColony: Colony;

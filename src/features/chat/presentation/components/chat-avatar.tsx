@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { cn } from '@/shared/utils/index';
 import { getColonyInitials } from '@/features/colonies/components/colony-icon';
-import { AvatarDecorationRenderer } from '@/features/profile/components/avatar-decoration-renderer';
+import { AvatarDecorationRenderer } from '@/features/profile/presentation/components/avatar-decoration-renderer';
 import type { CosmeticPlayMode } from '@/shared/ui/smart-gif-image';
 import { getProfileFrameClassName } from '@/features/profile/data/profile-constants';
 import {

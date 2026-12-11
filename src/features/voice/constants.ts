@@ -1,5 +1,5 @@
 import { cn } from '@/shared/utils';
-import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
+import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 
 /**
  * Shared styling tokens for Voice & Stage channel bottom controls bar.

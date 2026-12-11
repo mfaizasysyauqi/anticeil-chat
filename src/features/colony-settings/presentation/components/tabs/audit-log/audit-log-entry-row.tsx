@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { SettingsCard } from '@/shared/ui/settings-ui';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import type { AuditActionDescriptor, EnrichedAuditLog } from '@/features/colony-settings/presentation/components/tabs/audit-log/audit-log-types';
 
 interface AuditLogEntryRowProps {

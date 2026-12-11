@@ -7,8 +7,8 @@ import {
 } from '@/shared/ui/settings-ui';
 import { Switch } from '@/shared/ui/switch';
 import { isAnimatedGifUrl } from '@/shared/utils/upload';
-import { colonyApi } from '@/chat/chat-api';
-import type { Colony } from '@/chat/chat-types';
+import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import type { Colony } from '@/features/chat/domain/entities/chat-types';
 import type { ColonyBoostStatus } from '@/features/colonies/domain/entities/colony';
 import { BoostScheduleCard } from '@/features/colony-settings/presentation/components/tabs/boost/boost-schedule-card';
 import { BoostProgressPreview } from '@/features/colony-settings/presentation/components/tabs/boost/boost-progress-preview';

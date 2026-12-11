@@ -7,12 +7,12 @@ import {
 } from '@/shared/ui/sheet';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
-import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { useTranslation } from '@/core/i18n';
 import { LAYOUT_SIZES } from '@/core/constants/layout';
 import { cn } from '@/shared/utils';
-import type { ColonyThread, ColonyMessage } from '@/chat/chat-types';
+import type { ColonyThread, ColonyMessage } from '@/features/chat/domain/entities/chat-types';
 
 interface ThreadDrawerProps {
   isOpen: boolean;

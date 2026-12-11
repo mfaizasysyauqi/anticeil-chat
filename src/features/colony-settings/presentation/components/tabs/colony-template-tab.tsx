@@ -20,7 +20,7 @@ import {
 } from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
-import type { Colony, ColonyChannel } from '@/chat/chat-types';
+import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 
 interface ColonyTemplateTabProps {

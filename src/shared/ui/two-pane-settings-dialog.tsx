@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/dialog';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
+import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
 import { TwoPaneSaveBarPortalContext } from '@/shared/ui/floating-save-bar';
 import { TwoPaneSettingsSidebar } from './two-pane-settings-sidebar';
 import { useSettingsScrollSpy } from './use-settings-scroll-spy';

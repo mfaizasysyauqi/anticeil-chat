@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type React from 'react';
 import type { MentionOption } from '@/features/chat-input/presentation/components/mention-autocomplete';
-import type { ColonyMember, ColonyCustomRole } from '@/chat/chat-types';
+import type { ColonyMember, ColonyCustomRole } from '@/features/chat/domain/entities/chat-types';
 
 interface MentionTrigger {
   query: string;

@@ -2,7 +2,7 @@ import { Droplet, Plus, Sparkles, Zap } from 'lucide-react';
 import { Badge } from '@/shared/ui/badge';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import type { CopilotEntitlementStateDto } from '@/features/copilot/api/copilot-api';
+import type { CopilotEntitlementStateDto } from '@/features/copilot/data/datasources/copilot-api';
 
 interface AtlasCopilotLauncherHeaderProps {
   state: CopilotEntitlementStateDto | null;

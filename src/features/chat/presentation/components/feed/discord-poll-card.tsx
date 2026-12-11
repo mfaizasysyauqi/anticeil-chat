@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Check } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
-import type { DiscordPollData, DiscordPollAnswer } from '@/chat/chat-types';
+import type { DiscordPollData, DiscordPollAnswer } from '@/features/chat/domain/entities/chat-types';
 import { messagesApi } from '@/features/chat/data/datasources/messages-api';
 import { toast } from 'sonner';
 

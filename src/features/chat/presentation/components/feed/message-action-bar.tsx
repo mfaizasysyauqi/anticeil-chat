@@ -9,7 +9,7 @@ import {
 import { cn } from '@/shared/utils/index';
 import { isTriviallyUntranslatableText } from '@/features/chat/services/translation-service';
 import type { MessageTranslationViewState } from '@/features/chat/presentation/hooks/use-chat-translations';
-import type { ColonyMessage } from '@/chat/chat-types';
+import type { ColonyMessage } from '@/features/chat/domain/entities/chat-types';
 
 type Translate = (key: string, params?: Record<string, any>) => string;
 

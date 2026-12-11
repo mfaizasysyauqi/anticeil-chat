@@ -1,12 +1,12 @@
 import { api } from '@/core/network/api';
-import { loadStoredChannels, saveStoredChannels } from '@/chat/chat-defaults';
+import { loadStoredChannels, saveStoredChannels } from '@/features/chat/data/chat-defaults';
 import {
   ColonyChannel,
   ColonyChannelType,
   ColonyChannelNotification,
   ChannelPermissionOverwrite,
   resolveChannelType,
-} from '@/chat/chat-types';
+} from '@/features/chat/domain/entities/chat-types';
 
 export const channelsApi = {
   async getChannels(colonyId?: string): Promise<ColonyChannel[]> {

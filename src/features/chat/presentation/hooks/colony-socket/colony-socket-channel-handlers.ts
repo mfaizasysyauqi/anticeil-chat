@@ -1,11 +1,11 @@
-import { type ColonyChannel, resolveChannelType } from '@/chat/chat-types';
+import { type ColonyChannel, resolveChannelType } from '@/features/chat/domain/entities/chat-types';
 import {
   saveStoredChannels,
   saveStoredMessages,
   saveStoredDmChannels,
   saveStoredColonies,
   clearFriendCache,
-} from '@/chat/chat-defaults';
+} from '@/features/chat/data/chat-defaults';
 import type { ColonySocketContext } from '@/features/chat/presentation/hooks/colony-socket/colony-socket-context';
 
 export function createChannelHandlers(ctx: ColonySocketContext) {

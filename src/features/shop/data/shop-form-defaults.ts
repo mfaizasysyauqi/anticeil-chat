@@ -1,4 +1,4 @@
-import type { ShopItem } from '../api/shop-api';
+import type { ShopItem } from '@/features/shop/data/datasources/shop-api';
 
 export type ShopExtraMediaSlot = 'webp' | 'staticPng' | 'video';
 

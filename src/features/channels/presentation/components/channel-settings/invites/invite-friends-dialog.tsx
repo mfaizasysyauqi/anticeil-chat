@@ -20,8 +20,8 @@ import {
   SelectValue,
 } from '@/shared/ui/select';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import type { ColonyMember } from '@/chat/chat-types';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import type { ColonyMember } from '@/features/chat/domain/entities/chat-types';
 
 interface InviteFriendsDialogProps {
   isOpen: boolean;

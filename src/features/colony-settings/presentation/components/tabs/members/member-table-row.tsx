@@ -14,12 +14,12 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import { colonyApi } from '@/chat/chat-api';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import { api } from '@/core/network/api';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
-import type { ColonyMember, CommunityCustomRole } from '@/chat/chat-types';
+import type { ColonyMember, CommunityCustomRole } from '@/features/chat/domain/entities/chat-types';
 
 function formatMemberDateLabel(iso?: string | null, fallback = '-'): string {
   if (!iso) return fallback;

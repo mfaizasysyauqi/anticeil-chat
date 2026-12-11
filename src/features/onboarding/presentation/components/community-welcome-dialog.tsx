@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Sparkles, Check, Hash, Volume2, ShieldCheck, ChevronRight, HelpCircle } from 'lucide-react';
 import { Dialog, DialogContent, DialogFooter } from '@/shared/ui/dialog';
 import { Button } from '@/shared/ui/button';
-import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
-import type { Colony, ColonyChannel } from '@/chat/chat-types';
+import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 
 interface CommunityWelcomeDialogProps {

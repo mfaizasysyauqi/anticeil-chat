@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { badgesApi } from '@/features/badges/data/datasources/badges-api';
-import { userSettingsApi } from '@/features/user-settings/api/user-settings-api';
+import { userSettingsApi } from '@/features/user-settings/data/datasources/user-settings-api';
 
 export interface UseBadgeTelemetryOptions {
   active: boolean;

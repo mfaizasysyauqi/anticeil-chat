@@ -9,7 +9,7 @@ import {
 } from '@/shared/ui/dropdown-menu';
 import { toast } from 'sonner';
 import { friendsApi } from '@/features/friends/data/datasources/friends-api';
-import type { ColonyChannel, ColonyMember } from '@/chat/chat-types';
+import type { ColonyChannel, ColonyMember } from '@/features/chat/domain/entities/chat-types';
 
 interface HomeDmActionsMenuProps {
   dm: ColonyChannel;

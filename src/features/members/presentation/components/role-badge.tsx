@@ -1,6 +1,6 @@
 import { Crown, Shield, Bot } from 'lucide-react';
 import { Badge } from '@/shared/ui/badge';
-import { ColonyRole } from '@/chat/chat-types';
+import { ColonyRole } from '@/features/chat/domain/entities/chat-types';
 import { useTranslation } from '@/core/i18n/index';
 
 export interface RoleBadgeProps {

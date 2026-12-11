@@ -2,7 +2,7 @@ import { Volume2, Hash, Check } from 'lucide-react';
 import { Badge } from '@/shared/ui/badge';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
-import type { ColonyChannel, Colony } from '@/chat/chat-types';
+import type { ColonyChannel, Colony } from '@/features/chat/domain/entities/chat-types';
 
 export interface ActivityDestinationServerPickerProps {
   availableServers: Colony[];

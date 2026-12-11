@@ -7,7 +7,7 @@ import {
   rgbToHex,
   rgbToHsl,
 } from '@/shared/utils/color';
-import type { CustomThemePreference } from '../api/user-settings-api';
+import type { CustomThemePreference } from '@/features/user-settings/data/datasources/user-settings-api';
 import {
   CUSTOM_THEME_ID,
   DEFAULT_CUSTOM_THEME_CONFIG,

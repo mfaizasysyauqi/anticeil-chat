@@ -10,8 +10,8 @@ import {
   DialogFooter,
 } from '@/shared/ui/dialog';
 import { cn } from '@/shared/utils/index';
-import { colonyApi } from '@/chat/chat-api';
-import type { ColonyMessage } from '@/chat/chat-types';
+import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import type { ColonyMessage } from '@/features/chat/domain/entities/chat-types';
 
 type Translator = (key: string, params?: Record<string, any>) => string;
 

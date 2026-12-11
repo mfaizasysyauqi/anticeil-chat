@@ -11,7 +11,7 @@ import {
 } from '@/shared/ui/dialog';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n';
-import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
+import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
 import { cn } from '@/shared/utils';
 import { Loader2, X } from 'lucide-react';
 

@@ -1,8 +1,8 @@
 import { ExternalLink } from 'lucide-react';
-import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { useTranslation } from '@/core/i18n/index';
-import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/lib/layout-constants';
+import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/core/constants/layout';
 import { cn, sanitizeHref } from '@/shared/utils/index';
 import type { FriendMember } from '@/features/friends/domain/entities/index';
 

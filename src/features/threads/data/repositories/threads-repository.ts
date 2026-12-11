@@ -7,7 +7,7 @@ import {
   upsertThreadMessage,
 } from '../../domain/usecases/thread-collection';
 import type { ThreadsRepository } from '../../domain/repositories/threads-repository';
-import type { ColonyMessage, ColonyThread } from '@/chat/chat-types';
+import type { ColonyMessage, ColonyThread } from '@/features/chat/domain/entities/chat-types';
 
 function readThreadCache(channelId: string): ColonyThread[] | null {
   const saved = localStorage.getItem(`anticeil_threads_${channelId}`);

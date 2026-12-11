@@ -1,0 +1,10 @@
+export { MiniRailWrapper, ColonyRailWrapper } from '@/features/chat/presentation/components/chat-rail-wrapper';
+export type { MiniRailWrapperProps, ColonyRailWrapperProps } from '@/features/chat/presentation/components/chat-rail-wrapper';
+export { ChannelsSidebarWrapper } from '@/features/chat/presentation/components/chat-channels-sidebar-wrapper';
+export type { ChannelsSidebarWrapperProps } from '@/features/chat/presentation/components/chat-channels-sidebar-wrapper';
+export { UserBottomDockWrapper } from '@/features/chat/presentation/components/chat-user-dock-wrapper';
+export type { UserBottomDockWrapperProps } from '@/features/chat/presentation/components/chat-user-dock-wrapper';
+export { FriendsMainPageWrapper } from '@/features/chat/presentation/components/chat-friends-wrapper';
+export type { FriendsMainPageWrapperProps } from '@/features/chat/presentation/components/chat-friends-wrapper';
+export { MembersSidebarContentWrapper } from '@/features/chat/presentation/components/chat-members-wrapper';
+export type { MembersSidebarContentWrapperProps } from '@/features/chat/presentation/components/chat-members-wrapper';

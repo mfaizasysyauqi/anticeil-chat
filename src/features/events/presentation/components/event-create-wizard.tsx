@@ -5,7 +5,7 @@ import { Button } from '@/shared/ui/button';
 import { MediumDialog } from '@/shared/ui/medium-dialog';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { Colony, ColonyChannel } from '@/chat/chat-types';
+import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
 import type { CalendarEvent } from '@/features/calendar/domain/entities/index';
 import { EventWizardStepInfo, EventWizardStepLocation } from '@/features/events/presentation/components/event-wizard-steps';
 

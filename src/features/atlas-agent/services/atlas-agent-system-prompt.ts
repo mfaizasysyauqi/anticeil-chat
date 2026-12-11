@@ -1,4 +1,4 @@
-import type { AiSystemContext } from '../types';
+import type { AiSystemContext } from '@/features/atlas-agent/domain/entities/index';
 
 export function buildSystemPrompt(context: AiSystemContext): string {
   const coloniesList = context.colonies.map((c) => `- "${c.name}" (id: ${c.id})`).join('\n');

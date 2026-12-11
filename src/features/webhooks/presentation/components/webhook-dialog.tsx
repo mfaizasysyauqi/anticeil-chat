@@ -22,8 +22,8 @@ import {
 } from '@/shared/ui/select';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
-import { colonyApi } from '@/chat/chat-api';
-import type { ColonyChannel, Colony } from '@/chat/chat-types';
+import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import type { ColonyChannel, Colony } from '@/features/chat/domain/entities/chat-types';
 
 interface WebhookDialogProps {
   isOpen: boolean;

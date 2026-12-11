@@ -20,7 +20,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu';
 import { SmallDialog } from '@/shared/ui/small-dialog';
-import { colonyApi } from '@/chat/chat-api';
+import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import { api } from '@/core/network/api';
 import { getSocket } from '@/core/providers/socket-provider';
 import { toast } from 'sonner';
@@ -28,7 +28,7 @@ import type {
   Colony,
   ColonyMember,
   CommunityCustomRole,
-} from '@/chat/chat-types';
+} from '@/features/chat/domain/entities/chat-types';
 import { MemberTableRow } from '@/features/colony-settings/presentation/components/tabs/members/member-table-row';
 import { MemberTimeoutDialog } from '@/features/colony-settings/presentation/components/tabs/members/member-timeout-dialog';
 

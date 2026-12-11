@@ -1,7 +1,8 @@
 import { Inbox, Users, Check, X } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { EmptyState } from '@/shared/ui/empty';
-import { SURFACE_STYLES, PageSectionHeader } from '@/lib/layout-constants';
+import { SURFACE_STYLES } from '@/core/theme/design-tokens';
+import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { formatUsername } from '@/shared/utils';
 import type { ColoniesViewModel } from '../hooks/use-colonies-view';
 

@@ -2,7 +2,7 @@ import { MessageSquare, Plus, Users } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
-import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
 
 interface FriendsGroupDmSectionProps {
   groupDmChannels: any[];

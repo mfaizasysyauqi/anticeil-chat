@@ -9,7 +9,7 @@ import {
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { cn } from '@/shared/utils/index';
-import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
+import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -17,7 +17,7 @@ import {
   DropdownMenuItem,
 } from '@/shared/ui/dropdown-menu';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import dayjs from 'dayjs';
 import { useTranslation } from '@/core/i18n/index';
 import type { ForumChannelViewProps } from '@/features/channels/presentation/components/forum-channel-view-types';

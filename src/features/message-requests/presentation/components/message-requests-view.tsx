@@ -3,10 +3,11 @@ import { Mail, Check, X } from 'lucide-react';
 import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { cn, formatUsername } from '@/shared/utils/index';
-import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING, PageSectionHeader } from '@/lib/layout-constants';
+import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
+import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { useTranslation } from '@/core/i18n/index';
-import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import type { MessageRequestItem, MessageRequestsTab } from '@/features/message-requests/domain/entities/index';
 import { MessageRequestsEmptyState } from '@/features/message-requests/presentation/components/message-requests-empty-state';
 

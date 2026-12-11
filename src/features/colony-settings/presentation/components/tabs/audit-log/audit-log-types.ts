@@ -1,4 +1,4 @@
-import type { CommunityAuditEntry } from '@/chat/chat-types';
+import type { CommunityAuditEntry } from '@/features/chat/domain/entities/chat-types';
 
 export type AuditCategory =
   | 'server'

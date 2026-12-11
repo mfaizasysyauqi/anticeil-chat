@@ -5,8 +5,9 @@ import {
 } from '@/shared/ui/rail-folder-section';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty';
-import { SURFACE_STYLES, PageSectionHeader } from '@/lib/layout-constants';
-import type { Colony } from '@/chat/chat-types';
+import { SURFACE_STYLES } from '@/core/theme/design-tokens';
+import { PageSectionHeader } from '@/shared/ui/page-section-header';
+import type { Colony } from '@/features/chat/domain/entities/chat-types';
 import { ColonyAvatar } from './colony-icon';
 import { ColonyCard } from './colony-card';
 import type { ColoniesViewModel } from '../hooks/use-colonies-view';

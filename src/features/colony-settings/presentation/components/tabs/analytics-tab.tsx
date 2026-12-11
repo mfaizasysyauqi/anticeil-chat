@@ -16,7 +16,7 @@ import type {
   ColonyStats,
   ColonyChannel,
   ColonyMember,
-} from '@/chat/chat-types';
+} from '@/features/chat/domain/entities/chat-types';
 
 interface AnalyticsTabProps {
   activeColony: Colony;

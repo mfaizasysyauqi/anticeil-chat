@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { emitBadgesUpdated } from '@/features/badges/index';
 import { useTranslation } from '@/core/i18n/index';
 import { questsApi, type QuestItem } from '@/features/quests/data/datasources/quests-api';
-import { shopApi, type ShopBalance } from '@/features/shop/api/shop-api';
+import { shopApi, type ShopBalance } from '@/features/shop/data/datasources/shop-api';
 
 export interface UseQuestsDataOptions {
   currentUser?: any;

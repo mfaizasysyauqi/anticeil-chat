@@ -4,8 +4,8 @@ import { CountBadge } from '@/shared/ui/badge';
 import { cn } from '@/shared/utils/index';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
 import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import type { ColonyChannel, ColonyMember } from '@/chat/chat-types';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import type { ColonyChannel, ColonyMember } from '@/features/chat/domain/entities/chat-types';
 import { formatSidebarBadge } from '@/features/channels/presentation/components/home/home-sidebar-badge';
 import { HomeDmActionsMenu } from '@/features/channels/presentation/components/home/home-dm-actions-menu';
 

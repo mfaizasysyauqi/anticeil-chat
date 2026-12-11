@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { ColonyChannel } from '@/chat/chat-types';
+import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
 import {
   resolveAtlasCopilotAlias,
   type VoiceAppDefinition,
 } from '@/features/voice/data/voice-activities';
-import { ActivityStage } from '@/features/voice/components/activities/activity-stage';
-import { CallStage } from '@/features/voice/components/call-stage';
+import { ActivityStage } from '@/features/voice/presentation/components/activities/activity-stage';
+import { CallStage } from '@/features/voice/presentation/components/call-stage';
 import { MagneticFloatingCollapseButton } from '@/shared/ui/magnetic-floating-collapse-button';
-import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
+import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { useBadgeTelemetryHeartbeat } from '@/features/badges/index';
 import { ActivityAppBar } from '@/features/apps/presentation/components/activity-app-bar';
 

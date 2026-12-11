@@ -1,14 +1,14 @@
 import { Pin, BellOff, Heart } from 'lucide-react';
-import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
+import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
 import { ChatItemContextMenu } from '@/shared/ui/chat-item-context-menu';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import {
   DEFAULT_CHAT_PREFS,
   isItemMuted,
   type ChatPrefs,
   type ChatPrefsAction,
   type MuteDuration,
-} from '@/features/chat/api/chat-prefs-api';
+} from '@/features/chat/data/datasources/chat-prefs-api';
 import { useTranslation } from '@/core/i18n/index';
 import { formatUsername } from '@/shared/utils/index';
 import type { FriendMember } from '@/features/friends/domain/entities/index';

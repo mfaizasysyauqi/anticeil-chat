@@ -4,7 +4,7 @@ import { TopBarActionButton, TopBarIconButton } from '@/shared/ui/top-bar-action
 import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { cn } from '@/shared/utils/index';
-import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
+import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n/index';
 import type { FriendsTab } from '@/features/friends/domain/entities/index';
 

@@ -9,7 +9,7 @@ import {
   SettingsBanner,
 } from '@/shared/ui/settings-ui';
 import { useTranslation } from '@/core/i18n/index';
-import type { Colony, ColonyChannel, ColonyMember } from '@/chat/chat-types';
+import type { Colony, ColonyChannel, ColonyMember } from '@/features/chat/domain/entities/chat-types';
 import { useChannelInvites } from '@/features/channels/presentation/components/channel-settings/invites/use-channel-invites';
 import { InvitesTable } from '@/features/channels/presentation/components/channel-settings/invites/invites-table';
 import { SecurityActionsDialog } from '@/features/channels/presentation/components/channel-settings/invites/security-actions-dialog';

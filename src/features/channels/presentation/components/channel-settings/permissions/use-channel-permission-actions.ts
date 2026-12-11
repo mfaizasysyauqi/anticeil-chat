@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
 import { channelsApi } from '@/features/channels/data/datasources/channels-api';
-import type { ColonyChannel, ChannelPermissionOverwrite } from '@/chat/chat-types';
+import type { ColonyChannel, ChannelPermissionOverwrite } from '@/features/chat/domain/entities/chat-types';
 
 interface UseChannelPermissionActionsOptions {
   channel: ColonyChannel;

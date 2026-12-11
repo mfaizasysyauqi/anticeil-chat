@@ -3,7 +3,7 @@ import { Badge } from '@/shared/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/shared/ui/tabs';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import type { CopilotMode } from '@/features/copilot/api/copilot-api';
+import type { CopilotMode } from '@/features/copilot/data/datasources/copilot-api';
 
 interface CopilotHudHeaderProps {
   activeTab: CopilotMode;

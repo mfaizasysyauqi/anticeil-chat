@@ -2,9 +2,9 @@ import { Search, Check } from 'lucide-react';
 import { Input } from '@/shared/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
 import { useTranslation } from '@/core/i18n/index';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { cn, formatUsername } from '@/shared/utils/index';
-import type { ColonyMember } from '@/chat/chat-types';
+import type { ColonyMember } from '@/features/chat/domain/entities/chat-types';
 
 export interface ActivityDestinationDmPickerProps {
   searchQuery: string;

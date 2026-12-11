@@ -14,7 +14,7 @@ import { isAnimatedGifUrl } from '@/shared/utils/upload';
 import { Button } from '@/shared/ui/button';
 import { ColonyIcon } from './colony-icon';
 import { colonyApi } from '../api/colonies-api';
-import type { ColonyInvitePreview } from '@/chat/chat-types';
+import type { ColonyInvitePreview } from '@/features/chat/domain/entities/chat-types';
 
 export interface InvitePreviewDialogProps {
   inviteCode: string | null;

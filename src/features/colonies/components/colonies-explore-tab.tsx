@@ -7,7 +7,7 @@ import {
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty';
 import { ColonyCard } from './colony-card';
-import type { Colony } from '@/chat/chat-types';
+import type { Colony } from '@/features/chat/domain/entities/chat-types';
 import { SURFACE_STYLES } from '@/core/theme/design-tokens';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
 

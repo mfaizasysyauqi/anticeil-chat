@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { ColonyMessage } from '@/chat/chat-types';
+import type { ColonyMessage } from '@/features/chat/domain/entities/chat-types';
 
 export function useMessageItemReplyAvatar({
   msg,

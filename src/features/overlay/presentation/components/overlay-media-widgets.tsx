@@ -2,7 +2,7 @@ import { MonitorUp, Video } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { LAYOUT_SIZES } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n/index';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { DraggableWidgetCard } from '@/features/overlay/presentation/components/draggable-widget-card';
 import type { LiveCallParticipantInfo, OverlayWidgetPosition } from '@/features/overlay/presentation/components/overlay-hud-types';
 

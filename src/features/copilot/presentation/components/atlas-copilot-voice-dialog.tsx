@@ -17,7 +17,7 @@ import {
   copilotApi,
   type CopilotEntitlementStateDto,
   type VoiceProfileDto,
-} from '@/features/copilot/api/copilot-api';
+} from '@/features/copilot/data/datasources/copilot-api';
 import { resolveVoiceMeta } from './atlas-copilot-voice-utils';
 
 interface AtlasCopilotVoiceDialogProps {

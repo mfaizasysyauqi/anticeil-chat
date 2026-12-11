@@ -1,4 +1,4 @@
-import type { Colony, ColonyChannel, ColonyMember } from '@/chat/chat-types';
+import type { Colony, ColonyChannel, ColonyMember } from '@/features/chat/domain/entities/chat-types';
 import {
   CreateChannelDialog,
   EditChannelDialog,

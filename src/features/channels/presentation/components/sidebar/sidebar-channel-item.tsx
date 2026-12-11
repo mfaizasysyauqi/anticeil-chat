@@ -7,7 +7,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
-import type { ColonyChannel } from '@/chat/chat-types';
+import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
 import { SidebarChannelItemActions, SidebarChannelActivityBadge } from '@/features/channels/presentation/components/sidebar/sidebar-channel-item-actions';
 import { SidebarChannelVoiceItem } from '@/features/channels/presentation/components/sidebar/sidebar-channel-voice-item';
 import { SidebarChannelForumItem } from '@/features/channels/presentation/components/sidebar/sidebar-channel-forum-item';

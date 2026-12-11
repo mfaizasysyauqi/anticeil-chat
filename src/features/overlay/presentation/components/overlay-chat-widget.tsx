@@ -4,7 +4,7 @@ import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { LAYOUT_SIZES } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n/index';
-import type { ColonyChannel, ColonyMessage } from '@/chat/chat-types';
+import type { ColonyChannel, ColonyMessage } from '@/features/chat/domain/entities/chat-types';
 import { DraggableWidgetCard } from '@/features/overlay/presentation/components/draggable-widget-card';
 import type { OverlayWidgetPosition } from '@/features/overlay/presentation/components/overlay-hud-types';
 

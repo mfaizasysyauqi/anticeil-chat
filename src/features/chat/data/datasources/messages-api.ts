@@ -1,8 +1,8 @@
 import { api } from '@/core/network/api';
-import { loadStoredMessages, saveStoredMessages } from '@/chat/chat-defaults';
-import type { ColonyMessage, DiscordPollData } from '@/chat/chat-types';
-import type { DiscordGifItem } from '@/chat/anticeil-media-data';
-import { ANTICEIL_GIF_ITEMS } from '@/chat/anticeil-media-data';
+import { loadStoredMessages, saveStoredMessages } from '@/features/chat/data/chat-defaults';
+import type { ColonyMessage, DiscordPollData } from '@/features/chat/domain/entities/chat-types';
+import type { DiscordGifItem } from '@/features/chat/domain/entities/anticeil-media-data';
+import { ANTICEIL_GIF_ITEMS } from '@/features/chat/domain/entities/anticeil-media-data';
 
 export const messagesApi = {
   async getMessages(channelId: string, opts?: { before?: string; limit?: number }): Promise<ColonyMessage[]> {

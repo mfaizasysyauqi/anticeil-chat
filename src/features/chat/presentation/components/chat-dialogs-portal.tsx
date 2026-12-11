@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Colony, ColonyChannel, ColonyMember } from '@/chat/chat-types';
+import type { Colony, ColonyChannel, ColonyMember } from '@/features/chat/domain/entities/chat-types';
 import { type useColonyModals } from '@/features/colonies/index';
 import { type useMediaModals } from '@/features/media/index';
 import { type useChannelModals } from '@/features/channels/index';

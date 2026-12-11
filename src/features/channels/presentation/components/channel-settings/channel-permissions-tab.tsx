@@ -17,12 +17,12 @@ import {
 } from '@/shared/ui/settings-ui';
 import { FloatingSaveBar } from '@/shared/ui/floating-save-bar';
 import { cn } from '@/shared/utils/index';
-import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
+import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
 import type {
   ColonyChannel,
   CommunityCustomRole,
   ColonyMember,
-} from '@/chat/chat-types';
+} from '@/features/chat/domain/entities/chat-types';
 import { useChannelPermissions } from '@/features/channels/presentation/components/channel-settings/permissions/use-channel-permissions';
 import { PermissionRow } from '@/features/channels/presentation/components/channel-settings/permissions/permission-row';
 import { AddPermissionTargetDialog } from '@/features/channels/presentation/components/channel-settings/permissions/add-permission-target-dialog';

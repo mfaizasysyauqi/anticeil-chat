@@ -1,5 +1,5 @@
 import type React from 'react';
-import type { ColonyChannel, ColonyMessage, ColonyThread } from '@/chat/chat-types';
+import type { ColonyChannel, ColonyMessage, ColonyThread } from '@/features/chat/domain/entities/chat-types';
 
 export interface ForumChannelViewProps {
   activeChannel: ColonyChannel | null;

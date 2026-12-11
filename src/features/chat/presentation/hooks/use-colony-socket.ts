@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { type ColonyMessage, type ColonyChannel, type Colony } from '@/chat/chat-types';
+import { type ColonyMessage, type ColonyChannel, type Colony } from '@/features/chat/domain/entities/chat-types';
 import type { ColonySocketContext } from '@/features/chat/presentation/hooks/colony-socket/colony-socket-context';
 import { createMessageHandlers } from '@/features/chat/presentation/hooks/colony-socket/colony-socket-message-handlers';
 import { createChannelHandlers } from '@/features/chat/presentation/hooks/colony-socket/colony-socket-channel-handlers';

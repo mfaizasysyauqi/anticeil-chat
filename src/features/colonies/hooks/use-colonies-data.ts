@@ -1,13 +1,13 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useTranslation } from '@/core/i18n';
-import type { Colony } from '@/chat/chat-types';
+import type { Colony } from '@/features/chat/domain/entities/chat-types';
 import {
   loadStoredColonyInvitations,
   saveStoredColonies,
   loadStoredColonies,
   type ColonyInvitation,
 } from '@/features/colonies/domain/entities/colony';
-import { colonyApi } from '@/chat/chat-api';
+import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import { useRailFolders, useRecentItemIds } from '@/shared/ui/rail-folder-section';
 
 interface UseColoniesDataParams {

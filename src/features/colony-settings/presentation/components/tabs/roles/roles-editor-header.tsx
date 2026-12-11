@@ -1,7 +1,7 @@
 import { Trash2 } from 'lucide-react';
 import { SettingsButton } from '@/shared/ui/settings-ui';
 import { cn } from '@/shared/utils/index';
-import type { CommunityCustomRole } from '@/chat/chat-types';
+import type { CommunityCustomRole } from '@/features/chat/domain/entities/chat-types';
 
 export type RoleEditorTabId = 'display' | 'permissions' | 'links' | 'members';
 

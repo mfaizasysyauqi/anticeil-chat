@@ -8,7 +8,7 @@ import {
   SelectItem,
   SelectValue,
 } from '@/shared/ui/select';
-import type { ColonyChannel } from '@/chat/chat-types';
+import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
 
 interface CommunityOverviewChannelsSectionProps {
   channels: ColonyChannel[];

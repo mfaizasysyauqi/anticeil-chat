@@ -6,13 +6,13 @@ import {
   SettingsSectionTitle,
 } from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
-import { colonyApi } from '@/chat/chat-api';
+import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import type {
   Colony,
   ColonyStats,
   ColonyChannel,
   ColonyMember,
-} from '@/chat/chat-types';
+} from '@/features/chat/domain/entities/chat-types';
 
 export function AnalyticsOverviewCards({
   activeColony,

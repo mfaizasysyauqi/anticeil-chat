@@ -6,11 +6,11 @@ import { EmptyState } from '@/shared/ui/empty';
 import { Separator } from '@/shared/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
 import { useTranslation } from '@/core/i18n/index';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { formatUsername } from '@/shared/utils/index';
 import { friendsApi, deduplicateUsers } from '@/features/friends/data/datasources/friends-api';
 import type { FriendMember, FriendRequest } from '@/features/friends/domain/entities/index';
-import type { ColonyMember } from '@/chat/chat-types';
+import type { ColonyMember } from '@/features/chat/domain/entities/chat-types';
 
 export interface AddFriendTabProps {
   onAddFriend: (username: string, userId?: string, note?: string) => Promise<void> | void;

@@ -1,7 +1,7 @@
 import { X, Plus } from 'lucide-react';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import type { ChatList } from '@/features/chat/api/chat-prefs-api';
+import type { ChatList } from '@/features/chat/data/datasources/chat-prefs-api';
 
 export type ChatListFilter = 'all' | 'unread' | 'favourites' | 'archived' | 'blocked' | string;
 

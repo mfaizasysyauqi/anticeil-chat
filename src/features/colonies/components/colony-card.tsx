@@ -11,9 +11,9 @@ import {
   type ChatPrefs,
   type ChatPrefsAction,
   type MuteDuration,
-} from '@/features/chat/api/chat-prefs-api';
+} from '@/features/chat/data/datasources/chat-prefs-api';
 import { ColonyIcon } from './colony-icon';
-import type { Colony } from '@/chat/chat-types';
+import type { Colony } from '@/features/chat/domain/entities/chat-types';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 

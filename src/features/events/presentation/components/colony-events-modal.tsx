@@ -8,8 +8,8 @@ import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty';
 import { Input } from '@/shared/ui/input';
 
-import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
-import type { Colony, ColonyChannel } from '@/chat/chat-types';
+import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
 import type { CalendarEvent } from '@/features/calendar/domain/entities/index';
 import { calendarApi } from '@/features/calendar/data/datasources/calendar-api';
 import { EventCreateWizard } from '@/features/events/presentation/components/event-create-wizard';

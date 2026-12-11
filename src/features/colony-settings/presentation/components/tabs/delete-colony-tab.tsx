@@ -9,7 +9,7 @@ import {
   SettingsButton,
 } from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
-import type { Colony } from '@/chat/chat-types';
+import type { Colony } from '@/features/chat/domain/entities/chat-types';
 
 interface DeleteColonyTabProps {
   activeColony: Colony;

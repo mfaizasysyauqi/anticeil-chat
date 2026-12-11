@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import type { ColonyChannel, ColonyChannelType } from '@/chat/chat-types';
+import type { ColonyChannel, ColonyChannelType } from '@/features/chat/domain/entities/chat-types';
 import { COLONY_LIMITS } from '@/core/types/index';
-import { colonyApi } from '@/chat/chat-api';
+import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import { categoriesApi, type ColonyCategory } from '@/features/channels/data/datasources/categories-api';
 import { toast } from 'sonner';
 

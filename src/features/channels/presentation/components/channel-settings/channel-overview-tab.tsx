@@ -15,7 +15,7 @@ import {
 } from '@/shared/ui/settings-ui';
 import { Switch } from '@/shared/ui/switch';
 import { useTranslation } from '@/core/i18n/index';
-import type { ColonyChannel, ColonyChannelType } from '@/chat/chat-types';
+import type { ColonyChannel, ColonyChannelType } from '@/features/chat/domain/entities/chat-types';
 import type { ColonyCategory } from '@/features/channels/data/datasources/categories-api';
 import { GroupDmAvatarPicker } from '@/features/channels/presentation/components/channel-settings/overview/group-dm-avatar-picker';
 import { ChannelTopicField } from '@/features/channels/presentation/components/channel-settings/overview/channel-topic-field';

@@ -4,14 +4,14 @@ import {
   DialogContent,
   DialogTitle,
 } from '@/shared/ui/dialog';
-import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
+import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import {
   formatPlanIdr,
   PAID_PLAN_CATALOG,
 } from '@/features/billing/lib/plan-entitlements';
-import { PlanTierCard } from '@/features/billing/components/plan-perk-list';
+import { PlanTierCard } from '@/features/billing/presentation/components/plan-perk-list';
 
 export interface SendGiftDialogProps {
   open: boolean;

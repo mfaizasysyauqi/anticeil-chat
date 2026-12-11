@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/lib/layout-constants';
+import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/core/constants/layout';
 import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
-import { clearChannelWatchCache } from '@/features/voice/components/activities/hooks/use-youtube-player';
-import type { ColonyChannel, Colony, ColonyMember } from '@/chat/chat-types';
+import { clearChannelWatchCache } from '@/features/voice/presentation/components/activities/hooks/use-youtube-player';
+import type { ColonyChannel, Colony, ColonyMember } from '@/features/chat/domain/entities/chat-types';
 import { ActivityDestinationDialog } from '@/features/apps/presentation/components/activity-destination-dialog';
 import { StandaloneAppStage } from '@/features/apps/presentation/components/standalone-app-stage';
 import { AppDetailView } from '@/features/apps/presentation/components/app-detail-view';

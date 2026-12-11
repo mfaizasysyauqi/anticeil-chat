@@ -4,7 +4,7 @@ import { TopBarTabButton } from '@/shared/ui/top-bar-tab-button';
 import { TopBarActionButton } from '@/shared/ui/top-bar-action-button';
 import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
 import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
-import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
+import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 

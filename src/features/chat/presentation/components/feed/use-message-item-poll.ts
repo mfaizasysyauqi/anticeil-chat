@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { ColonyMessage, DiscordPollData } from '@/chat/chat-types';
+import type { ColonyMessage, DiscordPollData } from '@/features/chat/domain/entities/chat-types';
 
 export function useMessageItemPoll({
   msg,

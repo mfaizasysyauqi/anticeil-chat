@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Select, SelectItem, SelectValue } from '@/shared/ui/select';
 import { Switch } from '@/shared/ui/switch';
 import { toast } from 'sonner';
-import type { ColonyChannel } from '@/chat/chat-types';
+import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
 import { webhooksApi } from '@/features/webhooks/index';
 import type { AnnouncementChannelOption, FollowedChannelItem } from '@/features/webhooks/index';
 import type { TranslateFn } from '@/features/colony-settings/presentation/components/tabs/integrations/integrations-shared';

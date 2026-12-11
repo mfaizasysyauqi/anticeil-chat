@@ -3,7 +3,7 @@ import { Languages, Loader2, ShieldAlert } from 'lucide-react';
 import { isTriviallyUntranslatableText } from '@/features/chat/services/translation-service';
 import type { MessageTranslationViewState } from '@/features/chat/presentation/hooks/use-chat-translations';
 import { DecryptedMessageText } from '@/features/chat/utils/format-message';
-import type { ColonyMessage, DiscordPollData } from '@/chat/chat-types';
+import type { ColonyMessage, DiscordPollData } from '@/features/chat/domain/entities/chat-types';
 
 type Translator = (key: string, params?: Record<string, any>) => string;
 

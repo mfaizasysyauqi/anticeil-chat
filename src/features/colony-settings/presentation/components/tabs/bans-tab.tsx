@@ -10,7 +10,7 @@ import {
 import { toast } from 'sonner';
 import { getSocket } from '@/core/providers/socket-provider';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
-import type { Colony, ColonyBan, ColonyMember } from '@/chat/chat-types';
+import type { Colony, ColonyBan, ColonyMember } from '@/features/chat/domain/entities/chat-types';
 import { BansList } from '@/features/colony-settings/presentation/components/tabs/bans/bans-list';
 import { BanMemberDialog } from '@/features/colony-settings/presentation/components/tabs/bans/ban-member-dialog';
 

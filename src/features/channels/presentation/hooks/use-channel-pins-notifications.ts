@@ -1,13 +1,13 @@
 import { useState, useCallback, useEffect } from 'react';
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n/index';
-import { colonyApi } from '@/chat/chat-api';
+import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import type {
   ColonyChannel,
   ColonyMessage,
   ColonyChannelNotification,
   ColonyChannelNotificationLevel,
-} from '@/chat/chat-types';
+} from '@/features/chat/domain/entities/chat-types';
 
 interface UseChannelPinsNotificationsOptions {
   activeChannel: ColonyChannel | null;

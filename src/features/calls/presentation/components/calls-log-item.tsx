@@ -3,12 +3,12 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
-import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { getColonyInitials } from '@/features/colonies/components/colony-icon';
 import type { CallLogItem } from '@/features/calls/domain/entities/index';
 import type { FriendMember } from '@/features/friends/index';
-import type { Colony } from '@/chat/chat-types';
+import type { Colony } from '@/features/chat/domain/entities/chat-types';
 import { useTranslation } from '@/core/i18n/index';
 
 export interface CallsLogItemProps {

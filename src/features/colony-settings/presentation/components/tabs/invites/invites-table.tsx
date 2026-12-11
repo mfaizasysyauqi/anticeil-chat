@@ -18,9 +18,9 @@ import {
 } from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import { colonyApi } from '@/chat/chat-api';
-import type { Colony, CommunityInvite } from '@/chat/chat-types';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import type { Colony, CommunityInvite } from '@/features/chat/domain/entities/chat-types';
 
 interface InvitesTableProps {
   activeColony: Colony;

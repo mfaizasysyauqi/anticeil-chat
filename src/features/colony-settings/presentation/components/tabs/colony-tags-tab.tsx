@@ -11,7 +11,7 @@ import {
 } from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
 import { resolveCssVarHex } from '@/shared/utils/color';
-import type { Colony } from '@/chat/chat-types';
+import type { Colony } from '@/features/chat/domain/entities/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import {
   ALL_TAG_BADGES,

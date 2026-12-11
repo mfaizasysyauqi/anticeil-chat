@@ -1,4 +1,4 @@
-import type { AiEngineConfig, AiSession } from '../types';
+import type { AiEngineConfig, AiSession } from '@/features/atlas-agent/domain/entities/index';
 import { translate as t } from '@/core/i18n';
 import {
   getPlanAiModels,

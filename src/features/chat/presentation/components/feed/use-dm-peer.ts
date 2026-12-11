@@ -1,7 +1,7 @@
 import React from 'react';
 import { toast } from 'sonner';
 import { friendsApi } from '@/features/friends/data/datasources/friends-api';
-import type { ColonyChannel, ColonyMessage } from '@/chat/chat-types';
+import type { ColonyChannel, ColonyMessage } from '@/features/chat/domain/entities/chat-types';
 
 export interface DmPeerFriends {
   allFriends?: any[];

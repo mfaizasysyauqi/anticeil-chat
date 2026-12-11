@@ -12,9 +12,9 @@ import {
   userSettingsApi,
   DEFAULT_ACTIVITY_PRIVACY_SETTINGS,
   DEFAULT_PERMISSIONS_SETTINGS,
-} from '@/features/user-settings/api/user-settings-api';
+} from '@/features/user-settings/data/datasources/user-settings-api';
 import { toast } from 'sonner';
-import type { Colony } from '@/chat/chat-types';
+import type { Colony } from '@/features/chat/domain/entities/chat-types';
 
 interface SidebarColonyPrivacyDialogProps {
   open: boolean;

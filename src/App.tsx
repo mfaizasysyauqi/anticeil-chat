@@ -7,8 +7,8 @@ import { CommunityPage } from '@/features/chat/presentation/pages/community-page
 import {
   DiscordPreviewPanel,
   type PreviewPanelMode,
-} from '@/features/user-settings/components/appearance/discord-preview-panel';
-import { FamilyScreenTimeGuard } from '@/features/user-settings/components/tabs/family-center/family-screen-time-guard';
+} from '@/features/user-settings/presentation/components/appearance/discord-preview-panel';
+import { FamilyScreenTimeGuard } from '@/features/user-settings/presentation/components/tabs/family-center/family-screen-time-guard';
 import {
   COLOR_THEME_LIST,
   CUSTOM_THEME_ID,
@@ -21,7 +21,7 @@ import {
   revertColorTheme,
   type CustomColorThemeConfig,
 } from '@/features/user-settings/utils/color-theme-definitions';
-import { userSettingsApi } from '@/features/user-settings/api/user-settings-api';
+import { userSettingsApi } from '@/features/user-settings/data/datasources/user-settings-api';
 import { toast } from 'sonner';
 
 interface AppearancePreviewState {

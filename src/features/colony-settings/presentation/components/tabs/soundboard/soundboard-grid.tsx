@@ -5,7 +5,7 @@ import {
   SettingsInput,
 } from '@/shared/ui/settings-ui';
 import { cn } from '@/shared/utils/index';
-import type { ColonySound } from '@/chat/chat-types';
+import type { ColonySound } from '@/features/chat/domain/entities/chat-types';
 
 interface SoundboardGridProps {
   allSounds: ColonySound[];

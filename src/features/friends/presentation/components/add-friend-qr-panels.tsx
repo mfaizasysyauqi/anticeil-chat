@@ -3,7 +3,7 @@ import { Check, Copy, Loader2, Upload, CameraOff } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { useTranslation } from '@/core/i18n/index';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { formatUsername } from '@/shared/utils/index';
 
 interface AddFriendQrShowPanelProps {

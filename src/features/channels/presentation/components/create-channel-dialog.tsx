@@ -13,8 +13,8 @@ import {
 } from '@/shared/ui/dialog';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
-import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
-import type { Colony, ColonyChannelType, CommunityCustomRole } from '@/chat/chat-types';
+import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
+import type { Colony, ColonyChannelType, CommunityCustomRole } from '@/features/chat/domain/entities/chat-types';
 import type { ColonyCategory } from '@/features/channels/data/datasources/categories-api';
 import { CreateChannelDetails } from '@/features/channels/presentation/components/create-channel-details';
 import { CreateChannelStageModerators } from '@/features/channels/presentation/components/create-channel-stage-moderators';

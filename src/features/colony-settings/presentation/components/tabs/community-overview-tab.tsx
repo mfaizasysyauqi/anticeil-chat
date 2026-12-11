@@ -8,7 +8,7 @@ import {
 } from '@/shared/ui/settings-ui';
 import { FloatingSaveBar } from '@/shared/ui/floating-save-bar';
 import { toast } from 'sonner';
-import type { Colony, ColonyChannel, ColonyCommunitySettings } from '@/chat/chat-types';
+import type { Colony, ColonyChannel, ColonyCommunitySettings } from '@/features/chat/domain/entities/chat-types';
 import { CommunityOverviewActivateCard } from '@/features/colony-settings/presentation/components/tabs/community-overview/community-overview-activate-card';
 import { CommunityOverviewBanner } from '@/features/colony-settings/presentation/components/tabs/community-overview/community-overview-banner';
 import { CommunityOverviewChannelsSection } from '@/features/colony-settings/presentation/components/tabs/community-overview/community-overview-channels-section';

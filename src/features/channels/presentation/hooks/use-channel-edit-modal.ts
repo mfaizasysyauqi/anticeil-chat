@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { ColonyChannel, ColonyChannelType } from '@/chat/chat-types';
-import { colonyApi } from '@/chat/chat-api';
+import type { ColonyChannel, ColonyChannelType } from '@/features/chat/domain/entities/chat-types';
+import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import { toast } from 'sonner';
 
 interface UseChannelEditModalOptions {

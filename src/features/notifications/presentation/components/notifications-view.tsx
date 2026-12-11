@@ -4,11 +4,11 @@ import { Button } from '@/shared/ui/button';
 import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { EmptyState } from '@/shared/ui/empty';
 import { cn } from '@/shared/utils';
-import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
+import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n';
 import { InlineFetchError } from '@/shared/components/custom/inline-fetch-error';
-import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import type { NotificationItem, NotificationsTab } from '@/features/notifications/domain/entities/notification';
 
 function formatNotificationDate(dateStr?: string) {

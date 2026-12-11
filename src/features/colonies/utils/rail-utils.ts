@@ -1,4 +1,4 @@
-import type { Colony } from '@/chat/chat-types';
+import type { Colony } from '@/features/chat/domain/entities/chat-types';
 
 export function formatUnreadBadge(count: number | string | undefined): string | null {
   if (count === undefined || count === null || count === 0 || count === '0' || count === '') return null;

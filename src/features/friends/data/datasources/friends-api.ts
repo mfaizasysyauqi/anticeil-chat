@@ -1,6 +1,6 @@
 import { api } from '@/core/network/api';
 import { parseJwt } from '@/shared/utils/index';
-import { clearFriendCache } from '@/chat/chat-defaults';
+import { clearFriendCache } from '@/features/chat/data/chat-defaults';
 import type { FriendMember, FriendRequest } from '@/features/friends/domain/entities/index';
 
 function resolveCurrentUserId(userId?: string): string | undefined {

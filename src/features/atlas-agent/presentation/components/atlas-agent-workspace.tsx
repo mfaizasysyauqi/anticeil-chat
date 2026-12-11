@@ -1,0 +1,162 @@
+import type React from 'react';
+import type { Dispatch, SetStateAction } from 'react';
+import { cn } from '@/shared/utils/index';
+import type { AiArtifact, AiMessage, AiModelOption, AiToolCall, AtlasProject } from '@/features/atlas-agent/domain/entities/index';
+import { AtlasAgentChatFeed } from '@/features/atlas-agent/presentation/components/atlas-agent-chat-feed';
+import { AtlasAgentCommandDock } from '@/features/atlas-agent/presentation/components/atlas-agent-command-dock';
+import { ArtifactPanel } from '@/features/atlas-agent/presentation/components/artifact-panel';
+
+interface AtlasAgentWorkspaceProps {
+  workspaceRef: React.RefObject<HTMLDivElement | null>;
+  isResizingArtifact: boolean;
+  activeArtifact: AiArtifact | null;
+  artifactWidth: number | null;
+  isMobile: boolean;
+  setActiveArtifact: Dispatch<SetStateAction<AiArtifact | null>>;
+  messages: AiMessage[];
+  isLoading: boolean;
+  messagesEndRef: React.RefObject<HTMLDivElement | null>;
+  currentUser: any;
+  handleExecuteTool: (messageId: string, toolCall: AiToolCall) => void;
+  updateToolCallStatus: (
+    messageId: string,
+    toolCallId: string,
+    status: 'executed' | 'cancelled',
+    result?: any,
+  ) => void;
+  handleSendMessage: (promptToSend?: string) => Promise<void>;
+  horizontalPadding: string;
+  t: (key: string, params?: Record<string, any>) => string;
+  inputPrompt: string;
+  setInputPrompt: Dispatch<SetStateAction<string>>;
+  attachedFiles: File[];
+  activeProjectId: string | null;
+  projects: AtlasProject[];
+  setActiveProjectId: (id: string | null) => void;
+  activeSkills: string[];
+  setActiveSkills: Dispatch<SetStateAction<string[]>>;
+  availableModels: AiModelOption[];
+  selectedModel: string;
+  handleSelectModel: (modelId: string) => void;
+  fileInputRef: React.RefObject<HTMLInputElement | null>;
+  textareaRef: React.RefObject<HTMLTextAreaElement | null>;
+  setManageModalSection: (section: 'connectors' | 'ai-credits' | 'dew' | null) => void;
+  setIsCreditsDialogOpen: Dispatch<SetStateAction<boolean>>;
+  setIsCreateProjectOpen: Dispatch<SetStateAction<boolean>>;
+  recentFiles: Array<{ name: string; size?: number }>;
+  requireAuth?: (action: () => void, title?: string, desc?: string) => void;
+  handleFileSelect: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleRemoveFile: (index: number) => void;
+  handleArtifactResizeStart: (e: React.MouseEvent) => void;
+  handleArtifactResizeReset: () => void;
+}
+
+export function AtlasAgentWorkspace({
+  workspaceRef,
+  isResizingArtifact,
+  activeArtifact,
+  artifactWidth,
+  isMobile,
+  setActiveArtifact,
+  messages,
+  isLoading,
+  messagesEndRef,
+  currentUser,
+  handleExecuteTool,
+  updateToolCallStatus,
+  handleSendMessage,
+  horizontalPadding,
+  t,
+  inputPrompt,
+  setInputPrompt,
+  attachedFiles,
+  activeProjectId,
+  projects,
+  setActiveProjectId,
+  activeSkills,
+  setActiveSkills,
+  availableModels,
+  selectedModel,
+  handleSelectModel,
+  fileInputRef,
+  textareaRef,
+  setManageModalSection,
+  setIsCreditsDialogOpen,
+  setIsCreateProjectOpen,
+  recentFiles,
+  requireAuth,
+  handleFileSelect,
+  handleRemoveFile,
+  handleArtifactResizeStart,
+  handleArtifactResizeReset,
+}: AtlasAgentWorkspaceProps) {
+  return (
+    <div ref={workspaceRef} className="flex flex-1 min-h-0 w-full overflow-hidden relative">
+      <div
+        className={cn(
+          'flex flex-col min-h-0 min-w-0 bg-background overflow-hidden',
+          !isResizingArtifact && 'transition-all duration-150',
+          activeArtifact
+            ? 'hidden md:flex border-r border-border/80'
+            : 'flex-1 w-full',
+          activeArtifact && (artifactWidth ? 'flex-1' : 'md:basis-1/2 md:w-1/2 md:flex-1')
+        )}
+      >
+        <AtlasAgentChatFeed
+          messages={messages}
+          isLoading={isLoading}
+          messagesEndRef={messagesEndRef}
+          currentUser={currentUser}
+          handleExecuteTool={handleExecuteTool}
+          updateToolCallStatus={updateToolCallStatus}
+          setActiveArtifact={setActiveArtifact}
+          activeArtifact={activeArtifact}
+          onSendPrompt={handleSendMessage}
+          horizontalPadding={horizontalPadding}
+          t={t}
+        />
+
+        <AtlasAgentCommandDock
+          inputPrompt={inputPrompt}
+          setInputPrompt={setInputPrompt}
+          attachedFiles={attachedFiles}
+          activeProjectId={activeProjectId}
+          projects={projects}
+          setActiveProjectId={setActiveProjectId}
+          activeSkills={activeSkills}
+          setActiveSkills={setActiveSkills}
+          availableModels={availableModels}
+          selectedModel={selectedModel}
+          onSelectModel={handleSelectModel}
+          isLoading={isLoading}
+          onSubmit={() => handleSendMessage()}
+          onFileSelect={handleFileSelect}
+          onRemoveFile={handleRemoveFile}
+          fileInputRef={fileInputRef}
+          textareaRef={textareaRef}
+          onOpenManageModal={setManageModalSection}
+          onOpenCreditsDialog={() => setIsCreditsDialogOpen(true)}
+          onCreateProject={() => setIsCreateProjectOpen(true)}
+          recentFiles={recentFiles}
+          currentUser={currentUser}
+          requireAuth={requireAuth}
+          horizontalPadding={horizontalPadding}
+          t={t}
+        />
+      </div>
+
+      {activeArtifact && (
+        <ArtifactPanel
+          artifact={activeArtifact}
+          artifactWidth={artifactWidth}
+          isResizingArtifact={isResizingArtifact}
+          isMobile={isMobile}
+          onClose={() => setActiveArtifact(null)}
+          onResizeStart={handleArtifactResizeStart}
+          onResizeReset={handleArtifactResizeReset}
+          t={t}
+        />
+      )}
+    </div>
+  );
+}

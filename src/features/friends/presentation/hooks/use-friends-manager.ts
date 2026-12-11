@@ -1,9 +1,9 @@
 import { useState, useMemo, useCallback } from 'react';
 import { toast } from 'sonner';
-import type { ColonyMember, ColonyChannel } from '@/chat/chat-types';
+import type { ColonyMember, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
 import type { FriendMember, FriendRequest, FriendsTab } from '@/features/friends/domain/entities/index';
 import { friendsApi } from '@/features/friends/data/datasources/friends-api';
-import { clearFriendCache } from '@/chat/chat-defaults';
+import { clearFriendCache } from '@/features/chat/data/chat-defaults';
 import { useFriendsManagerData } from '@/features/friends/presentation/hooks/use-friends-manager-data';
 
 export interface UseFriendsManagerOptions {

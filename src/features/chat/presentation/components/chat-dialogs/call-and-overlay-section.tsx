@@ -1,7 +1,7 @@
-import type { Colony, ColonyChannel } from '@/chat/chat-types';
+import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
 import { type useChannelModals, ChannelSettingsDialog } from '@/features/channels/index';
 import { CallStage } from '@/features/voice/index';
-import { clearChannelWatchCache } from '@/features/voice/components/activities/hooks/use-youtube-player';
+import { clearChannelWatchCache } from '@/features/voice/presentation/components/activities/hooks/use-youtube-player';
 import { AuthRequiredDialog, QrAuthApprovalDialog } from '@/features/auth/index';
 import { UserBadgesModalController } from '@/features/badges/index';
 import { AppOverlayController } from '@/features/overlay/index';

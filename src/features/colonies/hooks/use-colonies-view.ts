@@ -1,4 +1,4 @@
-import type { Colony } from '@/chat/chat-types';
+import type { Colony } from '@/features/chat/domain/entities/chat-types';
 import { useColoniesData } from './use-colonies-data';
 import { useColoniesFilters } from './use-colonies-filters';
 import { useColoniesActions } from './use-colonies-actions';

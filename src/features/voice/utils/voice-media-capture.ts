@@ -1,4 +1,4 @@
-import type { VoiceSettingsState } from '../hooks/voice-settings-storage';
+import type { VoiceSettingsState } from '@/features/voice/presentation/hooks/voice-settings-storage';
 import { resolveEffectiveStreamQuality } from '@/features/billing/lib/plan-entitlements';
 
 export function buildAudioCaptureConstraints(

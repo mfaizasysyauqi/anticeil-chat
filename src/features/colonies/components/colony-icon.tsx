@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn } from '@/shared/utils';
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
-import type { Colony } from '@/chat/chat-types';
+import type { Colony } from '@/features/chat/domain/entities/chat-types';
 
 export interface ColonyIconProps {
   hub: Colony;

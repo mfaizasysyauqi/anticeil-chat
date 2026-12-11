@@ -13,10 +13,10 @@ import { EmptyState } from '@/shared/ui/empty';
 import { Input } from '@/shared/ui/input';
 import { toast } from 'sonner';
 import { formatUsername } from '@/shared/utils';
-import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { buildInviteUrl } from '../api/colonies-api';
-import type { Colony, ColonyMember } from '@/chat/chat-types';
+import type { Colony, ColonyMember } from '@/features/chat/domain/entities/chat-types';
 import { useColonyInviteDialog } from '../hooks/use-colony-invite-dialog';
 
 export interface ColonyInviteDialogProps {

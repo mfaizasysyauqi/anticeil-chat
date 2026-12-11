@@ -1,5 +1,5 @@
-import type { ColonyMember, ColonyRole } from '@/chat/chat-types';
-import { membersApi } from '@/features/members/api/members-api';
+import type { ColonyMember, ColonyRole } from '@/features/chat/domain/entities/chat-types';
+import { membersApi } from '@/features/members/data/datasources/members-api';
 import { inviteRequest } from './colonies-api-helpers';
 
 export const coloniesMembersApi = {

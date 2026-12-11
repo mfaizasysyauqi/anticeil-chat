@@ -1,9 +1,9 @@
 import { Check, Bot, Sparkles, Pin, Radio } from 'lucide-react';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { RoleBadge } from '@/features/members/index';
 import { cn } from '@/shared/utils/index';
-import type { ColonyAttachment, ColonyMessage } from '@/chat/chat-types';
+import type { ColonyAttachment, ColonyMessage } from '@/features/chat/domain/entities/chat-types';
 import { DecryptedMessageText } from '@/features/chat/utils/format-message';
 import { renderAppIcon, type AppVisualInfo } from '@/features/chat/presentation/components/feed/app-visual';
 

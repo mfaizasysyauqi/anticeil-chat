@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
-import type { Colony } from '@/chat/chat-types';
-import { chatApi, colonyApi } from '@/chat/chat-api';
+import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import { chatApi, colonyApi } from '@/features/chat/data/datasources/chat-api';
 import {
   saveStoredColonyInvitations,
   loadStoredColonies,

@@ -1,6 +1,6 @@
 import confetti from 'canvas-confetti';
 import { cn } from '@/shared/utils/index';
-import type { ColonyAttachment } from '@/chat/chat-types';
+import type { ColonyAttachment } from '@/features/chat/domain/entities/chat-types';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
 import { getAppVisualInfo, renderAppIcon } from '@/features/chat/presentation/components/feed/app-visual';
 

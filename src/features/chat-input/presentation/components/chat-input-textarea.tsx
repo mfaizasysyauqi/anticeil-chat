@@ -1,7 +1,7 @@
 import type React from 'react';
 import { toast } from 'sonner';
 import type { MentionOption } from '@/features/chat-input/presentation/components/mention-autocomplete';
-import type { ColonyChannel } from '@/chat/chat-types';
+import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
 
 interface ChatInputTextareaProps {
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;

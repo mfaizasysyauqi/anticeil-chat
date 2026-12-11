@@ -1,6 +1,6 @@
 import { useTranslation } from '@/core/i18n/index';
 import { resolveAtlasCopilotAlias, ANTICEIL_APPS, type VoiceAppDefinition } from '@/features/voice/data/voice-activities';
-import type { ColonyChannel, ColonyMember } from '@/chat/chat-types';
+import type { ColonyChannel, ColonyMember } from '@/features/chat/domain/entities/chat-types';
 
 export interface UseAppLaunchParams {
   appList: VoiceAppDefinition[];

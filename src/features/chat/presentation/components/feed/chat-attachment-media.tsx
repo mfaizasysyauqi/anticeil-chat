@@ -3,7 +3,7 @@ import { Download, Eye, EyeOff, Paperclip, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
 import { useCachedMedia } from '@/shared/media/media-vault';
-import type { ColonyAttachment } from '@/chat/chat-types';
+import type { ColonyAttachment } from '@/features/chat/domain/entities/chat-types';
 import type { SensitiveAction, SensitiveLevel } from '@/features/user-settings/lib/permissions-evaluator';
 import { VoiceNotePlayer } from '@/features/chat/presentation/components/feed/voice-note-player';
 

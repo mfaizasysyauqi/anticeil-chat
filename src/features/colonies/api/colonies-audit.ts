@@ -1,5 +1,5 @@
-import { loadStoredAuditLog, saveStoredAuditLog } from '@/chat/chat-defaults';
-import type { ColonyAuditEntry } from '@/chat/chat-types';
+import { loadStoredAuditLog, saveStoredAuditLog } from '@/features/chat/data/chat-defaults';
+import type { ColonyAuditEntry } from '@/features/chat/domain/entities/chat-types';
 
 export function recordAudit(
   colonyId: string,

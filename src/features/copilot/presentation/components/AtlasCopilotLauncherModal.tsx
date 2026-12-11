@@ -8,7 +8,7 @@ import type {
   CopilotTargetApp,
   ParsedCvSummary,
   VoiceProfileDto,
-} from '@/features/copilot/api/copilot-api';
+} from '@/features/copilot/data/datasources/copilot-api';
 import { AtlasCopilotCvSection } from './atlas-copilot-cv-section';
 import { AtlasCopilotLauncherFooter } from './atlas-copilot-launcher-footer';
 import { AtlasCopilotLauncherHeader } from './atlas-copilot-launcher-header';

@@ -1,5 +1,5 @@
 import { api } from '@/core/network/api';
-import type { ColonyMember } from '@/chat/chat-types';
+import type { ColonyMember } from '@/features/chat/domain/entities/chat-types';
 
 export const membersApi = {
   async getMembers(_projectId?: string, colonyId?: string): Promise<ColonyMember[]> {

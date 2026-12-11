@@ -4,7 +4,7 @@ import { SettingsButton } from '@/shared/ui/settings-ui';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/shared/ui/dialog';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
-import type { Colony, ColonyChannel, ColonyCreatorIntegration } from '@/chat/chat-types';
+import type { Colony, ColonyChannel, ColonyCreatorIntegration } from '@/features/chat/domain/entities/chat-types';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';
 import type { TranslateFn } from '@/features/colony-settings/presentation/components/tabs/integrations/integrations-shared';
 import {

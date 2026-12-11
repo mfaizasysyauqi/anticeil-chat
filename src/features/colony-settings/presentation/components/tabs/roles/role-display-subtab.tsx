@@ -11,7 +11,7 @@ import { Switch } from '@/shared/ui/switch';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
 import { resolveCssVarHex } from '@/shared/utils/color';
-import type { CommunityCustomRole } from '@/chat/chat-types';
+import type { CommunityCustomRole } from '@/features/chat/domain/entities/chat-types';
 
 export const DISCORD_ROLE_COLORS = [
   '#1abc9c', '#2ecc71', '#3498db', '#9b59b6', '#e91e63', '#f1c40f', '#e67e22', '#e74c3c',

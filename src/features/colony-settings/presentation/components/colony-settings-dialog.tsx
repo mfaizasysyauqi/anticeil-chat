@@ -6,7 +6,7 @@ import { TwoPaneSettingsDialog } from '@/shared/ui/two-pane-settings-dialog';
 import { buildColonyNavGroups } from '@/features/colony-settings/presentation/components/colony-settings-nav';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import { colonyApi } from '@/chat/chat-api';
+import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import { ColonyIcon } from '@/features/colonies/components/colony-icon';
 import type {
   Colony,
@@ -18,7 +18,7 @@ import type {
   ColonyStats,
   CommunityCustomEmoji,
   ColonyChannel,
-} from '@/chat/chat-types';
+} from '@/features/chat/domain/entities/chat-types';
 import { ColonySettingsTabContent } from '@/features/colony-settings/presentation/components/colony-settings-tab-content';
 import { ColonySettingsBanDialog } from '@/features/colony-settings/presentation/components/colony-settings-ban-dialog';
 

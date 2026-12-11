@@ -11,7 +11,7 @@ import {
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { cn } from '@/shared/utils/index';
-import type { ColonyChannel, ColonyChannelType } from '@/chat/chat-types';
+import type { ColonyChannel, ColonyChannelType } from '@/features/chat/domain/entities/chat-types';
 
 export interface EditChannelDialogProps {
   channelToEdit: ColonyChannel | null;

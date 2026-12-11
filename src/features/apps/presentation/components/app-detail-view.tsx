@@ -11,10 +11,7 @@ import {
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
 import { YouTubeBadgeIcon } from '@/features/apps/presentation/components/activity-app-bar';
-import {
-  LAYOUT_PAGE_SPACING,
-  CHANNEL_VERTICAL_PADDING,
-} from '@/lib/layout-constants';
+import { LAYOUT_PAGE_SPACING, CHANNEL_VERTICAL_PADDING } from '@/core/constants/layout';
 import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
 import { useTranslation } from '@/core/i18n/index';
 import { useAppDetail } from '@/features/apps/presentation/hooks/use-app-detail';

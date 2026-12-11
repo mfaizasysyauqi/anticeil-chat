@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScrollArea } from '@/shared/ui/scroll-area';
-import type { CopilotMode } from '@/features/copilot/api/copilot-api';
+import type { CopilotMode } from '@/features/copilot/data/datasources/copilot-api';
 import { CopilotHudAnswersZone } from './copilot-hud-answers-zone';
 import { CopilotHudControls } from './copilot-hud-controls';
 import { CopilotHudHeader } from './copilot-hud-header';

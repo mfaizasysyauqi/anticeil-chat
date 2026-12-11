@@ -6,8 +6,8 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/shared/ui/dialog';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import type { CommunityCustomRole, ColonyMember } from '@/chat/chat-types';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import type { CommunityCustomRole, ColonyMember } from '@/features/chat/domain/entities/chat-types';
 
 interface AddPermissionTargetDialogProps {
   isOpen: boolean;

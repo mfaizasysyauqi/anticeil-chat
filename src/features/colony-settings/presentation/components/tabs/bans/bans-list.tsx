@@ -7,8 +7,8 @@ import {
   SettingsListRow,
   SettingsEmptyState,
 } from '@/shared/ui/settings-ui';
-import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import type { ColonyBan } from '@/chat/chat-types';
+import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import type { ColonyBan } from '@/features/chat/domain/entities/chat-types';
 
 interface BansListProps {
   filteredBans: ColonyBan[];
