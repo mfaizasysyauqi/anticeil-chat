@@ -14,9 +14,6 @@ import {
   Clock,
   Coins,
   Settings,
-  Copy,
-  Check,
-  RefreshCw,
   Mail,
   Sliders,
 } from 'lucide-react';
@@ -24,7 +21,6 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { MediumDialog } from '@/components/ui/medium-dialog';
-import { SmallDialog } from '@/components/ui/small-dialog';
 import { cn, formatUsername } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { useSocket } from '@/providers/socket-provider';
@@ -52,6 +48,8 @@ const STORAGE_KEY_FAMILY_EMAILS = 'anticeil_family_emails_enabled';
 
 import { FamilyCenterFamilyTab } from './family-center-family-tab';
 import { FamilyLearnMoreDialog } from './family-learn-more-dialog';
+import { FamilyQrDialog } from './family-qr-dialog';
+import { FamilySafetyDialogs } from './family-safety-dialogs';
 export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
   const { t, locale } = useTranslation();
   const socket = useSocket();
@@ -714,76 +712,17 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
         </div>
       )}
 
-      {/* ── QR CODE PAIRING DIALOG (SmallDialog) ── */}
-      <SmallDialog
-        open={showQrModal}
-        onOpenChange={setShowQrModal}
-        variant="default"
-        icon={<QrCode className="w-4 h-4 text-primary shrink-0" />}
-        title={t('QR Code Pairing Keluarga')}
-        description={t('Pindai atau masukkan kode unik ini untuk mengirim permintaan pairing Family Center.')}
-        footer={
-          <div className="flex items-center justify-between w-full gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={isRegeneratingCode}
-              onClick={async () => {
-                setIsRegeneratingCode(true);
-                try {
-                  const res = await securityApi.regenerateFamilyInviteCode();
-                  applyFamilyResponse(res);
-                  toast.success(t('Kode pairing baru berhasil dibuat.'));
-                } catch {
-                  toast.error(t('Gagal memperbarui kode pairing.'));
-                } finally {
-                  setIsRegeneratingCode(false);
-                }
-              }}
-              className="h-8 px-3 text-xs font-semibold gap-1.5 cursor-pointer"
-            >
-              <RefreshCw className={cn('w-3.5 h-3.5', isRegeneratingCode && 'animate-spin')} />
-              <span>{t('Buat Ulang')}</span>
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              onClick={() => setShowQrModal(false)}
-              className="h-8 px-3.5 text-xs font-semibold cursor-pointer"
-            >
-              {t('Tutup')}
-            </Button>
-          </div>
-        }
-      >
-        <div className="flex flex-col items-center justify-center py-2 space-y-3 text-center">
-          <div className="size-44 bg-qr-bg p-2 rounded-2xl border-2 border-primary/40 shadow-inner flex flex-col items-center justify-center overflow-hidden">
-            {qrCodeDataUrl ? (
-              <img src={qrCodeDataUrl} alt={t('QR Code Pairing Keluarga')} className="size-full object-contain" />
-            ) : (
-              <QrCode className="size-24 text-qr-fg/45 stroke-[1.5]" />
-            )}
-          </div>
-          <div className="flex items-center gap-2 text-xs font-mono px-3 py-1.5 rounded-lg bg-muted border border-border">
-            <span className="font-bold text-foreground">{myInviteCode || t('Memuat kode...')}</span>
-            <button
-              type="button"
-              disabled={!myInviteCode}
-              onClick={() => {
-                navigator.clipboard?.writeText(myInviteCode);
-                setIsCopiedCode(true);
-                toast.success(t('Kode pairing keluarga disalin ke clipboard!'));
-                setTimeout(() => setIsCopiedCode(false), 2000);
-              }}
-              className="text-primary hover:text-primary/80 transition-colors ml-1 cursor-pointer disabled:opacity-40"
-            >
-              {isCopiedCode ? <Check className="size-3.5 text-success-text" /> : <Copy className="size-3.5" />}
-            </button>
-          </div>
-        </div>
-      </SmallDialog>
+      <FamilyQrDialog
+        showQrModal={showQrModal}
+        setShowQrModal={setShowQrModal}
+        qrCodeDataUrl={qrCodeDataUrl}
+        myInviteCode={myInviteCode}
+        isCopiedCode={isCopiedCode}
+        setIsCopiedCode={setIsCopiedCode}
+        isRegeneratingCode={isRegeneratingCode}
+        setIsRegeneratingCode={setIsRegeneratingCode}
+        applyFamilyResponse={applyFamilyResponse}
+      />
 
       {/* ── CONNECT FAMILY DIALOG (MediumDialog) ── */}
       <MediumDialog
@@ -840,90 +779,23 @@ export function FamilyCenterTab({ onBack }: FamilyCenterTabProps) {
         </div>
       </MediumDialog>
 
-      {/* ── DISCONNECT CONFIRMATION DIALOG (SmallDialog) ── */}
-      <SmallDialog
-        open={Boolean(confirmDisconnectTarget)}
-        onOpenChange={(open) => !open && setConfirmDisconnectTarget(null)}
-        variant="destructive"
-        title={t('Putuskan Koneksi Keluarga')}
-        description={t(
-          'Apakah Anda yakin ingin memutuskan koneksi Family Center dengan {{name}}? Semua kontrol waktu layar, batas belanja, dan ringkasan aktivitas akan dihentikan.',
-          { name: confirmDisconnectTarget?.name || '' },
-        )}
-        confirmLabel={t('Putuskan')}
-        onConfirm={handleConfirmDisconnect}
+      <FamilySafetyDialogs
+        confirmDisconnectTarget={confirmDisconnectTarget}
+        setConfirmDisconnectTarget={setConfirmDisconnectTarget}
+        handleConfirmDisconnect={handleConfirmDisconnect}
+        showReportModal={showReportModal}
+        setShowReportModal={setShowReportModal}
+        handleSubmitSafetyReport={handleSubmitSafetyReport}
+        isSubmittingReport={isSubmittingReport}
+        reportCategory={reportCategory}
+        setReportCategory={setReportCategory}
+        reportTarget={reportTarget}
+        setReportTarget={setReportTarget}
+        reportReason={reportReason}
+        setReportReason={setReportReason}
+        reportShareWithGuardian={reportShareWithGuardian}
+        setReportShareWithGuardian={setReportShareWithGuardian}
       />
-
-      {/* ── SAFETY REPORT TO GUARDIAN DIALOG (MediumDialog) ── */}
-      <MediumDialog
-        open={showReportModal}
-        onOpenChange={setShowReportModal}
-        icon={<Flag className="w-4 h-4 text-destructive-text shrink-0" />}
-        title={t('Buat Laporan Keamanan')}
-        description={t('Laporkan perilaku tidak aman dan bagikan ringkasannya kepada Wali di Family Center.')}
-        onSubmit={handleSubmitSafetyReport}
-        isLoading={isSubmittingReport}
-        confirmLabel={t('Kirim Laporan')}
-      >
-        <div className="space-y-3">
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">{t('Kategori')}</label>
-            <div className="flex flex-wrap gap-1.5">
-              {[
-                { id: 'harassment', label: t('Pelecehan / Perundungan') },
-                { id: 'inappropriate_content', label: t('Konten Tidak Pantas') },
-                { id: 'scam', label: t('Penipuan / Phishing') },
-                { id: 'spam', label: t('Spam') },
-                { id: 'other', label: t('Lainnya') },
-              ].map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setReportCategory(c.id)}
-                  className={cn(
-                    'px-2.5 py-1 rounded-md text-2xs font-semibold border cursor-pointer',
-                    reportCategory === c.id
-                      ? 'bg-primary text-primary-foreground border-primary'
-                      : 'bg-muted/30 border-border text-muted-foreground',
-                  )}
-                >
-                  {c.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">{t('Akun atau Colony Terkait')}</label>
-            <Input
-              value={reportTarget}
-              onChange={(e) => setReportTarget(e.target.value)}
-              placeholder={t('mis. @pengguna atau Nama Colony')}
-              className="h-9 text-xs bg-muted/40"
-              required
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">{t('Keterangan Singkat')}</label>
-            <textarea
-              value={reportReason}
-              onChange={(e) => setReportReason(e.target.value)}
-              placeholder={t('Jelaskan secara singkat apa yang terjadi...')}
-              rows={3}
-              className="w-full rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary resize-none"
-              required
-            />
-          </div>
-
-          <div className="flex items-center justify-between gap-3 pt-1">
-            <span className="text-xs font-medium text-foreground">
-              {t('Bagikan ringkasan laporan ke Wali Family Center')}
-            </span>
-            <Switch checked={reportShareWithGuardian} onCheckedChange={setReportShareWithGuardian} />
-          </div>
-        </div>
-      </MediumDialog>
 
       <FamilyLearnMoreDialog
         open={showLearnMoreDialog}
