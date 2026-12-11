@@ -25,15 +25,11 @@ import { useTranslation } from '@/core/i18n';
 import { executeAtlasAgentCommand } from '../services/atlas-agent-service';
 import { api } from '@/lib/api';
 import {
-  connectGitHubWithOAuth,
-  disconnectGitHubOAuth,
   getActiveUserId,
   getGitHubConnectorStatus,
 } from '@/lib/github-oauth';
-import { AiCreditsDialog } from './ai-credits-dialog';
 import {
   AtlasPromptPlusMenu,
-  AtlasAddonsDialogs,
   type AtlasProject,
 } from './atlas-prompt-addons';
 import { ToolExecutionCard } from './tool-execution-card';
@@ -41,6 +37,7 @@ import { useAtlasToolExecution } from '../hooks/use-atlas-tool-execution';
 import { useArtifactPanelResize } from '../hooks/use-artifact-panel-resize';
 import { useAutoResizeTextarea } from '../hooks/use-auto-resize-textarea';
 import { ArtifactPanel } from './artifact-panel';
+import { AtlasAgentOverlays } from './atlas-agent-overlays';
 import {
   getAiCreditsStatus,
   setCachedDewBalance,
@@ -510,6 +507,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     t,
   });
 
+
   return (
     <div className="flex-1 flex flex-col h-full min-h-0 min-w-0 w-full bg-background relative overflow-hidden select-none">
       {/* 1. App Bar Header */}
@@ -904,70 +902,25 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     )}
   </div>
 
-  {/* AI Credits Exhausted / Upgrade Modal */}
-  <AiCreditsDialog
-    open={isCreditsDialogOpen}
-    onOpenChange={setIsCreditsDialogOpen}
-    status={creditsStatus}
-  />
-
-  {/* Prompt + Addons Dialogs (Proyek, Keterampilan, Connect Apps) */}
-  <AtlasAddonsDialogs
+  <AtlasAgentOverlays
+    isCreditsDialogOpen={isCreditsDialogOpen}
+    setIsCreditsDialogOpen={setIsCreditsDialogOpen}
+    creditsStatus={creditsStatus}
     isCreateProjectOpen={isCreateProjectOpen}
-    onCloseCreateProject={() => setIsCreateProjectOpen(false)}
-    onCreateProject={(name, description) => {
-      if (contextValue?.handleCreateProject) {
-        contextValue.handleCreateProject(name, description);
-      } else {
-        const newProj: AtlasProject = { id: `proj_${Date.now()}`, name, description };
-        const updated = [newProj, ...projects];
-        setLocalProjects(updated);
-        setActiveProjectId(newProj.id);
-        try {
-          localStorage.setItem('anticeil_atlas_projects', JSON.stringify(updated));
-        } catch {}
-      }
-      toast.success(t('Proyek "{{name}}" dibuat', { name }));
-    }}
+    setIsCreateProjectOpen={setIsCreateProjectOpen}
+    contextValue={contextValue}
+    projects={projects}
+    setLocalProjects={setLocalProjects}
+    setActiveProjectId={setActiveProjectId}
     manageModalSection={manageModalSection}
+    setManageModalSection={setManageModalSection}
     connectedApps={connectedApps}
+    setConnectedApps={setConnectedApps}
     connectingAppId={connectingAppId}
+    setConnectingAppId={setConnectingAppId}
     githubAccount={githubAccount}
-    onToggleConnector={async (appId) => {
-      if (appId !== 'github' || connectingAppId) return;
-      const isCurrentlyConnected = connectedApps.includes('github');
-      const userId = getActiveUserId(currentUser?.id);
-      setConnectingAppId('github');
-      try {
-        if (isCurrentlyConnected) {
-          await disconnectGitHubOAuth(userId);
-          setConnectedApps([]);
-          setGithubAccount(null);
-          try {
-            localStorage.setItem('anticeil_atlas_connectors', JSON.stringify([]));
-          } catch {}
-          toast.success(t('Koneksi GitHub diputus'));
-          return;
-        }
-
-        const res = await connectGitHubWithOAuth(userId);
-        setConnectedApps(['github']);
-        setGithubAccount({ login: res.login, avatarUrl: res.avatarUrl });
-        try {
-          localStorage.setItem('anticeil_atlas_connectors', JSON.stringify(['github']));
-        } catch {}
-        toast.success(
-          t('GitHub terhubung (@{{login}}) via OAuth! MCP GitHub siap dipakai.', {
-            login: res.login || 'GitHub',
-          }),
-        );
-      } catch (err: any) {
-        toast.error(err?.message || t('Gagal menghubungkan GitHub via OAuth.'));
-      } finally {
-        setConnectingAppId(null);
-      }
-    }}
-    onCloseManageModal={() => setManageModalSection(null)}
+    setGithubAccount={setGithubAccount}
+    currentUser={currentUser}
   />
 </div>
   );
