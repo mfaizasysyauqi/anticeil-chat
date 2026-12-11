@@ -4,7 +4,7 @@ defmodule AnticeilChatApiWeb.CommunityPillarsTest do
   @moduletag :db
 
   setup do
-    Repo.query!("DROP TABLE IF EXISTS anticeil_community_hubs")
+    Repo.query!("DROP TABLE IF EXISTS anticeil_community_hubs CASCADE")
 
     Repo.query!("""
     CREATE TABLE anticeil_community_hubs (
@@ -21,7 +21,7 @@ defmodule AnticeilChatApiWeb.CommunityPillarsTest do
     )
     """)
 
-    Repo.query!("DROP TABLE IF EXISTS anticeil_community_members")
+    Repo.query!("DROP TABLE IF EXISTS anticeil_community_members CASCADE")
 
     Repo.query!("""
     CREATE TABLE anticeil_community_members (
@@ -35,7 +35,7 @@ defmodule AnticeilChatApiWeb.CommunityPillarsTest do
     )
     """)
 
-    Repo.query!("DROP TABLE IF EXISTS anticeil_community_bans")
+    Repo.query!("DROP TABLE IF EXISTS anticeil_community_bans CASCADE")
 
     Repo.query!("""
     CREATE TABLE anticeil_community_bans (

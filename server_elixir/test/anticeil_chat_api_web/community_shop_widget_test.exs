@@ -11,7 +11,7 @@ defmodule AnticeilChatApiWeb.CommunityShopWidgetTest do
           "anticeil_community_hubs",
           "anticeil_community_members"
         ] do
-      Repo.query!("DROP TABLE IF EXISTS #{table}")
+      Repo.query!("DROP TABLE IF EXISTS #{table} CASCADE")
     end
 
     Repo.query!("""

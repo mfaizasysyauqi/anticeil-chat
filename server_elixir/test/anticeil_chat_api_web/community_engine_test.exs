@@ -69,6 +69,36 @@ defmodule AnticeilChatApiWeb.CommunityEngineTest do
     assert launch["payload"]["appId"] == "youtube"
   end
 
+  test "engine schema creates the extended tables" do
+    AnticeilChatApi.Features.Community.Engine.Schema.ensure_schema()
+
+    expected_tables = [
+      "anticeil_assignments",
+      "anticeil_call_logs",
+      "anticeil_community_channel_reads",
+      "anticeil_channel_notifications",
+      "anticeil_community_server_emojis",
+      "anticeil_community_server_stickers",
+      "anticeil_community_server_sounds",
+      "anticeil_user_profiles",
+      "anticeil_blocked_users",
+      "anticeil_dm_clears",
+      "anticeil_message_hides",
+      "anticeil_colony_templates",
+      "anticeil_colony_apps",
+      "anticeil_key_value"
+    ]
+
+    {:ok, %{rows: rows}} =
+      Repo.query("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")
+
+    existing = rows |> Enum.map(&List.first/1) |> MapSet.new()
+
+    for table <- expected_tables do
+      assert MapSet.member?(existing, table), "expected table #{table} to exist"
+    end
+  end
+
   defp connect(token) do
     handshake = request(:get, "/api/socket.io/?EIO=4&transport=polling")
     sid = handshake.resp_body |> String.slice(1..-1//1) |> Jason.decode!() |> Map.fetch!("sid")

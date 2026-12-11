@@ -4,7 +4,7 @@ defmodule AnticeilChatApiWeb.VoiceIntegrationTest do
   @moduletag :db
 
   setup do
-    Repo.query!("DROP TABLE IF EXISTS anticeil_community_channels")
+    Repo.query!("DROP TABLE IF EXISTS anticeil_community_channels CASCADE")
 
     Repo.query!("""
     CREATE TABLE anticeil_community_channels (
@@ -31,7 +31,7 @@ defmodule AnticeilChatApiWeb.VoiceIntegrationTest do
     )
     """)
 
-    Repo.query!("DROP TABLE IF EXISTS anticeil_community_members")
+    Repo.query!("DROP TABLE IF EXISTS anticeil_community_members CASCADE")
 
     Repo.query!("""
     CREATE TABLE anticeil_community_members (
@@ -45,7 +45,7 @@ defmodule AnticeilChatApiWeb.VoiceIntegrationTest do
     )
     """)
 
-    Repo.query!("DROP TABLE IF EXISTS anticeil_community_bans")
+    Repo.query!("DROP TABLE IF EXISTS anticeil_community_bans CASCADE")
 
     Repo.query!("""
     CREATE TABLE anticeil_community_bans (

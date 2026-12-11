@@ -40,6 +40,8 @@ defmodule AnticeilChatApi.Core.Db do
     end)
   end
 
+  def script_statements(sql), do: split_statements(sql)
+
   defp split_statements(sql) do
     sql
     |> split_statements([], "", false)

@@ -11,7 +11,7 @@ defmodule AnticeilChatApiWeb.CommunityFollowsTest do
           "anticeil_community_messages",
           "anticeil_community_audit_log"
         ] do
-      Repo.query!("DROP TABLE IF EXISTS #{table}")
+      Repo.query!("DROP TABLE IF EXISTS #{table} CASCADE")
     end
 
     Repo.query!("""

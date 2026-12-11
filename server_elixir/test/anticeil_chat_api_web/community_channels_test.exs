@@ -4,7 +4,7 @@ defmodule AnticeilChatApiWeb.CommunityChannelsTest do
   @moduletag :db
 
   setup do
-    Repo.query!("DROP TABLE IF EXISTS anticeil_community_channels")
+    Repo.query!("DROP TABLE IF EXISTS anticeil_community_channels CASCADE")
 
     Repo.query!("""
     CREATE TABLE anticeil_community_channels (
@@ -33,7 +33,7 @@ defmodule AnticeilChatApiWeb.CommunityChannelsTest do
     )
     """)
 
-    Repo.query!("DROP TABLE IF EXISTS anticeil_community_members")
+    Repo.query!("DROP TABLE IF EXISTS anticeil_community_members CASCADE")
 
     Repo.query!("""
     CREATE TABLE anticeil_community_members (
