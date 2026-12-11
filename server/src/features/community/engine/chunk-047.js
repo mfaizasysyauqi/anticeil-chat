@@ -1,70 +1,108 @@
 "use strict";
-
+const { creditSeasonalDew } = require("../../billing/order.service");
 
 function registerChunk047(app, __engineCtx) {
-const schedInterval = setInterval(async () => {
-        try {
-            const ds = await __engineCtx.getDb();
-            if (!ds || !__engineCtx.dbReady) return;
-            const nowIso = new Date().toISOString();
-            const dueEvents = await ds.query(
-                "SELECT * FROM anticeil_calendar_events WHERE status = 'scheduled' AND start_time <= $1 ORDER BY start_time ASC LIMIT 10",
-                [nowIso]
-            );
-            if (!dueEvents || dueEvents.length === 0) return;
+const progressQuestHandler = async (req, reply) => {
+        const userId = __engineCtx.requireAuth(req, reply);
+        if (!userId) return;
+        const { questId, amount = 1 } = req.body || {};
+        const stepAmount = Math.max(1, Math.min(5, Math.round(Number(amount) || 1)));
 
-            for (const ev of dueEvents) {
-                const channelId = ev.channel_id;
-                if (!channelId) {
-                    await ds.query("UPDATE anticeil_calendar_events SET status = 'cancelled' WHERE id = $1", [ev.id]);
-                    continue;
-                }
-                const msgId = `msg-sched-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-                const senderId = ev.user_id || 'system-scheduler';
-                const senderName = 'Jadwal Pesan (Scheduler)';
-                const senderEmail = 'scheduler@anticeil.com';
-                const content = ev.description || ev.title;
-                const now = new Date().toISOString();
+        const questList = await __engineCtx.kvGet('community_quests_list', __engineCtx.INITIAL_QUESTS);
+        const target = questList.find((q) => q.id === questId);
+        if (!target) {
+            return reply.send({ success: false, message: 'Quest tidak ditemukan.' });
+        }
 
-                await ds.query(
-                    `INSERT INTO anticeil_community_messages (id, channel_id, sender_id, sender_name, sender_email, sender_avatar, sender_role, content, attachments, reactions, created_at, updated_at)
-                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
-                    [msgId, channelId, senderId, senderName, senderEmail, null, 'bot', content, '[]', '{}', now, now]
-                );
+        const stateKey = `community_quests_user_${userId}`;
+        const userQuestsState = await __engineCtx.kvGet(stateKey, {});
+        const existing = userQuestsState[questId];
+        if (!existing || existing.status === 'available') {
+            return reply.status(400).send({ success: false, message: 'Terima misi terlebih dahulu sebelum mencatat progres.' });
+        }
 
-                await ds.query("UPDATE anticeil_calendar_events SET status = 'sent' WHERE id = $1", [ev.id]);
+        if (existing.status === 'claimed') {
+            return reply.send({ success: false, message: 'Quest ini sudah diklaim.' });
+        }
 
-                const schedMsg = {
-                    id: msgId,
-                    channelId,
-                    senderId,
-                    senderName,
-                    senderEmail,
-                    senderAvatar: null,
-                    senderRole: 'bot',
-                    content,
-                    createdAt: now,
-                    attachments: [],
-                    reactions: {},
-                    replyTo: null,
-                    isPinned: false,
-                    pinnedAt: null,
-                    pinnedBy: null
-                };
-                if (!__engineCtx.memoryMessages[channelId]) __engineCtx.memoryMessages[channelId] = [];
-                __engineCtx.memoryMessages[channelId].push(schedMsg);
+        const newProgress = Math.min(target.target, (existing.progress || 0) + stepAmount);
+        const newStatus = newProgress >= target.target ? 'completed' : 'in_progress';
 
-                if (app.io) {
-                    app.io.emit('COMMUNITY_CHAT_MESSAGE', schedMsg);
-                }
+        userQuestsState[questId] = {
+            ...existing,
+            status: newStatus,
+            progress: newProgress,
+            completedAt: newStatus === 'completed' ? (existing.completedAt || new Date().toISOString()) : null,
+        };
+
+        await __engineCtx.kvSet(stateKey, userQuestsState);
+        return reply.send({
+            success: true,
+            message: newStatus === 'completed' ? `Selamat! Quest "${target.title}" telah selesai! Klaim Dew sekarang. 🎉` : `Progress quest "${target.title}" diperbarui.`,
+            quest: { ...target, ...userQuestsState[questId] },
+        });
+    };
+const claimQuestHandler = async (req, reply) => {
+        const userId = __engineCtx.requireAuth(req, reply);
+        if (!userId) return;
+        const { questId } = req.body || {};
+
+        return __engineCtx.withUserEconomyLock(userId, async () => {
+            const questList = await __engineCtx.kvGet('community_quests_list', __engineCtx.INITIAL_QUESTS);
+            const target = questList.find((q) => q.id === questId);
+            if (!target) {
+                return reply.status(404).send({ success: false, message: 'Quest tidak ditemukan.' });
             }
-        } catch (schedErr) {}
-    }, 15000);
-function getIOServer() {
-        if (app && app.io) return app.io;
-        return null;
-    }
-    Object.assign(__engineCtx, { schedInterval, getIOServer });
+
+            const stateKey = `community_quests_user_${userId}`;
+            const userQuestsState = await __engineCtx.kvGet(stateKey, {});
+            const existing = userQuestsState[questId] || {};
+
+            if (existing.status === 'claimed') {
+                return reply.status(409).send({ success: false, message: 'Hadiah quest ini sudah pernah diklaim.' });
+            }
+            if (existing.status !== 'completed') {
+                return reply.status(400).send({ success: false, message: 'Selesaikan quest hingga 100% sebelum mengklaim Dew.' });
+            }
+
+            // Set claimed
+            userQuestsState[questId] = {
+                ...existing,
+                status: 'claimed',
+                progress: target.target,
+                claimedAt: new Date().toISOString(),
+            };
+            await __engineCtx.kvSet(stateKey, userQuestsState);
+
+            // Increase Seasonal Dew Balance (Toko Dew personal only, resets quarterly)
+            const newBalance = await creditSeasonalDew(userId, target.rewardDew);
+
+            // Save into claimed history
+            const claimedKey = `community_quests_claimed_${userId}`;
+            const claimedHistory = await __engineCtx.kvGet(claimedKey, []);
+            const claimedRecord = {
+                ...target,
+                claimedAt: new Date().toISOString(),
+            };
+            await __engineCtx.kvSet(claimedKey, [claimedRecord, ...claimedHistory.filter((c) => c.id !== questId)]);
+
+            return reply.send({
+                success: true,
+                message: `Selamat! Anda berhasil mengklaim +${target.rewardDew} Dew Musiman (${newBalance.seasonLabel}) dari quest "${target.title}"! 💧🎉`,
+                rewardDew: target.rewardDew,
+                newBalance,
+                quest: { ...target, ...userQuestsState[questId] },
+            });
+        });
+    };
+const getClaimedQuestsHandler = async (req, reply) => {
+        const userId = __engineCtx.requireAuth(req, reply);
+        if (!userId) return;
+        const list = await __engineCtx.kvGet(`community_quests_claimed_${userId}`, []);
+        return reply.send(list);
+    };
+const routePrefixes = ['/v1/community', '/v1/messages', '/v1/colony', '/api/v1/community', '/api/v1/messages', '/api/v1/colony'];
+    Object.assign(__engineCtx, { progressQuestHandler, claimQuestHandler, getClaimedQuestsHandler, routePrefixes });
 }
 
 module.exports = { registerChunk047 };

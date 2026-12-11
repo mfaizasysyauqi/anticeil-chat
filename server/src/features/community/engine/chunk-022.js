@@ -1,336 +1,238 @@
 "use strict";
-const { persistCoreStoreKv } = require(".././kv-parity.service");
+const { persistCoreStoreKv, getTemplateKv, upsertTemplateKv } = require(".././kv-parity.service");
 
 function registerChunk022(app, __engineCtx) {
-const installColonyAppHandler = async (req, reply) => {
+const useTemplateHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
         const ds = await __engineCtx.getDb();
-        const { id, hubId, colonyId, appId } = req.params;
-        const targetHubId = hubId || id || colonyId;
-        const perm = await __engineCtx.requireHubPerm(req, reply, targetHubId, 'manage_colony');
-        if (!perm) return;
+        const { code } = req.params;
         const body = req.body || {};
+        const newServerName = body.name || 'Server Baru';
+        const platformId = await __engineCtx.resolvePlatformId(req, ds);
+        const creatorId = req.principal?.id || 'admin';
 
-        const appData = {
-            id: appId,
-            name: body.name || appId,
-            description: body.description || '',
-            category: body.category || 'Utilities',
-            icon: body.icon || '≡ƒñû',
-            banner: body.banner || '',
-            badge: body.badge || 'Colony Bot',
-            verified: body.verified !== undefined ? Boolean(body.verified) : true,
-            slashCommands: Array.isArray(body.slashCommands) ? body.slashCommands : (body.commands || []),
-            permissions: Array.isArray(body.permissions) ? body.permissions : ['Send Messages', 'Embed Links', 'Use Slash Commands'],
-            allowedChannels: Array.isArray(body.allowedChannels) ? body.allowedChannels : [],
-            settings: body.settings || {},
-            enabled: true,
-            installedBy: req.principal?.name || 'Admin',
-            installedAt: new Date().toISOString()
+        if (ds && __engineCtx.dbReady) {
+            try {
+                const tRows = await ds.query('SELECT * FROM anticeil_colony_templates WHERE code = $1 LIMIT 1', [code]);
+                if (!tRows || tRows.length === 0) {
+                    return reply.status(404).send({ message: 'Template tidak ditemukan' });
+                }
+                const tpl = tRows[0];
+                const blueprint = typeof tpl.blueprint === 'string' ? JSON.parse(tpl.blueprint) : tpl.blueprint;
+
+                // Create new hub
+                const newHubId = `hub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+                const initials = (newServerName || 'SV').slice(0, 2).toUpperCase();
+                const inviteCode = await __engineCtx.generateUniqueInviteCode(ds);
+
+                await ds.query(
+                    `INSERT INTO anticeil_community_hubs (id, name, description, icon_type, initials, invite_code, color, tags, emojis, boosts_count, boost_tier, platform_id)
+                     VALUES ($1, $2, $3, 'code', $4, $5, 'bg-emerald-600', '["komunitas","template"]', '[]', 0, 0, $6)`,
+                    [newHubId, newServerName, tpl.description || '', initials, inviteCode, platformId]
+                );
+
+                // Add creator as owner member
+                await ds.query(
+                    `INSERT INTO anticeil_community_members (id, hub_id, user_id, role, role_label, platform_id)
+                     VALUES ($1, $2, $3, 'owner', 'Pemilik', $4)`,
+                    [`mem_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, newHubId, creatorId, platformId]
+                );
+
+                // Create blueprint channels
+                const createdChannels = [];
+                const bChannels = blueprint.channels && blueprint.channels.length > 0 ? blueprint.channels : [{ name: 'general', category: 'CHANNELS', type: 'text' }];
+
+                for (let i = 0; i < bChannels.length; i++) {
+                    const ch = bChannels[i];
+                    const chId = `ch_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 5)}`;
+                    await ds.query(
+                        `INSERT INTO anticeil_community_channels (id, name, description, category, hub_id, is_direct_message, type, platform_id)
+                         VALUES ($1, $2, $3, $4, $5, FALSE, $6, $7)`,
+                        [chId, ch.name, ch.description || '', ch.category || 'CHANNELS', newHubId, ch.type || 'text', platformId]
+                    );
+                    createdChannels.push({
+                        id: chId,
+                        name: ch.name,
+                        description: ch.description || '',
+                        category: ch.category || 'CHANNELS',
+                        hubId: newHubId,
+                        type: ch.type || 'text'
+                    });
+                }
+
+                // Increment usage count
+                await ds.query('UPDATE anticeil_colony_templates SET usage_count = usage_count + 1 WHERE code = $1', [code]);
+
+                const newHub = {
+                    id: newHubId,
+                    name: newServerName,
+                    description: tpl.description || '',
+                    initials,
+                    inviteCode,
+                    color: 'bg-emerald-600',
+                    role: 'owner',
+                    channels: createdChannels
+                };
+
+                if (app.io) {
+                    app.io.emit('COMMUNITY_HUB_CREATED', newHub);
+                }
+
+                return reply.status(201).send(newHub);
+            } catch (e) {
+                app.log.error({ e }, '[Colony Template] Error instantiating server from template');
+            }
+        }
+
+        const kvTpl = await getTemplateKv(code, false);
+        if (!kvTpl) {
+            return reply.status(404).send({ message: 'Template tidak ditemukan' });
+        }
+        const newHubId = `hub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const initials = (newServerName || 'SV').slice(0, 2).toUpperCase();
+        const inviteCode = await __engineCtx.generateUniqueInviteCode(ds);
+        const bp = kvTpl.blueprint || { channels: [] };
+        const createdChannels = (bp.channels && bp.channels.length > 0 ? bp.channels : [{ name: 'general', category: 'CHANNELS', type: 'text' }]).map((ch, i) => ({
+            id: `ch_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 5)}`,
+            name: ch.name,
+            description: ch.description || '',
+            category: ch.category || 'CHANNELS',
+            hubId: newHubId,
+            colonyId: newHubId,
+            type: ch.type || 'text',
+            isDirectMessage: false,
+        }));
+        const newHub = {
+            id: newHubId,
+            name: newServerName,
+            description: kvTpl.description || '',
+            initials,
+            inviteCode,
+            color: 'bg-emerald-600',
+            ownerId: creatorId,
+            role: 'owner',
+            channels: createdChannels,
         };
-
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const rowId = `app_${targetHubId}_${appId}`;
-                await ds.query(
-                    `INSERT INTO anticeil_colony_apps (
-                        id, hub_id, app_id, name, description, category, icon, banner, badge, verified,
-                        slash_commands, permissions, allowed_channels, settings, enabled, installed_by, installed_at, updated_at
-                    ) VALUES (
-                        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
-                        $11, $12, $13, $14, true, $15, NOW(), NOW()
-                    )
-                    ON CONFLICT (hub_id, app_id) DO UPDATE SET
-                        name = EXCLUDED.name,
-                        description = EXCLUDED.description,
-                        category = EXCLUDED.category,
-                        icon = EXCLUDED.icon,
-                        banner = EXCLUDED.banner,
-                        badge = EXCLUDED.badge,
-                        verified = EXCLUDED.verified,
-                        slash_commands = EXCLUDED.slash_commands,
-                        permissions = EXCLUDED.permissions,
-                        enabled = true,
-                        updated_at = NOW()`,
-                    [
-                        rowId,
-                        targetHubId,
-                        appId,
-                        appData.name,
-                        appData.description,
-                        appData.category,
-                        appData.icon,
-                        appData.banner,
-                        appData.badge,
-                        appData.verified,
-                        JSON.stringify(appData.slashCommands),
-                        JSON.stringify(appData.permissions),
-                        JSON.stringify(appData.allowedChannels),
-                        JSON.stringify(appData.settings),
-                        appData.installedBy
-                    ]
-                );
-
-                // Sync to anticeil_community_hubs.installed_apps
-                const hubRows = await ds.query('SELECT installed_apps FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [targetHubId]);
-                let currApps = [];
-                if (hubRows && hubRows.length > 0 && hubRows[0].installed_apps) {
-                    try {
-                        currApps = typeof hubRows[0].installed_apps === 'string' ? JSON.parse(hubRows[0].installed_apps) : hubRows[0].installed_apps;
-                        if (!Array.isArray(currApps)) currApps = [];
-                    } catch (e) {}
-                }
-                const filtered = currApps.filter(a => a.id !== appId);
-                filtered.push(appData);
-                await ds.query(
-                    'UPDATE anticeil_community_hubs SET installed_apps = $1, updated_at = NOW() WHERE id = $2',
-                    [JSON.stringify(filtered), targetHubId]
-                );
-
-                // Add bot as colony member
-                const botUserId = `bot_${appId}`;
-                const botMemberId = `mem_${targetHubId}_${botUserId}`;
-                await ds.query(
-                    `INSERT INTO anticeil_community_members (id, hub_id, user_id, role, role_label)
-                     VALUES ($1, $2, $3, 'bot', 'Bot')
-                     ON CONFLICT (hub_id, user_id) DO UPDATE SET role = 'bot', role_label = 'Bot'`,
-                    [botMemberId, targetHubId, botUserId]
-                );
-            } catch (e) {}
-        }
-
-        const existingKvApps = await __engineCtx.kvGet(`colony_apps_${targetHubId}`, []);
-        const nextKvApps = (Array.isArray(existingKvApps) ? existingKvApps : []).filter(a => a.id !== appId);
-        nextKvApps.push(appData);
-        await __engineCtx.kvSet(`colony_apps_${targetHubId}`, nextKvApps);
-        if (!__engineCtx.memoryHubMembers[targetHubId]) __engineCtx.memoryHubMembers[targetHubId] = {};
-        __engineCtx.memoryHubMembers[targetHubId][`bot_${appId}`] = 'bot';
-
-        const idx = __engineCtx.memoryHubs.findIndex(h => h.id === targetHubId);
-        if (idx >= 0) {
-            const list = Array.isArray(__engineCtx.memoryHubs[idx].installedApps) ? __engineCtx.memoryHubs[idx].installedApps : [];
-            const filtered = list.filter(a => a.id !== appId);
-            filtered.push(appData);
-            __engineCtx.memoryHubs[idx].installedApps = filtered;
-        }
-
-        await __engineCtx.auditAction(req, ds, targetHubId, 'APP_INSTALLED', appData.name, { _targetId: appId, appId, permissions: appData.permissions });
-        if (app.io) {
-            app.io.emit('COLONY_APP_INSTALLED', { hubId: targetHubId, app: appData });
-            app.io.emit('COMMUNITY_MEMBER_JOINED', {
-                hubId: targetHubId,
-                member: {
-                    id: `bot_${appId}`,
-                    name: appData.name,
-                    role: 'bot',
-                    roleLabel: 'Bot',
-                    avatarUrl: appData.icon,
-                    isBot: true
-                }
-            });
-            app.io.emit('COMMUNITY_HUB_UPDATED', { id: targetHubId });
-        }
-
-        return reply.send({ success: true, app: appData });
+        __engineCtx.memoryHubs.push(newHub);
+        __engineCtx.memoryChannels.push(...createdChannels);
+        if (!__engineCtx.memoryHubMembers[newHubId]) __engineCtx.memoryHubMembers[newHubId] = {};
+        __engineCtx.memoryHubMembers[newHubId][creatorId] = 'owner';
+        await persistCoreStoreKv('hubs', __engineCtx.memoryHubs);
+        await persistCoreStoreKv('channels', __engineCtx.memoryChannels);
+        await persistCoreStoreKv('members', __engineCtx.memoryHubMembers);
+        await upsertTemplateKv({ ...kvTpl, usageCount: Number(kvTpl.usageCount || 0) + 1 });
+        if (app.io) app.io.emit('COMMUNITY_HUB_CREATED', newHub);
+        return reply.status(201).send(newHub);
     };
-const uninstallColonyAppHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { id, hubId, colonyId, appId } = req.params;
-        const targetHubId = hubId || id || colonyId;
-        const perm = await __engineCtx.requireHubPerm(req, reply, targetHubId, 'manage_colony');
-        if (!perm) return;
-
-        if (ds && __engineCtx.dbReady) {
-            try {
-                await ds.query('DELETE FROM anticeil_colony_apps WHERE hub_id = $1 AND app_id = $2', [targetHubId, appId]);
-
-                // Sync to anticeil_community_hubs.installed_apps
-                const hubRows = await ds.query('SELECT installed_apps FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [targetHubId]);
-                if (hubRows && hubRows.length > 0 && hubRows[0].installed_apps) {
-                    try {
-                        const currApps = typeof hubRows[0].installed_apps === 'string' ? JSON.parse(hubRows[0].installed_apps) : hubRows[0].installed_apps;
-                        if (Array.isArray(currApps)) {
-                            const filtered = currApps.filter(a => a.id !== appId);
-                            await ds.query('UPDATE anticeil_community_hubs SET installed_apps = $1, updated_at = NOW() WHERE id = $2', [JSON.stringify(filtered), targetHubId]);
-                        }
-                    } catch (e) {}
-                }
-
-                // Remove bot member
-                const botUserId = `bot_${appId}`;
-                await ds.query('DELETE FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2', [targetHubId, botUserId]);
-            } catch (e) {}
-        }
-
-        const existingKvApps = await __engineCtx.kvGet(`colony_apps_${targetHubId}`, []);
-        await __engineCtx.kvSet(`colony_apps_${targetHubId}`, (Array.isArray(existingKvApps) ? existingKvApps : []).filter(a => a.id !== appId));
-        if (__engineCtx.memoryHubMembers[targetHubId]) delete __engineCtx.memoryHubMembers[targetHubId][`bot_${appId}`];
-
-        const idx = __engineCtx.memoryHubs.findIndex(h => h.id === targetHubId);
-        if (idx >= 0 && Array.isArray(__engineCtx.memoryHubs[idx].installedApps)) {
-            __engineCtx.memoryHubs[idx].installedApps = __engineCtx.memoryHubs[idx].installedApps.filter(a => a.id !== appId);
-        }
-
-        await __engineCtx.auditAction(req, ds, targetHubId, 'APP_UNINSTALLED', appId, { _targetId: appId, appId });
-        if (app.io) {
-            app.io.emit('COLONY_APP_UNINSTALLED', { hubId: targetHubId, appId });
-            app.io.emit('COMMUNITY_MEMBER_REMOVED', { hubId: targetHubId, userId: `bot_${appId}` });
-            app.io.emit('COMMUNITY_HUB_UPDATED', { id: targetHubId });
-        }
-
-        return reply.send({ success: true, appId });
-    };
-const updateColonyAppPermissionsHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { id, hubId, colonyId, appId } = req.params;
-        const targetHubId = hubId || id || colonyId;
-        const perm = await __engineCtx.requireHubPerm(req, reply, targetHubId, 'manage_colony');
-        if (!perm) return;
-        const { permissions, allowedChannels, enabled, settings } = req.body || {};
-
-        if (ds && __engineCtx.dbReady) {
-            try {
-                await ds.query(
-                    `UPDATE anticeil_colony_apps
-                     SET permissions = CASE WHEN $1::text IS NOT NULL THEN $1 ELSE permissions END,
-                         allowed_channels = CASE WHEN $2::text IS NOT NULL THEN $2 ELSE allowed_channels END,
-                         enabled = COALESCE($3, enabled),
-                         settings = CASE WHEN $4::text IS NOT NULL THEN $4 ELSE settings END,
-                         updated_at = NOW()
-                     WHERE hub_id = $5 AND app_id = $6`,
-                    [
-                        permissions ? JSON.stringify(permissions) : null,
-                        allowedChannels ? JSON.stringify(allowedChannels) : null,
-                        typeof enabled === 'boolean' ? enabled : null,
-                        settings ? JSON.stringify(settings) : null,
-                        targetHubId,
-                        appId
-                    ]
-                );
-
-                // Update hub installed_apps json
-                const hubRows = await ds.query('SELECT installed_apps FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [targetHubId]);
-                if (hubRows && hubRows.length > 0 && hubRows[0].installed_apps) {
-                    try {
-                        const curr = typeof hubRows[0].installed_apps === 'string' ? JSON.parse(hubRows[0].installed_apps) : hubRows[0].installed_apps;
-                        if (Array.isArray(curr)) {
-                            const updated = curr.map(a => {
-                                if (a.id === appId) {
-                                    return {
-                                        ...a,
-                                        permissions: permissions !== undefined ? permissions : a.permissions,
-                                        allowedChannels: allowedChannels !== undefined ? allowedChannels : a.allowedChannels,
-                                        enabled: enabled !== undefined ? enabled : a.enabled,
-                                        settings: settings !== undefined ? settings : a.settings
-                                    };
-                                }
-                                return a;
-                            });
-                            await ds.query('UPDATE anticeil_community_hubs SET installed_apps = $1, updated_at = NOW() WHERE id = $2', [JSON.stringify(updated), targetHubId]);
-                        }
-                    } catch (e) {}
-                }
-            } catch (e) {}
-        }
-
-        const existingKvApps = await __engineCtx.kvGet(`colony_apps_${targetHubId}`, []);
-        if (Array.isArray(existingKvApps)) {
-            await __engineCtx.kvSet(`colony_apps_${targetHubId}`, existingKvApps.map(a => {
-                if (a.id === appId) {
-                    return {
-                        ...a,
-                        permissions: permissions !== undefined ? permissions : a.permissions,
-                        allowedChannels: allowedChannels !== undefined ? allowedChannels : a.allowedChannels,
-                        enabled: enabled !== undefined ? enabled : a.enabled,
-                        settings: settings !== undefined ? settings : a.settings
-                    };
-                }
-                return a;
-            }));
-        }
-
-        const idx = __engineCtx.memoryHubs.findIndex(h => h.id === targetHubId);
-        if (idx >= 0 && Array.isArray(__engineCtx.memoryHubs[idx].installedApps)) {
-            __engineCtx.memoryHubs[idx].installedApps = __engineCtx.memoryHubs[idx].installedApps.map(a => {
-                if (a.id === appId) {
-                    return {
-                        ...a,
-                        permissions: permissions !== undefined ? permissions : a.permissions,
-                        allowedChannels: allowedChannels !== undefined ? allowedChannels : a.allowedChannels,
-                        enabled: enabled !== undefined ? enabled : a.enabled,
-                        settings: settings !== undefined ? settings : a.settings
-                    };
-                }
-                return a;
-            });
-        }
-
-        await __engineCtx.auditAction(req, ds, targetHubId, 'APP_PERMISSIONS_UPDATED', appId, { _targetId: appId, permissions, allowedChannels, enabled });
-        if (app.io) {
-            app.io.emit('COLONY_APP_UPDATED', { hubId: targetHubId, appId, permissions, allowedChannels, enabled });
-            app.io.emit('COMMUNITY_HUB_UPDATED', { id: targetHubId });
-        }
-
-        return reply.send({ success: true, appId, permissions, allowedChannels, enabled });
-    };
-const deleteHubHandler = async (req, reply) => {
+const createHubHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
         const userId = __engineCtx.requireAuth(req, reply);
         if (!userId) return;
         const ds = await __engineCtx.getDb();
-        const { id } = req.params;
         const platformId = await __engineCtx.resolvePlatformId(req, ds);
+        const { name, description = '', color = 'bg-indigo-600', icon = 'code', iconUrl = null, tags = [], emojis = [] } = req.body || {};
+        if (!name) return reply.status(400).send({ message: 'Nama server wajib diisi' });
 
-        if (id === 'anticeil') {
-            return reply.status(403).send({ message: 'Colony resmi Anticeil tidak dapat dihapus.' });
-        }
+        const id = `hub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const initials = (name || 'SV').slice(0, 2).toUpperCase();
+        const inviteCode = await __engineCtx.generateUniqueInviteCode(ds);
+        const isPublic = req.body?.isPublic !== undefined ? Boolean(req.body.isPublic) : (req.body?.visibility === 'public');
+        const hub = {
+            id,
+            name,
+            description,
+            iconType: icon || 'code',
+            initials,
+            inviteCode,
+            color,
+            iconUrl,
+            role: 'owner',
+            ownerId: userId,
+            isPublic,
+            visibility: isPublic ? 'public' : 'private',
+            tags: tags.length ? tags : ['komunitas'],
+            emojis: emojis.length ? emojis : [{ id: '1', name: 'rocket', char: '🚀' }],
+            boostsCount: 0,
+            boostTier: 0,
+            platformId
+        };
+
+        const defaultChannelId = `ch-${Date.now().toString(36)}-general`;
+        const defaultChannel = {
+            id: defaultChannelId,
+            name: 'general',
+            description: `Saluran obrolan umum untuk server ${name}`,
+            category: 'CHANNELS',
+            hubId: id,
+            type: 'text',
+            isDirectMessage: false,
+            platformId
+        };
+        const initialEngagement = __engineCtx.normalizeEngagementSettings({
+            ...req.body?.engagementSettings,
+            systemChannelId: req.body?.engagementSettings?.systemChannelId || defaultChannelId,
+        });
+        hub.engagementSettings = initialEngagement;
+        const defaultVoiceId = `ch-${Date.now().toString(36)}-voice`;
+        const defaultVoiceChannel = {
+            id: defaultVoiceId,
+            name: 'General',
+            description: `Saluran suara & video untuk server ${name}`,
+            category: 'CHANNELS',
+            hubId: id,
+            type: 'voice',
+            isDirectMessage: false,
+            platformId
+        };
 
         if (ds && __engineCtx.dbReady) {
             try {
-                const hubRows = await ds.query('SELECT owner_id FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [id]);
-                if (!hubRows || hubRows.length === 0) {
-                    return reply.status(404).send({ message: 'Colony tidak ditemukan.' });
-                }
-                const ownerId = hubRows[0].owner_id;
-                if (ownerId && ownerId !== userId) {
-                    return reply.status(403).send({ message: 'Hanya Pemilik Colony yang berhak menghapus Colony ini.' });
-                }
-                await ds.query('DELETE FROM anticeil_colony_apps WHERE hub_id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_assignments WHERE hub_id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_calendar_events WHERE hub_id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_community_messages WHERE channel_id IN (SELECT id FROM anticeil_community_channels WHERE hub_id = $1)', [id]);
-                await ds.query('DELETE FROM anticeil_community_channels WHERE hub_id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_community_members WHERE hub_id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_community_roles WHERE hub_id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_community_invites WHERE hub_id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_community_bans WHERE hub_id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_community_audit_log WHERE hub_id = $1', [id]);
-                await ds.query('DELETE FROM anticeil_community_hubs WHERE id = $1 AND (platform_id = $2 OR platform_id IS NULL)', [id, platformId]);
+                await ds.query(
+                    'INSERT INTO anticeil_community_hubs (id, name, description, icon_type, initials, icon_url, invite_code, color, tags, emojis, boosts_count, boost_tier, platform_id, owner_id, is_public, visibility, engagement_settings) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)',
+                    [hub.id, hub.name, hub.description, hub.iconType, hub.initials, hub.iconUrl, hub.inviteCode, hub.color, JSON.stringify(hub.tags), JSON.stringify(hub.emojis), 0, 0, platformId, userId, isPublic, hub.visibility, JSON.stringify(initialEngagement)]
+                );
+                await ds.query(
+                    'INSERT INTO anticeil_community_channels (id, name, description, category, hub_id, is_direct_message, platform_id, type, is_private) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (id) DO NOTHING',
+                    [defaultChannel.id, defaultChannel.name, defaultChannel.description, defaultChannel.category, defaultChannel.hubId, false, platformId, 'text', false]
+                );
+                await ds.query(
+                    'INSERT INTO anticeil_community_channels (id, name, description, category, hub_id, is_direct_message, platform_id, type, is_private) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (id) DO NOTHING',
+                    [defaultVoiceChannel.id, defaultVoiceChannel.name, defaultVoiceChannel.description, defaultVoiceChannel.category, defaultVoiceChannel.hubId, false, platformId, 'voice', false]
+                );
+                await ds.query(
+                    'INSERT INTO anticeil_community_members (id, hub_id, user_id, role, role_label, platform_id) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (id) DO NOTHING',
+                    [`${id}_${userId}`, id, userId, 'owner', 'Pemilik', platformId]
+                );
             } catch (e) {
-                console.error('[deleteHubHandler] Error deleting hub:', e);
+                console.error('[createHubHandler] Error inserting hub & member:', e);
             }
         }
-        const idx = __engineCtx.memoryHubs.findIndex(h => h.id === id);
-        if (idx >= 0) __engineCtx.memoryHubs.splice(idx, 1);
-        for (let i = __engineCtx.memoryChannels.length - 1; i >= 0; i--) {
-            if (__engineCtx.memoryChannels[i]?.hubId === id) __engineCtx.memoryChannels.splice(i, 1);
+        __engineCtx.memoryHubs.push(hub);
+        if (!__engineCtx.memoryHubMembers[id]) __engineCtx.memoryHubMembers[id] = {};
+        if (userId && userId !== 'default-user') {
+            __engineCtx.memoryHubMembers[id][userId] = 'owner';
         }
-        delete __engineCtx.memoryHubMembers[id];
-        delete __engineCtx.memoryRoles[id];
-        delete __engineCtx.memoryInvites[id];
-        delete __engineCtx.memoryBans[id];
+        __engineCtx.memoryChannels.push(defaultChannel, defaultVoiceChannel);
         await persistCoreStoreKv('hubs', __engineCtx.memoryHubs);
         await persistCoreStoreKv('channels', __engineCtx.memoryChannels);
         await persistCoreStoreKv('members', __engineCtx.memoryHubMembers);
-        await persistCoreStoreKv('roles', __engineCtx.memoryRoles);
-        await persistCoreStoreKv('invites', __engineCtx.memoryInvites);
-        await persistCoreStoreKv('bans', __engineCtx.memoryBans);
-        if (app.io) app.io.emit('COMMUNITY_HUB_DELETED', { id });
-        return reply.send({ success: true, id });
+        await __engineCtx.dispatchColonySystemMessage(ds, {
+            hub,
+            kind: 'tips',
+            actorId: userId,
+            actorName: hub.name,
+            explicitChannelId: defaultChannel.id,
+        }).catch(() => {});
+        await __engineCtx.auditAction(req, ds, id, 'HUB_CREATED', name, { _targetId: id });
+        if (app.io && isPublic) {
+            app.io.emit('COMMUNITY_COLONY_DISCOVER_UPDATED', { colony: hub });
+        }
+        return reply.status(201).send({
+            ...hub,
+            defaultChannel
+        });
     };
-    Object.assign(__engineCtx, { installColonyAppHandler, uninstallColonyAppHandler, updateColonyAppPermissionsHandler, deleteHubHandler });
+    Object.assign(__engineCtx, { useTemplateHandler, createHubHandler });
 }
 
 module.exports = { registerChunk022 };

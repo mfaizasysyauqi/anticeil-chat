@@ -1,345 +1,293 @@
 "use strict";
-const { BUILTIN_SHOP_CATALOG } = require("../../billing/order.service");
+const { enforceMessageRequestCreatePolicy, kvGetMessageRequests, kvSaveMessageRequests, kvMarkDmAccepted } = require("../../users/permissions.service");
+const { resolveActorIdentity } = require(".././notifications-audit.service");
+const { isUserBannedFromHub, evaluateJoinRaidAndChallenge } = require(".././moderation.service");
+const { persistCoreStoreKv, updateServerInviteStatusKv } = require(".././kv-parity.service");
 
 function registerChunk038(app, __engineCtx) {
-const equipShopItemHandler = async (req, reply) => {
-        const userId = __engineCtx.getReqUserId(req);
-        if (!userId || userId === 'default-user' || userId === 'anonymous') {
-            return reply.status(401).send({ success: false, message: 'Harap masuk terlebih dahulu untuk memasang item.' });
-        }
-        const { itemId, slot } = req.body || {};
-        if (!itemId) {
-            return reply.status(400).send({ success: false, message: 'itemId wajib diisi.' });
-        }
-
-        const invRaw = await __engineCtx.kvGet(`community_shop_inventory_${userId}`, []);
-        const inventory = Array.isArray(invRaw) ? invRaw : [];
-        const ownedRecord = inventory.find((i) => i && i.id === itemId) || null;
-        const storedItems = await __engineCtx.getOrSeedShopItems();
-        const catalogRecord =
-            storedItems.find((i) => i && i.id === itemId) ||
-            BUILTIN_SHOP_CATALOG[String(itemId)] ||
-            null;
-        const resolvedItem = ownedRecord || catalogRecord;
-
-        const isResetNone = itemId === 'none' || itemId === 'default';
-        const isFreeCatalogItem =
-            resolvedItem &&
-            Number(resolvedItem.priceIdr || 0) === 0 &&
-            Number(resolvedItem.priceDew || resolvedItem.priceOrbs || 0) === 0;
-
-        let hasNectarPerk = false;
+const acceptServerInvitationHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const userId = __engineCtx.requireAuth(req, reply);
+        if (!userId) return;
+        const { id } = req.params;
         const ds = await __engineCtx.getDb();
-        if (!ownedRecord && !isResetNone && resolvedItem && (resolvedItem.badge === 'Nectar' || resolvedItem.collection === 'Nectar Exclusive')) {
+        if (ds && __engineCtx.dbReady) {
             try {
-                const subRows = await dbQuery(
-                    `SELECT plan_id, status, renews_at FROM anticeil_user_subscriptions WHERE user_id = $1 LIMIT 1`,
+                const invRows = await ds.query(
+                    'SELECT * FROM anticeil_server_invitations WHERE id = $1 AND invitee_id = $2',
+                    [id, userId]
+                );
+                if (!invRows || !invRows[0]) {
+                    return reply.status(404).send({ success: false, message: 'Undangan tidak ditemukan' });
+                }
+                const inv = invRows[0];
+                const modCtxInv = __engineCtx.buildModerationCtx(ds);
+                const banCheckInv = await isUserBannedFromHub(modCtxInv, inv.hub_id, userId);
+                if (banCheckInv.banned) {
+                    return reply.status(403).send({ success: false, error: 'USER_BANNED', message: 'Anda diblokir dari colony ini dan tidak dapat bergabung.' });
+                }
+                const pauseStateInv = await __engineCtx.getColonyInvitePauseState(ds, inv.hub_id);
+                if (pauseStateInv.paused) {
+                    return reply.status(403).send({ success: false, error: 'INVITES_PAUSED', message: pauseStateInv.reason });
+                }
+                const raidCheckInv = await evaluateJoinRaidAndChallenge(modCtxInv, {
+                    hubId: inv.hub_id,
+                    hubName: inv.hub_name || inv.hub_id,
+                    userId,
+                    req,
+                });
+                if (!raidCheckInv.allowed) {
+                    return reply.status(raidCheckInv.status).send({
+                        success: false,
+                        error: raidCheckInv.error,
+                        message: raidCheckInv.message,
+                        ...(raidCheckInv.challenge ? { challenge: raidCheckInv.challenge } : {}),
+                    });
+                }
+                const memId = `mem_${inv.hub_id}_${userId}`;
+                await ds.query(
+                    'INSERT INTO anticeil_community_members (id, hub_id, user_id, role, role_label) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (hub_id, user_id) DO NOTHING',
+                    [memId, inv.hub_id, userId, 'member', 'Anggota']
+                );
+                await __engineCtx.kvSet(`colony_member_joined_${inv.hub_id}_${userId}`, new Date().toISOString()).catch(() => {});
+                await ds.query('DELETE FROM anticeil_server_invitations WHERE id = $1', [id]);
+
+                // Fetch hub details to return to frontend
+                const hubRows = await ds.query('SELECT * FROM anticeil_community_hubs WHERE id = $1', [inv.hub_id]);
+                let hub = null;
+                if (hubRows && hubRows[0]) {
+                    const r = hubRows[0];
+                    hub = {
+                        id: r.id,
+                        name: r.name,
+                        iconType: r.icon_type || 'code',
+                        initials: r.initials || (r.name || 'SV').slice(0, 2).toUpperCase(),
+                        description: r.description || '',
+                        inviteCode: r.invite_code,
+                        customInviteVanity: r.custom_invite_vanity || null,
+                        color: r.color || 'bg-indigo-600',
+                        iconUrl: r.icon_url || null,
+                        role: 'member'
+                    };
+                }
+
+                if (app.io) {
+                    app.io.emit('COMMUNITY_MEMBER_JOINED', { hubId: inv.hub_id, userId });
+                }
+                const invActor = await resolveActorIdentity({ req, ds, dbReady: __engineCtx.dbReady, getDbUserProfile: __engineCtx.getDbUserProfile, getReqUserId: __engineCtx.getReqUserId, fallbackName: await __engineCtx.resolveMemberDisplayName(ds, userId) });
+                await __engineCtx.dispatchColonySystemMessage(ds, {
+                    hub: hubRows?.[0] ? __engineCtx.formatHubSummary(hubRows[0], 1, 'member') : hub,
+                    kind: 'welcome',
+                    actorId: userId,
+                    actorName: invActor.actorName,
+                    actorAvatar: invActor.actorAvatar || null,
+                }).catch(() => {});
+
+                return reply.send({ success: true, hub });
+            } catch (e) {
+                console.error('[acceptServerInvitationHandler] Error:', e);
+                return reply.status(500).send({ success: false, message: 'Gagal menerima undangan server' });
+            }
+        }
+        const inv = await updateServerInviteStatusKv(id, 'accepted');
+        if (!inv) {
+            return reply.status(404).send({ success: false, message: 'Undangan tidak ditemukan' });
+        }
+        const modCtxKvInv = __engineCtx.buildModerationCtx(ds);
+        const banCheckKvInv = await isUserBannedFromHub(modCtxKvInv, inv.serverId, userId);
+        if (banCheckKvInv.banned) {
+            return reply.status(403).send({ success: false, error: 'USER_BANNED', message: 'Anda diblokir dari colony ini dan tidak dapat bergabung.' });
+        }
+        const pauseStateKvInv = await __engineCtx.getColonyInvitePauseState(ds, inv.serverId);
+        if (pauseStateKvInv.paused) {
+            return reply.status(403).send({ success: false, error: 'INVITES_PAUSED', message: pauseStateKvInv.reason });
+        }
+        if (!__engineCtx.memoryHubMembers[inv.serverId]) __engineCtx.memoryHubMembers[inv.serverId] = {};
+        __engineCtx.memoryHubMembers[inv.serverId][userId] = 'member';
+        await __engineCtx.kvSet(`colony_member_joined_${inv.serverId}_${userId}`, new Date().toISOString()).catch(() => {});
+        await persistCoreStoreKv('members', __engineCtx.memoryHubMembers);
+        const hub = __engineCtx.memoryHubs.find(h => h.id === inv.serverId) || null;
+        if (app.io) app.io.emit('COMMUNITY_MEMBER_JOINED', { hubId: inv.serverId, userId });
+        if (hub) {
+            const invActor = await resolveActorIdentity({ req, ds, dbReady: __engineCtx.dbReady, getDbUserProfile: __engineCtx.getDbUserProfile, getReqUserId: __engineCtx.getReqUserId, fallbackName: 'Anggota Baru' });
+            await __engineCtx.dispatchColonySystemMessage(ds, {
+                hub,
+                kind: 'welcome',
+                actorId: userId,
+                actorName: invActor.actorName,
+                actorAvatar: invActor.actorAvatar || null,
+            }).catch(() => {});
+        }
+        return reply.send({ success: true, hub: hub ? { ...hub, role: 'member' } : { id: inv.serverId, name: inv.serverName, role: 'member' } });
+    };
+const rejectServerInvitationHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const userId = __engineCtx.requireAuth(req, reply);
+        if (!userId) return;
+        const { id } = req.params;
+        const ds = await __engineCtx.getDb();
+        if (ds && __engineCtx.dbReady) {
+            try {
+                await ds.query(
+                    'DELETE FROM anticeil_server_invitations WHERE id = $1 AND invitee_id = $2',
+                    [id, userId]
+                );
+                return reply.send({ success: true, id });
+            } catch (e) {
+                console.error('[rejectServerInvitationHandler] Error:', e);
+            }
+        }
+        await updateServerInviteStatusKv(id, 'rejected');
+        return reply.send({ success: true, id });
+    };
+const getMessageRequestsHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const userId = __engineCtx.getReqUserId(req);
+        const ds = await __engineCtx.getDb();
+        if (ds && __engineCtx.dbReady) {
+            try {
+                const rows = await ds.query(
+                    'SELECT * FROM anticeil_message_requests WHERE receiver_id = $1 ORDER BY created_at DESC',
                     [userId]
                 );
-                const row = subRows?.[0];
-                const active =
-                    row &&
-                    (row.status === 'active' ||
-                        (row.status === 'canceled' && row.renews_at && new Date(row.renews_at).getTime() > Date.now()));
-                if (active && (row.plan_id === 'nectar_boost' || row.plan_id === 'royal_enterprise')) {
-                    hasNectarPerk = true;
-                }
-            } catch {}
+                return reply.send(rows.map(r => ({
+                    id: r.id,
+                    userId: r.sender_id,
+                    name: r.sender_name,
+                    username: r.sender_username,
+                    avatar: r.sender_avatar,
+                    initialMessage: r.initial_message,
+                    isSpam: r.is_spam,
+                    mutualServers: r.mutual_servers,
+                    date: new Date(r.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+                })));
+            } catch (e) {}
         }
-
-        if (!isResetNone && !ownedRecord && !isFreeCatalogItem && !hasNectarPerk) {
-            return reply.status(403).send({
-                success: false,
-                error: 'ITEM_NOT_OWNED',
-                message: 'Anda belum memiliki item ini. Silakan beli di Shop terlebih dahulu.',
+        const kvReqs = await kvGetMessageRequests();
+        const mine = kvReqs.filter(r => r.receiverId === userId);
+        return reply.send(mine.map(r => ({
+            id: r.id,
+            userId: r.senderId,
+            name: r.senderName,
+            username: r.senderUsername,
+            avatar: r.senderAvatar,
+            initialMessage: r.initialMessage,
+            isSpam: Boolean(r.isSpam),
+            mutualServers: Number(r.mutualServers || 0),
+            date: new Date(r.createdAt || Date.now()).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+        })));
+    };
+const createMessageRequestHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const userId = __engineCtx.getReqUserId(req);
+        const { receiverId, initialMessage, isSpam = false, mutualServers = 0 } = req.body || {};
+        if (!receiverId) {
+            return reply.status(400).send({ message: 'receiverId is required' });
+        }
+        const ds = await __engineCtx.getDb();
+        const policy = await enforceMessageRequestCreatePolicy(__engineCtx.buildPolicyCtx(ds), {
+            senderId: userId,
+            receiverId,
+            initialMessage: initialMessage || '',
+            explicitSpam: Boolean(isSpam),
+            mutualServers: Number(mutualServers || 0),
+        });
+        if (!policy.allowed) {
+            return reply.status(policy.status || 403).send({
+                error: policy.error || 'MESSAGE_REQUESTS_DISABLED',
+                message: policy.message || 'Permintaan pesan tidak diterima oleh pengguna ini.',
             });
         }
 
-        const cat = String(resolvedItem?.category || slot || '').toLowerCase();
-        const mediaUrl =
-            resolvedItem?.animatedUrl ||
-            resolvedItem?.gifUrl ||
-            resolvedItem?.webpUrl ||
-            resolvedItem?.bannerUrl ||
-            resolvedItem?.previewIcon ||
-            resolvedItem?.staticFrameSrc ||
-            resolvedItem?.staticImageUrl ||
-            null;
-        const isMediaUrl = Boolean(
-            mediaUrl &&
-            typeof mediaUrl === 'string' &&
-            (mediaUrl.startsWith('http://') ||
-                mediaUrl.startsWith('https://') ||
-                mediaUrl.startsWith('/') ||
-                mediaUrl.startsWith('data:image'))
-        );
-
-        let existingWidgets = {};
+        const id = `req_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        let senderName = req.body?.senderName || req.principal?.name || 'Pengguna Anticeil';
+        let senderUsername = req.body?.senderUsername || req.principal?.username || 'pengguna';
+        let senderAvatar = req.body?.senderAvatar || req.principal?.imageUrl || null;
+        let savedDb = false;
         if (ds && __engineCtx.dbReady) {
             try {
-                const exRows = await ds.query('SELECT widgets FROM anticeil_user_profiles WHERE user_id = $1 LIMIT 1', [userId]);
-                if (exRows?.[0]?.widgets) {
-                    existingWidgets = typeof exRows[0].widgets === 'string' ? JSON.parse(exRows[0].widgets) : exRows[0].widgets;
+                const uRows = await ds.query('SELECT name, email, avatar FROM "user" WHERE id = $1', [userId]);
+                if (uRows && uRows[0]) {
+                    senderName = uRows[0].name || senderName;
+                    senderUsername = (uRows[0].email ? uRows[0].email.split('@')[0] : senderUsername);
+                    senderAvatar = uRows[0].avatar || senderAvatar;
                 }
-            } catch {}
+                await ds.query(
+                    `INSERT INTO anticeil_message_requests (id, receiver_id, sender_id, sender_name, sender_username, sender_avatar, initial_message, is_spam, mutual_servers, created_at)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())`,
+                    [id, receiverId, userId, senderName, senderUsername, senderAvatar, initialMessage || '', Boolean(policy.isSpam), Number(policy.mutualServers || 0)]
+                );
+                savedDb = true;
+            } catch (e) {}
         }
-        const customUrls = { ...(existingWidgets.customCosmeticUrls || {}) };
-        const patch = { widgets: { ...existingWidgets, customCosmeticUrls: customUrls } };
-        let resolvedSlot = slot || 'avatarDecoration';
-
-        if (cat === 'avatar_decoration' || slot === 'avatarDecoration') {
-            resolvedSlot = 'avatarDecoration';
-            patch.avatarDecoration = itemId;
-            if (isMediaUrl && mediaUrl) customUrls.avatarDecoration = mediaUrl;
-            else if (isResetNone) delete customUrls.avatarDecoration;
-        } else if (cat === 'nameplate' || slot === 'nameplate') {
-            resolvedSlot = 'nameplate';
-            patch.nameplate = itemId;
-            if (isMediaUrl && mediaUrl) customUrls.nameplate = mediaUrl;
-            else if (isResetNone) delete customUrls.nameplate;
-        } else if (cat === 'profile_effect' || slot === 'profileEffect') {
-            resolvedSlot = 'profileEffect';
-            patch.profileEffect = itemId;
-            if (isMediaUrl && mediaUrl) customUrls.profileEffect = mediaUrl;
-            else if (isResetNone) delete customUrls.profileEffect;
-        } else if (cat === 'profile_frame' || slot === 'profileFrame') {
-            resolvedSlot = 'profileFrame';
-            patch.profileFrame = itemId;
-            if (isMediaUrl && mediaUrl) customUrls.profileFrame = mediaUrl;
-            else if (isResetNone) delete customUrls.profileFrame;
-        } else if (cat === 'profile_banner' || slot === 'bannerUrl') {
-            resolvedSlot = 'bannerUrl';
-            if (isMediaUrl && mediaUrl) {
-                patch.bannerUrl = mediaUrl;
-                patch.widgets.equippedBannerId = itemId;
-            } else if (isResetNone) {
-                patch.bannerUrl = null;
-                delete patch.widgets.equippedBannerId;
-            }
-        } else if (cat === 'animated_avatar' || slot === 'avatarUrl') {
-            resolvedSlot = 'avatarUrl';
-            if (isMediaUrl && mediaUrl) {
-                patch.avatarUrl = mediaUrl;
-                patch.widgets.equippedAvatarId = itemId;
-            } else if (isResetNone) {
-                patch.avatarUrl = null;
-                delete patch.widgets.equippedAvatarId;
-            }
-        } else if (cat === 'bundle' || slot === 'bundle') {
-            resolvedSlot = 'bundle';
-            const bundleItems = Array.isArray(resolvedItem?.bundleItems) ? resolvedItem.bundleItems : [];
-            if (bundleItems.length > 0) {
-                for (const piece of bundleItems) {
-                    const pCat = String(piece?.category || '').toLowerCase();
-                    const pMedia =
-                        piece?.animatedUrl ||
-                        piece?.gifUrl ||
-                        piece?.webpUrl ||
-                        piece?.bannerUrl ||
-                        piece?.previewIcon ||
-                        piece?.staticFrameSrc ||
-                        piece?.staticImageUrl;
-                    if (pCat === 'avatar_decoration' && piece?.id) {
-                        patch.avatarDecoration = piece.id;
-                        if (pMedia) customUrls.avatarDecoration = pMedia;
-                    } else if (pCat === 'nameplate' && piece?.id) {
-                        patch.nameplate = piece.id;
-                        if (pMedia) customUrls.nameplate = pMedia;
-                    } else if (pCat === 'profile_effect' && piece?.id) {
-                        patch.profileEffect = piece.id;
-                        if (pMedia) customUrls.profileEffect = pMedia;
-                    } else if (pCat === 'profile_frame' && piece?.id) {
-                        patch.profileFrame = piece.id;
-                        if (pMedia) customUrls.profileFrame = pMedia;
-                    } else if (pCat === 'profile_banner' && pMedia) {
-                        patch.bannerUrl = pMedia;
-                    } else if (pCat === 'animated_avatar' && pMedia) {
-                        patch.avatarUrl = pMedia;
-                    }
+        if (!savedDb) {
+            const existing = await kvGetMessageRequests();
+            existing.unshift({
+                id,
+                receiverId,
+                senderId: userId,
+                senderName,
+                senderUsername,
+                senderAvatar,
+                initialMessage: initialMessage || '',
+                isSpam: Boolean(policy.isSpam),
+                mutualServers: Number(policy.mutualServers || 0),
+                createdAt: new Date().toISOString(),
+            });
+            await kvSaveMessageRequests(existing);
+        }
+        return reply.send({ success: true, id, isSpam: Boolean(policy.isSpam) });
+    };
+const acceptMessageRequestHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const { id } = req.params;
+        const ds = await __engineCtx.getDb();
+        let targetDMChannel = null;
+        if (ds && __engineCtx.dbReady) {
+            try {
+                const reqRows = await ds.query('SELECT * FROM anticeil_message_requests WHERE id = $1', [id]);
+                if (reqRows && reqRows[0]) {
+                    const r = reqRows[0];
+                    const sortedIds = [String(r.receiver_id), String(r.sender_id)].sort();
+                    const chId = `dm-${sortedIds[0]}-${sortedIds[1]}`;
+                    await __engineCtx.deliverNoteToDmChannel(
+                        ds,
+                        { id: r.sender_id, name: r.sender_name, avatar: r.sender_avatar },
+                        r.receiver_id,
+                        r.initial_message || ''
+                    );
+                    await kvMarkDmAccepted(chId);
+                    await ds.query(
+                        `INSERT INTO anticeil_community_channels (id, name, category, hub_id, is_direct_message, dm_user_id)
+                         VALUES ($1, $2, 'DIRECT MESSAGES', 'anticeil', true, $3)
+                         ON CONFLICT (id) DO NOTHING`,
+                        [chId, r.sender_name, r.sender_id]
+                    );
+                    targetDMChannel = { id: chId, name: r.sender_name, isDirectMessage: true, dmUserId: r.sender_id };
                 }
-            } else if (isMediaUrl && mediaUrl) {
-                patch.avatarDecoration = itemId;
-                customUrls.avatarDecoration = mediaUrl;
-                patch.profileEffect = itemId;
-                customUrls.profileEffect = mediaUrl;
+                await ds.query('DELETE FROM anticeil_message_requests WHERE id = $1', [id]);
+            } catch (e) {}
+        }
+        if (!targetDMChannel) {
+            const kvReqs = await kvGetMessageRequests();
+            const found = kvReqs.find(r => r.id === id);
+            if (found) {
+                const sortedIds = [String(found.receiverId), String(found.senderId)].sort();
+                const chId = found.channelId || `dm-${sortedIds[0]}-${sortedIds[1]}`;
+                await __engineCtx.deliverNoteToDmChannel(
+                    null,
+                    { id: found.senderId, name: found.senderName, avatar: found.senderAvatar },
+                    found.receiverId,
+                    found.initialMessage || ''
+                );
+                await kvMarkDmAccepted(chId);
+                targetDMChannel = { id: chId, name: found.senderName, isDirectMessage: true, dmUserId: found.senderId };
+                await kvSaveMessageRequests(kvReqs.filter(r => r.id !== id));
             }
-        } else {
-            patch.theme = itemId;
         }
-
-        const updatedProfile = await __engineCtx.persistUserProfileToDbAndKv(ds, userId, patch);
-        return reply.send({ success: true, slot: resolvedSlot, itemId, profile: updatedProfile });
+        return reply.send({ success: true, id, channel: targetDMChannel });
     };
-const getColonyCategoriesHandler = async (req, reply) => {
-        const query = req.query || {};
-        const colonyId = query.colonyId || 'global';
-        const raw = await __engineCtx.kvGet(`colony_categories_${colonyId}`, []);
-        return reply.send(raw);
-    };
-const createColonyCategoryHandler = async (req, reply) => {
-        const body = req.body || {};
-        const colonyId = body.colonyId || 'global';
-        if (colonyId === 'global') {
-            const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
-            if (!adminId) return;
-        } else {
-            const perm = await __engineCtx.requireHubPerm(req, reply, colonyId, 'manage_colony');
-            if (!perm) return;
-        }
-        const catObj = {
-            ...body,
-            id: body.id || `cat_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            colonyId,
-        };
-        const key = `colony_categories_${colonyId}`;
-        const current = await __engineCtx.kvGet(key, []);
-        const updated = [catObj, ...current.filter(c => c.id !== catObj.id)];
-        await __engineCtx.kvSet(key, updated);
-        return reply.send(catObj);
-    };
-const updateColonyCategoryHandler = async (req, reply) => {
-        const { id } = req.params || {};
-        const body = req.body || {};
-        const colonyId = body.colonyId || 'global';
-        if (colonyId === 'global') {
-            const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
-            if (!adminId) return;
-        } else {
-            const perm = await __engineCtx.requireHubPerm(req, reply, colonyId, 'manage_colony');
-            if (!perm) return;
-        }
-        const key = `colony_categories_${colonyId}`;
-        const current = await __engineCtx.kvGet(key, []);
-        const updated = current.map(c => c.id === id ? { ...c, ...body } : c);
-        await __engineCtx.kvSet(key, updated);
-        return reply.send({ success: true, id });
-    };
-const deleteColonyCategoryHandler = async (req, reply) => {
-        const { id } = req.params || {};
-        const query = req.query || {};
-        const colonyId = query.colonyId || 'global';
-        if (colonyId === 'global') {
-            const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
-            if (!adminId) return;
-        } else {
-            const perm = await __engineCtx.requireHubPerm(req, reply, colonyId, 'manage_colony');
-            if (!perm) return;
-        }
-        const key = `colony_categories_${colonyId}`;
-        const current = await __engineCtx.kvGet(key, []);
-        await __engineCtx.kvSet(key, current.filter(c => c.id !== id));
-        return reply.send({ success: true, id });
-    };
-const getCommunityAppsHandler = async (req, reply) => {
-        const apps = await __engineCtx.kvGet('community_apps', []);
-        return reply.send(apps);
-    };
-const createCommunityAppHandler = async (req, reply) => {
-        const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
-        if (!adminId) return;
-        const body = req.body || {};
-        const apps = await __engineCtx.kvGet('community_apps', []);
-        const updated = [body, ...apps.filter(a => a.id !== body.id)];
-        await __engineCtx.kvSet('community_apps', updated);
-        return reply.send(body);
-    };
-const updateCommunityAppHandler = async (req, reply) => {
-        const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
-        if (!adminId) return;
-        const { id } = req.params || {};
-        const body = req.body || {};
-        const apps = await __engineCtx.kvGet('community_apps', []);
-        const updated = apps.map(a => a.id === id ? { ...a, ...body } : a);
-        await __engineCtx.kvSet('community_apps', updated);
-        return reply.send({ success: true, id });
-    };
-const deleteCommunityAppHandler = async (req, reply) => {
-        const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
-        if (!adminId) return;
-        const { id } = req.params || {};
-        const apps = await __engineCtx.kvGet('community_apps', []);
-        await __engineCtx.kvSet('community_apps', apps.filter(a => a.id !== id));
-        return reply.send({ success: true, id });
-    };
-const countAppColoniesFromKv = async (appId) => {
-        const colonies = await __engineCtx.kvGet('community_colonies', []);
-        if (!Array.isArray(colonies)) return 0;
-        return colonies.filter(c => Array.isArray(c && c.installedApps) && c.installedApps.some(ia => ia && ia.id === appId)).length;
-    };
-const BUILTIN_ACTIVITY_META = {
-        'anticeil-flow': {
-            title: 'Anticeil Flow ΓÇö Visual Workflow & AI Automation',
-            description: 'Sistem otomasi alur kerja visual (n8n-style) & integrasi cerdas Anticeil.',
-            svg: '/images/apps/anticeil-flow-banner.svg',
-            png: '/images/apps/anticeil-flow-banner.png',
-        },
-        'watch-together': {
-            title: 'Watch Together ΓÇö Anticeil Chat',
-            description: 'Tonton video YouTube bersama secara sinkron di dalam saluran suara Anticeil.',
-            svg: '/images/apps/watch-together-banner.svg',
-            png: '/images/apps/watch-together-banner.png',
-        },
-        chess: {
-            title: 'Anticeil Chess ΓÇö Anticeil Chat',
-            description: 'Main catur multiplayer bersama lawan Bot atau teman di Anticeil Chat.',
-            svg: '/images/apps/anticeil-chess-banner.svg',
-            png: '/images/apps/anticeil-chess-banner.png',
-        },
-        whiteboard: {
-            title: 'Jamspace Whiteboard ΓÇö Anticeil Chat',
-            description: 'Papan tulis kolaboratif realtime untuk brainstorming dan menggambar bersama.',
-            svg: '/images/apps/jamspace-whiteboard-banner.svg',
-            png: '/images/apps/jamspace-whiteboard-banner.png',
-        },
-        screenshare: {
-            title: 'Share Screen ΓÇö Anticeil Chat',
-            description: 'Berbagi layar komputer & presentasi beresolusi tinggi secara langsung.',
-            svg: '/images/apps/share-screen-banner.svg',
-            png: '/images/apps/share-screen-banner.png',
-        },
-        'atlas-copilot': {
-            title: 'Atlas Copilot ΓÇö Anticeil Chat',
-            description: 'Asisten komunikasi & wawancara AI 4-in-1 (Warm-up, Interview, Live Dub, Full Assist) dengan ringkasan CV & Kokoro TTS.',
-            svg: '/images/apps/atlas-copilot-banner.svg',
-            png: '/images/apps/atlas-copilot-banner.png',
-        },
-        'atlas-interview': {
-            title: 'Atlas Copilot ΓÇö Anticeil Chat',
-            description: 'Asisten komunikasi & wawancara AI 4-in-1 (Warm-up, Interview, Live Dub, Full Assist) dengan ringkasan CV & Kokoro TTS.',
-            svg: '/images/apps/atlas-copilot-banner.svg',
-            png: '/images/apps/atlas-copilot-banner.png',
-        },
-        'atlas-live-dub': {
-            title: 'Atlas Copilot ΓÇö Anticeil Chat',
-            description: 'Asisten komunikasi & wawancara AI 4-in-1 (Warm-up, Interview, Live Dub, Full Assist) dengan ringkasan CV & Kokoro TTS.',
-            svg: '/images/apps/atlas-copilot-banner.svg',
-            png: '/images/apps/atlas-copilot-banner.png',
-        },
-    };
-const toOgRasterUrl = (rawUrl, origin = '') => {
-        if (!rawUrl || typeof rawUrl !== 'string') return null;
-        const trimmed = rawUrl.trim();
-        const lowerNoQuery = trimmed.split('?')[0].toLowerCase();
-        if (!trimmed || lowerNoQuery.startsWith('data:')) return null;
-        const normalized = lowerNoQuery.endsWith('-banner.svg')
-            ? trimmed.replace(/-banner\.svg(\?.*)?$/i, '-banner.png$1')
-            : trimmed;
-        if (normalized.split('?')[0].toLowerCase().endsWith('.svg')) return null;
-        if (/^https?:\/\//i.test(normalized)) return normalized;
-        if (!origin) return normalized.startsWith('/') ? normalized : `/${normalized}`;
-        return `${origin}${normalized.startsWith('/') ? '' : '/'}${normalized}`;
-    };
-const normalizeActivityCatalogItem = (item, count) => {
-        if (!item) return item;
-        const developer = item.developer === 'Anticeil Native' ? 'Anticeil Official' : item.developer;
-        const builtin = BUILTIN_ACTIVITY_META[item.id];
-        const bannerImage = (builtin && (!item.bannerImage || String(item.bannerImage).includes('unsplash.com')))
-            ? builtin.svg
-            : item.bannerImage;
-        const ogImage = toOgRasterUrl(bannerImage || item.logoUrl || builtin?.png) || undefined;
-        return { ...item, developer, bannerImage, ogImage, colonyCount: count, serverCount: `${count} Colony` };
-    };
-    Object.assign(__engineCtx, { equipShopItemHandler, getColonyCategoriesHandler, createColonyCategoryHandler, updateColonyCategoryHandler, deleteColonyCategoryHandler, getCommunityAppsHandler, createCommunityAppHandler, updateCommunityAppHandler, deleteCommunityAppHandler, countAppColoniesFromKv, BUILTIN_ACTIVITY_META, toOgRasterUrl, normalizeActivityCatalogItem });
+    Object.assign(__engineCtx, { acceptServerInvitationHandler, rejectServerInvitationHandler, getMessageRequestsHandler, createMessageRequestHandler, acceptMessageRequestHandler });
 }
 
 module.exports = { registerChunk038 };

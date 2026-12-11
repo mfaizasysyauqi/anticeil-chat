@@ -1,337 +1,241 @@
 "use strict";
-const { evaluateFriendRequestPermission, kvGetFriends, kvAddFriendPair, kvGetFriendRequests, kvSaveFriendRequests, kvMarkDmAccepted } = require("../../users/permissions.service");
-const { removeFriendPairKv } = require(".././kv-parity.service");
+const { persistCoreStoreKv } = require(".././kv-parity.service");
 
 function registerChunk030(app, __engineCtx) {
-const sendFriendRequestHandler = async (req, reply) => {
+const getRolesHandler = async (req) => {
         await __engineCtx.ensureTables();
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
-        const { targetUsername, targetUserId } = req.body || {};
-        if (!targetUsername && !targetUserId) {
-            return reply.status(400).send({ message: 'Target username atau user ID wajib diisi' });
-        }
         const ds = await __engineCtx.getDb();
-        const id = `freq_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-
-        let sender = null;
-        let receiver = null;
-
+        const { hubId } = req.params;
         if (ds && __engineCtx.dbReady) {
-            sender = await __engineCtx.getDbUserProfile(ds, userId);
-            if (targetUserId) receiver = await __engineCtx.getDbUserProfile(ds, targetUserId);
-            if (!receiver && targetUsername) receiver = await __engineCtx.findDbUser(ds, targetUsername);
+            try {
+                const rows = await ds.query('SELECT * FROM anticeil_community_roles WHERE hub_id = $1 ORDER BY position ASC, created_at ASC', [hubId]);
+                if (rows && rows.length > 0) {
+                    return rows.map(r => {
+                        let parsedPerms = ['SEND_MESSAGES'];
+                        try {
+                            parsedPerms = typeof r.permissions === 'string' ? JSON.parse(r.permissions) : (r.permissions || ['SEND_MESSAGES']);
+                        } catch (e) {}
+                        let parsedReqs = {};
+                        try {
+                            parsedReqs = typeof r.requirements === 'string' ? JSON.parse(r.requirements) : (r.requirements || {});
+                        } catch (e) {}
+                        return {
+                            id: r.id,
+                            hubId: r.hub_id,
+                            name: r.name,
+                            color: r.color || '#6366f1',
+                            permissions: parsedPerms,
+                            position: r.position || 0,
+                            hoist: Boolean(r.hoist),
+                            mentionable: r.mentionable !== false,
+                            icon: r.icon || undefined,
+                            style: r.style || 'solid',
+                            requirements: parsedReqs,
+                        };
+                    });
+                }
+            } catch (e) {}
         }
+        if (__engineCtx.memoryRoles[hubId] && __engineCtx.memoryRoles[hubId].length > 0) return __engineCtx.memoryRoles[hubId];
+        return [
+            { id: 'role-owner', hubId, name: 'Owner', color: '#ef4444', permissions: ['ADMINISTRATOR', 'MANAGE_CHANNELS', 'KICK_MEMBERS', 'BAN_MEMBERS'] },
+            { id: 'role-admin', hubId, name: 'Admin', color: '#8b5cf6', permissions: ['MANAGE_CHANNELS', 'KICK_MEMBERS', 'MANAGE_WEBHOOKS'] },
+            { id: 'role-mod', hubId, name: 'Moderator', color: '#3b82f6', permissions: ['KICK_MEMBERS', 'MANAGE_MESSAGES'] },
+            { id: 'role-member', hubId, name: 'Member', color: '#64748b', permissions: ['SEND_MESSAGES', 'ATTACH_FILES', 'ADD_REACTIONS'] }
+        ];
+    };
+const createRoleHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const ds = await __engineCtx.getDb();
+        const { hubId } = req.params;
+        const perm = await __engineCtx.requireHubPerm(req, reply, hubId, 'manage_colony', { require2faCheck: true });
+        if (!perm) return;
+        const { name, color = '#6366f1', permissions = ['SEND_MESSAGES'], hoist = false, mentionable = true, icon = null, style = 'solid', requirements = {} } = req.body || {};
+        if (!name) return reply.status(400).send({ message: 'Nama peran wajib diisi' });
 
-        const senderName = sender?.name || req.body?.senderName || req.principal?.name || 'Pengguna Anticeil';
-        const senderUsername = sender?.username || req.body?.senderUsername || req.principal?.username || 'user';
-        const senderAvatar = sender?.avatar || req.body?.senderAvatar || req.principal?.imageUrl || null;
-
-        const resolvedReceiverId = receiver?.id || targetUserId || targetUsername;
-        const resolvedReceiverName = receiver?.name || targetUsername || 'Teman';
-
-        if (resolvedReceiverId === userId) {
-            return reply.status(400).send({ message: 'Tidak bisa menambahkan diri sendiri sebagai teman' });
+        let existingRoleCount = (__engineCtx.memoryRoles[hubId] || []).length;
+        if (ds && __engineCtx.dbReady) {
+            try {
+                const cntRows = await ds.query(
+                    'SELECT COUNT(*)::int AS cnt FROM anticeil_community_roles WHERE hub_id = $1',
+                    [hubId]
+                );
+                if (cntRows && cntRows[0]) existingRoleCount = Math.max(existingRoleCount, Number(cntRows[0].cnt || 0));
+            } catch (e) {}
         }
-
-        const rawNote = typeof req.body?.note === 'string' ? req.body.note.trim().slice(0, 300) : '';
-        const frPolicy = await evaluateFriendRequestPermission(__engineCtx.buildPolicyCtx(ds), userId, resolvedReceiverId);
-        if (!frPolicy.allowed) {
-            return reply.status(frPolicy.status || 403).send({
-                error: frPolicy.error || 'FRIEND_REQUEST_RESTRICTED',
-                message: frPolicy.message || 'Pengguna ini tidak menerima permintaan pertemanan sesuai pengaturan privasi mereka.',
+        if (existingRoleCount >= __engineCtx.MAX_COLONY_ROLES) {
+            return reply.status(400).send({
+                error: 'COLONY_ROLE_LIMIT_REACHED',
+                message: `Maksimal ${__engineCtx.MAX_COLONY_ROLES} role per Colony telah tercapai.`,
             });
         }
 
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const senderIds = await __engineCtx.resolveEquivalentUserIds(ds, userId);
-                const receiverIds = await __engineCtx.resolveEquivalentUserIds(ds, resolvedReceiverId);
-
-                // Check if either user has blocked the other
-                const blockedRows = await ds.query(
-                    'SELECT 1 FROM anticeil_blocked_users WHERE (user_id = ANY($1) AND blocked_user_id = ANY($2)) OR (user_id = ANY($2) AND blocked_user_id = ANY($1))',
-                    [senderIds, receiverIds]
-                );
-                if (blockedRows && blockedRows.length > 0) {
-                    return reply.status(403).send({ message: 'Tidak dapat mengirim permintaan pertemanan karena salah satu pengguna memblokir' });
-                }
-
-                // Check if already friends
-                const existingFriends = await ds.query(
-                    'SELECT 1 FROM anticeil_friends WHERE (user_id = ANY($1) AND friend_id = ANY($2)) OR (user_id = ANY($2) AND friend_id = ANY($1))',
-                    [senderIds, receiverIds]
-                );
-                if (existingFriends && existingFriends.length > 0) {
-                    return reply.status(400).send({ message: 'Sudah berteman dengan pengguna ini' });
-                }
-
-                // Check if friend request already exists
-                const existingReqs = await ds.query(
-                    'SELECT id, sender_id, receiver_id FROM anticeil_friend_requests WHERE (sender_id = ANY($1) AND receiver_id = ANY($2)) OR (sender_id = ANY($2) AND receiver_id = ANY($1))',
-                    [senderIds, receiverIds]
-                );
-                if (existingReqs && existingReqs.length > 0) {
-                    const reverseReq = existingReqs.find((r) => receiverIds.includes(r.sender_id) && senderIds.includes(r.receiver_id));
-                    if (reverseReq) {
-                        const fId1 = `friend_${Date.now()}_1`;
-                        const fId2 = `friend_${Date.now()}_2`;
-                        const otherName = resolvedReceiverName;
-                        const otherUsername = receiver?.username || targetUsername || 'user';
-                        const otherAvatar = receiver?.avatar || null;
-                        const otherEmail = receiver?.email || null;
-                        await ds.query(
-                            'INSERT INTO anticeil_friends (id, user_id, friend_id, friend_name, friend_username, friend_avatar, friend_email, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (user_id, friend_id) DO UPDATE SET friend_name = $4, friend_username = $5, friend_avatar = $6',
-                            [fId1, userId, resolvedReceiverId, otherName, otherUsername, otherAvatar, otherEmail, 'accepted']
-                        );
-                        await ds.query(
-                            'INSERT INTO anticeil_friends (id, user_id, friend_id, friend_name, friend_username, friend_avatar, friend_email, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (user_id, friend_id) DO UPDATE SET friend_name = $4, friend_username = $5, friend_avatar = $6',
-                            [fId2, resolvedReceiverId, userId, senderName, senderUsername, senderAvatar, sender?.email || null, 'accepted']
-                        );
-                        await ds.query(
-                            'DELETE FROM anticeil_friend_requests WHERE (sender_id = ANY($1) AND receiver_id = ANY($2)) OR (sender_id = ANY($2) AND receiver_id = ANY($1))',
-                            [senderIds, receiverIds]
-                        );
-                        if (app.io) {
-                            app.io.emit('COMMUNITY_FRIEND_REQUEST_ACCEPTED', {
-                                userId,
-                                friendId: resolvedReceiverId,
-                                userIds: senderIds,
-                                friendIds: receiverIds,
-                            });
-                        }
-                        return reply.send({ success: true, autoAccepted: true, friendId: resolvedReceiverId, message: `Sekarang berteman dengan ${resolvedReceiverName}` });
-                    }
-                    return reply.status(400).send({ message: 'Permintaan pertemanan sudah dikirim sebelumnya' });
-                }
-
-                await ds.query(
-                    'INSERT INTO anticeil_friend_requests (id, sender_id, sender_name, sender_username, sender_avatar, receiver_id, receiver_name, note, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
-                    [id, userId, senderName, senderUsername, senderAvatar, resolvedReceiverId, resolvedReceiverName, rawNote || null, 'pending']
-                );
-                if (app.io) {
-                    app.io.emit('COMMUNITY_FRIEND_REQUEST_SENT', {
-                        senderId: userId,
-                        receiverId: resolvedReceiverId,
-                        senderIds,
-                        receiverIds,
-                    });
-                }
-                return reply.send({ success: true, id, message: `Permintaan pertemanan dikirim ke ${resolvedReceiverName}` });
-            } catch (e) {
-                console.error('[sendFriendRequestHandler] Error:', e);
-            }
-        }
-        const kvFriends = await kvGetFriends(userId);
-        if (kvFriends.some(f => f.id === resolvedReceiverId)) {
-            return reply.status(400).send({ message: 'Sudah berteman dengan pengguna ini' });
-        }
-        const kvReqs = await kvGetFriendRequests();
-        if (kvReqs.some(r => r.senderId === userId && r.receiverId === resolvedReceiverId)) {
-            return reply.status(400).send({ message: 'Permintaan pertemanan sudah dikirim sebelumnya' });
-        }
-        const reverseKv = kvReqs.find(r => r.senderId === resolvedReceiverId && r.receiverId === userId);
-        if (reverseKv) {
-            await kvAddFriendPair(
-                { id: userId, name: senderName, username: senderUsername, avatar: senderAvatar },
-                { id: resolvedReceiverId, name: resolvedReceiverName, username: receiver?.username || targetUsername || null, avatar: receiver?.avatar || null }
-            );
-            await kvSaveFriendRequests(kvReqs.filter(r => r.id !== reverseKv.id));
-            return reply.send({ success: true, autoAccepted: true, friendId: resolvedReceiverId, message: `Sekarang berteman dengan ${resolvedReceiverName}` });
-        }
-        kvReqs.unshift({
-            id,
-            senderId: userId,
-            senderName,
-            senderUsername,
-            senderAvatar,
-            receiverId: resolvedReceiverId,
-            receiverName: resolvedReceiverName,
-            receiverUsername: receiver?.username || targetUsername || null,
-            receiverAvatar: receiver?.avatar || null,
-            note: rawNote || null,
-            status: 'pending',
-            createdAt: new Date().toISOString(),
-        });
-        await kvSaveFriendRequests(kvReqs);
-        return reply.send({ success: true, id, message: `Permintaan pertemanan dikirim ke ${resolvedReceiverName}` });
-    };
-const deliverNoteToDmChannel = async (ds, senderInfo, receiverId, noteText) => {
-        if (!noteText || !String(noteText).trim()) return;
-        const sortedIds = [String(receiverId), String(senderInfo.id)].sort();
-        const canonicalDmId = `dm-${sortedIds[0]}-${sortedIds[1]}`;
-        const msgId = `msg-fr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-        const createdAt = new Date().toISOString();
-        const noteMsg = {
-            id: msgId,
-            channelId: canonicalDmId,
-            senderId: senderInfo.id,
-            senderName: senderInfo.name || 'Pengguna Anticeil',
-            senderEmail: senderInfo.email || 'user@anticeil.com',
-            senderAvatar: senderInfo.avatar || null,
-            senderRole: 'member',
-            content: String(noteText).trim(),
-            createdAt,
-            attachments: [],
-            reactions: {},
-            replyTo: null,
-        };
-        await kvMarkDmAccepted(canonicalDmId);
+        const id = `role_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const newRole = { id, hubId, name, color, permissions, position: existingRoleCount, hoist: Boolean(hoist), mentionable: mentionable !== false, icon: icon || undefined, style: style || 'solid', requirements: requirements || {} };
         if (ds && __engineCtx.dbReady) {
             try {
                 await ds.query(
-                    `INSERT INTO anticeil_community_channels (id, name, category, hub_id, is_direct_message, dm_user_id)
-                     VALUES ($1, $2, 'DIRECT MESSAGES', 'anticeil', true, $3)
-                     ON CONFLICT (id) DO NOTHING`,
-                    [canonicalDmId, noteMsg.senderName, senderInfo.id]
-                );
-                await ds.query(
-                    'INSERT INTO anticeil_community_messages (id, channel_id, sender_id, sender_name, sender_email, sender_avatar, sender_role, content, attachments, reactions, created_at, reply_to) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)',
-                    [msgId, canonicalDmId, noteMsg.senderId, noteMsg.senderName, noteMsg.senderEmail, noteMsg.senderAvatar, 'member', noteMsg.content, '[]', '{}', createdAt, null]
-                );
-            } catch {}
-        }
-        if (!__engineCtx.memoryMessages[canonicalDmId]) __engineCtx.memoryMessages[canonicalDmId] = [];
-        __engineCtx.memoryMessages[canonicalDmId].push(noteMsg);
-        if (app.io) app.io.emit('COMMUNITY_CHAT_MESSAGE', noteMsg);
-    };
-const acceptFriendRequestHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const { id } = req.params;
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
-        const ds = await __engineCtx.getDb();
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const reqRows = await ds.query('SELECT * FROM anticeil_friend_requests WHERE id = $1', [id]);
-                if (reqRows && reqRows[0]) {
-                    const fr = reqRows[0];
-                    const myIds = await __engineCtx.resolveEquivalentUserIds(ds, userId);
-                    if (!myIds.includes(fr.receiver_id)) {
-                        return reply.status(403).send({ message: 'Hanya penerima permintaan yang dapat menyetujuinya.' });
-                    }
-                    const otherUserId = myIds.includes(fr.sender_id) ? fr.receiver_id : fr.sender_id;
-                    const otherIds = await __engineCtx.resolveEquivalentUserIds(ds, otherUserId);
-
-                    const userMe = await __engineCtx.getDbUserProfile(ds, userId);
-                    const userOther = await __engineCtx.getDbUserProfile(ds, otherUserId);
-
-                    const meName = userMe?.name || 'Pengguna';
-                    const meUsername = userMe?.username || 'user';
-                    const meAvatar = userMe?.avatar || null;
-                    const meEmail = userMe?.email || null;
-
-                    const otherName = userOther?.name || fr.sender_name || 'Teman';
-                    const otherUsername = userOther?.username || fr.sender_username || 'user';
-                    const otherAvatar = userOther?.avatar || fr.sender_avatar || null;
-                    const otherEmail = userOther?.email || null;
-
-                    const fId1 = `friend_${Date.now()}_1`;
-                    const fId2 = `friend_${Date.now()}_2`;
-
-                    // Bidirectional friendship
-                    await ds.query(
-                        'INSERT INTO anticeil_friends (id, user_id, friend_id, friend_name, friend_username, friend_avatar, friend_email, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (user_id, friend_id) DO UPDATE SET friend_name = $4, friend_username = $5, friend_avatar = $6',
-                        [fId1, userId, otherUserId, otherName, otherUsername, otherAvatar, otherEmail, 'accepted']
-                    );
-                    await ds.query(
-                        'INSERT INTO anticeil_friends (id, user_id, friend_id, friend_name, friend_username, friend_avatar, friend_email, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (user_id, friend_id) DO UPDATE SET friend_name = $4, friend_username = $5, friend_avatar = $6',
-                        [fId2, otherUserId, userId, meName, meUsername, meAvatar, meEmail, 'accepted']
-                    );
-
-                    if (fr.note) {
-                        await deliverNoteToDmChannel(
-                            ds,
-                            { id: fr.sender_id, name: fr.sender_name, avatar: fr.sender_avatar, email: otherEmail },
-                            fr.receiver_id,
-                            fr.note
-                        );
-                    }
-
-                    await ds.query(
-                        'DELETE FROM anticeil_friend_requests WHERE id = $1 OR (sender_id = ANY($2) AND receiver_id = ANY($3)) OR (sender_id = ANY($3) AND receiver_id = ANY($2))',
-                        [id, myIds, otherIds]
-                    );
-                    if (app.io) {
-                        app.io.emit('COMMUNITY_FRIEND_REQUEST_ACCEPTED', {
-                            userId,
-                            friendId: otherUserId,
-                            userIds: myIds,
-                            friendIds: otherIds,
-                        });
-                    }
-                    return reply.send({ success: true, friendId: otherUserId });
-                }
-            } catch (e) {
-                console.error('[acceptFriendRequestHandler] Error:', e);
-            }
-        }
-        const kvReqs = await kvGetFriendRequests();
-        const found = kvReqs.find(r => r.id === id);
-        if (found) {
-            await kvAddFriendPair(
-                { id: found.senderId, name: found.senderName, username: found.senderUsername, avatar: found.senderAvatar },
-                { id: found.receiverId, name: found.receiverName, username: found.receiverUsername || null, avatar: found.receiverAvatar || null }
-            );
-            if (found.note) {
-                await deliverNoteToDmChannel(
-                    null,
-                    { id: found.senderId, name: found.senderName, avatar: found.senderAvatar },
-                    found.receiverId,
-                    found.note
-                );
-            }
-            await kvSaveFriendRequests(kvReqs.filter(r => r.id !== id));
-            return reply.send({ success: true, friendId: found.senderId === userId ? found.receiverId : found.senderId });
-        }
-        return reply.send({ success: true, id });
-    };
-const ignoreFriendRequestHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
-        const { id } = req.params;
-        const ds = await __engineCtx.getDb();
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const myIds = await __engineCtx.resolveEquivalentUserIds(ds, userId);
-                await ds.query(
-                    'DELETE FROM anticeil_friend_requests WHERE id = $1 AND (receiver_id = ANY($2) OR sender_id = ANY($2))',
-                    [id, myIds]
+                    'INSERT INTO anticeil_community_roles (id, hub_id, name, color, permissions, position, hoist, mentionable, icon, style, requirements) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)',
+                    [id, hubId, name, color, JSON.stringify(permissions), newRole.position, newRole.hoist, newRole.mentionable, icon || null, newRole.style, JSON.stringify(newRole.requirements)]
                 );
             } catch (e) {}
         }
-        const kvReqs = await kvGetFriendRequests();
-        if (kvReqs.some(r => r.id === id && (r.receiverId === userId || r.senderId === userId))) {
-            await kvSaveFriendRequests(kvReqs.filter(r => r.id !== id));
-        }
-        return reply.send({ success: true, id });
+        if (!__engineCtx.memoryRoles[hubId]) __engineCtx.memoryRoles[hubId] = [];
+        __engineCtx.memoryRoles[hubId].push(newRole);
+        await persistCoreStoreKv('roles', __engineCtx.memoryRoles);
+        await __engineCtx.auditAction(req, ds, hubId, 'ROLE_CREATED', name, { _targetId: id, color });
+        if (app.io) app.io.emit('COMMUNITY_ROLE_CREATED', { hubId, role: newRole });
+        return reply.status(201).send(newRole);
     };
-const deleteFriendHandler = async (req, reply) => {
+const updateRoleHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
-        const { friendId } = req.params;
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
         const ds = await __engineCtx.getDb();
-        let myIds = [String(userId)];
-        let friendIds = [String(friendId)];
-        if (ds && __engineCtx.dbReady && userId && userId !== 'default-user' && friendId) {
+        const { hubId, roleId } = req.params;
+        const perm = await __engineCtx.requireHubPerm(req, reply, hubId, 'manage_colony', { require2faCheck: true });
+        if (!perm) return;
+        const { name, color, permissions, position, hoist, mentionable, icon, style, requirements } = req.body || {};
+
+        let updatedRole = null;
+        if (ds && __engineCtx.dbReady) {
             try {
-                myIds = await __engineCtx.resolveEquivalentUserIds(ds, userId);
-                friendIds = await __engineCtx.resolveEquivalentUserIds(ds, friendId);
-                await ds.query('DELETE FROM anticeil_friends WHERE (user_id = ANY($1) AND friend_id = ANY($2)) OR (user_id = ANY($2) AND friend_id = ANY($1))', [myIds, friendIds]);
-                await ds.query('DELETE FROM anticeil_friend_requests WHERE (sender_id = ANY($1) AND receiver_id = ANY($2)) OR (sender_id = ANY($2) AND receiver_id = ANY($1))', [myIds, friendIds]);
-                if (app.io) {
-                    app.io.emit('COMMUNITY_FRIEND_REMOVED', { userId, friendId, userIds: myIds, friendIds });
+                const permsJson = permissions !== undefined ? (typeof permissions === 'string' ? permissions : JSON.stringify(permissions)) : null;
+                const reqsJson = requirements !== undefined ? (typeof requirements === 'string' ? requirements : JSON.stringify(requirements)) : null;
+                const iconProvided = icon !== undefined;
+                await ds.query(`
+                    UPDATE anticeil_community_roles
+                    SET name = COALESCE($1, name),
+                        color = COALESCE($2, color),
+                        permissions = CASE WHEN $3 IS NOT NULL THEN $3 ELSE permissions END,
+                        position = COALESCE($4, position),
+                        hoist = COALESCE($7, hoist),
+                        mentionable = COALESCE($8, mentionable),
+                        icon = CASE WHEN $9::boolean THEN NULLIF($10::text, '') ELSE icon END,
+                        style = COALESCE($11, style),
+                        requirements = CASE WHEN $12 IS NOT NULL THEN $12 ELSE requirements END
+                    WHERE hub_id = $5 AND id = $6
+                `, [
+                    name || null,
+                    color || null,
+                    permsJson,
+                    position !== undefined && position !== null ? position : null,
+                    hubId,
+                    roleId,
+                    typeof hoist === 'boolean' ? hoist : null,
+                    typeof mentionable === 'boolean' ? mentionable : null,
+                    iconProvided,
+                    icon ?? '',
+                    style || null,
+                    reqsJson,
+                ]);
+
+                let rows = await ds.query('SELECT * FROM anticeil_community_roles WHERE hub_id = $1 AND id = $2', [hubId, roleId]);
+                if (!rows || rows.length === 0) {
+                    await ds.query(`
+                        INSERT INTO anticeil_community_roles (id, hub_id, name, color, permissions, position, hoist, mentionable, icon, style, requirements)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+                        ON CONFLICT (id) DO UPDATE
+                        SET name = COALESCE(EXCLUDED.name, anticeil_community_roles.name),
+                            color = COALESCE(EXCLUDED.color, anticeil_community_roles.color),
+                            permissions = COALESCE(EXCLUDED.permissions, anticeil_community_roles.permissions),
+                            position = COALESCE(EXCLUDED.position, anticeil_community_roles.position),
+                            hoist = COALESCE(EXCLUDED.hoist, anticeil_community_roles.hoist),
+                            mentionable = COALESCE(EXCLUDED.mentionable, anticeil_community_roles.mentionable),
+                            icon = COALESCE(EXCLUDED.icon, anticeil_community_roles.icon),
+                            style = COALESCE(EXCLUDED.style, anticeil_community_roles.style),
+                            requirements = COALESCE(EXCLUDED.requirements, anticeil_community_roles.requirements)
+                    `, [
+                        roleId,
+                        hubId,
+                        name || (roleId === 'everyone' ? '@everyone' : 'Role'),
+                        color || '#6366f1',
+                        permsJson || JSON.stringify(['SEND_MESSAGES']),
+                        position !== undefined && position !== null ? position : 0,
+                        Boolean(hoist),
+                        mentionable !== false,
+                        icon || null,
+                        style || 'solid',
+                        reqsJson || '{}',
+                    ]);
+                    rows = await ds.query('SELECT * FROM anticeil_community_roles WHERE hub_id = $1 AND id = $2', [hubId, roleId]);
+                }
+                if (rows && rows.length > 0) {
+                    const r = rows[0];
+                    let parsedPerms = ['SEND_MESSAGES'];
+                    let parsedReqs = {};
+                    try { parsedPerms = typeof r.permissions === 'string' ? JSON.parse(r.permissions) : (r.permissions || ['SEND_MESSAGES']); } catch (e) {}
+                    try { parsedReqs = typeof r.requirements === 'string' ? JSON.parse(r.requirements) : (r.requirements || {}); } catch (e) {}
+                    updatedRole = {
+                        id: r.id,
+                        hubId: r.hub_id,
+                        name: r.name,
+                        color: r.color || '#6366f1',
+                        permissions: parsedPerms,
+                        position: r.position || 0,
+                        hoist: Boolean(r.hoist),
+                        mentionable: r.mentionable !== false,
+                        icon: r.icon || undefined,
+                        style: r.style || 'solid',
+                        requirements: parsedReqs,
+                    };
                 }
             } catch (e) {}
         }
-        if (userId && userId !== 'default-user' && friendId) {
-            await removeFriendPairKv(myIds, friendIds);
+        if (!updatedRole) {
+            if (!__engineCtx.memoryRoles[hubId]) __engineCtx.memoryRoles[hubId] = [];
+            let r = __engineCtx.memoryRoles[hubId].find(x => x.id === roleId);
+            if (!r) {
+                r = {
+                    id: roleId,
+                    hubId,
+                    name: name || 'Role',
+                    color: color || '#6366f1',
+                    permissions: permissions || ['SEND_MESSAGES'],
+                    position: position || 0,
+                    hoist: Boolean(hoist),
+                    mentionable: mentionable !== false,
+                    icon: icon || undefined,
+                    style: style || 'solid',
+                    requirements: requirements || {},
+                };
+                __engineCtx.memoryRoles[hubId].push(r);
+            } else {
+                if (name) r.name = name;
+                if (color) r.color = color;
+                if (permissions) r.permissions = permissions;
+                if (position !== undefined) r.position = position;
+                if (hoist !== undefined) r.hoist = Boolean(hoist);
+                if (mentionable !== undefined) r.mentionable = Boolean(mentionable);
+                if (icon !== undefined) r.icon = icon || undefined;
+                if (style !== undefined) r.style = style || 'solid';
+                if (requirements !== undefined) r.requirements = requirements || {};
+            }
+            updatedRole = r;
         }
-        return reply.send({ success: true, friendId });
+        await persistCoreStoreKv('roles', __engineCtx.memoryRoles);
+        await __engineCtx.auditAction(req, ds, hubId, 'ROLE_UPDATED', updatedRole?.name || name || roleId, { _targetId: roleId, color, permissions });
+        if (app.io) app.io.emit('COMMUNITY_ROLE_UPDATED', { hubId, role: updatedRole });
+        return reply.send(updatedRole);
     };
-    Object.assign(__engineCtx, { sendFriendRequestHandler, deliverNoteToDmChannel, acceptFriendRequestHandler, ignoreFriendRequestHandler, deleteFriendHandler });
+const deleteRoleHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const ds = await __engineCtx.getDb();
+        const { hubId, roleId } = req.params;
+        const perm = await __engineCtx.requireHubPerm(req, reply, hubId, 'manage_colony', { require2faCheck: true });
+        if (!perm) return;
+        if (ds && __engineCtx.dbReady) {
+            try {
+                await ds.query('DELETE FROM anticeil_community_roles WHERE hub_id = $1 AND id = $2', [hubId, roleId]);
+            } catch (e) {}
+        }
+        if (__engineCtx.memoryRoles[hubId]) {
+            __engineCtx.memoryRoles[hubId] = __engineCtx.memoryRoles[hubId].filter(r => r.id !== roleId);
+            await persistCoreStoreKv('roles', __engineCtx.memoryRoles);
+        }
+        await __engineCtx.auditAction(req, ds, hubId, 'ROLE_DELETED', roleId, { _targetId: roleId });
+        if (app.io) app.io.emit('COMMUNITY_ROLE_DELETED', { hubId, roleId });
+        return { success: true, id: roleId };
+    };
+    Object.assign(__engineCtx, { getRolesHandler, createRoleHandler, updateRoleHandler, deleteRoleHandler });
 }
 
 module.exports = { registerChunk030 };

@@ -189,6 +189,13 @@ const chunk046 = require("./engine/chunk-046");
 const chunk047 = require("./engine/chunk-047");
 const chunk048 = require("./engine/chunk-048");
 const chunk049 = require("./engine/chunk-049");
+const chunk050 = require("./engine/chunk-050");
+const chunk051 = require("./engine/chunk-051");
+const chunk052 = require("./engine/chunk-052");
+const chunk053 = require("./engine/chunk-053");
+const chunk054 = require("./engine/chunk-054");
+const chunk055 = require("./engine/chunk-055");
+const chunk056 = require("./engine/chunk-056");
 
 async function setupCommunityApi(app) {
     const __engineCtx = {};
@@ -241,6 +248,13 @@ async function setupCommunityApi(app) {
     chunk047.registerChunk047(app, __engineCtx);
     chunk048.registerChunk048(app, __engineCtx);
     chunk049.registerChunk049(app, __engineCtx);
+    chunk050.registerChunk050(app, __engineCtx);
+    chunk051.registerChunk051(app, __engineCtx);
+    chunk052.registerChunk052(app, __engineCtx);
+    chunk053.registerChunk053(app, __engineCtx);
+    chunk054.registerChunk054(app, __engineCtx);
+    chunk055.registerChunk055(app, __engineCtx);
+    chunk056.registerChunk056(app, __engineCtx);
 }
 
 module.exports = { setupCommunityApi };

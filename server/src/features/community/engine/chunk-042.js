@@ -1,294 +1,301 @@
 "use strict";
-const crypto = require("crypto");
+const { sharedKvGet, sharedKvSet } = require("../../../infrastructure/db");
+const { BUILTIN_SHOP_CATALOG, loadUserDewBalance } = require("../../billing/order.service");
 
 function registerChunk042(app, __engineCtx) {
-const decodeBase32Secret = (base32) => {
-        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-        const cleaned = String(base32 || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
-        let bits = '';
-        for (const ch of cleaned) {
-            const val = alphabet.indexOf(ch);
-            if (val >= 0) bits += val.toString(2).padStart(5, '0');
+const BUILTIN_SHOP_DESCRIPTIONS = [
+        { id: 'sleepy_kitty', collection: 'Nectar Exclusive', badge: 'Nectar', featured: true, description: 'Kucing tidur mungil menguap sebentar lalu menyisakan kuping & ekor tenang.' },
+        { id: 'stellar_monocle', collection: 'Nectar Exclusive', badge: 'Nectar', featured: true, description: 'Busur astrolabe emas & bintang kutub berbinar sejenak di sisi avatar.' },
+        { id: 'froggy_lily', collection: 'Anticeil Originals', featured: true, description: 'Daun teratai keramik dengan tetes embun menetes lembut lalu kembali tenang.' },
+        { id: 'cherry_breeze', collection: 'Anticeil Originals', featured: false, description: 'Ranting sakura porselen melepaskan kelopak singkat sebelum kembali sunyi.' },
+        { id: 'midnight_cat_walk', collection: 'Anticeil Originals', featured: true, description: 'Jejak kaki kucing melintas singkat lalu menyisakan siluet kucing di bulan sabit.' },
+        { id: 'koi_serenity', collection: 'Anticeil Originals', featured: false, description: 'Ikan koi meluncur singkat dengan riak air halus sebelum kembali tenang.' },
+        { id: 'cyber_hud_strip', collection: 'Anticeil Originals', featured: false, description: 'Garis pemindai cyan melintas singkat lalu menyisakan aksen titanium minimalis.' },
+        { id: 'cozy_cat_frame', collection: 'Anticeil Originals', featured: true, description: 'Bingkai bezel ramping bertelinga kucing dengan kilau hangat sesaat di tepi atas.' },
+        { id: 'gilded_botanical_frame', collection: 'Nectar Exclusive', badge: 'Nectar', featured: false, description: 'Bingkai daun emas antik dengan kilau sudut lembut sesaat di pojok kartu.' },
+        { id: 'starlight_curtain', collection: 'Anticeil Originals', featured: true, description: 'Komet & kilau bintang tipis menyapu sejenak saat kartu profil dibuka.' },
+        { id: 'golden_petals_fx', collection: 'Anticeil Originals', featured: false, description: 'Hembusan daun ginkgo gugur sebentar menyisakan daun tenang di sudut bawah.' },
+    ];
+const INITIAL_SHOP_ITEMS = BUILTIN_SHOP_DESCRIPTIONS
+        .map((meta) => {
+            const spec = BUILTIN_SHOP_CATALOG?.[meta.id];
+            if (!spec) return null;
+            return {
+                id: spec.id,
+                name: spec.name,
+                collection: meta.collection,
+                category: spec.category,
+                description: meta.description,
+                allowDew: spec.allowDew,
+                paidOnly: Boolean(spec.paidOnly),
+                priceIdr: spec.priceIdr,
+                priceDew: spec.priceDew,
+                priceOrbs: spec.priceDew,
+                animatedUrl: spec.animatedUrl,
+                gifUrl: spec.gifUrl,
+                webpUrl: spec.webpUrl,
+                staticFrameSrc: spec.staticFrameSrc,
+                staticImageUrl: spec.staticImageUrl,
+                videoUrl: spec.videoUrl,
+                previewIcon: spec.previewIcon,
+                ...(meta.badge ? { badge: meta.badge } : {}),
+                featured: Boolean(meta.featured),
+                isBuiltin: true,
+            };
+        })
+        .filter(Boolean);
+const defaultShopCollections = [
+        {
+            id: 'anticeil_originals',
+            name: 'Anticeil Originals Collection',
+            tagline: 'KOLEKSI EKSKLUSIF ANTICEIL',
+            subtitle: 'Koleksi dekorasi avatar, nameplate, bingkai, dan efek profil animasi eksklusif Anticeil.',
+            actionLabel: 'Lihat Koleksi',
+            items: [],
+        },
+    ];
+function isShopMediaAssetUrl(url) {
+        if (!url || typeof url !== 'string') return false;
+        const lower = url.trim().toLowerCase();
+        if (
+            lower.startsWith('data:image/apng') ||
+            lower.startsWith('data:image/png') ||
+            lower.startsWith('data:image/webp') ||
+            lower.startsWith('data:image/gif') ||
+            lower.startsWith('data:image/svg+xml') ||
+            lower.startsWith('data:video/webm') ||
+            lower.startsWith('data:video/mp4')
+        ) {
+            return true;
         }
-        const bytes = [];
-        for (let i = 0; i + 8 <= bits.length; i += 8) {
-            bytes.push(parseInt(bits.slice(i, i + 8), 2));
-        }
-        return Buffer.from(bytes);
-    };
-const generateBase32Secret = (length = 16) => {
-        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-        const rnd = crypto.randomBytes(length);
-        let secret = '';
-        for (let i = 0; i < length; i++) {
-            secret += alphabet[rnd[i] % alphabet.length];
-        }
-        return secret;
-    };
-const verifyTotpCode = (secret, rawCode, windowSteps = 1) => {
-        const code = String(rawCode || '').replace(/\s+/g, '');
-        if (!/^\d{6}$/.test(code) || !secret) return false;
-        const key = decodeBase32Secret(secret);
-        if (key.length < 4) return false;
-        const step = Math.floor(Date.now() / 30_000);
-        for (let offset = -windowSteps; offset <= windowSteps; offset++) {
-            const counter = Buffer.alloc(8);
-            counter.writeBigUInt64BE(BigInt(step + offset));
-            const digest = crypto.createHmac('sha1', key).update(counter).digest();
-            const dynOffset = digest[digest.length - 1] & 0x0f;
-            const binCode =
-                ((digest[dynOffset] & 0x7f) << 24) |
-                ((digest[dynOffset + 1] & 0xff) << 16) |
-                ((digest[dynOffset + 2] & 0xff) << 8) |
-                (digest[dynOffset + 3] & 0xff);
-            const expected = String(binCode % 1_000_000).padStart(6, '0');
-            if (crypto.timingSafeEqual(Buffer.from(code), Buffer.from(expected))) {
-                return true;
+        const clean = lower.split('?')[0].split('#')[0];
+        return (
+            clean.endsWith('.apng') ||
+            clean.endsWith('.png') ||
+            clean.endsWith('.webp') ||
+            clean.endsWith('.gif') ||
+            clean.endsWith('.svg') ||
+            clean.endsWith('.webm') ||
+            clean.endsWith('.mp4')
+        );
+    }
+function isBuiltinShopItem(item) {
+        if (!item || !item.id) return false;
+        return Boolean(item.isBuiltin || BUILTIN_SHOP_CATALOG?.[String(item.id)]);
+    }
+function sanitizeShopItems(items) {
+        if (!Array.isArray(items)) return [];
+        const seenIds = new Set();
+        return items.filter(i => {
+            if (!i || !i.id || seenIds.has(i.id)) return false;
+            if (
+                i.collection === 'Zenless Zone Zero' ||
+                i.collection === 'Deadpool & Wolverine' ||
+                i.collection === 'Dead by Daylight' ||
+                String(i.name || '').includes('Miyabi') ||
+                String(i.name || '').includes('Ellen Joe') ||
+                String(i.name || '').includes('Burnice') ||
+                String(i.name || '').includes('Deadpool') ||
+                String(i.name || '').includes('Wolverine') ||
+                String(i.name || '').includes('Trapper')
+            ) {
+                return false;
             }
-        }
-        return false;
-    };
-const generateSecureBackupCodes = (count = 8) => {
-        const charset = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        return Array.from({ length: count }, () => {
-            const bytes = crypto.randomBytes(8);
-            let a = '';
-            let b = '';
-            for (let i = 0; i < 4; i++) a += charset[bytes[i] % charset.length];
-            for (let i = 4; i < 8; i++) b += charset[bytes[i] % charset.length];
-            return `${a}-${b}`;
+            const assetUrl =
+                i.animatedUrl ||
+                i.gifUrl ||
+                i.webpUrl ||
+                i.bannerUrl ||
+                i.previewIcon ||
+                i.staticFrameSrc ||
+                i.staticImageUrl ||
+                i.videoUrl ||
+                '';
+            // Built-in Anticeil cosmetics render natively without requiring external URLs
+            if (!isBuiltinShopItem(i) && !isShopMediaAssetUrl(assetUrl)) {
+                return false;
+            }
+            seenIds.add(i.id);
+            return true;
         });
-    };
-const parseClientSessionMeta = (req) => {
-        const ua = String(req.headers?.['user-agent'] || '');
-        const os = /Windows/i.test(ua)
-            ? 'Windows'
-            : /Macintosh|Mac OS/i.test(ua)
-            ? 'macOS'
-            : /iPhone|iPad/i.test(ua)
-            ? 'iOS'
-            : /Android/i.test(ua)
-            ? 'Android'
-            : /Linux/i.test(ua)
-            ? 'Linux'
-            : 'Web Client';
-        const browser = /Edg\//i.test(ua)
-            ? 'Microsoft Edge'
-            : /Firefox\//i.test(ua)
-            ? 'Firefox'
-            : /Safari\//i.test(ua) && !/Chrome\//i.test(ua)
-            ? 'Safari'
-            : /Chrome\//i.test(ua)
-            ? 'Chrome'
-            : 'Anticeil Client';
-        const forwarded = String(req.headers?.['x-forwarded-for'] || '').split(',')[0].trim();
-        const ipAddress = forwarded || req.ip || '127.0.0.1';
-        return {
-            deviceName: `${browser} on ${os}`,
-            deviceType: /iPhone|iPad|Android|Mobile/i.test(ua) ? 'mobile' : 'desktop',
-            platform: os.toLowerCase().includes('win') ? 'windows' : os.toLowerCase().includes('mac') ? 'macos' : os.toLowerCase().includes('ios') ? 'ios' : os.toLowerCase().includes('android') ? 'android' : os.toLowerCase().includes('linux') ? 'linux' : 'browser',
-            browser,
-            os,
-            ipAddress,
-        };
-    };
-const getUserSessionsHandler = async (req, reply) => {
-        const userId = __engineCtx.getReqUserId(req);
-        if (!userId || userId === 'default-user' || userId === 'me') {
-            return reply.status(401).send({ message: 'Unauthorized' });
+    }
+async function kvGet(key, defaultValue) {
+        await __engineCtx.ensureTables();
+        return sharedKvGet(key, defaultValue);
+    }
+async function kvSet(key, value) {
+        await __engineCtx.ensureTables();
+        return sharedKvSet(key, value);
+    }
+async function getOrSeedShopItems() {
+        const rawStored = await kvGet('community_shop_items', null);
+        let storedItems = sanitizeShopItems(rawStored);
+        const alreadySeeded = await kvGet('community_shop_catalog_seeded_v8_discord_play_once', false);
+
+        if (!Array.isArray(rawStored) || !alreadySeeded) {
+            // Remove retired SVG/CSS builtins while preserving user/admin custom products
+            const customItems = storedItems.filter((item) => {
+                if (!item || !item.id) return false;
+                if (__engineCtx.LEGACY_RETIRED_SHOP_IDS.has(item.id)) return false;
+                if (BUILTIN_SHOP_CATALOG?.[item.id]) return false;
+                return !item.isBuiltin;
+            });
+            storedItems = [...INITIAL_SHOP_ITEMS, ...customItems];
+            await kvSet('community_shop_items', storedItems);
+            await kvSet('community_shop_catalog_seeded_v8_discord_play_once', true);
+        } else if (storedItems.length !== rawStored.length) {
+            await kvSet('community_shop_items', storedItems);
         }
-        const key = `user_sessions_${userId}`;
-        const existing = await __engineCtx.kvGet(key, []);
-        const list = Array.isArray(existing) ? [...existing] : [];
-        const meta = parseClientSessionMeta(req);
-        const nowIso = new Date().toISOString();
-        const currentIdx = list.findIndex((s) => s && s.isCurrent);
-        const currentEntry = {
-            id: currentIdx >= 0 ? list[currentIdx].id : `sess_${crypto.randomBytes(6).toString('hex')}`,
-            ...meta,
-            location: meta.ipAddress === '127.0.0.1' || meta.ipAddress === '::1' ? 'Local Network' : `IP ${meta.ipAddress}`,
-            lastActive: 'Aktif Sekarang',
-            isCurrent: true,
-            createdAt: currentIdx >= 0 ? list[currentIdx].createdAt : nowIso,
-            updatedAt: nowIso,
-        };
-        const updated = [currentEntry, ...list.filter((_, idx) => idx !== currentIdx).map((s) => ({ ...s, isCurrent: false }))];
-        await __engineCtx.kvSet(key, updated);
-        return reply.send(updated);
-    };
-const deleteUserSessionHandler = async (req, reply) => {
-        const userId = __engineCtx.getReqUserId(req);
-        if (!userId || userId === 'default-user' || userId === 'me') {
-            return reply.status(401).send({ message: 'Unauthorized' });
+
+        return storedItems;
+    }
+const getShopItemsHandler = async (req, reply) => {
+        const query = req.query || {};
+        const cat = (query.category || '').toLowerCase().trim();
+        const col = (query.collection || '').toLowerCase().trim();
+        const q = (query.q || '').toLowerCase().trim();
+
+        const storedItems = await getOrSeedShopItems();
+
+        let filtered = [...storedItems];
+        if (cat && cat !== 'all') {
+            filtered = filtered.filter(it => it.category && it.category.toLowerCase() === cat);
         }
-        const { id } = req.params || {};
-        const key = `user_sessions_${userId}`;
-        const current = await __engineCtx.kvGet(key, []);
-        const filtered = (Array.isArray(current) ? current : []).filter(s => s && s.id !== id);
-        await __engineCtx.kvSet(key, filtered);
-        return reply.send({ success: true });
-    };
-const revokeOtherSessionsHandler = async (req, reply) => {
-        const userId = __engineCtx.getReqUserId(req);
-        if (!userId || userId === 'default-user' || userId === 'me') {
-            return reply.status(401).send({ message: 'Unauthorized' });
+        if (col && col !== 'all') {
+            filtered = filtered.filter(it => it.collection && it.collection.toLowerCase() === col);
         }
-        const key = `user_sessions_${userId}`;
-        const current = await __engineCtx.kvGet(key, []);
-        await __engineCtx.kvSet(key, (Array.isArray(current) ? current : []).filter(s => s && s.isCurrent));
-        return reply.send({ success: true });
-    };
-const getTwoFactorStatusHandler = async (req, reply) => {
-        const userId = __engineCtx.getReqUserId(req);
-        if (!userId || userId === 'default-user' || userId === 'me') {
-            return reply.send({ isEnabled: false, enabledAt: null, hasBackupCodes: false, backupCodesRemaining: 0 });
+        if (q) {
+            filtered = filtered.filter(it =>
+                (it.name && it.name.toLowerCase().includes(q)) ||
+                (it.description && it.description.toLowerCase().includes(q)) ||
+                (it.collection && it.collection.toLowerCase().includes(q))
+            );
         }
-        const raw = await __engineCtx.kvGet(`user_2fa_status_${userId}`, null);
-        return reply.send({
-            isEnabled: Boolean(raw?.isEnabled),
-            enabledAt: raw?.enabledAt || null,
-            hasBackupCodes: Array.isArray(raw?.backupCodes) ? raw.backupCodes.length > 0 : Boolean(raw?.hasBackupCodes),
-            backupCodesRemaining: Array.isArray(raw?.backupCodes) ? raw.backupCodes.length : Number(raw?.backupCodesRemaining || 0),
-        });
+        return reply.send(filtered);
     };
-const setupTwoFactorHandler = async (req, reply) => {
-        const userId = __engineCtx.getReqUserId(req);
-        if (!userId || userId === 'default-user' || userId === 'me') {
-            return reply.status(401).send({ message: 'Silakan login terlebih dahulu untuk mengatur 2FA.' });
-        }
+const createShopItemHandler = async (req, reply) => {
+        const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
+        if (!adminId) return;
         const body = req.body || {};
-        const email = String(body.email || req.principal?.email || 'user@anticeil.com').trim().replace(/\s+/g, '');
-        const secret = generateBase32Secret(16);
-        const existing = await __engineCtx.kvGet(`user_2fa_status_${userId}`, {});
-        await __engineCtx.kvSet(`user_2fa_status_${userId}`, {
-            ...(existing && typeof existing === 'object' ? existing : {}),
-            pendingSecret: secret,
-            pendingCreatedAt: new Date().toISOString(),
-        });
-        const otpauthUrl = `otpauth://totp/Anticeil:${encodeURIComponent(email)}?secret=${secret}&issuer=Anticeil&algorithm=SHA1&digits=6&period=30`;
-        return reply.send({ secret, otpauthUrl });
-    };
-const enableTwoFactorHandler = async (req, reply) => {
-        const userId = __engineCtx.getReqUserId(req);
-        if (!userId || userId === 'default-user' || userId === 'me') {
-            return reply.status(401).send({ message: 'Unauthorized' });
+        const primaryAsset =
+            body.animatedUrl ||
+            body.gifUrl ||
+            body.webpUrl ||
+            body.bannerUrl ||
+            body.previewIcon ||
+            body.staticFrameSrc ||
+            body.staticImageUrl ||
+            body.videoUrl ||
+            '';
+        if (!isShopMediaAssetUrl(primaryAsset)) {
+            return reply.status(400).send({
+                success: false,
+                message: 'Format item Shop wajib berupa APNG (.png/.apng), WebP (.webp), PNG (.png), WebM/MP4, atau GIF/SVG.',
+            });
         }
-        const body = req.body || {};
-        const existing = await __engineCtx.kvGet(`user_2fa_status_${userId}`, {});
-        const secret = String(existing?.pendingSecret || '').trim().toUpperCase();
-        const code = String(body.code || '').replace(/\s+/g, '');
-        if (!secret) {
-            return reply.status(400).send({ error: 'TOTP_SECRET_MISSING', message: 'Sesi setup 2FA tidak ditemukan. Ulangi setup 2FA.' });
-        }
-        if (!verifyTotpCode(secret, code, 1)) {
-            return reply.status(400).send({ error: 'INVALID_TOTP_CODE', message: 'Kode TOTP 6 digit tidak valid atau sudah kedaluwarsa.' });
-        }
-        const backupCodes = generateSecureBackupCodes(8);
-        const state = {
-            isEnabled: true,
-            secret,
-            enabledAt: new Date().toISOString(),
-            hasBackupCodes: true,
-            backupCodesRemaining: backupCodes.length,
-            backupCodes,
+        const allowDew =
+            body.allowDew === true ||
+            (body.allowDew !== false && Number(body.priceDew ?? body.priceOrbs ?? 0) > 0);
+        const resolvedPriceDew = allowDew ? (Number(body.priceDew) || Number(body.priceOrbs) || 160) : 0;
+        const resolvedPriceIdr = allowDew ? 0 : (Number(body.priceIdr) || 45000);
+        const staticSrc = body.staticFrameSrc || body.staticImageUrl || undefined;
+        const animatedSrc = body.animatedUrl || body.gifUrl || primaryAsset;
+        const newItem = {
+            id: body.id || `shop_custom_${Date.now()}`,
+            name: body.name || 'Custom Product',
+            collection: body.collection || 'Anticeil Custom',
+            category: body.category || 'avatar_decoration',
+            description: body.description || 'Eksklusif dibuat oleh komunitas.',
+            allowDew,
+            paidOnly: allowDew ? Boolean(body.paidOnly) : false,
+            priceIdr: resolvedPriceIdr,
+            priceDew: resolvedPriceDew,
+            priceOrbs: resolvedPriceDew,
+            discountPercent: body.discountPercent ? Number(body.discountPercent) : undefined,
+            animatedUrl: animatedSrc,
+            gifUrl: animatedSrc,
+            webpUrl: body.webpUrl || undefined,
+            staticFrameSrc: staticSrc,
+            staticImageUrl: staticSrc,
+            videoUrl: body.videoUrl || undefined,
+            bannerUrl: body.bannerUrl || primaryAsset,
+            previewIcon: body.previewIcon || primaryAsset,
+            badge: body.badge || 'Baru',
+            featured: Boolean(body.featured),
+            createdAt: new Date().toISOString()
         };
-        await __engineCtx.kvSet(`user_2fa_status_${userId}`, state);
+
+        const storedItems = await getOrSeedShopItems();
+        const updated = [newItem, ...storedItems.filter(i => i.id !== newItem.id)];
+        await kvSet('community_shop_items', updated);
+
         return reply.send({
             success: true,
-            isEnabled: true,
-            enabledAt: state.enabledAt,
-            hasBackupCodes: true,
-            backupCodesRemaining: backupCodes.length,
-            backupCodes,
+            message: 'Item berhasil ditambahkan ke katalog Shop!',
+            item: newItem,
+            items: updated
         });
     };
-const disableTwoFactorHandler = async (req, reply) => {
-        const userId = __engineCtx.getReqUserId(req);
-        if (!userId || userId === 'default-user' || userId === 'me') {
-            return reply.status(401).send({ message: 'Unauthorized' });
-        }
-        const state = {
-            isEnabled: false,
-            enabledAt: null,
-            hasBackupCodes: false,
-            backupCodesRemaining: 0,
-            backupCodes: [],
+const deleteShopItemHandler = async (req, reply) => {
+        const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
+        if (!adminId) return;
+        const { itemId } = req.params || {};
+        const storedItems = await getOrSeedShopItems();
+        const updated = storedItems.filter(i => i.id !== itemId);
+        await kvSet('community_shop_items', updated);
+
+        return reply.send({
+            success: true,
+            message: 'Item berhasil dihapus dari katalog Shop!',
+            deletedId: itemId
+        });
+    };
+const getShopFeaturedHandler = async (req, reply) => {
+        const storedItems = await getOrSeedShopItems();
+        const featuredItems = storedItems.filter(it => it.featured);
+
+        const sanitizeCollections = (cols) => {
+            if (!Array.isArray(cols)) return [];
+            return cols.filter(c =>
+                c &&
+                c.id !== 'zenless_zone_zero' &&
+                c.id !== 'deadpool_wolverine' &&
+                c.id !== 'dead_by_daylight' &&
+                !String(c.name || '').includes('Zenless') &&
+                !String(c.name || '').includes('Marvel') &&
+                !String(c.name || '').includes('Deadpool') &&
+                !String(c.name || '').includes('Daylight')
+            );
         };
-        await __engineCtx.kvSet(`user_2fa_status_${userId}`, state);
-        return reply.send({ success: true, isEnabled: false, enabledAt: null, hasBackupCodes: false, backupCodesRemaining: 0 });
+
+        const rawCollections = await kvGet('community_shop_collections', defaultShopCollections);
+        const sanitizedCollections = sanitizeCollections(rawCollections).map((c) =>
+            c && c.id === 'anticeil_native_core' ? defaultShopCollections[0] : c
+        );
+        const collections = sanitizedCollections.length > 0 ? sanitizedCollections : defaultShopCollections;
+
+        return reply.send({
+            heroCollection: collections[0] || null,
+            collections,
+            featuredItems: featuredItems.length > 0 ? featuredItems : storedItems.slice(0, 8)
+        });
     };
-const getBackupCodesHandler = async (req, reply) => {
-        const userId = __engineCtx.getReqUserId(req);
-        if (!userId || userId === 'default-user' || userId === 'me') {
-            return reply.status(401).send({ message: 'Unauthorized' });
+const updateShopFeaturedHandler = async (req, reply) => {
+        const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
+        if (!adminId) return;
+        const { collections } = req.body || {};
+        if (Array.isArray(collections)) {
+            await kvSet('community_shop_collections', collections);
         }
-        const existing = await __engineCtx.kvGet(`user_2fa_status_${userId}`, null);
-        if (!existing?.isEnabled) {
-            return reply.status(400).send({ error: 'TWO_FACTOR_NOT_ENABLED', message: '2FA belum aktif pada akun ini.' });
-        }
-        return reply.send({ backupCodes: Array.isArray(existing.backupCodes) ? existing.backupCodes : [] });
+        return reply.send({ success: true, message: 'Featured collections berhasil diperbarui!' });
     };
-const regenerateBackupCodesHandler = async (req, reply) => {
-        const userId = __engineCtx.getReqUserId(req);
-        if (!userId || userId === 'default-user' || userId === 'me') {
-            return reply.status(401).send({ message: 'Unauthorized' });
-        }
-        const existing = await __engineCtx.kvGet(`user_2fa_status_${userId}`, null);
-        if (!existing?.isEnabled) {
-            return reply.status(400).send({ error: 'TWO_FACTOR_NOT_ENABLED', message: 'Aktifkan 2FA terlebih dahulu sebelum membuat kode cadangan.' });
-        }
-        const backupCodes = generateSecureBackupCodes(8);
-        const nextState = {
-            ...existing,
-            hasBackupCodes: true,
-            backupCodesRemaining: backupCodes.length,
-            backupCodesUpdatedAt: new Date().toISOString(),
-            backupCodes,
-        };
-        await __engineCtx.kvSet(`user_2fa_status_${userId}`, nextState);
-        return reply.send({ success: true, backupCodes, backupCodesRemaining: backupCodes.length });
+const getShopBalanceHandler = async (req, reply) => {
+        const userId = __engineCtx.requireAuth(req, reply);
+        if (!userId) return;
+        const balance = await loadUserDewBalance(userId);
+        return reply.send(balance);
     };
-async function loadUserConnectors(userId) {
-        const key = `community_connectors_${userId}`;
-        let list = await __engineCtx.kvGet(key, null);
-        if (!Array.isArray(list)) {
-            const legacy = await __engineCtx.kvGet(`community_connections_${userId}`, []);
-            list = Array.isArray(legacy) ? legacy : [];
-        }
-        const oauthConn = await __engineCtx.kvGet(`github_connector_${userId}`, null);
-        if (oauthConn && oauthConn.accessToken && oauthConn.login) {
-            const hasOAuthGithub = list.some(c => c && c.platformId === 'github' && c.oauthConnected);
-            if (!hasOAuthGithub) {
-                const synced = {
-                    id: `conn_github_${userId}`,
-                    platformId: 'github',
-                    platformName: 'GitHub',
-                    icon: 'github',
-                    accountName: oauthConn.login,
-                    displayName: oauthConn.name || oauthConn.login,
-                    profileUrl: oauthConn.htmlUrl || `https://github.com/${oauthConn.login}`,
-                    avatarUrl: oauthConn.avatarUrl || null,
-                    bio: oauthConn.bio || null,
-                    publicRepos: oauthConn.publicRepos,
-                    displayOnProfile: true,
-                    displayStatus: true,
-                    verified: true,
-                    oauthConnected: true,
-                    connectedAt: oauthConn.connectedAt || new Date().toISOString(),
-                };
-                list = [synced, ...list.filter(c => c && c.platformId !== 'github')];
-                await __engineCtx.kvSet(key, list);
-            }
-        }
-        return list;
-    }
-const getConnectorsHandler = async (req, reply) => {
-        const userId = __engineCtx.getReqUserId(req);
-        if (!userId || userId === 'default-user') return reply.send([]);
-        const list = await loadUserConnectors(userId);
-        return reply.send(Array.isArray(list) ? list : []);
-    };
-    Object.assign(__engineCtx, { getUserSessionsHandler, deleteUserSessionHandler, revokeOtherSessionsHandler, getTwoFactorStatusHandler, setupTwoFactorHandler, enableTwoFactorHandler, disableTwoFactorHandler, getBackupCodesHandler, regenerateBackupCodesHandler, loadUserConnectors, getConnectorsHandler });
+    Object.assign(__engineCtx, { kvGet, kvSet, getOrSeedShopItems, getShopItemsHandler, createShopItemHandler, deleteShopItemHandler, getShopFeaturedHandler, updateShopFeaturedHandler, getShopBalanceHandler });
 }
 
 module.exports = { registerChunk042 };

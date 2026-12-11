@@ -1,334 +1,273 @@
 "use strict";
-const { preparePublicWebhookIngest, deliverFollowedChannelCrossposts } = require(".././integrations.service");
-const { assertColonyModerationPermission } = require(".././moderation.service");
+const { getEffectiveUserPlan } = require("../../billing/order.service");
+const { getChannelNotificationPref, setChannelNotificationPref, getColonyNotificationPref, setColonyNotificationPref } = require(".././notifications-audit.service");
+const { persistCoreStoreKv } = require(".././kv-parity.service");
 
 function registerChunk015(app, __engineCtx) {
-const botWebhookHandler = async (req, reply) => {
+const claimGiftHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const { id } = req.params;
+        const body = req.body || {};
+        const userName = body.userName || 'You';
+        const ds = await __engineCtx.getDb();
+        let updatedMsg = null;
+
+        if (ds && __engineCtx.dbReady && id) {
+            try {
+                const found = await ds.query('SELECT * FROM anticeil_community_messages WHERE id = $1', [id]);
+                if (found && found.length > 0) {
+                    const row = found[0];
+                    let attachments = typeof row.attachments === 'string' ? JSON.parse(row.attachments || '[]') : (row.attachments || []);
+                    attachments = attachments.map(att => {
+                        if (att.type === 'gift') {
+                            return {
+                                ...att,
+                                giftData: {
+                                    ...(att.giftData || {}),
+                                    claimed: true,
+                                    claimedBy: userName,
+                                    claimedAt: new Date().toISOString()
+                                }
+                            };
+                        }
+                        return att;
+                    });
+                    await ds.query('UPDATE anticeil_community_messages SET attachments = $1 WHERE id = $2', [JSON.stringify(attachments), id]);
+                    updatedMsg = {
+                        id: row.id,
+                        channelId: row.channel_id,
+                        attachments
+                    };
+                }
+            } catch (e) {}
+        }
+        if (!updatedMsg && id) {
+            for (const chId of Object.keys(__engineCtx.memoryMessages)) {
+                const list = __engineCtx.memoryMessages[chId] || [];
+                const idx = list.findIndex(m => m.id === id);
+                if (idx >= 0 && Array.isArray(list[idx].attachments)) {
+                    list[idx].attachments = list[idx].attachments.map(att =>
+                        att?.type === 'gift'
+                            ? { ...att, giftData: { ...(att.giftData || {}), claimed: true, claimedBy: userName, claimedAt: new Date().toISOString() } }
+                            : att
+                    );
+                    updatedMsg = { id, channelId: chId, attachments: list[idx].attachments };
+                    await persistCoreStoreKv('messages', __engineCtx.memoryMessages);
+                    break;
+                }
+            }
+        }
+        if (app.io && updatedMsg) {
+            app.io.emit('COMMUNITY_GIFT_CLAIMED', updatedMsg);
+        }
+        return { success: true, messageId: id, claimedBy: userName };
+    };
+const getChannelNotificationsHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const { channelId } = req.params;
+        const userId = __engineCtx.getReqUserId(req);
+        if (!userId) return reply.status(401).send({ error: 'UNAUTHORIZED', message: 'Autentikasi diperlukan.' });
+        const ds = await __engineCtx.getDb();
+        return getChannelNotificationPref(ds, __engineCtx.dbReady, userId, channelId);
+    };
+const updateChannelNotificationsHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const { channelId } = req.params;
+        const userId = __engineCtx.getReqUserId(req);
+        if (!userId) return reply.status(401).send({ error: 'UNAUTHORIZED', message: 'Autentikasi diperlukan.' });
+        const ds = await __engineCtx.getDb();
+        return setChannelNotificationPref(ds, __engineCtx.dbReady, app, userId, channelId, req.body || {});
+    };
+const getColonyNotificationsHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
         const ds = await __engineCtx.getDb();
-        const body = req.body || {};
-        if (!req._webhookAuthorized) {
-            const callerId = __engineCtx.getReqUserId(req);
-            const webhookToken = String(body.token || req.headers?.['x-webhook-token'] || req.query?.token || '').trim();
-            let authorized = false;
-            if (webhookToken && body.webhookId) {
-                const prep = await preparePublicWebhookIngest({ webhookId: String(body.webhookId), token: webhookToken, body });
-                if (prep.ok) {
-                    req.body = prep.forwardBody;
-                    req._webhookAuthorized = true;
-                    authorized = true;
-                }
-            }
-            if (!authorized && callerId) {
-                const reqHubId = String(req.query?.hubId || body.hubId || 'anticeil');
-                const perm = await assertColonyModerationPermission(req, __engineCtx.buildModerationCtx(ds), reqHubId, 'manage_messages');
-                if (perm.ok) authorized = true;
-            }
-            if (!authorized) {
-                return reply.status(401).send({
-                    success: false,
-                    error: 'WEBHOOK_AUTH_REQUIRED',
-                    message: 'Endpoint webhook bot memerlukan token webhook valid atau hak admin Colony.',
-                });
-            }
-        }
-        const content = typeof body.content === 'string' ? body.content.trim() : (body.message ? String(body.message).trim() : '');
-        const attachments = Array.isArray(body.attachments) ? body.attachments : [];
-
-        if (!content && attachments.length === 0) {
-            return reply.status(400).send({
-                success: false,
-                message: 'Pesan kosong: harus menyertakan "content" teks atau "attachments".',
-                documentation: 'Kirim POST JSON ke /api/v1/community/webhook atau /api/v1/messages/webhook',
-                examplePayload: {
-                    content: "Halo dari Activepieces automation! ≡ƒÜÇ",
-                    channel: "general",
-                    botName: "Anticeil Bot",
-                    botAvatar: "https://api.dicebear.com/7.x/bottts/svg?seed=AnticeilBot"
-                }
-            });
-        }
-
-        console.log('[Anticeil Bot Webhook] Incoming webhook call:', {
-            query: req.query,
-            body: {
-                channel: body.channel,
-                channelId: body.channelId,
-                hubId: body.hubId,
-                botName: body.botName,
-                content: content ? `${content.substring(0, 40)}...` : '<empty>'
-            }
-        });
-
-        const platformId = await __engineCtx.resolvePlatformId(req, ds);
-        const queryChannelId = req.query?.channelId;
-        const queryHubId = req.query?.hubId;
-        const rawTargetId = (queryChannelId && (!body.channelId || body.channelId === 'general'))
-            ? queryChannelId
-            : (body.channelId || queryChannelId);
-        const rawTargetName = (body.channel && body.channel !== 'general') ? body.channel : (req.query?.channel || body.channel || rawTargetId);
-        const hubId = (queryHubId && (!body.hubId || body.hubId === 'anticeil'))
-            ? queryHubId
-            : (body.hubId || queryHubId || 'anticeil');
-        let targetChannel = null;
-
+        const colonyId = req.params?.hubId || req.params?.colonyId || req.params?.id;
+        const userId = __engineCtx.getReqUserId(req);
+        if (!userId) return reply.status(401).send({ error: 'UNAUTHORIZED', message: 'Autentikasi diperlukan.' });
+        const hub = await __engineCtx.loadHubRecordById(ds, colonyId);
+        const eng = __engineCtx.normalizeEngagementSettings(hub?.engagementSettings);
+        return getColonyNotificationPref(userId, colonyId, eng.defaultNotifications);
+    };
+const updateColonyNotificationsHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const colonyId = req.params?.hubId || req.params?.colonyId || req.params?.id;
+        const userId = __engineCtx.getReqUserId(req);
+        if (!userId) return reply.status(401).send({ error: 'UNAUTHORIZED', message: 'Autentikasi diperlukan.' });
+        return setColonyNotificationPref(app, userId, colonyId, req.body || {});
+    };
+const getHubEmojisHandler = async (req) => {
+        await __engineCtx.ensureTables();
+        const { hubId } = req.params;
+        const ds = await __engineCtx.getDb();
         if (ds && __engineCtx.dbReady) {
             try {
-                // Step A: If channelId is provided, find by exact ID first (primary key is globally unique)
-                if (rawTargetId) {
-                    let rows = await ds.query(
-                        'SELECT * FROM anticeil_community_channels WHERE id = $1 LIMIT 1',
-                        [rawTargetId]
-                    );
-                    if (rows && rows[0]) {
-                        targetChannel = rows[0];
-                    }
+                const rows = await ds.query('SELECT * FROM anticeil_community_server_emojis WHERE hub_id = $1 ORDER BY created_at DESC', [hubId]);
+                if (Array.isArray(rows) && rows.length > 0) {
+                    return rows.map(r => ({
+                        id: r.id,
+                        hubId: r.hub_id,
+                        name: r.name,
+                        code: r.code,
+                        url: r.url,
+                        createdAt: r.created_at
+                    }));
                 }
-
-                // Step B: If not found by ID, try finding by channel name
-                if (!targetChannel && (rawTargetName || rawTargetId)) {
-                    const cleanSearchName = String(rawTargetName || rawTargetId).replace(/^#/, '').toLowerCase().trim().replace(/[^a-z0-9-_]/g, '-');
-                    const rawCleanName = String(rawTargetName || rawTargetId).replace(/^#/, '').toLowerCase().trim();
-
-                    if (hubId) {
-                        let rows = await ds.query(
-                            'SELECT * FROM anticeil_community_channels WHERE hub_id = $1 AND (LOWER(name) = $2 OR LOWER(name) = $3 OR id = $4) LIMIT 1',
-                            [hubId, cleanSearchName, rawCleanName, rawTargetId || '']
-                        );
-                        if (rows && rows[0]) {
-                            targetChannel = rows[0];
-                        }
-                    }
-
-                    // Step C: Fallback search by name across all channels
-                    if (!targetChannel) {
-                        let rows = await ds.query(
-                            'SELECT * FROM anticeil_community_channels WHERE LOWER(name) = $1 OR LOWER(name) = $2 OR id = $3 LIMIT 1',
-                            [cleanSearchName, rawCleanName, rawTargetId || '']
-                        );
-                        if (rows && rows[0]) {
-                            targetChannel = rows[0];
-                        }
-                    }
-                }
-            } catch (e) {
-                app.log.error({ e }, '[Bot Webhook] Error resolving channel from DB');
-            }
+            } catch (e) {}
         }
+        const kvEmojis = await __engineCtx.kvGet(`colony_emojis_${hubId}`, []);
+        const mem = __engineCtx.memoryEmojis[hubId] || [];
+        const merged = [...mem, ...(Array.isArray(kvEmojis) ? kvEmojis : [])];
+        return Array.from(new Map(merged.filter(Boolean).map(e => [e.id || e.name, e])).values());
+    };
+const getUsableEmojisHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const userId = __engineCtx.requireAuth(req, reply);
+        if (!userId) return;
+        const plan = await getEffectiveUserPlan(userId);
+        const crossColonyUnlocked = plan !== 'free';
+        const ds = await __engineCtx.getDb();
+        const results = [];
+        const seen = new Set();
 
-        // Check memoryChannels if not found in db
-        if (!targetChannel) {
-            const cleanTarget = String(rawTargetName || rawTargetId || '').replace(/^#/, '').toLowerCase().trim();
-            targetChannel = __engineCtx.memoryChannels.find(c =>
-                (rawTargetId && c.id === rawTargetId) ||
-                (cleanTarget && c.name.toLowerCase() === cleanTarget)
-            );
-        }
-
-        // 2. Prevent duplicate channels: Only auto-create if NO channel matches anywhere
-        if (!targetChannel) {
-            const rawName = String(rawTargetName || rawTargetId || 'general').replace(/^#/, '').trim() || 'general';
-            const cleanName = rawName.toLowerCase().replace(/[^a-z0-9-_]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'general';
-
-            // Check if ANY channel exists with this name (e.g. general, alerts, etc.)
-            if (ds && __engineCtx.dbReady) {
-                try {
-                    let existingRows = await ds.query(
-                        'SELECT * FROM anticeil_community_channels WHERE LOWER(name) = $1 OR id = $2 ORDER BY created_at ASC LIMIT 1',
-                        [cleanName, rawName]
-                    );
-                    if (existingRows && existingRows[0]) {
-                        targetChannel = existingRows[0];
-                    }
-                } catch (e) {}
-            }
-            if (!targetChannel) {
-                targetChannel = __engineCtx.memoryChannels.find(c => c.name.toLowerCase() === cleanName || c.id === rawName);
-            }
-
-            // Still not found? Only now create a new channel
-            if (!targetChannel) {
-                const newChannelId = `ch-${cleanName}-${Date.now().toString(36)}`;
-                
-                const newChannelObj = {
-                    id: newChannelId,
-                    name: cleanName,
-                    description: `Saluran bot otomatis untuk #${cleanName}`,
-                    category: 'CHANNELS',
-                    hub_id: hubId,
-                    is_direct_message: false,
-                    platform_id: platformId
-                };
-
-                if (ds && __engineCtx.dbReady) {
-                    try {
-                        await ds.query(
-                            'INSERT INTO anticeil_community_channels (id, name, description, category, hub_id, is_direct_message, platform_id) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (id) DO NOTHING',
-                            [newChannelObj.id, newChannelObj.name, newChannelObj.description, newChannelObj.category, newChannelObj.hub_id, false, platformId]
-                        );
-                    } catch (e) {}
-                }
-
-                const formattedNewChannel = {
-                    id: newChannelObj.id,
-                    name: newChannelObj.name,
-                    description: newChannelObj.description,
-                    category: newChannelObj.category,
-                    hubId: newChannelObj.hub_id,
-                    isDirectMessage: false
-                };
-
-                __engineCtx.memoryChannels.push(formattedNewChannel);
-                targetChannel = formattedNewChannel;
-                console.log('[Anticeil Bot Webhook] Channel did not exist, created new channel:', newChannelId, cleanName);
-
-                if (app.io) {
-                    app.io.emit('COMMUNITY_CHANNEL_CREATED', formattedNewChannel);
-                }
-            }
-        }
-
-        console.log('[Anticeil Bot Webhook] Target channel resolved to:', {
-            id: targetChannel.id,
-            name: targetChannel.name,
-            hubId: targetChannel.hubId || targetChannel.hub_id || 'anticeil'
-        });
-
-        const channelId = targetChannel.id;
-        const botName = String(body.botName || body.senderName || 'Anticeil Bot').trim();
-        const cleanBotSlug = botName.toLowerCase().replace(/[^a-z0-9-_]/g, '-').slice(0, 30) || 'automasi';
-        const botId = `bot-${cleanBotSlug}`;
-        const msgId = `msg-bot-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-        const nowIso = new Date().toISOString();
-
-        const newMessage = {
-            id: msgId,
-            channelId,
-            senderId: botId,
-            senderName: botName,
-            senderEmail: body.senderEmail || `${cleanBotSlug}@anticeil.internal`,
-            senderAvatar: body.botAvatar || body.senderAvatar || null,
-            senderRole: 'bot',
-            content,
-            createdAt: nowIso,
-            attachments,
-            reactions: {},
-            replyTo: body.replyTo || null
+        const pushEmoji = (e, hubName) => {
+            if (!e || (!e.id && !e.name)) return;
+            const key = e.id || `${e.hubId}:${e.name}`;
+            if (seen.has(key)) return;
+            seen.add(key);
+            results.push({ ...e, hubName: hubName || e.hubName || 'Colony' });
         };
 
         if (ds && __engineCtx.dbReady) {
+            try {
+                const hubRows = await ds.query(
+                    `SELECT DISTINCT h.id, h.name
+                     FROM anticeil_community_hubs h
+                     LEFT JOIN anticeil_community_members m ON m.hub_id = h.id
+                     WHERE h.owner_id = $1 OR m.user_id = $1 OR h.id = 'anticeil'`,
+                    [userId]
+                );
+                const hubIds = (hubRows || []).map((h) => h.id);
+                const hubNameMap = new Map((hubRows || []).map((h) => [h.id, h.name]));
+                if (hubIds.length > 0) {
+                    const emojiRows = await ds.query(
+                        `SELECT * FROM anticeil_community_server_emojis WHERE hub_id = ANY($1) ORDER BY created_at DESC`,
+                        [hubIds]
+                    );
+                    for (const r of emojiRows || []) {
+                        pushEmoji({
+                            id: r.id,
+                            hubId: r.hub_id,
+                            name: r.name,
+                            code: r.code,
+                            url: r.url,
+                            createdAt: r.created_at,
+                        }, hubNameMap.get(r.hub_id));
+                    }
+                    for (const hid of hubIds) {
+                        const kvList = await __engineCtx.kvGet(`colony_emojis_${hid}`, []);
+                        for (const item of Array.isArray(kvList) ? kvList : []) {
+                            pushEmoji({ ...item, hubId: item.hubId || hid }, hubNameMap.get(hid));
+                        }
+                    }
+                }
+            } catch {}
+        }
+
+        for (const h of __engineCtx.memoryHubs || []) {
+            if (!h) continue;
+            const isMember =
+                h.id === 'anticeil' ||
+                h.ownerId === userId ||
+                (Array.isArray(h.members) && h.members.includes(userId)) ||
+                Boolean(__engineCtx.memoryHubMembers?.[h.id]?.[userId]);
+            if (!isMember) continue;
+            const kvList = await __engineCtx.kvGet(`colony_emojis_${h.id}`, []);
+            const memList = __engineCtx.memoryEmojis[h.id] || [];
+            for (const item of [...memList, ...(Array.isArray(kvList) ? kvList : [])]) {
+                pushEmoji({ ...item, hubId: item?.hubId || h.id }, h.name);
+            }
+        }
+
+        return {
+            crossColonyUnlocked,
+            plan,
+            emojis: results,
+        };
+    };
+const createHubEmojiHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const { hubId } = req.params;
+        const perm = await __engineCtx.requireHubPerm(req, reply, hubId, 'manage_colony');
+        if (!perm) return;
+        const { name, code, url } = req.body || {};
+        const id = `emj_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const ds = await __engineCtx.getDb();
+        if (ds && __engineCtx.dbReady && name && url) {
             try {
                 await ds.query(
-                    'INSERT INTO anticeil_community_messages (id, channel_id, sender_id, sender_name, sender_email, sender_avatar, sender_role, content, attachments, reactions, created_at, reply_to) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)',
-                    [
-                        newMessage.id,
-                        newMessage.channelId,
-                        newMessage.senderId,
-                        newMessage.senderName,
-                        newMessage.senderEmail,
-                        newMessage.senderAvatar,
-                        newMessage.senderRole,
-                        newMessage.content,
-                        JSON.stringify(newMessage.attachments),
-                        JSON.stringify(newMessage.reactions),
-                        newMessage.createdAt,
-                        newMessage.replyTo ? JSON.stringify(newMessage.replyTo) : null
-                    ]
+                    'INSERT INTO anticeil_community_server_emojis (id, hub_id, name, code, url, created_at) VALUES ($1, $2, $3, $4, $5, NOW())',
+                    [id, hubId, name, code || `:${name}:`, url]
                 );
-            } catch (e) {
-                app.log.error({ e }, '[Bot Webhook] Failed to insert message to DB');
-            }
+            } catch (e) {}
         }
-
-        if (!__engineCtx.memoryMessages[channelId]) __engineCtx.memoryMessages[channelId] = [];
-        __engineCtx.memoryMessages[channelId].push(newMessage);
-
-        if (app.io) {
-            app.io.emit('COMMUNITY_CHAT_MESSAGE', newMessage);
+        const emojiObj = { id, hubId, name, code: code || `:${name}:`, url, createdAt: new Date().toISOString() };
+        if (name && url) {
+            if (!__engineCtx.memoryEmojis[hubId]) __engineCtx.memoryEmojis[hubId] = [];
+            __engineCtx.memoryEmojis[hubId].unshift(emojiObj);
+            const kvList = await __engineCtx.kvGet(`colony_emojis_${hubId}`, []);
+            await __engineCtx.kvSet(`colony_emojis_${hubId}`, [emojiObj, ...(Array.isArray(kvList) ? kvList : [])]);
         }
-
-        try {
-            await deliverFollowedChannelCrossposts({ sourceChannelId: channelId, sourceMessage: newMessage });
-        } catch (e) {}
-
-        return reply.status(201).send({
-            success: true,
-            channel: {
-                id: targetChannel.id,
-                name: targetChannel.name,
-                hubId: targetChannel.hubId || targetChannel.hub_id || 'anticeil'
-            },
-            message: newMessage
-        });
+        if (hubId) {
+            await __engineCtx.auditAction(req, ds, hubId, 'EMOJI_CREATED', name || emojiObj.code, { _targetId: id, code: emojiObj.code });
+        }
+        return { success: true, ...emojiObj };
     };
-async function resolveHubDisplayName(ds, hubId) {
-        if (!hubId) return 'Colony';
-        const mem = __engineCtx.memoryHubs.find(h => h.id === hubId);
-        if (mem?.name) return mem.name;
+const getHubStickersHandler = async (req) => {
+        await __engineCtx.ensureTables();
+        const { hubId } = req.params;
+        const ds = await __engineCtx.getDb();
         if (ds && __engineCtx.dbReady) {
             try {
-                const rows = await ds.query('SELECT name FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [hubId]);
-                if (rows?.[0]?.name) return rows[0].name;
-            } catch {}
+                const rows = await ds.query('SELECT * FROM anticeil_community_server_stickers WHERE hub_id = $1 ORDER BY created_at DESC', [hubId]);
+                const mapped = (rows || []).map(r => ({
+                    id: r.id,
+                    hubId: r.hub_id,
+                    name: r.name,
+                    url: r.url,
+                    tags: typeof r.tags === 'string' ? JSON.parse(r.tags || '[]') : (r.tags || []),
+                    createdAt: r.created_at
+                }));
+                if (mapped.length > 0) return mapped;
+            } catch (e) {}
         }
-        return hubId;
-    }
-async function resolveChannelMeta(ds, channelId) {
-        const mem = __engineCtx.memoryChannels.find(c => c.id === channelId);
-        let hubId = mem?.hubId || mem?.colonyId || null;
-        let channelName = mem?.name || null;
-        if ((!hubId || !channelName) && ds && __engineCtx.dbReady && channelId) {
+        return __engineCtx.memoryStickers[hubId] || [];
+    };
+const createHubStickerHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const { hubId } = req.params;
+        const perm = await __engineCtx.requireHubPerm(req, reply, hubId, 'manage_colony');
+        if (!perm) return;
+        const { name, url, tags = [] } = req.body || {};
+        const id = `stk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const ds = await __engineCtx.getDb();
+        if (ds && __engineCtx.dbReady && name && url) {
             try {
-                const rows = await ds.query('SELECT hub_id, name FROM anticeil_community_channels WHERE id = $1 LIMIT 1', [channelId]);
-                if (rows?.[0]) {
-                    hubId = hubId || rows[0].hub_id || 'anticeil';
-                    channelName = channelName || rows[0].name || 'general';
-                }
-            } catch {}
-        }
-        const resolvedHubId = hubId || 'anticeil';
-        const hubName = resolvedHubId === 'anticeil' ? 'Pesan Langsung' : await resolveHubDisplayName(ds, resolvedHubId);
-        return {
-            hubId: resolvedHubId,
-            channelName: channelName || 'general',
-            hubName,
-        };
-    }
-async function resolveMemberDisplayName(ds, targetUserId) {
-        if (!targetUserId) return 'Anggota';
-        const profile = await __engineCtx.getDbUserProfile(ds, targetUserId).catch(() => null);
-        if (profile?.name) return profile.name;
-        const kvProf = await __engineCtx.kvGet(`user_profile_kv_${targetUserId}`, null);
-        if (kvProf?.displayName || kvProf?.name) return kvProf.displayName || kvProf.name;
-        return targetUserId;
-    }
-async function resolveAcceptedFriendIds(ds, userId) {
-        const out = new Set();
-        if (!userId || userId === 'default-user') return [];
-        const eqIds = await __engineCtx.resolveEquivalentUserIds(ds, userId).catch(() => [userId]);
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const rows = await ds.query(
-                    'SELECT friend_id FROM anticeil_friends WHERE user_id = ANY($1::varchar[]) AND status = $2',
-                    [eqIds, 'accepted']
+                await ds.query(
+                    'INSERT INTO anticeil_community_server_stickers (id, hub_id, name, url, tags, created_at) VALUES ($1, $2, $3, $4, $5, NOW())',
+                    [id, hubId, name, url, JSON.stringify(tags)]
                 );
-                for (const r of rows || []) {
-                    if (r.friend_id && !eqIds.includes(r.friend_id)) out.add(r.friend_id);
-                }
-            } catch {}
+            } catch (e) {}
         }
-        const kvGlobal = await __engineCtx.kvGet('friends', []);
-        const kvPerUser = await __engineCtx.kvGet(`community_friends_${userId}`, []);
-        for (const f of [...(Array.isArray(kvGlobal) ? kvGlobal : []), ...(Array.isArray(kvPerUser) ? kvPerUser : [])]) {
-            const fid = f?.friendId || f?.userId || f?.id;
-            const owner = f?.ownerId || f?.userId;
-            if (fid && !eqIds.includes(fid) && (!owner || eqIds.includes(owner) || f?.friendId === fid)) {
-                out.add(String(fid));
-            }
+        const newStk = { id, hubId, name, url, tags, createdAt: new Date().toISOString() };
+        if (hubId && name) {
+            if (!__engineCtx.memoryStickers[hubId]) __engineCtx.memoryStickers[hubId] = [];
+            __engineCtx.memoryStickers[hubId].unshift(newStk);
+            await persistCoreStoreKv('stickers', __engineCtx.memoryStickers);
+            await __engineCtx.auditAction(req, ds, hubId, 'STICKER_CREATED', name, { _targetId: id });
         }
-        return Array.from(out);
-    }
-    Object.assign(__engineCtx, { botWebhookHandler, resolveHubDisplayName, resolveChannelMeta, resolveMemberDisplayName, resolveAcceptedFriendIds });
+        return { success: true, ...newStk };
+    };
+    Object.assign(__engineCtx, { claimGiftHandler, getChannelNotificationsHandler, updateChannelNotificationsHandler, getColonyNotificationsHandler, updateColonyNotificationsHandler, getHubEmojisHandler, getUsableEmojisHandler, createHubEmojiHandler, getHubStickersHandler, createHubStickerHandler });
 }
 
 module.exports = { registerChunk015 };

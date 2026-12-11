@@ -1,328 +1,229 @@
 "use strict";
-const crypto = require("crypto");
-const { resolveActorIdentity } = require(".././notifications-audit.service");
-const { listActiveHubTimeouts, setMemberTimeoutInHub, assertColonyModerationPermission, deleteUserMessagesInHub } = require(".././moderation.service");
-const { persistCoreStoreKv } = require(".././kv-parity.service");
+const { persistCoreStoreKv, buildOfflineColonyMembers } = require(".././kv-parity.service");
 
 function registerChunk027(app, __engineCtx) {
-const createInviteHandler = async (req, reply) => {
+const updateColonyAppPermissionsHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
         const ds = await __engineCtx.getDb();
-        const { hubId } = req.params;
-        const userId = __engineCtx.getReqUserId(req);
-        if (!userId || userId === 'default-user') {
-            return reply.status(401).send({ error: 'Unauthorized', message: 'Login diperlukan untuk membuat tautan undangan.' });
-        }
-        if (!hubId || hubId === 'anticeil') {
-            return reply.status(400).send({ error: 'INVALID_COLONY', message: 'Tidak dapat membuat kode undangan untuk ruang pesan langsung.' });
-        }
-
-        const { maxUses = 0, expiresAt = null, channelId = null } = req.body || {};
-
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const hubRows = await ds.query('SELECT id, owner_id FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [hubId]);
-                if (!hubRows || !hubRows[0]) {
-                    return reply.status(404).send({ error: 'COLONY_NOT_FOUND', message: 'Colony tidak ditemukan.' });
-                }
-                const isOwner = hubRows[0].owner_id === userId;
-                if (!isOwner) {
-                    const memRows = await ds.query(
-                        'SELECT 1 FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1',
-                        [hubId, userId]
-                    );
-                    if (!memRows || memRows.length === 0) {
-                        return reply.status(403).send({ error: 'FORBIDDEN', message: 'Hanya anggota colony yang dapat membuat tautan undangan.' });
-                    }
-                }
-            } catch (e) {
-                return reply.status(500).send({ error: 'Gagal memverifikasi keanggotaan colony.' });
-            }
-        }
-
-        const code = await __engineCtx.generateUniqueInviteCode(ds);
-        const id = `inv_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
-        const actorProfile = await __engineCtx.getDbUserProfile(ds, userId).catch(() => null);
-        const inviterName = actorProfile?.name || req.principal?.name || 'Anggota';
-        const newInvite = {
-            id,
-            hubId,
-            colonyId: hubId,
-            code,
-            inviterId: userId,
-            inviterName,
-            channelId: channelId || null,
-            uses: 0,
-            maxUses: Math.max(0, Number(maxUses) || 0),
-            expiresAt: expiresAt || null,
-            createdAt: new Date().toISOString(),
-        };
+        const { id, hubId, colonyId, appId } = req.params;
+        const targetHubId = hubId || id || colonyId;
+        const perm = await __engineCtx.requireHubPerm(req, reply, targetHubId, 'manage_colony');
+        if (!perm) return;
+        const { permissions, allowedChannels, enabled, settings } = req.body || {};
 
         if (ds && __engineCtx.dbReady) {
             try {
                 await ds.query(
-                    `INSERT INTO anticeil_community_invites
-                        (id, hub_id, code, inviter_id, inviter_name, channel_id, max_uses, uses, expires_at, created_at)
-                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-                    [id, hubId, code, userId, inviterName, newInvite.channelId, newInvite.maxUses, 0, newInvite.expiresAt, newInvite.createdAt]
+                    `UPDATE anticeil_colony_apps
+                     SET permissions = CASE WHEN $1::text IS NOT NULL THEN $1 ELSE permissions END,
+                         allowed_channels = CASE WHEN $2::text IS NOT NULL THEN $2 ELSE allowed_channels END,
+                         enabled = COALESCE($3, enabled),
+                         settings = CASE WHEN $4::text IS NOT NULL THEN $4 ELSE settings END,
+                         updated_at = NOW()
+                     WHERE hub_id = $5 AND app_id = $6`,
+                    [
+                        permissions ? JSON.stringify(permissions) : null,
+                        allowedChannels ? JSON.stringify(allowedChannels) : null,
+                        typeof enabled === 'boolean' ? enabled : null,
+                        settings ? JSON.stringify(settings) : null,
+                        targetHubId,
+                        appId
+                    ]
                 );
+
+                // Update hub installed_apps json
+                const hubRows = await ds.query('SELECT installed_apps FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [targetHubId]);
+                if (hubRows && hubRows.length > 0 && hubRows[0].installed_apps) {
+                    try {
+                        const curr = typeof hubRows[0].installed_apps === 'string' ? JSON.parse(hubRows[0].installed_apps) : hubRows[0].installed_apps;
+                        if (Array.isArray(curr)) {
+                            const updated = curr.map(a => {
+                                if (a.id === appId) {
+                                    return {
+                                        ...a,
+                                        permissions: permissions !== undefined ? permissions : a.permissions,
+                                        allowedChannels: allowedChannels !== undefined ? allowedChannels : a.allowedChannels,
+                                        enabled: enabled !== undefined ? enabled : a.enabled,
+                                        settings: settings !== undefined ? settings : a.settings
+                                    };
+                                }
+                                return a;
+                            });
+                            await ds.query('UPDATE anticeil_community_hubs SET installed_apps = $1, updated_at = NOW() WHERE id = $2', [JSON.stringify(updated), targetHubId]);
+                        }
+                    } catch (e) {}
+                }
+            } catch (e) {}
+        }
+
+        const existingKvApps = await __engineCtx.kvGet(`colony_apps_${targetHubId}`, []);
+        if (Array.isArray(existingKvApps)) {
+            await __engineCtx.kvSet(`colony_apps_${targetHubId}`, existingKvApps.map(a => {
+                if (a.id === appId) {
+                    return {
+                        ...a,
+                        permissions: permissions !== undefined ? permissions : a.permissions,
+                        allowedChannels: allowedChannels !== undefined ? allowedChannels : a.allowedChannels,
+                        enabled: enabled !== undefined ? enabled : a.enabled,
+                        settings: settings !== undefined ? settings : a.settings
+                    };
+                }
+                return a;
+            }));
+        }
+
+        const idx = __engineCtx.memoryHubs.findIndex(h => h.id === targetHubId);
+        if (idx >= 0 && Array.isArray(__engineCtx.memoryHubs[idx].installedApps)) {
+            __engineCtx.memoryHubs[idx].installedApps = __engineCtx.memoryHubs[idx].installedApps.map(a => {
+                if (a.id === appId) {
+                    return {
+                        ...a,
+                        permissions: permissions !== undefined ? permissions : a.permissions,
+                        allowedChannels: allowedChannels !== undefined ? allowedChannels : a.allowedChannels,
+                        enabled: enabled !== undefined ? enabled : a.enabled,
+                        settings: settings !== undefined ? settings : a.settings
+                    };
+                }
+                return a;
+            });
+        }
+
+        await __engineCtx.auditAction(req, ds, targetHubId, 'APP_PERMISSIONS_UPDATED', appId, { _targetId: appId, permissions, allowedChannels, enabled });
+        if (app.io) {
+            app.io.emit('COLONY_APP_UPDATED', { hubId: targetHubId, appId, permissions, allowedChannels, enabled });
+            app.io.emit('COMMUNITY_HUB_UPDATED', { id: targetHubId });
+        }
+
+        return reply.send({ success: true, appId, permissions, allowedChannels, enabled });
+    };
+const deleteHubHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const userId = __engineCtx.requireAuth(req, reply);
+        if (!userId) return;
+        const ds = await __engineCtx.getDb();
+        const { id } = req.params;
+        const platformId = await __engineCtx.resolvePlatformId(req, ds);
+
+        if (id === 'anticeil') {
+            return reply.status(403).send({ message: 'Colony resmi Anticeil tidak dapat dihapus.' });
+        }
+
+        if (ds && __engineCtx.dbReady) {
+            try {
+                const hubRows = await ds.query('SELECT owner_id FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [id]);
+                if (!hubRows || hubRows.length === 0) {
+                    return reply.status(404).send({ message: 'Colony tidak ditemukan.' });
+                }
+                const ownerId = hubRows[0].owner_id;
+                if (ownerId && ownerId !== userId) {
+                    return reply.status(403).send({ message: 'Hanya Pemilik Colony yang berhak menghapus Colony ini.' });
+                }
+                await ds.query('DELETE FROM anticeil_colony_apps WHERE hub_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_assignments WHERE hub_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_calendar_events WHERE hub_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_community_messages WHERE channel_id IN (SELECT id FROM anticeil_community_channels WHERE hub_id = $1)', [id]);
+                await ds.query('DELETE FROM anticeil_community_channels WHERE hub_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_community_members WHERE hub_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_community_roles WHERE hub_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_community_invites WHERE hub_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_community_bans WHERE hub_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_community_audit_log WHERE hub_id = $1', [id]);
+                await ds.query('DELETE FROM anticeil_community_hubs WHERE id = $1 AND (platform_id = $2 OR platform_id IS NULL)', [id, platformId]);
             } catch (e) {
-                console.error('[createInviteHandler] Error inserting invite:', e);
-                return reply.status(500).send({ error: 'INVITE_CREATE_FAILED', message: 'Gagal menyimpan tautan undangan ke database.' });
+                console.error('[deleteHubHandler] Error deleting hub:', e);
             }
         }
-        if (!__engineCtx.memoryInvites[hubId]) __engineCtx.memoryInvites[hubId] = [];
-        __engineCtx.memoryInvites[hubId].unshift(newInvite);
+        const idx = __engineCtx.memoryHubs.findIndex(h => h.id === id);
+        if (idx >= 0) __engineCtx.memoryHubs.splice(idx, 1);
+        for (let i = __engineCtx.memoryChannels.length - 1; i >= 0; i--) {
+            if (__engineCtx.memoryChannels[i]?.hubId === id) __engineCtx.memoryChannels.splice(i, 1);
+        }
+        delete __engineCtx.memoryHubMembers[id];
+        delete __engineCtx.memoryRoles[id];
+        delete __engineCtx.memoryInvites[id];
+        delete __engineCtx.memoryBans[id];
+        await persistCoreStoreKv('hubs', __engineCtx.memoryHubs);
+        await persistCoreStoreKv('channels', __engineCtx.memoryChannels);
+        await persistCoreStoreKv('members', __engineCtx.memoryHubMembers);
+        await persistCoreStoreKv('roles', __engineCtx.memoryRoles);
         await persistCoreStoreKv('invites', __engineCtx.memoryInvites);
-        await __engineCtx.auditAction(req, ds, hubId, 'INVITE_CREATE', code, { _targetId: id, maxUses: newInvite.maxUses, expiresAt: newInvite.expiresAt });
-        if (app.io) app.io.emit('COMMUNITY_INVITE_CREATED', newInvite);
-        return reply.status(201).send(newInvite);
-    };
-const deleteInviteHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { hubId, inviteId } = req.params;
-        const perm = await __engineCtx.requireHubPerm(req, reply, hubId, 'manage_colony');
-        if (!perm) return;
-        const userId = perm.callerId;
-
-        let deletedCode = inviteId;
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const deleted = await ds.query(
-                    'DELETE FROM anticeil_community_invites WHERE hub_id = $1 AND (id = $2 OR LOWER(code) = LOWER($2)) RETURNING id, code',
-                    [hubId, inviteId]
-                );
-                if (!deleted || deleted.length === 0) {
-                    return reply.status(404).send({ error: 'INVITE_NOT_FOUND', message: 'Tautan undangan tidak ditemukan.' });
-                }
-                deletedCode = deleted[0].code || inviteId;
-            } catch (e) {
-                console.error('[deleteInviteHandler] Error deleting invite:', e);
-                return reply.status(500).send({ error: 'INVITE_DELETE_FAILED', message: 'Gagal mencabut undangan.' });
-            }
-        }
-        if (__engineCtx.memoryInvites[hubId]) {
-            __engineCtx.memoryInvites[hubId] = __engineCtx.memoryInvites[hubId].filter(
-                i => i.id !== inviteId && String(i.code || '').toLowerCase() !== String(inviteId).toLowerCase()
-            );
-            await persistCoreStoreKv('invites', __engineCtx.memoryInvites);
-        }
-        await __engineCtx.auditAction(req, ds, hubId, 'INVITE_REVOKE', deletedCode, { _targetId: inviteId });
-        if (app.io) app.io.emit('COMMUNITY_INVITE_DELETED', { hubId, inviteId });
-        return { success: true, id: inviteId, code: deletedCode };
-    };
-const regeneratePrimaryInviteHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { hubId } = req.params;
-        const userId = __engineCtx.getReqUserId(req);
-        if (!userId || userId === 'default-user') {
-            return reply.status(401).send({ error: 'Unauthorized', message: 'Login diperlukan.' });
-        }
-        if (!hubId || hubId === 'anticeil') {
-            return reply.status(400).send({ error: 'INVALID_COLONY', message: 'Colony utama tidak mendukung reset kode undangan.' });
-        }
-
-        if (ds && __engineCtx.dbReady) {
-            const hubRows = await ds.query('SELECT id, owner_id FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [hubId]);
-            if (!hubRows || !hubRows[0]) {
-                return reply.status(404).send({ error: 'COLONY_NOT_FOUND', message: 'Colony tidak ditemukan.' });
-            }
-            const isOwner = hubRows[0].owner_id === userId;
-            if (!isOwner && hubRows[0].owner_id) {
-                const memRows = await ds.query(
-                    'SELECT role FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1',
-                    [hubId, userId]
-                );
-                const role = memRows?.[0]?.role;
-                if (role !== 'owner' && role !== 'admin') {
-                    return reply.status(403).send({ error: 'FORBIDDEN', message: 'Hanya Pemilik atau Admin colony yang dapat mengatur ulang kode undangan utama.' });
-                }
-            }
-        }
-
-        const newCode = await __engineCtx.generateUniqueInviteCode(ds);
-        if (ds && __engineCtx.dbReady) {
-            await ds.query('UPDATE anticeil_community_hubs SET invite_code = $1, updated_at = NOW() WHERE id = $2', [newCode, hubId]);
-        }
-        const idx = __engineCtx.memoryHubs.findIndex(h => h.id === hubId);
-        if (idx >= 0) __engineCtx.memoryHubs[idx].inviteCode = newCode;
-
-        await __engineCtx.auditAction(req, ds, hubId, 'INVITE_PRIMARY_REGENERATED', newCode, { _targetId: hubId });
-        if (app.io) app.io.emit('COMMUNITY_HUB_UPDATED', { id: hubId, inviteCode: newCode });
-        return { success: true, inviteCode: newCode };
-    };
-const getBansHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { hubId } = req.params;
-        const modCtx = __engineCtx.buildModerationCtx(ds);
-        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'ban_members');
-        if (!perm.ok) {
-            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
-        }
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const rows = await ds.query('SELECT * FROM anticeil_community_bans WHERE hub_id = $1 ORDER BY created_at DESC', [hubId]);
-                if (rows) {
-                    return rows.map(r => ({
-                        id: r.id,
-                        hubId: r.hub_id,
-                        userId: r.user_id,
-                        userName: r.user_name || 'Pengguna',
-                        userEmail: r.user_email || '',
-                        reason: r.reason || '',
-                        bannedByName: r.banned_by_name || 'Admin',
-                        createdAt: r.created_at
-                    }));
-                }
-            } catch (e) {}
-        }
-        return __engineCtx.memoryBans[hubId] || [];
-    };
-const createBanHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { hubId } = req.params;
-        const { userId, userName, userEmail, reason = 'Melanggar aturan komunitas', deleteMessageDays = 0 } = req.body || {};
-        if (!userId) return reply.status(400).send({ message: 'User ID is required' });
-        const modCtx = __engineCtx.buildModerationCtx(ds);
-        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'ban_members', {
-            targetUserId: userId,
-            require2faCheck: true,
-        });
-        if (!perm.ok) {
-            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
-        }
-
-        const banActor = await resolveActorIdentity({ req, ds, dbReady: __engineCtx.dbReady, getDbUserProfile: __engineCtx.getDbUserProfile, getReqUserId: __engineCtx.getReqUserId });
-        const targetDisplay = userName || await __engineCtx.resolveMemberDisplayName(ds, userId);
-        const id = `ban_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        const cleanDeleteDays = Math.max(0, Math.min(7, Number(deleteMessageDays || 0)));
-        const newBan = {
-            id,
-            hubId,
-            userId,
-            userName: targetDisplay,
-            userEmail: userEmail || '',
-            reason,
-            bannedByName: banActor.actorName,
-            deleteMessageDays: cleanDeleteDays,
-            createdAt: new Date().toISOString()
-        };
-
-        if (ds && __engineCtx.dbReady) {
-            try {
-                await ds.query(
-                    'INSERT INTO anticeil_community_bans (id, hub_id, user_id, user_name, user_email, reason, banned_by_name, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (hub_id, user_id) DO UPDATE SET reason = $6',
-                    [id, hubId, userId, newBan.userName, newBan.userEmail, reason, newBan.bannedByName, newBan.createdAt]
-                );
-                await ds.query('DELETE FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2', [hubId, userId]);
-            } catch (e) {}
-        }
-        if (!__engineCtx.memoryBans[hubId]) __engineCtx.memoryBans[hubId] = [];
-        __engineCtx.memoryBans[hubId] = [newBan, ...__engineCtx.memoryBans[hubId].filter(b => b.userId !== userId)];
-        if (__engineCtx.memoryHubMembers[hubId]) {
-            delete __engineCtx.memoryHubMembers[hubId][userId];
-            await persistCoreStoreKv('members', __engineCtx.memoryHubMembers);
-        }
         await persistCoreStoreKv('bans', __engineCtx.memoryBans);
-
-        const deletedMessagesCount = cleanDeleteDays > 0
-            ? await deleteUserMessagesInHub(modCtx, { hubId, userId, deleteMessageDays: cleanDeleteDays })
-            : 0;
-
-        await __engineCtx.auditAction(req, ds, hubId, 'MEMBER_BAN', newBan.userName, {
-            _targetId: userId,
-            reason,
-            deleteMessageDays: cleanDeleteDays,
-            deletedMessagesCount,
-        });
-        if (app.io) app.io.emit('COMMUNITY_USER_BANNED', { hubId, userId });
-        return reply.status(201).send({ ...newBan, deletedMessagesCount });
+        if (app.io) app.io.emit('COMMUNITY_HUB_DELETED', { id });
+        return reply.send({ success: true, id });
     };
-const deleteBanHandler = async (req, reply) => {
+const getColonyMembersHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
         const ds = await __engineCtx.getDb();
-        const { hubId, userId } = req.params;
-        const modCtx = __engineCtx.buildModerationCtx(ds);
-        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'ban_members', { require2faCheck: true });
-        if (!perm.ok) {
-            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+        const hubId = req.params?.hubId || req.params?.id;
+        if (!hubId || hubId === 'anticeil') {
+            return reply.send([]);
         }
         if (ds && __engineCtx.dbReady) {
             try {
-                await ds.query('DELETE FROM anticeil_community_bans WHERE hub_id = $1 AND (user_id = $2 OR id = $2)', [hubId, userId]);
-            } catch (e) {}
+                const rows = await ds.query(
+                    `SELECT DISTINCT ON (m.user_id)
+                        m.user_id as id,
+                        m.role,
+                        m.role_label as "roleLabel",
+                        m.nickname,
+                        m.join_method as "joinMethod",
+                        m.created_at as "joinedAt",
+                        ui."firstName",
+                        ui."lastName",
+                        ui.email,
+                        ui."imageUrl" as avatar,
+                        u."platformRole",
+                        u.created as "accountCreatedAt",
+                        p.avatar_url AS profile_avatar,
+                        p.widgets AS profile_widgets
+                     FROM anticeil_community_members m
+                     LEFT JOIN "user" u ON u.id = m.user_id
+                     LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
+                     LEFT JOIN "anticeil_user_profiles" p ON (p.user_id = m.user_id OR p.user_id = u.id OR p.user_id = ui.id)
+                     WHERE m.hub_id = $1
+                     ORDER BY m.user_id, CASE WHEN m.role = 'owner' THEN 1 WHEN m.role = 'admin' THEN 2 ELSE 3 END ASC`,
+                    [hubId]
+                );
+                const enriched = [];
+                for (const r of rows || []) {
+                    const name = `${r.firstName || ''} ${r.lastName || ''}`.trim() || r.email?.split('@')[0] || 'Pengguna Anticeil';
+                    let widgets = {};
+                    try {
+                        widgets = typeof r.profile_widgets === 'string' ? JSON.parse(r.profile_widgets) : (r.profile_widgets || {});
+                    } catch {}
+                    const resolvedAvatar =
+                        (r.profile_avatar && !String(r.profile_avatar).includes('logo.'))
+                            ? r.profile_avatar
+                            : (r.avatar || null);
+                    const colProf = await __engineCtx.kvGet(`colony_member_profile_${hubId}_${r.id}`, null);
+                    enriched.push({
+                        id: r.id,
+                        name,
+                        nickname: colProf?.nickname || r.nickname || null,
+                        email: r.email || '',
+                        avatar: colProf?.avatar || resolvedAvatar,
+                        username: r.email?.split('@')[0]?.toLowerCase().replace(/[^a-z0-9_]/g, '') || null,
+                        role: r.role || 'member',
+                        roleLabel: r.roleLabel || (r.role === 'owner' ? 'Pemilik' : r.role === 'admin' ? 'Admin' : undefined),
+                        platformRole: r.platformRole || undefined,
+                        displayNameStyle: widgets.displayNameStyle || 'default',
+                        avatarDecoration: widgets.avatarDecoration || 'none',
+                        nameplate: widgets.nameplate || 'none',
+                        customCosmeticUrls: widgets.customCosmeticUrls || undefined,
+                        joinedAt: r.joinedAt || null,
+                        accountCreatedAt: r.accountCreatedAt || null,
+                        joinMethod: r.joinMethod || (r.role === 'owner' ? 'Pembuat Colony' : 'Tautan Undangan'),
+                        status: __engineCtx.resolvePublicPresenceStatus(r.id, __engineCtx.getReqUserId(req)),
+                    });
+                }
+                return reply.send(enriched);
+            } catch (e) {
+                console.error('[getColonyMembersHandler] Error:', e);
+            }
         }
-        if (__engineCtx.memoryBans[hubId]) {
-            __engineCtx.memoryBans[hubId] = __engineCtx.memoryBans[hubId].filter(b => b.userId !== userId && b.id !== userId);
-            await persistCoreStoreKv('bans', __engineCtx.memoryBans);
-        }
-        await __engineCtx.auditAction(req, ds, hubId, 'MEMBER_UNBAN', await __engineCtx.resolveMemberDisplayName(ds, userId), { _targetId: userId });
-        if (app.io) app.io.emit('COMMUNITY_USER_UNBANNED', { hubId, userId });
-        return { success: true, userId };
+        return reply.send(await buildOfflineColonyMembers({ hubId, memoryHubs: __engineCtx.memoryHubs, memoryHubMembers: __engineCtx.memoryHubMembers }));
     };
-const getTimeoutsHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { hubId } = req.params;
-        const perm = await __engineCtx.requireHubPerm(req, reply, hubId, 'timeout_members');
-        if (!perm) return;
-        return listActiveHubTimeouts(__engineCtx.buildModerationCtx(ds), hubId);
-    };
-const timeoutMemberHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { hubId, userId } = req.params;
-        const { durationSeconds = 300, reason = '' } = req.body || {};
-        const modCtx = __engineCtx.buildModerationCtx(ds);
-        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'timeout_members', {
-            targetUserId: userId,
-            require2faCheck: true,
-        });
-        if (!perm.ok) {
-            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
-        }
-        const actor = await resolveActorIdentity({ req, ds, dbReady: __engineCtx.dbReady, getDbUserProfile: __engineCtx.getDbUserProfile, getReqUserId: __engineCtx.getReqUserId });
-        const targetName = await __engineCtx.resolveMemberDisplayName(ds, userId);
-        const timeout = await setMemberTimeoutInHub(modCtx, {
-            hubId,
-            userId,
-            durationSeconds: durationSeconds === null ? 0 : Number(durationSeconds),
-            reason: String(reason || ''),
-            moderatorId: perm.callerId,
-            moderatorName: actor.actorName,
-            targetName,
-        });
-        return { success: true, hubId, userId, timeout };
-    };
-const removeTimeoutHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const ds = await __engineCtx.getDb();
-        const { hubId, userId } = req.params;
-        const modCtx = __engineCtx.buildModerationCtx(ds);
-        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'timeout_members', {
-            targetUserId: userId,
-            require2faCheck: true,
-        });
-        if (!perm.ok) {
-            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
-        }
-        const actor = await resolveActorIdentity({ req, ds, dbReady: __engineCtx.dbReady, getDbUserProfile: __engineCtx.getDbUserProfile, getReqUserId: __engineCtx.getReqUserId });
-        const targetName = await __engineCtx.resolveMemberDisplayName(ds, userId);
-        await setMemberTimeoutInHub(modCtx, {
-            hubId,
-            userId,
-            durationSeconds: 0,
-            moderatorId: perm.callerId,
-            moderatorName: actor.actorName,
-            targetName,
-        });
-        return { success: true, hubId, userId, timeout: null };
-    };
-    Object.assign(__engineCtx, { createInviteHandler, deleteInviteHandler, regeneratePrimaryInviteHandler, getBansHandler, createBanHandler, deleteBanHandler, getTimeoutsHandler, timeoutMemberHandler, removeTimeoutHandler });
+    Object.assign(__engineCtx, { updateColonyAppPermissionsHandler, deleteHubHandler, getColonyMembersHandler });
 }
 
 module.exports = { registerChunk027 };

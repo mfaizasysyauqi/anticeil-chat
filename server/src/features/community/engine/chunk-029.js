@@ -1,317 +1,292 @@
 "use strict";
-const { DEFAULT_PERMISSIONS_SETTINGS, DEFAULT_PRIVACY_SETTINGS, loadUserFullSettings, kvGetFriends, kvGetFriendRequests } = require("../../users/permissions.service");
-const { listOfflineUsers } = require(".././kv-parity.service");
+const { env } = require("../../../config/env");
+const { isOfficialPlatformAdmin } = require("../../../infrastructure/db");
+const { syncMediaPauseStates } = require("../../media/retention.service");
+const { addCalendarMonthsUTC, recordBoostGrant, syncExpiredColonyBoosts, getColonyBoostStatus } = require(".././boost-reset.service");
+const { resolveActorIdentity } = require(".././notifications-audit.service");
+const { assertColonyModerationPermission } = require(".././moderation.service");
+const { persistCoreStoreKv } = require(".././kv-parity.service");
 
 function registerChunk029(app, __engineCtx) {
-async function getDbUserProfile(ds, userId) {
-        if (!ds || !userId) return null;
-        try {
-            const rows = await ds.query(`
-                SELECT u.id, ui."firstName", ui."lastName", ui.email, ui."imageUrl", p.avatar_url, p.widgets
-                FROM "user" u
-                LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
-                LEFT JOIN "anticeil_user_profiles" p ON (p.user_id = u.id OR p.user_id = ui.id)
-                WHERE u.id = $1 OR ui.id = $1 OR LOWER(ui.email) = LOWER($1)
-                LIMIT 1
-            `, [userId]);
-            if (rows && rows[0]) {
-                const u = rows[0];
-                const name = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email?.split('@')[0] || 'Pengguna Anticeil';
-                const username = u.email ? u.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') : null;
-                let avatar = u.avatar_url || u.imageUrl || null;
-                if (avatar && (avatar.includes('logo.png') || avatar.includes('logo.svg') || avatar.includes('brand-assets'))) {
-                    avatar = null;
-                }
-                let widgets = {};
-                try {
-                    widgets = typeof u.widgets === 'string' ? JSON.parse(u.widgets) : (u.widgets || {});
-                } catch {}
-                return {
-                    id: u.id,
-                    name,
-                    username,
-                    email: u.email || '',
-                    avatar: avatar,
-                    displayNameStyle: widgets.displayNameStyle || 'default',
-                    avatarDecoration: widgets.avatarDecoration || 'none',
-                    nameplate: widgets.nameplate || 'none',
-                };
-            }
-        } catch (e) {}
-        return null;
-    }
-async function findDbUser(ds, query) {
-        if (!ds || !query) return null;
-        const raw = String(query).trim();
-        const clean = raw.replace(/^@/, '').toLowerCase();
-        if (!clean) return null;
-        try {
-            const rows = await ds.query(`
-                SELECT u.id, ui."firstName", ui."lastName", ui.email, ui."imageUrl", p.avatar_url
-                FROM "user" u
-                LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
-                LEFT JOIN "anticeil_user_profiles" p ON (p.user_id = u.id OR p.user_id = ui.id)
-                WHERE u.id = $1
-                   OR ui.id = $1
-                   OR LOWER(ui.email) = $2
-                   OR LOWER(ui.email) LIKE $3
-                   OR REGEXP_REPLACE(LOWER(SPLIT_PART(ui.email, '@', 1)), '[^a-z0-9_]', '', 'g') = $2
-                   OR LOWER(ui."firstName") = $2
-                   OR LOWER(ui."lastName") = $2
-                   OR LOWER(TRIM(CONCAT(COALESCE(ui."firstName", ''), ' ', COALESCE(ui."lastName", '')))) = $2
-                LIMIT 1
-            `, [raw, clean, `${clean}@%`]);
-            if (rows && rows[0]) {
-                const u = rows[0];
-                const name = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email?.split('@')[0] || 'Pengguna Anticeil';
-                const username = u.email ? u.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') : null;
-                let avatar = u.avatar_url || u.imageUrl || null;
-                if (avatar && (avatar.includes('logo.png') || avatar.includes('logo.svg') || avatar.includes('brand-assets'))) {
-                    avatar = null;
-                }
-                return {
-                    id: u.id,
-                    name,
-                    username,
-                    email: u.email || '',
-                    avatar
-                };
-            }
-        } catch (e) {}
-        return null;
-    }
-const searchUsersHandler = async (req, reply) => {
+const resetAllColoniesHandler = async (req, reply) => {
+        const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
+        if (!adminId) return;
+        if (process.env.ALLOW_ADMIN_RESET !== 'true') {
+            return reply.status(403).send({ error: 'RESET_DISABLED', message: 'Reset massal dinonaktifkan demi keamanan produksi.' });
+        }
         await __engineCtx.ensureTables();
-        const rawQuery = String(req.query?.q || req.query?.query || '').trim();
-        const clean = rawQuery.replace(/^@/, '').toLowerCase();
-        if (!clean) return reply.send([]);
         const ds = await __engineCtx.getDb();
-        if (!ds || !__engineCtx.dbReady) return reply.send(await listOfflineUsers(clean, 50));
-        try {
-            const pattern = `%${clean}%`;
-            const rows = await ds.query(`
-                SELECT DISTINCT ON (COALESCE(NULLIF(LOWER(ui.email), ''), u.id))
-                    u.id,
-                    ui."firstName",
-                    ui."lastName",
-                    ui.email,
-                    ui."imageUrl",
-                    p.avatar_url
-                FROM "user" u
-                LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
-                LEFT JOIN "anticeil_user_profiles" p ON (p.user_id = u.id OR p.user_id = ui.id)
-                WHERE u.id = $1
-                   OR ui.id = $1
-                   OR LOWER(ui.email) LIKE $2
-                   OR REGEXP_REPLACE(LOWER(SPLIT_PART(ui.email, '@', 1)), '[^a-z0-9_]', '', 'g') LIKE $2
-                   OR LOWER(ui."firstName") LIKE $2
-                   OR LOWER(ui."lastName") LIKE $2
-                   OR LOWER(TRIM(CONCAT(COALESCE(ui."firstName", ''), ' ', COALESCE(ui."lastName", '')))) LIKE $2
-                ORDER BY COALESCE(NULLIF(LOWER(ui.email), ''), u.id), p.avatar_url NULLS LAST, u.id
-                LIMIT 50
-            `, [rawQuery, pattern]);
-            const results = (rows || []).map((u) => {
-                const name = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email?.split('@')[0] || 'Pengguna Anticeil';
-                const username = u.email ? u.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') : null;
-                let avatar = u.avatar_url || u.imageUrl || null;
-                if (avatar && (avatar.includes('logo.png') || avatar.includes('logo.svg') || avatar.includes('brand-assets'))) {
-                    avatar = null;
+        let dbRowsRemoved = 0;
+        if (ds && __engineCtx.dbReady) {
+            try {
+                const tables = [
+                    "DELETE FROM anticeil_colony_apps WHERE hub_id != 'anticeil'",
+                    "DELETE FROM anticeil_assignments WHERE hub_id != 'anticeil'",
+                    "DELETE FROM anticeil_calendar_events WHERE hub_id != 'anticeil'",
+                    "DELETE FROM anticeil_community_messages WHERE channel_id IN (SELECT id FROM anticeil_community_channels WHERE hub_id != 'anticeil')",
+                    "DELETE FROM anticeil_community_channels WHERE hub_id != 'anticeil'",
+                    "DELETE FROM anticeil_community_members WHERE hub_id != 'anticeil'",
+                    "DELETE FROM anticeil_community_roles WHERE hub_id != 'anticeil'",
+                    "DELETE FROM anticeil_community_invites WHERE hub_id != 'anticeil'",
+                    "DELETE FROM anticeil_community_bans WHERE hub_id != 'anticeil'",
+                    "DELETE FROM anticeil_community_audit_log WHERE hub_id != 'anticeil'",
+                    "DELETE FROM anticeil_community_hubs WHERE id != 'anticeil'",
+                ];
+                for (const sql of tables) {
+                    const res = await ds.query(sql);
+                    if (Array.isArray(res) && typeof res[1] === 'number') dbRowsRemoved += res[1];
                 }
-                return {
-                    id: u.id,
-                    name,
-                    username,
-                    email: u.email || '',
-                    avatar,
-                    status: 'online'
-                };
+            } catch (e) {
+                console.error('[resetAllColoniesHandler] Error:', e);
+                return reply.status(500).send({ error: 'Gagal menghapus database colony' });
+            }
+        }
+        const beforeMem = __engineCtx.memoryHubs.length;
+        for (let i = __engineCtx.memoryHubs.length - 1; i >= 0; i--) {
+            if (__engineCtx.memoryHubs[i]?.id !== 'anticeil') __engineCtx.memoryHubs.splice(i, 1);
+        }
+        for (let i = __engineCtx.memoryChannels.length - 1; i >= 0; i--) {
+            if (__engineCtx.memoryChannels[i]?.hubId !== 'anticeil') __engineCtx.memoryChannels.splice(i, 1);
+        }
+        await persistCoreStoreKv('hubs', __engineCtx.memoryHubs);
+        await persistCoreStoreKv('channels', __engineCtx.memoryChannels);
+        return reply.send({ success: true, memoryKeysRemoved: beforeMem - __engineCtx.memoryHubs.length, dbRowsRemoved });
+    };
+const leaveHubHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const ds = await __engineCtx.getDb();
+        const { id } = req.params;
+        const userId = __engineCtx.requireAuth(req, reply);
+        if (!userId) return;
+
+        if (id === 'anticeil') {
+            return reply.status(400).send({ message: 'Anda tidak dapat meninggalkan server resmi Anticeil.' });
+        }
+
+        if (ds && __engineCtx.dbReady) {
+            try {
+                // If sole owner, prevent leave; must delete or transfer
+                const hubRows = await ds.query('SELECT owner_id FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [id]);
+                if (hubRows && hubRows[0] && hubRows[0].owner_id === userId) {
+                    return reply.status(400).send({ message: 'Pemilik tidak dapat meninggalkan Colony. Silakan hapus Colony atau alihkan kepemilikan terlebih dahulu.' });
+                }
+                await ds.query('DELETE FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2', [id, userId]);
+            } catch (e) {
+                console.error('[leaveHubHandler] Error leaving hub:', e);
+            }
+        }
+
+        if (__engineCtx.memoryHubMembers[id] && __engineCtx.memoryHubMembers[id][userId]) {
+            delete __engineCtx.memoryHubMembers[id][userId];
+            await persistCoreStoreKv('members', __engineCtx.memoryHubMembers);
+        }
+        if (app.io) {
+            app.io.emit('COMMUNITY_MEMBER_REMOVED', { hubId: id, userId });
+        }
+
+        return reply.send({ success: true, message: 'Berhasil keluar dari Colony.', hubId: id });
+    };
+const boostHubHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const ds = await __engineCtx.getDb();
+        const { id } = req.params;
+        const currentUserId = __engineCtx.requireAuth(req, reply);
+        if (!currentUserId) return;
+        const now = new Date();
+        let count = 1;
+        let tier = 0;
+        let remainingBoostSlots = 0;
+        let expiresAt = addCalendarMonthsUTC(now, 1).toISOString();
+        let nextResetAt = expiresAt;
+        let handledInDb = false;
+
+        if (ds && __engineCtx.dbReady) {
+            try {
+                let hasUnlimited = false;
+                const subRows = await ds.query('SELECT plan_id, status, boost_slots FROM anticeil_user_subscriptions WHERE user_id = $1 LIMIT 1', [currentUserId]);
+                if (subRows && subRows[0]) {
+                    remainingBoostSlots = Number(subRows[0].boost_slots) || 0;
+                }
+                if (remainingBoostSlots <= 0) {
+                    if (await isOfficialPlatformAdmin(currentUserId)) {
+                        hasUnlimited = true;
+                        remainingBoostSlots = 99;
+                    } else {
+                        return reply.status(403).send({
+                            success: false,
+                            error: 'NO_BOOST_SLOTS',
+                            message: 'Anda tidak memiliki slot Colony Boost. Beli Slot Boost atau berlangganan Nectar/Royal terlebih dahulu!'
+                        });
+                    }
+                }
+
+                await syncExpiredColonyBoosts({
+                    hubId: id,
+                    now,
+                    io: app.io,
+                    onTierChanged: (cid) => syncMediaPauseStates({ colonyId: cid }),
+                }).catch(() => {});
+
+                const rows = await ds.query('SELECT boosts_count FROM anticeil_community_hubs WHERE id = $1', [id]);
+                if (rows && rows[0]) {
+                    const grantResult = await recordBoostGrant({
+                        hubId: id,
+                        userId: currentUserId,
+                        count: 1,
+                        startedAt: now,
+                        expiresAt,
+                        source: hasUnlimited ? 'manual' : 'subscription',
+                    });
+                    count = grantResult.boostsCount;
+                    tier = grantResult.boostTier;
+                    expiresAt = grantResult.grantedRecord.expiresAt;
+                    nextResetAt = grantResult.nextResetAt;
+                    handledInDb = true;
+
+                    if (!hasUnlimited) {
+                        await ds.query('UPDATE anticeil_user_subscriptions SET boost_slots = GREATEST(0, boost_slots - 1), updated_at = NOW() WHERE user_id = $1', [currentUserId]);
+                        remainingBoostSlots = Math.max(0, remainingBoostSlots - 1);
+                    }
+                }
+            } catch (e) {}
+        }
+
+        if (!handledInDb) {
+            const subKey = `user_subscription_${currentUserId}`;
+            const kvSub = await __engineCtx.kvGet(subKey, null);
+            const kvSlots = Number(kvSub?.boostSlots || 0);
+            const isAdmin = await isOfficialPlatformAdmin(currentUserId);
+            if (kvSlots <= 0 && !isAdmin) {
+                return reply.status(403).send({
+                    success: false,
+                    error: 'NO_BOOST_SLOTS',
+                    message: 'Anda tidak memiliki slot Colony Boost. Beli Slot Boost atau berlangganan Nectar/Royal terlebih dahulu!',
+                });
+            }
+            if (kvSlots > 0 && kvSub) {
+                remainingBoostSlots = kvSlots - 1;
+                await __engineCtx.kvSet(subKey, { ...kvSub, boostSlots: remainingBoostSlots });
+            } else if (isAdmin) {
+                remainingBoostSlots = 99;
+            }
+            if (!Array.isArray(__engineCtx.memoryBoosters[id])) __engineCtx.memoryBoosters[id] = [];
+            __engineCtx.memoryBoosters[id].push({
+                id: `bst_${id}_${currentUserId}_${Date.now()}`,
+                hubId: id,
+                userId: currentUserId,
+                boostCount: 1,
+                startedAt: now.toISOString(),
+                expiresAt,
+                status: 'active',
+                source: isAdmin ? 'manual' : 'subscription',
             });
-            return reply.send(results);
-        } catch (e) {
-            console.error('[searchUsersHandler] Error:', e);
-            return reply.send([]);
-        }
-    };
-const resolveEquivalentUserIds = async (ds, userId) => {
-        const cleanId = String(userId || '').trim();
-        if (!cleanId) return [];
-        if (!ds || !__engineCtx.dbReady || cleanId === 'default-user') return [cleanId];
-        try {
-            const rows = await ds.query(
-                `SELECT u2.id, u1."identityId"
-                 FROM "user" u1
-                 JOIN "user" u2 ON u1."identityId" = u2."identityId"
-                 WHERE u1.id = $1 OR u1."identityId" = $1`,
-                [cleanId]
-            );
-            const ids = new Set([cleanId]);
-            for (const r of rows || []) {
-                if (r?.id) ids.add(String(r.id));
-                if (r?.identityId) ids.add(String(r.identityId));
+            const evaluated = __engineCtx.syncMemoryHubBoosts(id, now);
+            if (evaluated) {
+                count = evaluated.activeBoostsCount;
+                tier = evaluated.activeBoostTier;
+                nextResetAt = evaluated.nextResetAt;
             }
-            return Array.from(ids);
-        } catch {
-            return [cleanId];
+        } else {
+            const idx = __engineCtx.memoryHubs.findIndex(h => h.id === id);
+            if (idx >= 0) {
+                __engineCtx.memoryHubs[idx].boostsCount = count;
+                __engineCtx.memoryHubs[idx].boostTier = tier;
+            }
         }
+
+        await __engineCtx.auditAction(req, ds, id, 'SERVER_BOOST', `Tingkat ${tier}`, { _targetId: id, boostsCount: count, boostTier: tier, expiresAt });
+        void syncMediaPauseStates({ colonyId: id });
+        if (app.io) app.io.emit('COMMUNITY_SERVER_BOOSTED', { id, boostsCount: count, boostTier: tier, userId: currentUserId, nextResetAt });
+        const boostActor = await resolveActorIdentity({ req, ds, dbReady: __engineCtx.dbReady, getDbUserProfile: __engineCtx.getDbUserProfile, getReqUserId: __engineCtx.getReqUserId, fallbackName: await __engineCtx.resolveMemberDisplayName(ds, currentUserId) });
+        await __engineCtx.dispatchColonySystemMessage(ds, {
+            hubId: id,
+            kind: 'boost',
+            actorId: currentUserId,
+            actorName: boostActor.actorName,
+            actorAvatar: boostActor.actorAvatar || null,
+            boostsCount: count,
+            boostTier: tier,
+        }).catch(() => {});
+        return { success: true, boostsCount: count, boostTier: tier, remainingBoostSlots, expiresAt, nextResetAt };
     };
-const mergeKvFriendsForIds = async (ids, existing = []) => {
-        const map = new Map();
-        const mySet = new Set(ids.map(String));
-        const pushFriend = (item) => {
-            const id = String(item?.id || '');
-            if (!id || mySet.has(id) || map.has(id)) return;
-            map.set(id, item);
-        };
-        for (const item of existing) pushFriend(item);
-        for (const uid of ids) {
-            const kvList = await kvGetFriends(uid);
-            for (const f of kvList || []) pushFriend(f);
-        }
-        return Array.from(map.values());
-    };
-const getFriendsHandler = async (req, reply) => {
+const getHubBoostStatusHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
         const ds = await __engineCtx.getDb();
-        let myIds = [String(userId)];
-        let dbFriends = null;
-        if (ds && __engineCtx.dbReady && userId && userId !== 'default-user') {
-            try {
-                myIds = await resolveEquivalentUserIds(ds, userId);
-                const rows = await ds.query(`
-                    SELECT DISTINCT ON (COALESCE(NULLIF(LOWER(ui.email), ''), CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END))
-                        CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END as other_user_id,
-                        COALESCE(
-                            NULLIF(TRIM(CONCAT(ui."firstName", ' ', ui."lastName")), ''),
-                            ui.email,
-                            CASE WHEN f.user_id = ANY($1) THEN NULLIF(f.friend_name, '') ELSE NULL END,
-                            CASE WHEN f.user_id = ANY($1) THEN NULLIF(f.friend_username, '') ELSE NULL END,
-                            CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END
-                        ) as real_name,
-                        ui.email as real_email,
-                        COALESCE(ui."imageUrl", CASE WHEN f.user_id = ANY($1) THEN f.friend_avatar ELSE NULL END) as real_avatar,
-                        f.status,
-                        f.created_at
-                    FROM anticeil_friends f
-                    LEFT JOIN "user" u ON (CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END) = u.id
-                    LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
-                    WHERE (f.user_id = ANY($1) OR f.friend_id = ANY($1))
-                      AND NOT ((CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END) = ANY($1))
-                    ORDER BY COALESCE(NULLIF(LOWER(ui.email), ''), CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END), f.created_at DESC
-                `, [myIds]);
+        const targetId = req.params?.id || req.params?.hubId || req.params?.colonyId;
+        if (!targetId) return reply.status(400).send({ message: 'Hub ID wajib diisi' });
 
-                dbFriends = (rows || []).map(r => ({
-                    id: r.other_user_id,
-                    name: r.real_name || 'Pengguna Anticeil',
-                    username: r.real_email ? r.real_email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') : null,
-                    avatar: r.real_avatar || null,
-                    email: r.real_email || '',
-                    status: __engineCtx.resolvePublicPresenceStatus(r.other_user_id, userId),
-                    createdAt: r.created_at
-                }));
-            } catch (e) {
-                console.error('[getFriendsHandler] Error:', e);
-            }
+        if (ds && __engineCtx.dbReady) {
+            try {
+                const status = await getColonyBoostStatus(targetId, { io: app.io });
+                return reply.send(status);
+            } catch (e) {}
         }
-        if (userId && userId !== 'default-user') {
-            return reply.send(await mergeKvFriendsForIds(myIds, dbFriends || []));
-        }
-        return reply.send([]);
+
+        const evaluated = __engineCtx.syncMemoryHubBoosts(targetId);
+        return reply.send({
+            hubId: targetId,
+            boostsCount: evaluated?.activeBoostsCount || 0,
+            boostTier: evaluated?.activeBoostTier || 0,
+            nextResetAt: evaluated?.nextResetAt || null,
+            activeBoosts: evaluated?.activeRecords || [],
+            schedule: evaluated?.schedule || [],
+        });
     };
-const getFriendRequestsHandler = async (req, reply) => {
+const updateMemberRoleHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
         const ds = await __engineCtx.getDb();
-        const viewerFull = (userId && userId !== 'default-user')
-            ? await loadUserFullSettings(__engineCtx.buildPolicyCtx(ds), userId)
-            : { permissions: DEFAULT_PERMISSIONS_SETTINGS, privacy: DEFAULT_PRIVACY_SETTINGS };
-        const viewerPerms = viewerFull.permissions || DEFAULT_PERMISSIONS_SETTINGS;
-        const allowPersonalizedNotes =
-            viewerPerms.showPersonalizedFriendRequests !== false &&
-            viewerFull.privacy?.useDataForPersonalization !== false;
+        const { hubId, userId } = req.params;
+        const { role } = req.body || {};
+        if (!role) return reply.status(400).send({ message: 'Role is required' });
+        const modCtx = __engineCtx.buildModerationCtx(ds);
+        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'manage_colony', { require2faCheck: true });
+        if (!perm.ok) {
+            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+        }
 
-        if (ds && __engineCtx.dbReady && userId && userId !== 'default-user') {
+        if (ds && __engineCtx.dbReady) {
             try {
-                const myIds = await resolveEquivalentUserIds(ds, userId);
-                const rows = await ds.query(`
-                    SELECT 
-                        fr.id,
-                        fr.sender_id,
-                        fr.receiver_id,
-                        fr.note,
-                        fr.status,
-                        fr.created_at,
-                        -- sender live info
-                        COALESCE(NULLIF(TRIM(CONCAT(s_ui."firstName", ' ', s_ui."lastName")), ''), s_ui.email, fr.sender_name) as s_name,
-                        s_ui.email as s_email,
-                        COALESCE(s_ui."imageUrl", fr.sender_avatar) as s_avatar,
-                        -- receiver live info
-                        COALESCE(NULLIF(TRIM(CONCAT(r_ui."firstName", ' ', r_ui."lastName")), ''), r_ui.email, fr.receiver_name) as r_name,
-                        r_ui.email as r_email,
-                        r_ui."imageUrl" as r_avatar
-                    FROM anticeil_friend_requests fr
-                    LEFT JOIN "user" su ON fr.sender_id = su.id
-                    LEFT JOIN "user_identity" s_ui ON su."identityId" = s_ui.id
-                    LEFT JOIN "user" ru ON fr.receiver_id = ru.id
-                    LEFT JOIN "user_identity" r_ui ON ru."identityId" = r_ui.id
-                    WHERE fr.receiver_id = ANY($1) OR fr.sender_id = ANY($1)
-                    ORDER BY fr.created_at DESC
-                `, [myIds]);
-
-                return reply.send((rows || []).map(r => {
-                    const isIncoming = myIds.includes(r.receiver_id);
-                    const targetName = isIncoming ? r.s_name : r.r_name;
-                    const targetEmail = isIncoming ? r.s_email : r.r_email;
-                    const targetAvatar = isIncoming ? r.s_avatar : r.r_avatar;
-                    const targetUsername = targetEmail 
-                        ? targetEmail.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') 
-                        : null;
-                    const rawNote = r.note || null;
-
-                    return {
-                        id: r.id,
-                        name: targetName || 'Pengguna Anticeil',
-                        username: targetUsername,
-                        avatar: targetAvatar || null,
-                        direction: isIncoming ? 'incoming' : 'outgoing',
-                        status: r.status,
-                        createdAt: r.created_at,
-                        senderId: r.sender_id,
-                        receiverId: r.receiver_id,
-                        note: isIncoming && !allowPersonalizedNotes ? null : rawNote,
-                        personalizedNoteHidden: Boolean(isIncoming && rawNote && !allowPersonalizedNotes),
-                    };
-                }));
-            } catch (e) {
-                console.error('[getFriendRequestsHandler] Error:', e);
-            }
+                const id = `mem_${hubId}_${userId}`;
+                await ds.query(
+                    'INSERT INTO anticeil_community_members (id, hub_id, user_id, role) VALUES ($1, $2, $3, $4) ON CONFLICT (hub_id, user_id) DO UPDATE SET role = $4',
+                    [id, hubId, userId, role]
+                );
+            } catch (e) {}
         }
-        if (userId && userId !== 'default-user') {
-            const kvReqs = await kvGetFriendRequests();
-            const mine = kvReqs.filter(r => r.receiverId === userId || r.senderId === userId);
-            return reply.send(mine.map(r => {
-                const isIncoming = r.receiverId === userId;
-                const rawNote = r.note || null;
-                return {
-                    id: r.id,
-                    name: (isIncoming ? r.senderName : r.receiverName) || 'Pengguna Anticeil',
-                    username: isIncoming ? r.senderUsername : (r.receiverUsername || null),
-                    avatar: (isIncoming ? r.senderAvatar : r.receiverAvatar) || null,
-                    direction: isIncoming ? 'incoming' : 'outgoing',
-                    status: r.status || 'pending',
-                    createdAt: r.createdAt,
-                    senderId: r.senderId,
-                    receiverId: r.receiverId,
-                    note: isIncoming && !allowPersonalizedNotes ? null : rawNote,
-                    personalizedNoteHidden: Boolean(isIncoming && rawNote && !allowPersonalizedNotes),
-                };
-            }));
-        }
-        return reply.send([]);
+        if (!__engineCtx.memoryHubMembers[hubId]) __engineCtx.memoryHubMembers[hubId] = {};
+        __engineCtx.memoryHubMembers[hubId][userId] = role;
+        await persistCoreStoreKv('members', __engineCtx.memoryHubMembers);
+        await __engineCtx.auditAction(req, ds, hubId, 'MEMBER_ROLE_CHANGE', await __engineCtx.resolveMemberDisplayName(ds, userId), { _targetId: userId, newRole: role });
+        if (app.io) app.io.emit('COMMUNITY_MEMBER_ROLE_UPDATED', { hubId, userId, role });
+        return { success: true, userId, role };
     };
-    Object.assign(__engineCtx, { getDbUserProfile, findDbUser, searchUsersHandler, resolveEquivalentUserIds, getFriendsHandler, getFriendRequestsHandler });
+const kickMemberHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const ds = await __engineCtx.getDb();
+        const { hubId, userId } = req.params;
+        const modCtx = __engineCtx.buildModerationCtx(ds);
+        const perm = await assertColonyModerationPermission(req, modCtx, hubId, 'kick_members', {
+            targetUserId: userId,
+            require2faCheck: true,
+        });
+        if (!perm.ok) {
+            return reply.status(perm.status).send({ error: perm.error, message: perm.message });
+        }
+
+        if (ds && __engineCtx.dbReady) {
+            try {
+                await ds.query('DELETE FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2', [hubId, userId]);
+            } catch (e) {}
+        }
+        if (__engineCtx.memoryHubMembers[hubId]) {
+            delete __engineCtx.memoryHubMembers[hubId][userId];
+            await persistCoreStoreKv('members', __engineCtx.memoryHubMembers);
+        }
+        await __engineCtx.auditAction(req, ds, hubId, 'MEMBER_KICK', await __engineCtx.resolveMemberDisplayName(ds, userId), { _targetId: userId });
+        if (app.io) app.io.emit('COMMUNITY_MEMBER_KICKED', { hubId, userId });
+        return { success: true, userId };
+    };
+    Object.assign(__engineCtx, { resetAllColoniesHandler, leaveHubHandler, boostHubHandler, getHubBoostStatusHandler, updateMemberRoleHandler, kickMemberHandler });
 }
 
 module.exports = { registerChunk029 };

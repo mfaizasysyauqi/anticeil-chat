@@ -1,6 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { openUserProfilePopup } from '@/features/profile/data/profile-constants';
-import type { MessageTranslationViewState } from '../../hooks/use-chat-translations';
 import {
   usePermissionsSettings,
   usePrivacySettings,
@@ -10,7 +9,6 @@ import { cn } from '@/shared/utils';
 import { getAppVisualInfo } from './app-visual';
 import { MessageActionBar } from './message-action-bar';
 import { DiscordPollCard } from './discord-poll-card';
-import type { ColonyChannel, ColonyMessage, DiscordPollData } from '@/chat/chat-types';
 import {
   MessageCommandSpine,
   MessageHeader,
@@ -20,35 +18,9 @@ import {
 import { MessageContentBlock } from './message-item-content';
 import { MessageAttachments } from './message-item-attachments';
 import { MessageReactions, MessageReportDialog } from './message-item-extras';
-
-export interface MessageItemProps {
-  msg: ColonyMessage;
-  currentUser: any;
-  activeChannel: ColonyChannel | null;
-  activeColony?: any;
-  friendsList?: any[];
-  claimedGifts: Record<string, boolean>;
-  setClaimedGifts: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
-  onToggleReaction: (messageId: string, emoji: string, opts?: { isSuper?: boolean }) => void;
-  onTogglePin: (messageId: string) => void;
-  onReply?: (message: ColonyMessage) => void;
-  onStartThread: (initialName: string, initialContent: string) => void;
-  onEditMessage?: (messageId: string, newContent: string) => void;
-  onDeleteMessage: (messageId: string, scope?: 'me' | 'everyone') => void;
-  onJoinActivity?: (appId: string, channelId?: string) => void;
-  onJumpToMessage?: (messageId: string) => void;
-  activeActivityAppId?: string | null;
-  activeCallChannelId?: string | null;
-  members?: any[];
-  allMessages?: ColonyMessage[];
-  translationEntry?: MessageTranslationViewState;
-  isTranslating?: boolean;
-  onTranslateMessage?: (msg: ColonyMessage) => void;
-  onHideTranslation?: (messageId: string) => void;
-  t: (key: string, params?: Record<string, any>) => string;
-}
-
-
+import type { MessageItemProps } from './message-item-props';
+import { useMessageItemPoll } from './use-message-item-poll';
+import { useMessageItemReplyAvatar } from './use-message-item-reply-avatar';
 
 export function MessageItem({
   msg,
@@ -122,78 +94,9 @@ export function MessageItem({
   const act = activityAtt?.activityData;
   const actInfo = useMemo(() => (act ? getAppVisualInfo(act.appId, act.icon || act.name) : null), [act]);
 
-  const pollData = useMemo<DiscordPollData | null>(() => {
-    if (msg.poll) return msg.poll;
-    const pollAtt = msg.attachments?.find((a) => a.type === 'poll' && a.pollData);
-    if (pollAtt?.pollData) return pollAtt.pollData;
+  const { currentPoll, setCurrentPoll } = useMessageItemPoll({ msg, t });
 
-    if (msg.content && msg.content.includes('POLL:')) {
-      const lines = msg.content.split('\n').map((l) => l.trim()).filter(Boolean);
-      const qLine = lines.find((l) => l.includes('POLL:'));
-      if (qLine) {
-        const qMatch = qLine.match(/📊?\s*\*\*?POLL:\s*(.*?)\*\*?/i);
-        const question = qMatch ? qMatch[1].trim() : t('Jajak Pendapat');
-        const answerLines = lines.filter((l) => /^[0-9️⃣🔟▫️]+\s+/.test(l));
-        if (answerLines.length >= 2) {
-          const answers = answerLines.map((l, i) => {
-            const clean = l.replace(/^[0-9️⃣🔟▫️]+\s+/, '').trim();
-            return { id: i + 1, text: clean, votes: [] };
-          });
-          return {
-            question,
-            answers,
-            allowMultiselect: false,
-            durationHours: 24,
-          };
-        }
-      }
-    }
-    return null;
-  }, [msg.poll, msg.attachments, msg.content]);
-
-  const [currentPoll, setCurrentPoll] = useState<DiscordPollData | null>(pollData);
-
-  useEffect(() => {
-    setCurrentPoll(pollData);
-  }, [pollData]);
-
-  const replyAvatar = useMemo(() => {
-    if (!msg.replyTo) return null;
-    if (msg.replyTo.senderAvatar) return msg.replyTo.senderAvatar;
-
-    if (msg.replyTo.senderId === currentUser?.id) {
-      return currentUser?.imageUrl || currentUser?.avatarUrl || null;
-    }
-
-    if (
-      msg.replyTo.senderId === 'atlas_agent' ||
-      msg.replyTo.senderName?.toLowerCase().includes('atlas')
-    ) {
-      return '/atlas-head.png';
-    }
-
-    const foundMember = members?.find(
-      (m) =>
-        m.id === msg.replyTo?.senderId ||
-        (m.username && msg.replyTo?.senderUsername && m.username.replace(/^@/, '').toLowerCase() === msg.replyTo.senderUsername.replace(/^@/, '').toLowerCase()) ||
-        m.name === msg.replyTo?.senderName
-    );
-    if (foundMember) {
-      return foundMember.avatar || foundMember.imageUrl || foundMember.avatarUrl || null;
-    }
-
-    if (allMessages && allMessages.length > 0) {
-      const referencedMsg = allMessages.find((m) => m.id === msg.replyTo?.id);
-      if (referencedMsg?.senderAvatar) return referencedMsg.senderAvatar;
-
-      const sameSenderMsg = allMessages.find(
-        (m) => m.senderId === msg.replyTo?.senderId && m.senderAvatar
-      );
-      if (sameSenderMsg?.senderAvatar) return sameSenderMsg.senderAvatar;
-    }
-
-    return null;
-  }, [msg.replyTo, currentUser, members, allMessages]);
+  const replyAvatar = useMessageItemReplyAvatar({ msg, currentUser, members, allMessages });
 
   const canOpenSenderProfile = Boolean(
     msg.senderId && msg.senderId !== 'atlas_agent' && msg.senderId !== 'system',
@@ -366,3 +269,5 @@ export function MessageItem({
     </div>
   );
 }
+
+export type { MessageItemProps } from './message-item-props';

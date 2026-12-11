@@ -1,321 +1,280 @@
 "use strict";
-const { listCollectionKv, upsertCollectionKv, deleteCollectionKv } = require(".././kv-parity.service");
+const { DEFAULT_PERMISSIONS_SETTINGS, DEFAULT_PRIVACY_SETTINGS, loadUserFullSettings, kvGetFriends, kvGetFriendRequests } = require("../../users/permissions.service");
+const { listOfflineUsers } = require(".././kv-parity.service");
 
 function registerChunk034(app, __engineCtx) {
-const getCalendarEventsHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
-        const ds = await __engineCtx.getDb();
-        if (ds && __engineCtx.dbReady) {
-            try {
-                try {
-                    await ds.query(`
-                        DELETE FROM anticeil_calendar_events
-                        WHERE (channel_id IS NOT NULL AND channel_id != '' AND channel_id NOT IN (SELECT id FROM anticeil_community_channels))
-                           OR (hub_id IS NOT NULL AND hub_id != '' AND hub_id != 'anticeil' AND hub_id NOT IN (SELECT id FROM anticeil_community_hubs))
-                    `);
-                } catch (purgeErr) {}
-
-                const rows = await ds.query(
-                    `SELECT DISTINCT e.* FROM anticeil_calendar_events e
-                     LEFT JOIN anticeil_community_members m ON m.hub_id = e.hub_id AND m.user_id = $1
-                     WHERE e.user_id = $1 OR e.hub_id = 'anticeil' OR m.user_id = $1
-                     ORDER BY e.start_time ASC`,
-                    [userId]
-                );
-                return reply.send(rows.map(r => ({
-                    id: r.id,
-                    hubId: r.hub_id,
-                    hubName: r.hub_name,
-                    channelId: r.channel_id,
-                    channelName: r.channel_name,
-                    title: r.title,
-                    description: r.description,
-                    type: r.type,
-                    startTime: r.start_time,
-                    endTime: r.end_time,
-                    status: r.status,
-                    createdAt: r.created_at
-                })));
-            } catch (e) {}
-        }
-        const kvAll = await listCollectionKv('colony_calendar_kv');
-        return reply.send((Array.isArray(kvAll) ? kvAll : []).filter(e => e.userId === userId || e.hubId === 'anticeil'));
-    };
-const createCalendarEventHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
-        const { title, description = '', hubId = 'anticeil', hubName = 'Anticeil', channelId, channelName, type = 'meeting', startTime, endTime } = req.body || {};
-        if (!title || !startTime) return reply.status(400).send({ message: 'Title and startTime required' });
-        if (channelId) {
-            const acc = await __engineCtx.requireChannelMembership(req, reply, channelId);
-            if (!acc) return;
-        }
-        const id = `cal_ev_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-        const ds = await __engineCtx.getDb();
-        const event = {
-            id,
-            userId,
-            hubId,
-            hubName,
-            channelId,
-            channelName,
-            title,
-            description,
-            type,
-            startTime,
-            endTime: endTime || null,
-            status: 'scheduled',
-            createdAt: new Date().toISOString()
-        };
-        if (ds && __engineCtx.dbReady) {
-            try {
-                await ds.query(
-                    'INSERT INTO anticeil_calendar_events (id, user_id, hub_id, hub_name, channel_id, channel_name, title, description, type, start_time, end_time, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)',
-                    [id, userId, hubId, hubName, channelId || null, channelName || null, title, description, type, startTime, endTime || null, 'scheduled']
-                );
-            } catch (e) {}
-        }
-        await upsertCollectionKv('colony_calendar_kv', event);
-        return reply.send(event);
-    };
-const updateCalendarEventHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
-        const { id } = req.params;
-        const { title, description, type, startTime, endTime, status, channelId, channelName, hubId, hubName } = req.body || {};
-        const ds = await __engineCtx.getDb();
-        if (ds && __engineCtx.dbReady) {
-            try {
-                await ds.query(`
-                    UPDATE anticeil_calendar_events
-                    SET title = COALESCE($1, title),
-                        description = COALESCE($2, description),
-                        type = COALESCE($3, type),
-                        start_time = COALESCE($4, start_time),
-                        end_time = COALESCE($5, end_time),
-                        status = COALESCE($6, status),
-                        channel_id = COALESCE($7, channel_id),
-                        channel_name = COALESCE($8, channel_name),
-                        hub_id = COALESCE($9, hub_id),
-                        hub_name = COALESCE($10, hub_name)
-                    WHERE id = $11 AND user_id = $12
-                `, [title || null, description || null, type || null, startTime || null, endTime || null, status || null, channelId || null, channelName || null, hubId || null, hubName || null, id, userId]);
-            } catch (e) {}
-        }
-        await upsertCollectionKv('colony_calendar_kv', { id, ...(title ? { title } : {}), ...(description !== undefined ? { description } : {}), ...(type ? { type } : {}), ...(startTime ? { startTime } : {}), ...(endTime !== undefined ? { endTime } : {}), ...(status ? { status } : {}), ...(channelId ? { channelId } : {}), ...(channelName ? { channelName } : {}), ...(hubId ? { hubId } : {}), ...(hubName ? { hubName } : {}) });
-        return reply.send({ success: true, id });
-    };
-const deleteCalendarEventHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
-        const { id } = req.params;
-        const ds = await __engineCtx.getDb();
-        if (ds && __engineCtx.dbReady) {
-            try {
-                await ds.query('DELETE FROM anticeil_calendar_events WHERE id = $1 AND user_id = $2', [id, userId]);
-            } catch (e) {}
-        }
-        await deleteCollectionKv('colony_calendar_kv', id);
-        return reply.send({ success: true, id });
-    };
-const getAssignmentsHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
-        const { channelId, hubId } = req.query || {};
-        const ds = await __engineCtx.getDb();
-        if (channelId) {
-            const acc = await __engineCtx.requireChannelMembership(req, reply, channelId);
-            if (!acc) return;
-        }
-        if (ds && __engineCtx.dbReady) {
-            try {
-                // Auto purge orphaned assignments where channel or colony was deleted
-                try {
-                    await ds.query(`
-                        DELETE FROM anticeil_assignments
-                        WHERE (channel_id IS NOT NULL AND channel_id != '' AND channel_id NOT IN (SELECT id FROM anticeil_community_channels))
-                           OR (hub_id IS NOT NULL AND hub_id != '' AND hub_id != 'anticeil' AND hub_id NOT IN (SELECT id FROM anticeil_community_hubs))
-                    `);
-                } catch (purgeErr) {}
-
-                let query = 'SELECT * FROM anticeil_assignments';
-                let params = [];
-                if (channelId) {
-                    query += ' WHERE channel_id = $1 ORDER BY created_at DESC';
-                    params = [channelId];
-                } else if (hubId) {
-                    query += ' WHERE hub_id = $1 ORDER BY created_at DESC';
-                    params = [hubId];
-                } else {
-                    query += ' WHERE (user_id = $1 OR user_id = $2) ORDER BY created_at DESC';
-                    params = [userId, 'all'];
+async function findDbUser(ds, query) {
+        if (!ds || !query) return null;
+        const raw = String(query).trim();
+        const clean = raw.replace(/^@/, '').toLowerCase();
+        if (!clean) return null;
+        try {
+            const rows = await ds.query(`
+                SELECT u.id, ui."firstName", ui."lastName", ui.email, ui."imageUrl", p.avatar_url
+                FROM "user" u
+                LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
+                LEFT JOIN "anticeil_user_profiles" p ON (p.user_id = u.id OR p.user_id = ui.id)
+                WHERE u.id = $1
+                   OR ui.id = $1
+                   OR LOWER(ui.email) = $2
+                   OR LOWER(ui.email) LIKE $3
+                   OR REGEXP_REPLACE(LOWER(SPLIT_PART(ui.email, '@', 1)), '[^a-z0-9_]', '', 'g') = $2
+                   OR LOWER(ui."firstName") = $2
+                   OR LOWER(ui."lastName") = $2
+                   OR LOWER(TRIM(CONCAT(COALESCE(ui."firstName", ''), ' ', COALESCE(ui."lastName", '')))) = $2
+                LIMIT 1
+            `, [raw, clean, `${clean}@%`]);
+            if (rows && rows[0]) {
+                const u = rows[0];
+                const name = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email?.split('@')[0] || 'Pengguna Anticeil';
+                const username = u.email ? u.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') : null;
+                let avatar = u.avatar_url || u.imageUrl || null;
+                if (avatar && (avatar.includes('logo.png') || avatar.includes('logo.svg') || avatar.includes('brand-assets'))) {
+                    avatar = null;
                 }
-                const rows = await ds.query(query, params);
-                return reply.send(rows.map(r => ({
-                    id: r.id,
-                    title: r.title,
-                    description: r.description,
-                    columnId: r.column_id,
-                    channelId: r.channel_id,
-                    channelName: r.channel_name,
-                    hubId: r.hub_id,
-                    hubName: r.hub_name,
-                    assigneeId: r.assignee_id || r.user_id,
-                    assigneeName: r.assignee_name || 'Member',
-                    assigneeAvatar: r.assignee_avatar || null,
-                    priority: r.priority,
-                    dueDate: r.due_date,
-                    tags: typeof r.tags === 'string' ? JSON.parse(r.tags || '[]') : (r.tags || []),
-                    completedAt: r.completed_at,
-                    createdAt: r.created_at
-                })));
-            } catch (e) {}
-        }
-        const kvItems = await listCollectionKv('colony_assignments_kv');
-        const filtered = kvItems.filter(a => {
-            if (channelId) return a.channelId === channelId;
-            if (hubId) return a.hubId === hubId;
-            return a.assigneeId === userId || a.userId === userId;
-        });
-        return reply.send(filtered);
-    };
-const createAssignmentHandler = async (req, reply) => {
+                return {
+                    id: u.id,
+                    name,
+                    username,
+                    email: u.email || '',
+                    avatar
+                };
+            }
+        } catch (e) {}
+        return null;
+    }
+const searchUsersHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
-        const {
-            id: reqId,
-            title,
-            description = '',
-            columnId = 'todo',
-            channelId = 'kanban-dev',
-            channelName = 'tugas-tim',
-            hubId = 'anticeil',
-            hubName = 'Anticeil Official',
-            assigneeId,
-            assigneeName,
-            assigneeAvatar,
-            priority = 'medium',
-            dueDate,
-            tags = []
-        } = req.body || {};
-        if (!title) return reply.status(400).send({ message: 'Title is required' });
-        const id = reqId || `assign_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const rawQuery = String(req.query?.q || req.query?.query || '').trim();
+        const clean = rawQuery.replace(/^@/, '').toLowerCase();
+        if (!clean) return reply.send([]);
         const ds = await __engineCtx.getDb();
-        const tagsJson = JSON.stringify(tags);
-        const now = new Date().toISOString();
-        const finalAssigneeId = assigneeId || userId;
-        const finalAssigneeName = assigneeName || 'Member';
-        const finalAssigneeAvatar = assigneeAvatar || null;
-        const assignment = {
-            id,
-            title,
-            description,
-            columnId,
-            channelId,
-            channelName,
-            hubId,
-            hubName,
-            assigneeId: finalAssigneeId,
-            assigneeName: finalAssigneeName,
-            assigneeAvatar: finalAssigneeAvatar,
-            priority,
-            dueDate,
-            tags,
-            createdAt: now
+        if (!ds || !__engineCtx.dbReady) return reply.send(await listOfflineUsers(clean, 50));
+        try {
+            const pattern = `%${clean}%`;
+            const rows = await ds.query(`
+                SELECT DISTINCT ON (COALESCE(NULLIF(LOWER(ui.email), ''), u.id))
+                    u.id,
+                    ui."firstName",
+                    ui."lastName",
+                    ui.email,
+                    ui."imageUrl",
+                    p.avatar_url
+                FROM "user" u
+                LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
+                LEFT JOIN "anticeil_user_profiles" p ON (p.user_id = u.id OR p.user_id = ui.id)
+                WHERE u.id = $1
+                   OR ui.id = $1
+                   OR LOWER(ui.email) LIKE $2
+                   OR REGEXP_REPLACE(LOWER(SPLIT_PART(ui.email, '@', 1)), '[^a-z0-9_]', '', 'g') LIKE $2
+                   OR LOWER(ui."firstName") LIKE $2
+                   OR LOWER(ui."lastName") LIKE $2
+                   OR LOWER(TRIM(CONCAT(COALESCE(ui."firstName", ''), ' ', COALESCE(ui."lastName", '')))) LIKE $2
+                ORDER BY COALESCE(NULLIF(LOWER(ui.email), ''), u.id), p.avatar_url NULLS LAST, u.id
+                LIMIT 50
+            `, [rawQuery, pattern]);
+            const results = (rows || []).map((u) => {
+                const name = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email?.split('@')[0] || 'Pengguna Anticeil';
+                const username = u.email ? u.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') : null;
+                let avatar = u.avatar_url || u.imageUrl || null;
+                if (avatar && (avatar.includes('logo.png') || avatar.includes('logo.svg') || avatar.includes('brand-assets'))) {
+                    avatar = null;
+                }
+                return {
+                    id: u.id,
+                    name,
+                    username,
+                    email: u.email || '',
+                    avatar,
+                    status: 'online'
+                };
+            });
+            return reply.send(results);
+        } catch (e) {
+            console.error('[searchUsersHandler] Error:', e);
+            return reply.send([]);
+        }
+    };
+const resolveEquivalentUserIds = async (ds, userId) => {
+        const cleanId = String(userId || '').trim();
+        if (!cleanId) return [];
+        if (!ds || !__engineCtx.dbReady || cleanId === 'default-user') return [cleanId];
+        try {
+            const rows = await ds.query(
+                `SELECT u2.id, u1."identityId"
+                 FROM "user" u1
+                 JOIN "user" u2 ON u1."identityId" = u2."identityId"
+                 WHERE u1.id = $1 OR u1."identityId" = $1`,
+                [cleanId]
+            );
+            const ids = new Set([cleanId]);
+            for (const r of rows || []) {
+                if (r?.id) ids.add(String(r.id));
+                if (r?.identityId) ids.add(String(r.identityId));
+            }
+            return Array.from(ids);
+        } catch {
+            return [cleanId];
+        }
+    };
+const mergeKvFriendsForIds = async (ids, existing = []) => {
+        const map = new Map();
+        const mySet = new Set(ids.map(String));
+        const pushFriend = (item) => {
+            const id = String(item?.id || '');
+            if (!id || mySet.has(id) || map.has(id)) return;
+            map.set(id, item);
         };
-        if (ds && __engineCtx.dbReady) {
-            try {
-                await ds.query(
-                    'INSERT INTO anticeil_assignments (id, user_id, title, description, column_id, channel_id, channel_name, hub_id, hub_name, assignee_id, assignee_name, assignee_avatar, priority, due_date, tags, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)',
-                    [id, userId, title, description, columnId, channelId, channelName, hubId, hubName, finalAssigneeId, finalAssigneeName, finalAssigneeAvatar, priority, dueDate || null, tagsJson, now, now]
-                );
-            } catch (e) {}
+        for (const item of existing) pushFriend(item);
+        for (const uid of ids) {
+            const kvList = await kvGetFriends(uid);
+            for (const f of kvList || []) pushFriend(f);
         }
-        await upsertCollectionKv('colony_assignments_kv', { ...assignment, userId });
-        return reply.send(assignment);
+        return Array.from(map.values());
     };
-const updateAssignmentHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
-        const { id } = req.params;
-        const { columnId, title, description, priority, dueDate, isCompleted, completedAt: reqCompletedAt } = req.body || {};
-        const ds = await __engineCtx.getDb();
-        const completedAt = reqCompletedAt !== undefined ? reqCompletedAt : (isCompleted || columnId === 'done' ? new Date().toISOString() : null);
-        if (ds && __engineCtx.dbReady) {
-            try {
-                await ds.query(
-                    'UPDATE anticeil_assignments SET column_id = COALESCE($1, column_id), title = COALESCE($2, title), description = COALESCE($3, description), priority = COALESCE($4, priority), due_date = COALESCE($5, due_date), completed_at = $6, updated_at = NOW() WHERE id = $7 AND (user_id = $8 OR assignee_id = $8)',
-                    [columnId || null, title || null, description || null, priority || null, dueDate || null, completedAt, id, userId]
-                );
-            } catch (e) {}
-        }
-        await upsertCollectionKv('colony_assignments_kv', { id, ...(columnId ? { columnId } : {}), ...(title ? { title } : {}), ...(description !== undefined ? { description } : {}), ...(priority ? { priority } : {}), ...(dueDate !== undefined ? { dueDate } : {}), completedAt });
-        return reply.send({ success: true, id, columnId, completedAt });
-    };
-const deleteAssignmentHandler = async (req, reply) => {
-        await __engineCtx.ensureTables();
-        const userId = __engineCtx.requireAuth(req, reply);
-        if (!userId) return;
-        const { id } = req.params;
-        const ds = await __engineCtx.getDb();
-        if (ds && __engineCtx.dbReady) {
-            try {
-                await ds.query('DELETE FROM anticeil_assignments WHERE id = $1 AND (user_id = $2 OR assignee_id = $2)', [id, userId]);
-            } catch (e) {}
-        }
-        await deleteCollectionKv('colony_assignments_kv', id);
-        return reply.send({ success: true, id });
-    };
-const getCallLogsHandler = async (req, reply) => {
+const getFriendsHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
         const userId = __engineCtx.requireAuth(req, reply);
         if (!userId) return;
         const ds = await __engineCtx.getDb();
-        if (ds && __engineCtx.dbReady) {
+        let myIds = [String(userId)];
+        let dbFriends = null;
+        if (ds && __engineCtx.dbReady && userId && userId !== 'default-user') {
             try {
-                const rows = await ds.query(
-                    'SELECT * FROM anticeil_call_logs WHERE user_id = $1 OR peer_id = $1 ORDER BY timestamp DESC LIMIT 50',
-                    [userId]
-                );
-                const items = [];
-                for (const r of rows) {
-                    let avatar = r.peer_avatar;
-                    if ((!avatar || avatar.includes('logo.')) && r.peer_id) {
-                        const u = await __engineCtx.getDbUserProfile(ds, r.peer_id);
-                        if (u && u.avatar && !u.avatar.includes('logo.')) {
-                            avatar = u.avatar;
-                        }
-                    }
-                    items.push({
+                myIds = await resolveEquivalentUserIds(ds, userId);
+                const rows = await ds.query(`
+                    SELECT DISTINCT ON (COALESCE(NULLIF(LOWER(ui.email), ''), CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END))
+                        CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END as other_user_id,
+                        COALESCE(
+                            NULLIF(TRIM(CONCAT(ui."firstName", ' ', ui."lastName")), ''),
+                            ui.email,
+                            CASE WHEN f.user_id = ANY($1) THEN NULLIF(f.friend_name, '') ELSE NULL END,
+                            CASE WHEN f.user_id = ANY($1) THEN NULLIF(f.friend_username, '') ELSE NULL END,
+                            CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END
+                        ) as real_name,
+                        ui.email as real_email,
+                        COALESCE(ui."imageUrl", CASE WHEN f.user_id = ANY($1) THEN f.friend_avatar ELSE NULL END) as real_avatar,
+                        f.status,
+                        f.created_at
+                    FROM anticeil_friends f
+                    LEFT JOIN "user" u ON (CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END) = u.id
+                    LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
+                    WHERE (f.user_id = ANY($1) OR f.friend_id = ANY($1))
+                      AND NOT ((CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END) = ANY($1))
+                    ORDER BY COALESCE(NULLIF(LOWER(ui.email), ''), CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END), f.created_at DESC
+                `, [myIds]);
+
+                dbFriends = (rows || []).map(r => ({
+                    id: r.other_user_id,
+                    name: r.real_name || 'Pengguna Anticeil',
+                    username: r.real_email ? r.real_email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') : null,
+                    avatar: r.real_avatar || null,
+                    email: r.real_email || '',
+                    status: __engineCtx.resolvePublicPresenceStatus(r.other_user_id, userId),
+                    createdAt: r.created_at
+                }));
+            } catch (e) {
+                console.error('[getFriendsHandler] Error:', e);
+            }
+        }
+        if (userId && userId !== 'default-user') {
+            return reply.send(await mergeKvFriendsForIds(myIds, dbFriends || []));
+        }
+        return reply.send([]);
+    };
+const getFriendRequestsHandler = async (req, reply) => {
+        await __engineCtx.ensureTables();
+        const userId = __engineCtx.requireAuth(req, reply);
+        if (!userId) return;
+        const ds = await __engineCtx.getDb();
+        const viewerFull = (userId && userId !== 'default-user')
+            ? await loadUserFullSettings(__engineCtx.buildPolicyCtx(ds), userId)
+            : { permissions: DEFAULT_PERMISSIONS_SETTINGS, privacy: DEFAULT_PRIVACY_SETTINGS };
+        const viewerPerms = viewerFull.permissions || DEFAULT_PERMISSIONS_SETTINGS;
+        const allowPersonalizedNotes =
+            viewerPerms.showPersonalizedFriendRequests !== false &&
+            viewerFull.privacy?.useDataForPersonalization !== false;
+
+        if (ds && __engineCtx.dbReady && userId && userId !== 'default-user') {
+            try {
+                const myIds = await resolveEquivalentUserIds(ds, userId);
+                const rows = await ds.query(`
+                    SELECT 
+                        fr.id,
+                        fr.sender_id,
+                        fr.receiver_id,
+                        fr.note,
+                        fr.status,
+                        fr.created_at,
+                        -- sender live info
+                        COALESCE(NULLIF(TRIM(CONCAT(s_ui."firstName", ' ', s_ui."lastName")), ''), s_ui.email, fr.sender_name) as s_name,
+                        s_ui.email as s_email,
+                        COALESCE(s_ui."imageUrl", fr.sender_avatar) as s_avatar,
+                        -- receiver live info
+                        COALESCE(NULLIF(TRIM(CONCAT(r_ui."firstName", ' ', r_ui."lastName")), ''), r_ui.email, fr.receiver_name) as r_name,
+                        r_ui.email as r_email,
+                        r_ui."imageUrl" as r_avatar
+                    FROM anticeil_friend_requests fr
+                    LEFT JOIN "user" su ON fr.sender_id = su.id
+                    LEFT JOIN "user_identity" s_ui ON su."identityId" = s_ui.id
+                    LEFT JOIN "user" ru ON fr.receiver_id = ru.id
+                    LEFT JOIN "user_identity" r_ui ON ru."identityId" = r_ui.id
+                    WHERE fr.receiver_id = ANY($1) OR fr.sender_id = ANY($1)
+                    ORDER BY fr.created_at DESC
+                `, [myIds]);
+
+                return reply.send((rows || []).map(r => {
+                    const isIncoming = myIds.includes(r.receiver_id);
+                    const targetName = isIncoming ? r.s_name : r.r_name;
+                    const targetEmail = isIncoming ? r.s_email : r.r_email;
+                    const targetAvatar = isIncoming ? r.s_avatar : r.r_avatar;
+                    const targetUsername = targetEmail 
+                        ? targetEmail.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '') 
+                        : null;
+                    const rawNote = r.note || null;
+
+                    return {
                         id: r.id,
-                        peerId: r.peer_id,
-                        peerName: r.peer_name,
-                        peerAvatar: avatar,
-                        type: r.type,
-                        isVideo: r.is_video,
-                        duration: r.duration,
-                        timestamp: r.timestamp,
-                        colonyId: r.colony_id || null,
-                        hubName: r.hub_name || null,
-                        hubIcon: r.hub_icon || null,
-                        isDm: r.is_dm !== false,
-                    });
-                }
-                return reply.send(items);
-            } catch (e) {}
+                        name: targetName || 'Pengguna Anticeil',
+                        username: targetUsername,
+                        avatar: targetAvatar || null,
+                        direction: isIncoming ? 'incoming' : 'outgoing',
+                        status: r.status,
+                        createdAt: r.created_at,
+                        senderId: r.sender_id,
+                        receiverId: r.receiver_id,
+                        note: isIncoming && !allowPersonalizedNotes ? null : rawNote,
+                        personalizedNoteHidden: Boolean(isIncoming && rawNote && !allowPersonalizedNotes),
+                    };
+                }));
+            } catch (e) {
+                console.error('[getFriendRequestsHandler] Error:', e);
+            }
         }
-        const kvLogs = await listCollectionKv('colony_call_logs_kv');
-        return reply.send((Array.isArray(kvLogs) ? kvLogs : []).filter(l => l.userId === userId || l.peerId === userId).slice(0, 50));
+        if (userId && userId !== 'default-user') {
+            const kvReqs = await kvGetFriendRequests();
+            const mine = kvReqs.filter(r => r.receiverId === userId || r.senderId === userId);
+            return reply.send(mine.map(r => {
+                const isIncoming = r.receiverId === userId;
+                const rawNote = r.note || null;
+                return {
+                    id: r.id,
+                    name: (isIncoming ? r.senderName : r.receiverName) || 'Pengguna Anticeil',
+                    username: isIncoming ? r.senderUsername : (r.receiverUsername || null),
+                    avatar: (isIncoming ? r.senderAvatar : r.receiverAvatar) || null,
+                    direction: isIncoming ? 'incoming' : 'outgoing',
+                    status: r.status || 'pending',
+                    createdAt: r.createdAt,
+                    senderId: r.senderId,
+                    receiverId: r.receiverId,
+                    note: isIncoming && !allowPersonalizedNotes ? null : rawNote,
+                    personalizedNoteHidden: Boolean(isIncoming && rawNote && !allowPersonalizedNotes),
+                };
+            }));
+        }
+        return reply.send([]);
     };
-    Object.assign(__engineCtx, { getCalendarEventsHandler, createCalendarEventHandler, updateCalendarEventHandler, deleteCalendarEventHandler, getAssignmentsHandler, createAssignmentHandler, updateAssignmentHandler, deleteAssignmentHandler, getCallLogsHandler });
+    Object.assign(__engineCtx, { findDbUser, searchUsersHandler, resolveEquivalentUserIds, getFriendsHandler, getFriendRequestsHandler });
 }
 
 module.exports = { registerChunk034 };

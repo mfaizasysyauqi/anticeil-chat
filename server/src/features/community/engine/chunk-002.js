@@ -1,265 +1,280 @@
 "use strict";
-const { hydrateCommunityMemoryFromKv, persistCoreStoreKv } = require(".././kv-parity.service");
+
 
 function registerChunk002(app, __engineCtx) {
-function formatHubSummary(h, membersCount = 1, role = 'member') {
-        const parseJsonField = (val, fallback) => {
-            if (val === undefined || val === null) return fallback;
-            if (typeof val !== 'string') return val;
-            try { return JSON.parse(val); } catch { return fallback; }
-        };
-        const isPublic = h.is_public !== undefined ? h.is_public !== false : h.isPublic !== false;
-        const boostTier = Number(h.boost_tier ?? h.boostTier ?? 0);
-        const serverBanner = h.server_banner_url ?? h.serverBannerUrl ?? null;
-        const profileBanner = h.banner_url ?? h.bannerUrl ?? null;
-        return {
-            id: h.id,
-            name: h.name,
-            iconType: h.icon_type || h.iconType || 'code',
-            initials: h.initials || (h.name || 'SV').slice(0, 2).toUpperCase(),
-            description: h.description || '',
-            inviteCode: h.invite_code ?? h.inviteCode ?? null,
-            customInviteVanity: h.custom_invite_vanity ?? h.customInviteVanity ?? null,
-            color: h.color || 'bg-indigo-600',
-            iconUrl: h.icon_url ?? h.iconUrl ?? null,
-            serverBannerUrl: serverBanner,
-            bannerUrl: profileBanner,
-            inviteBackgroundUrl: h.invite_background_url ?? h.inviteBackgroundUrl ?? null,
-            showBoostProgressBar: h.show_boost_progress_bar !== undefined
-                ? Boolean(h.show_boost_progress_bar)
-                : Boolean(h.showBoostProgressBar),
-            ownerId: h.owner_id ?? h.ownerId ?? null,
-            isPublic,
-            visibility: h.visibility || (isPublic ? 'public' : 'private'),
-            tags: parseJsonField(h.tags, ['komunitas']),
-            emojis: parseJsonField(h.emojis, []),
-            stickers: parseJsonField(h.stickers, undefined),
-            sounds: parseJsonField(h.sounds, undefined),
-            boostsCount: Number(h.boosts_count ?? h.boostsCount ?? 0),
-            boostTier,
-            verified: boostTier >= 1 || (Array.isArray(h.tags) && h.tags.includes('verified')),
-            role,
-            membersCount,
-            onlineCount: membersCount,
-            engagementSettings: parseJsonField(h.engagement_settings ?? h.engagementSettings, undefined),
-            communitySettings: parseJsonField(h.community_settings ?? h.communitySettings, undefined),
-            onboarding: parseJsonField(h.onboarding, { enabled: false }),
-            safetySettings: parseJsonField(h.safety_settings ?? h.safetySettings, undefined),
-            serverTag: parseJsonField(h.server_tag ?? h.serverTag, undefined),
-            accessSettings: parseJsonField(h.access_settings ?? h.accessSettings, undefined),
-            installedApps: parseJsonField(h.installed_apps ?? h.installedApps, []),
-            templateSettings: parseJsonField(h.template_settings ?? h.templateSettings, undefined),
-            integrations: parseJsonField(h.integrations, undefined),
-            tier: h.tier || 'free',
-            ssoEnabled: Boolean(h.sso_enabled ?? h.ssoEnabled ?? false),
-            ssoProvider: h.sso_provider ?? h.ssoProvider ?? undefined,
-            allowedEmailDomains: parseJsonField(h.allowed_email_domains ?? h.allowedEmailDomains, undefined),
-            defaultChannelId: h.default_channel_id ?? h.defaultChannelId ?? undefined,
-            domainVerificationToken: h.domain_verification_token ?? h.domainVerificationToken ?? undefined,
-            domainVerified: Boolean(h.domain_verified ?? h.domainVerified ?? false),
-            ssoEnforced: Boolean(h.sso_enforced ?? h.ssoEnforced ?? false),
-        };
+async function ensureTablesExtendedSchemaTail(ds) {
+await ds.query(`
+
+                    CREATE TABLE IF NOT EXISTS anticeil_assignments (
+                        id VARCHAR(128) PRIMARY KEY,
+                        user_id VARCHAR(128) NOT NULL,
+                        title VARCHAR(256) NOT NULL,
+                        description TEXT DEFAULT '',
+                        column_id VARCHAR(64) DEFAULT 'todo',
+                        channel_id VARCHAR(128) DEFAULT 'kanban-dev',
+                        channel_name VARCHAR(128) DEFAULT 'tugas-tim',
+                        hub_id VARCHAR(128) DEFAULT 'anticeil',
+                        hub_name VARCHAR(128) DEFAULT 'Anticeil Official',
+                        priority VARCHAR(32) DEFAULT 'medium',
+                        due_date VARCHAR(64),
+                        tags TEXT DEFAULT '[]',
+                        completed_at TIMESTAMP WITH TIME ZONE,
+                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                    );
+
+                    ALTER TABLE anticeil_assignments ADD COLUMN IF NOT EXISTS assignee_id VARCHAR(128);
+                    ALTER TABLE anticeil_assignments ADD COLUMN IF NOT EXISTS assignee_name VARCHAR(256);
+                    ALTER TABLE anticeil_assignments ADD COLUMN IF NOT EXISTS assignee_avatar TEXT;
+
+                    CREATE TABLE IF NOT EXISTS anticeil_call_logs (
+                        id VARCHAR(128) PRIMARY KEY,
+                        user_id VARCHAR(128) NOT NULL,
+                        peer_id VARCHAR(128) NOT NULL,
+                        peer_name VARCHAR(256) NOT NULL,
+                        peer_avatar TEXT,
+                        type VARCHAR(32) DEFAULT 'incoming',
+                        is_video BOOLEAN DEFAULT FALSE,
+                        duration VARCHAR(64),
+                        timestamp TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                    );
+                    ALTER TABLE anticeil_call_logs ADD COLUMN IF NOT EXISTS colony_id VARCHAR(128);
+                    ALTER TABLE anticeil_call_logs ADD COLUMN IF NOT EXISTS hub_name VARCHAR(256);
+                    ALTER TABLE anticeil_call_logs ADD COLUMN IF NOT EXISTS hub_icon TEXT;
+                    ALTER TABLE anticeil_call_logs ADD COLUMN IF NOT EXISTS is_dm BOOLEAN DEFAULT TRUE;
+
+                    CREATE TABLE IF NOT EXISTS anticeil_community_channel_reads (
+                        user_id VARCHAR(128) NOT NULL,
+                        channel_id VARCHAR(128) NOT NULL,
+                        last_read_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                        PRIMARY KEY (user_id, channel_id)
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_acc_reads ON anticeil_community_channel_reads (user_id, channel_id);
+
+                    ALTER TABLE anticeil_community_messages ADD COLUMN IF NOT EXISTS is_pinned BOOLEAN DEFAULT FALSE;
+                    ALTER TABLE anticeil_community_messages ADD COLUMN IF NOT EXISTS pinned_at TIMESTAMP WITH TIME ZONE;
+                    ALTER TABLE anticeil_community_messages ADD COLUMN IF NOT EXISTS pinned_by VARCHAR(256);
+                    ALTER TABLE anticeil_community_messages ADD COLUMN IF NOT EXISTS reply_to TEXT;
+
+                    CREATE TABLE IF NOT EXISTS anticeil_channel_notifications (
+                        user_id VARCHAR(128) NOT NULL,
+                        channel_id VARCHAR(128) NOT NULL,
+                        level VARCHAR(32) DEFAULT 'all',
+                        is_muted BOOLEAN DEFAULT FALSE,
+                        mute_duration VARCHAR(64),
+                        muted_until TIMESTAMP WITH TIME ZONE,
+                        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                        PRIMARY KEY (user_id, channel_id)
+                    );
+
+                    CREATE TABLE IF NOT EXISTS anticeil_community_server_emojis (
+                        id VARCHAR(128) PRIMARY KEY,
+                        hub_id VARCHAR(128) NOT NULL,
+                        name VARCHAR(128) NOT NULL,
+                        code VARCHAR(128) NOT NULL,
+                        url TEXT NOT NULL,
+                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                    );
+
+                    CREATE TABLE IF NOT EXISTS anticeil_community_server_stickers (
+                        id VARCHAR(128) PRIMARY KEY,
+                        hub_id VARCHAR(128) NOT NULL,
+                        name VARCHAR(128) NOT NULL,
+                        url TEXT NOT NULL,
+                        tags TEXT DEFAULT '[]',
+                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                    );
+
+                    CREATE TABLE IF NOT EXISTS anticeil_community_server_sounds (
+                        id VARCHAR(128) PRIMARY KEY,
+                        hub_id VARCHAR(128) NOT NULL,
+                        name VARCHAR(128) NOT NULL,
+                        emoji VARCHAR(32) DEFAULT '🔊',
+                        volume NUMERIC DEFAULT 1.0,
+                        sound_url TEXT,
+                        sound_type VARCHAR(64) DEFAULT 'synthesized',
+                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                    );
+
+                    CREATE TABLE IF NOT EXISTS anticeil_user_profiles (
+                        user_id VARCHAR(128) PRIMARY KEY,
+                        bio TEXT DEFAULT 'Your life in one sentence',
+                        pronouns VARCHAR(64) DEFAULT '',
+                        banner_color VARCHAR(32) DEFAULT '#5c4d44',
+                        banner_url TEXT,
+                        avatar_url TEXT,
+                        status_thought TEXT DEFAULT 'Shower thought?',
+                        widgets JSONB DEFAULT '{}'::jsonb,
+                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                    );
+                    ALTER TABLE anticeil_user_profiles ADD COLUMN IF NOT EXISTS avatar_url TEXT;
+                    ALTER TABLE anticeil_user_profiles ADD COLUMN IF NOT EXISTS banner_url TEXT;
+
+                    CREATE TABLE IF NOT EXISTS anticeil_blocked_users (
+                        id VARCHAR(128) PRIMARY KEY,
+                        user_id VARCHAR(128) NOT NULL,
+                        blocked_user_id VARCHAR(128) NOT NULL,
+                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                        UNIQUE(user_id, blocked_user_id)
+                    );
+
+                    CREATE TABLE IF NOT EXISTS anticeil_user_subscriptions (
+                        user_id VARCHAR(128) PRIMARY KEY,
+                        plan_id VARCHAR(64) NOT NULL DEFAULT 'free',
+                        plan_name VARCHAR(128) NOT NULL DEFAULT 'Anticeil Free Tier',
+                        status VARCHAR(32) NOT NULL DEFAULT 'none',
+                        boost_slots INT DEFAULT 0,
+                        renews_at TIMESTAMP WITH TIME ZONE,
+                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                    );
+
+                    CREATE TABLE IF NOT EXISTS anticeil_billing_transactions (
+                        id VARCHAR(128) PRIMARY KEY,
+                        user_id VARCHAR(128) NOT NULL,
+                        plan_id VARCHAR(64) NOT NULL,
+                        description VARCHAR(255) NOT NULL,
+                        amount INT NOT NULL,
+                        currency VARCHAR(10) DEFAULT 'IDR',
+                        status VARCHAR(32) NOT NULL DEFAULT 'pending',
+                        payment_type VARCHAR(64),
+                        snap_token TEXT,
+                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                    );
+
+                    CREATE TABLE IF NOT EXISTS anticeil_community_boosters (
+                        id VARCHAR(128) PRIMARY KEY,
+                        hub_id VARCHAR(128) NOT NULL,
+                        user_id VARCHAR(128) NOT NULL,
+                        boost_count INT NOT NULL DEFAULT 1,
+                        started_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+                        expires_at TIMESTAMP WITH TIME ZONE,
+                        status VARCHAR(32) NOT NULL DEFAULT 'active',
+                        expired_at TIMESTAMP WITH TIME ZONE,
+                        source VARCHAR(32) NOT NULL DEFAULT 'manual',
+                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                    );
+
+                    CREATE TABLE IF NOT EXISTS anticeil_gifts (
+                        id VARCHAR(128) PRIMARY KEY,
+                        sender_user_id VARCHAR(128) NOT NULL,
+                        code VARCHAR(64) UNIQUE NOT NULL,
+                        type VARCHAR(64) NOT NULL,
+                        title VARCHAR(128) NOT NULL,
+                        recipient_email VARCHAR(128),
+                        recipient_user_id VARCHAR(128),
+                        redeemed BOOLEAN DEFAULT FALSE,
+                        redeemed_at TIMESTAMP WITH TIME ZONE,
+                        order_id VARCHAR(128),
+                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                    );
+
+                    CREATE TABLE IF NOT EXISTS anticeil_user_settings (
+                        user_id VARCHAR(128) PRIMARY KEY,
+                        settings JSONB NOT NULL DEFAULT '{}'::jsonb,
+                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                    );
+
+                    CREATE TABLE IF NOT EXISTS anticeil_colony_webhooks (
+                        id VARCHAR(128) PRIMARY KEY,
+                        colony_id VARCHAR(128) NOT NULL,
+                        channel_id VARCHAR(128) NOT NULL,
+                        name VARCHAR(128) NOT NULL DEFAULT 'Captain Hook',
+                        avatar_url TEXT,
+                        token VARCHAR(128) UNIQUE NOT NULL,
+                        enabled BOOLEAN DEFAULT TRUE,
+                        delivery_count INT DEFAULT 0,
+                        last_used_at TIMESTAMP WITH TIME ZONE,
+                        created_by VARCHAR(128),
+                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                    );
+                    ALTER TABLE anticeil_colony_webhooks ADD COLUMN IF NOT EXISTS enabled BOOLEAN DEFAULT TRUE;
+                    ALTER TABLE anticeil_colony_webhooks ADD COLUMN IF NOT EXISTS delivery_count INT DEFAULT 0;
+                    ALTER TABLE anticeil_colony_webhooks ADD COLUMN IF NOT EXISTS last_used_at TIMESTAMP WITH TIME ZONE;
+                    ALTER TABLE anticeil_community_messages ADD COLUMN IF NOT EXISTS crosspost_source TEXT;
+                    CREATE INDEX IF NOT EXISTS idx_colony_webhooks ON anticeil_colony_webhooks(colony_id);
+
+                    CREATE TABLE IF NOT EXISTS anticeil_dm_clears (
+                        channel_id VARCHAR(255) NOT NULL,
+                        user_id VARCHAR(128) NOT NULL,
+                        cleared_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+                        PRIMARY KEY (channel_id, user_id)
+                    );
+
+                    CREATE TABLE IF NOT EXISTS anticeil_message_hides (
+                        message_id VARCHAR(128) NOT NULL,
+                        user_id VARCHAR(128) NOT NULL,
+                        hidden_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+                        PRIMARY KEY (message_id, user_id)
+                    );
+
+                    CREATE TABLE IF NOT EXISTS anticeil_colony_templates (
+                        code VARCHAR(64) PRIMARY KEY,
+                        hub_id VARCHAR(128) NOT NULL,
+                        name VARCHAR(128) NOT NULL,
+                        description TEXT DEFAULT '',
+                        creator_name VARCHAR(128) DEFAULT 'Admin',
+                        usage_count INT DEFAULT 0,
+                        blueprint TEXT DEFAULT '{}',
+                        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_colony_templates_hub ON anticeil_colony_templates(hub_id);
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS template_settings TEXT DEFAULT '{}';
+                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS installed_apps TEXT DEFAULT '[]';
+
+                    CREATE TABLE IF NOT EXISTS anticeil_colony_apps (
+                        id VARCHAR(128) PRIMARY KEY,
+                        hub_id VARCHAR(128) NOT NULL,
+                        app_id VARCHAR(128) NOT NULL,
+                        name VARCHAR(128) NOT NULL,
+                        description TEXT DEFAULT '',
+                        category VARCHAR(64) DEFAULT 'Utilities',
+                        icon TEXT,
+                        banner TEXT,
+                        badge VARCHAR(128),
+                        verified BOOLEAN DEFAULT FALSE,
+                        slash_commands TEXT DEFAULT '[]',
+                        permissions TEXT DEFAULT '[]',
+                        allowed_channels TEXT DEFAULT '[]',
+                        settings TEXT DEFAULT '{}',
+                        enabled BOOLEAN DEFAULT TRUE,
+                        installed_by VARCHAR(128) DEFAULT 'Admin',
+                        installed_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                        UNIQUE(hub_id, app_id)
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_colony_apps_hub ON anticeil_colony_apps(hub_id);
+
+                    -- 100% Unified Colony Database Views (Zero-Downtime Migration)
+                    CREATE OR REPLACE VIEW anticeil_colonies AS SELECT * FROM anticeil_community_hubs;
+                    CREATE OR REPLACE VIEW anticeil_colony_channels AS SELECT * FROM anticeil_community_channels;
+                    CREATE OR REPLACE VIEW anticeil_colony_messages AS SELECT * FROM anticeil_community_messages;
+                    CREATE OR REPLACE VIEW anticeil_colony_members AS SELECT * FROM anticeil_community_members;
+                    CREATE OR REPLACE VIEW anticeil_colony_roles AS SELECT * FROM anticeil_community_roles;
+                    CREATE OR REPLACE VIEW anticeil_colony_invites AS SELECT * FROM anticeil_community_invites;
+                    CREATE OR REPLACE VIEW anticeil_colony_bans AS SELECT * FROM anticeil_community_bans;
+                    CREATE OR REPLACE VIEW anticeil_colony_audit_log AS SELECT * FROM anticeil_community_audit_log;
+                    CREATE OR REPLACE VIEW anticeil_colony_emojis AS SELECT * FROM anticeil_community_server_emojis;
+                    CREATE OR REPLACE VIEW anticeil_colony_stickers AS SELECT * FROM anticeil_community_server_stickers;
+                    CREATE OR REPLACE VIEW anticeil_colony_sounds AS SELECT * FROM anticeil_community_server_sounds;
+
+                    CREATE TABLE IF NOT EXISTS anticeil_key_value (
+                        key VARCHAR(256) PRIMARY KEY,
+                        value JSONB NOT NULL,
+                        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                    );
+                    -- Persistent fullstack shop and quest storage preserved
+                `);
+            
     }
-const DEFAULT_HUB_ENGAGEMENT = {
-        sendWelcomeMessage: true,
-        replyWelcomeSticker: true,
-        sendBoostMessage: true,
-        sendSetupTips: true,
-        systemChannelId: '',
-        activityFeedEnabled: true,
-        defaultNotifications: 'all',
-        afkChannelId: null,
-        afkTimeout: 300,
-        widgetEnabled: false,
-    };
-const WELCOME_SYSTEM_TEMPLATES = [
-        'Selamat datang, {user}! Semoga betah di {colony}.',
-        '{user} baru saja bergabung ke {colony}. Yuk sapa!',
-        'Hore! {user} telah mendarat di {colony}.',
-        'A wild {user} appeared di {colony}!',
-        'Senang sekali melihatmu di {colony}, {user}!',
-    ];
-function normalizeEngagementSettings(raw) {
-        const parsed = typeof raw === 'string'
-            ? (() => { try { return JSON.parse(raw); } catch { return {}; } })()
-            : (raw && typeof raw === 'object' ? raw : {});
-        return {
-            ...DEFAULT_HUB_ENGAGEMENT,
-            ...parsed,
-            sendWelcomeMessage: parsed.sendWelcomeMessage !== false,
-            replyWelcomeSticker: parsed.replyWelcomeSticker !== false,
-            sendBoostMessage: parsed.sendBoostMessage !== false,
-            sendSetupTips: parsed.sendSetupTips !== false,
-            activityFeedEnabled: parsed.activityFeedEnabled !== false,
-            defaultNotifications: parsed.defaultNotifications === 'mentions' ? 'mentions' : 'all',
-            afkTimeout: Number(parsed.afkTimeout) > 0 ? Number(parsed.afkTimeout) : 300,
-            widgetEnabled: Boolean(parsed.widgetEnabled),
-        };
-    }
-async function loadHubRecordById(ds, hubId) {
-        if (!hubId) return null;
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const rows = await ds.query('SELECT * FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [hubId]);
-                if (rows?.[0]) return formatHubSummary(rows[0], 1, 'member');
-            } catch {}
-        }
-        return __engineCtx.memoryHubs.find((h) => h && h.id === hubId) || null;
-    }
-async function resolveHubSystemChannelId(ds, hub, eng) {
-        if (!hub?.id) return null;
-        const candidateId = eng?.systemChannelId || hub.defaultChannelId || '';
-        if (ds && __engineCtx.dbReady) {
-            try {
-                const chRows = await ds.query(
-                    `SELECT id, type FROM anticeil_community_channels
-                     WHERE hub_id = $1 AND (is_direct_message = false OR is_direct_message IS NULL)
-                     ORDER BY created_at ASC`,
-                    [hub.id]
-                );
-                const textChs = (chRows || []).filter((c) => !c.type || c.type === 'text' || c.type === 'forum');
-                if (candidateId && textChs.some((c) => c.id === candidateId)) return candidateId;
-                return textChs[0]?.id || null;
-            } catch {}
-        }
-        const memChs = (__engineCtx.memoryChannels || []).filter(
-            (c) => (c.hubId === hub.id || c.colonyId === hub.id) && !c.isDirectMessage && (!c.type || c.type === 'text' || c.type === 'forum')
-        );
-        if (candidateId && memChs.some((c) => c.id === candidateId)) return candidateId;
-        return memChs[0]?.id || null;
-    }
-async function dispatchColonySystemMessage(ds, params) {
-        const {
-            hub: inputHub,
-            hubId: inputHubId,
-            kind,
-            actorId = 'system',
-            actorName = 'Anggota',
-            actorAvatar = null,
-            boostsCount = null,
-            boostTier = null,
-            explicitChannelId = null,
-            force = false,
-        } = params || {};
-
-        const hub = inputHub?.id ? inputHub : await loadHubRecordById(ds, inputHubId);
-        if (!hub || hub.id === 'anticeil') return null;
-        const eng = normalizeEngagementSettings(hub.engagementSettings || hub.engagement_settings);
-
-        if (!force) {
-            if (kind === 'welcome' && !eng.sendWelcomeMessage) return null;
-            if (kind === 'boost' && !eng.sendBoostMessage) return null;
-            if (kind === 'tips' && !eng.sendSetupTips) return null;
-        }
-
-        const channelId = explicitChannelId || await resolveHubSystemChannelId(ds, hub, eng);
-        if (!channelId) return null;
-
-        let content = '';
-        let systemData = {
-            kind,
-            colonyId: hub.id,
-            colonyName: hub.name,
-        };
-
-        if (kind === 'welcome') {
-            const tpl = WELCOME_SYSTEM_TEMPLATES[Math.floor(Math.random() * WELCOME_SYSTEM_TEMPLATES.length)];
-            content = tpl
-                .replace(/\{user\}/g, actorName || 'Anggota Baru')
-                .replace(/\{colony\}/g, hub.name || 'Colony');
-            systemData = {
-                ...systemData,
-                replyWelcomeSticker: eng.replyWelcomeSticker !== false,
-                targetUserId: actorId,
-                targetUserName: actorName,
-                targetUserAvatar: actorAvatar,
-            };
-        } else if (kind === 'boost') {
-            content = `${actorName} baru saja melakukan Boost pada ${hub.name}! ≡ƒÄë (Total: ${Number(boostsCount || hub.boostsCount || 1)} Boost ΓÇó Level ${Number(boostTier ?? hub.boostTier ?? 0)})`;
-            systemData = {
-                ...systemData,
-                targetUserId: actorId,
-                targetUserName: actorName,
-                targetUserAvatar: actorAvatar,
-                boostsCount: Number(boostsCount || hub.boostsCount || 1),
-                boostTier: Number(boostTier ?? hub.boostTier ?? 0),
-            };
-        } else if (kind === 'tips') {
-            content = `Selamat datang di ${hub.name}! Berikut beberapa tips cepat untuk menyiapkan colony Anda agar langsung aktif.`;
-            systemData = {
-                ...systemData,
-                tips: [
-                    { id: 'invite', label: 'Undang teman ke colony ini' },
-                    { id: 'icon', label: 'Personalisasi ikon & banner colony' },
-                    { id: 'channels', label: 'Atur saluran teks, suara, dan topik' },
-                    { id: 'roles', label: 'Buat peran (roles) dan izin anggota' },
-                ],
-            };
-        } else {
-            return null;
-        }
-
-        const msgId = `sys-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-        const sysMsg = {
-            id: msgId,
-            channelId,
-            senderId: actorId || 'system',
-            senderName: actorName || 'Anticeil System',
-            senderEmail: 'system@anticeil.com',
-            senderAvatar: actorAvatar || null,
-            senderRole: 'system',
-            content,
-            createdAt: new Date().toISOString(),
-            attachments: [{ type: 'system_event', url: '', name: `system-${kind}`, systemData }],
-            reactions: {},
-            replyTo: null,
-        };
-
-        if (ds && __engineCtx.dbReady) {
-            try {
-                await ds.query(
-                    'INSERT INTO anticeil_community_messages (id, channel_id, sender_id, sender_name, sender_email, sender_avatar, sender_role, content, attachments, reactions, created_at, reply_to) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)',
-                    [
-                        sysMsg.id,
-                        sysMsg.channelId,
-                        sysMsg.senderId,
-                        sysMsg.senderName,
-                        sysMsg.senderEmail,
-                        sysMsg.senderAvatar,
-                        sysMsg.senderRole,
-                        sysMsg.content,
-                        JSON.stringify(sysMsg.attachments),
-                        JSON.stringify(sysMsg.reactions),
-                        sysMsg.createdAt,
-                        null,
-                    ]
-                );
-            } catch {}
-        }
-        if (!__engineCtx.memoryMessages[channelId]) __engineCtx.memoryMessages[channelId] = [];
-        __engineCtx.memoryMessages[channelId].push(sysMsg);
-        await persistCoreStoreKv('messages', __engineCtx.memoryMessages);
-
-        if (app.io) {
-            app.io.emit('COMMUNITY_CHAT_MESSAGE', sysMsg);
-        }
-        return sysMsg;
-    }
-async function ensureKvHydrated() {
-        await hydrateCommunityMemoryFromKv({
-            memoryHubs: __engineCtx.memoryHubs,
-            memoryChannels: __engineCtx.memoryChannels,
-            memoryMessages: __engineCtx.memoryMessages,
-            memoryRoles: __engineCtx.memoryRoles,
-            memoryInvites: __engineCtx.memoryInvites,
-            memoryBans: __engineCtx.memoryBans,
-            memoryHubMembers: __engineCtx.memoryHubMembers,
-            memorySounds: __engineCtx.memorySounds,
-            memoryStickers: __engineCtx.memoryStickers,
-            memoryChannelReads: __engineCtx.memoryChannelReads,
-        });
-    }
-    Object.assign(__engineCtx, { formatHubSummary, normalizeEngagementSettings, loadHubRecordById, dispatchColonySystemMessage, ensureKvHydrated });
+    Object.assign(__engineCtx, { ensureTablesExtendedSchemaTail });
 }
 
 module.exports = { registerChunk002 };

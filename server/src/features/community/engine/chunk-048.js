@@ -1,470 +1,222 @@
 "use strict";
-const { isOfficialPlatformAdmin } = require("../../../infrastructure/db");
-const { loadUserFullSettings, evaluateRelationship } = require("../../users/permissions.service");
+const { env } = require("../../../config/env");
+const { getActiveMemberTimeout, verifyChannelAccess } = require(".././moderation.service");
 
 function registerChunk048(app, __engineCtx) {
-function attachCallEngineToSocket(socket) {
-        if (!socket || socket._anticeilCallEngineAttached) return;
-        socket._anticeilCallEngineAttached = true;
-        try {
-            app.log.info({ socketId: socket.id }, '[Anticeil Call Engine] Attached call handlers to socket');
-        } catch (e) {}
+function registerPrefixedRoutesA(prefix) {
+        // Zero-Quota YouTube Search & Trending
+        app.get(`${prefix}/youtube/search`, __engineCtx.getYouTubeSearchHandler);
 
-        socket.on('COMMUNITY_CALL_JOIN', (data, callback) => {
-            const { channelId, user, hasVideo, hasAudio, isScreenSharing, plan } = data || {};
-            if (!channelId || !user || !user.id) {
-                return callback && callback({ success: false, message: 'Invalid payload' });
+        // Channels
+        app.get(`${prefix}/channels`, __engineCtx.getChannelsHandler);
+        app.post(`${prefix}/channels`, __engineCtx.createChannelHandler);
+        app.put(`${prefix}/channels/:id`, __engineCtx.updateChannelHandler);
+        app.delete(`${prefix}/channels/:id`, __engineCtx.deleteChannelHandler);
+        app.post(`${prefix}/channels/:channelId/livekit-token`, async (req, reply) => {
+            const callerId = __engineCtx.getReqUserId(req);
+            if (!callerId || callerId === 'default-user') {
+                return reply.status(401).send({ ok: false, message: 'Authentication required' });
             }
-
-            if (!__engineCtx.activeCallRooms[channelId]) __engineCtx.activeCallRooms[channelId] = [];
-            const room = __engineCtx.activeCallRooms[channelId];
-            const isExisting = room.some(p => p.socketId === socket.id);
-            const isPlus = Boolean(plan && (plan.includes('plus') || plan.includes('team') || plan.includes('enterprise')));
-
-            // Free Plan Limit: Max 2 participants
-            if (!isExisting && room.length >= 2 && !isPlus) {
-                return callback && callback({
-                    success: false,
-                    code: 'UPGRADE_REQUIRED',
-                    message: 'Batas peserta Free plan (maksimal 2 orang) tercapai. Upgrade ke Anticeil Plus untuk group call 3+ orang.'
+            const url = (process.env.LIVEKIT_URL || '').trim();
+            const apiKey = (process.env.LIVEKIT_API_KEY || '').trim();
+            const apiSecret = (process.env.LIVEKIT_API_SECRET || '').trim();
+            if (!url || !apiKey || !apiSecret) {
+                return reply.send({ configured: false, url: '', token: '', roomName: '' });
+            }
+            const jwtLib = require('jsonwebtoken');
+            const { channelId } = req.params || {};
+            const body = req.body || {};
+            const dsLk = await __engineCtx.getDb();
+            const modCtxLk = __engineCtx.buildModerationCtx(dsLk);
+            const access = await verifyChannelAccess(modCtxLk, callerId, channelId, { allowPublicAnticeil: false });
+            if (!access.ok) {
+                return reply.status(access.status || 403).send({
+                    ok: false,
+                    error: access.error || 'CHANNEL_ACCESS_DENIED',
+                    message: access.message || 'Anda tidak memiliki akses ke saluran suara ini.',
                 });
             }
-
-            const resolvedHasVideo = Boolean(hasVideo || data?.mediaState?.hasVideo);
-            const resolvedHasAudio = (hasAudio !== undefined ? hasAudio : data?.mediaState?.hasAudio) !== false;
-            const resolvedIsScreenSharing = Boolean(isScreenSharing || data?.mediaState?.isScreenSharing);
-
-            const participant = {
-                socketId: socket.id,
-                userId: user.id,
-                userName: user.name || 'Pengguna Anticeil',
-                userAvatar: user.avatar || null,
-                hasVideo: resolvedHasVideo,
-                hasAudio: resolvedHasAudio,
-                isScreenSharing: resolvedIsScreenSharing,
-                mediaState: {
-                    hasVideo: resolvedHasVideo,
-                    hasAudio: resolvedHasAudio,
-                    isScreenSharing: resolvedIsScreenSharing
-                },
-                roomSize: room.length + (isExisting ? 0 : 1),
-                joinedAt: Date.now()
-            };
-
-            const existingIdx = room.findIndex(p => p.socketId === socket.id);
-            if (existingIdx >= 0) {
-                room[existingIdx] = participant;
-            } else {
-                room.push(participant);
-            }
-
-            socket.join(`call_${channelId}`);
-            socket.data.activeCallChannelId = channelId;
-            socket.data.activeCallUserId = user.id;
-
-            try {
-                app.log.info({ channelId, userId: user.id, socketId: socket.id, roomSize: room.length }, '[Anticeil Call Engine] User joined call room');
-            } catch (e) {}
-
-            void __engineCtx.kvSet('colony_call_rooms_kv', __engineCtx.activeCallRooms);
-            socket.to(`call_${channelId}`).emit('COMMUNITY_CALL_USER_JOINED', participant);
-            const io = socket.server || __engineCtx.getIOServer();
-            if (io) {
-                io.emit('COMMUNITY_CALL_STATE', {
-                    channelId,
-                    active: true,
-                    participantCount: room.length,
-                    participants: room
-                });
-            }
-
-            if (callback) {
-                callback({
-                    success: true,
-                    participants: room.filter(p => p.socketId !== socket.id)
-                });
-            }
-        });
-
-        socket.on('COMMUNITY_CALL_SIGNAL', (data) => {
-            const { channelId, targetSocketId, signal } = data || {};
-            if (!channelId || !signal) return;
-            const payload = {
-                channelId,
-                fromSocketId: socket.id,
-                fromUserId: socket.data?.activeCallUserId,
-                signal
-            };
-            const io = socket.server || __engineCtx.getIOServer();
-            if (targetSocketId) {
-                if (io) {
-                    io.to(targetSocketId).emit('COMMUNITY_CALL_SIGNAL', payload);
-                } else {
-                    socket.to(`call_${channelId}`).emit('COMMUNITY_CALL_SIGNAL', payload);
-                }
-            } else {
-                socket.to(`call_${channelId}`).emit('COMMUNITY_CALL_SIGNAL', payload);
-            }
-        });
-
-        socket.on('COMMUNITY_CALL_TOGGLE_MEDIA', (data) => {
-            const { channelId, hasVideo, hasAudio, isScreenSharing, isSpeaking } = data || {};
-            if (!channelId || !__engineCtx.activeCallRooms[channelId]) return;
-            const room = __engineCtx.activeCallRooms[channelId];
-            const p = room.find(p => p.socketId === socket.id);
-            if (p) {
-                if (hasVideo !== undefined) p.hasVideo = hasVideo;
-                if (hasAudio !== undefined) p.hasAudio = hasAudio;
-                if (isScreenSharing !== undefined) p.isScreenSharing = isScreenSharing;
-            }
-            socket.to(`call_${channelId}`).emit('COMMUNITY_CALL_PEER_MEDIA_UPDATED', {
-                socketId: socket.id,
-                userId: socket.data?.activeCallUserId,
-                hasVideo,
-                hasAudio,
-                isScreenSharing,
-                isSpeaking
-            });
-        });
-
-        socket.on('COMMUNITY_PRESENCE_UPDATE', async (data) => {
-            try {
-                const targetUid = socket.data?.userId || socket.data?.activeCallUserId || data?.userId;
-                if (!targetUid || targetUid === 'default-user') return;
-                const ds = await __engineCtx.getDb();
-                await __engineCtx.setUserPresenceStatus(ds, targetUid, data?.status, data?.customText);
-            } catch {}
-        });
-
-        socket.on('COMMUNITY_CALL_ACTIVITY_EVENT', async (data) => {
-            const { channelId, action, payload } = data || {};
-            if (!channelId) return;
-
-            if (!__engineCtx.activeCallActivities[channelId]) {
-                __engineCtx.activeCallActivities[channelId] = {};
-            }
-            const act = __engineCtx.activeCallActivities[channelId];
-
-            if (action === 'ACTIVITY_LAUNCH') {
-                const hostUid = payload?.hostUserId || socket.data?.activeCallUserId || socket.data?.userId;
-                act.appId = payload?.appId;
-                act.appName = payload?.appName;
-                act.colonyId = payload?.colonyId || act.colonyId || null;
-                act.hostUserId = hostUid;
-                act.hostUserName = payload?.hostUserName;
-                act.hostUserAvatar = payload?.hostUserAvatar;
-                if (hostUid && hostUid !== 'default-user') {
-                    try {
-                        const ds = await __engineCtx.getDb();
-                        const { activityPrivacy } = await loadUserFullSettings(__engineCtx.buildPolicyCtx(ds), hostUid);
-                        act.joinPolicy = {
-                            shareMyActivity: activityPrivacy.shareMyActivity !== false,
-                            allowFriendsJoinGame: activityPrivacy.allowFriendsJoinGame !== false,
-                            allowVoiceParticipantsJoinGame: activityPrivacy.allowVoiceParticipantsJoinGame !== false,
-                            colonyPrivacyMap: activityPrivacy.colonyPrivacyMap || {},
-                            activityJoinOverrides: activityPrivacy.activityJoinOverrides || {},
-                        };
-                    } catch {}
-                }
-            } else if (action === 'ACTIVITY_JOIN_REQUEST') {
-                const requesterId = payload?.userId || socket.data?.activeCallUserId || socket.data?.userId;
-                const hostUid = act.hostUserId || payload?.hostUserId;
-                const colonyId = payload?.colonyId || act.colonyId || null;
-                if (hostUid && requesterId && String(hostUid) !== String(requesterId)) {
-                    try {
-                        const ds = await __engineCtx.getDb();
-                        const [{ activityPrivacy }, rel] = await Promise.all([
-                            loadUserFullSettings(__engineCtx.buildPolicyCtx(ds), hostUid),
-                            evaluateRelationship(__engineCtx.buildPolicyCtx(ds), requesterId, hostUid, channelId),
-                        ]);
-                        let isCommunityColony = false;
-                        if (colonyId && colonyId !== 'anticeil' && !String(colonyId).startsWith('dm')) {
-                            if (ds && __engineCtx.dbReady) {
-                                try {
-                                    const hRows = await ds.query(
-                                        'SELECT is_public, visibility FROM anticeil_community_hubs WHERE id = $1 LIMIT 1',
-                                        [colonyId]
-                                    );
-                                    if (hRows?.[0]) {
-                                        isCommunityColony = hRows[0].is_public !== false && hRows[0].visibility !== 'private';
-                                    }
-                                } catch {}
-                            } else {
-                                const memHub = (__engineCtx.memoryHubs || []).find((h) => h.id === colonyId);
-                                if (memHub) {
-                                    isCommunityColony = memHub.isPublic !== false && memHub.visibility !== 'private';
-                                }
-                            }
-                        }
-                        const roomParticipants = __engineCtx.activeCallRooms[channelId] || [];
-                        const inSameVoice = roomParticipants.some((p) => String(p.userId) === String(requesterId));
-                        const override = colonyId ? activityPrivacy.activityJoinOverrides?.[colonyId] : undefined;
-                        let allowed = false;
-                        if (override === false) {
-                            allowed = false;
-                        } else if (override === true) {
-                            allowed = Boolean(rel.areFriends || inSameVoice);
-                        } else if (rel.areFriends && activityPrivacy.allowFriendsJoinGame !== false) {
-                            allowed = true;
-                        } else if (!isCommunityColony && inSameVoice && activityPrivacy.allowVoiceParticipantsJoinGame !== false) {
-                            allowed = true;
-                        }
-                        if (!allowed) {
-                            socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
-                                channelId,
-                                fromSocketId: 'server',
-                                fromUserId: 'server',
-                                action: 'ACTIVITY_JOIN_DENIED',
-                                payload: {
-                                    appId: act.appId,
-                                    reason: 'Pengaturan Privasi Aktivitas host tidak mengizinkan bergabung langsung tanpa permintaan.',
-                                },
-                            });
-                            return;
-                        }
-                    } catch {}
-                }
-                socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
-                    channelId,
-                    fromSocketId: 'server',
-                    fromUserId: 'server',
-                    action: 'ACTIVITY_JOIN_APPROVED',
-                    payload: {
-                        appId: act.appId,
-                        appName: act.appName,
-                        hostUserId: hostUid,
+            const identity = callerId;
+            const userName = String(body.userName || 'Anticeil Member').slice(0, 64);
+            const isStageAudience = body.channelType === 'stage' && body.isSpeaker === false;
+            const activeVoiceTimeout = access.hubId
+                ? await getActiveMemberTimeout(modCtxLk, access.hubId, identity)
+                : null;
+            const roomName = `colony_${channelId}`;
+            const now = Math.floor(Date.now() / 1000);
+            const token = jwtLib.sign(
+                {
+                    iss: apiKey,
+                    sub: identity,
+                    nbf: now - 5,
+                    exp: now + 6 * 3600,
+                    name: userName,
+                    metadata: JSON.stringify({ userId: identity, userName, userAvatar: body.userAvatar }),
+                    video: {
+                        roomJoin: true,
+                        room: roomName,
+                        canPublish: !isStageAudience && !activeVoiceTimeout,
+                        canSubscribe: true,
+                        canPublishData: !activeVoiceTimeout,
                     },
-                });
-                return;
-            } else if (action === 'ACTIVITY_STOP') {
-                delete __engineCtx.activeCallActivities[channelId];
-            } else if (action === 'YOUTUBE_CHANGE_VIDEO') {
-                act.videoId = payload?.videoId;
-                act.currentTime = 0;
-                act.isPlaying = true;
-                act.updatedAt = Date.now();
-                if (payload?.hostUserId) act.hostUserId = payload.hostUserId;
-            } else if (action === 'YOUTUBE_PLAY') {
-                act.isPlaying = true;
-                if (typeof payload?.currentTime === 'number') act.currentTime = payload.currentTime;
-                act.updatedAt = Date.now();
-            } else if (action === 'YOUTUBE_PAUSE') {
-                act.isPlaying = false;
-                if (typeof payload?.currentTime === 'number') act.currentTime = payload.currentTime;
-                act.updatedAt = Date.now();
-            } else if (action === 'YOUTUBE_SEEK') {
-                if (typeof payload?.currentTime === 'number') act.currentTime = payload.currentTime;
-                if (payload?.isPlaying !== undefined) act.isPlaying = payload.isPlaying;
-                act.updatedAt = Date.now();
-            } else if (action === 'YOUTUBE_TIME_SYNC') {
-                if (typeof payload?.currentTime === 'number') act.currentTime = payload.currentTime;
-                if (payload?.isPlaying !== undefined) act.isPlaying = payload.isPlaying;
-                act.updatedAt = Date.now();
-            } else if (action === 'YOUTUBE_UPDATE_PLAYLIST') {
-                if (Array.isArray(payload?.playlist)) act.playlist = payload.playlist;
-            } else if (action === 'YOUTUBE_CHANGE_HOST') {
-                if (payload?.hostUserId) act.hostUserId = payload.hostUserId;
-                if (payload?.hostUserName) act.hostUserName = payload.hostUserName;
-                if (payload?.hostUserAvatar !== undefined) act.hostUserAvatar = payload.hostUserAvatar;
-            } else if (action === 'YOUTUBE_TOGGLE_EDIT_PERMISSION') {
-                if (payload?.allowEveryoneEdit !== undefined) act.allowEveryoneEdit = payload.allowEveryoneEdit;
-            } else if (action === 'YOUTUBE_SYNC_STATE') {
-                if (payload?.videoId) act.videoId = payload.videoId;
-                if (Array.isArray(payload?.playlist)) act.playlist = payload.playlist;
-                if (payload?.hostUserId) act.hostUserId = payload.hostUserId;
-                if (payload?.hostUserName) act.hostUserName = payload.hostUserName;
-                if (payload?.hostUserAvatar !== undefined) act.hostUserAvatar = payload.hostUserAvatar;
-                if (typeof payload?.currentTime === 'number') act.currentTime = payload.currentTime;
-                if (payload?.isPlaying !== undefined) act.isPlaying = payload.isPlaying;
-                act.updatedAt = Date.now();
-            } else if (action === 'YOUTUBE_QUERY_STATE') {
-                if (act.videoId) {
-                    const elapsed = (act.isPlaying && act.updatedAt) ? (Date.now() - act.updatedAt) / 1000 : 0;
-                    const estimatedTime = Math.max(0, (act.currentTime || 0) + elapsed);
-                    socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
-                        channelId,
-                        fromSocketId: 'server',
-                        fromUserId: 'server',
-                        action: 'YOUTUBE_SYNC_STATE',
-                        payload: {
-                            videoId: act.videoId,
-                            playlist: act.playlist || [],
-                            hostUserId: act.hostUserId,
-                            hostUserName: act.hostUserName,
-                            hostUserAvatar: act.hostUserAvatar,
-                            allowEveryoneEdit: act.allowEveryoneEdit ?? true,
-                            currentTime: estimatedTime,
-                            isPlaying: act.isPlaying ?? true,
-                        }
-                    });
-                }
-            } else if (action === 'ACTIVITY_QUERY' || action === 'QUERY_ACTIVE_ACTIVITY') {
-                if (act.appId && act.joinPolicy?.shareMyActivity !== false) {
-                    socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
-                        channelId,
-                        fromSocketId: 'server',
-                        fromUserId: 'server',
-                        action: 'ACTIVITY_LAUNCH',
-                        payload: {
-                            appId: act.appId,
-                            appName: act.appName || act.appId,
-                            hostUserId: act.hostUserId,
-                            colonyId: act.colonyId,
-                            joinPolicy: act.joinPolicy,
-                        }
-                    });
-                }
-            } else if (action === 'CHESS_MOVE') {
-                act.chessFen = payload?.fen;
-                act.chessHistory = payload?.history || [];
-                act.chessLastMove = payload?.move;
-                act.chessTurn = payload?.turn;
-                if (payload?.whitePlayer) act.chessWhitePlayer = payload.whitePlayer;
-                if (payload?.blackPlayer) act.chessBlackPlayer = payload.blackPlayer;
-            } else if (action === 'CHESS_CLAIM_ROLE') {
-                if (payload?.role === 'white') act.chessWhitePlayer = payload.player;
-                if (payload?.role === 'black') act.chessBlackPlayer = payload.player;
-            } else if (action === 'CHESS_RESET') {
-                delete act.chessFen;
-                delete act.chessHistory;
-                delete act.chessLastMove;
-                delete act.chessTurn;
-            } else if (action === 'CHESS_QUERY_STATE') {
-                if (act.chessFen || act.chessWhitePlayer || act.chessBlackPlayer) {
-                    socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
-                        channelId,
-                        fromSocketId: 'server',
-                        fromUserId: 'server',
-                        action: 'CHESS_SYNC_STATE',
-                        payload: {
-                            fen: act.chessFen,
-                            history: act.chessHistory || [],
-                            lastMove: act.chessLastMove,
-                            turn: act.chessTurn,
-                            whitePlayer: act.chessWhitePlayer,
-                            blackPlayer: act.chessBlackPlayer
-                        }
-                    });
-                }
-            }
-
-            try {
-                socket.join(`call_${channelId}`);
-            } catch (e) {}
-
-            socket.to(`call_${channelId}`).emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
-                channelId,
-                fromSocketId: socket.id,
-                fromUserId: socket.data?.activeCallUserId,
-                action,
-                payload
-            });
+                },
+                apiSecret,
+                { algorithm: 'HS256' }
+            );
+            return reply.send({ configured: true, url, token, roomName, timedOutUntil: activeVoiceTimeout?.until || null });
         });
+        app.get(`${prefix}/channels/:channelId/permissions`, __engineCtx.getChannelPermissionsHandler);
+        app.put(`${prefix}/channels/:channelId/permissions/:targetId`, __engineCtx.updateChannelPermissionHandler);
+        app.delete(`${prefix}/channels/:channelId/permissions/:targetId`, __engineCtx.deleteChannelPermissionHandler);
 
-        const leaveCurrentCall = () => {
-            const channelId = socket.data?.activeCallChannelId;
-            if (!channelId || !__engineCtx.activeCallRooms[channelId]) return;
-            __engineCtx.activeCallRooms[channelId] = __engineCtx.activeCallRooms[channelId].filter(p => p.socketId !== socket.id);
-            socket.to(`call_${channelId}`).emit('COMMUNITY_CALL_USER_LEFT', {
-                channelId,
-                socketId: socket.id,
-                userId: socket.data?.activeCallUserId
-            });
-            socket.leave(`call_${channelId}`);
-            socket.data.activeCallChannelId = null;
+        // Threads (For Forum Channels)
+        app.get(`${prefix}/channels/:channelId/threads`, __engineCtx.getThreadsHandler);
+        app.post(`${prefix}/channels/:channelId/threads`, __engineCtx.createThreadHandler);
+        app.get(`${prefix}/threads/:threadId/messages`, __engineCtx.getThreadMessagesHandler);
+        app.post(`${prefix}/threads/:threadId/messages`, __engineCtx.sendThreadMessageHandler);
 
-            const room = __engineCtx.activeCallRooms[channelId];
-            if (room && room.length === 0) {
-                delete __engineCtx.activeCallRooms[channelId];
-                delete __engineCtx.activeCallActivities[channelId];
-            }
-            void __engineCtx.kvSet('colony_call_rooms_kv', __engineCtx.activeCallRooms);
-            const io = socket.server || __engineCtx.getIOServer();
-            if (io) {
-                io.emit('COMMUNITY_CALL_STATE', {
-                    channelId,
-                    active: (room && room.length > 0) || false,
-                    participantCount: room ? room.length : 0,
-                    participants: room || []
-                });
-            }
-        };
+        // Messages
+        app.get(`${prefix}/channels/:channelId/messages`, __engineCtx.getMessagesHandler);
+        app.post(`${prefix}/channels/:channelId/messages`, __engineCtx.createMessageHandler);
+        app.delete(`${prefix}/channels/:channelId/messages`, __engineCtx.clearDmHistoryHandler);
+        app.post(`${prefix}/channels/:channelId/read`, __engineCtx.markChannelReadHandler);
+        app.get(`${prefix}/unread-counts`, __engineCtx.getUnreadCountsHandler);
+        app.delete(`${prefix}/messages/:id`, __engineCtx.deleteMessageHandler);
+        app.post(`${prefix}/messages/:id/reactions`, __engineCtx.toggleReactionHandler);
 
-        socket.on('COMMUNITY_CALL_LEAVE', () => {
-            leaveCurrentCall();
-        });
+        // Channel & Colony Notifications & Pins
+        app.get(`${prefix}/channels/:channelId/notifications`, __engineCtx.getChannelNotificationsHandler);
+        app.put(`${prefix}/channels/:channelId/notifications`, __engineCtx.updateChannelNotificationsHandler);
+        app.get(`${prefix}/colonies/:hubId/notifications`, __engineCtx.getColonyNotificationsHandler);
+        app.put(`${prefix}/colonies/:hubId/notifications`, __engineCtx.updateColonyNotificationsHandler);
+        app.get(`${prefix}/hubs/:hubId/notifications`, __engineCtx.getColonyNotificationsHandler);
+        app.put(`${prefix}/hubs/:hubId/notifications`, __engineCtx.updateColonyNotificationsHandler);
+        app.get(`${prefix}/channels/:channelId/pins`, __engineCtx.getPinsHandler);
+        app.post(`${prefix}/channels/:channelId/pins`, __engineCtx.togglePinHandler);
+        app.delete(`${prefix}/channels/:channelId/pins/:messageId`, __engineCtx.togglePinHandler);
+        app.post(`${prefix}/messages/:id/pin`, __engineCtx.togglePinHandler);
+        app.post(`${prefix}/messages/:id/claim-gift`, __engineCtx.claimGiftHandler);
 
-        socket.on('COMMUNITY_VOICE_CALL_LEAVE', () => {
-            leaveCurrentCall();
-        });
+        // Members & User Search
+        app.get(`${prefix}/members`, __engineCtx.getMembersHandler);
+        app.get(`${prefix}/users/search`, __engineCtx.searchUsersHandler);
 
-        socket.on('COMMUNITY_STAGE_EVENT', async (data) => {
-            try {
-                const payload = data && typeof data === 'object' ? data : {};
-                const channelId = String(payload.channelId || '').trim();
-                const senderId = socket.data?.activeCallUserId || null;
-                const action = String(payload.action || '');
-                const allowedActions = [
-                    'STAGE_START',
-                    'STAGE_END',
-                    'STAGE_TOPIC_CHANGE',
-                    'STAGE_HAND_RAISE',
-                    'STAGE_SPEAKER_PROMOTE',
-                    'STAGE_SPEAKER_DEMOTE',
-                ];
-                if (!channelId || !senderId || !allowedActions.includes(action)) return;
+        // Hub Stickers, Emojis, & Sounds
+        app.get(`${prefix}/hubs/:hubId/stickers`, __engineCtx.getHubStickersHandler);
+        app.post(`${prefix}/hubs/:hubId/stickers`, __engineCtx.createHubStickerHandler);
+        app.put(`${prefix}/hubs/:hubId/stickers/:stickerId`, __engineCtx.updateHubStickerHandler);
+        app.delete(`${prefix}/hubs/:hubId/stickers/:stickerId`, __engineCtx.deleteHubStickerHandler);
+        app.get(`${prefix}/emojis/usable`, __engineCtx.getUsableEmojisHandler);
+        app.get(`${prefix}/colonies/emojis/usable`, __engineCtx.getUsableEmojisHandler);
+        app.get(`${prefix}/users/me/emojis`, __engineCtx.getUsableEmojisHandler);
+        app.get(`${prefix}/hubs/:hubId/emojis`, __engineCtx.getHubEmojisHandler);
+        app.post(`${prefix}/hubs/:hubId/emojis`, __engineCtx.createHubEmojiHandler);
+        app.put(`${prefix}/hubs/:hubId/emojis/:emojiId`, __engineCtx.updateHubEmojiHandler);
+        app.delete(`${prefix}/hubs/:hubId/emojis/:emojiId`, __engineCtx.deleteHubEmojiHandler);
+        app.get(`${prefix}/hubs/:hubId/sounds`, __engineCtx.getHubSoundsHandler);
+        app.post(`${prefix}/hubs/:hubId/sounds`, __engineCtx.createHubSoundHandler);
+        app.put(`${prefix}/hubs/:hubId/sounds/:soundId`, __engineCtx.updateHubSoundHandler);
+        app.delete(`${prefix}/hubs/:hubId/sounds/:soundId`, __engineCtx.deleteHubSoundHandler);
+        app.post(`${prefix}/hubs/:hubId/sounds/:soundId/play`, __engineCtx.playHubSoundHandler);
+        app.post(`${prefix}/hubs/:hubId/soundboard/play`, __engineCtx.playHubSoundHandler);
 
-                if (action !== 'STAGE_HAND_RAISE') {
-                    const ds = await __engineCtx.getDb();
-                    const meta = await __engineCtx.resolveChannelMeta(ds, channelId).catch(() => null);
-                    const hubId = meta?.hubId || null;
-                    let canModerate = !hubId || hubId === 'anticeil';
-                    if (!canModerate) {
-                        if (ds && __engineCtx.dbReady) {
-                            try {
-                                const rows = await ds.query(
-                                    'SELECT role FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1',
-                                    [hubId, senderId]
-                                );
-                                canModerate = ['owner', 'admin', 'moderator'].includes(String(rows?.[0]?.role || ''));
-                            } catch {}
-                        }
-                        if (!canModerate) {
-                            canModerate = ['owner', 'admin', 'moderator'].includes(
-                                String(__engineCtx.memoryHubMembers?.[hubId]?.[senderId] || '')
-                            );
-                        }
-                    }
-                    if (!canModerate && !(await isOfficialPlatformAdmin(senderId))) return;
-                }
+        // GIFs Live Search & Trending
+        app.get(`${prefix}/gifs/search`, __engineCtx.searchGifsHandler);
+        app.get(`${prefix}/gifs/trending`, __engineCtx.searchGifsHandler);
 
-                const targetUserId =
-                    action === 'STAGE_SPEAKER_PROMOTE' || action === 'STAGE_SPEAKER_DEMOTE'
-                        ? String(payload.userId || '')
-                        : null;
-                if (targetUserId === '') return;
+        // Hubs (Servers) & Server Features
+        app.get(`${prefix}/hubs`, __engineCtx.getHubsHandler);
+        app.post(`${prefix}/hubs`, __engineCtx.createHubHandler);
+        app.put(`${prefix}/hubs/:id`, __engineCtx.updateHubHandler);
+        app.delete(`${prefix}/hubs/:id`, __engineCtx.deleteHubHandler);
+        app.post(`${prefix}/hubs/:id/leave`, __engineCtx.leaveHubHandler);
+        app.post(`${prefix}/hubs/:id/boost`, __engineCtx.boostHubHandler);
+        app.get(`${prefix}/hubs/:id/boosts/status`, __engineCtx.getHubBoostStatusHandler);
 
-                const relay = {
-                    channelId,
-                    action,
-                    ...(typeof payload.topic === 'string' ? { topic: payload.topic.slice(0, 200) } : {}),
-                    ...(action === 'STAGE_HAND_RAISE'
-                        ? { userId: senderId, isHandRaised: Boolean(payload.isHandRaised) }
-                        : {}),
-                    ...(targetUserId ? { userId: targetUserId } : {}),
-                    senderId,
-                    at: new Date().toISOString(),
-                };
-                const io = socket.server || __engineCtx.getIOServer();
-                if (io) io.emit('COMMUNITY_STAGE_EVENT', relay);
-            } catch {}
-        });
+        // Hub Members, Roles, Invites, Bans, Audit Log, Stats
+        app.put(`${prefix}/hubs/:hubId/members/:userId/role`, __engineCtx.updateMemberRoleHandler);
+        app.delete(`${prefix}/hubs/:hubId/members/:userId`, __engineCtx.kickMemberHandler);
+        app.get(`${prefix}/hubs/:hubId/roles`, __engineCtx.getRolesHandler);
+        app.post(`${prefix}/hubs/:hubId/roles`, __engineCtx.createRoleHandler);
+        app.put(`${prefix}/hubs/:hubId/roles/:roleId`, __engineCtx.updateRoleHandler);
+        app.delete(`${prefix}/hubs/:hubId/roles/:roleId`, __engineCtx.deleteRoleHandler);
+        app.get(`${prefix}/invites/:code`, __engineCtx.resolveInviteHandler);
+        app.get(`${prefix}/hubs/:hubId/invites`, __engineCtx.getInvitesHandler);
+        app.post(`${prefix}/hubs/:hubId/invites`, __engineCtx.createInviteHandler);
+        app.post(`${prefix}/hubs/:hubId/invites/primary/regenerate`, __engineCtx.regeneratePrimaryInviteHandler);
+        app.delete(`${prefix}/hubs/:hubId/invites/:inviteId`, __engineCtx.deleteInviteHandler);
+        app.get(`${prefix}/hubs/:hubId/bans`, __engineCtx.getBansHandler);
+        app.post(`${prefix}/hubs/:hubId/bans`, __engineCtx.createBanHandler);
+        app.delete(`${prefix}/hubs/:hubId/bans/:userId`, __engineCtx.deleteBanHandler);
+        app.get(`${prefix}/hubs/:hubId/audit-log`, __engineCtx.getAuditLogHandler);
+        app.get(`${prefix}/hubs/:hubId/audit-logs`, __engineCtx.getAuditLogHandler);
+        app.get(`${prefix}/hubs/:hubId/stats`, __engineCtx.getStatsHandler);
+        app.get(`${prefix}/hubs/:hubId/insights`, __engineCtx.getInsightsHandler);
 
-        socket.on('disconnect', () => {
-            leaveCurrentCall();
-        });
+        // Friends & Requests
+        app.get(`${prefix}/friends`, __engineCtx.getFriendsHandler);
+        app.get(`${prefix}/friends/requests`, __engineCtx.getFriendRequestsHandler);
+        app.post(`${prefix}/friends/request`, __engineCtx.sendFriendRequestHandler);
+        app.post(`${prefix}/friends/request/:id/accept`, __engineCtx.acceptFriendRequestHandler);
+        app.post(`${prefix}/friends/request/:id/ignore`, __engineCtx.ignoreFriendRequestHandler);
+        app.delete(`${prefix}/friends/:friendId`, __engineCtx.deleteFriendHandler);
+        app.get(`${prefix}/users/blocked`, __engineCtx.getBlockedUsersHandler);
+        app.post(`${prefix}/users/block`, __engineCtx.blockUserHandler);
+        app.delete(`${prefix}/users/block/:targetUserId`, __engineCtx.unblockUserHandler);
+
+        // Server Invitations (Fullstack database pending server invites)
+        app.get(`${prefix}/server-invitations`, __engineCtx.getServerInvitationsHandler);
+        app.post(`${prefix}/hubs/:hubId/invite-user`, __engineCtx.inviteUserToHubHandler);
+        app.post(`${prefix}/server-invitations/:id/accept`, __engineCtx.acceptServerInvitationHandler);
+        app.post(`${prefix}/server-invitations/:id/reject`, __engineCtx.rejectServerInvitationHandler);
+
+        // Message Requests
+        app.get(`${prefix}/message-requests`, __engineCtx.getMessageRequestsHandler);
+        app.post(`${prefix}/message-requests`, __engineCtx.createMessageRequestHandler);
+        app.post(`${prefix}/message-requests/:id/accept`, __engineCtx.acceptMessageRequestHandler);
+        app.post(`${prefix}/message-requests/:id/ignore`, __engineCtx.ignoreMessageRequestHandler);
+        app.post(`${prefix}/message-requests/:id/spam`, __engineCtx.spamMessageRequestHandler);
+
+        // ── 100% Unified Colony API Endpoints ─────────────────────────────────
+        app.get(`${prefix}/colonies`, __engineCtx.getHubsHandler);
+        app.post(`${prefix}/colonies`, __engineCtx.createHubHandler);
+        app.post(`${prefix}/colonies/join`, __engineCtx.joinColonyHandler);
+        app.post(`${prefix}/colonies/reset-all`, __engineCtx.resetAllColoniesHandler);
+        app.get(`${prefix}/colonies/:hubId/members`, __engineCtx.getColonyMembersHandler);
+        app.put(`${prefix}/colonies/:id`, __engineCtx.updateHubHandler);
+        app.delete(`${prefix}/colonies/:id`, __engineCtx.deleteHubHandler);
+        app.post(`${prefix}/colonies/:id/leave`, __engineCtx.leaveHubHandler);
+        app.post(`${prefix}/colonies/:id/boost`, __engineCtx.boostHubHandler);
+        app.post(`${prefix}/colonies/:id/engagement/test-system-message`, __engineCtx.testEngagementSystemMessageHandler);
+        app.post(`${prefix}/hubs/:id/engagement/test-system-message`, __engineCtx.testEngagementSystemMessageHandler);
+        app.get(`${prefix}/colonies/:id/boosts/status`, __engineCtx.getHubBoostStatusHandler);
+        app.get(`${prefix}/colonies/:hubId/stickers`, __engineCtx.getHubStickersHandler);
+        app.post(`${prefix}/colonies/:hubId/stickers`, __engineCtx.createHubStickerHandler);
+        app.put(`${prefix}/colonies/:hubId/stickers/:stickerId`, __engineCtx.updateHubStickerHandler);
+        app.delete(`${prefix}/colonies/:hubId/stickers/:stickerId`, __engineCtx.deleteHubStickerHandler);
+        app.get(`${prefix}/colonies/:hubId/emojis`, __engineCtx.getHubEmojisHandler);
+        app.post(`${prefix}/colonies/:hubId/emojis`, __engineCtx.createHubEmojiHandler);
+        app.put(`${prefix}/colonies/:hubId/emojis/:emojiId`, __engineCtx.updateHubEmojiHandler);
+        app.delete(`${prefix}/colonies/:hubId/emojis/:emojiId`, __engineCtx.deleteHubEmojiHandler);
+        app.get(`${prefix}/colonies/:hubId/sounds`, __engineCtx.getHubSoundsHandler);
+        app.post(`${prefix}/colonies/:hubId/sounds`, __engineCtx.createHubSoundHandler);
+        app.put(`${prefix}/colonies/:hubId/sounds/:soundId`, __engineCtx.updateHubSoundHandler);
+        app.delete(`${prefix}/colonies/:hubId/sounds/:soundId`, __engineCtx.deleteHubSoundHandler);
+        app.post(`${prefix}/colonies/:hubId/sounds/:soundId/play`, __engineCtx.playHubSoundHandler);
+        app.post(`${prefix}/colonies/:hubId/soundboard/play`, __engineCtx.playHubSoundHandler);
+        app.put(`${prefix}/colonies/:hubId/members/:userId/role`, __engineCtx.updateMemberRoleHandler);
+        app.delete(`${prefix}/colonies/:hubId/members/:userId`, __engineCtx.kickMemberHandler);
+        app.get(`${prefix}/colonies/:hubId/timeouts`, __engineCtx.getTimeoutsHandler);
+        app.post(`${prefix}/colonies/:hubId/members/:userId/timeout`, __engineCtx.timeoutMemberHandler);
+        app.delete(`${prefix}/colonies/:hubId/members/:userId/timeout`, __engineCtx.removeTimeoutHandler);
+        app.get(`${prefix}/colonies/:hubId/roles`, __engineCtx.getRolesHandler);
+        app.post(`${prefix}/colonies/:hubId/roles`, __engineCtx.createRoleHandler);
+        app.put(`${prefix}/colonies/:hubId/roles/:roleId`, __engineCtx.updateRoleHandler);
+        app.delete(`${prefix}/colonies/:hubId/roles/:roleId`, __engineCtx.deleteRoleHandler);
+        app.get(`${prefix}/colonies/:hubId/invites`, __engineCtx.getInvitesHandler);
+        app.post(`${prefix}/colonies/:hubId/invites`, __engineCtx.createInviteHandler);
     }
-    Object.assign(__engineCtx, { attachCallEngineToSocket });
+    Object.assign(__engineCtx, { registerPrefixedRoutesA });
 }
 
 module.exports = { registerChunk048 };

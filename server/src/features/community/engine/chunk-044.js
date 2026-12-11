@@ -1,306 +1,272 @@
 "use strict";
-const { DEFAULT_PRIVACY_SETTINGS, DEFAULT_ACTIVITY_PRIVACY_SETTINGS, loadUserFullSettings, evaluateRelationship } = require("../../users/permissions.service");
+const { BUILTIN_SHOP_CATALOG } = require("../../billing/order.service");
 
 function registerChunk044(app, __engineCtx) {
-const persistUserProfileToDbAndKv = async (ds, currentUserId, fields) => {
-        const {
-            displayName, name,
-            bio, pronouns, bannerColor, bannerUrl, avatarUrl, statusThought,
-            customStatus, phoneNumber, widgets, nameplate, profileFrame, profileEffect,
-            avatarDecoration, theme, displayNameStyle,
-        } = fields || {};
+const equipShopItemHandler = async (req, reply) => {
+        const userId = __engineCtx.getReqUserId(req);
+        if (!userId || userId === 'default-user' || userId === 'anonymous') {
+            return reply.status(401).send({ success: false, message: 'Harap masuk terlebih dahulu untuk memasang item.' });
+        }
+        const { itemId, slot } = req.body || {};
+        if (!itemId) {
+            return reply.status(400).send({ success: false, message: 'itemId wajib diisi.' });
+        }
 
-        const displayNameProvided = displayName !== undefined || name !== undefined;
-        const resolvedDisplayName = displayName !== undefined ? displayName : name;
+        const invRaw = await __engineCtx.kvGet(`community_shop_inventory_${userId}`, []);
+        const inventory = Array.isArray(invRaw) ? invRaw : [];
+        const ownedRecord = inventory.find((i) => i && i.id === itemId) || null;
+        const storedItems = await __engineCtx.getOrSeedShopItems();
+        const catalogRecord =
+            storedItems.find((i) => i && i.id === itemId) ||
+            BUILTIN_SHOP_CATALOG[String(itemId)] ||
+            null;
+        const resolvedItem = ownedRecord || catalogRecord;
 
-        const bannerProvided = bannerUrl !== undefined;
-        const avatarProvided = avatarUrl !== undefined;
-        const bioProvided = bio !== undefined;
-        const pronounsProvided = pronouns !== undefined;
-        const bannerColorProvided = bannerColor !== undefined;
-        const statusThoughtProvided = statusThought !== undefined;
-        const customStatusProvided = customStatus !== undefined;
-        const phoneProvided = phoneNumber !== undefined;
-        const styleProvided = Boolean(
-            nameplate !== undefined ||
-            profileFrame !== undefined ||
-            profileEffect !== undefined ||
-            avatarDecoration !== undefined ||
-            theme !== undefined ||
-            displayNameStyle !== undefined ||
-            customStatusProvided
+        const isResetNone = itemId === 'none' || itemId === 'default';
+        const isFreeCatalogItem =
+            resolvedItem &&
+            Number(resolvedItem.priceIdr || 0) === 0 &&
+            Number(resolvedItem.priceDew || resolvedItem.priceOrbs || 0) === 0;
+
+        let hasNectarPerk = false;
+        const ds = await __engineCtx.getDb();
+        if (!ownedRecord && !isResetNone && resolvedItem && (resolvedItem.badge === 'Nectar' || resolvedItem.collection === 'Nectar Exclusive')) {
+            try {
+                const subRows = await dbQuery(
+                    `SELECT plan_id, status, renews_at FROM anticeil_user_subscriptions WHERE user_id = $1 LIMIT 1`,
+                    [userId]
+                );
+                const row = subRows?.[0];
+                const active =
+                    row &&
+                    (row.status === 'active' ||
+                        (row.status === 'canceled' && row.renews_at && new Date(row.renews_at).getTime() > Date.now()));
+                if (active && (row.plan_id === 'nectar_boost' || row.plan_id === 'royal_enterprise')) {
+                    hasNectarPerk = true;
+                }
+            } catch {}
+        }
+
+        if (!isResetNone && !ownedRecord && !isFreeCatalogItem && !hasNectarPerk) {
+            return reply.status(403).send({
+                success: false,
+                error: 'ITEM_NOT_OWNED',
+                message: 'Anda belum memiliki item ini. Silakan beli di Shop terlebih dahulu.',
+            });
+        }
+
+        const cat = String(resolvedItem?.category || slot || '').toLowerCase();
+        const mediaUrl =
+            resolvedItem?.animatedUrl ||
+            resolvedItem?.gifUrl ||
+            resolvedItem?.webpUrl ||
+            resolvedItem?.bannerUrl ||
+            resolvedItem?.previewIcon ||
+            resolvedItem?.staticFrameSrc ||
+            resolvedItem?.staticImageUrl ||
+            null;
+        const isMediaUrl = Boolean(
+            mediaUrl &&
+            typeof mediaUrl === 'string' &&
+            (mediaUrl.startsWith('http://') ||
+                mediaUrl.startsWith('https://') ||
+                mediaUrl.startsWith('/') ||
+                mediaUrl.startsWith('data:image'))
         );
 
         let existingWidgets = {};
-        if (ds && (widgets === undefined || phoneProvided || styleProvided)) {
+        if (ds && __engineCtx.dbReady) {
             try {
-                const exRows = await ds.query('SELECT widgets FROM anticeil_user_profiles WHERE user_id = $1 LIMIT 1', [currentUserId]);
+                const exRows = await ds.query('SELECT widgets FROM anticeil_user_profiles WHERE user_id = $1 LIMIT 1', [userId]);
                 if (exRows?.[0]?.widgets) {
                     existingWidgets = typeof exRows[0].widgets === 'string' ? JSON.parse(exRows[0].widgets) : exRows[0].widgets;
                 }
             } catch {}
         }
-        const kvOldProfile = await __engineCtx.kvGet(`user_profile_kv_${currentUserId}`, null);
-        if (kvOldProfile?.widgets && Object.keys(existingWidgets).length === 0) {
-            existingWidgets = kvOldProfile.widgets;
-        }
+        const customUrls = { ...(existingWidgets.customCosmeticUrls || {}) };
+        const patch = { widgets: { ...existingWidgets, customCosmeticUrls: customUrls } };
+        let resolvedSlot = slot || 'avatarDecoration';
 
-        const mergedWidgets = typeof widgets === 'object' && widgets !== null
-            ? { ...existingWidgets, ...widgets }
-            : { ...existingWidgets };
-        if (phoneProvided) mergedWidgets.phoneNumber = String(phoneNumber || '').trim();
-        if (customStatusProvided) mergedWidgets.customStatus = customStatus;
-        if (nameplate !== undefined) mergedWidgets.nameplate = nameplate;
-        if (profileFrame !== undefined) mergedWidgets.profileFrame = profileFrame;
-        if (profileEffect !== undefined) mergedWidgets.profileEffect = profileEffect;
-        if (avatarDecoration !== undefined) mergedWidgets.avatarDecoration = avatarDecoration;
-        if (theme !== undefined) mergedWidgets.profileTheme = theme;
-        if (displayNameStyle !== undefined) mergedWidgets.displayNameStyle = displayNameStyle;
-        if (Array.isArray(mergedWidgets.wishlist)) {
-            await __engineCtx.kvSet(`community_shop_wishlist_${currentUserId}`, mergedWidgets.wishlist);
-        }
-        const widgetsProvided = widgets !== undefined || phoneProvided || styleProvided;
-
-        let dbSaved = false;
-        if (ds && __engineCtx.dbReady) {
-            try {
-                await ds.query(`
-                    INSERT INTO anticeil_user_profiles (user_id, bio, pronouns, banner_color, banner_url, avatar_url, status_thought, widgets, updated_at)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
-                    ON CONFLICT (user_id) DO UPDATE SET
-                        bio = CASE WHEN $11 = true THEN $2 ELSE anticeil_user_profiles.bio END,
-                        pronouns = CASE WHEN $12 = true THEN $3 ELSE anticeil_user_profiles.pronouns END,
-                        banner_color = CASE WHEN $13 = true THEN $4 ELSE anticeil_user_profiles.banner_color END,
-                        banner_url = CASE WHEN $9 = true THEN $5 ELSE anticeil_user_profiles.banner_url END,
-                        avatar_url = CASE WHEN $10 = true THEN $6 ELSE anticeil_user_profiles.avatar_url END,
-                        status_thought = CASE WHEN $14 = true THEN $7 ELSE anticeil_user_profiles.status_thought END,
-                        widgets = CASE WHEN $15 = true AND $8::jsonb IS NOT NULL THEN $8::jsonb ELSE anticeil_user_profiles.widgets END,
-                        updated_at = NOW()
-                `, [
-                    currentUserId,
-                    bio !== undefined ? bio : '',
-                    pronouns !== undefined ? pronouns : '',
-                    bannerColor || '#5c4d44',
-                    bannerUrl || null,
-                    avatarUrl || null,
-                    statusThought !== undefined ? statusThought : '',
-                    JSON.stringify(mergedWidgets),
-                    bannerProvided,
-                    avatarProvided,
-                    bioProvided,
-                    pronounsProvided,
-                    bannerColorProvided,
-                    statusThoughtProvided,
-                    widgetsProvided
-                ]);
-                dbSaved = true;
-
-                if (avatarUrl && currentUserId !== 'me') {
-                    try {
-                        await ds.query(`
-                            UPDATE "user_identity"
-                            SET "imageUrl" = $1
-                            WHERE id = (SELECT "identityId" FROM "user" WHERE id = $2 LIMIT 1)
-                        `, [avatarUrl, currentUserId]);
-                    } catch (e) {}
-                }
-            } catch (e) {}
-        }
-
-        const base = (kvOldProfile && typeof kvOldProfile === 'object') ? kvOldProfile : {
-            bio: '', pronouns: '', bannerColor: '#5c4d44', bannerUrl: null, avatarUrl: null, statusThought: '', phoneNumber: '',
-            widgets: { showActivity: true, showConnections: true }, nameplate: 'none', profileFrame: 'none', profileEffect: 'none', avatarDecoration: 'none', theme: 'teal', displayNameStyle: 'default'
-        };
-        const updatedKvProfile = {
-            ...base,
-            ...(displayNameProvided ? { displayName: resolvedDisplayName } : {}),
-            ...(bioProvided ? { bio } : {}),
-            ...(pronounsProvided ? { pronouns } : {}),
-            ...(bannerColorProvided ? { bannerColor } : {}),
-            ...(bannerProvided ? { bannerUrl } : {}),
-            ...(avatarProvided ? { avatarUrl } : {}),
-            ...(statusThoughtProvided ? { statusThought } : {}),
-            ...(customStatusProvided ? { customStatus } : {}),
-            widgets: mergedWidgets,
-            phoneNumber: mergedWidgets.phoneNumber || '',
-            nameplate: mergedWidgets.nameplate || 'none',
-            profileFrame: mergedWidgets.profileFrame || 'none',
-            profileEffect: mergedWidgets.profileEffect || 'none',
-            avatarDecoration: mergedWidgets.avatarDecoration || 'none',
-            theme: mergedWidgets.profileTheme || mergedWidgets.theme || 'teal',
-            displayNameStyle: mergedWidgets.displayNameStyle || 'default',
-        };
-        await __engineCtx.kvSet(`user_profile_kv_${currentUserId}`, updatedKvProfile);
-        return loadUserProfilePayload(ds, currentUserId);
-    };
-function sanitizePublicConnections(rawList) {
-        return (Array.isArray(rawList) ? rawList : [])
-            .filter(Boolean)
-            .map((c) => ({
-                id: c.id || null,
-                platformId: c.platformId || 'custom',
-                platformName: c.platformName || c.platformId || 'App',
-                icon: c.icon || null,
-                accountName: c.accountName || null,
-                displayName: c.displayName || c.accountName || null,
-                profileUrl: c.profileUrl || null,
-                avatarUrl: c.avatarUrl || null,
-                verified: Boolean(c.verified),
-                displayOnProfile: c.displayOnProfile !== false,
-                displayStatus: c.displayStatus !== false,
-                connectedAt: c.connectedAt || null,
-            }));
-    }
-const loadUserProfilePayload = async (ds, targetUserId, viewerId = null) => {
-        let basePayload = null;
-        if (ds && targetUserId) {
-            try {
-                let userAvatar = null;
-                const uProfile = await __engineCtx.getDbUserProfile(ds, targetUserId);
-                if (uProfile && uProfile.avatar && !uProfile.avatar.includes('logo.')) {
-                    userAvatar = uProfile.avatar;
-                }
-                const rows = await ds.query('SELECT * FROM anticeil_user_profiles WHERE user_id = $1 LIMIT 1', [targetUserId]);
-                if (rows && rows.length > 0) {
-                    const r = rows[0];
-                    let widgets = typeof r.widgets === 'string' ? JSON.parse(r.widgets) : (r.widgets || {});
-                    if (widgets && typeof widgets === 'object') {
-                        if (widgets.favoriteGame && (widgets.favoriteGame.title === 'Neverness to Everness' || widgets.favoriteGame.title === 'Valorant')) {
-                            delete widgets.favoriteGame;
-                        }
-                        if (Array.isArray(widgets.gamesILike)) {
-                            widgets.gamesILike = widgets.gamesILike.filter(g => g !== 'Minecraft' && g !== 'Valorant' && g !== 'Neverness to Everness');
-                        }
-                        if (widgets.activity && typeof widgets.activity.title === 'string' && widgets.activity.title.toLowerCase().includes('neverness')) {
-                            delete widgets.activity;
-                        }
-                        if (Array.isArray(widgets.wishlist)) {
-                            widgets.wishlist = widgets.wishlist.filter(w => !String(w.title || '').toLowerCase().includes('neverness'));
-                        }
+        if (cat === 'avatar_decoration' || slot === 'avatarDecoration') {
+            resolvedSlot = 'avatarDecoration';
+            patch.avatarDecoration = itemId;
+            if (isMediaUrl && mediaUrl) customUrls.avatarDecoration = mediaUrl;
+            else if (isResetNone) delete customUrls.avatarDecoration;
+        } else if (cat === 'nameplate' || slot === 'nameplate') {
+            resolvedSlot = 'nameplate';
+            patch.nameplate = itemId;
+            if (isMediaUrl && mediaUrl) customUrls.nameplate = mediaUrl;
+            else if (isResetNone) delete customUrls.nameplate;
+        } else if (cat === 'profile_effect' || slot === 'profileEffect') {
+            resolvedSlot = 'profileEffect';
+            patch.profileEffect = itemId;
+            if (isMediaUrl && mediaUrl) customUrls.profileEffect = mediaUrl;
+            else if (isResetNone) delete customUrls.profileEffect;
+        } else if (cat === 'profile_frame' || slot === 'profileFrame') {
+            resolvedSlot = 'profileFrame';
+            patch.profileFrame = itemId;
+            if (isMediaUrl && mediaUrl) customUrls.profileFrame = mediaUrl;
+            else if (isResetNone) delete customUrls.profileFrame;
+        } else if (cat === 'profile_banner' || slot === 'bannerUrl') {
+            resolvedSlot = 'bannerUrl';
+            if (isMediaUrl && mediaUrl) {
+                patch.bannerUrl = mediaUrl;
+                patch.widgets.equippedBannerId = itemId;
+            } else if (isResetNone) {
+                patch.bannerUrl = null;
+                delete patch.widgets.equippedBannerId;
+            }
+        } else if (cat === 'animated_avatar' || slot === 'avatarUrl') {
+            resolvedSlot = 'avatarUrl';
+            if (isMediaUrl && mediaUrl) {
+                patch.avatarUrl = mediaUrl;
+                patch.widgets.equippedAvatarId = itemId;
+            } else if (isResetNone) {
+                patch.avatarUrl = null;
+                delete patch.widgets.equippedAvatarId;
+            }
+        } else if (cat === 'bundle' || slot === 'bundle') {
+            resolvedSlot = 'bundle';
+            const bundleItems = Array.isArray(resolvedItem?.bundleItems) ? resolvedItem.bundleItems : [];
+            if (bundleItems.length > 0) {
+                for (const piece of bundleItems) {
+                    const pCat = String(piece?.category || '').toLowerCase();
+                    const pMedia =
+                        piece?.animatedUrl ||
+                        piece?.gifUrl ||
+                        piece?.webpUrl ||
+                        piece?.bannerUrl ||
+                        piece?.previewIcon ||
+                        piece?.staticFrameSrc ||
+                        piece?.staticImageUrl;
+                    if (pCat === 'avatar_decoration' && piece?.id) {
+                        patch.avatarDecoration = piece.id;
+                        if (pMedia) customUrls.avatarDecoration = pMedia;
+                    } else if (pCat === 'nameplate' && piece?.id) {
+                        patch.nameplate = piece.id;
+                        if (pMedia) customUrls.nameplate = pMedia;
+                    } else if (pCat === 'profile_effect' && piece?.id) {
+                        patch.profileEffect = piece.id;
+                        if (pMedia) customUrls.profileEffect = pMedia;
+                    } else if (pCat === 'profile_frame' && piece?.id) {
+                        patch.profileFrame = piece.id;
+                        if (pMedia) customUrls.profileFrame = pMedia;
+                    } else if (pCat === 'profile_banner' && pMedia) {
+                        patch.bannerUrl = pMedia;
+                    } else if (pCat === 'animated_avatar' && pMedia) {
+                        patch.avatarUrl = pMedia;
                     }
-                    basePayload = __engineCtx.buildNormalizedProfilePayload(r, widgets, userAvatar, uProfile);
-                } else if (userAvatar || uProfile) {
-                    basePayload = __engineCtx.buildNormalizedProfilePayload({}, { showActivity: true, showConnections: true }, userAvatar, uProfile);
                 }
-            } catch (e) {}
-        }
-        if (!basePayload) {
-            const kvProfile = targetUserId ? await __engineCtx.kvGet(`user_profile_kv_${targetUserId}`, null) : null;
-            if (kvProfile && typeof kvProfile === 'object') {
-                basePayload = {
-                    ...kvProfile,
-                    customStatus: kvProfile.customStatus || kvProfile.widgets?.customStatus || undefined,
-                    avatarDecoration: kvProfile.avatarDecoration || kvProfile.widgets?.avatarDecoration || 'none',
-                };
-            } else {
-                basePayload = __engineCtx.buildNormalizedProfilePayload({}, { showActivity: true, showConnections: true }, null);
+            } else if (isMediaUrl && mediaUrl) {
+                patch.avatarDecoration = itemId;
+                customUrls.avatarDecoration = mediaUrl;
+                patch.profileEffect = itemId;
+                customUrls.profileEffect = mediaUrl;
             }
+        } else {
+            patch.theme = itemId;
         }
 
-        if (!targetUserId || targetUserId === 'default-user') {
-            return basePayload;
-        }
-
-        const [rawConns, rawLiveActivity] = await Promise.all([
-            __engineCtx.loadUserConnectors(targetUserId).catch(() => []),
-            __engineCtx.kvGet(`community_user_activity_${targetUserId}`, null).catch(() => null),
-        ]);
-        const cleanConns = sanitizePublicConnections(rawConns);
-        const liveActivity = (rawLiveActivity && !rawLiveActivity.hiddenByPrivacy) ? rawLiveActivity : null;
-
-        const viewer = viewerId && viewerId !== 'default-user' ? String(viewerId) : null;
-        if (!viewer || viewer === String(targetUserId)) {
-            return {
-                ...basePayload,
-                presence: __engineCtx.resolvePublicPresenceStatus(targetUserId, viewer),
-                connections: cleanConns,
-                currentActivity: liveActivity,
-            };
-        }
-
-        try {
-            const [rel, targetFull] = await Promise.all([
-                evaluateRelationship(__engineCtx.buildPolicyCtx(ds), viewer, targetUserId),
-                loadUserFullSettings(__engineCtx.buildPolicyCtx(ds), targetUserId),
-            ]);
-            const priv = targetFull.privacy || DEFAULT_PRIVACY_SETTINGS;
-            const actPriv = targetFull.activityPrivacy || DEFAULT_ACTIVITY_PRIVACY_SETTINGS;
-            const widgets = basePayload.widgets && typeof basePayload.widgets === 'object' ? basePayload.widgets : {};
-
-            let canSeeProfile = !rel.isBlocked;
-            if (canSeeProfile && priv.profileVisibility === 'friends') {
-                canSeeProfile = Boolean(rel.areFriends);
-            } else if (canSeeProfile && priv.profileVisibility === 'colonies') {
-                canSeeProfile = Boolean(rel.areFriends || (rel.sharedColonyIds && rel.sharedColonyIds.length > 0));
-            }
-
-            const allowConnections = Boolean(
-                canSeeProfile &&
-                priv.showConnectedAccounts !== false &&
-                widgets.showConnections !== false
-            );
-            const allowActivity = Boolean(
-                canSeeProfile &&
-                priv.showProfileActivity !== false &&
-                widgets.showActivity !== false &&
-                actPriv.shareMyActivity !== false
-            );
-            const hideContact = Boolean(!canSeeProfile || priv.hideEmailAndPhone);
-
-            if (!canSeeProfile) {
-                return {
-                    ...basePayload,
-                    bio: '',
-                    pronouns: '',
-                    statusThought: '',
-                    customStatus: undefined,
-                    phoneNumber: '',
-                    hideEmail: true,
-                    restrictedByPrivacy: true,
-                    presence: rel.isBlocked ? 'offline' : __engineCtx.resolvePublicPresenceStatus(targetUserId, viewer),
-                    connections: [],
-                    currentActivity: null,
-                    widgets: {
-                        ...widgets,
-                        showConnections: false,
-                        showActivity: false,
-                        favoriteGame: undefined,
-                        gamesILike: [],
-                    },
-                };
-            }
-
-            return {
-                ...basePayload,
-                phoneNumber: hideContact ? '' : (basePayload.phoneNumber || ''),
-                hideEmail: hideContact,
-                restrictedByPrivacy: false,
-                presence: __engineCtx.resolvePublicPresenceStatus(targetUserId, viewer),
-                connections: allowConnections ? cleanConns.filter((c) => c.displayOnProfile !== false) : [],
-                currentActivity: allowActivity ? liveActivity : null,
-                widgets: {
-                    ...widgets,
-                    showConnections: allowConnections,
-                    showActivity: allowActivity,
-                    ...(allowActivity ? {} : { favoriteGame: undefined }),
-                },
-            };
-        } catch {
-            return {
-                ...basePayload,
-                connections: cleanConns.filter((c) => c.displayOnProfile !== false),
-                currentActivity: liveActivity,
-            };
-        }
+        const updatedProfile = await __engineCtx.persistUserProfileToDbAndKv(ds, userId, patch);
+        return reply.send({ success: true, slot: resolvedSlot, itemId, profile: updatedProfile });
     };
-const getUserProfileHandler = async (req, reply) => {
-        const ds = await __engineCtx.getDb();
-        const authUserId = __engineCtx.getReqUserId(req);
-        const requestedId = req.params?.userId;
-        const targetUserId = (requestedId && requestedId !== 'me') ? requestedId : authUserId;
-        return reply.send(await loadUserProfilePayload(ds, targetUserId, authUserId));
+const getColonyCategoriesHandler = async (req, reply) => {
+        const query = req.query || {};
+        const colonyId = query.colonyId || 'global';
+        const raw = await __engineCtx.kvGet(`colony_categories_${colonyId}`, []);
+        return reply.send(raw);
     };
-    Object.assign(__engineCtx, { persistUserProfileToDbAndKv, loadUserProfilePayload, getUserProfileHandler });
+const createColonyCategoryHandler = async (req, reply) => {
+        const body = req.body || {};
+        const colonyId = body.colonyId || 'global';
+        if (colonyId === 'global') {
+            const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
+            if (!adminId) return;
+        } else {
+            const perm = await __engineCtx.requireHubPerm(req, reply, colonyId, 'manage_colony');
+            if (!perm) return;
+        }
+        const catObj = {
+            ...body,
+            id: body.id || `cat_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            colonyId,
+        };
+        const key = `colony_categories_${colonyId}`;
+        const current = await __engineCtx.kvGet(key, []);
+        const updated = [catObj, ...current.filter(c => c.id !== catObj.id)];
+        await __engineCtx.kvSet(key, updated);
+        return reply.send(catObj);
+    };
+const updateColonyCategoryHandler = async (req, reply) => {
+        const { id } = req.params || {};
+        const body = req.body || {};
+        const colonyId = body.colonyId || 'global';
+        if (colonyId === 'global') {
+            const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
+            if (!adminId) return;
+        } else {
+            const perm = await __engineCtx.requireHubPerm(req, reply, colonyId, 'manage_colony');
+            if (!perm) return;
+        }
+        const key = `colony_categories_${colonyId}`;
+        const current = await __engineCtx.kvGet(key, []);
+        const updated = current.map(c => c.id === id ? { ...c, ...body } : c);
+        await __engineCtx.kvSet(key, updated);
+        return reply.send({ success: true, id });
+    };
+const deleteColonyCategoryHandler = async (req, reply) => {
+        const { id } = req.params || {};
+        const query = req.query || {};
+        const colonyId = query.colonyId || 'global';
+        if (colonyId === 'global') {
+            const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
+            if (!adminId) return;
+        } else {
+            const perm = await __engineCtx.requireHubPerm(req, reply, colonyId, 'manage_colony');
+            if (!perm) return;
+        }
+        const key = `colony_categories_${colonyId}`;
+        const current = await __engineCtx.kvGet(key, []);
+        await __engineCtx.kvSet(key, current.filter(c => c.id !== id));
+        return reply.send({ success: true, id });
+    };
+const getCommunityAppsHandler = async (req, reply) => {
+        const apps = await __engineCtx.kvGet('community_apps', []);
+        return reply.send(apps);
+    };
+const createCommunityAppHandler = async (req, reply) => {
+        const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
+        if (!adminId) return;
+        const body = req.body || {};
+        const apps = await __engineCtx.kvGet('community_apps', []);
+        const updated = [body, ...apps.filter(a => a.id !== body.id)];
+        await __engineCtx.kvSet('community_apps', updated);
+        return reply.send(body);
+    };
+const updateCommunityAppHandler = async (req, reply) => {
+        const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
+        if (!adminId) return;
+        const { id } = req.params || {};
+        const body = req.body || {};
+        const apps = await __engineCtx.kvGet('community_apps', []);
+        const updated = apps.map(a => a.id === id ? { ...a, ...body } : a);
+        await __engineCtx.kvSet('community_apps', updated);
+        return reply.send({ success: true, id });
+    };
+const deleteCommunityAppHandler = async (req, reply) => {
+        const adminId = await __engineCtx.requireOfficialAdmin(req, reply);
+        if (!adminId) return;
+        const { id } = req.params || {};
+        const apps = await __engineCtx.kvGet('community_apps', []);
+        await __engineCtx.kvSet('community_apps', apps.filter(a => a.id !== id));
+        return reply.send({ success: true, id });
+    };
+const countAppColoniesFromKv = async (appId) => {
+        const colonies = await __engineCtx.kvGet('community_colonies', []);
+        if (!Array.isArray(colonies)) return 0;
+        return colonies.filter(c => Array.isArray(c && c.installedApps) && c.installedApps.some(ia => ia && ia.id === appId)).length;
+    };
+    Object.assign(__engineCtx, { equipShopItemHandler, getColonyCategoriesHandler, createColonyCategoryHandler, updateColonyCategoryHandler, deleteColonyCategoryHandler, getCommunityAppsHandler, createCommunityAppHandler, updateCommunityAppHandler, deleteCommunityAppHandler, countAppColoniesFromKv });
 }
 
 module.exports = { registerChunk044 };

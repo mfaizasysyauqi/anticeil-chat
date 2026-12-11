@@ -97,4 +97,11 @@ Pending full migration: apps, atlas-agent, badges, billing, calls, calendar, cha
 
 ### `community.engine.js` resolved
 
-14,471 lines in a single `setupCommunityApi(app)` closure with 344 declarations and 458 route registrations. It was split into 36 context-wired chunks plus a 218-line orchestrator by an AST codemod: statements packed into <=430-line chunks, cross-chunk references routed through a shared `__engineCtx` object, and each chunk importing only the requires it uses. Verification: server `tsc` clean, and a mock-app harness comparing every registered route against the original engine reports **1,918 identical route registrations** (method, path, handler name and arity).
+14,471 lines in a single `setupCommunityApi(app)` closure with 344 declarations and 458 route registrations. It was split into 56 context-wired chunks plus a 261-line orchestrator by an AST codemod: statements packed into <=280-line chunks, cross-chunk references routed through a shared `__engineCtx` object, and each chunk importing only the requires it uses. Verification: server `tsc` clean, and a mock-app harness comparing every registered route against the original engine reports **1,918 identical route registrations** (method, path, handler name and arity).
+
+### Final verification
+
+- `tsc --noEmit` frontend: exit 0.
+- `tsc -p server/tsconfig.json --noEmit`: exit 0.
+- `scripts/audit-structure.cjs`: 1,565 files scanned, **0 over 500 lines**, **0 over 350 lines**.
+- Engine runtime harness: 1,918/1,918 identical route registrations.

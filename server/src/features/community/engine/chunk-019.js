@@ -1,331 +1,279 @@
 "use strict";
-const { isOfficialPlatformAdmin } = require("../../../infrastructure/db");
-const { getEffectiveUserPlan } = require("../../billing/order.service");
-const { syncMediaPauseStates } = require("../../media/retention.service");
-const { buildHubUpdateChanges } = require(".././notifications-audit.service");
-const { persistCoreStoreKv } = require(".././kv-parity.service");
+const { preparePublicWebhookIngest, deliverFollowedChannelCrossposts } = require(".././integrations.service");
+const { assertColonyModerationPermission } = require(".././moderation.service");
 
 function registerChunk019(app, __engineCtx) {
-const updateHubHandler = async (req, reply) => {
+const botWebhookHandler = async (req, reply) => {
         await __engineCtx.ensureTables();
         const ds = await __engineCtx.getDb();
-        const { id } = req.params;
         const body = req.body || {};
-        const permHub = await __engineCtx.requireHubPerm(
-            req,
-            reply,
-            id,
-            'manage_colony',
-            body.safetySettings !== undefined ? { require2faCheck: true } : undefined
-        );
-        if (!permHub) return;
+        if (!req._webhookAuthorized) {
+            const callerId = __engineCtx.getReqUserId(req);
+            const webhookToken = String(body.token || req.headers?.['x-webhook-token'] || req.query?.token || '').trim();
+            let authorized = false;
+            if (webhookToken && body.webhookId) {
+                const prep = await preparePublicWebhookIngest({ webhookId: String(body.webhookId), token: webhookToken, body });
+                if (prep.ok) {
+                    req.body = prep.forwardBody;
+                    req._webhookAuthorized = true;
+                    authorized = true;
+                }
+            }
+            if (!authorized && callerId) {
+                const reqHubId = String(req.query?.hubId || body.hubId || 'anticeil');
+                const perm = await assertColonyModerationPermission(req, __engineCtx.buildModerationCtx(ds), reqHubId, 'manage_messages');
+                if (perm.ok) authorized = true;
+            }
+            if (!authorized) {
+                return reply.status(401).send({
+                    success: false,
+                    error: 'WEBHOOK_AUTH_REQUIRED',
+                    message: 'Endpoint webhook bot memerlukan token webhook valid atau hak admin Colony.',
+                });
+            }
+        }
+        const content = typeof body.content === 'string' ? body.content.trim() : (body.message ? String(body.message).trim() : '');
+        const attachments = Array.isArray(body.attachments) ? body.attachments : [];
+
+        if (!content && attachments.length === 0) {
+            return reply.status(400).send({
+                success: false,
+                message: 'Pesan kosong: harus menyertakan "content" teks atau "attachments".',
+                documentation: 'Kirim POST JSON ke /api/v1/community/webhook atau /api/v1/messages/webhook',
+                examplePayload: {
+                    content: "Halo dari Activepieces automation! 🚀",
+                    channel: "general",
+                    botName: "Anticeil Bot",
+                    botAvatar: "https://api.dicebear.com/7.x/bottts/svg?seed=AnticeilBot"
+                }
+            });
+        }
+
+        console.log('[Anticeil Bot Webhook] Incoming webhook call:', {
+            query: req.query,
+            body: {
+                channel: body.channel,
+                channelId: body.channelId,
+                hubId: body.hubId,
+                botName: body.botName,
+                content: content ? `${content.substring(0, 40)}...` : '<empty>'
+            }
+        });
+
         const platformId = await __engineCtx.resolvePlatformId(req, ds);
-        const {
-            name, description, color, icon, iconUrl, serverBannerUrl, bannerUrl,
-            inviteBackgroundUrl, showBoostProgressBar, customInviteVanity, tags, emojis,
-            stickers, sounds, onboarding, safetySettings,
-            serverTag, accessSettings, installedApps, engagementSettings, communitySettings,
-            integrations, isPublic, visibility, tier, ssoEnabled, ssoProvider,
-            allowedEmailDomains, defaultChannelId, domainVerificationToken, domainVerified, ssoEnforced,
-        } = body;
-        const boostsCount = undefined;
-        const boostTier = undefined;
+        const queryChannelId = req.query?.channelId;
+        const queryHubId = req.query?.hubId;
+        const rawTargetId = (queryChannelId && (!body.channelId || body.channelId === 'general'))
+            ? queryChannelId
+            : (body.channelId || queryChannelId);
+        const rawTargetName = (body.channel && body.channel !== 'general') ? body.channel : (req.query?.channel || body.channel || rawTargetId);
+        const hubId = (queryHubId && (!body.hubId || body.hubId === 'anticeil'))
+            ? queryHubId
+            : (body.hubId || queryHubId || 'anticeil');
+        let targetChannel = null;
 
-        const hasServerBanner = serverBannerUrl !== undefined;
-        const effectiveServerBanner = hasServerBanner ? (serverBannerUrl || null) : undefined;
-        const hasProfileBanner = bannerUrl !== undefined;
-        const effectiveProfileBanner = hasProfileBanner ? (bannerUrl || null) : undefined;
-        const derivedIsPublic = typeof isPublic === 'boolean'
-            ? isPublic
-            : (visibility === 'public' ? true : visibility === 'private' ? false : undefined);
-        const derivedVisibility = visibility !== undefined
-            ? visibility
-            : (typeof isPublic === 'boolean' ? (isPublic ? 'public' : 'private') : undefined);
-
-        const existingHubEng = (() => {
-            const mem = __engineCtx.memoryHubs.find(h => h.id === id);
-            return mem?.engagementSettings;
-        })();
-        const effectiveEngagementSettings = engagementSettings !== undefined
-            ? __engineCtx.normalizeEngagementSettings({
-                ...(existingHubEng && typeof existingHubEng === 'object' ? existingHubEng : {}),
-                ...(typeof engagementSettings === 'string' ? JSON.parse(engagementSettings) : engagementSettings),
-            })
-            : undefined;
-
-        let effectiveTier = typeof boostTier === 'number' ? boostTier : (__engineCtx.memoryHubs.find(h => h.id === id)?.boostTier || 0);
-        let effectivePlanTier = tier || __engineCtx.memoryHubs.find(h => h.id === id)?.tier || 'free';
         if (ds && __engineCtx.dbReady) {
             try {
-                const hr = await ds.query('SELECT boost_tier, tier FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [id]);
-                if (hr[0]) {
-                    effectiveTier = typeof boostTier === 'number' ? boostTier : Number(hr[0].boost_tier || 0);
-                    effectivePlanTier = tier || hr[0].tier || 'free';
+                // Step A: If channelId is provided, find by exact ID first (primary key is globally unique)
+                if (rawTargetId) {
+                    let rows = await ds.query(
+                        'SELECT * FROM anticeil_community_channels WHERE id = $1 LIMIT 1',
+                        [rawTargetId]
+                    );
+                    if (rows && rows[0]) {
+                        targetChannel = rows[0];
+                    }
                 }
-            } catch {}
+
+                // Step B: If not found by ID, try finding by channel name
+                if (!targetChannel && (rawTargetName || rawTargetId)) {
+                    const cleanSearchName = String(rawTargetName || rawTargetId).replace(/^#/, '').toLowerCase().trim().replace(/[^a-z0-9-_]/g, '-');
+                    const rawCleanName = String(rawTargetName || rawTargetId).replace(/^#/, '').toLowerCase().trim();
+
+                    if (hubId) {
+                        let rows = await ds.query(
+                            'SELECT * FROM anticeil_community_channels WHERE hub_id = $1 AND (LOWER(name) = $2 OR LOWER(name) = $3 OR id = $4) LIMIT 1',
+                            [hubId, cleanSearchName, rawCleanName, rawTargetId || '']
+                        );
+                        if (rows && rows[0]) {
+                            targetChannel = rows[0];
+                        }
+                    }
+
+                    // Step C: Fallback search by name across all channels
+                    if (!targetChannel) {
+                        let rows = await ds.query(
+                            'SELECT * FROM anticeil_community_channels WHERE LOWER(name) = $1 OR LOWER(name) = $2 OR id = $3 LIMIT 1',
+                            [cleanSearchName, rawCleanName, rawTargetId || '']
+                        );
+                        if (rows && rows[0]) {
+                            targetChannel = rows[0];
+                        }
+                    }
+                }
+            } catch (e) {
+                app.log.error({ e }, '[Bot Webhook] Error resolving channel from DB');
+            }
         }
 
-        if (tier === 'royal') {
-            const callerId = permHub.callerId;
-            let currentHubTier = __engineCtx.memoryHubs.find(h => h.id === id)?.tier || 'free';
+        // Check memoryChannels if not found in db
+        if (!targetChannel) {
+            const cleanTarget = String(rawTargetName || rawTargetId || '').replace(/^#/, '').toLowerCase().trim();
+            targetChannel = __engineCtx.memoryChannels.find(c =>
+                (rawTargetId && c.id === rawTargetId) ||
+                (cleanTarget && c.name.toLowerCase() === cleanTarget)
+            );
+        }
+
+        // 2. Prevent duplicate channels: Only auto-create if NO channel matches anywhere
+        if (!targetChannel) {
+            const rawName = String(rawTargetName || rawTargetId || 'general').replace(/^#/, '').trim() || 'general';
+            const cleanName = rawName.toLowerCase().replace(/[^a-z0-9-_]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'general';
+
+            // Check if ANY channel exists with this name (e.g. general, alerts, etc.)
             if (ds && __engineCtx.dbReady) {
                 try {
-                    const hr = await ds.query('SELECT tier FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [id]);
-                    if (hr[0]?.tier) currentHubTier = hr[0].tier;
-                } catch {}
+                    let existingRows = await ds.query(
+                        'SELECT * FROM anticeil_community_channels WHERE LOWER(name) = $1 OR id = $2 ORDER BY created_at ASC LIMIT 1',
+                        [cleanName, rawName]
+                    );
+                    if (existingRows && existingRows[0]) {
+                        targetChannel = existingRows[0];
+                    }
+                } catch (e) {}
             }
-            if (currentHubTier !== 'royal') {
-                const callerPlan = await getEffectiveUserPlan(callerId);
-                const isPlatformAdmin = await isOfficialPlatformAdmin(callerId);
-                if (callerPlan !== 'royal_enterprise' && !isPlatformAdmin) {
-                    return reply.status(403).send({
-                        error: 'ROYAL_SUBSCRIPTION_REQUIRED',
-                        message: 'Mengaktifkan Tier Royal memerlukan langganan Royal Enterprise aktif.',
-                    });
+            if (!targetChannel) {
+                targetChannel = __engineCtx.memoryChannels.find(c => c.name.toLowerCase() === cleanName || c.id === rawName);
+            }
+
+            // Still not found? Only now create a new channel
+            if (!targetChannel) {
+                const newChannelId = `ch-${cleanName}-${Date.now().toString(36)}`;
+                
+                const newChannelObj = {
+                    id: newChannelId,
+                    name: cleanName,
+                    description: `Saluran bot otomatis untuk #${cleanName}`,
+                    category: 'CHANNELS',
+                    hub_id: hubId,
+                    is_direct_message: false,
+                    platform_id: platformId
+                };
+
+                if (ds && __engineCtx.dbReady) {
+                    try {
+                        await ds.query(
+                            'INSERT INTO anticeil_community_channels (id, name, description, category, hub_id, is_direct_message, platform_id) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (id) DO NOTHING',
+                            [newChannelObj.id, newChannelObj.name, newChannelObj.description, newChannelObj.category, newChannelObj.hub_id, false, platformId]
+                        );
+                    } catch (e) {}
+                }
+
+                const formattedNewChannel = {
+                    id: newChannelObj.id,
+                    name: newChannelObj.name,
+                    description: newChannelObj.description,
+                    category: newChannelObj.category,
+                    hubId: newChannelObj.hub_id,
+                    isDirectMessage: false
+                };
+
+                __engineCtx.memoryChannels.push(formattedNewChannel);
+                targetChannel = formattedNewChannel;
+                console.log('[Anticeil Bot Webhook] Channel did not exist, created new channel:', newChannelId, cleanName);
+
+                if (app.io) {
+                    app.io.emit('COMMUNITY_CHANNEL_CREATED', formattedNewChannel);
                 }
             }
         }
 
-        const bannerSlotGates = [
-            {
-                provided: hasProfileBanner,
-                val: effectiveProfileBanner,
-                lv1Code: 'BANNER_REQUIRES_BOOST_LV1',
-                lv1Msg: 'Upload gambar banner Profil Colony membutuhkan Colony Boost Level 1 (Level 0 hanya warna/gradien).',
-                lv2Code: 'BANNER_GIF_REQUIRES_BOOST_LV2',
-                lv2Msg: 'Banner animasi (GIF) pada Profil Colony membutuhkan Colony Boost Level 2.',
-            },
-            {
-                provided: hasServerBanner,
-                val: effectiveServerBanner,
-                lv1Code: 'SERVER_BANNER_REQUIRES_BOOST_LV1',
-                lv1Msg: 'Colony Banner Background membutuhkan Colony Boost Level 1.',
-                lv2Code: 'SERVER_BANNER_GIF_REQUIRES_BOOST_LV2',
-                lv2Msg: 'Animasi GIF untuk Colony Banner Background membutuhkan Colony Boost Level 2.',
-            },
-            {
-                provided: inviteBackgroundUrl !== undefined,
-                val: inviteBackgroundUrl || null,
-                lv1Code: 'INVITE_BG_REQUIRES_BOOST_LV1',
-                lv1Msg: 'Latar Belakang Undangan Colony membutuhkan Colony Boost Level 1.',
-                lv2Code: 'INVITE_BG_GIF_REQUIRES_BOOST_LV2',
-                lv2Msg: 'Animasi GIF untuk Latar Belakang Undangan Colony membutuhkan Colony Boost Level 2.',
-            },
-        ];
-        for (const gate of bannerSlotGates) {
-            if (gate.provided && gate.val) {
-                if (effectiveTier < 1) {
-                    return reply.status(403).send({ error: gate.lv1Code, message: gate.lv1Msg });
-                }
-                if (__engineCtx.isAnimatedGifMedia(gate.val) && effectiveTier < 2) {
-                    return reply.status(403).send({ error: gate.lv2Code, message: gate.lv2Msg });
-                }
-            }
-        }
+        console.log('[Anticeil Bot Webhook] Target channel resolved to:', {
+            id: targetChannel.id,
+            name: targetChannel.name,
+            hubId: targetChannel.hubId || targetChannel.hub_id || 'anticeil'
+        });
 
-        let normalizedVanity;
-        if (customInviteVanity !== undefined) {
-            const cleaned = String(customInviteVanity || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
-            if (cleaned) {
-                if (effectiveTier < 3 && effectivePlanTier !== 'royal') {
-                    return reply.status(403).send({
-                        error: 'VANITY_REQUIRES_BOOST_LV3',
-                        message: 'Custom Vanity URL (.gg/nama) terbuka pada Colony Boost Level 3 atau Royal Enterprise.',
-                    });
-                }
-                if (cleaned.length < 3 || cleaned.length > 32) {
-                    return reply.status(400).send({ error: 'INVALID_VANITY', message: 'Vanity invite harus 3-32 karakter huruf, angka, atau strip (-).' });
-                }
-                if (await __engineCtx.isInviteCodeTaken(ds, cleaned, id)) {
-                    return reply.status(409).send({ error: 'INVITE_CODE_TAKEN', message: `Kode vanity "${cleaned}" sudah digunakan colony lain.` });
-                }
-            }
-            normalizedVanity = cleaned || null;
-        }
+        const channelId = targetChannel.id;
+        const botName = String(body.botName || body.senderName || 'Anticeil Bot').trim();
+        const cleanBotSlug = botName.toLowerCase().replace(/[^a-z0-9-_]/g, '-').slice(0, 30) || 'automasi';
+        const botId = `bot-${cleanBotSlug}`;
+        const msgId = `msg-bot-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        const nowIso = new Date().toISOString();
 
-        const toJsonParam = (v) => v !== undefined ? (typeof v === 'string' ? v : JSON.stringify(v)) : null;
-
-        let prevHubSnapshot = __engineCtx.memoryHubs.find(h => h.id === id) ? { ...__engineCtx.memoryHubs.find(h => h.id === id) } : null;
-        if (!prevHubSnapshot && ds && __engineCtx.dbReady) {
-            try {
-                const prevRows = await ds.query('SELECT id, name, description, icon_url, color, tags, custom_invite_vanity, is_public, visibility FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [id]);
-                if (prevRows?.[0]) {
-                    const p = prevRows[0];
-                    prevHubSnapshot = {
-                        id: p.id,
-                        name: p.name,
-                        description: p.description,
-                        iconUrl: p.icon_url,
-                        color: p.color,
-                        tags: p.tags,
-                        customInviteVanity: p.custom_invite_vanity,
-                        isPublic: p.is_public,
-                        visibility: p.visibility,
-                    };
-                }
-            } catch {}
-        }
+        const newMessage = {
+            id: msgId,
+            channelId,
+            senderId: botId,
+            senderName: botName,
+            senderEmail: body.senderEmail || `${cleanBotSlug}@anticeil.internal`,
+            senderAvatar: body.botAvatar || body.senderAvatar || null,
+            senderRole: 'bot',
+            content,
+            createdAt: nowIso,
+            attachments,
+            reactions: {},
+            replyTo: body.replyTo || null
+        };
 
         if (ds && __engineCtx.dbReady) {
             try {
                 await ds.query(
-                    `UPDATE anticeil_community_hubs SET
-                        name = COALESCE($1, name),
-                        description = COALESCE($2, description),
-                        color = COALESCE($3, color),
-                        icon_type = COALESCE($4, icon_type),
-                        icon_url = COALESCE($5, icon_url),
-                        server_banner_url = CASE WHEN $17::boolean THEN $18::text ELSE server_banner_url END,
-                        banner_url = CASE WHEN $40::boolean THEN $41::text ELSE banner_url END,
-                        custom_invite_vanity = CASE WHEN $19::boolean THEN $20::text ELSE custom_invite_vanity END,
-                        invite_background_url = CASE WHEN $21::boolean THEN $22::text ELSE invite_background_url END,
-                        show_boost_progress_bar = COALESCE($23, show_boost_progress_bar),
-                        tags = CASE WHEN $6::text IS NOT NULL THEN $6 ELSE tags END,
-                        emojis = CASE WHEN $7::text IS NOT NULL THEN $7 ELSE emojis END,
-                        stickers = CASE WHEN $24::text IS NOT NULL THEN $24 ELSE stickers END,
-                        sounds = CASE WHEN $25::text IS NOT NULL THEN $25 ELSE sounds END,
-                        boosts_count = COALESCE($8, boosts_count),
-                        boost_tier = COALESCE($9, boost_tier),
-                        onboarding = CASE WHEN $10::text IS NOT NULL THEN $10 ELSE onboarding END,
-                        safety_settings = CASE WHEN $11::text IS NOT NULL THEN $11 ELSE safety_settings END,
-                        server_tag = CASE WHEN $12::text IS NOT NULL THEN $12 ELSE server_tag END,
-                        access_settings = CASE WHEN $13::text IS NOT NULL THEN $13 ELSE access_settings END,
-                        installed_apps = CASE WHEN $14::text IS NOT NULL THEN $14 ELSE installed_apps END,
-                        engagement_settings = CASE WHEN $26::text IS NOT NULL THEN $26 ELSE engagement_settings END,
-                        community_settings = CASE WHEN $27::text IS NOT NULL THEN $27 ELSE community_settings END,
-                        integrations = CASE WHEN $28::text IS NOT NULL THEN $28 ELSE integrations END,
-                        is_public = COALESCE($29, is_public),
-                        visibility = COALESCE($30, visibility),
-                        tier = COALESCE($31, tier),
-                        sso_enabled = COALESCE($32, sso_enabled),
-                        sso_provider = COALESCE($33, sso_provider),
-                        allowed_email_domains = CASE WHEN $34::text IS NOT NULL THEN $34 ELSE allowed_email_domains END,
-                        default_channel_id = CASE WHEN $35::boolean THEN $36::text ELSE default_channel_id END,
-                        domain_verification_token = COALESCE($37, domain_verification_token),
-                        domain_verified = COALESCE($38, domain_verified),
-                        sso_enforced = COALESCE($39, sso_enforced),
-                        updated_at = NOW()
-                     WHERE id = $15 AND (platform_id = $16 OR platform_id IS NULL)`,
+                    'INSERT INTO anticeil_community_messages (id, channel_id, sender_id, sender_name, sender_email, sender_avatar, sender_role, content, attachments, reactions, created_at, reply_to) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)',
                     [
-                        name || null,
-                        description !== undefined ? description : null,
-                        color || null,
-                        icon || null,
-                        iconUrl !== undefined ? iconUrl : null,
-                        tags ? JSON.stringify(tags) : null,
-                        emojis ? JSON.stringify(emojis) : null,
-                        typeof boostsCount === 'number' ? boostsCount : null,
-                        typeof boostTier === 'number' ? boostTier : null,
-                        toJsonParam(onboarding),
-                        toJsonParam(safetySettings),
-                        toJsonParam(serverTag),
-                        toJsonParam(accessSettings),
-                        toJsonParam(installedApps),
-                        id,
-                        platformId,
-                        hasServerBanner,
-                        effectiveServerBanner ?? null,
-                        customInviteVanity !== undefined,
-                        normalizedVanity ?? null,
-                        inviteBackgroundUrl !== undefined,
-                        inviteBackgroundUrl ? inviteBackgroundUrl : null,
-                        typeof showBoostProgressBar === 'boolean' ? showBoostProgressBar : null,
-                        toJsonParam(stickers),
-                        toJsonParam(sounds),
-                        toJsonParam(effectiveEngagementSettings),
-                        toJsonParam(communitySettings),
-                        toJsonParam(integrations),
-                        derivedIsPublic !== undefined ? derivedIsPublic : null,
-                        derivedVisibility || null,
-                        tier || null,
-                        typeof ssoEnabled === 'boolean' ? ssoEnabled : null,
-                        ssoProvider || null,
-                        toJsonParam(allowedEmailDomains),
-                        defaultChannelId !== undefined,
-                        defaultChannelId || null,
-                        domainVerificationToken || null,
-                        typeof domainVerified === 'boolean' ? domainVerified : null,
-                        typeof ssoEnforced === 'boolean' ? ssoEnforced : null,
-                        hasProfileBanner,
-                        effectiveProfileBanner ?? null,
+                        newMessage.id,
+                        newMessage.channelId,
+                        newMessage.senderId,
+                        newMessage.senderName,
+                        newMessage.senderEmail,
+                        newMessage.senderAvatar,
+                        newMessage.senderRole,
+                        newMessage.content,
+                        JSON.stringify(newMessage.attachments),
+                        JSON.stringify(newMessage.reactions),
+                        newMessage.createdAt,
+                        newMessage.replyTo ? JSON.stringify(newMessage.replyTo) : null
                     ]
                 );
-            } catch (e) {}
+            } catch (e) {
+                app.log.error({ e }, '[Bot Webhook] Failed to insert message to DB');
+            }
         }
 
-        const idx = __engineCtx.memoryHubs.findIndex(h => h.id === id);
-        if (idx >= 0) {
-            if (name) __engineCtx.memoryHubs[idx].name = name;
-            if (description !== undefined) __engineCtx.memoryHubs[idx].description = description;
-            if (color) __engineCtx.memoryHubs[idx].color = color;
-            if (iconUrl !== undefined) __engineCtx.memoryHubs[idx].iconUrl = iconUrl;
-            if (hasServerBanner) __engineCtx.memoryHubs[idx].serverBannerUrl = effectiveServerBanner;
-            if (hasProfileBanner) __engineCtx.memoryHubs[idx].bannerUrl = effectiveProfileBanner;
-            if (inviteBackgroundUrl !== undefined) __engineCtx.memoryHubs[idx].inviteBackgroundUrl = inviteBackgroundUrl || null;
-            if (typeof showBoostProgressBar === 'boolean') __engineCtx.memoryHubs[idx].showBoostProgressBar = showBoostProgressBar;
-            if (customInviteVanity !== undefined) __engineCtx.memoryHubs[idx].customInviteVanity = normalizedVanity ?? null;
-            if (tags) __engineCtx.memoryHubs[idx].tags = tags;
-            if (emojis) __engineCtx.memoryHubs[idx].emojis = emojis;
-            if (stickers) __engineCtx.memoryHubs[idx].stickers = stickers;
-            if (sounds) __engineCtx.memoryHubs[idx].sounds = sounds;
-            if (typeof boostsCount === 'number') __engineCtx.memoryHubs[idx].boostsCount = boostsCount;
-            if (typeof boostTier === 'number') __engineCtx.memoryHubs[idx].boostTier = boostTier;
-            if (onboarding !== undefined) __engineCtx.memoryHubs[idx].onboarding = onboarding;
-            if (safetySettings !== undefined) __engineCtx.memoryHubs[idx].safetySettings = safetySettings;
-            if (serverTag !== undefined) __engineCtx.memoryHubs[idx].serverTag = serverTag;
-            if (accessSettings !== undefined) __engineCtx.memoryHubs[idx].accessSettings = accessSettings;
-            if (installedApps !== undefined) __engineCtx.memoryHubs[idx].installedApps = installedApps;
-            if (effectiveEngagementSettings !== undefined) __engineCtx.memoryHubs[idx].engagementSettings = effectiveEngagementSettings;
-            if (communitySettings !== undefined) __engineCtx.memoryHubs[idx].communitySettings = communitySettings;
-            if (integrations !== undefined) __engineCtx.memoryHubs[idx].integrations = integrations;
-            if (derivedIsPublic !== undefined) __engineCtx.memoryHubs[idx].isPublic = derivedIsPublic;
-            if (derivedVisibility !== undefined) __engineCtx.memoryHubs[idx].visibility = derivedVisibility;
-            if (tier !== undefined) __engineCtx.memoryHubs[idx].tier = tier;
-            if (typeof ssoEnabled === 'boolean') __engineCtx.memoryHubs[idx].ssoEnabled = ssoEnabled;
-            if (ssoProvider !== undefined) __engineCtx.memoryHubs[idx].ssoProvider = ssoProvider;
-            if (allowedEmailDomains !== undefined) __engineCtx.memoryHubs[idx].allowedEmailDomains = allowedEmailDomains;
-            if (defaultChannelId !== undefined) __engineCtx.memoryHubs[idx].defaultChannelId = defaultChannelId;
-            if (domainVerificationToken !== undefined) __engineCtx.memoryHubs[idx].domainVerificationToken = domainVerificationToken;
-            if (typeof domainVerified === 'boolean') __engineCtx.memoryHubs[idx].domainVerified = domainVerified;
-            if (typeof ssoEnforced === 'boolean') __engineCtx.memoryHubs[idx].ssoEnforced = ssoEnforced;
+        if (!__engineCtx.memoryMessages[channelId]) __engineCtx.memoryMessages[channelId] = [];
+        __engineCtx.memoryMessages[channelId].push(newMessage);
+
+        if (app.io) {
+            app.io.emit('COMMUNITY_CHAT_MESSAGE', newMessage);
         }
 
-        const hubDiff = buildHubUpdateChanges(prevHubSnapshot, { ...body, ...(normalizedVanity !== undefined ? { customInviteVanity: normalizedVanity } : {}) });
-        const resolvedHubTarget = name || prevHubSnapshot?.name || await __engineCtx.resolveHubDisplayName(ds, id);
-        await __engineCtx.auditAction(req, ds, id, 'HUB_UPDATED', resolvedHubTarget, {
-            _targetId: id,
-            changes: hubDiff.changes,
-            summaryFields: hubDiff.summaryFields,
-            ...(name ? { name } : {}),
-            ...(normalizedVanity !== undefined ? { customInviteVanity: normalizedVanity } : {}),
+        try {
+            await deliverFollowedChannelCrossposts({ sourceChannelId: channelId, sourceMessage: newMessage });
+        } catch (e) {}
+
+        return reply.status(201).send({
+            success: true,
+            channel: {
+                id: targetChannel.id,
+                name: targetChannel.name,
+                hubId: targetChannel.hubId || targetChannel.hub_id || 'anticeil'
+            },
+            message: newMessage
         });
-        if (typeof boostTier === 'number' || typeof boostsCount === 'number') {
-            void syncMediaPauseStates({ colonyId: id });
-        }
-        let updated = null;
+    };
+async function resolveHubDisplayName(ds, hubId) {
+        if (!hubId) return 'Colony';
+        const mem = __engineCtx.memoryHubs.find(h => h.id === hubId);
+        if (mem?.name) return mem.name;
         if (ds && __engineCtx.dbReady) {
             try {
-                const freshRows = await ds.query(
-                    `SELECT h.*, (SELECT COUNT(DISTINCT mc.user_id)::int FROM anticeil_community_members mc WHERE mc.hub_id = h.id) as members_count
-                     FROM anticeil_community_hubs h WHERE h.id = $1 LIMIT 1`,
-                    [id]
-                );
-                if (freshRows && freshRows[0]) {
-                    const r = freshRows[0];
-                    const realCount = Number(r.members_count || 0) > 0 ? Number(r.members_count) : (r.owner_id ? 1 : 0);
-                    updated = __engineCtx.formatHubSummary(r, realCount, 'owner');
-                }
+                const rows = await ds.query('SELECT name FROM anticeil_community_hubs WHERE id = $1 LIMIT 1', [hubId]);
+                if (rows?.[0]?.name) return rows[0].name;
             } catch {}
         }
-        if (!updated) {
-            updated = idx >= 0 ? __engineCtx.memoryHubs[idx] : __engineCtx.formatHubSummary({ id, ...body, customInviteVanity: normalizedVanity, isPublic: derivedIsPublic, visibility: derivedVisibility }, 1, 'owner');
-        }
-        if (idx < 0 && updated?.id) __engineCtx.memoryHubs.push(updated);
-        await persistCoreStoreKv('hubs', __engineCtx.memoryHubs);
-        if (app.io) app.io.emit('COMMUNITY_HUB_UPDATED', updated);
-        return updated;
-    };
-    Object.assign(__engineCtx, { updateHubHandler });
+        return hubId;
+    }
+    Object.assign(__engineCtx, { botWebhookHandler, resolveHubDisplayName });
 }
 
 module.exports = { registerChunk019 };
