@@ -46,6 +46,40 @@ defmodule AnticeilChatApiWeb.Router do
     delete("/me", UsersController, :delete_me)
   end
 
+  scope "/v1/chat", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/translate/status", TranslationController, :status)
+    post("/translate", TranslationController, :translate)
+  end
+
+  scope "/api/v1/chat", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/translate/status", TranslationController, :status)
+    post("/translate", TranslationController, :translate)
+  end
+
+  scope "/v1/colony", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    post(
+      "/colonies/:colonyId/channels/:channelId/auto-translate",
+      TranslationController,
+      :toggle_auto_translate
+    )
+  end
+
+  scope "/api/v1/colony", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    post(
+      "/colonies/:colonyId/channels/:channelId/auto-translate",
+      TranslationController,
+      :toggle_auto_translate
+    )
+  end
+
   scope "/v1/authn", AnticeilChatApiWeb do
     pipe_through(:api)
 

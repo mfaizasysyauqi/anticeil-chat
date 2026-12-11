@@ -16,9 +16,11 @@ Project Elixir ada di `server_elixir/` (Phoenix + Ecto/Postgrex).
 | core SSRF guard | ✅ selesai | `Core.Net` |
 | auth | ✅ selesai | `Features.Auth.Service`, `AuthController` |
 | users (profile/identity/security) | ✅ selesai | `UsersController`, `Identity.*`, `Profile.Data` |
-| chat (translation) | ⏳ belum | |
-| community | ⏳ belum | |
-| billing | ⏳ belum | |
+| chat (translation) | ✅ selesai | `Features.Chat.Translation.*`, `TranslationController` |
+| community (boost ledger + moderation permission) | 🚧 sebagian | `Features.Community.Boost.*`, `Features.Community.Moderation.*` |
+| community (rute lengkap + engine) | ⏳ belum | |
+| billing (plans) | 🚧 sebagian | `Features.Billing.Plans` |
+| billing (order/checkout/mayar/midtrans) | ⏳ belum | |
 | badges | ⏳ belum | |
 | connectors | ⏳ belum | |
 | copilot | ⏳ belum | |

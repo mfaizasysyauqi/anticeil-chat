@@ -6,6 +6,7 @@ defmodule AnticeilChatApi.Application do
     children = [
       AnticeilChatApi.Repo,
       AnticeilChatApi.Core.Kv,
+      AnticeilChatApi.Features.Chat.Translation.MemoryCache,
       {Phoenix.PubSub, name: AnticeilChatApi.PubSub},
       AnticeilChatApiWeb.Endpoint
     ]
