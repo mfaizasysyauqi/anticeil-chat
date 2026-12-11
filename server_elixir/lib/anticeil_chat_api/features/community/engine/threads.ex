@@ -423,4 +423,3 @@ defmodule AnticeilChatApi.Features.Community.Engine.Threads do
 
   defp to_int(_), do: 0
 end
-
