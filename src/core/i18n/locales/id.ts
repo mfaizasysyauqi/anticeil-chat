@@ -18,8 +18,12 @@ import { idPart017 } from './id/part017';
 import { idPart018 } from './id/part018';
 import { idPart019 } from './id/part019';
 import { idPart020 } from './id/part020';
+import { idPart021 } from './id/part021';
+import { idPart022 } from './id/part022';
+import { idPart023 } from './id/part023';
+import { idPart024 } from './id/part024';
 
 export const idTranslations: Record<string, string> = Object.assign(
   {},
-  idPart001, idPart002, idPart003, idPart004, idPart005, idPart006, idPart007, idPart008, idPart009, idPart010, idPart011, idPart012, idPart013, idPart014, idPart015, idPart016, idPart017, idPart018, idPart019, idPart020
+  idPart001, idPart002, idPart003, idPart004, idPart005, idPart006, idPart007, idPart008, idPart009, idPart010, idPart011, idPart012, idPart013, idPart014, idPart015, idPart016, idPart017, idPart018, idPart019, idPart020, idPart021, idPart022, idPart023, idPart024
 );
