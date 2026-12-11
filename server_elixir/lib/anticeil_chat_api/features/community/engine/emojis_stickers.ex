@@ -676,6 +676,95 @@ defmodule AnticeilChatApi.Features.Community.Engine.EmojisStickers do
     end
   end
 
+  def delete_hub_sound(caller_id, param_hub_id, sound_id) do
+    Bootstrap.ensure_tables()
+
+    found =
+      case Db.query(
+             "SELECT hub_id, name FROM anticeil_community_server_sounds WHERE id = $1 LIMIT 1",
+             [
+               sound_id
+             ]
+           ) do
+        {:ok, [row | _]} -> row
+        _ -> nil
+      end
+
+    resolved_hub_id = param_hub_id || (found && found["hub_id"])
+    sound_name = (found && found["name"]) || sound_id
+
+    with :ok <- authorize_hub_or_auth(caller_id, resolved_hub_id) do
+      Db.query("DELETE FROM anticeil_community_server_sounds WHERE id = $1", [sound_id])
+
+      State.update(:memory_sounds, fn existing ->
+        existing = if is_map(existing), do: existing, else: %{}
+
+        Map.new(existing, fn {hub_id, list} ->
+          {hub_id, Enum.reject(list, &(is_map(&1) and &1["id"] == sound_id))}
+        end)
+      end)
+
+      KvParity.persist_core_store_kv("sounds", State.get(:memory_sounds))
+
+      if resolved_hub_id do
+        Audit.record_colony_audit_log(%{
+          hubId: resolved_hub_id,
+          action: "SOUND_DELETED",
+          targetName: sound_name,
+          targetId: sound_id
+        })
+      end
+
+      Realtime.emit_global("COMMUNITY_SOUND_DELETED", %{"soundId" => sound_id})
+      {:ok, %{success: true, id: sound_id}}
+    end
+  end
+
+  def play_hub_sound(caller_id, sound_id, body, param_hub_id) do
+    if caller_id in [nil, ""] do
+      {:error, 401, %{error: "UNAUTHORIZED"}}
+    else
+      channel_id = body["channelId"]
+
+      access_block =
+        if channel_id not in [nil, ""] do
+          case AnticeilChatApi.Features.Community.Moderation.Messages.verify_channel_access(
+                 caller_id,
+                 channel_id
+               ) do
+            %{ok: false} = access -> {access[:status] || 403, access[:error], access[:message]}
+            _ -> nil
+          end
+        end
+
+      if access_block do
+        {status, error, message} = access_block
+        {:error, status, %{error: error, message: message}}
+      else
+        payload = %{
+          "hubId" => body["hubId"] || param_hub_id,
+          "channelId" => channel_id || nil,
+          "soundId" => sound_id,
+          "name" => body["name"] || "Sound",
+          "emoji" => body["emoji"] || "🔉",
+          "url" => body["url"] || nil,
+          "soundType" =>
+            body["soundType"] ||
+              if(String.starts_with?(sound_id, "def_"),
+                do: String.replace_prefix(sound_id, "def_", ""),
+                else: "synthesized"
+              ),
+          "volume" => if(body["volume"] != nil, do: to_number(body["volume"]) || 1.0, else: 1.0),
+          "triggeredBy" => "Member",
+          "timestamp" => System.system_time(:millisecond)
+        }
+
+        Realtime.emit_global("COMMUNITY_SOUNDBOARD_PLAYED", payload)
+        {:ok, Map.put(payload, "success", true)}
+      end
+    end
+  end
+
   defp authorize_hub_or_auth(caller_id, nil) do
     if caller_id in [nil, ""], do: {:error, 401, %{error: "UNAUTHORIZED"}}, else: :ok
   end

@@ -307,4 +307,75 @@ defmodule AnticeilChatApiWeb.CommunityEngineEmojiNotifTest do
     assert {:error, 400, _} =
              EmojisStickers.update_hub_sound(owner["id"], hub_id, sound["id"], %{"name" => "  "})
   end
+
+  test "hub sounds can be played and deleted" do
+    owner = sign_up("sound-play-owner@example.com")
+    hub_id = "hub_sound_play"
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, owner_id, name) VALUES ($1, $2, $3)|,
+      [hub_id, owner["id"], "Sound Play Hub"]
+    )
+
+    {:ok, sound} =
+      EmojisStickers.create_hub_sound(owner["id"], hub_id, %{"name" => "Ding", "emoji" => "🔔"})
+
+    {:ok, played} =
+      EmojisStickers.play_hub_sound(
+        owner["id"],
+        sound["id"],
+        %{"name" => "Ding", "channelId" => "dm-#{owner["id"]}"},
+        hub_id
+      )
+
+    assert played["success"] == true
+    assert played["soundId"] == sound["id"]
+    assert played["channelId"] == "dm-#{owner["id"]}"
+
+    {:ok, _deleted} = EmojisStickers.delete_hub_sound(owner["id"], hub_id, sound["id"])
+
+    sounds = EmojisStickers.get_hub_sounds(hub_id)
+    refute Enum.any?(sounds, &(&1["id"] == sound["id"]))
+  end
+
+  test "channel reads are persisted to kv" do
+    session = sign_up("read-user@example.com")
+
+    {:ok, result} =
+      AnticeilChatApi.Features.Community.Engine.ChannelReads.mark_channel_read(
+        session["id"],
+        "ch_read"
+      )
+
+    assert result.success == true
+
+    reads = AnticeilChatApi.Core.Kv.get("colony_channel_reads_kv", %{})
+    assert reads["#{session["id"]}_ch_read"] != nil
+  end
+
+  test "gif search falls back to the built-in catalog" do
+    giphy_key = System.get_env("GIPHY_API_KEY")
+    tenor_key = System.get_env("TENOR_API_KEY")
+    System.delete_env("GIPHY_API_KEY")
+    System.delete_env("TENOR_API_KEY")
+
+    on_exit(fn ->
+      if giphy_key,
+        do: System.put_env("GIPHY_API_KEY", giphy_key),
+        else: System.delete_env("GIPHY_API_KEY")
+
+      if tenor_key,
+        do: System.put_env("TENOR_API_KEY", tenor_key),
+        else: System.delete_env("TENOR_API_KEY")
+    end)
+
+    assert length(AnticeilChatApi.Features.Community.Gifs.search_gifs("", 5)) == 5
+
+    dances = AnticeilChatApi.Features.Community.Gifs.search_gifs("dance", 10)
+    assert dances != []
+
+    assert Enum.all?(dances, fn gif ->
+             String.contains?(String.downcase(gif["title"] <> " " <> gif["category"]), "dance")
+           end)
+  end
 end
