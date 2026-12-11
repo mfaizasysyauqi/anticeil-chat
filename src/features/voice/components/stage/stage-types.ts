@@ -1,3 +1,5 @@
+import type { Colony, ColonyChannel } from '@/chat/chat-types';
+
 export interface StageParticipant {
   id: string;
   name: string;
@@ -9,4 +11,22 @@ export interface StageParticipant {
   isHandRaised?: boolean;
   isLocal?: boolean;
   stream?: MediaStream | null;
+}
+
+export interface StageViewProps {
+  channel: ColonyChannel;
+  activeColony?: Colony | null;
+  currentUser?: {
+    id?: string;
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    imageUrl?: string | null;
+  } | null;
+  socket?: any;
+  isPlusOrAbove?: boolean;
+  onOpenServerEvents?: () => void;
+  onDisconnect?: () => void;
+  onToggleChat?: () => void;
+  isChatOpen?: boolean;
 }
