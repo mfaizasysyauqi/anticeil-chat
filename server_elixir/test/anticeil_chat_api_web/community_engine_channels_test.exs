@@ -61,6 +61,8 @@ defmodule AnticeilChatApiWeb.CommunityEngineChannelsTest do
       user_limit INT DEFAULT 0,
       bitrate INT DEFAULT 64000,
       permission_overwrites TEXT DEFAULT '[]',
+      avatar_url TEXT,
+      updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
       created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
     )
     """)
@@ -274,6 +276,99 @@ defmodule AnticeilChatApiWeb.CommunityEngineChannelsTest do
 
     kv_channels = AnticeilChatApi.Core.Kv.get("colony_channels_kv", [])
     assert Enum.any?(kv_channels, &(&1["id"] == channel["id"]))
+  end
+
+  test "update channel mutates the row and clamps the user limit" do
+    State.put(:db_ready, true)
+    owner = sign_up("chan-up-owner@example.com")
+    outsider = sign_up("chan-up-outsider@example.com")
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, name, owner_id) VALUES ($1, $2, $3)|,
+      ["hub_upd", "Update Hub", owner["id"]]
+    )
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_channels (id, hub_id, name) VALUES ($1, $2, $3)|,
+      ["ch_upd", "hub_upd", "lama"]
+    )
+
+    assert {:error, 403, _} =
+             Channels.update_channel(outsider["id"], "ch_upd", %{"name" => "nope"})
+
+    assert {:ok, updated} =
+             Channels.update_channel(owner["id"], "ch_upd", %{
+               "name" => "renamed",
+               "type" => "voice",
+               "userLimit" => 50,
+               "slowmode" => 10,
+               "avatar" => "https://example.com/a.png"
+             })
+
+    assert updated["name"] == "renamed"
+    assert updated["userLimit"] == 25
+    assert updated["slowmode"] == 10
+    assert updated["avatar"] == "https://example.com/a.png"
+
+    [[name, user_limit, avatar]] =
+      Repo.query!(
+        "SELECT name, user_limit, avatar_url FROM anticeil_community_channels WHERE id = $1",
+        ["ch_upd"]
+      ).rows
+
+    assert name == "renamed"
+    assert user_limit == 25
+    assert avatar == "https://example.com/a.png"
+  end
+
+  test "channel permissions can be read and replaced per target" do
+    State.put(:db_ready, true)
+    owner = sign_up("chan-perm-owner@example.com")
+    outsider = sign_up("chan-perm-outsider@example.com")
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, name, owner_id) VALUES ($1, $2, $3)|,
+      ["hub_perm", "Perm Hub", owner["id"]]
+    )
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_channels (id, hub_id, name, permission_overwrites) VALUES ($1, $2, $3, $4)|,
+      [
+        "ch_perm",
+        "hub_perm",
+        "umum",
+        Jason.encode!([%{"id" => "role_1", "allow" => ["VIEW_CHANNEL"]}])
+      ]
+    )
+
+    assert {:ok, [overwrite]} = Channels.get_channel_permissions(owner["id"], "ch_perm")
+    assert overwrite["id"] == "role_1"
+
+    assert {:error, 403, _} = Channels.get_channel_permissions(outsider["id"], "ch_perm")
+
+    assert {:ok, item} =
+             Channels.update_channel_permission(owner["id"], "ch_perm", "role_2", %{
+               "type" => "role",
+               "allow" => ["SEND_MESSAGES"],
+               "deny" => []
+             })
+
+    assert item["id"] == "role_2"
+    assert item["allow"] == ["SEND_MESSAGES"]
+
+    {:ok, stored} = Channels.get_channel_permissions(owner["id"], "ch_perm")
+    assert length(stored) == 2
+
+    {:ok, _replaced} =
+      Channels.update_channel_permission(owner["id"], "ch_perm", "role_2", %{
+        "allow" => ["MANAGE_MESSAGES"],
+        "deny" => ["SEND_MESSAGES"]
+      })
+
+    {:ok, stored_after} = Channels.get_channel_permissions(owner["id"], "ch_perm")
+    role_2 = Enum.find(stored_after, &(&1["id"] == "role_2"))
+    assert role_2["allow"] == ["MANAGE_MESSAGES"]
+    assert role_2["deny"] == ["SEND_MESSAGES"]
   end
 
   test "bootstrap marks the database ready" do

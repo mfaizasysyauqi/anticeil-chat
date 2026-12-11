@@ -2,7 +2,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.Channels do
   alias AnticeilChatApi.Core.{Db, Kv}
   alias AnticeilChatApi.Features.Community.Audit
   alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, State}
-  alias AnticeilChatApi.Features.Community.Moderation.Permissions
+  alias AnticeilChatApi.Features.Community.Moderation.{Messages, Permissions}
   alias AnticeilChatApi.Realtime
 
   @max_colony_channels 500
@@ -410,6 +410,422 @@ defmodule AnticeilChatApi.Features.Community.Engine.Channels do
   defp random_suffix do
     :crypto.strong_rand_bytes(3) |> Base.encode16(case: :lower) |> String.slice(0, 4)
   end
+
+  def resolve_channel_meta(channel_id) do
+    case Db.query("SELECT * FROM anticeil_community_channels WHERE id = $1 LIMIT 1", [channel_id]) do
+      {:ok, [row | _]} ->
+        %{hubId: row["hub_id"], name: row["name"], row: row}
+
+      _ ->
+        case Enum.find(
+               State.get(:memory_channels) || [],
+               &(is_map(&1) and &1["id"] == channel_id)
+             ) do
+          nil ->
+            nil
+
+          channel ->
+            %{hubId: channel["hubId"] || channel["colonyId"], name: channel["name"], row: channel}
+        end
+    end
+  end
+
+  def update_channel(caller_id, channel_id, body) do
+    Bootstrap.ensure_tables()
+    meta = resolve_channel_meta(channel_id)
+
+    with :ok <- authorize_channel_management(caller_id, meta) do
+      name = body["name"]
+      description = body["description"]
+      type = body["type"]
+      is_private = if is_boolean(body["isPrivate"]), do: body["isPrivate"], else: nil
+      permission_overwrites = body["permissionOverwrites"]
+      category_id = body["categoryId"]
+      category_name = body["categoryName"]
+      slowmode = body["slowmode"]
+      content_visibility = body["contentVisibility"]
+      is_announcement = body["isAnnouncement"]
+      default_auto_archive_duration = body["defaultAutoArchiveDuration"]
+      user_limit = body["userLimit"]
+      bitrate = body["bitrate"]
+      avatar = body["avatar"]
+      icon_url = body["iconUrl"]
+
+      json_overwrites =
+        if permission_overwrites != nil, do: Jason.encode!(permission_overwrites), else: nil
+
+      has_avatar_update = Map.has_key?(body, "avatar") or Map.has_key?(body, "iconUrl")
+      resolved_avatar = if has_avatar_update, do: avatar || icon_url || "", else: nil
+
+      category_provided = Map.has_key?(body, "categoryId") or Map.has_key?(body, "categoryName")
+
+      resolved_user_limit =
+        if Map.has_key?(body, "userLimit") do
+          clamp_channel_user_limit(type || "voice", to_number(user_limit)) || 0
+        else
+          nil
+        end
+
+      updated_channel =
+        case Db.query(
+               """
+               UPDATE anticeil_community_channels SET
+                   name = COALESCE($1, name),
+                   description = COALESCE($2, description),
+                   type = COALESCE($3, type),
+                   is_private = COALESCE($4, is_private),
+                   permission_overwrites = COALESCE($5, permission_overwrites),
+                   category_id = CASE WHEN $8::boolean THEN $9 ELSE category_id END,
+                   category_name = CASE WHEN $8::boolean THEN $10 ELSE category_name END,
+                   slowmode = COALESCE($11, slowmode),
+                   content_visibility = COALESCE($12, content_visibility),
+                   is_announcement = COALESCE($13, is_announcement),
+                   default_auto_archive_duration = COALESCE($14, default_auto_archive_duration),
+                   user_limit = COALESCE($15, user_limit),
+                   bitrate = COALESCE($16, bitrate),
+                   avatar_url = CASE WHEN $17::boolean THEN NULLIF($18::text, '') ELSE avatar_url END,
+                   updated_at = NOW()
+               WHERE id = $6 AND (platform_id = $7 OR platform_id IS NULL) RETURNING *
+               """,
+               [
+                 name,
+                 if(Map.has_key?(body, "description"), do: description, else: nil),
+                 type,
+                 is_private,
+                 json_overwrites,
+                 channel_id,
+                 State.resolve_platform_id(nil, body, %{}, %{}),
+                 category_provided,
+                 category_id || nil,
+                 category_name || nil,
+                 if(is_number(slowmode), do: slowmode, else: nil),
+                 content_visibility,
+                 if(is_boolean(is_announcement), do: is_announcement, else: nil),
+                 if(is_number(default_auto_archive_duration),
+                   do: default_auto_archive_duration,
+                   else: nil
+                 ),
+                 resolved_user_limit,
+                 if(is_number(bitrate), do: bitrate, else: nil),
+                 has_avatar_update,
+                 resolved_avatar
+               ]
+             ) do
+          {:ok, [row | _]} -> format_channel_row(row)
+          _ -> nil
+        end
+
+      updated_channel =
+        update_memory_channel(
+          channel_id,
+          body,
+          resolved_user_limit,
+          has_avatar_update,
+          resolved_avatar,
+          updated_channel
+        )
+
+      updated_channel =
+        updated_channel ||
+          format_channel_row(%{
+            "id" => channel_id,
+            "name" => name || "channel",
+            "description" => description || "",
+            "category" => "CHANNELS",
+            "hub_id" => "anticeil",
+            "type" => type || "text",
+            "is_private" => is_private == true,
+            "is_direct_message" => false,
+            "category_id" => category_id,
+            "category_name" => category_name,
+            "slowmode" => if(is_number(slowmode), do: slowmode, else: 0),
+            "content_visibility" => content_visibility || "default",
+            "is_announcement" => is_announcement == true or type == "announcement",
+            "default_auto_archive_duration" =>
+              if(is_number(default_auto_archive_duration),
+                do: default_auto_archive_duration,
+                else: 1440
+              ),
+            "user_limit" => resolved_user_limit,
+            "bitrate" => if(is_number(bitrate), do: bitrate, else: nil),
+            "avatar_url" => resolved_avatar,
+            "permission_overwrites" => permission_overwrites || []
+          })
+
+      channel_hub_id = updated_channel["hubId"] || "anticeil"
+
+      if channel_hub_id != "anticeil" do
+        Audit.record_colony_audit_log(%{
+          hubId: channel_hub_id,
+          action: "CHANNEL_UPDATED",
+          targetName: "##{updated_channel["name"] || channel_id}",
+          targetId: channel_id,
+          details:
+            %{}
+            |> then(&if(name, do: Map.put(&1, "name", name), else: &1))
+            |> then(
+              &if(Map.has_key?(body, "description"),
+                do: Map.put(&1, "description", description),
+                else: &1
+              )
+            )
+            |> then(
+              &if(is_boolean(is_private), do: Map.put(&1, "isPrivate", is_private), else: &1)
+            )
+            |> then(&if(is_number(slowmode), do: Map.put(&1, "slowmode", slowmode), else: &1))
+        })
+      end
+
+      Kv.set("colony_channels_kv", State.get(:memory_channels))
+      Realtime.emit_global("COMMUNITY_CHANNEL_UPDATED", updated_channel)
+      {:ok, updated_channel}
+    end
+  end
+
+  defp update_memory_channel(
+         channel_id,
+         body,
+         resolved_user_limit,
+         has_avatar_update,
+         resolved_avatar,
+         updated_channel
+       ) do
+    memory = State.get(:memory_channels) || []
+    index = Enum.find_index(memory, &(is_map(&1) and &1["id"] == channel_id))
+
+    if index == nil do
+      updated_channel
+    else
+      current = Enum.at(memory, index)
+      category_provided = Map.has_key?(body, "categoryId") or Map.has_key?(body, "categoryName")
+
+      next =
+        current
+        |> maybe_put("name", body["name"])
+        |> maybe_put("description", Map.get(body, "description"))
+        |> maybe_put("type", body["type"])
+        |> maybe_put("isPrivate", Map.get(body, "isPrivate"))
+        |> maybe_put("permissionOverwrites", Map.get(body, "permissionOverwrites"))
+        |> then(fn m ->
+          if category_provided,
+            do:
+              m
+              |> Map.put("categoryId", body["categoryId"])
+              |> Map.put("categoryName", body["categoryName"]),
+            else: m
+        end)
+        |> maybe_put("slowmode", body["slowmode"])
+        |> maybe_put("contentVisibility", body["contentVisibility"])
+        |> maybe_put("isAnnouncement", Map.get(body, "isAnnouncement"))
+        |> maybe_put("defaultAutoArchiveDuration", Map.get(body, "defaultAutoArchiveDuration"))
+        |> then(fn m ->
+          if resolved_user_limit != nil, do: Map.put(m, "userLimit", resolved_user_limit), else: m
+        end)
+        |> maybe_put("bitrate", body["bitrate"])
+        |> then(fn m ->
+          if has_avatar_update,
+            do:
+              m
+              |> Map.put("avatar", blank_to_nil(resolved_avatar))
+              |> Map.put("iconUrl", blank_to_nil(resolved_avatar)),
+            else: m
+        end)
+
+      State.update(:memory_channels, &List.replace_at(&1, index, next))
+      updated_channel || format_channel_row(next)
+    end
+  end
+
+  def get_channel_permissions(caller_id, channel_id) do
+    Bootstrap.ensure_tables()
+
+    case Messages.verify_channel_access(caller_id, channel_id) do
+      %{ok: false} = access ->
+        {:error, access[:status] || 403, %{error: access[:error], message: access[:message]}}
+
+      _ ->
+        db_permissions =
+          case Db.query(
+                 "SELECT permission_overwrites FROM anticeil_community_channels WHERE id = $1",
+                 [
+                   channel_id
+                 ]
+               ) do
+            {:ok, [%{"permission_overwrites" => raw} | _]} when not is_nil(raw) ->
+              parsed =
+                if is_binary(raw) do
+                  case Jason.decode(raw) do
+                    {:ok, decoded} -> decoded
+                    _ -> nil
+                  end
+                else
+                  raw
+                end
+
+              if is_list(parsed), do: parsed, else: nil
+
+            _ ->
+              nil
+          end
+
+        case db_permissions do
+          nil ->
+            memory = State.get(:memory_channels) || []
+
+            case Enum.find(memory, &(is_map(&1) and &1["id"] == channel_id)) do
+              nil -> {:ok, []}
+              channel -> {:ok, channel["permissionOverwrites"] || []}
+            end
+
+          list ->
+            {:ok, list}
+        end
+    end
+  end
+
+  def update_channel_permission(caller_id, channel_id, target_id, body) do
+    Bootstrap.ensure_tables()
+    meta = resolve_channel_meta(channel_id)
+    type = body["type"] || "role"
+    name = body["name"] || target_id
+    allow = if is_list(body["allow"]), do: body["allow"], else: []
+    deny = if is_list(body["deny"]), do: body["deny"], else: []
+
+    with :ok <- authorize_channel_management(caller_id, meta) do
+      overwrite_item = %{
+        "id" => target_id,
+        "type" => type,
+        "name" => name,
+        "allow" => allow,
+        "deny" => deny
+      }
+
+      {hub_id, channel_name} =
+        case Db.query(
+               "SELECT hub_id, name, permission_overwrites FROM anticeil_community_channels WHERE id = $1",
+               [
+                 channel_id
+               ]
+             ) do
+          {:ok, [row | _]} ->
+            current_overwrites =
+              case row["permission_overwrites"] do
+                raw when is_binary(raw) ->
+                  case Jason.decode(raw) do
+                    {:ok, decoded} when is_list(decoded) -> decoded
+                    _ -> []
+                  end
+
+                raw when is_list(raw) ->
+                  raw
+
+                _ ->
+                  []
+              end
+
+            next_overwrites =
+              current_overwrites
+              |> Enum.reject(&(is_map(&1) and &1["id"] == target_id))
+              |> Kernel.++([overwrite_item])
+
+            Db.query(
+              "UPDATE anticeil_community_channels SET permission_overwrites = $1, updated_at = NOW() WHERE id = $2",
+              [Jason.encode!(next_overwrites), channel_id]
+            )
+
+            {row["hub_id"] || "anticeil", row["name"] || channel_id}
+
+          _ ->
+            {"anticeil", channel_id}
+        end
+
+      {hub_id, channel_name} =
+        case Enum.find(
+               State.get(:memory_channels) || [],
+               &(is_map(&1) and &1["id"] == channel_id)
+             ) do
+          nil ->
+            {hub_id, channel_name}
+
+          channel ->
+            current =
+              if is_list(channel["permissionOverwrites"]),
+                do: channel["permissionOverwrites"],
+                else: []
+
+            next =
+              current
+              |> Enum.reject(&(is_map(&1) and &1["id"] == target_id))
+              |> Kernel.++([overwrite_item])
+
+            State.update(:memory_channels, fn list ->
+              Enum.map(
+                list,
+                &if(is_map(&1) and &1["id"] == channel_id,
+                  do: Map.put(&1, "permissionOverwrites", next),
+                  else: &1
+                )
+              )
+            end)
+
+            {channel["hubId"] || hub_id, channel["name"] || channel_name}
+        end
+
+      Audit.record_colony_audit_log(%{
+        hubId: hub_id,
+        action: "CHANNEL_PERMISSION_UPDATE",
+        targetName: "##{channel_name}",
+        targetId: target_id,
+        details: %{
+          "targetId" => target_id,
+          "type" => type,
+          "allowCount" => length(allow),
+          "denyCount" => length(deny)
+        }
+      })
+
+      Realtime.emit_global("COMMUNITY_CHANNEL_PERMISSIONS_UPDATED", %{
+        channelId: channel_id,
+        overwrite: overwrite_item
+      })
+
+      {:ok, overwrite_item}
+    end
+  end
+
+  defp authorize_channel_management(caller_id, %{hubId: hub_id}) when hub_id not in [nil, ""] do
+    case Permissions.assert_colony_moderation_permission(hub_id, caller_id, "manage_colony") do
+      {:ok, _} -> :ok
+      {:error, error} -> {:error, error.status, %{error: error.error, message: error.message}}
+    end
+  end
+
+  defp authorize_channel_management(caller_id, _meta) do
+    if caller_id in [nil, "", "default-user"] do
+      {:error, 401, %{error: "UNAUTHORIZED", message: "Autentikasi diperlukan."}}
+    else
+      :ok
+    end
+  end
+
+  defp maybe_put(map, _key, nil), do: map
+  defp maybe_put(map, key, value), do: Map.put(map, key, value)
+
+  defp blank_to_nil(nil), do: nil
+  defp blank_to_nil(""), do: nil
+  defp blank_to_nil(value), do: value
+
+  defp to_number(nil), do: nil
+  defp to_number(value) when is_number(value), do: value
+
+  defp to_number(value) when is_binary(value) do
+    case Float.parse(value) do
+      {number, _} -> number
+      :error -> nil
+    end
+  end
+
+  defp to_number(_), do: nil
 
   def format_channel_row(r, resolved_type_override \\ nil) when is_map(r) do
     name = get(r, :name, "") || ""
