@@ -384,6 +384,54 @@ defmodule AnticeilChatApiWeb.Router do
     )
 
     post("/atlas/ai/chat", CommunityAiController, :atlas_chat)
+    get("/colony/announcement-channels", CommunityFollowsController, :announcement_channels)
+    get("/colonies/announcement-channels", CommunityFollowsController, :announcement_channels)
+    get("/colonies/:colonyId/followed-channels", CommunityFollowsController, :list_followed)
+
+    put(
+      "/colonies/:colonyId/followed-channels/:followId",
+      CommunityFollowsController,
+      :update_followed
+    )
+
+    post(
+      "/colonies/:colonyId/followed-channels/:followId/test",
+      CommunityFollowsController,
+      :test_followed
+    )
+
+    delete(
+      "/colonies/:colonyId/followed-channels/:followId",
+      CommunityFollowsController,
+      :delete_followed
+    )
+
+    get(
+      "/colony/colonies/:colonyId/followed-channels",
+      CommunityFollowsController,
+      :list_followed
+    )
+
+    put(
+      "/colony/colonies/:colonyId/followed-channels/:followId",
+      CommunityFollowsController,
+      :update_followed
+    )
+
+    post(
+      "/colony/colonies/:colonyId/followed-channels/:followId/test",
+      CommunityFollowsController,
+      :test_followed
+    )
+
+    delete(
+      "/colony/colonies/:colonyId/followed-channels/:followId",
+      CommunityFollowsController,
+      :delete_followed
+    )
+
+    post("/channels/:channelId/follow", CommunityFollowsController, :follow_channel)
+    post("/colony/channels/:channelId/follow", CommunityFollowsController, :follow_channel)
   end
 
   scope "/api/v1", AnticeilChatApiWeb do
@@ -406,6 +454,54 @@ defmodule AnticeilChatApiWeb.Router do
     )
 
     post("/atlas/ai/chat", CommunityAiController, :atlas_chat)
+    get("/colony/announcement-channels", CommunityFollowsController, :announcement_channels)
+    get("/colonies/announcement-channels", CommunityFollowsController, :announcement_channels)
+    get("/colonies/:colonyId/followed-channels", CommunityFollowsController, :list_followed)
+
+    put(
+      "/colonies/:colonyId/followed-channels/:followId",
+      CommunityFollowsController,
+      :update_followed
+    )
+
+    post(
+      "/colonies/:colonyId/followed-channels/:followId/test",
+      CommunityFollowsController,
+      :test_followed
+    )
+
+    delete(
+      "/colonies/:colonyId/followed-channels/:followId",
+      CommunityFollowsController,
+      :delete_followed
+    )
+
+    get(
+      "/colony/colonies/:colonyId/followed-channels",
+      CommunityFollowsController,
+      :list_followed
+    )
+
+    put(
+      "/colony/colonies/:colonyId/followed-channels/:followId",
+      CommunityFollowsController,
+      :update_followed
+    )
+
+    post(
+      "/colony/colonies/:colonyId/followed-channels/:followId/test",
+      CommunityFollowsController,
+      :test_followed
+    )
+
+    delete(
+      "/colony/colonies/:colonyId/followed-channels/:followId",
+      CommunityFollowsController,
+      :delete_followed
+    )
+
+    post("/channels/:channelId/follow", CommunityFollowsController, :follow_channel)
+    post("/colony/channels/:channelId/follow", CommunityFollowsController, :follow_channel)
   end
 
   scope "/v1", AnticeilChatApiWeb do

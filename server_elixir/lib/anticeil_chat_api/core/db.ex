@@ -69,15 +69,30 @@ defmodule AnticeilChatApi.Core.Db do
 
   defp rows_to_maps(_columns, _rows), do: []
 
-  defp maybe_mark_offline(error) do
-    message = inspect(error)
+  defp maybe_mark_offline(%DBConnection.ConnectionError{}) do
+    mark_offline()
+  end
 
-    if String.contains?(message, "econnrefused") or String.contains?(message, "nxdomain") or
-         String.contains?(message, "timeout") or String.contains?(message, "closed") do
-      :persistent_term.put(
-        @offline_key,
-        System.monotonic_time(:millisecond) + @offline_window_ms
-      )
-    end
+  defp maybe_mark_offline(%Postgrex.Error{postgres: %{code: code}})
+       when code in [
+              :connection_exception,
+              :connection_does_not_exist,
+              :connection_failure,
+              :sqlserver_rejected_establishment_of_sqlconnection,
+              :cannot_connect_now,
+              :admin_shutdown,
+              :crash_shutdown,
+              :protocol_violation
+            ] do
+    mark_offline()
+  end
+
+  defp maybe_mark_offline(_error), do: :ok
+
+  defp mark_offline do
+    :persistent_term.put(
+      @offline_key,
+      System.monotonic_time(:millisecond) + @offline_window_ms
+    )
   end
 end
