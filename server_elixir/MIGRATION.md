@@ -20,8 +20,11 @@ Project Elixir ada di `server_elixir/` (Phoenix + Ecto/Postgrex).
 | community (boost ledger + moderation permission) | 🚧 sebagian | `Features.Community.Boost.*`, `Features.Community.Moderation.*` |
 | community (rute lengkap + engine) | ⏳ belum | |
 | billing (plans) | 🚧 sebagian | `Features.Billing.Plans` |
+| billing (tables + dew balance) | 🚧 sebagian | `Features.Billing.{Tables,Dew}` |
 | billing (order/checkout/mayar/midtrans) | ⏳ belum | |
 | badges | ⏳ belum | |
+| badges | ✅ selesai | `Features.Badges.*`, `BadgesController` |
+| users (privacy/permissions settings) | 🚧 sebagian | `Features.Users.Permissions.*` |
 | connectors | ✅ selesai | `Features.Connectors.Github`, `ConnectorsController` |
 | overlay | ✅ selesai | `Features.Overlay.Repository`, `OverlayController` |
 | copilot | ⏳ belum | |

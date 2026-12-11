@@ -29,6 +29,11 @@ defmodule AnticeilChatApiWeb.Router do
     delete("/me", UsersController, :delete_me)
     get("/me/overlay/reports", OverlayController, :index)
     post("/me/overlay/reports", OverlayController, :create)
+    get("/me/badges", BadgesController, :me)
+    get("/:userId/badges", BadgesController, :for_user)
+    put("/me/badges/preferences", BadgesController, :update_preferences)
+    post("/me/badges/seen", BadgesController, :mark_seen)
+    post("/me/badges/telemetry", BadgesController, :telemetry)
   end
 
   scope "/api/v1/users", AnticeilChatApiWeb do
@@ -48,6 +53,11 @@ defmodule AnticeilChatApiWeb.Router do
     delete("/me", UsersController, :delete_me)
     get("/me/overlay/reports", OverlayController, :index)
     post("/me/overlay/reports", OverlayController, :create)
+    get("/me/badges", BadgesController, :me)
+    get("/:userId/badges", BadgesController, :for_user)
+    put("/me/badges/preferences", BadgesController, :update_preferences)
+    post("/me/badges/seen", BadgesController, :mark_seen)
+    post("/me/badges/telemetry", BadgesController, :telemetry)
   end
 
   scope "/v1/connectors/github", AnticeilChatApiWeb do
