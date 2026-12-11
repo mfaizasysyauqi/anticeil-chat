@@ -38,6 +38,9 @@ import {
 } from './atlas-prompt-addons';
 import { ToolExecutionCard } from './tool-execution-card';
 import { useAtlasToolExecution } from '../hooks/use-atlas-tool-execution';
+import { useArtifactPanelResize } from '../hooks/use-artifact-panel-resize';
+import { useAutoResizeTextarea } from '../hooks/use-auto-resize-textarea';
+import { ArtifactPanel } from './artifact-panel';
 import {
   getAiCreditsStatus,
   setCachedDewBalance,
@@ -49,7 +52,6 @@ import {
 import { hasProAiModelAccess, isProAiModelId } from '@/features/billing/lib/plan-entitlements';
 import { AtlasAgentHeader } from './atlas-agent-header';
 import { AiMarkdown } from './ai-markdown';
-import { ArtifactViewer } from './artifact-viewer';
 import { AiPromptCard, AI_COMMAND_PROMPTS } from './ai-prompt-card';
 import { parseArtifactsFromMessage } from '../utils/artifact-parser';
 import { useOptionalAtlasAgentContext } from '../context/atlas-agent-context';
@@ -124,110 +126,10 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   const workspaceRef = useRef<HTMLDivElement>(null);
   const { isMobile } = useResponsive();
 
-  // Desktop resizable width for Artifact Panel (default null = exactly 50% / 50% ratio with chat)
-  const [artifactWidth, setArtifactWidth] = useState<number | null>(() => {
-    try {
-      localStorage.removeItem('anticeil_ai_artifact_width'); // Clean up legacy fixed width
-      const saved = localStorage.getItem('anticeil_ai_custom_artifact_width');
-      if (saved) {
-        const val = parseInt(saved, 10);
-        if (!isNaN(val) && val >= 320 && val <= 1600) return val;
-      }
-    } catch {}
-    return null; // Default: exactly 50% / 50%
-  });
-  const [isResizingArtifact, setIsResizingArtifact] = useState(false);
+  const { artifactWidth, isResizingArtifact, handleArtifactResizeStart, handleArtifactResizeReset } =
+    useArtifactPanelResize(workspaceRef);
 
-  const handleArtifactResizeStart = (e: React.MouseEvent) => {
-    e.preventDefault();
-    if (artifactWidth === null && workspaceRef.current) {
-      const currentArtifactPx = Math.round(workspaceRef.current.getBoundingClientRect().width * 0.5);
-      setArtifactWidth(currentArtifactPx);
-    }
-    setIsResizingArtifact(true);
-  };
-
-  const handleArtifactResizeReset = () => {
-    setArtifactWidth(null);
-    try {
-      localStorage.removeItem('anticeil_ai_custom_artifact_width');
-      localStorage.removeItem('anticeil_ai_artifact_width');
-    } catch {}
-  };
-
-  useEffect(() => {
-    if (!isResizingArtifact) return;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!workspaceRef.current) return;
-      const rect = workspaceRef.current.getBoundingClientRect();
-      const minWidth = 320;
-      const maxWidth = Math.max(rect.width - 340, minWidth);
-      const newWidth = Math.min(Math.max(rect.right - e.clientX, minWidth), maxWidth);
-      setArtifactWidth(newWidth);
-    };
-
-    const handleMouseUp = () => {
-      setIsResizingArtifact(false);
-      setArtifactWidth((current) => {
-        if (current !== null) {
-          try {
-            localStorage.setItem('anticeil_ai_custom_artifact_width', String(current));
-          } catch {}
-        }
-        return current;
-      });
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, [isResizingArtifact]);
-
-  useEffect(() => {
-    const handleWindowResize = () => {
-      if (!workspaceRef.current) return;
-      const rect = workspaceRef.current.getBoundingClientRect();
-      const maxAllowed = Math.max(rect.width - 340, 320);
-      setArtifactWidth((prev) => (prev !== null ? Math.min(prev, maxAllowed) : null));
-    };
-    window.addEventListener('resize', handleWindowResize);
-    return () => window.removeEventListener('resize', handleWindowResize);
-  }, []);
-
-  // Auto-resize prompt textarea: strictly 1-line when empty/hint text, multi-line up to 7 lines (156px) for actual text with vertical scrollbar beyond 7 lines
-  useEffect(() => {
-    const adjustTextareaHeight = () => {
-      const textarea = textareaRef.current;
-      if (!textarea) return;
-
-      if (!inputPrompt) {
-        textarea.style.height = '36px';
-        textarea.style.overflowY = 'hidden';
-        return;
-      }
-
-      // Reset height to auto first to accurately measure scrollHeight
-      textarea.style.height = 'auto';
-      const scrollHeight = textarea.scrollHeight;
-
-      // 7 lines at 20px (leading-5) + 16px (py-2) = 156px
-      if (scrollHeight > 156) {
-        textarea.style.height = '156px';
-        textarea.style.overflowY = 'auto';
-      } else {
-        textarea.style.height = `${Math.max(36, scrollHeight)}px`;
-        textarea.style.overflowY = 'hidden';
-      }
-    };
-
-    adjustTextareaHeight();
-    window.addEventListener('resize', adjustTextareaHeight);
-    return () => window.removeEventListener('resize', adjustTextareaHeight);
-  }, [inputPrompt]);
+  useAutoResizeTextarea({ textareaRef, value: inputPrompt });
 
   const activeSession = sessions.find((s) => s.id === activeSessionId) || sessions[0];
   const messages = activeSession?.messages || [];
@@ -988,46 +890,17 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
       </div>
     </div>
 
-    {/* Right: LibreChat-style Artifact Viewer Panel */}
     {activeArtifact && (
-      <div
-        className={cn(
-          'relative flex flex-col min-h-0 min-w-0 overflow-hidden bg-card border-l border-border/80 animate-in slide-in-from-right-4 duration-200',
-          'w-full',
-          artifactWidth ? 'md:w-auto shrink-0' : 'md:basis-1/2 md:w-1/2 md:flex-1',
-          !isResizingArtifact && 'transition-all duration-150'
-        )}
-        style={!isMobile && artifactWidth ? { width: `${artifactWidth}px`, flex: 'none' } : undefined}
-      >
-        {/* Desktop Resize Handle on Left Border of Artifact Panel */}
-        <div
-          role="separator"
-          aria-orientation="vertical"
-          title={t('Tarik untuk mengubah ukuran artifact (Double-klik untuk reset ke 50/50)')}
-          onMouseDown={handleArtifactResizeStart}
-          onDoubleClick={handleArtifactResizeReset}
-          className="hidden md:flex absolute top-0 -left-1.5 w-3 h-full cursor-col-resize z-30 items-center justify-center select-none group"
-        >
-          <div
-            className={cn(
-              'w-1 h-8 rounded-full transition-colors',
-              isResizingArtifact
-                ? 'bg-primary'
-                : 'bg-border/60 group-hover:bg-primary/80 group-hover:h-12'
-            )}
-          />
-        </div>
-
-        <ArtifactViewer
-          artifact={activeArtifact}
-          onClose={() => setActiveArtifact(null)}
-        />
-      </div>
-    )}
-
-    {/* Fullscreen drag overlay while resizing to prevent iframes from trapping mouse events */}
-    {isResizingArtifact && (
-      <div className="fixed inset-0 z-50 cursor-col-resize select-none" />
+      <ArtifactPanel
+        artifact={activeArtifact}
+        artifactWidth={artifactWidth}
+        isResizingArtifact={isResizingArtifact}
+        isMobile={isMobile}
+        onClose={() => setActiveArtifact(null)}
+        onResizeStart={handleArtifactResizeStart}
+        onResizeReset={handleArtifactResizeReset}
+        t={t}
+      />
     )}
   </div>
 
