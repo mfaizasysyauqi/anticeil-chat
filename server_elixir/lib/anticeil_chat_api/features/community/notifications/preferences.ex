@@ -282,6 +282,79 @@ defmodule AnticeilChatApi.Features.Community.Notifications.Preferences do
     end
   end
 
+  def set_channel_notification_pref(user_id, channel_id, payload) do
+    normalized = %{
+      "channelId" => channel_id,
+      "userId" => user_id,
+      "level" => payload["level"] || "all",
+      "isMuted" => payload["isMuted"] == true,
+      "muteDuration" => payload["muteDuration"],
+      "mutedUntil" => payload["mutedUntil"]
+    }
+
+    Db.query(
+      """
+      INSERT INTO anticeil_channel_notifications (user_id, channel_id, level, is_muted, mute_duration, muted_until, updated_at)
+      VALUES ($1, $2, $3, $4, $5, $6::timestamptz, NOW())
+      ON CONFLICT (user_id, channel_id) DO UPDATE SET
+        level = EXCLUDED.level,
+        is_muted = EXCLUDED.is_muted,
+        mute_duration = EXCLUDED.mute_duration,
+        muted_until = EXCLUDED.muted_until,
+        updated_at = NOW()
+      """,
+      [
+        user_id,
+        channel_id,
+        normalized["level"],
+        normalized["isMuted"],
+        normalized["muteDuration"],
+        to_db_time(normalized["mutedUntil"])
+      ]
+    )
+
+    Kv.set("channel_notifications_#{user_id}_#{channel_id}", normalized)
+    Map.put(normalized, "success", true)
+  end
+
+  def set_colony_notification_pref(user_id, colony_id, payload) do
+    existing = get_colony_notification_pref(user_id, colony_id)
+
+    normalized = %{
+      "colonyId" => colony_id,
+      "userId" => user_id,
+      "level" => payload["level"] || existing["level"] || "all",
+      "isMuted" =>
+        if(Map.has_key?(payload, "isMuted"),
+          do: payload["isMuted"] == true,
+          else: existing["isMuted"]
+        ),
+      "muteDuration" =>
+        if(Map.has_key?(payload, "muteDuration"),
+          do: payload["muteDuration"],
+          else: existing["muteDuration"]
+        ),
+      "mutedUntil" =>
+        if(Map.has_key?(payload, "mutedUntil"),
+          do: payload["mutedUntil"],
+          else: existing["mutedUntil"]
+        ),
+      "suppressEveryone" =>
+        if(Map.has_key?(payload, "suppressEveryone"),
+          do: payload["suppressEveryone"] == true,
+          else: existing["suppressEveryone"]
+        ),
+      "suppressRoles" =>
+        if(Map.has_key?(payload, "suppressRoles"),
+          do: payload["suppressRoles"] == true,
+          else: existing["suppressRoles"]
+        )
+    }
+
+    Kv.set("colony_notifications_#{user_id}_#{colony_id}", normalized)
+    Map.put(normalized, "success", true)
+  end
+
   defp parse_json(value) when is_binary(value) do
     case Jason.decode(value) do
       {:ok, decoded} -> decoded
@@ -291,6 +364,15 @@ defmodule AnticeilChatApi.Features.Community.Notifications.Preferences do
 
   defp parse_json(value) when is_map(value), do: value
   defp parse_json(_), do: %{}
+  defp to_db_time(nil), do: nil
+  defp to_db_time(%DateTime{} = value), do: value
+
+  defp to_db_time(value) do
+    case DateTime.from_iso8601(to_string(value)) do
+      {:ok, dt, _} -> dt
+      _ -> nil
+    end
+  end
 
   defp stringify_keys(map) when is_map(map) do
     Map.new(map, fn {key, value} -> {to_string(key), value} end)

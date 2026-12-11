@@ -1,0 +1,227 @@
+defmodule AnticeilChatApiWeb.CommunityEngineEmojiNotifTest do
+  use AnticeilChatApi.DbCase, async: false
+
+  @moduletag :db
+
+  alias AnticeilChatApi.Features.Community.Engine.{EmojisStickers, GiftClaim, State}
+  alias AnticeilChatApi.Features.Community.Notifications.Preferences
+
+  setup do
+    Repo.query!("DROP TABLE IF EXISTS anticeil_community_messages CASCADE")
+
+    Repo.query!("""
+    CREATE TABLE anticeil_community_messages (
+      id VARCHAR(128) PRIMARY KEY,
+      channel_id VARCHAR(128),
+      sender_id VARCHAR(128),
+      sender_name VARCHAR,
+      content TEXT,
+      attachments JSONB,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
+
+    Repo.query!("""
+    CREATE TABLE IF NOT EXISTS anticeil_community_hubs (
+      id VARCHAR(128) PRIMARY KEY,
+      owner_id VARCHAR(128),
+      name VARCHAR,
+      engagement_settings JSONB,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
+
+    Repo.query!("""
+    CREATE TABLE IF NOT EXISTS anticeil_community_members (
+      id VARCHAR(128) PRIMARY KEY,
+      hub_id VARCHAR(128),
+      user_id VARCHAR(128),
+      role VARCHAR(32),
+      joined_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
+
+    Repo.query!(
+      ~s|ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS engagement_settings JSONB|
+    )
+
+    Repo.query!(
+      ~s|ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS owner_id VARCHAR(128)|
+    )
+
+    Repo.query!("""
+    CREATE TABLE IF NOT EXISTS anticeil_community_server_emojis (
+      id VARCHAR(128) PRIMARY KEY,
+      hub_id VARCHAR(128),
+      name VARCHAR(128),
+      code VARCHAR(128),
+      url TEXT,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
+
+    Repo.query!("""
+    CREATE TABLE IF NOT EXISTS anticeil_community_server_stickers (
+      id VARCHAR(128) PRIMARY KEY,
+      hub_id VARCHAR(128),
+      name VARCHAR(128),
+      url TEXT,
+      tags TEXT DEFAULT '[]',
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
+
+    Repo.query!("""
+    CREATE TABLE IF NOT EXISTS anticeil_channel_notifications (
+      user_id VARCHAR(128) NOT NULL,
+      channel_id VARCHAR(128) NOT NULL,
+      level VARCHAR(32) DEFAULT 'all',
+      is_muted BOOLEAN DEFAULT FALSE,
+      mute_duration VARCHAR(64),
+      muted_until TIMESTAMP WITH TIME ZONE,
+      updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+      PRIMARY KEY (user_id, channel_id)
+    )
+    """)
+
+    Repo.query!(
+      "TRUNCATE anticeil_community_messages, anticeil_community_hubs, anticeil_community_members, anticeil_community_server_emojis, anticeil_community_server_stickers, anticeil_channel_notifications CASCADE"
+    )
+
+    State.put(:db_ready, true)
+    State.put(:memory_messages, %{})
+    State.put(:memory_emojis, %{})
+    State.put(:memory_stickers, %{})
+    :ok
+  end
+
+  test "gift attachments can be claimed" do
+    Repo.query!(
+      "INSERT INTO anticeil_community_messages (id, channel_id, sender_id, sender_name, content, attachments) VALUES ($1, $2, $3, $4, $5, $6::jsonb)",
+      [
+        "msg_gift",
+        "ch_gift",
+        "sender",
+        "Sender",
+        "Hadiah!",
+        Jason.encode!([%{"type" => "gift", "giftData" => %{"claimed" => false}}])
+      ]
+    )
+
+    result = GiftClaim.claim_gift("msg_gift", "Alice")
+    assert result.success == true
+    assert result.claimedBy == "Alice"
+
+    [[attachments]] =
+      Repo.query!("SELECT attachments FROM anticeil_community_messages WHERE id = $1", [
+        "msg_gift"
+      ]).rows
+
+    attachments = if is_binary(attachments), do: Jason.decode!(attachments), else: attachments
+    gift = hd(attachments)
+    assert gift["giftData"]["claimed"] == true
+    assert gift["giftData"]["claimedBy"] == "Alice"
+  end
+
+  test "channel and colony notification preferences persist" do
+    user = sign_up("notif-user@example.com")
+    hub_id = "hub_notif"
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, owner_id, name, engagement_settings) VALUES ($1, $2, $3, $4::jsonb)|,
+      [hub_id, user["id"], "Notif Hub", Jason.encode!(%{"defaultNotifications" => "mentions"})]
+    )
+
+    default_channel = Preferences.get_channel_notification_pref(user["id"], "ch_notif")
+    assert default_channel["level"] == "all"
+    assert default_channel["isMuted"] == false
+
+    saved_channel =
+      Preferences.set_channel_notification_pref(user["id"], "ch_notif", %{
+        "level" => "mentions",
+        "isMuted" => true,
+        "muteDuration" => "1h",
+        "mutedUntil" => DateTime.utc_now() |> DateTime.add(3600, :second) |> DateTime.to_iso8601()
+      })
+
+    assert saved_channel["success"] == true
+
+    reread_channel = Preferences.get_channel_notification_pref(user["id"], "ch_notif")
+    assert reread_channel["level"] == "mentions"
+    assert reread_channel["isMuted"] == true
+
+    default_colony =
+      Preferences.get_colony_notification_pref(
+        user["id"],
+        hub_id,
+        Preferences.resolve_colony_default_notif_level(hub_id)
+      )
+
+    assert default_colony["level"] == "mentions"
+    assert default_colony["defaultNotifications"] == "mentions"
+    assert default_colony["isDefaultInherited"] == true
+
+    saved_colony =
+      Preferences.set_colony_notification_pref(user["id"], hub_id, %{
+        "suppressEveryone" => true,
+        "suppressRoles" => true
+      })
+
+    assert saved_colony["success"] == true
+
+    reread_colony = Preferences.get_colony_notification_pref(user["id"], hub_id)
+    assert reread_colony["suppressEveryone"] == true
+    assert reread_colony["suppressRoles"] == true
+    assert reread_colony["level"] == "all"
+  end
+
+  test "hub emojis and stickers are created and listed" do
+    owner = sign_up("emoji-owner@example.com")
+    outsider = sign_up("emoji-outsider@example.com")
+    hub_id = "hub_emoji"
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, owner_id, name) VALUES ($1, $2, $3)|,
+      [hub_id, owner["id"], "Emoji Hub"]
+    )
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_members (id, hub_id, user_id, role) VALUES ($1, $2, $3, 'owner')|,
+      ["mem_emoji_owner", hub_id, owner["id"]]
+    )
+
+    assert {:error, 403, _} =
+             EmojisStickers.create_hub_emoji(outsider["id"], hub_id, %{
+               "name" => "nope",
+               "url" => "https://x/e.png"
+             })
+
+    assert {:ok, emoji} =
+             EmojisStickers.create_hub_emoji(owner["id"], hub_id, %{
+               "name" => "rocket",
+               "url" => "https://cdn.example/rocket.png"
+             })
+
+    assert emoji["code"] == ":rocket:"
+
+    hub_emojis = EmojisStickers.get_hub_emojis(hub_id)
+    assert Enum.any?(hub_emojis, &(&1["name"] == "rocket"))
+
+    usable = EmojisStickers.get_usable_emojis(owner["id"])
+    assert usable.crossColonyUnlocked == false
+    assert usable.plan == "free"
+    assert Enum.any?(usable.emojis, &(&1["name"] == "rocket" and &1["hubName"] == "Emoji Hub"))
+
+    assert {:ok, sticker} =
+             EmojisStickers.create_hub_sticker(owner["id"], hub_id, %{
+               "name" => "Party",
+               "url" => "https://cdn.example/party.png",
+               "tags" => ["fun"]
+             })
+
+    assert sticker["tags"] == ["fun"]
+
+    stickers = EmojisStickers.get_hub_stickers(hub_id)
+    assert Enum.any?(stickers, &(&1["name"] == "Party"))
+  end
+end

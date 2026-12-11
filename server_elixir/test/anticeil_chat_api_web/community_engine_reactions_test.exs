@@ -73,6 +73,14 @@ defmodule AnticeilChatApiWeb.CommunityEngineReactionsTest do
       "TRUNCATE anticeil_community_channels, anticeil_community_messages, anticeil_community_hubs, anticeil_community_members CASCADE"
     )
 
+    Repo.query!(
+      ~s|ALTER TABLE anticeil_community_members ADD COLUMN IF NOT EXISTS communication_disabled_until TIMESTAMP WITH TIME ZONE|
+    )
+
+    Repo.query!(
+      ~s|ALTER TABLE anticeil_community_members ADD COLUMN IF NOT EXISTS timeout_reason VARCHAR|
+    )
+
     State.put(:db_ready, true)
     State.put(:memory_messages, %{})
     :ok
