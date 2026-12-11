@@ -23,6 +23,7 @@ defmodule AnticeilChatApi.Realtime.Session do
   def init(sid) do
     case Registry.register(@registry, sid, nil) do
       {:ok, _} ->
+        Phoenix.PubSub.subscribe(AnticeilChatApi.PubSub, "realtime:room:global")
         Process.send_after(self(), :ping, @ping_interval)
 
         {:ok,
@@ -154,6 +155,7 @@ defmodule AnticeilChatApi.Realtime.Session do
 
   defp connect_socket(state, rest) do
     AnticeilChatApi.Features.Community.Engine.Schema.ensure_schema()
+    AnticeilChatApi.Features.Community.Engine.Schema.ensure_core_schema()
 
     auth =
       case Jason.decode(rest) do
