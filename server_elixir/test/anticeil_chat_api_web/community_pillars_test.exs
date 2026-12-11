@@ -192,18 +192,33 @@ defmodule AnticeilChatApiWeb.CommunityPillarsTest do
     )
 
     invalid =
-      request(:post, "/v1/colony/colonies/hub_domain/verify-domain", %{"domain" => "not-a-domain"}, owner["token"])
+      request(
+        :post,
+        "/v1/colony/colonies/hub_domain/verify-domain",
+        %{"domain" => "not-a-domain"},
+        owner["token"]
+      )
 
     assert invalid.status == 400
 
     mismatch =
-      request(:post, "/v1/colony/colonies/hub_domain/verify-domain", %{"domain" => "other.com"}, owner["token"])
+      request(
+        :post,
+        "/v1/colony/colonies/hub_domain/verify-domain",
+        %{"domain" => "other.com"},
+        owner["token"]
+      )
 
     assert mismatch.status == 400
     assert json_body(mismatch)["domainVerified"] == false
 
     verified =
-      request(:post, "/v1/colony/colonies/hub_domain/verify-domain", %{"domain" => "example.com"}, owner["token"])
+      request(
+        :post,
+        "/v1/colony/colonies/hub_domain/verify-domain",
+        %{"domain" => "example.com"},
+        owner["token"]
+      )
 
     assert verified.status == 200
     verified_body = json_body(verified)
@@ -218,7 +233,9 @@ defmodule AnticeilChatApiWeb.CommunityPillarsTest do
   test "member profile per colony is stored and updated" do
     session = sign_up("member-profile@example.com")
 
-    default = request(:get, "/v1/colony/colonies/hub_profile/members/me/profile", nil, session["token"])
+    default =
+      request(:get, "/v1/colony/colonies/hub_profile/members/me/profile", nil, session["token"])
+
     assert default.status == 200
     assert json_body(default)["colonyId"] == "hub_profile"
     assert json_body(default)["nickname"] == ""
@@ -234,7 +251,9 @@ defmodule AnticeilChatApiWeb.CommunityPillarsTest do
     assert updated.status == 200
     assert json_body(updated)["nickname"] == "Atlas"
 
-    reread = request(:get, "/api/v1/colonies/hub_profile/members/me/profile", nil, session["token"])
+    reread =
+      request(:get, "/api/v1/colonies/hub_profile/members/me/profile", nil, session["token"])
+
     assert json_body(reread)["nickname"] == "Atlas"
     assert json_body(reread)["bio"] == "Halo!"
   end

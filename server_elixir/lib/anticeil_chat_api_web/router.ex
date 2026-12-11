@@ -356,6 +356,42 @@ defmodule AnticeilChatApiWeb.Router do
     put("/:colonyId/members/me/profile", CommunityInvitesController, :member_profile_put)
   end
 
+  scope "/v1", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    post("/colony/messages/:messageId/poll-vote", CommunityMessagesController, :poll_vote)
+    post("/community/messages/:messageId/poll-vote", CommunityMessagesController, :poll_vote)
+    post("/colony/messages/:messageId/report", CommunityMessagesController, :report)
+    post("/messages/:messageId/report", CommunityMessagesController, :report)
+    get("/colonies/:hubId/reports", CommunityMessagesController, :list_reports)
+    patch("/colonies/:hubId/reports/:reportId", CommunityMessagesController, :resolve_report)
+    get("/colony/colonies/:hubId/reports", CommunityMessagesController, :list_reports)
+
+    patch(
+      "/colony/colonies/:hubId/reports/:reportId",
+      CommunityMessagesController,
+      :resolve_report
+    )
+  end
+
+  scope "/api/v1", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    post("/colony/messages/:messageId/poll-vote", CommunityMessagesController, :poll_vote)
+    post("/community/messages/:messageId/poll-vote", CommunityMessagesController, :poll_vote)
+    post("/colony/messages/:messageId/report", CommunityMessagesController, :report)
+    post("/messages/:messageId/report", CommunityMessagesController, :report)
+    get("/colonies/:hubId/reports", CommunityMessagesController, :list_reports)
+    patch("/colonies/:hubId/reports/:reportId", CommunityMessagesController, :resolve_report)
+    get("/colony/colonies/:hubId/reports", CommunityMessagesController, :list_reports)
+
+    patch(
+      "/colony/colonies/:hubId/reports/:reportId",
+      CommunityMessagesController,
+      :resolve_report
+    )
+  end
+
   scope "/v1/authn", AnticeilChatApiWeb do
     pipe_through(:api)
 
