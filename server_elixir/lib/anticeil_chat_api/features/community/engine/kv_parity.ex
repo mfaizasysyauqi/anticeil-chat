@@ -231,6 +231,25 @@ defmodule AnticeilChatApi.Features.Community.Engine.KvParity do
     end)
   end
 
+  def remove_friend_pair_kv(ids_a, ids_b) do
+    Enum.each(ids_a ++ ids_b, fn uid ->
+      list = Kv.get("community_friends_#{uid}", [])
+
+      if is_list(list) do
+        target_ids = if uid in ids_a, do: ids_b, else: ids_a
+
+        next =
+          Enum.reject(list, fn friend ->
+            is_map(friend) and to_string(friend["id"] || "") in Enum.map(target_ids, &to_string/1)
+          end)
+
+        Kv.set("community_friends_#{uid}", next)
+      end
+    end)
+
+    :ok
+  end
+
   defp merge_map(key, value) do
     if is_map(value) do
       State.update(key, fn existing ->

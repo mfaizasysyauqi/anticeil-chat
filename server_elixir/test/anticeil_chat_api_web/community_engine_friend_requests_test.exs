@@ -135,7 +135,15 @@ defmodule AnticeilChatApiWeb.CommunityEngineFriendRequestsTest do
       INSERT INTO anticeil_friend_requests (id, sender_id, sender_name, sender_username, receiver_id, receiver_name, note)
       VALUES ($1, $2, $3, $4, $5, $6, $7)
       """,
-      ["freq_note_1", sender["id"], "Sender", "sender", receiver["id"], "Receiver", "Halo dari sender"]
+      [
+        "freq_note_1",
+        sender["id"],
+        "Sender",
+        "sender",
+        receiver["id"],
+        "Receiver",
+        "Halo dari sender"
+      ]
     )
 
     assert {:error, 403, _} = FriendRequests.accept_friend_request(stranger["id"], "freq_note_1")
@@ -172,4 +180,3 @@ defmodule AnticeilChatApiWeb.CommunityEngineFriendRequestsTest do
              FriendRequests.send_friend_request(user_b["id"], %{"targetUserId" => user_a["id"]})
   end
 end
-
