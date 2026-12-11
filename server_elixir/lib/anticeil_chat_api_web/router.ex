@@ -396,6 +396,108 @@ defmodule AnticeilChatApiWeb.Router do
     )
   end
 
+  scope "/v1", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    put(
+      "/colony/channels/:channelId/threads/:threadId",
+      CommunityChannelsController,
+      :update_thread
+    )
+
+    delete(
+      "/colony/channels/:channelId/threads/:threadId",
+      CommunityChannelsController,
+      :delete_thread
+    )
+
+    get("/colony/channels/:channelId/stage", CommunityChannelsController, :get_stage)
+    post("/colony/channels/:channelId/stage/start", CommunityChannelsController, :stage_start)
+    post("/colony/channels/:channelId/stage/end", CommunityChannelsController, :stage_end)
+    put("/colony/channels/:channelId/stage/topic", CommunityChannelsController, :stage_topic)
+
+    post(
+      "/colony/channels/:channelId/stage/hand-raise",
+      CommunityChannelsController,
+      :stage_hand_raise
+    )
+
+    get("/channels/:channelId/kanban", CommunityChannelsController, :get_kanban)
+    put("/channels/:channelId/kanban", CommunityChannelsController, :put_kanban)
+    get("/colony/channels/:channelId/kanban", CommunityChannelsController, :get_kanban)
+    put("/colony/channels/:channelId/kanban", CommunityChannelsController, :put_kanban)
+    get("/users/:targetUserId/note", CommunityChannelsController, :get_note)
+    put("/users/:targetUserId/note", CommunityChannelsController, :put_note)
+    get("/colony/users/:targetUserId/note", CommunityChannelsController, :get_note)
+    put("/colony/users/:targetUserId/note", CommunityChannelsController, :put_note)
+
+    put(
+      "/colonies/:hubId/members/:userId/nickname",
+      CommunityChannelsController,
+      :update_nickname
+    )
+
+    put(
+      "/colony/colonies/:hubId/members/:userId/nickname",
+      CommunityChannelsController,
+      :update_nickname
+    )
+
+    post("/colonies/:hubId/members/prune", CommunityChannelsController, :prune_members)
+    post("/colony/colonies/:hubId/members/prune", CommunityChannelsController, :prune_members)
+  end
+
+  scope "/api/v1", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    put(
+      "/colony/channels/:channelId/threads/:threadId",
+      CommunityChannelsController,
+      :update_thread
+    )
+
+    delete(
+      "/colony/channels/:channelId/threads/:threadId",
+      CommunityChannelsController,
+      :delete_thread
+    )
+
+    get("/colony/channels/:channelId/stage", CommunityChannelsController, :get_stage)
+    post("/colony/channels/:channelId/stage/start", CommunityChannelsController, :stage_start)
+    post("/colony/channels/:channelId/stage/end", CommunityChannelsController, :stage_end)
+    put("/colony/channels/:channelId/stage/topic", CommunityChannelsController, :stage_topic)
+
+    post(
+      "/colony/channels/:channelId/stage/hand-raise",
+      CommunityChannelsController,
+      :stage_hand_raise
+    )
+
+    get("/channels/:channelId/kanban", CommunityChannelsController, :get_kanban)
+    put("/channels/:channelId/kanban", CommunityChannelsController, :put_kanban)
+    get("/colony/channels/:channelId/kanban", CommunityChannelsController, :get_kanban)
+    put("/colony/channels/:channelId/kanban", CommunityChannelsController, :put_kanban)
+    get("/users/:targetUserId/note", CommunityChannelsController, :get_note)
+    put("/users/:targetUserId/note", CommunityChannelsController, :put_note)
+    get("/colony/users/:targetUserId/note", CommunityChannelsController, :get_note)
+    put("/colony/users/:targetUserId/note", CommunityChannelsController, :put_note)
+
+    put(
+      "/colonies/:hubId/members/:userId/nickname",
+      CommunityChannelsController,
+      :update_nickname
+    )
+
+    put(
+      "/colony/colonies/:hubId/members/:userId/nickname",
+      CommunityChannelsController,
+      :update_nickname
+    )
+
+    post("/colonies/:hubId/members/prune", CommunityChannelsController, :prune_members)
+    post("/colony/colonies/:hubId/members/prune", CommunityChannelsController, :prune_members)
+  end
+
   scope "/v1/authn", AnticeilChatApiWeb do
     pipe_through(:api)
 
