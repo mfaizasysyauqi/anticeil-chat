@@ -22,6 +22,7 @@ Project Elixir ada di `server_elixir/` (Phoenix + Ecto/Postgrex).
 | community (poll vote, message report, report moderation) | 🚧 sebagian | `CommunityMessagesController` |
 | community (message edit + automod) | 🚧 sebagian | `Features.Community.Automod`, `CommunityMessagesController` |
 | community (threads, stage, kanban, notes, nickname, member prune) | 🚧 sebagian | `CommunityChannelsController` |
+| community (colony webhooks: list/create/update/regenerate/delete) | 🚧 sebagian | `Features.Community.Webhooks` |
 | community (rute lengkap lainnya + engine realtime) | ⏳ belum | |
 | billing (plans, tables, dew, subscriptions, credits, payment methods, transactions, checkout, fulfillment, Mayar/Midtrans, gifts) | ✅ selesai | `Features.Billing.*`, `BillingController`, `BillingGatewayController`, `GiftsController` |
 | badges | ✅ selesai | `Features.Badges.*`, `BadgesController` |

@@ -445,6 +445,45 @@ defmodule AnticeilChatApiWeb.Router do
 
     post("/colonies/:hubId/members/prune", CommunityChannelsController, :prune_members)
     post("/colony/colonies/:hubId/members/prune", CommunityChannelsController, :prune_members)
+    put("/colonies/:colonyId/webhooks/:webhookId", CommunityChannelsController, :update_webhook)
+
+    post(
+      "/colonies/:colonyId/webhooks/:webhookId/regenerate-token",
+      CommunityChannelsController,
+      :regenerate_webhook_token
+    )
+
+    put(
+      "/colony/colonies/:colonyId/webhooks/:webhookId",
+      CommunityChannelsController,
+      :update_webhook
+    )
+
+    post(
+      "/colony/colonies/:colonyId/webhooks/:webhookId/regenerate-token",
+      CommunityChannelsController,
+      :regenerate_webhook_token
+    )
+
+    put("/hubs/:colonyId/webhooks/:webhookId", CommunityChannelsController, :update_webhook)
+
+    post(
+      "/hubs/:colonyId/webhooks/:webhookId/regenerate-token",
+      CommunityChannelsController,
+      :regenerate_webhook_token
+    )
+
+    put(
+      "/colony/hubs/:colonyId/webhooks/:webhookId",
+      CommunityChannelsController,
+      :update_webhook
+    )
+
+    post(
+      "/colony/hubs/:colonyId/webhooks/:webhookId/regenerate-token",
+      CommunityChannelsController,
+      :regenerate_webhook_token
+    )
   end
 
   scope "/api/v1", AnticeilChatApiWeb do
@@ -496,6 +535,45 @@ defmodule AnticeilChatApiWeb.Router do
 
     post("/colonies/:hubId/members/prune", CommunityChannelsController, :prune_members)
     post("/colony/colonies/:hubId/members/prune", CommunityChannelsController, :prune_members)
+    put("/colonies/:colonyId/webhooks/:webhookId", CommunityChannelsController, :update_webhook)
+
+    post(
+      "/colonies/:colonyId/webhooks/:webhookId/regenerate-token",
+      CommunityChannelsController,
+      :regenerate_webhook_token
+    )
+
+    put(
+      "/colony/colonies/:colonyId/webhooks/:webhookId",
+      CommunityChannelsController,
+      :update_webhook
+    )
+
+    post(
+      "/colony/colonies/:colonyId/webhooks/:webhookId/regenerate-token",
+      CommunityChannelsController,
+      :regenerate_webhook_token
+    )
+
+    put("/hubs/:colonyId/webhooks/:webhookId", CommunityChannelsController, :update_webhook)
+
+    post(
+      "/hubs/:colonyId/webhooks/:webhookId/regenerate-token",
+      CommunityChannelsController,
+      :regenerate_webhook_token
+    )
+
+    put(
+      "/colony/hubs/:colonyId/webhooks/:webhookId",
+      CommunityChannelsController,
+      :update_webhook
+    )
+
+    post(
+      "/colony/hubs/:colonyId/webhooks/:webhookId/regenerate-token",
+      CommunityChannelsController,
+      :regenerate_webhook_token
+    )
   end
 
   scope "/v1/authn", AnticeilChatApiWeb do
