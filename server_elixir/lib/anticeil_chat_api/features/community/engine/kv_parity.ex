@@ -122,6 +122,40 @@ defmodule AnticeilChatApi.Features.Community.Engine.KvParity do
     :ok
   end
 
+  def get_template_kv(code) do
+    case Kv.get("colony_templates_kv", %{}) do
+      %{} = map -> map[code]
+      _ -> nil
+    end
+  end
+
+  def upsert_template_kv(template) do
+    map =
+      case Kv.get("colony_templates_kv", %{}) do
+        %{} = map -> map
+        _ -> %{}
+      end
+
+    Kv.set("colony_templates_kv", Map.put(map, template["code"] || template[:code], template))
+  end
+
+  def delete_template_kv(hub_id) do
+    map =
+      case Kv.get("colony_templates_kv", %{}) do
+        %{} = map -> map
+        _ -> %{}
+      end
+
+    next =
+      map
+      |> Enum.reject(fn {_code, tpl} ->
+        (is_map(tpl) && (tpl["hubId"] || tpl[:hubId])) == hub_id
+      end)
+      |> Map.new()
+
+    Kv.set("colony_templates_kv", next)
+  end
+
   defp to_count(value) when is_integer(value), do: value
   defp to_count(value) when is_float(value), do: trunc(value)
 
