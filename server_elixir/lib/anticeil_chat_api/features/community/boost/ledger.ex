@@ -211,6 +211,16 @@ defmodule AnticeilChatApi.Features.Community.Boost.Ledger do
               })
             ]
           )
+
+          on_tier_changed = Keyword.get(options, :on_tier_changed)
+
+          if summary.previousTier != summary.boostTier and is_function(on_tier_changed, 3) do
+            try do
+              on_tier_changed.(id, summary.previousTier, summary.boostTier)
+            rescue
+              _ -> :ok
+            end
+          end
         end
 
         if changed or expired_for_hub > 0 do
