@@ -29,7 +29,7 @@ Project Elixir ada di `server_elixir/` (Phoenix + Ecto/Postgrex).
 | overlay | ✅ selesai | `Features.Overlay.Repository`, `OverlayController` |
 | copilot | ⏳ belum | |
 | family | ⏳ belum | |
-| media (upload/retention) | ⏳ belum | |
+| media (upload/retention) | ✅ selesai | `Features.Media.*`, `MediaController` | |
 | voice | ⏳ belum | |
 | socket.io realtime | ⏳ belum | |
 

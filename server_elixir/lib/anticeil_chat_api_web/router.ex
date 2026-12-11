@@ -82,6 +82,38 @@ defmodule AnticeilChatApiWeb.Router do
     post("/mcp", ConnectorsController, :mcp)
   end
 
+  scope "/v1/community", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/media/retention-status", MediaController, :retention_status)
+    post("/upload", MediaController, :upload)
+    get("/media/:s3Key", MediaController, :media)
+  end
+
+  scope "/api/v1/community", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/media/retention-status", MediaController, :retention_status)
+    post("/upload", MediaController, :upload)
+    get("/media/:s3Key", MediaController, :media)
+  end
+
+  scope "/v1/colony", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/media/retention-status", MediaController, :retention_status)
+    post("/upload", MediaController, :upload)
+    get("/media/:s3Key", MediaController, :media)
+  end
+
+  scope "/api/v1/colony", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/media/retention-status", MediaController, :retention_status)
+    post("/upload", MediaController, :upload)
+    get("/media/:s3Key", MediaController, :media)
+  end
+
   scope "/v1/chat", AnticeilChatApiWeb do
     pipe_through(:api)
 

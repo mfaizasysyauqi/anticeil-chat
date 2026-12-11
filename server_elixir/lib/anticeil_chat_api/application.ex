@@ -11,6 +11,13 @@ defmodule AnticeilChatApi.Application do
       AnticeilChatApiWeb.Endpoint
     ]
 
+    children =
+      if Application.get_env(:anticeil_chat_api, :start_media_retention, true) do
+        children ++ [AnticeilChatApi.Features.Media.Retention.Runtime]
+      else
+        children
+      end
+
     opts = [strategy: :one_for_one, name: AnticeilChatApi.Supervisor]
     Supervisor.start_link(children, opts)
   end
