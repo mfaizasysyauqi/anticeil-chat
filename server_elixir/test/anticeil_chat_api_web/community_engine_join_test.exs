@@ -161,10 +161,13 @@ defmodule AnticeilChatApiWeb.CommunityEngineJoinTest do
     assert result.colony["id"] == hub_id
 
     [[member_count]] =
-      Repo.query!("SELECT COUNT(*) FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2", [
-        hub_id,
-        joiner["id"]
-      ]).rows
+      Repo.query!(
+        "SELECT COUNT(*) FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2",
+        [
+          hub_id,
+          joiner["id"]
+        ]
+      ).rows
 
     assert member_count == 1
 
@@ -189,9 +192,12 @@ defmodule AnticeilChatApiWeb.CommunityEngineJoinTest do
       ["ban_join", hub_id, joiner["id"], "Spam"]
     )
 
-    Repo.query!(~s|UPDATE anticeil_community_hubs SET is_public = TRUE, visibility = 'public' WHERE id = $1|, [
-      hub_id
-    ])
+    Repo.query!(
+      ~s|UPDATE anticeil_community_hubs SET is_public = TRUE, visibility = 'public' WHERE id = $1|,
+      [
+        hub_id
+      ]
+    )
 
     assert {:error, 403, %{error: "USER_BANNED"}} =
              ColonyJoin.join_colony(joiner["id"], %{"colonyId" => hub_id})
@@ -200,7 +206,10 @@ defmodule AnticeilChatApiWeb.CommunityEngineJoinTest do
   test "join velocity triggers captcha requirement" do
     owner = sign_up("raid-owner@example.com")
     hub_id = "hub_raid_#{System.unique_integer([:positive])}"
-    insert_hub(hub_id, owner, %{"safety_settings" => Jason.encode!(%{"raidProtection" => %{"captchaOnJoin" => true}})})
+
+    insert_hub(hub_id, owner, %{
+      "safety_settings" => Jason.encode!(%{"raidProtection" => %{"captchaOnJoin" => true}})
+    })
 
     results =
       for index <- 1..4 do
@@ -237,5 +246,3 @@ defmodule AnticeilChatApiWeb.CommunityEngineJoinTest do
     )
   end
 end
-
-

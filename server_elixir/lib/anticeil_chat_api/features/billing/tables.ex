@@ -81,7 +81,7 @@ defmodule AnticeilChatApi.Features.Billing.Tables do
   """
 
   def ensure_billing_tables do
-    if :persistent_term.get(@ready_key, false) do
+    if :persistent_term.get(@ready_key, false) and table_exists?("anticeil_user_subscriptions") do
       :ok
     else
       retry_after = :persistent_term.get(@retry_key, nil)
@@ -99,6 +99,13 @@ defmodule AnticeilChatApi.Features.Billing.Tables do
             :ok
         end
       end
+    end
+  end
+
+  defp table_exists?(table_name) do
+    case AnticeilChatApi.Core.Db.query("SELECT to_regclass($1) AS oid", [table_name]) do
+      {:ok, [row | _]} -> row["oid"] != nil
+      _ -> false
     end
   end
 end

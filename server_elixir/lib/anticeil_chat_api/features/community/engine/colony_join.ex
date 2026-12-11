@@ -355,4 +355,3 @@ defmodule AnticeilChatApi.Features.Community.Engine.ColonyJoin do
 
   defp to_int(_), do: 0
 end
-

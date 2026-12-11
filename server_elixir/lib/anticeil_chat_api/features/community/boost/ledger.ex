@@ -67,7 +67,7 @@ defmodule AnticeilChatApi.Features.Community.Boost.Ledger do
   """
 
   def ensure_schema do
-    if :persistent_term.get(@schema_key, false) do
+    if :persistent_term.get(@schema_key, false) and table_exists?("anticeil_community_boosters") do
       :ok
     else
       with {:ok, _} <- Db.exec_script(@create_schema),
@@ -260,6 +260,45 @@ defmodule AnticeilChatApi.Features.Community.Boost.Ledger do
     }
   end
 
+  def record_boost_grant(input) do
+    ensure_schema()
+    count = max(1, to_int(input[:count], 1))
+    started = to_datetime(input[:startedAt] || DateTime.utc_now())
+
+    expires =
+      if input[:expiresAt],
+        do: to_datetime(input[:expiresAt]),
+        else: Schedule.add_calendar_months_utc(started, 1)
+
+    grant_id =
+      "bst_#{input.hubId}_#{input.userId}_#{System.system_time(:millisecond)}_#{random_suffix()}"
+
+    source = input[:source] || "manual"
+
+    Db.query(
+      """
+      INSERT INTO anticeil_community_boosters
+        (id, hub_id, user_id, boost_count, started_at, expires_at, status, source, created_at)
+      VALUES ($1, $2, $3, $4, $5, $6, 'active', $7, $5)
+      """,
+      [grant_id, input.hubId, input.userId, count, started, expires, source]
+    )
+
+    summary = recompute_hub_boost_summary(input.hubId, started)
+
+    summary
+    |> Map.put(:grantedRecord, %{
+      id: grant_id,
+      hubId: input.hubId,
+      userId: input.userId,
+      boostCount: count,
+      startedAt: AnticeilChatApi.Core.Time.to_js_iso(started),
+      expiresAt: AnticeilChatApi.Core.Time.to_js_iso(expires),
+      status: "active",
+      source: source
+    })
+  end
+
   def maybe_sync_expired_boosts_throttled(options \\ []) do
     interval = Keyword.get(options, :min_interval_ms, 30_000)
     now_ms = System.system_time(:millisecond)
@@ -277,6 +316,13 @@ defmodule AnticeilChatApi.Features.Community.Boost.Ledger do
     _ ->
       :persistent_term.put(@sweep_key, 0)
       :ok
+  end
+
+  defp table_exists?(table_name) do
+    case Db.query("SELECT to_regclass($1) AS oid", [table_name]) do
+      {:ok, [row | _]} -> row["oid"] != nil
+      _ -> false
+    end
   end
 
   defp random_suffix do
